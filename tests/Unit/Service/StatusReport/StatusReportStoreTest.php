@@ -37,11 +37,28 @@ class StatusReportStoreTest extends TestCase {
 	/**
 	 * A container holding this object service, or none.
 	 */
-	private function container(?object $service): ContainerInterface {
+	private function container(?object $service, string $bound=StatusReportStore::OBJECT_SERVICE): ContainerInterface {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->with(StatusReportStore::OBJECT_SERVICE)->willReturn($service !== null);
-		$container->method('get')->with(StatusReportStore::OBJECT_SERVICE)->willReturn($service);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $service !== null && $id === $bound);
+		$container->method('get')->with($bound)->willReturn($service);
 		return $container;
+	}
+
+	public function testTheConcreteObjectServiceIsAskedForBecauseTheInterfaceHasNoBinding(): void {
+		// OpenRegister binds nothing to its published interface, so a lookup by interface always answered 409 (#3731).
+		$this->assertSame('OCA\\OpenRegister\\Service\\ObjectService', StatusReportStore::OBJECT_SERVICE);
+	}
+
+	public function testTheInterfaceIsTheFallbackWhenOnlyItIsBound(): void {
+		$service = new class {
+			public function saveObject(array $object, object $options): array {
+				return $object + ['id' => 'uuid-2'];
+			}
+		};
+
+		$store = new StatusReportStore($this->container($service, StatusReportStore::OBJECT_SERVICE_CONTRACT), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['health' => 'on-track', 'id' => 'uuid-2'], $store->save(['health' => 'on-track']));
 	}
 
 	public function testTheReportIsSavedToTheStatusReportSchemaOfTheLaunchpadRegister(): void {
@@ -91,5 +108,27 @@ class StatusReportStoreTest extends TestCase {
 		};
 
 		$this->assertNull((new StatusReportStore($this->container($service), $this->createMock(LoggerInterface::class)))->save([]));
+	}
+	/**
+	 * A service that cannot be built is passed over for the next binding.
+	 *
+	 * @return void
+	 */
+	public function testAServiceThatCannotBeBuiltIsPassedOver(): void {
+		$service = new class {
+			public function saveObject(array $object, object $options): array {
+				return $object + ['id' => 'uuid-3'];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match ($id) {
+				StatusReportStore::OBJECT_SERVICE => throw new RuntimeException('OpenRegister is disabled'),
+				StatusReportStore::OBJECT_SERVICE_CONTRACT => $service,
+			}
+		);
+
+		$this->assertSame(['health' => 'late', 'id' => 'uuid-3'], (new StatusReportStore($container, $this->createMock(LoggerInterface::class)))->save(['health' => 'late']));
 	}
 }

@@ -138,7 +138,39 @@ describe('dashboard store — edit-mode draft', () => {
 		expect(store.beginDraft()).toBe(false)
 		api.updateGroupDashboard.mockResolvedValue({})
 		await store.setGridColumns(8)
-		expect(api.updateGroupDashboard).toHaveBeenCalledTimes(1)
+		// #3856: the count, then the converted placements.
+		expect(api.updateGroupDashboard).toHaveBeenCalledTimes(2)
+		expect(api.updateGroupDashboard.mock.calls[0][2]).toEqual({ gridColumns: 8 })
+		expect(api.updateGroupDashboard.mock.calls[1][2].placements.every((p) => p.gridX + p.gridWidth <= 8)).toBe(true)
+	})
+
+	// #3856
+	it('converts the layout to 6 columns and gives the 12-column layout back before Save', async () => {
+		const store = useDashboardStore()
+		store.activeDashboard = { id: 7, uuid: 'd-7', source: 'user', gridColumns: 12 }
+		store.widgetPlacements = [
+			{ id: 1, widgetId: 'tile', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 3 },
+			{ id: 2, widgetId: 'tile', gridX: 4, gridY: 0, gridWidth: 4, gridHeight: 3 },
+			{ id: 3, widgetId: 'tile', gridX: 8, gridY: 0, gridWidth: 4, gridHeight: 3 },
+			{ id: 4, widgetId: 'files', gridX: 0, gridY: 3, gridWidth: 12, gridHeight: 5 },
+		]
+		store.beginDraft()
+
+		await store.setGridColumns(6)
+		expect(store.widgetPlacements.map((p) => [p.gridX, p.gridY, p.gridWidth])).toEqual([[0, 0, 2], [2, 0, 2], [4, 0, 2], [0, 3, 6]])
+		// The column count counts once; the widgets the conversion moved do not count.
+		expect(store.draftChangeCount).toBe(1)
+		await store.updatePlacements(store.widgetPlacements.map((p) => (p.id === 4 ? { ...p, gridY: 6 } : p)))
+		expect(store.draftChangeCount).toBe(2)
+		await store.updatePlacements(store.widgetPlacements.map((p) => (p.id === 4 ? { ...p, gridY: 3 } : p)))
+
+		await store.setGridColumns(8)
+		expect(store.widgetPlacements.every((p) => p.gridX + p.gridWidth <= 8)).toBe(true)
+
+		await store.setGridColumns(12)
+		expect(store.widgetPlacements.map((p) => [p.gridX, p.gridY, p.gridWidth])).toEqual([[0, 0, 4], [4, 0, 4], [8, 0, 4], [0, 3, 12]])
+		expect(store.draftChangeCount).toBe(0)
+		expect(api.updateDashboard).not.toHaveBeenCalled()
 	})
 })
 

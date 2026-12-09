@@ -33,12 +33,16 @@
 				:menuLabel="t('launchpad', 'Tile menu')"
 				:editLabel="t('launchpad', 'Edit tile')"
 				:deleteLabel="t('launchpad', 'Delete tile')"
-				:showWhoSees="false"
+				:showMove="true"
+				:showReadConfirmation="true"
 				:removeLocked="removeLocked"
 				:embedHref="embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
 				@edit="$emit('edit')"
+				@move="$emit('move')"
+				@whoSees="$emit('whoSees')"
+				@readConfirmation="$emit('readConfirmation')"
 				@duplicate="$emit('duplicate')"
 				@embed="$emit('embed', $event)"
 				@remove="$emit('remove')" />
@@ -271,7 +275,7 @@ export default {
 		},
 	},
 
-	emits: ['edit', 'duplicate', 'embed', 'remove'],
+	emits: ['edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'remove'],
 
 	data() {
 		return {
@@ -855,8 +859,8 @@ export default {
 	background: var(--color-error, #d91f11);
 }
 
-/* In edit mode a tile shows a drag grip at its top left, a small white
-   square as LpEdit draws it. */
+/* In edit mode a tile shows a drag grip at its top left, on the same
+   translucent plate as every other widget's grip (#3496). */
 .tile-widget__grip {
 	position: absolute;
 	top: 6px;
@@ -868,7 +872,8 @@ export default {
 	width: 20px;
 	height: 20px;
 	border-radius: 4px;
-	background: var(--color-main-background);
+	background: color-mix(in srgb, var(--color-main-background) 70%, transparent);
+	backdrop-filter: blur(4px);
 	color: var(--color-main-text);
 	pointer-events: none;
 }

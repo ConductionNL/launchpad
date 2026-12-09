@@ -197,6 +197,46 @@ class PublicShareMapperCoverageTest extends TestCase {
 		$this->assertSame('https://cloud.test/s/live', $shares[0]->getUrl());
 	}
 
+	public function testFindStartPageCandidatesSelectsLiveSharesWithoutPassword(): void {
+		$this->recorder->rows = [
+			['id' => '6', 'token' => 'open', 'dashboard_uuid' => 'd-4'],
+			['id' => '7', 'token' => 'other', 'dashboard_uuid' => 'd-5'],
+		];
+
+		$shares = $this->mapper->findStartPageCandidates();
+
+		$this->assertSame(
+			[
+				'qb1 new',
+				'qb1.select("*")',
+				'qb1.from("launchpad_public_shares", null)',
+				'qb1.expr()',
+				'qb1.expr.isNull("revoked_at")',
+				'qb1.andWhere("isNull(\"revoked_at\")")',
+				'qb1.expr()',
+				'qb1.expr.isNull("password_hash")',
+				'qb1.andWhere("isNull(\"password_hash\")")',
+				'qb1.expr()',
+				'qb1.expr()',
+				'qb1.expr.isNull("expires_at")',
+				'qb1.expr()',
+				'qb1.createNamedParameter("<date>", 2, null)',
+				'qb1.expr.gt("expires_at", ":p1", null)',
+				'qb1.expr.orX("isNull(\"expires_at\")", "gt(\"expires_at\", \":p1\", null)")',
+				'qb1.andWhere(orX("isNull(\"expires_at\")", "gt(\"expires_at\", \":p1\", null)"))',
+				'qb1.orderBy("created_at", "ASC")',
+				'qb1.executeQuery(null)',
+			],
+			$this->calls()
+		);
+		$this->assertSame([6, 7], [$shares[0]->getId(), $shares[1]->getId()]);
+		$this->assertSame('https://cloud.test/s/open', $shares[0]->getUrl());
+		$this->assertSame(
+			['launchpad.publicShare.show {"token":"open"}', 'launchpad.publicShare.show {"token":"other"}'],
+			$this->routes
+		);
+	}
+
 	public function testIncrementViewCountCountsOnceAndArmsTheDebounceKey(): void {
 		$key = 'tok_' . md5('10.0.0.1');
 		$this->cache->expects($this->once())->method('hasKey')->with($key)->willReturn(false);

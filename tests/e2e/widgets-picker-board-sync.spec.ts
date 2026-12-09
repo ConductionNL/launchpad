@@ -140,7 +140,7 @@ async function countOf(control: Locator): Promise<number> {
  * @return The cards.
  */
 function cards(picker: Locator): Locator {
-	return picker.locator('.widget-picker__widget:visible, [data-testid^="widget-picker-card"]:visible')
+	return picker.locator('.cn-widget-picker__card:visible')
 }
 
 test.beforeAll(async () => {
@@ -259,7 +259,7 @@ test('Add widget on My workspace opens one dialog with the search, the kinds and
 		await expect(cancel).toBeVisible()
 		await expect(add).toBeVisible()
 		// The card list scrolls; the footer stays under it, at the dialog's bottom.
-		const body = (await picker.locator('.widget-picker__body').first().boundingBox())!
+		const body = (await picker.locator('.cn-widget-picker__body').first().boundingBox())!
 		expect((await add.boundingBox())!.y).toBeGreaterThanOrEqual(body.y + body.height - 1)
 	} finally {
 		await context.close()
@@ -306,8 +306,8 @@ test('choosing Case system in the App or link tile form and Add widget places a 
 		// app-link-tile-widget REQ-APPTILE-001/004: the App tiles gallery became
 		// the App or link tile, whose "Choose the app" list holds the app
 		// catalogue entries the admin approved for the reader's group.
+		// The tile card opens its form in the window as soon as it is chosen.
 		await picker.getByTestId('widget-picker-type-tile').click()
-		await picker.getByTestId('widget-picker-add').click()
 		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 		const chooser = page.getByTestId('tile-app-chooser')
 		const row = chooser.getByRole('checkbox', { name: new RegExp(CASE_SYSTEM) }).first()
@@ -339,7 +339,7 @@ test('for a role that may not add Embedded page its card is grey, says "Not allo
 	const { context, page, picker } = await openPicker(browser)
 	try {
 		const card = picker.getByRole('button', { name: /^Embedded page/ })
-			.or(picker.locator('.widget-picker__widget, [data-testid^="widget-picker-card"]').filter({ hasText: 'Embedded page' }))
+			.or(picker.locator('.cn-widget-picker__card').filter({ hasText: 'Embedded page' }))
 			.first()
 		await expect(card, 'Embedded page is not shown at all').toBeVisible()
 		await expect(card).toContainText('Not allowed for your role')

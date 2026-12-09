@@ -332,4 +332,86 @@ class CatalogueControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->adminController()->update(uuid: 'x')->getStatus());
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->adminController()->destroy(uuid: 'x')->getStatus());
 	}//end testMissingEntriesAre404()
+	/**
+	 * Create and update answer 400 with the service's reason for a bad entry.
+	 *
+	 * @return void
+	 */
+	public function testBadEntriesAre400(): void {
+		$this->service->method('create')->willThrowException(new InvalidArgumentException('Give the entry a name.'));
+		$this->service->method('update')->willThrowException(new InvalidArgumentException('Give the entry an address.'));
+
+		$create = $this->adminController()->create();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $create->getStatus());
+		$this->assertSame(['error' => 'Give the entry a name.'], $create->getData());
+		$update = $this->adminController()->update(uuid: 'x');
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $update->getStatus());
+		$this->assertSame(['error' => 'Give the entry an address.'], $update->getData());
+	}//end testBadEntriesAre400()
+
+	/**
+	 * Update answers the stored entry and destroy confirms the removal of
+	 * the entry named by uuid.
+	 *
+	 * @return void
+	 */
+	public function testUpdateAndDestroySucceed(): void {
+		$app = new CatalogueApp();
+		$this->service->expects($this->once())->method('update')
+			->with('e-1', ['name' => 'Kalender'])
+			->willReturn($app);
+		$this->service->expects($this->once())->method('delete')->with('e-2');
+
+		$update = $this->adminController(params: ['name' => 'Kalender'])->update(uuid: 'e-1');
+		$this->assertSame(Http::STATUS_OK, $update->getStatus());
+		$this->assertSame(['app' => $app], $update->getData());
+		$destroy = $this->adminController()->destroy(uuid: 'e-2');
+		$this->assertSame(Http::STATUS_OK, $destroy->getStatus());
+		$this->assertSame(['deleted' => true], $destroy->getData());
+	}//end testUpdateAndDestroySucceed()
+
+	/**
+	 * Decline maps a decided request to 409 and a missing one to 404.
+	 *
+	 * @return void
+	 */
+	public function testDeclineOutcomes(): void {
+		$this->service->method('decline')->willReturnCallback(
+			static function (string $requestUuid, string $adminId, string $note): AppRequest {
+				return match ($requestUuid) {
+					'gone' => throw new DoesNotExistException('gone'),
+					'decided' => throw new DomainException(CatalogueService::ERROR_NOT_OPEN),
+				};
+			}
+		);
+
+		$controller = $this->adminController();
+		$conflict   = $controller->decline(uuid: 'decided', note: 'n');
+		$this->assertSame(Http::STATUS_CONFLICT, $conflict->getStatus());
+		$this->assertSame(['error' => 'This request was already decided.', 'code' => 'request_not_open'], $conflict->getData());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->decline(uuid: 'gone', note: 'n')->getStatus());
+	}//end testDeclineOutcomes()
+
+	/**
+	 * The manager group is stored as given ('' for none), and an unknown
+	 * group answers 400.
+	 *
+	 * @return void
+	 */
+	public function testSetManagerGroup(): void {
+		$this->service->method('setManagerGroup')->willReturnCallback(
+			static fn (string $groupId): string => match ($groupId) {
+				'appbeheer', '' => $groupId,
+				default => throw new InvalidArgumentException('There is no such group.'),
+			}
+		);
+
+		$controller = $this->adminController();
+		$this->assertSame(['managerGroup' => 'appbeheer'], $controller->setManagerGroup(managerGroup: 'appbeheer')->getData());
+		$this->assertSame(['managerGroup' => ''], $controller->setManagerGroup()->getData());
+		$bad = $controller->setManagerGroup(managerGroup: 'nope');
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $bad->getStatus());
+		$this->assertSame(['error' => 'There is no such group.'], $bad->getData());
+		$this->assertSame(['catalogue.manage', 'catalogue.manage', 'catalogue.manage'], $this->checked);
+	}//end testSetManagerGroup()
 }//end class

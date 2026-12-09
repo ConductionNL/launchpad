@@ -44,7 +44,9 @@
 				:content="panelContent"
 				:placement="panelPlacement"
 				:editMode="editMode"
-				@update:content="onPanelContent" />
+				:addable="addable"
+				@update:content="onPanelContent"
+				@addChild="addToTab" />
 		</div>
 	</div>
 </template>
@@ -82,9 +84,12 @@ export default {
 		placement: OBJECT_PROP,
 
 		editMode: FLAG_PROP,
+
+		/** Whether the page can add a widget into the open tab (REQ-TABS-006). */
+		addable: FLAG_PROP,
 	},
 
-	emits: ['update:content'],
+	emits: ['update:content', 'addChild'],
 
 	data() {
 		instanceCounter += 1
@@ -168,6 +173,19 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Add widget here in the open tab (REQ-TABS-006): the page opens the
+		 * picker for this tab, named by its id.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/tabs-widget/spec.md#requirement-add-a-widget-into-a-tab-req-tabs-006
+		 */
+		addToTab() {
+			if (this.activeTab) {
+				this.$emit('addChild', { tabKey: this.activeTab.id })
+			}
+		},
+
 		t,
 
 		/**

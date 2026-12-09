@@ -116,7 +116,7 @@ describe('NewsWidget items', () => {
 
 		expect(wrapper.find('.news-widget__badge').text()).toBe('3 feeds failed')
 		expect(wrapper.vm.failedTooltip).toBe('')
-		expect(wrapper.find('.news-widget__state--empty').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="news-widget-empty"]').exists()).toBe(true)
 	})
 
 	it('shows the error state when loading fails', async () => {
@@ -221,6 +221,6 @@ describe('NewsWidget — REQ-ASET-023 a refused feed says why', () => {
 
 		expect(wrapper.find('[data-testid="blocked-site-notice"]').text())
 			.toContain('Your organisation allows no websites in widgets')
-		expect(wrapper.find('.news-widget__state--empty').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="news-widget-empty"]').exists()).toBe(false)
 	})
 })

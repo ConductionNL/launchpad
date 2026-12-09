@@ -77,7 +77,7 @@ describe('ChartHost', () => {
 	it('defaults to an area chart without data source, named after the placement id', () => {
 		const chart = mountChart({}, { id: 12 })
 		expect(chart.props()).toEqual({ type: 'area', dataSource: null, widgetId: '12', selectable: false })
-		expect(chart.vm.$attrs).toEqual({})
+		expect(chart.vm.$attrs).toEqual({ emptyLabel: 'No data yet.' })
 	})
 
 	it('reads kind and source from content first, then from content.props', () => {
@@ -100,7 +100,7 @@ describe('ChartHost', () => {
 			unknown: 'dropped',
 			props: { height: 100, colors: ['#111'], other: 'dropped' },
 		})
-		expect(chart.vm.$attrs).toEqual({ height: 300, stacked: true, colors: ['#111'] })
+		expect(chart.vm.$attrs).toEqual({ emptyLabel: 'No data yet.', height: 300, stacked: true, colors: ['#111'] })
 	})
 })
 
@@ -303,6 +303,19 @@ describe('ChartHost publishing a pick (REQ-CWF-001, REQ-CWF-005)', () => {
 
 		expect(bus.clauses.value).toEqual([
 			{ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355', source: 'widgetClick', sourceWidgetId: '4', pinned: false },
+		])
+	})
+
+	it('a chart of fixed categories publishes the picked category (LpManagement case type)', () => {
+		const bus = useFilterBus({ hierarchies: [{ id: 'case-type', levels: [{ dimension: 'caseType', label: 'Case type', parentDimension: null }] }] })
+		const content = { chartKind: 'bar', publishes: [{ dimension: 'caseType' }], props: { horizontal: true, series: [{ name: 'Cases', data: [96, 54] }], categories: ['Environmental permit', 'Woo request'] } }
+		const chart = mountOnBus(content, bus, 9).findComponent(ChartStub)
+		expect(chart.props('selectable')).toBe(true)
+
+		chart.vm.$emit('select', { field: '', value: 'Environmental permit', label: 'Environmental permit', index: 0 })
+
+		expect(bus.clauses.value).toEqual([
+			{ dimension: 'caseType', operator: 'eq', value: 'Environmental permit', source: 'widgetClick', sourceWidgetId: '9', pinned: false },
 		])
 	})
 

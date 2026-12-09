@@ -38,6 +38,6 @@ describe('Views packsCardsUp', () => {
 
 	it('hands the grid float as the opposite of packing', () => {
 		const source = readFileSync(join(__dirname, '../Views.vue'), 'utf8')
-		expect(source).toContain(':float="!packsCardsUp"')
+		expect(source).toContain('float: !this.packsCardsUp')
 	})
 })

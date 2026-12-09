@@ -148,4 +148,19 @@ class LinksWidgetTest extends TestCase {
 		$this->assertSame([], $result->getItems());
 		$this->assertSame('T:Add a links widget to one of your dashboards to see its links here.', $result->getEmptyContentMessage());
 	}//end testEmptyAndMalformedContentGiveTheEmptyState()
+
+	/**
+	 * The widget sits at position 61, and sections that are not a list give no links.
+	 *
+	 * @return void
+	 */
+	public function testOrderAndSectionsThatAreNotAList(): void {
+		$this->assertSame(expected: 61, actual: $this->widget->getOrder());
+
+		$odd = new WidgetPlacement();
+		$odd->setContent(json_encode(['sections' => 'Work']));
+		$this->mapper->method('findOwnedByUserAndWidgetId')->willReturn([$odd]);
+
+		$this->assertSame(expected: [], actual: $this->widget->getItemsV2(userId: 'alice')->getItems());
+	}//end testOrderAndSectionsThatAreNotAList()
 }//end class

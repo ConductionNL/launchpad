@@ -214,4 +214,35 @@ class WidgetProposalServiceTest extends TestCase {
 		$proposal = $this->service->propose(userId: 'pieter', need: str_repeat(string: 'x', times: 900), cards: $many);
 		$this->assertSame(expected: WidgetProposalService::MAX_REASON_LENGTH, actual: mb_strlen(string: $proposal['reason']));
 	}//end testInputAndOutputAreBounded()
+
+	/**
+	 * A successful task whose output is not text is no proposal.
+	 *
+	 * @return void
+	 */
+	public function testANonTextOutputIsNoProposal(): void {
+		$task = new Task(taskTypeId: TextToText::ID, input: ['input' => ''], appId: 'launchpad', userId: 'pieter');
+		$task->setStatus(status: Task::STATUS_SUCCESSFUL);
+		$task->setOutput(output: ['output' => ['key' => 'widget:notes']]);
+		$this->manager->expects($this->once())->method('runTask')->willReturn($task);
+
+		$this->assertNull(actual: $this->service->propose(userId: 'pieter', need: 'notes', cards: self::CARDS));
+	}//end testANonTextOutputIsNoProposal()
+
+	/**
+	 * Cards that are not objects, have no text key, or repeat a key are left out.
+	 *
+	 * @return void
+	 */
+	public function testMalformedAndRepeatedCardsAreLeftOut(): void {
+		$offers = $this->service->cleanCards(cards: [
+			'not a card',
+			['key' => 42, 'name' => 'Number key'],
+			['key' => 'widget:notes', 'name' => 'Notes', 'description' => 'Your notes'],
+			['key' => 'widget:notes', 'name' => 'Notes again', 'description' => 'Duplicate'],
+		]);
+
+		$this->assertSame(expected: ['widget:notes'], actual: array_keys($offers));
+		$this->assertSame(expected: 'Notes', actual: $offers['widget:notes']['name']);
+	}//end testMalformedAndRepeatedCardsAreLeftOut()
 }//end class

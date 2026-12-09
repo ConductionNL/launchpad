@@ -73,14 +73,14 @@ test('the start page and the Add widget dialog log none of launchpad\'s own cons
 		// The Add widget dialog, on a dashboard of the admin's own.
 		await page.goto(`/index.php/apps/launchpad/${dashboard.slug}`)
 		await enterEditMode(page)
-		await page.getByTestId('launchpad-edit-bar-add-widget').click()
-		const kinds = page.locator('[data-testid^="widget-picker-kind-"]')
+		await page.getByTestId('cn-page-edit-bar-add-widget').click()
+		const kinds = page.locator('[data-testid^="cn-widget-picker-kind-"]')
 		await expect(kinds.first()).toBeVisible({ timeout: 15_000 })
 		for (let i = 0; i < await kinds.count(); i++) {
 			await kinds.nth(i).click()
 			await page.waitForTimeout(400)
 		}
-		await page.getByTestId('widget-picker-cancel').click()
+		await page.getByTestId('cn-widget-picker-cancel').click()
 
 		const ours = seen.messages.filter((text) => OURS.some((pattern) => pattern.test(text)))
 		expect(ours, ours.join('\n')).toEqual([])

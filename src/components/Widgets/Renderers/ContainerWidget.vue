@@ -5,10 +5,19 @@
 
 <template>
 	<div class="container-widget" :class="{ 'container-widget--editing': editMode }" :style="wrapperStyle">
-		<div v-if="hasTitle || canForgetUsage" class="container-widget__header">
+		<div v-if="hasTitle || canForgetUsage || (canAddHere && children.length > 0)" class="container-widget__header">
 			<h4 v-if="hasTitle" class="container-widget__title">
 				{{ titleText }}
 			</h4>
+			<!-- REQ-CONT-010: in edit mode a filled container offers Add widget here in its header. -->
+			<NcButton
+				v-if="canAddHere && children.length > 0"
+				class="container-widget__add-here"
+				variant="tertiary"
+				data-testid="container-add-here"
+				@click="addHere">
+				{{ t('launchpad', 'Add widget here') }}
+			</NcButton>
 			<NcButton
 				v-if="canForgetUsage"
 				class="container-widget__forget"
@@ -27,6 +36,19 @@
 		<p v-if="editMode && appList" class="container-widget__app-list-note" data-testid="container-app-list-note">
 			{{ t('launchpad', 'Apps from the app menu appear here for each viewer.') }}
 		</p>
+
+		<!-- REQ-CONT-010: an empty container in edit mode says so and offers Add widget here. -->
+		<div v-if="canAddHere && children.length === 0" class="container-widget__empty" data-testid="container-empty">
+			<p class="container-widget__empty-text">
+				{{ t('launchpad', 'Nothing in this container yet.') }}
+			</p>
+			<NcButton
+				variant="secondary"
+				data-testid="container-add-here-empty"
+				@click="addHere">
+				{{ t('launchpad', 'Add widget here') }}
+			</NcButton>
+		</div>
 
 		<template v-if="flowMode">
 			<input
@@ -162,9 +184,16 @@ export default {
 		placement: OBJECT_PROP,
 
 		editMode: FLAG_PROP,
+
+		/**
+		 * Whether the page can add a widget into this container (REQ-CONT-010):
+		 * set by the page for a container on the dashboard; a container nested
+		 * in another has no page handler, so it offers nothing.
+		 */
+		addable: FLAG_PROP,
 	},
 
-	emits: ['update:content'],
+	emits: ['update:content', 'addChild'],
 
 	data() {
 		descriptionCounter += 1
@@ -250,6 +279,17 @@ export default {
 			const owner = this.placement?.id ?? this.placement?.uuid ?? this.descriptionId
 			const apps = listedApps(this.appMenu ?? [], this.appList, { use: this.tileUse, owner, query: this.query })
 			return appTilePlacements(apps, owner)
+		},
+
+		/**
+		 * Whether this container offers Add widget here: in edit mode, and
+		 * not for an app list, whose tiles are drawn per viewer (REQ-CONT-009).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		canAddHere() {
+			return this.editMode && this.addable && this.appList === null
 		},
 
 		/** @spec openspec/changes/launcher-tile-sorting/specs/container-widget/spec.md */
@@ -395,6 +435,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Add widget here: the page opens the Add widget picker for this
+		 * container (REQ-CONT-010); the container itself adds nothing.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		addHere() {
+			this.$emit('addChild')
+		},
+
 		t,
 
 		/**
@@ -596,7 +647,7 @@ export default {
 			if (!GridStackCtor || typeof GridStackCtor.init !== 'function') {
 				return
 			}
-			const opts = getNestedGridOptions()
+			const opts = getNestedGridOptions(this.$refs.innerGrid)
 			this.gridInstance = GridStackCtor.init(opts, this.$refs.innerGrid)
 
 			// Wire the persistence callback (REQ-CONT-005). Movements and
@@ -693,6 +744,28 @@ export default {
 </script>
 
 <style scoped>
+.container-widget__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 96px;
+	padding: 12px;
+	border: 1px dashed var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	color: var(--color-text-maxcontrast);
+	text-align: center;
+}
+
+.container-widget__empty-text {
+	margin: 0;
+}
+
+.container-widget__add-here {
+	margin-inline-start: auto;
+}
+
 /* Decision 27 Nov (LpToday 'Mijn apps', option b): the tiles fill the
    well's width in auto-fill columns of square cells, as the board draws six
    ~140 px squares 16 px apart across a half-width well. */

@@ -169,7 +169,7 @@ export default {
 	 * Load the group list and their dashboard counts on mount, so the tab's
 	 * badges are populated on first paint.
 	 *
-	 * @spec openspec/specs/dashboards/spec.md#req-dash-015-admin-group-management-ui
+	 * @spec openspec/specs/dashboards/spec.md#req-dash-046-admin-group-management-ui
 	 * @return {Promise<void>}
 	 */
 	async created() {
@@ -223,7 +223,7 @@ export default {
 }
 
 .group-dashboards-tab__row-name {
-	font-weight: 500;
+	font-weight: 600;
 }
 
 .group-dashboards-tab__row-actions {

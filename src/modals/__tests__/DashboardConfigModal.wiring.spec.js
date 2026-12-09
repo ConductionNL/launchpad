@@ -49,6 +49,7 @@ vi.mock('@nextcloud/vue', async () => {
 		NcModal: named('NcModal', 'div'),
 		NcButton: named('NcButton', 'button'),
 		NcTextField: named('NcTextField', 'div'),
+		NcTextArea: named('NcTextArea', 'div'),
 		NcSelect: named('NcSelect', 'div'),
 		NcCheckboxRadioSwitch: named('NcCheckboxRadioSwitch', 'label'),
 	}
@@ -162,7 +163,10 @@ describe('DashboardConfigModal wiring: details fields', () => {
 	it('writes the description, the parent and the icon into the form', async () => {
 		const wrapper = await mountModal()
 
-		await wrapper.find('[data-testid="dashboard-description-input"]').setValue('For the sales team')
+		// #3493: Description is the shared NcTextArea, labelled like Title.
+		const description = wrapper.findComponent({ name: 'NcTextArea' })
+		expect(description.vm.$attrs.label).toBe('Description')
+		description.vm.$emit('update:modelValue', 'For the sales team')
 		const parent = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.attributes('data-testid') === 'dashboard-parent-select')
 		parent.vm.$emit('update:modelValue', { uuid: 'uuid-1', name: 'Root' })
 		wrapper.findComponent({ name: 'CnIconBrowser' }).vm.$emit('input', '/apps/launchpad/resource/7')

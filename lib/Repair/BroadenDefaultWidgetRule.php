@@ -63,7 +63,7 @@ class BroadenDefaultWidgetRule implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Let every user add LaunchPad widgets under the shipped default widget rule';
+		return 'Let every user add Launchpad widgets under the shipped default widget rule';
 	}//end getName()
 
 	/**

@@ -64,11 +64,11 @@ test.afterAll(async () => {
 async function openTileForm(page: Page): Promise<void> {
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	const card = page.getByTestId('widget-picker-type-tile')
 	await expect(card).toContainText('App or link tile')
 	await card.click()
-	await page.getByTestId('widget-picker-add').click()
+	await page.getByTestId('cn-widget-picker-add').click()
 	await expect(page.getByTestId('tile-mode')).toBeVisible()
 }
 
@@ -92,7 +92,7 @@ test('Files in the picker: an app tile for Files is placed and marked On this da
 		&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
 		&& res.request().postDataJSON()?.draft === true,
 	)
-	await page.getByTestId('launchpad-edit-bar-save').click()
+	await page.getByTestId('cn-page-edit-bar-save').click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBeLessThan(300)
 

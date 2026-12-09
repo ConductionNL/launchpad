@@ -7,6 +7,7 @@
 	<CnDialog
 		:name="t('launchpad', 'Restore this version?')"
 		:kicker="t('launchpad', 'Dashboard settings · Versions')"
+		width="confirm"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
 		<template #default>

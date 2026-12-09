@@ -67,7 +67,7 @@ import {
 } from './support/linksWidget.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
-const EMPTY_STATE = 'No links yet — click the gear icon to add some.'
+const EMPTY_STATE = 'No links yet'
 const TINY_PNG = path.join(__dirname, 'fixtures', 'tiny.png')
 
 const LABEL = 'widget'
@@ -135,7 +135,7 @@ test('the widget picker offers Links with a title and an icon, and it can be pla
 	// Listed, with its title.
 	const card = picker.locator('[data-testid="widget-picker-type-links"]')
 	await expect(card).toHaveCount(1)
-	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Links')
+	await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Links')
 
 	// The scenario also requires an icon for the entry. The widget picker is
 	// the place the entry is listed, so the icon has to be shown there.
@@ -658,8 +658,8 @@ test('a widget whose only section is empty hides it and shows the empty-state me
 	await expect(widget.locator('.cn-links-widget__empty')).toHaveText(EMPTY_STATE)
 })
 
-// @e2e links-widget::gear-icon-navigates-to-edit
-test('from the empty state, the widget gear opens the widget edit modal', async ({
+// @e2e links-widget::add-links-opens-the-widget-settings-in-edit-mode
+test('from the empty state, the widget menu opens the widget edit modal', async ({
 	page,
 }) => {
 	const id = await seedLinksPlacement(api, dashboard!.id, { sections: [] })

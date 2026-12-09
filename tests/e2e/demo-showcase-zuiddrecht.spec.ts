@@ -176,7 +176,7 @@ test.describe('demo showcases — Zuiddrecht intranet and management information
 			for (const label of ['Ontvangen', 'In behandeling', 'Wacht op aanvrager', 'Afgerond']) {
 				await expect(page.getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
 			}
-			await expect(page.getByTestId('launchpad-edit-bar')).toHaveCount(0)
+			await expect(page.getByTestId('cn-page-edit-bar')).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

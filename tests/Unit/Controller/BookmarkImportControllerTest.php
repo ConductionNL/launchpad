@@ -52,6 +52,7 @@ use OCA\LaunchPad\Controller\UserResponses;
  * @uses   \OCA\LaunchPad\Controller\ActorResponses
  * @uses   \OCA\LaunchPad\Controller\UserResponses
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class BookmarkImportControllerTest extends TestCase {
 	/** @var IRequest&MockObject */
@@ -267,4 +268,19 @@ class BookmarkImportControllerTest extends TestCase {
 		$response = $this->controller(body: self::body() + ['draft' => true])->import(dashboardId: 3);
 		self::assertSame(expected: 409, actual: $response->getStatus());
 	}//end testADraftImportOverTheQuotaIs409()
+
+	/**
+	 * An unexpected failure while importing answers the generic error.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedImportFailureIsTheGenericError(): void {
+		$this->permissions->method('canAddWidget')->willReturn(true);
+		$this->widgetService->method('importBookmarks')->willThrowException(new \RuntimeException('db down'));
+
+		$response = $this->controller(self::body())->import(dashboardId: 3);
+
+		self::assertSame(400, $response->getStatus());
+		self::assertSame(['error' => 'Operation failed'], $response->getData());
+	}//end testAnUnexpectedImportFailureIsTheGenericError()
 }//end class

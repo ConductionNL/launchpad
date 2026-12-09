@@ -52,19 +52,43 @@ describe('WidgetContextMenu', () => {
 		expect(wrapper.element.style.left).toBe('200px')
 	})
 
-	it('REQ-WDG-015: renders six items — Edit, Move, Who sees this widget?, Read confirmation…, Remove, Cancel', () => {
+	it('REQ-WDG-015 / #3858: renders the ⋮ Widget menu\'s actions under its names, then Cancel', () => {
 		const wrapper = mountMenu()
-		const buttons = wrapper.findAll('.widget-context-menu__item')
-		expect(buttons.length).toBe(6)
-		const labels = buttons.map((b) => b.text().trim())
+		const labels = wrapper.findAll('.widget-context-menu__item').map((b) => b.text().trim())
 		expect(labels).toEqual([
-			'Edit',
+			'Edit widget',
 			'Move',
 			'Who sees this widget?',
 			'Read confirmation…',
-			'Remove',
+			'Duplicate',
+			'Delete widget',
 			'Cancel',
 		])
+	})
+
+	it('#3858: offers Create embed token when the person may create one, disabled for an unsaved widget', async () => {
+		const wrapper = mountMenu({ showEmbed: true })
+		const embed = wrapper.find('[data-testid="ctx-embed"]')
+		expect(embed.text()).toBe('Create embed token')
+		await embed.trigger('click')
+		expect(wrapper.emitted('embed')).toHaveLength(1)
+		expect(wrapper.emitted('close')).toHaveLength(1)
+
+		const draft = mountMenu({ showEmbed: true, embedDisabled: true })
+		expect(draft.find('[data-testid="ctx-embed"]').attributes('disabled')).toBeDefined()
+	})
+
+	it('#3858: Duplicate emits duplicate then close', async () => {
+		const wrapper = mountMenu()
+		await wrapper.find('[data-testid="ctx-duplicate"]').trigger('click')
+		expect(wrapper.emitted('duplicate')).toHaveLength(1)
+		expect(wrapper.emitted('close')).toHaveLength(1)
+	})
+
+	it('#3858: takes the ⋮ menu\'s own labels and leaves out what the title widget does not offer', () => {
+		const wrapper = mountMenu({ editLabel: 'Configure', hideWhoSees: true, hideReadConfirmation: true, hideDuplicate: true, removeLocked: true })
+		const labels = wrapper.findAll('.widget-context-menu__item').map((b) => b.text().trim())
+		expect(labels).toEqual(['Configure', 'Move', 'Cancel'])
 	})
 
 	it('REQ-PERM-002: offers no Remove when the widget may not be removed', () => {
@@ -155,5 +179,47 @@ describe('WidgetContextMenu', () => {
 		expect(bubbled).toBe(false)
 		document.removeEventListener('click', handler)
 		wrapper.unmount()
+	})
+})
+
+describe('WidgetContextMenu keyboard (#323)', () => {
+	const focused = () => document.activeElement?.getAttribute('data-testid')
+
+	it('focuses the first item, moves with the arrows and wraps, Home and End jump', async () => {
+		const wrapper = mount(WidgetContextMenu, { props: { top: 10, left: 10 }, attachTo: document.body })
+		await wrapper.vm.$nextTick()
+		expect(focused()).toBe('ctx-edit')
+		const menu = wrapper.find('[data-testid="widget-context-menu"]')
+		await menu.trigger('keydown', { key: 'ArrowDown' })
+		expect(focused()).toBe('ctx-move')
+		await menu.trigger('keydown', { key: 'ArrowUp' })
+		await menu.trigger('keydown', { key: 'ArrowUp' })
+		expect(focused()).toBe('ctx-cancel')
+		await menu.trigger('keydown', { key: 'ArrowDown' })
+		expect(focused()).toBe('ctx-edit')
+		await menu.trigger('keydown', { key: 'End' })
+		expect(focused()).toBe('ctx-cancel')
+		await menu.trigger('keydown', { key: 'Home' })
+		expect(focused()).toBe('ctx-edit')
+		wrapper.unmount()
+	})
+
+	it('closes on Escape and gives the focus back; closes on Tab', async () => {
+		const widget = document.createElement('button')
+		widget.setAttribute('data-testid', 'the-widget')
+		document.body.appendChild(widget)
+		widget.focus()
+		const wrapper = mount(WidgetContextMenu, { props: { top: 10, left: 10 }, attachTo: document.body })
+		await wrapper.vm.$nextTick()
+		const menu = wrapper.find('[data-testid="widget-context-menu"]')
+		await menu.trigger('keydown', { key: 'Escape' })
+		expect(wrapper.emitted('close')).toHaveLength(1)
+		expect(focused()).toBe('the-widget')
+		await menu.trigger('keydown', { key: 'Tab' })
+		expect(wrapper.emitted('close')).toHaveLength(2)
+		await menu.trigger('keydown', { key: 'a' })
+		expect(wrapper.emitted('close')).toHaveLength(2)
+		wrapper.unmount()
+		widget.remove()
 	})
 })

@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\ReaderTexts
  * @covers \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Db\Dashboard
  */
 class ReaderTextsTest extends TestCase {
 
@@ -129,4 +130,24 @@ class ReaderTextsTest extends TestCase {
 		$this->assertSame(expected: ['nl'], actual: $out['languages']['availableLanguages']);
 		$this->assertTrue(condition: $out['languages']['isFallback']);
 	}//end testAReaderReadsThePublishedLanguages()
+	/**
+	 * A dashboard that cannot be read falls back to the dashboard's own languages.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDashboardFallsBackToItsOwnLanguages(): void {
+		$languages = $this->createMock(originalClassName: DashboardLanguages::class);
+		$languages->method('primaryFor')->willReturn('nl');
+		$languages->method('availableFor')->willReturn(['nl', 'en']);
+		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader->expects($this->never())->method('languagesForViewer');
+		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$texts = new ReaderTexts(languages: $languages, reader: $reader, dashboards: $dashboards);
+
+		$out = $texts->resolvePayload(payload: self::payload(), dashboardId: 1, requested: '', acceptLanguage: 'en-GB,en;q=0.9');
+
+		$this->assertSame(expected: 'Heading', actual: $out['placements'][0]['customTitle']);
+		$this->assertSame(expected: ['nl', 'en'], actual: $out['languages']['availableLanguages']);
+	}//end testAnUnreadableDashboardFallsBackToItsOwnLanguages()
 }//end class

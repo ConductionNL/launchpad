@@ -349,30 +349,6 @@
 		"validator": false,
 		"default": null
 	},
-	"../../components/WidgetMiniature.vue | type": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../components/WidgetMiniature.vue | entry": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
-	},
-	"../../components/WidgetMiniature.vue | content": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
-	},
-	"../../components/WidgetMiniature.vue | ncWidget": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
-	},
 	"../../components/WidgetRenderer.vue | widget": {
 		"type": "Object",
 		"required": false,
@@ -599,8 +575,8 @@
 		"validator": false,
 		"default": {
 			"category": "",
-			"display": "full",
-			"limit": 10
+			"limit": 10,
+			"display": "full"
 		},
 		"fresh": true
 	},
@@ -723,6 +699,17 @@
 		"validator": false,
 		"default": {},
 		"fresh": true
+	},
+	"../../components/Widgets/Renderers/ChartSourceChoice.vue | modelValue": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": "register"
+	},
+	"../../components/Widgets/Renderers/ChartSourceChoice.vue | name": {
+		"type": "String",
+		"required": true,
+		"validator": false
 	},
 	"../../components/Widgets/Renderers/ChartSourceForm.vue | editingWidget": {
 		"type": "Object",
@@ -886,6 +873,12 @@
 		"fresh": true
 	},
 	"../../components/Widgets/Renderers/ContainerWidget.vue | editMode": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/Renderers/ContainerWidget.vue | addable": {
 		"type": "Boolean",
 		"required": false,
 		"validator": false,
@@ -1258,6 +1251,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/Renderers/TabsWidget.vue | addable": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Widgets/Renderers/TabsWidgetForm.vue | editingWidget": {
 		"type": "Object",
 		"required": false,
@@ -1514,6 +1513,48 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/WidgetContextMenu.vue | hideDuplicate": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | hideWhoSees": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | hideReadConfirmation": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | editLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | deleteLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | showEmbed": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | embedDisabled": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Widgets/WidgetEditMenu.vue | menuLabel": {
 		"type": "String",
 		"required": false,
@@ -1555,6 +1596,18 @@
 		"required": false,
 		"validator": false,
 		"default": ""
+	},
+	"../../components/Widgets/WidgetEditMenu.vue | showMove": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetEditMenu.vue | showReadConfirmation": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/Widgets/WidgetEditMenu.vue | showWhoSees": {
 		"type": "Boolean",
@@ -1651,36 +1704,6 @@
 		"required": false,
 		"validator": false,
 		"default": ""
-	},
-	"../../components/Workspace/DashboardEditBar.vue | dashboardName": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../components/Workspace/DashboardEditBar.vue | columns": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 12
-	},
-	"../../components/Workspace/DashboardEditBar.vue | canConfigure": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../components/Workspace/DashboardEditBar.vue | changeCount": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 0
-	},
-	"../../components/Workspace/DashboardEditBar.vue | saving": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
 	},
 	"../../components/Workspace/DashboardLanguageHeading.vue | dashboard": {
 		"type": "Object",
@@ -1877,58 +1900,6 @@
 		"required": false,
 		"validator": false,
 		"default": false
-	},
-	"../../components/Workspace/DropOutline.vue | active": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../components/Workspace/DropOutline.vue | title": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../components/Workspace/DropOutline.vue | size": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": {
-			"w": 4,
-			"h": 3
-		},
-		"fresh": true
-	},
-	"../../components/Workspace/DropOutline.vue | columns": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 12
-	},
-	"../../components/Workspace/DropOutline.vue | placements": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../components/Workspace/DropOutline.vue | gridElement": {
-		"type": "Function",
-		"required": false,
-		"validator": false
-	},
-	"../../components/Workspace/DropOutline.vue | keyboard": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../components/Workspace/DropOutline.vue | start": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
 	},
 	"../../components/Workspace/EditLockBanner.vue | status": {
 		"type": "String",
@@ -2570,31 +2541,6 @@
 		"validator": false,
 		"default": null
 	},
-	"../../dialogs/RemoveWidgetDialog.vue | kind": {
-		"type": "String",
-		"required": false,
-		"validator": true,
-		"default": "widget"
-	},
-	"../../dialogs/RemoveWidgetDialog.vue | name": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../dialogs/RemoveWidgetDialog.vue | dashboardName": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../dialogs/RemoveWidgetDialog.vue | tiles": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
 	"../../dialogs/RestoreVersionDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,
@@ -2679,6 +2625,97 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../modals/AddWidgetPicker.vue | open": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../modals/AddWidgetPicker.vue | widgets": {
+		"type": "Array",
+		"required": true,
+		"validator": false
+	},
+	"../../modals/AddWidgetPicker.vue | placedWidgetIds": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | discoveredApps": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | placedAppIds": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | customTypes": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | catalogueApps": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | foundServices": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | officeTiles": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | placements": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | dashboardName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../modals/AddWidgetPicker.vue | allowedWidgets": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../modals/AddWidgetPicker.vue | requestAppFn": {
+		"type": "Function",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../modals/AddWidgetPicker.vue | columns": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 12
 	},
 	"../../modals/AnnouncementModal.vue | announcement": {
 		"type": "Object",
@@ -3072,103 +3109,6 @@
 		"required": false,
 		"validator": false,
 		"default": 12
-	},
-	"../../modals/WidgetPickerModal.vue | open": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../modals/WidgetPickerModal.vue | widgets": {
-		"type": "Array",
-		"required": true,
-		"validator": false
-	},
-	"../../modals/WidgetPickerModal.vue | placedWidgetIds": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | discoveredApps": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | placedAppIds": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | customTypes": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | catalogueApps": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | foundServices": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | officeTiles": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | placements": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../modals/WidgetPickerModal.vue | dashboardName": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../modals/WidgetPickerModal.vue | allowedWidgets": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": null
-	},
-	"../../modals/WidgetPickerModal.vue | requestAppFn": {
-		"type": "Function",
-		"required": false,
-		"validator": false,
-		"default": null
-	},
-	"../../modals/WidgetPickerModal.vue | columns": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 12
-	},
-	"../../modals/WidgetPickerModal.vue | tray": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
 	},
 	"../../views/DashboardPublicShareView.vue | token": {
 		"type": "String",

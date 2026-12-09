@@ -9,6 +9,7 @@
 		:kicker="dashboardName"
 		:open="open"
 		size="small"
+		width="confirm"
 		data-testid="edit-draft-leave-dialog"
 		@update:open="onOpen">
 		<p>

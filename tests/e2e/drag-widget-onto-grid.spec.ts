@@ -76,11 +76,22 @@ async function storedCount(): Promise<number> {
 async function openPicker(page: Page): Promise<Locator> {
 	await page.goto(`${APP}/${dashboard!.slug}`)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	const card = page.getByTestId(CARD)
 	await expect(card).toBeVisible({ timeout: 15_000 })
 	await card.scrollIntoViewIfNeeded()
 	return card
+}
+
+/**
+ * The Add widget window collapsed into its tray while a card is dragged, found
+ * by its role and name (what a screen reader announces).
+ *
+ * @param page The page.
+ * @return The tray.
+ */
+function tray(page: Page): Locator {
+	return page.getByRole('region', { name: /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/ })
 }
 
 /**
@@ -109,16 +120,16 @@ test('dragging a card onto the grid shows the tray and the outline, and drops it
 	// Column 7, row 3: the middle of the seventh column, the middle of the third row.
 	await page.mouse.move(grid.x + grid.width * 6.5 / 12, grid.y + 60 * 2 + 30, { steps: 15 })
 
-	await expect(page.getByTestId('widget-picker-tray')).toBeVisible()
-	await expect(page.getByTestId('widget-picker-tray')).toHaveAttribute('aria-label', /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/)
-	await expect(page.getByTestId('widget-picker-tray-slot')).toContainText(/is on the dashboard|ligt op het dashboard/)
-	await expect(page.getByTestId('widget-picker-tray-slot')).toHaveCount(1)
-	const outline = page.getByTestId('drop-outline')
+	await expect(tray(page)).toBeVisible()
+	// The tray names the dragged card among the others.
+	await expect(tray(page).locator('.cn-widget-picker-tray__card--dragged')).toHaveCount(1)
+	await expect(tray(page).locator('.cn-widget-picker-tray__card--dragged')).toContainText(/activit/i)
+	const outline = page.getByTestId('cn-widget-drop-outline')
 	await expect(outline).toBeVisible()
-	await expect(page.getByTestId('drop-outline-line')).toContainText(/^(Column 7, row 3|Kolom 7, rij 3) · /)
+	await expect(page.getByTestId('cn-widget-drop-outline-line')).toContainText(/^(Column 7, row 3|Kolom 7, rij 3) · /)
 
 	await page.mouse.up()
-	await expect(page.getByTestId('widget-picker-tray')).toHaveCount(0)
+	await expect(tray(page)).toHaveCount(0)
 	await expect(page.getByRole('dialog', { name: /add widget|widget toevoegen/i })).toBeVisible()
 	await expect.poll(() => draftCells(page)).toEqual([[6, 2, expect.any(Number), expect.any(Number)]])
 	expect(await storedCount(), 'nothing is stored before Save').toBe(before)
@@ -129,11 +140,11 @@ test('Escape in Choose column and row adds nothing and the window is back', asyn
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	await page.getByTestId('widget-picker-add-at-choose').click()
-	await expect(page.getByTestId('drop-outline')).toBeVisible()
+	await page.getByTestId('cn-widget-picker-add-at-choose').click()
+	await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
 	await page.keyboard.press('Escape')
-	await expect(page.getByTestId('drop-outline')).toHaveCount(0)
-	await expect(page.getByTestId('widget-picker-tray')).toHaveCount(0)
+	await expect(page.getByTestId('cn-widget-drop-outline')).toHaveCount(0)
+	await expect(tray(page)).toHaveCount(0)
 	expect(await draftCells(page)).toEqual([])
 })
 
@@ -142,8 +153,8 @@ test('Enter on a card opens Add at… with the first free spot in its label, and
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	const menu = page.getByTestId('widget-picker-add-at')
-	await expect(menu).toHaveAttribute('role', 'menu')
+	const menu = page.getByTestId('cn-widget-picker-add-at')
+	await expect(menu.getByRole('menu')).toBeVisible()
 	const first = menu.getByRole('menuitem').first()
 	await expect(first).toBeFocused()
 	const label = (await first.textContent()) ?? ''
@@ -160,10 +171,10 @@ test('Choose column and row moves the outline with the arrows and Enter places i
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	const free = (await page.getByTestId('widget-picker-add-at-free').textContent()) ?? ''
+	const free = (await page.getByTestId('cn-widget-picker-add-at-free').textContent()) ?? ''
 	const [, column, row] = free.match(/(\d+)\D+(\d+)/)!.map(Number)
-	await page.getByTestId('widget-picker-add-at-choose').click()
-	await expect(page.getByTestId('drop-outline')).toBeVisible()
+	await page.getByTestId('cn-widget-picker-add-at-choose').click()
+	await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
 	await expect(page.getByText(/Arrow keys choose, Enter places, Esc goes back to the card\.|Pijltjes kiezen, Enter plaatst, Esc terug naar de kaart\./)).toBeVisible()
 	await page.keyboard.press('ArrowRight')
 	await page.keyboard.press('ArrowRight')

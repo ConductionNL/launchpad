@@ -9,7 +9,7 @@
 			{{
 				t(
 					'launchpad',
-					'No detail fields are defined yet. An administrator adds them in the LaunchPad settings.',
+					'No detail fields are defined yet. An administrator adds them in the Launchpad settings.',
 				)
 			}}
 		</p>
@@ -318,6 +318,13 @@ export default {
 <style scoped>
 .details-tab__field {
 	margin-bottom: 12px;
+}
+
+/* #3492: the empty line reads as a hint like the others on Details, with room around it. */
+.details-tab__empty {
+	margin: 4px 0 12px;
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
 }
 
 .details-tab__native {

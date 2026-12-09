@@ -112,7 +112,8 @@ class DashboardPayloadsTest extends TestCase {
 		$l10n = $this->createMock(originalClassName: \OCP\IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => [
 			'Today'                  => 'Vandaag',
-			self::START_DESCRIPTION  => 'Het dashboard waarmee iedereen begint.',
+			self::START_DESCRIPTION  => 'Het dashboard waarmee iedereen begint. Pas het aan om te veranderen wat de hele organisatie ziet.',
+			'The dashboard everyone starts on.' => 'Het dashboard waarmee iedereen begint.',
 		][$text] ?? $text);
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('findLanguage')->willReturn('nl');
@@ -286,6 +287,33 @@ class DashboardPayloadsTest extends TestCase {
 			actual: $texts
 		);
 	}//end testAReaderOfTheStartPageGetsItsTextsInTheirLanguage()
+
+	/**
+	 * Who sets up the start page opens it editable; a reader keeps view
+	 * only (#3445). Any other view-only dashboard is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testTheStartPageOpensEditableForItsEditors(): void {
+		$this->dashboardService->method('mayEditStartPage')->willReturnCallback(static fn (string $userId): bool => $userId === 'admin');
+		$payloads = new DashboardPayloads(services: new DashboardApiServices(dashboardService: $this->dashboardService));
+
+		$levels = [];
+		foreach (['admin', 'alice'] as $userId) {
+			foreach ([$this->startPage(uuid: 's', name: 'Today'), $this->dashboard(uuid: 'o', userId: 'bob')] as $dashboard) {
+				$levels[] = $payloads->active(userId: $userId, opening: [
+					'dashboard' => $dashboard,
+					'placements' => [],
+					'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+				])['permissionLevel'];
+			}
+		}
+
+		self::assertSame(
+			expected: [Dashboard::PERMISSION_FULL, Dashboard::PERMISSION_VIEW_ONLY, Dashboard::PERMISSION_VIEW_ONLY, Dashboard::PERMISSION_VIEW_ONLY],
+			actual: $levels
+		);
+	}//end testTheStartPageOpensEditableForItsEditors()
 
 	/**
 	 * With the quota service the list sits in `{items, quota}`.
@@ -614,4 +642,66 @@ class DashboardPayloadsTest extends TestCase {
 
 		self::assertSame(expected: [$published], actual: $asReader['placements']);
 	}//end testForCallerLaysTheReadersLayerOverThePublishedVersion()
+
+	/**
+	 * A reader gets the published version's languages, not the working copy's.
+	 *
+	 * @return void
+	 */
+	public function testAReaderGetsThePublishedLanguages(): void {
+		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader->method('forViewer')->willReturn([]);
+		$reader->method('dashboardFieldsForViewer')->willReturn([]);
+		$reader->expects($this->once())->method('languagesForViewer')->willReturn(['primary' => 'nl', 'available' => ['nl', 'en']]);
+		$this->dashboardService->method('withReaderLayer')->willReturnArgument(0);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, publication: $this->readerOnly(), reader: $reader),
+			actor: new RequestActor(userSession: $this->userSession, actionAuth: $this->actionAuth)
+		);
+
+		$envelope = $payloads->active(userId: 'alice', opening: [
+			'dashboard' => $this->dashboard(uuid: 'g', userId: 'bob'),
+			'placements' => [],
+			'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+		]);
+
+		self::assertSame(expected: ['primaryLanguage' => 'nl', 'availableLanguages' => ['nl', 'en']], actual: $envelope['languages']);
+		self::assertTrue(condition: $envelope['hasVariants']);
+	}//end testAReaderGetsThePublishedLanguages()
+
+	/**
+	 * The rendered placements pass the role filter, then the visibility rules,
+	 * which are told whether the caller may edit.
+	 *
+	 * @return void
+	 */
+	public function testRenderedPlacementsApplyTheRoleFilterThenTheVisibilityRules(): void {
+		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement->method('jsonSerialize')->willReturn(['id' => 1, 'widgetId' => 'a']);
+		$roles = $this->createMock(originalClassName: \OCA\LaunchPad\Service\RoleFeaturePermissionService::class);
+		$roles->expects($this->exactly(2))
+			->method('hideUnpermittedPlacements')
+			->with([['id' => 1, 'widgetId' => 'a']], 'alice')
+			->willReturn([['id' => 1, 'widgetId' => 'a', 'isVisible' => 0]]);
+		$visibility = $this->createMock(originalClassName: \OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface::class);
+		$visibility->expects($this->exactly(2))
+			->method('visiblePlacements')
+			->willReturnCallback(static fn (array $placements, string $userId, bool $canEdit): array => [['canEdit' => $canEdit, 'from' => $placements]]);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(
+				dashboardService: $this->dashboardService,
+				widgets: new \OCA\LaunchPad\Controller\DashboardApiWidgets(visibility: $visibility, roleWidgets: $roles)
+			)
+		);
+
+		$filtered = [['id' => 1, 'widgetId' => 'a', 'isVisible' => 0]];
+		self::assertSame(
+			expected: [['canEdit' => false, 'from' => $filtered]],
+			actual: $payloads->renderedPlacements(placements: [$placement], permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice')
+		);
+		self::assertSame(
+			expected: [['canEdit' => true, 'from' => $filtered]],
+			actual: $payloads->renderedPlacements(placements: [$placement], permissionLevel: 'full', userId: 'alice')
+		);
+	}//end testRenderedPlacementsApplyTheRoleFilterThenTheVisibilityRules()
 }//end class

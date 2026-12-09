@@ -12,7 +12,9 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
+const hideToast = vi.fn()
+const showLoading = vi.fn(() => ({ hideToast }))
+vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showInfo: vi.fn(), showLoading, showSuccess: vi.fn() }))
 
 let Views
 
@@ -28,8 +30,12 @@ describe('Views New dashboard', () => {
 		expect(canCreate({ allowUserDashboards: true, dashboardQuotaReached: false })).toBe(true)
 	})
 
-	it('is not offered with personal dashboards off, also not to an administrator', () => {
-		expect(canCreate({ allowUserDashboards: false, isAdmin: true, dashboardQuotaReached: false })).toBe(false)
+	it('is not offered with personal dashboards off', () => {
+		expect(canCreate({ allowUserDashboards: false, isAdmin: false, dashboardQuotaReached: false })).toBe(false)
+	})
+
+	it('is offered to an administrator with personal dashboards off, as the server allows (REQ-ASET-003, #3481)', () => {
+		expect(canCreate({ allowUserDashboards: false, isAdmin: true, dashboardQuotaReached: false })).toBe(true)
 	})
 
 	it('is not offered once the quota is reached', () => {
@@ -42,5 +48,30 @@ describe('Views New dashboard', () => {
 		expect(createDashboard).toHaveBeenCalledWith('My workspace')
 		const refused = vi.fn().mockRejectedValue(new Error('403'))
 		await expect(Views.methods.createWorkspaceDashboard.call({ createDashboard: refused })).resolves.toBeUndefined()
+	})
+
+	it('says the dashboard is being made until it opens, and ignores a second click meanwhile (#3482)', async () => {
+		showLoading.mockClear()
+		hideToast.mockClear()
+		let finish
+		const createDashboard = vi.fn(() => new Promise((resolve) => { finish = resolve }))
+		const vm = { createDashboard, creatingDashboard: false }
+		const first = Views.methods.createWorkspaceDashboard.call(vm)
+		expect(vm.creatingDashboard).toBe(true)
+		expect(showLoading).toHaveBeenCalledWith('Making a new dashboard')
+		await Views.methods.createWorkspaceDashboard.call(vm)
+		expect(createDashboard).toHaveBeenCalledTimes(1)
+		finish()
+		await first
+		expect(hideToast).toHaveBeenCalledTimes(1)
+		expect(vm.creatingDashboard).toBe(false)
+	})
+
+	it('takes the toast away when the server refuses (#3482)', async () => {
+		hideToast.mockClear()
+		const vm = { createDashboard: vi.fn().mockRejectedValue(new Error('403')), creatingDashboard: false }
+		await Views.methods.createWorkspaceDashboard.call(vm)
+		expect(hideToast).toHaveBeenCalledTimes(1)
+		expect(vm.creatingDashboard).toBe(false)
 	})
 })

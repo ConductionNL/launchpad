@@ -337,7 +337,7 @@ async function ownDashboard(p: Principal, name: string): Promise<number> {
 }
 
 const PICKER_WIDGETS =
-	'[data-testid="widget-picker-section-apps"] button.widget-picker__widget .widget-picker__widget-title'
+	'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card .cn-widget-picker__card-name'
 
 /**
  * Open the card library (More → Add widget) on the start page and return
@@ -351,7 +351,7 @@ async function pickerWidgetTitles(page: Page, mustList: string): Promise<string[
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	const picker = page.locator('.widget-picker')
+	const picker = page.locator('.cn-widget-picker')
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	// Wait until the list has rendered, so an absence below is a real one.
 	await expect(

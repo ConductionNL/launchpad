@@ -253,6 +253,6 @@ export default {
 }
 
 .shipped-update__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

@@ -186,6 +186,7 @@ class PageController extends Controller {
 			->setSharingPolicy(...$this->sources->dashboards->sharingPolicy(userId: $userId))
 			->setTileLaunchOptions(schemes: (array)($settings['tileAllowedSchemes'] ?? []), templates: (array)($settings['ssoLaunchTemplates'] ?? []))
 			->setOnOfficeNetwork(($settings['currentAddressInOfficeNetworks'] ?? false) === true)
+			->setLegacyWidgetBridge(($settings['legacyWidgetBridgeEnabled'] ?? false) === true)
 			->setImageSites($this->settings->imageHosts?->imageSites())
 			->setTalkEnabled($this->isAppEnabledForViewer(appId: 'spreed'))
 			->setIntegrationApps($inputs['apps'])
@@ -418,6 +419,11 @@ class PageController extends Controller {
 			'integration_openproject' => $this->isAppEnabledForViewer(appId: 'integration_openproject'),
 			'dossiq'                  => $this->enabledFleetAppId(canonical: 'dossiq'),
 			'integriq'                => $this->isAppEnabledForViewer(appId: 'integriq'),
+			// #3485, #3733: Activity, Talk and FinanceQ behind the activity,
+			// communities and spend analytics widgets.
+			'activity'                => $this->isAppEnabledForViewer(appId: 'activity'),
+			'spreed'                  => $this->isAppEnabledForViewer(appId: 'spreed'),
+			'financeq'                => $this->isAppEnabledForViewer(appId: 'financeq'),
 		];
 	}//end integrationApps()
 

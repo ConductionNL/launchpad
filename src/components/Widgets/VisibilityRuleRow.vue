@@ -43,7 +43,7 @@
 					:options="groupOptions"
 					:fetchTags="false"
 					:multiple="true"
-					:aria-label-combobox="t('launchpad', 'Groups')"
+					:inputLabel="t('launchpad', 'Groups')"
 					:placeholder="t('launchpad', 'Select groups')"
 					data-test="rule-groups"
 					@update:modelValue="onChange" />
@@ -185,7 +185,7 @@
 				:name="'rule-mode-' + rowKey"
 				data-test="rule-mode-include"
 				@update:modelValue="setMode(true)">
-				{{ t('launchpad', 'Include — show when matched') }}
+				{{ t('launchpad', 'Include: show when matched') }}
 			</NcCheckboxRadioSwitch>
 			<NcCheckboxRadioSwitch
 				:modelValue="local.isInclude === false"
@@ -193,7 +193,7 @@
 				:name="'rule-mode-' + rowKey"
 				data-test="rule-mode-exclude"
 				@update:modelValue="setMode(false)">
-				{{ t('launchpad', 'Exclude — hide when matched') }}
+				{{ t('launchpad', 'Exclude: hide when matched') }}
 			</NcCheckboxRadioSwitch>
 		</fieldset>
 

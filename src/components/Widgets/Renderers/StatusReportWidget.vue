@@ -211,7 +211,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
 		originLabel(origin) {
-			return origin === 'written' ? t('launchpad', 'written by a person') : t('launchpad', 'computed by LaunchPad')
+			return origin === 'written' ? t('launchpad', 'written by a person') : t('launchpad', 'computed by Launchpad')
 		},
 
 		/**
@@ -225,7 +225,8 @@ export default {
 			if (status === 503) {
 				return t('launchpad', 'Status reports need OpenRegister, which is not available.')
 			}
-			if (status === 400) {
+			// 409: the objects of this register/schema could not be read, almost always a wrong slug (#3731).
+			if (status === 400 || status === 409) {
 				return t('launchpad', 'The report could not be made: check the register, the schema and the deadline in this widget\'s settings.')
 			}
 			if (status === 403 || status === 404) {

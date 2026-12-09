@@ -55,7 +55,7 @@ test.afterAll(async () => {
 test('Add widget is 1120 px wide and every card shows a miniature that sends no request', async ({ page }) => {
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
-	await expect(page.getByTestId('launchpad-edit-bar-add-tiles')).toHaveCount(0)
+	await expect(page.getByTestId('cn-page-edit-bar-add-tiles')).toHaveCount(0)
 	// Let the dashboard's own widgets finish their reads first.
 	await expect(page.getByTestId('launchpad-dashboard-region')).toBeVisible()
 	await page.waitForTimeout(1500)
@@ -67,44 +67,44 @@ test('Add widget is 1120 px wide and every card shows a miniature that sends no 
 			miniatureRequests.push(req.url())
 		}
 	})
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
-	const dialog = page.locator('.widget-picker-modal .modal-container')
+	const dialog = page.locator('.cn-widget-picker .modal-container, .modal-container:has(.cn-widget-picker)').first()
 	await expect(dialog).toBeVisible()
 	const box = await dialog.boundingBox()
 	const viewport = page.viewportSize()
 	expect(Math.round(box?.width ?? 0)).toBe(Math.min(1120, (viewport?.width ?? 1120) - 32))
 
-	const cards = page.locator('.widget-picker__widget')
+	const cards = page.locator('.cn-widget-picker__card')
 	await expect(cards.first()).toBeVisible()
 	const count = await cards.count()
 	for (let index = 0; index < Math.min(count, 9); index++) {
-		await expect(cards.nth(index).locator('.widget-miniature')).toHaveAttribute('aria-hidden', 'true')
+		await expect(cards.nth(index).locator('.cn-widget-miniature .cn-widget-miniature')).toHaveAttribute('aria-hidden', 'true')
 	}
 
 	const weather = page.getByTestId('widget-picker-type-weather')
 	await weather.scrollIntoViewIfNeeded()
-	await expect(weather.getByTestId('widget-miniature-weather')).toHaveAttribute('data-state', 'ready')
-	await expect(weather.getByTestId('widget-miniature-weather')).toContainText('Utrecht')
+	await expect(weather.getByTestId('cn-widget-miniature-weather')).toHaveAttribute('data-state', 'ready')
+	await expect(weather.getByTestId('cn-widget-miniature-weather')).toContainText('Utrecht')
 	for (let index = 0; index < count; index++) {
 		await cards.nth(index).scrollIntoViewIfNeeded()
 	}
 	await page.waitForTimeout(1500)
 	expect(miniatureRequests).toEqual([])
 	// The shared people list draws its sample people, not the server's.
-	await expect(page.getByTestId('widget-picker-type-people').locator('.widget-miniature')).toContainText('Anna de Vries')
+	await expect(page.getByTestId('widget-picker-type-people').locator('.cn-widget-miniature .cn-widget-miniature')).toContainText('Anna de Vries')
 })
 
 test('Tiles and links lists the tile widgets and Layout holds Container', async ({ page }) => {
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
-	await page.getByTestId('widget-picker-kind-tiles').click()
+	await page.getByTestId('cn-widget-picker-kind-tiles').click()
 	await expect(page.getByTestId('widget-picker-type-tile')).toBeVisible()
 	await expect(page.getByTestId('widget-picker-type-container')).toHaveCount(0)
 
-	await page.getByTestId('widget-picker-kind-layout').click()
+	await page.getByTestId('cn-widget-picker-kind-layout').click()
 	await expect(page.getByTestId('widget-picker-type-container')).toBeVisible()
 })
 
@@ -122,7 +122,7 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 			miniatureRequests.push(req.url())
 		}
 	})
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
 	const samples: Record<string, string> = {
 		stat: '42',
@@ -143,7 +143,7 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 	for (const [type, text] of Object.entries(samples)) {
 		const card = page.getByTestId(`widget-picker-type-${type}`)
 		await card.scrollIntoViewIfNeeded()
-		const miniature = card.getByTestId(`widget-miniature-${type}`)
+		const miniature = card.getByTestId(`cn-widget-miniature-${type}`)
 		await expect(miniature, type).toHaveAttribute('data-state', 'ready', { timeout: 10_000 })
 		await expect(miniature, type).toContainText(text, { timeout: 10_000 })
 	}

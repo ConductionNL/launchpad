@@ -241,7 +241,7 @@ export async function openEditTextForm(
 	await item.dispatchEvent('contextmenu')
 	await expect(page.getByTestId('widget-context-menu')).toBeVisible({ timeout: 5_000 })
 	await page.getByTestId('ctx-edit').click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-text-widget-form')
 	await expect(form).toBeVisible({ timeout: 5_000 })
@@ -312,7 +312,7 @@ export function textArea(form: Locator): Locator {
  * @return the Save request's JSON body and its HTTP status.
  */
 async function saveDraft(page: Page): Promise<{ sent: Record<string, any>; status: number }> {
-	const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const [response] = await Promise.all([
 		page.waitForResponse(

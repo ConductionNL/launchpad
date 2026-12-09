@@ -225,6 +225,27 @@ class WorkspaceApiReadsTest extends TestCase {
 	}//end testARefusedOrFailingReadIsLeftOut()
 
 	/**
+	 * When every read is left out there is nothing to carry: null, not an
+	 * empty list.
+	 *
+	 * @return void
+	 */
+	public function testEveryReadLeftOutCarriesNothing(): void {
+		$this->announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$this->announcements->method('index')->willThrowException(new RuntimeException('gone'));
+		$this->preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$this->preferences->method('getPreference')->willReturn(new JSONResponse([], Http::STATUS_NOT_FOUND));
+		$this->readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$this->readState->method('state')->willReturn(new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN));
+
+		$this->assertNull(actual: $this->reads()->firstLoad(userId: 'pieter', opening: ['dashboard' => null]));
+		$this->assertSame(
+			expected: [AnnouncementController::class, PreferencesController::class, AnnouncementReadController::class],
+			actual: $this->built
+		);
+	}//end testEveryReadLeftOutCarriesNothing()
+
+	/**
 	 * Nobody logged in: nothing is read at all.
 	 *
 	 * @return void

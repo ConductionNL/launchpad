@@ -27,6 +27,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\DemoSeedContent
  *
  * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @uses \OCA\LaunchPad\Db\Announcement
+ * @uses \OCA\LaunchPad\Service\DemoSeedLanguages
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class DemoSeedAnnouncementEndTest extends TestCase {
 
@@ -122,4 +126,71 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		self::assertSame(expected: 'Aankondiging', actual: $inserted[0]->getCategory());
 		self::assertSame(expected: 'zuiddrecht.nl', actual: $inserted[1]->getCategory());
 	}//end testTheCategoryTakesTheDisplayLanguage()
+
+	/**
+	 * An unknown `timezone` reads the time in the server's own zone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownZoneFallsBackToTheServers(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000008', 'kind' => 'news', 'title' => 'H', 'body' => 'h', 'publishedDaysAgo' => 1, 'publishedAtTime' => '08:15', 'timezone' => 'Mars/Olympus'],
+			]
+		);
+
+		$server = new DateTimeZone(timezone: date_default_timezone_get());
+		self::assertSame(expected: (new DateTime(datetime: 'yesterday 08:15', timezone: $server))->getTimestamp(), actual: $inserted[0]->getPublishAt()->getTimestamp());
+	}//end testAnUnknownZoneFallsBackToTheServers()
+
+	/**
+	 * Without a URL generator an image is under the app's default web path.
+	 *
+	 * @return void
+	 */
+	public function testImagePathWithoutAGenerator(): void {
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+		);
+
+		self::assertSame(expected: '/apps/launchpad/img/logo.svg', actual: $content->imagePath(file: 'logo.svg'));
+	}//end testImagePathWithoutAGenerator()
+
+	/**
+	 * With a URL generator an image is the instance's own path for it.
+	 *
+	 * @return void
+	 */
+	public function testImagePathThroughTheGenerator(): void {
+		$urls = $this->createMock(originalClassName: \OCP\IURLGenerator::class);
+		$urls->expects($this->once())->method('imagePath')->with('launchpad', 'logo.svg')->willReturn('/custom_apps/launchpad/img/logo.svg');
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			urlGenerator: $urls,
+		);
+
+		self::assertSame(expected: '/custom_apps/launchpad/img/logo.svg', actual: $content->imagePath(file: 'logo.svg'));
+	}//end testImagePathThroughTheGenerator()
+
+	/**
+	 * A stored value that is not a JSON list is replaced by the seed's hosts, each once.
+	 *
+	 * @return void
+	 */
+	public function testMergeAppConfigOverACorruptValue(): void {
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturn('not json');
+		$config->expects($this->once())->method('setValueString')->with('launchpad', 'allowed_hosts', '["a.example","b.example"]');
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			appConfig: $config,
+		);
+
+		$content->mergeAppConfig(values: ['allowed_hosts' => ['a.example', 'b.example', 'a.example']]);
+	}//end testMergeAppConfigOverACorruptValue()
 }//end class

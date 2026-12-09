@@ -57,6 +57,7 @@ vi.mock('@nextcloud/vue', () => {
 		NcModal: passthrough('div', 'nc-modal-stub'),
 		NcButton: passthrough('button', 'nc-button-stub'),
 		NcTextField: { render: () => h('input') },
+		NcTextArea: { render: () => h('textarea') },
 		NcSelect: passthrough('div', 'nc-select-stub'),
 		NcCheckboxRadioSwitch: passthrough('label', 'nc-switch-stub'),
 	}

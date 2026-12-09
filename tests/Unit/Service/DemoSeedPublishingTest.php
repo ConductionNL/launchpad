@@ -181,4 +181,59 @@ class DemoSeedPublishingTest extends TestCase {
 		);
 		$this->assertSame(expected: 'kiosk-token', actual: $token);
 	}//end testPlaylistOfTheSameNameIsUpdated()
+
+	/**
+	 * A list setting stored as something else is replaced by the seed's list.
+	 *
+	 * @return void
+	 */
+	public function testANonListStoredSettingIsReplaced(): void {
+		$this->settings = ['announcement_editor_groups' => 'redactie'];
+		$publishing     = new DemoSeedPublishing(
+			settings: $this->settingsMapper(),
+			shares: $this->createMock(originalClassName: PublicShareService::class),
+			kiosk: $this->createMock(originalClassName: KioskService::class)
+		);
+
+		$publishing->mergeAdminSettings(values: ['announcement_editor_groups' => ['communicatie']]);
+
+		$this->assertSame(expected: ['communicatie'], actual: $this->settings['announcement_editor_groups']);
+	}//end testANonListStoredSettingIsReplaced()
+
+	/**
+	 * Without a live playlist of the name a new one is made; a revoked or
+	 * differently named one is left alone.
+	 *
+	 * @return void
+	 */
+	public function testANewPlaylistIsMadeWithoutALiveOneOfTheName(): void {
+		$revoked = new KioskPlaylist();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$revoked->setId(4);
+		$revoked->setName('Kantine');
+		$revoked->setRevokedAt('2026-11-01 10:00:00');
+		$other = new KioskPlaylist();
+		$other->setId(5);
+		$other->setName('Hal');
+		$created = new KioskPlaylist();
+		$created->setToken('new-token');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk->method('listPlaylists')->with('beheer')->willReturn([$revoked, $other]);
+		$kiosk->expects($this->never())->method('updatePlaylist');
+		$kiosk->expects($this->once())->method('createPlaylist')
+			->with(
+				$this->callback(static fn (KioskPlaylistDraft $draft): bool => $draft->name === 'Kantine' && $draft->refresh === 300),
+				'beheer'
+			)
+			->willReturn($created);
+
+		$publishing = new DemoSeedPublishing(
+			settings: $this->settingsMapper(),
+			shares: $this->createMock(originalClassName: PublicShareService::class),
+			kiosk: $kiosk
+		);
+
+		$this->assertSame(expected: 'new-token', actual: $publishing->ensurePlaylist(playlist: ['name' => 'Kantine'], publisher: 'beheer'));
+	}//end testANewPlaylistIsMadeWithoutALiveOneOfTheName()
 }//end class

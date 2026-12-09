@@ -129,4 +129,20 @@ class DashboardAudienceDeriverTest extends TestCase {
 		$share->setShareWith($with);
 		return $share;
 	}//end share()
+
+	/**
+	 * A share with no recipient adds nobody.
+	 *
+	 * @return void
+	 */
+	public function testAShareWithoutARecipientAddsNobody(): void {
+		$audience = (new DashboardAudienceDeriver())->derive(
+			dashboard: $this->dashboard(type: Dashboard::TYPE_USER, owner: 'alice'),
+			shares: [$this->share(type: DashboardShare::SHARE_TYPE_GROUP, with: '')]
+		);
+
+		$this->assertSame(expected: ['alice'], actual: $audience->users);
+		$this->assertSame(expected: [], actual: $audience->groups);
+		$this->assertFalse(condition: $audience->collaborative);
+	}//end testAShareWithoutARecipientAddsNobody()
 }//end class

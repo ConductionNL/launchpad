@@ -5,8 +5,9 @@
 
 <!--
 	WidgetEditMenu — the three-dot menu a widget shows in edit mode (board
-	LpEdit): Edit widget, "Who sees this widget?", Duplicate, Create embed
-	token and Delete widget. Tiles use it too, with their own labels. Create embed token
+	LpEdit): Edit widget, Move, "Who sees this widget?", Read confirmation…,
+	Duplicate, Create embed token and Delete widget, from the one action list
+	the right-click menu uses too (utils/widgetMenuActions.js, #3858). Tiles use it too, with their own labels. Create embed token
 	is an edit-mode action only (REQ-WDG-050, review 27 Nov item 21).
 	The same look and test ids as nc-vue's CnWidgetEditCog, which offers no
 	room for a third item; "Who sees this widget?" is here so the rules
@@ -34,7 +35,19 @@
 			<template #icon>
 				<Pencil :size="20" />
 			</template>
-			{{ editLabel || t('launchpad', 'Edit widget') }}
+			{{ editLabel || widgetMenuLabel('edit') }}
+		</NcActionButton>
+		<!-- #3858: Move (the keyboard alternative to dragging) is in both
+		     menus, not only behind a right-click. -->
+		<NcActionButton
+			v-if="showMove"
+			:closeAfterClick="true"
+			data-testid="widget-move"
+			@click="$emit('move')">
+			<template #icon>
+				<CursorMove :size="20" />
+			</template>
+			{{ widgetMenuLabel('move') }}
 		</NcActionButton>
 		<NcActionButton
 			v-if="showWhoSees"
@@ -44,7 +57,17 @@
 			<template #icon>
 				<AccountEye :size="20" />
 			</template>
-			{{ t('launchpad', 'Who sees this widget?') }}
+			{{ widgetMenuLabel('whoSees') }}
+		</NcActionButton>
+		<NcActionButton
+			v-if="showReadConfirmation"
+			:closeAfterClick="true"
+			data-testid="widget-read-confirmation"
+			@click="$emit('readConfirmation')">
+			<template #icon>
+				<CheckDecagramOutline :size="20" />
+			</template>
+			{{ widgetMenuLabel('readConfirmation') }}
 		</NcActionButton>
 		<!-- REQ-WDG-050: Duplicate places a copy below the other widgets. -->
 		<NcActionButton
@@ -55,7 +78,7 @@
 			<template #icon>
 				<ContentCopy :size="20" />
 			</template>
-			{{ t('launchpad', 'Duplicate') }}
+			{{ widgetMenuLabel('duplicate') }}
 		</NcActionButton>
 		<!-- REQ-WDG-050: only for people who may create embed tokens (the host
 		     passes a link), disabled for a widget that is not saved yet. With
@@ -68,7 +91,7 @@
 			<template #icon>
 				<CodeTags :size="20" />
 			</template>
-			{{ t('launchpad', 'Create embed token') }}
+			{{ widgetMenuLabel('embed') }}
 		</NcActionButton>
 		<NcActionLink
 			v-else-if="embedHref !== '' && !embedDisabled"
@@ -77,7 +100,7 @@
 			<template #icon>
 				<CodeTags :size="20" />
 			</template>
-			{{ t('launchpad', 'Create embed token') }}
+			{{ widgetMenuLabel('embed') }}
 		</NcActionLink>
 		<NcActionButton
 			v-else-if="embedHref !== ''"
@@ -86,17 +109,19 @@
 			<template #icon>
 				<CodeTags :size="20" />
 			</template>
-			{{ t('launchpad', 'Create embed token') }}
+			{{ widgetMenuLabel('embed') }}
 		</NcActionButton>
+		<NcActionSeparator v-if="!removeLocked" />
 		<NcActionButton
 			v-if="!removeLocked"
 			:closeAfterClick="true"
+			class="widget-edit-menu__remove"
 			data-testid="cn-widget-edit-cog-delete"
 			@click="$emit('remove')">
 			<template #icon>
 				<Delete :size="20" />
 			</template>
-			{{ deleteLabel || t('launchpad', 'Delete widget') }}
+			{{ deleteLabel || widgetMenuLabel('remove') }}
 		</NcActionButton>
 		<NcActionText v-if="note !== ''" data-testid="widget-menu-note">
 			<template #icon>
@@ -110,27 +135,33 @@
 <script>
 import { NcActionButton, NcActions } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcActionLink, NcActionText } from '@nextcloud/vue'
+import { NcActionLink, NcActionSeparator, NcActionText } from '@nextcloud/vue'
 import AccountEye from 'vue-material-design-icons/AccountEye.vue'
+import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
 import CodeTags from 'vue-material-design-icons/CodeTags.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
+import CursorMove from 'vue-material-design-icons/CursorMove.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import DotsVertical from 'vue-material-design-icons/DotsVertical.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import { widgetMenuLabel } from '../../utils/widgetMenuActions.js'
 
 export default {
 	name: 'WidgetEditMenu',
 
 	components: {
 		AccountEye,
+		CheckDecagramOutline,
 		CodeTags,
 		ContentCopy,
+		CursorMove,
 		Delete,
 		DotsVertical,
 		LockOutline,
 		NcActionButton,
 		NcActionLink,
+		NcActionSeparator,
 		NcActionText,
 		NcActions,
 		Pencil,
@@ -179,6 +210,18 @@ export default {
 			default: '',
 		},
 
+		/** Offers Move, the keyboard move panel (#3858; host must handle `move`). */
+		showMove: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Offers "Read confirmation…" (#3858; host must handle `readConfirmation`). */
+		showReadConfirmation: {
+			type: Boolean,
+			default: false,
+		},
+
 		/** Offers "Who sees this widget?" (REQ-CVUI-007). */
 		showWhoSees: {
 			type: Boolean,
@@ -210,10 +253,11 @@ export default {
 		},
 	},
 
-	emits: ['edit', 'whoSees', 'duplicate', 'embed', 'remove'],
+	emits: ['edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'remove'],
 
 	methods: {
 		t,
+		widgetMenuLabel,
 	},
 }
 </script>
@@ -233,5 +277,14 @@ export default {
 .widget-edit-menu :deep(.action-item__menutoggle:hover),
 .widget-edit-menu :deep(.button-vue:hover) {
 	background-color: var(--color-background-hover) !important;
+}
+</style>
+
+<style>
+/* Board LpEdit: Remove sits apart, below a line, in the error colour. The menu
+   is teleported out of this component, so this block is not scoped. */
+.widget-edit-menu__remove .action-button,
+.widget-edit-menu__remove .action-button__text {
+	color: var(--color-error-text, var(--color-error)) !important;
 }
 </style>

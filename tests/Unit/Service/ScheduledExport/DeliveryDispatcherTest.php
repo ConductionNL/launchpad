@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
+ * @uses \OCA\LaunchPad\Service\SiteRefusal
  */
 class DeliveryDispatcherTest extends TestCase {
 
@@ -291,4 +292,62 @@ class DeliveryDispatcherTest extends TestCase {
 		$this->assertSame([1, 2], $seen);
 		$this->assertSame('sha256=' . hash_hmac('sha256', 'x', 'y'), DeliveryDispatcher::signature(body: 'x', secret: 'y'));
 	}//end testAfterEachAndNothingRendered()
+
+	/**
+	 * No addresses at all, and a mailer that refuses some, both fail the attempt with the reason.
+	 *
+	 * @return void
+	 */
+	public function testEmailWithoutAddressesOrRefusedBySender(): void {
+		$empty = $this->dispatcher->deliver(delivery: [], recipient: ['channel' => 'email', 'channelConfig' => ['to' => ' , ']], context: $this->context);
+		$this->assertSame('The email recipient has no addresses', $empty['error']);
+
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('createMessage')->willReturn($this->createMock(IMessage::class));
+		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
+		$this->mailer->expects($this->once())->method('send')->willReturn(['a@gemeente.nl', 'b@gemeente.nl']);
+
+		$refused = $this->dispatcher->deliver(delivery: [], recipient: ['channel' => 'email', 'channelConfig' => ['addresses' => ['a@gemeente.nl', 'b@gemeente.nl']]], context: $this->context);
+		$this->assertSame('The mailer refused: a@gemeente.nl, b@gemeente.nl', $refused['error']);
+		$this->assertSame('retrying', $refused['status']);
+	}//end testEmailWithoutAddressesOrRefusedBySender()
+
+	/**
+	 * A Files error becomes a generic write failure; a target path segment that is a file is refused.
+	 *
+	 * @return void
+	 */
+	public function testFilesFailuresAreDeliveryErrors(): void {
+		$file = $this->createMock(File::class);
+		$home = $this->createMock(Folder::class);
+		$home->method('get')->with('Reports')->willReturn($file);
+		$this->root->method('getUserFolder')->willReturnOnConsecutiveCalls($home, $this->throwException(new \RuntimeException('storage down')));
+
+		$notFolder = $this->dispatcher->deliver(delivery: [], recipient: ['channel' => 'nextcloudFiles', 'channelConfig' => ['targetPath' => 'Reports']], context: $this->context);
+		$this->assertSame('The target path is not a folder', $notFolder['error']);
+
+		$broken = $this->dispatcher->deliver(delivery: [], recipient: ['channel' => 'nextcloudFiles', 'channelConfig' => ['targetPath' => 'Reports']], context: $this->context);
+		$this->assertSame('The target folder could not be written in Files', $broken['error']);
+	}//end testFilesFailuresAreDeliveryErrors()
+
+	/**
+	 * An unreachable receiver fails the attempt; a 2xx without a request id yields `http-<status>`.
+	 *
+	 * @return void
+	 */
+	public function testWebhookUnreachableAndWithoutRequestId(): void {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(204);
+		$response->method('getHeader')->with('X-Request-Id')->willReturn('');
+		$this->client->expects($this->exactly(2))->method('post')
+			->willReturnOnConsecutiveCalls($this->throwException(new \RuntimeException('timeout')), $response);
+		$recipient = ['channel' => 'webhook', 'channelConfig' => ['url' => 'https://hooks.example.org/in']];
+
+		$down = $this->dispatcher->deliver(delivery: [], recipient: $recipient, context: $this->context);
+		$this->assertSame('The webhook could not be reached', $down['error']);
+
+		$ok = $this->dispatcher->deliver(delivery: [], recipient: $recipient, context: $this->context);
+		$this->assertSame('success', $ok['status']);
+		$this->assertSame('http-204', $ok['providerMessageId']);
+	}//end testWebhookUnreachableAndWithoutRequestId()
 }//end class

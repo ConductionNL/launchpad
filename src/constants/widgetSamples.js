@@ -57,7 +57,8 @@ export const SAMPLE_CONTENT = Object.freeze({
 	text: { text: '**Today** the team meets at ten.\n\nBring the planning.', contentMode: 'markdown', textAlign: 'left' },
 	image: { url: '', alt: 'A picture', fit: 'cover' },
 	link: { label: 'Create document', url: '#', actionType: 'external', displayMode: 'button' },
-	divider: { style: 'line', lineThickness: 1, lineStyle: 'solid', whitespaceSize: 'medium', headingText: '' },
+	// #3484: thick enough to read as a line in a card's miniature.
+	divider: { style: 'line', lineThickness: 3, lineStyle: 'solid', whitespaceSize: 'medium', headingText: '' },
 	header: { title: 'Good morning', subtitle: 'Wednesday 2 December', greeting: false },
 	quicklinks: {
 		links: [
@@ -172,7 +173,9 @@ export const SAMPLE_CONTENT = Object.freeze({
 	},
 	livetile: { label: 'Visitors today', sourceMode: 'url', url: '', sampleData: { reading: { value: 128, stale: false } } },
 	iframe: { url: '', title: 'A page from another site', height: 400 },
-	search: { placeholder: 'Search apps, files and people' },
+	// No placeholder: the miniature shows the widget's own text, as the
+	// widget searches this dashboard's tiles only (#3773).
+	search: { placeholder: '' },
 	'section-heading': { title: 'My apps', description: 'One tile per app' },
 	title: { subline: 'greeting', greeting: true, showDate: true, showWeek: true },
 	'wiki-pages': { space: '', limit: 3 },
@@ -270,7 +273,9 @@ export const SAMPLE_PROPS = Object.freeze({
 
 /**
  * The sample content of a widget type: the registry entry's own
- * `sampleContent` when it has one, else Launchpad's, else null.
+ * `sampleContent` when it has one, else Launchpad's, else null. A type whose
+ * sample props pin the day (`now`) takes Launchpad's sample, whose items sit
+ * in that day's week; the registry's are dated around today.
  *
  * @param {string} type The widget type.
  * @param {{sampleContent?: object}|null} [entry] The type's registry entry.
@@ -281,6 +286,7 @@ export function sampleContentOf(type, entry = null) {
 	if (NOT_PREVIEW_SAFE.includes(type) && !entry?.sampleContent) {
 		return null
 	}
-	const sample = entry?.sampleContent ?? SAMPLE_CONTENT[type] ?? null
+	const pinned = SAMPLE_PROPS[type]?.now instanceof Date ? SAMPLE_CONTENT[type] : undefined
+	const sample = pinned ?? entry?.sampleContent ?? SAMPLE_CONTENT[type] ?? null
 	return sample ? JSON.parse(JSON.stringify(sample)) : null
 }

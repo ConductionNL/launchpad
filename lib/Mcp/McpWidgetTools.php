@@ -438,7 +438,7 @@ class McpWidgetTools {
 					if ($this->sources->calculatedFields->hasServerFields(fields: $fields) === true) {
 						return $this->validator->refuse(
 							code: 'invalid_arguments',
-							message: 'This widget has calculated fields stored in OpenRegister; change its content in LaunchPad.'
+							message: 'This widget has calculated fields stored in OpenRegister; change its content in Launchpad.'
 						);
 					}
 				}

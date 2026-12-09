@@ -102,4 +102,19 @@ describe('SearchShortcutsTab', () => {
 			'Use an https address that contains {query}: !i',
 		)
 	})
+
+	it('saves from the card Save at its right foot (#3470)', async () => {
+		axios.get.mockResolvedValue({ data: { shortcuts: [] } })
+		axios.put.mockResolvedValue({ data: { shortcuts: [] } })
+		const wrapper = mount(SearchShortcutsTab, { global: { stubs } })
+		await settle()
+		await settle()
+		const save = wrapper.findComponent({ name: 'AdminCardSave' })
+		expect(save.exists()).toBe(true)
+		expect(wrapper.find('.search-shortcuts-tab__actions').text()).not.toContain('Save')
+		save.vm.$emit('save')
+		await settle()
+		expect(axios.put).toHaveBeenCalledTimes(1)
+	})
 })
+

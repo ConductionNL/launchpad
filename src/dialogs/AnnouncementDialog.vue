@@ -70,8 +70,11 @@
 								type="radio"
 								name="announcement-kind"
 								:value="option.value">
-							<span class="announcement-editor__kind-label">{{ option.label }}</span>
-							<span class="announcement-editor__kind-hint">{{ option.hint }}</span>
+							<span class="announcement-editor__kind-radio" aria-hidden="true" />
+							<span class="announcement-editor__kind-text">
+								<span class="announcement-editor__kind-label">{{ option.label }}</span>
+								<span class="announcement-editor__kind-hint">{{ option.hint }}</span>
+							</span>
 						</label>
 					</fieldset>
 
@@ -113,12 +116,23 @@
 								v-model="form.expiresAt"
 								type="datetime-local"
 								required
-								aria-describedby="announcement-editor-show-until-hint"
-								data-test="editor-expires-at">
+								:aria-invalid="showEndTimeError ? 'true' : null"
+								:aria-describedby="showEndTimeError ? 'announcement-editor-show-until-hint announcement-editor-show-until-error' : 'announcement-editor-show-until-hint'"
+								:class="{ 'announcement-editor__input--invalid': showEndTimeError }"
+								data-test="editor-expires-at"
+								@blur="expiresTouched = true">
 						</label>
 					</div>
 					<p id="announcement-editor-show-until-hint" class="announcement-editor__hint" data-test="editor-show-until-hint">
 						{{ t('launchpad', 'After this time the announcement disappears from every dashboard.') }}
+					</p>
+					<!-- #3464: the end-time problem marks "Show until" itself, not a line at the foot. -->
+					<p
+						v-if="showEndTimeError"
+						id="announcement-editor-show-until-error"
+						class="announcement-editor__field-error"
+						data-test="editor-expires-error">
+						{{ endTimeError }}
 					</p>
 				</form>
 
@@ -139,8 +153,16 @@
 						{{ n('launchpad', 'Reaches {count} person', 'Reaches {count} people', reach, { count: reach }) }}
 					</p>
 					<form class="announcement-editor__preview-as" @submit.prevent="checkPreviewAs">
-						<NcTextField v-model="previewAs" :label="t('launchpad', 'Preview as (user id)')" data-test="editor-preview-as" />
-						<NcButton type="submit" variant="secondary" :disabled="previewAs.trim() === ''">
+						<NcTextField
+							v-model="previewAs"
+							class="announcement-editor__preview-as-field"
+							:label="t('launchpad', 'Preview as (user id)')"
+							data-test="editor-preview-as" />
+						<NcButton
+							type="submit"
+							class="announcement-editor__preview-as-check"
+							variant="secondary"
+							:disabled="previewAs.trim() === ''">
 							{{ t('launchpad', 'Check') }}
 						</NcButton>
 					</form>
@@ -181,7 +203,7 @@
 				</NcButton>
 				<NcButton
 					variant="primary"
-					:disabled="busy || titleMissing"
+					:disabled="busy || titleMissing || endTimeError !== ''"
 					data-test="editor-publish"
 					@click="submit">
 					{{ primaryLabel }}
@@ -489,6 +511,7 @@ export default {
 			busy: false,
 			groups: [],
 			error: '',
+			expiresTouched: false,
 			uuid: stored?.uuid ?? '',
 			reach: 0,
 			askDiscard: false,
@@ -625,7 +648,7 @@ export default {
 		/**
 		 * @return {boolean} Whether the stored announcement is on dashboards now
 		 *   (published, started, not ended), so End now applies.
-		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
 		 */
 		isActive() {
 			const item = this.announcement
@@ -702,6 +725,29 @@ export default {
 		 */
 		titleMissing() {
 			return widgetTextIn(this.form.title, this.form.language, this.form.language).trim() === ''
+		},
+
+		/**
+		 * Why "Show until" cannot be used yet: empty, or not after the publish
+		 * time; '' when it is fine. Publish (and Schedule) stay disabled while
+		 * this is set (#3464).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		endTimeError() {
+			return endTimeProblem(this.form.publishAt, this.form.expiresAt, new Date())
+		},
+
+		/**
+		 * Whether "Show until" shows its problem: once the author filled it in
+		 * or left it, never on a form nobody touched yet (#3464).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		showEndTimeError() {
+			return this.endTimeError !== '' && (this.expiresTouched || this.form.expiresAt !== '')
 		},
 	},
 
@@ -819,8 +865,11 @@ export default {
 			if (this.busy || this.titleMissing) {
 				return
 			}
-			const problem = endTimeProblem(this.form.publishAt, this.form.expiresAt, new Date())
-				|| confirmBeforeProblem(this.form.publishAt, this.payload.confirmBefore, new Date())
+			if (this.endTimeError !== '') {
+				this.expiresTouched = true
+				return
+			}
+			const problem = confirmBeforeProblem(this.form.publishAt, this.payload.confirmBefore, new Date())
 			if (problem !== '') {
 				this.error = problem
 				return
@@ -913,7 +962,8 @@ export default {
 
 .announcement-editor__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	/* Board LpEditAnnouncement: the form takes the room, the preview column is 320 px. */
+	grid-template-columns: minmax(0, 1fr) 320px;
 	gap: 24px;
 	align-items: start;
 }
@@ -926,14 +976,13 @@ export default {
 }
 
 .announcement-editor__preview {
-	padding: 12px;
-	border-radius: var(--border-radius-large);
-	background: var(--color-background-dark);
+	min-width: 0;
 }
 
 .announcement-editor__preview-title {
 	margin: 0;
-	font-size: 1em;
+	font-size: 16px;
+	font-weight: 700;
 }
 
 .announcement-editor__kinds {
@@ -952,16 +1001,19 @@ export default {
 .announcement-editor__kind {
 	position: relative;
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 12px;
-	border: 2px solid var(--color-border);
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
 	cursor: pointer;
 }
 
+/* Board LpEditAnnouncement: the chosen kind on a primary border and fill. */
 .announcement-editor__kind--chosen {
 	border-color: var(--color-primary-element);
+	background: var(--color-primary-element-light);
 }
 
 .announcement-editor__kind:focus-within {
@@ -975,11 +1027,40 @@ export default {
 	pointer-events: none;
 }
 
+.announcement-editor__kind-radio {
+	flex: none;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	border: 2px solid var(--color-text-maxcontrast);
+	border-radius: 50%;
+	background: var(--color-main-background);
+}
+
+.announcement-editor__kind--chosen .announcement-editor__kind-radio {
+	border-color: var(--color-primary-element);
+	box-shadow: inset 0 0 0 3px var(--color-main-background);
+	background: var(--color-primary-element);
+}
+
+.announcement-editor__kind-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
 .announcement-editor__kind-label {
-	font-weight: bold;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .announcement-editor__kind-hint {
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -1010,6 +1091,16 @@ export default {
 	gap: 8px;
 }
 
+/* #3465: the field gives way in the narrow preview column, never the Check label. */
+.announcement-editor__preview-as-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.announcement-editor__preview-as-check {
+	flex-shrink: 0;
+}
+
 .announcement-editor__actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -1026,6 +1117,15 @@ export default {
 
 .announcement-editor__error {
 	color: var(--color-error-text, var(--color-error));
+}
+
+.announcement-editor__field-error {
+	margin: -4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+}
+
+.announcement-editor__label input.announcement-editor__input--invalid {
+	border-color: var(--color-error);
 }
 
 @media (max-width: 760px) {

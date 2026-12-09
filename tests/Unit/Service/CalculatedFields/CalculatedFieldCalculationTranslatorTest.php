@@ -129,6 +129,10 @@ class CalculatedFieldCalculationTranslatorTest extends TestCase {
 			'an unknown operator'     => [['type' => 'binary', 'op' => '^', 'left' => self::num(1), 'right' => self::num(2)]],
 			'an unknown node'         => [['type' => 'lambda']],
 			'not a node'              => ['revenue'],
+			'a list literal'          => [['type' => 'literal', 'valueType' => 'list', 'value' => [1, 2]]],
+			'a negated gap'           => [['type' => 'unary', 'op' => '-', 'operand' => self::field('@self.owner')]],
+			'a condition with a gap'  => [['type' => 'if', 'cond' => self::num(1), 'then' => self::num(2), 'else' => ['type' => 'lambda']]],
+			'a function argument gap' => [['type' => 'call', 'name' => 'max', 'args' => [self::num(1), self::field('total', 'widget:8')]]],
 		];
 	}//end untranslatable()
 

@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "LaunchPad",
-        "version": "1.1.37-unstable.20261204112025",
+        "version": "1.2.0-dev.0",
         "description": "The JSON API of LaunchPad, the dashboard app for Nextcloud: dashboards and their widgets and tiles, kiosk screens, public shares, role-based layouts and permissions, templates and the admin settings behind them.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -344,12 +344,20 @@
             "description": "Resolves the file of a video placement for its viewer."
         },
         {
+            "name": "visibility-groups",
+            "description": "The groups the visibility rule editor offers the signed-in owner."
+        },
+        {
             "name": "visibility-preview",
             "description": "`POST /api/visibility/preview` — evaluates a caller-supplied conditional rule set against a caller-supplied `(groups, datetime)` context and returns the effective visibility, WITHOUT persisting anything."
         },
         {
             "name": "weather",
             "description": "Controller for the weather-widget capability."
+        },
+        {
+            "name": "weather-settings",
+            "description": "Admin endpoints for the weather provider."
         },
         {
             "name": "widget-api",
@@ -4906,6 +4914,71 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/admin/weather-provider": {
+            "get": {
+                "operationId": "weather-settings-show",
+                "x-launchpad-stability": "internal",
+                "summary": "Read the weather provider",
+                "description": "Read the weather provider. The API key is reported as a boolean and never as a value. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "weather-settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "weather-settings-update",
+                "x-launchpad-stability": "internal",
+                "summary": "Write the weather provider",
+                "description": "Write the weather provider. An omitted key leaves the stored value alone, so a form can change the URL without resubmitting the API key. An empty string clears it. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "weather-settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -14960,6 +15033,35 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/visibility/groups": {
+            "get": {
+                "operationId": "visibility-groups-index",
+                "x-launchpad-stability": "internal",
+                "summary": "GET the groups a visibility rule may name: every group for an administrator, the caller's own groups for anyone else",
+                "description": "GET the groups a visibility rule may name: every group for an administrator, the caller's own groups for anyone else. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "visibility-groups"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }

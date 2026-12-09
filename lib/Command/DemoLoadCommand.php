@@ -25,9 +25,12 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Command;
 
+use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Kernel\Contracts\SetupWizardServiceInterface;
 use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedService;
+use OCA\LaunchPad\Service\SetupStatusDocument;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -49,11 +52,13 @@ class DemoLoadCommand extends Command {
 	 * @param DemoSeedService                  $seeds       The demo seed loader.
 	 * @param IConfig                          $config      The user and system settings that pick the language.
 	 * @param SetupWizardServiceInterface|null $setupWizard Marked complete after a load, so the wizard does not open over a demo.
+	 * @param IAppConfig|null                  $appConfig   Records the setup's demo-data step as answered after a load.
 	 */
 	public function __construct(
 		private readonly DemoSeedService $seeds,
 		private readonly IConfig $config,
 		private readonly ?SetupWizardServiceInterface $setupWizard=null,
+		private readonly ?IAppConfig $appConfig=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -68,8 +73,8 @@ class DemoLoadCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo:load')
-			->setDescription(description: 'Load the LaunchPad demo users, groups and boards.')
-			->setHelp(help: 'Load the LaunchPad demo environment: demo users, groups and the dashboards of every board.')
+			->setDescription(description: 'Load the Launchpad demo users, groups and boards.')
+			->setHelp(help: 'Load the Launchpad demo environment: demo users, groups and the dashboards of every board.')
 			->addOption(
 				name: 'seed',
 				shortcut: null,
@@ -140,6 +145,14 @@ class DemoLoadCommand extends Command {
 		if ($this->setupWizard !== null) {
 			$this->setupWizard->markWizardComplete();
 			$output->writeln(messages: 'Setup wizard marked complete.');
+		}
+
+		// The app shell's setup (manifest.setup) opens over every page while its demo-data step is unanswered.
+		if ($this->appConfig !== null
+			&& $this->appConfig->getValueString(Application::APP_ID, SetupStatusDocument::DEMO_DECIDED_KEY, '') === ''
+		) {
+			$this->appConfig->setValueString(Application::APP_ID, SetupStatusDocument::DEMO_DECIDED_KEY, 'installed');
+			$output->writeln(messages: 'Setup demo-data step marked answered.');
 		}
 
 		return self::SUCCESS;

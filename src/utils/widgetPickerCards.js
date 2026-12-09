@@ -10,7 +10,15 @@
  * Every entry the picker offers becomes one card: `{key, kind, section,
  * title, line, icon, disabled, legacy, action}`. `action` is the event the
  * picker emits when the card is placed with Add widget, and its argument.
+ *
+ * Each card also carries the fields nextcloud-vue's `CnWidgetPicker` reads
+ * (adopt-shared-widget-gallery, REQ-WDG-071): `size` (the cells it takes),
+ * `unavailable` (`{reason}` when the role may not add it, else null), `badge`
+ * (one label: "Already added" or "Older widget type") and `source` (which of
+ * launchpad's four add paths places it).
  */
+
+import { defaultSizeFor } from '../composables/useGridManager.js'
 
 /**
  * The kinds in the column, in board order; `all` holds every card. Layout
@@ -95,7 +103,7 @@ export function kindLabel(kind, t) {
  * @param {string} section The section.
  * @param {function(string, string): string} t The translate function.
  * @return {string}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionLabel(section, t) {
 	return {
@@ -111,7 +119,7 @@ export function sectionLabel(section, t) {
  * @param {string} section `launchpad`, `tiles` or `apps`.
  * @param {function(string, string): string} t The translate function.
  * @return {string} The line, or '' for a section the board gives none.
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionHint(section, t) {
 	return {
@@ -126,7 +134,7 @@ export function sectionHint(section, t) {
  * @param {string} type The registry key.
  * @param {function(string, string): string} t The translate function.
  * @return {string}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function typeLine(type, t) {
 	const lines = {
@@ -177,6 +185,19 @@ export function typeLine(type, t) {
 		'pie-chart': () => t('launchpad', 'Shares of a whole as a pie.'),
 		graph: () => t('launchpad', 'Counts over time as bars or lines.'),
 		announcements: () => t('launchpad', 'News and notices for your group.'),
+		// #3483: the types the placeholder line stood in for.
+		banner: () => t('launchpad', 'A coloured band with a title and a short line.'),
+		'flow-runs': () => t('launchpad', 'The flows running for you right now.'),
+		markdown: () => t('launchpad', 'Text written in Markdown.'),
+		notepad: () => t('launchpad', 'Your own notes, kept on the dashboard.'),
+		'object-table': () => t('launchpad', 'Items from a register in a table you can sort.'),
+		'saved-view': () => t('launchpad', 'The rows of one of your saved views.'),
+		'shared-with-me': () => t('launchpad', 'Files others shared with you.'),
+		'stacked-bar': () => t('launchpad', 'Totals split into parts, as stacked bars.'),
+		tasks: () => t('launchpad', 'Your open tasks.'),
+		'week-strip': () => t('launchpad', 'This week day by day, with what falls on each day.'),
+		'active-filters': () => t('launchpad', 'The filters that apply to this dashboard.'),
+		connections: () => t('launchpad', 'The connections the widgets on this dashboard use.'),
 	}
 	return (lines[type] ?? (() => t('launchpad', 'A Launchpad widget.')))()
 }
@@ -209,13 +230,67 @@ export function isLegacyWidget(widget) {
 }
 
 /**
- * A card with the fields every card shares.
+ * Which add path a card's action takes: a Nextcloud widget (`widget`), a found
+ * app as a tile (`app`), a catalogue app (`catalogue`) or a Launchpad type
+ * (`custom`).
+ *
+ * @param {object} action The card's `{event, arg}`.
+ * @return {string} `widget`, `app`, `catalogue` or `custom`.
+ * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ */
+export function sourceOf(action) {
+	return {
+		add: 'widget',
+		addApp: 'app',
+		addCatalogueApp: 'catalogue',
+		tileForm: 'catalogue',
+		addCustom: 'custom',
+	}[action?.event] ?? 'custom'
+}
+
+/**
+ * The size a card's widget takes: an app tile from the catalogue is one cell
+ * (REQ-WDG-042), a found app is a tile, a Launchpad type and a Nextcloud
+ * widget take their type's default size.
+ *
+ * @param {object} card A picker card.
+ * @param {number} columns The grid's column count.
+ * @return {{w: number, h: number}}
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+ */
+export function cardSize(card, columns) {
+	const { event, arg } = card.action || {}
+	if (event === 'addCatalogueApp') {
+		return { w: 1, h: 1 }
+	}
+	if (event === 'addApp') {
+		return defaultSizeFor('tile', columns)
+	}
+	if (event === 'addCustom') {
+		return defaultSizeFor(String(arg), columns)
+	}
+	return defaultSizeFor('nc-widget', columns)
+}
+
+/**
+ * A card with the fields every card shares, and the fields the shared picker
+ * reads.
  *
  * @param {object} fields The card's own fields.
+ * @param {number} columns The grid's column count, for `size`.
+ * @param {function(string, string): string} t The translate function.
  * @return {object} The card.
+ * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
-function card(fields) {
-	return { disabled: false, legacy: false, badge: '', ...fields }
+function card(fields, columns, t) {
+	const base = { disabled: false, legacy: false, badge: '', ...fields }
+	return {
+		...base,
+		badge: base.badge || (base.legacy ? t('launchpad', 'Older widget type') : ''),
+		unavailable: base.disabled ? { reason: t('launchpad', 'Not allowed for your role') } : null,
+		size: cardSize(base, columns),
+		source: sourceOf(base.action),
+	}
 }
 
 /**
@@ -224,10 +299,10 @@ function card(fields) {
  * @param {object} input See {@link pickerCards}.
  * @param {function(string, string, object=): string} t The translate function.
  * @return {Array<object>}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 function launchpadCards(input, t) {
-	const { customTypes = [], allowedWidgets = null } = input
+	const { customTypes = [], allowedWidgets = null, columns = 12 } = input
 	return customTypes.map((entry) => card({
 		key: `type:${entry.type}`,
 		kind: kindOfType(entry.type),
@@ -240,7 +315,7 @@ function launchpadCards(input, t) {
 		disabled: !roleAllows(entry.type, allowedWidgets),
 		action: { event: 'addCustom', arg: entry.type },
 		testid: `widget-picker-type-${entry.type}`,
-	}))
+	}, columns, t))
 }
 
 /**
@@ -253,9 +328,12 @@ function launchpadCards(input, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
  */
 function appWidgetCards(input, t) {
-	const { widgets = [], allowedWidgets = null, placedWidgetIds = [] } = input
+	const { widgets = [], allowedWidgets = null, placedWidgetIds = [], columns = 12, legacyBridge = true } = input
 	const placed = (widget) => placedWidgetIds.includes(widget.id)
+	// #3781: with the legacy widget bridge off an older-type widget can never
+	// show content, so it is not offered.
 	return [...widgets]
+		.filter((widget) => legacyBridge !== false || !isLegacyWidget(widget))
 		.sort((a, b) => (placed(a) === placed(b) ? (a.order || 0) - (b.order || 0) : (placed(a) ? 1 : -1)))
 		.map((widget) => card({
 			key: `widget:${widget.id}`,
@@ -270,7 +348,7 @@ function appWidgetCards(input, t) {
 			badge: placed(widget) ? t('launchpad', 'Already added') : '',
 			action: { event: 'add', arg: widget.id },
 			testid: `widget-picker-widget-${widget.id}`,
-		}))
+		}, columns, t))
 }
 
 /**
@@ -284,6 +362,8 @@ function appWidgetCards(input, t) {
  * @param {Array<string>|null} [input.allowedWidgets] The role's allow-list.
  * @param {Array<string>} [input.placedWidgetIds] The widgets on the dashboard.
  * @param {Array<string>} [input.placedAppIds] The discovered apps on the dashboard.
+ * @param {number} [input.columns] The grid's column count, for each card's `size` (12).
+ * @param {boolean} [input.legacyBridge] Whether the legacy widget bridge is on (true); off leaves older-type widgets out (#3781).
  * @param {function(string, string, object=): string} t The translate function.
  * @return {Array<object>} The cards.
  * @spec openspec/specs/widgets/spec.md
@@ -307,7 +387,7 @@ export function pickerCards(input, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
  */
 export function assistantOnlyCards(input, t) {
-	const { catalogueApps = [], allowedWidgets = null } = input
+	const { catalogueApps = [], allowedWidgets = null, columns = 12 } = input
 	return (catalogueApps || [])
 		.filter((app) => app && typeof app.uuid === 'string' && app.uuid !== '' && String(app.name ?? '') !== '')
 		.map((app) => card({
@@ -320,7 +400,7 @@ export function assistantOnlyCards(input, t) {
 			disabled: !roleAllows('tile', allowedWidgets),
 			action: { event: 'tileForm', arg: app },
 			testid: `widget-picker-catalogue-${app.uuid}`,
-		}))
+		}, columns, t))
 }
 
 /**

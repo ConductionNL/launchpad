@@ -25,6 +25,11 @@ use PHPUnit\Framework\TestCase;
  * Tests for the placeholder resolution of FirstPaintShell.
  *
  * @covers \OCA\LaunchPad\Service\FirstPaintShell
+ * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
+ * @uses \OCA\LaunchPad\Service\FirstPaintFill
+ * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
+ * @uses \OCA\LaunchPad\Service\FirstPaintLayout
+ * @uses \OCA\LaunchPad\Service\FirstPaintProse
  */
 class FirstPaintShellPlaceholderTest extends TestCase {
 

@@ -371,6 +371,10 @@ export default {
 		/** @return {Array<string>} The categories of the announcements and the followed ones. */
 		categories() {
 			const all = new Set(this.followed)
+			// The placement's own category is always a choice, so the filter shows it (#3744).
+			if (typeof this.content?.category === 'string' && this.content.category !== '') {
+				all.add(this.content.category)
+			}
 			this.announcements.forEach((item) => item.category && all.add(item.category))
 			return [...all].sort()
 		},
@@ -561,8 +565,12 @@ export default {
 .announcements-widget__toolbar {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+	/* #3440: Manage centred on the 44px field; room for the field's floating
+	   label above and its 2px focus outline at the sides, which the
+	   scrolling widget would otherwise clip. */
+	align-items: center;
 	gap: 8px;
+	padding: 6px 2px 0;
 }
 
 .announcements-widget__list {

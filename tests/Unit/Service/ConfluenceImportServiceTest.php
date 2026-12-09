@@ -47,14 +47,14 @@ use RuntimeException;
  * The importer's page order and import tally.
  *
  * @covers \OCA\LaunchPad\Service\ConfluenceImportService
+ * @covers \OCA\LaunchPad\Service\ConfluencePageReaders
+ * @covers \OCA\LaunchPad\Service\ConfluenceDashboardWriters
  * @uses   \OCA\LaunchPad\Service\DashboardFactory
  * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
  * @uses   \OCA\LaunchPad\Service\Confluence\ParsedArchive
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\ConfluencePageReaders
- * @uses   \OCA\LaunchPad\Service\ConfluenceDashboardWriters
  * @uses   \OCA\LaunchPad\Service\ConfluenceImportRun
  * @uses   \OCA\LaunchPad\Service\ParentFirstPageOrder
  */
@@ -177,6 +177,48 @@ class ConfluenceImportServiceTest extends TestCase {
 		$this->assertSame(4, $result['createdDashboardCount']);
 		$this->assertSame(0, $result['skippedPageCount']);
 	}//end testImportSlotsRootPagesUnderAnExistingParent()
+
+	/**
+	 * A dry run reports the archive's counts and warnings and the asset
+	 * folder, without writing a dashboard.
+	 *
+	 * @return void
+	 */
+	public function testDryRunReportsTheArchiveWithoutWriting(): void {
+		$tree = $this->createMock(DashboardTreeService::class);
+		$tree->expects($this->never())->method('validateParent');
+
+		$report = $this->service(tree: $tree, logger: $this->createMock(LoggerInterface::class), parentExists: true)->dryRun(zipPath: '/tmp/x.zip');
+
+		$this->assertMatchesRegularExpression('#^LaunchPad/Imports/\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{6}$#', $report['assetFolder']);
+		unset($report['assetFolder']);
+		$this->assertSame(
+			['pageCount' => 4, 'attachmentCount' => 0, 'estimatedDashboards' => 4, 'warnings' => ['archive warning']],
+			$report
+		);
+	}//end testDryRunReportsTheArchiveWithoutWriting()
+
+	/**
+	 * Without a parent the root pages import as roots and nothing is logged.
+	 *
+	 * @return void
+	 */
+	public function testImportWithoutParentKeepsRootsAtTheTop(): void {
+		$parents = [];
+		$tree    = $this->createMock(DashboardTreeService::class);
+		$tree->method('validateParent')->willReturnCallback(
+			static function (?string $movingUuid, ?string $newParentUuid) use (&$parents): void {
+				$parents[] = $newParentUuid;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$result = $this->service(tree: $tree, logger: $logger, parentExists: true)->import(zipPath: '/tmp/x.zip', currentUserId: 'erin');
+
+		$this->assertSame([null, null], [$parents[0], $parents[2]]);
+		$this->assertSame(4, $result['createdDashboardCount']);
+	}//end testImportWithoutParentKeepsRootsAtTheTop()
 
 	/**
 	 * A taken slug gets the pageId suffix, then a timestamp when that is taken too.
@@ -321,6 +363,28 @@ class ConfluenceImportServiceTest extends TestCase {
 	private function page(string $id, int $sort, ?string $parent): ParsedPage {
 		return new ParsedPage(relPath: $id.'.html', pageId: $id, title: 'T '.$id, body: '<p>'.$id.'</p>', sortOrder: $sort, parentPageId: $parent);
 	}//end page()
+
+	/**
+	 * The reader and writer bundles hand the importer exactly the collaborators they were built with.
+	 *
+	 * @return void
+	 */
+	public function testTheBundlesHoldTheirCollaborators(): void {
+		$parser    = $this->createMock(ArchiveParser::class);
+		$sanitizer = $this->createMock(HtmlSanitizer::class);
+		$macros    = $this->createMock(MacroRenderer::class);
+		$links     = $this->createMock(LinkRewriter::class);
+		$readers   = new ConfluencePageReaders(parser: $parser, sanitizer: $sanitizer, macroRenderer: $macros, linkRewriter: $links);
+
+		$factory    = new DashboardFactory();
+		$tree       = $this->createMock(DashboardTreeService::class);
+		$mapper     = $this->createMock(DashboardMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
+		$writers    = new ConfluenceDashboardWriters(dashboardFactory: $factory, treeService: $tree, dashboardMapper: $mapper, placementMapper: $placements);
+
+		$this->assertSame(expected: [$parser, $sanitizer, $macros, $links], actual: [$readers->parser, $readers->sanitizer, $readers->macroRenderer, $readers->linkRewriter]);
+		$this->assertSame(expected: [$factory, $tree, $mapper, $placements], actual: [$writers->dashboardFactory, $writers->treeService, $writers->dashboardMapper, $writers->placementMapper]);
+	}//end testTheBundlesHoldTheirCollaborators()
 
 	/**
 	 * The importer wired with mocks; the archive holds root, two children and a grandchild.

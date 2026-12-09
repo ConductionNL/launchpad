@@ -57,6 +57,10 @@ function mountEditor(tile = null) {
 }
 
 function field(wrapper, label) {
+	// The name is a text per language (REQ-WTL-008): the shared field's stub.
+	if (label === 'Name') {
+		return wrapper.find('input.cn-translatable-text-field-stub[aria-label="Name"]')
+	}
 	return wrapper.find(`input.text-field[data-label="${label}"]`)
 }
 
@@ -141,6 +145,7 @@ describe('TileEditor actions', () => {
 	it('emits close from Cancel and save with the normalised form from Save', async () => {
 		const wrapper = mountEditor()
 		await field(wrapper, 'Name').setValue('Mail')
+		await field(wrapper, 'Web address').setValue('https://mail.example.com')
 
 		await button(wrapper, 'Cancel').trigger('click')
 		await button(wrapper, 'Save').trigger('click')

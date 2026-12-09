@@ -79,7 +79,7 @@ describe('NewsWidget safety and layout', () => {
 
 	it('shows an RSS icon in the empty state', async () => {
 		const wrapper = await render({ items: [] })
-		expect(wrapper.find('.news-widget__state--empty .rss-icon svg').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="news-widget-empty"] .rss-icon svg').exists()).toBe(true)
 	})
 
 	it('gives the carousel previous and next buttons that move the shown item', async () => {
@@ -104,5 +104,30 @@ describe('NewsWidget safety and layout', () => {
 		const items = [1, 2].map((n) => ({ guid: `l${n}`, title: `Row ${n}` }))
 		const wrapper = await render({ items })
 		expect(wrapper.find('.news-widget__carousel-nav').exists()).toBe(false)
+	})
+})
+
+describe('NewsWidget empty state says why it is empty (#3758)', () => {
+	it('asks for feeds when none are set', async () => {
+		const wrapper = await render({ items: [] }, { feedUrls: [] })
+		const empty = wrapper.get('[data-testid="news-widget-empty"]')
+		expect(empty.text()).toContain('No news yet.')
+		expect(empty.text()).toContain('Try adding feeds in the widget settings.')
+	})
+
+	it('says the feeds could not be loaded when every feed failed', async () => {
+		const urls = ['https://a.test/rss', 'https://b.test/rss']
+		const wrapper = await render({ items: [], feedsFailed: 2, failedUrls: urls }, { feedUrls: urls })
+		const empty = wrapper.get('[data-testid="news-widget-empty"]')
+		expect(empty.text()).toContain('Unable to load news. Please try again later.')
+		expect(empty.text()).toContain('All 2 feeds failed')
+		expect(empty.text()).not.toContain('Try adding feeds')
+	})
+
+	it('says there are no articles when the feeds answered empty', async () => {
+		const wrapper = await render({ items: [] }, { feedUrls: ['https://a.test/rss'] })
+		const empty = wrapper.get('[data-testid="news-widget-empty"]')
+		expect(empty.text()).toContain('No news articles right now.')
+		expect(empty.text()).not.toContain('Try adding feeds')
 	})
 })

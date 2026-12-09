@@ -33,6 +33,10 @@ use RuntimeException;
  *
  * @covers \OCA\LaunchPad\Repair\ArrangeStartPageTop
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\StartPageTopLayout
  */
 class ArrangeStartPageTopTest extends TestCase {
 
@@ -203,6 +207,65 @@ class ArrangeStartPageTopTest extends TestCase {
 	}//end testAChangedPageOrASecondRunChangesNothing()
 
 	/**
+	 * A header that is not the seeded banner is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAHeaderThatIsNoBannerIsLeftAlone(): void {
+		$header = $this->placement(id: 2, type: 'header', grid: [0, 2, 7, 2]);
+		$header->setContentArray(content: ['title' => 'Welkom']);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('0 start page(s) laid out.');
+
+		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]), $header], slug: 'start')->run($output);
+
+		$this->assertSame(expected: [], actual: $this->updated);
+		$this->assertSame(expected: [0, 2, 7, 2], actual: $this->grid(placement: $header));
+	}//end testAHeaderThatIsNoBannerIsLeftAlone()
+
+	/**
+	 * A banner the page query does not return is laid out as the header
+	 * query gave it.
+	 *
+	 * @return void
+	 */
+	public function testABannerMissingFromThePageIsLaidOutAsFound(): void {
+		$banner = $this->banner(id: 2);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('1 start page(s) laid out.');
+
+		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2])], slug: 'start', headers: [$banner])->run($output);
+
+		$this->assertSame(expected: [2], actual: array_keys($this->updated));
+		$this->assertSame(expected: [0, 2, 4, 3], actual: $this->grid(placement: $banner));
+	}//end testABannerMissingFromThePageIsLaidOutAsFound()
+
+	/**
+	 * With a slot taken by someone else's widget, a brand tile without a
+	 * free slot stays where it was.
+	 *
+	 * @return void
+	 */
+	public function testATileWithoutAFreeSlotStays(): void {
+		$page = [
+			$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]),
+			$this->banner(id: 2),
+			$this->placement(id: 3, type: 'clock', grid: [6, 2, 1, 2]),
+			$this->tile(id: 4, title: 'Conduction', grid: [7, 2, 1, 2]),
+			$this->tile(id: 5, title: 'Sendent', grid: [8, 2, 1, 2]),
+			$this->tile(id: 6, title: 'Nextcloud', grid: [9, 2, 1, 2]),
+		];
+
+		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(expected: [4, 2, 2, 3], actual: $this->grid(placement: $page[3]));
+		$this->assertSame(expected: [8, 2, 2, 3], actual: $this->grid(placement: $page[4]));
+		$this->assertSame(expected: [9, 2, 1, 2], actual: $this->grid(placement: $page[5]));
+		$this->assertArrayNotHasKey(key: 'iconOnly', array: $page[5]->getContentArray());
+		$this->assertArrayNotHasKey(key: 6, array: $this->updated);
+	}//end testATileWithoutAFreeSlotStays()
+
+	/**
 	 * A failure is a warning, never a failed upgrade.
 	 *
 	 * @return void
@@ -227,12 +290,13 @@ class ArrangeStartPageTopTest extends TestCase {
 	 *
 	 * @param array<int, WidgetPlacement> $page Every placement of the dashboard.
 	 * @param string                      $slug The dashboard's slug.
+	 * @param array<int, WidgetPlacement>|null $headers The header query's answer, the page's headers by default.
 	 *
 	 * @return ArrangeStartPageTop
 	 */
-	private function step(array $page, string $slug): ArrangeStartPageTop {
+	private function step(array $page, string $slug, ?array $headers=null): ArrangeStartPageTop {
 		// The mapper returns a new object per query: the header query's banner is a copy of the page's.
-		$headers    = array_map(
+		$headers  ??= array_map(
 			static fn (WidgetPlacement $p): WidgetPlacement => clone $p,
 			array_values(array_filter($page, static fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'header'))
 		);

@@ -122,7 +122,20 @@ class TenantThemeServiceTest extends TestCase {
 		}
 
 		$this->assertSame(['cssVariables.color' => 'invalid_cssVariables'], $this->service()->createTheme(input: ['cssVariables' => ['color' => 'red']] + self::ZEIST, userId: 'a')['fieldErrors']);
+		$this->assertSame(['cssVariables' => 'invalid_cssVariables'], $this->service()->createTheme(input: ['cssVariables' => 'red'] + self::ZEIST, userId: 'a')['fieldErrors']);
 	}//end testEveryBadFieldIsRefused()
+
+	/**
+	 * Without a surface colour there is nothing to measure contrast against, so any colours are kept.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASurfaceContrastIsNotChecked(): void {
+		$theme = $this->service()->createTheme(input: ['cssVariables' => ['--c-primary' => '#FFFFFF', '--c-text' => '#FEFEFE']] + self::ZEIST, userId: 'admin');
+
+		$this->assertSame('obj-1', $theme['id']);
+		$this->assertArrayNotHasKey('error', $theme);
+	}//end testWithoutASurfaceContrastIsNotChecked()
 
 	/**
 	 * An update keeps the id and creator; the list counts the tokens using a theme.

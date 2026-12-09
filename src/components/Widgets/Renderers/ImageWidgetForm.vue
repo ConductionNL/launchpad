@@ -46,16 +46,23 @@
 				<NcButton :disabled="uploading" @click="pickFromFiles">
 					{{ t('launchpad', 'Pick from Files') }}
 				</NcButton>
-				<label class="image-widget-form__upload-label">
-					<input
-						type="file"
-						accept="image/*"
-						class="image-widget-form__file-input"
-						data-testid="image-file-input"
-						:disabled="uploading"
-						@change="onFileInput">
-					<span class="image-widget-form__upload-button">{{ t('launchpad', 'Upload') }}</span>
-				</label>
+				<!-- Both choices are NcButtons (#3760); Upload opens the hidden file input. -->
+				<NcButton
+					data-testid="image-upload-button"
+					:disabled="uploading"
+					@click="openFileInput">
+					{{ t('launchpad', 'Upload') }}
+				</NcButton>
+				<input
+					ref="fileInput"
+					type="file"
+					accept="image/*"
+					class="image-widget-form__file-input"
+					data-testid="image-file-input"
+					tabindex="-1"
+					aria-hidden="true"
+					:disabled="uploading"
+					@change="onFileInput">
 			</div>
 		</template>
 
@@ -319,6 +326,15 @@ export default {
 			this.source = val === 'url' ? 'url' : 'upload'
 			this.chooseAnother()
 			this.updateField('url', '')
+		},
+
+		/**
+		 * Open the browser's file chooser behind the Upload button.
+		 *
+		 * @return {void}
+		 */
+		openFileInput() {
+			this.$refs.fileInput?.click()
 		},
 
 		/**
@@ -614,27 +630,7 @@ function readAsDataUrl(file) {
 }
 
 .image-widget-form__file-input {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	opacity: 0;
-}
-
-.image-widget-form__upload-label {
-	position: relative;
-	cursor: pointer;
-}
-
-.image-widget-form__upload-button {
-	display: inline-block;
-	padding: 8px 16px;
-	border: 1px solid var(--color-border-dark);
-	border-radius: var(--border-radius-element, var(--border-radius-pill));
-}
-
-.image-widget-form__upload-label:focus-within .image-widget-form__upload-button {
-	outline: 2px solid var(--color-primary-element);
-	outline-offset: 2px;
+	display: none;
 }
 
 .image-widget-form__error {

@@ -161,3 +161,84 @@ assertions received Nextcloud's HTML error page.
 
 `POST /api/admin/feeds/refresh-now` DOES exist and is still covered, under
 `Admin - Export / Import / Feeds`.
+
+## launchpad-api-reach-read and launchpad-api-reach-write
+
+Every route of launchpad's own controllers in `appinfo/routes.php` (311 routes; the
+`/api/v1/` aliases answer from the same controllers and are not counted twice).
+`-read` holds the GET routes, `-write` the POST, PUT, PATCH and DELETE routes, one
+folder per controller. `00 setup` creates the non-admin user `newman-reach-user` and
+an app password per user; `99 teardown` revokes them. Each route gets:
+
+- an anonymous call that must be refused (401/403); the public routes (shares,
+  kiosk, embed SDK) assert their anonymous answer instead.
+- a non-admin call: 403 where the route is admin-only, otherwise its answer.
+- the admin call: status and body shape. Routes with an id are called with a
+  made-up id (`missing_number` where the route only accepts digits), so they
+  assert the error path; writes are sent with an empty body, so they assert the
+  refusal of missing fields.
+- brute-force protected and rate-limited routes get one anonymous call only.
+  `GET /s/{token}/data` gets none: a made-up token counts as a failed share
+  access, and together with the other public-share calls that pushes the
+  existing collection's real share read into a 429. The existing collection
+  covers that route with a real share.
+
+Admin calls left out on purpose, because with an empty body they reset settings
+of the shared instance or create records (their anonymous and non-admin calls
+still run): setup#saveConfig, store#updateConfig, dashboardApi#createGroup,
+dashboardApi#create, dashboardApi#setActiveDashboard,
+dashboardApi#setDefaultDashboard, dashboardLockApi#forceRelease, kiosk#create
+(non-admin too), activityReport#updatePolicy, admin#updateSettings,
+sharingPolicy#update, sharingPolicy#updateLeaverHandover, actionMatrix#setMatrix,
+admin#updateFooterSettings, publicStart#update, imageHost#update,
+allowedSites#update, discoverableServices#update,
+adminSettings#saveSearchShortcuts, adminCatalogue#setManagerGroup,
+profileFields#saveDefinitions, admin#completeWizard, admin#refreshFeedsNow,
+adminCleanup#purge, admin#export, summaryMail#update, analyticsOptOut#update,
+hiddenWidgetsApi#showAll.
+
+Found on a clean Nextcloud 34 + PostgreSQL 16 (7 Dec 2026): one 500, fixed with
+this suite (`DELETE /api/widgets/{placementId}` for an unknown placement passed a
+null dashboard id to the mapper). `launchpad.postman_collection.json` passes
+functionally but misses the 300 ms budget on many requests (it signs in with the
+login password on every request; app passwords would fix that).
+
+## launchpad-api-flows
+
+Seeded success paths: each folder creates its own records, reads them back after
+every write, asserts the refusals on those real records and deletes what it made,
+so it reruns on the same instance. Same `00 setup` / `99 teardown` as the reach
+collections; no demo data.
+
+- `10 seeded: embed token and tenant theme`: a tenant theme (bad CSS value, custom
+  CSS outside `:root` and an http logo are refused) and an embed token for a new
+  dashboard. The JWT renders the embed data and page (`frame-ancestors` names the
+  host origin) with the theme colour; no token is 401 `missing_token`, another
+  dashboard 403 `scope_mismatch`, framing from another site 403 `origin_mismatch`.
+  A theme change shows in the embed; deleting a theme in use is 409
+  `theme_in_use` until `?force=true`, after which the embed falls back to no theme
+  CSS. Revoke makes the JWT 401 `token_revoked`, unrevoke restores it, re-issue
+  gives a new JWT and kills the old one. Embed tokens have no delete route, so the
+  cleanup deletes them as OpenRegister objects (`/api/objects/launchpad/embed_token/{id}`).
+- `11 seeded: kiosk playlist`: a playlist opens on its public token without
+  signing in, one entry opens on its own, an edit shows on the screen, revoke
+  kills the token (404); another user cannot see, edit or revoke it, nor build a
+  playlist of the admin's dashboard.
+- `12 seeded: per-user settings`: a preference, the analytics opt-out and the
+  summary-mail frequency stay with the user who set them; an unusable key, a value
+  over 8192 bytes and an unknown frequency are refused and leave the stored value.
+- `13 seeded: scheduled export`: a weekly CSV export to Files is scheduled for
+  Monday 08:00 Europe/Amsterdam, rescheduled to daily 06:30, previewed (not
+  stored), run (the file lands in the owner's Files with the previewed checksum,
+  the run is in the history and on the export) and deleted; another user gets 404
+  for reading, changing, running or deleting it. The cleanup removes the delivered
+  files over WebDAV.
+- `14 seeded: app catalogue and requests`: a catalogue entry (ftp address, bad app
+  id and non-admin refused) is shown to every user until it is limited to the admin
+  group; a user's request for a missing app is approved into a new entry the user
+  then sees, deciding it again is 409, a second request needs a reason to be
+  declined. Both entries are removed; the decided requests stay (no delete route).
+
+The first theme and the first token on a fresh instance are slow (OpenRegister's
+first write to the embed schemas, the first signing key): dated exceptions in
+`tests/performance/budget.json`.

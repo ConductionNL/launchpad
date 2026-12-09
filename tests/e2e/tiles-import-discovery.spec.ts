@@ -358,7 +358,7 @@ async function openAddFlow(page: Page): Promise<Locator> {
 	const picker = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(picker).toBeVisible({ timeout: 10_000 })
 	await picker.getByTestId('widget-picker-type-tile').click()
-	await picker.getByTestId('widget-picker-add').click()
+	await picker.getByTestId('cn-widget-picker-add').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
@@ -438,7 +438,7 @@ test.describe('discovery', () => {
 			for (const entry of menu) {
 				await expect(discovered(picker, entry.name)).toBeVisible()
 			}
-			await expect(discovered(picker, 'LaunchPad')).toHaveCount(0)
+			await expect(discovered(picker, 'Launchpad')).toHaveCount(0)
 			const chosen = discovered(picker, app.name)
 			const icon = apps.find((a) => a.appId === app.id)?.icon ?? ''
 			expect(icon).not.toBe('')
@@ -472,7 +472,7 @@ test.describe('discovery', () => {
 					&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
 					&& res.request().postDataJSON()?.draft === true,
 			)
-			await page.getByTestId('launchpad-edit-bar-save').click()
+			await page.getByTestId('cn-page-edit-bar-save').click()
 			const response = await saved
 			expect(response.status(), await response.text()).toBeLessThan(300)
 			const sent = (response.request().postDataJSON().placements as Array<{ id?: number }>)

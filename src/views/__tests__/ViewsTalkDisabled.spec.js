@@ -144,7 +144,7 @@ const stubs = {
 		template:
 			'<div class="stub-wrapper"><div v-if="placement.ground" class="cn-header-widget--ground" /></div>',
 	}),
-	WidgetPickerModal: passthrough('WidgetPickerModal'),
+	AddWidgetPicker: passthrough('AddWidgetPicker'),
 	CnAddWidgetModal: passthrough('CnAddWidgetModal', {
 		props: { show: Boolean, editingWidget: Object },
 		// Mirrors CnNcDashboardWidgetForm, which reads the injected catalog.
@@ -155,8 +155,8 @@ const stubs = {
 	DashboardConfigModal: passthrough('DashboardConfigModal', {
 		props: { open: Boolean, mode: String, initialTab: String },
 	}),
-	CnWidgetStyleEditorModal: passthrough('CnWidgetStyleEditorModal', {
-		props: { show: Boolean, widget: Object },
+	CnWidgetSettingsModal: passthrough('CnWidgetSettingsModal', {
+		props: { open: Boolean, widget: Object, pageName: String },
 	}),
 	TileEditor: passthrough('TileEditor', {
 		props: { open: Boolean, tile: Object },

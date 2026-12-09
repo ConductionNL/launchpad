@@ -377,7 +377,9 @@
 		".weather-widget--row": {
 			"scoped": true,
 			"props": {
-				"justify-content": "flex-start"
+				"justify-content": "flex-start",
+				"box-sizing": "border-box",
+				"padding-top": "12px"
 			}
 		},
 		".weather-widget__badge": {

@@ -29,12 +29,11 @@ use OCA\LaunchPad\Service\StatusReport\StatusReportStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(StatusReportService::class)]
-#[UsesClass(StatusReportRefusedException::class)]
+#[CoversClass(StatusReportRefusedException::class)]
 class StatusReportServiceTest extends TestCase {
 
 	// 2026-11-15T12:00:00Z
@@ -219,4 +218,22 @@ class StatusReportServiceTest extends TestCase {
 
 		$this->assertSame(1, $figures['overdue']);
 	}
+
+	/**
+	 * Filters that are not a map are dropped; blank closed values fall back to the defaults.
+	 *
+	 * @return void
+	 */
+	public function testSubjectDropsFiltersThatAreNotAMap(): void {
+		$subject = StatusReportService::subject(
+			input: ['register' => 'projects', 'schema' => 'task', 'filters' => 'status=open', 'closedValues' => ['  ']]
+		);
+
+		$this->assertSame([], $subject['filters']);
+		$this->assertNotSame([], $subject['closedValues']);
+		$this->assertSame(
+			StatusReportService::subject(input: ['register' => 'projects', 'schema' => 'task'])['closedValues'],
+			$subject['closedValues']
+		);
+	}//end testSubjectDropsFiltersThatAreNotAMap()
 }

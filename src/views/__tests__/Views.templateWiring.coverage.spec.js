@@ -100,8 +100,8 @@ const stubs = {
 	CnConfirmDialog: passthrough('CnConfirmDialog', {
 		template: '<div class="stub-confirm" />',
 	}),
-	DashboardEditBar: passthrough('DashboardEditBar', {
-		props: { dashboardName: String, columns: Number, canConfigure: Boolean, changeCount: Number, saving: Boolean },
+	CnPageEditBar: passthrough('CnPageEditBar', {
+		props: { pageName: String, toolbarLabel: String, columns: Number, showSettings: Boolean, settingsLabel: String, changeCount: Number, saving: Boolean },
 	}),
 	AcknowledgementReportModal: passthrough('AcknowledgementReportModal', {
 		props: { open: Boolean, announcementKey: String },
@@ -117,6 +117,13 @@ const stubs = {
 		template:
 			'<div class="stub-grid"><template v-for="item in layout" :key="item.id"><slot name="widget" :item="item" /></template></div>',
 	},
+	// Edit mode (REQ-EDIT-010): the kit's page editor hands its cnPage widgets.
+	CnPageEditor: {
+		name: 'CnPageEditor',
+		props: { page: { type: Object, default: () => ({ widgets: [] }) } },
+		template:
+			'<div class="stub-page-editor"><template v-for="item in page.widgets" :key="item.id"><slot name="widget" :item="item" /></template></div>',
+	},
 	TileWidget: passthrough('TileWidget', {
 		props: { placementId: [Number, String] },
 		template: '<div class="stub-tile" />',
@@ -126,7 +133,7 @@ const stubs = {
 		template:
 			'<div class="stub-wrapper"><div v-if="placement.ground" class="cn-header-widget--ground" /></div>',
 	}),
-	WidgetPickerModal: passthrough('WidgetPickerModal'),
+	AddWidgetPicker: passthrough('AddWidgetPicker'),
 	CnAddWidgetModal: passthrough('CnAddWidgetModal', {
 		props: { show: Boolean, editingWidget: Object },
 		// Mirrors CnNcDashboardWidgetForm, which reads the injected catalog.
@@ -137,8 +144,8 @@ const stubs = {
 	DashboardConfigModal: passthrough('DashboardConfigModal', {
 		props: { open: Boolean, mode: String, initialTab: String },
 	}),
-	CnWidgetStyleEditorModal: passthrough('CnWidgetStyleEditorModal', {
-		props: { show: Boolean, widget: Object },
+	CnWidgetSettingsModal: passthrough('CnWidgetSettingsModal', {
+		props: { open: Boolean, widget: Object, pageName: String },
 	}),
 	TileEditor: passthrough('TileEditor', {
 		props: { open: Boolean, tile: Object },
@@ -306,7 +313,7 @@ describe('Views — the Meer menu wiring', () => {
 		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/presence`)
 		expect(wrapper.find('.launchpad-container').classes()).toContain('launchpad-edit-mode')
 
-		wrapper.findComponent({ name: 'DashboardEditBar' }).vm.$emit('openSettings')
+		wrapper.findComponent({ name: 'CnPageEditBar' }).vm.$emit('openSettings')
 		await flushPromises()
 		const config = wrapper.findComponent({ name: 'DashboardConfigModal' })
 		expect(config.props('open')).toBe(true)
@@ -328,7 +335,7 @@ describe('Views — the Meer menu wiring', () => {
 			},
 		})
 		const { wrapper } = await mountViews()
-		const picker = () => wrapper.findComponent({ name: 'WidgetPickerModal' })
+		const picker = () => wrapper.findComponent({ name: 'AddWidgetPicker' })
 		expect(picker().exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('addWidget')
@@ -344,7 +351,7 @@ describe('Views — the Meer menu wiring', () => {
 
 	it('a Launchpad type picked in the picker opens the custom widget form on it, with no second menu entry', async () => {
 		const { wrapper, dashStore } = await mountViews()
-		const picker = () => wrapper.findComponent({ name: 'WidgetPickerModal' })
+		const picker = () => wrapper.findComponent({ name: 'AddWidgetPicker' })
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('addWidget')
 		await flushPromises()
 
@@ -434,13 +441,14 @@ describe('Views — the Meer menu wiring', () => {
 	// @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
 	it('edit mode shows the edit bar: its settings, columns into the draft, and Save', async () => {
 		const { wrapper } = await mountViews()
-		const bar = () => wrapper.findComponent({ name: 'DashboardEditBar' })
+		const bar = () => wrapper.findComponent({ name: 'CnPageEditBar' })
 		expect(bar().exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
 		await flushPromises()
 		expect(bar().exists()).toBe(true)
-		expect(bar().props('canConfigure')).toBe(true)
+		expect(bar().props('showSettings')).toBe(true)
+		expect(bar().props('settingsLabel')).toBe('Dashboard settings')
 		expect(bar().props('columns')).toBe(12)
 		expect(bar().props('changeCount')).toBe(0)
 
@@ -531,7 +539,11 @@ describe('Views — grid items', () => {
 			pingInterval: 30,
 		})
 
-		await tileStub.vm.$emit('remove')
+		// The edit opened edit mode: the tile is drawn again, inside the page editor (REQ-EDIT-010).
+		expect(wrapper.vm.isEditMode).toBe(true)
+		const tileInEditor = wrapper.findComponent({ name: 'CnPageEditor' }).findComponent({ name: 'TileWidget' })
+		expect(tileInEditor.props('placementId')).toBe(11)
+		await tileInEditor.vm.$emit('remove')
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).not.toHaveBeenCalled()
 		expect(wrapper.vm.removalPrompt).toMatchObject({ kind: 'tile', name: 'Mail' })
@@ -553,21 +565,21 @@ describe('Views — grid items', () => {
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(12)
 
-		expect(wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists()).toBe(false)
 		await wrapperStub.vm.$emit('style')
-		let editor = wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' })
-		expect(editor.props('show')).toBe(true)
+		let editor = wrapper.findComponent({ name: 'CnWidgetSettingsModal' })
+		expect(editor.props('open')).toBe(true)
 		expect(editor.props('widget')).toEqual(widget)
 
 		await editor.vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists()).toBe(false)
 
 		// A stock Nextcloud widget has no registry form, so "edit" also
 		// lands on the style editor.
 		await wrapperStub.vm.$emit('edit')
-		editor = wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' })
-		expect(editor.props('show')).toBe(true)
+		editor = wrapper.findComponent({ name: 'CnWidgetSettingsModal' })
+		expect(editor.props('open')).toBe(true)
 	}, 90000)
 
 	// @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-dialog-is-in-the-widgets-menu-req-cvui-007
@@ -629,7 +641,7 @@ describe('Views — right-click context menu', () => {
 		await wrapper.findComponent({ name: 'WidgetContextMenu' }).vm.$emit('edit')
 
 		expect(wrapper.find('.stub-ctx').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' }).props('widget')).toEqual(placement)
+		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).props('widget')).toEqual(placement)
 	}, 90000)
 
 	it('"Move" opens the keyboard move panel for the widget', async () => {

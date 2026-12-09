@@ -407,16 +407,16 @@ test.describe('quicklinks widget: URL validation (REQ-QLNK-008)', () => {
 })
 
 test.describe('quicklinks widget: empty state affordance (REQ-QLNK-011)', () => {
-	// @e2e quicklinks-widget::clicking-empty-state-affordance-opens-edit-form
-	test('clicking the empty state gear opens the edit form with an empty links table', async ({ page }) => {
+	// @e2e quicklinks-widget::add-quicklinks-opens-the-settings-in-edit-mode
+	test('Add quicklinks in the empty state opens the edit form with an empty links table', async ({ page }) => {
 		const id = await seedQuicklinks(api, dashboard!.id, { links: [] })
 		const widget = await openWidget(page, id)
 		await enterEditMode(page)
 
-		await widget.locator('.cn-quicklinks-widget__empty').getByRole('button', { name: 'Open quicklinks settings' }).click()
+		await widget.locator('.cn-quicklinks-widget__empty').getByRole('button', { name: 'Add quicklinks' }).click()
 
 		const dialog = quicklinksDialog(page)
-		await expect(dialog, 'the gear opens the widget edit form').toBeVisible({ timeout: 10_000 })
+		await expect(dialog, 'Add quicklinks opens the widget edit form').toBeVisible({ timeout: 10_000 })
 		await expect(dialog.locator(SAVE), 'in edit mode, not a new widget').toHaveText('Save')
 		await expect(dialog.locator('.cn-quicklinks-widget-form__table')).toBeVisible()
 		await expect(dialog.locator(ROW), 'the links table is empty').toHaveCount(0)

@@ -111,7 +111,7 @@ export default {
 }
 
 .metrics-panel__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .metrics-panel__pre {

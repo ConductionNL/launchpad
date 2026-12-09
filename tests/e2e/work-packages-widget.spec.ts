@@ -176,7 +176,8 @@ test('a project list asks for the project and names each assignee', async ({ bro
 		})
 		await page.goto('/index.php/apps/launchpad')
 		const widget = page.locator('[data-testid="work-packages-widget"]')
-		await expect(widget).toContainText('Havenpark · Pieter Jansen')
+		await expect(widget).toContainText('Pieter Jansen')
+		await expect(widget).not.toContainText('Havenpark · Pieter Jansen')
 		expect(asked).toContain('scope=project')
 		expect(asked).toContain('project=havenpark')
 	} finally {
@@ -206,7 +207,7 @@ test('the real endpoint answers a known state, and without the integration the p
 		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 		const picker = page.getByRole('dialog', { name: /^add widget$/i })
-		await expect(picker.locator('[data-testid="widget-picker-section-launchpad"]')).toBeVisible()
+		await expect(picker.locator('[data-testid="cn-widget-picker-section-launchpad"]')).toBeVisible()
 		const entry = picker.locator('[data-testid="widget-picker-type-work-packages"]')
 		await expect(entry).toHaveCount(state === 'not-installed' ? 0 : 1)
 	} finally {

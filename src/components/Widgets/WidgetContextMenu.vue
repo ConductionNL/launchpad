@@ -9,47 +9,22 @@
 		role="menu"
 		data-testid="widget-context-menu"
 		:style="positionStyle"
-		@click.stop>
+		@click.stop
+		@keydown="onKeydown">
+		<!-- #3858: the same actions, order and names as the ⋮ Widget menu
+		     (utils/widgetMenuActions.js); Cancel closes the popover. -->
 		<button
+			v-for="action in actions"
+			:key="action"
 			type="button"
 			class="widget-context-menu__item"
+			:class="{ 'widget-context-menu__item--danger': action === 'remove' }"
 			role="menuitem"
-			data-testid="ctx-edit"
-			@click="onEdit">
-			{{ t('launchpad', 'Edit') }}
-		</button>
-		<button
-			type="button"
-			class="widget-context-menu__item"
-			role="menuitem"
-			data-testid="ctx-move"
-			@click="onMove">
-			{{ t('launchpad', 'Move') }}
-		</button>
-		<button
-			type="button"
-			class="widget-context-menu__item"
-			role="menuitem"
-			data-testid="ctx-visibility-rules"
-			@click="onVisibilityRules">
-			{{ t('launchpad', 'Who sees this widget?') }}
-		</button>
-		<button
-			type="button"
-			class="widget-context-menu__item"
-			role="menuitem"
-			data-testid="ctx-read-confirmation"
-			@click="onReadConfirmation">
-			{{ t('launchpad', 'Read confirmation…') }}
-		</button>
-		<button
-			v-if="!removeLocked"
-			type="button"
-			class="widget-context-menu__item widget-context-menu__item--danger"
-			role="menuitem"
-			data-testid="ctx-remove"
-			@click="onRemove">
-			{{ t('launchpad', 'Remove') }}
+			:disabled="action === 'embed' && embedDisabled"
+			:aria-disabled="action === 'embed' && embedDisabled ? 'true' : null"
+			:data-testid="testId(action)"
+			@click="onAction(action)">
+			{{ label(action) }}
 		</button>
 		<button
 			type="button"
@@ -64,33 +39,46 @@
 
 <script>
 import { t } from '@nextcloud/l10n'
+import { widgetMenuActions, widgetMenuLabel } from '../../utils/widgetMenuActions.js'
+
+/** Test ids of the items, kept from the hand-written menu. */
+const TEST_IDS = Object.freeze({
+	edit: 'ctx-edit',
+	move: 'ctx-move',
+	whoSees: 'ctx-visibility-rules',
+	readConfirmation: 'ctx-read-confirmation',
+	duplicate: 'ctx-duplicate',
+	embed: 'ctx-embed',
+	remove: 'ctx-remove',
+})
+
+/** The event each action emits (the host's names). */
+const EVENTS = Object.freeze({
+	edit: 'edit',
+	move: 'move',
+	whoSees: 'visibilityRules',
+	readConfirmation: 'readConfirmation',
+	duplicate: 'duplicate',
+	embed: 'embed',
+	remove: 'remove',
+})
 
 /**
- * WidgetContextMenu — small right-click popover offering Edit / Remove /
- * Cancel for a widget placement (REQ-WDG-015..017). The component is
- * controlled: the parent owns `top` / `left` (computed from cursor +
- * viewport-clamping in the composable) and toggles visibility via
- * `v-if`. Each click emits the matching event AND closes via the parent's
- * `closeContextMenu()` so the popover is always single-instance.
+ * WidgetContextMenu — the right-click popover of a widget in edit mode
+ * (REQ-WDG-015..017). It offers the same actions, in the same order and
+ * under the same names, as the ⋮ Widget menu (utils/widgetMenuActions.js,
+ * #3858), plus Cancel. The component is controlled: the parent owns `top` /
+ * `left` (computed from cursor + viewport-clamping in the composable) and
+ * toggles visibility via `v-if`. Each click emits the matching event AND
+ * `close`, so the popover is always single-instance.
  *
- * Styling: absolute positioning, `min-width: 150px`, `z-index: 10000`
+ * Styling: fixed positioning, `min-width: 150px`, `z-index: 10000`
  * (REQ-WDG-017 — sits above the grid and shares the modal layer; clicking
  * a popover item closes the popover before any subsequent modal opens).
  *
- * Props:
- *  - `top` (number): clamped pixel offset from the viewport top
- *  - `left` (number): clamped pixel offset from the viewport left
- *  - `removeLocked` (boolean): leave Remove out (default false)
- *
- * Emits:
- *  - `edit`: user clicked Edit — parent should open `AddWidgetModal` with
- *    the selected widget passed as `editingWidget`
- *  - `move`: user clicked Move — parent should open the keyboard-operable
- *    `WidgetMovePanel` for the selected placement (WCAG 2.1 SC 2.1.1
- *    keyboard-equivalent to pointer drag)
- *  - `remove`: user clicked Remove — parent should hit the placement-delete
- *    path of REQ-WDG-005 (`DELETE /api/placements/{id}`)
- *  - `close`: user clicked Cancel — no-op close
+ * Emits `edit`, `move` (the keyboard-operable WidgetMovePanel, WCAG 2.1.1),
+ * `visibilityRules`, `readConfirmation`, `duplicate`, `embed`, `remove`
+ * (the placement-delete path of REQ-WDG-005) and `close` (Cancel).
  */
 export default {
 	name: 'WidgetContextMenu',
@@ -111,6 +99,48 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+
+		/** Leaves Duplicate out, for a widget a dashboard has only once. */
+		hideDuplicate: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Leaves "Who sees this widget?" out (the title widget). */
+		hideWhoSees: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Leaves "Read confirmation…" out (the title widget). */
+		hideReadConfirmation: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Label of the edit item, as the widget's ⋮ menu names it; '' keeps "Edit widget". */
+		editLabel: {
+			type: String,
+			default: '',
+		},
+
+		/** Label of the delete item, as the widget's ⋮ menu names it; '' keeps "Delete widget". */
+		deleteLabel: {
+			type: String,
+			default: '',
+		},
+
+		/** Offers Create embed token, for people who may create one. */
+		showEmbed: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Shows Create embed token disabled, for a widget not saved yet. */
+		embedDisabled: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	emits: [
@@ -119,6 +149,8 @@ export default {
 		'remove',
 		'visibilityRules',
 		'readConfirmation',
+		'duplicate',
+		'embed',
 		'close',
 	],
 
@@ -130,6 +162,23 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The actions offered for this widget, in the shared order (#3858).
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		actions() {
+			return widgetMenuActions({
+				showMove: true,
+				showWhoSees: !this.hideWhoSees,
+				showReadConfirmation: !this.hideReadConfirmation,
+				hideDuplicate: this.hideDuplicate,
+				showEmbed: this.showEmbed,
+				removeLocked: this.removeLocked,
+			})
+		},
+
 		/**
 		 * Absolute positioning + the fixed look (z-index, min-width) lives
 		 * here so the parent only has to pass coordinates. Position is
@@ -171,12 +220,56 @@ export default {
 		},
 	},
 
+	/** @spec openspec/specs/widgets/spec.md */
 	mounted() {
 		this.fitToViewport()
+		// #323: the menu takes the focus on its first item, and gives it
+		// back to where it was when Escape closes it.
+		this.returnFocus = typeof document === 'undefined' ? null : document.activeElement
+		this.focusAt(0)
 	},
 
 	methods: {
 		t,
+
+		/**
+		 * @param {string} action The action id.
+		 * @return {string} Its label.
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		label(action) {
+			if (action === 'edit' && this.editLabel !== '') {
+				return this.editLabel
+			}
+			if (action === 'remove' && this.deleteLabel !== '') {
+				return this.deleteLabel
+			}
+			return widgetMenuLabel(action)
+		},
+
+		/**
+		 * @param {string} action The action id.
+		 * @return {string} Its item's test id.
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		testId(action) {
+			return TEST_IDS[action]
+		},
+
+		/**
+		 * Run an action: emit its event, then close the popover.
+		 *
+		 * @param {string} action The action id.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		onAction(action) {
+			if (action === 'embed' && this.embedDisabled) {
+				return
+			}
+			this.$emit(EVENTS[action])
+			this.$emit('close')
+		},
 
 		/**
 		 * Measure the rendered popover and move it up or left so it ends
@@ -201,43 +294,83 @@ export default {
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */
-		onEdit() {
-			this.$emit('edit')
-			this.$emit('close')
-		},
-
-		/** @spec openspec/specs/grid-layout/spec.md */
-		onMove() {
-			this.$emit('move')
+		onCancel() {
 			this.$emit('close')
 		},
 
 		/**
-		 * "Who sees this widget?": open the rules dialog for this widget.
+		 * Keyboard use of the menu (#323): Arrow Down/Up move through the
+		 * items and wrap, Home/End go to the first/last, Escape closes and
+		 * returns the focus, Tab closes and lets the focus move on.
 		 *
-		 * @spec openspec/specs/conditional-visibility/spec.md
-		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-dialog-is-in-the-widgets-menu-req-cvui-007
+		 * @param {KeyboardEvent} event The key pressed in the menu.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
-		onVisibilityRules() {
-			this.$emit('visibilityRules')
-			this.$emit('close')
+		onKeydown(event) {
+			const handlers = {
+				ArrowDown: () => this.moveFocus(1),
+				ArrowUp: () => this.moveFocus(-1),
+				Home: () => this.focusAt(0),
+				End: () => this.focusAt(-1),
+				Escape: () => this.closeAndReturnFocus(),
+				Tab: () => this.$emit('close'),
+			}
+			const handle = handlers[event.key]
+			if (!handle) {
+				return
+			}
+			if (event.key !== 'Tab') {
+				event.preventDefault()
+			}
+			handle()
 		},
 
-		/** @spec openspec/specs/dashboard-acknowledgements/spec.md */
-		onReadConfirmation() {
-			this.$emit('readConfirmation')
-			this.$emit('close')
+		/**
+		 * @return {HTMLElement[]} The menu's items, in order.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		menuItems() {
+			return [...(this.$el?.querySelectorAll?.('[role="menuitem"]') ?? [])]
 		},
 
-		/** @spec openspec/specs/widgets/spec.md */
-		onRemove() {
-			this.$emit('remove')
-			this.$emit('close')
+		/**
+		 * Focus the item `step` places from the focused one, wrapping around.
+		 *
+		 * @param {number} step 1 for the next item, -1 for the previous.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		moveFocus(step) {
+			const items = this.menuItems()
+			const current = items.indexOf(document.activeElement)
+			if (current < 0) {
+				this.focusAt(step > 0 ? 0 : -1)
+				return
+			}
+			items[(current + step + items.length) % items.length].focus()
 		},
 
-		/** @spec openspec/specs/widgets/spec.md */
-		onCancel() {
+		/**
+		 * Focus the item at an index; a negative index counts from the end.
+		 *
+		 * @param {number} index The index.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		focusAt(index) {
+			this.menuItems().at(index)?.focus()
+		},
+
+		/**
+		 * Close the menu and give the focus back to where it was.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		closeAndReturnFocus() {
 			this.$emit('close')
+			this.returnFocus?.focus?.()
 		},
 	},
 }
@@ -275,6 +408,6 @@ export default {
 }
 
 .widget-context-menu__item--danger {
-	color: var(--color-error, #d32f2f);
+	color: var(--color-error-text);
 }
 </style>

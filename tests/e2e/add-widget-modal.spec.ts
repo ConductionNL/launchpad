@@ -243,7 +243,7 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		// The CONTENT editor opens (primary button reads "Save"), pre-filled
 		// with the saved label text — the no-stale-state contract. Previously
 		// this routed to the STYLE editor (no label-text field, no Save button).
-		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(
 			text,
@@ -269,7 +269,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 
 	// @e2e add-widget-modal::set-up-widget-window-create-and-edit
 	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
-	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select, in create and edit mode', async ({
+	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select; edit opens Widget settings', async ({
 		page,
 	}) => {
 		const text = `Set up ${Date.now()}`
@@ -299,7 +299,8 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await save.click()
 		await expect(createDialog).not.toBeVisible({ timeout: 8_000 })
 
-		// EDIT: right-click the placement → Edit opens the same window.
+		// EDIT: right-click the placement → Edit opens the shared Widget settings
+		// window (hydra shared-page-editor-kit 2.3, launchpad#3902), pre-filled.
 		const cell = page
 			.locator('.grid-stack-item')
 			.filter({ hasText: text })
@@ -313,10 +314,10 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const editDialog = page.getByRole('dialog', { name: /^Set up widget: / })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
-		// Same title as in create mode; no separate "Edit Widget" title.
-		await expect(editDialog.getByTestId('cn-dialog-title')).toHaveText(title)
+		// Set up widget is only the create window; no separate "Edit Widget" title either.
+		await expect(page.getByRole('dialog', { name: title })).toHaveCount(0)
 		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
 		await expect(editDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(text, { timeout: 5_000 })
@@ -365,21 +366,21 @@ test.describe('add-widget picker layout', () => {
 		await gotoLaunchPad(page)
 		await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
 		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-		await expect(page.locator('.widget-picker__widget').first()).toBeVisible({ timeout: 10_000 })
+		await expect(page.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e add-widget-modal::cards-align-in-an-even-grid
 	test('every card in a row shares its top, width and height, and nothing scrolls sideways', async ({ page }) => {
 		const layout = await page.evaluate(() => {
 			const rows: Record<string, string[]> = {}
-			document.querySelectorAll('.widget-picker__grid').forEach((grid, index) => {
+			document.querySelectorAll('.cn-widget-picker__cards').forEach((grid, index) => {
 				for (const card of Array.from(grid.children)) {
 					const box = card.getBoundingClientRect()
 					const key = `${index}:${Math.round(box.top)}`
 					;(rows[key] ??= []).push(`${Math.round(box.width)}x${Math.round(box.height)}`)
 				}
 			})
-			const sideways = ['.modal-container', '.widget-picker', '.widget-picker__body', '.widget-picker__list', '.widget-picker__kinds']
+			const sideways = ['.modal-container', '.cn-widget-picker', '.cn-widget-picker__body', '.cn-widget-picker__list', '.cn-widget-picker__kinds']
 				.map((selector) => document.querySelector(selector))
 				.filter((node): node is Element => node !== null)
 				.filter((node) => node.scrollWidth > node.clientWidth + 1)
@@ -392,38 +393,34 @@ test.describe('add-widget picker layout', () => {
 
 	// @e2e add-widget-modal::one-scroll-search-and-footer-visible
 	test('only the dialog body scrolls; the search and the footer stay in view', async ({ page }) => {
-		const scrollers = await page.evaluate(() => Array.from(document.querySelectorAll('.widget-picker, .widget-picker *'))
+		const scrollers = await page.evaluate(() => Array.from(document.querySelectorAll('.cn-widget-picker, .cn-widget-picker *'))
 			// A miniature renders the real widget inside an inert frame: its inner
 			// scroll boxes cannot be scrolled, so they are not a second scroll.
 			.filter((node) => node.closest('[inert]') === null)
 			.filter((node) => ['auto', 'scroll'].includes(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 1)
 			.map((node) => node.className))
-		expect(scrollers).toEqual([expect.stringContaining('widget-picker__body')])
-		await page.locator('.widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
-		await expect(page.locator('#widget-picker-search')).toBeInViewport()
-		await expect(page.locator('[data-testid="widget-picker-add"]')).toBeInViewport()
+		expect(scrollers).toEqual([expect.stringContaining('cn-widget-picker__body')])
+		await page.locator('.cn-widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
+		await expect(page.getByTestId('cn-widget-picker-search')).toBeInViewport()
+		await expect(page.locator('[data-testid="cn-widget-picker-add"]')).toBeInViewport()
 	})
 
 	// @e2e add-widget-modal::hover-shows-full-description
-	test('hovering or focusing a card shows its full description', async ({ page }) => {
-		const card = page.locator('.widget-picker__widget').first()
-		const full = card.locator('[data-testid="widget-picker-widget-full"]')
-		await expect(full).toBeHidden()
-		await card.hover()
-		await expect(full).toBeVisible()
-		await page.mouse.move(0, 0)
-		await card.focus()
-		await page.keyboard.press('Shift+Tab')
-		await page.keyboard.press('Tab')
-		await expect(full).toBeVisible()
+	// The kit's cards (CnWidgetPicker) show the whole description, unclipped, so
+	// there is nothing a hover or focus has to reveal.
+	test('every card shows its full description without hovering', async ({ page }) => {
+		const clipped = await page.evaluate(() => Array.from(document.querySelectorAll('.cn-widget-picker__card-description'))
+			.filter((node) => node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1)
+			.map((node) => node.textContent))
+		expect(clipped).toEqual([])
 	})
 
 	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
 	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
-		const miniatures = page.locator('[data-testid="widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
+		const miniatures = page.locator('[data-testid="cn-widget-picker-section-apps"] [data-testid="cn-widget-miniature-nc"]')
 		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')
 		const first = miniatures.first()
-		await expect(first.locator('.widget-miniature__nc-title')).not.toHaveText('')
+		await expect(first.locator('.cn-widget-miniature__nc-title')).not.toHaveText('')
 		await expect(first.locator('.cn-widget-placeholder')).toHaveCount(1)
 	})
 })

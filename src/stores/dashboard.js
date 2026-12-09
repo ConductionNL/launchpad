@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import { pushedBy, shiftedDownBy } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -13,7 +14,7 @@ import {
 } from '../composables/useGridManager.js'
 import { api } from '../services/api.js'
 import { dropEarlyReads, startEarlyRead } from '../utils/carriedApiReads.js'
-import { pushedBy, shiftedDownBy } from '../utils/dropSpot.js'
+import { convertPlacementsToColumns, layoutSnapshot, restoreLayout } from '../utils/columnConversion.js'
 import { clonePlacements, DRAFT_FIELDS, draftChanges, draftRequestBody, draftRulesCount, newDraftId, withDraftRules } from '../utils/editDraft.js'
 import { takeBootRead, takeDashboardFirstLoad } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
@@ -717,12 +718,19 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @return {object|null}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
 		 */
-		draftDiff: (state) => (state.draft === null
-			? null
-			: draftChanges(state.draft, {
-				placements: state.widgetPlacements,
-				columns: state.activeDashboard?.gridColumns ?? state.draft.columns,
-			})),
+		draftDiff: (state) => {
+			if (state.draft === null) {
+				return null
+			}
+			const columns = state.activeDashboard?.gridColumns ?? state.draft.columns
+			const from = Number(state.draft.columns) || 12
+			// A column count counts once: the widgets the conversion moved (#3856) are
+			// compared with the stored layout converted to that count, not with the stored one.
+			const stored = Number(columns) === from
+				? state.draft
+				: { ...state.draft, placements: convertPlacementsToColumns(state.draft.placements, from, Number(columns)) }
+			return draftChanges(stored, { placements: state.widgetPlacements, columns })
+		},
 
 		/**
 		 * REQ-EDIT-001: the number of changed things the draft pill shows.
@@ -1008,6 +1016,42 @@ export const useDashboardStore = defineStore('dashboard', {
 			this.requestedDashboardId = null
 			if (requested !== null && String(this.activeDashboardId) !== String(requested)) {
 				await this.switchDashboard(requested)
+			}
+		},
+
+		/**
+		 * After a dashboard's settings were saved: refresh the list and, when
+		 * the saved dashboard is the open one, only its own fields. Unlike
+		 * loadDashboards() this never replaces the open dashboard or its
+		 * placements with the server's "active" one, which put another
+		 * dashboard's widgets under the open draft (#3478).
+		 *
+		 * @param {string|number} dashboardId Id of the dashboard that was saved.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async refreshSavedDashboard(dashboardId) {
+			try {
+				const listResponse = await fetchVisibleDashboards()
+				const quota = quotaOf(listResponse.data)
+				if (quota !== null) {
+					this.quota = quota
+				}
+				this.dashboards = dashboardRowsOf(listResponse.data)
+			} catch (error) {
+				logger.error('Failed to refresh the dashboard list:', error)
+			}
+
+			if (String(this.activeDashboard?.id) !== String(dashboardId)) {
+				return
+			}
+			try {
+				const response = await api.getDashboardById(dashboardId)
+				if (String(this.activeDashboard?.id) === String(dashboardId) && response.data?.dashboard) {
+					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard }
+				}
+			} catch (error) {
+				logger.error('Failed to refresh the saved dashboard:', error)
 			}
 		},
 
@@ -1331,7 +1375,14 @@ export const useDashboardStore = defineStore('dashboard', {
 					// Tag as user-scope so the source-aware getters work.
 					source: response.data.dashboard.source ?? SOURCE_USER,
 				})
-				this.activeDashboard = response.data.dashboard
+				// The creator owns it with full rights; without this the
+				// previous (shared, view-only) dashboard's permission level
+				// and its draft stayed on the new one (#3482).
+				this.activeDashboard = { ...response.data.dashboard, isOwner: true, sharedBy: null }
+				this.permissionLevel = 'full'
+				if (this.draft !== null && this.draft.dashboardId !== response.data.dashboard.id) {
+					this.draft = null
+				}
 				// Backend seeds a default widget bundle on every new
 				// user-created dashboard and returns the placements in
 				// the same envelope shape as `getActive()`. Older
@@ -1702,15 +1753,27 @@ export const useDashboardStore = defineStore('dashboard', {
 				return false
 			}
 			const previous = active.gridColumns
+			const from = Number(previous) || 12
 			const apply = (value) => {
 				this.activeDashboard = { ...this.activeDashboard, gridColumns: value }
 				this.dashboards = this.dashboards.map((d) =>
 					d.id === active.id ? { ...d, gridColumns: value } : d,
 				)
 			}
+			// #3856: the layout is converted to the new count (no holes, no
+			// widget wider than the grid); a count visited before in this
+			// edit gets its own layout back, as GridStack keeps it.
+			const placementsBefore = this.widgetPlacements
+			const layouts = { ...(this.draft?.layouts ?? {}), [from]: layoutSnapshot(placementsBefore) }
+			const snapshot = this.draft?.layouts?.[columns]
+			const converted = snapshot
+				? restoreLayout(placementsBefore, snapshot, from, columns)
+				: convertPlacementsToColumns(placementsBefore, from, columns)
+			this.widgetPlacements = converted
 			apply(columns)
 			// REQ-EDIT-001: in a draft the columns change the draft only.
 			if (this.draft !== null) {
+				this.draft = { ...this.draft, layouts }
 				return true
 			}
 			try {
@@ -1721,9 +1784,12 @@ export const useDashboardStore = defineStore('dashboard', {
 				} else {
 					await api.updateDashboard(active.id, { gridColumns: columns })
 				}
+				// #3856: the converted positions are stored with the count.
+				await this.updatePlacements(converted)
 				return true
 			} catch (error) {
 				logger.error('Failed to save the grid columns:', error)
+				this.widgetPlacements = placementsBefore
 				apply(previous)
 				showError(t('launchpad', 'The number of columns could not be saved.'))
 				return false

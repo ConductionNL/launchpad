@@ -132,7 +132,7 @@ async function openPicker(page: Page): Promise<Locator> {
 		.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
 		.click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	const picker = page.locator('.widget-picker')
+	const picker = page.locator('.cn-widget-picker')
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	return picker
 }
@@ -145,7 +145,7 @@ async function openPicker(page: Page): Promise<Locator> {
  */
 function widgetTitles(picker: Locator): Locator {
 	return picker.locator(
-		'[data-testid="widget-picker-section-apps"] button.widget-picker__widget .widget-picker__widget-title',
+		'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card .cn-widget-picker__card-name',
 	)
 }
 
@@ -159,8 +159,8 @@ function widgetTitles(picker: Locator): Locator {
  * @return the form's app search and app list.
  */
 async function openAppChooser(page: Page): Promise<{ search: Locator; chooser: Locator }> {
+	// A click on App or link tile opens its form inside the window (REQ-WDG-072).
 	await page.locator('[data-testid="widget-picker-type-tile"]').click()
-	await page.locator('[data-testid="widget-picker-add"]').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
@@ -259,7 +259,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 
 		// A click chooses the card; "Add widget" places it (widget-picker-board-sync).
 		await chooseAndAdd(
-			picker.locator('[data-testid="widget-picker-section-apps"] button.widget-picker__widget', {
+			picker.locator('[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card', {
 				hasText: String(extra.title),
 			}),
 		)
@@ -291,7 +291,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 			'Upcoming cards',
 		])
 
-		await picker.locator('.widget-picker__search input').fill('cal')
+		await picker.locator('.cn-widget-picker__search input').fill('cal')
 		await expect(widgetTitles(picker)).toHaveText(['Calendar'])
 		await expect(
 			picker.locator('[data-testid="widget-picker-office-pack"]'),
@@ -301,7 +301,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		).toHaveCount(0)
 
 		// The apps narrow the same way in the App or link tile's list.
-		await picker.locator('.widget-picker__search input').fill('')
+		await picker.locator('.cn-widget-picker__search input').fill('')
 		const { search, chooser } = await openAppChooser(page)
 		await search.fill('cal')
 		await expect(chooser.getByText('Calendar', { exact: true }).first()).toBeVisible()
@@ -316,7 +316,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await stagePickerLists(page)
 		await openWorkspace(page)
 		const picker = await openPicker(page)
-		const search = picker.locator('.widget-picker__search input')
+		const search = picker.locator('.cn-widget-picker__search input')
 
 		await search.fill('cal')
 		await expect(widgetTitles(picker)).toHaveText(['Calendar'])
@@ -346,13 +346,13 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await openWorkspace(page)
 		const picker = await openPicker(page)
 
-		await picker.locator('.widget-picker__search input').fill('zzz')
+		await picker.locator('.cn-widget-picker__search input').fill('zzz')
 		await expect(
 			picker.getByText('No widgets found', { exact: true }),
 		).toBeVisible()
-		await expect(picker.locator('button.widget-picker__widget')).toHaveCount(0)
+		await expect(picker.locator('.cn-widget-picker__card')).toHaveCount(0)
 		await expect(
-			picker.locator('[data-testid="widget-picker-section-tiles"]'),
+			picker.locator('[data-testid="cn-widget-picker-section-tiles"]'),
 		).toHaveCount(0)
 		await expect(
 			picker.locator('[data-testid="widget-picker-office-pack"]'),

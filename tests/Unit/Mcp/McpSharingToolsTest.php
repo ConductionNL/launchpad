@@ -113,4 +113,38 @@ class McpSharingToolsTest extends TestCase {
 
 		$this->assertSame(expected: 'forbidden', actual: $this->tools()->listShares(args: ['dashboardId' => 4])['error']);
 	}//end testANonOwnerIsForbidden()
+	/**
+	 * replaceShares refuses shares that are not a list, and a refused caller,
+	 * without calling the service.
+	 *
+	 * @return void
+	 */
+	public function testReplaceSharesRefusals(): void {
+		$this->shares->expects($this->never())->method('replaceShares');
+		$this->gate->method('requireUser')->willReturnOnConsecutiveCalls(
+			null,
+			McpArgumentValidator::error(code: 'unauthenticated', message: 'x')
+		);
+
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'invalid_arguments', 'message' => 'Argument shares must be a list of shares.'],
+			actual: $this->tools()->replaceShares(args: ['dashboardId' => 4, 'shares' => 'sales'])
+		);
+		$this->assertSame(expected: 'unauthenticated', actual: $this->tools()->replaceShares(args: ['dashboardId' => 4, 'shares' => []])['error']);
+	}//end testReplaceSharesRefusals()
+
+	/**
+	 * unshareDashboard removes the share as the caller; a bad id or a
+	 * refused caller removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnshareDashboard(): void {
+		$this->gate->method('requireUser')->willReturnOnConsecutiveCalls(null, McpArgumentValidator::error(code: 'unauthenticated', message: 'x'));
+		$this->shares->expects($this->once())->method('removeShare')->with(9, 'alice');
+
+		$this->assertSame(expected: ['removed' => true], actual: $this->tools()->unshareDashboard(args: ['shareId' => 9]));
+		$this->assertSame(expected: 'unauthenticated', actual: $this->tools()->unshareDashboard(args: ['shareId' => 9])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $this->tools()->unshareDashboard(args: ['shareId' => 0])['error']);
+	}//end testUnshareDashboard()
 }//end class

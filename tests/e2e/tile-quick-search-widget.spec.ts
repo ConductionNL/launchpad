@@ -1617,7 +1617,7 @@ test.describe('tile quick-search — removing the widget (REQ-QSEARCH-005)', () 
 				.locator('[data-testid="cn-widget-edit-cog-delete"]')
 				.first()
 				.click()
-			await page.getByTestId('remove-widget-confirm').click()
+			await page.getByTestId('cn-remove-widget-confirm').click()
 			// The removal lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 			expect(await saveEditDraft(page)).toBeLessThan(300)
 

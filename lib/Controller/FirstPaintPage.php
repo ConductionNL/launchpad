@@ -70,11 +70,23 @@ class FirstPaintPage {
 	 * the shell does too. FirstPaintPageTest keeps the two lists equal.
 	 */
 	public const REQUIRES_APP = [
-		'wiki-pages'     => 'openregister',
-		'work-packages'  => 'integration_openproject',
-		'assigned-cases' => 'dossiq',
-		'connections'    => 'integriq',
+		'wiki-pages'         => 'openregister',
+		'work-packages'      => 'integration_openproject',
+		'assigned-cases'     => 'dossiq',
+		'connections'        => 'integriq',
+		'colleague-activity' => 'activity',
+		'recent-work'        => 'activity',
+		'activity-report'    => 'activity',
+		'communities'        => 'spreed',
 	];
+
+	/**
+	 * The types of REQUIRES_APP that a placed widget keeps on the page without
+	 * that app, saying what it needs: `explainsWithoutApp` in
+	 * src/constants/widgetRegistry.js (`shownForViewer`). FirstPaintPageTest
+	 * keeps the two lists equal.
+	 */
+	public const EXPLAINS_WITHOUT_APP = ['communities', 'recent-work'];
 
 	/**
 	 * The template's parameters: the shell, drawn from the values the page's
@@ -311,7 +323,8 @@ class FirstPaintPage {
 
 	/**
 	 * Whether the mounted page shows a widget type to this viewer: always,
-	 * unless it reads through an app that is not enabled for them.
+	 * unless it reads through an app that is not enabled for them and does
+	 * not explain itself without it (EXPLAINS_WITHOUT_APP).
 	 *
 	 * @param string               $widgetId The widget type.
 	 * @param array<string, mixed> $apps     The `integrationApps` state.
@@ -319,10 +332,12 @@ class FirstPaintPage {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/specs/widgets/spec.md
+	 * @spec openspec/specs/communities-widget/spec.md
 	 */
 	public static function offered(string $widgetId, array $apps): bool {
 		$app = self::REQUIRES_APP[$widgetId] ?? null;
-		if ($app === null) {
+		if ($app === null || in_array(needle: $widgetId, haystack: self::EXPLAINS_WITHOUT_APP, strict: true) === true) {
 			return true;
 		}
 

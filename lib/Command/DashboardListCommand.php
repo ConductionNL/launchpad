@@ -75,7 +75,7 @@ class DashboardListCommand extends CommandBase {
 				help: implode(
 					separator: "\n",
 					array: [
-						'List LaunchPad dashboards visible on this instance.',
+						'List Launchpad dashboards visible on this instance.',
 						'Each row shows the UUID, name, type, publication status and owner; --json adds the group.',
 						'',
 						'Options:',

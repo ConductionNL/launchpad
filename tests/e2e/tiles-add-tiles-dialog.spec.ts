@@ -118,11 +118,11 @@ async function openAddTiles(
 		}))
 	}
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	const card = page.getByTestId('widget-picker-type-tile')
 	await expect(card).toContainText('App or link tile')
 	await card.click()
-	await page.getByTestId('widget-picker-add').click()
+	await page.getByTestId('cn-widget-picker-add').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })

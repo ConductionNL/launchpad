@@ -49,16 +49,18 @@
 							@update:chosen="chosenApps = $event"
 							@importBookmarks="$emit('importBookmarks', $event)" />
 						<p v-else-if="isAppMode" class="tile-editor__hint" data-testid="tile-editor-app">
-							{{ t('launchpad', 'Opens the app {app}.', { app: tile.title || tile.appId || '' }) }}
+							{{ t('launchpad', 'Opens the app {app}.', { app: readerText(tile.title) || tile.appId || '' }) }}
 						</p>
 
 						<div v-if="!isAppMode" class="form-row">
 							<div class="form-row__item">
-								<NcTextField
-									v-model="form.title"
+								<!-- REQ-WTL-008: the name is a text per language. -->
+								<CnTranslatableTextField
+									:modelValue="form.title"
 									:label="t('launchpad', 'Name')"
 									:placeholder="t('launchpad', 'Enter tile name')"
-									required />
+									data-testid="tile-editor-name"
+									@update:modelValue="form.title = $event" />
 							</div>
 							<div class="form-row__item">
 								<!-- REQ-TILE-041: a tile on the dashboard moves into one of
@@ -177,7 +179,7 @@
 								data-testid="tile-sso-template"
 								@update:modelValue="form.ssoTemplate = $event" />
 							<p v-if="ssoTemplateOptions.length === 0" class="tile-editor__hint-small">
-								{{ t('launchpad', 'No sign-on templates yet. An administrator adds them on the LaunchPad admin page.') }}
+								{{ t('launchpad', 'No sign-on templates yet. An administrator adds them on the Launchpad admin page.') }}
 							</p>
 							<NcTextField
 								v-model="form.ssoAppId"
@@ -390,7 +392,12 @@
 								class="tile-preview tile-preview--square"
 								data-testid="tile-editor-preview"
 								:style="{ background: previewBackground, color: textCss }">
-								<span v-if="form.pinned" class="tile-preview__pin" aria-hidden="true">•</span>
+								<Pin
+									v-if="form.pinned"
+									class="tile-preview__pin"
+									:size="14"
+									aria-hidden="true"
+									data-testid="tile-editor-preview-pin" />
 								<img
 									v-if="previewIcon === 'url'"
 									class="tile-preview__icon"
@@ -583,14 +590,19 @@
 				</NcButton>
 				<span v-else />
 				<div class="tile-editor__actions-right">
-					<NcButton data-cn-dialog-cancel @click="$emit('close')">
+					<!-- #3497: the house button pair, tertiary Cancel and primary
+					     Save with a check, in the dialog and embedded alike. -->
+					<NcButton variant="tertiary" data-cn-dialog-cancel data-testid="tile-editor-cancel" @click="$emit('close')">
 						{{ t('launchpad', 'Cancel') }}
 					</NcButton>
 					<NcButton
 						variant="primary"
 						data-testid="tile-editor-save"
-						:disabled="isAppMode && !tile && chosenApps.length === 0"
+						:disabled="saveDisabled"
 						@click="saveTile">
+						<template #icon>
+							<Check :size="20" />
+						</template>
 						{{ isAppMode && !tile ? addAppsLabel : t('launchpad', 'Save') }}
 					</NcButton>
 				</div>
@@ -603,6 +615,7 @@
 import {
 	CnDialog,
 	CnIconBrowser,
+	CnTranslatableTextField,
 	isCustomIconUrl,
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -612,6 +625,8 @@ import {
 import { mdiLink } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
+import Check from 'vue-material-design-icons/Check.vue'
+import Pin from 'vue-material-design-icons/Pin.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
 import TileEditorBlock from '../components/TileEditorBlock.vue'
@@ -623,6 +638,7 @@ import { uploadFile } from '../services/resourceService.js'
 import { catalogueChoice } from '../utils/addTiles.js'
 import { blockedReason } from '../utils/allowedSites.js'
 import { isOnOfficeNetwork, loadInitialState } from '../utils/loadInitialState.js'
+import { readerText } from '../utils/readerLanguage.js'
 import { lastCheckLine } from '../utils/tileAvailability.js'
 import { isColourToken, TILE_COLOUR_TOKENS, tileBackground } from '../utils/tileColour.js'
 import { DEFAULT_RDP_PORT, launchFields, LINK_PROGRAM, LINK_REMOTE, LINK_SSO } from '../utils/tileLaunch.js'
@@ -658,6 +674,7 @@ export default {
 
 	components: {
 		CnDialog,
+		CnTranslatableTextField,
 		TileEditorBlock,
 		NcButton,
 		NcTextField,
@@ -667,6 +684,8 @@ export default {
 		ChoiceCards,
 		TileAppChooser,
 		AlertOutline,
+		Check,
+		Pin,
 	},
 
 	props: {
@@ -723,7 +742,9 @@ export default {
 				iconType: 'svg',
 				backgroundColor: '#0082c9',
 				textColor: '#ffffff',
-				colourToken: '',
+				// #3487: a new tile starts on the theme's primary colour, which
+				// passes the form's own contrast check; #0082c9 stays the own-colour start.
+				colourToken: '--sc-primary',
 				mode: 'link',
 				textColour: DEFAULT_TEXT_COLOUR,
 				iconOnly: false,
@@ -767,6 +788,23 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Save waits for something to save: a ticked app for new app tiles,
+		 * and a name and web address for a web link (#3486).
+		 *
+		 * @return {boolean} Whether Save is disabled.
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
+		 */
+		saveDisabled() {
+			if (this.isAppMode) {
+				return !this.tile && this.chosenApps.length === 0
+			}
+			if (this.form.linkType !== 'url') {
+				return false
+			}
+			return readerText(this.form.title).trim() === '' || String(this.form.linkValue ?? '').trim() === ''
+		},
+
 		/**
 		 * The eight theme colours, each with its name for screen readers.
 		 *
@@ -935,9 +973,9 @@ export default {
 			if (this.isAppMode) {
 				const first = this.chosenApps[0]
 				const app = first ? this.discoveredApps.find((entry) => entry.appId === first.tile?.appId) : null
-				return app?.name || first?.tile?.title || this.tile?.title || t('launchpad', 'App')
+				return app?.name || readerText(first?.tile?.title) || readerText(this.tile?.title) || t('launchpad', 'App')
 			}
-			return this.form.title || t('launchpad', 'Title')
+			return readerText(this.form.title) || t('launchpad', 'Title')
 		},
 
 		/**
@@ -1256,7 +1294,7 @@ export default {
 		 */
 		programHelp() {
 			if (this.launchOptions.schemes.length === 0) {
-				return t('launchpad', 'No program schemes are allowed yet. An administrator allows them on the LaunchPad admin page.')
+				return t('launchpad', 'No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.')
 			}
 			return t('launchpad', 'Allowed schemes: {schemes}', { schemes: this.launchOptions.schemes.join(', ') })
 		},
@@ -1348,6 +1386,8 @@ export default {
 	},
 
 	methods: {
+		readerText,
+
 		/**
 		 * Choose the group a dashboard tile moves into, and show that
 		 * group's sort order; no group puts the order field back.
@@ -1496,7 +1536,9 @@ export default {
 				iconType: 'svg',
 				backgroundColor: '#0082c9',
 				textColor: '#ffffff',
-				colourToken: '',
+				// #3487: a new tile starts on the theme's primary colour, which
+				// passes the form's own contrast check; #0082c9 stays the own-colour start.
+				colourToken: '--sc-primary',
 				mode: 'link',
 				textColour: DEFAULT_TEXT_COLOUR,
 				iconOnly: false,
@@ -1753,8 +1795,8 @@ export default {
 
 .tile-editor__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-	gap: 24px;
+	grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+	gap: 22px;
 	align-items: start;
 }
 
@@ -1774,7 +1816,7 @@ export default {
 .tile-editor__appearance {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 14px;
 	padding: 16px 18px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
@@ -1783,7 +1825,9 @@ export default {
 
 .tile-editor__appearance-title {
 	margin: 0;
-	font-size: 16px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .tile-editor__appearance-preview {
@@ -1805,10 +1849,13 @@ export default {
 	font-weight: 700;
 }
 
+/* The pin as the tile draws it (TileWidget, LpEditTile): the pin icon at the top left. */
 .tile-preview__pin {
 	position: absolute;
-	top: 4px;
-	inset-inline-start: 8px;
+	top: 6px;
+	inset-inline-start: 6px;
+	display: flex;
+	opacity: 0.85;
 }
 
 .tile-editor__brand-note {

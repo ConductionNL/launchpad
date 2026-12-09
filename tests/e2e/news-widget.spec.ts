@@ -104,7 +104,8 @@ async function fillFeedUrl(dialog: Locator, index: number, url: string): Promise
  * @return the placement id from the response.
  */
 async function submit(page: Page, dialog: Locator, method: 'POST' | 'PUT'): Promise<number> {
-	const save = dialog.locator('[data-testid="add-widget-save"]')
+	// An edit saves through the Widget settings window, an add through the Add widget form.
+	const save = dialog.locator(method === 'PUT' ? '[data-testid="cn-widget-style-save"]' : '[data-testid="add-widget-save"]')
 	await expect(save).toBeEnabled({ timeout: 5_000 })
 	const before = new Set((await readPlacements(api, dashboard!.id)).map((p) => Number(p.id)))
 	// The form puts the widget (or its new settings) in the edit-mode draft;
@@ -252,12 +253,16 @@ test('editing feed URLs refuses ftp:// and file://, and saves HTTP(S) URLs into 
 	const placement = await place({ feedUrls: [] })
 	await gotoDashboard(page)
 	const dialog = await openNewsEditor(page, placement)
-	const save = dialog.locator('[data-testid="add-widget-save"]')
+	const save = dialog.locator('[data-testid="cn-widget-style-save"]')
 
+	// The Widget settings window checks the form on Save: a refused URL keeps
+	// the window open with the reason under the form and stores nothing.
 	for (const bad of ['ftp://example.com/feed', 'file:///etc/passwd']) {
 		await fillFeedUrl(dialog, 0, bad)
-		await expect(save, `${bad} must be refused`).toBeDisabled()
-		await expect(save).toHaveAttribute('title', /must start with http:\/\/ or https:\/\//i)
+		await save.click()
+		await expect(dialog, `${bad} must be refused`).toBeVisible()
+		await expect(dialog.locator('.cn-widget-style-editor__errors')).toContainText(/must start with http:\/\/ or https:\/\//i)
+		expect((await readContent(api, placement)).feedUrls ?? []).toEqual([])
 	}
 
 	await fillFeedUrl(dialog, 0, 'https://example.com/feed')
@@ -343,7 +348,11 @@ test('a metadata filter set in the form is stored, and a dashboard that does not
 	expect(res.status, JSON.stringify(res.body)).toBe(200)
 	expect(res.body.items).toEqual([])
 	expect(res.body.feedsFailed).toBe(0)
-	await expect(newsWidget(page, placement).locator('.news-widget__state--empty')).toBeVisible({ timeout: 20_000 })
+	// #3821: the shared empty state, saying the feeds have no articles.
+	await expect(newsWidget(page, placement).locator('[data-testid="news-widget-empty"]')).toContainText(
+		'No news articles right now.',
+		{ timeout: 20_000 },
+	)
 	await expect(newsWidget(page, placement).locator('.news-widget__badge')).toHaveCount(0)
 })
 
@@ -365,14 +374,20 @@ test('switching list to grid in the editor re-renders immediately without fetchi
 	const widget = newsWidget(page, placement)
 	await expect(widget.locator('.news-widget__item')).toHaveCount(2, { timeout: 20_000 })
 	await expect(widget).toHaveClass(/news-widget--list/)
-	const before = fetches
 
+	// Edit mode draws the dashboard on its own canvas, which loads the items
+	// once; count from there, so only the layout switch is measured.
 	const dialog = await openNewsEditor(page, placement)
+	const editing = newsWidget(page, placement)
+	await expect(editing.locator('.news-widget__item')).toHaveCount(2, { timeout: 20_000 })
+	const before = fetches
 	await chooseFormOption(page, dialog, 0, 'Grid')
-	await submit(page, dialog, 'PUT')
+	await dialog.locator('[data-testid="cn-widget-style-save"]').click()
+	await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 
-	await expect(widget).toHaveClass(/news-widget--grid/, { timeout: 5_000 })
-	await expect(widget.locator('.news-widget__item')).toHaveCount(2)
+	await expect(editing).toHaveClass(/news-widget--grid/, { timeout: 5_000 })
+	await expect(editing.locator('.news-widget__item')).toHaveCount(2)
 	expect(fetches, 'a layout change must not re-fetch the items').toBe(before)
+	expect(await saveEditDraft(page)).toBeLessThan(300)
 	expect((await readContent(api, placement)).layout).toBe('grid')
 })

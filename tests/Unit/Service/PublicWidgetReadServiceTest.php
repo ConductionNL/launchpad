@@ -31,6 +31,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\LaunchPad\Service\PublicWidgetReadService
  * @covers \OCA\LaunchPad\Service\PublicWidgetSources
+ * @uses \OCA\LaunchPad\Db\Announcement
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class PublicWidgetReadServiceTest extends TestCase {
 

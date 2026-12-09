@@ -49,7 +49,11 @@ function mountEditor(tile = null) {
 }
 
 function labels(wrapper) {
-	return wrapper.findAll('.text-field').map((f) => f.attributes('data-label'))
+	// The name is the shared per-language field (REQ-WTL-008), labelled by aria-label in its stub.
+	return [
+		...wrapper.findAll('.cn-translatable-text-field-stub').map((f) => f.attributes('aria-label')),
+		...wrapper.findAll('.text-field').map((f) => f.attributes('data-label')),
+	]
 }
 
 async function pick(wrapper, selectLabel, value) {
@@ -106,7 +110,7 @@ describe('TileEditor launch types', () => {
 	it('says when no scheme is allowed yet', async () => {
 		const wrapper = mountStored('program')
 		expect(wrapper.find('.text-field[data-label="Program address"] small').text())
-			.toBe('No program schemes are allowed yet. An administrator allows them on the LaunchPad admin page.')
+			.toBe('No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.')
 	})
 
 	it('shows the gateway address, or the RDP fields, for a remote desktop', async () => {
@@ -138,7 +142,7 @@ describe('TileEditor launch types', () => {
 
 	it('says when there are no sign-on templates', async () => {
 		const wrapper = mountStored('sso')
-		expect(wrapper.text()).toContain('No sign-on templates yet. An administrator adds them on the LaunchPad admin page.')
+		expect(wrapper.text()).toContain('No sign-on templates yet. An administrator adds them on the Launchpad admin page.')
 	})
 
 })

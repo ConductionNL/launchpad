@@ -26,6 +26,7 @@ require_once __DIR__ . '/../../../Stubs/OpenRegisterStubs.php';
 require_once __DIR__ . '/Support/InMemoryDistributedCache.php';
 
 #[CoversClass(EmbedObjectStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\Embed\EmbedSubjectCache::class)]
 class EmbedObjectStoreTest extends TestCase {
 
 	use InMemoryDistributedCache;
@@ -227,4 +228,121 @@ class EmbedObjectStoreTest extends TestCase {
 		$this->assertSame(expected: [['launchpad', 'embed_token', ['name' => 'Website']]], actual: $service->calls);
 		$this->assertCount(expectedCount: 1, haystack: $rows);
 	}//end testFindBySpeaksTheTargetShapedSlugSearch()
+
+	/**
+	 * A store over an object service whose answers the test sets.
+	 *
+	 * @param mixed      $found    What find() answers, or a Throwable it throws.
+	 * @param mixed      $searched What the slug search answers.
+	 * @param \Throwable|null $deleteFailure What deleteObject() throws.
+	 *
+	 * @return EmbedObjectStore
+	 */
+	private function storeAnswering(mixed $found, mixed $searched=[], ?\Throwable $deleteFailure=null): EmbedObjectStore {
+		$service = new class ($found, $searched, $deleteFailure) {
+			public function __construct(
+				private readonly mixed $found,
+				private readonly mixed $searched,
+				private readonly ?\Throwable $deleteFailure,
+			) {
+			}
+
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function find(string $id, mixed $options=null, bool $_rbac=true, bool $_multitenancy=true): mixed {
+				if ($this->found instanceof \Throwable) {
+					throw $this->found;
+				}
+
+				return $this->found;
+			}
+
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): mixed {
+				return $this->searched;
+			}
+
+			public function deleteObject(object $deletion, bool $_rbac=true, bool $_multitenancy=true): bool {
+				if ($this->deleteFailure !== null) {
+					throw $this->deleteFailure;
+				}
+
+				return true;
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+
+		return new EmbedObjectStore($container);
+	}//end storeAnswering()
+
+	/**
+	 * A failing lookup reads as no object; a JSON-serialisable entity is
+	 * unwrapped; an object without a usable id is no object.
+	 *
+	 * @return void
+	 */
+	public function testFindToleratesFailuresAndOddEntities(): void {
+		$this->assertNull($this->storeAnswering(found: new RuntimeException('db down'))->find(schema: 'embed_token', id: 'tok-1'));
+
+		$serialisable = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['uuid' => 'tok-2', 'name' => 'Intranet'];
+			}
+		};
+		$this->assertSame(
+			expected: ['uuid' => 'tok-2', 'name' => 'Intranet', 'id' => 'tok-2'],
+			actual: $this->storeAnswering(found: $serialisable)->find(schema: 'embed_token', id: 'tok-2')
+		);
+		$this->assertNull($this->storeAnswering(found: ['name' => 'no id'])->find(schema: 'embed_token', id: 'x'));
+		$this->assertNull($this->storeAnswering(found: ['id' => 7])->find(schema: 'embed_token', id: '7'));
+		$this->assertNull($this->storeAnswering(found: 'text')->find(schema: 'embed_token', id: 'x'));
+	}//end testFindToleratesFailuresAndOddEntities()
+
+	/**
+	 * A slug search that answers no array finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testFindByWithoutAResultPageIsEmpty(): void {
+		$this->assertSame(expected: [], actual: $this->storeAnswering(found: null, searched: null)->findBy(schema: 'embed_token'));
+	}//end testFindByWithoutAResultPageIsEmpty()
+
+	/**
+	 * A failing delete is reported with the schema and its cause.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDeleteIsNamed(): void {
+		$cause = new RuntimeException('locked');
+		$store = $this->storeAnswering(found: ['id' => 'tok-1'], deleteFailure: $cause);
+
+		try {
+			$store->delete(schema: 'embed_token', id: 'tok-1');
+			$this->fail(message: 'expected a refusal');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'The embed_token object could not be deleted.', actual: $e->getMessage());
+			$this->assertSame(expected: $cause, actual: $e->getPrevious());
+		}
+	}//end testAFailedDeleteIsNamed()
+
+	/**
+	 * A container entry that is no object means OpenRegister is unavailable.
+	 *
+	 * @return void
+	 */
+	public function testANonObjectServiceIsUnavailable(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn('not a service');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Embeds need OpenRegister, which is not available.');
+
+		(new EmbedObjectStore($container))->find(schema: 'embed_token', id: 'tok-1');
+	}//end testANonObjectServiceIsUnavailable()
 }//end class

@@ -21,8 +21,8 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 vi.mock('../ContainerWidget.vue', () => ({
 	default: {
 		name: 'ContainerWidget',
-		props: ['content', 'placement', 'editMode'],
-		emits: ['update:content'],
+		props: ['content', 'placement', 'editMode', 'addable'],
+		emits: ['update:content', 'addChild'],
 		template: '<div class="container-stub">{{ (content.placements || []).map((p) => p.widgetId).join(",") }}</div>',
 	},
 }))
@@ -113,5 +113,15 @@ describe('TabsWidget', () => {
 		await wrapper.setProps({ content: { tabs: content.tabs.slice(0, 1) } })
 
 		expect(wrapper.vm.activeIndex).toBe(0)
+	})
+
+	// REQ-TABS-006: Add widget here in the open tab names that tab.
+	it('passes addable to the open tab and names it when it asks to add', async () => {
+		const wrapper = mountTabs({ editMode: true, addable: true })
+		await wrapper.findAll('[role="tab"]')[1].trigger('click')
+		const panel = wrapper.findComponent({ name: 'ContainerWidget' })
+		expect(panel.props('addable')).toBe(true)
+		panel.vm.$emit('addChild')
+		expect(wrapper.emitted('addChild')[0]).toEqual([{ tabKey: 'b' }])
 	})
 })

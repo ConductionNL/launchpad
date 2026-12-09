@@ -572,6 +572,6 @@ export default {
 }
 
 .launchpad-bulk-ops__error {
-	color: var(--color-error, #c00);
+	color: var(--color-error-text);
 }
 </style>

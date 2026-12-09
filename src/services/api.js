@@ -1184,6 +1184,29 @@ export const api = {
 	},
 
 	/**
+	 * Read the weather provider: its URL template and whether a key is set.
+	 * Admin-only on the server; the key itself is never returned (#3790).
+	 *
+	 * @return {Promise<object>}
+	 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+	 */
+	getWeatherProvider() {
+		return axios.get(`${baseUrl}/api/admin/weather-provider`)
+	},
+
+	/**
+	 * Write the weather provider. An omitted key leaves that value alone;
+	 * an empty string clears it.
+	 *
+	 * @param {{providerUrl?: string, apiKey?: string}} data The values to change.
+	 * @return {Promise<object>}
+	 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+	 */
+	updateWeatherProvider(data) {
+		return axios.put(`${baseUrl}/api/admin/weather-provider`, data)
+	},
+
+	/**
 	 * Persist changed instance-wide admin settings.
 	 *
 	 * @param {object} data Changed settings keys and their new values.
@@ -1244,6 +1267,17 @@ export const api = {
 	// rendering of the section behind the same admin check.
 	getAdminGroups() {
 		return axios.get(`${baseUrl}/api/admin/groups`)
+	},
+
+	/**
+	 * The groups a visibility rule may name: every group for an
+	 * administrator, the caller's own groups for anyone else (#97).
+	 *
+	 * @return {Promise<object>} `{ data: { groups: [{id, displayName}] } }`.
+	 * @spec openspec/specs/conditional-visibility-editor/spec.md#requirement-req-cvui-002-per-rule-row-editor-for-all-four-rule-types
+	 */
+	getVisibilityGroups() {
+		return axios.get(`${baseUrl}/api/visibility/groups`)
 	},
 
 	/**
@@ -1687,6 +1721,27 @@ export const api = {
 		return axios.delete(
 			`${baseUrl}/api/admin/demo-showcases/${encodeURIComponent(id)}`,
 		)
+	},
+
+	/**
+	 * Every role assignment (#3460, #3461). Admin-only.
+	 *
+	 * @return {Promise} Axios response resolving to `[{id, userId, groupId, role}]`.
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	listAdminRoles() {
+		return axios.get(`${baseUrl}/api/admin/roles`)
+	},
+
+	/**
+	 * Remove one role assignment (#3461). Admin-only.
+	 *
+	 * @param {number} id The assignment id.
+	 * @return {Promise} Axios response (204).
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	deleteAdminRole(id) {
+		return axios.delete(`${baseUrl}/api/admin/roles/${encodeURIComponent(id)}`)
 	},
 
 	/**

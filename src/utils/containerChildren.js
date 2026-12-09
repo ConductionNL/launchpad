@@ -11,6 +11,7 @@
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 
+import { placeNewWidget } from '../composables/useNestedGridManager.js'
 import { childUseKey, textOf } from './tileSort.js'
 
 /** A key an embed subject may carry (the server's `splitSubject`). */
@@ -225,4 +226,36 @@ function withList(content, entry) {
  */
 function isContent(content) {
 	return content !== null && typeof content === 'object'
+}
+
+/**
+ * REQ-CONT-010 / REQ-TABS-006: the content with a new child added: to the
+ * container's own placements, or to the placements of the tab with `tabKey`.
+ * The child lands at the inner grid's first free spot (REQ-CONT-002) and no
+ * other child moves. Null when the tab is not there.
+ *
+ * @param {object|null} content The holder's content.
+ * @param {{child: object, tabKey?: (string|null), size?: {w: number, h: number}}} add The child, the tab, the size.
+ * @return {object|null}
+ * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+ */
+export function addChildIn(content, add) {
+	const holder = isContent(content) ? content : {}
+	const tabKey = add.tabKey ?? null
+	let tab = null
+	let list = Array.isArray(holder.placements) ? holder.placements : []
+	if (tabKey !== null) {
+		tab = Array.isArray(holder.tabs) ? holder.tabs.findIndex((entry) => entry && String(entry.id) === String(tabKey)) : -1
+		if (tab === -1) {
+			return null
+		}
+		list = Array.isArray(holder.tabs[tab].placements) ? holder.tabs[tab].placements : []
+	}
+	const spot = placeNewWidget(add.size ?? {}, list)
+	const child = { ...add.child, gridX: spot.x, gridY: spot.y, gridWidth: spot.w, gridHeight: spot.h }
+	const next = [...list, child]
+	if (tab === null) {
+		return { ...holder, placements: next }
+	}
+	return { ...holder, tabs: holder.tabs.map((entry, i) => (i === tab ? { ...entry, placements: next } : entry)) }
 }

@@ -33,6 +33,9 @@ use RuntimeException;
  *
  * @covers \OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
 class ShowWelcomeBannerOnStartPageTest extends TestCase {
 

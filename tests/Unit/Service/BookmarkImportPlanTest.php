@@ -153,4 +153,38 @@ class BookmarkImportPlanTest extends TestCase {
 			}
 		}
 	}//end testMalformedEmptyAndOversizedImportsAreRefused()
+
+	/**
+	 * A draft gets the same layout, each loose tile carrying the fields a
+	 * stored tile has; containers pass unchanged (REQ-EDIT-001).
+	 *
+	 * @return void
+	 */
+	public function testDraftPlacementsCarryTheStoredTileFields(): void {
+		$plan = BookmarkImportPlan::fromRequest(
+			folders: [['name' => 'Werk', 'bookmarks' => [['title' => 'Intranet', 'url' => 'https://intra.example/']]]],
+			bookmarks: [['title' => 'Docs', 'url' => 'https://docs.example/']]
+		);
+
+		$layout = $plan->layout(bottom: 4);
+		$draft  = $plan->draftPlacements(bottom: 4);
+
+		self::assertCount(expectedCount: 2, haystack: $draft);
+		self::assertSame(expected: $layout[0], actual: $draft[0]);
+		self::assertSame(
+			expected: [
+				'widgetId'      => 'tile',
+				'gridX'         => 0,
+				'gridY'         => $layout[1]['gridY'],
+				'gridWidth'     => 2,
+				'gridHeight'    => 2,
+				'tileTitle'     => 'Docs',
+				'tileLinkType'  => 'url',
+				'tileLinkValue' => 'https://docs.example/',
+				'tileIcon'      => 'icon-link',
+				'tileIconType'  => 'class',
+			],
+			actual: $draft[1]
+		);
+	}//end testDraftPlacementsCarryTheStoredTileFields()
 }//end class

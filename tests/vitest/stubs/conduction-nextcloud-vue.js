@@ -62,7 +62,10 @@ export const NcCheckboxRadioSwitch = stub('NcCheckboxRadioSwitch')
 export const NcLoadingIcon = stub('NcLoadingIcon')
 export const CnWidgetWrapper = stub('CnWidgetWrapper')
 export const CnWidgetEditCog = stub('CnWidgetEditCog')
+export const CnWidgetPicker = stub('CnWidgetPicker')
 export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
+// The kit's widget settings window (hydra shared-page-editor-kit 2.3).
+export const CnWidgetSettingsModal = stub('CnWidgetSettingsModal')
 export const CnDashboardGrid = stub('CnDashboardGrid')
 export const CnIconPicker = stub('CnIconPicker')
 export const CnIconBrowser = stub('CnIconBrowser')
@@ -496,6 +499,9 @@ export {
 	resolveWidgetPlaceholder,
 } from '@conduction/nextcloud-vue/src/utils/resolveWidgetPlaceholder.js'
 export { default as CnWidgetPlaceholder } from '@conduction/nextcloud-vue/src/components/CnWidgetPlaceholder/CnWidgetPlaceholder.vue'
+export { default as CnWidgetEmptyState } from '@conduction/nextcloud-vue/src/components/CnWidgetEmptyState/CnWidgetEmptyState.vue'
+// The real miniature, so launchpad's samples are drawn through the frame the picker shows.
+export { default as CnWidgetMiniature } from '@conduction/nextcloud-vue/src/components/CnWidgetMiniature/CnWidgetMiniature.vue'
 export const getWidgetTypeEntry = (type) => dashboardWidgetRegistry[type] || null
 export function getDefaultContent(type) {
 	return {

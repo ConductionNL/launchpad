@@ -204,6 +204,41 @@ class PersonalLayerServiceTest extends TestCase {
 	}//end testTheDashboardSweepPrunesEveryPersonsLayerAndNoOtherDashboard()
 
 	/**
+	 * A second save changes the stored layer in place instead of adding one.
+	 *
+	 * @return void
+	 */
+	public function testASecondSaveUpdatesTheSameLayer(): void {
+		$service = $this->service();
+		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [1 => ['sortOrder' => 2]], hide: [], placements: $this->dashboardOfSix());
+		$first = $this->stored['handler-anna|7'];
+
+		$this->assertSame(['saved' => true], $service->save(userId: 'handler-anna', dashboardId: 7, overrides: [], hide: [4], placements: $this->dashboardOfSix()));
+
+		$this->assertCount(1, $this->stored);
+		$this->assertSame($first, $this->stored['handler-anna|7']);
+		$this->assertSame(1, $first->getId());
+		$this->assertSame([], $first->overridesArray());
+		$this->assertSame([4], $first->hiddenArray());
+	}//end testASecondSaveUpdatesTheSameLayer()
+
+	/**
+	 * Without a layer, without a person or with nothing stale the sweep drops nothing.
+	 *
+	 * @return void
+	 */
+	public function testThePruneDropsNothingWhenThereIsNothingStale(): void {
+		$service = $this->service();
+		$this->assertSame(0, $service->pruneOrphans(userId: 'handler-anna', dashboardId: 7, liveIds: [1]));
+		$this->assertSame(0, $service->pruneOrphans(userId: '', dashboardId: 7, liveIds: [1]));
+
+		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [1 => ['sortOrder' => 2]], hide: [2], placements: $this->dashboardOfSix());
+		$this->assertSame(0, $service->pruneOrphans(userId: 'handler-anna', dashboardId: 7, liveIds: [1, 2, 3]));
+		$this->assertSame([1 => ['sortOrder' => 2]], $this->stored['handler-anna|7']->overridesArray());
+		$this->assertSame([2], $this->stored['handler-anna|7']->hiddenArray());
+	}//end testThePruneDropsNothingWhenThereIsNothingStale()
+
+	/**
 	 * Six placements in the administrator's order.
 	 *
 	 * @param int|null $compulsory The placement the administrator marked

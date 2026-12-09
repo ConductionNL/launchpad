@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Exception\StalePlacementException
  * @uses   \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class McpWidgetToolsTest extends TestCase {
 
@@ -93,7 +95,7 @@ class McpWidgetToolsTest extends TestCase {
 	 *
 	 * @return McpWidgetTools
 	 */
-	private function tools(): McpWidgetTools {
+	private function tools(?WidgetPlacementService $placements=null): McpWidgetTools {
 		return new McpWidgetTools(
 			gate: $this->gate,
 			validator: new McpArgumentValidator(),
@@ -101,7 +103,7 @@ class McpWidgetToolsTest extends TestCase {
 				widgetService: $this->widgets,
 				newsWidgetService: $this->createMock(originalClassName: NewsWidgetService::class),
 				calendarService: $this->createMock(originalClassName: \OCA\LaunchPad\Kernel\Contracts\CalendarWidgetServiceInterface::class),
-				placementService: $this->createMock(originalClassName: WidgetPlacementService::class),
+				placementService: ($placements ?? $this->createMock(originalClassName: WidgetPlacementService::class)),
 				calculatedFields: $this->calculated
 			),
 			roleWidgets: $this->roles
@@ -271,4 +273,145 @@ class McpWidgetToolsTest extends TestCase {
 		);
 		$this->assertSame(expected: 'invalid_arguments', actual: $this->tools()->deleteTile(args: ['placementId' => 5])['error']);
 	}//end testRemoveWidgetAndDeleteTile()
+	/**
+	 * addTileToDashboard hands the tile's fields, with their defaults, to
+	 * addTileFromArray behind widget.add-tile.
+	 *
+	 * @return void
+	 */
+	public function testAddTileToDashboardPlacesTheTileFromItsFields(): void {
+		$this->gate->method('requireWidgetPermission')->willReturnCallback(
+			callback: static fn (string $operation, int $id): ?array => match ([$operation, $id]) {
+				['add', 3] => null,
+			}
+		);
+		$placed = self::placement(type: 'tile', content: ['title' => 'Intranet']);
+		$this->widgets->expects($this->once())->method('addTileFromArray')->with(
+			3,
+			[
+				'title' => 'Intranet', 'icon' => 'icon-link', 'iconType' => 'class',
+				'bgColor' => '#0082c9', 'txtColor' => '#ffffff',
+				'linkType' => 'url', 'linkVal' => 'https://intra.example.nl', 'linkTarget' => null,
+				'gridX' => 2, 'gridY' => 0,
+			]
+		)->willReturn($placed);
+
+		$result = $this->tools()->addTileToDashboard(
+			args: ['dashboardId' => 3, 'title' => 'Intranet', 'linkType' => 'url', 'linkValue' => 'https://intra.example.nl', 'gridX' => 2]
+		);
+
+		$this->assertEquals(expected: $placed->jsonSerialize(), actual: $result);
+		$this->assertSame(expected: ['widget.add-tile'], actual: $this->asked);
+	}//end testAddTileToDashboardPlacesTheTileFromItsFields()
+
+	/**
+	 * addTileToDashboard keeps the given icon and colours, and maps a
+	 * service failure to the generic envelope.
+	 *
+	 * @return void
+	 */
+	public function testAddTileToDashboardKeepsGivenStyleAndMapsAFailure(): void {
+		$this->gate->method('requireWidgetPermission')->willReturn(null);
+		$seen = null;
+		$this->widgets->method('addTileFromArray')->willReturnCallback(
+			callback: static function (int $dashboardId, array $tileData) use (&$seen): WidgetPlacement {
+				$seen = $tileData;
+				throw new \RuntimeException('database gone');
+			}
+		);
+
+		$result = $this->tools()->addTileToDashboard(
+			args: [
+				'dashboardId' => 3, 'title' => 'Mail', 'linkType' => 'app', 'linkValue' => 'mail',
+				'icon' => 'icon-mail', 'iconType' => 'svg', 'backgroundColor' => '#000000', 'textColor' => '#111111', 'gridY' => 4,
+			]
+		);
+
+		$this->assertSame(expected: ['isError' => true, 'error' => 'failed', 'message' => 'The operation failed.'], actual: $result);
+		$this->assertSame(
+			expected: [
+				'title' => 'Mail', 'icon' => 'icon-mail', 'iconType' => 'svg', 'bgColor' => '#000000', 'txtColor' => '#111111',
+				'linkType' => 'app', 'linkVal' => 'mail', 'linkTarget' => null, 'gridX' => 0, 'gridY' => 4,
+			],
+			actual: $seen
+		);
+	}//end testAddTileToDashboardKeepsGivenStyleAndMapsAFailure()
+
+	/**
+	 * addTileToDashboard refuses bad fields and a dashboard the caller may
+	 * not add to, without calling the service.
+	 *
+	 * @return void
+	 */
+	public function testAddTileToDashboardRefusals(): void {
+		$this->gate->method('requireWidgetPermission')->willReturn(McpArgumentValidator::error(code: 'forbidden', message: 'x'));
+		$this->widgets->expects($this->never())->method('addTileFromArray');
+
+		$tile = ['title' => 'x', 'linkType' => 'app', 'linkValue' => 'files'];
+		$this->assertSame(expected: 'forbidden', actual: $this->tools()->addTileToDashboard(args: ['dashboardId' => 3] + $tile)['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $this->tools()->addTileToDashboard(args: ['dashboardId' => 0] + $tile)['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $this->tools()->addTileToDashboard(args: ['dashboardId' => 3, 'title' => 'x'])['error']);
+	}//end testAddTileToDashboardRefusals()
+
+	/**
+	 * removeWidget refuses a bad id or a refused remove check, and removes a
+	 * placement without server fields with no warnings.
+	 *
+	 * @return void
+	 */
+	public function testRemoveWidgetRefusalAndPlainRemove(): void {
+		$this->gate->method('requireWidgetPermission')->willReturnCallback(
+			callback: static fn (string $operation, int $id): ?array => match ($id) {
+				5 => null,
+				default => McpArgumentValidator::error(code: 'forbidden', message: 'x'),
+			}
+		);
+		$this->widgets->method('getPlacement')->willReturn(self::placement(type: 'tile'));
+		$this->calculated->method('hasServerFields')->willReturn(false);
+		$this->calculated->expects($this->never())->method('cleanupServerFields');
+		$this->widgets->expects($this->once())->method('removePlacement')->with(5);
+
+		$this->assertSame(expected: 'forbidden', actual: $this->tools()->removeWidget(args: ['placementId' => 6])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $this->tools()->removeWidget(args: ['placementId' => 'x'])['error']);
+		$this->assertSame(expected: ['removed' => true, 'warnings' => []], actual: $this->tools()->deleteTile(args: ['placementId' => 5]));
+	}//end testRemoveWidgetRefusalAndPlainRemove()
+
+	/**
+	 * deleteTile on a placement that cannot be read answers not_found.
+	 *
+	 * @return void
+	 */
+	public function testDeleteTileOfAMissingPlacement(): void {
+		$this->gate->method('requireWidgetPermission')->willReturn(null);
+		$this->widgets->method('getPlacement')->willThrowException(
+			exception: new \OCP\AppFramework\Db\DoesNotExistException('gone')
+		);
+		$this->widgets->expects($this->never())->method('removePlacement');
+
+		$this->assertSame(expected: 'not_found', actual: $this->tools()->deleteTile(args: ['placementId' => 5])['error']);
+	}//end testDeleteTileOfAMissingPlacement()
+
+	/**
+	 * Content that is not an object, or nested too deep, is refused before
+	 * the widget is added.
+	 *
+	 * @return void
+	 */
+	public function testAddWidgetRefusesBadContent(): void {
+		$this->gate->method('requireWidgetPermission')->willReturn(null);
+		$this->widgets->expects($this->never())->method('addWidget');
+		$placements = $this->createMock(originalClassName: WidgetPlacementService::class);
+		$placements->expects($this->once())->method('validateContainerDepth')->with(['placements' => []])
+			->willThrowException(new \InvalidArgumentException('Containers nest too deep.'));
+		$tools = $this->tools(placements: $placements);
+
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'invalid_arguments', 'message' => 'Argument content must be an object.'],
+			actual: $tools->addWidget(args: ['dashboardId' => 3, 'widgetId' => 'text', 'content' => 'plain'])
+		);
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'invalid_arguments', 'message' => 'Containers nest too deep.'],
+			actual: $tools->addWidget(args: ['dashboardId' => 3, 'widgetId' => 'container', 'content' => ['placements' => []]])
+		);
+	}//end testAddWidgetRefusesBadContent()
 }//end class

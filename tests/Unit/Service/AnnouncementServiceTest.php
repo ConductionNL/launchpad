@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\Announcement
  * @uses   \OCA\LaunchPad\Service\AnnouncementInput
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class AnnouncementServiceTest extends TestCase {
 
@@ -85,6 +87,7 @@ class AnnouncementServiceTest extends TestCase {
 	 * The service over in-memory mappers.
 	 *
 	 * @param list<string> $editorGroups The editor groups setting.
+	 * @param int|false    $userTotal    What the user manager counts in total.
 	 *
 	 * @return AnnouncementService
 	 */
@@ -92,7 +95,8 @@ class AnnouncementServiceTest extends TestCase {
 		array $editorGroups = ['redactie'],
 		?AnnouncementFollowNotifier $notifier = null,
 		?AnnouncementManagers $managers = null,
-		?IFactory $l10n = null
+		?IFactory $l10n = null,
+		int|false $userTotal = 4
 	): AnnouncementService {
 		$mapper = $this->createMock(AnnouncementMapper::class);
 		$mapper->method('insert')->willReturnCallback(function (Announcement $entity): Announcement {
@@ -150,7 +154,7 @@ class AnnouncementServiceTest extends TestCase {
 		$time->method('getDateTime')->willReturnCallback(fn (): DateTime => new DateTime($this->now));
 
 		$userManager = $this->createMock(IUserManager::class);
-		$userManager->method('countUsersTotal')->willReturn(4);
+		$userManager->method('countUsersTotal')->willReturn($userTotal);
 		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(IUser::class));
 		$userManager->method('userExists')->willReturnCallback(fn (string $uid): bool => array_key_exists($uid, $this->groupsOf));
 
@@ -586,4 +590,47 @@ class AnnouncementServiceTest extends TestCase {
 		$this->now = '2026-10-30T17:01:00+00:00';
 		$this->assertSame(expected: [], actual: $service->visibleTo(userId: 'pieter'));
 	}//end testTheAnnouncementDisappearsAfterItsEndTime()
+
+	/**
+	 * An author without a Nextcloud language writes in the fallback language.
+	 *
+	 * @return void
+	 */
+	public function testAnAuthorWithoutALanguageWritesInTheFallback(): void {
+		$l10n = $this->createMock(IFactory::class);
+		$l10n->method('getUserLanguage')->willReturn('');
+
+		$created = $this->service(l10n: $l10n)->create(userId: 'karin', input: ['title' => 'Onderhoud', 'expiresAt' => self::UNTIL]);
+
+		$this->assertSame(expected: 'en', actual: $created->getLanguage());
+	}//end testAnAuthorWithoutALanguageWritesInTheFallback()
+
+	/**
+	 * When the user total cannot be counted, news for everyone reaches nobody countable.
+	 *
+	 * @return void
+	 */
+	public function testReachOfEveryoneWithoutAUserTotalIsZero(): void {
+		$this->assertSame(expected: 0, actual: $this->service(userTotal: false)->reach(groups: []));
+		$this->assertSame(expected: 4, actual: $this->service()->reach(groups: []));
+	}//end testReachOfEveryoneWithoutAUserTotalIsZero()
+
+	/**
+	 * A draft that ends before it starts is not published.
+	 *
+	 * @return void
+	 */
+	public function testADraftEndingBeforeItStartsIsNotPublished(): void {
+		$service = $this->service();
+		$draft   = $service->create(userId: 'karin', input: ['title' => 'Verhuizing', 'expiresAt' => self::UNTIL]);
+		$this->stored[$draft->getUuid()]->setPublishAt(new DateTime('2026-11-25T09:00:00+00:00'));
+
+		try {
+			$service->publish('karin', $draft->getUuid());
+			$this->fail('A draft that ends before it starts was published.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('The end time must be after the publish time', $e->getMessage());
+			$this->assertSame('draft', $this->stored[$draft->getUuid()]->getStatus());
+		}
+	}//end testADraftEndingBeforeItStartsIsNotPublished()
 }//end class

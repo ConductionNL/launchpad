@@ -40,6 +40,7 @@ use OCA\LaunchPad\Service\TileService;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
  * @uses   \OCA\LaunchPad\Mcp\McpCatalogueSources
  * @uses   \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
 class McpCatalogueToolsTest extends TestCase {
 

@@ -318,4 +318,50 @@ class QuotaServiceTest extends TestCase {
 		$this->assertSame(1, $status['maxDashboards']);
 		$this->assertSame(0, $status['maxWidgetsPerDashboard']);
 	}//end testGetQuotaStatusReflectsEffectiveLimit()
+
+	// ----- Edge cases: batch additions and unreadable quota settings -----
+
+	/**
+	 * Adding no placements, or adding while provisioning, never reads the quota.
+	 *
+	 * @return void
+	 */
+	public function testBatchAddOfNothingOrWhileProvisioningIsNotChecked(): void {
+		$this->settingMapper->expects($this->never())->method('getValue');
+		$this->placementMapper->expects($this->never())->method('countByDashboardId');
+
+		$this->service->assertCanAddPlacements(dashboardId: 3, count: 0);
+		$this->service->runProvisioning(work: fn () => $this->service->assertCanAddPlacements(dashboardId: 3, count: 50));
+		$this->assertFalse($this->service->isProvisioning());
+	}//end testBatchAddOfNothingOrWhileProvisioningIsNotChecked()
+
+	/**
+	 * A quota setting that cannot be read, is not a number or is negative reads as unlimited.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrCorruptQuotaIsUnlimited(): void {
+		$this->dashboardMapper->method('countPersonalByUserId')->willReturn(2);
+		$answers = [
+			static fn () => throw new \RuntimeException('table missing'),
+			static fn () => 'lots',
+			static fn () => -4,
+		];
+		foreach ($answers as $answer) {
+			$settings = $this->createMock(AdminSettingMapper::class);
+			$settings->method('getValue')->willReturnCallback(
+				static fn (string $key, $default=null) => ($key === AdminSetting::KEY_ALLOW_MULTIPLE_DASHBOARDS ? true : $answer())
+			);
+			$service = new QuotaService(
+				settingMapper: $settings,
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $this->placementMapper,
+			);
+
+			$this->assertSame(
+				['maxDashboards' => 0, 'dashboardsUsed' => 2, 'maxWidgetsPerDashboard' => 0],
+				$service->getQuotaStatus(userId: 'alice')
+			);
+		}
+	}//end testAnUnreadableOrCorruptQuotaIsUnlimited()
 }//end class

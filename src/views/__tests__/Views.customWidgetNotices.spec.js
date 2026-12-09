@@ -15,13 +15,13 @@ const notices = (state) => Views.computed.customWidgetNotices.call(state)
 
 describe('Views.customWidgetNotices', () => {
 	it('hands the dialog a warning for a consumed dimension the dashboard does not publish', () => {
-		const result = notices({ customWidgetEditing: { content: { consumes: ['buurtCode'] } }, filterSession: { bus: { hierarchies: [] } } })
+		const result = notices({ editingPlacement: { content: { consumes: ['buurtCode'] } }, filterSession: { bus: { hierarchies: [] } } })
 		expect(result).toHaveLength(1)
 		expect(result[0]).toMatchObject({ id: 'consumes-unknown-dimension:buurtCode', type: 'warning' })
 	})
 
 	it('hands nothing when no widget is edited, or there is no filter session', () => {
-		expect(notices({ customWidgetEditing: null, filterSession: null })).toEqual([])
-		expect(notices({ customWidgetEditing: { content: {} }, filterSession: null })).toEqual([])
+		expect(notices({ editingPlacement: null, filterSession: null })).toEqual([])
+		expect(notices({ editingPlacement: { content: {} }, filterSession: null })).toEqual([])
 	})
 })

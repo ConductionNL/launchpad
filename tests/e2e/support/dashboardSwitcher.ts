@@ -87,9 +87,9 @@ export async function openTileAppChooser(page: Page): Promise<Locator> {
 	if (await page.locator('.launchpad-edit-mode').count() === 0) {
 		await enterEditMode(page)
 	}
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	await page.getByTestId('widget-picker-type-tile').click()
-	await page.getByTestId('widget-picker-add').click()
+	await page.getByTestId('cn-widget-picker-add').click()
 	await expect(page.getByTestId('tile-mode')).toBeVisible({ timeout: 10_000 })
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
@@ -108,7 +108,7 @@ export async function openDashboardSettings(page: Page): Promise<void> {
 	if (await page.locator('.launchpad-edit-mode').count() === 0) {
 		await enterEditMode(page)
 	}
-	await page.locator('[data-testid="launchpad-edit-bar-settings"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-settings"]').click()
 	await expect(page.locator('.dashboard-config')).toBeVisible({ timeout: 10_000 })
 }
 
@@ -230,7 +230,7 @@ async function closeSwitcher(page: Page): Promise<void> {
  */
 export async function saveEditDraft(page: Page): Promise<number> {
 	await closeSwitcher(page)
-	const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const saved = page.waitForResponse(
 		(res) => res.request().method() === 'PUT'
@@ -268,7 +268,7 @@ export async function addAndSaveDraft(
 			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
 			&& res.request().postDataJSON()?.draft === true,
 	)
-	await page.locator('[data-testid="launchpad-edit-bar-save"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBeLessThan(300)
 	const body = response.request().postDataJSON() as { placements: Array<Record<string, any>> }

@@ -50,6 +50,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\LaunchPad\Service\NoRedirectGet::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ReadingSources::class)]
 #[UsesClass(\OCA\LaunchPad\Support\FleetAppId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\LiveTileBlockedSite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\LiveTileFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
 class LiveTileListsTest extends TestCase {
 
 	/** @var array<string,string> What the service wrote to the cache. */

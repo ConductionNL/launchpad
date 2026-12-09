@@ -115,4 +115,22 @@ class ExportCalculatedValuesTest extends TestCase {
 
 		$this->assertSame(expected: ['a' => ['x' => null, 'y' => null]], actual: (new ExportCalculatedValues())->values(widgets: $widgets, dataById: []));
 	}//end testACycleLeavesEveryFieldNull()
+
+	/**
+	 * A reference to a field the widget does not have gives no value of its own.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceToAnUnknownFieldAddsNoValue(): void {
+		$widgets = [['id' => 'a', 'calculatedFields' => [
+			['name' => 'x', 'compiledExpression' => ['type' => 'calculatedRef', 'name' => 'ghost']],
+			['name' => 'y', 'compiledExpression' => self::number(value: 4)],
+		]]];
+
+		$values = (new ExportCalculatedValues())->values(widgets: $widgets, dataById: ['a' => []]);
+
+		$this->assertArrayNotHasKey(key: 'ghost', array: $values['a']);
+		$this->assertEqualsCanonicalizing(expected: ['x', 'y'], actual: array_keys($values['a']));
+		$this->assertEquals(expected: 4, actual: $values['a']['y']);
+	}//end testAReferenceToAnUnknownFieldAddsNoValue()
 }//end class

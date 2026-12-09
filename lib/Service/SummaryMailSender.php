@@ -92,9 +92,9 @@ class SummaryMailSender {
 	 */
 	private function template(IL10N $l10n, array $summary): IEMailTemplate {
 		$frequency = $summary['frequency'];
-		$subject = $l10n->t('Your daily LaunchPad summary');
+		$subject = $l10n->t('Your daily Launchpad summary');
 		if ($frequency === SummaryMailPreference::WEEKLY) {
-			$subject = $l10n->t('Your weekly LaunchPad summary');
+			$subject = $l10n->t('Your weekly Launchpad summary');
 		}
 
 		$template = $this->mailer->createEMailTemplate('launchpad.SummaryMail', ['frequency' => $frequency]);
@@ -110,10 +110,10 @@ class SummaryMailSender {
 		self::addList(template: $template, section: [$l10n->t('What changed on your dashboards'), $summary['changes']]);
 
 		$template->addBodyButton(
-			$l10n->t('Open LaunchPad'),
+			$l10n->t('Open Launchpad'),
 			$this->urls->getAbsoluteURL($this->urls->linkToRoute('launchpad.page.index'))
 		);
-		$template->addFooter($l10n->t('You get this mail because you asked for it in your LaunchPad settings.'));
+		$template->addFooter($l10n->t('You get this mail because you asked for it in your Launchpad settings.'));
 
 		return $template;
 	}//end template()

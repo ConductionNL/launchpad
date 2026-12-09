@@ -11,11 +11,14 @@ import manifest from '../../manifest.json'
 import {
 	ADMIN_TOUR_COMPLETION_KEY,
 	ADMIN_TOUR_ID,
+	ADMIN_TOUR_STOP_TABS,
 	ADMIN_TOUR_STORAGE_SUFFIX,
 	ADMIN_TOUR_WALKTHROUGH_KEY,
 	adminTourManifest,
 	adminTourStorage,
+	loadAdminTourPaused,
 	loadAdminTourSeen,
+	persistAdminTourPaused,
 	persistAdminTourSeen,
 	restartAdminTour,
 } from '../adminWalkthrough.js'
@@ -184,5 +187,23 @@ describe('loading and recording the admin tour', () => {
 		expect(http.put.mock.calls[0][1]).toEqual({ value: '0.2.0' })
 		expect(storage.getItem(WALKTHROUGH_SEEN_STORAGE_PREFIX + 'launchpad')).toBeNull()
 		expect(storage.getItem(WALKTHROUGH_SEEN_STORAGE_PREFIX + 'launchpad' + ADMIN_TOUR_STORAGE_SUFFIX)).toBe('0.2.0')
+	})
+})
+
+describe('a paused admin tour (#3457)', () => {
+	it('stores the paused version under its own preference and mirror, apart from the seen one', async () => {
+		const storage = memoryStorage()
+		const http = { put: vi.fn().mockResolvedValue({}), get: vi.fn().mockResolvedValue({ data: { value: '1.2.0' } }) }
+
+		await persistAdminTourPaused('launchpad', '1.2.0', { http, storage })
+		expect(http.put.mock.calls[0][0]).toMatch(/\/apps\/launchpad\/api\/preferences\/admin-walkthrough-paused-version$/)
+		expect(http.put.mock.calls[0][1]).toEqual({ value: '1.2.0' })
+		expect(await loadAdminTourPaused('launchpad', { http, storage })).toBe('1.2.0')
+		expect(storage.getItem(WALKTHROUGH_SEEN_STORAGE_PREFIX + 'launchpad' + ADMIN_TOUR_STORAGE_SUFFIX)).toBeNull()
+	})
+
+	it('names a tab for every stop of the admin tour', () => {
+		const tour = manifest.walkthrough.tours.find((candidate) => candidate.id === ADMIN_TOUR_ID)
+		expect(tour.steps.map((step) => ADMIN_TOUR_STOP_TABS[step.id])).toEqual(['general', 'templates', 'roles-permissions', 'sharing', 'kiosk', 'demo-data'])
 	})
 })

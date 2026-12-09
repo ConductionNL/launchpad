@@ -5,9 +5,16 @@
 
 <template>
 	<div class="announcements-widget-form">
-		<NcTextField
+		<!-- A category is picked from the ones the stored announcements use (#3744). -->
+		<NcSelect
 			:modelValue="category"
-			:label="t('launchpad', 'Show one category (empty for all)')"
+			:options="categoryOptions"
+			:inputLabel="t('launchpad', 'Category')"
+			:reduce="(option) => option.value"
+			:clearable="false"
+			:loading="loadingCategories"
+			label="label"
+			data-test="announcements-form-category"
 			@update:modelValue="set('category', $event)" />
 		<NcTextField
 			:modelValue="String(limit)"
@@ -33,8 +40,10 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import { announcementsApi } from '../../../services/announcementsApi.js'
+import { logger } from '../../../utils/logger.js'
 
 export const DEFAULT_CONTENT = Object.freeze({ category: '', limit: 10, display: 'full' })
 
@@ -52,7 +61,7 @@ export const DISPLAYS = Object.freeze(['full', 'compact', 'cards'])
 export default {
 	name: 'AnnouncementsWidgetForm',
 
-	components: { NcCheckboxRadioSwitch, NcTextField },
+	components: { NcCheckboxRadioSwitch, NcSelect, NcTextField },
 
 	props: {
 		/** The placement being edited, or `null` in create mode. */
@@ -70,10 +79,25 @@ export default {
 			category: typeof initial.category === 'string' ? initial.category : '',
 			limit: Number(initial.limit) > 0 ? Math.min(50, Number(initial.limit)) : DEFAULT_CONTENT.limit,
 			display: DISPLAYS.includes(initial.display) ? initial.display : DEFAULT_CONTENT.display,
+			categories: [],
+			loadingCategories: true,
 		}
 	},
 
 	computed: {
+		/**
+		 * "All categories", then every category the reader's announcements use
+		 * and the ones they follow, as the widget's own filter lists them.
+		 *
+		 * @return {Array<{value: string, label: string}>} The category choices.
+		 */
+		categoryOptions() {
+			return [
+				{ value: '', label: t('launchpad', 'All categories') },
+				...this.categories.map((name) => ({ value: name, label: name })),
+			]
+		},
+
 		/** @return {Array<{value: string, label: string}>} The display choices. */
 		displayOptions() {
 			return [
@@ -83,8 +107,39 @@ export default {
 		},
 	},
 
+	created() {
+		this.loadCategories()
+	},
+
 	methods: {
 		t,
+
+		/**
+		 * Read the categories the stored announcements use. A stored category
+		 * that none of them uses falls back to all categories, so the widget
+		 * never saves a filter that shows nothing (#3744). When the list cannot
+		 * be read, the stored category stays and is offered as it is.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/engagement-announcements/tasks.md#task-7
+		 */
+		async loadCategories() {
+			try {
+				const data = await announcementsApi.list()
+				const all = new Set(Array.isArray(data?.followedCategories) ? data.followedCategories : [])
+				;(Array.isArray(data?.announcements) ? data.announcements : [])
+					.forEach((item) => typeof item?.category === 'string' && item.category !== '' && all.add(item.category))
+				this.categories = [...all].filter((name) => typeof name === 'string' && name !== '').sort()
+				if (this.category !== '' && !this.categories.includes(this.category)) {
+					this.set('category', '')
+				}
+			} catch (error) {
+				logger.error('Failed to load the announcement categories:', error)
+				this.categories = this.category !== '' ? [this.category] : []
+			} finally {
+				this.loadingCategories = false
+			}
+		},
 
 		/**
 		 * @param {string} field The field.

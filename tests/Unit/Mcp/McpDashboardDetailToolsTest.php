@@ -179,6 +179,37 @@ class McpDashboardDetailToolsTest extends TestCase {
 	}//end testGetDashboardMetadataRefusesAnInvisibleDashboard()
 
 	/**
+	 * A refused action, a bad uuid and an unknown dashboard never reach the service.
+	 *
+	 * @return void
+	 */
+	public function testGetDashboardMetadataRefusals(): void {
+		$this->allow(allowed: 'something-else');
+		$this->found();
+		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata->expects($this->never())->method('getMetadataForDashboard');
+		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
+
+		$this->assertSame(expected: 'forbidden', actual: $tools->getDashboardMetadata(args: ['dashboardUuid' => self::UUID])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->getDashboardMetadata(args: ['dashboardUuid' => 'nope'])['error']);
+	}//end testGetDashboardMetadataRefusals()
+
+	/**
+	 * An unknown dashboard is not_found.
+	 *
+	 * @return void
+	 */
+	public function testGetDashboardMetadataOfAnUnknownDashboard(): void {
+		$this->allow(allowed: 'dashboard-metadata.get-metadata');
+		$this->found();
+		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata->expects($this->never())->method('getMetadataForDashboard');
+		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
+
+		$this->assertSame(expected: 'not_found', actual: $tools->getDashboardMetadata(args: ['dashboardUuid' => 'ffffffff-ffff-4fff-8fff-ffffffffffff'])['error']);
+	}//end testGetDashboardMetadataOfAnUnknownDashboard()
+
+	/**
 	 * Reactions and pending acknowledgements are the services' answers for the caller.
 	 *
 	 * @return void
@@ -363,4 +394,57 @@ class McpDashboardDetailToolsTest extends TestCase {
 		);
 		$this->assertSame(expected: 'invalid_arguments', actual: $tools->addReaction(args: ['dashboardUuid' => self::UUID, 'emoji' => ''])['error']);
 	}//end testReactionWrites()
+
+	/**
+	 * Engagement tools refuse bad arguments and a missing user, and a failing
+	 * reaction service stays generic.
+	 *
+	 * @return void
+	 */
+	public function testEngagementRefusalsAndFailures(): void {
+		$this->gate->method('requireAction')->willReturn(null);
+		$this->gate->method('requireUser')->willReturn(McpArgumentValidator::error(code: 'unauthorized', message: 'Sign in.'));
+		$reactions = $this->createMock(originalClassName: ReactionService::class);
+		$reactions->method('getReactionsSummary')->willThrowException(exception: new \RuntimeException('SQLSTATE secret'));
+		$reactions->method('addReaction')->willThrowException(exception: new \RuntimeException('SQLSTATE secret'));
+		$reactions->expects($this->never())->method('removeReaction');
+		$acknowledgements = $this->createMock(originalClassName: AcknowledgementService::class);
+		$acknowledgements->expects($this->never())->method('getPending');
+		$tools = new McpEngagementTools(
+			gate: $this->gate,
+			validator: new McpArgumentValidator(),
+			reactions: $reactions,
+			acknowledgements: $acknowledgements
+		);
+		$generic = ['isError' => true, 'error' => 'failed', 'message' => 'The operation failed.'];
+
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->getReactions(args: ['dashboardUuid' => 'nope'])['error']);
+		$this->assertSame(expected: $generic, actual: $tools->getReactions(args: ['dashboardUuid' => self::UUID]));
+		$this->assertSame(expected: 'unauthorized', actual: $tools->listPendingAcknowledgements(args: [])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->removeReaction(args: ['dashboardUuid' => self::UUID, 'emoji' => ''])['error']);
+		$this->assertSame(expected: $generic, actual: $tools->addReaction(args: ['dashboardUuid' => self::UUID, 'emoji' => 'x']));
+	}//end testEngagementRefusalsAndFailures()
+
+	/**
+	 * A version write on an unknown dashboard answers not_found; any other
+	 * failure of the service stays generic.
+	 *
+	 * @return void
+	 */
+	public function testVersionWriteFailuresAreNamedOrGeneric(): void {
+		$this->gate->method('requireAction')->willReturn(null);
+		$this->found();
+		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions->expects($this->once())->method('createExplicitSnapshot')->willThrowException(exception: new Exception('SQLSTATE secret'));
+		$tools = new McpHistoryTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, versions: $versions);
+
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'not_found', 'message' => 'The target does not exist.'],
+			actual: $tools->createDashboardVersion(args: ['dashboardUuid' => '11111111-2222-4333-8444-555555555555'])
+		);
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'failed', 'message' => 'The operation failed.'],
+			actual: $tools->createDashboardVersion(args: ['dashboardUuid' => self::UUID])
+		);
+	}//end testVersionWriteFailuresAreNamedOrGeneric()
 }//end class

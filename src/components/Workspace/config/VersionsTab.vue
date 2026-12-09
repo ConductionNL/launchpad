@@ -120,8 +120,9 @@
 					:label="
 						t('launchpad', 'Note for this version (optional)')
 					" />
+				<!-- #3495: the one action of an empty tab reads as a button. -->
 				<NcButton
-					variant="tertiary"
+					variant="secondary"
 					:disabled="saving"
 					data-testid="version-save"
 					@click="saveVersion">
@@ -136,8 +137,9 @@
 					@click="$emit('close')">
 					{{ t('launchpad', 'Close') }}
 				</NcButton>
+				<!-- #3495: View and Restore only once there is a version to choose. -->
 				<NcButton
-					v-if="canView"
+					v-if="canView && sortedVersions.length > 0"
 					variant="secondary"
 					:disabled="!selected"
 					data-testid="version-view-selected"
@@ -145,6 +147,7 @@
 					{{ t('launchpad', 'View this version') }}
 				</NcButton>
 				<NcButton
+					v-if="sortedVersions.length > 0"
 					variant="primary"
 					:disabled="!selected || selected.versionNumber === currentNumber"
 					data-testid="version-restore"

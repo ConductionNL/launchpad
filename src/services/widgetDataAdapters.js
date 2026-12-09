@@ -12,6 +12,8 @@
  * working data sources.
  */
 
+import { isDraftPlacement } from '../utils/editDraft.js'
+import { withThemedAvatars } from '../utils/themedAvatar.js'
 import {
 	fetchFinanceSummary,
 	fetchSpendNarrative,
@@ -78,7 +80,7 @@ function peopleQuery(args) {
 function peoplePageOf(response) {
 	const data = response?.data || {}
 	return {
-		users: Array.isArray(data.users) ? data.users : [],
+		users: Array.isArray(data.users) ? withThemedAvatars(data.users) : [],
 		total: typeof data.total === 'number' ? data.total : 0,
 		hasMore: data.hasMore === true,
 	}
@@ -88,12 +90,18 @@ function peoplePageOf(response) {
  * Adapter for `CnCalendarWidget` (`cnCalendarSource.fetchEvents`). Maps the
  * `{ from, to }` window to launchpad's per-placement calendar endpoint.
  *
+ * A placement the edit draft added (`draft-…`) is not stored yet, so it has
+ * no events to read; it gets none until the dashboard is saved (#3749).
+ *
  * @param {string|number} placementId the widget placement id.
  * @param {object} args `{ from, to }` ISO date strings.
  * @return {Promise<{events: object[], failures: object[]}>} the events payload.
  * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-003-events-endpoint
  */
 export async function fetchCalendarEvents(placementId, args = {}) {
+	if (placementId === null || placementId === undefined || placementId === '' || isDraftPlacement({ id: placementId })) {
+		return { events: [], failures: [] }
+	}
 	const [{ default: axios }, { generateUrl: genUrl }] = await Promise.all([
 		import('@nextcloud/axios'),
 		import('@nextcloud/router'),
@@ -133,7 +141,7 @@ export async function fetchNewPeople(args = {}) {
 	const data = response?.data || {}
 	return {
 		configured: data.configured === true,
-		users: Array.isArray(data.users) ? data.users : [],
+		users: Array.isArray(data.users) ? withThemedAvatars(data.users) : [],
 	}
 }
 
@@ -212,20 +220,26 @@ export function buildWidgetDataProvide(getPlacementId, getContent = () => ({})) 
 
 /**
  * Per-widget-type extra props for the nc-vue renderers that take a prop rather
- * than an injection: Files' `apiBase`.
+ * than an injection: Files' `apiBase`, and the Notepad's own `widgetId`.
  *
  * `news` was here too; it now lives in LaunchPad and calls its own endpoint.
  *
  * @param {string} widgetId the placement widget type.
+ * @param {object|null} [placement] the placement, for a Notepad's own id (#3755).
  * @return {object} extra props to v-bind onto the renderer (empty for most types).
- * @spec exclude wiring-only prop mapping — the only case is Files' `apiBase`, which
- * carries no widget-specific requirement of its own; news now fetches via its own
+ * @spec exclude wiring-only prop mapping — Files' `apiBase` and the Notepad's
+ * placement id (#3755, tested in notepadPreferences.spec.js) carry no
+ * widget-specific requirement of their own; news now fetches via its own
  * prop rather than an extra prop, so REQ-NEWS-003 coverage lives on
  * NewsWidget.loadItems() instead.
  */
-export function buildRendererExtraProps(widgetId) {
+export function buildRendererExtraProps(widgetId, placement = null) {
 	if (widgetId === 'files') {
 		return { apiBase: '/apps/launchpad' }
+	}
+	// #3755: each Notepad keys its note by its own placement.
+	if (widgetId === 'notepad' && placement?.id) {
+		return { widgetId: placement.id }
 	}
 	return {}
 }

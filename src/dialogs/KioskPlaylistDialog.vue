@@ -26,7 +26,8 @@
 				v-model="name"
 				:label="t('launchpad', 'Name')"
 				:helperText="t('launchpad', 'The name on the Kiosk tab.')"
-				data-testid="kiosk-name" />
+				data-testid="kiosk-name"
+				@blur="touched = true" />
 
 			<section class="kiosk-playlist-form__part" aria-labelledby="kiosk-playlist-order">
 				<h3 id="kiosk-playlist-order" class="kiosk-playlist-form__heading">
@@ -171,11 +172,11 @@
 			</section>
 
 			<p
-				v-if="problem"
+				v-if="shownProblem"
 				class="kiosk-playlist-form__problem"
 				role="alert"
 				data-testid="kiosk-problem">
-				{{ problem }}
+				{{ shownProblem }}
 			</p>
 		</div>
 		<template #actions>
@@ -323,6 +324,7 @@ export default {
 			announcement: '',
 			dragIndex: null,
 			dropIndex: null,
+			touched: false,
 		}
 	},
 
@@ -390,6 +392,18 @@ export default {
 				0,
 			)
 			return roundLengthText(total)
+		},
+
+		/**
+		 * The problem as the form shows it: nothing on a form nobody filled in
+		 * yet; once a name is typed or the name field was left, the problem
+		 * itself. Create stays disabled on `problem` either way (#3466).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
+		 */
+		shownProblem() {
+			return this.touched || this.name.trim() !== '' ? this.problem : ''
 		},
 
 		/**
@@ -472,6 +486,7 @@ export default {
 		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
 		 */
 		reset() {
+			this.touched = false
 			this.name = this.playlist?.name ?? ''
 			this.refreshSeconds = Number(this.playlist?.refreshSeconds ?? DEFAULT_REFRESH)
 			this.transition = TRANSITIONS.includes(this.playlist?.transition)
@@ -660,6 +675,7 @@ export default {
 		 */
 		save() {
 			if (this.problem !== '') {
+				this.touched = true
 				return
 			}
 			this.$emit('save', {
@@ -691,32 +707,37 @@ export default {
 
 .kiosk-playlist-form__heading {
 	margin: 0;
-	font-size: 1em;
-	font-weight: 600;
+	font-size: 16px;
+	font-weight: 700;
 }
 
+/* One bordered list with divided rows, as board LpKioskPlaylist draws the order. */
 .kiosk-playlist-form__entries {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	background: var(--color-main-background);
 }
 
 .kiosk-playlist-form__entry {
 	display: flex;
-	gap: 8px;
+	gap: 10px;
 	align-items: center;
-	padding: 6px 8px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
+	padding: 8px 10px 8px 12px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.kiosk-playlist-form__entry:last-child {
+	border-bottom: 0;
 }
 
 .kiosk-playlist-form__entry:focus-visible {
 	outline: 2px solid var(--color-primary-element);
-	outline-offset: 2px;
+	outline-offset: -2px;
 }
 
 .kiosk-playlist-form__entry--dragging {
@@ -724,7 +745,7 @@ export default {
 }
 
 .kiosk-playlist-form__entry--drop {
-	border-color: var(--color-primary-element);
+	box-shadow: inset 0 2px 0 0 var(--color-primary-element);
 }
 
 .kiosk-playlist-form__handle {
@@ -735,10 +756,17 @@ export default {
 }
 
 .kiosk-playlist-form__position {
-	align-self: center;
-	min-width: 1.5em;
-	font-weight: 600;
-	text-align: end;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 11px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 13px;
+	font-weight: 700;
 }
 
 .kiosk-playlist-form__dashboard {

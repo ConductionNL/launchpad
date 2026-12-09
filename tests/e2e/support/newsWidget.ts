@@ -317,7 +317,7 @@ export async function openNewsEditor(page: Page, placement: NewsPlacement): Prom
 	await cell.locator('.news-widget').first().click({ button: 'right' })
 	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.news-widget-form')).toBeVisible()
 	return dialog

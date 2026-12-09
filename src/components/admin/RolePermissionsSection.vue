@@ -144,6 +144,10 @@ export default {
 		CnConfirmDialog,
 	},
 
+	inject: {
+		launchpadTabCount: { default: null },
+	},
+
 	/** @spec openspec/specs/admin-roles/spec.md */
 	setup() {
 		const store = useRoleFeaturePermissionStore()
@@ -152,6 +156,7 @@ export default {
 
 	data() {
 		return {
+			permissionsLoaded: false,
 			showEditor: false,
 			showDeleteDialog: false,
 			deleteTarget: null,
@@ -167,6 +172,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * This list's number for its tab pill, once loaded; null before (#3463).
+		 *
+		 * @return {number|null}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport() {
+			return this.permissionsLoaded ? this.store.permissions.length : null
+		},
+
 		/**
 		 * The group select's options: one per configured rule.
 		 *
@@ -319,6 +334,18 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('roles-permissions', count)
+			}
+		},
+
 		/** @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-007-admin-crud-for-role-feature-permissions */
 		selectedRow() {
 			this.resetDraft()
@@ -330,6 +357,7 @@ export default {
 		this.loadCatalogue()
 		try {
 			await this.store.loadPermissions()
+			this.permissionsLoaded = true
 		} catch (e) {
 			logger.error('Failed to load role permissions', e)
 		}

@@ -8,15 +8,16 @@
             "order": 10,
             "settingsUrl": "/settings/admin/launchpad#sharing/section-dashboard-registry",
             "requiredConfig": ["registry_url"],
-            "unconfiguredMessage": "No registry address is set. Set the registry URL on the Sharing tab of the LaunchPad settings."
+            "unconfiguredMessage": "No registry address is set. Set the registry URL on the Sharing tab of the Launchpad settings."
         },
         {
             "key": "weather",
             "title": "Weather provider",
             "description": "Weather widgets with a location read the provider URL an admin sets. Widgets without a location read Nextcloud's weather status app.",
             "order": 20,
+            "settingsUrl": "/settings/admin/launchpad#controls/section-weather-provider",
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a weather widget with a location fetches a reading. Set weather_provider_url with occ."
+            "unconfiguredMessage": "Not checked yet. Launchpad reports here after a weather widget with a location fetches a reading. Set the weather provider (weather_provider_url) on the Controls tab of the Launchpad settings."
         },
         {
             "key": "news-feeds",
@@ -24,7 +25,7 @@
             "description": "News widgets fetch the RSS and Atom feeds they name. Each widget names its own address, so this row shows the last fetch.",
             "order": 30,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a news widget fetches a feed."
+            "unconfiguredMessage": "Not checked yet. Launchpad reports here after a news widget fetches a feed."
         },
         {
             "key": "ics-calendars",
@@ -32,7 +33,7 @@
             "description": "Calendar widgets fetch the ICS feeds they name. Each widget names its own address, so this row shows the last fetch.",
             "order": 40,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a calendar widget fetches an ICS feed."
+            "unconfiguredMessage": "Not checked yet. Launchpad reports here after a calendar widget fetches an ICS feed."
         },
         {
             "key": "live-tiles",
@@ -40,7 +41,7 @@
             "description": "Live tiles fetch a value from the address they name. Only hosts in livetile_allowed_hosts are fetched.",
             "order": 50,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a live tile fetches its value. Set livetile_allowed_hosts with occ."
+            "unconfiguredMessage": "Not checked yet. Launchpad reports here after a live tile fetches its value. An administrator adds the host under Security, Allowed websites."
         },
         {
             "key": "health-ping",
@@ -48,7 +49,7 @@
             "description": "Tiles check whether the service they link to answers. Only hosts in healthping_allowed_hosts are pinged.",
             "order": 60,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a tile pings its service. Set healthping_allowed_hosts with occ."
+            "unconfiguredMessage": "Not checked yet. Launchpad reports here after a tile pings its service. An administrator adds the host under Security, Allowed websites."
         }
     ]
 }

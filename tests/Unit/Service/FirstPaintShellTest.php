@@ -29,6 +29,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
  * @uses   \OCA\LaunchPad\Service\FirstPaintProse
  * @uses   \OCA\LaunchPad\Service\FirstPaintAnnouncement
+ * @uses \OCA\LaunchPad\Service\FirstPaintFill
+ * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
+ * @uses \OCA\LaunchPad\Service\FirstPaintNotices
  */
 class FirstPaintShellTest extends TestCase {
 
@@ -327,4 +330,24 @@ class FirstPaintShellTest extends TestCase {
 			$this->assertContains(needle: $kind, haystack: FirstPaintShell::KINDS, message: $type);
 		}
 	}//end testTheFallbackTableHoldsOnlyKnownKinds()
+
+	/**
+	 * A rule that is not a map or names no shape is skipped; the first
+	 * matching rule with a shape decides, and none matching is null.
+	 *
+	 * @return void
+	 */
+	public function testContentShapeSkipsRulesWithoutAShape(): void {
+		$rules = [
+			'not a rule',
+			['field' => 'mode'],
+			['shape' => 7],
+			['field' => 'mode', 'equals' => 'grid', 'shape' => 'tiles'],
+			['shape' => 'rows'],
+		];
+
+		$this->assertSame(expected: 'tiles', actual: FirstPaintShell::contentShape(rules: $rules, content: ['mode' => 'grid']));
+		$this->assertSame(expected: 'rows', actual: FirstPaintShell::contentShape(rules: $rules, content: ['mode' => 'list']));
+		$this->assertNull(FirstPaintShell::contentShape(rules: ['x', ['shape' => null]], content: []));
+	}//end testContentShapeSkipsRulesWithoutAShape()
 }//end class

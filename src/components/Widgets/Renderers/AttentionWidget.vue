@@ -457,7 +457,8 @@ export default {
 	gap: 4px;
 	height: 100%;
 	overflow-y: auto;
-	padding: 4px 12px 12px;
+	/* #3750: no side padding of its own, the card's padding sets the left edge. */
+	padding: 4px 0 12px;
 }
 
 .attention-widget__list {

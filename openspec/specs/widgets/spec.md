@@ -333,7 +333,7 @@ The frontend MUST use a layered rendering architecture: `DashboardGrid` -> `Widg
 
 ### Requirement: Widget Picker (REQ-WDG-010)
 
-The widget picker MUST be implemented as a single modal that handles both creation and editing flows. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
+The widget picker MUST be implemented as a single modal for the creation flow; editing a placed widget opens the shared widget settings window (`CnWidgetSettingsModal`) with the same type form. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
 
 #### Scenario: Open in create mode
 
@@ -349,8 +349,8 @@ The widget picker MUST be implemented as a single modal that handles both creati
 
 - GIVEN an existing widget placement is being edited
 - WHEN the user opens the modal with `editingWidget={type:'image', content:{url:'/img/x.png', alt:'X', fit:'cover'}}`
-- THEN no type `<select>` MUST be shown (a placement's type cannot change through edit)
-- AND the title MUST read `t('Set up widget: {type}', {type: 'Image'})`, the same title as in create mode
+- THEN the shared widget settings window (nextcloud-vue `CnWidgetSettingsModal`, hydra shared-page-editor-kit 2.3) MUST open, titled `t('Widget settings')`, not the create window "Set up widget"
+- AND no type `<select>` MUST be shown (a placement's type cannot change through edit)
 - AND the image sub-form's fields MUST be pre-filled from the editing widget's `content`
 - AND the footer MUST offer `t('Cancel')` and `t('Save')`
 
@@ -512,14 +512,14 @@ The set of supported widget types MUST come from a single in-frontend registry t
 
 ### Requirement: Right-click context menu in edit mode (REQ-WDG-015)
 
-When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit**, **Remove**, **Cancel**. The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
+When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Delete widget**, **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Delete widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Delete tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
 
 #### Scenario: Right-click in edit mode opens popover
 
 - GIVEN `canEdit === true` and a widget placement is rendered at coordinates (300, 400) on screen
 - WHEN the user right-clicks anywhere within that widget's content area
 - THEN the system MUST emit a popover at the click position (300, 400)
-- AND the popover MUST contain three buttons: `t('Edit')`, `t('Remove')`, `t('Cancel')`
+- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Delete widget')`, `t('Cancel')`
 - AND the browser's native context menu MUST NOT appear
 
 #### Scenario: Right-click in view mode does nothing
@@ -532,14 +532,14 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 #### Scenario: Edit click opens the add/edit modal
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Edit`
+- WHEN the user clicks `Edit widget`
 - THEN the system MUST close the popover
 - AND MUST open the add/edit modal (REQ-WDG-010) with `editingWidget = W`
 
 #### Scenario: Remove click deletes the placement
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Remove`
+- WHEN the user clicks `Delete widget`
 - THEN the system MUST close the popover
 - AND MUST trigger the placement deletion path of REQ-WDG-005 (DELETE `/api/placements/{id}`)
 - AND on success MUST remove the widget's DOM via GridStack `removeWidget`
@@ -872,14 +872,14 @@ The response MUST be parsed as `{items: {[widgetId]: WidgetItem[]}, meta: {[widg
 
 ### Requirement: REQ-WDG-015 Right-click context menu in edit mode
 
-When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit**, **Remove**, **Cancel**. The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
+When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Delete widget**, **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Delete widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Delete tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
 
 #### Scenario: Right-click in edit mode opens popover
 
 - GIVEN `canEdit === true` and a widget placement is rendered at coordinates (300, 400) on screen
 - WHEN the user right-clicks anywhere within that widget's content area
 - THEN the system MUST emit a popover at the click position (300, 400)
-- AND the popover MUST contain three buttons: `t('Edit')`, `t('Remove')`, `t('Cancel')`
+- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Delete widget')`, `t('Cancel')`
 - AND the browser's native context menu MUST NOT appear
 
 #### Scenario: Right-click in view mode does nothing
@@ -892,14 +892,14 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 #### Scenario: Edit click opens the add/edit modal
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Edit`
+- WHEN the user clicks `Edit widget`
 - THEN the system MUST close the popover
 - AND MUST open the add/edit modal (REQ-WDG-010) with `editingWidget = W`
 
 #### Scenario: Remove click deletes the placement
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Remove`
+- WHEN the user clicks `Delete widget`
 - THEN the system MUST close the popover
 - AND MUST trigger the placement deletion path of REQ-WDG-005 (DELETE `/api/placements/{id}`)
 - AND on success MUST remove the widget's DOM via GridStack `removeWidget`

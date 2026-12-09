@@ -34,22 +34,26 @@
 		<!-- REQ-WIZ-004: the group priority order, the existing admin UI. -->
 		<template #step-groups>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', 'Pick the order Nextcloud groups appear when LaunchPad routes users to a workspace.') }}
+				{{ t('launchpad', 'Pick the order Nextcloud groups appear when Launchpad routes users to a workspace.') }}
 			</p>
-			<GroupPriorityOrder :initialActive="[]" />
+			<!-- #3458: the step title is the heading; changes save at once. -->
+			<p class="setup-wizard__hint" data-test="setup-wizard-groups-hint">
+				{{ t('launchpad', 'Each change is saved straight away.') }}
+			</p>
+			<GroupPriorityOrder :initialActive="[]" hideHeading @saved="groupsSaved = true" />
 		</template>
 
 		<!-- REQ-WIZ-005: each card installs its sample on Load; Next installs nothing. -->
 		<template #step-samples>
 			<div data-test="wizard-samples-step">
-				<WizardSampleCards />
+				<WizardSampleCards @installed="onSampleInstalled" />
 			</div>
 		</template>
 
 		<!-- REQ-WIZ-006: one group gets the admin role on Next. -->
 		<template #step-roles>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', "Assign 'Dashboard Admin' role to a group to delegate LaunchPad administration to group members.") }}
+				{{ t('launchpad', "Assign 'Dashboard Admin' role to a group to delegate Launchpad administration to group members.") }}
 			</p>
 			<NcSelect
 				v-model="roleGroup"
@@ -62,6 +66,12 @@
 
 		<!-- REQ-WIZ-012: the final step. -->
 		<template #step-done>
+			<!-- #3460: what this setup did, step by step. -->
+			<ul class="setup-wizard__summary" data-test="setup-wizard-summary">
+				<li v-for="line in summaryLines" :key="line">
+					{{ line }}
+				</li>
+			</ul>
 			<p class="setup-wizard__text">
 				{{ t('launchpad', 'Your setup is complete. Click Finish to save changes and dismiss the setup banner.') }}
 			</p>
@@ -114,6 +124,12 @@ export default {
 			roleGroups: [],
 			roleGroupsLoading: false,
 			roleGroup: null,
+			// #3460: the group that already had the admin role when the step opened.
+			existingRoleGroup: null,
+			// #3460: what the steps did, for the summary on the last step.
+			groupsSaved: false,
+			samplesLoaded: [],
+			roleAssigned: null,
 		}
 	},
 
@@ -143,6 +159,22 @@ export default {
 				this.t('launchpad', 'Samples'),
 				this.t('launchpad', 'Roles'),
 				this.t('launchpad', 'Done'),
+			]
+		},
+
+		/**
+		 * @return {string[]} One line per step that changes something (#3460).
+		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
+		 */
+		summaryLines() {
+			return [
+				this.groupsSaved
+					? this.t('launchpad', 'Group order: changed.')
+					: this.t('launchpad', 'Group order: not changed.'),
+				this.t('launchpad', 'Samples loaded: {count}', { count: this.samplesLoaded.length }),
+				this.roleAssigned
+					? this.t('launchpad', 'Dashboard Admin role: {group}', { group: this.roleAssigned })
+					: this.t('launchpad', 'Dashboard Admin role: no group given.'),
 			]
 		},
 
@@ -204,6 +236,7 @@ export default {
 			}
 			try {
 				await this.assignRoleGroup()
+				this.roleAssigned = this.roleGroup
 				return true
 			} catch (error) {
 				logger.error('Wizard step failed', error)
@@ -241,12 +274,39 @@ export default {
 			}
 			this.roleGroupsLoading = true
 			try {
-				const { data } = await api.getAdminGroups()
+				const [groups, roles] = await Promise.all([
+					api.getAdminGroups(),
+					api.listAdminRoles().catch((error) => {
+						logger.warn('Failed to load role assignments', error)
+						return { data: [] }
+					}),
+				])
+				const data = groups?.data
 				this.roleGroups = [...(data?.active || []), ...(data?.inactive || [])]
+				// #3460: show the group that already has the admin role.
+				const existing = (Array.isArray(roles?.data) ? roles.data : [])
+					.find((row) => row?.role === 'admin' && row?.groupId)
+				if (existing && this.roleGroup === null) {
+					this.existingRoleGroup = existing.groupId
+					this.roleGroup = existing.groupId
+				}
 			} catch (error) {
 				logger.warn('Failed to load groups', error)
 			} finally {
 				this.roleGroupsLoading = false
+			}
+		},
+
+		/**
+		 * Remember a sample loaded on step 3, for the summary.
+		 *
+		 * @param {string} id The showcase id.
+		 * @return {void}
+		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
+		 */
+		onSampleInstalled(id) {
+			if (!this.samplesLoaded.includes(id)) {
+				this.samplesLoaded = [...this.samplesLoaded, id]
 			}
 		},
 
@@ -276,5 +336,17 @@ export default {
 	margin: 0 0 12px;
 	font-size: 15px;
 	line-height: 1.5;
+}
+
+.setup-wizard__hint {
+	margin: 0 0 12px;
+	color: var(--color-text-maxcontrast);
+}
+
+.setup-wizard__summary {
+	margin: 0 0 12px;
+	padding-inline-start: 20px;
+	list-style: disc;
+	line-height: 1.6;
 }
 </style>

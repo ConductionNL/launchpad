@@ -210,6 +210,40 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	}//end testSyncAllSharedVisitsSharedAndGroupDashboardsOnce()
 
 	/**
+	 * An owner's dashboards that cannot be read are logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableOwnedDashboardsAreLogged(): void {
+		$failure = new RuntimeException('db down');
+		$this->dashboards->method('findByUserId')->with('alice')->willThrowException($failure);
+		$this->store->expects($this->never())->method('save');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'LaunchPad: the discussion object of the dashboards of alice could not be updated: db down',
+			['app' => 'launchpad', 'exception' => $failure]
+		);
+
+		$this->mirror->syncOwnedBy(ownerId: 'alice');
+	}//end testUnreadableOwnedDashboardsAreLogged()
+
+	/**
+	 * A failing removal is logged with the dashboard, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRemovalIsLogged(): void {
+		$failure = new RuntimeException('locked');
+		$this->store->method('find')->willReturn(['id' => 'uuid-9']);
+		$this->store->method('delete')->with('uuid-9')->willThrowException($failure);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'LaunchPad: the discussion object of dashboard uuid-9 could not be updated: locked',
+			['app' => 'launchpad', 'exception' => $failure]
+		);
+
+		$this->mirror->remove(dashboardUuid: 'uuid-9');
+	}//end testAFailedRemovalIsLogged()
+
+	/**
 	 * A personal dashboard.
 	 *
 	 * @param int         $id    Its id.

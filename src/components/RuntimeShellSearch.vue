@@ -573,7 +573,8 @@ export default {
 <style scoped>
 .runtime-shell-search {
 	position: relative;
-	width: min(420px, 100%);
+	/* Fills its widget card at every width (#3774). */
+	width: 100%;
 }
 
 .runtime-shell-search__field {

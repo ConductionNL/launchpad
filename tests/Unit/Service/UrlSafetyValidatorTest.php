@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * test depends on outside DNS.
  *
  * @covers \OCA\LaunchPad\Service\UrlSafetyValidator
+ * @uses \OCA\LaunchPad\Service\EgressGuard
  */
 class UrlSafetyValidatorTest extends TestCase {
 
@@ -53,6 +54,7 @@ class UrlSafetyValidatorTest extends TestCase {
 		self::assertFalse($validator->isSafe('http://8.8.8.8/feed.ics'), 'plain http');
 		self::assertFalse($validator->isSafe('ftp://8.8.8.8/feed.ics'), 'another scheme');
 		self::assertFalse($validator->isSafe('https:///feed.ics'), 'no host');
+		self::assertFalse($validator->isSafe('https:?feed=1'), 'https without an authority');
 		self::assertFalse($validator->isSafe('//8.8.8.8'), 'no scheme');
 		self::assertFalse($validator->isSafe('https://x.invalid/feed.ics'), 'does not resolve');
 	}//end testOnlyHttpsToAPublicAddressIsSafe()

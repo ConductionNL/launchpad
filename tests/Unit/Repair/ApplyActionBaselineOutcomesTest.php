@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use ReflectionClassConstant;
 use ReflectionMethod;
 
 /**
@@ -76,14 +77,37 @@ class ApplyActionBaselineOutcomesTest extends TestCase {
 		}
 
 		$count = count($keys);
+		$added = count(array_diff($this->fillKeys(), $keys));
+		$this->assertGreaterThan(expected: 0, actual: $added);
+		$total = $count + $added;
 		$this->assertSame(
 			[
 				'already applied' => [['info', 'Action baseline v99 already applied — nothing to do.']],
-				'all broadened' => [['setMatrix', $count, []], ['setValueInt'], ['info', $this->summary(broadened: $count, preserved: 0)]],
-				'one preserved' => [['setMatrix', $count, [$keys[0]]], ['setValueInt'], ['info', $this->summary(broadened: $count - 1, preserved: 1)]],
-				'all preserved' => [['setValueInt'], ['info', $this->summary(broadened: 0, preserved: $count)]],
-				'one missing, rest preserved' => [['setMatrix', $count, array_values(array_diff($keys, [$keys[1]]))], ['setValueInt'], ['info', $this->summary(broadened: 1, preserved: $count - 1)]],
-				'write fails' => [['setMatrix', $count, []], ['warning', 'Failed to write matrix: disk full'], ['log error', '[launchpad] ADR-023 baseline write failed: disk full']],
+				'all broadened' => [
+					['setMatrix', $total, []],
+					['setValueInt'],
+					['info', $this->summary(broadened: $count, preserved: 0, added: $added)],
+				],
+				'one preserved' => [
+					['setMatrix', $total, [$keys[0]]],
+					['setValueInt'],
+					['info', $this->summary(broadened: $count - 1, preserved: 1, added: $added)],
+				],
+				'all preserved' => [
+					['setMatrix', $total, $keys],
+					['setValueInt'],
+					['info', $this->summary(broadened: 0, preserved: $count, added: $added)],
+				],
+				'one missing, rest preserved' => [
+					['setMatrix', $total, array_values(array_diff($keys, [$keys[1]]))],
+					['setValueInt'],
+					['info', $this->summary(broadened: 1, preserved: $count - 1, added: $added)],
+				],
+				'write fails' => [
+					['setMatrix', $total, []],
+					['warning', 'Failed to write matrix: disk full'],
+					['log error', '[launchpad] ADR-023 baseline write failed: disk full'],
+				],
 			],
 			$actual
 		);
@@ -94,18 +118,35 @@ class ApplyActionBaselineOutcomesTest extends TestCase {
 	 *
 	 * @param int $broadened Broadened actions.
 	 * @param int $preserved Preserved entries.
+	 * @param int $added     Missing actions added from the seed.
 	 *
 	 * @return string
 	 */
-	private function summary(int $broadened, int $preserved): string {
+	private function summary(int $broadened, int $preserved, int $added): string {
+		$suffix = 'ies';
+		if ($preserved === 1) {
+			$suffix = 'y';
+		}
+
 		return sprintf(
-			'Action baseline v%d applied: %d action(s) broadened to the non-admin baseline, %d admin-customized entr%s preserved.',
-			9,
+			'Action baseline v%d applied: %d action(s) broadened to the non-admin baseline, '
+			. '%d admin-customized entr%s preserved, %d missing action(s) added from the seed.',
+			10,
 			$broadened,
 			$preserved,
-			($preserved === 1) ? 'y' : 'ies'
+			$suffix,
+			$added
 		);
 	}//end summary()
+
+	/**
+	 * The action keys the v10 fill adds where they are missing.
+	 *
+	 * @return string[]
+	 */
+	private function fillKeys(): array {
+		return (new ReflectionClassConstant(ApplyActionBaseline::class, 'REVISION_FILLS'))->getValue()[10];
+	}//end fillKeys()
 
 	/**
 	 * The baseline action keys a fresh instance receives.
@@ -114,7 +155,8 @@ class ApplyActionBaselineOutcomesTest extends TestCase {
 	 */
 	private function baselineKeys(): array {
 		$step     = $this->step(applied: 0, matrix: [], fails: false);
-		$baseline = (new ReflectionMethod(ApplyActionBaseline::class, 'readBaseline'))->invoke($step);
+		$seed     = (new ReflectionMethod(ApplyActionBaseline::class, 'readSeedActions'))->invoke($step);
+		$baseline = (new ReflectionMethod(ApplyActionBaseline::class, 'readBaseline'))->invoke($step, $seed);
 		$since    = (new ReflectionMethod(ApplyActionBaseline::class, 'baselineSince'))->invoke($step, 0, $baseline);
 		$this->assertGreaterThan(2, count($since));
 		return array_keys($since);

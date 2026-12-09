@@ -157,7 +157,8 @@ const STARTER_WIDGETS = [
  * (REQ-SHELL-004).
  *
  * Permission rule (REQ-SHELL-002): `canEdit = isAdmin || dashboardSource === 'user'`.
- * Gates the edit toolbar (REQ-SHELL-003) and per-widget context menu entries.
+ * Gates the edit entries of the action menu (REQ-SHELL-003) and the
+ * per-widget context menu entries.
  *
  * Initial-state contract (REQ-INIT-002): every key consumed here is
  * injected from the root `provide` set up in `main.js`. Defaults match
@@ -475,49 +476,6 @@ export default {
 	width: 100%;
 	display: flex;
 	flex-direction: column;
-}
-
-/* REQ-SHELL-003: edit toolbar — only rendered when canEdit=true via v-if. */
-.workspace-shell__toolbar {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
-	background: var(--color-main-background, #fff);
-	border-bottom: 1px solid var(--color-border, #ddd);
-}
-
-.workspace-shell__add-widget-wrapper {
-	position: relative;
-}
-
-/* Add Widget dropdown — appears below the Add Widget button. */
-.workspace-shell__widget-dropdown {
-	position: absolute;
-	top: calc(100% + 4px);
-	left: 0;
-	z-index: 1000;
-	background: var(--color-main-background, #fff);
-	border: 1px solid var(--color-border, #ddd);
-	border-radius: var(--border-radius, 4px);
-	min-width: 180px;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.workspace-shell__widget-type-item {
-	display: block;
-	width: 100%;
-	padding: 8px 12px;
-	background: none;
-	border: none;
-	text-align: left;
-	cursor: pointer;
-	font: inherit;
-	color: var(--color-main-text, #222);
-}
-
-.workspace-shell__widget-type-item:hover {
-	background: var(--color-background-hover, #f5f5f5);
 }
 
 .workspace-shell__body {

@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\LaunchPad\Service\TileLaunchSettings
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md#requirement-the-tile-opens-the-address-that-fits-the-network-req-tia-003
+ * @uses \OCA\LaunchPad\Service\AdminSettingsValidator
  */
 class OfficeNetworkServiceTest extends TestCase {
 
@@ -262,4 +263,16 @@ class OfficeNetworkServiceTest extends TestCase {
 			$this->assertSame(['10.20.0.0/16'], $settings->getSettings()['officeNetworks']);
 		}
 	}//end testTheAdminSettingsStoreAndShowTheOfficeNetworks()
+	/**
+	 * A request address that does not parse is never on the office network.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparsableAddressIsNotOnTheOfficeNetwork(): void {
+		$this->stored = [AdminSetting::KEY_OFFICE_NETWORKS => ['10.20.0.0/16']];
+
+		$this->assertFalse($this->service(address: 'not-an-ip')->isOfficeRequest());
+		$this->assertFalse($this->service(address: 'x')->isInside(address: '10.20.4.7.9', ranges: ['10.20.0.0/16']));
+		$this->assertTrue($this->service(address: 'x')->isInside(address: '10.20.4.7', ranges: ['10.20.0.0/16']));
+	}//end testAnUnparsableAddressIsNotOnTheOfficeNetwork()
 }//end class

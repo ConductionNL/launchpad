@@ -554,4 +554,24 @@ class StoreControllerTest extends TestCase {
 
 		$this->assertSame(expected: 'Own publication', actual: $data['cards'][0]['typeName']);
 	}//end testSearchMarksOwnPublications()
+	/**
+	 * REQ-STORE-013: without a publish service, or signed out, there is
+	 * nothing to list and publishing is unauthorised.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPublishServiceNothingIsPublishable(): void {
+		$this->signIn(uid: 'admin');
+
+		$listed = $this->controller->publishable();
+		$this->assertSame(expected: Http::STATUS_OK, actual: $listed->getStatus());
+		$this->assertSame(expected: ['objects' => []], actual: $listed->getData());
+
+		$published = $this->controller->publish();
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $published->getStatus());
+		$this->assertSame(
+			expected: ['outcome' => 'unauthenticated', 'slug' => '', 'message' => 'Sign in as an administrator to publish.'],
+			actual: $published->getData()
+		);
+	}//end testWithoutAPublishServiceNothingIsPublishable()
 }//end class

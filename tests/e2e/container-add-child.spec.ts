@@ -1,0 +1,188 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Adding a widget into a container or a tab, and moving a container on the
+ * dashboard (add-widgets-into-a-container task 5; Fixes #3499, checks #3480).
+ *
+ * In edit mode an empty container offers "Add widget here"; the picker opens
+ * scoped to that holder, the chosen type's set-up window saves the child into
+ * the holder's `content.placements[]` in the edit draft, and the edit bar's
+ * Save writes it. The outer grid does not move. The same affordance in the
+ * open tab of a Tabs widget writes into that tab's placements. A container
+ * dragged on the outer grid stays on the page (it used to drop itself into
+ * its own inner grid and vanish).
+ *
+ * @e2e openspec/specs/container-widget/spec.md
+ */
+
+import type { APIRequestContext, Page } from '@playwright/test'
+import type { SeededDashboard } from './support/dashboardFixture.ts'
+
+import { expect, test } from '@playwright/test'
+import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
+import { adminContext } from './support/principals.ts'
+import { chooseAndAdd } from './support/widgetPicker.ts'
+
+const API = '/index.php/apps/launchpad/api'
+const STAMP = Date.now().toString(36)
+const HOLDER = `Bak ${STAMP}`
+const SIBLING = `Buur ${STAMP}`
+const CHILD = `Kind ${STAMP}`
+const TAB_CHILD = `Tabkind ${STAMP}`
+const TABS = `Werk ${STAMP}`
+const MOVED = `Verhuisd ${STAMP}`
+
+type Row = { id: number, widgetId: string, gridX: number, gridY: number, content: Record<string, any> }
+
+let admin: APIRequestContext
+let dashboard: SeededDashboard | null = null
+
+test.describe.configure({ mode: 'serial' })
+test.setTimeout(120_000)
+
+/**
+ * The placements of the seeded dashboard as stored.
+ *
+ * @return the rows.
+ */
+async function stored(): Promise<Row[]> {
+	const res = await admin.get(`${API}/dashboard/${dashboard!.id}`)
+	expect(res.status(), await res.text()).toBe(200)
+	const body = await res.json()
+	const data = body.data ?? body
+	return (data.placements ?? data.dashboard?.placements ?? []) as Row[]
+}
+
+/**
+ * Place a widget on the seeded dashboard over the API.
+ *
+ * @param widgetId The widget type.
+ * @param content Its content.
+ * @param grid Its outer-grid spot.
+ * @return the placement id.
+ */
+async function place(widgetId: string, content: Record<string, unknown>, grid: Record<string, number>): Promise<number> {
+	const res = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, { data: { widgetId, ...grid, content } })
+	expect(res.status(), await res.text()).toBeLessThan(300)
+	return Number((await res.json()).id)
+}
+
+/**
+ * Open the seeded dashboard in edit mode.
+ *
+ * @param page The page.
+ */
+async function openInEditMode(page: Page): Promise<void> {
+	await admin.post('/index.php/apps/launchpad/api/dashboards/active', { data: { uuid: dashboard!.uuid } })
+	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
+	await expect(
+		page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`),
+	).toBeVisible({ timeout: 30_000 })
+	await enterEditMode(page)
+}
+
+/**
+ * Pick the label type in the scoped picker, fill its text and save the set-up window.
+ *
+ * @param page The page.
+ * @param text The label text.
+ */
+async function addLabelThroughPicker(page: Page, text: string): Promise<void> {
+	const picker = page.getByRole('dialog', { name: /add to:/i })
+	await expect(picker).toBeVisible({ timeout: 10_000 })
+	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-label"]'))
+	const setUp = page.getByRole('dialog', { name: /set up widget/i })
+	await expect(setUp).toBeVisible({ timeout: 10_000 })
+	await setUp.getByLabel(/label text/i).first().fill(text)
+	const save = setUp.getByRole('button', { name: /^save$/i })
+	await expect(save).toBeEnabled({ timeout: 5_000 })
+	await save.click()
+	await expect(setUp).not.toBeVisible({ timeout: 8_000 })
+}
+
+test.beforeAll(async () => {
+	admin = await adminContext()
+	dashboard = await seedActiveDashboard(admin, `E2E container add ${STAMP}`)
+	await place('container', { title: HOLDER, placements: [], backgroundColor: 'transparent', padding: 'medium' },
+		{ gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 })
+	await place('label', { text: SIBLING }, { gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 2 })
+	await place('tabs', { title: TABS, tabs: [{ id: 'team', title: 'Team', placements: [] }, { id: 'news', title: 'News', placements: [] }] },
+		{ gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 4 })
+	await place('container', { title: MOVED, placements: [], backgroundColor: 'transparent', padding: 'medium' },
+		{ gridX: 6, gridY: 4, gridWidth: 4, gridHeight: 3 })
+})
+
+test.afterAll(async () => {
+	await removeSeededDashboard(admin, dashboard)
+	await admin.dispose()
+})
+
+// @e2e container-widget::add-a-child-widget-inside-a-container
+test('Add widget here puts a child into the container, the siblings stay put', async ({ page }) => {
+	const before = await stored()
+	const sibling = before.find((row) => row.content?.text === SIBLING)!
+	await openInEditMode(page)
+
+	const holder = page.locator('.container-widget').filter({ has: page.getByText(HOLDER, { exact: true }) })
+	await expect(holder.getByTestId('container-empty')).toBeVisible({ timeout: 15_000 })
+	await holder.getByTestId('container-add-here-empty').click()
+	await addLabelThroughPicker(page, CHILD)
+
+	// The child renders inside the container, in the draft.
+	await expect(holder.getByText(CHILD)).toBeVisible({ timeout: 10_000 })
+	expect(await saveEditDraft(page)).toBeLessThan(300)
+
+	const after = await stored()
+	const container = after.find((row) => row.content?.title === HOLDER)!
+	expect(container.content.placements).toHaveLength(1)
+	expect(container.content.placements[0].type ?? container.content.placements[0].widgetId).toBe('label')
+	expect(container.content.placements[0].content.text).toBe(CHILD)
+	// The child is not a dashboard placement of its own.
+	expect(after.some((row) => row.content?.text === CHILD)).toBe(false)
+	const siblingAfter = after.find((row) => row.id === sibling.id)!
+	expect([siblingAfter.gridX, siblingAfter.gridY]).toEqual([sibling.gridX, sibling.gridY])
+})
+
+// @e2e tabs-widget::add-a-widget-into-the-open-tab
+test('Add widget here in the open tab writes into that tab only', async ({ page }) => {
+	await openInEditMode(page)
+	const tabs = page.getByTestId('tabs-widget').filter({ has: page.getByRole('tablist', { name: TABS }) })
+	await expect(tabs).toHaveCount(1, { timeout: 15_000 })
+	await tabs.getByRole('tab', { name: 'News' }).click()
+	await tabs.getByRole('tabpanel').getByRole('button', { name: /add widget here/i }).first().click()
+	await addLabelThroughPicker(page, TAB_CHILD)
+	await expect(tabs.getByRole('tabpanel').getByText(TAB_CHILD)).toBeVisible({ timeout: 10_000 })
+	expect(await saveEditDraft(page)).toBeLessThan(300)
+
+	const row = (await stored()).find((r) => r.content?.title === TABS)!
+	expect(row.content.tabs[0].placements).toHaveLength(0)
+	expect(row.content.tabs[1].placements).toHaveLength(1)
+	expect(row.content.tabs[1].placements[0].content.text).toBe(TAB_CHILD)
+})
+
+// #3480: a dragged container used to drop into its own inner grid and vanish.
+test('a container dragged on the dashboard stays on the page', async ({ page }) => {
+	await openInEditMode(page)
+	const moved = page.locator('.grid-stack-item').filter({ has: page.getByText(MOVED, { exact: true }) }).first()
+	await moved.scrollIntoViewIfNeeded()
+	await expect(moved).toBeVisible({ timeout: 15_000 })
+	const box = (await moved.boundingBox())!
+	// Grab the container's header (its title) and move it two cells down.
+	const title = moved.getByText(MOVED, { exact: true })
+	const grip = (await title.boundingBox())!
+	await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
+	await page.mouse.down()
+	for (let step = 1; step <= 10; step++) {
+		await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 + (box.height * step) / 10, { steps: 2 })
+	}
+	await page.mouse.up()
+
+	await expect(page.locator('.container-widget').filter({ has: page.getByText(MOVED, { exact: true }) })).toHaveCount(1)
+	await expect(moved).toBeVisible()
+	expect(await saveEditDraft(page).catch(() => 200)).toBeLessThan(300)
+	await page.reload()
+	await expect(page.locator('.container-widget').filter({ has: page.getByText(MOVED, { exact: true }) })).toHaveCount(1, { timeout: 30_000 })
+	expect((await stored()).some((row) => row.content?.title === MOVED)).toBe(true)
+})

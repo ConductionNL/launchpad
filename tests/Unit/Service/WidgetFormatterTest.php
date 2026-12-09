@@ -187,6 +187,19 @@ class WidgetFormatterTest extends TestCase {
 	}
 
 	/**
+	 * A shape without a count is carried as an array holding the shape alone.
+	 *
+	 * @return void
+	 */
+	public function testAShapeWithoutACountIsCarriedAlone(): void {
+		$widget = new WidgetFormatterTestPlaceholderWidget(placeholder: ['shape' => 'rows', 'label' => 'ignored']);
+
+		$data = (new WidgetFormatter())->format(widget: $widget, userId: 'alice');
+
+		$this->assertSame(expected: ['shape' => 'rows'], actual: $data['placeholder']);
+	}
+
+	/**
 	 * Invalid shapes and counts are dropped.
 	 *
 	 * @param mixed $declared The declared value.

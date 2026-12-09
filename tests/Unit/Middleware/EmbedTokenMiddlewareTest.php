@@ -150,6 +150,31 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		$this->assertSame('Bearer error="invalid_token", error_description="The token has expired"', self::headersOf($response)['WWW-Authenticate']);
 	}//end testARefusalOnTheRenderRouteIsAnsweredAndWrittenAsAPageView()
 
+	public function testARefusalWithoutAViewportIsWrittenWithNone(): void {
+		$this->tokens->method('validateToken')->willThrowException(new TokenExpiredException('expired'));
+		$request    = $this->request(method: 'GET', path: '/embed/widget/42', headers: [], params: ['token' => self::jwt(), 'viewport' => '']);
+		$middleware = $this->middleware(request: $request);
+		$controller = $this->createMock(EmbedController::class);
+
+		try {
+			$middleware->beforeController($controller, 'render');
+			$this->fail('An expired token must be refused.');
+		} catch (EmbedRefusalException $refusal) {
+			$this->telemetry->expects($this->once())->method('record')->with(
+				'token-1',
+				'pageView',
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				null,
+				401,
+				$this->greaterThanOrEqual(0)
+			);
+
+			$this->assertSame(401, $middleware->afterException($controller, 'render', $refusal)->getStatus());
+		}
+	}//end testARefusalWithoutAViewportIsWrittenWithNone()
+
 	public function testARefusalWithoutAKnownTokenOrOffTheRenderRouteWritesNoEvent(): void {
 		$this->telemetry->expects($this->never())->method('record');
 		$middleware = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42'));

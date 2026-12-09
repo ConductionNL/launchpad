@@ -139,6 +139,28 @@ class StoreInstallsTest extends TestCase {
 	}//end testADeletedDashboardIsForgotten()
 
 	/**
+	 * A deletion that names no dashboard id forgets nothing.
+	 *
+	 * @return void
+	 */
+	public function testADeletionWithoutDashboardIdKeepsEveryInstall(): void {
+		$installs = $this->installs();
+		$installs->record(slug: 'intranet-gemeente', version: '2.3.0', dashboard: ['id' => 41, 'uuid' => 'uuid-41']);
+
+		$listener = new StoreInstallsListener(installs: $installs, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$listener->handle(
+			event: new DashboardDeletedEvent(
+				dashboardUuid: 'uuid-41',
+				ownerUserId: 'admin',
+				type: 'user',
+				deletedAt: new DateTimeImmutable()
+			)
+		);
+
+		$this->assertSame(expected: ['intranet-gemeente'], actual: array_keys($installs->all()));
+	}//end testADeletionWithoutDashboardIdKeepsEveryInstall()
+
+	/**
 	 * The controller records a successful install with its first dashboard,
 	 * records nothing for a refusal, and annotates the search cards.
 	 *

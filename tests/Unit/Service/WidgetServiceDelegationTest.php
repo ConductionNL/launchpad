@@ -19,6 +19,7 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Service\BookmarkImportPlan;
 use OCA\LaunchPad\Service\MenuService;
 use OCA\LaunchPad\Service\PlacementService;
 use OCA\LaunchPad\Service\WidgetFormatter;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\LinksContentValidator
  * @uses   \OCA\LaunchPad\Service\TextTableValidator
  * @uses   \OCA\LaunchPad\Service\MapContentValidator
+ * @uses   \OCA\LaunchPad\Service\BookmarkImportPlan
  */
 class WidgetServiceDelegationTest extends TestCase {
 	private IManager&MockObject $manager;
@@ -185,5 +187,22 @@ class WidgetServiceDelegationTest extends TestCase {
 		$this->placements->expects($this->once())->method('updatePlacement')->with(4, ['gridX' => 2])->willReturn($placement);
 
 		$this->assertSame($placement, $this->service->updatePlacement(placementId: 4, data: ['gridX' => 2]));
+	}
+	public function testValidateWidgetContentLeavesATypeWithoutRulesAlone(): void {
+		$this->placements->expects($this->never())->method($this->anything());
+
+		$this->service->validateWidgetContent(widgetType: 'notes', content: ['style' => 'carousel', 'items' => 'not-a-list']);
+
+		$this->addToAssertionCount(1);
+	}
+
+	public function testBookmarkImportCallsDelegate(): void {
+		$plan    = BookmarkImportPlan::fromRequest(folders: [], bookmarks: [['title' => 'Site', 'url' => 'https://example.com']]);
+		$created = [new WidgetPlacement()];
+		$this->placements->expects($this->once())->method('assertImportFits')->with(3, $plan);
+		$this->placements->expects($this->once())->method('importBookmarks')->with(3, $plan)->willReturn($created);
+
+		$this->service->assertImportFits(dashboardId: 3, plan: $plan);
+		$this->assertSame($created, $this->service->importBookmarks(dashboardId: 3, plan: $plan));
 	}
 }

@@ -133,6 +133,18 @@ class RestyleSeededTilesTest extends TestCase {
 	}//end matchesLegacy()
 
 	/**
+	 * The step names what it does in the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		$this->assertSame(
+			'Show the seeded brand tiles as a white logo on the brand colour',
+			$this->step(db: $this->createMock(originalClassName: IDBConnection::class))->getName()
+		);
+	}//end testTheStepIsNamed()
+
+	/**
 	 * A database failure is a warning, never a failed upgrade.
 	 *
 	 * @return void

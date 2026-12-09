@@ -29,12 +29,11 @@ use OCA\LaunchPad\Service\StatusReport\StatusReportStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(StatusReportService::class)]
-#[UsesClass(StatusReportRefusedException::class)]
+#[CoversClass(StatusReportRefusedException::class)]
 class StatusReportServiceTest extends TestCase {
 
 	// 2026-11-15T12:00:00Z

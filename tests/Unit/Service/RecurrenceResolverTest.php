@@ -79,6 +79,8 @@ class RecurrenceResolverTest extends TestCase {
 			'cron 29 February waits for a leap year' => [['type' => 'cron', 'expression' => '0 0 29 2 *'], '2026-03-01 00:00', '2028-02-29T00:00:00+01:00'],
 			'cron with both day fields fires on either' => [['type' => 'cron', 'expression' => '0 8 1 * 3'], '2026-11-13 12:00', '2026-11-18T08:00:00+01:00'],
 			'cron month name' => [['type' => 'cron', 'expression' => '0 7 1 JAN *'], '2026-11-13 12:00', '2027-01-01T07:00:00+01:00'],
+			'cron stepped single value runs to the field end' => [['type' => 'cron', 'expression' => '5/15 * * * *'], '2026-11-13 12:10', '2026-11-13T12:20:00+01:00'],
+			'daily on the autumn change day after the repeated hour is unambiguous' => [['type' => 'daily', 'timeOfDay' => '12:00'], '2026-10-25 00:00', '2026-10-25T12:00:00+01:00'],
 		];
 	}//end rules()
 
@@ -149,10 +151,14 @@ class RecurrenceResolverTest extends TestCase {
 			'hour 24' => [['type' => 'daily', 'timeOfDay' => '24:00'], 'The time of day must be HH:MM.'],
 			'weekly without days' => [['type' => 'weekly', 'daysOfWeek' => [], 'timeOfDay' => '09:00'], 'A weekly recurrence needs one or more days of the week (MO to SU).'],
 			'weekly with a bad day' => [['type' => 'weekly', 'daysOfWeek' => ['MO', 'XX'], 'timeOfDay' => '09:00'], 'A weekly recurrence needs one or more days of the week (MO to SU).'],
+			'weekly with day number 8' => [['type' => 'weekly', 'daysOfWeek' => [8], 'timeOfDay' => '09:00'], 'A weekly recurrence needs one or more days of the week (MO to SU).'],
+			'weekly with a one-letter day' => [['type' => 'weekly', 'daysOfWeek' => ['M'], 'timeOfDay' => '09:00'], 'A weekly recurrence needs one or more days of the week (MO to SU).'],
+			'weekly with a code that is not a day name' => [['type' => 'weekly', 'daysOfWeek' => ['MOX'], 'timeOfDay' => '09:00'], 'A weekly recurrence needs one or more days of the week (MO to SU).'],
 			'monthly day 32' => [['type' => 'monthly', 'dayOfMonth' => 32, 'timeOfDay' => '09:00'], 'A monthly recurrence needs a day of the month from 1 to 31, or the last day.'],
 			'cron with four fields' => [['type' => 'cron', 'expression' => '0 9 * *'], 'A cron expression has five fields: minute hour day-of-month month day-of-week.'],
 			'cron minute 60' => [['type' => 'cron', 'expression' => '60 9 * * *'], 'The cron field "60" is out of range.'],
 			'cron reversed range' => [['type' => 'cron', 'expression' => '0 9 * * 5-1'], 'The cron field "5-1" is out of range.'],
+			'cron double range' => [['type' => 'cron', 'expression' => '0 9 * * 1-2-3'], 'The cron field "1-2-3" is not valid.'],
 			'cron junk' => [['type' => 'cron', 'expression' => '0 9 * * FUNDAY'], 'The cron value "FUNDAY" is not valid.'],
 			'cron step zero' => [['type' => 'cron', 'expression' => '*/0 9 * * *'], 'The cron field "*/0" is out of range.'],
 		];

@@ -94,6 +94,7 @@ class NewsWidgetTest extends TestCase {
 		$this->assertSame('T:News', $this->widget->getTitle());
 		$this->assertSame('https://cloud.example/apps/launchpad/img/news-dark.svg', $this->widget->getIconUrl());
 		$this->assertSame('https://cloud.example/route/launchpad.page.index', $this->widget->getUrl());
+		$this->assertSame('', $this->widget->getIconClass());
 	}//end testRegistryMetadata()
 
 	public function testItemsMergeTheDistinctFeedsOfTheUsersPlacementsInOneFetch(): void {

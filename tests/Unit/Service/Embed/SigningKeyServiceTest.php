@@ -32,7 +32,7 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
  * private key that cannot be decrypted reads as ''.
  */
 #[CoversClass(SigningKeyService::class)]
-#[UsesClass(SigningKey::class)]
+#[CoversClass(SigningKey::class)]
 #[UsesClass(EmbedObjectStore::class)]
 #[UsesClass(JwtSigningService::class)]
 #[UsesClass(JoseEncoding::class)]
@@ -137,4 +137,22 @@ class SigningKeyServiceTest extends TestCase {
 		$this->assertCount(3, $withActive);
 		$this->assertStringContainsString('PRIVATE KEY', (string)$withActive[2]['privateKeyPem']);
 	}//end testAPrivateKeyThatCannotBeDecryptedReadsAsEmpty()
+
+	/**
+	 * A key record with an id keeps it in its stored object; an empty id is
+	 * left out, so the register assigns one.
+	 *
+	 * @return void
+	 */
+	public function testAStoredKeyKeepsANonEmptyIdOnly(): void {
+		$record = ['id' => 'k-1', 'kid' => 'a', 'algorithm' => 'RS256', 'status' => 'active', 'privateKeyPem' => 'secret'];
+
+		$object = SigningKey::toObject(record: $record, privateKeyEncrypted: 'cipher');
+
+		$this->assertSame('k-1', $object['id']);
+		$this->assertSame('cipher', $object['privateKeyEncrypted']);
+		$this->assertArrayNotHasKey('privateKeyPem', $object);
+		$this->assertSame('k-1', SigningKey::toRecord(object: $object, privateKeyPem: 'secret')['id']);
+		$this->assertArrayNotHasKey('id', SigningKey::toObject(record: ['id' => ''] + $record, privateKeyEncrypted: 'cipher'));
+	}//end testAStoredKeyKeepsANonEmptyIdOnly()
 }//end class

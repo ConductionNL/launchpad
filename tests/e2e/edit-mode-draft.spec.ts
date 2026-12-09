@@ -108,9 +108,9 @@ test('a change only counts in the draft, and Cancel then Discard sends nothing',
 	await expect(page.locator(SAVE)).toBeEnabled()
 
 	await page.locator('[data-testid="cn-page-edit-bar-cancel"]').click()
-	const dialog = page.getByTestId('edit-draft-leave-dialog')
+	const dialog = page.getByTestId('cn-page-leave-dialog')
 	await expect(dialog).toContainText('Discard changes?')
-	await page.getByTestId('edit-draft-discard').click()
+	await page.getByTestId('cn-page-leave-discard').click()
 	await expect(page.locator(BAR)).toHaveCount(0)
 
 	expect(writes.map((r) => `${r.method()} ${r.url()}`)).toEqual([])
@@ -155,11 +155,11 @@ test('choosing another dashboard with changes asks Save changes?, and Don\'t sav
 	// More, then every dashboard (REQ-SHELL-015), then the other one.
 	await openDashboardSwitcher(page)
 	await dashboardRow(page, `E2E Concept ander ${STAMP}`).click()
-	const dialog = page.getByTestId('edit-draft-leave-dialog')
+	const dialog = page.getByTestId('cn-page-leave-dialog')
 	await expect(dialog).toContainText('Save changes?')
-	await expect(page.getByTestId('edit-draft-keep')).toBeVisible()
-	await expect(page.getByTestId('edit-draft-save')).toBeVisible()
-	await page.getByTestId('edit-draft-discard').click()
+	await expect(page.getByTestId('cn-page-leave-keep')).toBeVisible()
+	await expect(page.getByTestId('cn-page-leave-save')).toBeVisible()
+	await page.getByTestId('cn-page-leave-discard').click()
 
 	await expect(
 		page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${other!.uuid}"]`),

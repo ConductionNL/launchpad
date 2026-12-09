@@ -582,4 +582,65 @@ class WeatherServiceBranchesTest extends TestCase {
 
 		$this->assertSame('metric', $result['units']);
 	}
+
+	public function testNonPositiveTtlFallsBackToTheDefault(): void {
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig->method('getValueInt')->willReturn(0);
+		$this->placementWith([]);
+		$this->weatherStatus($this->forecastService(
+			$this->timeseries(['instant' => ['details' => ['air_temperature' => 4]]]),
+			[]
+		));
+		$this->cache->expects($this->once())->method('set')->with(
+			$this->stringStartsWith('reading_'),
+			$this->isType('string'),
+			WeatherService::DEFAULT_CACHE_TTL
+		);
+
+		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
+
+		$this->assertSame(4.0, $result['tempValue']);
+	}
+
+	public function testDistributedCacheIsCreatedOncePerService(): void {
+		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cacheFactory->expects($this->once())->method('createDistributed')->willReturn($this->cache);
+		$this->placementWith([]);
+		$this->weatherStatus($this->forecastService(
+			$this->timeseries(['instant' => ['details' => ['air_temperature' => 2]]]),
+			[]
+		));
+		$service = $this->service();
+
+		$service->resolveForPlacement(placementId: 1, userId: 'alice');
+		$result = $service->resolveForPlacement(placementId: 1, userId: 'bob');
+
+		$this->assertSame(2.0, $result['tempValue']);
+	}
+
+	public function testWeatherStatusDisabledBetweenSourceCheckAndFetchIsUnavailable(): void {
+		$this->placementWith([]);
+		$this->appManager->method('isEnabledForUser')->willReturnOnConsecutiveCalls(true, false);
+		$this->container->method('has')->willReturn(true);
+		$this->container->method('get')->willReturn($this->forecastService(
+			$this->timeseries(['instant' => ['details' => ['air_temperature' => 2]]]),
+			[]
+		));
+		$this->cache->expects($this->never())->method('set');
+
+		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
+
+		$this->assertSame(['error' => 'weather_unavailable'], $result);
+	}
+
+	public function testProviderUrlClearedBetweenSourceCheckAndFetchIsReported(): void {
+		$this->placementWith(['location' => 'Utrecht']);
+		$this->appConfig->method('getValueString')->willReturnOnConsecutiveCalls($this->template, '');
+		$this->clientService->expects($this->never())->method('newClient');
+		$this->reporter->expects($this->once())->method('reportWeatherNotConfigured');
+
+		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
+
+		$this->assertSame(['error' => 'weather_unavailable'], $result);
+	}
 }//end class

@@ -343,6 +343,24 @@ class ManifestControllerCoverageTest extends TestCase {
 		);
 	}
 
+	/**
+	 * #319: stored `widgets` that are not a list give a page without widgets.
+	 */
+	public function testNonListStoredWidgetsGiveNoWidgetEntries(): void {
+		$this->wire(
+			objectService: $this->objectService(
+				owned: static fn () => [['slug' => 'alpha', 'title' => 'Alpha', 'widgets' => 'corrupt']],
+				granted: static fn () => []
+			),
+			grantResolver: null
+		);
+
+		$page = $this->makeController()->index()->getData()['pages'][0];
+
+		$this->assertSame('/alpha', $page['route']);
+		$this->assertSame([], $page['widgets']);
+	}
+
 	public function testNonArrayResultsFromBothSourcesYieldNoPages(): void {
 		$this->wire(
 			objectService: $this->objectService(owned: static fn () => null, granted: static fn () => 'oops'),

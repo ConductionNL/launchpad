@@ -273,7 +273,9 @@ export const SAMPLE_PROPS = Object.freeze({
 
 /**
  * The sample content of a widget type: the registry entry's own
- * `sampleContent` when it has one, else Launchpad's, else null.
+ * `sampleContent` when it has one, else Launchpad's, else null. A type whose
+ * sample props pin the day (`now`) takes Launchpad's sample, whose items sit
+ * in that day's week; the registry's are dated around today.
  *
  * @param {string} type The widget type.
  * @param {{sampleContent?: object}|null} [entry] The type's registry entry.
@@ -284,6 +286,7 @@ export function sampleContentOf(type, entry = null) {
 	if (NOT_PREVIEW_SAFE.includes(type) && !entry?.sampleContent) {
 		return null
 	}
-	const sample = entry?.sampleContent ?? SAMPLE_CONTENT[type] ?? null
+	const pinned = SAMPLE_PROPS[type]?.now instanceof Date ? SAMPLE_CONTENT[type] : undefined
+	const sample = pinned ?? entry?.sampleContent ?? SAMPLE_CONTENT[type] ?? null
 	return sample ? JSON.parse(JSON.stringify(sample)) : null
 }

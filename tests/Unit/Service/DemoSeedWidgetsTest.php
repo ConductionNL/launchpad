@@ -131,6 +131,23 @@ class DemoSeedWidgetsTest extends TestCase {
 	}//end testALauncherTileNamesItsRegisterCountSource()
 
 	/**
+	 * A count source with neither a dashboard widget nor a register and schema gives the launcher tile no count.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteCountSourceGivesNoCount(): void {
+		$expander = new DemoSeedWidgets(
+			tiles: ['half' => ['name' => 'Half', 'colour' => 'accent', 'url' => 'https://half.example/', 'countSource' => ['register' => 'dossiq']]],
+			knownTypes: ['tile' => true],
+			enabledApps: []
+		);
+
+		$result = $expander->expand(entries: [['tile' => 'half']]);
+
+		$this->assertSame(expected: ['colour' => 'accent', 'colourToken' => '--sc-accent'], actual: $result['placed'][0]['content']);
+	}//end testAnIncompleteCountSourceGivesNoCount()
+
+	/**
 	 * Tile of a disabled app is left out of the seeded dashboard.
 	 *
 	 * @return void

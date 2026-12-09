@@ -69,7 +69,7 @@ test('Add widget is 1120 px wide and every card shows a miniature that sends no 
 	})
 	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
-	const dialog = page.locator('[data-testid="cn-widget-picker"] .modal-container')
+	const dialog = page.locator('.cn-widget-picker .modal-container, .modal-container:has(.cn-widget-picker)').first()
 	await expect(dialog).toBeVisible()
 	const box = await dialog.boundingBox()
 	const viewport = page.viewportSize()

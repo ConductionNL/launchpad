@@ -357,4 +357,10 @@ class RoleServiceTest extends TestCase {
 		$this->assertTrue(condition: $this->service->hasGroupRole(groupId: 'engineering', role: 'admin'));
 		$this->assertFalse(condition: $this->service->hasGroupRole(groupId: 'sales', role: 'admin'));
 	}
-}//end class
+	public function testListAssignmentsReturnsEveryStoredAssignment(): void {
+		$rows = [new RoleAssignment(), new RoleAssignment()];
+		$this->mapper->expects($this->once())->method('findAll')->willReturn($rows);
+
+		$this->assertSame($rows, $this->service->listAssignments());
+	}
+}

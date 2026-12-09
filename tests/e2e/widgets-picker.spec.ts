@@ -83,6 +83,7 @@ interface CatalogWidget {
 	title: string
 	iconUrl: string | null
 	iconClass: string
+	itemApiVersions?: number[]
 }
 
 let admin: APIRequestContext
@@ -132,20 +133,29 @@ async function openCustomModal(page: Page, type = 'text'): Promise<Locator> {
 }
 
 /**
- * Pick a Launchpad type in the Add widget window that Cancel in Set up widget
- * went back to (#3500), and wait for its Set up widget window.
+ * Pick a Launchpad type in the Add widget window that Cancel brought back.
  *
- * @param page the page, with Add widget open.
- * @param type the Launchpad widget type.
- * @return the Set up widget dialog.
+ * @param page the page.
+ * @param type the Launchpad type.
+ * @return the "Set up widget" window.
  */
 async function pickAgain(page: Page, type: string): Promise<Locator> {
-	const card = page.locator(`[data-testid="widget-picker-type-${type}"]`)
-	await expect(card).toBeVisible({ timeout: 5_000 })
-	await chooseAndAdd(card)
+	await expect(page.locator('.cn-widget-picker')).toBeVisible({ timeout: 10_000 })
+	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
 	const dialog = page.getByRole('dialog', { name: /^Set up widget: / })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
+}
+
+/**
+ * The Nextcloud widgets the picker offers: with the legacy widget bridge off
+ * (the default) an older-type widget, one without item API versions, can never
+ * show content and is left out (#3781).
+ *
+ * @return the offered widgets.
+ */
+function offered(): CatalogWidget[] {
+	return catalog.filter((w) => !(Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0))
 }
 
 /**
@@ -265,7 +275,7 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 	})
 
 	// @e2e widgets::open-in-edit-mode
-	test('edit mode has no type select, pre-fills the image form, and reads Save / Set up widget: Image', async ({
+	test('edit mode has no type select, pre-fills the image form, and opens the shared Widget settings window', async ({
 		page,
 	}) => {
 		const image = await seedPlacement(admin, dashboard!.id, {
@@ -281,8 +291,9 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await enterEditMode(page)
 		await editViaCog(page, image.id)
 
-		// The same title as in create mode: the board draws no separate edit title.
-		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
+		// Edit opens the shared Widget settings window (hydra shared-page-editor-kit
+		// 2.3, launchpad#3902); Set up widget is only the create window.
+		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
@@ -300,7 +311,9 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await expect(
 			dialog.getByTestId('image-fit').locator('.vs__selected'),
 		).toHaveText(/cover/i)
-		await expect(page.locator(PRIMARY)).toHaveText('Save')
+		await expect(page.getByRole('dialog', { name: /^Set up widget: / })).toHaveCount(0)
+		await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeVisible()
+		await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible()
 	})
 
 	// @e2e widgets::another-type-means-picking-again
@@ -404,7 +417,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	 */
 	async function openPicker(page: Page): Promise<Locator> {
 		await moreMenu(page, 'add-widget')
-		const picker = page.getByTestId('cn-widget-picker')
+		const picker = page.locator('.cn-widget-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		return picker.locator('[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card')
 	}
@@ -424,7 +437,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await openPicker(page)
 		const section = page.locator('[data-testid="cn-widget-picker-section-launchpad"]')
 		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toBeVisible()
-		await page.locator('.cn-widget-picker__search input').first().fill('image')
+		await page.locator('.cn-widget-picker input').first().fill('image')
 		const image = section.locator('[data-testid="widget-picker-type-image"]')
 		await expect(image).toBeVisible()
 		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toHaveCount(0)
@@ -432,7 +445,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		// the picker's Add widget places it.
 		await chooseAndAdd(image)
 
-		await expect(page.getByTestId('cn-widget-picker')).toHaveCount(0)
+		await expect(page.locator('.cn-widget-picker')).toHaveCount(0)
 		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
@@ -445,9 +458,9 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	}) => {
 		await openLaunchPad(page)
 		const rows = await openPicker(page)
-		await expect(rows).toHaveCount(catalog.length)
+		await expect(rows).toHaveCount(offered().length)
 
-		for (const widget of catalog) {
+		for (const widget of offered()) {
 			const row = rows
 				.filter({
 					has: page.locator('.cn-widget-picker__card-name', {
@@ -462,7 +475,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 				).toHaveAttribute('src', widget.iconUrl)
 			} else {
 				await expect(
-					row.locator('.cn-widget-picker__card-icon'),
+					row.locator('span.cn-widget-picker__card-icon'),
 				).toHaveCount(1)
 			}
 		}
@@ -472,7 +485,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	test('a widget already on the dashboard is still listed and can be added again', async ({
 		page,
 	}) => {
-		const widget = catalog[0]
+		const widget = offered()[0]
 		await seedPlacement(admin, dashboard!.id, {
 			widgetId: widget.id,
 			gridX: 0,
@@ -483,7 +496,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 
 		await openLaunchPad(page)
 		const rows = await openPicker(page)
-		await expect(rows).toHaveCount(catalog.length)
+		await expect(rows).toHaveCount(offered().length)
 		const placed = rows
 			.filter({
 				has: page.locator('.cn-widget-picker__card-name', {

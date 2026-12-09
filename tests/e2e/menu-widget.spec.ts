@@ -384,26 +384,26 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 
 test.describe('menu widget — empty state (REQ-MENU-011)', () => {
 	// @e2e menu-widget::empty-menu-shows-placeholder
-	test('an empty menu shows the placeholder and its gear, inert for a viewer', async ({ page }) => {
+	test('an empty menu shows the shared empty state, with no action for a viewer', async ({ page }) => {
 		const dash = await seed('Empty', { items: [] })
 		const widget = await openMenuDashboard(page, dash)
 
 		const empty = widget.locator('.cn-menu-widget__empty')
 		await expect(empty).toContainText(EMPTY_TEXT)
-		await expect(empty.locator('.cn-menu-widget__empty-icon')).toBeVisible()
-		// Not editing: the message is not a control.
-		await expect(empty).not.toHaveAttribute('role', 'button')
+		await expect(empty).not.toContainText('gear')
+		// Not editing: no action.
+		await expect(empty.getByRole('button')).toHaveCount(0)
 	})
 
-	// @e2e menu-widget::edit-mode-enables-gear-icon-click
-	test('in edit mode the gear opens the edit form, where items can be added', async ({ page }) => {
+	// @e2e menu-widget::edit-mode-offers-add-menu-items
+	test('in edit mode Add menu items opens the edit form, where items can be added', async ({ page }) => {
 		const dash = await seed('EmptyEdit', { items: [] })
 		await openMenuDashboard(page, dash)
 		await enterEditMode(page)
 
-		const gear = menuWidget(page).locator('.cn-menu-widget__empty-icon')
-		await expect(gear).toBeVisible()
-		await gear.click()
+		const add = menuWidget(page).locator('.cn-menu-widget__empty').getByRole('button', { name: 'Add menu items' })
+		await expect(add).toBeVisible()
+		await add.click()
 
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 8_000 })

@@ -18,7 +18,7 @@
  * Imports the kit's `cnPage` module by its file, not the barrel, so it runs
  * in plain Node without Vue.
  *
- * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+ * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
  */
 
 import { fromCnPage, toCnPage } from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'

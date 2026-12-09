@@ -95,7 +95,7 @@ In edit mode, the container's inner grid MUST become editable independently of t
 
 #### Scenario: Add a child widget inside a container
 
-@e2e exclude never built: no control adds a child to a container. ContainerWidget.vue renders no add affordance, WidgetRenderer.vue passes the container neither `editMode` nor an `update:content` listener, and CnContainerWidgetForm.vue says so in a NOTE ("there is currently no way to add a widget to a container"); `git log --all -S` for an add-to-container identifier returns nothing. The persist path that exists is pinned only by src/components/Widgets/Renderers/__tests__/ContainerWidget.persist.spec.js.
+@e2e tests/e2e/container-add-child.spec.ts (add-widgets-into-a-container, launchpad#3893 and nextcloud-vue#3272/#3306).
 
 - **GIVEN** a container in edit mode with two child widgets
 - **WHEN** the user opens the container's add-widget affordance and adds a label widget

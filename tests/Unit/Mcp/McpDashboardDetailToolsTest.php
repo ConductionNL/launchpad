@@ -179,6 +179,37 @@ class McpDashboardDetailToolsTest extends TestCase {
 	}//end testGetDashboardMetadataRefusesAnInvisibleDashboard()
 
 	/**
+	 * A refused action, a bad uuid and an unknown dashboard never reach the service.
+	 *
+	 * @return void
+	 */
+	public function testGetDashboardMetadataRefusals(): void {
+		$this->allow(allowed: 'something-else');
+		$this->found();
+		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata->expects($this->never())->method('getMetadataForDashboard');
+		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
+
+		$this->assertSame(expected: 'forbidden', actual: $tools->getDashboardMetadata(args: ['dashboardUuid' => self::UUID])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->getDashboardMetadata(args: ['dashboardUuid' => 'nope'])['error']);
+	}//end testGetDashboardMetadataRefusals()
+
+	/**
+	 * An unknown dashboard is not_found.
+	 *
+	 * @return void
+	 */
+	public function testGetDashboardMetadataOfAnUnknownDashboard(): void {
+		$this->allow(allowed: 'dashboard-metadata.get-metadata');
+		$this->found();
+		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata->expects($this->never())->method('getMetadataForDashboard');
+		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
+
+		$this->assertSame(expected: 'not_found', actual: $tools->getDashboardMetadata(args: ['dashboardUuid' => 'ffffffff-ffff-4fff-8fff-ffffffffffff'])['error']);
+	}//end testGetDashboardMetadataOfAnUnknownDashboard()
+
+	/**
 	 * Reactions and pending acknowledgements are the services' answers for the caller.
 	 *
 	 * @return void

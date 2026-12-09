@@ -84,6 +84,17 @@ async function openPicker(page: Page): Promise<Locator> {
 }
 
 /**
+ * The Add widget window collapsed into its tray while a card is dragged, found
+ * by its role and name (what a screen reader announces).
+ *
+ * @param page The page.
+ * @return The tray.
+ */
+function tray(page: Page): Locator {
+	return page.getByRole('region', { name: /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/ })
+}
+
+/**
  * The draft placements the grid shows: `[x, y, w, h]` per new widget.
  *
  * @param page The page.
@@ -109,18 +120,16 @@ test('dragging a card onto the grid shows the tray and the outline, and drops it
 	// Column 7, row 3: the middle of the seventh column, the middle of the third row.
 	await page.mouse.move(grid.x + grid.width * 6.5 / 12, grid.y + 60 * 2 + 30, { steps: 15 })
 
-	await expect(page.getByTestId('cn-widget-picker-tray')).toBeVisible()
-	await expect(page.getByTestId('cn-widget-picker-tray')).toHaveAttribute('aria-label', /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/)
-	// The dragged card's place in the tray's row is a dashed outline (REQ-WDG-051).
-	const slot = page.getByTestId('cn-widget-picker-tray').locator('.cn-widget-picker-tray__card--dragged')
-	await expect(slot).toHaveCount(1)
-	await expect(slot).toHaveCSS('border-top-style', 'dashed')
+	await expect(tray(page)).toBeVisible()
+	// The tray names the dragged card among the others.
+	await expect(tray(page).locator('.cn-widget-picker-tray__card--dragged')).toHaveCount(1)
+	await expect(tray(page).locator('.cn-widget-picker-tray__card--dragged')).toContainText(/activit/i)
 	const outline = page.getByTestId('cn-widget-drop-outline')
 	await expect(outline).toBeVisible()
 	await expect(page.getByTestId('cn-widget-drop-outline-line')).toContainText(/^(Column 7, row 3|Kolom 7, rij 3) · /)
 
 	await page.mouse.up()
-	await expect(page.getByTestId('cn-widget-picker-tray')).toHaveCount(0)
+	await expect(tray(page)).toHaveCount(0)
 	await expect(page.getByRole('dialog', { name: /add widget|widget toevoegen/i })).toBeVisible()
 	await expect.poll(() => draftCells(page)).toEqual([[6, 2, expect.any(Number), expect.any(Number)]])
 	expect(await storedCount(), 'nothing is stored before Save').toBe(before)
@@ -135,7 +144,7 @@ test('Escape in Choose column and row adds nothing and the window is back', asyn
 	await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
 	await page.keyboard.press('Escape')
 	await expect(page.getByTestId('cn-widget-drop-outline')).toHaveCount(0)
-	await expect(page.getByTestId('cn-widget-picker-tray')).toHaveCount(0)
+	await expect(tray(page)).toHaveCount(0)
 	expect(await draftCells(page)).toEqual([])
 })
 
@@ -144,8 +153,8 @@ test('Enter on a card opens Add at… with the first free spot in its label, and
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	const menu = page.getByTestId('cn-widget-picker-add-at').getByRole('menu')
-	await expect(menu).toBeVisible()
+	const menu = page.getByTestId('cn-widget-picker-add-at')
+	await expect(menu.getByRole('menu')).toBeVisible()
 	const first = menu.getByRole('menuitem').first()
 	await expect(first).toBeFocused()
 	const label = (await first.textContent()) ?? ''

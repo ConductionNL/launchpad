@@ -110,7 +110,14 @@ class DashboardAudienceTest extends TestCase {
 				$byId[EmbedSubjectCache::class] = $subjects;
 			}
 
-			$container->method('get')->willReturnCallback(static fn (string $id): object => $byId[$id] ?? $embeds);
+			$cacheFails = (($found['cacheFails'] ?? false) === true);
+			$container->method('get')->willReturnCallback(static function (string $id) use ($byId, $embeds, $cacheFails): object {
+				if ($cacheFails === true && $id === EmbedSubjectCache::class) {
+					throw new RuntimeException('no such service');
+				}
+
+				return $byId[$id] ?? $embeds;
+			});
 		}
 
 		return new DashboardAudience(
@@ -221,4 +228,16 @@ class DashboardAudienceTest extends TestCase {
 		$this->assertFalse(condition: $this->audience(found: ['tokens' => 'fail'], subjects: $subjects)->hasReaders(dashboard: self::personal()));
 		$this->assertNull(actual: $subjects->read());
 	}//end testTheEmbedSubjectsAreReadOnce()
+	/**
+	 * A container that cannot give the subject cache still answers from the token store.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSubjectCacheStillReadsTheTokens(): void {
+		$this->tokenReads = 0;
+		$audience = $this->audience(found: ['cacheFails' => true, 'tokens' => [['subject' => ['type' => 'dashboard', 'id' => '3']]]]);
+
+		$this->assertTrue(condition: $audience->hasReaders(dashboard: self::personal()));
+		$this->assertSame(expected: 1, actual: $this->tokenReads);
+	}//end testAnUnresolvableSubjectCacheStillReadsTheTokens()
 }//end class

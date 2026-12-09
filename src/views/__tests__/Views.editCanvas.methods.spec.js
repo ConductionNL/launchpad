@@ -6,7 +6,7 @@
  * bar and widget menu, the editor's changes land in the draft only, and undo
  * and redo on the bar reach the editor.
  *
- * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+ * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -40,7 +40,6 @@ function host(extra = {}) {
 		placementItemLabel: () => '',
 		isRemovablePlacement: (p) => !p.isCompulsory,
 		updatePlacements: vi.fn(),
-		onGridLayoutChange: vi.fn(),
 		onEditPageChange: vi.fn(),
 		onEditHistory: vi.fn(),
 		...extra,
@@ -55,7 +54,7 @@ describe('Views edit mode on CnPageEditor', () => {
 		const vm = host({ isEditMode: false })
 		const bindings = Views.computed.gridBindings.call(vm)
 		expect(bindings).toMatchObject({ layout: [tile, text], editable: false, columns: 12, cellHeight: 68, margin: 8, float: true })
-		expect(Views.computed.gridListeners.call(vm)).toEqual({ layoutChange: vm.onGridLayoutChange })
+		expect(Views.computed.gridListeners.call(vm)).toEqual({})
 	})
 
 	it('binds edit mode as the embedded editor with launchpad\'s bar, menu and add flows', () => {

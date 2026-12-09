@@ -28,9 +28,13 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * Demo users and groups are created once and kept in the seeded shape.
+ *
+ * @covers \OCA\LaunchPad\Service\DemoSeedAccounts
+ * @uses   \OCA\LaunchPad\Support\WidgetTexts
  */
 class DemoSeedAccountsTest extends TestCase {
 	/** @var array<string, IUser> */
@@ -251,4 +255,74 @@ class DemoSeedAccountsTest extends TestCase {
 		$this->groups['team']   = $this->createMock(originalClassName: IGroup::class);
 		$this->assertTrue(condition: $this->accounts->usesExisting(seed: $seed));
 	}//end testUsesExistingChecksTheAccounts()
+
+	/**
+	 * A user Nextcloud refuses to create stops the run with its id.
+	 *
+	 * @return void
+	 */
+	public function testARefusedUserStopsTheRun(): void {
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager->method('get')->willReturn(null);
+		$userManager->expects($this->once())->method('createUser')->with('pieter', 'pw')->willReturn(false);
+		$accounts = new DemoSeedAccounts(userManager: $userManager, groupManager: $this->createMock(originalClassName: IGroupManager::class));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not create demo user pieter');
+		$accounts->ensureUsers(seed: ['users' => [['id' => 'pieter']]], password: 'pw');
+	}//end testARefusedUserStopsTheRun()
+
+	/**
+	 * A seeded e-mail address is written when it differs, and kept when it matches.
+	 *
+	 * @return void
+	 */
+	public function testTheSeededEmailIsWrittenOnlyWhenItDiffers(): void {
+		$this->users['pieter'] = $this->createMock(originalClassName: IUser::class);
+		$this->users['pieter']->method('getSystemEMailAddress')->willReturn(null);
+		$this->users['pieter']->expects($this->once())->method('setSystemEMailAddress')->with('pieter@example.nl');
+		$this->users['kees'] = $this->createMock(originalClassName: IUser::class);
+		$this->users['kees']->method('getSystemEMailAddress')->willReturn('kees@example.nl');
+		$this->users['kees']->expects($this->never())->method('setSystemEMailAddress');
+
+		$seed = ['users' => [['id' => 'pieter', 'email' => 'pieter@example.nl'], ['id' => 'kees', 'email' => 'kees@example.nl']]];
+		$this->assertSame(expected: [], actual: $this->accounts->ensureUsers(seed: $seed, password: 'pw'));
+	}//end testTheSeededEmailIsWrittenOnlyWhenItDiffers()
+
+	/**
+	 * A profile whose fields are all empty never opens the account.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyProfileDoesNotTouchTheAccount(): void {
+		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager->expects($this->never())->method('getAccount');
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$accounts = new DemoSeedAccounts(
+			userManager: $userManager,
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			accountManager: $manager
+		);
+
+		$this->assertSame(expected: [], actual: $accounts->ensureUsers(seed: ['users' => [['id' => 'pieter', 'profile' => ['headline' => '']]]], password: 'pw'));
+	}//end testAnEmptyProfileDoesNotTouchTheAccount()
+
+	/**
+	 * Without an account manager, or without offsets, no birthday is written.
+	 *
+	 * @return void
+	 */
+	public function testBirthdaysNeedAnAccountManagerAndOffsets(): void {
+		$this->assertSame(expected: [], actual: $this->accounts->seedBirthdays(entry: ['offsets' => ['sanne' => 0]], today: '2027-12-31'));
+
+		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager->expects($this->never())->method('getAccount');
+		$accounts = new DemoSeedAccounts(
+			userManager: $this->createMock(originalClassName: IUserManager::class),
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			accountManager: $manager
+		);
+		$this->assertSame(expected: [], actual: $accounts->seedBirthdays(entry: ['offsets' => []], today: '2027-12-31'));
+	}//end testBirthdaysNeedAnAccountManagerAndOffsets()
 }//end class

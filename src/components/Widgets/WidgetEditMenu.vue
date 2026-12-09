@@ -111,9 +111,11 @@
 			</template>
 			{{ widgetMenuLabel('embed') }}
 		</NcActionButton>
+		<NcActionSeparator v-if="!removeLocked" />
 		<NcActionButton
 			v-if="!removeLocked"
 			:closeAfterClick="true"
+			class="widget-edit-menu__remove"
 			data-testid="cn-widget-edit-cog-delete"
 			@click="$emit('remove')">
 			<template #icon>
@@ -133,7 +135,7 @@
 <script>
 import { NcActionButton, NcActions } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcActionLink, NcActionText } from '@nextcloud/vue'
+import { NcActionLink, NcActionSeparator, NcActionText } from '@nextcloud/vue'
 import AccountEye from 'vue-material-design-icons/AccountEye.vue'
 import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
 import CodeTags from 'vue-material-design-icons/CodeTags.vue'
@@ -159,6 +161,7 @@ export default {
 		LockOutline,
 		NcActionButton,
 		NcActionLink,
+		NcActionSeparator,
 		NcActionText,
 		NcActions,
 		Pencil,
@@ -274,5 +277,14 @@ export default {
 .widget-edit-menu :deep(.action-item__menutoggle:hover),
 .widget-edit-menu :deep(.button-vue:hover) {
 	background-color: var(--color-background-hover) !important;
+}
+</style>
+
+<style>
+/* Board LpEdit: Remove sits apart, below a line, in the error colour. The menu
+   is teleported out of this component, so this block is not scoped. */
+.widget-edit-menu__remove .action-button,
+.widget-edit-menu__remove .action-button__text {
+	color: var(--color-error-text, var(--color-error)) !important;
 }
 </style>

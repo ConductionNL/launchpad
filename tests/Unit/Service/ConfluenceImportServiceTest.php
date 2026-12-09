@@ -47,14 +47,14 @@ use RuntimeException;
  * The importer's page order and import tally.
  *
  * @covers \OCA\LaunchPad\Service\ConfluenceImportService
+ * @covers \OCA\LaunchPad\Service\ConfluencePageReaders
+ * @covers \OCA\LaunchPad\Service\ConfluenceDashboardWriters
  * @uses   \OCA\LaunchPad\Service\DashboardFactory
  * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
  * @uses   \OCA\LaunchPad\Service\Confluence\ParsedArchive
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\ConfluencePageReaders
- * @uses   \OCA\LaunchPad\Service\ConfluenceDashboardWriters
  * @uses   \OCA\LaunchPad\Service\ConfluenceImportRun
  * @uses   \OCA\LaunchPad\Service\ParentFirstPageOrder
  */
@@ -363,6 +363,28 @@ class ConfluenceImportServiceTest extends TestCase {
 	private function page(string $id, int $sort, ?string $parent): ParsedPage {
 		return new ParsedPage(relPath: $id.'.html', pageId: $id, title: 'T '.$id, body: '<p>'.$id.'</p>', sortOrder: $sort, parentPageId: $parent);
 	}//end page()
+
+	/**
+	 * The reader and writer bundles hand the importer exactly the collaborators they were built with.
+	 *
+	 * @return void
+	 */
+	public function testTheBundlesHoldTheirCollaborators(): void {
+		$parser    = $this->createMock(ArchiveParser::class);
+		$sanitizer = $this->createMock(HtmlSanitizer::class);
+		$macros    = $this->createMock(MacroRenderer::class);
+		$links     = $this->createMock(LinkRewriter::class);
+		$readers   = new ConfluencePageReaders(parser: $parser, sanitizer: $sanitizer, macroRenderer: $macros, linkRewriter: $links);
+
+		$factory    = new DashboardFactory();
+		$tree       = $this->createMock(DashboardTreeService::class);
+		$mapper     = $this->createMock(DashboardMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
+		$writers    = new ConfluenceDashboardWriters(dashboardFactory: $factory, treeService: $tree, dashboardMapper: $mapper, placementMapper: $placements);
+
+		$this->assertSame(expected: [$parser, $sanitizer, $macros, $links], actual: [$readers->parser, $readers->sanitizer, $readers->macroRenderer, $readers->linkRewriter]);
+		$this->assertSame(expected: [$factory, $tree, $mapper, $placements], actual: [$writers->dashboardFactory, $writers->treeService, $writers->dashboardMapper, $writers->placementMapper]);
+	}//end testTheBundlesHoldTheirCollaborators()
 
 	/**
 	 * The importer wired with mocks; the archive holds root, two children and a grandchild.

@@ -509,8 +509,158 @@ class ApplyActionBaselineTest extends TestCase {
 		$this->actionAuth->method('getMatrix')->willReturn([
 			'people-widget.get-users' => ['admin', 'hr'],
 		]);
-		$this->actionAuth->expects($this->never())->method('setMatrix');
+
+		$written = null;
+		$this->actionAuth->method('setMatrix')->willReturnCallback(
+			function (array $matrix) use (&$written) {
+				$written = $matrix;
+			}
+		);
 
 		$this->step->run($this->output);
+
+		$this->assertSame(expected: ['admin', 'hr'], actual: $written['people-widget.get-users']);
 	}//end testAnInstanceAtV8KeepsANarrowedPeopleListing()
+
+	/**
+	 * An instance at v9 whose stored matrix predates the newer seed entries
+	 * gains exactly the missing ones, with the groups a fresh install gets,
+	 * and every stored entry stays as it was.
+	 *
+	 * @return void
+	 */
+	public function testAnInstanceAtV9GainsExactlyTheMissingSeedEntries(): void {
+		$stored = [
+			'dashboard.list' => ['admin', ActionAuthService::GROUP_ALL_USERS],
+			'dashboard.create' => ['admin'],
+			'tile.create' => ['admin'],
+			'custom.kept' => ['admin', 'editors'],
+		];
+		$this->appConfig->method('getValueInt')->willReturn(9);
+		$this->actionAuth->method('getMatrix')->willReturn($stored);
+
+		$written = null;
+		$this->actionAuth->expects($this->once())->method('setMatrix')->willReturnCallback(
+			function (array $matrix) use (&$written) {
+				$written = $matrix;
+			}
+		);
+
+		$this->step->run($this->output);
+
+		$seed     = $this->seedActions();
+		$expected = $stored;
+		foreach ($this->fillKeys() as $action) {
+			$expected[$action] = $seed[$action];
+		}
+
+		$this->assertSame(expected: $expected, actual: $written);
+		$this->assertSame(
+			expected: ['admin', ActionAuthService::GROUP_ALL_USERS],
+			actual: $written['dashboard-presence.join'],
+			message: 'entering edit mode must be open to every user after v10'
+		);
+		$this->assertSame(expected: ['admin'], actual: $written['catalogue.manage'], message: 'an admin-only seed entry is added admin-only');
+	}//end testAnInstanceAtV9GainsExactlyTheMissingSeedEntries()
+
+	/**
+	 * v10 never changes an entry that exists, whatever it holds: a narrowed
+	 * or customised entry for a v10 action is kept as stored.
+	 *
+	 * @return void
+	 */
+	public function testAnInstanceAtV9KeepsItsCustomisedEntries(): void {
+		$stored = [
+			'dashboard-presence.join' => ['admin', 'editors'],
+			'announcement.read' => ['admin'],
+			'scheduled-exports.run' => [],
+		];
+		$this->appConfig->method('getValueInt')->willReturn(9);
+		$this->actionAuth->method('getMatrix')->willReturn($stored);
+
+		$written = null;
+		$this->actionAuth->method('setMatrix')->willReturnCallback(
+			function (array $matrix) use (&$written) {
+				$written = $matrix;
+			}
+		);
+
+		$this->step->run($this->output);
+
+		foreach ($stored as $action => $groups) {
+			$this->assertSame(expected: $groups, actual: $written[$action], message: $action . ' must keep its stored groups');
+		}
+
+		$this->assertCount(expectedCount: count($this->fillKeys()), haystack: $written, message: 'nothing is removed and nothing outside v10 is added');
+	}//end testAnInstanceAtV9KeepsItsCustomisedEntries()
+
+	/**
+	 * Running the step twice adds the missing entries once; the second run
+	 * neither writes the matrix nor changes it.
+	 *
+	 * @return void
+	 */
+	public function testRunningTwiceIsIdempotent(): void {
+		$matrix  = ['dashboard.list' => ['admin', ActionAuthService::GROUP_ALL_USERS]];
+		$version = 9;
+		$writes  = 0;
+
+		$auth = $this->createMock(originalClassName: ActionAuthService::class);
+		$auth->method('getMatrix')->willReturnCallback(
+			function () use (&$matrix): array {
+				return $matrix;
+			}
+		);
+		$auth->method('setMatrix')->willReturnCallback(
+			function (array $written) use (&$matrix, &$writes): void {
+				$matrix = $written;
+				$writes++;
+			}
+		);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueInt')->willReturnCallback(
+			function () use (&$version): int {
+				return $version;
+			}
+		);
+		$config->method('setValueInt')->willReturnCallback(
+			function (string $app, string $key, int $value) use (&$version): bool {
+				$version = $value;
+				return true;
+			}
+		);
+		$step = new ApplyActionBaseline(
+			actionAuth: $auth,
+			appConfig: $config,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$step->run($this->output);
+		$afterFirst = $matrix;
+		$step->run($this->output);
+
+		$this->assertSame(expected: 1, actual: $writes);
+		$this->assertSame(expected: 10, actual: $version);
+		$this->assertSame(expected: $afterFirst, actual: $matrix);
+		$this->assertCount(expectedCount: 1 + count($this->fillKeys()), haystack: $matrix);
+	}//end testRunningTwiceIsIdempotent()
+
+	/**
+	 * The action keys the v10 fill adds where they are missing.
+	 *
+	 * @return string[]
+	 */
+	private function fillKeys(): array {
+		return (new \ReflectionClassConstant(ApplyActionBaseline::class, 'REVISION_FILLS'))->getValue()[10];
+	}//end fillKeys()
+
+	/**
+	 * The shipped seed's `actions` map.
+	 *
+	 * @return array<string, string[]>
+	 */
+	private function seedActions(): array {
+		$raw = file_get_contents(__DIR__ . '/../../../lib/actions.seed.json');
+		return json_decode($raw, associative: true, flags: JSON_THROW_ON_ERROR)['actions'];
+	}//end seedActions()
 }//end class

@@ -66,3 +66,10 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       4 tests wait for `.widget-picker__widget` (the old picker's cards), widgets-picker 'another type means cancelling'
       and 'the widget picker' block time out clicking a card. Red on sqlite (8 Dec) and PostgreSQL (9 Dec) alike; not the
       edit canvas. NOTE for PG in COORDINATOR-QUEUE.md (8 Dec 22:14Z).
+      Lane PG closed 8 Dec; taken by widget-kit-3 (9 Dec, sandbox NC34 sqlite, launchpad development 9821297e on
+      nextcloud-vue 2.312.0-dev.86): add-widget picker layout 4/4 green on the kit's classes (the hover-for-full-description
+      test now asserts that no card description is clipped: the kit shows it whole); widgets-picker 'another type' green
+      (Cancel brings Add widget back since #3500, so the next type is picked there) and the 'one Add widget entry' test.
+      Still red: widgets-picker 'the picker lists every available widget' (the apps section shows 7 cards for 9 Nextcloud
+      dashboard widgets) and the rest of that block behind it; drag-widget-onto-grid, news-widget,
+      widget-picker-miniatures and widgets-picker-board-sync still name the old card ids/classes.

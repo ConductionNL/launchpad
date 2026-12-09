@@ -87,7 +87,7 @@
 		"terser-webpack-plugin": "^5.3.11",
 		"typescript": "^5.4.0",
 		"vitest": "^5.1.1",
-		"vue-eslint-parser": "^10.5.0"
+		"vue-eslint-parser": "^10.5.1"
 	},
 	"browserslist": [
 		"extends @nextcloud/browserslist-config"

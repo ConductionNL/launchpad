@@ -181,6 +181,44 @@ class SubjectTablesTest extends TestCase {
 	}//end testATextTableWithoutHeaderRowGetsNumberedColumns()
 
 	/**
+	 * An empty text table has no headers, and widget data that is not a
+	 * list gives an empty table.
+	 *
+	 * @return void
+	 */
+	public function testEmptyAndMalformedWidgetDataGiveEmptyTables(): void {
+		$empty = self::placement(id: 31, title: 'Leeg', content: ['tableMode' => true, 'tableData' => ['rows' => []]]);
+		$broken = self::placement(id: 32, title: 'Kapot', content: ['rows' => 'not a list']);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->willReturnMap([[31, $empty], [32, $broken]]);
+
+		$this->assertSame([['title' => 'Leeg', 'headers' => [], 'rows' => []]], $this->tables(type: 'widget', id: '31'));
+		$this->assertSame([['title' => 'Kapot', 'headers' => [], 'rows' => []]], $this->tables(type: 'widget', id: '32'));
+	}//end testEmptyAndMalformedWidgetDataGiveEmptyTables()
+
+	/**
+	 * A dashboard subject without a uuid and a widget subject that is not
+	 * a numeric id are refused without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testBlankOrNonNumericSubjectIsRefusedWithoutALookup(): void {
+		$this->dashboards->expects($this->never())->method('findByUuid');
+		$this->placements->expects($this->never())->method('find');
+
+		try {
+			$this->tables(type: 'dashboard', id: '');
+			$this->fail('A blank dashboard subject must be refused');
+		} catch (RenderException $e) {
+			$this->assertSame('The dashboard of this export no longer exists', $e->getMessage());
+		}
+
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The widget of this export no longer exists');
+		$this->tables(type: 'widget', id: '1a');
+	}//end testBlankOrNonNumericSubjectIsRefusedWithoutALookup()
+
+	/**
 	 * A filter keeps the matching rows of the tables that have the field and leaves the others whole.
 	 *
 	 * @return void

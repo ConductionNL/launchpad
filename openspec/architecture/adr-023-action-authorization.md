@@ -120,6 +120,11 @@ Two repair steps, with different jobs:
   entries still holding the pristine `["admin"]` default, or absent entirely.
   Any entry an admin has changed is counted as `preserved` and left alone.
 
+A revision can instead name actions to add only where the stored matrix lacks
+them (`REVISION_FILLS`). Those are added with the groups the seed gives them,
+and an existing entry is never changed, even a pristine `["admin"]` one. v10
+uses this for the 31 seed entries added after v1 that no revision carried.
+
 That asymmetry is the point: an admin who has deliberately narrowed an action
 back to admin-only must not have it re-broadened by the next upgrade. If the seed
 is unreadable the step warns and logs, and leaves the matrix untouched — it never

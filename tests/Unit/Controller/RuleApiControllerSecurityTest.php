@@ -275,4 +275,44 @@ class RuleApiControllerSecurityTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testDeleteRuleReturns401ForAnonymousCaller()
+
+	/**
+	 * An update with only a config and an include flag passes exactly those to the service.
+	 *
+	 * @return void
+	 */
+	public function testUpdateRulePassesConfigAndIncludeFlag(): void {
+		$this->conditionalService->method('findRule')->willReturn($this->makeRule(placementId: 7));
+		$this->conditionalService
+			->expects($this->once())
+			->method('updateRule')
+			->with(ruleId: 42, data: ['ruleConfig' => ['groups' => ['hr']], 'isInclude' => false])
+			->willReturn($this->makeRule(placementId: 7));
+
+		$response = $this->makeController('alice')->updateRule(ruleId: 42, ruleConfig: ['groups' => ['hr']], isInclude: false);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testUpdateRulePassesConfigAndIncludeFlag()
+
+	/**
+	 * A service failure on add, update or delete is a generic 400, not a 403.
+	 *
+	 * @return void
+	 */
+	public function testServiceFailuresAreGenericErrors(): void {
+		$this->conditionalService->method('addRule')->willThrowException(new Exception('db down'));
+		$this->conditionalService->method('findRule')->willThrowException(new Exception('db down'));
+		$controller = $this->makeController('alice');
+
+		$responses = [
+			$controller->addRule(placementId: 7, ruleType: 'group', ruleConfig: ['groups' => ['hr']]),
+			$controller->updateRule(ruleId: 42, ruleType: 'group'),
+			$controller->deleteRule(ruleId: 42),
+		];
+
+		foreach ($responses as $response) {
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			$this->assertSame(['error' => 'Operation failed'], $response->getData());
+		}
+	}//end testServiceFailuresAreGenericErrors()
 }//end class

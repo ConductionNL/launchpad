@@ -347,4 +347,28 @@ class StorePublishServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['outcome' => 'not_configured', 'slug' => ''], actual: $result);
 	}//end testWithoutTheEngineThePublishIsNotConfigured()
+
+	/**
+	 * A widget entry that is not an array is dropped from the export, the others kept.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayWidgetIsDroppedFromTheExport(): void {
+		$export = $this->createMock(originalClassName: ExportService::class);
+		$export->method('serializeDashboard')->willReturn(
+			[
+				'uuid' => 'uuid-own',
+				'userId' => 'admin',
+				'widgets' => ['broken', ['widgetId' => 'text', 'templatePlacementId' => 9]],
+				'metadataFieldAssignments' => [['id' => 3]],
+			]
+		);
+		$this->export = $export;
+
+		$payload = $this->service()->exportWithoutPersonalData(dashboard: $this->dashboard(uuid: 'uuid-own', name: 'Raads- en collegewerk'));
+
+		$this->assertSame(expected: [['widgetId' => 'text']], actual: $payload['widgets']);
+		$this->assertSame(expected: [], actual: $payload['metadataFieldAssignments']);
+		$this->assertArrayNotHasKey(key: 'userId', array: $payload);
+	}//end testANonArrayWidgetIsDroppedFromTheExport()
 }//end class

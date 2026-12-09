@@ -203,4 +203,26 @@ class UsageTelemetryServiceTest extends TestCase {
 		$this->assertSame(['200' => 3, '401' => 1, '429' => 1], $report['byStatus']);
 		$this->assertStringNotContainsString('tokenHash', (string)json_encode($report));
 	}//end testTheReportAggregatesOnly()
+
+	/**
+	 * A page view with a viewport outside the buckets, or none at all, counts as unknown.
+	 *
+	 * @return void
+	 */
+	public function testAnUnbucketedViewportCountsAsUnknown(): void {
+		$this->service();
+		$this->objects->objects['launchpad/embed_usage_event']['e0'] = [
+			'tokenId' => 't-1', 'eventType' => 'pageView', 'hostOrigin' => 'https://a.nl', 'userAgent' => 'Firefox 125',
+			'viewportSize' => 'huge', 'timestamp' => '2026-05-22T09:00:00Z', 'responseStatusCode' => 200,
+		];
+		$this->objects->objects['launchpad/embed_usage_event']['e1'] = [
+			'tokenId' => 't-1', 'eventType' => 'pageView', 'hostOrigin' => 'https://a.nl', 'userAgent' => 'Firefox 125',
+			'timestamp' => '2026-05-22T10:00:00Z', 'responseStatusCode' => 200,
+		];
+
+		$report = $this->service()->report(tokenId: 't-1');
+
+		$this->assertSame(['small' => 0, 'medium' => 0, 'large' => 0, 'unknown' => 2], $report['byViewport']);
+		$this->assertArrayNotHasKey('huge', $report['byViewport']);
+	}//end testAnUnbucketedViewportCountsAsUnknown()
 }//end class

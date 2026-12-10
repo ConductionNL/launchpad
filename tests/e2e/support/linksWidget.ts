@@ -545,8 +545,24 @@ export function formOption(form: Locator, name: string): Locator {
  * @return nothing.
  */
 export async function chooseFormOption(form: Locator, name: string, value: string): Promise<void> {
+	const label = SELECT_OPTIONS[name][value] ?? value
+	// NcSelect splits a label into spans, so the name is matched with any spacing.
+	const loose = new RegExp(`^\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*')}\\s*$`)
 	await formOption(form, name).click()
-	await form.page().getByRole('option', { name: SELECT_OPTIONS[name][value] ?? value, exact: true }).click()
+	await form.page().getByRole('option', { name: loose }).click()
+}
+
+/**
+ * Turn one of the form's switches on or off. NcCheckboxRadioSwitch lays its
+ * label over the input, so the click is forced through to it.
+ *
+ * @param box the checkbox from {@link formOption}.
+ * @param on whether it should end up checked.
+ * @return nothing.
+ */
+export async function setFormSwitch(box: Locator, on: boolean): Promise<void> {
+	await box.setChecked(on, { force: true })
+	await expect(box).toBeChecked({ checked: on })
 }
 
 /**

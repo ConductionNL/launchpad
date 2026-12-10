@@ -66,6 +66,7 @@ import {
 	saveButton,
 	seedLinksDashboard,
 	seedLinksPlacement,
+	setFormSwitch,
 	submit,
 	typeSection,
 } from './support/linksWidget.ts'
@@ -364,7 +365,7 @@ test('openInNewTab defaults to true and stores false when switched off', async (
 		async (form) => {
 			const box = formOption(form, 'Open in new tab')
 			await expect(box).toBeChecked()
-			await box.uncheck()
+			await setFormSwitch(box, false)
 		},
 	)
 	expect(changed.content.openInNewTab).toBe(false)
@@ -385,7 +386,7 @@ test('showSectionTitles defaults to true and stores false when switched off', as
 		async (form) => {
 			const box = formOption(form, 'Show section titles')
 			await expect(box).toBeChecked()
-			await box.uncheck()
+			await setFormSwitch(box, false)
 		},
 	)
 	expect(changed.content.showSectionTitles).toBe(false)
@@ -430,7 +431,7 @@ test('showLinkDescriptions defaults to true, stores false, and only applies to c
 			await chooseFormOption(form, 'Layout', 'card')
 			await expect(box).toBeEnabled()
 			await expect(box).toBeChecked()
-			await box.uncheck()
+			await setFormSwitch(box, false)
 		},
 	)
 	expect(changed.content.showLinkDescriptions).toBe(false)

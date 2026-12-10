@@ -12,12 +12,14 @@
  */
 
 import type { APIRequestContext } from '@playwright/test'
+import type { DashboardSettings } from './support/dashboardsSpec.ts'
 import type { Principal } from './support/principals.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
+import { readSettings, writeSettings } from './support/dashboardsSpec.ts'
 import { allowPersonalDashboards, createPrincipal, removePrincipal } from './support/principals.ts'
 
 const ADMIN = {
@@ -31,6 +33,7 @@ const NEW = '[data-testid="launchpad-more-menu-item-new-dashboard"]'
 
 let api: APIRequestContext
 let reader: Principal | null = null
+let settingsBefore: DashboardSettings | null = null
 
 test.beforeAll(async () => {
 	api = await request.newContext({
@@ -38,12 +41,16 @@ test.beforeAll(async () => {
 		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
+	settingsBefore = await readSettings(api)
 	await allowPersonalDashboards(api, true)
 	reader = await createPrincipal(api, 'e2e-nothing-hidden')
 })
 
 test.afterAll(async () => {
 	await removePrincipal(api, reader)
+	if (settingsBefore) {
+		await writeSettings(api, settingsBefore)
+	}
 	await api?.dispose()
 })
 

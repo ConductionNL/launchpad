@@ -5,7 +5,7 @@
  * The adapter between CnWidgetPicker and the workspace (adopt-shared-widget-gallery D1):
  * every shared picker event maps onto the workspace event the old window emitted.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

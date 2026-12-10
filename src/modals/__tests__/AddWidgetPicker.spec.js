@@ -6,7 +6,7 @@
  * adapter fires launchpad's events for every picker event, and the assistant
  * line, the tile form and "Can't find your app?" enter through the slots.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -368,7 +368,8 @@
 								@readConfirmation="readConfirmationPlacement = item"
 								@acknowledged="onWidgetAcknowledged"
 								@hideForMe="onHideForMe"
-								@addChild="onAddChild" />
+								@addChild="onAddChild"
+								@childLayout="onChildLayout" />
 						</div>
 					</template>
 				</template>
@@ -666,7 +667,7 @@ import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.v
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
 import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
-import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
+import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn, withChildGeometry } from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
@@ -2132,7 +2133,7 @@ export default {
 		 * the App or link tile has its own form and stays on the page.
 		 *
 		 * @return {Array<{type: string, title: string}>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		childWidgetTypes() {
 			return this.customWidgetTypes.filter((entry) => entry.type !== 'tile')
@@ -2142,7 +2143,7 @@ export default {
 		 * REQ-CONT-010: "Add to: <container or tab>", the picker's kicker.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		addTargetLabel() {
 			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
@@ -4036,7 +4037,7 @@ export default {
 		 * @param {object} placement The container or tabs placement on the dashboard.
 		 * @param {{tabKey?: string}} [target] The open tab, for a tabs widget.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async onAddChild(placement, target = {}) {
 			if (!placement || placement.id === undefined || placement.id === null) {
@@ -4056,7 +4057,7 @@ export default {
 		 *
 		 * @param {{type: string, content: object, chrome?: object}} payload The form's payload.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async addChildWidget(payload) {
 			const target = this.addTarget
@@ -4556,6 +4557,28 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
+		/**
+		 * REQ-CONT-005: a child moved or resized inside a well's or tab's own
+		 * grid changes the edit draft; only its grid fields are taken over.
+		 *
+		 * @param {object} placement The widget on the dashboard that holds the children.
+		 * @param {object} reported The content its renderer reported.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/container-widget/spec.md
+		 */
+		async onChildLayout(placement, reported) {
+			if (!this.isEditMode || !placement || placement.id === undefined || placement.id === null) {
+				return
+			}
+			const store = useDashboardStore()
+			const owner = store.widgetPlacements.find((p) => String(p.id) === String(placement.id))
+			const content = owner ? withChildGeometry(owner.content ?? {}, reported) : null
+			if (content === null) {
+				return
+			}
+			await store.updateWidgetPlacement(owner.id, { content })
+		},
+
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find((p) => String(p.id) === String(ownerId))

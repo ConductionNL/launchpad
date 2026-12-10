@@ -259,3 +259,57 @@ export function addChildIn(content, add) {
 	}
 	return { ...holder, tabs: holder.tabs.map((entry, i) => (i === tab ? { ...entry, placements: next } : entry)) }
 }
+
+/** The grid fields a child carries inside a well's or tab's own grid. */
+const GEOMETRY = ['gridX', 'gridY', 'gridWidth', 'gridHeight']
+
+/**
+ * The stored children with the places a renderer reports after a move or
+ * resize in the inner grid (REQ-CONT-005). Only the grid fields are taken
+ * over, by index, so the renderer's reader-language content never replaces
+ * the stored text. A tabs widget reports its tabs, a well its placements.
+ *
+ * @param {object} stored The stored content of the widget that holds the children.
+ * @param {object} reported The content the renderer reported.
+ * @return {object|null} the new content, or null when no child moved.
+ * @spec openspec/specs/container-widget/spec.md
+ */
+export function withChildGeometry(stored, reported) {
+	const moved = (children, next) => {
+		if (!Array.isArray(children) || !Array.isArray(next)) {
+			return null
+		}
+		let changed = false
+		const list = children.map((child, index) => {
+			const report = next[index]
+			if (!child || !report || GEOMETRY.every((field) => report[field] === undefined || report[field] === child[field])) {
+				return child
+			}
+			changed = true
+			const place = { ...child }
+			for (const field of GEOMETRY) {
+				if (Number.isFinite(report[field])) {
+					place[field] = report[field]
+				}
+			}
+			return place
+		})
+		return changed ? list : null
+	}
+
+	const content = stored ?? {}
+	if (Array.isArray(reported?.tabs) && Array.isArray(content.tabs)) {
+		let changed = false
+		const tabs = content.tabs.map((tab, index) => {
+			const list = moved(tab?.placements, reported.tabs[index]?.placements)
+			if (list === null) {
+				return tab
+			}
+			changed = true
+			return { ...tab, placements: list }
+		})
+		return changed ? { ...content, tabs } : null
+	}
+	const list = moved(content.placements, reported?.placements)
+	return list === null ? null : { ...content, placements: list }
+}

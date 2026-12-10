@@ -91,6 +91,31 @@ describe('ContainerWidget inner grid', () => {
 		])
 	})
 
+	// #3499 AC3: GridStack dispatches a sub-grid's change on the top grid only.
+	it('as a sub-grid, listens on the top grid for its own nodes and lets go on unmount', async () => {
+		const topEl = document.createElement('div')
+		const grid = fakeGrid({ parentGridNode: { grid: { el: topEl } } })
+		gridstack.GridStack.init.mockReturnValue(grid)
+		const placements = [{ id: 7, type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 }]
+		const wrapper = mountContainer({ placements })
+		await flushPromises()
+		expect(grid.on).not.toHaveBeenCalled()
+
+		const el = wrapper.find('.launchpad-container-grid > .grid-stack-item').element
+		const fire = (detail) => topEl.dispatchEvent(new CustomEvent('change', { detail }))
+		fire([{ el, grid: {}, x: 3, y: 3, w: 1, h: 1 }])
+		expect(wrapper.emitted('update:content')).toBeUndefined()
+		fire([{ el, grid, x: 2, y: 1, w: 2, h: 3 }])
+		expect(wrapper.emitted('update:content')[0][0].placements).toEqual([
+			{ ...placements[0], gridX: 2, gridY: 1, gridWidth: 2, gridHeight: 3 },
+		])
+
+		const emitted = wrapper.emitted('update:content')
+		wrapper.unmount()
+		fire([{ el, grid, x: 0, y: 0, w: 2, h: 2 }])
+		expect(emitted).toHaveLength(1)
+	})
+
 	it('skips the change wiring when the grid instance has no on()', async () => {
 		gridstack.GridStack.init.mockReturnValue({})
 		const wrapper = mountContainer()

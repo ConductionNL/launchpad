@@ -107,6 +107,7 @@
 <script>
 import { getLanguage, translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
+import { toRaw } from 'vue'
 import ContainerChild from './ContainerChild.vue'
 import {
 	getNestedGridOptions,
@@ -659,7 +660,24 @@ export default {
 				persistPlacements: this.handlePersist,
 			})
 			this._nestedManager = manager
-			if (this.gridInstance && typeof this.gridInstance.on === 'function') {
+			// GridStack treats a grid inside another grid's item as its sub-grid
+			// and dispatches the sub-grid's change event on the top grid only, so
+			// a nested inner grid listens there for its own nodes (#3499 AC3).
+			const raw = toRaw(this.gridInstance)
+			let top = raw
+			while (top?.parentGridNode?.grid) {
+				top = top.parentGridNode.grid
+			}
+			if (top !== raw && top?.el) {
+				this._changeHost = top.el
+				this._onHostChange = (event) => {
+					const nodes = (event?.detail || []).filter((node) => node?.grid === raw)
+					if (nodes.length > 0) {
+						this.onGridChange(event, nodes)
+					}
+				}
+				top.el.addEventListener('change', this._onHostChange)
+			} else if (this.gridInstance && typeof this.gridInstance.on === 'function') {
 				this.gridInstance.on('change', this.onGridChange)
 			}
 		},
@@ -726,6 +744,11 @@ export default {
 
 		/** @spec openspec/specs/container-widget/spec.md */
 		destroyInnerGrid() {
+			if (this._changeHost) {
+				this._changeHost.removeEventListener('change', this._onHostChange)
+				this._changeHost = null
+				this._onHostChange = null
+			}
 			if (
 				this.gridInstance
 				&& typeof this.gridInstance.destroy === 'function'

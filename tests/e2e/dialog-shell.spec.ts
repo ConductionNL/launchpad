@@ -87,6 +87,8 @@ test('the delete confirm draws the shell: header line, Cancel first, focus on Ca
 	const cancelBox = (await cancel.boundingBox())!
 	const removeBox = (await remove.boundingBox())!
 	expect(cancelBox.x, 'Cancel left of Delete').toBeLessThan(removeBox.x)
+	// Board LpDeleteDashboard: Delete carries the trash icon.
+	await expect(remove.locator('svg')).toHaveCount(1)
 
 	// A danger confirm opens on its safe answer.
 	await expect(cancel).toBeFocused()

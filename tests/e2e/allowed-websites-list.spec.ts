@@ -293,7 +293,7 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 	// …and in the Add Widget form, which will not save it.
 	const frame = await openWidgetForm(page, 'iframe', '.iframe-widget-form')
 	await frame.form.getByLabel('URL', { exact: true }).fill(KCC_URL)
-	await frame.form.getByLabel('Title', { exact: true }).fill('Wachttijd')
+	await frame.form.getByLabel('Name', { exact: true }).fill('Wachttijd')
 	await expect(frame.form.locator('.iframe-widget-form__warning')).toHaveText(
 		`${KCC_HOST} is not on the list of allowed websites for embedding. An administrator changes this under Security.`,
 		{ timeout: 10_000 },
@@ -340,7 +340,7 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	const urlChecked = page.waitForResponse((r) =>
 		r.url().includes('/api/iframe/validate-url'),
 	)
-	await frame.form.getByLabel('Title', { exact: true }).fill('Rapportage')
+	await frame.form.getByLabel('Name', { exact: true }).fill('Rapportage')
 	await urlChecked
 	await expect(frame.form.getByText('This host is allow-listed.')).toBeVisible({
 		timeout: 10_000,

@@ -330,6 +330,9 @@ registerDashboardWidget('ai-assistant', {
 	},
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
+	// #3733: Add widget offers it only where Hermiq answers its questions;
+	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004).
+	requiresApp: 'hermiq',
 	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,

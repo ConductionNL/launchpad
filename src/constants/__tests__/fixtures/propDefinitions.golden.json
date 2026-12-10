@@ -281,6 +281,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/TileEditorBlock.vue | actionsTo": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../components/TileWidget.vue | tile": {
 		"type": "Object",
 		"required": true,
@@ -2693,6 +2699,12 @@
 		"validator": false,
 		"default": 12
 	},
+	"../../modals/AddWidgetPicker.vue | resume": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../modals/AnnouncementModal.vue | announcement": {
 		"type": "Object",
 		"required": false,
@@ -2967,6 +2979,12 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../modals/TileEditor.vue | actionsTo": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
 	},
 	"../../modals/TileEditor.vue | catalogueApps": {
 		"type": "Array",

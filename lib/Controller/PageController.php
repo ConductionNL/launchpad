@@ -424,6 +424,8 @@ class PageController extends Controller {
 			'activity'                => $this->isAppEnabledForViewer(appId: 'activity'),
 			'spreed'                  => $this->isAppEnabledForViewer(appId: 'spreed'),
 			'financeq'                => $this->isAppEnabledForViewer(appId: 'financeq'),
+			// #3733: Hermiq behind the Assistant widget.
+			'hermiq'                  => $this->isAppEnabledForViewer(appId: 'hermiq'),
 		];
 	}//end integrationApps()
 

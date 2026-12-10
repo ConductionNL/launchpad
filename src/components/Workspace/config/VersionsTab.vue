@@ -164,7 +164,10 @@
 			v-if="restoreTarget !== null"
 			:open="true"
 			:version="restoreTarget"
+			:dashboardUuid="dashboardUuid"
+			:unsavedChanges="unsavedChanges"
 			@confirm="confirmRestore"
+			@saveFirst="saveFirst"
 			@update:open="restoreTarget = null" />
 	</div>
 </template>
@@ -175,13 +178,13 @@ import {
 	NcLoadingIcon,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
-import { showSuccess } from '@nextcloud/dialogs'
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import Restore from 'vue-material-design-icons/Restore.vue'
 import RestoreVersionDialog from '../../../dialogs/RestoreVersionDialog.vue'
 import { NULLABLE_OBJECT_PROP, TEXT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { versionMoment, versionState } from '../../../utils/publication.js'
+import { showRestored } from '../../../utils/restoredToast.js'
 import { parseServerStamp } from '../../../utils/serverStamp.js'
 
 /**
@@ -222,9 +225,18 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+
+		/**
+		 * Unsaved changes in the dashboard's open draft. Above 0 the restore
+		 * question offers Save first (board LpRestoreVersion, draft variant).
+		 */
+		unsavedChanges: {
+			type: Number,
+			default: 0,
+		},
 	},
 
-	emits: ['restored', 'close', 'view', 'footer'],
+	emits: ['restored', 'close', 'view', 'footer', 'saveFirst'],
 
 	/** @spec openspec/specs/dashboard-versioning/spec.md */
 	data() {
@@ -298,6 +310,19 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A draft saved through Save first made a version: read the list again.
+		 *
+		 * @param {number} now The unsaved changes now.
+		 * @param {number} before The unsaved changes before.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		unsavedChanges(now, before) {
+			if (before > 0 && now === 0) {
+				this.load()
+			}
+		},
+
 		footerState: {
 			immediate: true,
 			/**
@@ -468,24 +493,66 @@ export default {
 		/**
 		 * Restore the chosen version, read the list again and tell the page.
 		 *
+		 * @param {{keptAs?: (number|null)}} [answer] The dialog's answer: the version the current layout stays as.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
-		async confirmRestore() {
+		async confirmRestore({ keptAs = null } = {}) {
 			const target = this.restoreTarget
 			this.restoreTarget = null
 			if (!target) {
 				return
 			}
-			try {
-				await api.restoreVersion(this.dashboardUuid, target.versionNumber)
-			} catch {
-				this.error = t('launchpad', 'The version could not be restored.')
+			if (!(await this.restore(target.versionNumber))) {
 				return
 			}
-			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: target.versionNumber }))
+			showRestored(target.versionNumber, keptAs, (previous) => this.undoRestore(previous))
 			this.$emit('restored', target)
 			await this.load()
+		},
+
+		/**
+		 * Restore one version; a refusal says so in the tab.
+		 *
+		 * @param {number} versionNumber The version.
+		 * @return {Promise<boolean>} Whether it was restored.
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		async restore(versionNumber) {
+			try {
+				await api.restoreVersion(this.dashboardUuid, versionNumber)
+				return true
+			} catch {
+				this.error = t('launchpad', 'The version could not be restored.')
+				return false
+			}
+		},
+
+		/**
+		 * Undo in the message after a restore: restore the version that holds
+		 * the layout from before it.
+		 *
+		 * @param {number} previous The version the earlier layout was kept as.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		async undoRestore(previous) {
+			if (!(await this.restore(previous))) {
+				return
+			}
+			this.$emit('restored', { versionNumber: previous })
+			await this.load()
+		},
+
+		/**
+		 * Save first: the page stores the draft; the question closes, and the
+		 * version can be restored afterwards.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		saveFirst() {
+			this.restoreTarget = null
+			this.$emit('saveFirst')
 		},
 
 		/**

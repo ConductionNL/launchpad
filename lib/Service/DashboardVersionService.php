@@ -496,6 +496,36 @@ class DashboardVersionService {
 	}//end fetchSnapshot()
 
 	/**
+	 * What a restore would keep (board LpRestoreVersion): the number the
+	 * current state stays as, and its placements for the "What changes" list.
+	 * The number is the newest version's when that one holds the current
+	 * placements (restoreVersion makes no pre-restore copy then), else the
+	 * next number.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return array{keptAs: integer, placements: list<array<string, mixed>>} The preview.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+	 */
+	public function restorePreview(Dashboard $dashboard): array {
+		$current = json_decode($this->buildDefaultSnapshot(dashboard: $dashboard), associative: true);
+		$placements = [];
+		if (is_array($current) === true && is_array($current['placements'] ?? null) === true) {
+			$placements = array_values($current['placements']);
+		}
+
+		$uuid   = (string)$dashboard->getUuid();
+		$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: $uuid, limit: 1)[0] ?? null;
+		if ($newest !== null && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === true) {
+			return ['keptAs' => (int)$newest->getVersionNumber(), 'placements' => $placements];
+		}
+
+		$next = ($this->stores->versionMapper->findMaxVersionNumber(dashboardUuid: $uuid) + 1);
+		return ['keptAs' => $next, 'placements' => $placements];
+	}//end restorePreview()
+
+	/**
 	 * Create an explicit snapshot via the POST /versions endpoint
 	 * (REQ-VERS-002). Bypasses the debounce window.
 	 *

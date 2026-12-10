@@ -58,6 +58,13 @@ class FirstPaintShell {
 	public const TILE_TYPES = ['tile', 'app-tile'];
 
 	/**
+	 * The per-type minimum widths, read once.
+	 *
+	 * @var array{default: int, types: array<string, int>}|null
+	 */
+	private static ?array $minWidths = null;
+
+	/**
 	 * The catalogue entries of the current build, by widget type.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -288,7 +295,9 @@ class FirstPaintShell {
 	/**
 	 * The fewest columns the grid gives a placement, as the page hands it to
 	 * the grid (Views.vue withTypeMinHeight, CnDashboardGrid itemMinWidth):
-	 * its own minWidth, one for a tile, three for the title, otherwise two.
+	 * its own minWidth, one for a tile, else its type's minimum from
+	 * widget-min-widths.json, which a frontend test keeps equal to the widget
+	 * registry.
 	 *
 	 * @param array<string, mixed> $placement The placement.
 	 *
@@ -307,12 +316,28 @@ class FirstPaintShell {
 			return 1;
 		}
 
-		if ($type === 'title') {
-			return 3;
+		$table = self::minWidths();
+		return ($table['types'][$type] ?? $table['default']);
+	}//end minWidthOf()
+
+	/**
+	 * The per-type minimum widths (widget-min-widths.json).
+	 *
+	 * @return array{default: int, types: array<string, int>}
+	 */
+	private static function minWidths(): array {
+		if (self::$minWidths === null) {
+			$read  = json_decode((string) file_get_contents(__DIR__.'/widget-min-widths.json'), true);
+			$types = [];
+			foreach ((array) ($read['types'] ?? []) as $type => $width) {
+				$types[(string) $type] = (int) $width;
+			}
+
+			self::$minWidths = ['default' => (int) ($read['default'] ?? 2), 'types' => $types];
 		}
 
-		return 2;
-	}//end minWidthOf()
+		return self::$minWidths;
+	}//end minWidths()
 
 	/**
 	 * The shape of a declaration: a shape name or `['shape' => <name>, 'count' => n]`.

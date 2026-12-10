@@ -157,11 +157,84 @@ function ownerHeading(node, headings) {
 }
 
 /**
+ * The rows of two or more widgets (not app tiles) that sit side by side
+ * without a gap, each as indexes into `from`, left to right.
+ *
+ * @param {Array<{x: number, y: number, w: number, cell: boolean}>} from The nodes in the wider layout.
+ * @return {number[][]}
+ */
+function sideBySideRows(from) {
+	const rows = new Map()
+	from.forEach((was, i) => {
+		if (!was.cell) {
+			rows.set(was.y, [...(rows.get(was.y) ?? []), i])
+		}
+	})
+	return [...rows.values()]
+		.map((row) => row.sort((a, b) => from[a].x - from[b].x))
+		.filter((row) => row.length > 1 && row.every((i, k) => k === 0 || from[i].x === from[row[k - 1]].x + from[row[k - 1]].w))
+}
+
+/**
+ * Raise every width to its minimum, then take the `short` columns that costs,
+ * one at a time, from the widget furthest over its exact share (the leftmost
+ * on a tie) that is still above its own minimum.
+ *
+ * @param {number[]} scaled The scaled widths, left to right.
+ * @param {number[]} mins Each widget's minimum width.
+ * @param {number[]} exact Each widget's exact scaled width.
+ * @param {number} short The columns to take back.
+ * @return {number[]}
+ */
+function giveBack(scaled, mins, exact, short) {
+	const widths = scaled.map((w, k) => Math.max(w, mins[k]))
+	for (; short > 0; short--) {
+		let give = -1
+		widths.forEach((w, k) => {
+			if (w > mins[k] && (give < 0 || w - exact[k] > widths[give] - exact[give])) {
+				give = k
+			}
+		})
+		widths[give] -= 1
+	}
+	return widths
+}
+
+/**
+ * One side-by-side row's scaled column and width per widget, when a widget's
+ * minimum is more than its scaled width and the minimums fit; else none.
+ *
+ * @param {Array<{x: number, w: number, minW: number}>} from The nodes in the wider layout.
+ * @param {number[]} row The row, as sideBySideRows() gives it.
+ * @param {number} column The new column count.
+ * @param {number} ratio The new column count over the old.
+ * @return {Array<[number, {x: number, w: number}]>} Pairs of index into `from` and its fit.
+ */
+function fitRow(from, row, column, ratio) {
+	const left = Math.round(from[row[0]].x * ratio)
+	const edges = row.map((i) => Math.min(Math.round((from[i].x + from[i].w) * ratio), column))
+	const widths = edges.map((edge, k) => edge - (k === 0 ? left : edges[k - 1]))
+	const mins = row.map((i) => Math.max(from[i].minW, 1))
+	const short = widths.reduce((sum, w, k) => sum + Math.max(mins[k] - w, 0), 0)
+	if (short === 0 || mins.reduce((a, b) => a + b, 0) > edges.at(-1) - left) {
+		return []
+	}
+	const fitted = giveBack(widths, mins, row.map((i) => from[i].w * ratio), short)
+	let x = left
+	return row.map((i, k) => {
+		const fit = { x, w: fitted[k] }
+		x += fitted[k]
+		return [i, fit]
+	})
+}
+
+/**
  * The scaled column and width of the widgets of each row that sit side by
  * side, when a widget's minimum width is more than its scaled width: the
  * missing columns come from the neighbours that scaling gave the most over
  * their exact share, so the row still fits on one line (#3436). Rows that
  * need no such change, or whose minimums do not fit, are left out.
+ * Mirrors rowWidths() in lib/Service/FirstPaintLayout.php.
  *
  * @param {Array<{x: number, y: number, w: number, h: number, minW: number, cell: boolean}>} from The nodes in the wider layout.
  * @param {number} column The new column count.
@@ -169,53 +242,25 @@ function ownerHeading(node, headings) {
  * @return {Map<number, {x: number, w: number}>} By index into `from`.
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
-export function rowWidths(from, column, ratio) {
-	const out = new Map()
-	const rows = new Map()
-	from.forEach((was, i) => {
-		if (!was.cell) {
-			rows.set(was.y, [...(rows.get(was.y) ?? []), i])
-		}
-	})
-	for (const members of rows.values()) {
-		const row = members.sort((a, b) => from[a].x - from[b].x)
-		const sideBySide = row.every((i, k) => k === 0 || from[i].x === from[row[k - 1]].x + from[row[k - 1]].w)
-		if (row.length < 2 || !sideBySide) {
-			continue
-		}
-		const left = Math.round(from[row[0]].x * ratio)
-		const edges = row.map((i) => Math.min(Math.round((from[i].x + from[i].w) * ratio), column))
-		const widths = row.map((i, k) => edges[k] - (k === 0 ? left : edges[k - 1]))
-		const mins = row.map((i) => Math.max(from[i].minW, 1))
-		let short = widths.reduce((sum, w, k) => sum + Math.max(mins[k] - w, 0), 0)
-		if (short === 0 || mins.reduce((a, b) => a + b, 0) > edges.at(-1) - left) {
-			continue
-		}
-		row.forEach((i, k) => {
-			widths[k] = Math.max(widths[k], mins[k])
-		})
-		while (short > 0) {
-			let give = -1
-			row.forEach((i, k) => {
-				if (widths[k] <= mins[k]) {
-					return
-				}
-				const over = widths[k] - from[i].w * ratio
-				const best = give < 0 ? null : widths[give] - from[row[give]].w * ratio
-				if (give < 0 || over > best) {
-					give = k
-				}
-			})
-			widths[give] -= 1
-			short -= 1
-		}
-		let x = left
-		row.forEach((i, k) => {
-			out.set(i, { x, w: widths[k] })
-			x += widths[k]
-		})
+function rowWidths(from, column, ratio) {
+	return new Map(sideBySideRows(from).flatMap((row) => fitRow(from, row, column, ratio)))
+}
+
+/**
+ * A widget's scaled left and right edge: its row's fit when it has one, else
+ * its own edges scaled.
+ *
+ * @param {{x: number, w: number}} was The widget, in the wider layout.
+ * @param {{x: number, w: number}|undefined} fit Its row's fit, from rowWidths().
+ * @param {number} ratio The new column count over the old.
+ * @param {number} column The new column count.
+ * @return {{left: number, right: number}}
+ */
+function scaledSpan(was, fit, ratio, column) {
+	if (fit) {
+		return { left: fit.x, right: fit.x + fit.w }
 	}
-	return out
+	return { left: Math.min(Math.round(was.x * ratio), column - 1), right: Math.min(Math.round((was.x + was.w) * ratio), column) }
 }
 
 /**
@@ -268,36 +313,25 @@ export function flowScaled(nodes, column, fromColumns) {
 		return floor
 	}
 
-	nodes.forEach((node, i) => {
-		const was = from[i]
-		const owner = isCell(was, fromColumns) ? ownerHeading(was, headings) : undefined
-		if (owner) {
-			const span = { x: owner.node.x, w: owner.node.w, top: owner.node.y + owner.node.h }
-			let flow = flows.get(owner.node)
-			if (!flow) {
-				flow = { x: span.x, y: span.top, rowHeight: 0, row: was.y }
-				flows.set(owner.node, flow)
-			}
-			if (flow.x > span.x && (was.y !== flow.row || flow.x + 1 > span.x + span.w)) {
-				flow.y += flow.rowHeight
-				flow.x = span.x
-				flow.rowHeight = 0
-			}
-			flow.row = was.y
-			node.x = Math.min(flow.x, column - 1)
-			node.w = 1
-			node.y = Math.max(flow.y, skyline[node.x])
-			flow.x += 1
-			flow.rowHeight = Math.max(flow.rowHeight, node.y + node.h - flow.y)
-			occupy(node)
-			placed.push({ node, was })
-			return
+	const flowCell = (node, was, owner) => {
+		const span = { x: owner.node.x, w: owner.node.w, top: owner.node.y + owner.node.h }
+		const flow = flows.get(owner.node) ?? { x: span.x, y: span.top, rowHeight: 0, row: was.y }
+		flows.set(owner.node, flow)
+		if (flow.x > span.x && (was.y !== flow.row || flow.x + 1 > span.x + span.w)) {
+			flow.y += flow.rowHeight
+			flow.x = span.x
+			flow.rowHeight = 0
 		}
-
-		const fit = rowFit.get(i)
-		const left = fit ? fit.x : Math.min(Math.round(was.x * ratio), column - 1)
-		const right = fit ? fit.x + fit.w : Math.min(Math.round((was.x + was.w) * ratio), column)
-		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
+		flow.row = was.y
+		node.x = Math.min(flow.x, column - 1)
+		node.w = 1
+		node.y = Math.max(flow.y, skyline[node.x])
+		flow.x += 1
+		flow.rowHeight = Math.max(flow.rowHeight, node.y + node.h - flow.y)
+	}
+	const placeScaled = (node, was, fit) => {
+		const { left, right } = scaledSpan(was, fit, ratio, column)
+		const w = Math.min(Math.max(right - left, was.minW, 1), column)
 		const want = Math.min(left, column - w)
 		const floor = floorOf(was)
 		let best = null
@@ -311,6 +345,16 @@ export function flowScaled(nodes, column, fromColumns) {
 		node.x = best.x
 		node.y = best.y
 		node.w = w
+	}
+
+	nodes.forEach((node, i) => {
+		const was = from[i]
+		const owner = was.cell ? ownerHeading(was, headings) : undefined
+		if (owner) {
+			flowCell(node, was, owner)
+		} else {
+			placeScaled(node, was, rowFit.get(i))
+		}
 		occupy(node)
 		placed.push({ node, was })
 	})

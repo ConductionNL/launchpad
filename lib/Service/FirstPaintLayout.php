@@ -228,13 +228,7 @@ class FirstPaintLayout {
 				continue;
 			}
 
-			$left  = min(self::round(value: ((float) $was['x'] * $ratio)), ($column - 1));
-			$right = min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $ratio)), $column);
-			if (isset($rowFit[$i]) === true) {
-				$left  = $rowFit[$i]['x'];
-				$right = ($left + $rowFit[$i]['w']);
-			}
-
+			[$left, $right] = self::scaledSpan(was: $was, fit: ($rowFit[$i] ?? null), ratio: $ratio, column: $column);
 			$width = min(max(($right - $left), (int) ($was['minW'] ?? 1), 1), $column);
 			$want  = min($left, ($column - $width));
 			$floor = self::floorOf(was: $was, from: $from, nodes: $nodes, placed: $placed);
@@ -259,6 +253,28 @@ class FirstPaintLayout {
 	}//end flowScaled()
 
 	/**
+	 * A widget's scaled left and right edge: its row's fit when it has one,
+	 * else its own edges scaled.
+	 *
+	 * @param array<string, int|string> $was    The widget, in the wider layout.
+	 * @param array{x: int, w: int}|null $fit    Its row's fit, from rowWidths().
+	 * @param float                      $ratio  The new column count over the old.
+	 * @param int                        $column The new column count.
+	 *
+	 * @return array{0: int, 1: int}
+	 */
+	private static function scaledSpan(array $was, ?array $fit, float $ratio, int $column): array {
+		if ($fit !== null) {
+			return [$fit['x'], ($fit['x'] + $fit['w'])];
+		}
+
+		return [
+			min(self::round(value: ((float) $was['x'] * $ratio)), ($column - 1)),
+			min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $ratio)), $column),
+		];
+	}//end scaledSpan()
+
+	/**
 	 * The scaled column and width of the widgets of each row that sit side
 	 * by side, when a widget's minimum width is more than its scaled width:
 	 * the missing columns come from the neighbours that scaling gave the most
@@ -276,7 +292,25 @@ class FirstPaintLayout {
 	 */
 	private static function rowWidths(array $from, int $column, int $fromColumns): array {
 		$ratio = ((float) $column / (float) $fromColumns);
-		$rows  = [];
+		$out   = [];
+		foreach (self::sideBySideRows(from: $from, fromColumns: $fromColumns) as $row) {
+			$out += self::fitRow(from: $from, row: $row, column: $column, ratio: $ratio);
+		}
+
+		return $out;
+	}//end rowWidths()
+
+	/**
+	 * The rows of two or more widgets (not app tiles) that sit side by side
+	 * without a gap, each as indexes into `$from`, left to right.
+	 *
+	 * @param list<array<string, int|string>> $from        The nodes in the wider layout.
+	 * @param int                             $fromColumns The column count the nodes come from.
+	 *
+	 * @return list<list<int>>
+	 */
+	private static function sideBySideRows(array $from, int $fromColumns): array {
+		$rows = [];
 		foreach ($from as $i => $was) {
 			if (self::isCell(node: $was, fromColumns: $fromColumns) === false) {
 				$rows[(int) $was['y']][] = $i;
@@ -286,67 +320,102 @@ class FirstPaintLayout {
 		$out = [];
 		foreach ($rows as $row) {
 			usort($row, static fn (int $a, int $b): int => (int) $from[$a]['x'] <=> (int) $from[$b]['x']);
-			$sideBySide = true;
-			foreach ($row as $k => $i) {
-				$previous = $from[$row[($k - 1)] ?? $i];
-				if ($k > 0 && (int) $from[$i]['x'] !== ((int) $previous['x'] + (int) $previous['w'])) {
-					$sideBySide = false;
-				}
-			}
-
-			if (count($row) < 2 || $sideBySide === false) {
-				continue;
-			}
-
-			$left   = self::round(value: ((float) $from[$row[0]]['x'] * $ratio));
-			$edge   = $left;
-			$widths = [];
-			$mins   = [];
-			$short  = 0;
-			foreach ($row as $k => $i) {
-				$right       = min(self::round(value: ((float) ((int) $from[$i]['x'] + (int) $from[$i]['w']) * $ratio)), $column);
-				$widths[$k]  = ($right - $edge);
-				$mins[$k]    = max((int) ($from[$i]['minW'] ?? 1), 1);
-				$short      += max(($mins[$k] - $widths[$k]), 0);
-				$edge        = $right;
-			}
-
-			if ($short === 0 || array_sum($mins) > ($edge - $left)) {
-				continue;
-			}
-
-			foreach ($row as $k => $i) {
-				$widths[$k] = max($widths[$k], $mins[$k]);
-			}
-
-			while ($short > 0) {
-				$give = -1;
-				$best = 0.0;
-				foreach ($row as $k => $i) {
-					if ($widths[$k] <= $mins[$k]) {
-						continue;
-					}
-
-					$over = ($widths[$k] - ((int) $from[$i]['w'] * $ratio));
-					if ($give < 0 || $over > $best) {
-						$give = $k;
-						$best = $over;
-					}
+			$edge = (int) $from[$row[0]]['x'];
+			foreach ($row as $i) {
+				if ((int) $from[$i]['x'] !== $edge) {
+					continue 2;
 				}
 
-				$widths[$give]--;
-				$short--;
+				$edge = ((int) $from[$i]['x'] + (int) $from[$i]['w']);
 			}
 
-			$x = $left;
-			foreach ($row as $k => $i) {
-				$out[$i] = ['x' => $x, 'w' => $widths[$k]];
-				$x      += $widths[$k];
+			if (count($row) > 1) {
+				$out[] = $row;
 			}
-		}//end foreach
+		}
 
 		return $out;
-	}//end rowWidths()
+	}//end sideBySideRows()
+
+	/**
+	 * One side-by-side row's scaled column and width per widget, when a
+	 * widget's minimum is more than its scaled width and the minimums fit;
+	 * else none.
+	 *
+	 * @param list<array<string, int|string>> $from   The nodes in the wider layout.
+	 * @param list<int>                       $row    The row, as sideBySideRows() gives it.
+	 * @param int                             $column The new column count.
+	 * @param float                           $ratio  The new column count over the old.
+	 *
+	 * @return array<int, array{x: int, w: int}> By index into `$from`.
+	 */
+	private static function fitRow(array $from, array $row, int $column, float $ratio): array {
+		$left   = self::round(value: ((float) $from[$row[0]]['x'] * $ratio));
+		$edge   = $left;
+		$widths = [];
+		$mins   = [];
+		$exact  = [];
+		foreach ($row as $k => $i) {
+			$right      = min(self::round(value: ((float) ((int) $from[$i]['x'] + (int) $from[$i]['w']) * $ratio)), $column);
+			$widths[$k] = ($right - $edge);
+			$mins[$k]   = max((int) ($from[$i]['minW'] ?? 1), 1);
+			$exact[$k]  = ((float) $from[$i]['w'] * $ratio);
+			$edge       = $right;
+		}
+
+		$short = 0;
+		foreach ($widths as $k => $width) {
+			$short += max(($mins[$k] - $width), 0);
+		}
+
+		if ($short === 0 || array_sum($mins) > ($edge - $left)) {
+			return [];
+		}
+
+		$widths = self::giveBack(widths: $widths, mins: $mins, exact: $exact, short: $short);
+		$out    = [];
+		$x      = $left;
+		foreach ($row as $k => $i) {
+			$out[$i] = ['x' => $x, 'w' => $widths[$k]];
+			$x      += $widths[$k];
+		}
+
+		return $out;
+	}//end fitRow()
+
+	/**
+	 * Raise every width to its minimum, then take the `$short` columns that
+	 * costs, one at a time, from the widget furthest over its exact share
+	 * (the leftmost on a tie) that is still above its own minimum.
+	 *
+	 * @param array<int, int>   $widths The scaled widths, left to right.
+	 * @param array<int, int>   $mins   Each widget's minimum width.
+	 * @param array<int, float> $exact  Each widget's exact scaled width.
+	 * @param int               $short  The columns to take back.
+	 *
+	 * @return array<int, int>
+	 */
+	private static function giveBack(array $widths, array $mins, array $exact, int $short): array {
+		foreach ($widths as $k => $width) {
+			$widths[$k] = max($width, $mins[$k]);
+		}
+
+		for (; $short > 0; $short--) {
+			$give = -1;
+			$best = 0.0;
+			foreach ($widths as $k => $width) {
+				$over = ((float) $width - $exact[$k]);
+				if ($width > $mins[$k] && ($give < 0 || $over > $best)) {
+					$give = $k;
+					$best = $over;
+				}
+			}
+
+			$widths[$give]--;
+		}
+
+		return $widths;
+	}//end giveBack()
 
 	/**
 	 * The lowest row a widget may take: where it stood, and below every widget

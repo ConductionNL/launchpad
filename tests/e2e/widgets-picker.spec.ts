@@ -48,6 +48,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import type { Placement } from './support/widgets.ts'
 
 import { expect, test } from '@playwright/test'
+import { readSettings } from './support/adminSettings.ts'
 import {
 	clearSeededWidgets,
 	removeSeededDashboard,
@@ -90,6 +91,7 @@ let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
 let allowBefore: boolean | null = null
 let catalog: CatalogWidget[] = []
+let legacyBridge = false
 
 /**
  * Open LaunchPad and wait for the More menu.
@@ -150,11 +152,14 @@ async function pickAgain(page: Page, type: string): Promise<Locator> {
 /**
  * The Nextcloud widgets the picker offers: with the legacy widget bridge off
  * (the default) an older-type widget, one without item API versions, can never
- * show content and is left out (#3781).
+ * show content and is left out (#3781); with the bridge on it is offered too.
  *
  * @return the offered widgets.
  */
 function offered(): CatalogWidget[] {
+	if (legacyBridge) {
+		return catalog
+	}
 	return catalog.filter((w) => !(Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0))
 }
 
@@ -225,6 +230,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	admin = await adminContext()
 	allowBefore = await readAllowUserDashboards(admin)
+	legacyBridge = (await readSettings(admin)).legacyWidgetBridgeEnabled === true
 	const list = await admin.get(`${API}/widgets`)
 	expect(list.status(), await list.text()).toBe(200)
 	catalog = (await list.json()) as CatalogWidget[]

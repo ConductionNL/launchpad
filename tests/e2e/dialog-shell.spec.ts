@@ -98,3 +98,26 @@ test('the delete confirm draws the shell: header line, Cancel first, focus on Ca
 	await expect(confirm).toBeHidden()
 	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible()
 })
+
+// Board LpVersions: Close, View this version and Restore this version are the
+// dialog's footer (its rule, 40 px buttons), not buttons in the tab's body.
+test('the Versions tab ends in the dialog footer: Close, View this version, Restore this version', async ({ page }) => {
+	for (const note of ['First', 'Second']) {
+		const res = await admin.post(`/index.php/apps/launchpad/api/dashboards/${dashboard!.uuid}/versions`, { data: { note } })
+		expect(res.status(), await res.text()).toBe(201)
+	}
+	await openSettings(page)
+	await page.locator('[data-test="config-tab-versions"]').click({ timeout: 15_000 })
+	const settings = page.getByRole('dialog').filter({ has: page.locator('.dashboard-config') })
+	await settings.locator('[data-testid="version-row"]').nth(1).click()
+
+	const footer = settings.locator('.dialog__actions')
+	await expect(footer.getByRole('button')).toHaveText(['Close', 'View this version', 'Restore this version'])
+	await expect(settings.locator('[data-test="config-panel-versions"] [data-testid="version-close"]')).toHaveCount(0)
+	const look = await footer.evaluate((el) => ({
+		rule: getComputedStyle(el).borderTopWidth,
+		heights: [...el.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().height)),
+	}))
+	expect(look).toEqual({ rule: '1px', heights: [40, 40, 40] })
+	await expect(footer.locator('[data-testid="version-restore"]')).toBeEnabled()
+})

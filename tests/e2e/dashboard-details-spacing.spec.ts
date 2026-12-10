@@ -62,3 +62,27 @@ for (const width of [1440, 1024]) {
 		expect(theme.y - (headingBox.y + headingBox.height), 'room under Display').toBeGreaterThanOrEqual(4)
 	})
 }
+
+for (const width of [1440, 1024]) {
+	// The second open point of the 9 Dec recheck: a single select (Opens in)
+	// and a multiple one (Drill-down levels) side by side draw their labels
+	// and fields at one height (nextcloud-vue board dialog select label rule).
+	test(`#3492 at ${width} px: Opens in and Drill-down levels line up`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 })
+		const panel = await openDetails(page)
+
+		const opensIn = panel.locator('[data-testid="dashboard-link-target-select"]')
+		const levels = panel.locator('[data-testid="dashboard-hierarchies-select"]')
+		await expect(opensIn).toBeVisible()
+		await expect(levels).toBeVisible()
+		const opensLabel = (await opensIn.locator('label').first().boundingBox())!
+		const levelsLabel = (await levels.locator('label').first().boundingBox())!
+		expect(Math.abs(opensLabel.y - levelsLabel.y), 'labels on one line').toBeLessThanOrEqual(1)
+		const opensField = (await opensIn.locator('.vs__dropdown-toggle').boundingBox())!
+		const levelsField = (await levels.locator('.vs__dropdown-toggle').boundingBox())!
+		const opensInput = (await opensIn.locator('input.input-field__input').boundingBox())!
+		// The single select draws its edge on its search input, the multiple on its toggle.
+		expect(Math.abs(opensInput.y - levelsField.y), 'field edges on one line').toBeLessThanOrEqual(1)
+		expect(opensField.height).toBeGreaterThan(0)
+	})
+}

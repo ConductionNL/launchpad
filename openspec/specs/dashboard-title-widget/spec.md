@@ -74,7 +74,7 @@ The title placement SHALL be compulsory for everyone, owner and administrator in
 409 with the compulsory message (admin-templates REQ-TMPL-023), the duplicate action SHALL refuse the type, the
 personal layer SHALL NOT hide it, conditional visibility rules SHALL skip it, and `PlacementUpdater` SHALL ignore
 `isVisible`, `isCompulsory` and `widgetId` on it while accepting position, size and `content`. In edit mode its
-action menu SHALL offer Instellen only, with the note that moving and resizing is possible and removing and
+action menu SHALL offer Instellen and Verplaatsen only, with the note that moving and resizing is possible and removing and
 duplicating is not, and the widget SHALL carry the `Vast` pill (permissions REQ-PERM-004). The reader cog with "Hide for
 me" SHALL NOT render on the title widget, also when its placement is not flagged compulsory.
 
@@ -82,7 +82,7 @@ me" SHALL NOT render on the title widget, also when its placement is not flagged
 
 - **GIVEN** Pieter owns "Mijn werkplek" and is in edit mode
 - **WHEN** he opens the title widget's menu
-- **THEN** it shows Instellen and the note, and no Verwijderen, Dupliceren or Insluittoken maken
+- **THEN** it shows Instellen, Verplaatsen and the note, and no Verwijderen, Dupliceren or Insluittoken maken
 
 #### Scenario: Delete through the API is refused
 

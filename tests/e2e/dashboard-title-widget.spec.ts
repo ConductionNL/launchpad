@@ -196,7 +196,7 @@ test('before any script the title paints in its frame, greeting first, then the 
 })
 
 // @e2e dashboard-title-widget::the-owner-cannot-remove-the-title
-test('in edit mode the title says Fixed and its menu holds Configure only', async ({ browser }) => {
+test('in edit mode the title says Fixed and its menu holds Configure and Move', async ({ browser }) => {
 	const context = await browser.newContext({ viewport: SCREEN })
 	await installBundleOverride(context)
 	try {
@@ -207,8 +207,10 @@ test('in edit mode the title says Fixed and its menu holds Configure only', asyn
 		await expect(widget.getByTestId('widget-fixed-pill')).toBeVisible()
 		await widget.getByTestId('cn-widget-edit-cog').getByRole('button').first().click()
 		const items = page.getByRole('menuitem')
-		await expect(items).toHaveCount(1)
-		await expect(items.first()).toHaveText(/Configure|Instellen/)
+		// The title can be moved and resized, not removed or duplicated (#3878).
+		await expect(items).toHaveCount(2)
+		await expect(items.nth(0)).toHaveText(/Configure|Instellen/)
+		await expect(items.nth(1)).toHaveText(/Move|Verplaatsen/)
 		await expect(page.getByTestId('widget-menu-note')).toBeVisible()
 	} finally {
 		await context.close()

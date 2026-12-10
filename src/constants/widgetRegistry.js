@@ -548,6 +548,8 @@ registerDashboardWidget('section-heading', {
 	},
 	displayName: 'Section heading',
 	icon: 'FormatHeader1',
+	// Its Content title is the heading; no second chrome Title (#3488).
+	ownsTitle: true,
 	// One row, as the boards draw it. Under the grid's two-row minimum a
 	// heading seeded one row high grew into the tiles below it, and the grid
 	// moved it under every other widget.

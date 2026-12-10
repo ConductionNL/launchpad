@@ -67,7 +67,7 @@ describe('ContainerWidget sorting — REQ-TSO-001', () => {
 
 	it('never writes the sorted order back', () => {
 		const wrapper = mountContainer({ placements: applicaties(), sortBy: 'alphabetical' })
-		const el = { dataset: { launchpadIndex: '0' } }
+		const el = { dataset: { launchpadChild: '0' } }
 		wrapper.vm.onGridChange(null, [{ el, x: 3, y: 1, w: 1, h: 1 }])
 		expect(wrapper.emitted('update:content')).toBeUndefined()
 	})

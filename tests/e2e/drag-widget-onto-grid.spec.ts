@@ -84,9 +84,8 @@ async function openPicker(page: Page): Promise<Locator> {
 }
 
 /**
- * The Add widget window collapsed into its tray while a card is dragged. Found
- * by its role and name: launchpad's own test id on the picker lands on the
- * tray's root too.
+ * The Add widget window collapsed into its tray while a card is dragged, found
+ * by its role and name (what a screen reader announces).
  *
  * @param page The page.
  * @return The tray.

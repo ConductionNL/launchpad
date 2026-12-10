@@ -333,7 +333,7 @@ The frontend MUST use a layered rendering architecture: `DashboardGrid` -> `Widg
 
 ### Requirement: Widget Picker (REQ-WDG-010)
 
-The widget picker MUST be implemented as a single modal for the creation flow; editing a placed widget opens the shared widget settings window (`CnWidgetSettingsModal`) with the same type form. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
+The widget picker MUST be implemented as a single modal for the creation flow; editing a placed widget opens the shared widget settings window (`CnWidgetSettingsModal`) with the same type form. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Cancel in a form opened from Add widget MUST return to Add widget where it was left (REQ-WDG-013). Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
 
 #### Scenario: Open in create mode
 
@@ -466,6 +466,23 @@ The modal MUST close on three triggers:
 3. Press the `Escape` key while the modal is focused (emit `close`)
 
 Closing the modal MUST NOT submit. Reopening after a close MUST reset all form state to defaults (or re-load `editingWidget` if still set).
+
+A Set up widget form opened from Add widget (REQ-WDG-010) is the exception for its Cancel button: Cancel MUST close the form and bring Add widget back where it was left, with the same kind, search text and chosen card, and focus on that card (or on the search field when no card was chosen). Its close button (×) and `Escape` MUST close both windows. After a drop onto the grid, Cancel MUST still remove the dropped widget (REQ-WDG-051). Launchpad#3500.
+
+#### Scenario: Cancel in a set-up form returns to Add widget where it was left
+
+- GIVEN Add widget is open with a kind chosen, a search typed and a card chosen
+- AND the user went on to that card's Set up widget form
+- WHEN the user clicks Cancel in the form
+- THEN the form MUST close without adding a widget
+- AND Add widget MUST open again with the same kind, search text and chosen card
+- AND focus MUST be on the chosen card
+
+#### Scenario: The close button or Escape in a set-up form closes both windows
+
+- GIVEN a Set up widget form opened from Add widget
+- WHEN the user clicks its close button or presses `Escape`
+- THEN the form and Add widget MUST both be closed, nothing added
 
 #### Scenario: Backdrop click closes without submit
 

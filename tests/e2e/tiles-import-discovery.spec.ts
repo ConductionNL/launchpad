@@ -357,8 +357,8 @@ async function openAddFlow(page: Page): Promise<Locator> {
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	const picker = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(picker).toBeVisible({ timeout: 10_000 })
+	// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
 	await picker.getByTestId('widget-picker-type-tile').click()
-	await picker.getByTestId('cn-widget-picker-add').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })

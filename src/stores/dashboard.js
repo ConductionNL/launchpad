@@ -1053,7 +1053,12 @@ export const useDashboardStore = defineStore('dashboard', {
 			try {
 				const response = await api.getDashboardById(dashboardId)
 				if (String(this.activeDashboard?.id) === String(dashboardId) && response.data?.dashboard) {
-					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard }
+					// An open draft owns the column count until the edit bar saves
+					// it: keep the draft's choice over the stored one (#3478).
+					const draftColumns = String(this.draft?.dashboardId) === String(dashboardId)
+						? { gridColumns: this.activeDashboard.gridColumns }
+						: {}
+					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard, ...draftColumns }
 				}
 			} catch (error) {
 				logger.error('Failed to refresh the saved dashboard:', error)

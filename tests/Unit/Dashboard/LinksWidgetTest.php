@@ -174,6 +174,6 @@ class LinksWidgetTest extends TestCase {
 
 		$this->widget->load();
 
-		$this->assertSame('', $this->widget->getIconClass());
+		$this->assertSame(expected: '', actual: $this->widget->getIconClass());
 	}//end testLoadingTheDashboardPageQueriesNothing()
 }//end class

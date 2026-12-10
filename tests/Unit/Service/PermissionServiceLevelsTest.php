@@ -324,7 +324,7 @@ class PermissionServiceLevelsTest extends TestCase {
 	public function testNoDashboardIdResolvesToNoAccess(): void {
 		[$service] = $this->serviceFor(level: Dashboard::PERMISSION_FULL);
 
-		$this->assertNull($service->resolveAccessLevel(userId: self::OWNER));
-		$this->assertSame(Dashboard::PERMISSION_FULL, $service->resolveAccessLevel(userId: self::OWNER, dashboardId: 5));
+		$this->assertNull(actual: $service->resolveAccessLevel(userId: self::OWNER));
+		$this->assertSame(expected: Dashboard::PERMISSION_FULL, actual: $service->resolveAccessLevel(userId: self::OWNER, dashboardId: 5));
 	}//end testNoDashboardIdResolvesToNoAccess()
 }//end class

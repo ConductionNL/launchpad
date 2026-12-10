@@ -130,7 +130,7 @@
 				</NcButton>
 			</div>
 
-			<div class="launchpad-versions__actions">
+			<div v-if="!actionsInFooter" class="launchpad-versions__actions">
 				<NcButton
 					variant="secondary"
 					data-testid="version-close"
@@ -213,9 +213,18 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+
+		/**
+		 * The host dialog draws Close, View this version and Restore this
+		 * version in its own footer (board LpVersions), from the `footer` event.
+		 */
+		actionsInFooter: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
-	emits: ['restored', 'close', 'view'],
+	emits: ['restored', 'close', 'view', 'footer'],
 
 	/** @spec openspec/specs/dashboard-versioning/spec.md */
 	data() {
@@ -266,6 +275,18 @@ export default {
 		},
 
 		/**
+		 * @return {{count: number, canViewSelected: boolean, canRestore: boolean}} What a host footer shows.
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		footerState() {
+			return {
+				count: this.sortedVersions.length,
+				canViewSelected: this.canView && this.selected !== null,
+				canRestore: this.selected !== null && this.selected.versionNumber !== this.currentNumber,
+			}
+		},
+
+		/**
 		 * @return {Array<object>} Versions, newest first.
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
@@ -277,6 +298,19 @@ export default {
 	},
 
 	watch: {
+		footerState: {
+			immediate: true,
+			/**
+			 * Tell a host footer what to show (`actionsInFooter`).
+			 *
+			 * @param {object} state The footer state.
+			 * @return {void}
+			 */
+			handler(state) {
+				this.$emit('footer', state)
+			},
+		},
+
 		dashboardUuid: {
 			immediate: true,
 			/**
@@ -401,6 +435,30 @@ export default {
 			}
 			const at = version.publishAt ?? this.dashboard?.scheduledVersion?.publishAt ?? this.dashboard?.publishAt
 			return versionMoment(at)
+		},
+
+		/**
+		 * Show the version picked in the list (a host footer's View this version).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		viewSelected() {
+			if (this.selected) {
+				this.$emit('view', this.selected.versionNumber)
+			}
+		},
+
+		/**
+		 * Ask to restore the version picked in the list (a host footer's Restore this version).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		restoreSelected() {
+			if (this.selected) {
+				this.askRestore(this.selected)
+			}
 		},
 
 		askRestore(version) {

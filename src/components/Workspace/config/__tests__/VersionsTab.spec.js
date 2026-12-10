@@ -332,6 +332,28 @@ describe('VersionsTab', () => {
 		expect(mountModal().find('[data-testid="version-view"]').exists()).toBe(false)
 	})
 
+	// Board LpVersions: Close, View this version and Restore this version are the dialog's footer.
+	it('with actionsInFooter leaves the buttons to the host footer and tells it what to show', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(2), v(1)], modeSupported: true } })
+		const wrapper = mount(VersionsTab, { props: { dashboardUuid: 'dash-uuid', canView: true, actionsInFooter: true } })
+		await flushPromises()
+		expect(wrapper.find('.launchpad-versions__actions').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="version-close"]').exists()).toBe(false)
+		expect(wrapper.emitted('footer').at(-1)).toEqual([{ count: 2, canViewSelected: false, canRestore: false }])
+
+		const rows = wrapper.findAll('[data-testid="version-row"]')
+		await rows[0].trigger('click')
+		expect(wrapper.emitted('footer').at(-1)).toEqual([{ count: 2, canViewSelected: true, canRestore: false }])
+		await rows[1].trigger('click')
+		expect(wrapper.emitted('footer').at(-1)).toEqual([{ count: 2, canViewSelected: true, canRestore: true }])
+
+		wrapper.vm.viewSelected()
+		expect(wrapper.emitted('view').at(-1)).toEqual([1])
+		wrapper.vm.restoreSelected()
+		await flushPromises()
+		expect(wrapper.vm.restoreTarget.versionNumber).toBe(1)
+	})
+
 	it('draws the sketch of six blocks LpVersions draws, one tinted for the change', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(2, 'Widget News moved'), v(1)], modeSupported: true } })
 		const wrapper = mountModal()

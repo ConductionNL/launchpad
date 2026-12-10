@@ -453,7 +453,9 @@ export default {
 }
 
 /* #3862: the field gives way, never the Add label; the button's top meets
-   the field's (NcTextField sits 6px down to make room for its label). */
+   the field's box, which NcTextField puts 24px down, under its own label
+   (measured on main a0ed427c: box at +24, so 6px left the button level
+   with the label). */
 .embed-token-form__add-origin {
 	align-items: flex-start;
 }
@@ -465,7 +467,7 @@ export default {
 
 .embed-token-form__add-origin > :last-child {
 	flex-shrink: 0;
-	margin-block-start: 6px;
+	margin-block-start: 24px;
 }
 
 .embed-token-form__csp {

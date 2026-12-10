@@ -847,5 +847,7 @@ export default {
 	width: 48px;
 	height: 48px;
 	object-fit: contain;
+	/* Apps' dashboard icons are dark glyphs; Nextcloud inverts them in dark theme (#3840). */
+	filter: var(--background-invert-if-dark);
 }
 </style>

@@ -39,6 +39,10 @@
 				variant="error"
 				data-testid="delete-dashboard-confirm"
 				@click="$emit('confirm')">
+				<!-- Board LpDeleteDashboard: the danger answer carries the trash icon. -->
+				<template #icon>
+					<Delete :size="20" />
+				</template>
 				{{ childCount > 0 ? n('launchpad', 'Delete with {count} dashboard', 'Delete with {count} dashboards', childCount, { count: childCount }) : t('launchpad', 'Delete') }}
 			</NcButton>
 		</template>
@@ -48,6 +52,7 @@
 <script>
 import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
+import Delete from 'vue-material-design-icons/Delete.vue'
 import { REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 
 /**
@@ -64,6 +69,7 @@ export default {
 	components: {
 		NcButton,
 		CnDialog,
+		Delete,
 	},
 
 	props: {

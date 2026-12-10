@@ -43,7 +43,6 @@ import {
 	tearDownOwnDashboard,
 } from './support/ownDashboard.ts'
 import { API } from './support/principals.ts'
-import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const STAMP = `${Date.now()}`
 const EMOJI = `Bestanden ${STAMP}`
@@ -484,7 +483,8 @@ test('a tile added through "Add widget" → "Custom widget" stores its data in c
 		await page
 			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
 			.click()
-		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-tile"]'))
+		// A card with a form opens it on a click (nextcloud-vue#3271); there is no Add widget step.
+		await page.locator('[data-testid="widget-picker-type-tile"]').click()
 		const dialog = page.getByRole('dialog', { name: /^add widget$/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		// The App or link tile form (app-link-tile-widget REQ-APPTILE-001): a

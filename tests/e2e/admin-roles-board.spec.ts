@@ -31,13 +31,14 @@ test.describe('Roles and permissions follows board LpAdminRoles', () => {
 		await tab.click()
 	})
 
-	test('the tab shows its four cards in the drawn order', async ({ page }) => {
+	test('the tab shows its five cards in the drawn order', async ({ page }) => {
 		const cards = page.locator('[data-testid="admin-roles-section"] > .launchpad-admin__section')
-		await expect(cards).toHaveCount(4)
+		await expect(cards).toHaveCount(5)
 		await expect(cards.nth(0)).toHaveAttribute('data-testid', 'admin-action-auth-section')
-		await expect(cards.nth(1)).toHaveAttribute('data-testid', 'admin-layout-defaults-section')
-		await expect(cards.nth(2)).toHaveAttribute('data-testid', 'admin-role-widgets-section')
-		await expect(cards.nth(3)).toHaveAttribute('data-testid', 'admin-announcement-managers')
+		await expect(cards.nth(1)).toHaveAttribute('data-testid', 'admin-dashboard-admins')
+		await expect(cards.nth(2)).toHaveAttribute('data-testid', 'admin-layout-defaults-section')
+		await expect(cards.nth(3)).toHaveAttribute('data-testid', 'admin-role-widgets-section')
+		await expect(cards.nth(4)).toHaveAttribute('data-testid', 'admin-announcement-managers')
 		await expect(page.locator('[data-testid="admin-layout-role"]').first()).toBeVisible()
 	})
 

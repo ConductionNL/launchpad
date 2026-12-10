@@ -73,7 +73,11 @@ describe('Views edit mode on CnPageEditor', () => {
 			gridProps: { margin: 8, float: true, cellHeightCssVar: '--launchpad-cell-height' },
 		})
 		expect(bindings.page.widgets.map((w) => w.type)).toEqual(['tile', 'text'])
-		expect(Views.computed.gridListeners.call(vm)).toEqual({ change: vm.onEditPageChange, history: vm.onEditHistory })
+		expect(Views.computed.gridListeners.call(vm)).toEqual({
+			change: vm.onEditPageChange,
+			history: vm.onEditHistory,
+			contextmenu: vm.onEditorCellContextMenu,
+		})
 	})
 
 	it('lets the editor remove only what launchpad lets go (a compulsory tile stays)', () => {
@@ -123,5 +127,45 @@ describe('Views edit mode on CnPageEditor', () => {
 		const vm = { $refs: { dashboardGrid: {} } }
 		expect(() => Views.methods.editUndo.call(vm)).not.toThrow()
 		expect(() => Views.methods.editRedo.call(vm)).not.toThrow()
+	})
+})
+
+describe('Views editor cell context menu (REQ-GRID-KBD-002)', () => {
+	function editorCell() {
+		const cell = document.createElement('div')
+		cell.className = 'cn-page-editor__cell'
+		const item = document.createElement('div')
+		item.className = 'launchpad-grid-item'
+		cell.appendChild(item)
+		document.body.appendChild(cell)
+		return { cell, item }
+	}
+
+	it('hands a contextmenu dispatched on the editor cell down to the launchpad cell, at the same point', () => {
+		const { cell, item } = editorCell()
+		const received = []
+		item.addEventListener('contextmenu', (e) => received.push(e))
+		const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 60 })
+		Object.defineProperty(event, 'target', { value: cell })
+		Views.methods.onEditorCellContextMenu.call({}, event)
+		expect(received).toHaveLength(1)
+		expect(received[0].clientX).toBe(40)
+		expect(received[0].clientY).toBe(60)
+		expect(event.defaultPrevented).toBe(true)
+		cell.remove()
+	})
+
+	it('leaves a right-click that already came from inside the launchpad cell alone', () => {
+		const { cell, item } = editorCell()
+		const inner = document.createElement('span')
+		item.appendChild(inner)
+		const received = []
+		item.addEventListener('contextmenu', (e) => received.push(e))
+		const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+		Object.defineProperty(event, 'target', { value: inner })
+		Views.methods.onEditorCellContextMenu.call({}, event)
+		expect(received).toHaveLength(0)
+		expect(event.defaultPrevented).toBe(false)
+		cell.remove()
 	})
 })

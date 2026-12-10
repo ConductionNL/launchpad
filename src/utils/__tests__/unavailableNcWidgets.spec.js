@@ -1,0 +1,51 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * #3439 (REQ-WDG-074): a Nextcloud widget whose app is missing is left out
+ * outside edit mode, and its row closes up.
+ */
+
+import { describe, expect, it } from 'vitest'
+import { withoutUnavailableNcWidgets } from '../unavailableNcWidgets.js'
+
+const place = (id, widgetId, gridX, gridWidth, extra = {}) => ({ id, widgetId, gridX, gridY: 7, gridWidth, gridHeight: 7, content: {}, ...extra })
+const heading = { id: 1, widgetId: 'title', gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 1, content: {} }
+const mail = place(2, 'nc-widget', 0, 4, { content: { widgetId: 'mail-unread' } })
+const calendar = place(3, 'calendar', 4, 4)
+const recent = place(4, 'recent-work', 8, 4)
+const startPage = [heading, mail, calendar, recent]
+
+describe('withoutUnavailableNcWidgets', () => {
+	it('leaves out a Nextcloud widget missing from the catalogue, and its row neighbours fill the width', () => {
+		const shown = withoutUnavailableNcWidgets(startPage, [{ id: 'recommendations' }])
+		expect(shown.map((p) => p.id)).toEqual([1, 3, 4])
+		expect(shown.map((p) => [p.gridX, p.gridWidth])).toEqual([[0, 12], [0, 6], [6, 6]])
+	})
+
+	it('keeps a Nextcloud widget that is in the catalogue', () => {
+		expect(withoutUnavailableNcWidgets(startPage, [{ id: 'mail-unread' }])).toBe(startPage)
+	})
+
+	it('leaves nothing out while the catalogue is unknown (empty)', () => {
+		expect(withoutUnavailableNcWidgets(startPage, [])).toBe(startPage)
+	})
+
+	it('widens only a row whose widgets sit side by side without a gap', () => {
+		const gap = [place(2, 'nc-widget', 0, 4, { content: { widgetId: 'mail-unread' } }), place(3, 'calendar', 6, 4)]
+		const shown = withoutUnavailableNcWidgets(gap, [{ id: 'recommendations' }])
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([[3, 6, 4]])
+	})
+
+	it('shares an odd width out without a gap or overflow', () => {
+		const row = [place(2, 'nc-widget', 0, 3, { content: { widgetId: 'gone' } }), place(3, 'a', 3, 3), place(4, 'b', 6, 3), place(5, 'c', 9, 3)]
+		const shown = withoutUnavailableNcWidgets(row, [{ id: 'other' }])
+		expect(shown.map((p) => [p.gridX, p.gridWidth])).toEqual([[0, 4], [4, 4], [8, 4]])
+	})
+
+	it('does not change the placements it was given', () => {
+		withoutUnavailableNcWidgets(startPage, [{ id: 'recommendations' }])
+		expect(calendar.gridX).toBe(4)
+		expect(calendar.gridWidth).toBe(4)
+	})
+})

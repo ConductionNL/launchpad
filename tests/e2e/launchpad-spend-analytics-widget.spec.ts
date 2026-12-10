@@ -183,6 +183,49 @@ async function answerGraphql(
 
 test.describe.configure({ mode: 'serial', timeout: 90_000 })
 
+/**
+ * Serve the workspace page as if financeq were enabled for the viewer. Since
+ * #3847 Spend analytics is offered, and a placed one drawn, only when one of
+ * its GraphQL apps (financeq, procest) is enabled, which the page reads from
+ * its `integrationApps` initial state. CI installs neither; each test answers
+ * financeq's endpoint itself, or, in the absent case, lets it 404.
+ *
+ * @param page The page.
+ * @return nothing.
+ */
+async function withFinanceqEnabled(page: Page): Promise<void> {
+	await page.route(
+		(url) => url.pathname.startsWith('/index.php/apps/launchpad') && !url.pathname.includes('/api/'),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			const html = (await response.text()).replace(
+				/(id="initial-state-launchpad-integrationApps" value=")([^"]*)(")/,
+				(whole, before: string, value: string, after: string) => {
+					const apps = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+					if (!apps || typeof apps !== 'object') {
+						return whole
+					}
+					apps.financeq = true
+					return before + Buffer.from(JSON.stringify(apps), 'utf8').toString('base64') + after
+				},
+			)
+			// The fetched body is decoded: drop the headers that describe the original one.
+			const headers = { ...response.headers() }
+			delete headers['content-encoding']
+			delete headers['content-length']
+			await route.fulfill({ status: response.status(), headers, body: html })
+		},
+	)
+}
+
+test.beforeEach(async ({ page }) => {
+	await withFinanceqEnabled(page)
+})
+
 let restoreWidgetRestriction: (() => Promise<void>) | null = null
 
 test.beforeAll(async () => {
@@ -392,6 +435,8 @@ test('REQ-SAW-005: with financeq not installed the widget shows its empty state 
 			(res) => /\/apps\/financeq\/graphql(\?|$)/.test(res.url()),
 			{ timeout: 30_000 },
 		)
+		// The page reads financeq as enabled (withFinanceqEnabled), so the widget
+		// is drawn; its endpoint is not routed and answers the real 404.
 		await gotoLaunchPad(page)
 		const status = (await financeAnswer).status()
 		test.skip(

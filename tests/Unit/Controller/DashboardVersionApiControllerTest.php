@@ -431,6 +431,8 @@ class DashboardVersionApiControllerTest extends TestCase {
 
 		$this->versionService->method('fetchSnapshot')
 			->willReturn($this->makeVersion(number: 7, body: $body));
+		$preview = ['keptAs' => 9, 'placements' => [['widgetId' => 'clock']]];
+		$this->versionService->method('restorePreview')->willReturn($preview);
 
 		$controller = $this->makeController('alice');
 		$response = $controller->fetchVersion(uuid: 'uuid-ops', versionNumber: 7);
@@ -440,6 +442,8 @@ class DashboardVersionApiControllerTest extends TestCase {
 		$data = $response->getData();
 		$this->assertSame(expected: 7, actual: $data['version']['versionNumber']);
 		$this->assertSame(expected: $body, actual: $data['snapshot']);
+		// Board LpRestoreVersion: what a restore keeps rides along.
+		$this->assertSame(expected: $preview, actual: $data['restore']);
 
 	}//end testFetchVersionReturnsMetadataAndTheRawSnapshotBody()
 

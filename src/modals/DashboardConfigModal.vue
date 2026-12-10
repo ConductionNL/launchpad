@@ -722,9 +722,11 @@
 					:dashboard="dashboard"
 					canView
 					actionsInFooter
+					:unsavedChanges="unsavedChanges"
 					@footer="versionsFooter = $event"
 					@view="$emit('viewVersion', $event)"
 					@restored="$emit('versionRestored', $event)"
+					@saveFirst="$emit('saveDraft')"
 					@close="$emit('close')" />
 			</div>
 
@@ -958,6 +960,12 @@ export default {
 		/** Whether the Versions tab is offered: the owner or an administrator. */
 		canViewVersions: FLAG_PROP,
 
+		/** Unsaved changes in the dashboard's open draft, for the restore question (board LpRestoreVersion). */
+		unsavedChanges: {
+			type: Number,
+			default: 0,
+		},
+
 		/** This dashboard and its widgets as export subjects: `{type, id, label}`. */
 		exportSubjects: LIST_PROP,
 
@@ -973,7 +981,7 @@ export default {
 		},
 	},
 
-	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored', 'viewVersion'],
+	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored', 'viewVersion', 'saveDraft'],
 
 	data() {
 		return {

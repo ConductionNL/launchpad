@@ -123,6 +123,7 @@
 			v-if="restorePrompt && viewedVersion"
 			:open="true"
 			:version="viewedVersion.version"
+			:dashboardUuid="viewedVersion.dashboardUuid"
 			@confirm="restoreViewedVersion"
 			@update:open="restorePrompt = false" />
 
@@ -500,11 +501,13 @@
 			:canScheduleExports="canEdit"
 			:canViewVersions="canViewVersions"
 			:exportSubjects="exportSubjects"
+			:unsavedChanges="isEditMode ? draftChangeCount : 0"
 			@close="closeConfigModal"
 			@save="saveDashboardConfig"
 			@delete="deleteCurrentDashboard"
 			@setDefault="onModalSetDefault"
 			@versionRestored="onVersionRestored"
+			@saveDraft="onSaveEdit()"
 			@viewVersion="viewVersion" />
 
 		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
@@ -730,6 +733,7 @@ import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
 import { readerText } from '../utils/readerLanguage.js'
+import { showRestored } from '../utils/restoredToast.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
@@ -3173,6 +3177,12 @@ export default {
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
 		async onVersionRestored() {
+			// Restore without saving (board LpRestoreVersion): the open draft is dropped, not asked about again.
+			if (this.isEditMode) {
+				this.discardDraft()
+				this.leaveEditMode()
+				await this.presence.stop()
+			}
 			const id = this.activeDashboard?.id
 			if (id !== undefined && id !== null) {
 				await this.switchDashboard(id)
@@ -4255,10 +4265,11 @@ export default {
 		/**
 		 * Restore the shown version as a draft, then show the current version.
 		 *
+		 * @param {{keptAs?: (number|null)}} [answer] The dialog's answer: the version the current layout stays as.
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
-		async restoreViewedVersion() {
+		async restoreViewedVersion({ keptAs = null } = {}) {
 			const viewed = this.viewedVersion
 			this.restorePrompt = false
 			if (viewed === null || this.restoringViewed) {
@@ -4275,7 +4286,27 @@ export default {
 				this.restoringViewed = false
 			}
 			this.backToCurrentVersion()
-			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: viewed.version.versionNumber }))
+			showRestored(viewed.version.versionNumber, keptAs, (previous) => this.undoRestore(viewed.dashboardUuid, previous))
+			await this.onVersionRestored()
+		},
+
+		/**
+		 * Undo in the message after a restore: restore the version holding the
+		 * layout from before it, then read the dashboard again.
+		 *
+		 * @param {string} uuid The dashboard.
+		 * @param {number} previous The version the earlier layout was kept as.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		async undoRestore(uuid, previous) {
+			try {
+				await api.restoreVersion(uuid, previous)
+			} catch (error) {
+				logger.warn('The restore could not be undone:', error)
+				showError(t('launchpad', 'The version could not be restored.'))
+				return
+			}
 			await this.onVersionRestored()
 		},
 

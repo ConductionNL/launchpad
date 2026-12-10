@@ -2142,6 +2142,18 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Workspace/config/VersionsTab.vue | actionsInFooter": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/config/VersionsTab.vue | unsavedChanges": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 0
+	},
 	"../../components/admin/AdminCardSave.vue | testid": {
 		"type": "String",
 		"required": false,
@@ -2534,6 +2546,18 @@
 		"validator": false,
 		"default": null
 	},
+	"../../dialogs/RestoreVersionDialog.vue | dashboardUuid": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/RestoreVersionDialog.vue | unsavedChanges": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 0
+	},
 	"../../dialogs/RevokeEmbedTokenDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,
@@ -2818,6 +2842,12 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../modals/DashboardConfigModal.vue | unsavedChanges": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 0
 	},
 	"../../modals/DashboardConfigModal.vue | exportSubjects": {
 		"type": "Array",

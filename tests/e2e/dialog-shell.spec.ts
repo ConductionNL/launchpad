@@ -153,3 +153,66 @@ test('Cancel after a change asks Discard changes? with Discard outlined in the d
 	await discard.click()
 	await expect(page.locator('[data-testid="cn-page-edit-bar"]')).toHaveCount(0)
 })
+
+// Board LpRestoreVersion: the question lists what the restore changes and
+// names the version the current state stays as; the message after it names
+// that version and offers Undo.
+test('Restore this version? lists what changes and names the version kept; the message offers Undo', async ({ page }) => {
+	const saved = await admin.post(`/index.php/apps/launchpad/api/dashboards/${dashboard!.uuid}/versions`, { data: { note: 'Before the probe' } })
+	expect(saved.status(), await saved.text()).toBe(201)
+	const before = Number((await saved.json()).version.versionNumber)
+	const added = await admin.post(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}/widgets`, {
+		data: { widgetId: 'label', gridX: 0, gridY: 60, gridWidth: 3, gridHeight: 1, content: { text: 'Probe' } },
+	})
+	expect(added.status(), await added.text()).toBeLessThan(300)
+	// The newest version holds the current state, so the restore keeps it as that one.
+	const after = await admin.post(`/index.php/apps/launchpad/api/dashboards/${dashboard!.uuid}/versions`, { data: { note: 'With the probe' } })
+	expect(after.status(), await after.text()).toBe(201)
+	const newest = Number((await after.json()).version.versionNumber)
+
+	await openSettings(page)
+	await page.locator('[data-test="config-tab-versions"]').click({ timeout: 15_000 })
+	const settings = page.getByRole('dialog').filter({ has: page.locator('.dashboard-config') })
+	await settings.locator('[data-testid="version-row"]').filter({ hasText: 'Before the probe' }).click()
+	await settings.locator('.dialog__actions [data-testid="version-restore"]').click()
+
+	const question = page.getByRole('dialog').filter({ hasText: 'Restore this version?' })
+	await expect(question.locator('[data-testid="restore-version-change"]')).toHaveText(['Widget Label disappears'])
+	const note = await question.locator('[data-testid="restore-version-note"]').innerText()
+	const kept = Number(/stays as version (\d+)/.exec(note)?.[1])
+	expect(kept).toBe(newest)
+	expect(kept).toBeGreaterThan(before)
+
+	await question.locator('[data-testid="restore-version-confirm"]').click()
+	const toast = page.getByRole('alert').filter({ hasText: `The previous layout is version ${kept}` })
+	await expect(toast).toBeVisible()
+	await expect(toast.getByRole('button', { name: /Undo/ })).toBeVisible()
+})
+
+// Board LpRestoreVersion, draft variant: with unsaved changes in the edit
+// bar, Save first is the main action and saves the draft.
+test('with unsaved changes the restore question offers Restore without saving and Save first', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
+	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible({ timeout: 30_000 })
+	await enterEditMode(page)
+	await page.locator('[data-testid="cn-page-edit-bar-columns-8"]').click()
+	await expect(page.locator('[data-testid="cn-page-edit-bar-draft"]')).toHaveText('Draft · 1 change')
+	await openDashboardSettings(page)
+	await page.locator('[data-test="config-tab-versions"]').click({ timeout: 15_000 })
+	const settings = page.getByRole('dialog').filter({ has: page.locator('.dashboard-config') })
+	await settings.locator('[data-testid="version-row"]').filter({ hasText: 'Before the probe' }).click()
+	await settings.locator('.dialog__actions [data-testid="version-restore"]').click()
+
+	const question = page.getByRole('dialog').filter({ hasText: 'Restore this version?' })
+	await expect(question.locator('[data-testid="restore-version-message"]')).toContainText('The changes you have not saved yet will be lost.')
+	await expect(question.locator('.dialog__actions').getByRole('button')).toHaveText(['Restore without saving', 'Save first'])
+	await expect(question.locator('[data-testid="restore-version-confirm"]')).toHaveCount(0)
+
+	await question.locator('[data-testid="restore-version-save-first"]').click()
+	await expect(question).toHaveCount(0)
+	await expect(page.locator('[data-testid="cn-page-edit-bar"]')).toHaveCount(0, { timeout: 15_000 })
+	const stored = await (await admin.get(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`)).json()
+	const data = stored.data ?? stored
+	expect(Number((data.dashboard ?? data).gridColumns)).toBe(8)
+})

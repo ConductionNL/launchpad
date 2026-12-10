@@ -17,7 +17,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
 import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
-import { MORE_MENU, openDashboardSettings } from './support/dashboardSwitcher.ts'
+import { enterEditMode, MORE_MENU, openDashboardSettings } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
 let admin: APIRequestContext
@@ -120,4 +120,36 @@ test('the Versions tab ends in the dialog footer: Close, View this version, Rest
 	}))
 	expect(look).toEqual({ rule: '1px', heights: [40, 40, 40] })
 	await expect(footer.locator('[data-testid="version-restore"]')).toBeEnabled()
+})
+
+// Board LpWijzigingenWeggooien (REQ-DG-026): Cancel after a change asks
+// Discard changes?; Discard is outlined in the danger colour, Keep editing is
+// the primary. nextcloud-vue#3451: look-board's neutral secondary used to win
+// and draw Discard grey.
+test('Cancel after a change asks Discard changes? with Discard outlined in the danger colour', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
+	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible({ timeout: 30_000 })
+	await enterEditMode(page)
+	await page.locator('[data-testid="cn-page-edit-bar-columns-8"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-cancel"]').click()
+	const dialog = page.getByTestId('cn-page-leave-dialog')
+	await expect(dialog).toContainText('Discard changes?')
+
+	const discard = page.getByTestId('cn-page-leave-discard')
+	const look = await discard.evaluate((el) => {
+		const probe = document.createElement('span')
+		probe.style.color = 'var(--cn-dialog-danger)'
+		el.parentElement!.appendChild(probe)
+		const danger = getComputedStyle(probe).color
+		probe.remove()
+		const style = getComputedStyle(el)
+		return { danger, border: style.borderTopColor, text: style.color, width: style.borderTopWidth }
+	})
+	expect(look.width).not.toBe('0px')
+	expect(look.border).toBe(look.danger)
+	expect(look.text).toBe(look.danger)
+
+	await discard.click()
+	await expect(page.locator('[data-testid="cn-page-edit-bar"]')).toHaveCount(0)
 })

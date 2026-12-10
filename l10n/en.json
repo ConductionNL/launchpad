@@ -427,6 +427,7 @@
         "Dashboard not found": "Dashboard not found",
         "Dashboard not found in group": "Dashboard not found in group",
         "Failed to fork dashboard": "Failed to fork dashboard",
+        "The dashboard could not be made. Try again.": "The dashboard could not be made. Try again.",
         "My copy of %s": "My copy of %s",
         "Background": "Background",
         "Checkmark": "Checkmark",

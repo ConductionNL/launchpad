@@ -229,7 +229,7 @@ describe('useDashboardStore — createDashboard gating (REQ-ASET-003 extended)',
 		)
 	})
 
-	it('does not show the toast for unrelated errors', async () => {
+	it('shows a generic message for any other failure, never silence (#3482)', async () => {
 		const { showError } = await import('@nextcloud/dialogs')
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
@@ -239,7 +239,33 @@ describe('useDashboardStore — createDashboard gating (REQ-ASET-003 extended)',
 		mockApi.createDashboard.mockRejectedValue(err)
 
 		await expect(store.createDashboard('Try it')).rejects.toBe(err)
-		expect(showError).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalledTimes(1)
+		expect(showError).toHaveBeenCalledWith('The dashboard could not be made. Try again.')
+	})
+
+	it('shows the generic message when the request never reached the server (#3482)', async () => {
+		const { showError } = await import('@nextcloud/dialogs')
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+
+		const err = new Error('Network Error')
+		mockApi.createDashboard.mockRejectedValue(err)
+
+		await expect(store.createDashboard('Try it')).rejects.toBe(err)
+		expect(showError).toHaveBeenCalledWith('The dashboard could not be made. Try again.')
+	})
+
+	it('shows only the personal-dashboards message on that 403 (#3482)', async () => {
+		const { showError } = await import('@nextcloud/dialogs')
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+
+		const err = new Error('Forbidden')
+		err.response = { status: 403, data: { error: 'personal_dashboards_disabled' } }
+		mockApi.createDashboard.mockRejectedValue(err)
+
+		await expect(store.createDashboard('Try it')).rejects.toBe(err)
+		expect(showError).toHaveBeenCalledTimes(1)
 	})
 })
 

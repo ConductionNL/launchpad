@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Instrumentpanelen hittades inte",
     "Dashboard not found in group" : "Instrumentpanelen hittades inte i gruppen",
     "Failed to fork dashboard" : "Det gick inte att förgrena instrumentpanelen",
+    "The dashboard could not be made. Try again." : "Instrumentpanelen kunde inte skapas. Försök igen.",
     "My copy of %s" : "Min kopia av %s",
     "Background" : "Bakgrund",
     "Checkmark" : "Bockmarkering",

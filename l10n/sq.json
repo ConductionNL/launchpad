@@ -400,6 +400,7 @@
         "Dashboard not found": "Pulti nuk u gjet",
         "Dashboard not found in group": "Pulti nuk u gjet në grup",
         "Failed to fork dashboard": "Degëzimi i pultit dështoi",
+        "The dashboard could not be made. Try again.": "Pulti nuk mund të krijohej. Provoni përsëri.",
         "My copy of %s": "Kopja ime e %s",
         "Background": "Sfondi",
         "Checkmark": "Shenjë kontrolli",

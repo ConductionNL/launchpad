@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Deais gan aimsiú",
     "Dashboard not found in group" : "Deais gan aimsiú sa ghrúpa",
     "Failed to fork dashboard" : "Theip ar an deais a ghabhlú",
+    "The dashboard could not be made. Try again." : "Níorbh fhéidir an deais a chruthú. Bain triail eile as.",
     "My copy of %s" : "Mo chóip de %s",
     "Background" : "Cúlra",
     "Checkmark" : "Marc seiceála",

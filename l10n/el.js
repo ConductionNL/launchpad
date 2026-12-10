@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Ο πίνακας δεν βρέθηκε",
     "Dashboard not found in group" : "Ο πίνακας δεν βρέθηκε στην ομάδα",
     "Failed to fork dashboard" : "Αποτυχία διακλάδωσης πίνακα",
+    "The dashboard could not be made. Try again." : "Δεν ήταν δυνατή η δημιουργία του πίνακα. Δοκιμάστε ξανά.",
     "My copy of %s" : "Το αντίγραφό μου του %s",
     "Background" : "Φόντο",
     "Checkmark" : "Σημάδι επιλογής",

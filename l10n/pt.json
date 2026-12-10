@@ -400,6 +400,7 @@
         "Dashboard not found": "Painel não encontrado",
         "Dashboard not found in group": "Painel não encontrado no grupo",
         "Failed to fork dashboard": "Falha ao bifurcar o painel",
+        "The dashboard could not be made. Try again.": "Não foi possível criar o painel. Tente novamente.",
         "My copy of %s": "A minha cópia de %s",
         "Background": "Fundo",
         "Checkmark": "Marca de verificação",

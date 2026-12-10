@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Панель управления не найдена",
     "Dashboard not found in group" : "Панель управления не найдена в группе",
     "Failed to fork dashboard" : "Не удалось ответвить панель управления",
+    "The dashboard could not be made. Try again." : "Не удалось создать панель управления. Попробуйте ещё раз.",
     "My copy of %s" : "Моя копия %s",
     "Background" : "Фон",
     "Checkmark" : "Галочка",

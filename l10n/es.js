@@ -549,6 +549,7 @@ OC.L10N.register(
     "Dashboard not found" : "Panel no encontrado",
     "Dashboard not found in group" : "Panel no encontrado en el grupo",
     "Failed to fork dashboard" : "No se pudo bifurcar el panel",
+    "The dashboard could not be made. Try again." : "No se pudo crear el panel. Inténtalo de nuevo.",
     "My copy of %s" : "Mi copia de %s",
     "Background" : "Fondo",
     "Checkmark" : "Marca de verificación",

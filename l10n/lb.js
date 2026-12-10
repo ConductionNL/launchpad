@@ -441,6 +441,7 @@ OC.L10N.register(
     "Dashboard not found" : "Den Dashboard gouf net fonnt",
     "Dashboard not found in group" : "Den Dashboard gouf an der Grupp net fonnt",
     "Failed to fork dashboard" : "Den Dashboard konnt net ofgezweigt ginn",
+    "The dashboard could not be made. Try again." : "Den Dashboard konnt net erstallt ginn. Probéiert nach eng Kéier.",
     "My copy of %s" : "Meng Kopie vu %s",
     "Background" : "Hannergrond",
     "Checkmark" : "Hakzeechen",

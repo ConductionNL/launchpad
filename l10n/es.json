@@ -509,6 +509,7 @@
         "Dashboard not found": "No se ha encontrado el panel",
         "Dashboard not found in group": "No se ha encontrado el panel en el grupo",
         "Failed to fork dashboard": "No se ha podido bifurcar el panel",
+        "The dashboard could not be made. Try again.": "No se pudo crear el panel. Inténtalo de nuevo.",
         "My copy of %s": "Mi copia de %s",
         "Background": "Fondo",
         "Checkmark": "Marca de verificación",

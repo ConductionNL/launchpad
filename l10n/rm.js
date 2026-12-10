@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Tabla da cumond betg chattada",
     "Dashboard not found in group" : "Tabla da cumond betg chattada en la gruppa",
     "Failed to fork dashboard" : "Betg reussì da far ina furtgà da la tabla da cumond",
+    "The dashboard could not be made. Try again." : "La tabla da cumond n'ha betg pudì vegnir creada. Empruvai anc ina giada.",
     "My copy of %s" : "Mia copia da %s",
     "Background" : "Fund",
     "Checkmark" : "Crutsch",

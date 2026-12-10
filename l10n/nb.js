@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Kontrollpanel ikke funnet",
     "Dashboard not found in group" : "Kontrollpanel ikke funnet i gruppen",
     "Failed to fork dashboard" : "Kunne ikke forgrene kontrollpanelet",
+    "The dashboard could not be made. Try again." : "Kontrollpanelet kunne ikke opprettes. Prøv igjen.",
     "My copy of %s" : "Min kopi av %s",
     "Background" : "Bakgrunn",
     "Checkmark" : "Avkrysningsmerke",

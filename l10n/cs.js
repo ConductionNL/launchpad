@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Nástěnka nebyla nalezena",
     "Dashboard not found in group" : "Nástěnka nebyla ve skupině nalezena",
     "Failed to fork dashboard" : "Rozvětvení nástěnky se nezdařilo",
+    "The dashboard could not be made. Try again." : "Nástěnku se nepodařilo vytvořit. Zkuste to znovu.",
     "My copy of %s" : "Moje kopie %s",
     "Background" : "Pozadí",
     "Checkmark" : "Zatržítko",

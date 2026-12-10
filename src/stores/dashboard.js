@@ -284,7 +284,8 @@ function newDashboardData(payload) {
  * gets a localised toast, as the UI may have offered a stale affordance or
  * the call may bypass the UI altogether. REQ-QUOTA-006 (race case): the
  * structured 409 `quota_exceeded` gets a clear message, and the quota
- * envelope is refreshed so the button disables.
+ * envelope is refreshed so the button disables. Any other failure gets a
+ * generic message, so the click never ends in silence (#3482).
  *
  * @param {object} store The dashboard store.
  * @param {object} error The axios error.
@@ -300,8 +301,12 @@ function reportCreateFailure(store, error) {
 				'Personal dashboards are not enabled by your administrator',
 			),
 		)
+		return
 	}
-	reportDashboardQuota(store, error)
+	if (reportDashboardQuota(store, error)) {
+		return
+	}
+	showError(t('launchpad', 'The dashboard could not be made. Try again.'))
 }
 
 /**

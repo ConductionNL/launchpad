@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Dashboard blev ikke fundet",
     "Dashboard not found in group" : "Dashboardet blev ikke fundet i gruppen",
     "Failed to fork dashboard" : "Kunne ikke forgrene dashboardet",
+    "The dashboard could not be made. Try again." : "Dashboardet kunne ikke oprettes. Prøv igen.",
     "My copy of %s" : "Min kopi af %s",
     "Background" : "Baggrund",
     "Checkmark" : "Flueben",

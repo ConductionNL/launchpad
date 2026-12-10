@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Інформаційну панель не знайдено",
     "Dashboard not found in group" : "Інформаційну панель не знайдено в групі",
     "Failed to fork dashboard" : "Не вдалося відгалузити інформаційну панель",
+    "The dashboard could not be made. Try again." : "Не вдалося створити інформаційну панель. Спробуйте ще раз.",
     "My copy of %s" : "Моя копія %s",
     "Background" : "Тло",
     "Checkmark" : "Позначка",

@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Pano bulunamadı",
     "Dashboard not found in group" : "Grupta pano bulunamadı",
     "Failed to fork dashboard" : "Pano çatallanamadı",
+    "The dashboard could not be made. Try again." : "Pano oluşturulamadı. Yeniden deneyin.",
     "My copy of %s" : "%s öğesinin kopyam",
     "Background" : "Arka plan",
     "Checkmark" : "Onay işareti",

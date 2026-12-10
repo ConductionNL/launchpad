@@ -547,6 +547,7 @@ OC.L10N.register(
     "Dashboard not found" : "Dashboard nicht gefunden",
     "Dashboard not found in group" : "Dashboard in der Gruppe nicht gefunden",
     "Failed to fork dashboard" : "Dashboard konnte nicht abgezweigt werden",
+    "The dashboard could not be made. Try again." : "Das Dashboard konnte nicht erstellt werden. Versuche es erneut.",
     "My copy of %s" : "Meine Kopie von %s",
     "Background" : "Hintergrund",
     "Checkmark" : "Häkchen",

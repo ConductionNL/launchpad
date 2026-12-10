@@ -475,7 +475,8 @@ export async function openEditForm(
 	const item = page.locator(`[data-placement-id="${placementId}"]`)
 	await item.getByRole('button', { name: 'Widget menu' }).click()
 	await page.getByRole('menuitem', { name: 'Edit widget' }).click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	// An existing widget is edited in its settings window ("Widget settings: Links").
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-links-form')
 	await expect(form).toBeVisible()
@@ -496,22 +497,70 @@ export function oneSection(
 	return { sections: [{ title: 'Section', links }], ...options }
 }
 
+/** The option labels of the form's two selects, by stored value. */
+const SELECT_OPTIONS: Record<string, Record<string, string>> = {
+	Layout: {
+		card: 'Card',
+		'card-row': 'Card with address',
+		'text-card': 'Text card with arrow',
+		tile: 'Tile',
+		inline: 'Inline',
+		'icon-only': 'Icon only',
+	},
+	'Icon size': {
+		small: 'Small (24 px)',
+		medium: 'Medium (40 px)',
+		large: 'Large (64 px)',
+	},
+}
+
 /**
- * One control of the form's layout-options panel, by the text of its label.
+ * One control of the form's layout-options panel, by its label.
  *
- * Found through the wrapping `<label>` rather than `getByLabel`: a label that
- * wraps a select or number input folds the control's current value into the
- * accessible name ("Columns 3"), so an exact name match would miss it.
+ * nextcloud-vue's CnLinksWidgetForm draws these as Nextcloud fields: Columns is
+ * an NcTextField (a number input, role spinbutton), Layout and Icon size are
+ * NcSelects (pick with {@link chooseFormOption}), and the three switches are
+ * NcCheckboxRadioSwitch checkboxes.
  *
  * @param form the `.cn-links-form` locator.
  * @param name the label text, e.g. "Columns" or "Open in new tab".
- * @return the input or select.
+ * @return the input, select or checkbox.
  */
 export function formOption(form: Locator, name: string): Locator {
-	return form
-		.locator('label.cn-links-form__option')
-		.filter({
-			has: form.page().locator('span').getByText(name, { exact: true }),
-		})
-		.locator('input, select')
+	if (name === 'Columns') {
+		return form.getByRole('spinbutton', { name, exact: true })
+	}
+	if (SELECT_OPTIONS[name] !== undefined) {
+		return form.getByLabel(name, { exact: true })
+	}
+	return form.getByRole('checkbox', { name, exact: true })
+}
+
+/**
+ * Pick a stored value in one of the form's NcSelects (Layout, Icon size).
+ *
+ * @param form the `.cn-links-form` locator.
+ * @param name the select's label.
+ * @param value the stored value, e.g. 'icon-only' or 'large'.
+ * @return nothing.
+ */
+export async function chooseFormOption(form: Locator, name: string, value: string): Promise<void> {
+	await formOption(form, name).click()
+	await form.page().getByRole('option', { name: SELECT_OPTIONS[name][value] ?? value, exact: true }).click()
+}
+
+/**
+ * The option labels an NcSelect of the form offers, in its order.
+ *
+ * @param form the `.cn-links-form` locator.
+ * @param name the select's label.
+ * @return the labels.
+ */
+export async function formOptionTexts(form: Locator, name: string): Promise<string[]> {
+	await formOption(form, name).click()
+	const options = form.page().getByRole('option')
+	await expect(options.first()).toBeVisible()
+	const texts = (await options.allTextContents()).map((text) => text.trim())
+	await form.page().keyboard.press('Escape')
+	return texts
 }

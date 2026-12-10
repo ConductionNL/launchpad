@@ -45,14 +45,11 @@ describe('ContainerWidget inner grid', () => {
 
 		expect(gridstack.GridStack.init).toHaveBeenCalledTimes(1)
 		const [opts, el] = gridstack.GridStack.init.mock.calls[0]
-		const { acceptWidgets, ...rest } = opts
-		const expected = { ...getNestedGridOptions() }
-		delete expected.acceptWidgets
-		expect(rest).toEqual(expected)
+		expect(opts).toEqual(getNestedGridOptions())
 		expect(el).toBe(wrapper.find('.launchpad-container-grid').element)
-		// #3480: the grid never takes the container that holds it.
-		expect(acceptWidgets(wrapper.element)).toBe(false)
-		expect(acceptWidgets(document.createElement('div'))).toBe(true)
+		// #3480: the inner grid takes no dragged widget, the container's own
+		// or a dashboard widget dropped over it.
+		expect(opts.acceptWidgets).toBe(false)
 		expect(toRaw(wrapper.vm.gridInstance)).toBe(grid)
 		expect(grid.on).toHaveBeenCalledWith('change', wrapper.vm.onGridChange)
 	})

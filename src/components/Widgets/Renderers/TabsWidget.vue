@@ -178,7 +178,7 @@ export default {
 		 * picker for this tab, named by its id.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/tabs-widget/spec.md#requirement-add-a-widget-into-a-tab-req-tabs-006
+		 * @spec openspec/specs/tabs-widget/spec.md#requirement-add-a-widget-into-a-tab-req-tabs-006
 		 */
 		addToTab() {
 			if (this.activeTab) {

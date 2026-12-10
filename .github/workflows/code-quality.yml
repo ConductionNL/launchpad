@@ -263,6 +263,13 @@ jobs:
       # workflow falls back to the root `playwright.config.ts` — which is the
       # file gate-19 reads. Same file, same testIgnore, no drift.
       playwright-test-path: tests/e2e
+      # Eight legs, each with its own Nextcloud. The suite is about 2,660 tests
+      # at one worker and roughly 4 s a test; one leg got through 538 of them
+      # before the 45-minute job cap cancelled it (run 48535603453), so the
+      # whole suite needs about three hours of runner time. Eight legs give each
+      # about 330 tests, some 23 minutes. Nothing is left out: every leg proves
+      # the shards together cover the unsharded suite before it runs.
+      e2e-shards: 8
       # The grant spec needs a second, non-admin account to be the share
       # recipient; a grant to yourself proves nothing.
       #

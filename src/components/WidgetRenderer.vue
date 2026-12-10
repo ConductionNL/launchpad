@@ -22,7 +22,8 @@
 			@header="(header) => $emit('header', header)"
 			@edit="$emit('editRequest')"
 			@editRequest="$emit('editRequest')"
-			@addChild="(target) => $emit('addChild', target || {})" />
+			@addChild="(target) => $emit('addChild', target || {})"
+			@update:content="(content) => $emit('childLayout', content)" />
 
 		<CalculatedValues v-if="registryEntry" :placement="placement" />
 
@@ -228,7 +229,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild'],
+	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout'],
 
 	data() {
 		return {

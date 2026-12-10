@@ -199,7 +199,7 @@ let tileActionsUid = 0
  * The workspace calls `placeAt(card, spot, true)` after its drop outline's
  * drop and `endDrag()` after its cancel.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export default {
 	name: 'AddWidgetPicker',

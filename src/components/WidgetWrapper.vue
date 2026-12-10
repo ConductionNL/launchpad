@@ -112,7 +112,8 @@
 						@status="onRendererStatus"
 						@header="onRendererHeader"
 						@editRequest="$emit('edit', placement)"
-						@addChild="(target) => $emit('addChild', placement, target)" />
+						@addChild="(target) => $emit('addChild', placement, target)"
+						@childLayout="(content) => $emit('childLayout', placement, content)" />
 				</WidgetErrorBoundary>
 			</LazyMount>
 		</CnWidgetWrapper>
@@ -358,7 +359,7 @@ export default {
 		embedAsksFirst: FLAG_PROP,
 	},
 
-	emits: ['remove', 'style', 'edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild'],
+	emits: ['remove', 'style', 'edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild', 'childLayout'],
 
 	data() {
 		return {

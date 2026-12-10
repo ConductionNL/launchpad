@@ -237,7 +237,7 @@ export function isLegacyWidget(widget) {
  *
  * @param {object} action The card's `{event, arg}`.
  * @return {string} `widget`, `app`, `catalogue` or `custom`.
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export function sourceOf(action) {
 	return {
@@ -281,7 +281,7 @@ export function cardSize(card, columns) {
  * @param {number} columns The grid's column count, for `size`.
  * @param {function(string, string): string} t The translate function.
  * @return {object} The card.
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 function card(fields, columns, t) {
 	const base = { disabled: false, legacy: false, badge: '', ...fields }

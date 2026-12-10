@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { addChildIn, allChildren, childLabel, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../containerChildren.js'
+import { addChildIn, allChildren, childLabel, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn, withChildGeometry } from '../containerChildren.js'
 
 const content = {
 	title: 'Werk',
@@ -121,3 +121,32 @@ describe('addChildIn', () => {
 	})
 })
 
+
+describe('withChildGeometry', () => {
+	const a = { id: 'a', type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { text: { nl: 'Een', en: 'One' } } }
+	const b = { id: 'b', type: 'label', gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2, content: { text: 'Twee' } }
+
+	it('takes over only the grid fields of a moved child in a well', () => {
+		const stored = { title: { nl: 'Bak', en: 'Box' }, placements: [a, b] }
+		const reported = { title: 'Box', placements: [{ ...a, content: { text: 'One' }, gridX: 2, gridY: 2 }, b] }
+		expect(withChildGeometry(stored, reported)).toEqual({
+			title: { nl: 'Bak', en: 'Box' },
+			placements: [{ ...a, gridX: 2, gridY: 2 }, b],
+		})
+	})
+
+	it('takes over a resize in the tab it happened in, the other tabs stay', () => {
+		const stored = { tabs: [{ id: 't1', placements: [a] }, { id: 't2', placements: [b] }] }
+		const reported = { tabs: [{ id: 't1', placements: [a] }, { id: 't2', placements: [{ ...b, gridHeight: 4 }] }] }
+		const next = withChildGeometry(stored, reported)
+		expect(next.tabs[0]).toBe(stored.tabs[0])
+		expect(next.tabs[1].placements).toEqual([{ ...b, gridHeight: 4 }])
+	})
+
+	it('answers null when nothing moved or the shapes do not match', () => {
+		expect(withChildGeometry({ placements: [a] }, { placements: [{ ...a }] })).toBeNull()
+		expect(withChildGeometry({ placements: [a] }, {})).toBeNull()
+		expect(withChildGeometry(null, { placements: [a] })).toBeNull()
+		expect(withChildGeometry({ tabs: [{ placements: [a] }] }, { tabs: [] })).toBeNull()
+	})
+})

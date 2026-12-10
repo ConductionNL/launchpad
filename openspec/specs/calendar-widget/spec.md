@@ -390,6 +390,7 @@ The frontend MUST support four distinct calendar display modes, selectable via `
 - GIVEN a calendar placement whose card title is off (`showTitle` 0)
 - WHEN the widget is rendered
 - THEN the widget MUST draw its own "Calendar" title, so the card is still named
+- AND a `showTitle` stored in the calendar's own content MUST NOT hide it: the card decides
 
 #### Scenario: Empty month view shows all-day event space
 

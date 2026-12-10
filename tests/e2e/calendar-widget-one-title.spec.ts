@@ -55,9 +55,10 @@ test.afterAll(async () => {
  * @param page the admin's page.
  * @param label a readable part of the names.
  * @param cardTitle whether the card shows its title.
+ * @param content more calendar content, such as a stored `showTitle`.
  * @return the calendar card.
  */
-async function calendarCard(page: Page, label: string, cardTitle: boolean) {
+async function calendarCard(page: Page, label: string, cardTitle: boolean, content: Record<string, unknown> = {}) {
 	const calendar = await createCalendar(admin, ADMIN_USER, `E2E ${label} ${STAMP}`)
 	calendars.push(calendar)
 	const dashboard = await seedActiveDashboard(admin, `E2E Calendar ${label} ${STAMP}`)
@@ -65,6 +66,7 @@ async function calendarCard(page: Page, label: string, cardTitle: boolean) {
 	const placementId = await placeCalendar(admin, dashboard.id, {
 		viewMode: 'agenda',
 		internalCalendars: [await calendarKey(admin, calendar.name)],
+		...content,
 	})
 	if (!cardTitle) {
 		const res = await admin.put(`${API}/widgets/${placementId}`, { data: { showTitle: 0 } })
@@ -82,7 +84,7 @@ test('the card title is the calendar\'s only title (#3441)', async ({ page }) =>
 	await expect(card.getByRole('button', { name: 'Agenda' })).toBeVisible()
 })
 
-test('without a card title the calendar keeps its own', async ({ page }) => {
-	const card = await calendarCard(page, 'own title', false)
+test('without a card title the calendar keeps its own, even one stored hidden as the start page seeded it', async ({ page }) => {
+	const card = await calendarCard(page, 'own title', false, { showTitle: false })
 	await expect(card.locator('.cn-calendar-widget__title')).toHaveText('Calendar')
 })

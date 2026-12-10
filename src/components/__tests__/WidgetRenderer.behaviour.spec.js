@@ -89,7 +89,7 @@ describe('WidgetRenderer dispatch computeds', () => {
 		expect(computed.periodContent.call({ placement: { widgetId: 'calendar', showTitle: 1 }, readerContent: content, dashboardPeriod: null }))
 			.toEqual({ viewMode: 'agenda', showTitle: false })
 		expect(computed.periodContent.call({ placement: { widgetId: 'calendar', showTitle: 0 }, readerContent: content, dashboardPeriod: null }))
-			.toBe(content)
+			.toEqual({ viewMode: 'agenda', showTitle: true })
 	})
 
 	it('finds a registry renderer only for a known, non-empty string widget id', () => {

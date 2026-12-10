@@ -692,7 +692,7 @@ export default {
 					(n) =>
 						n.el
 						&& n.el.dataset
-						&& n.el.dataset.launchpadIndex === String(index),
+						&& n.el.dataset.launchpadChild === String(index),
 				)
 				if (!node) {
 					return child

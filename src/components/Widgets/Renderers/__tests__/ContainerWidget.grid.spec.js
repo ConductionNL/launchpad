@@ -62,12 +62,33 @@ describe('ContainerWidget inner grid', () => {
 		await flushPromises()
 
 		const handler = grid.on.mock.calls[0][1]
-		handler({}, [{ el: { dataset: { launchpadIndex: '0' } }, x: 1, y: 2, w: 3, h: 4 }])
+		handler({}, [{ el: { dataset: { launchpadChild: '0' } }, x: 1, y: 2, w: 3, h: 4 }])
 
 		expect(wrapper.emitted('update:content')).toEqual([[{
 			title: 'Box',
 			placements: [{ ...placements[0], gridX: 1, gridY: 2, gridWidth: 3, gridHeight: 4 }],
 		}]])
+	})
+
+	// #3499 AC3: the handler used to look for a data attribute the children do
+	// not carry, so a moved or resized child was never stored.
+	it('finds the moved child through the element the inner grid renders', async () => {
+		const grid = fakeGrid()
+		gridstack.GridStack.init.mockReturnValue(grid)
+		const placements = [
+			{ id: 7, type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 },
+			{ id: 8, type: 'label', gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2 },
+		]
+		const wrapper = mountContainer({ placements })
+		await flushPromises()
+
+		const el = wrapper.findAll('.launchpad-container-grid > .grid-stack-item')[1].element
+		grid.on.mock.calls[0][1]({}, [{ el, x: 0, y: 3, w: 4, h: 1 }])
+
+		expect(wrapper.emitted('update:content')[0][0].placements).toEqual([
+			placements[0],
+			{ ...placements[1], gridX: 0, gridY: 3, gridWidth: 4, gridHeight: 1 },
+		])
 	})
 
 	it('skips the change wiring when the grid instance has no on()', async () => {

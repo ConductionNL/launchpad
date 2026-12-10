@@ -237,3 +237,23 @@ test('someone who may not edit the widget\'s rules cannot view it as another per
 	})
 	expect(own.status(), await own.text()).toBe(200)
 })
+
+// #3860 (recheck of 9 Dec): a new Group rule's Groups field lines up with
+// Rule type beside it, label and field (nextcloud-vue board dialog select
+// label rule: a multiple select stands where a single one does).
+test('a new Group rule draws Groups on the line of Rule type', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await openFromTheMenu(page)
+	await page.locator('[data-test="add-rule"]').click()
+	const row = page.locator('[data-test="visibility-rule-row"]').last()
+	const type = row.locator('[data-test="rule-type-select"]')
+	const groups = row.locator('[data-test="rule-groups"]')
+	await expect(groups).toBeVisible({ timeout: 15_000 })
+
+	const typeLabel = (await type.locator('label').first().boundingBox())!
+	const groupsLabel = (await groups.locator('label').first().boundingBox())!
+	expect(Math.abs(typeLabel.y - groupsLabel.y), 'labels on one line').toBeLessThanOrEqual(1)
+	const typeInput = (await type.locator('input.input-field__input').boundingBox())!
+	const groupsField = (await groups.locator('.vs__dropdown-toggle').boundingBox())!
+	expect(Math.abs(typeInput.y - groupsField.y), 'field edges on one line').toBeLessThanOrEqual(1)
+})

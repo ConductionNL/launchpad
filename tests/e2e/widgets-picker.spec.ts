@@ -366,6 +366,39 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		).toHaveValue('')
 	})
 
+	// @e2e widgets::cancel-in-a-set-up-form-returns-to-add-widget-where-it-was-left
+	test('Cancel in Set up widget brings Add widget back with its kind, search and chosen card (#3500)', async ({
+		page,
+	}) => {
+		await openLaunchPad(page)
+		await moreMenu(page, 'add-widget')
+		const picker = page.locator('.cn-widget-picker')
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await picker.locator('[data-testid="cn-widget-picker-kind-content"]').click()
+		const search = picker.getByRole('textbox', { name: 'Search widgets' })
+		await search.fill('Text')
+		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
+		const setUp = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(setUp).toBeVisible({ timeout: 10_000 })
+
+		await setUp.getByRole('button', { name: 'Cancel', exact: true }).click()
+		await expect(setUp).toHaveCount(0, { timeout: 5_000 })
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await expect(search).toHaveValue('Text')
+		await expect(picker.locator('[data-testid="cn-widget-picker-kind-content"]')).toHaveAttribute('aria-pressed', 'true')
+		const card = page.locator('[data-testid="widget-picker-type-text"]')
+		await expect(card).toHaveAttribute('aria-pressed', 'true')
+		await expect(card).toBeFocused({ timeout: 5_000 })
+
+		// Opened afresh from the menu, it starts from All with an empty search.
+		await page.keyboard.press('Escape')
+		await expect(picker).toHaveCount(0, { timeout: 5_000 })
+		await moreMenu(page, 'add-widget')
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await expect(search).toHaveValue('')
+		await expect(picker.locator('[data-testid="cn-widget-picker-kind-all"]')).toHaveAttribute('aria-pressed', 'true')
+	})
+
 	// @e2e widgets::submit-emits-only-relevant-fields
 	test('Save sends the text type with its own fields and none of the image fields', async ({
 		page,

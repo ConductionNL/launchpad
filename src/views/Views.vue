@@ -448,6 +448,7 @@
 			:foundServices="addTarget ? [] : foundServices"
 			:officeTiles="addTarget ? [] : officeTiles"
 			:placements="widgetPlacements"
+			:resume="pickerResume"
 			@close="onWidgetPickerClose"
 			@spot="pendingSpot = $event"
 			@dragCard="onPickerDragCard"
@@ -1247,6 +1248,8 @@ export default {
 			customWidgetFromPicker: false,
 			/** Whether the set-up form was left with its Cancel button (not its close button or Escape), #3500. */
 			customWidgetCancelPressed: false,
+			// Add widget opens where it was left: back from a set-up form's Cancel (#3500).
+			pickerResume: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
 			foundServices: [],
@@ -3678,6 +3681,7 @@ export default {
 				return
 			}
 			this.widgetDialogOpener = document.activeElement
+			this.pickerResume = false
 			this.isWidgetModalOpen = true
 			this.loadDiscoveredApps()
 			this.loadCatalogueApps()
@@ -4016,6 +4020,8 @@ export default {
 			this.customWidgetCancelPressed = false
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
+				// Add widget comes back with its kind, search and chosen card (#3500).
+				this.pickerResume = true
 				this.isWidgetModalOpen = true
 			} else {
 				this.addTarget = null

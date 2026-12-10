@@ -19,6 +19,7 @@
 		:placements="placements"
 		:columns="columns"
 		:titleOf="titleOf"
+		:resume="resume"
 		@add="onAdd"
 		@dragStart="onDragStart"
 		@dragEnd="onDragEnd"
@@ -240,6 +241,8 @@ export default {
 		requestAppFn: { type: Function, default: null },
 		/** The grid's column count. */
 		columns: { type: Number, default: 12 },
+		/** Open where it was left (kind, search, chosen card), as after Cancel in a set-up form (#3500). */
+		resume: FLAG_PROP,
 	},
 
 	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'tileForm', 'tileSave', 'addApps', 'importBookmarks', 'spot', 'dragCard', 'dragEnd', 'chooseSpot', 'trayOpen'],
@@ -309,6 +312,10 @@ export default {
 			immediate: true,
 			handler(isOpen) {
 				if (isOpen) {
+					// The shared picker kept its search: mirror it for the request form (#3500).
+					if (this.resume && this.$refs.picker && typeof this.$refs.picker.query === 'string') {
+						this.searchQuery = this.$refs.picker.query
+					}
 					this.checkAssistant()
 					return
 				}

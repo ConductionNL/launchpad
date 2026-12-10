@@ -236,6 +236,10 @@ jobs:
       # integriq still develops on `development`; its `main` is a release that caps at NC 34 and refuses to install on stable35.
       additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
       enable-playwright: true
+      # The activity feed spec reads Nextcloud's Activity app, which the
+      # nextcloud/server checkout does not contain. Browser jobs only, pinned
+      # to the branch of the one Nextcloud version they run (stable35).
+      e2e-additional-apps: '[{"repo":"nextcloud/activity","app":"activity","ref":"stable35"}]'
       # Enforce E2E skip discipline. Re-added: #354 set this and #356 removed
       # it 16 minutes later while rewriting this file's triggers -- not a
       # revert, just a casualty of two edits landing together.

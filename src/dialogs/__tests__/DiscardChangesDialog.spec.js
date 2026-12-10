@@ -26,4 +26,9 @@ describe('DiscardChangesDialog', () => {
 		expect(wrapper.emitted('discard')).toHaveLength(1)
 		expect(wrapper.emitted('keep')).toHaveLength(2)
 	})
+
+	it('outlines Discard in the danger colour beside the primary Keep editing (REQ-DG-026)', () => {
+		const wrapper = mount(DiscardChangesDialog, { global: { stubs } })
+		expect(wrapper.find('[data-testid="discard-changes-discard"]').classes()).toContain('cn-dialog__danger-outline')
+	})
 })

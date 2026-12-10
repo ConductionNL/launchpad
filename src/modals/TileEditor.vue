@@ -713,6 +713,8 @@ export default {
 
 		// add-widget-dialog-with-miniatures REQ-WDG-040: drawn inside Add widget.
 		embedded: FLAG_PROP,
+		/** Embedded: a selector of the host window's footer for Cancel and Save (#3497); empty keeps them under the form. */
+		actionsTo: TEXT_PROP,
 
 		// app-link-tile-widget REQ-APPTILE-004: the sources of "Choose the app".
 		catalogueApps: LIST_PROP,
@@ -1171,7 +1173,7 @@ export default {
 		 */
 		frameProps() {
 			if (this.embedded) {
-				return { class: 'tile-editor-embedded', 'data-testid': 'tile-editor-embedded' }
+				return { class: 'tile-editor-embedded', 'data-testid': 'tile-editor-embedded', actionsTo: this.actionsTo }
 			}
 			return {
 				open: this.isOpen,
@@ -1873,13 +1875,15 @@ export default {
 }
 
 /* Embedded under the form: the rule and room the dialog's footer would give. */
-.tile-editor-embedded .tile-editor__actions {
+.tile-editor-embedded > .tile-editor__actions {
 	margin-top: 20px;
 	padding-top: 20px;
 }
 
-/* In the dialog's footer, the row spans it: Delete left, Cancel and Save right. */
-.tile-editor-modal .tile-editor__actions {
+/* In the dialog's footer, the row spans it: Delete left, Cancel and Save right.
+   Embedded with actionsTo, the row is drawn into Add widget's footer (#3497). */
+.tile-editor-modal .tile-editor__actions,
+.add-widget-picker__tile-actions .tile-editor__actions {
 	flex: 1 1 auto;
 }
 

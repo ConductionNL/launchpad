@@ -99,8 +99,12 @@ let originalGroupOrder: string[] = []
 const principals: Principal[] = []
 const dashboards: { api: APIRequestContext; id: number }[] = []
 
-/** The instance's full widget registry, as the unrestricted admin sees it. */
-let registry: { id: string; title: string }[] = []
+/**
+ * The instance's full widget registry, as the unrestricted admin sees it.
+ * `legacy` marks an older-type widget (no item API), which the card library
+ * leaves out while the legacy widget bridge is off, the default (#3877).
+ */
+let registry: { id: string; title: string; legacy: boolean }[] = []
 /** Stands in for `analytics_dashboard` / `system_monitor`: a real widget the employee role does not get. */
 let RESTRICTED = ''
 /** A real widget every role here gets (stands in for `activity`). */
@@ -131,6 +135,7 @@ test.beforeAll(async () => {
 	registry = ((await all.json()) as any[]).map((w) => ({
 		id: String(w.id),
 		title: String(w.title),
+		legacy: Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0,
 	}))
 	// The stand-ins must be widgets an ordinary user can be granted at all:
 	// a conditional widget Nextcloud offers administrators only (OpenRegister's
@@ -146,7 +151,13 @@ test.beforeAll(async () => {
 		distinctTitles.size,
 		'widget titles must tell the widgets apart in the picker',
 	).toBe(registry.length)
-	;[RESTRICTED, SHARED, EMPLOYEE_ONLY] = registry.slice(0, 3).map((w) => w.id)
+	// The stand-ins are current-type widgets, so the card library can show them.
+	const current = registry.filter((w) => !w.legacy)
+	expect(
+		current.length,
+		'the filtering tests need at least three current-type dashboard widgets',
+	).toBeGreaterThanOrEqual(3)
+	;[RESTRICTED, SHARED, EMPLOYEE_ONLY] = current.slice(0, 3).map((w) => w.id)
 
 	for (const groupId of Object.values(G)) {
 		await createGroup(admin, groupId)
@@ -246,7 +257,7 @@ async function widgetIds(api: APIRequestContext): Promise<string[]> {
  * @param api The user's request context.
  * @return The registry entries Nextcloud's dashboard API lists for that user.
  */
-async function registryOfferedTo(api: APIRequestContext): Promise<{ id: string; title: string }[]> {
+async function registryOfferedTo(api: APIRequestContext): Promise<{ id: string; title: string; legacy: boolean }[]> {
 	const res = await api.get('/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json', {
 		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
@@ -1308,10 +1319,11 @@ test('with nothing configured the initial state carries null and the card librar
 	await withoutAnyPermissionRows(async () => {
 		const { context, page } = await browserAs(browser, anyone)
 		try {
-			const titles = await pickerWidgetTitles(page, registry[0].title)
+			const titles = await pickerWidgetTitles(page, titleOf(SHARED))
 			expect(await initialAllowedWidgets(page)).toBeNull()
+			// Every widget, less the older-type ones the bridge-off library leaves out.
 			expect([...titles].sort()).toEqual(
-				(await registryOfferedTo(anyone.api)).map((w) => w.title).sort(),
+				(await registryOfferedTo(anyone.api)).filter((w) => !w.legacy).map((w) => w.title).sort(),
 			)
 		} finally {
 			await context.close()

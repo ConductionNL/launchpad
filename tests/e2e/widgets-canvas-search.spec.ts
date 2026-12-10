@@ -63,7 +63,9 @@ function descriptor(
 		iconUrl: '',
 		widgetUrl: null,
 		itemIconsRound: false,
-		itemApiVersions: [],
+		// A current-type widget: with the legacy widget bridge off (the default)
+		// Add widget leaves out the older type, which has no item API (#3877).
+		itemApiVersions: [1, 2],
 		reloadInterval: 0,
 		buttons: [],
 	}
@@ -250,11 +252,16 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		const picker = await openPicker(page)
 		await expect(page.locator('.launchpad-edit-mode')).toHaveCount(1)
 
+		// Every widget Add widget can offer: an older-type one (no item API) is
+		// left out while the legacy widget bridge is off, the default (#3877).
+		const offered = available.filter(
+			(w) => !(Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0),
+		)
 		const titles = widgetTitles(picker)
-		await expect(titles).toHaveCount(available.length)
+		await expect(titles).toHaveCount(offered.length)
 		const listed = await titles.allTextContents()
 		expect(listed.map((t) => t.trim()).sort()).toEqual(
-			available.map((w) => String(w.title)).sort(),
+			offered.map((w) => String(w.title)).sort(),
 		)
 
 		// A click chooses the card; "Add widget" places it (widget-picker-board-sync).

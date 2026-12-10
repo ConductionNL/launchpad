@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "No s'ha trobat el tauler",
     "Dashboard not found in group" : "No s'ha trobat el tauler al grup",
     "Failed to fork dashboard" : "No s'ha pogut bifurcar el tauler",
+    "The dashboard could not be made. Try again." : "No s'ha pogut crear el tauler. Torna-ho a provar.",
     "My copy of %s" : "La meva còpia de %s",
     "Background" : "Fons",
     "Checkmark" : "Marca de verificació",

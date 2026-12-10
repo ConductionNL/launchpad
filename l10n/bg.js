@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Таблото не е намерено",
     "Dashboard not found in group" : "Таблото не е намерено в групата",
     "Failed to fork dashboard" : "Неуспешно разклоняване на таблото",
+    "The dashboard could not be made. Try again." : "Таблото не можа да бъде създадено. Опитайте отново.",
     "My copy of %s" : "Моето копие на %s",
     "Background" : "Фон",
     "Checkmark" : "Отметка",

@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Id-dashboard ma nstabx",
     "Dashboard not found in group" : "Id-dashboard ma nstabx fil-grupp",
     "Failed to fork dashboard" : "Falla l-ifforkjar tad-dashboard",
+    "The dashboard could not be made. Try again." : "Id-dashboard ma setgħetx tinħoloq. Erġa' pprova.",
     "My copy of %s" : "Il-kopja tiegħi ta' %s",
     "Background" : "Sfond",
     "Checkmark" : "Marka ta' verifika",

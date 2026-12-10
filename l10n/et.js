@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Töölauda ei leitud",
     "Dashboard not found in group" : "Töölauda ei leitud grupist",
     "Failed to fork dashboard" : "Töölaua harutamine ebaõnnestus",
+    "The dashboard could not be made. Try again." : "Töölauda ei õnnestunud luua. Proovi uuesti.",
     "My copy of %s" : "Minu koopia: %s",
     "Background" : "Taust",
     "Checkmark" : "Linnuke",

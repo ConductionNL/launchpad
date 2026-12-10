@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Nadzorna ploča nije pronađena",
     "Dashboard not found in group" : "Nadzorna ploča nije pronađena u grupi",
     "Failed to fork dashboard" : "Razdvajanje nadzorne ploče nije uspjelo",
+    "The dashboard could not be made. Try again." : "Nadzorna ploča nije mogla biti izrađena. Pokušajte ponovno.",
     "My copy of %s" : "Moja kopija od %s",
     "Background" : "Pozadina",
     "Checkmark" : "Kvačica",

@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Vadības panelis nav atrasts",
     "Dashboard not found in group" : "Vadības panelis grupā nav atrasts",
     "Failed to fork dashboard" : "Neizdevās atdalīt vadības paneli",
+    "The dashboard could not be made. Try again." : "Vadības paneli neizdevās izveidot. Mēģiniet vēlreiz.",
     "My copy of %s" : "Mana %s kopija",
     "Background" : "Fons",
     "Checkmark" : "Atzīme",

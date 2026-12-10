@@ -402,6 +402,7 @@
         "Dashboard not found": "Skydelis nerastas",
         "Dashboard not found in group": "Skydelis grupėje nerastas",
         "Failed to fork dashboard": "Nepavyko atšakoti skydelio",
+        "The dashboard could not be made. Try again.": "Nepavyko sukurti valdymo skydo. Bandykite dar kartą.",
         "My copy of %s": "Mano %s kopija",
         "Background": "Fonas",
         "Checkmark": "Varnelė",

@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Valdymo skydas nerastas",
     "Dashboard not found in group" : "Valdymo skydas grupėje nerastas",
     "Failed to fork dashboard" : "Nepavyko atskirti valdymo skydo",
+    "The dashboard could not be made. Try again." : "Nepavyko sukurti valdymo skydo. Bandykite dar kartą.",
     "My copy of %s" : "Mano %s kopija",
     "Background" : "Fonas",
     "Checkmark" : "Varnelė",

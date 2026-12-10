@@ -402,6 +402,7 @@
         "Dashboard not found": "Nie znaleziono pulpitu nawigacyjnego",
         "Dashboard not found in group": "Nie znaleziono pulpitu nawigacyjnego w grupie",
         "Failed to fork dashboard": "Nie udało się rozgałęzić pulpitu nawigacyjnego",
+        "The dashboard could not be made. Try again.": "Nie udało się utworzyć pulpitu. Spróbuj ponownie.",
         "My copy of %s": "Moja kopia %s",
         "Background": "Tło",
         "Checkmark": "Znacznik wyboru",

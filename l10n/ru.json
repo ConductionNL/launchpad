@@ -402,6 +402,7 @@
         "Dashboard not found": "Дашборд не найден",
         "Dashboard not found in group": "Дашборд не найден в группе",
         "Failed to fork dashboard": "Не удалось создать копию дашборда",
+        "The dashboard could not be made. Try again.": "Не удалось создать панель управления. Попробуйте ещё раз.",
         "My copy of %s": "Моя копия %s",
         "Background": "Фон",
         "Checkmark": "Галочка",

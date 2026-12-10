@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Tabloul de bord nu a fost găsit",
     "Dashboard not found in group" : "Tabloul de bord nu a fost găsit în grup",
     "Failed to fork dashboard" : "Bifurcarea tabloului de bord a eșuat",
+    "The dashboard could not be made. Try again." : "Tabloul de bord nu a putut fi creat. Încercați din nou.",
     "My copy of %s" : "Copia mea a %s",
     "Background" : "Fundal",
     "Checkmark" : "Bifă",

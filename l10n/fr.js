@@ -549,6 +549,7 @@ OC.L10N.register(
     "Dashboard not found" : "Tableau de bord introuvable",
     "Dashboard not found in group" : "Tableau de bord introuvable dans le groupe",
     "Failed to fork dashboard" : "Échec de la duplication du tableau de bord",
+    "The dashboard could not be made. Try again." : "Le tableau de bord n'a pas pu être créé. Réessayez.",
     "My copy of %s" : "Ma copie de %s",
     "Background" : "Arrière-plan",
     "Checkmark" : "Coche",

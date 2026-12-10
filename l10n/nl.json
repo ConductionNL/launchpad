@@ -392,6 +392,7 @@
         "Slug must be unique among siblings": "Slug moet uniek zijn binnen dezelfde ouder",
         "Slug must match [a-z0-9_-]+ and be at most 128 characters": "Slug moet voldoen aan [a-z0-9_-]+ en mag maximaal 128 tekens lang zijn",
         "Failed to fork dashboard": "Kan dashboard niet kopiëren",
+        "The dashboard could not be made. Try again.": "Het dashboard kon niet worden gemaakt. Probeer het opnieuw.",
         "My copy of %s": "Mijn kopie van %s",
         "Forbidden: admin only": "Verboden: alleen voor beheerders",
         "Background color": "Achtergrondkleur",

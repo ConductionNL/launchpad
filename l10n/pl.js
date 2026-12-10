@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Nie znaleziono pulpitu",
     "Dashboard not found in group" : "Nie znaleziono pulpitu w grupie",
     "Failed to fork dashboard" : "Nie udało się rozgałęzić pulpitu",
+    "The dashboard could not be made. Try again." : "Nie udało się utworzyć pulpitu. Spróbuj ponownie.",
     "My copy of %s" : "Moja kopia %s",
     "Background" : "Tło",
     "Checkmark" : "Znacznik wyboru",

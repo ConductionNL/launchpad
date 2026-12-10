@@ -404,6 +404,7 @@
         "Dashboard not found": "Nadzorna plošča ni bila najdena",
         "Dashboard not found in group": "Nadzorna plošča v skupini ni bila najdena",
         "Failed to fork dashboard": "Razvejitev nadzorne plošče ni uspela",
+        "The dashboard could not be made. Try again.": "Nadzorne plošče ni bilo mogoče ustvariti. Poskusite znova.",
         "My copy of %s": "Moja kopija %s",
         "Background": "Ozadje",
         "Checkmark": "Kljukica",

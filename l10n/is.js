@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Stjórnborð fannst ekki",
     "Dashboard not found in group" : "Stjórnborð fannst ekki í hópi",
     "Failed to fork dashboard" : "Ekki tókst að greina stjórnborð",
+    "The dashboard could not be made. Try again." : "Ekki tókst að búa til stjórnborðið. Reyndu aftur.",
     "My copy of %s" : "Afritið mitt af %s",
     "Background" : "Bakgrunnur",
     "Checkmark" : "Hakmerki",

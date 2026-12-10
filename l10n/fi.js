@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Kojelautaa ei löytynyt",
     "Dashboard not found in group" : "Kojelautaa ei löytynyt ryhmästä",
     "Failed to fork dashboard" : "Kojelaudan haaroittaminen epäonnistui",
+    "The dashboard could not be made. Try again." : "Kojelautaa ei voitu luoda. Yritä uudelleen.",
     "My copy of %s" : "Oma kopioni kohteesta %s",
     "Background" : "Tausta",
     "Checkmark" : "Valintamerkki",

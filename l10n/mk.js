@@ -441,6 +441,7 @@ OC.L10N.register(
     "Dashboard not found" : "Контролната табла не е пронајдена",
     "Dashboard not found in group" : "Контролната табла не е пронајдена во групата",
     "Failed to fork dashboard" : "Разгранувањето на контролната табла не успеа",
+    "The dashboard could not be made. Try again." : "Контролната табла не можеше да се создаде. Обидете се повторно.",
     "My copy of %s" : "Мојата копија на %s",
     "Background" : "Позадина",
     "Checkmark" : "Знак за избор",

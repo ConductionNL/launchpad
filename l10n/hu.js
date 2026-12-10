@@ -440,6 +440,7 @@ OC.L10N.register(
     "Dashboard not found" : "Az irányítópult nem található",
     "Dashboard not found in group" : "Az irányítópult nem található a csoportban",
     "Failed to fork dashboard" : "Az irányítópult elágaztatása nem sikerült",
+    "The dashboard could not be made. Try again." : "Az irányítópultot nem sikerült létrehozni. Próbálja újra.",
     "My copy of %s" : "%s saját másolata",
     "Background" : "Háttér",
     "Checkmark" : "Pipa",

@@ -103,6 +103,15 @@ In edit mode, the container's inner grid MUST become editable independently of t
 - **AND** the outer grid's other widgets (siblings of the container) MUST NOT change position
 - **AND** the container placement's `content.placements[]` array MUST be persisted with the new entry
 
+#### Scenario: A dashboard widget dropped onto a container stays on the dashboard
+
+@e2e tests/e2e/container-add-child.spec.ts (launchpad#3480).
+
+- **GIVEN** a dashboard in edit mode with a container and a tile beside it
+- **WHEN** the user drags the tile by its header onto the container and lets go
+- **THEN** the container's inner grid MUST NOT take the tile (a child enters a container only through its own add-widget affordance)
+- **AND** the tile MUST stay drawn on the dashboard grid, and no placement MUST be lost after save and reload
+
 ### Requirement: REQ-CONT-006 Maximum nesting depth of 3
 
 Containers MAY hold containers, but the maximum nesting depth is **3 levels**. The server MUST validate placement payloads on `POST /api/dashboards/{uuid}/widgets` and `PUT /api/dashboards/{uuid}/widgets/{id}`, rejecting any payload whose `content.placements[]` (recursively) exceeds depth 3 with HTTP 400 and envelope `{status: 'error', error: 'container_depth_exceeded', maxDepth: 3}`.

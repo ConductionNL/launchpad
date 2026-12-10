@@ -717,9 +717,12 @@
 				data-test="config-panel-versions"
 				class="dashboard-config__panel">
 				<VersionsTab
+					ref="versionsTab"
 					:dashboardUuid="dashboard.uuid"
 					:dashboard="dashboard"
 					canView
+					actionsInFooter
+					@footer="versionsFooter = $event"
 					@view="$emit('viewVersion', $event)"
 					@restored="$emit('versionRestored', $event)"
 					@close="$emit('close')" />
@@ -727,39 +730,69 @@
 
 		</div>
 
-		<!-- The Versions tab ends in its own Close and Restore this version
-		     (LpVersions); the dialog's Save does not apply there. -->
-		<template v-if="currentTab !== 'versions' || isCreate" #actions>
-			<NcButton
-				v-if="canDelete && !isCreate"
-				class="dashboard-config__delete"
-				variant="error"
-				:disabled="saving"
-				data-testid="dashboard-delete-button"
-				@click="onDelete">
-				<template #icon>
-					<Delete :size="20" />
-				</template>
-				{{ t('launchpad', 'Delete dashboard') }}
-			</NcButton>
-			<NcButton
-				variant="tertiary"
-				data-cn-dialog-cancel
-				:disabled="saving"
-				@click="$emit('close')">
-				{{ t('launchpad', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="!canSave || saving"
-				data-testid="dashboard-save-button"
-				@click="onSave">
-				<template #icon>
-					<Plus v-if="isCreate" :size="20" />
-					<ContentSave v-else :size="20" />
-				</template>
-				{{ primaryButtonLabel }}
-			</NcButton>
+		<!-- The Versions tab's footer is Close, View this version and Restore
+		     this version (board LpVersions); the dialog's Save does not apply there. -->
+		<template #actions>
+			<template v-if="!isCreate && currentTab === 'versions'">
+				<NcButton
+					variant="secondary"
+					data-cn-dialog-cancel
+					data-testid="version-close"
+					@click="$emit('close')">
+					{{ t('launchpad', 'Close') }}
+				</NcButton>
+				<NcButton
+					v-if="versionsFooter.count > 0"
+					variant="secondary"
+					:disabled="!versionsFooter.canViewSelected"
+					data-testid="version-view-selected"
+					@click="$refs.versionsTab.viewSelected()">
+					{{ t('launchpad', 'View this version') }}
+				</NcButton>
+				<NcButton
+					v-if="versionsFooter.count > 0"
+					variant="primary"
+					:disabled="!versionsFooter.canRestore"
+					data-testid="version-restore"
+					@click="$refs.versionsTab.restoreSelected()">
+					<template #icon>
+						<Restore :size="20" />
+					</template>
+					{{ t('launchpad', 'Restore this version') }}
+				</NcButton>
+			</template>
+			<template v-else>
+				<NcButton
+					v-if="canDelete && !isCreate"
+					class="dashboard-config__delete"
+					variant="error"
+					:disabled="saving"
+					data-testid="dashboard-delete-button"
+					@click="onDelete">
+					<template #icon>
+						<Delete :size="20" />
+					</template>
+					{{ t('launchpad', 'Delete dashboard') }}
+				</NcButton>
+				<NcButton
+					variant="secondary"
+					data-cn-dialog-cancel
+					:disabled="saving"
+					@click="$emit('close')">
+					{{ t('launchpad', 'Cancel') }}
+				</NcButton>
+				<NcButton
+					variant="primary"
+					:disabled="!canSave || saving"
+					data-testid="dashboard-save-button"
+					@click="onSave">
+					<template #icon>
+						<Plus v-if="isCreate" :size="20" />
+						<ContentSave v-else :size="20" />
+					</template>
+					{{ primaryButtonLabel }}
+				</NcButton>
+			</template>
 		</template>
 	</CnDialog>
 </template>
@@ -798,6 +831,7 @@ import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue
 import History from 'vue-material-design-icons/History.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
+import Restore from 'vue-material-design-icons/Restore.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
@@ -855,6 +889,7 @@ export default {
 		PublicationTab,
 		VersionsTab,
 		CnDialog,
+		Restore,
 		NcButton,
 		NcTextField,
 		NcTextArea,
@@ -942,6 +977,8 @@ export default {
 
 	data() {
 		return {
+			/** What the Versions tab's footer shows (VersionsTab `footer` event). */
+			versionsFooter: { count: 0, canViewSelected: false, canRestore: false },
 			currentTab:
 				this.initialTab === 'default' ? 'general' : this.initialTab || 'general',
 

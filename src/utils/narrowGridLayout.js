@@ -157,6 +157,68 @@ function ownerHeading(node, headings) {
 }
 
 /**
+ * The scaled column and width of the widgets of each row that sit side by
+ * side, when a widget's minimum width is more than its scaled width: the
+ * missing columns come from the neighbours that scaling gave the most over
+ * their exact share, so the row still fits on one line (#3436). Rows that
+ * need no such change, or whose minimums do not fit, are left out.
+ *
+ * @param {Array<{x: number, y: number, w: number, h: number, minW: number, cell: boolean}>} from The nodes in the wider layout.
+ * @param {number} column The new column count.
+ * @param {number} ratio The new column count over the old.
+ * @return {Map<number, {x: number, w: number}>} By index into `from`.
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+export function rowWidths(from, column, ratio) {
+	const out = new Map()
+	const rows = new Map()
+	from.forEach((was, i) => {
+		if (!was.cell) {
+			rows.set(was.y, [...(rows.get(was.y) ?? []), i])
+		}
+	})
+	for (const members of rows.values()) {
+		const row = members.sort((a, b) => from[a].x - from[b].x)
+		const sideBySide = row.every((i, k) => k === 0 || from[i].x === from[row[k - 1]].x + from[row[k - 1]].w)
+		if (row.length < 2 || !sideBySide) {
+			continue
+		}
+		const left = Math.round(from[row[0]].x * ratio)
+		const edges = row.map((i) => Math.min(Math.round((from[i].x + from[i].w) * ratio), column))
+		const widths = row.map((i, k) => edges[k] - (k === 0 ? left : edges[k - 1]))
+		const mins = row.map((i) => Math.max(from[i].minW, 1))
+		let short = widths.reduce((sum, w, k) => sum + Math.max(mins[k] - w, 0), 0)
+		if (short === 0 || mins.reduce((a, b) => a + b, 0) > edges.at(-1) - left) {
+			continue
+		}
+		row.forEach((i, k) => {
+			widths[k] = Math.max(widths[k], mins[k])
+		})
+		while (short > 0) {
+			let give = -1
+			row.forEach((i, k) => {
+				if (widths[k] <= mins[k]) {
+					return
+				}
+				const over = widths[k] - from[i].w * ratio
+				const best = give < 0 ? null : widths[give] - from[row[give]].w * ratio
+				if (give < 0 || over > best) {
+					give = k
+				}
+			})
+			widths[give] -= 1
+			short -= 1
+		}
+		let x = left
+		row.forEach((i, k) => {
+			out.set(i, { x, w: widths[k] })
+			x += widths[k]
+		})
+	}
+	return out
+}
+
+/**
  * Place nodes on a medium grid (fewer columns, more than the narrow count)
  * without moving any widget out of its section (#3436).
  *
@@ -177,7 +239,11 @@ function ownerHeading(node, headings) {
  */
 export function flowScaled(nodes, column, fromColumns) {
 	const ratio = column / fromColumns
-	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1 }))
+	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1, minW: node.minW ?? 1 }))
+	from.forEach((was) => {
+		was.cell = isCell(was, fromColumns)
+	})
+	const rowFit = rowWidths(from, column, ratio)
 	const headings = nodes
 		.map((node, i) => ({ node, ...from[i] }))
 		.filter((entry) => isHeading(entry) && !isCell(entry, fromColumns))
@@ -228,8 +294,9 @@ export function flowScaled(nodes, column, fromColumns) {
 			return
 		}
 
-		const left = Math.min(Math.round(was.x * ratio), column - 1)
-		const right = Math.min(Math.round((was.x + was.w) * ratio), column)
+		const fit = rowFit.get(i)
+		const left = fit ? fit.x : Math.min(Math.round(was.x * ratio), column - 1)
+		const right = fit ? fit.x + fit.w : Math.min(Math.round((was.x + was.w) * ratio), column)
 		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
 		const want = Math.min(left, column - w)
 		const floor = floorOf(was)

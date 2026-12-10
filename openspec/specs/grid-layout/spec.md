@@ -295,7 +295,7 @@ The GridStack instance MUST be initialised with `columnOpts.breakpoints` contain
 
 Below the smallest entry the smallest column count (4) MUST apply, so a phone keeps four columns (board LpMobile: app tiles four to a row).
 
-`columnOpts.layout` MUST move and scale widgets proportionally when the grid widens. When it narrows to a grid wider than four columns, every widget MUST keep its share of the width by scaling its left and right edges, MUST NOT move above where it stood or above a widget that stood over it, and MUST NOT overlap a widget placed before it in reading order; a widget that would collide takes the highest free spot nearest its own column, so it stays inside its section, and app tiles flow one cell each inside the columns of their own heading (#3436). On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
+`columnOpts.layout` MUST move and scale widgets proportionally when the grid widens. When it narrows to a grid wider than four columns, every widget MUST keep its share of the width by scaling its left and right edges, MUST NOT move above where it stood or above a widget that stood over it, and MUST NOT overlap a widget placed before it in reading order; a widget that would collide takes the highest free spot nearest its own column, so it stays inside its section, and app tiles flow one cell each inside the columns of their own heading (#3436). In a row of widgets side by side, a widget whose minimum width (a tile 1, the title 3, any other widget the grid's 2) is more than its scaled width MUST get its minimum, and the missing columns MUST come from the row's other widgets that scaling gave the most over their exact share, so the row stays on one line while the minimums fit. On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
 
 The grid MUST also adapt to the container width while maintaining the active column count: column widths recalculate proportionally on resize, widget positions remain in their grid coordinates, and no widget content overflows its cell boundaries.
 
@@ -320,6 +320,13 @@ The grid MUST also adapt to the container width while maintaining the active col
 - THEN the three cards MUST sit side by side under "At work today" (`w` 3, 2 and 3)
 - AND "News and colleagues" MUST come below them, with both its cards under it (`w` 4 each)
 - AND the first-paint shell (`FirstPaintLayout`) MUST place them the same way (shared fixture `tests/fixtures/first-paint-layouts.json`)
+
+#### Scenario: Start page top row at 1024 px (#3436)
+
+- GIVEN the start page seed's top row: the greeting `{x: 0, w: 4}`, three brand tiles `{x: 4|6|8, w: 2}` and the weather `{x: 10, w: 2}`
+- WHEN the viewport is 1024 px wide (8 columns)
+- THEN the greeting MUST take 3 columns, each brand tile 1 and the weather 2, all on one row, with no empty column
+- AND the first-paint shell MUST place them the same way
 
 #### Scenario: App tiles four to a row on a phone
 

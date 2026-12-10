@@ -145,11 +145,12 @@ class FirstPaintShell {
 		$positions = $this->layout->layout(
 			nodes: array_map(
 				static fn (array $placement): array => [
-					'id' => (string) ($placement['id'] ?? ''),
-					'x'  => (int) ($placement['gridX'] ?? 0),
-					'y'  => (int) ($placement['gridY'] ?? 0),
-					'w'  => (int) ($placement['gridWidth'] ?? 1),
-					'h'  => (int) ($placement['gridHeight'] ?? 1),
+					'id'   => (string) ($placement['id'] ?? ''),
+					'x'    => (int) ($placement['gridX'] ?? 0),
+					'y'    => (int) ($placement['gridY'] ?? 0),
+					'w'    => (int) ($placement['gridWidth'] ?? 1),
+					'h'    => (int) ($placement['gridHeight'] ?? 1),
+					'minW' => self::minWidthOf(placement: $placement),
 				],
 				$shown
 			),
@@ -283,6 +284,35 @@ class FirstPaintShell {
 
 		return $widgetId;
 	}//end typeOf()
+
+	/**
+	 * The fewest columns the grid gives a placement, as the page hands it to
+	 * the grid (Views.vue withTypeMinHeight, CnDashboardGrid itemMinWidth):
+	 * its own minWidth, one for a tile, three for the title, otherwise two.
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function minWidthOf(array $placement): int {
+		$own = $placement['minWidth'] ?? null;
+		if (is_int($own) === true && $own >= 1) {
+			return $own;
+		}
+
+		$type = self::typeOf(widgetId: (string) ($placement['widgetId'] ?? ''));
+		if (in_array($type, self::TILE_TYPES, true) === true || empty($placement['tileType']) === false) {
+			return 1;
+		}
+
+		if ($type === 'title') {
+			return 3;
+		}
+
+		return 2;
+	}//end minWidthOf()
 
 	/**
 	 * The shape of a declaration: a shape name or `['shape' => <name>, 'count' => n]`.

@@ -1104,6 +1104,176 @@
                     }
                 }
             }
+        },
+        {
+            "name": "Start page top row: a widget's minimum width keeps the row on one line at eight columns (#3436)",
+            "columns": 12,
+            "nodes": [
+                {
+                    "id": "greeting",
+                    "x": 0,
+                    "y": 2,
+                    "w": 4,
+                    "h": 3,
+                    "minW": 2
+                },
+                {
+                    "id": "conduction",
+                    "x": 4,
+                    "y": 2,
+                    "w": 2,
+                    "h": 3,
+                    "minW": 1
+                },
+                {
+                    "id": "sendent",
+                    "x": 6,
+                    "y": 2,
+                    "w": 2,
+                    "h": 3,
+                    "minW": 1
+                },
+                {
+                    "id": "nextcloud",
+                    "x": 8,
+                    "y": 2,
+                    "w": 2,
+                    "h": 3,
+                    "minW": 1
+                },
+                {
+                    "id": "weather",
+                    "x": 10,
+                    "y": 2,
+                    "w": 2,
+                    "h": 3,
+                    "minW": 2
+                },
+                {
+                    "id": "attention",
+                    "x": 0,
+                    "y": 5,
+                    "w": 12,
+                    "h": 3,
+                    "minW": 2
+                }
+            ],
+            "expected": {
+                "12": {
+                    "greeting": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "conduction": {
+                        "x": 4,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "sendent": {
+                        "x": 6,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "nextcloud": {
+                        "x": 8,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "weather": {
+                        "x": 10,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "attention": {
+                        "x": 0,
+                        "y": 3,
+                        "w": 12,
+                        "h": 3
+                    }
+                },
+                "8": {
+                    "greeting": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 3,
+                        "h": 3
+                    },
+                    "conduction": {
+                        "x": 3,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "sendent": {
+                        "x": 4,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "nextcloud": {
+                        "x": 5,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "weather": {
+                        "x": 6,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "attention": {
+                        "x": 0,
+                        "y": 3,
+                        "w": 8,
+                        "h": 3
+                    }
+                },
+                "4": {
+                    "greeting": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "conduction": {
+                        "x": 0,
+                        "y": 3,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "sendent": {
+                        "x": 0,
+                        "y": 6,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "nextcloud": {
+                        "x": 0,
+                        "y": 9,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "weather": {
+                        "x": 0,
+                        "y": 12,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "attention": {
+                        "x": 0,
+                        "y": 15,
+                        "w": 4,
+                        "h": 3
+                    }
+                }
+            }
         }
     ]
 }

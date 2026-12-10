@@ -350,4 +350,30 @@ class FirstPaintShellTest extends TestCase {
 		$this->assertSame(expected: 'rows', actual: FirstPaintShell::contentShape(rules: $rules, content: ['mode' => 'list']));
 		$this->assertNull(FirstPaintShell::contentShape(rules: ['x', ['shape' => null]], content: []));
 	}//end testContentShapeSkipsRulesWithoutAShape()
+
+	/**
+	 * The start page's top row at eight columns (#3436): a widget keeps the
+	 * grid's minimum of two columns and a tile one, so the greeting, the three
+	 * brand tiles and the weather stay on one row as the grid draws them.
+	 *
+	 * @return void
+	 */
+	public function testTheTopRowKeepsEachWidgetsMinimumWidth(): void {
+		$row   = [
+			self::placement(id: 1, widgetId: 'header', extra: ['gridX' => 0, 'gridY' => 0, 'gridWidth' => 4, 'gridHeight' => 3]),
+			self::placement(id: 2, widgetId: 'tile', extra: ['gridX' => 4, 'gridY' => 0, 'gridWidth' => 2, 'gridHeight' => 3]),
+			self::placement(id: 3, widgetId: 'tile', extra: ['gridX' => 6, 'gridY' => 0, 'gridWidth' => 2, 'gridHeight' => 3]),
+			self::placement(id: 4, widgetId: 'tile', extra: ['gridX' => 8, 'gridY' => 0, 'gridWidth' => 2, 'gridHeight' => 3]),
+			self::placement(id: 5, widgetId: 'weather', extra: ['gridX' => 10, 'gridY' => 0, 'gridWidth' => 2, 'gridHeight' => 3]),
+		];
+		$model = (new FirstPaintShell())->build(
+			page: ['dashboard' => ['name' => 'Today', 'gridColumns' => 12], 'placements' => $row],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(
+			expected: [[0, 0, 3], [3, 0, 1], [4, 0, 1], [5, 0, 1], [6, 0, 2]],
+			actual: array_map(static fn (array $f): array => [$f['positions'][8]['x'], $f['positions'][8]['y'], $f['positions'][8]['w']], $model['frames'])
+		);
+	}//end testTheTopRowKeepsEachWidgetsMinimumWidth()
 }//end class

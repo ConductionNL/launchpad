@@ -193,6 +193,7 @@ class FirstPaintLayout {
 			}
 		}
 
+		$rowFit  = self::rowWidths(from: $from, column: $column, fromColumns: $fromColumns);
 		$skyline = array_fill(0, $column, 0);
 		$flows   = [];
 		$placed  = [];
@@ -229,7 +230,12 @@ class FirstPaintLayout {
 
 			$left  = min(self::round(value: ((float) $was['x'] * $ratio)), ($column - 1));
 			$right = min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $ratio)), $column);
-			$width = min(max(($right - $left), 1), $column);
+			if (isset($rowFit[$i]) === true) {
+				$left  = $rowFit[$i]['x'];
+				$right = ($left + $rowFit[$i]['w']);
+			}
+
+			$width = min(max(($right - $left), (int) ($was['minW'] ?? 1), 1), $column);
 			$want  = min($left, ($column - $width));
 			$floor = self::floorOf(was: $was, from: $from, nodes: $nodes, placed: $placed);
 			$best  = null;
@@ -251,6 +257,96 @@ class FirstPaintLayout {
 
 		return $nodes;
 	}//end flowScaled()
+
+	/**
+	 * The scaled column and width of the widgets of each row that sit side
+	 * by side, when a widget's minimum width is more than its scaled width:
+	 * the missing columns come from the neighbours that scaling gave the most
+	 * over their exact share, so the row still fits on one line (#3436). Rows
+	 * that need no such change, or whose minimums do not fit, are left out.
+	 * Mirrors rowWidths() in src/utils/narrowGridLayout.js.
+	 *
+	 * @param list<array<string, int|string>> $from        The nodes in the wider layout.
+	 * @param int                             $column      The new column count.
+	 * @param int                             $fromColumns The column count the nodes come from.
+	 *
+	 * @return array<int, array{x: int, w: int}> By index into `$from`.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function rowWidths(array $from, int $column, int $fromColumns): array {
+		$ratio = ((float) $column / (float) $fromColumns);
+		$rows  = [];
+		foreach ($from as $i => $was) {
+			if (self::isCell(node: $was, fromColumns: $fromColumns) === false) {
+				$rows[(int) $was['y']][] = $i;
+			}
+		}
+
+		$out = [];
+		foreach ($rows as $row) {
+			usort($row, static fn (int $a, int $b): int => (int) $from[$a]['x'] <=> (int) $from[$b]['x']);
+			$sideBySide = true;
+			foreach ($row as $k => $i) {
+				$previous = $from[$row[($k - 1)] ?? $i];
+				if ($k > 0 && (int) $from[$i]['x'] !== ((int) $previous['x'] + (int) $previous['w'])) {
+					$sideBySide = false;
+				}
+			}
+
+			if (count($row) < 2 || $sideBySide === false) {
+				continue;
+			}
+
+			$left   = self::round(value: ((float) $from[$row[0]]['x'] * $ratio));
+			$edge   = $left;
+			$widths = [];
+			$mins   = [];
+			$short  = 0;
+			foreach ($row as $k => $i) {
+				$right       = min(self::round(value: ((float) ((int) $from[$i]['x'] + (int) $from[$i]['w']) * $ratio)), $column);
+				$widths[$k]  = ($right - $edge);
+				$mins[$k]    = max((int) ($from[$i]['minW'] ?? 1), 1);
+				$short      += max(($mins[$k] - $widths[$k]), 0);
+				$edge        = $right;
+			}
+
+			if ($short === 0 || array_sum($mins) > ($edge - $left)) {
+				continue;
+			}
+
+			foreach ($row as $k => $i) {
+				$widths[$k] = max($widths[$k], $mins[$k]);
+			}
+
+			while ($short > 0) {
+				$give = -1;
+				$best = 0.0;
+				foreach ($row as $k => $i) {
+					if ($widths[$k] <= $mins[$k]) {
+						continue;
+					}
+
+					$over = ($widths[$k] - ((int) $from[$i]['w'] * $ratio));
+					if ($give < 0 || $over > $best) {
+						$give = $k;
+						$best = $over;
+					}
+				}
+
+				$widths[$give]--;
+				$short--;
+			}
+
+			$x = $left;
+			foreach ($row as $k => $i) {
+				$out[$i] = ['x' => $x, 'w' => $widths[$k]];
+				$x      += $widths[$k];
+			}
+		}//end foreach
+
+		return $out;
+	}//end rowWidths()
 
 	/**
 	 * The lowest row a widget may take: where it stood, and below every widget
@@ -432,15 +528,16 @@ class FirstPaintLayout {
 	 *
 	 * @param array<string, mixed> $node The node.
 	 *
-	 * @return array{id: string, x: int, y: int, w: int, h: int}
+	 * @return array{id: string, x: int, y: int, w: int, h: int, minW: int}
 	 */
 	private static function normalise(array $node): array {
 		return [
-			'id' => (string) ($node['id'] ?? ''),
-			'x'  => (int) ($node['x'] ?? 0),
-			'y'  => (int) ($node['y'] ?? 0),
-			'w'  => (int) ($node['w'] ?? 1),
-			'h'  => (int) ($node['h'] ?? 1),
+			'id'   => (string) ($node['id'] ?? ''),
+			'x'    => (int) ($node['x'] ?? 0),
+			'y'    => (int) ($node['y'] ?? 0),
+			'w'    => (int) ($node['w'] ?? 1),
+			'h'    => (int) ($node['h'] ?? 1),
+			'minW' => (int) ($node['minW'] ?? 1),
 		];
 	}//end normalise()
 

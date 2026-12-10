@@ -154,6 +154,35 @@ test.describe('the top row of the start page (REQ-DWB-008, board LpToday)', () =
 			await context.close()
 		}
 	})
+
+	// @e2e grid-layout::start-page-top-row-at-1024-px-3436
+	test('at 1024 px the top row stays one row with no empty column (#3436)', async ({ browser }) => {
+		const { placements } = await readStartPage()
+		const row = placements
+			.filter((p) => ['header', 'tile', 'weather'].includes(p.widgetId) && p.gridY === placements.find((b) => b.widgetId === 'header')!.gridY)
+			.sort((a, b) => a.gridX - b.gridX)
+		expect(row.map((p) => p.widgetId)).toEqual(['header', 'tile', 'tile', 'tile', 'weather'])
+
+		const { context, page } = await loginAs(browser, ADMIN.user, ADMIN.pass)
+		try {
+			await page.setViewportSize({ width: 1024, height: 900 })
+			await page.goto('/index.php/apps/launchpad/start')
+			const cells = row.map((p) => page.locator(`.launchpad-grid-item[data-placement-id="${p.id}"]`))
+			await expect(cells[4]).toBeVisible({ timeout: 30_000 })
+			const boxes = await Promise.all(cells.map(async (cell) => (await cell.boundingBox())!))
+			const grid = (await page.locator('.grid-stack').first().boundingBox())!
+			const column = grid.width / 8
+			for (const box of boxes) {
+				expect(Math.abs(box.y - boxes[0].y), 'the row is one row').toBeLessThan(1)
+			}
+			// Greeting 3 columns, the tiles 1 each, the weather 2: the row ends at the grid's right edge.
+			expect(boxes.map((box) => Math.round(box.width / column))).toEqual([3, 1, 1, 1, 2])
+			const last = boxes[4]
+			expect(Math.abs(last.x + last.width - (grid.x + grid.width)), 'no empty column').toBeLessThan(column / 2)
+		} finally {
+			await context.close()
+		}
+	})
 })
 
 test.describe('the start page stays Vandaag (REQ-DASH-018)', () => {

@@ -403,7 +403,8 @@ export async function typeSection(
  * @return the button.
  */
 export function saveButton(dialog: Locator): Locator {
-	return dialog.locator('[data-testid="add-widget-save"]')
+	// Set up widget (a new widget) or Widget settings (an existing one).
+	return dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
 }
 
 /**
@@ -547,9 +548,9 @@ export function formOption(form: Locator, name: string): Locator {
 export async function chooseFormOption(form: Locator, name: string, value: string): Promise<void> {
 	const label = SELECT_OPTIONS[name][value] ?? value
 	// NcSelect splits a label into spans, so the name is matched with any spacing.
-	const loose = new RegExp(`^\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*')}\\s*$`)
+	const loose = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*'))
 	await formOption(form, name).click()
-	await form.page().getByRole('option', { name: loose }).click()
+	await form.page().getByRole('option').filter({ hasText: loose }).first().click()
 }
 
 /**

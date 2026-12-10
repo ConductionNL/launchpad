@@ -1696,7 +1696,11 @@ export default {
 			if (!this.isEditMode) {
 				return {}
 			}
-			return { change: this.onEditPageChange, history: this.onEditHistory }
+			return {
+				change: this.onEditPageChange,
+				history: this.onEditHistory,
+				contextmenu: this.onEditorCellContextMenu,
+			}
 		},
 
 		/**
@@ -3466,6 +3470,37 @@ export default {
 		 * @param {object} placement the placement under the cursor
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
+		/**
+		 * Enter or Space on a focused grid item makes the grid dispatch a
+		 * `contextmenu` from the item's first content element. In the page
+		 * editor that element is the editor's own cell wrapper, which sits
+		 * above `.launchpad-grid-item`, so the event never reaches the cell's
+		 * right-click handler. Hand it down to the cell.
+		 *
+		 * @param {MouseEvent} event the contextmenu event, bubbled to the editor's root.
+		 * @return {void}
+		 * @spec openspec/specs/grid-layout/spec.md#requirement-req-grid-kbd-002-keyboard-operable-move-and-resize
+		 */
+		onEditorCellContextMenu(event) {
+			const target = event.target
+			if (!target || typeof target.closest !== 'function' || target.closest('.launchpad-grid-item')) {
+				return
+			}
+			const cell = target.querySelector('.launchpad-grid-item')
+			if (!cell) {
+				return
+			}
+			event.preventDefault()
+			event.stopPropagation()
+			cell.dispatchEvent(new MouseEvent('contextmenu', {
+				bubbles: true,
+				cancelable: true,
+				clientX: event.clientX,
+				clientY: event.clientY,
+				button: 2,
+			}))
+		},
+
 		onWidgetRightClick(event, placement) {
 			if (this.kiosk) {
 				return

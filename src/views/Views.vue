@@ -1696,7 +1696,11 @@ export default {
 			if (!this.isEditMode) {
 				return {}
 			}
-			return { change: this.onEditPageChange, history: this.onEditHistory }
+			return {
+				change: this.onEditPageChange,
+				history: this.onEditHistory,
+				contextmenu: this.onEditCellContextMenu,
+			}
 		},
 
 		/**
@@ -3471,6 +3475,41 @@ export default {
 				return
 			}
 			this.grid.onWidgetRightClick(event, placement)
+		},
+
+		/**
+		 * Enter or Space on a focused widget in edit mode (REQ-WDG-015, the
+		 * keyboard path to the widget menu). The kit's grid answers the key
+		 * with a synthetic right-click dispatched from the first element inside
+		 * the grid item; under the page editor that is the editor's own cell
+		 * wrapper, which sits ABOVE launchpad's `.launchpad-grid-item`, so the
+		 * event bubbles past the placement's own `@contextmenu` and no menu
+		 * opened. It reaches the editor's root, where this picks it up and
+		 * resolves the placement from the grid item it came from. A real
+		 * right-click on the placement was already handled (and prevented)
+		 * below, so it is left alone here.
+		 *
+		 * @param {MouseEvent} event the contextmenu event, bubbled to the editor.
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		onEditCellContextMenu(event) {
+			if (event.defaultPrevented) {
+				return
+			}
+			const target = event.target
+			if (!target || typeof target.closest !== 'function' || target.closest('.launchpad-grid-item')) {
+				return
+			}
+			const marked = target.closest('.grid-stack-item')?.querySelector('[data-placement-id]')
+			if (!marked) {
+				return
+			}
+			const id = marked.getAttribute('data-placement-id')
+			const placement = this.gridLayout.find((p) => String(p.id) === id)
+			if (placement) {
+				this.onWidgetRightClick(event, placement)
+			}
 		},
 
 		/**

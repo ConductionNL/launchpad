@@ -23,7 +23,25 @@ const GRID_FIELDS = new Set(['id', 'dashboardId', 'gridX', 'gridY', 'gridWidth',
  */
 function contentKey(placement) {
 	const fields = Object.keys(placement ?? {}).filter((key) => !GRID_FIELDS.has(key)).sort()
-	return JSON.stringify(fields.map((key) => [key, placement[key]]))
+	return JSON.stringify(fields.map((key) => [key, plain(placement[key])]))
+}
+
+/**
+ * A value with empty objects and empty lists alike: PHP writes an empty
+ * object as `[]` once it has decoded it.
+ *
+ * @param {unknown} value The value.
+ * @return {unknown} The value, with every empty object or list as null.
+ */
+function plain(value) {
+	if (value === null || typeof value !== 'object') {
+		return value
+	}
+	if (Array.isArray(value)) {
+		return value.length === 0 ? null : value.map(plain)
+	}
+	const keys = Object.keys(value).sort()
+	return keys.length === 0 ? null : Object.fromEntries(keys.map((key) => [key, plain(value[key])]))
 }
 
 /**

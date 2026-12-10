@@ -509,13 +509,9 @@ class DashboardVersionService {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
 	 */
 	public function restorePreview(Dashboard $dashboard): array {
-		$current = json_decode($this->buildDefaultSnapshot(dashboard: $dashboard), associative: true);
-		$placements = [];
-		if (is_array($current) === true && is_array($current['placements'] ?? null) === true) {
-			$placements = array_values($current['placements']);
-		}
-
-		$uuid   = (string)$dashboard->getUuid();
+		// Serialised as the snapshot stores them (no JSON round trip, which turns {} into []).
+		$placements = $this->currentPlacements(dashboard: $dashboard);
+		$uuid       = (string)$dashboard->getUuid();
 		$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: $uuid, limit: 1)[0] ?? null;
 		if ($newest !== null && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === true) {
 			return ['keptAs' => (int)$newest->getVersionNumber(), 'placements' => $placements];
@@ -885,6 +881,36 @@ class DashboardVersionService {
 	}//end getCache()
 
 	/**
+	 * The dashboard's placements as a snapshot stores them; empty when they
+	 * cannot be read.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return list<mixed> The serialised placements.
+	 */
+	private function currentPlacements(Dashboard $dashboard): array {
+		$dashboardId = $dashboard->getId();
+		if ($dashboardId === null) {
+			return [];
+		}
+
+		$placements = [];
+		try {
+			$rows = $this->stores->placementMapper->findByDashboardId(dashboardId: $dashboardId);
+			foreach ($rows as $row) {
+				$placements[] = $row->jsonSerialize();
+			}
+		} catch (Throwable $t) {
+			$this->logger->debug(
+				message: 'launchpad: failed to load placements for snapshot',
+				context: ['exception' => $t]
+			);
+		}
+
+		return $placements;
+	}//end currentPlacements()
+
+	/**
 	 * Build a default snapshot payload from a dashboard's live state.
 	 *
 	 * Combines the dashboard's `jsonSerialize()` output with the full
@@ -897,28 +923,9 @@ class DashboardVersionService {
 	 * @return string The encoded snapshot body.
 	 */
 	private function buildDefaultSnapshot(Dashboard $dashboard): string {
-		$dashboardId = $dashboard->getId();
-
-		$placements = [];
-		if ($dashboardId !== null) {
-			try {
-				$rows = $this->stores->placementMapper->findByDashboardId(
-					dashboardId: $dashboardId
-				);
-				foreach ($rows as $row) {
-					$placements[] = $row->jsonSerialize();
-				}
-			} catch (Throwable $t) {
-				$this->logger->debug(
-					message: 'launchpad: failed to load placements for snapshot',
-					context: ['exception' => $t]
-				);
-			}
-		}
-
 		$payload = [
 			'dashboard' => $dashboard->jsonSerialize(),
-			'placements' => $placements,
+			'placements' => $this->currentPlacements(dashboard: $dashboard),
 			'translations' => $this->stores->translationsOf(dashboard: $dashboard),
 		];
 

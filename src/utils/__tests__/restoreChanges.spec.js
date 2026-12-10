@@ -35,6 +35,12 @@ describe('restoreChanges', () => {
 		expect(restoreChanges(version, current)).toEqual([])
 	})
 
+	it('reads an empty object and an empty list alike (PHP decodes {} to [])', () => {
+		const version = [{ id: 1, widgetId: 'label', styleConfig: {}, content: { text: 'A', extra: {} } }]
+		const current = [{ id: 1, widgetId: 'label', styleConfig: [], content: { extra: [], text: 'A' } }]
+		expect(restoreChanges(version, current)).toEqual([])
+	})
+
 	it('pairs two equal widgets one to one', () => {
 		const one = { widgetId: 'clock', customTitle: 'Clock', gridWidth: 2 }
 		expect(restoreChanges([{ id: 1, ...one }, { id: 2, ...one }], [{ id: 9, ...one }])).toEqual([

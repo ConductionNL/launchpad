@@ -337,14 +337,15 @@ test('an added widget appears on the open grid as a GridStack item, without a re
 			}
 		})
 		const added = await addLabel(page, `Incremental ${Date.now()}`)
-		expect(added.rect).toEqual({ x: 0, y: 3, w: 4, h: 4 })
+		// The first free spot (REQ-GRID-006), as the scenario says: (8, 0).
+		expect(added.rect).toEqual({ x: 8, y: 0, w: 4, h: 4 })
 
 		const node = page.locator(
 			`.grid-stack > .grid-stack-item[gs-id="${added.id}"]`,
 		)
 		await expect(node).toHaveCount(1)
-		await expect(node).toHaveAttribute('gs-x', '0')
-		await expect(node).toHaveAttribute('gs-y', String(3 + TITLE_ROWS))
+		await expect(node).toHaveAttribute('gs-x', '8')
+		await expect(node).toHaveAttribute('gs-y', String(0 + TITLE_ROWS))
 		// GridStack took the element on: it carries an engine node.
 		await expect
 			.poll(() =>

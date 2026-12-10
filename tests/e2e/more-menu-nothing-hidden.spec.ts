@@ -18,8 +18,8 @@ import type { Principal } from './support/principals.ts'
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
-import { MORE_MENU } from './support/dashboardSwitcher.ts'
 import { readSettings, writeSettings } from './support/dashboardsSpec.ts'
+import { MORE_MENU } from './support/dashboardSwitcher.ts'
 import { allowPersonalDashboards, createPrincipal, removePrincipal } from './support/principals.ts'
 
 const ADMIN = {

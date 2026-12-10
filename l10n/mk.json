@@ -2190,7 +2190,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Вклучено: вашите посети на контролни табли и кликови на плочки се бројат.",
         "Embed tokens need OpenRegister, which is not available.": "Токените за вметнување имаат потреба од OpenRegister, кој не е достапен.",
         "Could not record your acknowledgement. Please try again.": "Вашата потврда не можеше да се забележи. Обидете се повторно.",
-        "An administrator still has to choose a weather provider.": "Администраторот сè уште треба да избере давател на временска прогноза.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Администраторот ја поставува метеоролошката услуга во администраторските поставки на Launchpad, во картичката „Контроли“.",
         "Asked by {user}": "Побарано од {user}",
         "{name} is now in the app catalogue": "{name} сега е во каталогот на апликации",
         "App saved.": "Апликацијата е зачувана.",

@@ -2788,7 +2788,7 @@
         "On: your dashboard visits and tile clicks are counted.": "On: your dashboard visits and tile clicks are counted.",
         "Embed tokens need OpenRegister, which is not available.": "Embed tokens need OpenRegister, which is not available.",
         "Could not record your acknowledgement. Please try again.": "Could not record your acknowledgement. Please try again.",
-        "An administrator still has to choose a weather provider.": "An administrator still has to choose a weather provider.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.",
         "Asked by {user}": "Asked by {user}",
         "{name} is now in the app catalogue": "{name} is now in the app catalogue",
         "App saved.": "App saved.",

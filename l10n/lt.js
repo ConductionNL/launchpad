@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Įjungta: skaičiuojami jūsų skydelių apsilankymai ir plytelių paspaudimai.",
     "Embed tokens need OpenRegister, which is not available." : "Įterpimo žetonams reikia OpenRegister, bet jis nepasiekiamas.",
     "Could not record your acknowledgement. Please try again." : "Nepavyko užfiksuoti jūsų patvirtinimo. Bandykite dar kartą.",
-    "An administrator still has to choose a weather provider." : "Administratorius dar turi pasirinkti orų paslaugą.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administratorius nustato orų paslaugą „Launchpad“ administravimo nustatymuose, skirtuke „Valdymas“.",
     "Asked by {user}" : "Paprašė {user}",
     "{name} is now in the app catalogue" : "{name} dabar yra programų kataloge",
     "App saved." : "Programa įrašyta.",

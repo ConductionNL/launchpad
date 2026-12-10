@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Açık: pano ziyaretleriniz ve kutucuk tıklamalarınız sayılır.",
     "Embed tokens need OpenRegister, which is not available." : "Gömme belirteçleri OpenRegister'a ihtiyaç duyar ve o kullanılamıyor.",
     "Could not record your acknowledgement. Please try again." : "Onayınız kaydedilemedi. Yeniden deneyin.",
-    "An administrator still has to choose a weather provider." : "Bir yöneticinin hâlâ bir hava durumu sağlayıcısı seçmesi gerekiyor.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Hava durumu hizmetini bir yönetici Launchpad yönetim ayarlarında, \"Denetimler\" sekmesinde ayarlar.",
     "Asked by {user}" : "İsteyen: {user}",
     "{name} is now in the app catalogue" : "{name} artık uygulama kataloğunda",
     "App saved." : "Uygulama kaydedildi.",

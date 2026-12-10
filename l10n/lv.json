@@ -2193,7 +2193,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Ieslēgts: jūsu vadības paneļu apmeklējumi un elementu klikšķi tiek skaitīti.",
         "Embed tokens need OpenRegister, which is not available.": "Iegulšanas marķieriem vajag OpenRegister, bet tas nav pieejams.",
         "Could not record your acknowledgement. Please try again.": "Jūsu apstiprinājumu neizdevās reģistrēt. Mēģiniet vēlreiz.",
-        "An administrator still has to choose a weather provider.": "Administratoram vēl jāizvēlas laikapstākļu pakalpojums.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Administrators iestata laikapstākļu pakalpojumu Launchpad administrēšanas iestatījumos, cilnē “Vadīklas”.",
         "Asked by {user}": "Pieprasīja {user}",
         "{name} is now in the app catalogue": "{name} tagad ir lietotņu katalogā",
         "App saved.": "Lietotne saglabāta.",

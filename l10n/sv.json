@@ -2190,7 +2190,7 @@
         "On: your dashboard visits and tile clicks are counted.": "På: dina besök på instrumentpaneler och klick på rutor räknas.",
         "Embed tokens need OpenRegister, which is not available.": "Inbäddningstoken behöver OpenRegister, som inte är tillgängligt.",
         "Could not record your acknowledgement. Please try again.": "Din bekräftelse kunde inte registreras. Försök igen.",
-        "An administrator still has to choose a weather provider.": "En administratör måste fortfarande välja en vädertjänst.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "En administratör anger vädertjänsten i Launchpads administratörsinställningar, på fliken ”Kontroller”.",
         "Asked by {user}": "Begärd av {user}",
         "{name} is now in the app catalogue": "{name} finns nu i appkatalogen",
         "App saved.": "Appen har sparats.",

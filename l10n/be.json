@@ -2193,7 +2193,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Уключана: вашы наведванні панэляў і пстрычкі па плітках улічваюцца.",
         "Embed tokens need OpenRegister, which is not available.": "Токенам убудавання патрэбны OpenRegister, а ён недаступны.",
         "Could not record your acknowledgement. Please try again.": "Не ўдалося запісаць ваша пацвярджэнне. Паспрабуйце яшчэ раз.",
-        "An administrator still has to choose a weather provider.": "Адміністратару яшчэ трэба выбраць пастаўшчыка надвор'я.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Адміністратар задае сэрвіс надвор'я ў наладах адміністравання Launchpad, на ўкладцы «Элементы кіравання».",
         "Asked by {user}": "Запыт ад {user}",
         "{name} is now in the app catalogue": "{name} цяпер у каталогу праграм",
         "App saved.": "Праграма захавана.",

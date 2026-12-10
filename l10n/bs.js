@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Uključeno: vaše posjete kontrolnim pločama i klikovi na pločice se broje.",
     "Embed tokens need OpenRegister, which is not available." : "Tokeni za ugrađivanje trebaju OpenRegister, koji nije dostupan.",
     "Could not record your acknowledgement. Please try again." : "Vašu potvrdu nije moguće zabilježiti. Pokušajte ponovo.",
-    "An administrator still has to choose a weather provider." : "Administrator još mora odabrati pružaoca vremenske prognoze.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administrator postavlja meteorološku uslugu u administratorskim postavkama Launchpada, na kartici „Kontrole“.",
     "Asked by {user}" : "Podnosilac zahtjeva: {user}",
     "{name} is now in the app catalogue" : "{name} je sada u katalogu aplikacija",
     "App saved." : "Aplikacija je sačuvana.",

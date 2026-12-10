@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Ativado: as suas visitas a painéis e cliques em mosaicos são contabilizados.",
     "Embed tokens need OpenRegister, which is not available." : "Os tokens de incorporação precisam do OpenRegister, que não está disponível.",
     "Could not record your acknowledgement. Please try again." : "Não foi possível registar a sua confirmação. Tente novamente.",
-    "An administrator still has to choose a weather provider." : "Um administrador ainda tem de escolher um fornecedor de meteorologia.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Um administrador define o serviço meteorológico nas definições de administração do Launchpad, no separador «Controlos».",
     "Asked by {user}" : "Pedido por {user}",
     "{name} is now in the app catalogue" : "{name} está agora no catálogo de aplicações",
     "App saved." : "Aplicação guardada.",

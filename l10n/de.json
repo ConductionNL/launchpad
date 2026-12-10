@@ -2299,7 +2299,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Ein: Deine Dashboard-Besuche und Kachelklicks werden gezählt.",
         "Embed tokens need OpenRegister, which is not available.": "Einbettungs-Token brauchen OpenRegister, und das ist nicht verfügbar.",
         "Could not record your acknowledgement. Please try again.": "Deine Bestätigung konnte nicht gespeichert werden. Versuche es erneut.",
-        "An administrator still has to choose a weather provider.": "Die Administration muss noch einen Wetterdienst wählen.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Die Administration legt den Wetterdienst in den Administrationseinstellungen von Launchpad fest, im Tab „Steuerelemente“.",
         "Asked by {user}": "Angefragt von {user}",
         "{name} is now in the app catalogue": "{name} ist jetzt im App-Katalog",
         "App saved.": "App gespeichert.",

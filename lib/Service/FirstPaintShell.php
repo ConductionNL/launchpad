@@ -150,6 +150,7 @@ class FirstPaintShell {
 					'y'  => (int) ($placement['gridY'] ?? 0),
 					'w'  => (int) ($placement['gridWidth'] ?? 1),
 					'h'  => (int) ($placement['gridHeight'] ?? 1),
+					'minW' => self::minWidth(placement: $placement),
 				],
 				$shown
 			),
@@ -502,4 +503,29 @@ class FirstPaintShell {
 
 		return $this->fallback;
 	}//end fallback()
+
+	/**
+	 * The fewest columns a placement may take on the grid, as the page gives
+	 * it (withTypeMinHeight in src/views/Views.vue, CnDashboardGrid's
+	 * minWidth): an app tile one, the title widget three, every other widget
+	 * the grid's two. The medium-grid layout keeps it (#3436).
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function minWidth(array $placement): int {
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		if ($widgetId === 'tile' || $widgetId === 'app-tile' || str_starts_with($widgetId, 'tile-') === true || empty($placement['tileType']) === false) {
+			return 1;
+		}
+
+		if ($widgetId === 'title') {
+			return 3;
+		}
+
+		return 2;
+	}//end minWidth()
 }//end class

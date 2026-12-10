@@ -2196,7 +2196,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Vklopljeno: vaši obiski nadzornih plošč in kliki na ploščice se štejejo.",
         "Embed tokens need OpenRegister, which is not available.": "Žetoni za vdelavo potrebujejo OpenRegister, ki ni na voljo.",
         "Could not record your acknowledgement. Please try again.": "Vaše potrditve ni bilo mogoče zabeležiti. Poskusite znova.",
-        "An administrator still has to choose a weather provider.": "Skrbnik mora še izbrati ponudnika vremena.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Skrbnik nastavi vremensko storitev v skrbniških nastavitvah Launchpada, na zavihku »Kontrolniki«.",
         "Asked by {user}": "Zahteva uporabnika {user}",
         "{name} is now in the app catalogue": "{name} je zdaj v katalogu aplikacij",
         "App saved.": "Aplikacija je shranjena.",

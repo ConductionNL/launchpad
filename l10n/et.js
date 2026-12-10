@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Sees: sinu töölaudade külastused ja plaatide klõpsud loetakse.",
     "Embed tokens need OpenRegister, which is not available." : "Manustamise tokenid vajavad OpenRegisterit, mis pole saadaval.",
     "Could not record your acknowledgement. Please try again." : "Sinu kinnitust ei õnnestunud salvestada. Proovi uuesti.",
-    "An administrator still has to choose a weather provider." : "Administraator peab veel ilmateenuse valima.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administraator määrab ilmateenuse Launchpadi haldusseadetes, vahekaardil „Juhtelemendid“.",
     "Asked by {user}" : "Taotles {user}",
     "{name} is now in the app catalogue" : "{name} on nüüd rakenduste kataloogis",
     "App saved." : "Rakendus salvestatud.",

@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Activà: tias visitas da tabladis e tes clics sin plattatschas vegnan dumbrads.",
     "Embed tokens need OpenRegister, which is not available." : "Ils tokens d'integraziun dovran OpenRegister, che n'è betg disponibel.",
     "Could not record your acknowledgement. Please try again." : "Tia conferma n'ha betg pudì vegnir registrada. Emprova anc ina giada.",
-    "An administrator still has to choose a weather provider." : "In administratur sto anc tscherner in purschider da l'aura.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "In administratur fixescha il servetsch da l'aura en ils parameters d'administraziun da Launchpad, sin il tab «Elements da controlla».",
     "Asked by {user}" : "Dumandà da {user}",
     "{name} is now in the app catalogue" : "{name} è ussa en il catalog d'applicaziuns",
     "App saved." : "L'applicaziun è memorisada.",

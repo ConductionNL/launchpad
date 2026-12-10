@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Til: dine dashboardbesøg og klik på felter tælles.",
     "Embed tokens need OpenRegister, which is not available." : "Indlejringstokens kræver OpenRegister, som ikke er tilgængeligt.",
     "Could not record your acknowledgement. Please try again." : "Din bekræftelse kunne ikke registreres. Prøv igen.",
-    "An administrator still has to choose a weather provider." : "En administrator skal stadig vælge en vejrtjeneste.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "En administrator angiver vejrtjenesten i Launchpads administratorindstillinger, under fanen \"Kontroller\".",
     "Asked by {user}" : "Anmodet af {user}",
     "{name} is now in the app catalogue" : "{name} er nu i app-kataloget",
     "App saved." : "App gemt.",

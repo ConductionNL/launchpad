@@ -2199,7 +2199,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Ar siúl: áirítear do chuairteanna ar dheais agus do chliceanna ar thíleanna.",
         "Embed tokens need OpenRegister, which is not available.": "Teastaíonn OpenRegister ó chomharthaí leabaithe, agus níl sé ar fáil.",
         "Could not record your acknowledgement. Please try again.": "Níorbh fhéidir do dheimhniú a thaifeadadh. Bain triail eile as.",
-        "An administrator still has to choose a weather provider.": "Caithfidh riarthóir soláthraí aimsire a roghnú fós.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Socraíonn riarthóir an tseirbhís aimsire i socruithe riaracháin Launchpad, ar an táb \"Rialuithe\".",
         "Asked by {user}": "Iarrtha ag {user}",
         "{name} is now in the app catalogue": "Tá {name} sa chatalóg aipeanna anois",
         "App saved.": "Sábháladh an aip.",

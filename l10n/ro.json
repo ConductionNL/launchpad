@@ -2193,7 +2193,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Activat: vizitele tale pe tablouri de bord și clicurile pe dale sunt numărate.",
         "Embed tokens need OpenRegister, which is not available.": "Tokenurile de încorporare au nevoie de OpenRegister, care nu este disponibil.",
         "Could not record your acknowledgement. Please try again.": "Confirmarea ta nu a putut fi înregistrată. Încearcă din nou.",
-        "An administrator still has to choose a weather provider.": "Un administrator trebuie încă să aleagă un furnizor meteo.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Un administrator setează serviciul meteo în setările de administrare Launchpad, în fila „Comenzi”.",
         "Asked by {user}": "Solicitată de {user}",
         "{name} is now in the app catalogue": "{name} este acum în catalogul de aplicații",
         "App saved.": "Aplicația a fost salvată.",

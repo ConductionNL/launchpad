@@ -2196,7 +2196,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Mixgħul: iż-żjarat tiegħek fid-dashboards u l-klikks fuq il-madum jingħaddu.",
         "Embed tokens need OpenRegister, which is not available.": "It-tokens tal-inkorporazzjoni jeħtieġu OpenRegister, li mhuwiex disponibbli.",
         "Could not record your acknowledgement. Please try again.": "Il-konferma tiegħek ma setgħetx tiġi rreġistrata. Erġa' pprova.",
-        "An administrator still has to choose a weather provider.": "Amministratur għad irid jagħżel fornitur tat-temp.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Amministratur jissettja s-servizz tat-temp fis-settings tal-amministrazzjoni ta' Launchpad, fit-tab \"Kontrolli\".",
         "Asked by {user}": "Mitlub minn {user}",
         "{name} is now in the app catalogue": "{name} issa jinsab fil-katalgu tal-apps",
         "App saved.": "L-app ġiet issejvjata.",

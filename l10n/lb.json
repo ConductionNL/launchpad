@@ -2190,7 +2190,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Un: deng Dashboard-Visitten a Kachelklicken ginn gezielt.",
         "Embed tokens need OpenRegister, which is not available.": "Abettungs-Token brauchen OpenRegister, an dat ass net disponibel.",
         "Could not record your acknowledgement. Please try again.": "Deng Bestätegung konnt net festgehale ginn. Probéier nach eng Kéier.",
-        "An administrator still has to choose a weather provider.": "D'Administratioun muss nach e Wiederdéngscht auswielen.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "D'Administratioun stellt de Wiederdéngscht an den Administratiounsastellunge vu Launchpad an, um Tab „Steierelementer“.",
         "Asked by {user}": "Gefrot vun {user}",
         "{name} is now in the app catalogue": "{name} ass elo am App-Katalog",
         "App saved.": "App gespäichert.",

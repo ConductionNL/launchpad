@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunklaunchpad_docs)?globalThis.webpackChunklaunchpad_docs:globalThis.webpackChunklaunchpad_docs=[]).push([[3192],{3192(a,c,h){h.d(c,{createArchitectureServices:()=>s.S});var s=h(4549);h(184)}}]);

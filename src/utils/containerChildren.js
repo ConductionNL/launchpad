@@ -237,7 +237,7 @@ function isContent(content) {
  * @param {object|null} content The holder's content.
  * @param {{child: object, tabKey?: (string|null), size?: {w: number, h: number}}} add The child, the tab, the size.
  * @return {object|null}
- * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+ * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
  */
 export function addChildIn(content, add) {
 	const holder = isContent(content) ? content : {}

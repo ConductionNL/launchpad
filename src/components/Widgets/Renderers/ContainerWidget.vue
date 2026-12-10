@@ -287,7 +287,7 @@ export default {
 		 * not for an app list, whose tiles are drawn per viewer (REQ-CONT-009).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		canAddHere() {
 			return this.editMode && this.addable && this.appList === null
@@ -441,7 +441,7 @@ export default {
 		 * container (REQ-CONT-010); the container itself adds nothing.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		addHere() {
 			this.$emit('addChild')

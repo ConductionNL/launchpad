@@ -7,7 +7,7 @@
  * the registry entry with launchpad's sample content, the sample props and
  * another app's widget frame. The frame itself is tested in nextcloud-vue.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 
 import { CnWidgetMiniature } from '@conduction/nextcloud-vue'

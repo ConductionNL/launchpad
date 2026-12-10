@@ -2133,7 +2133,7 @@ export default {
 		 * the App or link tile has its own form and stays on the page.
 		 *
 		 * @return {Array<{type: string, title: string}>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		childWidgetTypes() {
 			return this.customWidgetTypes.filter((entry) => entry.type !== 'tile')
@@ -2143,7 +2143,7 @@ export default {
 		 * REQ-CONT-010: "Add to: <container or tab>", the picker's kicker.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		addTargetLabel() {
 			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
@@ -4037,7 +4037,7 @@ export default {
 		 * @param {object} placement The container or tabs placement on the dashboard.
 		 * @param {{tabKey?: string}} [target] The open tab, for a tabs widget.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async onAddChild(placement, target = {}) {
 			if (!placement || placement.id === undefined || placement.id === null) {
@@ -4057,7 +4057,7 @@ export default {
 		 *
 		 * @param {{type: string, content: object, chrome?: object}} payload The form's payload.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async addChildWidget(payload) {
 			const target = this.addTarget

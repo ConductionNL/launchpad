@@ -14,9 +14,9 @@
  *    - `syncCellHeightCssVar()` — mirrors `CELL_HEIGHT` into a CSS variable
  *
  * 2. Add-widget placement helper (REQ-GRID-014 single placement authority):
- *    - `placeNewWidget(spec, placements, options?)` — always appends the new
- *      widget in a fresh row below all existing widgets; never moves existing
- *      widgets. Single legal caller of `grid.addWidget(...)` in the codebase
+ *    - `placeNewWidget(spec, placements, options?)` — the first free spot for
+ *      the new widget, rows from the top left, else a fresh row below all
+ *      existing widgets; never moves existing widgets. Single legal caller of `grid.addWidget(...)` in the codebase
  *      (enforced by grep test).
  *    - `DEFAULT_W`, `DEFAULT_H` constants.
  *
@@ -161,27 +161,65 @@ export const DEFAULT_H = 4
  * Compute the placement coordinates for a new widget being added to the
  * dashboard.
  *
- * Behaviour: always append the new widget in a fresh row directly below all
- * existing widgets — `x = 0`, `y =` the lowest occupied bottom edge. Existing
- * widgets are never moved (there is no push-down), and an empty dashboard
- * places the first widget at `(0, 0)`.
- *
- * This deliberately replaces the former "keep the new widget on-screen by
- * inserting it at top-left and pushing every existing widget down" rule, which
- * reordered the user's layout on every add once the visible rows filled up.
+ * Behaviour (REQ-GRID-006, #3489): the first free spot for the widget's size,
+ * scanning rows from the top and each row from the left, the same rule as the
+ * kit's Add widget (REQ-WDG-051/052). When no hole between the existing
+ * widgets fits, the widget goes in a fresh row under the lowest one
+ * (`x = 0`, `y =` the lowest occupied bottom edge). Existing widgets are never
+ * moved (there is no push-down), and an empty dashboard places the first
+ * widget at `(0, 0)`.
  *
  * @param {object} spec target widget spec — `w`/`h` default to {@link DEFAULT_W}/{@link DEFAULT_H}
  * @param {Array<object>} placements current placements in LaunchPad field-name form
  *   (`gridX`, `gridY`, `gridWidth`, `gridHeight`, `id`)
+ * @param {{gridColumns?: number}} [options] the grid's column count (default {@link DEFAULT_COLUMNS})
  * @return {{ x: number, y: number, w: number, h: number, pushed: Array<{id: (number|string), gridY: number}> }}
  *   `pushed` is always empty — existing widgets are never moved.
  * @spec openspec/specs/grid-layout/spec.md
  */
-export function placeNewWidget(spec, placements) {
+export function placeNewWidget(spec, placements, options = {}) {
 	const w = positiveCells(spec?.w, DEFAULT_W)
 	const h = positiveCells(spec?.h, DEFAULT_H)
+	const columns = positiveCells(options?.gridColumns, DEFAULT_COLUMNS)
+	const bottom = lowestBottomEdge(placements)
+	const rects = occupiedCells(placements, columns)
+	for (let y = 0; y < bottom; y++) {
+		for (let x = 0; x + w <= columns; x++) {
+			if (!rects.some((rect) => overlaps(rect, { x, y, w, h }))) {
+				return { x, y, w, h, pushed: [] }
+			}
+		}
+	}
+	return { x: 0, y: bottom, w, h, pushed: [] }
+}
 
-	return { x: 0, y: lowestBottomEdge(placements), w, h, pushed: [] }
+/**
+ * The cells the placements take; a missing `gridX`/`gridY` reads as 0, a
+ * missing `gridHeight` as 1 and a missing `gridWidth` as the whole row.
+ *
+ * @param {Array<object>} placements current placements (non-arrays read as none).
+ * @param {number} columns the grid's column count.
+ * @return {Array<{x: number, y: number, w: number, h: number}>} the rectangles.
+ */
+function occupiedCells(placements, columns) {
+	const safePlacements = Array.isArray(placements) ? placements : []
+	return safePlacements.map((p) => ({
+		x: Number.isFinite(p?.gridX) ? p.gridX : 0,
+		y: Number.isFinite(p?.gridY) ? p.gridY : 0,
+		w: Number.isFinite(p?.gridWidth) ? p.gridWidth : columns,
+		h: Number.isFinite(p?.gridHeight) ? p.gridHeight : 1,
+	}))
+}
+
+/**
+ * Whether two cell rectangles share a cell.
+ *
+ * @param {{x: number, y: number, w: number, h: number}} a one rectangle.
+ * @param {{x: number, y: number, w: number, h: number}} b the other.
+ * @return {boolean} true when they overlap.
+ */
+function overlaps(a, b) {
+	return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 }
 
 /**

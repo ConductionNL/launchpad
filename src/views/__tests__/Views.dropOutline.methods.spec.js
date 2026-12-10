@@ -8,7 +8,7 @@
  * the picker's window back. Run against the real Views methods on a stand-in
  * host, and the template is checked for the shared component.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 
 import { readFileSync } from 'node:fs'

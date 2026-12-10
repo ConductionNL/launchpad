@@ -14,7 +14,7 @@
  * `widgetId` (the seeds, an export of `/api/dashboards`, a database dump
  * turned into JSON). `gridColumns` is the column count.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery (launchpad); hydra openspec/changes/shared-page-editor-kit task 2.4
+ * @spec openspec/specs/widgets/spec.md (launchpad, archived change adopt-shared-widget-gallery); hydra openspec/changes/shared-page-editor-kit task 2.4
  */
 
 import { fromCnPage, migrateCnPages, toCnPage } from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'

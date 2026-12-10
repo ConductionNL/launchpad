@@ -1700,7 +1700,9 @@ export default {
 			if (!this.isEditMode) {
 				return {}
 			}
-			return { change: this.onEditPageChange, history: this.onEditHistory }
+			// `contextmenu` falls through onto the editor's root element: the
+			// keyboard's Enter/Space menu reaches launchpad there (onEditCellContextMenu).
+			return { change: this.onEditPageChange, history: this.onEditHistory, contextmenu: this.onEditCellContextMenu }
 		},
 
 		/**
@@ -3481,6 +3483,36 @@ export default {
 				return
 			}
 			this.grid.onWidgetRightClick(event, placement)
+		},
+
+		/**
+		 * The keyboard's way into the widget menu in edit mode (REQ-WDG-015).
+		 * Enter or Space on a focused card makes the grid dispatch a
+		 * `contextmenu` from the first element of the card's content, which in
+		 * edit mode is the page editor's own cell wrapper AROUND launchpad's
+		 * `.launchpad-grid-item`, so the card's own listener never hears it.
+		 * This listener sits on the editor's root and opens the menu for the
+		 * card in that cell. A right-click on the card itself was already
+		 * handled by the card's listener and is left alone here.
+		 *
+		 * @param {MouseEvent} event the contextmenu event
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		onEditCellContextMenu(event) {
+			const target = event?.target
+			if (!target || typeof target.closest !== 'function' || target.closest('.launchpad-grid-item')) {
+				return
+			}
+			const card = target.closest('.grid-stack-item')?.querySelector('.launchpad-grid-item[data-placement-id]')
+			if (!card) {
+				return
+			}
+			const id = card.getAttribute('data-placement-id')
+			const placement = (this.shownPlacements || []).find((p) => String(p?.id) === id)
+			if (placement) {
+				this.onWidgetRightClick(event, placement)
+			}
 		},
 
 		/**

@@ -1,0 +1,98 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Launchpad's dialogs on the shared dialog shell (nextcloud-vue change
+ * dialog-shell, task 3.4, launchpad e2e half): the kicker, the title and the
+ * close button in one header line; Cancel before the primary; a danger
+ * confirm opens with focus on Cancel; Escape closes; Dashboard settings has
+ * one scroll area. Measured on the delete confirm (board LpDashboardVerwijderen)
+ * opened from Dashboard settings.
+ *
+ * @e2e openspec/specs/dashboards/spec.md
+ */
+
+import type { APIRequestContext, Page } from '@playwright/test'
+import type { SeededDashboard } from './support/dashboardFixture.ts'
+
+import { expect, test } from '@playwright/test'
+import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import { MORE_MENU, openDashboardSettings } from './support/dashboardSwitcher.ts'
+import { adminContext } from './support/principals.ts'
+
+let admin: APIRequestContext
+let dashboard: SeededDashboard | null = null
+
+test.describe.configure({ mode: 'serial' })
+test.setTimeout(120_000)
+
+test.beforeAll(async () => {
+	admin = await adminContext()
+	dashboard = await seedActiveDashboard(admin, `Dialog shell ${Date.now().toString(36)}`)
+})
+
+test.afterAll(async () => {
+	await removeSeededDashboard(admin, dashboard)
+	await admin?.dispose()
+})
+
+/**
+ * Open the seeded dashboard's settings.
+ *
+ * @param page the page.
+ * @return nothing.
+ */
+async function openSettings(page: Page): Promise<void> {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
+	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
+	await openDashboardSettings(page)
+}
+
+test('Dashboard settings scrolls in one area', async ({ page }) => {
+	await openSettings(page)
+	const settings = page.getByRole('dialog').filter({ has: page.locator('.dashboard-config') })
+	const scrollers = await settings.evaluate((dialog) => {
+		const all = [dialog, ...dialog.querySelectorAll('*')]
+		return all.filter((el) => {
+			const style = getComputedStyle(el)
+			return /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1
+		}).map((el) => el.className)
+	})
+	expect(scrollers, 'elements that scroll their content').toHaveLength(1)
+})
+
+test('the delete confirm draws the shell: header line, Cancel first, focus on Cancel, Escape closes', async ({ page }) => {
+	await openSettings(page)
+	await page.locator('[data-testid="dashboard-delete-button"]').click()
+	const confirm = page.getByRole('dialog', { name: 'Delete dashboard?' })
+	await expect(confirm).toBeVisible({ timeout: 10_000 })
+
+	// Kicker above the title, the close button on the title's line.
+	const kicker = (await confirm.locator('[data-testid="cn-dialog-eyebrow"]').boundingBox())!
+	const title = (await confirm.locator('[data-testid="cn-dialog-title"]').boundingBox())!
+	const close = (await confirm.locator('[data-testid="cn-dialog-close"]').first().boundingBox())!
+	await expect(confirm.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText('Dashboard settings')
+	await expect(confirm.locator('[data-testid="cn-dialog-title"]')).toHaveText('Delete dashboard?')
+	expect(kicker.y + kicker.height, 'kicker above the title').toBeLessThanOrEqual(title.y + 1)
+	const headerTop = kicker.y
+	const headerBottom = title.y + title.height
+	expect(close.y + close.height / 2, 'close inside the header').toBeGreaterThanOrEqual(headerTop)
+	expect(close.y + close.height / 2, 'close inside the header').toBeLessThanOrEqual(headerBottom)
+
+	// Cancel stands before the primary (Delete) in the footer.
+	const cancel = confirm.getByRole('button', { name: 'Cancel' })
+	const remove = confirm.locator('[data-testid="delete-dashboard-confirm"]')
+	const cancelBox = (await cancel.boundingBox())!
+	const removeBox = (await remove.boundingBox())!
+	expect(cancelBox.x, 'Cancel left of Delete').toBeLessThan(removeBox.x)
+
+	// A danger confirm opens on its safe answer.
+	await expect(cancel).toBeFocused()
+
+	// Escape closes it and leaves the dashboard in place.
+	await page.keyboard.press('Escape')
+	await expect(confirm).toBeHidden()
+	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible()
+})

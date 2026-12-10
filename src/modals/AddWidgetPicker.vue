@@ -89,6 +89,7 @@
 				</p>
 				<TileEditor
 					embedded
+					:actionsTo="`#${tileActionsId}`"
 					:open="true"
 					:tile="null"
 					:preselectedApp="tileFormApp"
@@ -104,6 +105,12 @@
 					@addApps="$emit('addApps', $event)"
 					@importBookmarks="$emit('importBookmarks', $event)" />
 			</div>
+		</template>
+
+		<!-- #3497: the tile form's Cancel and Save sit in the window's footer,
+		     where every Set up widget form has them, not under the scrolling form. -->
+		<template #card-form-actions>
+			<div :id="tileActionsId" class="add-widget-picker__tile-actions" data-testid="widget-picker-tile-actions" />
 		</template>
 
 		<!-- REQ-WDG-048: each card's miniature is the shared CnWidgetMiniature
@@ -177,6 +184,8 @@ import { miniatureProps } from '../utils/widgetMiniatureProps.js'
 import { assistantOnlyCards, kindLabel, KINDS, pickerCards, sectionHint, sectionLabel, SECTIONS } from '../utils/widgetPickerCards.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
+let tileActionsUid = 0
+
 /**
  * Launchpad's Add widget window on nextcloud-vue's shared `CnWidgetPicker`
  * (adopt-shared-widget-gallery, REQ-WDG-071..073). It takes the props the old
@@ -236,7 +245,10 @@ export default {
 	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'tileForm', 'tileSave', 'addApps', 'importBookmarks', 'spot', 'dragCard', 'dragEnd', 'chooseSpot', 'trayOpen'],
 
 	data() {
+		tileActionsUid++
 		return {
+			// The footer the tile form's buttons are drawn into (#3497).
+			tileActionsId: `add-widget-picker-tile-actions-${tileActionsUid}`,
 			searchQuery: '',
 			requestFormOpen: false,
 			requestAppName: '',
@@ -488,6 +500,12 @@ export default {
 </script>
 
 <style scoped>
+/* #3497: the tile form's Cancel and Save fill the window's footer row. */
+.add-widget-picker__tile-actions {
+	display: flex;
+	flex: 1 1 auto;
+}
+
 .add-widget-picker__assistant {
 	display: flex;
 	flex-direction: column;

@@ -21,6 +21,12 @@ describe('offeredForViewer (#3485, #3733)', () => {
 		expect(offeredForViewer(getWidgetTypeEntry('communities'), { spreed: true })).toBe(true)
 	})
 
+	it('offers the Assistant only with Hermiq (#3733)', () => {
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), {})).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), { hermiq: false })).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), { hermiq: true })).toBe(true)
+	})
+
 	it('offers a GraphQL widget when one of its apps is enabled, also under a renamed id', () => {
 		// As nextcloud-vue registers spend-analytics (the test stub leaves `requires` out).
 		const spend = { requires: { graphql: ['financeq', 'procest'] } }

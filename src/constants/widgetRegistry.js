@@ -330,6 +330,9 @@ registerDashboardWidget('ai-assistant', {
 	},
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
+	// #3733: Add widget offers it only where Hermiq answers its questions;
+	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004).
+	requiresApp: 'hermiq',
 	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,
@@ -545,6 +548,8 @@ registerDashboardWidget('section-heading', {
 	},
 	displayName: 'Section heading',
 	icon: 'FormatHeader1',
+	// Its Content title is the heading; no second chrome Title (#3488).
+	ownsTitle: true,
 	// One row, as the boards draw it. Under the grid's two-row minimum a
 	// heading seeded one row high grew into the tiles below it, and the grid
 	// moved it under every other widget.

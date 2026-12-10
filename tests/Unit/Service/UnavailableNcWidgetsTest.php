@@ -120,6 +120,22 @@ class UnavailableNcWidgetsTest extends TestCase {
 	}//end testSharesOddWidthsAndLeavesAGappedRow()
 
 	/**
+	 * A missing or string grid value reads as gridY 0, gridHeight 1 and an
+	 * integer, the same as src/utils/unavailableNcWidgets.js.
+	 *
+	 * @return void
+	 */
+	public function testReadsAMissingOrStringGridValueLikeThePage(): void {
+		$row   = [
+			['id' => 2, 'widgetId' => 'nc-widget', 'gridX' => 0, 'gridWidth' => 6, 'content' => ['widgetId' => 'gone']],
+			['id' => 3, 'widgetId' => 'calendar', 'gridX' => '6', 'gridY' => 0, 'gridWidth' => '6', 'gridHeight' => 1, 'content' => []],
+		];
+		$shown = UnavailableNcWidgets::without(placements: $row, catalogue: [['id' => 'other']]);
+
+		$this->assertSame(expected: [[3, 0, 12]], actual: array_map(static fn (array $p): array => [$p['id'], $p['gridX'], $p['gridWidth']], $shown));
+	}//end testReadsAMissingOrStringGridValueLikeThePage()
+
+	/**
 	 * The first-paint shell draws no frame for Unread mail without Mail.
 	 *
 	 * @return void

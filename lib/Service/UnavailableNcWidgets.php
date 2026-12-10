@@ -12,9 +12,12 @@
  *
  * @category Service
  * @package  OCA\LaunchPad\Service
- * @author   Conduction Development Team <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://conduction.nl
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
  *
  * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
  */
@@ -44,24 +47,7 @@ class UnavailableNcWidgets {
 	 * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
 	 */
 	public static function without(array $placements, array $catalogue): array {
-		$ids = [];
-		foreach ($catalogue as $entry) {
-			if (is_string($entry['id'] ?? null) === true) {
-				$ids[$entry['id']] = true;
-			}
-		}
-
-		if ($ids === []) {
-			return $placements;
-		}
-
-		$missing = [];
-		foreach ($placements as $index => $placement) {
-			if (self::isMissing(placement: $placement, ids: $ids) === true) {
-				$missing[$index] = true;
-			}
-		}
-
+		$missing = self::missingIndexes(placements: $placements, ids: self::catalogueIds(catalogue: $catalogue));
 		if ($missing === []) {
 			return $placements;
 		}
@@ -78,15 +64,55 @@ class UnavailableNcWidgets {
 
 		$shown = [];
 		foreach ($placements as $index => $placement) {
-			if (isset($missing[$index]) === true) {
-				continue;
+			if (isset($missing[$index]) === false) {
+				$shown[] = ($moved[$index] ?? []) + $placement;
 			}
-
-			$shown[] = ($moved[$index] ?? []) + $placement;
 		}
 
 		return $shown;
 	}//end without()
+
+	/**
+	 * The catalogue's widget ids, as keys.
+	 *
+	 * @param list<array<string, mixed>> $catalogue The widgets the page carries.
+	 *
+	 * @return array<string, true>
+	 */
+	private static function catalogueIds(array $catalogue): array {
+		$ids = [];
+		foreach ($catalogue as $entry) {
+			if (is_string($entry['id'] ?? null) === true) {
+				$ids[$entry['id']] = true;
+			}
+		}
+
+		return $ids;
+	}//end catalogueIds()
+
+	/**
+	 * The indexes of the Nextcloud widgets the catalogue does not list; none
+	 * while the catalogue is unknown (empty).
+	 *
+	 * @param list<array<string, mixed>> $placements The placements.
+	 * @param array<string, true>        $ids        The catalogue's widget ids.
+	 *
+	 * @return array<int, true>
+	 */
+	private static function missingIndexes(array $placements, array $ids): array {
+		$missing = [];
+		if ($ids === []) {
+			return $missing;
+		}
+
+		foreach ($placements as $index => $placement) {
+			if (self::isMissing(placement: $placement, ids: $ids) === true) {
+				$missing[$index] = true;
+			}
+		}
+
+		return $missing;
+	}//end missingIndexes()
 
 	/**
 	 * Whether a placement is a Nextcloud widget the catalogue does not list.
@@ -176,12 +202,12 @@ class UnavailableNcWidgets {
 	 * @return array<int, int>
 	 */
 	private static function shareOut(array $widths, int $span): array {
-		$total = array_sum($widths);
+		$total = (float) array_sum($widths);
 		$out   = [];
 		$parts = [];
 		$order = 0;
 		foreach ($widths as $index => $width) {
-			$exact         = ($width * $span / $total);
+			$exact         = ((float) ($width * $span) / $total);
 			$out[$index]   = (int) floor($exact);
 			$parts[$index] = [($exact - floor($exact)), $order];
 			$order++;

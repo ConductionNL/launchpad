@@ -4,7 +4,8 @@
  *
  * #3439: a Nextcloud widget whose app is not installed (Unread mail without
  * the Mail app) is left out outside edit mode, and its row closes up; in edit
- * mode it stays so it can be removed. Needs an instance without the Mail app.
+ * mode it stays so it can be removed. The widget id is one no app provides,
+ * so the spec runs the same with or without Mail.
  *
  * Gate-19 @e2e traceability:
  *   @e2e widgets::the-start-page-without-mail
@@ -24,6 +25,7 @@ import { enterEditMode } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
 const STAMP = Date.now().toString(36)
+const MISSING_WIDGET = `e2e-missing-${STAMP}`
 // The card's unavailable text; which one depends on whether the catalogue is complete (nextcloud-vue#2803).
 const UNAVAILABLE = /This widget is not available|can only be shown on the Nextcloud dashboard/
 
@@ -35,9 +37,6 @@ test.setTimeout(120_000)
 
 test.beforeAll(async () => {
 	admin = await adminContext()
-	const widgets = await admin.get(`${API}/widgets`)
-	const ids = ((await widgets.json()) as Array<{ id: string }>).map((w) => w.id)
-	test.skip(ids.includes('mail-unread'), 'the Mail app is installed here')
 })
 
 test.afterEach(async () => {
@@ -69,25 +68,26 @@ async function place(dashboardId: number, widgetId: string, gridX: number, conte
 }
 
 /**
- * A dashboard whose row holds Unread mail, a clock and a label, then LaunchPad.
+ * A dashboard whose row holds a Nextcloud widget no app provides, a clock
+ * and a label, then LaunchPad.
  *
  * @param page the admin's page.
  * @return the three placement ids.
  */
-async function rowWithUnreadMail(page: Page): Promise<{ mail: number, clock: number, label: number }> {
+async function rowWithMissingWidget(page: Page): Promise<{ missing: number, clock: number, label: number }> {
 	const dashboard = await seedActiveDashboard(admin, `E2E Missing app ${STAMP}`)
 	dashboards.push(dashboard)
-	const mail = await place(dashboard.id, 'nc-widget', 0, { widgetId: 'mail-unread' })
+	const missing = await place(dashboard.id, 'nc-widget', 0, { widgetId: MISSING_WIDGET })
 	const clock = await place(dashboard.id, 'clock', 4, {})
 	const label = await place(dashboard.id, 'label', 8, { text: 'Label' })
 	await gotoLaunchPad(page)
 	await expect(page.getByTestId(`widget-placement-${clock}`)).toBeVisible({ timeout: 20_000 })
-	return { mail, clock, label }
+	return { missing, clock, label }
 }
 
-test('the start page without Mail leaves Unread mail out and closes the row (#3439)', async ({ page }) => {
-	const { mail, clock, label } = await rowWithUnreadMail(page)
-	await expect(page.getByTestId(`widget-placement-${mail}`)).toHaveCount(0)
+test('a Nextcloud widget whose app is missing is left out and its row closes up (#3439)', async ({ page }) => {
+	const { missing, clock, label } = await rowWithMissingWidget(page)
+	await expect(page.getByTestId(`widget-placement-${missing}`)).toHaveCount(0)
 	await expect(page.getByText(UNAVAILABLE)).toHaveCount(0)
 
 	const clockBox = await page.getByTestId(`widget-placement-${clock}`).boundingBox()
@@ -100,9 +100,9 @@ test('the start page without Mail leaves Unread mail out and closes the row (#34
 })
 
 test('edit mode keeps the missing widget, saying it is not available', async ({ page }) => {
-	const { mail } = await rowWithUnreadMail(page)
+	const { missing } = await rowWithMissingWidget(page)
 	await enterEditMode(page)
-	const card = page.getByTestId(`widget-placement-${mail}`)
+	const card = page.getByTestId(`widget-placement-${missing}`)
 	await expect(card).toBeVisible({ timeout: 10_000 })
 	await expect(card).toContainText(UNAVAILABLE)
 })

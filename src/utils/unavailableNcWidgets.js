@@ -44,6 +44,51 @@ function shareOut(widths, span) {
 }
 
 /**
+ * A grid value as the first paint reads it (`(int) ($value ?? $fallback)`).
+ *
+ * @param {number|string|null|undefined} value The stored value.
+ * @param {number} fallback The value when none is stored.
+ * @return {number}
+ */
+function gridInt(value, fallback) {
+	return value === undefined || value === null ? fallback : Math.trunc(Number(value)) || 0
+}
+
+/**
+ * The row a placement sits in: its top and height.
+ *
+ * @param {object} placement The placement.
+ * @return {string}
+ */
+function rowOf(placement) {
+	return `${gridInt(placement.gridY, 0)}:${gridInt(placement.gridHeight, 1)}`
+}
+
+/**
+ * The new column and width of each widget left in one row; none when the
+ * row's widgets did not sit side by side or none is left.
+ *
+ * @param {object[]} row The placements in the row.
+ * @param {Set<object>} missing The placements left out.
+ * @return {Map<object, {gridX: number, gridWidth: number}>}
+ */
+function closeUp(row, missing) {
+	const band = row.map((p) => ({ p, x: gridInt(p.gridX, 0), w: gridInt(p.gridWidth, 1) })).sort((a, b) => a.x - b.x)
+	const sideBySide = band.every((c, i) => i === 0 || c.x === band[i - 1].x + band[i - 1].w)
+	const rest = band.filter((c) => !missing.has(c.p))
+	if (!sideBySide || rest.length === 0) {
+		return new Map()
+	}
+	const widths = shareOut(rest.map((c) => c.w), band.reduce((sum, c) => sum + c.w, 0))
+	let x = band[0].x
+	return new Map(rest.map((c, i) => {
+		const cell = { gridX: x, gridWidth: widths[i] }
+		x += widths[i]
+		return [c.p, cell]
+	}))
+}
+
+/**
  * The placements without the Nextcloud widgets the reader's catalogue does
  * not list; the widgets left in such a row widen to fill it, when the row's
  * widgets sat side by side without a gap. An empty catalogue is unknown, so
@@ -56,31 +101,13 @@ function shareOut(widths, span) {
  */
 export function withoutUnavailableNcWidgets(placements, catalogue) {
 	const ids = new Set((catalogue || []).map((w) => w?.id).filter((id) => typeof id === 'string'))
-	if (ids.size === 0) {
-		return placements
-	}
-	const missing = new Set(placements.filter((p) => isMissing(p, ids)))
+	const missing = new Set(ids.size === 0 ? [] : placements.filter((p) => isMissing(p, ids)))
 	if (missing.size === 0) {
 		return placements
 	}
-
 	const moved = new Map()
-	const rows = new Set([...missing].map((p) => `${p.gridY}:${p.gridHeight}`))
-	for (const row of rows) {
-		const band = placements.filter((p) => `${p.gridY}:${p.gridHeight}` === row).sort((a, b) => a.gridX - b.gridX)
-		const sideBySide = band.every((p, i) => i === 0 || p.gridX === band[i - 1].gridX + band[i - 1].gridWidth)
-		const rest = band.filter((p) => !missing.has(p))
-		if (!sideBySide || rest.length === 0) {
-			continue
-		}
-		const span = band.reduce((sum, p) => sum + p.gridWidth, 0)
-		const widths = shareOut(rest.map((p) => p.gridWidth), span)
-		let x = band[0].gridX
-		rest.forEach((p, i) => {
-			moved.set(p, { gridX: x, gridWidth: widths[i] })
-			x += widths[i]
-		})
+	for (const row of new Set([...missing].map(rowOf))) {
+		closeUp(placements.filter((p) => rowOf(p) === row), missing).forEach((cell, p) => moved.set(p, cell))
 	}
-
 	return placements.filter((p) => !missing.has(p)).map((p) => (moved.has(p) ? { ...p, ...moved.get(p) } : p))
 }

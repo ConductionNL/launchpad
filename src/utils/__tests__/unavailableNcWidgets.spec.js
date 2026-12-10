@@ -43,6 +43,15 @@ describe('withoutUnavailableNcWidgets', () => {
 		expect(shown.map((p) => [p.gridX, p.gridWidth])).toEqual([[0, 4], [4, 4], [8, 4]])
 	})
 
+	it('reads a missing or string grid value the way the first paint does (gridY 0, gridHeight 1, an integer)', () => {
+		const row = [
+			{ id: 2, widgetId: 'nc-widget', gridX: 0, gridWidth: 6, content: { widgetId: 'gone' } },
+			{ id: 3, widgetId: 'calendar', gridX: '6', gridY: 0, gridWidth: '6', gridHeight: 1, content: {} },
+		]
+		const shown = withoutUnavailableNcWidgets(row, [{ id: 'other' }])
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([[3, 0, 12]])
+	})
+
 	it('does not change the placements it was given', () => {
 		withoutUnavailableNcWidgets(startPage, [{ id: 'recommendations' }])
 		expect(calendar.gridX).toBe(4)

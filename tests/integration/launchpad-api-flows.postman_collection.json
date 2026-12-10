@@ -7536,7 +7536,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/remote.php/dav/files/{{adminUser}}/Apps/LaunchPad/Exports/{{export_id}}/{{export_file}}",
+							"raw": "{{baseUrl}}/remote.php/dav/files/{{adminUser}}/Apps/LaunchPad/Exports/{{export_file}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -7546,9 +7546,8 @@
 								"files",
 								"{{adminUser}}",
 								"Apps",
-								"Launchpad",
+								"LaunchPad",
 								"Exports",
-								"{{export_id}}",
 								"{{export_file}}"
 							]
 						},
@@ -8041,7 +8040,7 @@
 					]
 				},
 				{
-					"name": "cleanup: remove the delivered files",
+					"name": "cleanup: remove the delivered file",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -8058,7 +8057,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/remote.php/dav/files/{{adminUser}}/Apps/LaunchPad/Exports/{{export_id}}",
+							"raw": "{{baseUrl}}/remote.php/dav/files/{{adminUser}}/Apps/LaunchPad/Exports/{{export_file}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -8068,9 +8067,9 @@
 								"files",
 								"{{adminUser}}",
 								"Apps",
-								"Launchpad",
+								"LaunchPad",
 								"Exports",
-								"{{export_id}}"
+								"{{export_file}}"
 							]
 						},
 						"auth": {

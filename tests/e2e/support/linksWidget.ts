@@ -360,7 +360,7 @@ export function formSections(form: Locator): Locator {
  */
 export async function fillLinkRow(row: Locator, link: LinkSpec): Promise<void> {
 	await row.getByPlaceholder('Label', { exact: true }).fill(link.label)
-	await row.getByPlaceholder('URL', { exact: true }).fill(link.url)
+	await linkUrl(row).fill(link.url)
 	if (link.description !== undefined) {
 		await row
 			.getByPlaceholder('Description (optional)', { exact: true })
@@ -397,13 +397,26 @@ export async function typeSection(
 }
 
 /**
- * The modal's primary button ("Save" in create and edit mode, REQ-WDG-010).
+ * The URL field of one link row. The kit draws it as a labelled NcTextField
+ * without a placeholder.
+ *
+ * @param row the `.cn-links-form__link-row`.
+ * @return the input.
+ */
+export function linkUrl(row: Locator): Locator {
+	return row.getByRole('textbox', { name: 'URL', exact: true })
+}
+
+/**
+ * The window's Save: Add widget's when adding, the Widget settings window's
+ * when editing a placed widget. Only the Add widget Save is disabled while the
+ * form is invalid; the settings window checks the form when Save is pressed.
  *
  * @param dialog the dialog.
  * @return the button.
  */
 export function saveButton(dialog: Locator): Locator {
-	return dialog.locator('[data-testid="add-widget-save"]')
+	return dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
 }
 
 /**
@@ -475,7 +488,7 @@ export async function openEditForm(
 	const item = page.locator(`[data-placement-id="${placementId}"]`)
 	await item.getByRole('button', { name: 'Widget menu' }).click()
 	await page.getByRole('menuitem', { name: 'Edit widget' }).click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-links-form')
 	await expect(form).toBeVisible()
@@ -497,21 +510,68 @@ export function oneSection(
 }
 
 /**
- * One control of the form's layout-options panel, by the text of its label.
- *
- * Found through the wrapping `<label>` rather than `getByLabel`: a label that
- * wraps a select or number input folds the control's current value into the
- * accessible name ("Columns 3"), so an exact name match would miss it.
+ * The Columns number field, or one switch of the form's layout-options
+ * panel ("Open in new tab", "Show section titles", "Show descriptions"),
+ * by its label. The selects have their own helpers: `formSelect`.
  *
  * @param form the `.cn-links-form` locator.
  * @param name the label text, e.g. "Columns" or "Open in new tab".
- * @return the input or select.
+ * @return the input.
  */
 export function formOption(form: Locator, name: string): Locator {
+	if (name === 'Columns') {
+		return form.getByRole('spinbutton', { name, exact: true })
+	}
+	return form.getByRole('checkbox', { name, exact: true })
+}
+
+/**
+ * One NcSelect of the layout-options panel ("Layout", "Icon size"), by its
+ * input label.
+ *
+ * @param form the `.cn-links-form` locator.
+ * @param name the select's label.
+ * @return the `.v-select` root.
+ */
+export function formSelect(form: Locator, name: string): Locator {
 	return form
-		.locator('label.cn-links-form__option')
-		.filter({
-			has: form.page().locator('span').getByText(name, { exact: true }),
-		})
-		.locator('input, select')
+		.locator('.v-select')
+		.filter({ has: form.page().getByRole('combobox', { name, exact: true }) })
+		.first()
+}
+
+/**
+ * The option texts an open NcSelect offers, in order. Opens the select and
+ * closes it again with Escape.
+ *
+ * @param select the `.v-select` root.
+ * @return the option labels, trimmed.
+ */
+export async function formSelectOptions(select: Locator): Promise<string[]> {
+	await select.getByRole('combobox').first().click()
+	const options = select.page().locator('.vs__dropdown-menu .vs__dropdown-option')
+	await expect(options.first()).toBeVisible({ timeout: 5_000 })
+	const texts = (await options.allInnerTexts()).map((text) => text.trim())
+	await select.page().keyboard.press('Escape')
+	return texts
+}
+
+/**
+ * Choose one option of an NcSelect by its visible label.
+ *
+ * @param select the `.v-select` root.
+ * @param label the option's label, e.g. "Icon only".
+ * @return nothing.
+ */
+export async function chooseFormSelect(select: Locator, label: string): Promise<void> {
+	await select.getByRole('combobox').first().click()
+	const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+	const option = select
+		.page()
+		.locator('.vs__dropdown-menu .vs__dropdown-option')
+		.filter({ hasText: new RegExp(`^\\s*${escaped}\\s*$`) })
+		.first()
+	await expect(option).toBeVisible({ timeout: 5_000 })
+	await option.click()
+	await expect(select.locator('.vs__selected').first()).toHaveText(label)
 }

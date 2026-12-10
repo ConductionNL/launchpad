@@ -239,9 +239,11 @@ test('the new widget goes under the lowest bottom edge, not under the last widge
 	browser,
 }) => {
 	// The lower widget is created first, so it comes first in the placements.
+	// Both are full width, as in the scenario: the 3-row gap between them is
+	// no hole for a 4x4 (REQ-GRID-006 first free spot), so it goes below.
 	const [lower, upper] = await seed([
-		{ x: 0, y: 5, w: 6, h: 3 },
-		{ x: 6, y: 0, w: 6, h: 2 },
+		{ x: 0, y: 5, w: 12, h: 3 },
+		{ x: 0, y: 0, w: 12, h: 2 },
 	])
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
@@ -251,8 +253,8 @@ test('the new widget goes under the lowest bottom edge, not under the last widge
 
 		await page.waitForTimeout(1_000)
 		const before = new Map([
-			[lower, { x: 0, y: 5, w: 6, h: 3 }],
-			[upper, { x: 6, y: 0, w: 6, h: 2 }],
+			[lower, { x: 0, y: 5, w: 12, h: 3 }],
+			[upper, { x: 0, y: 0, w: 12, h: 2 }],
 		])
 		assertNothingMoved(writes, before)
 		const stored = await placementRects(own!.owner.api, own!.id)

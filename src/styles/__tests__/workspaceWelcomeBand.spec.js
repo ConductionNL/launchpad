@@ -14,25 +14,35 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const band = css.match(/[^{}]*\{[^}]*\}/g)?.find((block) => /\.launchpad-widget--banner \.cn-header-widget\s*\{/.test(block))
+const SELECTOR = /\.launchpad-widget--banner \.cn-header-widget\s*\{/
+const RELATIVE = '@supports (color: rgb(from red r g b))'
+const supported = css.slice(css.indexOf(RELATIVE))
+const band = css.slice(0, css.indexOf(RELATIVE)).match(/[^{}]*\{[^}]*\}/g)?.find((block) => SELECTOR.test(block))
+const relativeBand = supported.match(/[^{}]*\{[^}]*\}/g)?.find((block) => SELECTOR.test(block))
 
 describe('workspace.css and the welcome banner (#3437)', () => {
 	it('starts its gradient in the primary colour mixed away from its text colour', () => {
-		expect(band).toBeDefined()
-		const images = band.match(/background-image:[^;]*;/g)
-		const last = images.at(-1)
-		expect(last).toMatch(/linear-gradient\(\s*60deg,\s*color-mix\(in srgb, var\(--color-primary-element\) 65%, rgb\(from var\(--color-primary-element-text\) calc\(255 - r\) calc\(255 - g\) calc\(255 - b\)\)\) 0%/)
-		expect(last).not.toContain('#000000')
+		expect(relativeBand).toBeDefined()
+		expect(relativeBand).toMatch(/linear-gradient\(\s*var\(--lp-band-angle\),\s*color-mix\(in srgb, var\(--color-primary-element\) 65%, rgb\(from var\(--color-primary-element-text\) calc\(255 - r\) calc\(255 - g\) calc\(255 - b\)\)\) 0%/)
+		expect(relativeBand).not.toContain('#000000')
 	})
 
-	it('keeps a plain gradient first for a browser without relative colours', () => {
-		const images = band.match(/background-image:[^;]*;/g)
-		expect(images).toHaveLength(2)
-		expect(images[0]).not.toContain('rgb(from')
+	it('gives a browser without relative colours a plain gradient, outside the @supports block', () => {
+		expect(band).toBeDefined()
+		expect(css.indexOf(RELATIVE)).toBeGreaterThan(-1)
+		expect(band).toContain('linear-gradient(')
+		expect(band).not.toContain('rgb(from')
+	})
+
+	it('mirrors the gradient in a right-to-left language, so the deep end stays under the text', () => {
+		expect(band).toMatch(/--lp-band-angle:\s*60deg/)
+		expect(css).toMatch(/\.cn-header-widget:dir\(rtl\)\s*\{\s*--lp-band-angle:\s*-60deg;/)
 	})
 
 	it('draws the skyline at most 8% white', () => {
-		for (const opacity of band.match(/fill-opacity='([\d.]+)'/g)) {
+		const opacities = band.match(/fill-opacity='([\d.]+)'/g)
+		expect(opacities).not.toBeNull()
+		for (const opacity of opacities) {
 			expect(Number(opacity.match(/[\d.]+/)[0])).toBeLessThanOrEqual(0.08)
 		}
 	})

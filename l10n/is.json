@@ -2190,7 +2190,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Kveikt: heimsóknir þínar á mælaborð og smellir á flísar eru taldir.",
         "Embed tokens need OpenRegister, which is not available.": "Ívafningsteikn þurfa OpenRegister, sem er ekki tiltækt.",
         "Could not record your acknowledgement. Please try again.": "Ekki tókst að skrá staðfestinguna þína. Reyndu aftur.",
-        "An administrator still has to choose a weather provider.": "Kerfisstjóri á enn eftir að velja veðurþjónustu.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Kerfisstjóri stillir veðurþjónustuna í stjórnunarstillingum Launchpad, á flipanum „Stýringar“.",
         "Asked by {user}": "Beiðni frá {user}",
         "{name} is now in the app catalogue": "{name} er nú í forritaskránni",
         "App saved.": "Forrit vistað.",

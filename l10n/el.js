@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Ενεργό: οι επισκέψεις σας σε πίνακες και τα κλικ σε πλακίδια μετρώνται.",
     "Embed tokens need OpenRegister, which is not available." : "Τα διακριτικά ενσωμάτωσης χρειάζονται το OpenRegister, που δεν είναι διαθέσιμο.",
     "Could not record your acknowledgement. Please try again." : "Δεν ήταν δυνατή η καταγραφή της επιβεβαίωσής σας. Δοκιμάστε ξανά.",
-    "An administrator still has to choose a weather provider." : "Ένας διαχειριστής πρέπει ακόμη να επιλέξει πάροχο καιρού.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Ένας διαχειριστής ορίζει την υπηρεσία καιρού στις ρυθμίσεις διαχείρισης του Launchpad, στην καρτέλα «Στοιχεία ελέγχου».",
     "Asked by {user}" : "Ζητήθηκε από {user}",
     "{name} is now in the app catalogue" : "Η εφαρμογή {name} είναι πλέον στον κατάλογο εφαρμογών",
     "App saved." : "Η εφαρμογή αποθηκεύτηκε.",

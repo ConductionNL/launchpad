@@ -109,6 +109,7 @@
 						:placement="placement"
 						:editMode="editMode"
 						@loaded="contentLoaded = true"
+						@unavailable="unavailable = true"
 						@status="onRendererStatus"
 						@header="onRendererHeader"
 						@editRequest="$emit('edit', placement)"
@@ -368,6 +369,10 @@ export default {
 			// What the renderer reports for the card head (REQ-IFRAME-005):
 			// the source line under the title and the outage tag.
 			headStatus: { subtitle: '', outage: false },
+			// #3781: the renderer says the widget cannot be shown (an
+			// older-type widget with the legacy bridge off); its own footer
+			// links then stay out so the whole message can be read.
+			unavailable: false,
 			headNote: '',
 			headLink: null,
 			headCount: null,
@@ -719,6 +724,9 @@ export default {
 
 		/** @spec openspec/specs/widgets/spec.md */
 		widgetButtons() {
+			if (this.unavailable) {
+				return []
+			}
 			const buttons = this.widget?.buttons || []
 			const headerHref = this.headerLink?.href
 			if (!headerHref) {

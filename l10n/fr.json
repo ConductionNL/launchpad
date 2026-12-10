@@ -2301,7 +2301,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Activé : vos visites de tableaux de bord et vos clics sur les tuiles sont comptés.",
         "Embed tokens need OpenRegister, which is not available.": "Les jetons d'intégration ont besoin d'OpenRegister, qui n'est pas disponible.",
         "Could not record your acknowledgement. Please try again.": "Impossible d'enregistrer votre confirmation. Réessayez.",
-        "An administrator still has to choose a weather provider.": "Un administrateur doit encore choisir un fournisseur météo.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Un administrateur définit le service météo dans les paramètres d'administration de Launchpad, dans l'onglet « Commandes ».",
         "Asked by {user}": "Demandée par {user}",
         "{name} is now in the app catalogue": "{name} figure désormais dans le catalogue d'applications",
         "App saved.": "Application enregistrée.",

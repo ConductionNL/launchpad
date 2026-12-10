@@ -14,6 +14,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import WeatherWidget from '../WeatherWidget.vue'
 import { fetchWeatherReading } from '../../../../services/weatherClient.js'
 
+const viewer = vi.hoisted(() => ({ isAdmin: false }))
+vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'u', isAdmin: viewer.isAdmin }) }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+
 vi.mock('../../../../services/weatherClient.js', () => ({
 	fetchWeatherReading: vi.fn(),
 }))
@@ -238,6 +242,26 @@ describe('WeatherWidget — no weather source set up', () => {
 		})
 		await flushPromises()
 		expect(wrapper.find('.weather-widget__hint').text()).toContain('administrator')
+	})
+
+	it('says where the provider is set, and links an administrator there (#3790)', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		viewer.isAdmin = false
+		const user = mount(WeatherWidget, { propsData: { content: { location: 'Amsterdam, NL' }, placement: { id: 5 } } })
+		await flushPromises()
+		expect(user.find('.weather-widget__hint').text()).toContain('Controls tab')
+		expect(user.find('[data-testid="weather-widget-provider-link"]').exists()).toBe(false)
+
+		viewer.isAdmin = true
+		const admin = mount(WeatherWidget, { propsData: { content: { location: 'Amsterdam, NL' }, placement: { id: 5 } } })
+		await flushPromises()
+		expect(admin.find('[data-testid="weather-widget-provider-link"]').attributes('href'))
+			.toBe('/index.php/settings/admin/launchpad#controls/section-weather-provider')
+
+		const ownStatus = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 5 } } })
+		await flushPromises()
+		expect(ownStatus.find('[data-testid="weather-widget-provider-link"]').exists()).toBe(false)
+		viewer.isAdmin = false
 	})
 })
 

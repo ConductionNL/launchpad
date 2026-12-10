@@ -157,11 +157,100 @@ function ownerHeading(node, headings) {
 }
 
 /**
+ * Widths for a row of widgets standing side by side on a medium grid, so
+ * that widgets of one width stay one width (#3436 recheck: the start page's
+ * top row, a 4-wide greeting and four 2-wide tiles, rounded to 3, 1, 1, 2, 1
+ * and pushed the last tile onto a row of its own).
+ *
+ * Every widget gets its scaled width rounded down; the columns left go first
+ * to widgets whose width no other widget in the row shares, then one more
+ * column to each widget of a shared width while the whole set fits. Null when
+ * the row cannot keep equal widths equal and still fill its columns: the
+ * caller then scales each edge as before.
+ *
+ * @param {Array<{x: number, w: number}>} row The row, left to right, without gaps.
+ * @param {number} column The new column count.
+ * @param {number} fromColumns The column count the row comes from.
+ * @return {Array<{x: number, w: number}>|null}
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+export function shareRow(row, column, fromColumns) {
+	const ratio = column / fromColumns
+	const left = Math.min(Math.round(row[0].x * ratio), column - 1)
+	const end = row.at(-1).x + row.at(-1).w
+	const budget = Math.min(Math.round(end * ratio), column) - left
+	const widths = row.map((cell) => Math.max(Math.floor(cell.w * ratio), 1))
+	let rest = budget - widths.reduce((sum, w) => sum + w, 0)
+	if (rest < 0) {
+		return null
+	}
+	const groups = new Map()
+	row.forEach((cell, i) => groups.set(cell.w, [...(groups.get(cell.w) || []), i]))
+	const byFraction = (indexes) => [...indexes].sort((a, b) => ((row[b].w * ratio) % 1) - ((row[a].w * ratio) % 1))
+	const single = byFraction([...groups.values()].filter((group) => group.length === 1).flat())
+	for (let i = 0; rest > 0 && single.length > 0; i = (i + 1) % single.length) {
+		widths[single[i]] += 1
+		rest -= 1
+	}
+	const shared = [...groups.values()].filter((group) => group.length > 1)
+		.sort((a, b) => ((row[b[0]].w * ratio) % 1) - ((row[a[0]].w * ratio) % 1))
+	for (const group of shared) {
+		if (group.length <= rest) {
+			group.forEach((i) => { widths[i] += 1 })
+			rest -= group.length
+		}
+	}
+	if (rest !== 0) {
+		return null
+	}
+	let x = left
+	return widths.map((w) => {
+		const cell = { x, w }
+		x += w
+		return cell
+	})
+}
+
+/**
+ * The shared widths of every row of side-by-side widgets (see {@link shareRow}),
+ * by node index. A row is the widgets that stood at one height, touching each
+ * other with no gap; app tiles that flow under a heading are left out.
+ *
+ * @param {Array<{x: number, y: number, w: number}>} from The wide-layout geometry, in reading order.
+ * @param {Array<boolean>} owned Whether each node flows under a heading.
+ * @param {number} column The new column count.
+ * @param {number} fromColumns The column count the nodes come from.
+ * @return {Map<number, {x: number, w: number}>}
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+function sharedRows(from, owned, column, fromColumns) {
+	const rows = new Map()
+	from.forEach((was, i) => {
+		if (!owned[i]) {
+			rows.set(was.y, [...(rows.get(was.y) || []), i])
+		}
+	})
+	const shares = new Map()
+	for (const indexes of rows.values()) {
+		const sorted = [...indexes].sort((a, b) => from[a].x - from[b].x)
+		const touching = sorted.every((i, k) => k === 0 || from[sorted[k - 1]].x + from[sorted[k - 1]].w === from[i].x)
+		if (sorted.length < 2 || !touching) {
+			continue
+		}
+		const shared = shareRow(sorted.map((i) => from[i]), column, fromColumns)
+		shared?.forEach((cell, k) => shares.set(sorted[k], cell))
+	}
+	return shares
+}
+
+/**
  * Place nodes on a medium grid (fewer columns, more than the narrow count)
  * without moving any widget out of its section (#3436).
  *
  * Each widget keeps its share of the width by scaling its left and right
- * edges, so neighbours stay side by side without overlapping. Nothing moves
+ * edges, so neighbours stay side by side without overlapping; a row of
+ * widgets side by side shares its columns so equal widths stay equal
+ * ({@link shareRow}). Nothing moves
  * above where it stood or above a widget that stood over it, and nothing
  * lands on a widget placed before it in reading order: a widget that would
  * collide takes the highest free spot,
@@ -188,6 +277,8 @@ export function flowScaled(nodes, column, fromColumns) {
 			skyline[c] = Math.max(skyline[c], node.y + node.h)
 		}
 	}
+	const owners = nodes.map((node, i) => (isCell(from[i], fromColumns) ? ownerHeading(from[i], headings) : undefined))
+	const shares = sharedRows(from, owners.map(Boolean), column, fromColumns)
 	const flows = new Map()
 	const placed = []
 	const floorOf = (was) => {
@@ -204,7 +295,7 @@ export function flowScaled(nodes, column, fromColumns) {
 
 	nodes.forEach((node, i) => {
 		const was = from[i]
-		const owner = isCell(was, fromColumns) ? ownerHeading(was, headings) : undefined
+		const owner = owners[i]
 		if (owner) {
 			const span = { x: owner.node.x, w: owner.node.w, top: owner.node.y + owner.node.h }
 			let flow = flows.get(owner.node)
@@ -228,8 +319,9 @@ export function flowScaled(nodes, column, fromColumns) {
 			return
 		}
 
-		const left = Math.min(Math.round(was.x * ratio), column - 1)
-		const right = Math.min(Math.round((was.x + was.w) * ratio), column)
+		const share = shares.get(i)
+		const left = share ? share.x : Math.min(Math.round(was.x * ratio), column - 1)
+		const right = share ? share.x + share.w : Math.min(Math.round((was.x + was.w) * ratio), column)
 		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
 		const want = Math.min(left, column - w)
 		const floor = floorOf(was)

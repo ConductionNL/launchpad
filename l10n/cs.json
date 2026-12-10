@@ -2193,7 +2193,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Zapnuto: vaše návštěvy nástěnek a kliknutí na dlaždice se počítají.",
         "Embed tokens need OpenRegister, which is not available.": "Tokeny pro vkládání potřebují OpenRegister, který není dostupný.",
         "Could not record your acknowledgement. Please try again.": "Vaše potvrzení se nepodařilo zaznamenat. Zkuste to znovu.",
-        "An administrator still has to choose a weather provider.": "Správce ještě musí vybrat poskytovatele počasí.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Správce nastaví meteorologickou službu v nastavení správy Launchpadu, na kartě „Ovládací prvky“.",
         "Asked by {user}": "Žádá {user}",
         "{name} is now in the app catalogue": "{name} je nyní v katalogu aplikací",
         "App saved.": "Aplikace uložena.",

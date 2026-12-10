@@ -1104,6 +1104,195 @@
                     }
                 }
             }
+        },
+        {
+            "name": "Start page top row: greeting and four tiles stay one band at eight columns, tiles one width (#3436)",
+            "columns": 12,
+            "nodes": [
+                {
+                    "id": "greeting",
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 3
+                },
+                {
+                    "id": "conduction",
+                    "x": 4,
+                    "y": 0,
+                    "w": 2,
+                    "h": 3
+                },
+                {
+                    "id": "sendent",
+                    "x": 6,
+                    "y": 0,
+                    "w": 2,
+                    "h": 3
+                },
+                {
+                    "id": "nextcloud",
+                    "x": 8,
+                    "y": 0,
+                    "w": 2,
+                    "h": 3
+                },
+                {
+                    "id": "weather",
+                    "x": 10,
+                    "y": 0,
+                    "w": 2,
+                    "h": 3
+                },
+                {
+                    "id": "first-heading",
+                    "x": 0,
+                    "y": 3,
+                    "w": 12,
+                    "h": 1
+                },
+                {
+                    "id": "first",
+                    "x": 0,
+                    "y": 4,
+                    "w": 12,
+                    "h": 3
+                }
+            ],
+            "expected": {
+                "12": {
+                    "greeting": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "conduction": {
+                        "x": 4,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "sendent": {
+                        "x": 6,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "nextcloud": {
+                        "x": 8,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "weather": {
+                        "x": 10,
+                        "y": 0,
+                        "w": 2,
+                        "h": 3
+                    },
+                    "first-heading": {
+                        "x": 0,
+                        "y": 3,
+                        "w": 12,
+                        "h": 1
+                    },
+                    "first": {
+                        "x": 0,
+                        "y": 4,
+                        "w": 12,
+                        "h": 3
+                    }
+                },
+                "8": {
+                    "greeting": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "conduction": {
+                        "x": 4,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "sendent": {
+                        "x": 5,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "nextcloud": {
+                        "x": 6,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "weather": {
+                        "x": 7,
+                        "y": 0,
+                        "w": 1,
+                        "h": 3
+                    },
+                    "first-heading": {
+                        "x": 0,
+                        "y": 3,
+                        "w": 8,
+                        "h": 1
+                    },
+                    "first": {
+                        "x": 0,
+                        "y": 4,
+                        "w": 8,
+                        "h": 3
+                    }
+                },
+                "4": {
+                    "greeting": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "conduction": {
+                        "x": 0,
+                        "y": 3,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "sendent": {
+                        "x": 0,
+                        "y": 6,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "nextcloud": {
+                        "x": 0,
+                        "y": 9,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "weather": {
+                        "x": 0,
+                        "y": 12,
+                        "w": 4,
+                        "h": 3
+                    },
+                    "first-heading": {
+                        "x": 0,
+                        "y": 15,
+                        "w": 4,
+                        "h": 1
+                    },
+                    "first": {
+                        "x": 0,
+                        "y": 16,
+                        "w": 4,
+                        "h": 3
+                    }
+                }
+            }
         }
     ]
 }

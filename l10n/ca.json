@@ -2190,7 +2190,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Activat: es compten les teves visites als taulers i els clics als mosaics.",
         "Embed tokens need OpenRegister, which is not available.": "Els testimonis d'incrustació necessiten OpenRegister, que no està disponible.",
         "Could not record your acknowledgement. Please try again.": "No s'ha pogut registrar la teva confirmació. Torna-ho a provar.",
-        "An administrator still has to choose a weather provider.": "Un administrador encara ha de triar un proveïdor del temps.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Un administrador configura el servei meteorològic a la configuració d'administració de Launchpad, a la pestanya «Controls».",
         "Asked by {user}": "Sol·licitada per {user}",
         "{name} is now in the app catalogue": "{name} ja és al catàleg d'aplicacions",
         "App saved.": "S'ha desat l'aplicació.",

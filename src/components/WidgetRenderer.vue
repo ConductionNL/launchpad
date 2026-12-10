@@ -229,7 +229,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout'],
+	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout', 'unavailable'],
 
 	data() {
 		return {
@@ -671,6 +671,9 @@ export default {
 			// page; say so at once and count the card as settled.
 			if (!isLegacyWidgetBridgeOn() && !widgetBridge.hasWidgetCallback(this.widget.id)) {
 				this.legacyUnavailable = true
+				// The card leaves out the widget's own footer links, so the
+				// whole message fits (#3781 recheck: Teams' footer hid it).
+				this.$emit('unavailable')
 				this.$nextTick(this.settle)
 				return
 			}

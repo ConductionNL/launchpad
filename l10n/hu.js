@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Be: az irányítópult-látogatásaidat és csempekattintásaidat számoljuk.",
     "Embed tokens need OpenRegister, which is not available." : "A beágyazási tokenekhez OpenRegister kell, de az nem érhető el.",
     "Could not record your acknowledgement. Please try again." : "Nem sikerült rögzíteni a megerősítésedet. Próbáld újra.",
-    "An administrator still has to choose a weather provider." : "Egy rendszergazdának még ki kell választania egy időjárás-szolgáltatót.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Az időjárás-szolgáltatást egy rendszergazda állítja be a Launchpad adminisztrációs beállításaiban, a „Vezérlők” lapon.",
     "Asked by {user}" : "Kérelmezte: {user}",
     "{name} is now in the app catalogue" : "{name} bekerült az alkalmazáskatalógusba",
     "App saved." : "Alkalmazás mentve.",

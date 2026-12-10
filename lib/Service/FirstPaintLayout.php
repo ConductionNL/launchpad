@@ -193,14 +193,20 @@ class FirstPaintLayout {
 			}
 		}
 
+		$owners = [];
+		foreach ($from as $i => $was) {
+			$owners[$i] = null;
+			if (self::isCell(node: $was, fromColumns: $fromColumns) === true) {
+				$owners[$i] = self::ownerIndex(node: $was, headings: $headings);
+			}
+		}
+
+		$shares  = self::sharedRows(from: $from, owners: $owners, column: $column, fromColumns: $fromColumns);
 		$skyline = array_fill(0, $column, 0);
 		$flows   = [];
 		$placed  = [];
 		foreach ($from as $i => $was) {
-			$owner = null;
-			if (self::isCell(node: $was, fromColumns: $fromColumns) === true) {
-				$owner = self::ownerIndex(node: $was, headings: $headings);
-			}
+			$owner = $owners[$i];
 
 			if ($owner !== null) {
 				$span = $nodes[$owner];
@@ -229,6 +235,11 @@ class FirstPaintLayout {
 
 			$left  = min(self::round(value: ((float) $was['x'] * $ratio)), ($column - 1));
 			$right = min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $ratio)), $column);
+			if (isset($shares[$i]) === true) {
+				$left  = $shares[$i]['x'];
+				$right = ($shares[$i]['x'] + $shares[$i]['w']);
+			}
+
 			$width = min(max(($right - $left), 1), $column);
 			$want  = min($left, ($column - $width));
 			$floor = self::floorOf(was: $was, from: $from, nodes: $nodes, placed: $placed);
@@ -251,6 +262,133 @@ class FirstPaintLayout {
 
 		return $nodes;
 	}//end flowScaled()
+
+	/**
+	 * The shared widths of every row of side-by-side widgets (shareRow), by
+	 * node index: the widgets that stood at one height touching each other,
+	 * without the app tiles that flow under a heading. Mirrors sharedRows()
+	 * in src/utils/narrowGridLayout.js.
+	 *
+	 * @param list<array<string, int|string>> $from        The wide-layout nodes, in reading order.
+	 * @param array<int, int|null>            $owners      The heading each node flows under, or null.
+	 * @param int                             $column      The new column count.
+	 * @param int                             $fromColumns The column count the nodes come from.
+	 *
+	 * @return array<int, array{x: int, w: int}>
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function sharedRows(array $from, array $owners, int $column, int $fromColumns): array {
+		$rows = [];
+		foreach ($from as $i => $was) {
+			if ($owners[$i] === null) {
+				$rows[(int) $was['y']][] = $i;
+			}
+		}
+
+		$shares = [];
+		foreach ($rows as $indexes) {
+			usort($indexes, static fn (int $a, int $b): int => ((int) $from[$a]['x'] <=> (int) $from[$b]['x']));
+			$touching = true;
+			for ($k = 1; $k < count($indexes); $k++) {
+				$before = $from[$indexes[($k - 1)]];
+				if (((int) $before['x'] + (int) $before['w']) !== (int) $from[$indexes[$k]]['x']) {
+					$touching = false;
+				}
+			}
+
+			if (count($indexes) < 2 || $touching === false) {
+				continue;
+			}
+
+			$row    = array_map(static fn (int $i): array => ['x' => (int) $from[$i]['x'], 'w' => (int) $from[$i]['w']], $indexes);
+			$shared = self::shareRow(row: $row, column: $column, fromColumns: $fromColumns);
+			if ($shared === null) {
+				continue;
+			}
+
+			foreach ($indexes as $k => $i) {
+				$shares[$i] = $shared[$k];
+			}
+		}//end foreach
+
+		return $shares;
+	}//end sharedRows()
+
+	/**
+	 * Widths for a row of widgets side by side on a medium grid, so widgets of
+	 * one width stay one width (#3436): each gets its scaled width rounded
+	 * down, the columns left go first to widgets whose width no other shares,
+	 * then one more to each widget of a shared width while the set fits. Null
+	 * when equal widths cannot stay equal and still fill the row's columns.
+	 * Mirrors shareRow() in src/utils/narrowGridLayout.js.
+	 *
+	 * @param list<array{x: int, w: int}> $row         The row, left to right, without gaps.
+	 * @param int                         $column      The new column count.
+	 * @param int                         $fromColumns The column count the row comes from.
+	 *
+	 * @return list<array{x: int, w: int}>|null
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	public static function shareRow(array $row, int $column, int $fromColumns): ?array {
+		$ratio  = ((float) $column / (float) $fromColumns);
+		$left   = min(self::round(value: ((float) $row[0]['x'] * $ratio)), ($column - 1));
+		$last   = $row[(count($row) - 1)];
+		$budget = (min(self::round(value: ((float) ($last['x'] + $last['w']) * $ratio)), $column) - $left);
+		$widths = array_map(static fn (array $cell): int => max((int) floor((float) $cell['w'] * $ratio), 1), $row);
+		$rest   = ($budget - array_sum($widths));
+		if ($rest < 0) {
+			return null;
+		}
+
+		$groups = [];
+		foreach ($row as $i => $cell) {
+			$groups[$cell['w']][] = $i;
+		}
+
+		$fraction = static fn (int $i): float => fmod((float) $row[$i]['w'] * $ratio, 1.0);
+		$single   = [];
+		$shared   = [];
+		foreach ($groups as $group) {
+			if (count($group) === 1) {
+				$single[] = $group[0];
+				continue;
+			}
+
+			$shared[] = $group;
+		}
+
+		usort($single, static fn (int $a, int $b): int => ($fraction($b) <=> $fraction($a)));
+		for ($k = 0; $rest > 0 && count($single) > 0; $k = (($k + 1) % count($single))) {
+			$widths[$single[$k]] += 1;
+			$rest--;
+		}
+
+		usort($shared, static fn (array $a, array $b): int => ($fraction($b[0]) <=> $fraction($a[0])));
+		foreach ($shared as $group) {
+			if (count($group) <= $rest) {
+				foreach ($group as $i) {
+					$widths[$i] += 1;
+				}
+
+				$rest -= count($group);
+			}
+		}
+
+		if ($rest !== 0) {
+			return null;
+		}
+
+		$x     = $left;
+		$cells = [];
+		foreach ($widths as $width) {
+			$cells[] = ['x' => $x, 'w' => $width];
+			$x      += $width;
+		}
+
+		return $cells;
+	}//end shareRow()
 
 	/**
 	 * The lowest row a widget may take: where it stood, and below every widget

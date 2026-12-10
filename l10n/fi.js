@@ -1800,7 +1800,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Päällä: koontinäyttökäyntisi ja ruutujen napsautukset lasketaan.",
     "Embed tokens need OpenRegister, which is not available." : "Upotustunnisteet tarvitsevat OpenRegisterin, joka ei ole käytettävissä.",
     "Could not record your acknowledgement. Please try again." : "Vahvistustasi ei voitu kirjata. Yritä uudelleen.",
-    "An administrator still has to choose a weather provider." : "Ylläpitäjän on vielä valittava sääpalvelu.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Ylläpitäjä asettaa sääpalvelun Launchpadin ylläpitoasetuksissa, Ohjaimet-välilehdellä.",
     "Asked by {user}" : "Pyytäjä: {user}",
     "{name} is now in the app catalogue" : "{name} on nyt sovelluskatalogissa",
     "App saved." : "Sovellus tallennettu.",

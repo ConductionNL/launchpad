@@ -255,7 +255,7 @@ test.describe('video widget: storing a configuration (REQ-VID-002, REQ-VID-010)'
 		await url.fill('https://vimeo.com/76979871')
 		await expect(dialog.getByText('Detected: Vimeo', { exact: true })).toBeVisible()
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -583,7 +583,7 @@ test.describe('video widget: empty and invalid states (REQ-VID-011)', () => {
 		const configure = cellOf(page, id).getByText('Configure now', { exact: true })
 		await expect(configure, 'edit mode offers a "Configure now" link').toBeVisible()
 		await configure.click()
-		await expect(page.getByRole('dialog', { name: /set up widget/i }).locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
+		await expect(page.getByRole('dialog', { name: /widget settings/i }).locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e video-widget::invalid-url-error

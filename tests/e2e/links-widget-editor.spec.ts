@@ -45,6 +45,7 @@ import {
 	formSections,
 	gotoDashboard,
 	linksWidget,
+	linkUrl,
 	openEditForm,
 	openLinksForm,
 	removeLinksDashboard,
@@ -208,7 +209,7 @@ test('"Add link" appends a row with label, URL, icon with preview, description a
 	await expect(rows(section)).toHaveCount(2)
 	const row = rows(section).nth(1)
 	await expect(row.getByPlaceholder('Label', { exact: true })).toHaveValue('')
-	await expect(row.getByPlaceholder('URL', { exact: true })).toHaveValue('')
+	await expect(linkUrl(row)).toHaveValue('')
 	await expect(row.locator('.cn-icon-browser__trigger')).toBeVisible()
 	await expect(
 		row.getByPlaceholder('Description (optional)', { exact: true }),

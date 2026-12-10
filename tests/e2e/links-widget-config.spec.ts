@@ -49,13 +49,17 @@ import {
 	addLinksThroughModal,
 	adminApi,
 	awaitLinksPlacement,
+	chooseFormSelect,
 	closeSwitcher,
 	fillLinkRow,
 	formOption,
 	formSections,
+	formSelect,
+	formSelectOptions,
 	gotoDashboard,
 	linksPlacementsOf,
 	linksWidget,
+	linkUrl,
 	oneSection,
 	openEditForm,
 	openLinksForm,
@@ -235,10 +239,10 @@ test('sections typed in the form are stored as a JSON array of titled sections w
 		blocks.nth(0).getByPlaceholder('Label', { exact: true }),
 	).toHaveCount(2)
 	await expect(
-		blocks.nth(0).getByPlaceholder('URL', { exact: true }).nth(0),
+		linkUrl(blocks.nth(0).locator('.cn-links-form__link-row').nth(0)),
 	).toHaveValue('https://example.com/docs')
 	await expect(
-		blocks.nth(0).getByPlaceholder('URL', { exact: true }).nth(1),
+		linkUrl(blocks.nth(0).locator('.cn-links-form__link-row').nth(1)),
 	).toHaveValue('/apps/wiki')
 	await expect(
 		blocks.nth(1).getByPlaceholder('Label', { exact: true }),
@@ -283,8 +287,8 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 		api,
 		dashboard!,
 		async (form) => {
-			const layout = formOption(form, 'Layout')
-			await expect(layout.locator('option')).toHaveText([
+			const layout = formSelect(form, 'Layout')
+			expect(await formSelectOptions(layout)).toEqual([
 				'Card',
 				'Card with address',
 				'Text card with arrow',
@@ -293,7 +297,7 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 				'Inline',
 				'Icon only',
 			])
-			await layout.selectOption('icon-only')
+			await chooseFormSelect(layout, 'Icon only')
 		},
 	)
 	expect(changed.content.linkLayout).toBe('icon-only')
@@ -312,7 +316,7 @@ test('iconSize defaults to medium, stores the choice, and maps to 24/40/64 px', 
 		api,
 		dashboard!,
 		async (form) => {
-			await formOption(form, 'Icon size').selectOption('large')
+			await chooseFormSelect(formSelect(form, 'Icon size'), 'Large (64 px)')
 		},
 	)
 	expect(changed.content.iconSize).toBe('large')
@@ -421,13 +425,13 @@ test('showLinkDescriptions defaults to true, stores false, and only applies to c
 		dashboard!,
 		async (form) => {
 			const box = formOption(form, 'Show descriptions')
-			const layout = formOption(form, 'Layout')
+			const layout = formSelect(form, 'Layout')
 			// Outside card layout the option has no effect, so it is not offered.
-			await layout.selectOption('inline')
+			await chooseFormSelect(layout, 'Inline')
 			await expect(box).toBeDisabled()
-			await layout.selectOption('icon-only')
+			await chooseFormSelect(layout, 'Icon only')
 			await expect(box).toBeDisabled()
-			await layout.selectOption('card')
+			await chooseFormSelect(layout, 'Card')
 			await expect(box).toBeEnabled()
 			await expect(box).toBeChecked()
 			await box.uncheck()

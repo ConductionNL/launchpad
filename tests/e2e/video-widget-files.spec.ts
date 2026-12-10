@@ -215,7 +215,7 @@ test.describe('video widget: storing a Nextcloud file (REQ-VID-002, REQ-VID-004)
 		// An absolute address on THIS instance: its host is on no video
 		// allow-list, so a domain check applied to nc-file would refuse it.
 		await dialog.getByLabel(/^video url/i).fill(`${BASE_URL}/index.php/apps/files/?fileid=${clipId}`)
-		await expect(dialog.getByText('Detected: Nextcloud File', { exact: true })).toBeVisible()
+		await expect(dialog.getByText('Detected: Nextcloud file', { exact: true })).toBeVisible()
 		await dialog.getByLabel(/^nextcloud file id/i).fill(String(clipId))
 
 		const placement = await submitVideoForm(page, dialog, api, dashboard!.id)

@@ -176,7 +176,7 @@ test.describe('label widget — content edit round-trip', () => {
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		// The CONTENT editor (AddWidgetModal in edit mode) must open — this is
+		// The CONTENT editor (the Widget settings window) must open — this is
 		// the exact path the BUG-2 fix unblocked. Previously handleContextMenuEdit
 		// branched on `placement.type` (never set on placements, which only
 		// carry `widgetId`), so the right-click Edit ALWAYS fell through to the
@@ -187,7 +187,7 @@ test.describe('label widget — content edit round-trip', () => {
 		//   1. a "Label text" field exists (style editor has no content fields), and
 		//   2. it is pre-filled with the saved content, and
 		//   3. the primary button reads "Save" (as in create mode, REQ-WDG-010).
-		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		const labelField = editDialog.getByLabel(/label text/i).first()
 		await expect(labelField).toBeVisible({ timeout: 5_000 })

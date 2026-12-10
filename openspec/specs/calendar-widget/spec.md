@@ -378,6 +378,19 @@ The frontend MUST support four distinct calendar display modes, selectable via `
 - WHEN the page is reloaded
 - THEN the widget MUST still display in month view (viewMode is stored in placement config)
 
+#### Scenario: The card title is the calendar's only title
+
+- GIVEN a calendar placement whose card shows its title (`showTitle` on, the default)
+- WHEN the widget is rendered, for an editor or for a reader of the published version
+- THEN the card's title MUST be the only title: the widget MUST NOT draw its own "Calendar" title (#3441)
+- AND the Month / Week / Agenda buttons MUST still show
+
+#### Scenario: Without a card title the calendar keeps its own
+
+- GIVEN a calendar placement whose card title is off (`showTitle` 0)
+- WHEN the widget is rendered
+- THEN the widget MUST draw its own "Calendar" title, so the card is still named
+
 #### Scenario: Empty month view shows all-day event space
 
 - GIVEN the current month has no all-day events

@@ -35,7 +35,7 @@
 
 		<CnTranslatableTextField
 			:modelValue="title"
-			:label="t('launchpad', 'Title')"
+			:label="t('launchpad', 'Name')"
 			:placeholder="t('launchpad', 'e.g. Status page')"
 			@update:modelValue="updateField('title', $event)" />
 		<p class="iframe-widget-form__hint-small">

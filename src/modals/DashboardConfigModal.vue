@@ -2354,7 +2354,14 @@ export default {
 	line-height: 1.2;
 }
 
-/* #3492: room above a heading like Display; the panel gap gives the room below. */
+/* #3492: Display is a heading over its field, with room above and below. */
+.dashboard-config__display {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* #3492: room above a heading like Display; the section gap gives the room below. */
 .dashboard-config__section-heading {
 	margin: 8px 0 0;
 	font-size: 1.1em;

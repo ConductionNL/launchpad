@@ -9,6 +9,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import {
+	appendNewWidget,
 	defaultSizeFor,
 	placeNewWidget,
 } from '../composables/useGridManager.js'
@@ -1053,7 +1054,12 @@ export const useDashboardStore = defineStore('dashboard', {
 			try {
 				const response = await api.getDashboardById(dashboardId)
 				if (String(this.activeDashboard?.id) === String(dashboardId) && response.data?.dashboard) {
-					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard }
+					// An open draft owns the column count until the edit bar saves
+					// it: keep the draft's choice over the stored one (#3478).
+					const draftColumns = String(this.draft?.dashboardId) === String(dashboardId)
+						? { gridColumns: this.activeDashboard.gridColumns }
+						: {}
+					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard, ...draftColumns }
 				}
 			} catch (error) {
 				logger.error('Failed to refresh the saved dashboard:', error)
@@ -1617,10 +1623,11 @@ export const useDashboardStore = defineStore('dashboard', {
 			if (!original || isTitlePlacement(original)) {
 				return null
 			}
-			const spot = newPlacement(null, {
-				size: { w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
-				store: this,
-			})
+			// REQ-WDG-050: the copy goes below the other widgets, not into a hole.
+			const spot = appendNewWidget(
+				{ w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
+				this.widgetPlacements,
+			)
 			const fields = duplicateFields(original)
 			const body = {
 				widgetId: original.widgetId,

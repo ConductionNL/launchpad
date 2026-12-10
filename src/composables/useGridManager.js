@@ -194,6 +194,25 @@ export function placeNewWidget(spec, placements, options = {}) {
 }
 
 /**
+ * A fresh row under the lowest widget (`x = 0`), for a copy that goes below
+ * the other widgets (Duplicate, REQ-WDG-050). Nothing moves.
+ *
+ * @param {object} spec target widget spec — `w`/`h` default to {@link DEFAULT_W}/{@link DEFAULT_H}
+ * @param {Array<object>} placements current placements in LaunchPad field-name form
+ * @return {{ x: number, y: number, w: number, h: number, pushed: Array }} the spot; `pushed` is empty.
+ * @spec openspec/specs/grid-layout/spec.md
+ */
+export function appendNewWidget(spec, placements) {
+	return {
+		x: 0,
+		y: lowestBottomEdge(placements),
+		w: positiveCells(spec?.w, DEFAULT_W),
+		h: positiveCells(spec?.h, DEFAULT_H),
+		pushed: [],
+	}
+}
+
+/**
  * The cells the placements take; a missing `gridX`/`gridY` reads as 0, a
  * missing `gridHeight` as 1 and a missing `gridWidth` as the whole row.
  *

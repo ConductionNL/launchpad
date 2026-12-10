@@ -9,6 +9,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import {
+	appendNewWidget,
 	defaultSizeFor,
 	placeNewWidget,
 } from '../composables/useGridManager.js'
@@ -1622,10 +1623,11 @@ export const useDashboardStore = defineStore('dashboard', {
 			if (!original || isTitlePlacement(original)) {
 				return null
 			}
-			const spot = newPlacement(null, {
-				size: { w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
-				store: this,
-			})
+			// REQ-WDG-050: the copy goes below the other widgets, not into a hole.
+			const spot = appendNewWidget(
+				{ w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
+				this.widgetPlacements,
+			)
 			const fields = duplicateFields(original)
 			const body = {
 				widgetId: original.widgetId,

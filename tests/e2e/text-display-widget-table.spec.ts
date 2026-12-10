@@ -337,10 +337,7 @@ test.describe('text widget table — grid integrity on save (REQ-TBLE-008)', () 
 		const id = await seedTable(ctx(), { headerRow: false, columnAlignments: ['left', 'left', 'left'], rows })
 		const { dialog, editor } = await editTable(page, id)
 		await cellInput(editor, 3, 3).fill('f2')
-		// The modal's validate() passes: Save enables and carries no error title.
-		const save = dialog.getByTestId('add-widget-save')
-		await expect(save).toBeEnabled({ timeout: 5_000 })
-		expect(await save.getAttribute('title')).toBeFalsy()
+		// validate() passes: Save closes the window (a refused Save keeps it open).
 		const { status } = await submitEdit(page, dialog, id)
 		expect([200, 201]).toContain(status)
 		const stored = await storedTable(ctx(), id)

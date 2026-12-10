@@ -56,6 +56,8 @@ const RUN = Date.now()
 const NAME = `E2E Link Form ${RUN}`
 const ROW = '.cn-link-button-widget-form__link-row'
 const SAVE = '[data-testid="add-widget-save"]'
+// An edit saves through the Widget settings window, not the Add widget form.
+const SETTINGS_SAVE = '[data-testid="cn-widget-style-save"]'
 
 let api: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -128,7 +130,7 @@ async function rowLabels(dialog: Locator): Promise<string[]> {
  * Save (REQ-EDIT-001/002).
  *
  * @param page the page.
- * @param dialog the Add/Edit Widget dialog.
+ * @param dialog the Set up widget dialog, or the Widget settings dialog for an edit.
  * @param method POST for a new widget, PUT for an edit.
  * @return the placement id (for a new widget; NaN for an edit) and the dashboard it landed on.
  */
@@ -137,8 +139,9 @@ async function submit(
 	dialog: Locator,
 	method: 'POST' | 'PUT',
 ): Promise<{ placementId: number; dashboardId: number }> {
-	await expect(dialog.locator(SAVE)).toBeEnabled()
-	await dialog.locator(SAVE).click()
+	const save = dialog.locator(method === 'PUT' ? SETTINGS_SAVE : SAVE)
+	await expect(save).toBeEnabled()
+	await save.click()
 	await expect(dialog).toBeHidden({ timeout: 10_000 })
 	const saved = page.waitForResponse((r) => r.request().method() === 'PUT'
 		&& /\/api\/dashboard\/\d+$/.test(new URL(r.url()).pathname)

@@ -464,8 +464,10 @@ test.describe('REQ-DIV-002 the divider edit form', () => {
 		const heading = form.getByLabel(/heading text/i)
 		await expect(heading).toBeVisible()
 		await expect(heading).toHaveAttribute('required', /.*/)
-		// Required: an empty heading cannot be saved.
-		await expect(dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
+		// Required: Save with an empty heading keeps the window open and says why.
+		await dialog.getByTestId('cn-widget-style-save').click()
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('.cn-widget-style-editor__errors')).toContainText('Heading text is required')
 		// Optional lineColor and lineStyle for the flanking lines.
 		await expect(form.getByText('Line color').first()).toBeVisible()
 		await expect(combo(dialog, /^line style$/i)).toBeVisible()

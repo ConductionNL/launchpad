@@ -56,6 +56,8 @@ import {
 } from './support/quicklinks.ts'
 
 const SAVE = '[data-testid="add-widget-save"]'
+// An edit saves through the Widget settings window, not the Add widget form.
+const SETTINGS_SAVE = '[data-testid="cn-widget-style-save"]'
 const ROW = '.cn-quicklinks-widget-form__row'
 const INVALID = 'cn-quicklinks-widget-form__input--invalid'
 
@@ -119,6 +121,18 @@ async function addLinkRow(dialog: Locator, label: string, url: string): Promise<
 }
 
 /**
+ * The first link row's URL field: an NcTextField, whose root carries the
+ * invalid class and the error state that colours the input's border.
+ *
+ * @param dialog the dialog.
+ * @return the field's root.
+ */
+function urlField(dialog: Locator): Locator {
+	return dialog.locator(ROW).first().locator('.input-field')
+		.filter({ has: dialog.page().getByPlaceholder('https://...') })
+}
+
+/**
  * Wait for the Add/Edit modal to close and for exactly one quicklinks
  * placement to be readable from the server.
  *
@@ -146,9 +160,11 @@ async function savedPlacement(dialog: Locator) {
  */
 async function expectUrlAccepted(page: Page, url: string): Promise<void> {
 	const dialog = await startAdding(page)
-	const input = await addLinkRow(dialog, 'Target', url)
+	await addLinkRow(dialog, 'Target', url)
+	const field = urlField(dialog)
 
-	await expect(input, 'no red border').not.toHaveClass(new RegExp(INVALID))
+	await expect(field, 'no red border').not.toHaveClass(new RegExp(INVALID))
+	await expect(field).not.toHaveClass(/input-field--error/)
 	await expect(dialog.locator('.cn-quicklinks-widget-form__inline-error'), 'no error text').toHaveCount(0)
 	const save = dialog.locator(SAVE)
 	await expect(save, 'the form may be submitted').toBeEnabled()
@@ -175,11 +191,13 @@ async function expectUrlAccepted(page: Page, url: string): Promise<void> {
 async function expectUrlRejected(page: Page, urls: string[]): Promise<void> {
 	const dialog = await startAdding(page)
 	const input = await addLinkRow(dialog, 'Danger', urls[0])
-	const error = await resolveColor(input.locator('..'), 'var(--color-error, #d32f2f)')
+	const field = urlField(dialog)
+	const error = await resolveColor(input.locator('..'), 'var(--color-border-error, var(--color-error))')
 
 	for (const url of urls) {
 		await input.fill(url)
-		await expect(input, `${url} is flagged as invalid`).toHaveClass(new RegExp(INVALID))
+		await expect(field, `${url} is flagged as invalid`).toHaveClass(new RegExp(INVALID))
+		await expect(field).toHaveClass(/input-field--error/)
 		const border = await input.evaluate((el) => getComputedStyle(el).borderTopColor)
 		expect(border, `${url} gets a red border`).toBe(error)
 		const message = dialog.locator(ROW).first().locator('.cn-quicklinks-widget-form__inline-error')
@@ -336,13 +354,13 @@ test.describe('quicklinks widget: configuration shape (REQ-QLNK-002)', () => {
 		await expect(dialog.locator(ROW).getByPlaceholder('Label')).toHaveValue('Docs')
 		await expect(dialog.locator(ROW).getByPlaceholder('https://...')).toHaveValue('https://docs.example.com')
 
-		// The modal only enables Save once something changed, so change the
-		// widget's chrome (its title switch) and nothing in the quicklinks form.
+		// Change the widget's chrome (its title switch) and nothing in the
+		// quicklinks form, so the save writes the form's untouched content.
 		await dialog.getByText('Show title', { exact: true }).click()
-		const save = dialog.locator(SAVE)
-		await expect(save).toBeEnabled()
-		await save.click()
+		await dialog.locator(SETTINGS_SAVE).click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
+		// The edit lands in the edit-mode draft; the edit bar's Save stores it (REQ-EDIT-002).
+		expect(await saveEditDraft(page)).toBeLessThan(300)
 
 		await expect.poll(async () => (await quicklinksOn(api, dashboard!.id))[0]?.content, {
 			message: 'every field persists exactly, no default overrides a choice',
@@ -417,7 +435,8 @@ test.describe('quicklinks widget: empty state affordance (REQ-QLNK-011)', () => 
 
 		const dialog = quicklinksDialog(page)
 		await expect(dialog, 'Add quicklinks opens the widget edit form').toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator(SAVE), 'in edit mode, not a new widget').toHaveText('Save')
+		await expect(dialog.locator(SETTINGS_SAVE), 'the Widget settings window, not Add widget').toHaveText('Save')
+		await expect(dialog.locator(SAVE)).toHaveCount(0)
 		await expect(dialog.locator('.cn-quicklinks-widget-form__table')).toBeVisible()
 		await expect(dialog.locator(ROW), 'the links table is empty').toHaveCount(0)
 		await expect(dialog.locator('.cn-quicklinks-widget-form__add'), 'ready to add a link').toBeVisible()

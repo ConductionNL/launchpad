@@ -526,7 +526,7 @@ async function openSearchWidgetEditor(
 	await enterEditMode(page)
 	await openCog(page, placementId)
 	await page.locator('[data-testid="cn-widget-edit-cog-edit"]').first().click()
-	// CnAddWidgetModal in edit mode; the SearchWidgetForm root identifies it.
+	// The Widget settings window; the SearchWidgetForm root identifies it.
 	const dialog = page
 		.getByRole('dialog')
 		.filter({ has: page.locator('.search-widget-form') })
@@ -1021,7 +1021,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		const dialog = await openSearchWidgetEditor(page, searchId)
 		await dialog.getByLabel('Placeholder text').fill(custom)
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -1050,7 +1050,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		await chooseFallbackMode(page, dialog, 3)
 		await dialog.getByLabel('Search URL').fill(WIDGET_TEMPLATE)
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -1096,7 +1096,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 
 		await chooseFallbackMode(page, dialog, 3)
 		const field = dialog.getByLabel('Search URL')
-		const save = dialog.locator('[data-testid="add-widget-save"]')
+		const save = dialog.locator('[data-testid="cn-widget-style-save"]')
 		const error = 'Enter an https URL containing {query}.'
 
 		for (const bad of [
@@ -1105,18 +1105,21 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		]) {
 			await field.fill(bad)
 			await expect(
-				dialog.getByText(error).first(),
+				dialog.locator('.search-widget-form').getByText(error),
 				`"${bad}" must show the validation error`,
 			).toBeVisible()
-			await expect(save, `"${bad}" must not be saveable`).toBeDisabled()
-			await save.click({ force: true }).catch(() => undefined)
-			await expect(dialog, 'the form stays open').toBeVisible()
+			// The Widget settings window checks the form on Save: it stays open
+			// with the reason under the form.
+			await save.click()
+			await expect(dialog, `"${bad}" must not be saveable`).toBeVisible()
+			await expect(dialog.locator('.cn-widget-style-editor__errors')).toContainText(error)
 		}
 
-		// CONTROL: a valid template clears the error and enables Save.
+		// CONTROL: a valid template clears the error and Save closes the window.
 		await field.fill(WIDGET_TEMPLATE)
-		await expect(dialog.getByText(error)).toHaveCount(0)
-		await expect(save).toBeEnabled()
+		await expect(dialog.locator('.search-widget-form').getByText(error)).toHaveCount(0)
+		await save.click()
+		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 
 		expect(writes, 'nothing may have been saved').toHaveLength(0)
 		const stored = await withApi(async (api) =>

@@ -223,7 +223,9 @@ test.describe('REQ-PPL-001 / REQ-PPL-002: adding and configuring', () => {
 		})
 
 		await dialog.getByLabel(/birthday window/i).fill('50')
-		await expect(dialog.getByText('Must be between 0 and 30')).toBeVisible({ timeout: 5_000 })
+		// The form's own message, repeated by the modal as the reason Save is off.
+		await expect(dialog.locator('.cn-people-widget-form__error')).toHaveText('Must be between 0 and 30', { timeout: 5_000 })
+		await expect(dialog.getByTestId('cn-add-widget-modal-save-reason')).toHaveText('Must be between 0 and 30')
 
 		// The save MUST NOT proceed: the modal's submit gate is the Save button.
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
@@ -264,17 +266,13 @@ test.describe('REQ-PPL-002: stored configuration', () => {
 		// Change something, so a save is being attempted rather than a no-op.
 		await pick(page, selectLabelled(page, dialog, /^Layout$/), /^\s*Card\s*$/)
 
-		const save = dialog.locator('[data-testid="add-widget-save"]')
-		await expect(save).toBeDisabled({ timeout: 5_000 })
-		// The rejection carries a message about the sort key, shown in the
-		// dialog or on the button the person pressed.
-		await expect
-			.poll(async () => {
-				const shown = await dialog.getByText(/sort/i).filter({ hasText: /invalid|unknown|not (allowed|valid)/i }).count()
-				const title = (await save.getAttribute('title')) ?? ''
-				return shown > 0 || /sort/i.test(title)
-			}, { timeout: 5_000 })
-			.toBe(true)
+		// The form says the stored key is unknown before anything is pressed.
+		await expect(dialog.locator('.cn-people-widget-form__error')).toContainText(/unknown sort key "unknown-field"/i, { timeout: 5_000 })
+		// The Widget settings window checks the form on Save: the window stays
+		// open with the sort key's reason listed.
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('.cn-widget-style-editor__errors')).toContainText(/unknown sort key/i)
 
 		// And the sort control falls back to the default key.
 		await expect(selectLabelled(page, dialog, /^Sort by$/).locator('.vs__selected')).toHaveText(

@@ -229,7 +229,7 @@ export async function openAddTextForm(
  *
  * @param page the page.
  * @param placementId the placement.
- * @return the "Set up widget" dialog and the text sub-form.
+ * @return the "Widget settings" dialog and the text sub-form.
  */
 export async function openEditTextForm(
 	page: Page,
@@ -363,11 +363,11 @@ export async function submitAdd(
 }
 
 /**
- * Press the edit-mode window's Save button, then store the edit-mode draft with
- * the edit bar's Save.
+ * Press the Widget settings window's Save button, then store the edit-mode
+ * draft with the edit bar's Save.
  *
  * @param page the page.
- * @param dialog the "Set up widget" dialog.
+ * @param dialog the "Widget settings" dialog.
  * @param placementId the placement being edited.
  * @return what the Save sent for this placement (its `content` among it) and the HTTP status.
  */
@@ -376,9 +376,7 @@ export async function submitEdit(
 	dialog: Locator,
 	placementId: number,
 ): Promise<{ body: Record<string, any>; status: number }> {
-	const save = dialog.getByTestId('add-widget-save')
-	await expect(save).toBeEnabled({ timeout: 5_000 })
-	await save.click()
+	await dialog.getByTestId('cn-widget-style-save').click()
 	await expect(dialog).toBeHidden({ timeout: 10_000 })
 	const { sent, status } = await saveDraft(page)
 	const placements = (sent.placements ?? []) as Array<Record<string, any>>

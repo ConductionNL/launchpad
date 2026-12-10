@@ -201,7 +201,7 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 		await expect(
 			dialog.locator('[data-testid="widget-type-select"]'),
 		).toHaveCount(0)
-		await expect(dialog.locator('[data-testid="add-widget-save"]')).toHaveText(
+		await expect(dialog.locator('[data-testid="cn-widget-style-save"]')).toHaveText(
 			/save/i,
 		)
 	})

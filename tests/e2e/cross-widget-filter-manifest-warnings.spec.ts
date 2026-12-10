@@ -50,7 +50,7 @@ test('a chart consuming wijkCode without a hierarchy renders, stays off the bus 
 		await page.locator('[data-testid="ctx-edit"]').click()
 		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		const notice = dialog.locator('[data-testid="cn-add-widget-modal-notice"]')
+		const notice = dialog.locator('[data-testid="cn-widget-settings-notice"]')
 		await expect(notice).toHaveCount(1)
 		await expect(notice).toContainText('This widget consumes wijkCode, but no hierarchy on this dashboard publishes it.')
 	} finally {

@@ -65,6 +65,9 @@
 	"data": {
 		"shape": "block"
 	},
+	"delta": {
+		"shape": "counter"
+	},
 	"device-frames": {
 		"shape": "block"
 	},
@@ -233,7 +236,13 @@
 	"stages": {
 		"shape": "block"
 	},
+	"stat": {
+		"shape": "counter"
+	},
 	"stat-grid": {
+		"shape": "counter"
+	},
+	"stats-block": {
 		"shape": "counter"
 	},
 	"status-explainer": {

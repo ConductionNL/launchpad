@@ -360,7 +360,7 @@ export function formSections(form: Locator): Locator {
  */
 export async function fillLinkRow(row: Locator, link: LinkSpec): Promise<void> {
 	await row.getByPlaceholder('Label', { exact: true }).fill(link.label)
-	await row.getByPlaceholder('URL', { exact: true }).fill(link.url)
+	await row.getByLabel('URL', { exact: true }).fill(link.url)
 	if (link.description !== undefined) {
 		await row
 			.getByPlaceholder('Description (optional)', { exact: true })

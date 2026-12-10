@@ -235,10 +235,10 @@ test('sections typed in the form are stored as a JSON array of titled sections w
 		blocks.nth(0).getByPlaceholder('Label', { exact: true }),
 	).toHaveCount(2)
 	await expect(
-		blocks.nth(0).getByPlaceholder('URL', { exact: true }).nth(0),
+		blocks.nth(0).getByLabel('URL', { exact: true }).nth(0),
 	).toHaveValue('https://example.com/docs')
 	await expect(
-		blocks.nth(0).getByPlaceholder('URL', { exact: true }).nth(1),
+		blocks.nth(0).getByLabel('URL', { exact: true }).nth(1),
 	).toHaveValue('/apps/wiki')
 	await expect(
 		blocks.nth(1).getByPlaceholder('Label', { exact: true }),

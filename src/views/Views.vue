@@ -126,13 +126,16 @@
 			@confirm="restoreViewedVersion"
 			@update:open="restorePrompt = false" />
 
-		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpEdit). -->
-		<EditDraftLeaveDialog
+		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpEdit), the kit's question. -->
+		<CnPageLeaveDialog
 			v-if="draftPrompt !== null"
 			:open="true"
 			:mode="draftPrompt.mode"
-			:count="draftChangeCount"
-			:dashboardName="activeDashboard?.name || ''"
+			:changes="draftChangeCount"
+			:pageName="activeDashboard?.name || ''"
+			:note="draftPrompt.mode === 'cancel'
+				? t('launchpad', 'Discard puts the dashboard back the way it was before you started. This cannot be undone.')
+				: t('launchpad', 'You are leaving edit mode. Don\'t save puts the dashboard back the way it was before you started.')"
 			@choose="draftPrompt.resolve($event)" />
 
 		<!-- Remove widget? / Remove tile? / Remove container? (board LpRemoveWidget). -->
@@ -629,6 +632,7 @@ import {
 	CnDashboardGrid,
 	CnPageEditBar,
 	CnPageEditor,
+	CnPageLeaveDialog,
 	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
@@ -668,7 +672,6 @@ import { printDashboard } from '../utils/printDashboard.js'
 // The dialogs and modals load the first time they open, not with the page.
 const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
 const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
-const EditDraftLeaveDialog = defineAsyncComponent(() => import('../dialogs/EditDraftLeaveDialog.vue'))
 const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
 const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
 
@@ -981,7 +984,7 @@ export default {
 		ActiveFiltersPanel,
 		FilterBreadcrumb,
 		DeleteDashboardDialog,
-		EditDraftLeaveDialog,
+		CnPageLeaveDialog,
 		CnRemoveWidgetDialog,
 		CoEditorsBanner,
 		EditLockBanner,

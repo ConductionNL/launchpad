@@ -461,7 +461,9 @@ rows visible while the menu keeps its size. Below the list, outside the scrollin
 (nl "Nieuw dashboard"), offered only when personal dashboards are allowed and the person's quota is not reached: it
 MUST create a personal dashboard named "My workspace" (`POST /api/dashboard`) and open it (Ruben, 27 Nov 2026; board
 follow-up for LpMoreAll). The foot MUST read Less ("favourites only"), which returns the column to the favourites.
-Closing the menu MUST also return it to the favourites. No separate page or sidebar MUST open.
+Closing the menu MUST also return it to the favourites. No separate page or sidebar MUST open. When the folded column
+already shows every dashboard the person can open, More MUST NOT be offered (it would reveal nothing, "0 more
+dashboards"); New dashboard, when offered, MUST then stand in the folded column's foot instead (#3442).
 
 #### Scenario: Expand and collapse
 
@@ -476,6 +478,13 @@ Closing the menu MUST also return it to the favourites. No separate page or side
 - **GIVEN** personal dashboards are allowed and Pieter is under his quota
 - **WHEN** he opens More, chooses More in the Dashboards column and then New dashboard
 - **THEN** a personal dashboard "My workspace" MUST be created and opened
+
+#### Scenario: Nothing hidden offers New dashboard without More
+
+- **GIVEN** personal dashboards are allowed and Pieter can open only the start page
+- **WHEN** he opens More
+- **THEN** the Dashboards column MUST show the start page and New dashboard
+- **AND** it MUST NOT offer More ("0 more dashboards")
 
 #### Scenario: No New dashboard without personal dashboards
 

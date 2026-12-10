@@ -549,7 +549,8 @@ function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onTog
 
 /**
  * The foot of the Dashboards column: New dashboard (expanded, when creating
- * is allowed) and More / Less (REQ-SHELL-015); no More when it would reveal nothing.
+ * is allowed) and More / Less (REQ-SHELL-015); no More when it would reveal
+ * nothing, and New dashboard folded then.
  *
  * @param {number} hidden How many dashboards the folded column leaves out.
  * @param {boolean} expanded Whether the column lists every dashboard.
@@ -561,7 +562,9 @@ function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onTog
  */
 function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
 	const foot = []
-	if (expanded && typeof onNewDashboard === 'function') {
+	// #3442: with nothing hidden, unfolding would only add New dashboard, so it stands here at once.
+	const nothingHidden = !expanded && hidden <= 0
+	if ((expanded || nothingHidden) && typeof onNewDashboard === 'function') {
 		foot.push({
 			id: 'new-dashboard',
 			label: t('launchpad', 'New dashboard'),
@@ -569,8 +572,7 @@ function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
 			onClick: () => onNewDashboard(),
 		})
 	}
-	// #3442: folded, with nothing hidden and nothing else to unfold to, there is no toggle.
-	if (!expanded && hidden <= 0 && typeof onNewDashboard !== 'function') {
+	if (nothingHidden) {
 		return foot
 	}
 	foot.push({

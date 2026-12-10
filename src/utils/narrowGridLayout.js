@@ -162,13 +162,14 @@ function ownerHeading(node, headings) {
  * top row, a 4-wide greeting and four 2-wide tiles, rounded to 3, 1, 1, 2, 1
  * and pushed the last tile onto a row of its own).
  *
- * Every widget gets its scaled width rounded down; the columns left go first
- * to widgets whose width no other widget in the row shares, then one more
+ * Every widget gets its scaled width rounded down, at least its own minimum
+ * (`min`); the columns left go first to widgets whose width and minimum no
+ * other widget in the row shares, then one more
  * column to each widget of a shared width while the whole set fits. Null when
  * the row cannot keep equal widths equal and still fill its columns: the
  * caller then scales each edge as before.
  *
- * @param {Array<{x: number, w: number}>} row The row, left to right, without gaps.
+ * @param {Array<{x: number, w: number, min?: number}>} row The row, left to right, without gaps.
  * @param {number} column The new column count.
  * @param {number} fromColumns The column count the row comes from.
  * @return {Array<{x: number, w: number}>|null}
@@ -179,13 +180,16 @@ export function shareRow(row, column, fromColumns) {
 	const left = Math.min(Math.round(row[0].x * ratio), column - 1)
 	const end = row.at(-1).x + row.at(-1).w
 	const budget = Math.min(Math.round(end * ratio), column) - left
-	const widths = row.map((cell) => Math.max(Math.floor(cell.w * ratio), 1))
+	const widths = row.map((cell) => Math.max(Math.floor(cell.w * ratio), cell.min ?? 1, 1))
 	let rest = budget - widths.reduce((sum, w) => sum + w, 0)
 	if (rest < 0) {
 		return null
 	}
 	const groups = new Map()
-	row.forEach((cell, i) => groups.set(cell.w, [...(groups.get(cell.w) || []), i]))
+	row.forEach((cell, i) => {
+		const key = `${cell.w}/${cell.min ?? 1}`
+		groups.set(key, [...(groups.get(key) || []), i])
+	})
 	const byFraction = (indexes) => [...indexes].sort((a, b) => ((row[b].w * ratio) % 1) - ((row[a].w * ratio) % 1))
 	const single = byFraction([...groups.values()].filter((group) => group.length === 1).flat())
 	for (let i = 0; rest > 0 && single.length > 0; i = (i + 1) % single.length) {
@@ -216,7 +220,7 @@ export function shareRow(row, column, fromColumns) {
  * by node index. A row is the widgets that stood at one height, touching each
  * other with no gap; app tiles that flow under a heading are left out.
  *
- * @param {Array<{x: number, y: number, w: number}>} from The wide-layout geometry, in reading order.
+ * @param {Array<{x: number, y: number, w: number, min: number}>} from The wide-layout geometry and minimum width, in reading order.
  * @param {Array<boolean>} owned Whether each node flows under a heading.
  * @param {number} column The new column count.
  * @param {number} fromColumns The column count the nodes come from.
@@ -266,7 +270,7 @@ function sharedRows(from, owned, column, fromColumns) {
  */
 export function flowScaled(nodes, column, fromColumns) {
 	const ratio = column / fromColumns
-	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1 }))
+	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1, min: node.minW ?? 1 }))
 	const headings = nodes
 		.map((node, i) => ({ node, ...from[i] }))
 		.filter((entry) => isHeading(entry) && !isCell(entry, fromColumns))

@@ -240,7 +240,7 @@ class FirstPaintLayout {
 				$right = ($shares[$i]['x'] + $shares[$i]['w']);
 			}
 
-			$width = min(max(($right - $left), 1), $column);
+			$width = min(max(($right - $left), (int) ($was['minW'] ?? 1), 1), $column);
 			$want  = min($left, ($column - $width));
 			$floor = self::floorOf(was: $was, from: $from, nodes: $nodes, placed: $placed);
 			$best  = null;
@@ -301,7 +301,10 @@ class FirstPaintLayout {
 				continue;
 			}
 
-			$row    = array_map(static fn (int $i): array => ['x' => (int) $from[$i]['x'], 'w' => (int) $from[$i]['w']], $indexes);
+			$row    = array_map(
+				static fn (int $i): array => ['x' => (int) $from[$i]['x'], 'w' => (int) $from[$i]['w'], 'min' => (int) ($from[$i]['minW'] ?? 1)],
+				$indexes
+			);
 			$shared = self::shareRow(row: $row, column: $column, fromColumns: $fromColumns);
 			if ($shared === null) {
 				continue;
@@ -318,12 +321,13 @@ class FirstPaintLayout {
 	/**
 	 * Widths for a row of widgets side by side on a medium grid, so widgets of
 	 * one width stay one width (#3436): each gets its scaled width rounded
-	 * down, the columns left go first to widgets whose width no other shares,
+	 * down (at least its minimum), the columns left go first to widgets whose
+	 * width and minimum no other shares,
 	 * then one more to each widget of a shared width while the set fits. Null
 	 * when equal widths cannot stay equal and still fill the row's columns.
 	 * Mirrors shareRow() in src/utils/narrowGridLayout.js.
 	 *
-	 * @param list<array{x: int, w: int}> $row         The row, left to right, without gaps.
+	 * @param list<array{x: int, w: int, min?: int}> $row The row, left to right, without gaps, with each minimum width.
 	 * @param int                         $column      The new column count.
 	 * @param int                         $fromColumns The column count the row comes from.
 	 *
@@ -336,7 +340,7 @@ class FirstPaintLayout {
 		$left   = min(self::round(value: ((float) $row[0]['x'] * $ratio)), ($column - 1));
 		$last   = $row[(count($row) - 1)];
 		$budget = (min(self::round(value: ((float) ($last['x'] + $last['w']) * $ratio)), $column) - $left);
-		$widths = array_map(static fn (array $cell): int => max((int) floor((float) $cell['w'] * $ratio), 1), $row);
+		$widths = array_map(static fn (array $cell): int => max((int) floor((float) $cell['w'] * $ratio), (int) ($cell['min'] ?? 1), 1), $row);
 		$rest   = ($budget - array_sum($widths));
 		if ($rest < 0) {
 			return null;
@@ -344,7 +348,7 @@ class FirstPaintLayout {
 
 		$groups = [];
 		foreach ($row as $i => $cell) {
-			$groups[$cell['w']][] = $i;
+			$groups[$cell['w'].'/'.($cell['min'] ?? 1)][] = $i;
 		}
 
 		$fraction = static fn (int $i): float => fmod((float) $row[$i]['w'] * $ratio, 1.0);
@@ -567,19 +571,25 @@ class FirstPaintLayout {
 
 	/**
 	 * A node with every field set as the JS defaults do (x, y 0; w, h 1).
+	 * A minimum width (`minW`, as GridStack's node carries it) is kept when set.
 	 *
 	 * @param array<string, mixed> $node The node.
 	 *
-	 * @return array{id: string, x: int, y: int, w: int, h: int}
+	 * @return array{id: string, x: int, y: int, w: int, h: int, minW?: int}
 	 */
 	private static function normalise(array $node): array {
-		return [
+		$normal = [
 			'id' => (string) ($node['id'] ?? ''),
 			'x'  => (int) ($node['x'] ?? 0),
 			'y'  => (int) ($node['y'] ?? 0),
 			'w'  => (int) ($node['w'] ?? 1),
 			'h'  => (int) ($node['h'] ?? 1),
 		];
+		if (isset($node['minW']) === true) {
+			$normal['minW'] = (int) $node['minW'];
+		}
+
+		return $normal;
 	}//end normalise()
 
 	/**

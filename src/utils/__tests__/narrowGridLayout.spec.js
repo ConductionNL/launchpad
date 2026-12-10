@@ -9,6 +9,7 @@ import {
 	dashboardColumnLayout,
 	dashboardGridColumnOpts,
 	readingOrder,
+	shareRow,
 } from '../narrowGridLayout.js'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -183,5 +184,26 @@ describe('narrowGridLayout', () => {
 			expect(inside(byId[id], 'collaborate')).toBe(true)
 		}
 		expectNoOverlap(placed)
+	})
+})
+
+// #3436 recheck: the start page's top row at eight columns
+describe('shareRow', () => {
+	it('keeps widgets of one width one width and fills the row', () => {
+		const row = [{ x: 0, w: 4, min: 2 }, { x: 4, w: 2, min: 1 }, { x: 6, w: 2, min: 1 }, { x: 8, w: 2, min: 1 }, { x: 10, w: 2, min: 2 }]
+		expect(shareRow(row, 8, 12)).toEqual([{ x: 0, w: 3 }, { x: 3, w: 1 }, { x: 4, w: 1 }, { x: 5, w: 1 }, { x: 6, w: 2 }])
+	})
+
+	it('gives the columns left to the one widget of its width', () => {
+		const row = [{ x: 0, w: 4 }, { x: 4, w: 2 }, { x: 6, w: 2 }, { x: 8, w: 2 }, { x: 10, w: 2 }]
+		expect(shareRow(row, 8, 12).map((cell) => cell.w)).toEqual([4, 1, 1, 1, 1])
+	})
+
+	it('answers null when equal widths cannot stay equal and fill the row', () => {
+		expect(shareRow([{ x: 0, w: 4 }, { x: 4, w: 4 }, { x: 8, w: 4 }], 8, 12)).toBeNull()
+	})
+
+	it('answers null when the minimums do not fit', () => {
+		expect(shareRow([{ x: 0, w: 4, min: 4 }, { x: 4, w: 4, min: 4 }, { x: 8, w: 4, min: 4 }], 8, 12)).toBeNull()
 	})
 })

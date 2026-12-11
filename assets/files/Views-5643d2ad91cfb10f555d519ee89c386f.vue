@@ -750,6 +750,7 @@ import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.j
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle, textOf } from '../utils/tileSort.js'
 import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import { withoutUnavailableNcWidgets } from '../utils/unavailableNcWidgets.js'
 import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -909,12 +910,14 @@ function dashboardUpdateData({ name, description, icon, parentUuid, slug, look, 
 
 /**
  * The placements this viewer may see, before the phone rule: visible ones,
- * and outside edit mode not those whose source is missing or whose type is
- * not offered to this viewer.
+ * and outside edit mode not those whose source is missing, whose type is
+ * not offered to this viewer, or that are a Nextcloud widget whose app is
+ * missing.
  *
  * @param {object} vm The Views instance.
  * @return {Array<object>} The placements.
  * @spec openspec/changes/archive/2026-11-24-phone-hidden-widgets-named/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
+ * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
  */
 function viewerPlacementsOf(vm) {
 	const all = (vm.viewedVersion?.placements ?? vm.widgetPlacements ?? []).filter(
@@ -924,12 +927,14 @@ function viewerPlacementsOf(vm) {
 		return all
 	}
 	const unavailable = vm.unavailableSources || {}
-	return all.filter(
+	const shown = all.filter(
 		(p) =>
 			(!hidesWhenUnavailable(p)
 			|| unavailable[sourceKey(p.content)] !== true)
 			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
+	// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
+	return withoutUnavailableNcWidgets(shown, vm.availableWidgets)
 }
 
 /**

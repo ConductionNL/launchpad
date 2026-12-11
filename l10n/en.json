@@ -1,5 +1,8 @@
 {
     "translations": {
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} of {audience} colleagues confirmed",
+        "Read, do not show again": "Read, do not show again",
+        "Open announcement": "Open announcement",
         "Dashboard Admin role: no group given.": "Dashboard Admin role: no group given.",
         "Dashboard Admin role: {group}": "Dashboard Admin role: {group}",
         "Dashboard admins": "Dashboard admins",

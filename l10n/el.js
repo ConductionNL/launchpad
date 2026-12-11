@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} από {audience} συναδέλφους επιβεβαίωσαν",
+    "Read, do not show again" : "Διαβάστηκε, να μην εμφανίζεται ξανά",
+    "Open announcement" : "Άνοιγμα ανακοίνωσης",
     "Dashboard Admin role: no group given." : "Ρόλος Διαχειριστής πίνακα: δεν επιλέχθηκε ομάδα.",
     "Dashboard Admin role: {group}" : "Ρόλος Διαχειριστής πίνακα: {group}",
     "Dashboard admins" : "Διαχειριστές πίνακα",

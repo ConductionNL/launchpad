@@ -1,5 +1,8 @@
 {
     "translations": {
+        "{confirmed} of {audience} colleagues confirmed": "{audience} meslektaştan {confirmed} kişi onayladı",
+        "Read, do not show again": "Okundu, bir daha gösterme",
+        "Open announcement": "Duyuruyu aç",
         "Dashboard Admin role: no group given.": "Dashboard Admin rolü: grup seçilmedi.",
         "Dashboard Admin role: {group}": "Dashboard Admin rolü: {group}",
         "Dashboard admins": "Pano yöneticileri",

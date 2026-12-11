@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "Dheimhnigh {confirmed} as {audience} comhghleacaí",
+    "Read, do not show again" : "Léite, ná taispeáin arís",
+    "Open announcement" : "Oscail an fógra",
     "Dashboard Admin role: no group given." : "Ról Riarthóir Deaise: níor roghnaíodh grúpa.",
     "Dashboard Admin role: {group}" : "Ról Riarthóir Deaise: {group}",
     "Dashboard admins" : "Riarthóirí deaise",

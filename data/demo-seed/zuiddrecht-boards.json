@@ -1873,21 +1873,19 @@
 					"colour": "work-field"
 				},
 				{
-					"widgetId": "text",
+					"widgetId": "announcements",
 					"gridX": 0,
 					"gridY": 6,
 					"gridWidth": 8,
 					"gridHeight": 4,
-					"showTitle": 1,
-					"customTitle": "New way of working for Woo requests from 1 November",
+					"showTitle": 0,
+					"customTitle": "Announcement",
 					"content": {
-						"text": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
-						"contentMode": "markdown",
+						"display": "single",
+						"announcement": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11",
+						"frame": "announcement",
 						"showActions": false
-					},
-					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "I have read this",
-					"acknowledgementDeadline": "+4 days"
+					}
 				},
 				{
 					"widgetId": "text",

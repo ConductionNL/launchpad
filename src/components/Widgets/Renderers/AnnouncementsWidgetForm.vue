@@ -47,8 +47,11 @@ import { logger } from '../../../utils/logger.js'
 
 export const DEFAULT_CONTENT = Object.freeze({ category: '', limit: 10, display: 'full' })
 
-/** The displays of REQ-ANN-010; 'cards' is kept when set in the content but not offered (no translations yet). */
-export const DISPLAYS = Object.freeze(['full', 'compact', 'cards'])
+/**
+ * The displays of REQ-ANN-010; 'cards' and 'single' (REQ-ANN-014) are kept when set in the content but not offered
+ * (no translations yet).
+ */
+export const DISPLAYS = Object.freeze(['full', 'compact', 'cards', 'single'])
 
 /**
  * AnnouncementsWidgetForm — the initial category filter and the number of
@@ -79,6 +82,7 @@ export default {
 			category: typeof initial.category === 'string' ? initial.category : '',
 			limit: Number(initial.limit) > 0 ? Math.min(50, Number(initial.limit)) : DEFAULT_CONTENT.limit,
 			display: DISPLAYS.includes(initial.display) ? initial.display : DEFAULT_CONTENT.display,
+			announcement: typeof initial.announcement === 'string' ? initial.announcement : '',
 			categories: [],
 			loadingCategories: true,
 		}
@@ -183,7 +187,12 @@ export default {
 
 		/** @spec openspec/changes/engagement-announcements/tasks.md#task-7 */
 		emitUpdate() {
-			this.$emit('update:content', { category: this.category, limit: this.limit, display: this.display })
+			const content = { category: this.category, limit: this.limit, display: this.display }
+			// REQ-ANN-014: the single display keeps the announcement it names.
+			if (this.display === 'single' && this.announcement !== '') {
+				content.announcement = this.announcement
+			}
+			this.$emit('update:content', content)
 		},
 	},
 }

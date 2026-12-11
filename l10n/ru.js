@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} из {audience} коллег подтвердили",
+    "Read, do not show again" : "Прочитано, больше не показывать",
+    "Open announcement" : "Открыть объявление",
     "Dashboard Admin role: no group given." : "Роль Dashboard Admin: группа не выбрана.",
     "Dashboard Admin role: {group}" : "Роль Dashboard Admin: {group}",
     "Dashboard admins" : "Администраторы панели",

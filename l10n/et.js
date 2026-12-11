@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} kolleegi {audience}-st kinnitasid",
+    "Read, do not show again" : "Loetud, ära enam näita",
+    "Open announcement" : "Ava teadaanne",
     "Dashboard Admin role: no group given." : "Roll Töölaua administraator: gruppi pole valitud.",
     "Dashboard Admin role: {group}" : "Roll Töölaua administraator: {group}",
     "Dashboard admins" : "Töölaua administraatorid",

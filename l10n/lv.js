@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} no {audience} kolēģiem apstiprināja",
+    "Read, do not show again" : "Izlasīts, vairs nerādīt",
+    "Open announcement" : "Atvērt paziņojumu",
     "Dashboard Admin role: no group given." : "Loma Dashboard Admin: grupa nav izvēlēta.",
     "Dashboard Admin role: {group}" : "Loma Dashboard Admin: {group}",
     "Dashboard admins" : "Informācijas paneļa administratori",

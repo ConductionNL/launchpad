@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} z {audience} kolegov potvrdilo",
+    "Read, do not show again" : "Prečítané, už nezobrazovať",
+    "Open announcement" : "Otvoriť oznámenie",
     "Dashboard Admin role: no group given." : "Rola Dashboard Admin: nevybraná žiadna skupina.",
     "Dashboard Admin role: {group}" : "Rola Dashboard Admin: {group}",
     "Dashboard admins" : "Správcovia nástenky",

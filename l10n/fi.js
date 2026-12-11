@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed}/{audience} kollegaa vahvisti",
+    "Read, do not show again" : "Luettu, älä näytä uudelleen",
+    "Open announcement" : "Avaa tiedote",
     "Dashboard Admin role: no group given." : "Rooli Koontinäytön ylläpitäjä: ryhmää ei valittu.",
     "Dashboard Admin role: {group}" : "Rooli Koontinäytön ylläpitäjä: {group}",
     "Dashboard admins" : "Koontinäytön ylläpitäjät",

@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} od {audience} kolega potvrdilo je",
+    "Read, do not show again" : "Pročitano, ne prikazuj više",
+    "Open announcement" : "Otvori obavijest",
     "Dashboard Admin role: no group given." : "Uloga Dashboard Admin: nije odabrana grupa.",
     "Dashboard Admin role: {group}" : "Uloga Dashboard Admin: {group}",
     "Dashboard admins" : "Administratori nadzorne ploče",

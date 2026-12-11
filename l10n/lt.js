@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "Patvirtino {confirmed} iš {audience} kolegų",
+    "Read, do not show again" : "Perskaityta, daugiau nerodyti",
+    "Open announcement" : "Atidaryti pranešimą",
     "Dashboard Admin role: no group given." : "Vaidmuo Dashboard Admin: grupė nepasirinkta.",
     "Dashboard Admin role: {group}" : "Vaidmuo Dashboard Admin: {group}",
     "Dashboard admins" : "Skydelio administratoriai",

@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} af {audience} kolleger har bekræftet",
+    "Read, do not show again" : "Læst, vis ikke igen",
+    "Open announcement" : "Åbn meddelelsen",
     "Dashboard Admin role: no group given." : "Rollen Dashboard-administrator: ingen gruppe valgt.",
     "Dashboard Admin role: {group}" : "Rollen Dashboard-administrator: {group}",
     "Dashboard admins" : "Dashboard-administratorer",

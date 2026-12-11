@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} din {audience} colegi au confirmat",
+    "Read, do not show again" : "Citit, nu mai afișa",
+    "Open announcement" : "Deschide anunțul",
     "Dashboard Admin role: no group given." : "Rolul Dashboard Admin: niciun grup ales.",
     "Dashboard Admin role: {group}" : "Rolul Dashboard Admin: {group}",
     "Dashboard admins" : "Administratori ai tabloului de bord",

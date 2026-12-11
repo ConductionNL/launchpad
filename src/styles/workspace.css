@@ -406,6 +406,11 @@
 	padding-top: 16px;
 }
 
+/* LpIntranet's Woo card (REQ-ANN-014, display `single`): 18px from the top. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content:has(.announcement-feature) {
+	padding-top: 18px;
+}
+
 .cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card {
 	padding: 0;
 	border: 0;

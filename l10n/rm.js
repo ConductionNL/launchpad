@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} da {audience} collegas han confermà",
+    "Read, do not show again" : "Legì, betg pli mussar",
+    "Open announcement" : "Avrir l'annunzia",
     "Dashboard Admin role: no group given." : "Rolla Dashboard Admin: nagina gruppa tschernida.",
     "Dashboard Admin role: {group}" : "Rolla Dashboard Admin: {group}",
     "Dashboard admins" : "Administraturs dal dashboard",

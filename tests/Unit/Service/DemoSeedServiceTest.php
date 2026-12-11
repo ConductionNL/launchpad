@@ -1240,8 +1240,16 @@ class DemoSeedServiceTest extends TestCase {
 			array: array_values(array: $this->placements)
 		);
 		$this->assertContains(needle: ['customTitle' => ['en' => 'Calendar today', 'nl' => 'Agenda vandaag']], haystack: $columns);
-		$prompts = array_filter(array_column(array: $columns, column_key: 'acknowledgementPrompt'));
-		$this->assertContains(needle: ['en' => 'I have read this', 'nl' => 'Ik heb dit gelezen'], haystack: $prompts);
+
+		// REQ-ANN-015: the intranet's Woo card is the announcement itself, shown on its own, without a widget acknowledgement.
+		$single = array_values(array: array_filter(
+			array: $this->placements,
+			callback: fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'announcements' && ($p->getContentArray()['display'] ?? '') === 'single'
+		));
+		$this->assertCount(expectedCount: 1, haystack: $single);
+		$this->assertSame(expected: '5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11', actual: $single[0]->getContentArray()['announcement']);
+		$this->assertSame(expected: 'announcement', actual: $single[0]->getContentArray()['frame']);
+		$this->assertNotSame(expected: 1, actual: (int) $single[0]->getRequiresAcknowledgement());
 
 		$names = array_map(callback: fn (CatalogueApp $app): string => (string)$app->getName(), array: array_values(array: $this->catalogue));
 		$this->assertContains(needle: 'Case system', haystack: $names);

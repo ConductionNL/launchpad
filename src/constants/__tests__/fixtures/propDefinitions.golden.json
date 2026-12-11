@@ -1217,6 +1217,28 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/Widgets/Renderers/StatusListWidget.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/StatusListWidgetForm.vue | editingWidget": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/StatusListWidgetForm.vue | value": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {
+			"rows": []
+		},
+		"fresh": true
+	},
 	"../../components/Widgets/Renderers/StatusReportWidget.vue | content": {
 		"type": "Object",
 		"required": false,

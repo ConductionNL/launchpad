@@ -104,6 +104,9 @@ const SearchWidgetForm = lazyComponent(() => import('../components/Widgets/Rende
 // grid (REQ-CWF-007, board LpDemoDrilldown).
 const ActiveFiltersWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidget.vue'), 'ActiveFiltersWidget')
 const ActiveFiltersWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue'), 'ActiveFiltersWidgetForm')
+// `status-list`: rows with a coloured value, board LpManagement's Compliance card.
+const StatusListWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidget.vue'), 'StatusListWidget')
+const StatusListWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidgetForm.vue'), 'StatusListWidgetForm')
 // `section-heading` — "Tussenkop": a full-width heading with one line of
 // explanation over the widgets or tiles that follow it (REQ-WDG-031).
 const SectionHeadingWidget = lazyComponent(() => import('../components/Widgets/Renderers/SectionHeadingWidget.vue'), 'SectionHeadingWidget')
@@ -420,6 +423,19 @@ registerDashboardWidget('status-report', {
 	defaultContent: {},
 	displayName: 'Status report',
 	icon: 'ClipboardTextOutline',
+})
+
+// REQ-STL-001: board LpManagement's Compliance and Security and access cards,
+// rows with a line under each and the value in a coloured pill, written in
+// the widget (no source).
+registerDashboardWidget('status-list', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['rows[].label', 'rows[].note', 'rows[].value', 'link.label'],
+	renderer: StatusListWidget,
+	form: StatusListWidgetForm,
+	defaultContent: { rows: [] },
+	displayName: 'Status list',
+	icon: 'FormatListChecks',
 })
 
 registerDashboardWidget('clock', {

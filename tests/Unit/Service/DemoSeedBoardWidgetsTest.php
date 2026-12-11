@@ -214,7 +214,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 		// the same widgets as Vandaag: the cards in the board's reading order.
 		$cards = [];
 		foreach ($boards['werkplek']['widgets'] as $widget) {
-			if (isset($widget['widgetId']) === true && $widget['widgetId'] !== 'section-heading') {
+			if (isset($widget['widgetId']) === true && in_array(needle: $widget['widgetId'], haystack: ['section-heading', 'title'], strict: true) === false) {
 				$cards[] = $widget['customTitle'];
 			}
 		}
@@ -224,6 +224,9 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			actual: $cards
 		);
 		$this->assertCount(expectedCount: 11, haystack: array_keys(array: array_map(callback: static fn (array $w): string => ($w['widgetId'] ?? 'tile'), array: $boards['werkplek']['widgets']), filter_value: 'tile'));
+		// LpWorkspace's title row: the kind chip and the last change, lifted to the board's place.
+		$this->assertSame(expected: 'title', actual: $boards['werkplek']['widgets'][0]['widgetId']);
+		$this->assertSame(expected: 'description', actual: $boards['werkplek']['widgets'][0]['content']['subline']);
 	}//end testTheStartPageHoldsTheWholeWorkingDay()
 
 	/**

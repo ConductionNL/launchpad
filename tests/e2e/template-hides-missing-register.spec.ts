@@ -22,6 +22,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
 
 const ADMIN = {
@@ -43,7 +44,7 @@ test.setTimeout(180_000)
 test.beforeAll(async () => {
 	api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 

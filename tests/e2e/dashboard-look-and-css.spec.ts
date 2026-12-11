@@ -26,6 +26,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
 
 const ADMIN = {
@@ -84,7 +85,7 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			...basicAuth(ADMIN.user, ADMIN.pass),
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		plain = await seedActiveDashboard(api, `E2E Mijn werkplek ${Date.now()}`)

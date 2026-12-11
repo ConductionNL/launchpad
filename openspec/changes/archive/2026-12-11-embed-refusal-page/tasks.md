@@ -10,5 +10,5 @@
 - [x] 4. Live: NC 34.0.7 + PostgreSQL 16, OR main, php -S: render route with `Sec-Fetch-Dest: iframe` answers 401
   text/html with `frame-ancestors 'self' *` and the WWW-Authenticate header; without it 401 JSON as before. embed-sdk.spec
   3/3 (forged -> `invalid_token`, revoked -> `token_revoked`, both well inside the 20 s SDK timeout);
-  embedded-analytics + embedded-analytics-admin 13/14 + 1 not run: the red is "a token answers 429 once its burst is
-  spent", the rig has no memcache (rate bucket), unrelated to the render page.
+  with APCu as the local memcache, embedded-analytics + embedded-analytics-admin + embed-sdk 18/18 (without a memcache
+  "a token answers 429 once its burst is spent" is red: the rate bucket needs one).

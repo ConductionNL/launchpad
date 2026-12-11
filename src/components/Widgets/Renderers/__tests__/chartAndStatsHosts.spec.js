@@ -325,6 +325,26 @@ describe('ChartHost publishing a pick (REQ-CWF-001, REQ-CWF-005)', () => {
 		expect(bus.clauses.value).toEqual([])
 	})
 
+	it('a chart publishing a field its data source does not group by stays off the bus, with a validation error (REQ-CWF-008)', () => {
+		const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
+		const bus = useFilterBus({ hierarchies: [HIERARCHY] })
+		const content = { dataSource: { schema: 'zaak', groupBy: 'gemeente' }, publishes: [{ dimension: 'gemeenteCode', fromField: 'missingField' }] }
+		const chart = mountOnBus(content, bus, 7).findComponent(ChartStub)
+
+		expect(chart.props('selectable')).toBe(false)
+		chart.vm.$emit('select', { field: 'gemeente', value: 'GM0355' })
+		expect(bus.clauses.value).toEqual([])
+		expect(error).toHaveBeenCalledWith('[launchpad] widget 7 is not on the filter bus: publishes-missing-field (gemeenteCode from missingField)')
+		error.mockRestore()
+	})
+
+	it('a declaration without fromField, or on the grouped field, keeps the chart on the bus', () => {
+		const bus = useFilterBus({ hierarchies: [HIERARCHY] })
+		const byDimension = { dataSource: { schema: 'zaak', groupBy: { field: 'gemeente' } }, publishes: [{ dimension: 'gemeenteCode' }] }
+		expect(mountOnBus(byDimension, bus).findComponent(ChartStub).props('selectable')).toBe(true)
+		expect(mountOnBus(CONTENT, bus).findComponent(ChartStub).props('selectable')).toBe(true)
+	})
+
 	it('a chart without publishes, or without a bus, is not selectable', () => {
 		const bus = useFilterBus({ hierarchies: [HIERARCHY] })
 		expect(mountOnBus({ dataSource: { schema: 'zaak' } }, bus).findComponent(ChartStub).props('selectable')).toBe(false)

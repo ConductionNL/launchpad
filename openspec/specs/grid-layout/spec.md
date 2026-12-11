@@ -236,15 +236,15 @@ For the scan a placement missing `gridX` or `gridY` reads as `0`, missing `gridH
 
 #### Scenario: A hole left by a removed widget is filled
 
-- **GIVEN** a 12-column dashboard with a title at `(0,0, 12×2)`, tiles at `(0,2, 4×3)` and `(8,2, 4×3)`, and Files at `(0,5, 12×5)`
-- **WHEN** a new 4×3 tile is added
-- **THEN** it MUST be placed at `(x:4, y:2)`
-- **AND** a new 4×4 widget, which does not fit that hole, MUST be placed at `(x:0, y:10)`
+- **GIVEN** a 12-column dashboard with a title at `(0,0, 12×2)`, widgets at `(0,2, 4×4)` and `(8,2, 4×4)`, and a full-width widget at `(0,6, 12×5)`
+- **WHEN** two app tiles (the tile form's 4×4) are added from the tile form's "An app" in one go
+- **THEN** the first MUST be placed in the hole at `(x:4, y:2)`
+- **AND** the second, for which no hole is left, MUST be placed below the lowest widget at `(x:0, y:11)`
 
 #### Scenario: Several tiles each take the next free spot
 
 - **GIVEN** a 12-column dashboard with only a title at `(0,0, 12×2)`
-- **WHEN** three 4×3 app tiles are added from the tile form's "An app" in one go
+- **WHEN** three app tiles (the tile form's 4×4) are added from the tile form's "An app" in one go
 - **THEN** they MUST land at `(0,2)`, `(4,2)` and `(8,2)`, side by side
 
 #### Scenario: Append below the lowest widget regardless of array order

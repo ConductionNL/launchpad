@@ -13,6 +13,7 @@
 		<component
 			:is="registryEntry.renderer"
 			v-if="registryEntry"
+			ref="content"
 			:content="periodContent"
 			:placement="placement"
 			v-bind="rendererProps"
@@ -536,6 +537,18 @@ export default {
 
 	methods: {
 		...mapActions(useWidgetStore, ['loadWidgetItems', 'refreshWidgetItems']),
+
+		/**
+		 * Refresh the widget now, from the card's Actions menu: a renderer
+		 * with a `forceRefresh` (the people widget) drops its cache and
+		 * fetches again (REQ-PPL-012). Others are left as they are.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		refresh() {
+			this.$refs.content?.forceRefresh?.()
+		},
 
 		/**
 		 * Say once that the first content has settled, loaded or failed, so

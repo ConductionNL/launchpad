@@ -317,8 +317,10 @@ export default {
 }
 
 /* LpManagement: "Filter" at 600, pill chips with a filled round clear
-   button, padding 10/14, and the shareable address on a row of its own. */
+   button, padding 10/14, the shareable address on a row of its own, and
+   both rows centred in the card's height as the board draws them. */
 .active-filters--management {
+	align-content: center;
 	padding: 10px 14px;
 	gap: 10px;
 }

@@ -868,6 +868,7 @@ export default {
 			ev?.preventDefault?.()
 			this.$refs.renderer?.refresh?.()
 		},
+
 		/**
 		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
 		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),

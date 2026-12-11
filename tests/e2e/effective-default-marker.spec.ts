@@ -16,6 +16,8 @@
  *   @e2e effective-default-marker::marker-carries-tooltip-and-aria-label
  *   @e2e effective-default-marker::marker-moves-when-pin-changes
  *   @e2e effective-default-marker::marker-color-uses-theme-variable
+ *   @e2e runtime-shell::the-pill-marks-the-effective-default
+ *   @e2e runtime-shell::set-as-default-moves-the-pill
  *
  * @spec openspec/specs/effective-default-marker/spec.md
  */
@@ -144,6 +146,7 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 	})
 
 	// @e2e effective-default-marker::star-renders-on-the-effective-default-row
+	// @e2e runtime-shell::the-pill-marks-the-effective-default
 	test('the star renders on the effective-default row only', async ({ browser }) => {
 		const { context, page } = await openSwitcher(browser)
 		try {
@@ -199,6 +202,7 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 	})
 
 	// @e2e effective-default-marker::marker-carries-tooltip-and-aria-label
+	// @e2e runtime-shell::the-pill-marks-the-effective-default
 	test('the marker carries its tooltip and aria-label', async ({ browser }) => {
 		const { context, page } = await openSwitcher(browser)
 		try {
@@ -211,6 +215,7 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 	})
 
 	// @e2e effective-default-marker::marker-moves-when-pin-changes
+	// @e2e runtime-shell::set-as-default-moves-the-pill
 	test('Set as default on another dashboard moves the pill without a reload', async ({
 		browser,
 	}) => {

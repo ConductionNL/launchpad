@@ -12,7 +12,7 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match)),
 }))
 
-const { isoWeek, isWelcomeBanner, organisationName, welcomeBannerContent } = await import('../welcomeBanner.js')
+const { isoWeek, isPlainBanner, isWelcomeBanner, organisationName, welcomeBannerContent } = await import('../welcomeBanner.js')
 
 const now = new Date(2026, 10, 29, 14, 50)
 const today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now)
@@ -80,5 +80,15 @@ describe('welcomeBanner', () => {
 		expect(isoWeek(new Date(2026, 10, 29))).toBe(48)
 		expect(isoWeek(new Date(2026, 0, 1))).toBe(1)
 		expect(isoWeek(new Date(2027, 0, 1))).toBe(53)
+	})
+})
+
+describe('isPlainBanner (board LpToday)', () => {
+	it('is a welcome banner with bannerLook plain, nothing else', () => {
+		expect(isPlainBanner({ widgetId: 'header', content: { banner: true, bannerLook: 'plain' } })).toBe(true)
+		expect(isPlainBanner({ widgetId: 'header', content: { banner: true } })).toBe(false)
+		expect(isPlainBanner({ widgetId: 'header', content: { bannerLook: 'plain' } })).toBe(false)
+		expect(isPlainBanner({ widgetId: 'text', content: { banner: true, bannerLook: 'plain' } })).toBe(false)
+		expect(isPlainBanner(null)).toBe(false)
 	})
 })

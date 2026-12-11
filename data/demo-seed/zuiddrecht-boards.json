@@ -527,6 +527,7 @@
 					"content": {
 						"title": "Today",
 						"banner": true,
+						"bannerLook": "plain",
 						"greeting": true,
 						"showDate": false,
 						"showWeek": false,

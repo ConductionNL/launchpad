@@ -45,13 +45,16 @@ test('an edited banner title is saved and the placement is still a banner with i
 	const cell = page.locator(`[data-placement-id="${id}"]`)
 	await cell.locator('[data-testid="cn-widget-edit-cog"] button').first().click()
 	await page.locator('[data-testid="cn-widget-edit-cog-edit"]').first().click()
-	const dialog = page.getByRole('dialog', { name: /set up widget|edit widget/i })
+	// Edit opens the kit's Widget settings window since #3902.
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 
-	const title = dialog.getByTestId('cn-add-widget-modal-content').getByLabel('Title', { exact: true })
+	// The banner's own Title is in the window's Content section, which comes
+	// before Appearance (whose custom title is a different field).
+	const title = dialog.getByRole('textbox', { name: 'Title', exact: true }).first()
 	await expect(title).toHaveValue('Today')
 	await title.fill('Welcome to the office')
-	const save = dialog.locator('[data-testid="add-widget-save"]')
+	const save = dialog.locator('[data-testid="cn-widget-style-save"]')
 	await expect(save).toBeEnabled({ timeout: 5_000 })
 	await save.click()
 	await expect(dialog).not.toBeVisible({ timeout: 10_000 })

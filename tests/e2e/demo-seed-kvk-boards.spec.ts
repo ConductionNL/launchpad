@@ -132,6 +132,56 @@ function card(page: Page, title: string): ReturnType<Page['locator']> {
 	return page.locator('.grid-stack-item').filter({ has: page.getByText(title, { exact: true }) }).first()
 }
 
+/**
+ * A text as a literal regular expression.
+ *
+ * @param text The text.
+ * @return It, escaped.
+ */
+function escape(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * The first painted background behind the dashboard grid.
+ *
+ * @param page The page.
+ * @return The CSS colour.
+ */
+async function groundOf(page: Page): Promise<string> {
+	return page.locator('.grid-stack').first().evaluate((node) => {
+		let el: Element | null = node
+		while (el !== null) {
+			const bg = getComputedStyle(el).backgroundColor
+			if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
+			el = el.parentElement
+		}
+		return ''
+	})
+}
+
+/**
+ * Require that no widget card draws its overflow (three dots) menu.
+ *
+ * @param page The page.
+ */
+async function expectNoCardMenu(page: Page): Promise<void> {
+	const cards = page.locator('.grid-stack-item')
+	expect(await cards.count()).toBeGreaterThan(0)
+	await expect(cards.locator('button[aria-label*="cties" i], button[aria-label*="ctions" i], button[aria-label*="menu" i]')).toHaveCount(0)
+}
+
+/**
+ * Switch to another dashboard by its name.
+ *
+ * @param page The page.
+ * @param name The dashboard name.
+ */
+async function switchTo(page: Page, name: string): Promise<void> {
+	await page.getByRole('link', { name, exact: true }).or(page.getByRole('button', { name, exact: true })).first().click()
+	await expect(page).toHaveURL(/./)
+}
+
 test.beforeAll(() => {
 	process.env.OC_PASS = PASSWORD
 })
@@ -243,5 +293,112 @@ test('the registratie page draws no discussion section', async ({ browser }) => 
 		await expect(page.locator('[class*="conversation"], [class*="discussion"]')).toHaveCount(0)
 	} finally {
 		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::sanne-opens-her-start-page
+test('Sanne\'s start page sits on the KVK grey ground and shows all four Werkinstructies', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'sanne.verhoeven', { width: 1440 })
+	try {
+		const ground = await page.locator('.grid-stack').first().evaluate((node) => {
+			let el: Element | null = node
+			while (el !== null) {
+				const bg = getComputedStyle(el).backgroundColor
+				if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
+				el = el.parentElement
+			}
+			return ''
+		})
+		expect(ground, 'the page below the band is KVK grey').toBe('rgb(239, 239, 239)')
+
+		const instructions = card(page, 'Werkinstructies')
+		const rows = instructions.locator('a').filter({ hasNotText: 'Alle instructies' })
+		await expect(rows).toHaveCount(4)
+		for (const row of await rows.all()) {
+			await expect(row).toBeInViewport({ ratio: 1 })
+		}
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::sanne-opens-the-kcc-dashboard
+test('on the KCC Dashboard shared with her, Sanne reads the three news rows newest first', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'sanne.verhoeven')
+	try {
+		await switchTo(page, 'Dashboard')
+		const news = card(page, 'Nieuws van KVK')
+		await expect(news).toBeVisible()
+		await expect(news.getByText('Nog geen nieuws')).toHaveCount(0)
+		const titles = news.getByText(new RegExp(NEWS.map(escape).join('|')))
+		await expect(titles).toHaveCount(3)
+		expect((await titles.allTextContents()).map((t) => t.trim())).toEqual(NEWS)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::the-kvk-kcc-page-draws-its-grey-ground
+test('the KCC page region is #efefef', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'esmee.vos')
+	try {
+		await expect(card(page, 'Nieuws van KVK')).toBeVisible()
+		expect(await groundOf(page)).toBe('rgb(239, 239, 239)')
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::a-kcc-colleague-opens-the-page
+test('outside edit mode no KCC card shows the overflow menu', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'esmee.vos')
+	try {
+		await expect(card(page, 'Nieuws van KVK')).toBeVisible()
+		await expectNoCardMenu(page)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::the-team-lead-reads-the-news
+test('the team lead\'s news has no card frame and shows two announcement cards stacked', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'ruud.hofstede')
+	try {
+		const news = card(page, 'Nieuws van KVK')
+		await expect(news).toBeVisible()
+		const shown = news.getByText(new RegExp(NEWS.map(escape).join('|')))
+		await expect(shown).toHaveCount(2)
+		const [a, b] = await Promise.all([shown.nth(0).boundingBox(), shown.nth(1).boundingBox()])
+		expect((b?.y ?? 0) > (a?.y ?? 0) + (a?.height ?? 0), 'stacked, the second under the first').toBe(true)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::the-team-lead-views-mijn-team
+test('outside edit mode no card on Mijn team shows the overflow menu', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'ruud.hofstede')
+	try {
+		await expect(page.getByText('Termijnen in gevaar', { exact: true })).toBeVisible()
+		await expectNoCardMenu(page)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::the-team-lead-opens-mijn-team
+test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in Dossiq on the workload card', async ({ browser }) => {
+	const session = await loginAs(browser, 'ruud.hofstede', PASSWORD)
+	try {
+		const { page } = session
+		const morning = new Date()
+		morning.setHours(9, 0, 0, 0)
+		await page.clock.setFixedTime(morning)
+		await page.goto(APP)
+		await expect(page.getByRole('heading', { name: 'Goedemorgen, Ruud' })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/^Het team heeft/)).toBeVisible()
+		await expect(card(page, 'Werkvoorraad per medewerker').getByRole('link', { name: 'Herverdelen in Dossiq' })).toBeVisible()
+	} finally {
+		await session.context.close()
 	}
 })

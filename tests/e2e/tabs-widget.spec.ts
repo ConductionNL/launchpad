@@ -11,6 +11,11 @@
  * or link tile in a tab through the UI and the edit-mode Save join this file
  * when the app-link-tile-widget and edit-mode-draft-and-save changes land.
  *
+ * Gate-19 @e2e traceability:
+ *   @e2e tabs-widget::add-tabs
+ *   @e2e tabs-widget::move-with-the-keyboard
+ *   @e2e tabs-widget::tiles-in-two-tabs
+ *
  * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
  */
 
@@ -61,6 +66,7 @@ function text(value: string) {
 	return { type: 'text', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { text: value, contentMode: 'markdown' } }
 }
 
+// @e2e tabs-widget::add-tabs
 test('Tabs is added through Add widget, Layout, with a second tab from its form', async ({ browser }) => {
 	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
 	try {
@@ -90,6 +96,7 @@ test('Tabs is added through Add widget, Layout, with a second tab from its form'
 	}
 })
 
+// @e2e tabs-widget::move-with-the-keyboard
 test('each tab shows its own widgets, and the arrow keys, Home and End move between tabs', async ({ browser }) => {
 	const res = await owner!.api.post(`${API}/dashboard/${dashboard!.id}/widgets`, {
 		data: {
@@ -153,6 +160,7 @@ test('wells and tabs nest at most three levels deep', async () => {
 // REQ-TABS-002 "Tiles in two tabs": a dashboard tile moves into a tab through
 // the tile form's Group, which lists each tab as "<Tabs title> > <tab title>".
 // One tile goes into each tab; each tab then shows only its own tile.
+// @e2e tabs-widget::tiles-in-two-tabs
 test('a tile moves into each tab through its Group field', async ({ browser }) => {
 	const tabsTitle = `Werk ${RUN}`
 	const moves = [

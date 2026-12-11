@@ -474,6 +474,7 @@ test('a host off the allow-list is refused at save, naming the host, and nothing
 })
 
 // @e2e iframe-embed-widget::host-removed-after-configuration-is-refused-at-render
+// @e2e admin-settings::a-blocked-embed-on-the-dashboard
 test('a placement whose host was taken off the allow-list renders no frame', async ({
 	page,
 }) => {
@@ -496,6 +497,8 @@ test('a placement whose host was taken off the allow-list renders no frame', asy
 				`${STATUS_HOST} is not on the list of allowed websites for embedding`,
 			),
 		).toBeVisible({ timeout: 30_000 })
+		// And the line that says where it is changed.
+		await expect(widget.getByText('An administrator changes this under Security')).toBeVisible()
 		await expect(widget.locator('iframe')).toHaveCount(0)
 	} finally {
 		await removeSeededDashboard(admin, dashboard)

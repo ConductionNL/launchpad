@@ -14,6 +14,10 @@
  * the admin (the project's storage state).
  *
  * @spec openspec/specs/admin-settings/spec.md
+ *
+ * Gate-19 @e2e traceability:
+ *   @e2e admin-settings::controls-keeps-its-blocks-as-cards
+ *   @e2e admin-settings::demo-data-is-a-table-not-a-grid-of-pictures
  */
 
 import type { Locator, Page } from '@playwright/test'
@@ -115,6 +119,7 @@ test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General'
 })
 
 test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
+	// @e2e admin-settings::controls-keeps-its-blocks-as-cards
 	test('every Controls block is a card with an h2 title, framed like a General card', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await openTab(page, 'general')
@@ -129,8 +134,13 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 			await expect(card.getByRole('heading', { name: title, exact: true, level: 2 }), title).toHaveCount(1)
 			expect(await cardLook(card), title).toEqual(expected)
 		}
+		// The cards that moved to Security are not on Controls.
+		for (const moved of ['Embed usage', 'External image hosts', 'App catalogue']) {
+			await expect(page.getByRole('heading', { name: moved, exact: true }), moved).toHaveCount(0)
+		}
 	})
 
+	// @e2e admin-settings::controls-keeps-its-blocks-as-cards
 	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({ page }) => {
 		// Embed usage is a card of the Security tab (REQ-ADM-039).
 		for (const [tab, card, save] of [
@@ -211,6 +221,7 @@ test.describe('REQ-ADM-037 Detail fields reads like Profile fields', () => {
 })
 
 test.describe('REQ-ADM-037 Demo data is a table, not a grid of pictures', () => {
+	// @e2e admin-settings::demo-data-is-a-table-not-a-grid-of-pictures
 	test('the showcases are rows of one table in one card, each with a status pill and its actions', async ({ page }) => {
 		await openTab(page, 'demo-data')
 		const card = page.getByTestId('admin-demo-showcases')

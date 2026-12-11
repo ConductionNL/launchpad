@@ -47,7 +47,10 @@ const ANCHOR = `FPC anchor ${RUN}`
 const SUBJECT = `FPC hidden ${RUN}`
 const TEMPLATE_TILE = `FPC template ${RUN}`
 
-/** Nextcloud widgets shipped with a bare server, plus launchpad's own; none but launchpad_links declares a shape. */
+/**
+ * Nextcloud widgets shipped with a bare server, plus launchpad's own; none but launchpad_links declares a shape.
+ * Each gets its frame only when the reader's catalogue lists it (REQ-WDG-074).
+ */
 const NC_WIDGETS: Array<{ ncId: string, shape: string, id?: number }> = [
 	{ ncId: 'activity', shape: 'rows' },
 	{ ncId: 'recommendations', shape: 'rows' },
@@ -110,6 +113,28 @@ async function shellFrames(browser: Browser, who: Principal): Promise<Map<number
 			node.querySelector('.cn-widget-placeholder')?.getAttribute('data-shape') ?? '',
 		]))
 		return new Map(frames as Array<[number, string]>)
+	} finally {
+		await context.close()
+	}
+}
+
+/**
+ * The Nextcloud widget ids in `who`'s widget catalogue, as the workspace page
+ * carries it (`IManager::getWidgets()` after the role allow-list), read from
+ * the page's initial state without running the app.
+ *
+ * @param browser the browser.
+ * @param who the reader.
+ * @return the catalogue's widget ids.
+ */
+async function readerCatalogue(browser: Browser, who: Principal): Promise<Set<string>> {
+	const { context, page } = await loginAs(browser, who.username, who.password)
+	try {
+		await page.route(/\/apps\/launchpad\/js\//, (route) => route.abort())
+		await page.goto('/index.php/apps/launchpad/')
+		const encoded = await page.locator('#initial-state-launchpad-widgets').getAttribute('value')
+		const widgets = JSON.parse(Buffer.from(encoded ?? '', 'base64').toString('utf8') || '[]') as Array<{ id?: string }>
+		return new Set(widgets.map((widget) => String(widget.id ?? '')))
 	} finally {
 		await context.close()
 	}
@@ -199,8 +224,13 @@ test('a view-only share draws a frame per widget the viewer gets, in its shape, 
 	// REVIEW-LAUNCHPAD 61 (#2673): an app or link tile waits as one block the size of the tile.
 	expect(frames.get(anchorId)).toBe('block')
 	expect(frames.has(subjectId), 'the widget the rule hides has no frame').toBe(false)
+	// REQ-WDG-074: a Nextcloud widget outside the reader's catalogue (role allow-list applied) is left out of the
+	// page and the shell alike; under the shipped default rule a reader has activity and recommendations only.
+	const catalogue = await readerCatalogue(browser, viewer)
+	expect(NC_WIDGETS.some((entry) => catalogue.has(entry.ncId)), 'CONTROL: the viewer\'s catalogue lists a Nextcloud widget').toBe(true)
 	for (const entry of NC_WIDGETS) {
-		expect(frames.get(entry.id as number), `nc-widget ${entry.ncId}`).toBe(entry.shape)
+		const expected = catalogue.has(entry.ncId) ? entry.shape : undefined
+		expect(frames.get(entry.id as number), `nc-widget ${entry.ncId} (in the catalogue: ${catalogue.has(entry.ncId)})`).toBe(expected)
 	}
 	await handsOver(browser, viewer, ANCHOR)
 })

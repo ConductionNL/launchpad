@@ -75,6 +75,12 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 			await expect(page.locator(`[data-admin-section="${former}"]${content}, [data-admin-section="${former}"] ${content}`)).toBeVisible()
 			await expect(section, `${former} is scrolled into view`).toBeInViewport()
 		}
+
+		// The former route address redirects to the same fragment.
+		await page.goto('/index.php/apps/launchpad/admin/app-catalogue')
+		await expect(page).toHaveURL(/\/settings\/admin\/launchpad#app-catalogue$/)
+		await expect(adminTab(page, 'security')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+		await expect(page.locator('[data-admin-section="app-catalogue"]')).toBeInViewport()
 	})
 
 	// @e2e admin-settings::no-orange-button-on-the-admin-page

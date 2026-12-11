@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "a pipa és az x is olvasottnak számít",
     "{confirmed} of {audience} colleagues confirmed" : "{audience} kollégából {confirmed} megerősítette",
     "Read, do not show again" : "Elolvastam, ne mutasd többé",
     "Open announcement" : "Közlemény megnyitása",

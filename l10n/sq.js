@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "shenja dhe x-i numërohen të dyja si të lexuara",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} nga {audience} kolegë konfirmuan",
     "Read, do not show again" : "Lexuar, mos e shfaq më",
     "Open announcement" : "Hap njoftimin",

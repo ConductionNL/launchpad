@@ -7,7 +7,7 @@
  * card, a manager sees the confirmed count, a reader does not, and the form
  * keeps the display and the named announcement.
  *
- * @spec openspec/changes/announcement-single-display/specs/announcements/spec.md
+ * @spec openspec/specs/announcements/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -86,7 +86,8 @@ describe('announcements widget, display single (REQ-ANN-014)', () => {
 		expect(card.text()).toContain('Announcement')
 		expect(card.find('[data-test="announcement-feature-required"]').text()).toContain('Required')
 		expect(card.find('[data-test="announcement-feature-meta"]').text()).toMatch(/^Team informatie · /)
-		expect(card.find('[data-test="announcement-feature-note"]').text()).toContain('128 of 164 colleagues confirmed')
+		expect(card.find('[data-test="announcement-feature-note"]').text()).toContain('128 of 164 colleagues confirmed · check and x both count as read')
+		expect(card.find('[data-test="announcement-confirm-read"]').attributes('data-variant')).toBe('primary')
 		expect(card.find('[data-test="announcement-confirm-read"]').text()).toContain('I have read this')
 		expect(card.find('[data-test="announcement-close"]').exists()).toBe(true)
 		expect(card.find('[data-test="announcement-open"]').text()).toContain('Open announcement')
@@ -158,6 +159,7 @@ describe('featureNote', () => {
 		expect(featureNote('Confirm before 9 October', { confirmed: 128, audience: 164 })).toBe('Confirm before 9 October · 128 of 164 colleagues confirmed')
 		expect(featureNote('Confirm before 9 October', null)).toBe('Confirm before 9 October')
 		expect(featureNote('', { confirmed: 3, audience: 0 })).toBe('')
+		expect(featureNote('Confirm before 9 October', null, true)).toBe('Confirm before 9 October · check and x both count as read')
 	})
 })
 

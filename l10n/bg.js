@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "отметката и кръстчето се броят като прочетено",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} от {audience} колеги потвърдиха",
     "Read, do not show again" : "Прочетено, не показвай повече",
     "Open announcement" : "Отвори съобщението",

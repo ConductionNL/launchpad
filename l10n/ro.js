@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "bifa și x-ul contează ambele ca citit",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} din {audience} colegi au confirmat",
     "Read, do not show again" : "Citit, nu mai afișa",
     "Open announcement" : "Deschide anunțul",

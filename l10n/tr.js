@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "onay işareti ve çarpı ikisi de okundu sayılır",
     "{confirmed} of {audience} colleagues confirmed" : "{audience} meslektaştan {confirmed} kişi onayladı",
     "Read, do not show again" : "Okundu, bir daha gösterme",
     "Open announcement" : "Duyuruyu aç",

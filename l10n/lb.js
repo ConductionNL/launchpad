@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "Hoken a Kräiz zielen allebéid als gelies",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} vun {audience} Kolleegen hunn confirméiert",
     "Read, do not show again" : "Gelies, net méi weisen",
     "Open announcement" : "Ukënnegung opmaachen",

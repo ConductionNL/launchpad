@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "hake og kryss teller begge som lest",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} av {audience} kolleger har bekreftet",
     "Read, do not show again" : "Lest, ikke vis igjen",
     "Open announcement" : "Åpne kunngjøringen",

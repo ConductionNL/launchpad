@@ -290,7 +290,7 @@ export default {
 		 * card (`content.display: 'single'`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/announcement-single-display/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		single() {
 			return this.content?.display === 'single'
@@ -471,7 +471,7 @@ export default {
 		 * never asked for, and a failure only leaves the count out.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/announcement-single-display/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		async loadReceipt() {
 			const item = this.single && this.canAuthor ? this.shown[0] : null
@@ -490,7 +490,7 @@ export default {
 		/**
 		 * @param {object} item The announcement.
 		 * @return {string} The publication day with its time ("today 08:30"), as the single card's meta line shows it.
-		 * @spec openspec/changes/announcement-single-display/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		featureDayLabel(item) {
 			const day = this.dayLabel(item)

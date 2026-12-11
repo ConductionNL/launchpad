@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "ķeksītis un krustiņš abi skaitās kā izlasīts",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} no {audience} kolēģiem apstiprināja",
     "Read, do not show again" : "Izlasīts, vairs nerādīt",
     "Open announcement" : "Atvērt paziņojumu",

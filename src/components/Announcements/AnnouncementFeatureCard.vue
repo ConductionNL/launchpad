@@ -25,7 +25,6 @@
 		<footer class="announcement-feature__foot" data-test="announcement-read-row">
 			<NcButton
 				:variant="confirmed ? 'secondary' : 'primary'"
-				:pressed="confirmed"
 				:disabled="preview"
 				data-test="announcement-confirm-read"
 				@click="$emit('confirm', announcement.uuid, 'check')">
@@ -83,19 +82,25 @@ import { confirmBeforeLabel } from './AnnouncementCard.vue'
 
 /**
  * The foot row's line: the deadline, then (for a manager) how many of the
- * readers confirmed, joined by " · ".
+ * readers confirmed, then that the check and the x both count as read,
+ * joined by " · ". The last part only when the announcement asks for a
+ * confirmation (a deadline or a count is shown).
  *
  * @param {string} deadline "Confirm before 9 October", or ''.
  * @param {{confirmed: number, audience: number}|null} receipt The counts, null for a reader.
+ * @param {boolean} asksConfirmation Whether the announcement asks for a read confirmation.
  * @return {string}
- * @spec openspec/changes/announcement-single-display/specs/announcements/spec.md
+ * @spec openspec/specs/announcements/spec.md
  */
-export function featureNote(deadline, receipt) {
+export function featureNote(deadline, receipt, asksConfirmation = false) {
 	const parts = [deadline]
 	const confirmed = Number(receipt?.confirmed)
 	const audience = Number(receipt?.audience)
 	if (Number.isInteger(confirmed) && Number.isInteger(audience) && audience > 0) {
 		parts.push(t('launchpad', '{confirmed} of {audience} colleagues confirmed', { confirmed, audience }))
+	}
+	if (asksConfirmation) {
+		parts.push(t('launchpad', 'check and x both count as read'))
 	}
 	return parts.filter(Boolean).join(' · ')
 }
@@ -107,7 +112,7 @@ export function featureNote(deadline, receipt) {
  * this", the x, the deadline and (for a manager) the confirmed count, Open
  * announcement and (for a manager) Manage.
  *
- * @spec openspec/changes/announcement-single-display/specs/announcements/spec.md
+ * @spec openspec/specs/announcements/spec.md
  */
 export default {
 	name: 'AnnouncementFeatureCard',
@@ -147,7 +152,7 @@ export default {
 			const deadline = this.announcement.requiresConfirmation
 				? confirmBeforeLabel(this.announcement.confirmBefore, getCanonicalLocale())
 				: ''
-			return featureNote(deadline, this.receipt)
+			return featureNote(deadline, this.receipt, Boolean(this.announcement.requiresConfirmation))
 		},
 	},
 
@@ -179,7 +184,7 @@ export default {
 	border-radius: 12px;
 	font-size: 13px;
 	font-weight: 600;
-	line-height: 1.4;
+	line-height: 1.2;
 }
 
 .announcement-feature__chip--category {
@@ -195,6 +200,7 @@ export default {
 .announcement-feature__meta,
 .announcement-feature__note {
 	font-size: 13px;
+	line-height: 1.2;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -202,7 +208,7 @@ export default {
 	margin: 0;
 	font-size: 20px;
 	font-weight: 700;
-	line-height: 1.3;
+	line-height: 1.2;
 }
 
 .announcement-feature__body {

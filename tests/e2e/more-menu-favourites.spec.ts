@@ -272,7 +272,8 @@ test('choosing a dashboard in the expanded list opens it and closes the menu (RE
 		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
 		await page.locator(TRIGGER).click()
 		await expect(page.locator(`[data-testid="launchpad-more-menu-item-dashboard-${target.id}"]`)).toHaveAttribute('aria-checked', 'true')
-		await expect(page.locator(`[data-testid="launchpad-more-menu-item-dashboard-${own[0].id}"]`)).not.toHaveAttribute('aria-checked', 'true')
+		// Without favourites the folded column shows only the open dashboard: now the chosen one.
+		expect(await rows(page)).toEqual([target.name])
 	} finally {
 		await context.close()
 	}

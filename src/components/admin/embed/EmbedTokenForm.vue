@@ -403,6 +403,7 @@ export default {
 				logger.error('Failed to copy the CSP header:', error)
 			}
 		},
+
 		/**
 		 * Remove an origin.
 		 *

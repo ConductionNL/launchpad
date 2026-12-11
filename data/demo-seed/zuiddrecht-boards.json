@@ -199,6 +199,25 @@
 			"groups": [
 				"medewerkers"
 			]
+		},
+		{
+			"id": "ruud",
+			"displayName": "Ruud Hoekstra",
+			"email": "ruud@zuiddrecht.example",
+			"profile": {
+				"role": {
+					"en": "Photographer and editor",
+					"nl": "Fotograaf en redacteur"
+				},
+				"organisation": {
+					"en": "Communications",
+					"nl": "Communicatie"
+				}
+			},
+			"groups": [
+				"communicatie",
+				"medewerkers"
+			]
 		}
 	],
 	"tiles": {
@@ -2087,7 +2106,7 @@
 							"role": true,
 							"organisation": true
 						},
-						"limit": 3,
+						"limit": 4,
 						"sizeToContent": true
 					},
 					"styleConfig": {
@@ -3707,7 +3726,7 @@
 		}
 	},
 	"startDates": {
-		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Thomas started 4 days ago, Lotte 7 days ago, in the order of the board. Their role and team are each user's profile (users[].profile).",
+		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Thomas started 4 days ago, Lotte 7 days ago, Ruud 10 days ago, in the order of the board. Their role and team are each user's profile (users[].profile).",
 		"field": {
 			"key": "start_date",
 			"label": "Start date"
@@ -3715,7 +3734,8 @@
 		"offsets": {
 			"yasmina": 5,
 			"thomas": -4,
-			"lotte": -7
+			"lotte": -7,
+			"ruud": -10
 		}
 	}
 }

@@ -357,6 +357,11 @@
 	vertical-align: top;
 }
 
+/* The cells in the boards' soft text (#3d4047 on LpIntranet), not the ink. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget td {
+	color: var(--cn-board-text-soft, var(--color-main-text));
+}
+
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget th {
 	background: none;
 	color: var(--color-text-maxcontrast);

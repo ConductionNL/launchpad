@@ -34,7 +34,17 @@ const ADMIN = {
 async function adminApi(): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		// Under the test runner a new request context inherits the config's
+		// storageState: the admin browser session from global setup. Account
+		// creation is @PasswordConfirmationRequired, and that session's last
+		// password confirmation dates from global setup, so more than 30
+		// minutes into a run Nextcloud answered '403 Password confirmation is
+		// required'. Start without the session and send Basic auth up front
+		// (Nextcloud's OCS 401 carries no WWW-Authenticate challenge, so the
+		// default 'unauthorized' never sends it): a password login confirms
+		// the password on every call.
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

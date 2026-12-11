@@ -15,6 +15,7 @@
  *   @e2e dashboards::hide-one-widget
  *   @e2e dashboards::show-one-again
  *   @e2e dashboards::reset
+ *   @e2e dashboards-and-who-may-see-them::reset-to-the-organisations-arrangement
  *
  * @spec openspec/specs/dashboards/spec.md
  */
@@ -279,6 +280,7 @@ test.describe('dashboards — hide widgets for yourself (REQ-PERSUI-001..002)', 
 	})
 
 	// @e2e dashboards::reset
+	// @e2e dashboards-and-who-may-see-them::reset-to-the-organisations-arrangement
 	test('"Reset my view", confirmed, brings back both hidden widgets and the moved one to the shared layout', async ({
 		browser,
 	}) => {

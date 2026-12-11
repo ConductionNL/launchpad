@@ -51,13 +51,25 @@ import {
 	quicklinksDialog,
 	quicklinksOn,
 	quicklinksWidget,
-	resolveColor,
 	seedQuicklinks,
 } from './support/quicklinks.ts'
 
 const SAVE = '[data-testid="add-widget-save"]'
+// Editing a placed widget is the kit's Widget settings window since #3902.
+const EDIT_SAVE = '[data-testid="cn-widget-style-save"]'
 const ROW = '.cn-quicklinks-widget-form__row'
 const INVALID = 'cn-quicklinks-widget-form__input--invalid'
+
+/**
+ * The URL input's text field: the kit's form puts the invalid class on the
+ * NcTextField around the input, not on the input itself.
+ *
+ * @param input the URL input.
+ * @return the field element that carries the invalid class.
+ */
+function urlField(input: Locator): Locator {
+	return input.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " input-field ")][1]')
+}
 
 let api: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -148,7 +160,7 @@ async function expectUrlAccepted(page: Page, url: string): Promise<void> {
 	const dialog = await startAdding(page)
 	const input = await addLinkRow(dialog, 'Target', url)
 
-	await expect(input, 'no red border').not.toHaveClass(new RegExp(INVALID))
+	await expect(urlField(input), 'no red border').not.toHaveClass(new RegExp(INVALID))
 	await expect(dialog.locator('.cn-quicklinks-widget-form__inline-error'), 'no error text').toHaveCount(0)
 	const save = dialog.locator(SAVE)
 	await expect(save, 'the form may be submitted').toBeEnabled()
@@ -175,13 +187,13 @@ async function expectUrlAccepted(page: Page, url: string): Promise<void> {
 async function expectUrlRejected(page: Page, urls: string[]): Promise<void> {
 	const dialog = await startAdding(page)
 	const input = await addLinkRow(dialog, 'Danger', urls[0])
-	const error = await resolveColor(input.locator('..'), 'var(--color-error, #d32f2f)')
 
 	for (const url of urls) {
 		await input.fill(url)
-		await expect(input, `${url} is flagged as invalid`).toHaveClass(new RegExp(INVALID))
-		const border = await input.evaluate((el) => getComputedStyle(el).borderTopColor)
-		expect(border, `${url} gets a red border`).toBe(error)
+		await expect(urlField(input), `${url} is flagged as invalid`).toHaveClass(new RegExp(INVALID))
+		// The red border is NcTextField's own error state (the kit's form passes
+		// `error`), drawn by the field, not a colour on the bare input.
+		await expect(urlField(input), `${url} gets a red border`).toHaveClass(/input-field--error/)
 		const message = dialog.locator(ROW).first().locator('.cn-quicklinks-widget-form__inline-error')
 		await expect(message, `${url} shows the inline error`).toBeVisible()
 		await expect(message).toHaveText('Invalid URL')
@@ -339,7 +351,7 @@ test.describe('quicklinks widget: configuration shape (REQ-QLNK-002)', () => {
 		// The modal only enables Save once something changed, so change the
 		// widget's chrome (its title switch) and nothing in the quicklinks form.
 		await dialog.getByText('Show title', { exact: true }).click()
-		const save = dialog.locator(SAVE)
+		const save = dialog.locator(EDIT_SAVE)
 		await expect(save).toBeEnabled()
 		await save.click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
@@ -417,7 +429,7 @@ test.describe('quicklinks widget: empty state affordance (REQ-QLNK-011)', () => 
 
 		const dialog = quicklinksDialog(page)
 		await expect(dialog, 'Add quicklinks opens the widget edit form').toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator(SAVE), 'in edit mode, not a new widget').toHaveText('Save')
+		await expect(dialog.locator(EDIT_SAVE), 'in edit mode, not a new widget').toHaveText('Save')
 		await expect(dialog.locator('.cn-quicklinks-widget-form__table')).toBeVisible()
 		await expect(dialog.locator(ROW), 'the links table is empty').toHaveCount(0)
 		await expect(dialog.locator('.cn-quicklinks-widget-form__add'), 'ready to add a link').toBeVisible()

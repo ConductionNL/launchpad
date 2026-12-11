@@ -1012,7 +1012,10 @@
 									"open",
 									"in_progress",
 									"blocked"
-								]
+								],
+								"assignedTo": {
+									"isnull": false
+								}
 							},
 							"groupBy": {
 								"field": "assignedTo",
@@ -1146,9 +1149,57 @@
 					}
 				},
 				{
-					"widgetId": "links",
+					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 11,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Nog in te plannen",
+					"content": {
+						"register": "planninq",
+						"schema": "task",
+						"filter": {
+							"status": "open",
+							"assignedTo": {
+								"isnull": true
+							}
+						},
+						"sort": {
+							"field": "columnOrder",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Klus",
+								"secondary": "{description}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Inplannen",
+							"href": "/index.php/apps/planninq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CalendarClockOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 16,
 					"gridWidth": 8,
 					"gridHeight": 2,
 					"showTitle": 1,

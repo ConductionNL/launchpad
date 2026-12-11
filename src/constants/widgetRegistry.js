@@ -365,7 +365,10 @@ registerDashboardWidget('attention', {
 		limit: 5,
 	},
 	displayName: 'First today',
-	translatable: ['title'],
+	// The heading, its note and each own source's title, reason and action
+	// label are what the reader sees of a source (board LpStart "Vandaag
+	// eerst"), so they resolve in the reader's language (REQ-WTL-008).
+	translatable: ['title', 'headerNote', 'sources[].title', 'sources[].reason', 'sources[].action.label'],
 	icon: 'AlertCircleOutline',
 })
 

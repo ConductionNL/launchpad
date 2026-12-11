@@ -20,11 +20,16 @@
  * then 127.0.0.1, right when both run on one machine as in CI). A Nextcloud
  * that refuses local addresses (`allow_local_remote_servers` off) never
  * reaches it; the tests that need the upstream then skip and say so.
+ * LaunchPad's own egress guard refuses loopback addresses too (REQ-ASET-022);
+ * beforeAll opens its private-address hatch for the run (support/privateHatch.ts).
  *
  * The background refresh job is run on demand through
  * `occ background-job:execute --force-execute` (support/occ.ts). It needs no
  * badge read to be observed: the fixture's request count shows which tiles
- * the job itself pinged.
+ * the job itself pinged. The job runs in the CLI and must see the readings
+ * the web requests cached, so it needs a distributed cache both share
+ * (Redis); with APCu alone each process has its own cache and the job
+ * re-pings a tile still inside its interval. That is the instance, not the app.
  *
  * Gate-19 @e2e traceability:
  *   @e2e service-health-ping::enable-ping-with-a-health-url
@@ -65,6 +70,7 @@ import {
 	createPrincipal,
 	removePrincipal,
 } from './support/principals.ts'
+import { openPrivateHatch } from './support/privateHatch.ts'
 
 const CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad'
 const ALLOWED_HOSTS = 'healthping_allowed_hosts'
@@ -80,6 +86,7 @@ const SLOW_MS = 1500
 const UNREACHABLE = 'Nextcloud never reached the fixture server; set HEALTH_PING_FIXTURE_HOST to an address it reaches, or allow local remote servers'
 
 let admin: APIRequestContext
+let closeHatch: (() => Promise<void>) | null = null
 let author: Principal | null = null
 let stranger: Principal | null = null
 let dashboardId = 0
@@ -374,6 +381,9 @@ test.beforeAll(async () => {
 	previousThreshold = await readAppValue(LATENCY_THRESHOLD)
 	previousOfflineAfter = await readAppValue(OFFLINE_AFTER)
 	await allowFixtureHost()
+	// The fixture listens on a loopback address: open the private-address hatch
+	// for the run (REQ-ASET-022); afterAll restores it.
+	closeHatch = await openPrivateHatch(admin)
 	await writeAppValue(LATENCY_THRESHOLD, '5000')
 	// One failed ping reads offline, so a tile on a failing URL shows its
 	// offline badge on the first read; the stale test sets its own count.
@@ -406,6 +416,7 @@ test.afterAll(async () => {
 		await writeAppValue(ALLOWED_HOSTS, previousHosts).catch(() => undefined)
 		await writeAppValue(LATENCY_THRESHOLD, previousThreshold).catch(() => undefined)
 		await writeAppValue(OFFLINE_AFTER, previousOfflineAfter).catch(() => undefined)
+		await closeHatch?.().catch(() => undefined)
 		if (author && dashboardId) {
 			await author.api.delete(`${API}/dashboard/${dashboardId}`).catch(() => undefined)
 		}

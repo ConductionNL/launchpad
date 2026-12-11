@@ -799,6 +799,24 @@ caption. The title band keeps only the figures no tile shows.
 - **WHEN** `vo-docent-03` opens `/apps/launchpad/`
 - **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (vandaag)
 
+### Requirement: REQ-DEMO-042 The school's Vandaag eerst lists one row per topic
+
+The seed `zuiddrecht-college-boards` SHALL draw "Vandaag eerst" on the teachers', the mentor's and the administration's
+page with one row per attention source (its title, its reason with the count, its action), as board vaartveld/LpStart
+draws "Leesverslag H4b: 19 stukken binnen", not one card per record: the school's records carry no reader-facing name.
+A source's title, reason and action label, and the widget's header note, are reader texts (REQ-WTL-008).
+
+#### Scenario: The mentor opens launchpad
+
+- **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
+- **WHEN** `vo-docent-01` opens `/apps/launchpad/`
+- **THEN** "Vandaag eerst" shows "Nakijken" with "14 ingeleverde stukken wachten op nakijken", and no row titled by a uuid
+
+#### Scenario: An English reader
+
+- **GIVEN** the same install and `vo-docent-03` reads in English
+- **THEN** the rows read "Mark work" and "handed-in pieces wait to be marked"
+
 ### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
 The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its
 styleConfig.cssVars, so its case-type tags draw at 500 as on board kvk/Dashboard.

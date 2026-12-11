@@ -84,6 +84,7 @@ import {
 	tearDownOwnDashboard,
 } from './support/ownDashboard.ts'
 import { adminContext, API } from './support/principals.ts'
+import { openPrivateHatch } from './support/privateHatch.ts'
 
 const STAMP = `${Date.now()}`
 const DASHBOARD = `My workspace ${STAMP}`
@@ -407,6 +408,7 @@ test.describe('availability', () => {
 	let server: Server | undefined
 	let base = ''
 	let hostsBefore: string | null = null
+	let closeHatch: (() => Promise<void>) | null = null
 
 	test.beforeAll(async () => {
 		server = createServer((_req: IncomingMessage, res: ServerResponse) => {
@@ -423,9 +425,13 @@ test.describe('availability', () => {
 			form: { value: JSON.stringify([...new Set([...hosts, FIXTURE_HOST])]) },
 		})
 		expect(write.ok(), `allow-list -> ${write.status()}`).toBeTruthy()
+		// The fixture listens on a loopback address: open the private-address
+		// hatch for these tests (REQ-ASET-022); afterAll restores it.
+		closeHatch = await openPrivateHatch(admin)
 	})
 
 	test.afterAll(async () => {
+		await closeHatch?.().catch(() => undefined)
 		if (hostsBefore === null) {
 			await admin.delete(`${CONFIG}/healthping_allowed_hosts?format=json`)
 		} else {

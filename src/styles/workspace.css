@@ -183,6 +183,23 @@
 	padding-inline: 20px;
 }
 
+/* Board LpMobile: the phone's hidden-widgets notice is a plain white card
+   with the set's hairline edge, not the board look's tinted info note
+   (nextcloud-vue look-board.css paints that with !important). */
+#content.app-launchpad .launchpad-phone-hidden .notecard.notecard--info {
+	margin: 0;
+	padding: 10px 12px;
+	gap: 10px;
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: 10px;
+	background-color: var(--color-main-background, #fff) !important;
+	color: var(--color-main-text) !important;
+}
+
+#content.app-launchpad .launchpad-phone-hidden .notecard.notecard--info p {
+	color: var(--color-main-text) !important;
+}
+
 /* On a phone the page runs 16px in from the window: 8px here and the
    grid's 8px item margin (LpMobile). */
 @media (max-width: 640px) {
@@ -195,6 +212,13 @@
 	#content.app-launchpad .launchpad-install-banner,
 	#content.app-launchpad .launchpad-phone-hidden {
 		margin-inline: 8px;
+	}
+
+	/* Board LpMobile: under the title widget, inside its cell, the notices
+	   run the cell's width with the grid's 16px gap above each. */
+	#content.app-launchpad .launchpad-grid-item > .launchpad-install-banner,
+	#content.app-launchpad .launchpad-grid-item > .launchpad-phone-hidden {
+		margin: 16px 0 0;
 	}
 }
 

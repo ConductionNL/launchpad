@@ -1709,13 +1709,54 @@ test.describe('REQ-KIOSK-005 unattended resilience', () => {
 })
 
 test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () => {
+	let vandaag: Dashboard
 	let nieuws: Dashboard
 	let kantine: Dashboard
+	let vacatures: Dashboard
 
 	test.beforeAll(async () => {
+		vandaag = await createDashboard(admin, 'Vandaag')
 		nieuws = await createDashboard(admin, 'Nieuws')
 		kantine = await createDashboard(admin, 'Kantine')
+		vacatures = await createDashboard(admin, 'Vacatures')
 	})
+
+	/**
+	 * Open the Edit playlist dialog of a playlist on Beheer ▸ Kiosk, from the keyboard.
+	 *
+	 * @param page the admin's page.
+	 * @param name the playlist's name.
+	 * @return the dialog.
+	 */
+	async function openEditDialog(page: Page, name: string): Promise<Locator> {
+		await page.goto(SETTINGS_URL)
+		const tab = adminTab(page, 'kiosk')
+		await expect(tab).toBeVisible({ timeout: 30_000 })
+		await tab.click()
+		const listed = page.getByTestId('kiosk-row').filter({ hasText: name })
+		await listed.getByRole('button', { name: 'Edit' }).focus()
+		await page.keyboard.press('Enter')
+		const dialog = page.getByRole('dialog', { name: 'Edit playlist' })
+		await expect(dialog).toBeVisible()
+		return dialog
+	}
+
+	/**
+	 * The dashboard each row of the dialog shows, in order, with its position number.
+	 *
+	 * @param dialog the dialog.
+	 * @return `<position> <title>` per row.
+	 */
+	async function rowOrder(dialog: Locator): Promise<string[]> {
+		const rows = dialog.getByTestId('kiosk-entry')
+		const out: string[] = []
+		for (let i = 0; i < await rows.count(); i++) {
+			const position = (await rows.nth(i).getByTestId('kiosk-entry-position').textContent())?.trim()
+			const title = (await rows.nth(i).locator('.vs__selected').textContent())?.trim()
+			out.push(`${position} ${title}`)
+		}
+		return out
+	}
 
 	/**
 	 * Open Beheer ▸ Kiosk and the new-playlist form.
@@ -1865,29 +1906,43 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await expect(page.locator('.kiosk-tab__error')).toHaveCount(0)
 	})
 
-	// @e2e kiosk-playlist-transitions::reorder-without-a-mouse
-	test('Alt+ArrowUp on the Kantine row moves it to position 1, announces it, and Save stores that order', async ({
+	// @e2e dashboard-kiosk-mode::names-not-uuids
+	test('the dialog of a four-dashboard playlist shows each title in its select and no uuid anywhere', async ({
 		page,
 	}) => {
-		const playlist = await createPlaylist(admin, `Keys ${stamp()}`, [[nieuws, 30], [kantine, 20]], 300)
-		await page.goto(SETTINGS_URL)
-		const tab = adminTab(page, 'kiosk')
-		await expect(tab).toBeVisible({ timeout: 30_000 })
-		await tab.click()
-		const listed = page.getByTestId('kiosk-row').filter({ hasText: playlist.name })
-		await listed.getByRole('button', { name: 'Edit' }).focus()
-		await page.keyboard.press('Enter')
-		const dialog = page.getByRole('dialog', { name: 'Edit playlist' })
-		await expect(dialog).toBeVisible()
+		const four = [vandaag, nieuws, kantine, vacatures]
+		const playlist = await createPlaylist(admin, `Names ${stamp()}`, four.map((d) => [d, 30] as [Dashboard, number]), 300)
+		const dialog = await openEditDialog(page, playlist.name)
 		const rows = dialog.getByTestId('kiosk-entry')
-		await expect(rows.nth(0)).toContainText(nieuws.name)
-		await expect(dialog).not.toContainText(nieuws.uuid)
+		await expect(rows).toHaveCount(4)
+		for (const [index, dashboard] of four.entries()) {
+			await expect(rows.nth(index).locator('.vs__selected')).toHaveText(dashboard.name)
+			await expect(rows.nth(index).getByRole('combobox', { name: `Dashboard ${index + 1}` })).toHaveCount(1)
+		}
+		const text = await dialog.innerText()
+		for (const dashboard of four) {
+			expect(text).not.toContain(dashboard.uuid)
+		}
+		expect(text).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)
+	})
 
-		await rows.nth(1).focus()
+	// @e2e dashboard-kiosk-mode::reorder-without-a-mouse
+	test('Alt+ArrowUp on the Kantine row moves it to position 2 of 4, keeps focus, announces it, and Save stores that order', async ({
+		page,
+	}) => {
+		const four = [vandaag, nieuws, kantine, vacatures]
+		const playlist = await createPlaylist(admin, `Keys ${stamp()}`, four.map((d) => [d, 30] as [Dashboard, number]), 300)
+		const dialog = await openEditDialog(page, playlist.name)
+		const rows = dialog.getByTestId('kiosk-entry')
+		expect(await rowOrder(dialog)).toEqual(four.map((d, i) => `${i + 1} ${d.name}`))
+
+		await rows.nth(2).focus()
 		await page.keyboard.press('Alt+ArrowUp')
-		await expect(rows.nth(0)).toContainText(kantine.name)
-		await expect(rows.nth(0)).toBeFocused()
-		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 1 of 2')
+		expect(await rowOrder(dialog)).toEqual(
+			[vandaag, kantine, nieuws, vacatures].map((d, i) => `${i + 1} ${d.name}`),
+		)
+		await expect(rows.nth(1)).toBeFocused()
+		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 2 of 4')
 
 		const saved = page.waitForResponse(
 			(r) => r.url().includes(`/api/kiosk/playlists/${playlist.id}`) && r.request().method() === 'PUT',
@@ -1896,7 +1951,36 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await page.keyboard.press('Enter')
 		expect((await saved).status()).toBe(200)
 		const after = (await listPlaylists(admin)).find((p) => p.id === playlist.id)
-		expect(after?.entries.map((e) => e.dashboardUuid)).toEqual([kantine.uuid, nieuws.uuid])
+		expect(after?.entries.map((e) => e.dashboardUuid)).toEqual(
+			[vandaag, kantine, nieuws, vacatures].map((d) => d.uuid),
+		)
+	})
+
+	// @e2e dashboard-kiosk-mode::reorder-by-dragging
+	test('dragging Vacatures by its handle above Vandaag makes it position 1 and the other numbers follow', async ({
+		page,
+	}) => {
+		const four = [vandaag, nieuws, kantine, vacatures]
+		const playlist = await createPlaylist(admin, `Drag ${stamp()}`, four.map((d) => [d, 30] as [Dashboard, number]), 300)
+		const dialog = await openEditDialog(page, playlist.name)
+		const rows = dialog.getByTestId('kiosk-entry')
+		expect(await rowOrder(dialog)).toEqual(four.map((d, i) => `${i + 1} ${d.name}`))
+
+		await rows.nth(3).getByTestId('kiosk-entry-handle').dragTo(rows.nth(0))
+		expect(await rowOrder(dialog)).toEqual(
+			[vacatures, vandaag, nieuws, kantine].map((d, i) => `${i + 1} ${d.name}`),
+		)
+		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 1 of 4')
+
+		const saved = page.waitForResponse(
+			(r) => r.url().includes(`/api/kiosk/playlists/${playlist.id}`) && r.request().method() === 'PUT',
+		)
+		await dialog.getByTestId('kiosk-save').click()
+		expect((await saved).status()).toBe(200)
+		const after = (await listPlaylists(admin)).find((p) => p.id === playlist.id)
+		expect(after?.entries.map((e) => e.dashboardUuid)).toEqual(
+			[vacatures, vandaag, nieuws, kantine].map((d) => d.uuid),
+		)
 	})
 
 	// @e2e dashboard-kiosk-mode::dwell-below-the-minimum
@@ -1950,7 +2034,8 @@ test.describe('REQ-KIOSKUI-002 the kiosk link plays without a login', () => {
 	})
 
 	// @e2e dashboard-kiosk-mode::rotation
-	test('the screen shows Nieuws for 30 s, then Kantine for 20 s, then Nieuws again', async ({
+	// @e2e dashboard-kiosk-mode::the-screen-reader-hears-the-change
+	test('the screen shows Nieuws for 30 s, then Kantine for 20 s, then Nieuws again, and a polite live region names each', async ({
 		browser,
 	}) => {
 		const lobby = await createPlaylist(
@@ -1969,8 +2054,13 @@ test.describe('REQ-KIOSKUI-002 the kiosk link plays without a login', () => {
 			await expect(onScreen(page)).toHaveText(nieuws.name)
 			await after(page, 25_000, nieuws)
 			await after(page, 10_000, kantine) // 35 s
+			// The change is announced politely: the live region names Kantine.
+			const live = page.getByTestId('kiosk-announcement')
+			await expect(live).toHaveAttribute('aria-live', 'polite')
+			await expect(live).toContainText(kantine.name)
 			await after(page, 10_000, kantine) // 45 s
 			await after(page, 10_000, nieuws) // 55 s
+			await expect(live).toContainText(nieuws.name)
 			// No controls on the screen.
 			await expect(page.getByRole('button')).toHaveCount(0)
 		} finally {

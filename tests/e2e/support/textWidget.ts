@@ -26,6 +26,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request } from '@playwright/test'
 import { BASE_URL } from './baseUrl.ts'
+import { basicAuth } from './basicAuth.ts'
 import { enterEditMode, MORE_MENU } from './dashboardSwitcher.ts'
 import { chooseAndAdd } from './widgetPicker.ts'
 
@@ -83,7 +84,7 @@ export interface RenderedCell {
 export async function adminApi(): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

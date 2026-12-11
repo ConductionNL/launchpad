@@ -21,6 +21,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -42,7 +43,7 @@ async function adminApi(playwright: {
 }): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

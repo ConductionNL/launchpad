@@ -33,6 +33,7 @@ import type { Principal } from './support/principals.ts'
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
 import { API, createPrincipal, removePrincipal } from './support/principals.ts'
@@ -63,7 +64,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	// Also turns personal dashboards on, which the member's own need.

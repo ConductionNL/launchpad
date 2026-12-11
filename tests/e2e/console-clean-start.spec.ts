@@ -19,6 +19,7 @@ import type { ConsoleMessage, Page, Response } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
 import { API } from './support/principals.ts'
 
@@ -57,7 +58,7 @@ function watch(page: Page): { messages: string[], weather: string[] } {
 test('the start page and the Add widget dialog log none of launchpad\'s own console messages (review item 30)', async ({ page }) => {
 	const api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	const created = await api.post(`${API}/dashboard`, { data: { name: `Console check ${Date.now()}` } })

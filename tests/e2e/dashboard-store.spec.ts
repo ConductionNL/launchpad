@@ -42,6 +42,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
 
 const ADMIN = {
@@ -74,7 +75,7 @@ const PROBE_SLUG = 'sales-overview'
 async function adminApi(): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

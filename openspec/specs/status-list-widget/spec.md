@@ -40,6 +40,7 @@ offer Add row and Remove row, and the link's text and address. Only rows with a 
 stored only with a text and an address. Saving SHALL need at least one row with a label.
 
 #### Scenario: Add and remove rows
+@e2e exclude the settings form's row editing is asserted by src/components/Widgets/Renderers/__tests__/StatusListWidget.spec.js (StatusListWidgetForm)
 
 - **GIVEN** the settings of a status list with two rows
 - **WHEN** the owner adds a row, leaves it empty and removes the first row

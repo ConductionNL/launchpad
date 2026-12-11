@@ -356,7 +356,7 @@
 						"icon": "Calendar",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "lessen vandaag",
+						"caption": "vandaag",
 						"endpointSource": {
 							"url": "/apps/learniq/api/today/lessons"
 						},
@@ -385,7 +385,7 @@
 						"icon": "FormatListChecks",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "stukken",
+						"caption": "te beoordelen",
 						"endpointSource": {
 							"url": "/apps/learniq/api/today/review"
 						},
@@ -414,7 +414,7 @@
 						"icon": "AccountOff",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "leerlingen",
+						"caption": "vandaag",
 						"endpointSource": {
 							"url": "/apps/learniq/api/today/absent"
 						},
@@ -425,7 +425,7 @@
 							"style": "decimal",
 							"decimals": 0
 						},
-						"note": "afwezig in uw lessen van vandaag",
+						"note": "leerlingen in uw lessen, met de reden",
 						"fitRows": true,
 						"showActions": false,
 						"sizeToContent": true
@@ -729,7 +729,7 @@
 						"icon": "Calendar",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "lessen vandaag",
+						"caption": "vandaag",
 						"endpointSource": {
 							"url": "/apps/learniq/api/today/lessons"
 						},
@@ -758,7 +758,7 @@
 						"icon": "FormatListChecks",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "stukken",
+						"caption": "te beoordelen",
 						"endpointSource": {
 							"url": "/apps/learniq/api/today/review"
 						},
@@ -787,7 +787,7 @@
 						"icon": "AccountGroup",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "signalen",
+						"caption": "met een signaal",
 						"endpointSource": {
 							"url": "/apps/learniq/api/today/mentor-signals"
 						},
@@ -816,7 +816,7 @@
 						"icon": "ClipboardList",
 						"iconPlacement": "start",
 						"layout": "horizontal",
-						"caption": "gesprekken gepland",
+						"caption": "gepland",
 						"source": {
 							"register": "learniq",
 							"schema": "conference-slot",

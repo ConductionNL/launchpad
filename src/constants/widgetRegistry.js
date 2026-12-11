@@ -271,6 +271,20 @@ if (cnGetWidgetTypeEntry('chart')) {
 	})
 }
 
+// The stat tile: the kit declares its label and caption as reader texts, but
+// the tile also draws a note line under the number (board LpStart's "Mijn
+// werk" tiles). That is a reader text too, so it resolves in the reader's
+// language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
+export const STAT_HOST_TEXT_PATHS = ['note']
+if (cnGetWidgetTypeEntry('stat')) {
+	const base = cnGetWidgetTypeEntry('stat')
+	const declared = Array.isArray(base.translatable) ? base.translatable : []
+	registerDashboardWidget('stat', {
+		...base,
+		translatable: [...declared, ...STAT_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+	})
+}
+
 // The shared bundle (beta.155) exports CnNcWidgetWidget but its self-
 // registration side-effect is absent from the published dist, so
 // `getWidgetTypeEntry('nc-widget')` resolves to null. That drops every existing

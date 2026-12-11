@@ -126,7 +126,8 @@
 		"spend-analytics": [],
 		"stat": [
 			"label",
-			"caption"
+			"caption",
+			"note"
 		],
 		"stats-block": [],
 		"status-report": [],

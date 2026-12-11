@@ -94,17 +94,18 @@
 		"Aanmeldingen": "Applications",
 		"intake en wachtlijst": "intake and waiting list",
 		"Lessen · learniq": "Lessons · learniq",
-		"lessen vandaag": "lessons today",
 		"presentie per les invullen": "take the register per lesson",
 		"Nakijken · learniq": "Marking · learniq",
-		"stukken": "pieces",
 		"ingeleverd werk van uw groepen": "work handed in by your groups",
 		"Afwezig · learniq": "Absent · learniq",
-		"afwezig in uw lessen van vandaag": "absent from your lessons today",
 		"Mentorklas 3HV-B · learniq": "Mentor class 3HV-B · learniq",
-		"signalen": "signals",
 		"verzuim en cijfers in uw mentorklas": "absence and marks in your mentor class",
 		"Mentorgesprekken · learniq": "Mentor talks · learniq",
-		"gesprekken gepland": "talks booked"
+		"leerling": "pupil",
+		"vandaag": "today",
+		"te beoordelen": "to mark",
+		"met een signaal": "with a signal",
+		"gepland": "booked",
+		"leerlingen in uw lessen, met de reden": "pupils in your lessons, with the reason"
 	}
 }

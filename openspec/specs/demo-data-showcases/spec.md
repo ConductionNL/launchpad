@@ -781,21 +781,23 @@ The seed `zuiddrecht-college-boards` SHALL draw "Mijn werk" on the teachers' pag
 vaartveld/LpStart does: a section heading without a rule and a row of stat tiles, each with the work's name, the app
 under it, a live number with a caption and one note, linking into learniq. The numbers come from learniq's own Today
 answers for the signed-in user (`/apps/learniq/api/today/lessons`, `/review`, `/absent`, `/mentor-signals`) or from a
-register count, never from a stored figure. The title band keeps only the figures no tile shows.
+register count, never from a stored figure. A caption reads right for any number (the kit's caption has no plural
+form that survives the reader-language map), and the note under the number is a reader text like the label and
+caption. The title band keeps only the figures no tile shows.
 
 #### Scenario: The mentor opens launchpad
 
 - **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
 - **WHEN** `vo-docent-01` opens `/apps/launchpad/`
-- **THEN** "Mijn werk" shows four tiles: Lessen (lessen vandaag), Nakijken (stukken), Mentorklas 3HV-B (signalen) and
-  Mentorgesprekken (gesprekken gepland)
+- **THEN** "Mijn werk" shows four tiles: Lessen (vandaag), Nakijken (te beoordelen), Mentorklas 3HV-B (met een signaal)
+  and Mentorgesprekken (gepland), each with its note in the reader's language
 - **AND** the title band shows no figures
 
 #### Scenario: A teacher opens launchpad
 
 - **GIVEN** the same install
 - **WHEN** `vo-docent-03` opens `/apps/launchpad/`
-- **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (leerlingen)
+- **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (vandaag)
 
 ### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
 The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its

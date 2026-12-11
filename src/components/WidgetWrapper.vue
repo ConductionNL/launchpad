@@ -187,7 +187,7 @@
 				:removeLocked="!canRemove || isCompulsoryType"
 				:editLabel="isCompulsoryType ? t('launchpad', 'Configure') : ''"
 				:showWhoSees="!isCompulsoryType"
-				:showMove="true"
+				:showMove="!isCompulsoryType"
 				:showReadConfirmation="!isCompulsoryType"
 				:hideDuplicate="isCompulsoryType"
 				:note="isCompulsoryType ? t('launchpad', 'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.') : ''"

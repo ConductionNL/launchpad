@@ -1021,7 +1021,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		const dialog = await openSearchWidgetEditor(page, searchId)
 		await dialog.getByLabel('Placeholder text').fill(custom)
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -1050,7 +1050,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		await chooseFallbackMode(page, dialog, 3)
 		await dialog.getByLabel('Search URL').fill(WIDGET_TEMPLATE)
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -1096,7 +1096,9 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 
 		await chooseFallbackMode(page, dialog, 3)
 		const field = dialog.getByLabel('Search URL')
-		const save = dialog.locator('[data-testid="add-widget-save"]')
+		// The kit's Widget settings window (#3902): Save stays enabled and
+		// validates the form when pressed, so a bad template keeps it open.
+		const save = dialog.locator('[data-testid="cn-widget-style-save"]')
 		const error = 'Enter an https URL containing {query}.'
 
 		for (const bad of [
@@ -1108,14 +1110,15 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 				dialog.getByText(error).first(),
 				`"${bad}" must show the validation error`,
 			).toBeVisible()
-			await expect(save, `"${bad}" must not be saveable`).toBeDisabled()
-			await save.click({ force: true }).catch(() => undefined)
-			await expect(dialog, 'the form stays open').toBeVisible()
+			await save.click()
+			await expect(dialog, `"${bad}" must not be saveable: the form stays open`).toBeVisible()
 		}
 
 		// CONTROL: a valid template clears the error and enables Save.
 		await field.fill(WIDGET_TEMPLATE)
-		await expect(dialog.getByText(error)).toHaveCount(0)
+		// The form's inline error clears; the window's error list only refreshes
+		// on the next Save.
+		await expect(dialog.locator('.search-widget-form').getByText(error)).toHaveCount(0)
 		await expect(save).toBeEnabled()
 
 		expect(writes, 'nothing may have been saved').toHaveLength(0)

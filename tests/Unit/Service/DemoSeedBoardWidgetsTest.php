@@ -366,6 +366,21 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end testContainerChildrenNameTheirType()
 
 	/**
+	 * The management board's 'Permits this month' counts follow the
+	 * dashboard period, so its header offers the period choice LpManagement
+	 * draws (REQ-DPD-002): every stat in a container names the case's date.
+	 *
+	 * @return void
+	 */
+	public function testContainerStatsFollowThePeriod(): void {
+		foreach (self::placementsOf(type: 'container') as $container) {
+			foreach ($container['content']['placements'] as $child) {
+				$this->assertSame(expected: 'startDate', actual: $child['content']['source']['periodField'] ?? null);
+			}
+		}
+	}//end testContainerStatsFollowThePeriod()
+
+	/**
 	 * The public start page and every kiosk entry are seeded dashboards, and
 	 * Communications may write announcements (LpPublic, LpKiosk, LpAnnouncements).
 	 *

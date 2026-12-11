@@ -255,10 +255,11 @@ SHALL answer a widget id outside the catalogue as serving no items API
 
 - **GIVEN** a board with a Nextcloud widget card for `mail-unread`, the Mail app not installed, and no role allow-list for the reader
 - **WHEN** the Workspace loads
-- **THEN** no `/apps/dashboard/api/v1/widget-items` or `/api/v2/widget-items` request is sent for `mail-unread` and the card shows its unavailable state
+- **THEN** no `/apps/dashboard/api/v1/widget-items` or `/api/v2/widget-items` request is sent for `mail-unread`
+- **AND** the card is left out outside edit mode (widgets REQ-WDG-074), and in edit mode it shows its unavailable state
 
 #### Scenario: Reader with a role allow-list
 
 - **GIVEN** the reader's role allows only some widgets (`allowedWidgets` is a list)
-- **WHEN** a card shows a widget outside the page's catalogue
+- **WHEN** a card shows a widget outside the page's catalogue, which is in edit mode only (widgets REQ-WDG-074)
 - **THEN** `getWidget` answers null for it and the card asks the items API as before

@@ -514,6 +514,15 @@
 		     (board LpConfigureWidget) edits every placed widget: a registry
 		     widget's Content form above its Appearance, a widget held by a
 		     container likewise, a Nextcloud widget on the appearance alone. -->
+		<!-- Board LpTitleWidget: the title's Configure opens its own window,
+		     anchored under the title, not the shared settings modal. -->
+		<TitleConfigureWindow
+			v-if="titleWindow"
+			:placement="titleWindow.placement"
+			:anchor="titleWindow.anchor"
+			:grid="titleWindow.grid"
+			@cancel="closeTitleWindow"
+			@apply="applyTitleWindow" />
 		<CnWidgetSettingsModal
 			v-if="editingPlacement"
 			:open="isStyleEditorOpen"
@@ -691,6 +700,7 @@ const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextc
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
 const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
+const TitleConfigureWindow = defineAsyncComponent(() => import('../components/Widgets/TitleConfigureWindow.vue'))
 const CnWidgetSettingsModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetSettingsModal.vue.js'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
@@ -968,6 +978,7 @@ export default {
 		AddWidgetPicker,
 		CnWidgetDropOutline,
 		CnWidgetSettingsModal,
+		TitleConfigureWindow,
 		BookmarkImportModal,
 		TileEditor,
 		DashboardConfigModal,
@@ -1265,6 +1276,9 @@ export default {
 			// spec). The top-bar share action sets this to 'sharing'.
 			configModalInitialTab: 'general',
 			isStyleEditorOpen: false,
+			// Board LpTitleWidget: the open Configure title window, or null:
+			// { placement, anchor, grid } with the boxes it stands by.
+			titleWindow: null,
 			// REQ-CONT-010 / REQ-TABS-006: the container (and tab) Add widget
 			// here is filling: { ownerId, tabKey, title }; null for the page.
 			addTarget: null,
@@ -3533,6 +3547,11 @@ export default {
 			// with `type` set so `loadEditingWidget` can pre-fill the form.
 			// Every tile placement opens TileEditor instead. Stock Nextcloud-widget placements still have no registry entry and
 			// fall through to the legacy style editor.
+			// Board LpTitleWidget: the title opens its own anchored window.
+			if (isTitlePlacement(placement) && placement.id && !placement.childOf) {
+				this.openTitleWindow(placement)
+				return
+			}
 			// REQ-APPTILE-004: an App or link tile in app mode opens the tile form.
 			if (isAppModeTile(placement)) {
 				this.openTileEditor(appTileFormData(placement))
@@ -4753,6 +4772,61 @@ export default {
 			// the live store placement only changes once the patch persists.
 			this.styleEditorWidget = JSON.parse(JSON.stringify(placement))
 			this.isStyleEditorOpen = true
+		},
+
+		/**
+		 * Open the title's Configure title window under the title widget
+		 * (board LpTitleWidget), standing by the title's and the grid's boxes.
+		 *
+		 * @param {object} placement The title placement.
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		openTitleWindow(placement) {
+			this.widgetDialogOpener = document.activeElement
+			const card = document.querySelector(`.launchpad-grid-item[data-placement-id="${CSS.escape(String(placement.id))}"]`)
+			const box = (element) => {
+				const rect = element?.getBoundingClientRect?.()
+				return rect ? { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } : null
+			}
+			this.titleWindow = {
+				placement: JSON.parse(JSON.stringify(placement)),
+				anchor: box(card),
+				grid: box(card?.closest('.grid-stack')),
+			}
+		},
+
+		/**
+		 * Close the Configure title window without a change.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		closeTitleWindow() {
+			this.titleWindow = null
+			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
+		},
+
+		/**
+		 * Apply the Configure title window: the title's content, in the draft,
+		 * keeping every key the window does not show.
+		 *
+		 * @param {object} content The content the window chose.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		async applyTitleWindow(content) {
+			const placement = this.titleWindow?.placement
+			if (!placement?.id) {
+				return
+			}
+			try {
+				await this.updateWidgetPlacement(placement.id, { content: { ...(placement.content || {}), ...content } })
+			} catch (error) {
+				logger.error('[Views] Failed to save the title settings:', error)
+				return
+			}
+			this.closeTitleWindow()
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */

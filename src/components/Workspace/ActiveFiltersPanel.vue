@@ -69,7 +69,7 @@
 			class="active-filters__address"
 			data-testid="active-filters-address">
 			<LinkVariant :size="14" class="active-filters__address-icon" />
-			<span class="active-filters__address-text">{{ t('launchpad', '{address} · shareable, the filter is in the address', { address }) }}</span>
+			<span class="active-filters__address-text" :title="address">{{ t('launchpad', '{address} · shareable, the filter is in the address', { address }) }}</span>
 		</span>
 	</section>
 </template>
@@ -359,8 +359,12 @@ export default {
 	font: 400 13px ui-monospace, Menlo, monospace;
 }
 
+/* One line as the board draws it; the whole address is in the tooltip. */
 .active-filters__address-text {
-	overflow-wrap: anywhere;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
 .active-filters--card .active-filters__reset.button-vue {

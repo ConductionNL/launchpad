@@ -30,6 +30,7 @@
 <script>
 import ActiveFiltersPanel, { ACTIVE_FILTERS_LOOKS } from '../../Workspace/ActiveFiltersPanel.vue'
 import FilterBreadcrumb from '../../Workspace/FilterBreadcrumb.vue'
+import { urlWithFilter } from '../../../composables/useFilterUrlSync.js'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 /**
@@ -70,8 +71,9 @@ export default {
 		},
 
 		/**
-		 * The page address without its scheme, read again whenever the
-		 * filter changes, because the filter lives in the address.
+		 * The page address with the current filter in it, without its
+		 * scheme: the address the URL sync writes (debounced) for these
+		 * clauses, so the card shows it at once.
 		 *
 		 * @return {string}
 		 */
@@ -80,7 +82,10 @@ export default {
 				return ''
 			}
 			const href = typeof window !== 'undefined' ? String(window.location?.href ?? '') : ''
-			return href.replace(/^[a-z]+:\/\//i, '')
+			if (href === '') {
+				return ''
+			}
+			return urlWithFilter(href, this.panel.clauses).replace(/^[a-z]+:\/\//i, '')
 		},
 	},
 }

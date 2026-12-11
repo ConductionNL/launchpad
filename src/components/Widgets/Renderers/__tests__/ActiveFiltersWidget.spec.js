@@ -71,7 +71,9 @@ describe('ActiveFiltersWidget', () => {
 
 		expect(wrapper.find('.active-filters--management').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="active-filters-source-line"]').text()).toBe('Chosen in Open cases per case type · 2 widgets follow the filter')
-		expect(wrapper.find('[data-testid="active-filters-address"]').text()).not.toMatch(/^[a-z]+:\/\//)
+		const address = wrapper.find('[data-testid="active-filters-address"]').text()
+		expect(address).not.toMatch(/^[a-z]+:\/\//)
+		expect(address).toMatch(/[?&]f=[\w-]+/)
 		expect(wrapper.find('.filter-breadcrumb--inline').exists()).toBe(false)
 	})
 

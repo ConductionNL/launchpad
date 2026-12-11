@@ -21,6 +21,16 @@
  *   @e2e cross-widget-filter::a-second-publisher-replaces-the-filter-with-a-toast
  *   @e2e cross-widget-filter::removing-a-clicked-clause-unfilters-the-consumers
  *   @e2e cross-widget-filter::telemetry-records-an-apply-without-a-value
+ *   @e2e cross-widget-filter::bar-chart-click-publishes-a-clause
+ *   @e2e cross-widget-filter::selective-widget-re-render
+ *   @e2e cross-widget-filter::clicking-the-same-clause-again-removes-it-toggle
+ *   @e2e cross-widget-filter::widget-click-replaces-widget-click
+ *   @e2e cross-widget-filter::remove-single-clause-from-panel
+ *   @e2e cross-widget-filter::filter-apply-event-is-recorded
+ *   @e2e cross-widget-filter::widget-without-publishes-declaration-does-nothing
+ *   @e2e cross-widget-filter::new-widget-receives-current-filter-state-on-mount
+ *   @e2e cross-widget-filter::widget-click-silently-replaces-url-bootstrap
+ *   @e2e cross-widget-filter::pinned-clause-cannot-be-replaced
  *
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md
  */
@@ -33,9 +43,9 @@ import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
-import { hierarchy, PERF_OBJECT_COUNT, PERF_REGISTER, PERF_SCHEMA, seededCount } from './support/cwfPerfSeed.ts'
+import { hierarchy, PERF_GEMEENTE, PERF_OBJECT_COUNT, PERF_REGISTER, PERF_SCHEMA, seededCount } from './support/cwfPerfSeed.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
-import { chip, currentFilterParam, decodeFilterParam, OBJECTS, putAdminSettings } from './support/filterBus.ts'
+import { chip, currentFilterParam, decodeFilterParam, gotoFiltered, OBJECTS, putAdminSettings } from './support/filterBus.ts'
 import { NL_ADMINISTRATIVE, storeHierarchies } from './support/hierarchies.ts'
 import { isOrApi } from './support/orApiPath.ts'
 import { adminApi, gridItem, LP_API, openWorkspace, Seeds } from './support/widgetPlacements.ts'
@@ -180,6 +190,9 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 	})
 
 	// @e2e cross-widget-filter::a-click-filters-the-consumers-and-the-url
+	// @e2e cross-widget-filter::bar-chart-click-publishes-a-clause
+	// @e2e cross-widget-filter::selective-widget-re-render
+	// @e2e cross-widget-filter::clicking-the-same-clause-again-removes-it-toggle
 	test('a click filters the consumer and the URL, not the non-consumer; a second click toggles; the URL restores elsewhere', async ({ page, browser }) => {
 		const seeds = new Seeds(await adminApi())
 		try {
@@ -287,6 +300,7 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 	})
 
 	// @e2e cross-widget-filter::a-second-publisher-replaces-the-filter-with-a-toast
+	// @e2e cross-widget-filter::widget-click-replaces-widget-click
 	test('a pick on a second chart replaces the first chart\'s filter and says so in a toast', async ({ page }) => {
 		const seeds = new Seeds(await adminApi())
 		try {
@@ -317,6 +331,7 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 	})
 
 	// @e2e cross-widget-filter::removing-a-clicked-clause-unfilters-the-consumers
+	// @e2e cross-widget-filter::remove-single-clause-from-panel
 	test('a clicked clause names its chart, and removing it unfilters the consumer and drops f', async ({ page }) => {
 		const seeds = new Seeds(await adminApi())
 		try {
@@ -339,6 +354,7 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 	})
 
 	// @e2e cross-widget-filter::telemetry-records-an-apply-without-a-value
+	// @e2e cross-widget-filter::filter-apply-event-is-recorded
 	test('with telemetry on, a click writes an apply row with the dimension and the chart but no value', async ({ page }) => {
 		const seeds = new Seeds(await adminApi())
 		try {
@@ -361,6 +377,107 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 			expect(row.filterDelta[0]).not.toHaveProperty('value')
 		} finally {
 			await putAdminSettings({ filterTelemetryEnabled: false })
+			await seeds.cleanup()
+		}
+	})
+
+	// @e2e cross-widget-filter::widget-without-publishes-declaration-does-nothing
+	test('a click on a chart without a publishes declaration adds no filter', async ({ page }) => {
+		const seeds = new Seeds(await adminApi())
+		try {
+			const board = await seedBoard(seeds)
+			await openBoard(page, board)
+			const unfiltered = await labels(page, board.b)
+
+			await gridItem(page, board.c.id).locator(ROW).nth(0).click()
+			await page.waitForTimeout(1_500)
+			await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(0)
+			expect(currentFilterParam(page)).toBeNull()
+			expect(await labels(page, board.b)).toEqual(unfiltered)
+		} finally {
+			await seeds.cleanup()
+		}
+	})
+
+	// @e2e cross-widget-filter::new-widget-receives-current-filter-state-on-mount
+	test('a consuming chart that mounts under an active filter asks only for the filtered data', async ({ page }) => {
+		const seeds = new Seeds(await adminApi())
+		try {
+			const board = await seedBoard(seeds)
+			const requests = aggregationRequests(page)
+			await installBundleOverride(page.context())
+			await gotoFiltered(page, [{ dimension: 'gemeenteCode', operator: 'eq', value: PERF_GEMEENTE }])
+			await expect(chip(page, 'gemeenteCode')).toContainText(PERF_GEMEENTE)
+			await expectWijkenOf(page, board, PERF_GEMEENTE)
+			// Every request chart B made, its first one included, carried the filter:
+			// no unfiltered first render.
+			const wijkRequests = requests.filter((url) => url.includes('wijkCode'))
+			expect(wijkRequests.length).toBeGreaterThan(0)
+			for (const url of wijkRequests) {
+				expect(url).toContain(PERF_GEMEENTE)
+			}
+		} finally {
+			await seeds.cleanup()
+		}
+	})
+
+	// @e2e cross-widget-filter::widget-click-silently-replaces-url-bootstrap
+	test('a click replaces a filter that came from the URL without a toast', async ({ page }) => {
+		const seeds = new Seeds(await adminApi())
+		try {
+			const board = await seedBoard(seeds)
+			await installBundleOverride(page.context())
+			await page.goto('/index.php/apps/launchpad')
+			await expect(gridItem(page, board.a.id).locator(ROW).first()).toBeVisible({ timeout: 60_000 })
+			const [first, second] = await labels(page, board.a)
+
+			await gotoFiltered(page, [{ dimension: 'gemeenteCode', operator: 'eq', value: first }])
+			await expect(chip(page, 'gemeenteCode')).toContainText(first)
+			// A restored clause names no chart.
+			await expect(chip(page, 'gemeenteCode').locator('[data-testid="active-filter-source"]')).toHaveCount(0)
+			await expectWijkenOf(page, board, first)
+
+			await gridItem(page, board.a.id).locator(ROW).filter({ hasText: second }).click()
+			await expect(chip(page, 'gemeenteCode')).toContainText(second)
+			// The toast of a replaced click shows at once (see the second-publisher
+			// test); a replaced URL filter gets none.
+			await page.waitForTimeout(500)
+			await expect(page.getByText(/filter changed/)).toHaveCount(0)
+			await expect(chip(page, 'gemeenteCode').locator('[data-testid="active-filter-source"]')).toContainText('Gemeenten')
+			await expectWijkenOf(page, board, second)
+			await expect.poll(() => gemeenteInUrl(page), { timeout: 5_000 }).toBe(second)
+		} finally {
+			await seeds.cleanup()
+		}
+	})
+
+	// @e2e cross-widget-filter::pinned-clause-cannot-be-replaced
+	test('a click does not replace a pinned clause and says why in the console', async ({ page }) => {
+		const seeds = new Seeds(await adminApi())
+		try {
+			const board = await seedBoard(seeds)
+			const dropped: string[] = []
+			page.on('console', (message) => {
+				if (message.text().includes('gemeenteCode is pinned; the new filter was dropped')) {
+					dropped.push(message.text())
+				}
+			})
+			await installBundleOverride(page.context())
+			await page.goto('/index.php/apps/launchpad')
+			await expect(gridItem(page, board.a.id).locator(ROW).first()).toBeVisible({ timeout: 60_000 })
+			const [first, second] = await labels(page, board.a)
+
+			await gotoFiltered(page, [{ dimension: 'gemeenteCode', operator: 'eq', value: first, source: 'userExplicit', pinned: true }])
+			await expect(chip(page, 'gemeenteCode').locator('[data-testid="active-filter-lock"]')).toBeVisible()
+			await expectWijkenOf(page, board, first)
+
+			await gridItem(page, board.a.id).locator(ROW).filter({ hasText: second }).click()
+			await expect.poll(() => dropped.length, { timeout: 10_000 }).toBe(1)
+			await expect(chip(page, 'gemeenteCode')).toContainText(first)
+			await expect(chip(page, 'gemeenteCode')).not.toContainText(second)
+			await expectWijkenOf(page, board, first)
+			expect(gemeenteInUrl(page)).toBe(first)
+		} finally {
 			await seeds.cleanup()
 		}
 	})

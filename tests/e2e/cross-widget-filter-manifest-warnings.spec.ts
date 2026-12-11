@@ -12,6 +12,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e cross-widget-filter::the-widget-dialog-warns-about-an-unpublished-dimension
+ *   @e2e cross-widget-filter::consuming-dimension-not-in-dashboard-hierarchies
  *
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md
  */
@@ -22,6 +23,7 @@ import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { adminApi, contentCentre, gridItem, openInEditMode, rightClickAt, Seeds } from './support/widgetPlacements.ts'
 
 // @e2e cross-widget-filter::the-widget-dialog-warns-about-an-unpublished-dimension
+// @e2e cross-widget-filter::consuming-dimension-not-in-dashboard-hierarchies
 test('a chart consuming wijkCode without a hierarchy renders, stays off the bus and its dialog warns', async ({ page }) => {
 	const seeds = new Seeds(await adminApi())
 	try {

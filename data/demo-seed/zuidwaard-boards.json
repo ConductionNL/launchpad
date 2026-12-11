@@ -502,6 +502,10 @@
 				"joost.hermans",
 				"lotte.bakkum"
 			],
+			"createAction": {
+				"label": "Nieuwe lead",
+				"href": "/index.php/apps/pipelinq/leads?action=create"
+			},
 			"widgets": [
 				{
 					"widgetId": "title",
@@ -856,6 +860,10 @@
 			"defaultFor": [
 				"ilse.dewit"
 			],
+			"createAction": {
+				"label": "Nieuwe klus",
+				"href": "/index.php/apps/planninq/"
+			},
 			"shares": [
 				{
 					"type": "group",
@@ -1412,6 +1420,10 @@
 				"femke.stam",
 				"ellen.vink"
 			],
+			"createAction": {
+				"label": "Nieuwe factuur",
+				"href": "/index.php/apps/shillinq/bookkeeping/accounts-receivable?action=create"
+			},
 			"shares": [
 				{
 					"type": "user",

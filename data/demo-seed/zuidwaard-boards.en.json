@@ -114,6 +114,9 @@
 		"{stage} · beslissing {expectedCloseDate|longdate}": "{stage} · decision {expectedCloseDate|longdate}",
 		"Verkoopfacturen": "Sales invoices",
 		"Betaalruns": "Payment runs",
-		"Btw-aangifte": "VAT return"
+		"Btw-aangifte": "VAT return",
+		"Nieuwe lead": "New lead",
+		"Nieuwe klus": "New job",
+		"Nieuwe factuur": "New invoice"
 	}
 }

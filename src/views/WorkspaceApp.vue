@@ -37,6 +37,8 @@
 		<!-- Launcher-tile-open-behaviour D3: a side-panel tile opens beside the grid. -->
 		<div class="workspace-shell__body">
 		<div id="launchpad-main-content" class="workspace-shell__grid" tabindex="-1">
+			<!-- REQ-DCA-003: what this start page lets its reader create, for the top bar. -->
+			<DashboardCreateAction v-if="hasActiveDashboard" :dashboard="activeDashboard" />
 			<Views v-if="hasActiveDashboard" />
 			<div v-else class="workspace-shell__empty">
 				<!-- runtime-shell REQ-SHELL-009: without an active dashboard the
@@ -127,6 +129,7 @@ import ViewGridOutline from 'vue-material-design-icons/ViewGridOutline.vue'
 import WeatherPartlyCloudy from 'vue-material-design-icons/WeatherPartlyCloudy.vue'
 import NoticeBannerRegion from '../components/Announcements/NoticeBannerRegion.vue'
 import DashboardFooter from '../components/DashboardFooter.vue'
+import DashboardCreateAction from '../components/Workspace/DashboardCreateAction.vue'
 import StartPageMenu from '../components/Workspace/StartPageMenu.vue'
 import TileSidePanel from '../components/Workspace/TileSidePanel.vue'
 import Views from './Views.vue'
@@ -179,6 +182,7 @@ export default {
 		ViewDashboardOutline,
 		Views,
 		DashboardFooter,
+		DashboardCreateAction,
 		StartPageMenu,
 		TileSidePanel,
 	},
@@ -286,6 +290,16 @@ export default {
 				Boolean(this.injectedIsAdmin)
 				|| this.injectedDashboardSource === 'user'
 			)
+		},
+
+		/**
+		 * The open dashboard, for its create action (REQ-DCA-003).
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-003-the-start-page-declares-its-create-action-for-the-top-bar
+		 */
+		activeDashboard() {
+			return useDashboardStore().activeDashboard
 		},
 
 		/**

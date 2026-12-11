@@ -154,6 +154,30 @@ describe('announcements widget, display single (REQ-ANN-014)', () => {
 	})
 })
 
+describe('announcements widget, small single card (REQ-ANN-016)', () => {
+	beforeEach(() => {
+		vi.clearAllMocks()
+		announcementsApi.readState.mockResolvedValue({ seen: [], confirmed: [], closed: [] })
+		announcementsApi.markSeen.mockResolvedValue({})
+		announcementsApi.receiptCounts.mockResolvedValue({ [WOO]: { seen: 150, confirmed: 128, audience: 164 } })
+	})
+
+	it('draws LpToday\'s small card: no Required chip, Read and Open, the deadline without the note', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: NEWS, reactions: {}, followedCategories: [], canAuthor: false })
+		const wrapper = mountWidget({ display: 'single', category: 'Announcement', cardSize: 'small', frame: 'announcement' })
+		await flushPromises()
+
+		const card = wrapper.find('[data-test="announcement-feature"]')
+		expect(card.classes()).toContain('announcement-feature--small')
+		expect(card.find('[data-test="announcement-feature-required"]').exists()).toBe(false)
+		expect(card.find('[data-test="announcement-confirm-read"]').text()).toBe('Read')
+		expect(card.find('[data-test="announcement-open"]').text()).toBe('Open')
+		const note = card.find('[data-test="announcement-feature-note"]').text()
+		expect(note).toContain('Confirm before')
+		expect(note).not.toContain('both count as read')
+	})
+})
+
 describe('featureNote', () => {
 	it('joins the deadline and the count, and leaves out what is missing', () => {
 		expect(featureNote('Confirm before 9 October', { confirmed: 128, audience: 164 })).toBe('Confirm before 9 October · 128 of 164 colleagues confirmed')

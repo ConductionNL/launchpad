@@ -598,6 +598,8 @@
 					"showTitle": 0,
 					"customTitle": "Announcement",
 					"content": {
+						"display": "single",
+						"cardSize": "small",
 						"category": "Announcement",
 						"limit": 1,
 						"showFilter": false,

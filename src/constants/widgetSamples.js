@@ -184,6 +184,7 @@ export const SAMPLE_CONTENT = Object.freeze({
 	connections: {},
 	// Draws the filter session the dashboard page provides; a miniature has none.
 	'active-filters': {},
+	'status-list': { rows: [{ label: 'MFA switched on', note: '412 of 431 accounts', value: '96%', tone: 'ok' }, { label: 'Accounts without MFA', note: '4 with admin rights', value: '19', tone: 'bad' }] },
 	'pie-chart': { chartKind: 'donut', source: 'values', values: [{ label: 'Open', value: 12 }, { label: 'In progress', value: 7 }, { label: 'Done', value: 21 }] },
 	graph: { chartKind: 'bar', source: 'values', values: BARS },
 	// nextcloud-vue display types the picker offers; their renderers draw

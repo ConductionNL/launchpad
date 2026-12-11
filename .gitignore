@@ -25,6 +25,8 @@ Thumbs.db
 /js/
 # nextcloud-vue's stylesheet, copied by webpack.config.js (LibraryStylesheetCopy)
 /css/nextcloud-vue.css
+# Each entry's extracted component styles (webpack.config.js, MiniCssExtractPlugin)
+/css/launchpad-*.css
 
 # Documentation
 /docs/node_modules/

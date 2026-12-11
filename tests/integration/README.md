@@ -242,3 +242,15 @@ collections; no demo data.
 The first theme and the first token on a fresh instance are slow (OpenRegister's
 first write to the embed schemas, the first signing key): dated exceptions in
 `tests/performance/budget.json`.
+
+## launchpad-api-weather-visibility
+
+The weather provider admin setting (`GET`/`PUT /api/admin/weather-provider`)
+and the visibility group picker (`GET /api/visibility/groups`), the last API
+routes no CI-run collection called. The setting is read, a refused URL stores
+nothing, a URL is set (trimmed) and read back, the API key is reported as
+configured but never returned (skipped on an instance that already has a key,
+which is never overwritten), non-admin 403 and anonymous 401 change nothing,
+and the original URL is restored. The picker shows the admin every group sorted
+by display name, a non-admin only their own group, and refuses anonymous callers.
+Seeds its own user and group; teardown removes them and revokes the app passwords.

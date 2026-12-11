@@ -84,6 +84,7 @@ function rewrittenBodyHeaders(response: APIResponse): Record<string, string> {
 let admin: APIRequestContext
 let dashboardId = 0
 let userDashboardsBefore: boolean | null = null
+let bridgeBefore: boolean | null = null
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
@@ -232,9 +233,14 @@ test.beforeAll(async () => {
 
 	const settings = await admin.get(`${API}/admin/settings`)
 	expect(settings.status(), await settings.text()).toBe(200)
-	userDashboardsBefore = Boolean((await settings.json()).allowUserDashboards)
+	const before = await settings.json()
+	userDashboardsBefore = Boolean(before.allowUserDashboards)
+	// The bridge is off until an administrator switches it on (admin-settings
+	// spec: `legacyWidgetBridgeEnabled` defaults to false); off, a legacy
+	// placement shows "Widget not available" and mounts no container.
+	bridgeBefore = Boolean(before.legacyWidgetBridgeEnabled)
 	const enable = await admin.put(`${API}/admin/settings`, {
-		data: { allowUserDash: true },
+		data: { allowUserDash: true, legacyWidgetBridgeEnabled: true },
 	})
 	expect(enable.status(), await enable.text()).toBeLessThan(300)
 
@@ -281,6 +287,11 @@ test.afterAll(async () => {
 	if (userDashboardsBefore !== null) {
 		await admin.put(`${API}/admin/settings`, {
 			data: { allowUserDash: userDashboardsBefore },
+		})
+	}
+	if (bridgeBefore !== null) {
+		await admin.put(`${API}/admin/settings`, {
+			data: { legacyWidgetBridgeEnabled: bridgeBefore },
 		})
 	}
 	await admin.dispose()

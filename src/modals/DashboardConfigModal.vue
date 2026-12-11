@@ -717,49 +717,84 @@
 				data-test="config-panel-versions"
 				class="dashboard-config__panel">
 				<VersionsTab
+					ref="versionsTab"
 					:dashboardUuid="dashboard.uuid"
 					:dashboard="dashboard"
 					canView
+					actionsInFooter
+					:unsavedChanges="unsavedChanges"
+					@footer="versionsFooter = $event"
 					@view="$emit('viewVersion', $event)"
 					@restored="$emit('versionRestored', $event)"
+					@saveFirst="$emit('saveDraft')"
 					@close="$emit('close')" />
 			</div>
 
 		</div>
 
-		<!-- The Versions tab ends in its own Close and Restore this version
-		     (LpVersions); the dialog's Save does not apply there. -->
-		<template v-if="currentTab !== 'versions' || isCreate" #actions>
-			<NcButton
-				v-if="canDelete && !isCreate"
-				class="dashboard-config__delete"
-				variant="error"
-				:disabled="saving"
-				data-testid="dashboard-delete-button"
-				@click="onDelete">
-				<template #icon>
-					<Delete :size="20" />
-				</template>
-				{{ t('launchpad', 'Delete dashboard') }}
-			</NcButton>
-			<NcButton
-				variant="tertiary"
-				data-cn-dialog-cancel
-				:disabled="saving"
-				@click="$emit('close')">
-				{{ t('launchpad', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="!canSave || saving"
-				data-testid="dashboard-save-button"
-				@click="onSave">
-				<template #icon>
-					<Plus v-if="isCreate" :size="20" />
-					<ContentSave v-else :size="20" />
-				</template>
-				{{ primaryButtonLabel }}
-			</NcButton>
+		<!-- The Versions tab's footer is Close, View this version and Restore
+		     this version (board LpVersions); the dialog's Save does not apply there. -->
+		<template #actions>
+			<template v-if="!isCreate && currentTab === 'versions'">
+				<NcButton
+					variant="secondary"
+					data-cn-dialog-cancel
+					data-testid="version-close"
+					@click="$emit('close')">
+					{{ t('launchpad', 'Close') }}
+				</NcButton>
+				<NcButton
+					v-if="versionsFooter.count > 0"
+					variant="secondary"
+					:disabled="!versionsFooter.canViewSelected"
+					data-testid="version-view-selected"
+					@click="$refs.versionsTab.viewSelected()">
+					{{ t('launchpad', 'View this version') }}
+				</NcButton>
+				<NcButton
+					v-if="versionsFooter.count > 0"
+					variant="primary"
+					:disabled="!versionsFooter.canRestore"
+					data-testid="version-restore"
+					@click="$refs.versionsTab.restoreSelected()">
+					<template #icon>
+						<Restore :size="20" />
+					</template>
+					{{ t('launchpad', 'Restore this version') }}
+				</NcButton>
+			</template>
+			<template v-else>
+				<NcButton
+					v-if="canDelete && !isCreate"
+					class="dashboard-config__delete"
+					variant="error"
+					:disabled="saving"
+					data-testid="dashboard-delete-button"
+					@click="onDelete">
+					<template #icon>
+						<Delete :size="20" />
+					</template>
+					{{ t('launchpad', 'Delete dashboard') }}
+				</NcButton>
+				<NcButton
+					variant="secondary"
+					data-cn-dialog-cancel
+					:disabled="saving"
+					@click="$emit('close')">
+					{{ t('launchpad', 'Cancel') }}
+				</NcButton>
+				<NcButton
+					variant="primary"
+					:disabled="!canSave || saving"
+					data-testid="dashboard-save-button"
+					@click="onSave">
+					<template #icon>
+						<Plus v-if="isCreate" :size="20" />
+						<ContentSave v-else :size="20" />
+					</template>
+					{{ primaryButtonLabel }}
+				</NcButton>
+			</template>
 		</template>
 	</CnDialog>
 </template>
@@ -798,6 +833,7 @@ import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue
 import History from 'vue-material-design-icons/History.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
+import Restore from 'vue-material-design-icons/Restore.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
@@ -811,7 +847,7 @@ import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import { usePublicShareStore } from '../stores/publicShares.js'
 import { appBase } from '../utils/bootPath.js'
 import { isCollaborative } from '../utils/dashboardDiscussion.js'
-import { accentCheck, normaliseHex, themeColourHex } from '../utils/dashboardLook.js'
+import { accentCheck, normaliseHex, pageGroundHex, themeColourHex } from '../utils/dashboardLook.js'
 import { hierarchyPresets } from '../utils/hierarchyPresets.js'
 import { instanceThemeName } from '../utils/instanceTheme.js'
 import { readSharingPolicy } from '../utils/loadInitialState.js'
@@ -855,6 +891,7 @@ export default {
 		PublicationTab,
 		VersionsTab,
 		CnDialog,
+		Restore,
 		NcButton,
 		NcTextField,
 		NcTextArea,
@@ -923,6 +960,12 @@ export default {
 		/** Whether the Versions tab is offered: the owner or an administrator. */
 		canViewVersions: FLAG_PROP,
 
+		/** Unsaved changes in the dashboard's open draft, for the restore question (board LpRestoreVersion). */
+		unsavedChanges: {
+			type: Number,
+			default: 0,
+		},
+
 		/** This dashboard and its widgets as export subjects: `{type, id, label}`. */
 		exportSubjects: LIST_PROP,
 
@@ -938,10 +981,12 @@ export default {
 		},
 	},
 
-	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored', 'viewVersion'],
+	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored', 'viewVersion', 'saveDraft'],
 
 	data() {
 		return {
+			/** What the Versions tab's footer shows (VersionsTab `footer` event). */
+			versionsFooter: { count: 0, canViewSelected: false, canRestore: false },
 			currentTab:
 				this.initialTab === 'default' ? 'general' : this.initialTab || 'general',
 
@@ -1298,9 +1343,10 @@ export default {
 		lookColourFields() {
 			return [
 				// #3491: an empty field's swatch shows the colour the dashboard
-				// uses then, the theme's, never black.
+				// uses then, never black: the theme's accent, and for the
+				// background the ground painted behind the widgets.
 				{ key: 'accent', label: t('launchpad', 'Accent color'), testid: 'look-accent', inputId: 'look-accent-input', placeholder: '#1f5c3a', hex: this.lookAccentHex, fallback: themeColourHex('--color-primary-element', '#00679e') },
-				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: themeColourHex('--color-main-background', '#ffffff') },
+				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: pageGroundHex('#f5f5f5') },
 			]
 		},
 
@@ -2353,7 +2399,14 @@ export default {
 	line-height: 1.2;
 }
 
-/* #3492: room above a heading like Display; the panel gap gives the room below. */
+/* #3492: Display is a heading over its field, with room above and below. */
+.dashboard-config__display {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* #3492: room above a heading like Display; the section gap gives the room below. */
 .dashboard-config__section-heading {
 	margin: 8px 0 0;
 	font-size: 1.1em;

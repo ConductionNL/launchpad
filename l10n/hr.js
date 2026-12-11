@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "kvačica i križić se oboje računaju kao pročitano",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} od {audience} kolega potvrdilo je",
+    "Read, do not show again" : "Pročitano, ne prikazuj više",
+    "Open announcement" : "Otvori obavijest",
     "Dashboard Admin role: no group given." : "Uloga Dashboard Admin: nije odabrana grupa.",
     "Dashboard Admin role: {group}" : "Uloga Dashboard Admin: {group}",
     "Dashboard admins" : "Administratori nadzorne ploče",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Nadzorna ploča nije pronađena",
     "Dashboard not found in group" : "Nadzorna ploča nije pronađena u grupi",
     "Failed to fork dashboard" : "Razdvajanje nadzorne ploče nije uspjelo",
+    "The dashboard could not be made. Try again." : "Nadzorna ploča nije mogla biti izrađena. Pokušajte ponovno.",
     "My copy of %s" : "Moja kopija od %s",
     "Background" : "Pozadina",
     "Checkmark" : "Kvačica",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Uključeno: vaši posjeti nadzornim pločama i klikovi na pločice se broje.",
     "Embed tokens need OpenRegister, which is not available." : "Tokeni za ugrađivanje trebaju OpenRegister, koji nije dostupan.",
     "Could not record your acknowledgement. Please try again." : "Vašu potvrdu nije moguće zabilježiti. Pokušajte ponovno.",
-    "An administrator still has to choose a weather provider." : "Administrator još mora odabrati pružatelja vremenske prognoze.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administrator postavlja meteorološku uslugu u administratorskim postavkama Launchpada, na kartici „Kontrole”.",
     "Asked by {user}" : "Zahtjev korisnika {user}",
     "{name} is now in the app catalogue" : "{name} je sada u katalogu aplikacija",
     "App saved." : "Aplikacija je spremljena.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Samo vi vidite ovaj prikaz; kolege vide verziju od {when}.",
     "Dashboard settings · Versions" : "Postavke nadzorne ploče · Verzije",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Trenutno stanje ostaje na popisu, pa se uvijek možete vratiti. Vraćena verzija postaje skica: kolege vide objavljenu verziju dok ne objavite.",
+    "The changes you have not saved yet will be lost." : "Promjene koje još niste spremili bit će izgubljene.",
+    "Widget {name} comes back" : "Widget {name} se vraća",
+    "Widget {name} disappears" : "Widget {name} nestaje",
+    "{name} is {width} wide again" : "{name} je opet širok {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Najprije spremite ako ih želite zadržati. Nakon toga i dalje možete vratiti.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Trenutno stanje ostaje spremljeno kao verzija {number}, pa se uvijek možete vratiti. Vraćena verzija postaje skica: kolege vide objavljenu verziju dok ne objavite.",
+    "Restore without saving" : "Vrati bez spremanja",
+    "Save first" : "Najprije spremi",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Verzija {number} vraćena kao skica. Prethodni raspored je verzija {previous}; objavite skicu da je pokažete kolegama.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Nadzorna ploča se vraća na stanje od {date} (verzija {number}, {name}).",
     "View this version" : "Pogledaj ovu verziju",
     "Version {number} of {total}" : "Verzija {number} od {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Ključ je uklonjen.",
     "The provider URL must start with https:// or http://." : "Adresa meteorološke usluge mora počinjati s https:// ili http://.",
     "The weather provider could not be saved." : "Meteorološku uslugu nije moguće spremiti.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutačno vrijeme za lokaciju. Jedinice slijede vaše postavke Nextclouda, osim ako ih ne odaberete u nastavku."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutačno vrijeme za lokaciju. Jedinice slijede vaše postavke Nextclouda, osim ako ih ne odaberete u nastavku.",
+    "Clear all" : "Očisti sve",
+    "Chosen in {widget}" : "Odabrano u {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget prati filtar", "%n widgeta prate filtar", "%n widgeta prati filtar"],
+    "{address} · shareable, the filter is in the address" : "{address} · može se dijeliti, filtar je u adresi",
+    "Drilldown" : "Detaljni prikaz",
+    "Management" : "Upravljanje"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

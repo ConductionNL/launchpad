@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "linnuke ja rist loevad mõlemad loetuks",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} kolleegi {audience}-st kinnitasid",
+    "Read, do not show again" : "Loetud, ära enam näita",
+    "Open announcement" : "Ava teadaanne",
     "Dashboard Admin role: no group given." : "Roll Töölaua administraator: gruppi pole valitud.",
     "Dashboard Admin role: {group}" : "Roll Töölaua administraator: {group}",
     "Dashboard admins" : "Töölaua administraatorid",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Töölauda ei leitud",
     "Dashboard not found in group" : "Töölauda ei leitud grupist",
     "Failed to fork dashboard" : "Töölaua harutamine ebaõnnestus",
+    "The dashboard could not be made. Try again." : "Töölauda ei õnnestunud luua. Proovi uuesti.",
     "My copy of %s" : "Minu koopia: %s",
     "Background" : "Taust",
     "Checkmark" : "Linnuke",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Sees: sinu töölaudade külastused ja plaatide klõpsud loetakse.",
     "Embed tokens need OpenRegister, which is not available." : "Manustamise tokenid vajavad OpenRegisterit, mis pole saadaval.",
     "Could not record your acknowledgement. Please try again." : "Sinu kinnitust ei õnnestunud salvestada. Proovi uuesti.",
-    "An administrator still has to choose a weather provider." : "Administraator peab veel ilmateenuse valima.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administraator määrab ilmateenuse Launchpadi haldusseadetes, vahekaardil „Juhtelemendid“.",
     "Asked by {user}" : "Taotles {user}",
     "{name} is now in the app catalogue" : "{name} on nüüd rakenduste kataloogis",
     "App saved." : "Rakendus salvestatud.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Seda vaadet näed ainult sina; kolleegid näevad versiooni {when}.",
     "Dashboard settings · Versions" : "Töölaua seaded · Versioonid",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Praegune olek jääb loendisse, nii et saad alati tagasi minna. Taastatud versioonist saab mustand: kolleegid näevad avaldatud versiooni, kuni sa avaldad.",
+    "The changes you have not saved yet will be lost." : "Muudatused, mida sa pole veel salvestanud, lähevad kaotsi.",
+    "Widget {name} comes back" : "Vidin {name} tuleb tagasi",
+    "Widget {name} disappears" : "Vidin {name} kaob",
+    "{name} is {width} wide again" : "{name} on jälle {width} lai",
+    "Save first if you want to keep them. You can still restore afterwards." : "Salvesta esmalt, kui tahad need alles hoida. Pärast saad ikka taastada.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Praegune olek jääb alles versioonina {number}, nii et saad alati tagasi minna. Taastatud versioonist saab mustand: kolleegid näevad avaldatud versiooni, kuni sa avaldad.",
+    "Restore without saving" : "Taasta salvestamata",
+    "Save first" : "Salvesta esmalt",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versioon {number} taastati mustandina. Eelmine paigutus on versioon {previous}; avalda mustand, et seda kolleegidele näidata.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Töölaud läheb tagasi olekusse {date} (versioon {number}, {name}).",
     "View this version" : "Vaata seda versiooni",
     "Version {number} of {total}" : "Versioon {number} / {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Võti eemaldatud.",
     "The provider URL must start with https:// or http://." : "Ilmateenuse aadress peab algama https:// või http://.",
     "The weather provider could not be saved." : "Ilmateenust ei õnnestunud salvestada.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näita asukoha praegust ilma. Ühikud järgivad teie Nextcloudi seadeid, kui te neid allpool ei vali."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näita asukoha praegust ilma. Ühikud järgivad teie Nextcloudi seadeid, kui te neid allpool ei vali.",
+    "Clear all" : "Tühjenda kõik",
+    "Chosen in {widget}" : "Valitud vidinas {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n vidin järgib filtrit", "%n vidinat järgib filtrit"],
+    "{address} · shareable, the filter is in the address" : "{address} · jagatav, filter on aadressis",
+    "Drilldown" : "Süvitsi",
+    "Management" : "Juhtimine"
 },
 "nplurals=2; plural=(n != 1);"
 );

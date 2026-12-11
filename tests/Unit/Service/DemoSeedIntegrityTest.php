@@ -364,6 +364,9 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $cards[0]['content']['limit']);
 		// REQ-ACK-012: the placement is the card itself, in the announcement frame.
 		$this->assertSame(expected: 'announcement', actual: $cards[0]['content']['frame']);
+		// REQ-ANN-016: LpToday's small single card, so its read row fits the three-row card.
+		$this->assertSame(expected: 'single', actual: $cards[0]['content']['display']);
+		$this->assertSame(expected: 'small', actual: $cards[0]['content']['cardSize']);
 
 		$acks = array_filter(array: $today['widgets'], callback: static fn (array $w): bool => (int)($w['requiresAcknowledgement'] ?? 0) === 1);
 		$this->assertSame(expected: [], actual: $acks);

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "il crutsch ed il x quintan omadus sco legì",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} da {audience} collegas han confermà",
+    "Read, do not show again" : "Legì, betg pli mussar",
+    "Open announcement" : "Avrir l'annunzia",
     "Dashboard Admin role: no group given." : "Rolla Dashboard Admin: nagina gruppa tschernida.",
     "Dashboard Admin role: {group}" : "Rolla Dashboard Admin: {group}",
     "Dashboard admins" : "Administraturs dal dashboard",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Tabla da cumond betg chattada",
     "Dashboard not found in group" : "Tabla da cumond betg chattada en la gruppa",
     "Failed to fork dashboard" : "Betg reussì da far ina furtgà da la tabla da cumond",
+    "The dashboard could not be made. Try again." : "La tabla da cumond n'ha betg pudì vegnir creada. Empruvai anc ina giada.",
     "My copy of %s" : "Mia copia da %s",
     "Background" : "Fund",
     "Checkmark" : "Crutsch",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Activà: tias visitas da tabladis e tes clics sin plattatschas vegnan dumbrads.",
     "Embed tokens need OpenRegister, which is not available." : "Ils tokens d'integraziun dovran OpenRegister, che n'è betg disponibel.",
     "Could not record your acknowledgement. Please try again." : "Tia conferma n'ha betg pudì vegnir registrada. Emprova anc ina giada.",
-    "An administrator still has to choose a weather provider." : "In administratur sto anc tscherner in purschider da l'aura.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "In administratur fixescha il servetsch da l'aura en ils parameters d'administraziun da Launchpad, sin il tab «Elements da controlla».",
     "Asked by {user}" : "Dumandà da {user}",
     "{name} is now in the app catalogue" : "{name} è ussa en il catalog d'applicaziuns",
     "App saved." : "L'applicaziun è memorisada.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Be ti vesas questa vista; ils collegas vesan la versiun dals {when}.",
     "Dashboard settings · Versions" : "Parameters dal dashboard · Versiuns",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Il status actual resta en la glista, uschia che ti pos adina turnar. La versiun restaurada daventa in concept: ils collegas vesan la versiun publitgada, fin che ti publitgeschas.",
+    "The changes you have not saved yet will be lost." : "Las midadas che ti n’has anc betg memorisà van a perder.",
+    "Widget {name} comes back" : "Il widget {name} turna",
+    "Widget {name} disappears" : "Il widget {name} svanescha",
+    "{name} is {width} wide again" : "{name} è puspè {width} lad",
+    "Save first if you want to keep them. You can still restore afterwards." : "Memorisescha l’emprim, sche ti vuls tegnair ellas. Suenter pos ti tuttina restaurar.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Il status actual resta memorisà sco versiun {number}, uschia che ti pos adina turnar. La versiun restaurada daventa in concept: ils collegas vesan la versiun publitgada, fin che ti publitgeschas.",
+    "Restore without saving" : "Restaurar senza memorisar",
+    "Save first" : "L’emprim memorisar",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versiun {number} restaurada sco concept. La disposiziun precedenta è la versiun {previous}; publitgescha il concept per al mussar als collegas.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Il dashboard turna sco ch’el era ils {date} (versiun {number}, {name}).",
     "View this version" : "Mussar questa versiun",
     "Version {number} of {total}" : "Versiun {number} da {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Clav allontanada.",
     "The provider URL must start with https:// or http://." : "L'adressa dal servetsch da l'aura sto cumenzar cun https:// u http://.",
     "The weather provider could not be saved." : "Il servetsch da l'aura n'ha betg pudì vegnir memorisà.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mussar l'aura actuala per in lieu. Las unitads suondan tes parameters da Nextcloud, sche ti na las tschernas betg qua sutvart."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mussar l'aura actuala per in lieu. Las unitads suondan tes parameters da Nextcloud, sche ti na las tschernas betg qua sutvart.",
+    "Clear all" : "Stizzar tut",
+    "Chosen in {widget}" : "Tschernì en {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget suonda il filter", "%n widgets suondan il filter"],
+    "{address} · shareable, the filter is in the address" : "{address} · pudair parter, il filter è en l’adressa",
+    "Drilldown" : "Detagl",
+    "Management" : "Direcziun"
 },
 "nplurals=2; plural=(n != 1);"
 );

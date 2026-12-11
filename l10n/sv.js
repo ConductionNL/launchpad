@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "bock och kryss räknas båda som läst",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} av {audience} kollegor har bekräftat",
+    "Read, do not show again" : "Läst, visa inte igen",
+    "Open announcement" : "Öppna meddelandet",
     "Dashboard Admin role: no group given." : "Rollen Dashboard Admin: ingen grupp vald.",
     "Dashboard Admin role: {group}" : "Rollen Dashboard Admin: {group}",
     "Dashboard admins" : "Instrumentpanelsadministratörer",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Instrumentpanelen hittades inte",
     "Dashboard not found in group" : "Instrumentpanelen hittades inte i gruppen",
     "Failed to fork dashboard" : "Det gick inte att förgrena instrumentpanelen",
+    "The dashboard could not be made. Try again." : "Instrumentpanelen kunde inte skapas. Försök igen.",
     "My copy of %s" : "Min kopia av %s",
     "Background" : "Bakgrund",
     "Checkmark" : "Bockmarkering",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "På: dina besök på instrumentpaneler och klick på rutor räknas.",
     "Embed tokens need OpenRegister, which is not available." : "Inbäddningstoken behöver OpenRegister, som inte är tillgängligt.",
     "Could not record your acknowledgement. Please try again." : "Din bekräftelse kunde inte registreras. Försök igen.",
-    "An administrator still has to choose a weather provider." : "En administratör måste fortfarande välja en vädertjänst.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "En administratör anger vädertjänsten i Launchpads administratörsinställningar, på fliken ”Kontroller”.",
     "Asked by {user}" : "Begärd av {user}",
     "{name} is now in the app catalogue" : "{name} finns nu i appkatalogen",
     "App saved." : "Appen har sparats.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Bara du ser den här vyn; kollegor ser versionen från {when}.",
     "Dashboard settings · Versions" : "Instrumentpanelens inställningar · Versioner",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Det nuvarande läget finns kvar i listan, så du kan alltid gå tillbaka. Den återställda versionen blir ett utkast: kollegor ser den publicerade versionen tills du publicerar.",
+    "The changes you have not saved yet will be lost." : "Ändringarna som du inte har sparat än går förlorade.",
+    "Widget {name} comes back" : "Widgeten {name} kommer tillbaka",
+    "Widget {name} disappears" : "Widgeten {name} försvinner",
+    "{name} is {width} wide again" : "{name} är {width} bred igen",
+    "Save first if you want to keep them. You can still restore afterwards." : "Spara först om du vill behålla dem. Efteråt kan du fortfarande återställa.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Det nuvarande läget sparas som version {number}, så du kan alltid gå tillbaka. Den återställda versionen blir ett utkast: kollegor ser den publicerade versionen tills du publicerar.",
+    "Restore without saving" : "Återställ utan att spara",
+    "Save first" : "Spara först",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Version {number} återställd som utkast. Den tidigare layouten är version {previous}; publicera utkastet för att visa det för kollegor.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Instrumentpanelen går tillbaka till hur den var den {date} (version {number}, {name}).",
     "View this version" : "Visa den här versionen",
     "Version {number} of {total}" : "Version {number} av {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Nyckeln har tagits bort.",
     "The provider URL must start with https:// or http://." : "Vädertjänstens adress måste börja med https:// eller http://.",
     "The weather provider could not be saved." : "Vädertjänsten kunde inte sparas.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Visa aktuellt väder för en plats. Enheterna följer dina Nextcloud-inställningar om du inte väljer dem nedan."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Visa aktuellt väder för en plats. Enheterna följer dina Nextcloud-inställningar om du inte väljer dem nedan.",
+    "Clear all" : "Rensa alla",
+    "Chosen in {widget}" : "Vald i {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget följer filtret", "%n widgetar följer filtret"],
+    "{address} · shareable, the filter is in the address" : "{address} · kan delas, filtret står i adressen",
+    "Drilldown" : "Detaljnivå",
+    "Management" : "Ledning"
 },
 "nplurals=2; plural=(n != 1);"
 );

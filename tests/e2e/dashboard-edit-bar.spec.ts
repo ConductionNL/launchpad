@@ -252,7 +252,8 @@ test('the Versions tab lists the saved versions', async ({ page }) => {
 
 	// A restore per version: each older version, once picked, can be
 	// restored; the current one cannot.
-	const restore = panel.locator('[data-testid="version-restore"]')
+	// Board LpVersions: Restore this version is in the dialog's footer, not the panel.
+	const restore = page.getByRole('dialog').locator('[data-testid="version-restore"]')
 	await rows.nth(0).click()
 	await expect(restore).toBeDisabled()
 	const count = await rows.count()

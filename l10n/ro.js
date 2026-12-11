@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "bifa și x-ul contează ambele ca citit",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} din {audience} colegi au confirmat",
+    "Read, do not show again" : "Citit, nu mai afișa",
+    "Open announcement" : "Deschide anunțul",
     "Dashboard Admin role: no group given." : "Rolul Dashboard Admin: niciun grup ales.",
     "Dashboard Admin role: {group}" : "Rolul Dashboard Admin: {group}",
     "Dashboard admins" : "Administratori ai tabloului de bord",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Tabloul de bord nu a fost găsit",
     "Dashboard not found in group" : "Tabloul de bord nu a fost găsit în grup",
     "Failed to fork dashboard" : "Bifurcarea tabloului de bord a eșuat",
+    "The dashboard could not be made. Try again." : "Tabloul de bord nu a putut fi creat. Încercați din nou.",
     "My copy of %s" : "Copia mea a %s",
     "Background" : "Fundal",
     "Checkmark" : "Bifă",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Activat: vizitele tale pe tablouri de bord și clicurile pe dale sunt numărate.",
     "Embed tokens need OpenRegister, which is not available." : "Tokenurile de încorporare au nevoie de OpenRegister, care nu este disponibil.",
     "Could not record your acknowledgement. Please try again." : "Confirmarea ta nu a putut fi înregistrată. Încearcă din nou.",
-    "An administrator still has to choose a weather provider." : "Un administrator trebuie încă să aleagă un furnizor meteo.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Un administrator setează serviciul meteo în setările de administrare Launchpad, în fila „Comenzi”.",
     "Asked by {user}" : "Solicitată de {user}",
     "{name} is now in the app catalogue" : "{name} este acum în catalogul de aplicații",
     "App saved." : "Aplicația a fost salvată.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Doar tu vezi această vizualizare; colegii văd versiunea din {when}.",
     "Dashboard settings · Versions" : "Setările tabloului de bord · Versiuni",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Starea curentă rămâne în listă, deci poți reveni oricând. Versiunea restaurată devine ciornă: colegii văd versiunea publicată până publici.",
+    "The changes you have not saved yet will be lost." : "Modificările pe care nu le-ai salvat încă se vor pierde.",
+    "Widget {name} comes back" : "Widgetul {name} revine",
+    "Widget {name} disappears" : "Widgetul {name} dispare",
+    "{name} is {width} wide again" : "{name} are din nou lățimea {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Salvează mai întâi dacă vrei să le păstrezi. Apoi poți restaura în continuare.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Starea curentă rămâne păstrată ca versiunea {number}, deci poți reveni oricând. Versiunea restaurată devine ciornă: colegii văd versiunea publicată până publici.",
+    "Restore without saving" : "Restaurează fără salvare",
+    "Save first" : "Salvează mai întâi",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versiunea {number} a fost restaurată ca ciornă. Aranjamentul anterior este versiunea {previous}; publică ciorna pentru a o arăta colegilor.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Tabloul de bord revine la starea din {date} (versiunea {number}, {name}).",
     "View this version" : "Vezi această versiune",
     "Version {number} of {total}" : "Versiunea {number} din {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Cheia a fost eliminată.",
     "The provider URL must start with https:// or http://." : "Adresa serviciului meteo trebuie să înceapă cu https:// sau http://.",
     "The weather provider could not be saved." : "Serviciul meteo nu a putut fi salvat.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Afișează vremea actuală pentru o locație. Unitățile urmează setările Nextcloud, dacă nu le alegeți mai jos."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Afișează vremea actuală pentru o locație. Unitățile urmează setările Nextcloud, dacă nu le alegeți mai jos.",
+    "Clear all" : "Șterge tot",
+    "Chosen in {widget}" : "Ales în {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget urmează filtrul", "%n widgeturi urmează filtrul", "%n de widgeturi urmează filtrul"],
+    "{address} · shareable, the filter is in the address" : "{address} · poate fi partajat, filtrul este în adresă",
+    "Drilldown" : "Detaliere",
+    "Management" : "Conducere"
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

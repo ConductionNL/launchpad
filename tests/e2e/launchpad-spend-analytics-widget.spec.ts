@@ -47,6 +47,7 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
+import { stageIntegrationApps } from './support/integrationApps.ts'
 
 const API = '/index.php/apps/launchpad/api'
 const ADMIN = {
@@ -214,6 +215,10 @@ test.afterAll(async () => {
 test('REQ-SAW-001: the widget picker offers Spend analytics and its window mounts its form', async ({
 	page,
 }) => {
+	// The communal entry reads through financeq or procest (requires.graphql),
+	// so Add widget offers it only where one is enabled: the page is told
+	// financeq is. The form under test makes no financeq call.
+	await stageIntegrationApps(page, { financeq: true })
 	await gotoLaunchPad(page)
 	// The picker lists Spend analytics as a Launchpad type; picking it opens
 	// the "Set up widget" window on that type, without a type select (REQ-WDG-010).

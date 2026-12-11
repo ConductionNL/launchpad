@@ -43,6 +43,8 @@ export const showError = lazyToast('showError')
 export const showSuccess = lazyToast('showSuccess')
 export const showInfo = lazyToast('showInfo')
 export const showWarning = lazyToast('showWarning')
+// The message after a restore offers Undo (board LpRestoreVersion).
+export const showUndo = lazyToast('showUndo')
 
 /**
  * The package's loading toast. The package loads on first use, so the toast

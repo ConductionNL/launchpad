@@ -27,7 +27,16 @@ export const WIDGET_PICKER_ADD = '[data-testid="cn-widget-picker-add"]'
  */
 export async function chooseAndAdd(card: Locator): Promise<void> {
 	await card.click()
-	await expect(card).toHaveAttribute('aria-pressed', 'true', { timeout: 5_000 })
+	// A card that carries its own form (the App or link tile) opens that form on
+	// the click itself and the picker gives way (nextcloud-vue#3271): there is
+	// no Add step. Every other card is chosen and waits for Add widget.
+	const chosen = card.and(card.page().locator('[aria-pressed="true"]'))
+	await expect
+		.poll(async () => (await card.count()) === 0 || (await chosen.count()) > 0, { timeout: 5_000 })
+		.toBe(true)
+	if ((await card.count()) === 0) {
+		return
+	}
 	const add = card.page().locator(WIDGET_PICKER_ADD)
 	await expect(add).toBeEnabled({ timeout: 5_000 })
 	await add.click()

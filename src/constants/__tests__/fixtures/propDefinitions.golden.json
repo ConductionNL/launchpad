@@ -51,6 +51,47 @@
 		"validator": false,
 		"default": ""
 	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | announcement": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | dayLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | confirmed": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | receipt": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | manageUrl": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | preview": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | small": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Announcements/NoticeBanner.vue | notice": {
 		"type": "Object",
 		"required": true,
@@ -281,6 +322,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/TileEditorBlock.vue | actionsTo": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../components/TileWidget.vue | tile": {
 		"type": "Object",
 		"required": true,
@@ -487,6 +534,26 @@
 		"required": false,
 		"validator": false,
 		"default": null
+	},
+	"../../components/Widgets/Renderers/ActiveFiltersWidget.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue | editingWidget": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue | value": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
 	},
 	"../../components/Widgets/Renderers/ActivityReportWidget.vue | preview": {
 		"type": "Boolean",
@@ -1211,6 +1278,28 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/Widgets/Renderers/StatusListWidget.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/StatusListWidgetForm.vue | editingWidget": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/StatusListWidgetForm.vue | value": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {
+			"rows": []
+		},
+		"fresh": true
+	},
 	"../../components/Widgets/Renderers/StatusReportWidget.vue | content": {
 		"type": "Object",
 		"required": false,
@@ -1473,6 +1562,23 @@
 		},
 		"fresh": true
 	},
+	"../../components/Widgets/TitleConfigureWindow.vue | placement": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../components/Widgets/TitleConfigureWindow.vue | anchor": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/TitleConfigureWindow.vue | grid": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/Widgets/VisibilityRuleRow.vue | rule": {
 		"type": "Object",
 		"required": true,
@@ -1673,6 +1779,25 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Workspace/ActiveFiltersPanel.vue | look": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Workspace/ActiveFiltersPanel.vue | followers": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Workspace/ActiveFiltersPanel.vue | address": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../components/Workspace/CoEditorsBanner.vue | editors": {
 		"type": "Array",
 		"required": false,
@@ -1681,6 +1806,12 @@
 		"fresh": true
 	},
 	"../../components/Workspace/DashboardBreadcrumb.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Workspace/DashboardCreateAction.vue | dashboard": {
 		"type": "Object",
 		"required": false,
 		"validator": false,
@@ -2136,6 +2267,18 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Workspace/config/VersionsTab.vue | actionsInFooter": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/config/VersionsTab.vue | unsavedChanges": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 0
+	},
 	"../../components/admin/AdminCardSave.vue | testid": {
 		"type": "String",
 		"required": false,
@@ -2528,6 +2671,18 @@
 		"validator": false,
 		"default": null
 	},
+	"../../dialogs/RestoreVersionDialog.vue | dashboardUuid": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/RestoreVersionDialog.vue | unsavedChanges": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 0
+	},
 	"../../dialogs/RevokeEmbedTokenDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,
@@ -2693,6 +2848,12 @@
 		"validator": false,
 		"default": 12
 	},
+	"../../modals/AddWidgetPicker.vue | resume": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../modals/AnnouncementModal.vue | announcement": {
 		"type": "Object",
 		"required": false,
@@ -2806,6 +2967,12 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../modals/DashboardConfigModal.vue | unsavedChanges": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 0
 	},
 	"../../modals/DashboardConfigModal.vue | exportSubjects": {
 		"type": "Array",
@@ -2967,6 +3134,12 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../modals/TileEditor.vue | actionsTo": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
 	},
 	"../../modals/TileEditor.vue | catalogueApps": {
 		"type": "Array",

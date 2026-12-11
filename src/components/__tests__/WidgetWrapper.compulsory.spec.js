@@ -66,6 +66,8 @@ describe('WidgetWrapper title widget (REQ-TTL-003)', () => {
 		expect(menu.props('removeLocked')).toBe(true)
 		expect(menu.props('hideDuplicate')).toBe(true)
 		expect(menu.props('showWhoSees')).toBe(false)
+		// Moving is done on the grid (drag, arrow keys, the right-click menu), not from this menu.
+		expect(menu.props('showMove')).toBe(false)
 		expect(menu.props('embedHref')).toBe('')
 		expect(menu.props('note')).toBe('The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.')
 	})

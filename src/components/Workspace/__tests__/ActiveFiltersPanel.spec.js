@@ -14,6 +14,7 @@ import ActiveFiltersPanel from '../ActiveFiltersPanel.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_match, key) => vars[key] ?? `{${key}}`),
+	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
 }))
 
 vi.mock('@nextcloud/vue', () => ({
@@ -105,5 +106,55 @@ describe('ActiveFiltersPanel', () => {
 		expect(empty.find('[data-testid="active-filters-empty"]').exists()).toBe(true)
 		expect(empty.find('[data-testid="reset-filters"]').exists()).toBe(false)
 	})
-})
 
+	describe('the Management look (board LpManagement)', () => {
+		/**
+		 * Mount the panel as a card in the Management look.
+		 *
+		 * @param {Array<object>} clauses The clauses.
+		 * @param {object} [extra] More props.
+		 * @return {import('@vue/test-utils').VueWrapper}
+		 */
+		function management(clauses, extra = {}) {
+			return mount(ActiveFiltersPanel, {
+				props: {
+					clauses,
+					card: true,
+					look: 'management',
+					labels: { gemeenteCode: 'Gemeente' },
+					widgetNames: { 'w-gemeenten': 'Inwoners per gemeente' },
+					followers: { gemeenteCode: 4 },
+					address: 'cloud.example.nl/apps/launchpad/d/mi?f=abc',
+					...extra,
+				},
+			})
+		}
+
+		it('REQ-CWF-007: reads Filter, names where it was chosen and how many widgets follow, clears with Clear all, shows the address', () => {
+			const wrapper = management([CLICK])
+
+			expect(wrapper.find('[data-testid="active-filters"]').attributes('data-look')).toBe('management')
+			expect(wrapper.find('.active-filters__heading').text()).toBe('Filter')
+			expect(wrapper.find('[data-testid="active-filters-source-line"]').text()).toBe('Chosen in Inwoners per gemeente · 4 widgets follow the filter')
+			expect(wrapper.find('[data-testid="reset-filters"]').text()).toBe('Clear all')
+			expect(wrapper.find('[data-testid="active-filters-address"]').text()).toBe('cloud.example.nl/apps/launchpad/d/mi?f=abc · shareable, the filter is in the address')
+		})
+
+		it('REQ-CWF-007: never claims a following widget or a source it does not know', () => {
+			expect(management([CLICK], { followers: {} }).find('[data-testid="active-filters-source-line"]').text()).toBe('Chosen in Inwoners per gemeente')
+			expect(management([BOOKMARK], { followers: { status: 1 } }).find('[data-testid="active-filters-source-line"]').text()).toBe('1 widget follows the filter')
+			expect(management([BOOKMARK], { followers: {} }).find('[data-testid="active-filters-source-line"]').exists()).toBe(false)
+		})
+
+		it('REQ-CWF-007: shows no address while nothing is filtered, and the Drilldown look stays the default', () => {
+			expect(management([]).find('[data-testid="active-filters-address"]').exists()).toBe(false)
+
+			const drilldown = mount(ActiveFiltersPanel, { props: { clauses: [CLICK], card: true, widgetNames: { 'w-gemeenten': 'Inwoners per gemeente' }, address: 'x' } })
+			expect(drilldown.find('[data-testid="active-filters"]').attributes('data-look')).toBe('drilldown')
+			expect(drilldown.find('.active-filters__heading').text()).toBe('Active filters')
+			expect(drilldown.find('[data-testid="active-filters-source-line"]').exists()).toBe(false)
+			expect(drilldown.find('[data-testid="active-filters-address"]').exists()).toBe(false)
+			expect(drilldown.find('[data-testid="reset-filters"]').text()).toBe('Reset filters')
+		})
+	})
+})

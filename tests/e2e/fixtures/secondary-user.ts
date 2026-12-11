@@ -34,7 +34,17 @@ const ADMIN = {
 async function adminApi(): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		// Under the test runner a new request context inherits the config's
+		// storageState: the admin browser session from global setup. Account
+		// creation is @PasswordConfirmationRequired, and that session's last
+		// password confirmation dates from global setup, so more than 30
+		// minutes into a run Nextcloud answered '403 Password confirmation is
+		// required'. Start without the session and send Basic auth up front
+		// (Nextcloud's OCS 401 carries no WWW-Authenticate challenge, so the
+		// default 'unauthorized' never sends it): a password login confirms
+		// the password on every call.
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }
@@ -65,12 +75,15 @@ export async function provisionThrowawayUser(
 	const password = `Probe-${Math.random().toString(36).slice(2)}A1!`
 	const api = await adminApi()
 	try {
-		const res = await api.post('/ocs/v1.php/cloud/users', {
+		// OCS v2, not v1: v1 answers HTTP 200 also when the account was NOT
+		// created (password policy, a taken id), so a failed creation only
+		// surfaced later as a 401 on the new account's first request.
+		const res = await api.post('/ocs/v2.php/cloud/users', {
 			form: { userid: username, password },
 		})
 		if (!res.ok()) {
 			throw new Error(
-				`provisionThrowawayUser(${username}) failed: ${res.status()}`,
+				`provisionThrowawayUser(${username}) failed: ${res.status()} ${await res.text()}`,
 			)
 		}
 	} finally {

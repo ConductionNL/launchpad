@@ -214,30 +214,43 @@ Grid position changes MUST be communicated to the parent component for API persi
 - THEN each grid item's `id` MUST be matched to a placement's `id` via string comparison
 - AND the placement's gridX, gridY, gridWidth, gridHeight MUST be updated from the grid item's x, y, w, h values
 
-### Requirement: REQ-GRID-006 Widget Auto-Layout (bottom-append placement)
+### Requirement: REQ-GRID-006 Widget Auto-Layout (first free spot)
 
-When a new widget is added to a dashboard, the system MUST place it in a fresh row directly below all existing widgets, without overlapping any existing widget and without moving any existing widget. The algorithm MUST be:
+When a new widget is added to a dashboard without a position of its own, the system MUST place it at the first free spot for its size, without overlapping any existing widget and without moving any existing widget. This is the same rule as Add widget's own placement (REQ-WDG-051, REQ-WDG-052), so a widget from a card, a tile from the tile form ("A link", or "An app" with several apps ticked, each tile in turn) and any other add path land alike (#3489). The algorithm MUST be:
 
-1. **Compute the bottom edge** — for every existing placement compute `gridY + gridHeight`; the new widget's `y` MUST be the maximum of these values (the lowest occupied bottom edge). A placement missing `gridY` contributes `0`; a placement missing `gridHeight` contributes height `1`.
-2. **Anchor to the left** — the new widget's `x` MUST be `0`.
-3. **Empty dashboard** — when there are no existing placements, the new widget MUST be placed at `(x: 0, y: 0)`.
+1. **Scan for a hole**: for each row `y` from `0` up to (not including) the lowest occupied bottom edge, and in each row for each column `x` from `0` while `x + w` fits in the grid's column count (the dashboard's `gridColumns`, default 12), the first spot `(x, y, w, h)` that shares no cell with an existing placement MUST be taken.
+2. **Else append**: when no hole fits, the new widget MUST be placed at `x: 0` and `y` = the lowest occupied bottom edge (the maximum of `gridY + gridHeight`).
+3. **Empty dashboard**: when there are no existing placements, the new widget MUST be placed at `(x: 0, y: 0)`.
 
-Existing widgets MUST NOT be moved — there is no push-down — and the helper's `pushed` array MUST always be empty. Default size when the caller omits `w`/`h` MUST be `w=4, h=4`. Position writes MUST trigger the persistence path of REQ-GRID-005.
+For the scan a placement missing `gridX` or `gridY` reads as `0`, missing `gridHeight` as `1` and missing `gridWidth` as the whole row. Existing widgets MUST NOT be moved — there is no push-down — and the helper's `pushed` array MUST always be empty. Default size when the caller omits `w`/`h` MUST be `w=4, h=4`. Position writes MUST trigger the persistence path of REQ-GRID-005. A position given by the caller (a drop, or Add at… in Add widget) is honoured as given (REQ-WDG-051).
 
-This requirement deliberately replaces the former "GridStack auto-position + top-left/push-down fallback" rule, which reordered the user's existing layout on every add once the visible rows filled up. The shipped `placeNewWidget(spec, placements, options?)` helper implements bottom-append; this requirement is the authoritative description of that behaviour.
+`placeNewWidget(spec, placements, options?)` in `src/composables/useGridManager.js` implements this rule and is its authority in code.
 
-#### Scenario: Append below the only existing widget
+#### Scenario: Beside the only existing widget
 
-- **GIVEN** a dashboard with one widget at `(x:0, y:0, w:6, h:4)`
+- **GIVEN** a 12-column dashboard with one widget at `(x:0, y:0, w:6, h:4)`
 - **WHEN** a new 4×4 widget is added
-- **THEN** it MUST be placed at `(x:0, y:4)` (a fresh row below the existing widget)
+- **THEN** it MUST be placed at `(x:6, y:0)`, the first free spot in the first row
 - **AND** the existing widget MUST NOT be moved
 - **AND** the returned `pushed` array MUST be empty
 
+#### Scenario: A hole left by a removed widget is filled
+
+- **GIVEN** a 12-column dashboard with a title at `(0,0, 12×2)`, tiles at `(0,2, 4×3)` and `(8,2, 4×3)`, and Files at `(0,5, 12×5)`
+- **WHEN** a new 4×3 tile is added
+- **THEN** it MUST be placed at `(x:4, y:2)`
+- **AND** a new 4×4 widget, which does not fit that hole, MUST be placed at `(x:0, y:10)`
+
+#### Scenario: Several tiles each take the next free spot
+
+- **GIVEN** a 12-column dashboard with only a title at `(0,0, 12×2)`
+- **WHEN** three 4×3 app tiles are added from the tile form's "An app" in one go
+- **THEN** they MUST land at `(0,2)`, `(4,2)` and `(8,2)`, side by side
+
 #### Scenario: Append below the lowest widget regardless of array order
 
-- **GIVEN** a dashboard with widgets at `(x:0, y:5, w:6, h:3)` (bottom edge `8`) and `(x:6, y:0, w:6, h:2)` (bottom edge `2`)
-- **WHEN** a new 6×3 widget is added
+- **GIVEN** a dashboard with full-width widgets at `(x:0, y:5, w:12, h:3)` (bottom edge `8`) and `(x:0, y:0, w:12, h:2)` (bottom edge `2`)
+- **WHEN** a new 6×4 widget is added
 - **THEN** it MUST be placed at `(x:0, y:8)` (below the lowest bottom edge, not below the last array entry)
 - **AND** no existing widget MUST be moved
 
@@ -260,7 +273,7 @@ This requirement deliberately replaces the former "GridStack auto-position + top
 - **GIVEN** a caller invokes `placeNewWidget({type: 'text'})` with no `w` or `h`
 - **WHEN** the placement runs
 - **THEN** the placement MUST use `w=4, h=4`
-- **AND** the `y` coordinate MUST still be the lowest occupied bottom edge (`0` on an empty dashboard)
+- **AND** on an empty dashboard it MUST be placed at `(0, 0)`
 
 #### Scenario: Persistence after placement
 
@@ -274,7 +287,7 @@ This requirement deliberately replaces the former "GridStack auto-position + top
 - AND columns 8-11 in row 0 are empty
 - WHEN the user adds a new widget with gridWidth 4 and gridHeight 2
 - THEN `syncGridItems()` MUST detect the new placement and call `grid.makeWidget()` on the next tick
-- AND GridStack MUST render the widget at the position computed by `placeNewWidget` (auto-position or fallback)
+- AND GridStack MUST render the widget at the position computed by `placeNewWidget` (the first free spot, here `(8, 0)`)
 - NOTE: With `float: true`, auto-placement behavior may differ from non-float mode.
 
 #### Scenario: Remove widget syncs grid

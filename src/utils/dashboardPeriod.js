@@ -86,7 +86,28 @@ export function periodFieldOf(content) {
 			return field
 		}
 	}
+	for (const child of childPlacementsOf(content)) {
+		const field = periodFieldOf(child?.content)
+		if (field !== '') {
+			return field
+		}
+	}
 	return ''
+}
+
+/**
+ * The widgets a container holds in its own content (`content.placements`),
+ * so a container of stat cards follows the period like the cards would on
+ * their own.
+ *
+ * @param {object|null} content The placement content.
+ * @return {Array<object>} The child placements, objects only.
+ */
+function childPlacementsOf(content) {
+	if (!content || typeof content !== 'object' || !Array.isArray(content.placements)) {
+		return []
+	}
+	return content.placements.filter((child) => child && typeof child === 'object')
 }
 
 /**
@@ -124,8 +145,8 @@ function registerSourcesOf(content) {
 
 /**
  * A widget's content with the period added to every register source that
- * names a period field: the stat card's, the stats block's, the chart's and
- * the table's (REQ-DPD-002). Content without one is returned as it is, so a
+ * names a period field: the stat card's, the stats block's, the chart's, the
+ * table's and those of the widgets a container holds (REQ-DPD-002). Content without one is returned as it is, so a
  * widget that does not follow the period never claims to.
  *
  * @param {object} content The placement content.
@@ -150,6 +171,15 @@ export function contentWithPeriod(content, period, now) {
 	}
 	if (typeof content.register === 'string' && ownPeriodField(content) !== '') {
 		next = { ...next, filter: withPeriod(content, ownPeriodField(content), period, now).filter }
+	}
+	if (childPlacementsOf(content).some((child) => periodFieldOf(child.content) !== '')) {
+		next = {
+			...next,
+			placements: content.placements.map((child) => {
+				const dated = child && typeof child === 'object' ? contentWithPeriod(child.content, period, now) : child?.content
+				return dated === child?.content ? child : { ...child, content: dated }
+			}),
+		}
 	}
 	return next
 }

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "το τικ και το Χ μετρούν και τα δύο ως αναγνωσμένο",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} από {audience} συναδέλφους επιβεβαίωσαν",
+    "Read, do not show again" : "Διαβάστηκε, να μην εμφανίζεται ξανά",
+    "Open announcement" : "Άνοιγμα ανακοίνωσης",
     "Dashboard Admin role: no group given." : "Ρόλος Διαχειριστής πίνακα: δεν επιλέχθηκε ομάδα.",
     "Dashboard Admin role: {group}" : "Ρόλος Διαχειριστής πίνακα: {group}",
     "Dashboard admins" : "Διαχειριστές πίνακα",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Ο πίνακας δεν βρέθηκε",
     "Dashboard not found in group" : "Ο πίνακας δεν βρέθηκε στην ομάδα",
     "Failed to fork dashboard" : "Αποτυχία διακλάδωσης πίνακα",
+    "The dashboard could not be made. Try again." : "Δεν ήταν δυνατή η δημιουργία του πίνακα. Δοκιμάστε ξανά.",
     "My copy of %s" : "Το αντίγραφό μου του %s",
     "Background" : "Φόντο",
     "Checkmark" : "Σημάδι επιλογής",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Ενεργό: οι επισκέψεις σας σε πίνακες και τα κλικ σε πλακίδια μετρώνται.",
     "Embed tokens need OpenRegister, which is not available." : "Τα διακριτικά ενσωμάτωσης χρειάζονται το OpenRegister, που δεν είναι διαθέσιμο.",
     "Could not record your acknowledgement. Please try again." : "Δεν ήταν δυνατή η καταγραφή της επιβεβαίωσής σας. Δοκιμάστε ξανά.",
-    "An administrator still has to choose a weather provider." : "Ένας διαχειριστής πρέπει ακόμη να επιλέξει πάροχο καιρού.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Ένας διαχειριστής ορίζει την υπηρεσία καιρού στις ρυθμίσεις διαχείρισης του Launchpad, στην καρτέλα «Στοιχεία ελέγχου».",
     "Asked by {user}" : "Ζητήθηκε από {user}",
     "{name} is now in the app catalogue" : "Η εφαρμογή {name} είναι πλέον στον κατάλογο εφαρμογών",
     "App saved." : "Η εφαρμογή αποθηκεύτηκε.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Μόνο εσείς βλέπετε αυτή την προβολή· οι συνάδελφοι βλέπουν την έκδοση της {when}.",
     "Dashboard settings · Versions" : "Ρυθμίσεις πίνακα ελέγχου · Εκδόσεις",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Η τρέχουσα κατάσταση παραμένει στη λίστα, ώστε να μπορείτε πάντα να γυρίσετε πίσω. Η επαναφερμένη έκδοση γίνεται πρόχειρη: οι συνάδελφοι βλέπουν τη δημοσιευμένη έκδοση μέχρι να δημοσιεύσετε.",
+    "The changes you have not saved yet will be lost." : "Οι αλλαγές που δεν έχετε αποθηκεύσει ακόμη θα χαθούν.",
+    "Widget {name} comes back" : "Το widget {name} επιστρέφει",
+    "Widget {name} disappears" : "Το widget {name} εξαφανίζεται",
+    "{name} is {width} wide again" : "Το {name} έχει ξανά πλάτος {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Αποθηκεύστε πρώτα αν θέλετε να τις κρατήσετε. Μετά μπορείτε και πάλι να κάνετε επαναφορά.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Η τρέχουσα κατάσταση διατηρείται ως έκδοση {number}, ώστε να μπορείτε πάντα να γυρίσετε πίσω. Η επαναφερόμενη έκδοση γίνεται πρόχειρο: οι συνάδελφοι βλέπουν τη δημοσιευμένη έκδοση μέχρι να δημοσιεύσετε.",
+    "Restore without saving" : "Επαναφορά χωρίς αποθήκευση",
+    "Save first" : "Αποθήκευση πρώτα",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Η έκδοση {number} επαναφέρθηκε ως πρόχειρο. Η προηγούμενη διάταξη είναι η έκδοση {previous}· δημοσιεύστε το πρόχειρο για να το δείξετε στους συναδέλφους.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Ο πίνακας ελέγχου επιστρέφει στην κατάσταση της {date} (έκδοση {number}, {name}).",
     "View this version" : "Προβολή αυτής της έκδοσης",
     "Version {number} of {total}" : "Έκδοση {number} από {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Το κλειδί αφαιρέθηκε.",
     "The provider URL must start with https:// or http://." : "Η διεύθυνση της υπηρεσίας καιρού πρέπει να ξεκινά με https:// ή http://.",
     "The weather provider could not be saved." : "Δεν ήταν δυνατή η αποθήκευση της υπηρεσίας καιρού.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω.",
+    "Clear all" : "Απαλοιφή όλων",
+    "Chosen in {widget}" : "Επιλέχθηκε στο {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n γραφικό στοιχείο ακολουθεί το φίλτρο", "%n γραφικά στοιχεία ακολουθούν το φίλτρο"],
+    "{address} · shareable, the filter is in the address" : "{address} · κοινοποιήσιμο, το φίλτρο είναι στη διεύθυνση",
+    "Drilldown" : "Ανάλυση",
+    "Management" : "Διοίκηση"
 },
 "nplurals=2; plural=(n != 1);"
 );

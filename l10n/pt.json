@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "o visto e a cruz contam ambos como lido",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} de {audience} colegas confirmaram",
+        "Read, do not show again": "Lido, não mostrar novamente",
+        "Open announcement": "Abrir o anúncio",
         "Dashboard Admin role: no group given.": "Função Dashboard Admin: nenhum grupo escolhido.",
         "Dashboard Admin role: {group}": "Função Dashboard Admin: {group}",
         "Dashboard admins": "Administradores do painel",
@@ -400,6 +404,7 @@
         "Dashboard not found": "Painel não encontrado",
         "Dashboard not found in group": "Painel não encontrado no grupo",
         "Failed to fork dashboard": "Falha ao bifurcar o painel",
+        "The dashboard could not be made. Try again.": "Não foi possível criar o painel. Tente novamente.",
         "My copy of %s": "A minha cópia de %s",
         "Background": "Fundo",
         "Checkmark": "Marca de verificação",
@@ -2189,7 +2194,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Ativado: as suas visitas a painéis e cliques em mosaicos são contabilizados.",
         "Embed tokens need OpenRegister, which is not available.": "Os tokens de incorporação precisam do OpenRegister, que não está disponível.",
         "Could not record your acknowledgement. Please try again.": "Não foi possível registar a sua confirmação. Tente novamente.",
-        "An administrator still has to choose a weather provider.": "Um administrador ainda tem de escolher um fornecedor de meteorologia.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Um administrador define o serviço meteorológico nas definições de administração do Launchpad, no separador «Controlos».",
         "Asked by {user}": "Pedido por {user}",
         "{name} is now in the app catalogue": "{name} está agora no catálogo de aplicações",
         "App saved.": "Aplicação guardada.",
@@ -2306,6 +2311,15 @@
         "Only you see this view; colleagues see the version of {when}.": "Só o próprio vê esta vista; os colegas veem a versão de {when}.",
         "Dashboard settings · Versions": "Definições do painel · Versões",
         "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "O estado atual permanece na lista, por isso pode sempre voltar atrás. A versão restaurada passa a ser um rascunho: os colegas veem a versão publicada até publicar.",
+        "The changes you have not saved yet will be lost.": "As alterações que ainda não guardou serão perdidas.",
+        "Widget {name} comes back": "O widget {name} volta",
+        "Widget {name} disappears": "O widget {name} desaparece",
+        "{name} is {width} wide again": "{name} volta a ter {width} de largura",
+        "Save first if you want to keep them. You can still restore afterwards.": "Guarde primeiro se as quiser manter. Depois ainda pode restaurar.",
+        "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "O estado atual fica guardado como versão {number}, por isso pode sempre voltar atrás. A versão restaurada passa a ser um rascunho: os colegas veem a versão publicada até publicar.",
+        "Restore without saving": "Restaurar sem guardar",
+        "Save first": "Guardar primeiro",
+        "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.": "Versão {number} restaurada como rascunho. A disposição anterior é a versão {previous}; publique o rascunho para o mostrar aos colegas.",
         "The dashboard goes back to how it was on {date} (version {number}, {name}).": "O painel volta a como estava em {date} (versão {number}, {name}).",
         "View this version": "Ver esta versão",
         "Version {number} of {total}": "Versão {number} de {total}",
@@ -3333,6 +3347,12 @@
         "Key removed.": "Chave removida.",
         "The provider URL must start with https:// or http://.": "O endereço do serviço meteorológico tem de começar por https:// ou http://.",
         "The weather provider could not be saved.": "Não foi possível guardar o serviço meteorológico.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mostrar o tempo atual para uma localização. As unidades seguem as definições do Nextcloud, exceto se as escolher abaixo."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mostrar o tempo atual para uma localização. As unidades seguem as definições do Nextcloud, exceto se as escolher abaixo.",
+        "Clear all": "Limpar tudo",
+        "Chosen in {widget}": "Escolhido em {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget segue o filtro", "%n widgets seguem o filtro"],
+        "{address} · shareable, the filter is in the address": "{address} · partilhável, o filtro está no endereço",
+        "Drilldown": "Detalhe",
+        "Management": "Gestão"
     }
 }

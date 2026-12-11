@@ -8,8 +8,10 @@
  * widget its group may use, and a widget outside it is hidden on every
  * dashboard the member opens, so those members lost LaunchPad's own text,
  * tile and header widgets everywhere. This step widens such a rule to what a
- * fresh install seeds, but only while it still holds exactly what was
- * shipped: a rule an administrator edited is kept.
+ * fresh install seeds, but only while it still holds what was shipped: its
+ * Nextcloud widgets plus no own types or an own-type list an older version
+ * shipped, so a widget type added since reaches its members too. A rule an
+ * administrator edited is kept.
  *
  * @category Repair
  * @package  OCA\LaunchPad\Repair
@@ -31,7 +33,6 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Repair;
 
 use DateTime;
-use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use OCA\LaunchPad\Support\WidgetTypeList;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -93,7 +94,7 @@ class BroadenShippedGroupWidgetRules implements IRepairStep {
 	}//end run()
 
 	/**
-	 * Widen one group's rule when it still holds exactly what was shipped.
+	 * Widen one group's rule when it still holds what was shipped.
 	 *
 	 * @param string                                             $groupId The group.
 	 * @param array{allowed: list<string>, denied: list<string>} $shipped What older versions seeded for it.
@@ -108,37 +109,29 @@ class BroadenShippedGroupWidgetRules implements IRepairStep {
 			return;
 		}
 
-		if (self::holdsExactly(rule: $rule, shipped: $shipped) === false) {
+		$types = new WidgetTypeList();
+		$allowed = $rule->getAllowedWidgetsDecoded();
+		if ($types->isUntouchedShippedRule(
+			allowed: $allowed,
+			denied: $rule->getDeniedWidgetsDecoded(),
+			shippedAllowed: $shipped['allowed'],
+			shippedDenied: $shipped['denied']
+		) === false
+		) {
 			$output->info(message: 'An administrator changed the ' . $groupId . ' widget rule, so LaunchPad keeps it.');
 			return;
 		}
 
+		$widened = $types->withOwnTypes(widgetIds: $shipped['allowed']);
+		if (array_diff($widened, $allowed) === []) {
+			return;
+		}
+
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$rule->setAllowedWidgets(json_encode(value: (new WidgetTypeList())->withOwnTypes(widgetIds: $shipped['allowed'])));
+		$rule->setAllowedWidgets(json_encode(value: $widened));
 		$rule->setUpdatedAt((new DateTime())->format(format: 'c'));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$this->permMapper->update(entity: $rule);
 		$output->info(message: 'The ' . $groupId . ' widget rule now lets its members use LaunchPad widgets.');
 	}//end broaden()
-
-	/**
-	 * Whether the rule allows and denies exactly the shipped widgets, in any order.
-	 *
-	 * @param RoleFeaturePermission                              $rule    The rule.
-	 * @param array{allowed: list<string>, denied: list<string>} $shipped The shipped lists.
-	 *
-	 * @return bool True when nothing was changed.
-	 */
-	private static function holdsExactly(RoleFeaturePermission $rule, array $shipped): bool {
-		$allowed = $rule->getAllowedWidgetsDecoded();
-		$denied = $rule->getDeniedWidgetsDecoded();
-		$shippedAllowed = $shipped['allowed'];
-		$shippedDenied = $shipped['denied'];
-		sort($allowed);
-		sort($denied);
-		sort($shippedAllowed);
-		sort($shippedDenied);
-
-		return $allowed === $shippedAllowed && $denied === $shippedDenied;
-	}//end holdsExactly()
 }//end class

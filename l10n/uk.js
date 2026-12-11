@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "позначка і хрестик обидва зараховуються як прочитане",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} з {audience} колег підтвердили",
+    "Read, do not show again" : "Прочитано, більше не показувати",
+    "Open announcement" : "Відкрити оголошення",
     "Dashboard Admin role: no group given." : "Роль Dashboard Admin: групу не вибрано.",
     "Dashboard Admin role: {group}" : "Роль Dashboard Admin: {group}",
     "Dashboard admins" : "Адміністратори панелі",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Інформаційну панель не знайдено",
     "Dashboard not found in group" : "Інформаційну панель не знайдено в групі",
     "Failed to fork dashboard" : "Не вдалося відгалузити інформаційну панель",
+    "The dashboard could not be made. Try again." : "Не вдалося створити інформаційну панель. Спробуйте ще раз.",
     "My copy of %s" : "Моя копія %s",
     "Background" : "Тло",
     "Checkmark" : "Позначка",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Увімкнено: ваші відвідування дашбордів і клацання по плитках враховуються.",
     "Embed tokens need OpenRegister, which is not available." : "Токенам вбудовування потрібен OpenRegister, а він недоступний.",
     "Could not record your acknowledgement. Please try again." : "Не вдалося записати ваше підтвердження. Спробуйте ще раз.",
-    "An administrator still has to choose a weather provider." : "Адміністратор ще має вибрати постачальника погоди.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Адміністратор задає погодний сервіс у налаштуваннях адміністрування Launchpad, на вкладці «Елементи керування».",
     "Asked by {user}" : "Запит від {user}",
     "{name} is now in the app catalogue" : "{name} тепер у каталозі застосунків",
     "App saved." : "Застосунок збережено.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Цей вигляд бачите лише ви; колеги бачать версію від {when}.",
     "Dashboard settings · Versions" : "Налаштування інформаційної панелі · Версії",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Поточний стан залишається в списку, тож ви завжди можете повернутися. Відновлена версія стає чернеткою: колеги бачать опубліковану версію, доки ви не опублікуєте.",
+    "The changes you have not saved yet will be lost." : "Зміни, які ви ще не зберегли, буде втрачено.",
+    "Widget {name} comes back" : "Віджет {name} повернеться",
+    "Widget {name} disappears" : "Віджет {name} зникне",
+    "{name} is {width} wide again" : "{name} знову завширшки {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Спершу збережіть, якщо хочете їх залишити. Після цього все одно можна відновити.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Поточний стан збережеться як версія {number}, тож ви завжди можете повернутися. Відновлена версія стає чернеткою: колеги бачать опубліковану версію, доки ви не опублікуєте.",
+    "Restore without saving" : "Відновити без збереження",
+    "Save first" : "Спершу зберегти",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Версію {number} відновлено як чернетку. Попереднє розташування — версія {previous}; опублікуйте чернетку, щоб показати її колегам.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Інформаційна панель повертається до стану від {date} (версія {number}, {name}).",
     "View this version" : "Переглянути цю версію",
     "Version {number} of {total}" : "Версія {number} із {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Ключ видалено.",
     "The provider URL must start with https:// or http://." : "Адреса погодного сервісу має починатися з https:// або http://.",
     "The weather provider could not be saved." : "Не вдалося зберегти погодний сервіс.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче.",
+    "Clear all" : "Очистити все",
+    "Chosen in {widget}" : "Вибрано у {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n віджет застосовує фільтр", "%n віджети застосовують фільтр", "%n віджетів застосовують фільтр"],
+    "{address} · shareable, the filter is in the address" : "{address} · можна поширити, фільтр міститься в адресі",
+    "Drilldown" : "Деталізація",
+    "Management" : "Керівництво"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

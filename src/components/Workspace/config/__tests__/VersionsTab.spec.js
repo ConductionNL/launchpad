@@ -9,7 +9,7 @@
  * snapshot}` for a restore; each version is DashboardVersion::jsonSerialize.
  */
 
-import { showSuccess } from '@nextcloud/dialogs'
+import { showSuccess, showUndo } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import VersionsTab from '../VersionsTab.vue'
@@ -21,13 +21,16 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 }))
 
-vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn(), showUndo: vi.fn() }))
+
+vi.mock('../../../../stores/widgets.js', () => ({ useWidgetStore: () => ({ availableWidgets: [] }) }))
 
 vi.mock('../../../../services/api.js', () => ({
 	api: {
 		listVersions: vi.fn(),
 		createVersion: vi.fn(),
 		restoreVersion: vi.fn(),
+		fetchVersion: vi.fn(),
 	},
 }))
 
@@ -67,9 +70,9 @@ function v(n, note = null, createdBy = 'sanne') {
 	}
 }
 
-function mountModal(dashboard = null) {
+function mountModal(dashboard = null, unsavedChanges = 0) {
 	return mount(VersionsTab, {
-		props: { dashboardUuid: 'dash-uuid', dashboard },
+		props: { dashboardUuid: 'dash-uuid', dashboard, unsavedChanges },
 	})
 }
 
@@ -182,6 +185,74 @@ describe('VersionsTab', () => {
 		expect(wrapper.findAll('[data-testid="version-row"]')[0].text()).toContain(
 			'3',
 		)
+	})
+
+	it('board LpRestoreVersion: the question lists what changes, names the version the current state stays as, and the message offers Undo', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(2), v(1)], modeSupported: true } })
+		api.fetchVersion.mockResolvedValue({
+			data: {
+				version: v(1),
+				snapshot: JSON.stringify({ placements: [
+					{ id: 1, widgetId: 'notes', customTitle: 'Spending', gridWidth: 4 },
+					{ id: 2, widgetId: 'chart', customTitle: 'Requests', gridWidth: 6 },
+				] }),
+				restore: {
+					keptAs: 3,
+					placements: [
+						{ id: 7, widgetId: 'chart', customTitle: 'Requests', gridWidth: 12 },
+						{ id: 8, widgetId: 'notes', customTitle: 'Compliance', gridWidth: 4 },
+					],
+				},
+			},
+		})
+		api.restoreVersion.mockResolvedValue({ data: { version: v(1), snapshot: '{}' } })
+		const wrapper = mountModal()
+		await flushPromises()
+		await wrapper.findAll('[data-testid="version-row"]')[1].trigger('click')
+		await wrapper.find('[data-testid="version-restore"]').trigger('click')
+		await flushPromises()
+
+		expect(api.fetchVersion).toHaveBeenCalledWith('dash-uuid', 1)
+		expect(wrapper.findAll('[data-testid="restore-version-change"]').map((li) => li.text())).toEqual([
+			'Widget Spending comes back',
+			'Widget Compliance disappears',
+			'Requests is 6 wide again',
+		])
+		expect(wrapper.find('[data-testid="restore-version-note"]').text()).toContain('The current state stays as version 3')
+
+		await wrapper.find('[data-testid="restore-version-confirm"]').trigger('click')
+		await flushPromises()
+		expect(showUndo).toHaveBeenCalledTimes(1)
+		expect(showUndo.mock.calls[0][0]).toBe('Version 1 restored as a draft. The previous layout is version 3; publish the draft to show it to colleagues.')
+
+		await showUndo.mock.calls[0][1]()
+		await flushPromises()
+		expect(api.restoreVersion).toHaveBeenLastCalledWith('dash-uuid', 3)
+		expect(wrapper.emitted('restored')).toHaveLength(2)
+	})
+
+	it('board LpRestoreVersion, draft variant: with unsaved changes Save first is the main action', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(2), v(1)], modeSupported: true } })
+		api.fetchVersion.mockRejectedValue(new Error('offline'))
+		const wrapper = mountModal(null, 2)
+		await flushPromises()
+		await wrapper.findAll('[data-testid="version-row"]')[1].trigger('click')
+		await wrapper.find('[data-testid="version-restore"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="restore-version-confirm"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="restore-version-message"]').text()).toContain('The changes you have not saved yet will be lost.')
+		expect(wrapper.find('[data-testid="restore-version-note"]').text()).toBe('Save first if you want to keep them. You can still restore afterwards.')
+		await wrapper.find('[data-testid="restore-version-save-first"]').trigger('click')
+		expect(wrapper.emitted('saveFirst')).toHaveLength(1)
+		expect(wrapper.vm.restoreTarget).toBeNull()
+		expect(api.restoreVersion).not.toHaveBeenCalled()
+
+		await wrapper.find('[data-testid="version-restore"]').trigger('click')
+		await flushPromises()
+		await wrapper.find('[data-testid="restore-version-without-saving"]').trigger('click')
+		await flushPromises()
+		expect(api.restoreVersion).toHaveBeenCalledWith('dash-uuid', 1)
 	})
 
 	it('cancelling the confirmation restores nothing', async () => {
@@ -330,6 +401,28 @@ describe('VersionsTab', () => {
 		await wrapper.find('[data-testid="version-view-selected"]').trigger('click')
 		expect(wrapper.emitted('view')[1]).toEqual([2])
 		expect(mountModal().find('[data-testid="version-view"]').exists()).toBe(false)
+	})
+
+	// Board LpVersions: Close, View this version and Restore this version are the dialog's footer.
+	it('with actionsInFooter leaves the buttons to the host footer and tells it what to show', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(2), v(1)], modeSupported: true } })
+		const wrapper = mount(VersionsTab, { props: { dashboardUuid: 'dash-uuid', canView: true, actionsInFooter: true } })
+		await flushPromises()
+		expect(wrapper.find('.launchpad-versions__actions').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="version-close"]').exists()).toBe(false)
+		expect(wrapper.emitted('footer').at(-1)).toEqual([{ count: 2, canViewSelected: false, canRestore: false }])
+
+		const rows = wrapper.findAll('[data-testid="version-row"]')
+		await rows[0].trigger('click')
+		expect(wrapper.emitted('footer').at(-1)).toEqual([{ count: 2, canViewSelected: true, canRestore: false }])
+		await rows[1].trigger('click')
+		expect(wrapper.emitted('footer').at(-1)).toEqual([{ count: 2, canViewSelected: true, canRestore: true }])
+
+		wrapper.vm.viewSelected()
+		expect(wrapper.emitted('view').at(-1)).toEqual([1])
+		wrapper.vm.restoreSelected()
+		await flushPromises()
+		expect(wrapper.vm.restoreTarget.versionNumber).toBe(1)
 	})
 
 	it('draws the sketch of six blocks LpVersions draws, one tinted for the change', async () => {

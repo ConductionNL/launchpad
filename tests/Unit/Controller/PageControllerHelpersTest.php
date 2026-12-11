@@ -442,17 +442,17 @@ class PageControllerHelpersTest extends TestCase {
 	}
 	/**
 	 * The workspace, the public page and the kiosk screen link nextcloud-vue's
-	 * stylesheet ahead of the app's own; any other script keeps the app
-	 * stylesheet only.
+	 * stylesheet ahead of the app's own, then the script's extracted component
+	 * styles; any other script keeps the app stylesheet only.
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 *
 	 * @return void
 	 */
 	public function testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst(): void {
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad'], actual: PageController::stylesFor(script: 'launchpad-main'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad'], actual: PageController::stylesFor(script: 'launchpad-public'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-main'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: PageController::stylesFor(script: 'launchpad-public'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
 		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
 

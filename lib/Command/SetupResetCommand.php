@@ -70,6 +70,8 @@ class SetupResetCommand extends Command {
 	 * @return int Exit code (always 0).
 	 *
 	 * @spec openspec/specs/setup-wizard/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $input is required by the Command signature; the command takes no input.
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

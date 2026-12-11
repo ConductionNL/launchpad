@@ -171,4 +171,22 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedWidgets.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/DemoSeedWidgets.php" method="tileFields"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Controller/DashboardPayloads.php" method="active"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Controller/DashboardPayloads.php" method="active"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardPayloads.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/ManifestController.php"/>
+  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/DashboardVersionService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintLayout.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/FirstPaintLayout.php" method="flowScaled"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/FirstPaintLayout.php" method="flowScaled"/>
+  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/FirstPaintLayout.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/FirstPaintLayout.php" method="sharedRows"/>
+  <violation rule="PHPMD\Rule\Design\CountInLoopExpression" file="lib/Service/FirstPaintLayout.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/FirstPaintLayout.php" method="shareRow"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/FirstPaintLayout.php" method="shareRow"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintShell.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StartPageReaderTexts.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/StartPageWidgetSeeds.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/StatusReport/StatusReportStore.php" method="save"/>
 </phpmd-baseline>

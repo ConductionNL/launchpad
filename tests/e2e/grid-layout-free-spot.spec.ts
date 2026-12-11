@@ -7,15 +7,14 @@
  * (8,2). Driven as the owner of a fresh account; the stored rows are read back
  * from the server and the rendered grid is checked too.
  *
- * The scenario calls them 4x3 tiles. The tile form places a `tile` at the
- * generic 4x4 default (`defaultSizeFor`, no own size for `tile`), so the test
- * asserts the positions and the width the scenario states, and the height the
- * app actually gives. For the same reason "A hole left by a removed widget is
- * filled" (a 4x3 tile into a 4x3 hole) cannot be driven from the UI today and
- * is not cited here.
+ * The tile form places a `tile` at the generic 4x4 default (`defaultSizeFor`,
+ * no own size for `tile`); the scenarios name that size. "A hole left by a
+ * removed widget is filled" is driven the same way: two app tiles from "An
+ * app", the first into the 4-wide hole, the second below the lowest widget.
  *
  * Gate-19 @e2e traceability:
  *   @e2e grid-layout::several-tiles-each-take-the-next-free-spot
+ *   @e2e grid-layout::a-hole-left-by-a-removed-widget-is-filled
  *
  * @spec openspec/specs/grid-layout/spec.md
  */
@@ -29,6 +28,7 @@ import {
 	openOwnDashboard,
 	placementRects,
 	renderedRects,
+	seedTextWidget,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
 	TOP_LEVEL_ITEMS,
@@ -92,9 +92,41 @@ test('three app tiles added in one go land at (0,2), (4,2) and (8,2), side by si
 			{ x: 4, y: 0, w: 4 },
 			{ x: 8, y: 0, w: 4 },
 		])
-		// One height for all three: the tile default (4 today, 3 in the scenario).
-		expect(new Set(tiles.map((tile) => tile.h)).size).toBe(1)
+		// The tile form's size, as the scenario says.
+		expect(tiles.map((tile) => tile.h)).toEqual([4, 4, 4])
 		await expect(page.locator(TOP_LEVEL_ITEMS)).toHaveCount(4)
+		const rendered = await renderedRects(page)
+		for (const tile of tiles) {
+			expect(rendered.get(tile.id)).toEqual({ x: tile.x, y: tile.y, w: tile.w, h: tile.h })
+		}
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e grid-layout::a-hole-left-by-a-removed-widget-is-filled
+test('a tile fills the 4-wide hole under the title, the next one goes below the lowest widget', async ({ browser }) => {
+	own = await setUpOwnDashboard('e2e-grid-hole', `E2E grid hole ${Date.now()}`)
+	// y counts from under the title: (0,2) on the full grid is y 0 here.
+	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 4 }, 'Left')
+	await seedTextWidget(own.owner.api, own.id, { x: 8, y: 0, w: 4, h: 4 }, 'Right')
+	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 4, w: 12, h: 5 }, 'Full width')
+	const start = await placementRects(own.owner.api, own.id)
+	expect(start.size).toBe(3)
+
+	const { context, page } = await openOwnDashboard(browser, own, 3)
+	try {
+		await addAppTiles(page, 2)
+		const tiles = await newRects(start)
+		expect(tiles.map(({ x, y, w, h }) => ({ x, y, w, h }))).toEqual([
+			{ x: 4, y: 0, w: 4, h: 4 },
+			{ x: 0, y: 9, w: 4, h: 4 },
+		])
+		// No existing widget moved.
+		const after = await placementRects(own.owner.api, own.id)
+		for (const [id, rect] of start) {
+			expect(after.get(id)).toEqual(rect)
+		}
 		const rendered = await renderedRects(page)
 		for (const tile of tiles) {
 			expect(rendered.get(tile.id)).toEqual({ x: tile.x, y: tile.y, w: tile.w, h: tile.h })

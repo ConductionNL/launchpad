@@ -25,10 +25,10 @@
  * - Nextcloud must reach this runner: LIVE_TILE_FIXTURE_HOST (default
  *   127.0.0.1) and `allow_local_remote_servers`. LaunchPad itself refuses
  *   private and loopback addresses (EgressGuard, REQ-ASET-022) unless the
- *   instance opens its escape hatch: `occ config:app:set launchpad
- *   allowed_sites_reach_private --value=yes` with `allowed_sites_mode` other
- *   than `all` (e.g. `list`). A probe tile checks it in beforeAll; tests fed
- *   by the fixture skip and say so when it cannot.
+ *   deployment opens `allowed_sites_reach_private` with a mode other than
+ *   Allow all; beforeAll opens both for the run, as an intranet deployment
+ *   would, and afterAll puts them back. A probe tile checks the fixture is
+ *   reached; tests fed by the fixture skip and say so when it cannot.
  * - The caching scenarios need a distributed memcache (APCu/Redis). Without
  *   one Nextcloud hands out a null cache and they go red, which is right: the
  *   product then does not cache.
@@ -58,6 +58,7 @@ import {
 import { addWidgetFromMore, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
 import { orApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
+import { readAppValue, writeAppValue } from './support/scheduledExports.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -68,6 +69,8 @@ const ADMIN = {
 	pass: process.env.NC_ADMIN_PASS ?? process.env.NEXTCLOUD_PASS ?? 'admin',
 }
 const FIXTURE_HOST = process.env.LIVE_TILE_FIXTURE_HOST || '127.0.0.1'
+const SITES = `${API}/admin/allowed-sites`
+const REACH_PRIVATE = 'allowed_sites_reach_private'
 const STAMP = Date.now().toString(36)
 const SECRET = `tok${STAMP}secret`
 /** A host only the allow-list knows; nothing is ever fetched from it. */
@@ -92,6 +95,8 @@ let admin: APIRequestContext
 let apiDash: SeededDashboard | null = null
 let shownDash: SeededDashboard | null = null
 let previousHosts: string | null = null
+let previousHatch: string | null = null
+let previousSites: { mode?: string, sites?: unknown[] } | null = null
 let fixtureBase = ''
 let reachable = false
 
@@ -336,6 +341,16 @@ test.beforeAll(async () => {
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	previousHosts = await readHosts()
+	// The fixture listens on a loopback address, which the egress guard refuses
+	// ('blocked-private', REQ-ASET-022) unless the hatch is open and the mode
+	// is not Allow all. Open both for the run; afterAll restores them.
+	previousHatch = await readAppValue(REACH_PRIVATE)
+	previousSites = await (await admin.get(SITES)).json()
+	await writeAppValue(REACH_PRIVATE, 'yes')
+	if (previousSites?.mode === 'all') {
+		const listed = await admin.put(SITES, { data: { sites: previousSites.sites ?? [], mode: 'list' } })
+		expect(listed.status(), await listed.text()).toBeLessThan(300)
+	}
 	await writeHosts([FIXTURE_HOST, ALLOWED_HOST])
 
 	// `api` first, so `shown` ends up the active dashboard.
@@ -430,6 +445,10 @@ test.afterAll(async () => {
 		await removeSeededDashboard(admin, shownDash)
 		await removeSeededDashboard(admin, apiDash)
 		await writeHosts(previousHosts ?? '[]').catch(() => undefined)
+		if (previousSites?.mode) {
+			await admin.put(SITES, { data: { sites: previousSites.sites ?? [], mode: previousSites.mode } }).catch(() => undefined)
+		}
+		await writeAppValue(REACH_PRIVATE, previousHatch).catch(() => undefined)
 		await admin.dispose()
 	}
 	await new Promise<void>((resolve) => server?.close(() => resolve()))

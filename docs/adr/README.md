@@ -4,9 +4,23 @@ sidebar_position: 4
 
 # Architecture Decision Records
 
-LaunchPad inherits its ADRs from the ConductionNL platform-wide set. There
-are no LaunchPad-specific ADRs today — every rule that applies to LaunchPad
-comes from the 23 org-wide records maintained in the **hydra** repo:
+LaunchPad follows the ConductionNL platform-wide ADRs, and keeps a few
+records of its own.
+
+## LaunchPad's own records
+
+These live in `openspec/architecture/` in this repo:
+
+| File | Decision | Status |
+|------|----------|--------|
+| `adr-001-information-architecture.md` | Information architecture | Accepted |
+| `adr-002-permission-services-adr-022-exception.md` | The dashboard permission services are an ADR-022 documented exception | Proposed (held for review) |
+| `adr-003-embed-themes-adr-022-exception.md` | The embed theme classes are an ADR-022 documented exception | Accepted |
+| `adr-023-action-authorization.md` | Adoption record for the platform-wide ADR-023 (action-level authorization) | Accepted |
+
+## Platform-wide records
+
+The 23 org-wide records are maintained in the **hydra** repo:
 
 - Canonical location:
   [`ConductionNL/hydra/openspec/architecture/`](https://github.com/ConductionNL/hydra/tree/main/openspec/architecture)
@@ -14,7 +28,7 @@ comes from the 23 org-wide records maintained in the **hydra** repo:
   `hydra/openspec/architecture/adr-001-data-layer.md` through
   `adr-023-action-authorization.md`
 
-## Why no app-level ADRs?
+## Why no copies of the platform-wide ADRs?
 
 Earlier versions of each Conduction app repo carried stale copies of
 the ADRs in `.claude/openspec/architecture/`. Those drifted away from

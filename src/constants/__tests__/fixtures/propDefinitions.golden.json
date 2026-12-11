@@ -51,6 +51,41 @@
 		"validator": false,
 		"default": ""
 	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | announcement": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | dayLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | confirmed": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | receipt": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | manageUrl": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Announcements/AnnouncementFeatureCard.vue | preview": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Announcements/NoticeBanner.vue | notice": {
 		"type": "Object",
 		"required": true,

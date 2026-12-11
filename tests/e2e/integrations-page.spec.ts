@@ -23,8 +23,10 @@
  * Every write here is LaunchPad's `registry_url`, read first and put back in a
  * `finally`. The URL saved is an `.invalid` host, which no search can reach.
  *
- * Written, not yet run: the CI instance needs integriq with hydra#674 first
- * (tasks.md 5.1).
+ * Needs integriq installed beside LaunchPad; without it every test reds on
+ * `list integriq/app_connection -> 404`, which is the instance, not the app.
+ * Run live with integriq: 1 Nov 2026 (tasks.md 5.1, 4 passed) and
+ * 11 Dec 2026 (launchpad main 99359825, integriq development fed5729, 4 passed).
  *
  * Locale: nothing forces the E2E language, so statuses are read from the API
  * and rows are found by their declared titles, which are not translated.

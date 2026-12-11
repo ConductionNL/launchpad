@@ -157,4 +157,43 @@ class ZuidwaardBoardsTest extends TestCase {
 
 		$this->assertArrayHasKey(key: $content['columns'][4]['widgetProps']['due']['tomorrowLabel'], array: $english['strings']);
 	}//end testTheSalesPageListsTheQuotesAsTheBoardsTable()
+
+	/**
+	 * Boards zuidwaard/LpTechnician and LpTechnicianPhone: the technician's quick links are the boards'
+	 * six tiles in three columns, each with an English label, in the boards' order.
+	 *
+	 * @return void
+	 */
+	public function testTheTechnicianPageHasTheBoardsSixQuickLinks(): void {
+		$links = null;
+		foreach (self::seed()['dashboards'] as $dashboard) {
+			if (($dashboard['board'] ?? '') !== 'zuidwaard/LpTechnician') {
+				continue;
+			}
+
+			foreach ($dashboard['widgets'] as $widget) {
+				if ($widget['widgetId'] === 'links') {
+					$links = $widget['content'];
+				}
+			}
+		}
+
+		$this->assertNotNull(actual: $links);
+		$this->assertSame(expected: 'tile', actual: $links['linkLayout']);
+		$this->assertSame(expected: 3, actual: $links['columns']);
+		$this->assertSame(
+			expected: ['Werkinstructies', 'Voorraad bus 3', 'Mijn rooster', 'Verlof aanvragen', 'Klantenkaart', 'Schade of bijna-ongeval'],
+			actual: array_column(array: $links['sections'][0]['links'], column_key: 'label')
+		);
+
+		$english = json_decode(
+			json: (string) file_get_contents(filename: DemoSeedFolder::directory().'zuidwaard-boards.en.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		);
+		foreach ($links['sections'][0]['links'] as $link) {
+			$this->assertArrayHasKey(key: $link['label'], array: $english['strings']);
+			$this->assertStringStartsWith(prefix: '/index.php/apps/', string: $link['url']);
+		}
+	}//end testTheTechnicianPageHasTheBoardsSixQuickLinks()
 }//end class

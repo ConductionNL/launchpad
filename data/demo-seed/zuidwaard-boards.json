@@ -827,12 +827,12 @@
 									{
 										"label": "Productcatalogus",
 										"url": "/index.php/apps/pipelinq/",
-										"icon": "PackageVariant"
+										"icon": "PackageVariantClosed"
 									},
 									{
 										"label": "Planning buitendienst",
 										"url": "/index.php/apps/planninq/",
-										"icon": "CalendarClock"
+										"icon": "CalendarClockOutline"
 									}
 								]
 							}
@@ -1153,12 +1153,12 @@
 									{
 										"label": "Planning buitendienst",
 										"url": "/index.php/apps/planninq/",
-										"icon": "CalendarClock"
+										"icon": "CalendarClockOutline"
 									},
 									{
 										"label": "Verlof en afwezigheid",
 										"url": "/index.php/apps/humaniq/",
-										"icon": "Beach"
+										"icon": "CalendarWeekendOutline"
 									},
 									{
 										"label": "Inkooporders",
@@ -1349,28 +1349,45 @@
 					"gridX": 6,
 					"gridY": 9,
 					"gridWidth": 6,
-					"gridHeight": 4,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Snel naar",
 					"content": {
+						"linkLayout": "tile",
+						"columns": 3,
 						"sections": [
 							{
 								"title": "Snel naar",
 								"links": [
 									{
-										"label": "Werkbonnen",
+										"label": "Werkinstructies",
 										"url": "/index.php/apps/files/",
 										"icon": "FileDocumentOutline"
 									},
 									{
-										"label": "Handleidingen warmtepompen",
-										"url": "/index.php/apps/files/",
-										"icon": "BookOpenVariant"
+										"label": "Voorraad bus 3",
+										"url": "/index.php/apps/shillinq/inventory/stock-by-location",
+										"icon": "PackageVariantClosed"
 									},
 									{
-										"label": "Uren en verlof",
+										"label": "Mijn rooster",
+										"url": "/index.php/apps/planninq/my-calendar",
+										"icon": "CalendarClockOutline"
+									},
+									{
+										"label": "Verlof aanvragen",
 										"url": "/index.php/apps/humaniq/",
 										"icon": "ClockOutline"
+									},
+									{
+										"label": "Klantenkaart",
+										"url": "/index.php/apps/pipelinq/clients",
+										"icon": "AccountOutline"
+									},
+									{
+										"label": "Schade of bijna-ongeval",
+										"url": "/index.php/apps/humaniq/",
+										"icon": "AlertCircleOutline"
 									}
 								]
 							}
@@ -1676,7 +1693,7 @@
 									{
 										"label": "Btw-aangifte",
 										"url": "/index.php/apps/shillinq/",
-										"icon": "Calculator"
+										"icon": "CalculatorVariantOutline"
 									},
 									{
 										"label": "Offertes",

@@ -449,12 +449,20 @@ async function optionLabels(page: Page): Promise<string[]> {
 }
 
 /**
+ * Nextcloud 35's top bar search field. Nextcloud itself binds Ctrl+K to it on
+ * every page (core UnifiedSearch.vue, `useHotKey` with `prevent: true`), so a
+ * Ctrl+K that lands there was Nextcloud's, not Launchpad's.
+ */
+const CORE_SEARCH_FIELD = '#header .unified-search-input'
+
+/**
  * Record, for every `/` and Ctrl+K keydown that reaches `window`, whether it
- * was default-prevented, and count every `focusin` from now on. Registered
- * after the app's own window listener, so it observes the app's decision.
+ * was default-prevented, and count every `focusin` outside Nextcloud's top bar
+ * search from now on. Registered after the app's own window listener, so it
+ * observes the app's decision.
  */
 async function recordKeys(page: Page): Promise<void> {
-	await page.evaluate(() => {
+	await page.evaluate((selector) => {
 		const w = window as unknown as {
 			__qsKeys: Array<{ key: string; prevented: boolean }>
 			__qsFocusins: number
@@ -469,23 +477,57 @@ async function recordKeys(page: Page): Promise<void> {
 				w.__qsKeys.push({ key: e.key, prevented: e.defaultPrevented })
 			}
 		})
-		document.addEventListener('focusin', () => {
-			w.__qsFocusins += 1
+		document.addEventListener('focusin', (e) => {
+			const target = e.target as Element | null
+			if (!target?.closest?.(selector)) {
+				w.__qsFocusins += 1
+			}
 		})
-	})
+	}, CORE_SEARCH_FIELD)
 }
 
 async function recordedKeys(page: Page): Promise<{
 	keys: Array<{ key: string; prevented: boolean }>
 	focusins: number
+	coreTookCtrlK: boolean
 }> {
-	return page.evaluate(() => {
+	return page.evaluate((selector) => {
 		const w = window as unknown as {
 			__qsKeys: Array<{ key: string; prevented: boolean }>
 			__qsFocusins: number
 		}
-		return { keys: w.__qsKeys, focusins: w.__qsFocusins }
-	})
+		const coreTookCtrlK = Boolean(document.activeElement?.closest?.(selector))
+		return { keys: w.__qsKeys, focusins: w.__qsFocusins, coreTookCtrlK }
+	}, CORE_SEARCH_FIELD)
+}
+
+/**
+ * The keydowns Launchpad intercepted: every prevented one, except a Ctrl+K
+ * that Nextcloud's own top bar search took (focus ended in its field).
+ *
+ * @param keys the recorded keydowns.
+ * @param coreTookCtrlK whether focus ended in Nextcloud's top bar search.
+ * @return the keydowns Launchpad intercepted.
+ */
+function interceptedByLaunchpad(
+	keys: Array<{ key: string; prevented: boolean }>,
+	coreTookCtrlK: boolean,
+): Array<{ key: string; prevented: boolean }> {
+	return keys.filter((k) => k.prevented && !(coreTookCtrlK && k.key.toLowerCase() === 'k'))
+}
+
+/**
+ * Where focus is after the shortcuts: where it was, or (Ctrl+K on
+ * Nextcloud 35) in Nextcloud's top bar search, never inside Launchpad.
+ *
+ * @param page the page.
+ * @return the focused element's id, or `core-search` for Nextcloud's field.
+ */
+async function focusAfterShortcuts(page: Page): Promise<string> {
+	return page.evaluate((selector) => {
+		const active = document.activeElement
+		return active?.closest?.(selector) ? 'core-search' : (active?.id ?? '')
+	}, CORE_SEARCH_FIELD)
 }
 
 /** Press `/` then Ctrl+K from the grid and prove neither did anything. */
@@ -500,22 +542,23 @@ async function assertShortcutsInert(page: Page): Promise<void> {
 	await page.keyboard.press('/')
 	await page.keyboard.press('Control+k')
 
-	const { keys, focusins } = await recordedKeys(page)
+	const { keys, focusins, coreTookCtrlK } = await recordedKeys(page)
 	expect(
 		keys.map((k) => k.key.toLowerCase()),
 		'CONTROL: both keypresses must have reached the page, or "not prevented" below is vacuous',
 	).toEqual(['/', 'k'])
 	expect(
-		keys.filter((k) => k.prevented),
-		'with no search widget the shortcuts must not be intercepted (no preventDefault)',
+		interceptedByLaunchpad(keys, coreTookCtrlK),
+		'with no search widget Launchpad must not intercept the shortcuts (no preventDefault)',
 	).toHaveLength(0)
-	expect(focusins, 'no element may receive focus as a result of / or Ctrl+K').toBe(
-		0,
-	)
 	expect(
-		await page.evaluate(() => document.activeElement?.id ?? ''),
-		'focus must still be where it was',
-	).toBe(activeBefore)
+		focusins,
+		'no element outside Nextcloud\'s own top bar search may receive focus as a result of / or Ctrl+K',
+	).toBe(0)
+	expect(
+		[activeBefore, 'core-search'],
+		'focus must still be where it was, or in Nextcloud\'s own top bar search',
+	).toContain(await focusAfterShortcuts(page))
 }
 
 /** Open the edit dialog of one `search` placement through its cog. */
@@ -675,20 +718,25 @@ test.describe('tile quick-search — no search widget placed', () => {
 		await page.keyboard.press('/')
 		await page.keyboard.press('Control+k')
 
-		const { keys, focusins } = await recordedKeys(page)
+		const { keys, focusins, coreTookCtrlK } = await recordedKeys(page)
 		expect(
 			keys.map((k) => k.key.toLowerCase()),
 			'CONTROL: both keypresses must have reached the page, or "not prevented" below is vacuous',
 		).toEqual(['/', 'k'])
+		// Nextcloud 35 binds Ctrl+K to its own top bar search on every page; that
+		// one is Nextcloud's, so only what Launchpad intercepts counts here.
 		expect(
-			keys.filter((k) => k.prevented),
-			'THEN the shortcuts are not intercepted: neither keydown is default-prevented',
+			interceptedByLaunchpad(keys, coreTookCtrlK),
+			'THEN Launchpad does not intercept the shortcuts: no keydown is default-prevented by it',
 		).toHaveLength(0)
-		expect(focusins, 'THEN no element receives focus as a result of / or Ctrl+K').toBe(0)
 		expect(
-			await page.evaluate(() => document.activeElement?.id ?? ''),
-			'and focus is still where it was',
-		).toBe(activeBefore)
+			focusins,
+			'THEN no element outside Nextcloud\'s own top bar search receives focus as a result of / or Ctrl+K',
+		).toBe(0)
+		expect(
+			[activeBefore, 'core-search'],
+			'and focus is where it was, or in Nextcloud\'s own top bar search',
+		).toContain(await focusAfterShortcuts(page))
 	})
 })
 

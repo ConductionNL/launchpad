@@ -68,7 +68,8 @@ type StartPlacement = { id: number, widgetId: string, sortOrder: number, gridX: 
 async function readStartPage(): Promise<{ start: { id: number, uuid: string, name: string, icon: string, isDefault: number }, placements: StartPlacement[] }> {
 	const api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	try {
@@ -93,7 +94,8 @@ test.describe('start page (REQ-DWB-008)', () => {
 		expect(start.icon).toBe('Home')
 		const admin = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		try {
@@ -163,7 +165,8 @@ test.describe('the start page stays Vandaag (REQ-DASH-018)', () => {
 	test('a member who opened another dashboard lands on Vandaag again, until Set as default', async ({ browser }) => {
 		const admin = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const API = '/index.php/apps/launchpad/api'

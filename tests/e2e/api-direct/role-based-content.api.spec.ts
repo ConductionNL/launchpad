@@ -39,7 +39,8 @@ const WIDGETS_URL = `${BASE}/index.php/apps/launchpad/api/widgets`
 test('employee-role user: restricted widget absent from API response', async () => {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 
@@ -79,7 +80,8 @@ test('employee-role user: restricted widget absent from API response', async () 
 test('GET /api/role-feature-permissions accessible by admin (smoke)', async () => {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 

@@ -81,7 +81,8 @@ const UNREACHABLE_REGISTRY = 'https://registry.example.invalid/index.php'
 async function adminApi(): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 }

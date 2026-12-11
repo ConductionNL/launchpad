@@ -57,7 +57,8 @@ function watch(page: Page): { messages: string[], weather: string[] } {
 test('the start page and the Add widget dialog log none of launchpad\'s own console messages (review item 30)', async ({ page }) => {
 	const api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	const created = await api.post(`${API}/dashboard`, { data: { name: `Console check ${Date.now()}` } })

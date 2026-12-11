@@ -46,7 +46,8 @@ async function adminApi(playwright: {
 }): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

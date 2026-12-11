@@ -64,7 +64,8 @@ test.describe('Sharing tab: embed tokens and the conversation (REQ-EMB-011, REQ-
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		seeded = await seedActiveDashboard(api, `E2E Sharing embed ${Date.now()}`)

@@ -71,7 +71,8 @@ test.describe.configure({ timeout: 120_000 })
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	allowUserDashboardsBefore = await readAllowUserDashboards(admin)

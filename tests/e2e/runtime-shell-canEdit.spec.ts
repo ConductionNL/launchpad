@@ -58,7 +58,8 @@ const SETTINGS_URL = `${BASE}/index.php/apps/launchpad/api/admin/settings`
 async function setAllowUserDashboards(enabled: boolean): Promise<void> {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	try {

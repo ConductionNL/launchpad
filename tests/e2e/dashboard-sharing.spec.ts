@@ -186,7 +186,8 @@ test.describe('dashboard-sharing UI (REQ-SHARE-001/002/004)', () => {
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		await ensureRecipient(api, SHAREE, RECIPIENT_PASSWORD)

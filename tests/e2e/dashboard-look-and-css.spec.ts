@@ -84,7 +84,8 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		plain = await seedActiveDashboard(api, `E2E Mijn werkplek ${Date.now()}`)

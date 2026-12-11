@@ -338,7 +338,7 @@ test.describe('text widget table — grid integrity on save (REQ-TBLE-008)', () 
 		const { dialog, editor } = await editTable(page, id)
 		await cellInput(editor, 3, 3).fill('f2')
 		// The modal's validate() passes: Save enables and carries no error title.
-		const save = dialog.getByTestId('add-widget-save')
+		const save = dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
 		await expect(save).toBeEnabled({ timeout: 5_000 })
 		expect(await save.getAttribute('title')).toBeFalsy()
 		const { status } = await submitEdit(page, dialog, id)

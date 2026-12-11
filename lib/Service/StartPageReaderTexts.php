@@ -49,6 +49,36 @@ class StartPageReaderTexts {
 	public const READER_DESCRIPTION = 'The dashboard everyone starts on.';
 
 	/**
+	 * The texts StartPageWidgetSeeds writes into the start page's widgets, in
+	 * the English source form. A reader gets each in their language while the
+	 * widget still holds it, in English or in the instance language.
+	 *
+	 * @var list<string>
+	 */
+	public const SEEDED_TEXTS = [
+		'Today',
+		'First thing today',
+		'At work today',
+		'Calendar and where you left off',
+		'Mail, calendar and where you left off',
+		'Unread mail',
+		'Calendar today',
+		'Pick up where you left off',
+		'News and colleagues',
+		'The organisation\'s news and who works here',
+		'News',
+		'Find a colleague',
+	];
+
+	/**
+	 * The placement texts a seeded text can sit in: the column title and the
+	 * content's title and description.
+	 *
+	 * @var list<string>
+	 */
+	private const CONTENT_FIELDS = ['title', 'description'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IFactory|null $l10nFactory The reader's Nextcloud language; without it nothing is translated.
@@ -115,6 +145,73 @@ class StartPageReaderTexts {
 
 		return $out;
 	}//end forReader()
+
+	/**
+	 * The start page's serialised placements with every text the app seeded
+	 * in the reader's language, each only while it is still the seeded text
+	 * (in English or in the instance language), so an administrator's own
+	 * title wins. Someone who may change the dashboard gets them as stored,
+	 * so a save does not write the translation over them.
+	 *
+	 * @param Dashboard                        $dashboard  The dashboard.
+	 * @param list<array<string, mixed>>       $placements The serialised placements.
+	 * @param bool                             $mayChange  Whether the caller may change it.
+	 *
+	 * @return list<array<string, mixed>> The placements, translated for a reader of the start page.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	public function placementsForReader(Dashboard $dashboard, array $placements, bool $mayChange): array {
+		if ($mayChange === true || $this->l10nFactory === null || $this->isStartPage(dashboard: $dashboard) === false) {
+			return $placements;
+		}
+
+		$texts = $this->seededTexts();
+		foreach ($placements as $index => $placement) {
+			if (is_array($placement) === false) {
+				continue;
+			}
+
+			if (is_string($placement['customTitle'] ?? null) === true && isset($texts[$placement['customTitle']]) === true) {
+				$placement['customTitle'] = $texts[$placement['customTitle']];
+			}
+
+			if (is_array($placement['content'] ?? null) === true) {
+				foreach (self::CONTENT_FIELDS as $field) {
+					$value = $placement['content'][$field] ?? null;
+					if (is_string($value) === true && isset($texts[$value]) === true) {
+						$placement['content'][$field] = $texts[$value];
+					}
+				}
+			}
+
+			$placements[$index] = $placement;
+		}
+
+		return $placements;
+	}//end placementsForReader()
+
+	/**
+	 * Every seeded text as the seed may have stored it (English or the
+	 * instance language), mapped to the reader's language.
+	 *
+	 * @return array<string, string> Stored text => the reader's text.
+	 */
+	private function seededTexts(): array {
+		$reader   = $this->l10nFactory->get(app: Application::APP_ID);
+		$instance = $this->l10nFactory->get(
+			app: Application::APP_ID,
+			lang: $this->l10nFactory->findGenericLanguage(appId: Application::APP_ID)
+		);
+		$texts    = [];
+		foreach (self::SEEDED_TEXTS as $source) {
+			$shown = $reader->t($source);
+			$texts[$source] = $shown;
+			$texts[$instance->t($source)] = $shown;
+		}
+
+		return $texts;
+	}//end seededTexts()
 
 	/**
 	 * Whether a dashboard is the start page the app creates.

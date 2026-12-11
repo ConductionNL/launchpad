@@ -300,9 +300,14 @@ class DashboardApiController extends Controller {
 		return $this->context->responseHelper->success(
 			data: [
 				'dashboard' => $view['fields'] + $dashboard->jsonSerialize(),
-				'placements' => $this->renderedPlacements(
-					placements: $view['placements'],
-					permissionLevel: (string)$result['permissionLevel']
+				'placements' => $this->payloads()->readerPlacements(
+					dashboard: $dashboard,
+					placements: $this->renderedPlacements(
+						placements: $view['placements'],
+						permissionLevel: (string)$result['permissionLevel']
+					),
+					permissionLevel: (string)$result['permissionLevel'],
+					userId: (string)$this->context->userId
 				),
 				'permissionLevel' => $result['permissionLevel'],
 				'isOwner' => $isOwner,

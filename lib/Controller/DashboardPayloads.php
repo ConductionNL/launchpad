@@ -245,10 +245,14 @@ class DashboardPayloads {
 
 		return [
 			'dashboard' => $readerTexts + $fields + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
-			'placements' => $this->renderedPlacements(
-				placements: $placements,
-				permissionLevel: (string)$result['permissionLevel'],
-				userId: $userId
+			'placements' => $this->startPage()->placementsForReader(
+				dashboard: $dashboard,
+				placements: $this->renderedPlacements(
+					placements: $placements,
+					permissionLevel: (string)$result['permissionLevel'],
+					userId: $userId
+				),
+				mayChange: $mayChange
 			),
 			'permissionLevel' => $result['permissionLevel'],
 			'isOwner' => $isOwner,
@@ -318,6 +322,31 @@ class DashboardPayloads {
 
 		return $this->services->publication?->guard->mayPublish(dashboard: $dashboard, actorUserId: $userId) ?? true;
 	}//end mayChange()
+
+	/**
+	 * The serialised placements a caller gets of a dashboard, with the start
+	 * page's seeded texts in a reader's language (REQ-DASH-045).
+	 *
+	 * @param Dashboard                  $dashboard       The dashboard.
+	 * @param list<array<string, mixed>> $placements      The serialised placements.
+	 * @param string                     $permissionLevel The caller's permission level on it.
+	 * @param string                     $userId          The caller's uid.
+	 *
+	 * @return list<array<string, mixed>> The placements.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	public function readerPlacements(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
+		if (StartPageWidgetSeeds::isStartPage(dashboard: $dashboard) === false) {
+			return $placements;
+		}
+
+		return $this->startPage()->placementsForReader(
+			dashboard: $dashboard,
+			placements: $placements,
+			mayChange: $this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId)
+		);
+	}//end readerPlacements()
 
 	/**
 	 * The placements and dashboard fields a caller gets: a reader the

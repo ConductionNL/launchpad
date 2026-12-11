@@ -123,6 +123,7 @@
 			v-if="restorePrompt && viewedVersion"
 			:open="true"
 			:version="viewedVersion.version"
+			:dashboardUuid="viewedVersion.dashboardUuid"
 			@confirm="restoreViewedVersion"
 			@update:open="restorePrompt = false" />
 
@@ -368,7 +369,8 @@
 								@readConfirmation="readConfirmationPlacement = item"
 								@acknowledged="onWidgetAcknowledged"
 								@hideForMe="onHideForMe"
-								@addChild="onAddChild" />
+								@addChild="onAddChild"
+								@childLayout="onChildLayout" />
 						</div>
 					</template>
 				</template>
@@ -448,6 +450,7 @@
 			:foundServices="addTarget ? [] : foundServices"
 			:officeTiles="addTarget ? [] : officeTiles"
 			:placements="widgetPlacements"
+			:resume="pickerResume"
 			@close="onWidgetPickerClose"
 			@spot="pendingSpot = $event"
 			@dragCard="onPickerDragCard"
@@ -498,17 +501,28 @@
 			:canScheduleExports="canEdit"
 			:canViewVersions="canViewVersions"
 			:exportSubjects="exportSubjects"
+			:unsavedChanges="isEditMode ? draftChangeCount : 0"
 			@close="closeConfigModal"
 			@save="saveDashboardConfig"
 			@delete="deleteCurrentDashboard"
 			@setDefault="onModalSetDefault"
 			@versionRestored="onVersionRestored"
+			@saveDraft="onSaveEdit()"
 			@viewVersion="viewVersion" />
 
 		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
 		     (board LpConfigureWidget) edits every placed widget: a registry
 		     widget's Content form above its Appearance, a widget held by a
 		     container likewise, a Nextcloud widget on the appearance alone. -->
+		<!-- Board LpTitleWidget: the title's Configure opens its own window,
+		     anchored under the title, not the shared settings modal. -->
+		<TitleConfigureWindow
+			v-if="titleWindow"
+			:placement="titleWindow.placement"
+			:anchor="titleWindow.anchor"
+			:grid="titleWindow.grid"
+			@cancel="closeTitleWindow"
+			@apply="applyTitleWindow" />
 		<CnWidgetSettingsModal
 			v-if="editingPlacement"
 			:open="isStyleEditorOpen"
@@ -665,7 +679,7 @@ import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.v
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
 import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
-import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
+import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn, withChildGeometry } from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
@@ -686,6 +700,7 @@ const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextc
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
 const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
+const TitleConfigureWindow = defineAsyncComponent(() => import('../components/Widgets/TitleConfigureWindow.vue'))
 const CnWidgetSettingsModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetSettingsModal.vue.js'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
@@ -728,12 +743,14 @@ import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
 import { readerText } from '../utils/readerLanguage.js'
+import { showRestored } from '../utils/restoredToast.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle, textOf } from '../utils/tileSort.js'
 import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -962,6 +979,7 @@ export default {
 		AddWidgetPicker,
 		CnWidgetDropOutline,
 		CnWidgetSettingsModal,
+		TitleConfigureWindow,
 		BookmarkImportModal,
 		TileEditor,
 		DashboardConfigModal,
@@ -1247,6 +1265,8 @@ export default {
 			customWidgetFromPicker: false,
 			/** Whether the set-up form was left with its Cancel button (not its close button or Escape), #3500. */
 			customWidgetCancelPressed: false,
+			// Add widget opens where it was left: back from a set-up form's Cancel (#3500).
+			pickerResume: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
 			foundServices: [],
@@ -1257,6 +1277,9 @@ export default {
 			// spec). The top-bar share action sets this to 'sharing'.
 			configModalInitialTab: 'general',
 			isStyleEditorOpen: false,
+			// Board LpTitleWidget: the open Configure title window, or null:
+			// { placement, anchor, grid } with the boxes it stands by.
+			titleWindow: null,
 			// REQ-CONT-010 / REQ-TABS-006: the container (and tab) Add widget
 			// here is filling: { ownerId, tabKey, title }; null for the page.
 			addTarget: null,
@@ -1497,6 +1520,17 @@ export default {
 		},
 
 		/**
+		 * How many widgets on the dashboard consume each filter dimension, for
+		 * the active-filters card's Management look.
+		 *
+		 * @return {{[dimension: string]: number}}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+		 */
+		filterFollowers() {
+			return consumersPerDimension(this.widgetPlacements || [])
+		},
+
+		/**
 		 * Each placement's title by placement id, so a chip names the widget
 		 * a clause was clicked in.
 		 *
@@ -1692,7 +1726,9 @@ export default {
 			if (!this.isEditMode) {
 				return {}
 			}
-			return { change: this.onEditPageChange, history: this.onEditHistory }
+			// `contextmenu` falls through onto the editor's root element: the
+			// keyboard's Enter/Space menu reaches launchpad there (onEditCellContextMenu).
+			return { change: this.onEditPageChange, history: this.onEditHistory, contextmenu: this.onEditCellContextMenu }
 		},
 
 		/**
@@ -2129,7 +2165,7 @@ export default {
 		 * the App or link tile has its own form and stays on the page.
 		 *
 		 * @return {Array<{type: string, title: string}>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		childWidgetTypes() {
 			return this.customWidgetTypes.filter((entry) => entry.type !== 'tile')
@@ -2139,7 +2175,7 @@ export default {
 		 * REQ-CONT-010: "Add to: <container or tab>", the picker's kicker.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		addTargetLabel() {
 			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
@@ -3169,6 +3205,12 @@ export default {
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
 		async onVersionRestored() {
+			// Restore without saving (board LpRestoreVersion): the open draft is dropped, not asked about again.
+			if (this.isEditMode) {
+				this.discardDraft()
+				this.leaveEditMode()
+				await this.presence.stop()
+			}
 			const id = this.activeDashboard?.id
 			if (id !== undefined && id !== null) {
 				await this.switchDashboard(id)
@@ -3470,6 +3512,36 @@ export default {
 		},
 
 		/**
+		 * The keyboard's way into the widget menu in edit mode (REQ-WDG-015).
+		 * Enter or Space on a focused card makes the grid dispatch a
+		 * `contextmenu` from the first element of the card's content, which in
+		 * edit mode is the page editor's own cell wrapper AROUND launchpad's
+		 * `.launchpad-grid-item`, so the card's own listener never hears it.
+		 * This listener sits on the editor's root and opens the menu for the
+		 * card in that cell. A right-click on the card itself was already
+		 * handled by the card's listener and is left alone here.
+		 *
+		 * @param {MouseEvent} event the contextmenu event
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		onEditCellContextMenu(event) {
+			const target = event?.target
+			if (!target || typeof target.closest !== 'function' || target.closest('.launchpad-grid-item')) {
+				return
+			}
+			const card = target.closest('.grid-stack-item')?.querySelector('.launchpad-grid-item[data-placement-id]')
+			if (!card) {
+				return
+			}
+			const id = card.getAttribute('data-placement-id')
+			const placement = (this.shownPlacements || []).find((p) => String(p?.id) === id)
+			if (placement) {
+				this.onWidgetRightClick(event, placement)
+			}
+		},
+
+		/**
 		 * Edit click from the popover (REQ-WDG-015 edit scenario). Custom-
 		 * type placements (label, text, image, link-button, …) reuse the
 		 * unified AddWidgetModal with `editingWidget` set (REQ-WDG-010);
@@ -3487,6 +3559,11 @@ export default {
 			// with `type` set so `loadEditingWidget` can pre-fill the form.
 			// Every tile placement opens TileEditor instead. Stock Nextcloud-widget placements still have no registry entry and
 			// fall through to the legacy style editor.
+			// Board LpTitleWidget: the title opens its own anchored window.
+			if (isTitlePlacement(placement) && placement.id && !placement.childOf) {
+				this.openTitleWindow(placement)
+				return
+			}
 			// REQ-APPTILE-004: an App or link tile in app mode opens the tile form.
 			if (isAppModeTile(placement)) {
 				this.openTileEditor(appTileFormData(placement))
@@ -3678,6 +3755,7 @@ export default {
 				return
 			}
 			this.widgetDialogOpener = document.activeElement
+			this.pickerResume = false
 			this.isWidgetModalOpen = true
 			this.loadDiscoveredApps()
 			this.loadCatalogueApps()
@@ -4016,6 +4094,8 @@ export default {
 			this.customWidgetCancelPressed = false
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
+				// Add widget comes back with its kind, search and chosen card (#3500).
+				this.pickerResume = true
 				this.isWidgetModalOpen = true
 			} else {
 				this.addTarget = null
@@ -4030,7 +4110,7 @@ export default {
 		 * @param {object} placement The container or tabs placement on the dashboard.
 		 * @param {{tabKey?: string}} [target] The open tab, for a tabs widget.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async onAddChild(placement, target = {}) {
 			if (!placement || placement.id === undefined || placement.id === null) {
@@ -4050,7 +4130,7 @@ export default {
 		 *
 		 * @param {{type: string, content: object, chrome?: object}} payload The form's payload.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async addChildWidget(payload) {
 			const target = this.addTarget
@@ -4248,10 +4328,11 @@ export default {
 		/**
 		 * Restore the shown version as a draft, then show the current version.
 		 *
+		 * @param {{keptAs?: (number|null)}} [answer] The dialog's answer: the version the current layout stays as.
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
-		async restoreViewedVersion() {
+		async restoreViewedVersion({ keptAs = null } = {}) {
 			const viewed = this.viewedVersion
 			this.restorePrompt = false
 			if (viewed === null || this.restoringViewed) {
@@ -4268,7 +4349,27 @@ export default {
 				this.restoringViewed = false
 			}
 			this.backToCurrentVersion()
-			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: viewed.version.versionNumber }))
+			showRestored(viewed.version.versionNumber, keptAs, (previous) => this.undoRestore(viewed.dashboardUuid, previous))
+			await this.onVersionRestored()
+		},
+
+		/**
+		 * Undo in the message after a restore: restore the version holding the
+		 * layout from before it, then read the dashboard again.
+		 *
+		 * @param {string} uuid The dashboard.
+		 * @param {number} previous The version the earlier layout was kept as.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		async undoRestore(uuid, previous) {
+			try {
+				await api.restoreVersion(uuid, previous)
+			} catch (error) {
+				logger.warn('The restore could not be undone:', error)
+				showError(t('launchpad', 'The version could not be restored.'))
+				return
+			}
 			await this.onVersionRestored()
 		},
 
@@ -4550,6 +4651,28 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
+		/**
+		 * REQ-CONT-005: a child moved or resized inside a well's or tab's own
+		 * grid changes the edit draft; only its grid fields are taken over.
+		 *
+		 * @param {object} placement The widget on the dashboard that holds the children.
+		 * @param {object} reported The content its renderer reported.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/container-widget/spec.md
+		 */
+		async onChildLayout(placement, reported) {
+			if (!this.isEditMode || !placement || placement.id === undefined || placement.id === null) {
+				return
+			}
+			const store = useDashboardStore()
+			const owner = store.widgetPlacements.find((p) => String(p.id) === String(placement.id))
+			const content = owner ? withChildGeometry(owner.content ?? {}, reported) : null
+			if (content === null) {
+				return
+			}
+			await store.updateWidgetPlacement(owner.id, { content })
+		},
+
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find((p) => String(p.id) === String(ownerId))
@@ -4661,6 +4784,61 @@ export default {
 			// the live store placement only changes once the patch persists.
 			this.styleEditorWidget = JSON.parse(JSON.stringify(placement))
 			this.isStyleEditorOpen = true
+		},
+
+		/**
+		 * Open the title's Configure title window under the title widget
+		 * (board LpTitleWidget), standing by the title's and the grid's boxes.
+		 *
+		 * @param {object} placement The title placement.
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		openTitleWindow(placement) {
+			this.widgetDialogOpener = document.activeElement
+			const card = document.querySelector(`.launchpad-grid-item[data-placement-id="${CSS.escape(String(placement.id))}"]`)
+			const box = (element) => {
+				const rect = element?.getBoundingClientRect?.()
+				return rect ? { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } : null
+			}
+			this.titleWindow = {
+				placement: JSON.parse(JSON.stringify(placement)),
+				anchor: box(card),
+				grid: box(card?.closest('.grid-stack')),
+			}
+		},
+
+		/**
+		 * Close the Configure title window without a change.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		closeTitleWindow() {
+			this.titleWindow = null
+			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
+		},
+
+		/**
+		 * Apply the Configure title window: the title's content, in the draft,
+		 * keeping every key the window does not show.
+		 *
+		 * @param {object} content The content the window chose.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		async applyTitleWindow(content) {
+			const placement = this.titleWindow?.placement
+			if (!placement?.id) {
+				return
+			}
+			try {
+				await this.updateWidgetPlacement(placement.id, { content: { ...(placement.content || {}), ...content } })
+			} catch (error) {
+				logger.error('[Views] Failed to save the title settings:', error)
+				return
+			}
+			this.closeTitleWindow()
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */
@@ -5403,6 +5581,7 @@ export default {
 				clauses: live(() => this.filterClauses),
 				labels: live(() => this.filterSession?.labels ?? {}),
 				widgetNames: live(() => this.filterWidgetNames),
+				followers: live(() => this.filterFollowers),
 				valueNames: live(() => this.filterValueNames),
 				hierarchies: live(() => this.filterSession?.bus.hierarchies ?? []),
 			})

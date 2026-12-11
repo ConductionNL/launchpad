@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "la coche et la croix comptent toutes deux comme lu",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} collègues sur {audience} ont confirmé",
+        "Read, do not show again": "Lu, ne plus afficher",
+        "Open announcement": "Ouvrir l'annonce",
         "Dashboard Admin role: no group given.": "Rôle Dashboard Admin : aucun groupe choisi.",
         "Dashboard Admin role: {group}": "Rôle Dashboard Admin : {group}",
         "Dashboard admins": "Administrateurs du tableau de bord",
@@ -509,6 +513,7 @@
         "Dashboard not found": "Tableau de bord introuvable",
         "Dashboard not found in group": "Tableau de bord introuvable dans le groupe",
         "Failed to fork dashboard": "Échec de la duplication du tableau de bord",
+        "The dashboard could not be made. Try again.": "Le tableau de bord n'a pas pu être créé. Réessayez.",
         "My copy of %s": "Ma copie de %s",
         "Background": "Arrière-plan",
         "Checkmark": "Coche",
@@ -2300,7 +2305,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Activé : vos visites de tableaux de bord et vos clics sur les tuiles sont comptés.",
         "Embed tokens need OpenRegister, which is not available.": "Les jetons d'intégration ont besoin d'OpenRegister, qui n'est pas disponible.",
         "Could not record your acknowledgement. Please try again.": "Impossible d'enregistrer votre confirmation. Réessayez.",
-        "An administrator still has to choose a weather provider.": "Un administrateur doit encore choisir un fournisseur météo.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Un administrateur définit le service météo dans les paramètres d'administration de Launchpad, dans l'onglet « Commandes ».",
         "Asked by {user}": "Demandée par {user}",
         "{name} is now in the app catalogue": "{name} figure désormais dans le catalogue d'applications",
         "App saved.": "Application enregistrée.",
@@ -2418,6 +2423,15 @@
         "Only you see this view; colleagues see the version of {when}.": "Vous seul voyez cette vue ; vos collègues voient la version du {when}.",
         "Dashboard settings · Versions": "Paramètres du tableau de bord · Versions",
         "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "L’état actuel reste dans la liste, vous pouvez donc toujours revenir en arrière. La version restaurée devient un brouillon : les collègues voient la version publiée jusqu’à votre publication.",
+        "The changes you have not saved yet will be lost.": "Les modifications que vous n’avez pas encore enregistrées seront perdues.",
+        "Widget {name} comes back": "Le widget {name} revient",
+        "Widget {name} disappears": "Le widget {name} disparaît",
+        "{name} is {width} wide again": "{name} fait de nouveau {width} de large",
+        "Save first if you want to keep them. You can still restore afterwards.": "Enregistrez d’abord si vous voulez les conserver. Vous pourrez ensuite restaurer quand même.",
+        "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "L’état actuel est conservé comme version {number}, vous pouvez donc toujours revenir en arrière. La version restaurée devient un brouillon : les collègues voient la version publiée jusqu’à ce que vous publiiez.",
+        "Restore without saving": "Restaurer sans enregistrer",
+        "Save first": "Enregistrer d’abord",
+        "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.": "Version {number} restaurée comme brouillon. La disposition précédente est la version {previous} ; publiez le brouillon pour le montrer aux collègues.",
         "The dashboard goes back to how it was on {date} (version {number}, {name}).": "Le tableau de bord revient à son état du {date} (version {number}, {name}).",
         "View this version": "Voir cette version",
         "Version {number} of {total}": "Version {number} sur {total}",
@@ -3333,6 +3347,12 @@
         "Key removed.": "Clé supprimée.",
         "The provider URL must start with https:// or http://.": "L'adresse du service météo doit commencer par https:// ou http://.",
         "The weather provider could not be saved.": "Le service météo n'a pas pu être enregistré.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Afficher la météo actuelle pour un lieu. Les unités suivent vos paramètres Nextcloud, sauf si vous les choisissez ci-dessous."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Afficher la météo actuelle pour un lieu. Les unités suivent vos paramètres Nextcloud, sauf si vous les choisissez ci-dessous.",
+        "Clear all": "Tout effacer",
+        "Chosen in {widget}": "Choisi dans {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget suit le filtre", "%n widgets suivent le filtre"],
+        "{address} · shareable, the filter is in the address": "{address} · partageable, le filtre est dans l’adresse",
+        "Drilldown": "Exploration",
+        "Management": "Direction"
     }
 }

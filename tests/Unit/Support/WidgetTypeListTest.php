@@ -92,4 +92,81 @@ class WidgetTypeListTest extends TestCase {
 		$this->expectException(exception: RuntimeException::class);
 		(new WidgetTypeList(path: $path . '-missing'))->types();
 	}//end testABrokenListThrows()
+	/**
+	 * The last shipped own-type list is the current one, so the repair steps
+	 * recognise a rule this version seeds once a later one adds a type.
+	 *
+	 * @return void
+	 */
+	public function testTheLastShippedListIsTheCurrentList(): void {
+		$list    = new WidgetTypeList();
+		$shipped = $list->shippedLists();
+		$last    = end($shipped);
+		$current = $list->types();
+		sort($last);
+		sort($current);
+
+		$this->assertGreaterThan(expected: 1, actual: count($shipped));
+		$this->assertSame(
+			expected: $current,
+			actual: $last,
+			message: 'Append the new list of lib/widget-types.json to lib/widget-types-shipped.json'
+		);
+	}//end testTheLastShippedListIsTheCurrentList()
+
+	/**
+	 * A rule holding its Nextcloud widgets plus nothing, an older shipped
+	 * own-type list (with or without the Tabs grant) or the current list is
+	 * untouched; a removed own type, an extra widget or another denial is an
+	 * administrator's edit.
+	 *
+	 * @return void
+	 */
+	public function testAnUntouchedShippedRuleIsTold(): void {
+		$list   = new WidgetTypeList();
+		$oldest = $list->shippedLists()[0];
+		$base   = ['activity', 'recommendations', 'notes', 'calendar', 'user_status'];
+		$denied = ['system_monitor'];
+
+		$untouched = fn (array $allowed, array $d=['system_monitor']): bool => $list->isUntouchedShippedRule(
+			allowed: $allowed,
+			denied: $d,
+			shippedAllowed: $base,
+			shippedDenied: $denied
+		);
+
+		$this->assertTrue(condition: $untouched(array_reverse($base)));
+		$this->assertTrue(condition: $untouched(array_merge($oldest, $base)));
+		$this->assertTrue(condition: $untouched($list->withOwnTypes(widgetIds: $base)));
+		$this->assertContains(needle: 'container', haystack: $oldest);
+		$this->assertNotContains(needle: 'tabs', haystack: $oldest);
+		$this->assertTrue(condition: $untouched(array_merge($base, $oldest, ['tabs'])));
+
+		$this->assertFalse(condition: $untouched(array_merge($base, array_diff($oldest, ['clock']))));
+		$this->assertFalse(condition: $untouched(array_merge($base, $oldest, ['system_monitor'])));
+		$this->assertFalse(condition: $untouched(array_merge($base, ['text'])));
+		$this->assertFalse(condition: $untouched(array_merge($base, $oldest), []));
+	}//end testAnUntouchedShippedRuleIsTold()
+
+	/**
+	 * A missing or malformed history throws instead of widening anything.
+	 *
+	 * @return void
+	 */
+	public function testABrokenHistoryThrows(): void {
+		$path = tempnam(directory: sys_get_temp_dir(), prefix: 'wtl');
+		file_put_contents(filename: $path, data: '{"lists": ["text"]}');
+
+		try {
+			(new WidgetTypeList(shippedPath: $path))->shippedLists();
+			$this->fail(message: 'a malformed history must throw');
+		} catch (RuntimeException) {
+			$this->addToAssertionCount(count: 1);
+		} finally {
+			unlink(filename: $path);
+		}
+
+		$this->expectException(exception: RuntimeException::class);
+		(new WidgetTypeList(shippedPath: $path . '-missing'))->isUntouchedShippedRule(allowed: [], denied: [], shippedAllowed: [], shippedDenied: []);
+	}//end testABrokenHistoryThrows()
 }//end class

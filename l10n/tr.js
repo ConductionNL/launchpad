@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "onay işareti ve çarpı ikisi de okundu sayılır",
+    "{confirmed} of {audience} colleagues confirmed" : "{audience} meslektaştan {confirmed} kişi onayladı",
+    "Read, do not show again" : "Okundu, bir daha gösterme",
+    "Open announcement" : "Duyuruyu aç",
     "Dashboard Admin role: no group given." : "Dashboard Admin rolü: grup seçilmedi.",
     "Dashboard Admin role: {group}" : "Dashboard Admin rolü: {group}",
     "Dashboard admins" : "Pano yöneticileri",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Pano bulunamadı",
     "Dashboard not found in group" : "Grupta pano bulunamadı",
     "Failed to fork dashboard" : "Pano çatallanamadı",
+    "The dashboard could not be made. Try again." : "Pano oluşturulamadı. Yeniden deneyin.",
     "My copy of %s" : "%s öğesinin kopyam",
     "Background" : "Arka plan",
     "Checkmark" : "Onay işareti",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Açık: pano ziyaretleriniz ve kutucuk tıklamalarınız sayılır.",
     "Embed tokens need OpenRegister, which is not available." : "Gömme belirteçleri OpenRegister'a ihtiyaç duyar ve o kullanılamıyor.",
     "Could not record your acknowledgement. Please try again." : "Onayınız kaydedilemedi. Yeniden deneyin.",
-    "An administrator still has to choose a weather provider." : "Bir yöneticinin hâlâ bir hava durumu sağlayıcısı seçmesi gerekiyor.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Hava durumu hizmetini bir yönetici Launchpad yönetim ayarlarında, \"Denetimler\" sekmesinde ayarlar.",
     "Asked by {user}" : "İsteyen: {user}",
     "{name} is now in the app catalogue" : "{name} artık uygulama kataloğunda",
     "App saved." : "Uygulama kaydedildi.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Bu görünümü yalnızca siz görürsünüz; meslektaşlarınız {when} sürümünü görür.",
     "Dashboard settings · Versions" : "Pano ayarları · Sürümler",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Mevcut durum listede kalır, yani her zaman geri dönebilirsiniz. Geri yüklenen sürüm taslak olur: siz yayımlayana kadar meslektaşlarınız yayımlanan sürümü görür.",
+    "The changes you have not saved yet will be lost." : "Henüz kaydetmediğiniz değişiklikler kaybolacak.",
+    "Widget {name} comes back" : "{name} widget’ı geri gelir",
+    "Widget {name} disappears" : "{name} widget’ı kaybolur",
+    "{name} is {width} wide again" : "{name} yeniden {width} genişliğinde",
+    "Save first if you want to keep them. You can still restore afterwards." : "Saklamak istiyorsanız önce kaydedin. Sonrasında yine de geri yükleyebilirsiniz.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Mevcut durum {number}. sürüm olarak saklanır, yani her zaman geri dönebilirsiniz. Geri yüklenen sürüm taslak olur: siz yayımlayana kadar meslektaşlarınız yayımlanan sürümü görür.",
+    "Restore without saving" : "Kaydetmeden geri yükle",
+    "Save first" : "Önce kaydet",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "{number}. sürüm taslak olarak geri yüklendi. Önceki düzen {previous}. sürümdür; meslektaşlarınıza göstermek için taslağı yayımlayın.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Pano, {date} tarihindeki haline döner (sürüm {number}, {name}).",
     "View this version" : "Bu sürümü görüntüle",
     "Version {number} of {total}" : "Sürüm {number} / {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Anahtar kaldırıldı.",
     "The provider URL must start with https:// or http://." : "Hava durumu hizmetinin adresi https:// veya http:// ile başlamalıdır.",
     "The weather provider could not be saved." : "Hava durumu hizmeti kaydedilemedi.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Bir konum için şu anki hava durumunu göster. Birimler, aşağıda seçmediğiniz sürece Nextcloud ayarlarınızı izler."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Bir konum için şu anki hava durumunu göster. Birimler, aşağıda seçmediğiniz sürece Nextcloud ayarlarınızı izler.",
+    "Clear all" : "Tümünü temizle",
+    "Chosen in {widget}" : "{widget} içinde seçildi",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n pencere öğesi filtreyi izliyor", "%n pencere öğesi filtreyi izliyor"],
+    "{address} · shareable, the filter is in the address" : "{address} · paylaşılabilir, filtre adreste yer alır",
+    "Drilldown" : "Ayrıntıya inme",
+    "Management" : "Yönetim"
 },
 "nplurals=2; plural=(n != 1);"
 );

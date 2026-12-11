@@ -118,7 +118,12 @@
 				<NcButton variant="tertiary" data-test="embed-token-csp-toggle" @click="showCsp = !showCsp">
 					{{ showCsp ? t('launchpad', 'Hide CSP header') : t('launchpad', 'Preview CSP header') }}
 				</NcButton>
-				<pre v-if="showCsp" class="embed-token-form__csp" data-test="embed-token-csp">Content-Security-Policy: {{ csp }}</pre>
+				<template v-if="showCsp">
+					<pre class="embed-token-form__csp" data-test="embed-token-csp">Content-Security-Policy: {{ csp }}</pre>
+					<NcButton variant="tertiary" data-test="embed-token-csp-copy" @click="copyCsp">
+						{{ cspCopied ? t('launchpad', 'Copied') : t('launchpad', 'Copy') }}
+					</NcButton>
+				</template>
 			</fieldset>
 
 			<NcSelect
@@ -247,6 +252,7 @@ export default {
 			loadingPlacements: false,
 			newOrigin: '',
 			showCsp: false,
+			cspCopied: false,
 			errors: { name: '', subject: '', hostOrigins: '' },
 		}
 	},
@@ -380,6 +386,22 @@ export default {
 			}
 			this.newOrigin = ''
 			this.errors.hostOrigins = ''
+			this.cspCopied = false
+		},
+
+		/**
+		 * Copy the CSP header preview, for the host website's audit
+		 * documentation (REQ-EMB-003 scenario 3.8).
+		 *
+		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
+		 */
+		async copyCsp() {
+			try {
+				await navigator.clipboard.writeText(`Content-Security-Policy: ${this.csp}`)
+				this.cspCopied = true
+			} catch (error) {
+				logger.error('Failed to copy the CSP header:', error)
+			}
 		},
 
 		/**
@@ -390,6 +412,7 @@ export default {
 		 */
 		removeOrigin(origin) {
 			this.form.hostOrigins = this.form.hostOrigins.filter((item) => item !== origin)
+			this.cspCopied = false
 		},
 
 		/**
@@ -453,7 +476,9 @@ export default {
 }
 
 /* #3862: the field gives way, never the Add label; the button's top meets
-   the field's (NcTextField sits 6px down to make room for its label). */
+   the field's box, which NcTextField puts 24px down, under its own label
+   (measured on main a0ed427c: box at +24, so 6px left the button level
+   with the label). */
 .embed-token-form__add-origin {
 	align-items: flex-start;
 }
@@ -465,7 +490,7 @@ export default {
 
 .embed-token-form__add-origin > :last-child {
 	flex-shrink: 0;
-	margin-block-start: 6px;
+	margin-block-start: 24px;
 }
 
 .embed-token-form__csp {

@@ -321,7 +321,7 @@ test('an allow-listed URL saves through the modal and lands in the placement con
 		const form = dialog.locator('.iframe-widget-form')
 
 		await form.getByLabel('URL', { exact: true }).fill(STATUS_URL)
-		await form.getByLabel('Title', { exact: true }).fill(`Status ${STAMP}`)
+		await form.getByLabel('Name', { exact: true }).fill(`Status ${STAMP}`)
 		// Leaving the URL field ran the server's allow-list check.
 		await expect(form.getByText('This host is allow-listed.')).toBeVisible({
 			timeout: 10_000,
@@ -383,7 +383,7 @@ test('with no allow-list configured every URL is refused', async ({ page }) => {
 		const dialog = await openIframeForm(page, dashboard)
 		const form = dialog.locator('.iframe-widget-form')
 		await form.getByLabel('URL', { exact: true }).fill(STATUS_URL)
-		await form.getByLabel('Title', { exact: true }).fill('Status')
+		await form.getByLabel('Name', { exact: true }).fill('Status')
 
 		await expect(form.locator('.iframe-widget-form__warning')).toHaveText(
 			`${STATUS_HOST} is not on the list of allowed websites for embedding. An administrator changes this under Security.`,
@@ -416,7 +416,7 @@ test('a host off the allow-list is refused at save, naming the host, and nothing
 		const dialog = await openIframeForm(page, dashboard)
 		const form = dialog.locator('.iframe-widget-form')
 		await form.getByLabel('URL', { exact: true }).fill(evilUrl)
-		await form.getByLabel('Title', { exact: true }).fill('Evil')
+		await form.getByLabel('Name', { exact: true }).fill('Evil')
 
 		const warning = form.locator('.iframe-widget-form__warning')
 		await expect(warning).toBeVisible({ timeout: 10_000 })
@@ -650,7 +650,7 @@ test('the frame is always sandboxed with the toggled tokens and never allow-top-
 		const dialog = await openIframeForm(page, dashboard)
 		const form = dialog.locator('.iframe-widget-form')
 		await form.getByLabel('URL', { exact: true }).fill(`${STATUS_URL}?toggled`)
-		await form.getByLabel('Title', { exact: true }).fill('Toggled')
+		await form.getByLabel('Name', { exact: true }).fill('Toggled')
 		const switches = form
 			.locator('.iframe-widget-form__sandbox')
 			.getByRole('switch')

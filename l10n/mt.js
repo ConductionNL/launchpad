@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "il-marka u s-salib it-tnejn jgħoddu bħala moqri",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} minn {audience} kollegi kkonfermaw",
+    "Read, do not show again" : "Moqri, terġax turih",
+    "Open announcement" : "Iftaħ l-avviż",
     "Dashboard Admin role: no group given." : "Rwol Dashboard Admin: l-ebda grupp magħżul.",
     "Dashboard Admin role: {group}" : "Rwol Dashboard Admin: {group}",
     "Dashboard admins" : "Amministraturi tad-dashboard",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Id-dashboard ma nstabx",
     "Dashboard not found in group" : "Id-dashboard ma nstabx fil-grupp",
     "Failed to fork dashboard" : "Falla l-ifforkjar tad-dashboard",
+    "The dashboard could not be made. Try again." : "Id-dashboard ma setgħetx tinħoloq. Erġa' pprova.",
     "My copy of %s" : "Il-kopja tiegħi ta' %s",
     "Background" : "Sfond",
     "Checkmark" : "Marka ta' verifika",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Mixgħul: iż-żjarat tiegħek fid-dashboards u l-klikks fuq il-madum jingħaddu.",
     "Embed tokens need OpenRegister, which is not available." : "It-tokens tal-inkorporazzjoni jeħtieġu OpenRegister, li mhuwiex disponibbli.",
     "Could not record your acknowledgement. Please try again." : "Il-konferma tiegħek ma setgħetx tiġi rreġistrata. Erġa' pprova.",
-    "An administrator still has to choose a weather provider." : "Amministratur għad irid jagħżel fornitur tat-temp.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Amministratur jissettja s-servizz tat-temp fis-settings tal-amministrazzjoni ta' Launchpad, fit-tab \"Kontrolli\".",
     "Asked by {user}" : "Mitlub minn {user}",
     "{name} is now in the app catalogue" : "{name} issa jinsab fil-katalgu tal-apps",
     "App saved." : "L-app ġiet issejvjata.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Int biss tara din il-veduta; il-kollegi jaraw il-verżjoni ta’ {when}.",
     "Dashboard settings · Versions" : "Issettjar tad-dashboard · Verżjonijiet",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "L-istat kurrenti jibqa’ fil-lista, allura dejjem tista’ terġa’ lura. Il-verżjoni rrestawrata ssir abbozz: il-kollegi jaraw il-verżjoni ppubblikata sakemm tippubblika.",
+    "The changes you have not saved yet will be lost." : "Il-bidliet li għadek ma ssejvjajtx se jintilfu.",
+    "Widget {name} comes back" : "Il-widget {name} jerġa’ lura",
+    "Widget {name} disappears" : "Il-widget {name} jisparixxi",
+    "{name} is {width} wide again" : "{name} għal darb’oħra wiesa’ {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Issejvja l-ewwel jekk trid iżżommhom. Wara xorta tista’ tirrestawra.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "L-istat kurrenti jibqa’ maħżun bħala l-verżjoni {number}, allura dejjem tista’ terġa’ lura. Il-verżjoni rrestawrata ssir abbozz: il-kollegi jaraw il-verżjoni ppubblikata sakemm tippubblika.",
+    "Restore without saving" : "Irrestawra mingħajr ma tissejvja",
+    "Save first" : "Issejvja l-ewwel",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Il-verżjoni {number} ġiet irrestawrata bħala abbozz. It-tqassim ta’ qabel huwa l-verżjoni {previous}; ippubblika l-abbozz biex turih lill-kollegi.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Id-dashboard jirritorna kif kien fi {date} (verżjoni {number}, {name}).",
     "View this version" : "Ara din il-verżjoni",
     "Version {number} of {total}" : "Verżjoni {number} minn {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Iċ-ċavetta tneħħiet.",
     "The provider URL must start with https:// or http://." : "L-indirizz tas-servizz tat-temp irid jibda b'https:// jew http://.",
     "The weather provider could not be saved." : "Is-servizz tat-temp ma setax jiġi ssejvjat.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Uri t-temp attwali għal post. L-unitajiet isegwu s-settings ta' Nextcloud tiegħek, sakemm ma tagħżilhomx hawn taħt."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Uri t-temp attwali għal post. L-unitajiet isegwu s-settings ta' Nextcloud tiegħek, sakemm ma tagħżilhomx hawn taħt.",
+    "Clear all" : "Ħassar kollox",
+    "Chosen in {widget}" : "Magħżul f’{widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget isegwi l-filtru", "%n widgets isegwu l-filtru", "%n widgets isegwu l-filtru", "%n widgets isegwu l-filtru"],
+    "{address} · shareable, the filter is in the address" : "{address} · jista’ jinqasam, il-filtru jinsab fl-indirizz",
+    "Drilldown" : "Analiżi dettaljata",
+    "Management" : "Maniġment"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

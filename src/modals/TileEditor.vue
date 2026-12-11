@@ -585,7 +585,16 @@
 		</div>
 		<template #actions>
 			<div class="tile-editor__actions">
-				<NcButton v-if="tile" variant="error" @click="$emit('delete')">
+				<!-- LpEditTile: Delete tile is a quiet red button with a bin, not a filled one. -->
+				<NcButton
+					v-if="tile"
+					variant="tertiary"
+					class="tile-editor__delete"
+					data-testid="tile-editor-delete"
+					@click="$emit('delete')">
+					<template #icon>
+						<TrashCanOutline :size="16" />
+					</template>
 					{{ t('launchpad', 'Delete tile') }}
 				</NcButton>
 				<span v-else />
@@ -627,6 +636,7 @@ import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import Check from 'vue-material-design-icons/Check.vue'
 import Pin from 'vue-material-design-icons/Pin.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
 import TileEditorBlock from '../components/TileEditorBlock.vue'
@@ -686,6 +696,7 @@ export default {
 		AlertOutline,
 		Check,
 		Pin,
+		TrashCanOutline,
 	},
 
 	props: {
@@ -2085,6 +2096,11 @@ export default {
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
+}
+
+.tile-editor__actions .tile-editor__delete,
+.tile-editor__actions .tile-editor__delete :deep(.button-vue__text) {
+	color: var(--color-error-text, var(--color-error));
 }
 
 .tile-editor__actions-right {

@@ -282,12 +282,13 @@ export function switchIn(dialog: Locator, label: string): { toggle: Locator, inp
  *
  * @param page the page.
  * @param placementId the placement.
- * @return the "Set up widget" dialog.
+ * @return the "Widget settings" dialog.
  */
 export async function openEditDialog(page: Page, placementId: number): Promise<Locator> {
 	await cellOf(page, placementId).locator('[data-testid="cn-widget-edit-cog"] button').first().click()
 	await page.locator('[data-testid="cn-widget-edit-cog-edit"]').first().click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	// Edit opens the kit's Widget settings window since #3902.
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
 	return dialog

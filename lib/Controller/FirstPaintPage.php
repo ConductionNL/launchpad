@@ -78,6 +78,7 @@ class FirstPaintPage {
 		'recent-work'        => 'activity',
 		'activity-report'    => 'activity',
 		'communities'        => 'spreed',
+		'ai-assistant'       => 'hermiq',
 	];
 
 	/**

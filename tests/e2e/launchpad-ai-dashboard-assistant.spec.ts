@@ -36,6 +36,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { addWidgetFromMore, switchToDashboard } from './support/dashboardSwitcher.ts'
+import { stageIntegrationApps } from './support/integrationApps.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -210,6 +211,9 @@ test('REQ-ADA-001: ai-assistant is a listed widget type the widget picker offers
 	try {
 		dashboard = await seedDashboard(api, name, [])
 		await hermiqHealthy(page)
+		// Add widget offers the Assistant only where Hermiq is enabled (#3733):
+		// the page is told it is, as the health probe above is staged.
+		await stageIntegrationApps(page, { hermiq: true })
 		await gotoLaunchPad(page)
 
 		// listWidgetTypes() is what the widget picker offers.

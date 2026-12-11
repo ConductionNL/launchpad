@@ -17,6 +17,9 @@
  *   @e2e title-date-line-parts::nothing-asked
  *   @e2e title-date-line-parts::the-date-is-off
  *   @e2e title-date-line-parts::the-context-in-the-readers-language
+ *   @e2e dashboard-title-widget::a-team-leads-date-line
+ *   @e2e dashboard-title-widget::nothing-asked
+ *   @e2e dashboard-title-widget::the-date-is-off
  *
  * @e2e openspec/changes/archive/2026-12-04-title-date-line-parts/specs/dashboard-title-widget/spec.md
  */
@@ -128,6 +131,10 @@ test.afterAll(async () => {
 // @e2e title-date-line-parts::a-team-leads-date-line
 // @e2e title-date-line-parts::nothing-asked
 // @e2e title-date-line-parts::the-date-is-off
+// The same three scenarios now live in the main spec (REQ-TTL-013):
+// @e2e dashboard-title-widget::a-team-leads-date-line
+// @e2e dashboard-title-widget::nothing-asked
+// @e2e dashboard-title-widget::the-date-is-off
 test('the date line names the date, who the page is for and the week; the date alone without them; nothing with the date off', async ({ browser }) => {
 	const { context, page } = await loginAs(browser, reader.username, reader.password)
 	try {

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "la marca i la creu compten totes dues com a llegit",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} de {audience} companys ho han confirmat",
+        "Read, do not show again": "Llegit, no ho tornis a mostrar",
+        "Open announcement": "Obre l'avís",
         "Dashboard Admin role: no group given.": "Rol Dashboard Admin: cap grup triat.",
         "Dashboard Admin role: {group}": "Rol Dashboard Admin: {group}",
         "Dashboard admins": "Administradors del tauler",
@@ -400,6 +404,7 @@
         "Dashboard not found": "No s'ha trobat el tauler",
         "Dashboard not found in group": "No s'ha trobat el tauler al grup",
         "Failed to fork dashboard": "No s'ha pogut bifurcar el tauler",
+        "The dashboard could not be made. Try again.": "No s'ha pogut crear el tauler. Torna-ho a provar.",
         "My copy of %s": "La meva còpia de %s",
         "Background": "Fons",
         "Checkmark": "Marca de selecció",
@@ -2189,7 +2194,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Activat: es compten les teves visites als taulers i els clics als mosaics.",
         "Embed tokens need OpenRegister, which is not available.": "Els testimonis d'incrustació necessiten OpenRegister, que no està disponible.",
         "Could not record your acknowledgement. Please try again.": "No s'ha pogut registrar la teva confirmació. Torna-ho a provar.",
-        "An administrator still has to choose a weather provider.": "Un administrador encara ha de triar un proveïdor del temps.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Un administrador configura el servei meteorològic a la configuració d'administració de Launchpad, a la pestanya «Controls».",
         "Asked by {user}": "Sol·licitada per {user}",
         "{name} is now in the app catalogue": "{name} ja és al catàleg d'aplicacions",
         "App saved.": "S'ha desat l'aplicació.",
@@ -2306,6 +2311,15 @@
         "Only you see this view; colleagues see the version of {when}.": "Només vosaltres veieu aquesta vista; els companys veuen la versió del {when}.",
         "Dashboard settings · Versions": "Configuració del tauler · Versions",
         "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "L’estat actual es queda a la llista, així que sempre podeu tornar enrere. La versió restaurada passa a ser un esborrany: els companys veuen la versió publicada fins que publiqueu.",
+        "The changes you have not saved yet will be lost.": "Els canvis que encara no heu desat es perdran.",
+        "Widget {name} comes back": "El giny {name} torna",
+        "Widget {name} disappears": "El giny {name} desapareix",
+        "{name} is {width} wide again": "{name} torna a tenir {width} d’amplada",
+        "Save first if you want to keep them. You can still restore afterwards.": "Deseu primer si els voleu conservar. Després encara podeu restaurar.",
+        "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "L’estat actual es conserva com a versió {number}, així que sempre podeu tornar enrere. La versió restaurada passa a ser un esborrany: els companys veuen la versió publicada fins que publiqueu.",
+        "Restore without saving": "Restaura sense desar",
+        "Save first": "Desa primer",
+        "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.": "Versió {number} restaurada com a esborrany. La disposició anterior és la versió {previous}; publiqueu l’esborrany per mostrar-lo als companys.",
         "The dashboard goes back to how it was on {date} (version {number}, {name}).": "El tauler torna a com era el {date} (versió {number}, {name}).",
         "View this version": "Mostra aquesta versió",
         "Version {number} of {total}": "Versió {number} de {total}",
@@ -3333,6 +3347,12 @@
         "Key removed.": "S'ha eliminat la clau.",
         "The provider URL must start with https:// or http://.": "L'adreça del servei meteorològic ha de començar per https:// o http://.",
         "The weather provider could not be saved.": "No s'ha pogut desar el servei meteorològic.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mostra el temps actual d'una ubicació. Les unitats segueixen la configuració de Nextcloud, tret que les trieu a continuació."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mostra el temps actual d'una ubicació. Les unitats segueixen la configuració de Nextcloud, tret que les trieu a continuació.",
+        "Clear all": "Esborra-ho tot",
+        "Chosen in {widget}": "Triat a {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n giny segueix el filtre", "%n ginys segueixen el filtre"],
+        "{address} · shareable, the filter is in the address": "{address} · es pot compartir, el filtre és a l’adreça",
+        "Drilldown": "Detall",
+        "Management": "Direcció"
     }
 }

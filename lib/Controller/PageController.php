@@ -424,6 +424,8 @@ class PageController extends Controller {
 			'activity'                => $this->isAppEnabledForViewer(appId: 'activity'),
 			'spreed'                  => $this->isAppEnabledForViewer(appId: 'spreed'),
 			'financeq'                => $this->isAppEnabledForViewer(appId: 'financeq'),
+			// #3733: Hermiq behind the Assistant widget.
+			'hermiq'                  => $this->isAppEnabledForViewer(appId: 'hermiq'),
 		];
 	}//end integrationApps()
 
@@ -906,7 +908,9 @@ class PageController extends Controller {
 	 * The workspace, the public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
 	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
 	 * as text from JavaScript: the browser keeps a linked sheet parsed between
-	 * page loads, which took ~30-100 ms off every warm Workspace load.
+	 * page loads, which took ~30-100 ms off every warm Workspace load. The
+	 * script's own components' styles come last, from `css/<script>.css`, which
+	 * the build extracts from the bundle for the same reason.
 	 *
 	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
 	 *
@@ -916,7 +920,7 @@ class PageController extends Controller {
 	 */
 	public static function stylesFor(string $script): array {
 		if (in_array(needle: $script, haystack: ['launchpad-main', 'launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
-			return ['nextcloud-vue', 'launchpad'];
+			return ['nextcloud-vue', 'launchpad', $script];
 		}
 
 		return ['launchpad'];

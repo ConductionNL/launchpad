@@ -29,6 +29,14 @@
 			<WeatherPartlyCloudy :size="32" />
 			<span>{{ t('launchpad', 'Weather is not set up') }}</span>
 			<span class="weather-widget__hint">{{ notConfiguredHint }}</span>
+			<!-- #3790: an administrator goes straight to the setting. -->
+			<a
+				v-if="providerSettingsUrl"
+				class="weather-widget__settings-link"
+				:href="providerSettingsUrl"
+				data-testid="weather-widget-provider-link">
+				{{ t('launchpad', 'Open settings') }}
+			</a>
 		</div>
 
 		<!-- `content.layout: 'row'`: the icon at the start,
@@ -92,7 +100,9 @@
 
 <script>
 import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import WeatherCloudy from 'vue-material-design-icons/WeatherCloudy.vue'
 import WeatherFog from 'vue-material-design-icons/WeatherFog.vue'
@@ -237,9 +247,25 @@ export default {
 		 */
 		notConfiguredHint() {
 			if ((this.content?.location || '').trim() !== '') {
-				return t('launchpad', 'An administrator still has to choose a weather provider.')
+				return t('launchpad', 'An administrator sets the weather provider in Launchpad\'s admin settings, on the Controls tab.')
 			}
 			return t('launchpad', 'Set your location in the weather status, or give this widget a location.')
+		},
+
+		/**
+		 * Where an administrator sets the weather provider (#3790): the
+		 * Weather provider section on the Controls tab of Launchpad's admin
+		 * settings. Null for everyone else, and when the widget reads the
+		 * viewer's own weather status instead.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+		 * @return {string|null}
+		 */
+		providerSettingsUrl() {
+			if ((this.content?.location || '').trim() === '' || getCurrentUser()?.isAdmin !== true) {
+				return null
+			}
+			return generateUrl('/settings/admin/launchpad') + '#controls/section-weather-provider'
 		},
 
 		/**
@@ -351,6 +377,11 @@ export default {
 <style scoped src="./readingTile.css"></style>
 
 <style scoped>
+.weather-widget__settings-link {
+	color: var(--color-primary-element);
+	text-decoration: underline;
+}
+
 .weather-widget__location {
 	font-weight: 600;
 	color: var(--color-main-text);

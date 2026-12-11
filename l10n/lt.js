@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "varnelė ir kryžiukas abu laikomi perskaitytu",
+    "{confirmed} of {audience} colleagues confirmed" : "Patvirtino {confirmed} iš {audience} kolegų",
+    "Read, do not show again" : "Perskaityta, daugiau nerodyti",
+    "Open announcement" : "Atidaryti pranešimą",
     "Dashboard Admin role: no group given." : "Vaidmuo Dashboard Admin: grupė nepasirinkta.",
     "Dashboard Admin role: {group}" : "Vaidmuo Dashboard Admin: {group}",
     "Dashboard admins" : "Skydelio administratoriai",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Valdymo skydas nerastas",
     "Dashboard not found in group" : "Valdymo skydas grupėje nerastas",
     "Failed to fork dashboard" : "Nepavyko atskirti valdymo skydo",
+    "The dashboard could not be made. Try again." : "Nepavyko sukurti valdymo skydo. Bandykite dar kartą.",
     "My copy of %s" : "Mano %s kopija",
     "Background" : "Fonas",
     "Checkmark" : "Varnelė",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Įjungta: skaičiuojami jūsų skydelių apsilankymai ir plytelių paspaudimai.",
     "Embed tokens need OpenRegister, which is not available." : "Įterpimo žetonams reikia OpenRegister, bet jis nepasiekiamas.",
     "Could not record your acknowledgement. Please try again." : "Nepavyko užfiksuoti jūsų patvirtinimo. Bandykite dar kartą.",
-    "An administrator still has to choose a weather provider." : "Administratorius dar turi pasirinkti orų paslaugą.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administratorius nustato orų paslaugą „Launchpad“ administravimo nustatymuose, skirtuke „Valdymas“.",
     "Asked by {user}" : "Paprašė {user}",
     "{name} is now in the app catalogue" : "{name} dabar yra programų kataloge",
     "App saved." : "Programa įrašyta.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Šį vaizdą matote tik jūs; kolegos mato {when} versiją.",
     "Dashboard settings · Versions" : "Skydelio nustatymai · Versijos",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Dabartinė būsena lieka sąraše, todėl visada galite grįžti. Atkurta versija tampa juodraščiu: kolegos mato paskelbtą versiją, kol paskelbsite.",
+    "The changes you have not saved yet will be lost." : "Pakeitimai, kurių dar neišsaugojote, bus prarasti.",
+    "Widget {name} comes back" : "Valdiklis {name} grįžta",
+    "Widget {name} disappears" : "Valdiklis {name} dingsta",
+    "{name} is {width} wide again" : "{name} vėl {width} pločio",
+    "Save first if you want to keep them. You can still restore afterwards." : "Pirmiausia išsaugokite, jei norite juos išlaikyti. Po to vis tiek galėsite atkurti.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Dabartinė būsena išsaugoma kaip {number} versija, todėl visada galite grįžti. Atkurta versija tampa juodraščiu: kolegos mato paskelbtą versiją, kol paskelbsite.",
+    "Restore without saving" : "Atkurti neišsaugojus",
+    "Save first" : "Pirmiausia išsaugoti",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "{number} versija atkurta kaip juodraštis. Ankstesnis išdėstymas yra {previous} versija; paskelbkite juodraštį, kad jį pamatytų kolegos.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Skydelis grįžta į būseną, kokia buvo {date} ({number} versija, {name}).",
     "View this version" : "Peržiūrėti šią versiją",
     "Version {number} of {total}" : "{number} versija iš {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Raktas pašalintas.",
     "The provider URL must start with https:// or http://." : "Orų paslaugos adresas turi prasidėti https:// arba http://.",
     "The weather provider could not be saved." : "Nepavyko įrašyti orų paslaugos.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rodyti dabartinius orus vietai. Vienetai atitinka jūsų Nextcloud nustatymus, nebent juos pasirinksite žemiau."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rodyti dabartinius orus vietai. Vienetai atitinka jūsų Nextcloud nustatymus, nebent juos pasirinksite žemiau.",
+    "Clear all" : "Išvalyti viską",
+    "Chosen in {widget}" : "Pasirinkta valdiklyje {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n valdiklis seka filtrą", "%n valdikliai seka filtrą", "%n valdiklių seka filtrą"],
+    "{address} · shareable, the filter is in the address" : "{address} · galima bendrinti, filtras yra adrese",
+    "Drilldown" : "Detalizavimas",
+    "Management" : "Vadovybė"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

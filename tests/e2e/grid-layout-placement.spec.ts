@@ -13,7 +13,7 @@
  * `gs-*` attributes, every save the page sends, and the stored layout.
  *
  * Gate-19 @e2e traceability:
- *   @e2e grid-layout::append-below-the-only-existing-widget
+ *   @e2e grid-layout::beside-the-only-existing-widget
  *   @e2e grid-layout::append-below-the-lowest-widget-regardless-of-array-order
  *   @e2e grid-layout::first-widget-on-an-empty-dashboard
  *   @e2e grid-layout::existing-widgets-are-never-pushed-when-the-top-region-is-full
@@ -187,22 +187,22 @@ function assertNothingMoved(writes: Request[], before: Map<number, Rect>): void 
 	}
 }
 
-// @e2e grid-layout::append-below-the-only-existing-widget
+// @e2e grid-layout::beside-the-only-existing-widget
 // @e2e grid-layout::persistence-after-placement
-test('a new widget goes in a fresh row under the only widget, which is not moved or rewritten', async ({
+test('a new widget goes in the first free spot beside the only widget, which is not moved or rewritten', async ({
 	browser,
 }) => {
 	const [existing] = await seed([{ x: 0, y: 0, w: 6, h: 4 }])
 	const { context, page } = await openOwnDashboard(browser, own!, 1)
 	try {
 		const writes = recordWrites(page)
-		const added = await addLabel(page, `Below ${Date.now()}`)
-		expect(added.rect).toEqual({ x: 0, y: 4, w: 4, h: 4 })
+		const added = await addLabel(page, `Beside ${Date.now()}`)
+		expect(added.rect).toEqual({ x: 6, y: 0, w: 4, h: 4 })
 
 		await expect(page.locator(WIDGET_ITEMS)).toHaveCount(2)
 		await expect
 			.poll(async () => (await renderedRects(page)).get(added.id))
-			.toEqual({ x: 0, y: 4, w: 4, h: 4 })
+			.toEqual({ x: 6, y: 0, w: 4, h: 4 })
 		expect((await renderedRects(page)).get(existing)).toEqual({
 			x: 0,
 			y: 0,
@@ -216,7 +216,7 @@ test('a new widget goes in a fresh row under the only widget, which is not moved
 		// Persisted: the server holds the new widget where it was placed.
 		const stored = await placementRects(own!.owner.api, own!.id)
 		expect(stored.get(existing)).toEqual({ x: 0, y: 0, w: 6, h: 4 })
-		expect(stored.get(added.id)).toEqual({ x: 0, y: 4, w: 4, h: 4 })
+		expect(stored.get(added.id)).toEqual({ x: 6, y: 0, w: 4, h: 4 })
 
 		// And it is still there after a reload.
 		await page.reload()
@@ -224,8 +224,8 @@ test('a new widget goes in a fresh row under the only widget, which is not moved
 			timeout: 30_000,
 		})
 		expect((await renderedRects(page)).get(added.id)).toEqual({
-			x: 0,
-			y: 4,
+			x: 6,
+			y: 0,
 			w: 4,
 			h: 4,
 		})
@@ -239,9 +239,11 @@ test('the new widget goes under the lowest bottom edge, not under the last widge
 	browser,
 }) => {
 	// The lower widget is created first, so it comes first in the placements.
+	// Both are full width, as in the scenario: the 3-row gap between them is
+	// no hole for a 4x4 (REQ-GRID-006 first free spot), so it goes below.
 	const [lower, upper] = await seed([
-		{ x: 0, y: 5, w: 6, h: 3 },
-		{ x: 6, y: 0, w: 6, h: 2 },
+		{ x: 0, y: 5, w: 12, h: 3 },
+		{ x: 0, y: 0, w: 12, h: 2 },
 	])
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
@@ -251,8 +253,8 @@ test('the new widget goes under the lowest bottom edge, not under the last widge
 
 		await page.waitForTimeout(1_000)
 		const before = new Map([
-			[lower, { x: 0, y: 5, w: 6, h: 3 }],
-			[upper, { x: 6, y: 0, w: 6, h: 2 }],
+			[lower, { x: 0, y: 5, w: 12, h: 3 }],
+			[upper, { x: 0, y: 0, w: 12, h: 2 }],
 		])
 		assertNothingMoved(writes, before)
 		const stored = await placementRects(own!.owner.api, own!.id)
@@ -335,14 +337,15 @@ test('an added widget appears on the open grid as a GridStack item, without a re
 			}
 		})
 		const added = await addLabel(page, `Incremental ${Date.now()}`)
-		expect(added.rect).toEqual({ x: 0, y: 3, w: 4, h: 4 })
+		// The first free spot (REQ-GRID-006), as the scenario says: (8, 0).
+		expect(added.rect).toEqual({ x: 8, y: 0, w: 4, h: 4 })
 
 		const node = page.locator(
 			`.grid-stack > .grid-stack-item[gs-id="${added.id}"]`,
 		)
 		await expect(node).toHaveCount(1)
-		await expect(node).toHaveAttribute('gs-x', '0')
-		await expect(node).toHaveAttribute('gs-y', String(3 + TITLE_ROWS))
+		await expect(node).toHaveAttribute('gs-x', '8')
+		await expect(node).toHaveAttribute('gs-y', String(0 + TITLE_ROWS))
 		// GridStack took the element on: it carries an engine node.
 		await expect
 			.poll(() =>

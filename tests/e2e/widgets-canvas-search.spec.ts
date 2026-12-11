@@ -63,10 +63,24 @@ function descriptor(
 		iconUrl: '',
 		widgetUrl: null,
 		itemIconsRound: false,
-		itemApiVersions: [],
+		// A current (item API v2) widget: with the legacy widget bridge off
+		// (the default), older-type widgets are not offered (#3781).
+		itemApiVersions: [2],
 		reloadInterval: 0,
 		buttons: [],
 	}
+}
+
+/**
+ * Whether a catalogue entry is an older-type Nextcloud widget (no item API),
+ * which the picker does not offer with the legacy widget bridge off (#3781).
+ *
+ * @param widget the catalogue entry.
+ * @return true for an older-type widget.
+ */
+function isOlderType(widget: Record<string, unknown>): boolean {
+	const versions = widget.itemApiVersions ?? widget.item_api_versions
+	return Array.isArray(versions) && versions.length === 0
 }
 
 const WIDGETS = [
@@ -251,10 +265,13 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await expect(page.locator('.launchpad-edit-mode')).toHaveCount(1)
 
 		const titles = widgetTitles(picker)
-		await expect(titles).toHaveCount(available.length)
+		// Every available widget but the older-type ones (no item API), which
+		// the picker leaves out while the legacy widget bridge is off (#3781).
+		const offered = available.filter((w) => !isOlderType(w))
+		await expect(titles).toHaveCount(offered.length)
 		const listed = await titles.allTextContents()
 		expect(listed.map((t) => t.trim()).sort()).toEqual(
-			available.map((w) => String(w.title)).sort(),
+			offered.map((w) => String(w.title)).sort(),
 		)
 
 		// A click chooses the card; "Add widget" places it (widget-picker-board-sync).

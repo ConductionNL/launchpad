@@ -298,6 +298,19 @@ describe('WidgetWrapper — footer buttons and the Nextcloud widget header', () 
 		expect(wrapper.vm.widgetButtons).toHaveLength(1)
 	})
 
+	it('leaves out the widget\'s own footer links while the widget is unavailable (#3781 recheck)', async () => {
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: {
+				placement: { id: 5, widgetId: 'teams', showTitle: true },
+				widget: { title: 'Teams', buttons: [{ text: 'Show all teams', link: '/a' }, { text: 'Create a new team', link: '/b' }] },
+			},
+			mocks: { t: (_app, key) => key },
+		})
+		expect(wrapper.vm.widgetButtons).toHaveLength(2)
+		await wrapper.setData({ unavailable: true })
+		expect(wrapper.vm.widgetButtons).toEqual([])
+	})
+
 	it('lets the card title a Nextcloud widget that draws no header of its own', () => {
 		const own = mountWrapper({
 			id: 6,

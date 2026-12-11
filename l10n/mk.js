@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "штиклирањето и икс-от се бројат како прочитано",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} од {audience} колеги потврдија",
+    "Read, do not show again" : "Прочитано, не прикажувај повеќе",
+    "Open announcement" : "Отвори го известувањето",
     "Dashboard Admin role: no group given." : "Улога Dashboard Admin: не е избрана група.",
     "Dashboard Admin role: {group}" : "Улога Dashboard Admin: {group}",
     "Dashboard admins" : "Администратори на контролната табла",
@@ -441,6 +445,7 @@ OC.L10N.register(
     "Dashboard not found" : "Контролната табла не е пронајдена",
     "Dashboard not found in group" : "Контролната табла не е пронајдена во групата",
     "Failed to fork dashboard" : "Разгранувањето на контролната табла не успеа",
+    "The dashboard could not be made. Try again." : "Контролната табла не можеше да се создаде. Обидете се повторно.",
     "My copy of %s" : "Мојата копија на %s",
     "Background" : "Позадина",
     "Checkmark" : "Знак за избор",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Вклучено: вашите посети на контролни табли и кликови на плочки се бројат.",
     "Embed tokens need OpenRegister, which is not available." : "Токените за вметнување имаат потреба од OpenRegister, кој не е достапен.",
     "Could not record your acknowledgement. Please try again." : "Вашата потврда не можеше да се забележи. Обидете се повторно.",
-    "An administrator still has to choose a weather provider." : "Администраторот сè уште треба да избере давател на временска прогноза.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Администраторот ја поставува метеоролошката услуга во администраторските поставки на Launchpad, во картичката „Контроли“.",
     "Asked by {user}" : "Побарано од {user}",
     "{name} is now in the app catalogue" : "{name} сега е во каталогот на апликации",
     "App saved." : "Апликацијата е зачувана.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Овој приказ го гледате само вие; колегите ја гледаат верзијата од {when}.",
     "Dashboard settings · Versions" : "Поставки на контролната табла · Верзии",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Тековната состојба останува на листата, па секогаш можете да се вратите. Вратената верзија станува нацрт: колегите ја гледаат објавената верзија додека не објавите.",
+    "The changes you have not saved yet will be lost." : "Промените што сè уште не сте ги зачувале ќе се изгубат.",
+    "Widget {name} comes back" : "Виџетот {name} се враќа",
+    "Widget {name} disappears" : "Виџетот {name} исчезнува",
+    "{name} is {width} wide again" : "{name} е повторно широк {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Прво зачувајте ако сакате да ги задржите. Потоа сепак можете да вратите.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Тековната состојба останува зачувана како верзија {number}, па секогаш можете да се вратите. Вратената верзија станува нацрт: колегите ја гледаат објавената верзија додека не објавите.",
+    "Restore without saving" : "Врати без зачувување",
+    "Save first" : "Прво зачувај",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Верзијата {number} е вратена како нацрт. Претходниот распоред е верзија {previous}; објавете го нацртот за да им го покажете на колегите.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Контролната табла се враќа на состојбата од {date} (верзија {number}, {name}).",
     "View this version" : "Прикажи ја оваа верзија",
     "Version {number} of {total}" : "Верзија {number} од {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Клучот е отстранет.",
     "The provider URL must start with https:// or http://." : "Адресата на метеоролошката услуга мора да започнува со https:// или http://.",
     "The weather provider could not be saved." : "Метеоролошката услуга не можеше да се зачува.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Прикажи го моменталното време за локација. Единиците ги следат вашите поставки на Nextcloud, освен ако не ги изберете подолу."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Прикажи го моменталното време за локација. Единиците ги следат вашите поставки на Nextcloud, освен ако не ги изберете подолу.",
+    "Clear all" : "Исчисти сè",
+    "Chosen in {widget}" : "Избрано во {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n виџет го следи филтерот", "%n виџети го следат филтерот"],
+    "{address} · shareable, the filter is in the address" : "{address} · може да се сподели, филтерот е во адресата",
+    "Drilldown" : "Детален приказ",
+    "Management" : "Раководство"
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "flueben og kryds tæller begge som læst",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} af {audience} kolleger har bekræftet",
+    "Read, do not show again" : "Læst, vis ikke igen",
+    "Open announcement" : "Åbn meddelelsen",
     "Dashboard Admin role: no group given." : "Rollen Dashboard-administrator: ingen gruppe valgt.",
     "Dashboard Admin role: {group}" : "Rollen Dashboard-administrator: {group}",
     "Dashboard admins" : "Dashboard-administratorer",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Dashboard blev ikke fundet",
     "Dashboard not found in group" : "Dashboardet blev ikke fundet i gruppen",
     "Failed to fork dashboard" : "Kunne ikke forgrene dashboardet",
+    "The dashboard could not be made. Try again." : "Dashboardet kunne ikke oprettes. Prøv igen.",
     "My copy of %s" : "Min kopi af %s",
     "Background" : "Baggrund",
     "Checkmark" : "Flueben",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Til: dine dashboardbesøg og klik på felter tælles.",
     "Embed tokens need OpenRegister, which is not available." : "Indlejringstokens kræver OpenRegister, som ikke er tilgængeligt.",
     "Could not record your acknowledgement. Please try again." : "Din bekræftelse kunne ikke registreres. Prøv igen.",
-    "An administrator still has to choose a weather provider." : "En administrator skal stadig vælge en vejrtjeneste.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "En administrator angiver vejrtjenesten i Launchpads administratorindstillinger, under fanen \"Kontroller\".",
     "Asked by {user}" : "Anmodet af {user}",
     "{name} is now in the app catalogue" : "{name} er nu i app-kataloget",
     "App saved." : "App gemt.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Kun du ser denne visning; kolleger ser versionen fra {when}.",
     "Dashboard settings · Versions" : "Dashboardindstillinger · Versioner",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Den nuværende tilstand bliver på listen, så du altid kan gå tilbage. Den gendannede version bliver et udkast: kolleger ser den udgivne version, indtil du udgiver.",
+    "The changes you have not saved yet will be lost." : "De ændringer, du ikke har gemt endnu, går tabt.",
+    "Widget {name} comes back" : "Widget {name} kommer tilbage",
+    "Widget {name} disappears" : "Widget {name} forsvinder",
+    "{name} is {width} wide again" : "{name} er {width} bred igen",
+    "Save first if you want to keep them. You can still restore afterwards." : "Gem først, hvis du vil beholde dem. Derefter kan du stadig gendanne.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Den nuværende tilstand gemmes som version {number}, så du altid kan gå tilbage. Den gendannede version bliver et udkast: kolleger ser den udgivne version, indtil du udgiver.",
+    "Restore without saving" : "Gendan uden at gemme",
+    "Save first" : "Gem først",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Version {number} gendannet som udkast. Det tidligere layout er version {previous}; udgiv udkastet for at vise det til kolleger.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Dashboardet går tilbage til, som det var den {date} (version {number}, {name}).",
     "View this version" : "Se denne version",
     "Version {number} of {total}" : "Version {number} af {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Nøgle fjernet.",
     "The provider URL must start with https:// or http://." : "Vejrtjenestens adresse skal begynde med https:// eller http://.",
     "The weather provider could not be saved." : "Vejrtjenesten kunne ikke gemmes.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis det aktuelle vejr for en placering. Enhederne følger dine Nextcloud-indstillinger, medmindre du vælger dem nedenfor."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis det aktuelle vejr for en placering. Enhederne følger dine Nextcloud-indstillinger, medmindre du vælger dem nedenfor.",
+    "Clear all" : "Ryd alle",
+    "Chosen in {widget}" : "Valgt i {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget følger filteret", "%n widgets følger filteret"],
+    "{address} · shareable, the filter is in the address" : "{address} · kan deles, filteret står i adressen",
+    "Drilldown" : "Drilldown",
+    "Management" : "Ledelse"
 },
 "nplurals=2; plural=(n != 1);"
 );

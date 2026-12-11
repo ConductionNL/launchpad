@@ -502,6 +502,10 @@
 				"joost.hermans",
 				"lotte.bakkum"
 			],
+			"createAction": {
+				"label": "Nieuwe lead",
+				"href": "/index.php/apps/pipelinq/leads?action=create"
+			},
 			"widgets": [
 				{
 					"widgetId": "title",
@@ -827,12 +831,12 @@
 									{
 										"label": "Productcatalogus",
 										"url": "/index.php/apps/pipelinq/",
-										"icon": "PackageVariant"
+										"icon": "PackageVariantClosed"
 									},
 									{
 										"label": "Planning buitendienst",
 										"url": "/index.php/apps/planninq/",
-										"icon": "CalendarClock"
+										"icon": "CalendarClockOutline"
 									}
 								]
 							}
@@ -856,6 +860,10 @@
 			"defaultFor": [
 				"ilse.dewit"
 			],
+			"createAction": {
+				"label": "Nieuwe klus",
+				"href": "/index.php/apps/planninq/"
+			},
 			"shares": [
 				{
 					"type": "group",
@@ -1004,7 +1012,10 @@
 									"open",
 									"in_progress",
 									"blocked"
-								]
+								],
+								"assignedTo": {
+									"isnull": false
+								}
 							},
 							"groupBy": {
 								"field": "assignedTo",
@@ -1138,9 +1149,57 @@
 					}
 				},
 				{
-					"widgetId": "links",
+					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 11,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Nog in te plannen",
+					"content": {
+						"register": "planninq",
+						"schema": "task",
+						"filter": {
+							"status": "open",
+							"assignedTo": {
+								"isnull": true
+							}
+						},
+						"sort": {
+							"field": "columnOrder",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Klus",
+								"secondary": "{description}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Inplannen",
+							"href": "/index.php/apps/planninq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CalendarClockOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 16,
 					"gridWidth": 8,
 					"gridHeight": 2,
 					"showTitle": 1,
@@ -1153,12 +1212,12 @@
 									{
 										"label": "Planning buitendienst",
 										"url": "/index.php/apps/planninq/",
-										"icon": "CalendarClock"
+										"icon": "CalendarClockOutline"
 									},
 									{
 										"label": "Verlof en afwezigheid",
 										"url": "/index.php/apps/humaniq/",
-										"icon": "Beach"
+										"icon": "CalendarWeekendOutline"
 									},
 									{
 										"label": "Inkooporders",
@@ -1349,28 +1408,45 @@
 					"gridX": 6,
 					"gridY": 9,
 					"gridWidth": 6,
-					"gridHeight": 4,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Snel naar",
 					"content": {
+						"linkLayout": "tile",
+						"columns": 3,
 						"sections": [
 							{
 								"title": "Snel naar",
 								"links": [
 									{
-										"label": "Werkbonnen",
+										"label": "Werkinstructies",
 										"url": "/index.php/apps/files/",
 										"icon": "FileDocumentOutline"
 									},
 									{
-										"label": "Handleidingen warmtepompen",
-										"url": "/index.php/apps/files/",
-										"icon": "BookOpenVariant"
+										"label": "Voorraad bus 3",
+										"url": "/index.php/apps/shillinq/inventory/stock-by-location",
+										"icon": "PackageVariantClosed"
 									},
 									{
-										"label": "Uren en verlof",
+										"label": "Mijn rooster",
+										"url": "/index.php/apps/planninq/my-calendar",
+										"icon": "CalendarClockOutline"
+									},
+									{
+										"label": "Verlof aanvragen",
 										"url": "/index.php/apps/humaniq/",
 										"icon": "ClockOutline"
+									},
+									{
+										"label": "Klantenkaart",
+										"url": "/index.php/apps/pipelinq/clients",
+										"icon": "AccountOutline"
+									},
+									{
+										"label": "Schade of bijna-ongeval",
+										"url": "/index.php/apps/humaniq/",
+										"icon": "AlertCircleOutline"
 									}
 								]
 							}
@@ -1395,6 +1471,10 @@
 				"femke.stam",
 				"ellen.vink"
 			],
+			"createAction": {
+				"label": "Nieuwe factuur",
+				"href": "/index.php/apps/shillinq/bookkeeping/accounts-receivable?action=create"
+			},
 			"shares": [
 				{
 					"type": "user",
@@ -1676,7 +1756,7 @@
 									{
 										"label": "Btw-aangifte",
 										"url": "/index.php/apps/shillinq/",
-										"icon": "Calculator"
+										"icon": "CalculatorVariantOutline"
 									},
 									{
 										"label": "Offertes",

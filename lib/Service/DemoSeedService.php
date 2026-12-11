@@ -443,6 +443,25 @@ class DemoSeedService {
 	}//end retireShowcases()
 
 	/**
+	 * A seed dashboard whose create action label is a language map of every
+	 * language this run writes (REQ-DCA-002); the rest stays as written.
+	 *
+	 * @param array<string, mixed> $definition The seed dashboard.
+	 * @param DemoSeedLanguages    $languages  The languages written.
+	 *
+	 * @return array<string, mixed> The seed dashboard.
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
+	 */
+	private function createActionInLanguages(array $definition, DemoSeedLanguages $languages): array {
+		if (is_array($definition['createAction'] ?? null) === true && is_string($definition['createAction']['label'] ?? null) === true) {
+			$definition['createAction']['label'] = $languages->text(value: $definition['createAction']['label']);
+		}
+
+		return $definition;
+	}//end createActionInLanguages()
+
+	/**
 	 * Write every seeded dashboard with its texts in the languages this run
 	 * writes and one translation per language.
 	 *
@@ -467,6 +486,7 @@ class DemoSeedService {
 				callback: fn (array $payload): array => $languages->placement(payload: $payload, display: $display),
 				array: $expanded['placed']
 			);
+			$definition = $this->createActionInLanguages(definition: $definition, languages: $languages);
 			$written  = $this->parts->dashboards->write(definition: $definition, payloads: $payloads);
 			$this->parts->variants?->write(uuid: (string)$definition['uuid'], variants: $languages->variants(definition: $definition));
 			$result[] = [

@@ -199,6 +199,25 @@
 			"groups": [
 				"medewerkers"
 			]
+		},
+		{
+			"id": "ruud",
+			"displayName": "Ruud Hoekstra",
+			"email": "ruud@zuiddrecht.example",
+			"profile": {
+				"role": {
+					"en": "Photographer and editor",
+					"nl": "Fotograaf en redacteur"
+				},
+				"organisation": {
+					"en": "Communications",
+					"nl": "Communicatie"
+				}
+			},
+			"groups": [
+				"communicatie",
+				"medewerkers"
+			]
 		}
 	],
 	"tiles": {
@@ -579,6 +598,8 @@
 					"showTitle": 0,
 					"customTitle": "Announcement",
 					"content": {
+						"display": "single",
+						"cardSize": "small",
 						"category": "Announcement",
 						"limit": 1,
 						"showFilter": false,
@@ -1115,9 +1136,25 @@
 			"permissionLevel": "full",
 			"widgets": [
 				{
-					"widgetId": "section-heading",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"subline": "description",
+						"greeting": false,
+						"showDate": false,
+						"showWeek": false,
+						"textGap": 16,
+						"blockOffset": -16
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1129,7 +1166,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 4,
-					"gridY": 0,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1141,7 +1178,7 @@
 				{
 					"widgetId": "clock",
 					"gridX": 8,
-					"gridY": 0,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 2,
 					"showTitle": 1,
@@ -1157,7 +1194,7 @@
 				{
 					"tile": "zaaksysteem",
 					"gridX": 0,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true,
@@ -1166,7 +1203,7 @@
 				{
 					"tile": "outlook",
 					"gridX": 1,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true,
@@ -1175,7 +1212,7 @@
 				{
 					"tile": "topdesk",
 					"gridX": 2,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1183,7 +1220,7 @@
 				{
 					"tile": "raadsinformatie",
 					"gridX": 3,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1191,7 +1228,7 @@
 				{
 					"tile": "kadaster",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1199,7 +1236,7 @@
 				{
 					"tile": "declaraties",
 					"gridX": 1,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1207,7 +1244,7 @@
 				{
 					"tile": "talk",
 					"gridX": 4,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1215,7 +1252,7 @@
 				{
 					"tile": "agenda",
 					"gridX": 5,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1223,7 +1260,7 @@
 				{
 					"tile": "word",
 					"gridX": 6,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1231,7 +1268,7 @@
 				{
 					"tile": "smoelenboek",
 					"gridX": 4,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1239,7 +1276,7 @@
 				{
 					"tile": "verlof",
 					"gridX": 5,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1247,7 +1284,7 @@
 				{
 					"widgetId": "search",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 7,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -1266,7 +1303,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 10,
 					"gridWidth": 8,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1286,7 +1323,7 @@
 				{
 					"widgetId": "weather",
 					"gridX": 8,
-					"gridY": 8,
+					"gridY": 10,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 0,
@@ -1300,7 +1337,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1327,7 +1364,7 @@
 				{
 					"widgetId": "files",
 					"gridX": 4,
-					"gridY": 12,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1349,7 +1386,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 8,
-					"gridY": 12,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1414,7 +1451,7 @@
 				{
 					"widgetId": "wiki-pages",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1428,7 +1465,7 @@
 				{
 					"widgetId": "work-packages",
 					"gridX": 4,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1446,7 +1483,7 @@
 				{
 					"widgetId": "assigned-cases",
 					"gridX": 8,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1466,14 +1503,14 @@
 						"showActions": false
 					},
 					"gridX": 0,
-					"gridY": 24,
+					"gridY": 26,
 					"gridWidth": 8,
 					"gridHeight": 5
 				},
 				{
 					"widgetId": "quicklinks",
 					"gridX": 8,
-					"gridY": 24,
+					"gridY": 26,
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1520,7 +1557,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 0,
-					"gridY": 29,
+					"gridY": 31,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -1536,7 +1573,7 @@
 				{
 					"widgetId": "link",
 					"gridX": 8,
-					"gridY": 29,
+					"gridY": 31,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -1553,7 +1590,7 @@
 				{
 					"widgetId": "menu",
 					"gridX": 0,
-					"gridY": 32,
+					"gridY": 34,
 					"gridWidth": 4,
 					"gridHeight": 8,
 					"showTitle": 1,
@@ -1873,21 +1910,19 @@
 					"colour": "work-field"
 				},
 				{
-					"widgetId": "text",
+					"widgetId": "announcements",
 					"gridX": 0,
 					"gridY": 6,
 					"gridWidth": 8,
 					"gridHeight": 4,
-					"showTitle": 1,
-					"customTitle": "New way of working for Woo requests from 1 November",
+					"showTitle": 0,
+					"customTitle": "Announcement",
 					"content": {
-						"text": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
-						"contentMode": "markdown",
+						"display": "single",
+						"announcement": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11",
+						"frame": "announcement",
 						"showActions": false
-					},
-					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "I have read this",
-					"acknowledgementDeadline": "+4 days"
+					}
 				},
 				{
 					"widgetId": "text",
@@ -2089,7 +2124,7 @@
 							"role": true,
 							"organisation": true
 						},
-						"limit": 3,
+						"limit": 4,
 						"sizeToContent": true
 					},
 					"styleConfig": {
@@ -2585,6 +2620,7 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
+						"display": "management",
 						"showActions": false
 					}
 				},
@@ -2621,7 +2657,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "intake"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							},
@@ -2645,7 +2682,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "in-progress"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							},
@@ -2669,7 +2707,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "pending-info"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							},
@@ -2693,7 +2732,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "closed"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							}
@@ -2868,7 +2908,7 @@
 					}
 				},
 				{
-					"widgetId": "status-report",
+					"widgetId": "status-list",
 					"gridX": 8,
 					"gridY": 15,
 					"gridWidth": 4,
@@ -2876,6 +2916,32 @@
 					"showTitle": 1,
 					"customTitle": "Compliance",
 					"content": {
+						"rows": [
+							{
+								"label": "GDPR requests on time",
+								"note": "14 of 15 within 1 month",
+								"value": "93%",
+								"tone": "warn"
+							},
+							{
+								"label": "Register of processing",
+								"note": "128 processing activities, 3 to review",
+								"value": "Up to date",
+								"tone": "ok"
+							},
+							{
+								"label": "Data breaches this quarter",
+								"note": "1 reported to the DPA within 72 hours",
+								"value": "1",
+								"tone": "neutral"
+							},
+							{
+								"label": "Woo requests on time",
+								"note": "41 of 46 within the term",
+								"value": "89%",
+								"tone": "bad"
+							}
+						],
 						"showActions": false
 					}
 				},
@@ -2901,7 +2967,7 @@
 					}
 				},
 				{
-					"widgetId": "status-report",
+					"widgetId": "status-list",
 					"gridX": 8,
 					"gridY": 20,
 					"gridWidth": 4,
@@ -2909,6 +2975,36 @@
 					"showTitle": 1,
 					"customTitle": "Security and access",
 					"content": {
+						"rows": [
+							{
+								"label": "MFA switched on",
+								"note": "412 of 431 accounts",
+								"value": "96%",
+								"tone": "ok"
+							},
+							{
+								"label": "Accounts without MFA",
+								"note": "of which 4 with admin rights",
+								"value": "19",
+								"tone": "bad"
+							},
+							{
+								"label": "Not used for 90 days",
+								"note": "proposal: block",
+								"value": "11",
+								"tone": "warn"
+							},
+							{
+								"label": "Failed sign-ins today",
+								"note": "no notable pattern",
+								"value": "23",
+								"tone": "neutral"
+							}
+						],
+						"link": {
+							"label": "View accounts without MFA",
+							"href": "/index.php/settings/users"
+						},
 						"showActions": false
 					}
 				},
@@ -3053,68 +3149,223 @@
 			"permissionLevel": "view_only",
 			"widgets": [
 				{
-					"widgetId": "text",
+					"widgetId": "header",
 					"gridX": 0,
 					"gridY": 0,
-					"gridWidth": 4,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Lunch menu",
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"showTitle": 0,
 					"content": {
-						"text": "- Pea soup with rye bread\n- Healthy sandwich\n- Goat's cheese salad\n- Fruit of the day",
-						"fontSize": "14px",
-						"textAlign": "left",
-						"contentMode": "markdown",
-						"showActions": false
+						"title": "Today",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"greetingLine": false,
+						"ground": true,
+						"emblem": true
 					}
 				},
 				{
-					"widgetId": "announcements",
-					"gridX": 4,
+					"widgetId": "stat",
+					"gridX": 6,
 					"gridY": 0,
-					"gridWidth": 4,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "News",
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"showTitle": 0,
 					"content": {
-						"category": "",
-						"limit": 3,
-						"showActions": false
+						"label": "dossiq · Cases",
+						"icon": "BriefcaseOutline",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "open cases",
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "dossiq · Deadlines",
+						"icon": "ClockOutline",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "deadline this week",
+						"staticValue": 0,
+						"link": "/index.php/apps/dossiq/",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
 					"widgetId": "weather",
-					"gridX": 8,
+					"gridX": 10,
 					"gridY": 0,
-					"gridWidth": 4,
-					"gridHeight": 3,
-					"showTitle": 1,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"showTitle": 0,
 					"customTitle": "Weather Zuiddrecht",
 					"content": {
+						"layout": "row",
 						"location": "",
 						"unitsOverride": "metric",
 						"showActions": false
 					}
 				},
 				{
-					"widgetId": "livetile",
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Today first",
+					"content": {
+						"title": "Today first",
+						"layout": "columns",
+						"columns": 2,
+						"limit": 2,
+						"showActions": false,
+						"itemCards": true
+					}
+				},
+				{
+					"widgetId": "announcements",
 					"gridX": 8,
-					"gridY": 3,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 3,
-					"showTitle": 1,
-					"customTitle": "Waiting time at the desk",
+					"showTitle": 0,
+					"customTitle": "Announcement",
 					"content": {
-						"label": "Waiting time at the desk",
-						"sourceMode": "url",
-						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
-						"valueExpr": "$.minutes",
-						"refresh": 300,
-						"format": {
-							"prefix": "",
-							"suffix": " min",
-							"thousands": false
+						"category": "Announcement",
+						"limit": 1,
+						"showFilter": false,
+						"frame": "announcement",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Today's work",
+						"description": "Mail, calendar, cases and work packages"
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Unread mail",
+					"content": {
+						"title": "Unread mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"itemIcon": "initials",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Open Mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 3,
+					"gridY": 6,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Calendar today",
+					"content": {
+						"title": "Calendar today",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
 						},
+						"agendaLayout": "start"
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 6,
+					"gridY": 6,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 9,
+					"gridY": 6,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 4,
+						"statusVariants": {
+							"New": "default"
+						},
+						"headerNote": "OpenProject",
+						"noteOpenCount": true,
+						"badgePosition": "below",
+						"dueFormat": "relative",
+						"listLink": "Everything in OpenProject",
 						"showActions": false
 					}
 				}
@@ -3464,11 +3715,11 @@
 				"refresh": 300,
 				"entries": [
 					{
-						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
+						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000009",
 						"dwellSeconds": 30
 					},
 					{
-						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000009",
+						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
 						"dwellSeconds": 30
 					},
 					{
@@ -3493,7 +3744,7 @@
 		}
 	},
 	"startDates": {
-		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Thomas started 4 days ago, Lotte 7 days ago, in the order of the board. Their role and team are each user's profile (users[].profile).",
+		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Thomas started 4 days ago, Lotte 7 days ago, Ruud 10 days ago, in the order of the board. Their role and team are each user's profile (users[].profile).",
 		"field": {
 			"key": "start_date",
 			"label": "Start date"
@@ -3501,7 +3752,8 @@
 		"offsets": {
 			"yasmina": 5,
 			"thomas": -4,
-			"lotte": -7
+			"lotte": -7,
+			"ruud": -10
 		}
 	}
 }

@@ -165,6 +165,15 @@ The dashboard SHALL render a compact "Active filters" panel listing every active
 - **WHEN** the click is processed
 - **THEN** only that clause SHALL be removed, the URL SHALL be updated, and the originating widget (if any) SHALL update its visual echo to deselect
 
+#### Scenario: The active-filters card in the Management look
+
+- **GIVEN** an `active-filters` widget whose content sets `display: "management"` (board LpManagement; the default `drilldown` is board LpDemoDrilldown's look, and the widget settings offer both)
+- **AND** the reader chose "Omgevingsvergunning" in the bar chart "Lopende zaken per zaaktype", and two widgets on the dashboard (wells and tabs included) consume `caseType`
+- **WHEN** the card is rendered
+- **THEN** it SHALL read "Filter", show the chip, and say "Chosen in Lopende zaken per zaaktype · 2 widgets follow the filter"
+- **AND** it SHALL clear with "Clear all" and show the page address with the filter in it, marked as shareable
+- **AND** a part it cannot know SHALL be left out: no "follow the filter" count when no widget consumes the dimension, no "Chosen in" for a clause that no widget click made
+
 ---
 
 ### Requirement: REQ-CWF-008 Widget manifest declares publishes/consumes; dashboard validates compatibility

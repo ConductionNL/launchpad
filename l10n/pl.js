@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "zarówno ptaszek, jak i krzyżyk liczą się jako przeczytane",
+    "{confirmed} of {audience} colleagues confirmed" : "Potwierdziło {confirmed} z {audience} współpracowników",
+    "Read, do not show again" : "Przeczytane, nie pokazuj więcej",
+    "Open announcement" : "Otwórz ogłoszenie",
     "Dashboard Admin role: no group given." : "Rola Dashboard Admin: nie wybrano grupy.",
     "Dashboard Admin role: {group}" : "Rola Dashboard Admin: {group}",
     "Dashboard admins" : "Administratorzy pulpitu",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Nie znaleziono pulpitu",
     "Dashboard not found in group" : "Nie znaleziono pulpitu w grupie",
     "Failed to fork dashboard" : "Nie udało się rozgałęzić pulpitu",
+    "The dashboard could not be made. Try again." : "Nie udało się utworzyć pulpitu. Spróbuj ponownie.",
     "My copy of %s" : "Moja kopia %s",
     "Background" : "Tło",
     "Checkmark" : "Znacznik wyboru",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Włączone: Twoje wizyty na pulpitach i kliknięcia kafelków są liczone.",
     "Embed tokens need OpenRegister, which is not available." : "Tokeny osadzania wymagają OpenRegister, który jest niedostępny.",
     "Could not record your acknowledgement. Please try again." : "Nie udało się zapisać Twojego potwierdzenia. Spróbuj ponownie.",
-    "An administrator still has to choose a weather provider." : "Administrator musi jeszcze wybrać dostawcę pogody.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administrator ustawia serwis pogodowy w ustawieniach administracyjnych Launchpada, na karcie „Sterowanie”.",
     "Asked by {user}" : "Wnioskujący: {user}",
     "{name} is now in the app catalogue" : "Aplikacja {name} jest teraz w katalogu aplikacji",
     "App saved." : "Zapisano aplikację.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Ten widok widzisz tylko ty; współpracownicy widzą wersję z {when}.",
     "Dashboard settings · Versions" : "Ustawienia pulpitu · Wersje",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Obecny stan zostaje na liście, więc zawsze możesz wrócić. Przywrócona wersja staje się wersją roboczą: współpracownicy widzą opublikowaną wersję, dopóki nie opublikujesz.",
+    "The changes you have not saved yet will be lost." : "Zmiany, których jeszcze nie zapisałeś, zostaną utracone.",
+    "Widget {name} comes back" : "Widżet {name} wraca",
+    "Widget {name} disappears" : "Widżet {name} znika",
+    "{name} is {width} wide again" : "{name} znów ma szerokość {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Najpierw zapisz, jeśli chcesz je zachować. Potem nadal możesz przywrócić.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Obecny stan zostaje zachowany jako wersja {number}, więc zawsze możesz wrócić. Przywrócona wersja staje się wersją roboczą: współpracownicy widzą opublikowaną wersję, dopóki nie opublikujesz.",
+    "Restore without saving" : "Przywróć bez zapisywania",
+    "Save first" : "Najpierw zapisz",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Wersja {number} przywrócona jako wersja robocza. Poprzedni układ to wersja {previous}; opublikuj wersję roboczą, aby pokazać ją współpracownikom.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Pulpit wraca do stanu z {date} (wersja {number}, {name}).",
     "View this version" : "Zobacz tę wersję",
     "Version {number} of {total}" : "Wersja {number} z {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Usunięto klucz.",
     "The provider URL must start with https:// or http://." : "Adres serwisu pogodowego musi zaczynać się od https:// lub http://.",
     "The weather provider could not be saved." : "Nie udało się zapisać serwisu pogodowego.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Pokaż bieżącą pogodę dla lokalizacji. Jednostki są zgodne z ustawieniami Nextcloud, chyba że wybierzesz je poniżej."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Pokaż bieżącą pogodę dla lokalizacji. Jednostki są zgodne z ustawieniami Nextcloud, chyba że wybierzesz je poniżej.",
+    "Clear all" : "Wyczyść wszystko",
+    "Chosen in {widget}" : "Wybrano w {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widżet stosuje filtr", "%n widżety stosują filtr", "%n widżetów stosuje filtr"],
+    "{address} · shareable, the filter is in the address" : "{address} · można udostępnić, filtr jest w adresie",
+    "Drilldown" : "Drążenie",
+    "Management" : "Zarząd"
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

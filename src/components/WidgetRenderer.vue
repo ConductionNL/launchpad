@@ -229,7 +229,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout'],
+	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout', 'unavailable'],
 
 	data() {
 		return {
@@ -277,7 +277,10 @@ export default {
 				return welcomeBannerContent(this.readerContent)
 			}
 			const period = unref(this.dashboardPeriod)
-			if (!period) {
+			// In edit mode a container writes its children back from this
+			// content, so the period is left off there: a move must never
+			// store the period's date filter.
+			if (!period || (this.editMode && Array.isArray(this.readerContent?.placements))) {
 				return this.readerContent
 			}
 			return contentWithPeriod(this.readerContent, period, new Date())
@@ -671,6 +674,9 @@ export default {
 			// page; say so at once and count the card as settled.
 			if (!isLegacyWidgetBridgeOn() && !widgetBridge.hasWidgetCallback(this.widget.id)) {
 				this.legacyUnavailable = true
+				// The card leaves out the widget's own footer links, so the
+				// whole message fits (#3781 recheck: Teams' footer hid it).
+				this.$emit('unavailable')
 				this.$nextTick(this.settle)
 				return
 			}
@@ -847,5 +853,7 @@ export default {
 	width: 48px;
 	height: 48px;
 	object-fit: contain;
+	/* Apps' dashboard icons are dark glyphs; Nextcloud inverts them in dark theme (#3840). */
+	filter: var(--background-invert-if-dark);
 }
 </style>

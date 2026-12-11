@@ -21,6 +21,12 @@ describe('offeredForViewer (#3485, #3733)', () => {
 		expect(offeredForViewer(getWidgetTypeEntry('communities'), { spreed: true })).toBe(true)
 	})
 
+	it('offers the Assistant only with Hermiq (#3733)', () => {
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), {})).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), { hermiq: false })).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), { hermiq: true })).toBe(true)
+	})
+
 	it('offers a GraphQL widget when one of its apps is enabled, also under a renamed id', () => {
 		// As nextcloud-vue registers spend-analytics (the test stub leaves `requires` out).
 		const spend = { requires: { graphql: ['financeq', 'procest'] } }
@@ -62,6 +68,16 @@ describe('shownForViewer: a placed widget that explains itself stays', () => {
 			expect(shownForViewer(getWidgetTypeEntry(type), {}), type).toBe(true)
 			expect(offeredForViewer(getWidgetTypeEntry(type), {}), type).toBe(false)
 		}
+	})
+
+	it('keeps a placed Assistant without Hermiq and a placed Spend analytics without financeq, offering neither', () => {
+		// launchpad-ai-dashboard-assistant REQ-ADA-004; launchpad-spend-analytics-widget REQ-SAW-005.
+		for (const type of ['ai-assistant', 'spend-analytics']) {
+			expect(getWidgetTypeEntry(type)?.explainsWithoutApp, type).toBe(true)
+			expect(shownForViewer(getWidgetTypeEntry(type), {}), type).toBe(true)
+		}
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), {})).toBe(false)
+		expect(offeredForViewer({ ...getWidgetTypeEntry('spend-analytics'), requires: { graphql: ['financeq', 'procest'] } }, {})).toBe(false)
 	})
 
 	it('leaves out a placed widget of a missing app that does not explain itself', () => {

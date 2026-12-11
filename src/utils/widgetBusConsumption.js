@@ -219,3 +219,37 @@ export function refetchClock({ widgetId, warn, now = () => performance.now() }) 
 		},
 	}
 }
+
+/**
+ * How many widgets consume each dimension: the placements and the widgets
+ * inside a well or tabs widget (`content.placements`, `content.children`,
+ * `content.tabs[].placements`). The active-filters card's Management look
+ * says "N widgets follow the filter" from it, so it counts only widgets that
+ * really narrow their data by the filter (REQ-CWF-007).
+ *
+ * @param {Array<object>} placements The dashboard's placements.
+ * @return {{[dimension: string]: number}}
+ * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+ */
+export function consumersPerDimension(placements) {
+	const counts = {}
+	const visit = (list, depth) => {
+		if (!Array.isArray(list) || depth > 4) {
+			return
+		}
+		for (const placement of list) {
+			const content = placement && typeof placement.content === 'object' && placement.content !== null ? placement.content : {}
+			const dimensions = new Set(busDeclarationsOf(content).consumes.map((entry) => entry.dimension))
+			for (const dimension of dimensions) {
+				counts[dimension] = (counts[dimension] ?? 0) + 1
+			}
+			visit(content.placements, depth + 1)
+			visit(content.children, depth + 1)
+			for (const tab of Array.isArray(content.tabs) ? content.tabs : []) {
+				visit(tab?.placements, depth + 1)
+			}
+		}
+	}
+	visit(placements, 0)
+	return counts
+}

@@ -99,6 +99,11 @@
 						class="public-share-view__widget-heading">
 						{{ item.text || item.title }}
 					</h3>
+					<!-- A section heading holds no one's data (board LpKiosk's
+					     'Today's work' above the signed-in cards). -->
+					<SectionHeadingWidget
+						v-else-if="item.kind === 'section-heading'"
+						:content="placementOf(item).content || {}" />
 					<WeatherWidget
 						v-else-if="item.kind === 'weather'"
 						:content="placementOf(item).content || {}"
@@ -160,8 +165,9 @@ import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 const LiveTileWidget = defineAsyncComponent(() => import('./Widgets/Renderers/LiveTileWidget.vue'))
 const PublicNewsWidget = defineAsyncComponent(() => import('./PublicNewsWidget.vue'))
 const WeatherWidget = defineAsyncComponent(() => import('./Widgets/Renderers/WeatherWidget.vue'))
+const SectionHeadingWidget = defineAsyncComponent(() => import('./Widgets/Renderers/SectionHeadingWidget.vue'))
 
-const STATIC_WIDGET_KINDS = ['title', 'label', 'header', 'text', 'image', 'link', 'divider']
+const STATIC_WIDGET_KINDS = ['title', 'label', 'header', 'section-heading', 'text', 'image', 'link', 'divider']
 
 /** The live widgets that read their data through the link's or playlist's token (REQ-PSHR-011). */
 const LIVE_WIDGET_KINDS = ['announcements', 'weather', 'livetile']
@@ -268,7 +274,7 @@ function displayItem(p, live) {
 export default {
 	name: 'PublicDashboardGrid',
 
-	components: { AccountIcon, CnDashTileWidget, CnTextWidget, CnWidgetWrapper, LiveTileWidget, PublicNewsWidget, TitleWidget, WeatherWidget },
+	components: { AccountIcon, CnDashTileWidget, CnTextWidget, CnWidgetWrapper, LiveTileWidget, PublicNewsWidget, SectionHeadingWidget, TitleWidget, WeatherWidget },
 
 	/** @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	provide() {

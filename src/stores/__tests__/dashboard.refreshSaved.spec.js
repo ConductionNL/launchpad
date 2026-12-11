@@ -71,6 +71,32 @@ describe('refreshSavedDashboard', () => {
 		expect(store.quota.dashboardsUsed).toBe(2)
 	})
 
+	it('keeps the draft\'s column choice and its change count (#3478)', async () => {
+		const store = openStore()
+		const stored = [{ id: 1, widgetId: 'notes', gridX: 4, gridY: 0, gridWidth: 4, gridHeight: 4 }]
+		store.draft = { dashboardId: 7, columns: 12, placements: stored }
+		store.activeDashboard = { ...store.activeDashboard, gridColumns: 8 }
+		store.widgetPlacements = [{ id: 1, widgetId: 'notes', gridX: 3, gridY: 0, gridWidth: 3, gridHeight: 4 }]
+		const before = store.draftDiff
+		api.getDashboardById.mockResolvedValue({ data: { dashboard: { id: 7, uuid: 'u-7', name: 'Sprint', description: 'New', gridColumns: 12 }, placements: [] } })
+
+		await store.refreshSavedDashboard(7)
+
+		expect(store.activeDashboard).toMatchObject({ gridColumns: 8, description: 'New' })
+		expect(store.draftDiff).toEqual(before)
+	})
+
+	it('takes the stored column count when no draft is open', async () => {
+		const store = openStore()
+		store.draft = null
+		store.activeDashboard = { ...store.activeDashboard, gridColumns: 8 }
+		api.getDashboardById.mockResolvedValue({ data: { dashboard: { id: 7, uuid: 'u-7', name: 'Sprint', gridColumns: 12 }, placements: [] } })
+
+		await store.refreshSavedDashboard(7)
+
+		expect(store.activeDashboard.gridColumns).toBe(12)
+	})
+
 	it('refreshes only the list when another dashboard than the open one was saved', async () => {
 		const store = openStore()
 

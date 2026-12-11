@@ -49,12 +49,21 @@ final class WidgetTypeList {
 	public const DEFAULT_RULE_DASHBOARD_WIDGETS = ['activity', 'recommendations'];
 
 	/**
+	 * Where every own-type list LaunchPad ever shipped lives, oldest first.
+	 *
+	 * @var string
+	 */
+	public const SHIPPED_PATH = __DIR__ . '/../widget-types-shipped.json';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $path The list to read; the shipped one by default.
+	 * @param string $path        The list to read; the shipped one by default.
+	 * @param string $shippedPath The history of shipped lists; the shipped one by default.
 	 */
 	public function __construct(
 		private readonly string $path=self::PATH,
+		private readonly string $shippedPath=self::SHIPPED_PATH,
 	) {
 	}//end __construct()
 
@@ -89,6 +98,100 @@ final class WidgetTypeList {
 	public function withOwnTypes(array $widgetIds): array {
 		return array_values(array_unique(array_merge($widgetIds, $this->types())));
 	}//end withOwnTypes()
+
+	/**
+	 * Whether a shipped widget rule still holds what LaunchPad seeded or
+	 * widened it to: it denies exactly `$shippedDenied`, and it allows exactly
+	 * `$shippedAllowed` plus no own types or one own-type list LaunchPad ever
+	 * shipped (`lib/widget-types-shipped.json`), plus `tabs` where that list
+	 * held `container` (GrantTabsWhereWellsAreAllowed adds it). Any other
+	 * difference means an administrator edited the rule (REQ-RFP-011).
+	 *
+	 * @param list<string> $allowed        What the rule allows now.
+	 * @param list<string> $denied         What the rule denies now.
+	 * @param list<string> $shippedAllowed The Nextcloud dashboard widgets the rule was seeded with.
+	 * @param list<string> $shippedDenied  The widgets the rule was seeded to deny.
+	 *
+	 * @return bool True when no administrator changed the rule.
+	 *
+	 * @throws RuntimeException When a list is missing or malformed.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-011-the-shipped-default-rule-lets-every-user-add-launchpads-own-widgets
+	 */
+	public function isUntouchedShippedRule(array $allowed, array $denied, array $shippedAllowed, array $shippedDenied): bool {
+		if (self::sameSet(left: $denied, right: $shippedDenied) === false) {
+			return false;
+		}
+
+		$candidates = array_merge([[]], $this->shippedLists(), [$this->types()]);
+		foreach ($candidates as $ownTypes) {
+			$seeded = array_merge($shippedAllowed, $ownTypes);
+			if (self::sameSet(left: $allowed, right: $seeded) === true) {
+				return true;
+			}
+
+			if (in_array(needle: 'container', haystack: $seeded, strict: true) === true
+				&& self::sameSet(left: $allowed, right: array_merge($seeded, ['tabs'])) === true
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isUntouchedShippedRule()
+
+	/**
+	 * Every own-type list LaunchPad ever shipped, oldest first.
+	 *
+	 * @return list<list<string>> The lists.
+	 *
+	 * @throws RuntimeException When the history is missing or malformed.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-011-the-shipped-default-rule-lets-every-user-add-launchpads-own-widgets
+	 */
+	public function shippedLists(): array {
+		$raw = null;
+		if (is_readable(filename: $this->shippedPath) === true) {
+			$raw = file_get_contents(filename: $this->shippedPath);
+		}
+
+		$decoded = null;
+		if (is_string($raw) === true) {
+			$decoded = json_decode(json: $raw, associative: true);
+		}
+
+		if (is_array($decoded) === false || is_array($decoded['lists'] ?? null) === false) {
+			throw new RuntimeException(message: 'LaunchPad shipped widget type history missing or malformed: ' . $this->shippedPath);
+		}
+
+		$lists = [];
+		foreach ($decoded['lists'] as $list) {
+			if (is_array($list) === false) {
+				throw new RuntimeException(message: 'LaunchPad shipped widget type history malformed: ' . $this->shippedPath);
+			}
+
+			$lists[] = array_values(array_filter($list, static fn ($type): bool => is_string($type) === true && $type !== ''));
+		}
+
+		return $lists;
+	}//end shippedLists()
+
+	/**
+	 * Whether two id lists hold the same ids, in any order and count.
+	 *
+	 * @param array<int|string, string> $left  One list.
+	 * @param array<int|string, string> $right The other.
+	 *
+	 * @return bool True when equal as sets.
+	 */
+	private static function sameSet(array $left, array $right): bool {
+		$left = array_values(array_unique($left));
+		$right = array_values(array_unique($right));
+		sort($left);
+		sort($right);
+
+		return $left === $right;
+	}//end sameSet()
 
 	/**
 	 * The non-empty type names of the list, in file order.

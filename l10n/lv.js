@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "ķeksītis un krustiņš abi skaitās kā izlasīts",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} no {audience} kolēģiem apstiprināja",
+    "Read, do not show again" : "Izlasīts, vairs nerādīt",
+    "Open announcement" : "Atvērt paziņojumu",
     "Dashboard Admin role: no group given." : "Loma Dashboard Admin: grupa nav izvēlēta.",
     "Dashboard Admin role: {group}" : "Loma Dashboard Admin: {group}",
     "Dashboard admins" : "Informācijas paneļa administratori",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Vadības panelis nav atrasts",
     "Dashboard not found in group" : "Vadības panelis grupā nav atrasts",
     "Failed to fork dashboard" : "Neizdevās atdalīt vadības paneli",
+    "The dashboard could not be made. Try again." : "Vadības paneli neizdevās izveidot. Mēģiniet vēlreiz.",
     "My copy of %s" : "Mana %s kopija",
     "Background" : "Fons",
     "Checkmark" : "Atzīme",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Ieslēgts: jūsu vadības paneļu apmeklējumi un elementu klikšķi tiek skaitīti.",
     "Embed tokens need OpenRegister, which is not available." : "Iegulšanas marķieriem vajag OpenRegister, bet tas nav pieejams.",
     "Could not record your acknowledgement. Please try again." : "Jūsu apstiprinājumu neizdevās reģistrēt. Mēģiniet vēlreiz.",
-    "An administrator still has to choose a weather provider." : "Administratoram vēl jāizvēlas laikapstākļu pakalpojums.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Administrators iestata laikapstākļu pakalpojumu Launchpad administrēšanas iestatījumos, cilnē “Vadīklas”.",
     "Asked by {user}" : "Pieprasīja {user}",
     "{name} is now in the app catalogue" : "{name} tagad ir lietotņu katalogā",
     "App saved." : "Lietotne saglabāta.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Šo skatu redzat tikai jūs; kolēģi redz versiju no {when}.",
     "Dashboard settings · Versions" : "Informācijas paneļa iestatījumi · Versijas",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Pašreizējais stāvoklis paliek sarakstā, tāpēc vienmēr varat atgriezties. Atjaunotā versija kļūst par melnrakstu: kolēģi redz publicēto versiju, kamēr nepublicējat.",
+    "The changes you have not saved yet will be lost." : "Izmaiņas, kuras vēl neesat saglabājis, tiks zaudētas.",
+    "Widget {name} comes back" : "Logrīks {name} atgriežas",
+    "Widget {name} disappears" : "Logrīks {name} pazūd",
+    "{name} is {width} wide again" : "{name} atkal ir {width} plats",
+    "Save first if you want to keep them. You can still restore afterwards." : "Vispirms saglabājiet, ja vēlaties tās paturēt. Pēc tam joprojām varat atjaunot.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Pašreizējais stāvoklis paliek saglabāts kā versija {number}, tāpēc vienmēr varat atgriezties. Atjaunotā versija kļūst par melnrakstu: kolēģi redz publicēto versiju, kamēr nepublicējat.",
+    "Restore without saving" : "Atjaunot bez saglabāšanas",
+    "Save first" : "Vispirms saglabāt",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versija {number} atjaunota kā melnraksts. Iepriekšējais izkārtojums ir versija {previous}; publicējiet melnrakstu, lai to parādītu kolēģiem.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Informācijas panelis atgriežas tādā stāvoklī, kāds tas bija {date} (versija {number}, {name}).",
     "View this version" : "Skatīt šo versiju",
     "Version {number} of {total}" : "Versija {number} no {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Atslēga noņemta.",
     "The provider URL must start with https:// or http://." : "Laikapstākļu pakalpojuma adresei jāsākas ar https:// vai http://.",
     "The weather provider could not be saved." : "Laikapstākļu pakalpojumu neizdevās saglabāt.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk.",
+    "Clear all" : "Notīrīt visu",
+    "Chosen in {widget}" : "Izvēlēts logrīkā {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n logrīku seko filtram", "%n logrīks seko filtram", "%n logrīki seko filtram"],
+    "{address} · shareable, the filter is in the address" : "{address} · kopīgojams, filtrs ir adresē",
+    "Drilldown" : "Detalizācija",
+    "Management" : "Vadība"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

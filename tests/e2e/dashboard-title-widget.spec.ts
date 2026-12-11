@@ -215,6 +215,49 @@ test('in edit mode the title says Fixed and its menu holds Configure only', asyn
 	}
 })
 
+// @e2e dashboard-title-widget::configure-title-opens-under-the-title
+test('Configure opens the board\'s 360 px Configure title window under the title; Apply changes the line, Cancel leaves it', async ({ browser }) => {
+	const title = await storedTitle()
+	await admin.put(`${API}/widgets/${title.id}`, { data: { content: { ...(title.content as object), subline: 'greeting' } } })
+	const context = await browser.newContext({ viewport: SCREEN })
+	await installBundleOverride(context)
+	try {
+		const page = await context.newPage()
+		await open(page)
+		await enterEditMode(page)
+		const widget = page.locator('.launchpad-grid-item').filter({ has: page.locator(TITLE) })
+		const openWindow = async () => {
+			await widget.getByTestId('cn-widget-edit-cog').getByRole('button').first().click()
+			await page.getByRole('menuitem', { name: /Configure|Instellen/ }).click()
+			const win = page.getByTestId('title-configure-window')
+			await expect(win).toBeVisible()
+			return win
+		}
+
+		const win = await openWindow()
+		await expect(win).toHaveAttribute('role', 'dialog')
+		await expect(page.getByRole('dialog', { name: /Set up widget/ })).toHaveCount(0)
+		const box = (await win.boundingBox())!
+		const titleBox = (await widget.boundingBox())!
+		expect(Math.round(box.width)).toBe(360)
+		expect(box.y, 'the window stands under the title').toBeGreaterThanOrEqual(titleBox.y + titleBox.height - 12)
+
+		await win.getByRole('radio').nth(2).check({ force: true })
+		await page.getByTestId('title-configure-cancel').click()
+		await expect(win).toHaveCount(0)
+		await expect.poll(async () => ((await storedTitle()).content as Record<string, unknown>).subline).toBe('greeting')
+
+		const again = await openWindow()
+		await again.getByRole('radio').nth(2).check({ force: true })
+		await page.getByTestId('title-configure-apply').click()
+		await expect(again).toHaveCount(0)
+		await expect(widget.getByTestId('title-widget-subline')).toHaveCount(0)
+	} finally {
+		await context.close()
+		await admin.put(`${API}/widgets/${title.id}`, { data: { content: title.content } })
+	}
+})
+
 // @e2e dashboard-title-widget::counters-beside-the-title
 // @e2e dashboard-title-widget::one-row-shows-the-title-only
 // @e2e dashboard-title-widget::the-title-stood-right-of-the-counters

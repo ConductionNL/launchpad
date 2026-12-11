@@ -92,4 +92,46 @@ class AnnouncementDelegation {
 
 		return ['available' => true, 'groups' => $groups];
 	}//end groups()
+
+	/**
+	 * Delegate the announcements setting to each existing group that does not
+	 * hold it yet, as an administrator would in Administration privileges. A
+	 * demo seed uses it so its communications group manages announcements
+	 * (receipt counts, Manage) without widening any endpoint. Without the
+	 * settings app nothing changes.
+	 *
+	 * @param array<int, mixed> $groupIds The groups to delegate the setting to.
+	 *
+	 * @return int The number of groups newly delegated.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function delegate(array $groupIds): int {
+		if ($groupIds === [] || $this->container->has(self::DELEGATION_SERVICE) === false) {
+			return 0;
+		}
+
+		try {
+			$service = $this->container->get(self::DELEGATION_SERVICE);
+			$held    = [];
+			foreach ($service->findExistingGroupsForClass(LaunchPadAnnouncementsAdmin::class) as $entry) {
+				$held[(string) $entry->getGroupId()] = true;
+			}
+
+			$new = array_filter(
+				array: array_unique(array: array_filter(array: $groupIds, callback: 'is_string')),
+				callback: fn (string $groupId): bool => $groupId !== '' && isset($held[$groupId]) === false && $this->groupManager->groupExists($groupId) === true
+			);
+			foreach ($new as $groupId) {
+				$service->create($groupId, LaunchPadAnnouncementsAdmin::class);
+			}
+
+			$added = count(value: $new);
+		} catch (Throwable $error) {
+			$this->logger->warning('Could not delegate the announcements setting: '.$error->getMessage());
+			return 0;
+		}
+
+		return $added;
+	}//end delegate()
 }//end class

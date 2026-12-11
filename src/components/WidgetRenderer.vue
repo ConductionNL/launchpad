@@ -277,7 +277,10 @@ export default {
 				return welcomeBannerContent(this.readerContent)
 			}
 			const period = unref(this.dashboardPeriod)
-			if (!period) {
+			// In edit mode a container writes its children back from this
+			// content, so the period is left off there: a move must never
+			// store the period's date filter.
+			if (!period || (this.editMode && Array.isArray(this.readerContent?.placements))) {
 				return this.readerContent
 			}
 			return contentWithPeriod(this.readerContent, period, new Date())

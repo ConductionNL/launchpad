@@ -108,6 +108,29 @@ describe('contentWithPeriod', () => {
 		expect(namesPeriod([{ content: table }])).toBe(true)
 	})
 
+	it('adds the period to the widgets a container holds, and the container names it', () => {
+		const container = {
+			title: 'Permits this month',
+			placements: [
+				{ type: 'stat', gridX: 0, content: { label: 'Received', source: { register: 'zaken', schema: 'zaak', filter: { statusRole: 'intake' }, periodField: 'startDate' } } },
+				{ type: 'text', gridX: 1, content: { text: 'note' } },
+			],
+		}
+		expect(periodFieldOf(container)).toBe('startDate')
+		expect(namesPeriod([{ content: container }])).toBe(true)
+		const dated = contentWithPeriod(container, 'quarter', NOW)
+		expect(dated.placements[0].content.source.filter).toEqual({ statusRole: 'intake', ...range })
+		expect(dated.placements[0].gridX).toBe(0)
+		expect(dated.placements[1]).toBe(container.placements[1])
+		expect(container.placements[0].content.source.filter).toEqual({ statusRole: 'intake' })
+	})
+
+	it('leaves a container whose widgets name no period field as it is', () => {
+		const container = { placements: [{ type: 'stat', content: { source: { register: 'zaken', schema: 'zaak' } } }] }
+		expect(namesPeriod([{ content: container }])).toBe(false)
+		expect(contentWithPeriod(container, 'year', NOW)).toBe(container)
+	})
+
 	it('leaves content without a period field, an unknown period and no content as they are', () => {
 		const table = { register: 'zaken', schema: 'zaak', filter: {} }
 		const embed = { url: 'https://app.powerbi.com/x' }

@@ -1838,3 +1838,21 @@ The system MUST serialize widget items via `WidgetItem::jsonSerialize()` (both V
 - `applyButtons` reaches into the widget impl per-user; button visibility is a widget-impl concern, not the formatter's. The REQ documents the call site, not the underlying permission model.
 - Loader's silent-skip of unknown widget IDs means callers cannot distinguish "widget returned no items" from "widget not registered". Future tightening (e.g. return a `null` sentinel for skipped IDs) is deferred — would be a breaking API change.
 - The V1/V2 empty-message asymmetry is inherent in the Nextcloud `IAPIWidget` contract; V1 callers will always see `emptyContentMessage: ''`. The frontend already special-cases the empty string.
+
+### Requirement: A Nextcloud widget whose app is missing is left out outside edit mode (REQ-WDG-074)
+
+Outside edit mode, an `nc-widget` placement whose `content.widgetId` is not in the reader's widget catalogue (the `widgets` the page carries, from `IManager::getWidgets()` after the role allow-list) MUST NOT be shown: its app is not installed or not enabled, or the reader may not see it, so the card could only say that it is unavailable (#3439). The widgets of the same row (same `gridY` and `gridHeight`, side by side without gaps) MUST then widen in proportion to fill the row's width. A catalogue that is empty counts as unknown: nothing is left out. In edit mode the placement MUST stay, with its message, so whoever edits can remove it. The first-paint shell MUST leave out and widen the same way, so the card never shows on load.
+
+#### Scenario: The start page without Mail
+
+- GIVEN the start page's "At work today" row holds Unread mail (`mail-unread`), Calendar today and Pick up where you left off, each 4 of 12 columns
+- AND the Mail app is not installed
+- WHEN a person opens the start page
+- THEN Unread mail MUST NOT be shown
+- AND Calendar today and Pick up where you left off MUST each take 6 of 12 columns
+
+#### Scenario: Edit mode keeps the missing widget
+
+- GIVEN the same start page
+- WHEN an editor turns on edit mode
+- THEN Unread mail MUST be shown, saying its app is not available, so it can be removed

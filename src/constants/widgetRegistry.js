@@ -250,6 +250,17 @@ export const COMPULSORY_TYPES = ['title']
 // REQ-APPTILE-001: one widget, "App or link tile", in place of the App tile
 // and the link tile. It keeps the key `tile`: every link tile already is one.
 // New tiles start as a link with white text; the form chooses the mode.
+// A placed Spend analytics without financeq shows its own empty state
+// ('No spend data — financeq is not installed', REQ-SAW-005), so the page keeps
+// it; Add widget still offers it only where financeq or procest is enabled.
+// @spec openspec/specs/launchpad-spend-analytics-widget/spec.md
+if (cnGetWidgetTypeEntry('spend-analytics')) {
+	registerDashboardWidget('spend-analytics', {
+		...cnGetWidgetTypeEntry('spend-analytics'),
+		explainsWithoutApp: true,
+	})
+}
+
 if (cnGetWidgetTypeEntry('tile')) {
 	const base = cnGetWidgetTypeEntry('tile')
 	registerDashboardWidget('tile', {
@@ -348,8 +359,10 @@ registerDashboardWidget('ai-assistant', {
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
 	// #3733: Add widget offers it only where Hermiq answers its questions;
-	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004).
+	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004),
+	// so the page keeps it instead of leaving it out (shownForViewer).
 	requiresApp: 'hermiq',
+	explainsWithoutApp: true,
 	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,

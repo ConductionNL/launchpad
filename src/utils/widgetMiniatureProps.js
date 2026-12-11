@@ -15,7 +15,7 @@ import { SAMPLE_PROPS, sampleContentOf } from '../constants/widgetSamples.js'
  * @param {object} card A shared picker card (`sharedPickerCard()`), with launchpad's miniature on `launchpadMiniature`.
  * @param {(type: string) => object|null} entryOf Looks up a type's registry entry.
  * @return {{card: object, entry: object|null, content: object|null, sampleProps: object|null, ncWidget: object|null}} The props.
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export function miniatureProps(card, entryOf) {
 	const miniature = (card && card.launchpadMiniature) || {}

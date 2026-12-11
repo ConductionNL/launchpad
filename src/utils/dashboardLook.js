@@ -67,6 +67,33 @@ export function themeColourHex(property, fallback, element = null) {
 }
 
 /**
+ * The colour painted behind a dashboard's widgets, for an empty Background
+ * colour field: the computed background of the content region that paints it
+ * (#app-content-vue, nextcloud-vue's page ground), else the theme's
+ * --color-background-hover that ground uses, else the fallback (#3491).
+ * A transparent region is passed over, as it paints nothing.
+ *
+ * @param {string} fallback The `#rrggbb` to use without either.
+ * @param {Document|null} [doc] The page; the current document by default.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
+ */
+export function pageGroundHex(fallback, doc = null) {
+	const page = doc ?? globalThis.document
+	const region = page?.getElementById?.('app-content-vue')
+	if (region) {
+		const painted = String(globalThis.getComputedStyle(region).backgroundColor ?? '').trim()
+		const transparent = painted === '' || painted === 'transparent'
+			|| /^rgba\([^)]*,\s*0(\.0+)?\s*\)$/i.test(painted)
+		const hex = transparent ? null : cssColourToHex(painted)
+		if (hex !== null) {
+			return hex
+		}
+	}
+	return themeColourHex('--color-background-hover', fallback, page?.documentElement ?? null)
+}
+
+/**
  * The computed value of a custom property on an element, '' without one.
  *
  * @param {string} property The custom property.

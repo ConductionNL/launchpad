@@ -73,7 +73,7 @@ describe('Views edit mode on CnPageEditor', () => {
 			gridProps: { margin: 8, float: true, cellHeightCssVar: '--launchpad-cell-height' },
 		})
 		expect(bindings.page.widgets.map((w) => w.type)).toEqual(['tile', 'text'])
-		expect(Views.computed.gridListeners.call(vm)).toEqual({ change: vm.onEditPageChange, history: vm.onEditHistory })
+		expect(Views.computed.gridListeners.call(vm)).toEqual({ change: vm.onEditPageChange, history: vm.onEditHistory, contextmenu: vm.onEditCellContextMenu })
 	})
 
 	it('lets the editor remove only what launchpad lets go (a compulsory tile stays)', () => {

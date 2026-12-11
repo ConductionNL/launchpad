@@ -24,7 +24,7 @@ function mountContainer(content = { title: 'Box', placements: PLACEMENTS }) {
 	})
 }
 
-const node = (index, x, y, w, h) => ({ el: { dataset: { launchpadIndex: String(index) } }, x, y, w, h })
+const node = (index, x, y, w, h) => ({ el: { dataset: { launchpadChild: String(index) } }, x, y, w, h })
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key

@@ -166,7 +166,7 @@ const WorkPackagesWidgetForm = lazyComponent(() => import('../components/Widgets
  * @property {object} defaultContent Initial `content` payload for new placements
  * @property {string} displayName Human-readable type name for the type picker
  * @property {string} icon Material Design icon name used in the type picker
- * @property {{graphql?: string[]}} [requires] Soft runtime-source declaration for cross-app widgets (REQ-SAW-001). NEVER a `manifest.dependencies` entry.
+ * @property {{graphql?: string[]}} [requires] Soft runtime-source declaration for cross-app widgets (REQ-SAW-001): each `graphql` entry is an app id, or a source named `app:source` or `app.source`, which counts as its app. NEVER a `manifest.dependencies` entry.
  * @property {string} [requiresApp] The app the widget reads through; the picker offers the type only when the initial state's `integrationApps` says it is enabled for the viewer.
  * @property {boolean} [explainsWithoutApp] A placed widget of this type stays on the page without its `requiresApp` and says what it needs (widgets "Without the Activity app", REQ-COMM-004); the picker still does not offer it.
  */
@@ -344,6 +344,9 @@ registerDashboardWidget('ai-assistant', {
 	},
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
+	// #3733: Add widget offers it only where Hermiq answers its questions;
+	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004).
+	requiresApp: 'hermiq',
 	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,
@@ -562,6 +565,8 @@ registerDashboardWidget('section-heading', {
 	},
 	displayName: 'Section heading',
 	icon: 'FormatHeader1',
+	// Its Content title is the heading; no second chrome Title (#3488).
+	ownsTitle: true,
 	// One row, as the boards draw it. Under the grid's two-row minimum a
 	// heading seeded one row high grew into the tiles below it, and the grid
 	// moved it under every other widget.
@@ -896,13 +901,14 @@ function requiredAppOn(app, apps) {
 }
 
 /**
- * @param {Array<string>|undefined} ids The apps of which one must be enabled.
+ * @param {Array<string>|undefined} ids The apps of which one must be enabled; a source named `app:source` or `app.source` counts as its app.
  * @param {Record<string, boolean|string>} apps The viewer's enabled apps.
  * @return {boolean} Whether the list is empty or one of them is enabled.
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
+ * @spec openspec/specs/launchpad-spend-analytics-widget/spec.md#requirement-req-saw-001-the-system-shall-register-a-launchpad_spend_analytics-widget-type-discoverable-via-the-unified-add-widget-modal
  */
 function anyAppOn(ids, apps) {
-	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, id))
+	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, String(id).split(/[:.]/)[0]))
 }
 
 /**

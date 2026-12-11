@@ -99,15 +99,15 @@
 			<section
 				v-if="!state.scheduled || editingSchedule"
 				class="publication-tab__card"
-				:class="{ 'publication-tab__card--draft': state.hasDraft }"
+				:class="{ 'publication-tab__card--draft': draftReady }"
 				data-testid="publication-draft">
 				<header class="publication-tab__card-head">
 					<h3>{{ t('launchpad', 'Draft') }}</h3>
-					<span v-if="state.hasDraft" class="publication-tab__badge publication-tab__badge--draft">
+					<span v-if="draftReady" class="publication-tab__badge publication-tab__badge--draft">
 						{{ t('launchpad', 'Not published yet') }}
 					</span>
 				</header>
-				<template v-if="state.hasDraft">
+				<template v-if="draftReady">
 					<p class="publication-tab__version">
 						{{ t('launchpad', 'Version of {when}', { when: moment(state.draft.createdAt) }) }}
 					</p>
@@ -327,12 +327,27 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		scheduleHint() {
-			if (!this.state.hasDraft) {
+			if (!this.draftReady) {
 				return t('launchpad', 'Choose when this dashboard goes live or offline by itself.')
 			}
 			return this.state.published
 				? t('launchpad', 'The draft goes live by itself at the moment you choose. Until then colleagues see the published version.')
 				: t('launchpad', 'The draft goes live by itself at the moment you choose. Until then only you and administrators see it.')
+		},
+
+		/**
+		 * Whether the card Draft offers a version to publish: the server's
+		 * draft, or, after Take offline on a dashboard nobody else reads, the
+		 * version that was live (#3490).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		draftReady() {
+			if (this.state.hasDraft) {
+				return true
+			}
+			return !this.state.published && this.state.draft !== null && this.everPublished
 		},
 
 		/**

@@ -6,11 +6,11 @@
  * REQ-THM-001/002): the same contrast rules as DashboardLook.php, and the
  * scoped style that draws a look on the dashboard region only.
  */
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
-import { accentCheck, contrast, cssColourToHex, lookStyle, normaliseHex, textColorFor, themeColourHex } from '../dashboardLook.js'
+import { accentCheck, contrast, cssColourToHex, lookStyle, normaliseHex, pageGroundHex, textColorFor, themeColourHex } from '../dashboardLook.js'
 
 describe('dashboardLook', () => {
 	it('normalises hex colours and refuses anything else', () => {
@@ -80,5 +80,41 @@ describe('the theme colour behind an empty look field (#3491)', () => {
 		expect(themeColourHex('--color-main-background', '#ffffff', root)).toBe('#171717')
 		expect(themeColourHex('--not-set', '#00679e', root)).toBe('#00679e')
 		root.remove()
+	})
+})
+
+describe('the Background swatch of an empty field shows the ground behind the widgets (#3491)', () => {
+	afterEach(() => {
+		document.getElementById('app-content-vue')?.remove()
+		document.documentElement.style.removeProperty('--color-background-hover')
+	})
+
+	function page(regionBackground, hover) {
+		if (hover) {
+			document.documentElement.style.setProperty('--color-background-hover', hover)
+		}
+		if (regionBackground !== undefined) {
+			const region = document.createElement('div')
+			region.id = 'app-content-vue'
+			region.style.backgroundColor = regionBackground
+			document.body.appendChild(region)
+		}
+		return document
+	}
+
+	it('reads the colour the content region paints, light and dark', () => {
+		expect(pageGroundHex('#ffffff', page('rgb(245, 245, 245)'))).toBe('#f5f5f5')
+		document.getElementById('app-content-vue').remove()
+		expect(pageGroundHex('#ffffff', page('#212121'))).toBe('#212121')
+	})
+
+	it('passes over a transparent region to the theme hover colour the ground uses', () => {
+		expect(pageGroundHex('#ffffff', page('transparent', '#212121'))).toBe('#212121')
+		document.getElementById('app-content-vue').remove()
+		expect(pageGroundHex('#ffffff', page('rgba(0, 0, 0, 0)', '#f5f5f5'))).toBe('#f5f5f5')
+	})
+
+	it('falls back without a region or theme colour', () => {
+		expect(pageGroundHex('#f5f5f5', page(undefined))).toBe('#f5f5f5')
 	})
 })

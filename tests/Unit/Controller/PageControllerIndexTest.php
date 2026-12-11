@@ -352,6 +352,7 @@ class PageControllerIndexTest extends TestCase {
 				'activity'                => false,
 				'spreed'                  => false,
 				'financeq'                => false,
+				'hermiq'                  => false,
 			],
 			actual: $this->state['integrationApps']
 		);
@@ -936,6 +937,7 @@ class PageControllerIndexTest extends TestCase {
 				'activity'                => false,
 				'spreed'                  => true,
 				'financeq'                => false,
+				'hermiq'                  => false,
 			],
 			actual: $this->state['integrationApps']
 		);

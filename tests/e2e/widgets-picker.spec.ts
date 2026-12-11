@@ -48,6 +48,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import type { Placement } from './support/widgets.ts'
 
 import { expect, test } from '@playwright/test'
+import { readSettings } from './support/adminSettings.ts'
 import {
 	clearSeededWidgets,
 	removeSeededDashboard,
@@ -90,6 +91,7 @@ let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
 let allowBefore: boolean | null = null
 let catalog: CatalogWidget[] = []
+let legacyBridge = false
 
 /**
  * Open LaunchPad and wait for the More menu.
@@ -150,11 +152,14 @@ async function pickAgain(page: Page, type: string): Promise<Locator> {
 /**
  * The Nextcloud widgets the picker offers: with the legacy widget bridge off
  * (the default) an older-type widget, one without item API versions, can never
- * show content and is left out (#3781).
+ * show content and is left out (#3781); with the bridge on it is offered too.
  *
  * @return the offered widgets.
  */
 function offered(): CatalogWidget[] {
+	if (legacyBridge) {
+		return catalog
+	}
 	return catalog.filter((w) => !(Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0))
 }
 
@@ -225,6 +230,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	admin = await adminContext()
 	allowBefore = await readAllowUserDashboards(admin)
+	legacyBridge = (await readSettings(admin)).legacyWidgetBridgeEnabled === true
 	const list = await admin.get(`${API}/widgets`)
 	expect(list.status(), await list.text()).toBe(200)
 	catalog = (await list.json()) as CatalogWidget[]
@@ -358,6 +364,39 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await expect(
 			again.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue('')
+	})
+
+	// @e2e widgets::cancel-in-a-set-up-form-returns-to-add-widget-where-it-was-left
+	test('Cancel in Set up widget brings Add widget back with its kind, search and chosen card (#3500)', async ({
+		page,
+	}) => {
+		await openLaunchPad(page)
+		await moreMenu(page, 'add-widget')
+		const picker = page.locator('.cn-widget-picker')
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await picker.locator('[data-testid="cn-widget-picker-kind-content"]').click()
+		const search = picker.getByRole('textbox', { name: 'Search widgets' })
+		await search.fill('Text')
+		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
+		const setUp = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(setUp).toBeVisible({ timeout: 10_000 })
+
+		await setUp.getByRole('button', { name: 'Cancel', exact: true }).click()
+		await expect(setUp).toHaveCount(0, { timeout: 5_000 })
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await expect(search).toHaveValue('Text')
+		await expect(picker.locator('[data-testid="cn-widget-picker-kind-content"]')).toHaveAttribute('aria-pressed', 'true')
+		const card = page.locator('[data-testid="widget-picker-type-text"]')
+		await expect(card).toHaveAttribute('aria-pressed', 'true')
+		await expect(card).toBeFocused({ timeout: 5_000 })
+
+		// Opened afresh from the menu, it starts from All with an empty search.
+		await page.keyboard.press('Escape')
+		await expect(picker).toHaveCount(0, { timeout: 5_000 })
+		await moreMenu(page, 'add-widget')
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await expect(search).toHaveValue('')
+		await expect(picker.locator('[data-testid="cn-widget-picker-kind-all"]')).toHaveAttribute('aria-pressed', 'true')
 	})
 
 	// @e2e widgets::submit-emits-only-relevant-fields

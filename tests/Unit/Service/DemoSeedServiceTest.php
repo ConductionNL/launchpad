@@ -1619,4 +1619,27 @@ class DemoSeedServiceTest extends TestCase {
 		$appManager->method('getEnabledApps')->willReturn(['files', 'launchpad']);
 		return $appManager;
 	}//end appManager()
+	/**
+	 * A translation in the seed's own source language is not shipped as an
+	 * extra language: only the other languages are.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 */
+	public function testTheSourceLanguageIsNotShippedAsATranslation(): void {
+		$service = new DemoSeedService(
+			parts: $this->createMock(originalClassName: DemoSeedParts::class),
+			content: $this->createMock(originalClassName: DemoSeedContent::class),
+			showcases: $this->createMock(originalClassName: DemoShowcasesService::class),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			publishing: $this->createMock(originalClassName: DemoSeedPublishing::class)
+		);
+
+		$this->assertSame(expected: [], actual: $service->shippedTranslations(seedId: 'kvk-boards', source: 'en'));
+
+		$fromDutch = $service->shippedTranslations(seedId: 'kvk-boards', source: 'nl');
+		$this->assertSame(expected: ['en'], actual: array_keys($fromDutch));
+		$this->assertNotSame(expected: [], actual: $fromDutch['en']);
+	}//end testTheSourceLanguageIsNotShippedAsATranslation()
 }//end class

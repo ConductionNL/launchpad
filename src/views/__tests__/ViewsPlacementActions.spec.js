@@ -431,6 +431,8 @@ describe('Add widget here', () => {
 		host.onCustomWidgetCancel()
 		expect(host.isWidgetModalOpen).toBe(true)
 		expect(host.addTarget).toEqual({ ownerId: 7 })
+		// #3500: the picker comes back where it was left.
+		expect(host.pickerResume).toBe(true)
 	})
 
 	it('the close button or Escape in the form closes everything and forgets the holder (#3500)', () => {
@@ -438,6 +440,13 @@ describe('Add widget here', () => {
 		host.onCustomWidgetCancel()
 		expect(host.isWidgetModalOpen).toBe(false)
 		expect(host.addTarget).toBeNull()
+	})
+
+	it('Add widget from the toolbar opens afresh, not where it was left (#3500)', async () => {
+		const host = makeHost({ pickerResume: true, isWidgetModalOpen: false, enterEditMode: vi.fn().mockResolvedValue(true), loadDiscoveredApps: vi.fn(), loadCatalogueApps: vi.fn() })
+		await host.openWidgetModal()
+		expect(host.isWidgetModalOpen).toBe(true)
+		expect(host.pickerResume).toBe(false)
 	})
 })
 

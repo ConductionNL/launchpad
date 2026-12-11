@@ -123,16 +123,20 @@
 			v-if="restorePrompt && viewedVersion"
 			:open="true"
 			:version="viewedVersion.version"
+			:dashboardUuid="viewedVersion.dashboardUuid"
 			@confirm="restoreViewedVersion"
 			@update:open="restorePrompt = false" />
 
-		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpEdit). -->
-		<EditDraftLeaveDialog
+		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpEdit), the kit's question. -->
+		<CnPageLeaveDialog
 			v-if="draftPrompt !== null"
 			:open="true"
 			:mode="draftPrompt.mode"
-			:count="draftChangeCount"
-			:dashboardName="activeDashboard?.name || ''"
+			:changes="draftChangeCount"
+			:pageName="activeDashboard?.name || ''"
+			:note="draftPrompt.mode === 'cancel'
+				? t('launchpad', 'Discard puts the dashboard back the way it was before you started. This cannot be undone.')
+				: t('launchpad', 'You are leaving edit mode. Don\'t save puts the dashboard back the way it was before you started.')"
 			@choose="draftPrompt.resolve($event)" />
 
 		<!-- Remove widget? / Remove tile? / Remove container? (board LpRemoveWidget). -->
@@ -365,7 +369,8 @@
 								@readConfirmation="readConfirmationPlacement = item"
 								@acknowledged="onWidgetAcknowledged"
 								@hideForMe="onHideForMe"
-								@addChild="onAddChild" />
+								@addChild="onAddChild"
+								@childLayout="onChildLayout" />
 						</div>
 					</template>
 				</template>
@@ -445,6 +450,7 @@
 			:foundServices="addTarget ? [] : foundServices"
 			:officeTiles="addTarget ? [] : officeTiles"
 			:placements="widgetPlacements"
+			:resume="pickerResume"
 			@close="onWidgetPickerClose"
 			@spot="pendingSpot = $event"
 			@dragCard="onPickerDragCard"
@@ -495,11 +501,13 @@
 			:canScheduleExports="canEdit"
 			:canViewVersions="canViewVersions"
 			:exportSubjects="exportSubjects"
+			:unsavedChanges="isEditMode ? draftChangeCount : 0"
 			@close="closeConfigModal"
 			@save="saveDashboardConfig"
 			@delete="deleteCurrentDashboard"
 			@setDefault="onModalSetDefault"
 			@versionRestored="onVersionRestored"
+			@saveDraft="onSaveEdit()"
 			@viewVersion="viewVersion" />
 
 		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
@@ -629,6 +637,7 @@ import {
 	CnDashboardGrid,
 	CnPageEditBar,
 	CnPageEditor,
+	CnPageLeaveDialog,
 	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
@@ -661,14 +670,13 @@ import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.v
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
 import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
-import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
+import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn, withChildGeometry } from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
 // The dialogs and modals load the first time they open, not with the page.
 const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
 const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
-const EditDraftLeaveDialog = defineAsyncComponent(() => import('../dialogs/EditDraftLeaveDialog.vue'))
 const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
 const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
 
@@ -725,6 +733,7 @@ import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
 import { readerText } from '../utils/readerLanguage.js'
+import { showRestored } from '../utils/restoredToast.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
@@ -981,7 +990,7 @@ export default {
 		ActiveFiltersPanel,
 		FilterBreadcrumb,
 		DeleteDashboardDialog,
-		EditDraftLeaveDialog,
+		CnPageLeaveDialog,
 		CnRemoveWidgetDialog,
 		CoEditorsBanner,
 		EditLockBanner,
@@ -1244,6 +1253,8 @@ export default {
 			customWidgetFromPicker: false,
 			/** Whether the set-up form was left with its Cancel button (not its close button or Escape), #3500. */
 			customWidgetCancelPressed: false,
+			// Add widget opens where it was left: back from a set-up form's Cancel (#3500).
+			pickerResume: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
 			foundServices: [],
@@ -1689,7 +1700,9 @@ export default {
 			if (!this.isEditMode) {
 				return {}
 			}
-			return { change: this.onEditPageChange, history: this.onEditHistory }
+			// `contextmenu` falls through onto the editor's root element: the
+			// keyboard's Enter/Space menu reaches launchpad there (onEditCellContextMenu).
+			return { change: this.onEditPageChange, history: this.onEditHistory, contextmenu: this.onEditCellContextMenu }
 		},
 
 		/**
@@ -2126,7 +2139,7 @@ export default {
 		 * the App or link tile has its own form and stays on the page.
 		 *
 		 * @return {Array<{type: string, title: string}>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		childWidgetTypes() {
 			return this.customWidgetTypes.filter((entry) => entry.type !== 'tile')
@@ -2136,7 +2149,7 @@ export default {
 		 * REQ-CONT-010: "Add to: <container or tab>", the picker's kicker.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		addTargetLabel() {
 			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
@@ -3166,6 +3179,12 @@ export default {
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
 		async onVersionRestored() {
+			// Restore without saving (board LpRestoreVersion): the open draft is dropped, not asked about again.
+			if (this.isEditMode) {
+				this.discardDraft()
+				this.leaveEditMode()
+				await this.presence.stop()
+			}
 			const id = this.activeDashboard?.id
 			if (id !== undefined && id !== null) {
 				await this.switchDashboard(id)
@@ -3467,6 +3486,36 @@ export default {
 		},
 
 		/**
+		 * The keyboard's way into the widget menu in edit mode (REQ-WDG-015).
+		 * Enter or Space on a focused card makes the grid dispatch a
+		 * `contextmenu` from the first element of the card's content, which in
+		 * edit mode is the page editor's own cell wrapper AROUND launchpad's
+		 * `.launchpad-grid-item`, so the card's own listener never hears it.
+		 * This listener sits on the editor's root and opens the menu for the
+		 * card in that cell. A right-click on the card itself was already
+		 * handled by the card's listener and is left alone here.
+		 *
+		 * @param {MouseEvent} event the contextmenu event
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		onEditCellContextMenu(event) {
+			const target = event?.target
+			if (!target || typeof target.closest !== 'function' || target.closest('.launchpad-grid-item')) {
+				return
+			}
+			const card = target.closest('.grid-stack-item')?.querySelector('.launchpad-grid-item[data-placement-id]')
+			if (!card) {
+				return
+			}
+			const id = card.getAttribute('data-placement-id')
+			const placement = (this.shownPlacements || []).find((p) => String(p?.id) === id)
+			if (placement) {
+				this.onWidgetRightClick(event, placement)
+			}
+		},
+
+		/**
 		 * Edit click from the popover (REQ-WDG-015 edit scenario). Custom-
 		 * type placements (label, text, image, link-button, …) reuse the
 		 * unified AddWidgetModal with `editingWidget` set (REQ-WDG-010);
@@ -3675,6 +3724,7 @@ export default {
 				return
 			}
 			this.widgetDialogOpener = document.activeElement
+			this.pickerResume = false
 			this.isWidgetModalOpen = true
 			this.loadDiscoveredApps()
 			this.loadCatalogueApps()
@@ -4013,6 +4063,8 @@ export default {
 			this.customWidgetCancelPressed = false
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
+				// Add widget comes back with its kind, search and chosen card (#3500).
+				this.pickerResume = true
 				this.isWidgetModalOpen = true
 			} else {
 				this.addTarget = null
@@ -4027,7 +4079,7 @@ export default {
 		 * @param {object} placement The container or tabs placement on the dashboard.
 		 * @param {{tabKey?: string}} [target] The open tab, for a tabs widget.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async onAddChild(placement, target = {}) {
 			if (!placement || placement.id === undefined || placement.id === null) {
@@ -4047,7 +4099,7 @@ export default {
 		 *
 		 * @param {{type: string, content: object, chrome?: object}} payload The form's payload.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		async addChildWidget(payload) {
 			const target = this.addTarget
@@ -4245,10 +4297,11 @@ export default {
 		/**
 		 * Restore the shown version as a draft, then show the current version.
 		 *
+		 * @param {{keptAs?: (number|null)}} [answer] The dialog's answer: the version the current layout stays as.
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
-		async restoreViewedVersion() {
+		async restoreViewedVersion({ keptAs = null } = {}) {
 			const viewed = this.viewedVersion
 			this.restorePrompt = false
 			if (viewed === null || this.restoringViewed) {
@@ -4265,7 +4318,27 @@ export default {
 				this.restoringViewed = false
 			}
 			this.backToCurrentVersion()
-			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: viewed.version.versionNumber }))
+			showRestored(viewed.version.versionNumber, keptAs, (previous) => this.undoRestore(viewed.dashboardUuid, previous))
+			await this.onVersionRestored()
+		},
+
+		/**
+		 * Undo in the message after a restore: restore the version holding the
+		 * layout from before it, then read the dashboard again.
+		 *
+		 * @param {string} uuid The dashboard.
+		 * @param {number} previous The version the earlier layout was kept as.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		async undoRestore(uuid, previous) {
+			try {
+				await api.restoreVersion(uuid, previous)
+			} catch (error) {
+				logger.warn('The restore could not be undone:', error)
+				showError(t('launchpad', 'The version could not be restored.'))
+				return
+			}
 			await this.onVersionRestored()
 		},
 
@@ -4547,6 +4620,28 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
+		/**
+		 * REQ-CONT-005: a child moved or resized inside a well's or tab's own
+		 * grid changes the edit draft; only its grid fields are taken over.
+		 *
+		 * @param {object} placement The widget on the dashboard that holds the children.
+		 * @param {object} reported The content its renderer reported.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/container-widget/spec.md
+		 */
+		async onChildLayout(placement, reported) {
+			if (!this.isEditMode || !placement || placement.id === undefined || placement.id === null) {
+				return
+			}
+			const store = useDashboardStore()
+			const owner = store.widgetPlacements.find((p) => String(p.id) === String(placement.id))
+			const content = owner ? withChildGeometry(owner.content ?? {}, reported) : null
+			if (content === null) {
+				return
+			}
+			await store.updateWidgetPlacement(owner.id, { content })
+		},
+
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find((p) => String(p.id) === String(ownerId))

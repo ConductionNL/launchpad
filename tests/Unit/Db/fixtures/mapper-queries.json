@@ -3579,7 +3579,7 @@
                 "qb1.orderBy(\"version_number\", \"DESC\")",
                 "qb1.executeQuery(null)"
             ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0}\"]"
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0,\\\"publishedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0,\\\"publishedAt\\\":null}\"]"
         },
         "findLatestByDashboard all": {
             "calls": [
@@ -3609,7 +3609,7 @@
                 "qb1.setMaxResults(7)",
                 "qb1.executeQuery(null)"
             ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0}\"]"
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0,\\\"publishedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardVersion {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"versionNumber\\\":null,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"note\\\":null,\\\"sizeBytes\\\":0,\\\"publishedAt\\\":null}\"]"
         },
         "findByDashboardAndVersion all": {
             "calls": [

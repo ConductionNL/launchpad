@@ -146,7 +146,7 @@ test('edit mode: a widget inside a well has Configure, Duplicate, Create embed t
 		.find((p) => p.id === placement.id)
 	expect(storedWell?.content.placements).toHaveLength(1)
 	await page.getByTestId('cn-page-edit-bar-cancel').click()
-	await page.getByTestId('edit-draft-discard').click()
+	await page.getByTestId('cn-page-leave-discard').click()
 
 	// Create embed token opens the Embeds form with the child chosen.
 	await enterEditMode(page)

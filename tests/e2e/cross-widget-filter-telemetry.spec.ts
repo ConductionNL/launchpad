@@ -13,6 +13,8 @@
  * Gate-19 @e2e traceability:
  *   @e2e cross-widget-filter::telemetry-records-bookmark-and-reset
  *   @e2e cross-widget-filter::telemetry-off-writes-nothing
+ *   @e2e cross-widget-filter::bookmark-event-on-page-load
+ *   @e2e cross-widget-filter::telemetry-disabled-default
  *
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md
  */
@@ -87,6 +89,7 @@ test.afterAll(async () => {
 
 test.describe.serial('filter telemetry (REQ-CWF-010)', () => {
 	// @e2e cross-widget-filter::telemetry-records-bookmark-and-reset
+	// @e2e cross-widget-filter::bookmark-event-on-page-load
 	test('with telemetry on, a bookmark and a reset are recorded without values', async ({
 		browser,
 	}) => {
@@ -98,6 +101,8 @@ test.describe.serial('filter telemetry (REQ-CWF-010)', () => {
 					timeout: 10_000,
 				})
 				.toContain('bookmark')
+			// Opening the bookmark writes exactly one bookmark row.
+			expect((await eventsOfUser()).filter((row) => row.eventType === 'bookmark')).toHaveLength(1)
 			await resetFilters(page)
 			await expect
 				.poll(async () => (await eventsOfUser()).map((row) => row.eventType), {
@@ -120,6 +125,7 @@ test.describe.serial('filter telemetry (REQ-CWF-010)', () => {
 	})
 
 	// @e2e cross-widget-filter::telemetry-off-writes-nothing
+	// @e2e cross-widget-filter::telemetry-disabled-default
 	test('with telemetry off, no further rows are written', async ({ browser }) => {
 		await putAdminSettings({ filterTelemetryEnabled: false })
 		const before = (await eventsOfUser()).length

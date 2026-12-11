@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "zaškrtnutí i křížek se počítají jako přečteno",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} z {audience} kolegů potvrdilo",
+    "Read, do not show again" : "Přečteno, už nezobrazovat",
+    "Open announcement" : "Otevřít oznámení",
     "Dashboard Admin role: no group given." : "Role Dashboard Admin: žádná skupina nevybrána.",
     "Dashboard Admin role: {group}" : "Role Dashboard Admin: {group}",
     "Dashboard admins" : "Správci nástěnky",

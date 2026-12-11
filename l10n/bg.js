@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "отметката и кръстчето се броят като прочетено",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} от {audience} колеги потвърдиха",
+    "Read, do not show again" : "Прочетено, не показвай повече",
+    "Open announcement" : "Отвори съобщението",
     "Dashboard Admin role: no group given." : "Роля Dashboard Admin: не е избрана група.",
     "Dashboard Admin role: {group}" : "Роля Dashboard Admin: {group}",
     "Dashboard admins" : "Администратори на таблото",

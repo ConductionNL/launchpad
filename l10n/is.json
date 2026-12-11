@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "hak og kross teljast bæði sem lesið",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} af {audience} samstarfsmönnum staðfestu",
+        "Read, do not show again": "Lesið, ekki sýna aftur",
+        "Open announcement": "Opna tilkynningu",
         "Dashboard Admin role: no group given.": "Hlutverkið Dashboard Admin: enginn hópur valinn.",
         "Dashboard Admin role: {group}": "Hlutverkið Dashboard Admin: {group}",
         "Dashboard admins": "Stjórnendur stjórnborðs",

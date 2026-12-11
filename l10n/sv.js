@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "bock och kryss räknas båda som läst",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} av {audience} kollegor har bekräftat",
+    "Read, do not show again" : "Läst, visa inte igen",
+    "Open announcement" : "Öppna meddelandet",
     "Dashboard Admin role: no group given." : "Rollen Dashboard Admin: ingen grupp vald.",
     "Dashboard Admin role: {group}" : "Rollen Dashboard Admin: {group}",
     "Dashboard admins" : "Instrumentpanelsadministratörer",

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "la marca i la creu compten totes dues com a llegit",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} de {audience} companys ho han confirmat",
+    "Read, do not show again" : "Llegit, no ho tornis a mostrar",
+    "Open announcement" : "Obre l'avís",
     "Dashboard Admin role: no group given." : "Rol Dashboard Admin: cap grup triat.",
     "Dashboard Admin role: {group}" : "Rol Dashboard Admin: {group}",
     "Dashboard admins" : "Administradors del tauler",

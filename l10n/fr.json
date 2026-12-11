@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "la coche et la croix comptent toutes deux comme lu",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} collègues sur {audience} ont confirmé",
+        "Read, do not show again": "Lu, ne plus afficher",
+        "Open announcement": "Ouvrir l'annonce",
         "Dashboard Admin role: no group given.": "Rôle Dashboard Admin : aucun groupe choisi.",
         "Dashboard Admin role: {group}": "Rôle Dashboard Admin : {group}",
         "Dashboard admins": "Administrateurs du tableau de bord",

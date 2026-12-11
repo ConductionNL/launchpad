@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "Haken und Kreuz zählen beide als gelesen",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} von {audience} Kolleginnen und Kollegen haben bestätigt",
+    "Read, do not show again" : "Gelesen, nicht mehr anzeigen",
+    "Open announcement" : "Ankündigung öffnen",
     "Dashboard Admin role: no group given." : "Rolle Dashboard Admin: keine Gruppe gewählt.",
     "Dashboard Admin role: {group}" : "Rolle Dashboard Admin: {group}",
     "Dashboard admins" : "Dashboard-Admins",

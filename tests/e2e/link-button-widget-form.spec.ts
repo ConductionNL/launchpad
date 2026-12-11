@@ -55,7 +55,8 @@ import {
 const RUN = Date.now()
 const NAME = `E2E Link Form ${RUN}`
 const ROW = '.cn-link-button-widget-form__link-row'
-const SAVE = '[data-testid="add-widget-save"]'
+// Set up widget (a new widget) or the kit's Widget settings window (an existing one, #3902).
+const SAVE = '[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]'
 
 let api: APIRequestContext
 let dashboard: SeededDashboard | null = null

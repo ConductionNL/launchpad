@@ -223,7 +223,8 @@ test.describe('REQ-PPL-001 / REQ-PPL-002: adding and configuring', () => {
 		})
 
 		await dialog.getByLabel(/birthday window/i).fill('50')
-		await expect(dialog.getByText('Must be between 0 and 30')).toBeVisible({ timeout: 5_000 })
+		// The field's own alert; the modal repeats it as the reason Save is off.
+		await expect(dialog.getByRole('alert').filter({ hasText: 'Must be between 0 and 30' })).toBeVisible({ timeout: 5_000 })
 
 		// The save MUST NOT proceed: the modal's submit gate is the Save button.
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
@@ -264,8 +265,13 @@ test.describe('REQ-PPL-002: stored configuration', () => {
 		// Change something, so a save is being attempted rather than a no-op.
 		await pick(page, selectLabelled(page, dialog, /^Layout$/), /^\s*Card\s*$/)
 
-		const save = dialog.locator('[data-testid="add-widget-save"]')
-		await expect(save).toBeDisabled({ timeout: 5_000 })
+		// The kit's Widget settings window (#3902) keeps Save enabled and
+		// validates the type's form when it is pressed: a blocked save keeps the
+		// window open and lists the form's errors.
+		const save = dialog.locator('[data-testid="cn-widget-style-save"]')
+		await save.click()
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('.cn-widget-style-editor__errors')).toBeVisible({ timeout: 5_000 })
 		// The rejection carries a message about the sort key, shown in the
 		// dialog or on the button the person pressed.
 		await expect

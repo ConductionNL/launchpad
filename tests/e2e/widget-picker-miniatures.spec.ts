@@ -34,8 +34,17 @@ const ADMIN = {
 	pass: process.env.NEXTCLOUD_PASS || 'admin',
 }
 
+// A type that reads through an app is offered only where that app is enabled
+// (REQ-WDG-048, offeredForViewer): Communities needs Talk, the activity
+// report Activity.
+const NEEDS_APP: Record<string, string> = {
+	communities: 'spreed',
+	'activity-report': 'activity',
+}
+
 let api: APIRequestContext
 let seeded: SeededDashboard | null = null
+let enabledApps: string[] = []
 
 test.describe.configure({ mode: 'serial' })
 
@@ -46,6 +55,9 @@ test.beforeAll(async () => {
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Picker miniatures ${Date.now()}`)
+	const apps = await api.get('/ocs/v1.php/cloud/apps?filter=enabled&format=json')
+	expect(apps.ok(), `the enabled-apps list answered ${apps.status()}`).toBe(true)
+	enabledApps = (await apps.json())?.ocs?.data?.apps ?? []
 })
 
 test.afterAll(async () => {
@@ -148,6 +160,11 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 	}
 	for (const [type, text] of Object.entries(samples)) {
 		const card = page.getByTestId(`widget-picker-type-${type}`)
+		const app = NEEDS_APP[type]
+		if (app !== undefined && !enabledApps.includes(app)) {
+			await expect(card, `${type} is not offered without ${app}`).toHaveCount(0)
+			continue
+		}
 		await card.scrollIntoViewIfNeeded()
 		const miniature = card.getByTestId(`cn-widget-miniature-${type}`)
 		await expect(miniature, type).toHaveAttribute('data-state', 'ready', { timeout: 10_000 })

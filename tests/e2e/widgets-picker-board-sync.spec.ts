@@ -42,6 +42,9 @@
  *   @e2e widgets::filter-by-kind
  *   @e2e widgets::place-an-app-tile
  *   @e2e widgets::embedded-page-not-allowed
+ *   @e2e widgets::a-role-still-cannot-add-what-it-may-not
+ *   @e2e widgets::the-window-is-the-shared-component
+ *   @e2e widgets::the-tile-form-opens-inside-the-window
  *
  * @spec openspec/specs/widgets/spec.md
  */
@@ -51,6 +54,8 @@ import type { RoleFeaturePermissionRow } from './fixtures/role-feature-permissio
 import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, test } from '@playwright/test'
+import { readdirSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import {
 	deleteRoleFeaturePermission,
 	listRoleFeaturePermissions,
@@ -332,7 +337,8 @@ test('choosing Case system in the App or link tile form and Add widget places a 
 })
 
 // @e2e widgets::embedded-page-not-allowed
-test('for a role that may not add Embedded page its card is grey, says "Not allowed for your role" and cannot be chosen', async ({
+// @e2e widgets::a-role-still-cannot-add-what-it-may-not
+test('for a role that may not add Embedded page its card is grey, says "Not allowed for your role" and cannot be chosen or dragged', async ({
 	browser,
 }) => {
 	const before = (await readPlacements(own.owner.api, own.id)).length
@@ -363,6 +369,74 @@ test('for a role that may not add Embedded page its card is grey, says "Not allo
 		}
 		await page.waitForTimeout(1_000)
 		expect((await readPlacements(own.owner.api, own.id)).length).toBe(before)
+
+		// It cannot be dragged: the card is not draggable, and a drag onto the
+		// grid leaves no drop outline and adds nothing to the draft.
+		await expect(card).toHaveAttribute('draggable', 'false')
+		if (await picker.isVisible()) {
+			await card.dragTo(page.locator('.grid-stack').first(), { force: true }).catch(() => undefined)
+		}
+		await expect(page.getByText(/Embedded page goes here/i)).toHaveCount(0)
+		const save = page.getByTestId('cn-page-edit-bar-save')
+		if (await save.isVisible() && await save.isEnabled()) {
+			expect(await saveEditDraft(page)).toBeLessThan(300)
+		}
+		const after = await readPlacements(own.owner.api, own.id)
+		expect(after.length).toBe(before)
+		expect(after.some((p) => p.widgetId === 'iframe')).toBe(false)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e widgets::the-window-is-the-shared-component
+test('Add widget on My workspace is the shared CnWidgetPicker with the dashboard as its kicker', async ({
+	browser,
+}) => {
+	const { context, picker } = await openPicker(browser)
+	try {
+		await expect(picker).toHaveAttribute('data-testid', 'cn-widget-picker')
+		await expect(picker.locator('.cn-dialog-header__kicker')).toHaveText(DASHBOARD)
+		await expect(picker.getByRole('heading', { name: 'Add widget' }).first()).toBeVisible()
+		// Launchpad ships none of the parts the shared component replaced.
+		const replaced = ['WidgetPickerModal', 'DropOutline', 'WidgetMiniature']
+		const vueFiles = readdirSync(join(process.cwd(), 'src'), { recursive: true }) as string[]
+		for (const name of replaced) {
+			expect(vueFiles.filter((file) => basename(String(file)) === `${name}.vue`), name).toEqual([])
+		}
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e widgets::the-tile-form-opens-inside-the-window
+test('App or link tile opens its form inside Add widget under Tiles and links, and the way back shows the cards', async ({
+	browser,
+}) => {
+	const { context, picker } = await openPicker(browser)
+	try {
+		await kind(picker, 'Tiles and links').click()
+		const tileCard = cards(picker).filter({ hasText: 'App or link tile' }).first()
+		await expect(tileCard).toBeVisible()
+		await tileCard.click()
+		const add = picker.getByRole('button', { name: 'Add widget', exact: true })
+		const form = picker.getByTestId('widget-picker-tile-form')
+		await expect(form.or(add).first()).toBeVisible()
+		if (!(await form.isVisible())) {
+			await add.click()
+		}
+		// The form is inside the same window, under its crumbs.
+		await expect(form).toBeVisible({ timeout: 10_000 })
+		await expect(picker.getByTestId('tile-mode')).toBeVisible()
+		const crumbs = form.locator('.add-widget-picker__crumbs')
+		await expect(crumbs).toContainText(/Tiles and links\s*\/\s*App or link tile/)
+		await expect(cards(picker)).toHaveCount(0)
+
+		// Its back button shows the cards again.
+		await form.getByTestId('widget-picker-tile-back').click()
+		await expect(form).toHaveCount(0)
+		await expect(cards(picker).filter({ hasText: 'App or link tile' }).first()).toBeVisible()
+		await expect(picker).toBeVisible()
 	} finally {
 		await context.close()
 	}

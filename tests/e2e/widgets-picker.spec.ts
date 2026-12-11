@@ -39,6 +39,7 @@
  *   @e2e widgets::backdrop-click-closes-without-submit
  *   @e2e widgets::esc-key-closes-modal
  *   @e2e widgets::cancel-button-closes-without-submit
+ *   @e2e widgets::the-close-button-or-escape-in-a-set-up-form-closes-both-windows
  *
  * @spec openspec/specs/widgets/spec.md
  */
@@ -758,6 +759,26 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 		expect(writes).toEqual([])
 		// Nothing but the dashboard's title (REQ-TTL-002).
 		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
+	})
+
+	// @e2e widgets::the-close-button-or-escape-in-a-set-up-form-closes-both-windows
+	test('the close button and Escape in Set up widget close it and Add widget, adding nothing', async ({ page }) => {
+		for (const how of ['close button', 'Escape']) {
+			const dialog = await validModal(page)
+			const writes = placementWrites(page)
+			if (how === 'Escape') {
+				await page.keyboard.press('Escape')
+			} else {
+				await dialog.getByRole('button', { name: 'Close', exact: true }).first().click()
+			}
+			await expect(dialog, how).toHaveCount(0, { timeout: 5_000 })
+			// Add widget, which opened the form, is closed too: no picker, no cards.
+			await page.waitForTimeout(500)
+			await expect(page.locator('.cn-widget-picker'), how).toHaveCount(0)
+			await expect(page.locator('[data-testid="widget-picker-type-text"]'), how).toHaveCount(0)
+			expect(writes, how).toEqual([])
+			expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title'), how).toHaveLength(0)
+		}
 	})
 
 	// @e2e widgets::cancel-button-closes-without-submit

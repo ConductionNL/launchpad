@@ -255,6 +255,21 @@ async function registryOfferedTo(api: APIRequestContext): Promise<{ id: string; 
 	return registry.filter((w) => offered.has(w.id))
 }
 
+/**
+ * The widgets the card library offers: the registry the user may see, less the
+ * older-type widgets (no item API) the picker leaves out while the legacy
+ * widget bridge is off, the default (#3781).
+ */
+async function libraryOfferedTo(api: APIRequestContext): Promise<{ id: string; title: string }[]> {
+	const res = await api.get('/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json', {
+		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+	})
+	expect(res.status(), await res.text()).toBe(200)
+	const data = (await res.json()).ocs.data as Record<string, { item_api_versions?: unknown }>
+	const olderType = (id: string) => Array.isArray(data[id]?.item_api_versions) && (data[id].item_api_versions as unknown[]).length === 0
+	return (await registryOfferedTo(api)).filter((w) => !olderType(w.id))
+}
+
 /** `GET /api/widgets/items` for one widget id, the way `api.getWidgetItems` sends it. */
 async function widgetItems(api: APIRequestContext, widgetId: string) {
 	return api.get(`${API}/widgets/items?widgets[]=${encodeURIComponent(widgetId)}`)
@@ -1311,7 +1326,7 @@ test('with nothing configured the initial state carries null and the card librar
 			const titles = await pickerWidgetTitles(page, registry[0].title)
 			expect(await initialAllowedWidgets(page)).toBeNull()
 			expect([...titles].sort()).toEqual(
-				(await registryOfferedTo(anyone.api)).map((w) => w.title).sort(),
+				(await libraryOfferedTo(anyone.api)).map((w) => w.title).sort(),
 			)
 		} finally {
 			await context.close()

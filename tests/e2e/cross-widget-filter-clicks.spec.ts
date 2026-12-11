@@ -161,18 +161,33 @@ function gemeenteInUrl(page: Page): unknown {
 }
 
 /**
- * Record the OpenRegister aggregation requests the page makes, grouped field
- * included.
+ * Record the OpenRegister aggregation reads the page makes, grouped field
+ * included. The page sends reads asked together as one
+ * `POST objects/aggregations/batch` (nextcloud-vue batchedAggregation), so a
+ * batch is split into one entry per read; a lone read is its own GET.
  *
  * @param page the page.
- * @return the live list of request URLs.
+ * @return the live list of reads, each its decoded URL or batch read.
  */
 function aggregationRequests(page: Page): string[] {
 	const urls: string[] = []
 	page.on('request', (req) => {
-		if (isOrApi(req.url(), 'objects/aggregations/')) {
-			urls.push(decodeURIComponent(req.url()))
+		if (!isOrApi(req.url(), 'objects/aggregations/')) {
+			return
 		}
+		if (isOrApi(req.url(), 'objects/aggregations/batch')) {
+			let reads: unknown[]
+			try {
+				reads = JSON.parse(req.postData() ?? '{}').reads ?? []
+			} catch {
+				reads = []
+			}
+			for (const read of reads) {
+				urls.push(decodeURIComponent(JSON.stringify(read)))
+			}
+			return
+		}
+		urls.push(decodeURIComponent(req.url()))
 	})
 	return urls
 }

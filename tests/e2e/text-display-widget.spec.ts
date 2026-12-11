@@ -300,7 +300,8 @@ test.describe('text widget — add/edit sub-form (REQ-TXT-004)', () => {
 		})
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openEditTextForm(page, id)
-		await expect(dialog.getByTestId('add-widget-save')).toHaveText(/save/i)
+		// Editing opens the kit's "Widget settings" window, whose Save is cn-widget-style-save.
+		await expect(dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')).toHaveText(/save/i)
 		await expect(textArea(form)).toHaveValue('Hi')
 		await expect(form.getByLabel('Font size', { exact: true })).toHaveValue('20px')
 		// The colour control is CnColorPicker: a swatch painted with the value.

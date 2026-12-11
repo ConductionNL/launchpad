@@ -13,9 +13,10 @@
  *
  * Each card also carries the fields nextcloud-vue's `CnWidgetPicker` reads
  * (adopt-shared-widget-gallery, REQ-WDG-071): `size` (the cells it takes),
- * `unavailable` (`{reason}` when the role may not add it, else null), `badge`
- * (one label: "Already added" or "Older widget type") and `source` (which of
- * launchpad's four add paths places it).
+ * `unavailable` (`{reason}` when the role may not add it, else null),
+ * `badges` (each label that applies: "Already added", "Older widget type"),
+ * `badge` (the first of them, for a picker that draws one) and `source`
+ * (which of launchpad's four add paths places it).
  */
 
 import { defaultSizeFor } from '../composables/useGridManager.js'
@@ -61,6 +62,7 @@ const TYPE_KINDS = Object.freeze({
 	graph: 'data',
 	'activity-report': 'data',
 	'status-report': 'data',
+	'status-list': 'data',
 	'nc-widget': 'apps',
 	'work-packages': 'apps',
 	'assigned-cases': 'apps',
@@ -172,6 +174,7 @@ export function typeLine(type, t) {
 		'recent-work': () => t('launchpad', 'Files and items you opened lately.'),
 		'activity-report': () => t('launchpad', 'Activity per month.'),
 		'status-report': () => t('launchpad', 'The status of a set of items.'),
+		'status-list': () => t('launchpad', 'A few states you write, each with a coloured value.'),
 		clock: () => t('launchpad', 'The time, here or elsewhere.'),
 		communities: () => t('launchpad', 'The communities you are in.'),
 		weather: () => t('launchpad', 'The weather where you are.'),
@@ -236,7 +239,7 @@ export function isLegacyWidget(widget) {
  *
  * @param {object} action The card's `{event, arg}`.
  * @return {string} `widget`, `app`, `catalogue` or `custom`.
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export function sourceOf(action) {
 	return {
@@ -280,13 +283,15 @@ export function cardSize(card, columns) {
  * @param {number} columns The grid's column count, for `size`.
  * @param {function(string, string): string} t The translate function.
  * @return {object} The card.
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 function card(fields, columns, t) {
 	const base = { disabled: false, legacy: false, badge: '', ...fields }
+	const badges = [base.badge, base.legacy ? t('launchpad', 'Older widget type') : ''].filter(Boolean)
 	return {
 		...base,
-		badge: base.badge || (base.legacy ? t('launchpad', 'Older widget type') : ''),
+		badge: badges[0] || '',
+		badges,
 		unavailable: base.disabled ? { reason: t('launchpad', 'Not allowed for your role') } : null,
 		size: cardSize(base, columns),
 		source: sourceOf(base.action),

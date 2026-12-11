@@ -641,6 +641,43 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 		}
 	})
 
+	// #3490 (recheck 9 Dec): a dashboard nobody else reads, published and taken
+	// offline, is told it is offline, not that it was never published, and the
+	// version that was live can be published again.
+	test('taken offline is not "never published"; the version that was live can be published again (#3490)', async ({
+		browser,
+	}) => {
+		const dash = await createDashboard(alice!.api, { name: `Offline ${T}` })
+		created.push(dash.id)
+		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e' } })
+		expect(saved.status(), await saved.text()).toBeLessThan(300)
+		const { context, page } = await openAs(browser, dash)
+		try {
+			let panel = await openPublicationTab(page)
+			await expect(panel.getByTestId('publication-nothing')).toHaveText('This dashboard has never been published. Only you and administrators see it.')
+			await expect(panel.getByTestId('publication-no-draft')).toHaveText('Nothing to publish yet. What you save next becomes a draft you can publish.')
+			await page.keyboard.press('Escape')
+
+			expect((await alice!.api.post(`${API}/dashboards/${dash.uuid}/publish`)).status()).toBe(200)
+			const off = await alice!.api.post(`${API}/dashboards/${dash.uuid}/unpublish`)
+			expect(off.status(), await off.text()).toBe(200)
+
+			await page.reload()
+			await expect(page.getByTestId('launchpad-dashboard-region')).toHaveAttribute('data-dashboard-uuid', dash.uuid, { timeout: 30_000 })
+			panel = await openPublicationTab(page)
+			await expect(panel.getByTestId('publication-nothing')).toHaveText('This dashboard is offline. Only you and administrators see it.')
+			await expect(panel.getByTestId('publication-no-draft')).toHaveCount(0)
+			await expect(panel.getByTestId('publication-draft').getByTestId('publication-publish')).toBeVisible()
+
+			const again = page.waitForResponse((res) => res.url().endsWith(`/dashboards/${dash.uuid}/publish`))
+			await panel.getByTestId('publication-publish').click()
+			expect((await again).status()).toBe(200)
+			await expect(panel.getByTestId('publication-status')).toHaveText('Live')
+		} finally {
+			await context.close()
+		}
+	})
+
 	// ── REQ-SCHEDUI-001 ─────────────────────────────────────────────────
 
 	// @e2e dashboards::schedule-go-live

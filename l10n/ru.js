@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "галочка и крестик оба считаются прочтением",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} из {audience} коллег подтвердили",
+    "Read, do not show again" : "Прочитано, больше не показывать",
+    "Open announcement" : "Открыть объявление",
     "Dashboard Admin role: no group given." : "Роль Dashboard Admin: группа не выбрана.",
     "Dashboard Admin role: {group}" : "Роль Dashboard Admin: {group}",
     "Dashboard admins" : "Администраторы панели",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Панель управления не найдена",
     "Dashboard not found in group" : "Панель управления не найдена в группе",
     "Failed to fork dashboard" : "Не удалось ответвить панель управления",
+    "The dashboard could not be made. Try again." : "Не удалось создать панель управления. Попробуйте ещё раз.",
     "My copy of %s" : "Моя копия %s",
     "Background" : "Фон",
     "Checkmark" : "Галочка",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Включено: ваши посещения дашбордов и щелчки по плиткам учитываются.",
     "Embed tokens need OpenRegister, which is not available." : "Токенам встраивания нужен OpenRegister, а он недоступен.",
     "Could not record your acknowledgement. Please try again." : "Не удалось записать ваше подтверждение. Попробуйте ещё раз.",
-    "An administrator still has to choose a weather provider." : "Администратору ещё нужно выбрать поставщика погоды.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Администратор задаёт погодный сервис в настройках администрирования Launchpad, на вкладке «Элементы управления».",
     "Asked by {user}" : "Запрос от {user}",
     "{name} is now in the app catalogue" : "{name} теперь в каталоге приложений",
     "App saved." : "Приложение сохранено.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Этот вид видите только вы; коллеги видят версию от {when}.",
     "Dashboard settings · Versions" : "Настройки панели · Версии",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Текущее состояние остаётся в списке, так что вы всегда можете вернуться. Восстановленная версия становится черновиком: коллеги видят опубликованную версию, пока вы не опубликуете.",
+    "The changes you have not saved yet will be lost." : "Изменения, которые вы ещё не сохранили, будут потеряны.",
+    "Widget {name} comes back" : "Виджет {name} вернётся",
+    "Widget {name} disappears" : "Виджет {name} исчезнет",
+    "{name} is {width} wide again" : "{name} снова шириной {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Сначала сохраните, если хотите их оставить. После этого всё равно можно восстановить.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Текущее состояние сохранится как версия {number}, так что вы всегда можете вернуться. Восстановленная версия становится черновиком: коллеги видят опубликованную версию, пока вы не опубликуете.",
+    "Restore without saving" : "Восстановить без сохранения",
+    "Save first" : "Сначала сохранить",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Версия {number} восстановлена как черновик. Предыдущая раскладка — версия {previous}; опубликуйте черновик, чтобы показать его коллегам.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Панель возвращается к состоянию от {date} (версия {number}, {name}).",
     "View this version" : "Посмотреть эту версию",
     "Version {number} of {total}" : "Версия {number} из {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Ключ удалён.",
     "The provider URL must start with https:// or http://." : "Адрес погодного сервиса должен начинаться с https:// или http://.",
     "The weather provider could not be saved." : "Не удалось сохранить погодный сервис.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показывать текущую погоду для местоположения. Единицы измерения соответствуют настройкам Nextcloud, если вы не выберете их ниже."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показывать текущую погоду для местоположения. Единицы измерения соответствуют настройкам Nextcloud, если вы не выберете их ниже.",
+    "Clear all" : "Очистить всё",
+    "Chosen in {widget}" : "Выбрано в {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n виджет применяет фильтр", "%n виджета применяют фильтр", "%n виджетов применяют фильтр"],
+    "{address} · shareable, the filter is in the address" : "{address} · можно поделиться, фильтр содержится в адресе",
+    "Drilldown" : "Детализация",
+    "Management" : "Руководство"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

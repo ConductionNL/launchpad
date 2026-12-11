@@ -464,8 +464,12 @@ test.describe('REQ-DIV-002 the divider edit form', () => {
 		const heading = form.getByLabel(/heading text/i)
 		await expect(heading).toBeVisible()
 		await expect(heading).toHaveAttribute('required', /.*/)
-		// Required: an empty heading cannot be saved.
-		await expect(dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
+		// Required: an empty heading cannot be saved. The kit's Widget settings
+		// window (#3902) validates on Save: the window stays open and lists the
+		// form's errors.
+		await dialog.getByRole('button', { name: /^save$/i }).click()
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('.cn-widget-style-editor__errors')).toBeVisible({ timeout: 5_000 })
 		// Optional lineColor and lineStyle for the flanking lines.
 		await expect(form.getByText('Line color').first()).toBeVisible()
 		await expect(combo(dialog, /^line style$/i)).toBeVisible()

@@ -104,6 +104,9 @@ const SearchWidgetForm = lazyComponent(() => import('../components/Widgets/Rende
 // grid (REQ-CWF-007, board LpDemoDrilldown).
 const ActiveFiltersWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidget.vue'), 'ActiveFiltersWidget')
 const ActiveFiltersWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue'), 'ActiveFiltersWidgetForm')
+// `status-list`: rows with a coloured value, board LpManagement's Compliance card.
+const StatusListWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidget.vue'), 'StatusListWidget')
+const StatusListWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidgetForm.vue'), 'StatusListWidgetForm')
 // `section-heading` — "Tussenkop": a full-width heading with one line of
 // explanation over the widgets or tiles that follow it (REQ-WDG-031).
 const SectionHeadingWidget = lazyComponent(() => import('../components/Widgets/Renderers/SectionHeadingWidget.vue'), 'SectionHeadingWidget')
@@ -166,7 +169,7 @@ const WorkPackagesWidgetForm = lazyComponent(() => import('../components/Widgets
  * @property {object} defaultContent Initial `content` payload for new placements
  * @property {string} displayName Human-readable type name for the type picker
  * @property {string} icon Material Design icon name used in the type picker
- * @property {{graphql?: string[]}} [requires] Soft runtime-source declaration for cross-app widgets (REQ-SAW-001). NEVER a `manifest.dependencies` entry.
+ * @property {{graphql?: string[]}} [requires] Soft runtime-source declaration for cross-app widgets (REQ-SAW-001): each `graphql` entry is an app id, or a source named `app:source` or `app.source`, which counts as its app. NEVER a `manifest.dependencies` entry.
  * @property {string} [requiresApp] The app the widget reads through; the picker offers the type only when the initial state's `integrationApps` says it is enabled for the viewer.
  * @property {boolean} [explainsWithoutApp] A placed widget of this type stays on the page without its `requiresApp` and says what it needs (widgets "Without the Activity app", REQ-COMM-004); the picker still does not offer it.
  */
@@ -247,6 +250,17 @@ export const COMPULSORY_TYPES = ['title']
 // REQ-APPTILE-001: one widget, "App or link tile", in place of the App tile
 // and the link tile. It keeps the key `tile`: every link tile already is one.
 // New tiles start as a link with white text; the form chooses the mode.
+// A placed Spend analytics without financeq shows its own empty state
+// ('No spend data — financeq is not installed', REQ-SAW-005), so the page keeps
+// it; Add widget still offers it only where financeq or procest is enabled.
+// @spec openspec/specs/launchpad-spend-analytics-widget/spec.md
+if (cnGetWidgetTypeEntry('spend-analytics')) {
+	registerDashboardWidget('spend-analytics', {
+		...cnGetWidgetTypeEntry('spend-analytics'),
+		explainsWithoutApp: true,
+	})
+}
+
 if (cnGetWidgetTypeEntry('tile')) {
 	const base = cnGetWidgetTypeEntry('tile')
 	registerDashboardWidget('tile', {
@@ -268,6 +282,20 @@ if (cnGetWidgetTypeEntry('chart')) {
 	registerDashboardWidget('chart', {
 		...base,
 		translatable: [...declared, ...CHART_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+	})
+}
+
+// The stat tile: the kit declares its label and caption as reader texts, but
+// the tile also draws a note line under the number (board LpStart's "Mijn
+// werk" tiles). That is a reader text too, so it resolves in the reader's
+// language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
+export const STAT_HOST_TEXT_PATHS = ['note']
+if (cnGetWidgetTypeEntry('stat')) {
+	const base = cnGetWidgetTypeEntry('stat')
+	const declared = Array.isArray(base.translatable) ? base.translatable : []
+	registerDashboardWidget('stat', {
+		...base,
+		translatable: [...declared, ...STAT_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
 	})
 }
 
@@ -330,6 +358,11 @@ registerDashboardWidget('ai-assistant', {
 	},
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
+	// #3733: Add widget offers it only where Hermiq answers its questions;
+	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004),
+	// so the page keeps it instead of leaving it out (shownForViewer).
+	requiresApp: 'hermiq',
+	explainsWithoutApp: true,
 	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,
@@ -345,7 +378,10 @@ registerDashboardWidget('attention', {
 		limit: 5,
 	},
 	displayName: 'First today',
-	translatable: ['title'],
+	// The heading, its note and each own source's title, reason and action
+	// label are what the reader sees of a source (board LpStart "Vandaag
+	// eerst"), so they resolve in the reader's language (REQ-WTL-008).
+	translatable: ['title', 'headerNote', 'sources[].title', 'sources[].reason', 'sources[].action.label'],
 	icon: 'AlertCircleOutline',
 })
 
@@ -403,6 +439,19 @@ registerDashboardWidget('status-report', {
 	defaultContent: {},
 	displayName: 'Status report',
 	icon: 'ClipboardTextOutline',
+})
+
+// REQ-STL-001: board LpManagement's Compliance and Security and access cards,
+// rows with a line under each and the value in a coloured pill, written in
+// the widget (no source).
+registerDashboardWidget('status-list', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['rows[].label', 'rows[].note', 'rows[].value', 'link.label'],
+	renderer: StatusListWidget,
+	form: StatusListWidgetForm,
+	defaultContent: { rows: [] },
+	displayName: 'Status list',
+	icon: 'FormatListChecks',
 })
 
 registerDashboardWidget('clock', {
@@ -545,6 +594,8 @@ registerDashboardWidget('section-heading', {
 	},
 	displayName: 'Section heading',
 	icon: 'FormatHeader1',
+	// Its Content title is the heading; no second chrome Title (#3488).
+	ownsTitle: true,
 	// One row, as the boards draw it. Under the grid's two-row minimum a
 	// heading seeded one row high grew into the tiles below it, and the grid
 	// moved it under every other widget.
@@ -879,13 +930,14 @@ function requiredAppOn(app, apps) {
 }
 
 /**
- * @param {Array<string>|undefined} ids The apps of which one must be enabled.
+ * @param {Array<string>|undefined} ids The apps of which one must be enabled; a source named `app:source` or `app.source` counts as its app.
  * @param {Record<string, boolean|string>} apps The viewer's enabled apps.
  * @return {boolean} Whether the list is empty or one of them is enabled.
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
+ * @spec openspec/specs/launchpad-spend-analytics-widget/spec.md#requirement-req-saw-001-the-system-shall-register-a-launchpad_spend_analytics-widget-type-discoverable-via-the-unified-add-widget-modal
  */
 function anyAppOn(ids, apps) {
-	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, id))
+	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, String(id).split(/[:.]/)[0]))
 }
 
 /**

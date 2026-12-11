@@ -16,7 +16,11 @@
 		"app-tiles": [],
 		"assigned-cases": [],
 		"attention": [
-			"title"
+			"title",
+			"headerNote",
+			"sources[].title",
+			"sources[].reason",
+			"sources[].action.label"
 		],
 		"calendar": [
 			"title",
@@ -126,10 +130,17 @@
 		"spend-analytics": [],
 		"stat": [
 			"label",
-			"caption"
+			"caption",
+			"note"
 		],
 		"stats-block": [],
 		"status-report": [],
+		"status-list": [
+			"rows[].label",
+			"rows[].note",
+			"rows[].value",
+			"link.label"
+		],
 		"table": [
 			"title",
 			"headerLink.label",

@@ -19,7 +19,7 @@ const CLOSING_EVENTS = Object.freeze(['add', 'addApp', 'addCatalogueApp'])
  *
  * @param {object} card A launchpad card.
  * @return {boolean}
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-launchpads-own-parts-of-the-window-enter-through-slots-req-wdg-072
+ * @spec openspec/specs/widgets/spec.md#requirement-launchpads-own-parts-of-the-window-enter-through-slots-req-wdg-072
  */
 export function opensTileForm(card) {
 	const { event, arg } = card?.action || {}
@@ -33,7 +33,7 @@ export function opensTileForm(card) {
  *
  * @param {object} card A card from `pickerCards()`.
  * @return {object} The shared card; launchpad's fields stay on it.
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export function sharedPickerCard(card) {
 	const icon = card.icon || {}
@@ -61,7 +61,7 @@ export function sharedPickerCard(card) {
  *
  * @param {object} event The picker event: `{type, card, spot, keepOpen, size, keyboard, start}`.
  * @return {Array<Array>} The workspace events, in order.
- * @spec openspec/changes/adopt-shared-widget-gallery/design.md
+ * @spec openspec/changes/archive/2026-12-10-adopt-shared-widget-gallery/design.md
  */
 export function toPickerEvents(event) {
 	const { type, card } = event

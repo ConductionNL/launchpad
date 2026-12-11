@@ -30,8 +30,8 @@ describe('placeNewWidget fallbacks', () => {
 		[[{ gridY: 'a', gridHeight: 'b' }], 1],
 		[[{ gridY: 3 }, { gridHeight: 5 }], 5],
 		[[{ gridY: -4, gridHeight: 2 }], 0],
-		[[{ gridY: 2, gridHeight: 0 }, { gridY: 1, gridHeight: 1 }], 2],
-	])('appends below %j', (placements, y) => {
+		[[{ gridY: 2, gridHeight: 0 }, { gridY: 1, gridHeight: 1 }], 0],
+	])('first free spot for %j', (placements, y) => {
 		expect(placeNewWidget({ w: 1, h: 1 }, placements)).toEqual({ x: 0, y, w: 1, h: 1, pushed: [] })
 	})
 })

@@ -4,8 +4,8 @@
 -->
 
 <template>
-	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact, 'announcements-widget--cards': cards }" data-test="announcements-widget">
-		<div v-if="!compact && !cards && showFilter" class="announcements-widget__toolbar">
+	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact, 'announcements-widget--cards': cards, 'announcements-widget--single': single }" data-test="announcements-widget">
+		<div v-if="!compact && !cards && !single && showFilter" class="announcements-widget__toolbar">
 			<NcSelect
 				v-model="category"
 				:options="categoryOptions"
@@ -96,7 +96,19 @@
 			</li>
 		</ul>
 
-		<ul v-else class="announcements-widget__list">
+		<!-- REQ-ANN-014 single: one announcement as board LpIntranet's card. -->
+		<AnnouncementFeatureCard
+			v-else-if="single && shown.length > 0"
+			:announcement="shown[0]"
+			:dayLabel="featureDayLabel(shown[0])"
+			:confirmed="readState.confirmed.includes(shown[0].uuid)"
+			:receipt="canAuthor ? receipt : null"
+			:manageUrl="canAuthor ? manageUrlOf(shown[0].uuid) : ''"
+			:preview="preview"
+			@confirm="confirm"
+			@open="open" />
+
+		<ul v-else-if="!single" class="announcements-widget__list">
 			<li v-for="item in shown" :key="item.uuid">
 				<AnnouncementCard
 					:announcement="item"
@@ -126,6 +138,7 @@ import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
 import AnnouncementCard from '../../Announcements/AnnouncementCard.vue'
+import AnnouncementFeatureCard from '../../Announcements/AnnouncementFeatureCard.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { adminPageUrl } from '../../../utils/adminPage.js'
 import { logger } from '../../../utils/logger.js'
@@ -210,7 +223,7 @@ export function firstSentence(text) {
 export default {
 	name: 'AnnouncementsWidget',
 
-	components: { AnnouncementCard, AnnouncementModal, NcButton, NcSelect },
+	components: { AnnouncementCard, AnnouncementFeatureCard, AnnouncementModal, NcButton, NcSelect },
 
 	props: {
 		/**
@@ -219,7 +232,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact`, `cards` or `single`), `announcement` (the uuid the single display shows), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -237,6 +250,7 @@ export default {
 			category: this.content?.category ?? '',
 			openUuid: '',
 			readState: { seen: [], confirmed: [], closed: [] },
+			receipt: null,
 		}
 	},
 
@@ -269,6 +283,17 @@ export default {
 		 */
 		cards() {
 			return this.content?.display === 'cards'
+		},
+
+		/**
+		 * Whether the placement shows one announcement as board LpIntranet's
+		 * card (`content.display: 'single'`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		single() {
+			return this.content?.display === 'single'
 		},
 
 		/**
@@ -340,12 +365,18 @@ export default {
 		 */
 		shown() {
 			const limit = Number(this.content?.limit) > 0 ? Number(this.content.limit) : 10
-			return this.announcements
+			const open = this.announcements
 				.filter((item) => item.kind !== 'notice')
 				.filter((item) => !this.readState.closed.includes(item.uuid))
+			// REQ-ANN-014: the named announcement, else the first one the placement would list.
+			const named = this.single && typeof this.content?.announcement === 'string' ? this.content.announcement : ''
+			if (named !== '') {
+				return open.filter((item) => item.uuid === named).slice(0, 1)
+			}
+			return open
 				.filter((item) => this.category === '' || item.category === this.category)
 				.filter((item) => !this.excludedCategories.includes(item.category))
-				.slice(0, limit)
+				.slice(0, this.single ? 1 : limit)
 		},
 
 		/**
@@ -424,6 +455,7 @@ export default {
 				this.canAuthor = data.canAuthor === true
 				this.readState = readConfirmationState(readState)
 				this.error = ''
+				this.loadReceipt()
 			} catch (error) {
 				logger.error('Failed to load announcements:', error)
 				this.error = t('launchpad', 'Announcements could not be loaded')
@@ -431,6 +463,42 @@ export default {
 				this.loading = false
 			}
 			this.$nextTick(() => this.markSeen())
+		},
+
+		/**
+		 * For a manager, how many of the single announcement's readers
+		 * confirmed it (REQ-ANN-014, from REQ-ANN-008's counts). A reader is
+		 * never asked for, and a failure only leaves the count out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		async loadReceipt() {
+			const item = this.single && this.canAuthor ? this.shown[0] : null
+			if (!item || !item.requiresConfirmation) {
+				return
+			}
+			try {
+				const counts = await announcementsApi.receiptCounts([item.uuid])
+				const row = counts?.[item.uuid]
+				this.receipt = row && Number.isInteger(row.audience) ? { confirmed: Number(row.confirmed) || 0, audience: row.audience } : null
+			} catch (error) {
+				logger.error('Failed to load the read confirmation count:', error)
+			}
+		},
+
+		/**
+		 * @param {object} item The announcement.
+		 * @return {string} The publication day with its time ("today 08:30"), as the single card's meta line shows it.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		featureDayLabel(item) {
+			const day = this.dayLabel(item)
+			const date = item.publishAt ? new Date(item.publishAt) : null
+			if (!day || !date || Number.isNaN(date.getTime()) || /\d:\d/.test(day)) {
+				return day
+			}
+			return day + ' ' + date.toLocaleTimeString(getCanonicalLocale(), { hour: '2-digit', minute: '2-digit' })
 		},
 
 		/**
@@ -537,7 +605,12 @@ export default {
 			const before = this.readState
 			const confirmed = before.confirmed.includes(uuid) ? before.confirmed : [...before.confirmed, uuid]
 			const closed = via === 'x' && !before.closed.includes(uuid) ? [...before.closed, uuid] : before.closed
+			// A manager's own confirmation counts at once in the single card's line.
+			const counted = Boolean(this.receipt) && !before.confirmed.includes(uuid) && this.shown[0]?.uuid === uuid
 			this.readState = { ...before, confirmed, closed }
+			if (counted) {
+				this.receipt = { ...this.receipt, confirmed: this.receipt.confirmed + 1 }
+			}
 			if (via === 'x' && this.openUuid === uuid) {
 				this.openUuid = ''
 			}
@@ -546,6 +619,9 @@ export default {
 			} catch (error) {
 				logger.error('Failed to confirm the announcement:', error)
 				this.readState = before
+				if (counted) {
+					this.receipt = { ...this.receipt, confirmed: this.receipt.confirmed - 1 }
+				}
 				this.error = t('launchpad', 'Your read confirmation could not be saved')
 			}
 		},

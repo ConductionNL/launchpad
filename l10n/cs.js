@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "zaškrtnutí i křížek se počítají jako přečteno",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} z {audience} kolegů potvrdilo",
+    "Read, do not show again" : "Přečteno, už nezobrazovat",
+    "Open announcement" : "Otevřít oznámení",
     "Dashboard Admin role: no group given." : "Role Dashboard Admin: žádná skupina nevybrána.",
     "Dashboard Admin role: {group}" : "Role Dashboard Admin: {group}",
     "Dashboard admins" : "Správci nástěnky",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Nástěnka nebyla nalezena",
     "Dashboard not found in group" : "Nástěnka nebyla ve skupině nalezena",
     "Failed to fork dashboard" : "Rozvětvení nástěnky se nezdařilo",
+    "The dashboard could not be made. Try again." : "Nástěnku se nepodařilo vytvořit. Zkuste to znovu.",
     "My copy of %s" : "Moje kopie %s",
     "Background" : "Pozadí",
     "Checkmark" : "Zatržítko",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Zapnuto: vaše návštěvy nástěnek a kliknutí na dlaždice se počítají.",
     "Embed tokens need OpenRegister, which is not available." : "Tokeny pro vkládání potřebují OpenRegister, který není dostupný.",
     "Could not record your acknowledgement. Please try again." : "Vaše potvrzení se nepodařilo zaznamenat. Zkuste to znovu.",
-    "An administrator still has to choose a weather provider." : "Správce ještě musí vybrat poskytovatele počasí.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Správce nastaví meteorologickou službu v nastavení správy Launchpadu, na kartě „Ovládací prvky“.",
     "Asked by {user}" : "Žádá {user}",
     "{name} is now in the app catalogue" : "{name} je nyní v katalogu aplikací",
     "App saved." : "Aplikace uložena.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Toto zobrazení vidíte jen vy; kolegové vidí verzi z {when}.",
     "Dashboard settings · Versions" : "Nastavení přehledu · Verze",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Aktuální stav zůstane v seznamu, takže se můžete vždy vrátit. Obnovená verze se stane konceptem: kolegové vidí publikovanou verzi, dokud nepublikujete.",
+    "The changes you have not saved yet will be lost." : "Změny, které jste ještě neuložili, budou ztraceny.",
+    "Widget {name} comes back" : "Widget {name} se vrátí",
+    "Widget {name} disappears" : "Widget {name} zmizí",
+    "{name} is {width} wide again" : "{name} je opět široký {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Nejprve uložte, pokud je chcete zachovat. Potom můžete stále obnovit.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Aktuální stav zůstane uložen jako verze {number}, takže se můžete vždy vrátit. Obnovená verze se stane konceptem: kolegové vidí publikovanou verzi, dokud nepublikujete.",
+    "Restore without saving" : "Obnovit bez uložení",
+    "Save first" : "Nejprve uložit",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Verze {number} obnovena jako koncept. Předchozí rozvržení je verze {previous}; publikujte koncept, abyste ho ukázali kolegům.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Přehled se vrátí do stavu z {date} (verze {number}, {name}).",
     "View this version" : "Zobrazit tuto verzi",
     "Version {number} of {total}" : "Verze {number} z {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Klíč odebrán.",
     "The provider URL must start with https:// or http://." : "Adresa meteorologické služby musí začínat https:// nebo http://.",
     "The weather provider could not be saved." : "Meteorologickou službu se nepodařilo uložit.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Zobrazit aktuální počasí pro umístění. Jednotky se řídí nastavením Nextcloudu, pokud je níže nezvolíte."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Zobrazit aktuální počasí pro umístění. Jednotky se řídí nastavením Nextcloudu, pokud je níže nezvolíte.",
+    "Clear all" : "Vymazat vše",
+    "Chosen in {widget}" : "Zvoleno v {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget sleduje filtr", "%n widgety sledují filtr", "%n widgetů sleduje filtr"],
+    "{address} · shareable, the filter is in the address" : "{address} · lze sdílet, filtr je v adrese",
+    "Drilldown" : "Rozpad",
+    "Management" : "Vedení"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

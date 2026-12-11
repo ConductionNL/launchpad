@@ -189,8 +189,8 @@ test('a New document tile is placed through the App or link tile form and a docu
 		await enterEditMode(page)
 		await page.getByTestId('cn-page-edit-bar-add-widget').click()
 		await expect(page.getByTestId('widget-picker-office-pack')).toHaveCount(0)
+		// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
 		await page.getByTestId('widget-picker-type-tile').click()
-		await page.getByTestId('cn-widget-picker-add').click()
 		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 		const chooser = page.getByTestId('tile-app-chooser')
 		await expect(chooser).toBeVisible()

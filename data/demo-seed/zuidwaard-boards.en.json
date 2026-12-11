@@ -89,9 +89,12 @@
 		"heb je {n} klus": "you have {n} job",
 		"heb je {n} klussen": "you have {n} jobs",
 		"Mijn klussen": "My jobs",
-		"Werkbonnen": "Work orders",
-		"Handleidingen warmtepompen": "Heat pump manuals",
-		"Uren en verlof": "Hours and leave",
+		"Werkinstructies": "Work instructions",
+		"Voorraad bus 3": "Stock of van 3",
+		"Mijn rooster": "My rota",
+		"Verlof aanvragen": "Request leave",
+		"Klantenkaart": "Customer card",
+		"Schade of bijna-ongeval": "Damage or near miss",
 		"Financiën": "Finance",
 		"Startpagina van financiën: debiteuren, inkoop en betalingen": "Start page of finance: receivables, purchasing and payments",
 		"Er {overdue}, {toPay} en {runs}.": "{overdue}, {toPay} and {runs}.",
@@ -111,6 +114,11 @@
 		"{stage} · beslissing {expectedCloseDate|longdate}": "{stage} · decision {expectedCloseDate|longdate}",
 		"Verkoopfacturen": "Sales invoices",
 		"Betaalruns": "Payment runs",
-		"Btw-aangifte": "VAT return"
+		"Btw-aangifte": "VAT return",
+		"Nog in te plannen": "Still to plan",
+		"Inplannen": "Plan",
+		"Nieuwe lead": "New lead",
+		"Nieuwe klus": "New job",
+		"Nieuwe factuur": "New invoice"
 	}
 }

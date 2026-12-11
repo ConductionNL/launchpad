@@ -34,6 +34,7 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
+import { openPrivateHatch } from './support/privateHatch.ts'
 
 const API = '/index.php/apps/launchpad/api'
 const CONFIG =
@@ -70,6 +71,7 @@ const DOCUMENTS = {
 
 let server: Server
 let admin: APIRequestContext
+let closeHatch: (() => Promise<void>) | null = null
 let dashboard: SeededDashboard | null = null
 let placementId = 0
 let previousHosts: string | null = null
@@ -122,6 +124,9 @@ test.beforeAll(async () => {
 	})
 	previousHosts = await readHosts()
 	await writeHosts(JSON.stringify([FIXTURE_HOST]))
+	// The fixture listens on a loopback address: open the private-address hatch
+	// for the run (REQ-ASET-022); afterAll restores it.
+	closeHatch = await openPrivateHatch(admin)
 
 	dashboard = await seedActiveDashboard(admin, `Live tile lists ${STAMP}`)
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
@@ -158,6 +163,7 @@ test.afterAll(async () => {
 	if (admin) {
 		await removeSeededDashboard(admin, dashboard)
 		await writeHosts(previousHosts ?? '[]').catch(() => undefined)
+		await closeHatch?.().catch(() => undefined)
 		await admin.dispose()
 	}
 	await new Promise<void>((resolve) => server?.close(() => resolve()))

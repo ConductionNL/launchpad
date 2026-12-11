@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "zaškrtnutie aj krížik sa počítajú ako prečítané",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} z {audience} kolegov potvrdilo",
+        "Read, do not show again": "Prečítané, už nezobrazovať",
+        "Open announcement": "Otvoriť oznámenie",
         "Dashboard Admin role: no group given.": "Rola Dashboard Admin: nevybraná žiadna skupina.",
         "Dashboard Admin role: {group}": "Rola Dashboard Admin: {group}",
         "Dashboard admins": "Správcovia nástenky",
@@ -402,6 +406,7 @@
         "Dashboard not found": "Nástenka sa nenašla",
         "Dashboard not found in group": "Nástenka sa nenašla v skupine",
         "Failed to fork dashboard": "Rozdelenie nástenky zlyhalo",
+        "The dashboard could not be made. Try again.": "Nástenku sa nepodarilo vytvoriť. Skúste to znova.",
         "My copy of %s": "Moja kópia %s",
         "Background": "Pozadie",
         "Checkmark": "Značka začiarknutia",
@@ -2192,7 +2197,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Zapnuté: vaše návštevy nástenky a kliknutia na dlaždice sa počítajú.",
         "Embed tokens need OpenRegister, which is not available.": "Tokeny na vkladanie potrebujú OpenRegister, ktorý nie je dostupný.",
         "Could not record your acknowledgement. Please try again.": "Vaše potvrdenie sa nepodarilo zaznamenať. Skúste to znova.",
-        "An administrator still has to choose a weather provider.": "Správca ešte musí vybrať poskytovateľa počasia.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Správca nastaví meteorologickú službu v nastaveniach správy Launchpadu, na karte „Ovládacie prvky“.",
         "Asked by {user}": "Žiadateľ: {user}",
         "{name} is now in the app catalogue": "{name} je teraz v katalógu aplikácií",
         "App saved.": "Aplikácia bola uložená.",
@@ -2309,6 +2314,15 @@
         "Only you see this view; colleagues see the version of {when}.": "Toto zobrazenie vidíte len vy; kolegovia vidia verziu z {when}.",
         "Dashboard settings · Versions": "Nastavenia panela · Verzie",
         "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "Aktuálny stav zostane v zozname, takže sa vždy môžete vrátiť. Obnovená verzia sa stane konceptom: kolegovia vidia publikovanú verziu, kým nepublikujete.",
+        "The changes you have not saved yet will be lost.": "Zmeny, ktoré ste ešte neuložili, sa stratia.",
+        "Widget {name} comes back": "Widget {name} sa vráti",
+        "Widget {name} disappears": "Widget {name} zmizne",
+        "{name} is {width} wide again": "{name} je opäť široký {width}",
+        "Save first if you want to keep them. You can still restore afterwards.": "Najprv uložte, ak ich chcete zachovať. Potom môžete stále obnoviť.",
+        "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "Aktuálny stav zostane uložený ako verzia {number}, takže sa vždy môžete vrátiť. Obnovená verzia sa stane konceptom: kolegovia vidia publikovanú verziu, kým nepublikujete.",
+        "Restore without saving": "Obnoviť bez uloženia",
+        "Save first": "Najprv uložiť",
+        "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.": "Verzia {number} obnovená ako koncept. Predchádzajúce rozloženie je verzia {previous}; publikujte koncept, aby ste ho ukázali kolegom.",
         "The dashboard goes back to how it was on {date} (version {number}, {name}).": "Panel sa vráti do stavu z {date} (verzia {number}, {name}).",
         "View this version": "Zobraziť túto verziu",
         "Version {number} of {total}": "Verzia {number} z {total}",
@@ -3336,6 +3350,12 @@
         "Key removed.": "Kľúč odstránený.",
         "The provider URL must start with https:// or http://.": "Adresa meteorologickej služby musí začínať https:// alebo http://.",
         "The weather provider could not be saved.": "Meteorologickú službu sa nepodarilo uložiť.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Zobraziť aktuálne počasie pre polohu. Jednotky sa riadia nastavením Nextcloudu, pokiaľ ich nižšie nezvolíte."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Zobraziť aktuálne počasie pre polohu. Jednotky sa riadia nastavením Nextcloudu, pokiaľ ich nižšie nezvolíte.",
+        "Clear all": "Vymazať všetko",
+        "Chosen in {widget}": "Zvolené v {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget sleduje filter", "%n widgety sledujú filter", "%n widgetov sleduje filter"],
+        "{address} · shareable, the filter is in the address": "{address} · dá sa zdieľať, filter je v adrese",
+        "Drilldown": "Rozpad",
+        "Management": "Vedenie"
     }
 }

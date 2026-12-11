@@ -340,12 +340,12 @@ test.describe('label widget – additional scenarios', () => {
 	})
 
 	// @e2e label-widget::centred-in-cell-with-padding
-	// The board LpStart draws a label on the workspace as a section heading
-	// at the left edge, on the bottom of its cell (src/styles/workspace.css,
-	// "A section label reads as a heading at the left edge"), so the
-	// workspace overrides the library's centred wrapper and the label fills
-	// its cell without the library's padding.
-	test('label widget content sits at the left edge and bottom of its grid cell, as the board draws it', async ({
+	// openspec/specs/label-widget REQ-LBL-006 "Centred in cell with
+	// padding": the wrapper fills its cell and centres the text both ways
+	// with 12px padding. The start-page rule that pinned every Label to the
+	// bottom left was dropped in #3832 (#3757): the start page's headings are
+	// section-heading widgets now, so a Label keeps its own centred layout.
+	test('label widget content is centred in its grid cell with 12px padding', async ({
 		page,
 	}) => {
 		await openAddWidgetModal(page)
@@ -370,15 +370,15 @@ test.describe('label widget – additional scenarios', () => {
 				display: cs.display,
 				justifyContent: cs.justifyContent,
 				alignItems: cs.alignItems,
+				padding: cs.padding,
 				height: cs.height,
 				parentHeight: window.getComputedStyle(el.parentElement as Element).height,
 			}
 		})
 		expect(box.display).toBe('flex')
-		// Chromium 158 serialises flex-start / flex-end as flow-start /
-		// flow-end; both spellings mean the left edge and the bottom.
-		expect(['flex-start', 'flow-start']).toContain(box.justifyContent)
-		expect(['flex-end', 'flow-end']).toContain(box.alignItems)
+		expect(box.justifyContent).toBe('center')
+		expect(box.alignItems).toBe('center')
+		expect(box.padding, 'the wrapper keeps its 12px padding').toBe('12px')
 		expect(box.height, 'the label fills its cell').toBe(box.parentHeight)
 	})
 })

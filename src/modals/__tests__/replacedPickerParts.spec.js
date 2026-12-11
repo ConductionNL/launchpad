@@ -6,7 +6,7 @@
  * (adopt-shared-widget-gallery REQ-WDG-071): launchpad's own picker window,
  * drop outline, miniature and placement helpers are gone, and no source imports them.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'

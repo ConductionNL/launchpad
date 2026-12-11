@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "la spunta e la croce contano entrambe come letto",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} colleghi su {audience} hanno confermato",
+    "Read, do not show again" : "Letto, non mostrare più",
+    "Open announcement" : "Apri l'annuncio",
     "Dashboard Admin role: no group given." : "Ruolo Dashboard Admin: nessun gruppo scelto.",
     "Dashboard Admin role: {group}" : "Ruolo Dashboard Admin: {group}",
     "Dashboard admins" : "Amministratori della dashboard",
@@ -549,6 +553,7 @@ OC.L10N.register(
     "Dashboard not found" : "Dashboard non trovata",
     "Dashboard not found in group" : "Dashboard non trovata nel gruppo",
     "Failed to fork dashboard" : "Duplicazione della dashboard non riuscita",
+    "The dashboard could not be made. Try again." : "Impossibile creare la dashboard. Riprova.",
     "My copy of %s" : "La mia copia di %s",
     "Background" : "Sfondo",
     "Checkmark" : "Segno di spunta",
@@ -1908,7 +1913,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Attivo: le tue visite alle dashboard e i clic sui riquadri vengono conteggiati.",
     "Embed tokens need OpenRegister, which is not available." : "I token di incorporamento richiedono OpenRegister, che non è disponibile.",
     "Could not record your acknowledgement. Please try again." : "Impossibile registrare la tua conferma. Riprova.",
-    "An administrator still has to choose a weather provider." : "Un amministratore deve ancora scegliere un fornitore meteo.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Un amministratore imposta il servizio meteo nelle impostazioni di amministrazione di Launchpad, nella scheda «Controlli».",
     "Asked by {user}" : "Richiesta da {user}",
     "{name} is now in the app catalogue" : "{name} è ora nel catalogo delle app",
     "App saved." : "App salvata.",
@@ -2406,6 +2411,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Solo tu vedi questa vista; i colleghi vedono la versione del {when}.",
     "Dashboard settings · Versions" : "Impostazioni della dashboard · Versioni",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Lo stato attuale resta nell’elenco, quindi puoi sempre tornare indietro. La versione ripristinata diventa una bozza: i colleghi vedono la versione pubblicata finché non pubblichi.",
+    "The changes you have not saved yet will be lost." : "Le modifiche che non hai ancora salvato andranno perse.",
+    "Widget {name} comes back" : "Il widget {name} ritorna",
+    "Widget {name} disappears" : "Il widget {name} scompare",
+    "{name} is {width} wide again" : "{name} è di nuovo largo {width}",
+    "Save first if you want to keep them. You can still restore afterwards." : "Salva prima se vuoi tenerle. Dopo puoi comunque ripristinare.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Lo stato attuale resta come versione {number}, quindi puoi sempre tornare indietro. La versione ripristinata diventa una bozza: i colleghi vedono la versione pubblicata finché non pubblichi.",
+    "Restore without saving" : "Ripristina senza salvare",
+    "Save first" : "Salva prima",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versione {number} ripristinata come bozza. La disposizione precedente è la versione {previous}; pubblica la bozza per mostrarla ai colleghi.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "La dashboard torna a com’era il {date} (versione {number}, {name}).",
     "View this version" : "Vedi questa versione",
     "Version {number} of {total}" : "Versione {number} di {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Chiave rimossa.",
     "The provider URL must start with https:// or http://." : "L'indirizzo del servizio meteo deve iniziare con https:// o http://.",
     "The weather provider could not be saved." : "Impossibile salvare il servizio meteo.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostra il meteo attuale per una località. Le unità seguono le impostazioni di Nextcloud, a meno che non le scegli qui sotto."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostra il meteo attuale per una località. Le unità seguono le impostazioni di Nextcloud, a meno che non le scegli qui sotto.",
+    "Clear all" : "Cancella tutto",
+    "Chosen in {widget}" : "Scelto in {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget segue il filtro", "%n widget seguono il filtro"],
+    "{address} · shareable, the filter is in the address" : "{address} · condivisibile, il filtro è nell’indirizzo",
+    "Drilldown" : "Drill-down",
+    "Management" : "Direzione"
 },
 "nplurals=2; plural=(n != 1);"
 );

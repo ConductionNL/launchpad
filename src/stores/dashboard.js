@@ -9,6 +9,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import {
+	appendNewWidget,
 	defaultSizeFor,
 	placeNewWidget,
 } from '../composables/useGridManager.js'
@@ -284,7 +285,8 @@ function newDashboardData(payload) {
  * gets a localised toast, as the UI may have offered a stale affordance or
  * the call may bypass the UI altogether. REQ-QUOTA-006 (race case): the
  * structured 409 `quota_exceeded` gets a clear message, and the quota
- * envelope is refreshed so the button disables.
+ * envelope is refreshed so the button disables. Any other failure gets a
+ * generic message, so the click never ends in silence (#3482).
  *
  * @param {object} store The dashboard store.
  * @param {object} error The axios error.
@@ -300,8 +302,12 @@ function reportCreateFailure(store, error) {
 				'Personal dashboards are not enabled by your administrator',
 			),
 		)
+		return
 	}
-	reportDashboardQuota(store, error)
+	if (reportDashboardQuota(store, error)) {
+		return
+	}
+	showError(t('launchpad', 'The dashboard could not be made. Try again.'))
 }
 
 /**
@@ -1048,7 +1054,12 @@ export const useDashboardStore = defineStore('dashboard', {
 			try {
 				const response = await api.getDashboardById(dashboardId)
 				if (String(this.activeDashboard?.id) === String(dashboardId) && response.data?.dashboard) {
-					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard }
+					// An open draft owns the column count until the edit bar saves
+					// it: keep the draft's choice over the stored one (#3478).
+					const draftColumns = String(this.draft?.dashboardId) === String(dashboardId)
+						? { gridColumns: this.activeDashboard.gridColumns }
+						: {}
+					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard, ...draftColumns }
 				}
 			} catch (error) {
 				logger.error('Failed to refresh the saved dashboard:', error)
@@ -1612,10 +1623,11 @@ export const useDashboardStore = defineStore('dashboard', {
 			if (!original || isTitlePlacement(original)) {
 				return null
 			}
-			const spot = newPlacement(null, {
-				size: { w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
-				store: this,
-			})
+			// REQ-WDG-050: the copy goes below the other widgets, not into a hole.
+			const spot = appendNewWidget(
+				{ w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
+				this.widgetPlacements,
+			)
 			const fields = duplicateFields(original)
 			const body = {
 				widgetId: original.widgetId,

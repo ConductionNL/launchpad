@@ -15,10 +15,11 @@
  *   - disableOneColumnMode : true — nested grids do NOT respond to
  *     viewport breakpoints; they retain 4 columns regardless of viewport
  *     width (paired with grid-layout REQ-GRID-015 added by this change).
- *   - acceptWidgets : a test — drag-from-picker into the inner grid works
- *     in edit mode without disturbing the outer grid (REQ-CONT-005), but
- *     never the container itself or one holding the grid (#3480: dropping
- *     a container into itself made it vanish).
+ *   - acceptWidgets : false — the inner grid takes no dragged widget. A
+ *     child enters a container only through its own "Add widget here"
+ *     (REQ-CONT-005), which stores it; a dashboard widget dragged over a
+ *     container stays on the dashboard grid (#3480: GridStack took it into
+ *     the inner grid, nothing stored it and the draft never noticed).
  *
  * `placeNewWidget(spec, placements, options)` mirrors the outer-grid
  * helper but is bounded to 4 columns. The persistence callback wires
@@ -65,32 +66,18 @@ export const NESTED_DEFAULT_W = 2
 export const NESTED_DEFAULT_H = 2
 
 /**
- * GridStack's `acceptWidgets` test for an inner grid: any dragged widget
- * except the container itself or one that holds this grid (#3480).
- *
- * @param {HTMLElement|null} innerGrid the container's inner grid element.
- * @return {(el: HTMLElement) => boolean} whether the grid takes `el`.
- * @spec openspec/specs/container-widget/spec.md
- */
-export function acceptsDraggedWidget(innerGrid) {
-	return (el) => !(el && innerGrid && typeof el.contains === 'function' && el.contains(innerGrid))
-}
-
-/**
  * Build the GridStack init options bag for an inner (nested) grid. Returned
  * as a fresh shallow copy so callers can mutate without aliasing.
  *
- * @param {HTMLElement|null} [innerGrid] the inner grid element, so the grid
- *   can refuse the container that holds it.
- * @return {{column: number, cellHeight: number, margin: number, acceptWidgets: (el: HTMLElement) => boolean, disableOneColumnMode: boolean}}
+ * @return {{column: number, cellHeight: number, margin: number, acceptWidgets: boolean, disableOneColumnMode: boolean}}
  * @spec openspec/specs/container-widget/spec.md
  */
-export function getNestedGridOptions(innerGrid = null) {
+export function getNestedGridOptions() {
 	return {
 		column: NESTED_COLUMNS,
 		cellHeight: NESTED_CELL_HEIGHT,
 		margin: NESTED_MARGIN,
-		acceptWidgets: acceptsDraggedWidget(innerGrid),
+		acceptWidgets: false,
 		disableOneColumnMode: true,
 	}
 }

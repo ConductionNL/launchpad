@@ -7546,7 +7546,7 @@
 								"files",
 								"{{adminUser}}",
 								"Apps",
-								"Launchpad",
+								"LaunchPad",
 								"Exports",
 								"{{export_id}}",
 								"{{export_file}}"
@@ -8068,7 +8068,7 @@
 								"files",
 								"{{adminUser}}",
 								"Apps",
-								"Launchpad",
+								"LaunchPad",
 								"Exports",
 								"{{export_id}}"
 							]

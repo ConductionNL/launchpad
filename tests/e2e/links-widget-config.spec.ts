@@ -49,9 +49,11 @@ import {
 	addLinksThroughModal,
 	adminApi,
 	awaitLinksPlacement,
+	chooseFormOption,
 	closeSwitcher,
 	fillLinkRow,
 	formOption,
+	formOptionTexts,
 	formSections,
 	gotoDashboard,
 	linksPlacementsOf,
@@ -64,6 +66,7 @@ import {
 	saveButton,
 	seedLinksDashboard,
 	seedLinksPlacement,
+	setFormSwitch,
 	submit,
 	typeSection,
 } from './support/linksWidget.ts'
@@ -235,10 +238,10 @@ test('sections typed in the form are stored as a JSON array of titled sections w
 		blocks.nth(0).getByPlaceholder('Label', { exact: true }),
 	).toHaveCount(2)
 	await expect(
-		blocks.nth(0).getByPlaceholder('URL', { exact: true }).nth(0),
+		blocks.nth(0).getByLabel('URL', { exact: true }).nth(0),
 	).toHaveValue('https://example.com/docs')
 	await expect(
-		blocks.nth(0).getByPlaceholder('URL', { exact: true }).nth(1),
+		blocks.nth(0).getByLabel('URL', { exact: true }).nth(1),
 	).toHaveValue('/apps/wiki')
 	await expect(
 		blocks.nth(1).getByPlaceholder('Label', { exact: true }),
@@ -283,8 +286,7 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 		api,
 		dashboard!,
 		async (form) => {
-			const layout = formOption(form, 'Layout')
-			await expect(layout.locator('option')).toHaveText([
+			expect(await formOptionTexts(form, 'Layout')).toEqual([
 				'Card',
 				'Card with address',
 				'Text card with arrow',
@@ -293,7 +295,7 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 				'Inline',
 				'Icon only',
 			])
-			await layout.selectOption('icon-only')
+			await chooseFormOption(form, 'Layout', 'icon-only')
 		},
 	)
 	expect(changed.content.linkLayout).toBe('icon-only')
@@ -312,7 +314,7 @@ test('iconSize defaults to medium, stores the choice, and maps to 24/40/64 px', 
 		api,
 		dashboard!,
 		async (form) => {
-			await formOption(form, 'Icon size').selectOption('large')
+			await chooseFormOption(form, 'Icon size', 'large')
 		},
 	)
 	expect(changed.content.iconSize).toBe('large')
@@ -363,7 +365,7 @@ test('openInNewTab defaults to true and stores false when switched off', async (
 		async (form) => {
 			const box = formOption(form, 'Open in new tab')
 			await expect(box).toBeChecked()
-			await box.uncheck()
+			await setFormSwitch(box, false)
 		},
 	)
 	expect(changed.content.openInNewTab).toBe(false)
@@ -384,7 +386,7 @@ test('showSectionTitles defaults to true and stores false when switched off', as
 		async (form) => {
 			const box = formOption(form, 'Show section titles')
 			await expect(box).toBeChecked()
-			await box.uncheck()
+			await setFormSwitch(box, false)
 		},
 	)
 	expect(changed.content.showSectionTitles).toBe(false)
@@ -421,16 +423,15 @@ test('showLinkDescriptions defaults to true, stores false, and only applies to c
 		dashboard!,
 		async (form) => {
 			const box = formOption(form, 'Show descriptions')
-			const layout = formOption(form, 'Layout')
 			// Outside card layout the option has no effect, so it is not offered.
-			await layout.selectOption('inline')
+			await chooseFormOption(form, 'Layout', 'inline')
 			await expect(box).toBeDisabled()
-			await layout.selectOption('icon-only')
+			await chooseFormOption(form, 'Layout', 'icon-only')
 			await expect(box).toBeDisabled()
-			await layout.selectOption('card')
+			await chooseFormOption(form, 'Layout', 'card')
 			await expect(box).toBeEnabled()
 			await expect(box).toBeChecked()
-			await box.uncheck()
+			await setFormSwitch(box, false)
 		},
 	)
 	expect(changed.content.showLinkDescriptions).toBe(false)

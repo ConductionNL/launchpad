@@ -118,6 +118,11 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 	// miniature they read nothing.
 	const miniatureRequests: string[] = []
 	page.on('request', (req) => {
+		// An app's icon is a static file, not a read: a card from another app
+		// shows that app's icon (REQ-WDG-048), e.g. Talk's apps/spreed/img/app-dark.svg.
+		if (/\/img\/[^?]+\.(svg|png)(\?|$)/.test(req.url())) {
+			return
+		}
 		if (/\/api\/widgets\/news\/|\/provisioning_api\/|\/apps\/provisioning_api\/|\/aggregations\/|\/api\/objects\/|\/api\/activity-report|\/api\/calendar|\/apps\/spreed\/|\/ocs\/v2\.php\/apps\/spreed|\/api\/flow-runs|\/api\/flow-tasks|\/api\/views/.test(req.url())) {
 			miniatureRequests.push(req.url())
 		}

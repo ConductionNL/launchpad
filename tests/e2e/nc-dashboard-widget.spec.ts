@@ -182,13 +182,24 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 	test('REQ-WDG-021: empty-list state shows the translated string', async ({
 		page,
 	}) => {
-		await page.route('**/api/widgets/items**', async (route) => {
+		// The renderer reads Nextcloud's OCS widget-items endpoint (v1 or v2).
+		// Every requested widget answers an empty list WITHOUT its own
+		// emptyContentMessage, so the library's translated fallback shows
+		// (nc-widget spec: a widget's own words win when it has them).
+		await page.route('**/apps/dashboard/api/v*/widget-items**', async (route) => {
+			const url = new URL(route.request().url())
+			const ids = [...url.searchParams.entries()]
+				.filter(([key]) => key.startsWith('widgets'))
+				.map(([, value]) => value)
+			const data = Object.fromEntries(ids.map((id) => [
+				id,
+				{ items: [], emptyContentMessage: '', halfEmptyContentMessage: '' },
+			]))
 			await route.fulfill({
 				status: 200,
 				contentType: 'application/json',
 				body: JSON.stringify({
-					items: { recommendations: [] },
-					meta: { recommendations: { iconUrl: '' } },
+					ocs: { meta: { status: 'ok', statuscode: 200, message: 'OK' }, data },
 				}),
 			})
 		})

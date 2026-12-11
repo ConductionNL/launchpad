@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "shenja dhe x-i numërohen të dyja si të lexuara",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} nga {audience} kolegë konfirmuan",
+    "Read, do not show again" : "Lexuar, mos e shfaq më",
+    "Open announcement" : "Hap njoftimin",
     "Dashboard Admin role: no group given." : "Roli Dashboard Admin: nuk është zgjedhur grup.",
     "Dashboard Admin role: {group}" : "Roli Dashboard Admin: {group}",
     "Dashboard admins" : "Administratorët e pultit",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Pulti nuk u gjet",
     "Dashboard not found in group" : "Pulti nuk u gjet në grup",
     "Failed to fork dashboard" : "Degëzimi i pultit dështoi",
+    "The dashboard could not be made. Try again." : "Pulti nuk mund të krijohej. Provoni përsëri.",
     "My copy of %s" : "Kopja ime e %s",
     "Background" : "Sfondi",
     "Checkmark" : "Shenjë konfirmimi",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Aktiv: vizitat e tua në pulte dhe klikimet në pllakëza numërohen.",
     "Embed tokens need OpenRegister, which is not available." : "Tokenët e përfshirjes kanë nevojë për OpenRegister, i cili nuk është i disponueshëm.",
     "Could not record your acknowledgement. Please try again." : "Konfirmimi yt nuk u regjistrua dot. Provo përsëri.",
-    "An administrator still has to choose a weather provider." : "Një administrator duhet ende të zgjedhë një ofrues të motit.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Një administrator cakton shërbimin e motit te rregullimet e administrimit të Launchpad, në skedën \"Kontrollet\".",
     "Asked by {user}" : "Kërkuar nga {user}",
     "{name} is now in the app catalogue" : "{name} tani është në katalogun e aplikacioneve",
     "App saved." : "Aplikacioni u ruajt.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Vetëm ti e sheh këtë pamje; kolegët shohin versionin e {when}.",
     "Dashboard settings · Versions" : "Cilësimet e pultit · Versionet",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Gjendja aktuale mbetet në listë, kështu që mund të kthehesh gjithmonë. Versioni i rikthyer bëhet draft: kolegët shohin versionin e publikuar derisa të publikosh.",
+    "The changes you have not saved yet will be lost." : "Ndryshimet që nuk i ke ruajtur ende do të humbasin.",
+    "Widget {name} comes back" : "Widget-i {name} kthehet",
+    "Widget {name} disappears" : "Widget-i {name} zhduket",
+    "{name} is {width} wide again" : "{name} është sërish {width} i gjerë",
+    "Save first if you want to keep them. You can still restore afterwards." : "Ruaji së pari nëse do t’i mbash. Pas kësaj mund të rikthesh sërish.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Gjendja aktuale ruhet si versioni {number}, kështu që mund të kthehesh gjithmonë. Versioni i rikthyer bëhet draft: kolegët shohin versionin e publikuar derisa të publikosh.",
+    "Restore without saving" : "Rikthe pa ruajtur",
+    "Save first" : "Ruaj së pari",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versioni {number} u rikthye si draft. Paraqitja e mëparshme është versioni {previous}; publiko draftin për t’ua treguar kolegëve.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Pulti kthehet siç ishte më {date} (versioni {number}, {name}).",
     "View this version" : "Shiko këtë version",
     "Version {number} of {total}" : "Versioni {number} nga {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Çelësi u hoq.",
     "The provider URL must start with https:// or http://." : "Adresa e shërbimit të motit duhet të fillojë me https:// ose http://.",
     "The weather provider could not be saved." : "Shërbimi i motit nuk mund të ruhej.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Shfaq motin aktual për një vendndodhje. Njësitë ndjekin cilësimet tuaja të Nextcloud, përveç nëse i zgjidhni më poshtë."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Shfaq motin aktual për një vendndodhje. Njësitë ndjekin cilësimet tuaja të Nextcloud, përveç nëse i zgjidhni më poshtë.",
+    "Clear all" : "Pastro të gjitha",
+    "Chosen in {widget}" : "Zgjedhur në {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget ndjek filtrin", "%n widget-e ndjekin filtrin"],
+    "{address} · shareable, the filter is in the address" : "{address} · mund të ndahet, filtri është në adresë",
+    "Drilldown" : "Zbërthim",
+    "Management" : "Drejtim"
 },
 "nplurals=2; plural=(n != 1);"
 );

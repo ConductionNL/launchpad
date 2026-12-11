@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "check and x both count as read",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} of {audience} colleagues confirmed",
+        "Read, do not show again": "Read, do not show again",
+        "Open announcement": "Open announcement",
         "Dashboard Admin role: no group given.": "Dashboard Admin role: no group given.",
         "Dashboard Admin role: {group}": "Dashboard Admin role: {group}",
         "Dashboard admins": "Dashboard admins",
@@ -427,6 +431,7 @@
         "Dashboard not found": "Dashboard not found",
         "Dashboard not found in group": "Dashboard not found in group",
         "Failed to fork dashboard": "Failed to fork dashboard",
+        "The dashboard could not be made. Try again.": "The dashboard could not be made. Try again.",
         "My copy of %s": "My copy of %s",
         "Background": "Background",
         "Checkmark": "Checkmark",
@@ -2787,7 +2792,7 @@
         "On: your dashboard visits and tile clicks are counted.": "On: your dashboard visits and tile clicks are counted.",
         "Embed tokens need OpenRegister, which is not available.": "Embed tokens need OpenRegister, which is not available.",
         "Could not record your acknowledgement. Please try again.": "Could not record your acknowledgement. Please try again.",
-        "An administrator still has to choose a weather provider.": "An administrator still has to choose a weather provider.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.",
         "Asked by {user}": "Asked by {user}",
         "{name} is now in the app catalogue": "{name} is now in the app catalogue",
         "App saved.": "App saved.",
@@ -3011,6 +3016,15 @@
         "Only you see this view; colleagues see the version of {when}.": "Only you see this view; colleagues see the version of {when}.",
         "Dashboard settings · Versions": "Dashboard settings · Versions",
         "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.",
+        "The changes you have not saved yet will be lost.": "The changes you have not saved yet will be lost.",
+        "Widget {name} comes back": "Widget {name} comes back",
+        "Widget {name} disappears": "Widget {name} disappears",
+        "{name} is {width} wide again": "{name} is {width} wide again",
+        "Save first if you want to keep them. You can still restore afterwards.": "Save first if you want to keep them. You can still restore afterwards.",
+        "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.",
+        "Restore without saving": "Restore without saving",
+        "Save first": "Save first",
+        "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.": "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.",
         "The dashboard goes back to how it was on {date} (version {number}, {name}).": "The dashboard goes back to how it was on {date} (version {number}, {name}).",
         "View this version": "View this version",
         "Version {number} of {total}": "Version {number} of {total}",
@@ -3302,6 +3316,12 @@
         "Remove {name}": "Remove {name}",
         "Making a new dashboard": "Making a new dashboard",
         "Your templates": "Your templates",
-        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one."
+        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one.",
+        "Clear all": "Clear all",
+        "Chosen in {widget}": "Chosen in {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget follows the filter", "%n widgets follow the filter"],
+        "{address} · shareable, the filter is in the address": "{address} · shareable, the filter is in the address",
+        "Drilldown": "Drilldown",
+        "Management": "Management"
     }
 }

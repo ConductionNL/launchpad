@@ -193,6 +193,32 @@ describe('Views widget context menu', () => {
 		expect(openCustomWidgetEdit).not.toHaveBeenCalled()
 	})
 
+	it('opens the title\'s own Configure title window, not the shared settings window (board LpTitleWidget)', () => {
+		const openCustomWidgetEdit = vi.fn()
+		const openStyleEditor = vi.fn()
+		const openTitleWindow = vi.fn()
+		const host = makeHost({ openCustomWidgetEdit, openStyleEditor, openTitleWindow })
+		const placement = { id: 9, widgetId: 'title', content: { subline: 'greeting' } }
+
+		host.handleContextMenuEdit(placement)
+
+		expect(openTitleWindow).toHaveBeenCalledWith(placement)
+		expect(openCustomWidgetEdit).not.toHaveBeenCalled()
+		expect(openStyleEditor).not.toHaveBeenCalled()
+	})
+
+	it('applies the title window onto the stored content and closes it', async () => {
+		const updateWidgetPlacement = vi.fn().mockResolvedValue()
+		const closeTitleWindow = vi.fn()
+		const host = makeHost({ updateWidgetPlacement, closeTitleWindow })
+		host.titleWindow = { placement: { id: 9, widgetId: 'title', content: { ground: true, emblem: true, subline: 'greeting' } } }
+
+		await host.applyTitleWindow({ subline: 'none', greeting: true, showDate: true, showWeek: true })
+
+		expect(updateWidgetPlacement).toHaveBeenCalledWith(9, { content: { ground: true, emblem: true, subline: 'none', greeting: true, showDate: true, showWeek: true } })
+		expect(closeTitleWindow).toHaveBeenCalled()
+	})
+
 	it('edits any other widget in the style editor', () => {
 		const openCustomWidgetEdit = vi.fn()
 		const openStyleEditor = vi.fn()
@@ -431,6 +457,8 @@ describe('Add widget here', () => {
 		host.onCustomWidgetCancel()
 		expect(host.isWidgetModalOpen).toBe(true)
 		expect(host.addTarget).toEqual({ ownerId: 7 })
+		// #3500: the picker comes back where it was left.
+		expect(host.pickerResume).toBe(true)
 	})
 
 	it('the close button or Escape in the form closes everything and forgets the holder (#3500)', () => {
@@ -438,6 +466,13 @@ describe('Add widget here', () => {
 		host.onCustomWidgetCancel()
 		expect(host.isWidgetModalOpen).toBe(false)
 		expect(host.addTarget).toBeNull()
+	})
+
+	it('Add widget from the toolbar opens afresh, not where it was left (#3500)', async () => {
+		const host = makeHost({ pickerResume: true, isWidgetModalOpen: false, enterEditMode: vi.fn().mockResolvedValue(true), loadDiscoveredApps: vi.fn(), loadCatalogueApps: vi.fn() })
+		await host.openWidgetModal()
+		expect(host.isWidgetModalOpen).toBe(true)
+		expect(host.pickerResume).toBe(false)
 	})
 })
 

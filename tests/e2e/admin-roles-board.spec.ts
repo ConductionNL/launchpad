@@ -2,8 +2,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The Roles and permissions admin tab as board LpAdminRoles draws it: four
- * cards in the drawn order, and the 'Allowed widgets per group' card that
+ * The Roles and permissions admin tab as board LpAdminRoles draws it, with
+ * Dashboard admins added second (#3461): five cards in order, and the 'Allowed widgets per group' card that
  * names the widgets, finds one by search, and stores the change on Save.
  * 'Who may do what' shows the drawn action labels, with every action id
  * behind a fold (REQ-ACT-003).
@@ -31,13 +31,16 @@ test.describe('Roles and permissions follows board LpAdminRoles', () => {
 		await tab.click()
 	})
 
-	test('the tab shows its four cards in the drawn order', async ({ page }) => {
+	// Dashboard admins, second, shows who holds the Dashboard Admin role and
+	// takes it away again (#3461).
+	test('the tab shows its five cards in the drawn order', async ({ page }) => {
 		const cards = page.locator('[data-testid="admin-roles-section"] > .launchpad-admin__section')
-		await expect(cards).toHaveCount(4)
+		await expect(cards).toHaveCount(5)
 		await expect(cards.nth(0)).toHaveAttribute('data-testid', 'admin-action-auth-section')
-		await expect(cards.nth(1)).toHaveAttribute('data-testid', 'admin-layout-defaults-section')
-		await expect(cards.nth(2)).toHaveAttribute('data-testid', 'admin-role-widgets-section')
-		await expect(cards.nth(3)).toHaveAttribute('data-testid', 'admin-announcement-managers')
+		await expect(cards.nth(1)).toHaveAttribute('data-testid', 'admin-dashboard-admins')
+		await expect(cards.nth(2)).toHaveAttribute('data-testid', 'admin-layout-defaults-section')
+		await expect(cards.nth(3)).toHaveAttribute('data-testid', 'admin-role-widgets-section')
+		await expect(cards.nth(4)).toHaveAttribute('data-testid', 'admin-announcement-managers')
 		await expect(page.locator('[data-testid="admin-layout-role"]').first()).toBeVisible()
 	})
 

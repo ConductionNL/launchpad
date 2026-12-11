@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "sekä valintamerkki että rasti lasketaan luetuksi",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed}/{audience} kollegaa vahvisti",
+    "Read, do not show again" : "Luettu, älä näytä uudelleen",
+    "Open announcement" : "Avaa tiedote",
     "Dashboard Admin role: no group given." : "Rooli Koontinäytön ylläpitäjä: ryhmää ei valittu.",
     "Dashboard Admin role: {group}" : "Rooli Koontinäytön ylläpitäjä: {group}",
     "Dashboard admins" : "Koontinäytön ylläpitäjät",
@@ -440,6 +444,7 @@ OC.L10N.register(
     "Dashboard not found" : "Kojelautaa ei löytynyt",
     "Dashboard not found in group" : "Kojelautaa ei löytynyt ryhmästä",
     "Failed to fork dashboard" : "Kojelaudan haaroittaminen epäonnistui",
+    "The dashboard could not be made. Try again." : "Kojelautaa ei voitu luoda. Yritä uudelleen.",
     "My copy of %s" : "Oma kopioni kohteesta %s",
     "Background" : "Tausta",
     "Checkmark" : "Valintamerkki",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Päällä: koontinäyttökäyntisi ja ruutujen napsautukset lasketaan.",
     "Embed tokens need OpenRegister, which is not available." : "Upotustunnisteet tarvitsevat OpenRegisterin, joka ei ole käytettävissä.",
     "Could not record your acknowledgement. Please try again." : "Vahvistustasi ei voitu kirjata. Yritä uudelleen.",
-    "An administrator still has to choose a weather provider." : "Ylläpitäjän on vielä valittava sääpalvelu.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "Ylläpitäjä asettaa sääpalvelun Launchpadin ylläpitoasetuksissa, Ohjaimet-välilehdellä.",
     "Asked by {user}" : "Pyytäjä: {user}",
     "{name} is now in the app catalogue" : "{name} on nyt sovelluskatalogissa",
     "App saved." : "Sovellus tallennettu.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Vain sinä näet tämän näkymän; kollegat näkevät version ajalta {when}.",
     "Dashboard settings · Versions" : "Koontinäytön asetukset · Versiot",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Nykyinen tila säilyy luettelossa, joten voit aina palata. Palautetusta versiosta tulee luonnos: kollegat näkevät julkaistun version, kunnes julkaiset.",
+    "The changes you have not saved yet will be lost." : "Muutokset, joita et ole vielä tallentanut, menetetään.",
+    "Widget {name} comes back" : "Pienoisohjelma {name} palaa",
+    "Widget {name} disappears" : "Pienoisohjelma {name} poistuu",
+    "{name} is {width} wide again" : "{name} on taas {width} leveä",
+    "Save first if you want to keep them. You can still restore afterwards." : "Tallenna ensin, jos haluat säilyttää ne. Sen jälkeen voit silti palauttaa.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Nykyinen tila säilyy versiona {number}, joten voit aina palata. Palautetusta versiosta tulee luonnos: kollegat näkevät julkaistun version, kunnes julkaiset.",
+    "Restore without saving" : "Palauta tallentamatta",
+    "Save first" : "Tallenna ensin",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versio {number} palautettu luonnokseksi. Edellinen asettelu on versio {previous}; julkaise luonnos näyttääksesi sen kollegoille.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Koontinäyttö palaa tilaan {date} (versio {number}, {name}).",
     "View this version" : "Katsele tätä versiota",
     "Version {number} of {total}" : "Versio {number} / {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Avain poistettu.",
     "The provider URL must start with https:// or http://." : "Sääpalvelun osoitteen on alettava https:// tai http://.",
     "The weather provider could not be saved." : "Sääpalvelua ei voitu tallentaa.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näytä sijainnin nykyinen sää. Yksiköt noudattavat Nextcloud-asetuksiasi, ellet valitse niitä alla."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näytä sijainnin nykyinen sää. Yksiköt noudattavat Nextcloud-asetuksiasi, ellet valitse niitä alla.",
+    "Clear all" : "Tyhjennä kaikki",
+    "Chosen in {widget}" : "Valittu kohteessa {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n pienoisohjelma seuraa suodatinta", "%n pienoisohjelmaa seuraa suodatinta"],
+    "{address} · shareable, the filter is in the address" : "{address} · jaettavissa, suodatin on osoitteessa",
+    "Drilldown" : "Porautuminen",
+    "Management" : "Johto"
 },
 "nplurals=2; plural=(n != 1);"
 );

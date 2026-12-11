@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "comhairtear an tic agus an chros araon mar léite",
+        "{confirmed} of {audience} colleagues confirmed": "Dheimhnigh {confirmed} as {audience} comhghleacaí",
+        "Read, do not show again": "Léite, ná taispeáin arís",
+        "Open announcement": "Oscail an fógra",
         "Dashboard Admin role: no group given.": "Ról Riarthóir Deaise: níor roghnaíodh grúpa.",
         "Dashboard Admin role: {group}": "Ról Riarthóir Deaise: {group}",
         "Dashboard admins": "Riarthóirí deaise",
@@ -406,6 +410,7 @@
         "Dashboard not found": "Deais gan aimsiú",
         "Dashboard not found in group": "Deais gan aimsiú sa ghrúpa",
         "Failed to fork dashboard": "Theip ar an deais a ghabhlú",
+        "The dashboard could not be made. Try again.": "Níorbh fhéidir an deais a chruthú. Bain triail eile as.",
         "My copy of %s": "Mo chóip de %s",
         "Background": "Cúlra",
         "Checkmark": "Marc seiceála",
@@ -2198,7 +2203,7 @@
         "On: your dashboard visits and tile clicks are counted.": "Ar siúl: áirítear do chuairteanna ar dheais agus do chliceanna ar thíleanna.",
         "Embed tokens need OpenRegister, which is not available.": "Teastaíonn OpenRegister ó chomharthaí leabaithe, agus níl sé ar fáil.",
         "Could not record your acknowledgement. Please try again.": "Níorbh fhéidir do dheimhniú a thaifeadadh. Bain triail eile as.",
-        "An administrator still has to choose a weather provider.": "Caithfidh riarthóir soláthraí aimsire a roghnú fós.",
+        "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.": "Socraíonn riarthóir an tseirbhís aimsire i socruithe riaracháin Launchpad, ar an táb \"Rialuithe\".",
         "Asked by {user}": "Iarrtha ag {user}",
         "{name} is now in the app catalogue": "Tá {name} sa chatalóg aipeanna anois",
         "App saved.": "Sábháladh an aip.",
@@ -2315,6 +2320,15 @@
         "Only you see this view; colleagues see the version of {when}.": "Ní fheiceann ach tusa an radharc seo; feiceann comhghleacaithe leagan {when}.",
         "Dashboard settings · Versions": "Socruithe an phainéil · Leaganacha",
         "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "Fanann an staid reatha ar an liosta, mar sin is féidir leat filleadh i gcónaí. Déantar dréacht den leagan athchurtha: feiceann comhghleacaithe an leagan foilsithe go dtí go bhfoilseoidh tú.",
+        "The changes you have not saved yet will be lost.": "Caillfear na hathruithe nár shábháil tú fós.",
+        "Widget {name} comes back": "Tagann an giuirléid {name} ar ais",
+        "Widget {name} disappears": "Imíonn an giuirléid {name}",
+        "{name} is {width} wide again": "Tá {name} {width} ar leithead arís",
+        "Save first if you want to keep them. You can still restore afterwards.": "Sábháil ar dtús más mian leat iad a choinneáil. Is féidir leat athchur ina dhiaidh sin fós.",
+        "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.": "Coinnítear an staid reatha mar leagan {number}, mar sin is féidir leat filleadh i gcónaí. Déantar dréacht den leagan athchurtha: feiceann comhghleacaithe an leagan foilsithe go dtí go bhfoilsíonn tú.",
+        "Restore without saving": "Athchuir gan sábháil",
+        "Save first": "Sábháil ar dtús",
+        "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.": "Athchuireadh leagan {number} mar dhréacht. Is é leagan {previous} an leagan amach roimhe seo; foilsigh an dréacht chun é a thaispeáint do chomhghleacaithe.",
         "The dashboard goes back to how it was on {date} (version {number}, {name}).": "Filleann an painéal ar an gcaoi a raibh sé ar {date} (leagan {number}, {name}).",
         "View this version": "Féach ar an leagan seo",
         "Version {number} of {total}": "Leagan {number} de {total}",
@@ -3342,6 +3356,12 @@
         "Key removed.": "Baineadh an eochair.",
         "The provider URL must start with https:// or http://.": "Caithfidh seoladh na seirbhíse aimsire tosú le https:// nó http://.",
         "The weather provider could not be saved.": "Níorbh fhéidir an tseirbhís aimsire a shábháil.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Taispeáin an aimsir reatha do shuíomh. Leanann na haonaid do shocruithe Nextcloud, mura roghnaíonn tú iad thíos."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Taispeáin an aimsir reatha do shuíomh. Leanann na haonaid do shocruithe Nextcloud, mura roghnaíonn tú iad thíos.",
+        "Clear all": "Glan gach rud",
+        "Chosen in {widget}": "Roghnaithe in {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["Leanann %n ghiuirléid an scagaire", "Leanann %n ghiuirléid an scagaire", "Leanann %n ghiuirléid an scagaire", "Leanann %n ngiuirléid an scagaire", "Leanann %n giuirléid an scagaire"],
+        "{address} · shareable, the filter is in the address": "{address} · is féidir é a roinnt, tá an scagaire sa seoladh",
+        "Drilldown": "Druileáil síos",
+        "Management": "Bainistíocht"
     }
 }

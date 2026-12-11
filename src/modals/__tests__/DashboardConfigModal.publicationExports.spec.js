@@ -87,12 +87,15 @@ vi.mock('../../components/Workspace/config/ExportsTab.vue', () => ({
 	},
 }))
 
+const footerCalls = vi.hoisted(() => [])
+
 vi.mock('../../components/Workspace/config/VersionsTab.vue', () => ({
 	__esModule: true,
 	default: {
 		name: 'VersionsTab',
-		props: ['dashboardUuid'],
-		emits: ['restored'],
+		props: { dashboardUuid: String, actionsInFooter: Boolean },
+		emits: ['restored', 'footer', 'view', 'close'],
+		methods: { viewSelected: () => footerCalls.push('view'), restoreSelected: () => footerCalls.push('restore') },
 		render() {
 			return h('div', { class: 'versions-stub' })
 		},
@@ -205,5 +208,28 @@ describe('DashboardConfigModal publication and exports tabs', () => {
 		expect(tab.props('dashboardUuid')).toBe('uuid-3')
 		tab.vm.$emit('restored', { versionNumber: 2 })
 		expect(wrapper.emitted('versionRestored')).toEqual([[{ versionNumber: 2 }]])
+	})
+
+	// Board LpVersions: Close, View this version and Restore this version in the dialog footer, no Save.
+	it('draws the Versions footer from the tab: Close, View this version, Restore this version', async () => {
+		const wrapper = mountModal({ canViewVersions: true, initialTab: 'versions' })
+		await vi.dynamicImportSettled()
+		await flushPromises()
+		const tab = wrapper.findComponent({ name: 'VersionsTab' })
+		expect(tab.props('actionsInFooter')).toBe(true)
+		expect(wrapper.find('[data-testid="dashboard-save-button"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="version-close"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="version-restore"]').exists()).toBe(false)
+
+		tab.vm.$emit('footer', { count: 2, canViewSelected: true, canRestore: true })
+		await flushPromises()
+		const restore = wrapper.find('[data-testid="version-restore"]')
+		expect(restore.attributes('disabled')).toBeUndefined()
+		await restore.trigger('click')
+		expect(footerCalls).toEqual(['restore'])
+		await wrapper.find('[data-testid="version-view-selected"]').trigger('click')
+		expect(footerCalls).toEqual(['restore', 'view'])
+		await wrapper.find('[data-testid="version-close"]').trigger('click')
+		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 })

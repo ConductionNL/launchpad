@@ -322,7 +322,9 @@ test('list mode draws a row per item with icon or thumbnail, name, date and size
 	for (const name of ['notes.txt', 'picture.png', 'sub']) {
 		const row = rows.filter({ has: page.locator('.cn-files-widget__row-label', { hasText: name }) })
 		await expect(row.locator('.cn-files-widget__row-icon')).toBeVisible()
-		await expect(row.locator('.cn-files-widget__row-modified')).toHaveText(/\d{4}-\d{2}-\d{2}/)
+		// The date carries the ISO moment; its text is worded as the boards do (the time for today).
+		await expect(row.locator('.cn-files-widget__row-modified time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}/)
+		await expect(row.locator('.cn-files-widget__row-modified time')).not.toHaveText('')
 		await expect(row.locator('.cn-files-widget__row-size')).toBeAttached()
 	}
 	const notes = rows.filter({ hasText: 'notes.txt' })
@@ -365,9 +367,9 @@ test('grid mode without thumbnails draws tiles with a file-type icon and request
 	const tiles = widget.locator('.cn-files-widget__row')
 	await expect(tiles).toHaveCount(3)
 	await expect(widget.locator('img')).toHaveCount(0)
-	for (const icon of await widget.locator('.cn-files-widget__row-icon').allTextContents()) {
-		expect(icon.trim()).toBe('📄')
-	}
+	// Each tile draws the file glyph (an icon, no emoji since the widget moved to icons).
+	await expect(widget.locator('.cn-files-widget__row-icon svg')).toHaveCount(3)
+	await expect(widget.locator('.cn-files-widget__row-icon .file-document-outline-icon')).toHaveCount(3)
 	// The picture's preview would come from /core/preview: nothing asked for one.
 	// Other widgets on the page may load previews of their own files, so only
 	// this folder's files count.

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "Hoken a Kräiz zielen allebéid als gelies",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} vun {audience} Kolleegen hunn confirméiert",
+    "Read, do not show again" : "Gelies, net méi weisen",
+    "Open announcement" : "Ukënnegung opmaachen",
     "Dashboard Admin role: no group given." : "Roll Dashboard Admin: keng Grupp gewielt.",
     "Dashboard Admin role: {group}" : "Roll Dashboard Admin: {group}",
     "Dashboard admins" : "Dashboard-Administrateuren",
@@ -441,6 +445,7 @@ OC.L10N.register(
     "Dashboard not found" : "Den Dashboard gouf net fonnt",
     "Dashboard not found in group" : "Den Dashboard gouf an der Grupp net fonnt",
     "Failed to fork dashboard" : "Den Dashboard konnt net ofgezweigt ginn",
+    "The dashboard could not be made. Try again." : "Den Dashboard konnt net erstallt ginn. Probéiert nach eng Kéier.",
     "My copy of %s" : "Meng Kopie vu %s",
     "Background" : "Hannergrond",
     "Checkmark" : "Hakzeechen",
@@ -1799,7 +1804,7 @@ OC.L10N.register(
     "On: your dashboard visits and tile clicks are counted." : "Un: deng Dashboard-Visitten a Kachelklicken ginn gezielt.",
     "Embed tokens need OpenRegister, which is not available." : "Abettungs-Token brauchen OpenRegister, an dat ass net disponibel.",
     "Could not record your acknowledgement. Please try again." : "Deng Bestätegung konnt net festgehale ginn. Probéier nach eng Kéier.",
-    "An administrator still has to choose a weather provider." : "D'Administratioun muss nach e Wiederdéngscht auswielen.",
+    "An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab." : "D'Administratioun stellt de Wiederdéngscht an den Administratiounsastellunge vu Launchpad an, um Tab „Steierelementer“.",
     "Asked by {user}" : "Gefrot vun {user}",
     "{name} is now in the app catalogue" : "{name} ass elo am App-Katalog",
     "App saved." : "App gespäichert.",
@@ -2294,6 +2299,15 @@ OC.L10N.register(
     "Only you see this view; colleagues see the version of {when}." : "Nëmmen Dir gesitt dës Usiicht; d’Kolleegen gesinn d’Versioun vum {when}.",
     "Dashboard settings · Versions" : "Dashboard-Astellungen · Versiounen",
     "The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Den aktuelle Stand bleibt an der Lëscht, Dir kënnt also émmer zréckgoen. Déi restauréiert Versioun gëtt en Entworf: d’Kolleegen gesinn déi publizéiert Versioun, bis Dir publizéiert.",
+    "The changes you have not saved yet will be lost." : "D’Ännerungen, déi Dir nach net gespäichert hutt, ginn verluer.",
+    "Widget {name} comes back" : "De Widget {name} kënnt zréck",
+    "Widget {name} disappears" : "De Widget {name} verschwënnt",
+    "{name} is {width} wide again" : "{name} ass erëm {width} breet",
+    "Save first if you want to keep them. You can still restore afterwards." : "Späichert fir d’éischt, wann Dir se behale wëllt. Duerno kënnt Dir ëmmer nach restauréieren.",
+    "The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish." : "Den aktuelle Stand bleift als Versioun {number} gespäichert, Dir kënnt also ëmmer zréckgoen. Déi restauréiert Versioun gëtt en Entworf: d’Kolleegen gesinn déi publizéiert Versioun, bis Dir publizéiert.",
+    "Restore without saving" : "Restauréieren ouni ze späicheren",
+    "Save first" : "Fir d’éischt späicheren",
+    "Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues." : "Versioun {number} als Entworf restauréiert. De viregte Layout ass Versioun {previous}; publizéiert den Entworf, fir en de Kolleegen ze weisen.",
     "The dashboard goes back to how it was on {date} (version {number}, {name})." : "Den Dashboard geet zréck, wéi e war de {date} (Versioun {number}, {name}).",
     "View this version" : "Dës Versioun weisen",
     "Version {number} of {total}" : "Versioun {number} vun {total}",
@@ -3325,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Schlëssel ewechgeholl.",
     "The provider URL must start with https:// or http://." : "D'Adress vum Wiederdéngscht muss mat https:// oder http:// ufänken.",
     "The weather provider could not be saved." : "De Wiederdéngscht konnt net gespäichert ginn.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Aktuellt Wieder fir e Standuert weisen. D'Eenheete follegen Ären Nextcloud-Astellungen, ausser Dir wielt se hei ënnen."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Aktuellt Wieder fir e Standuert weisen. D'Eenheete follegen Ären Nextcloud-Astellungen, ausser Dir wielt se hei ënnen.",
+    "Clear all" : "Alles läschen",
+    "Chosen in {widget}" : "Gewielt an {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n Widget follegt dem Filter", "%n Widgete follegen dem Filter"],
+    "{address} · shareable, the filter is in the address" : "{address} · deelbar, de Filter steet an der Adress",
+    "Drilldown" : "Drilldown",
+    "Management" : "Management"
 },
 "nplurals=2; plural=(n != 1);"
 );

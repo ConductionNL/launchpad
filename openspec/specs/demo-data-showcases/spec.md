@@ -775,6 +775,48 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **WHEN** `occ launchpad:demo:load --seed zuiddrecht-college-boards` runs
 - **THEN** it stops and names the missing accounts, and writes nothing
 
+### Requirement: REQ-DEMO-041 The school's Mijn werk is a row of live count tiles
+
+The seed `zuiddrecht-college-boards` SHALL draw "Mijn werk" on the teachers' page and on the mentor's page as board
+vaartveld/LpStart does: a section heading without a rule and a row of stat tiles, each with the work's name, the app
+under it, a live number with a caption and one note, linking into learniq. The numbers come from learniq's own Today
+answers for the signed-in user (`/apps/learniq/api/today/lessons`, `/review`, `/absent`, `/mentor-signals`) or from a
+register count, never from a stored figure. A caption reads right for any number (the kit's caption has no plural
+form that survives the reader-language map), and the note under the number is a reader text like the label and
+caption. The title band keeps only the figures no tile shows.
+
+#### Scenario: The mentor opens launchpad
+
+- **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
+- **WHEN** `vo-docent-01` opens `/apps/launchpad/`
+- **THEN** "Mijn werk" shows four tiles: Lessen (vandaag), Nakijken (te beoordelen), Mentorklas 3HV-B (met een signaal)
+  and Mentorgesprekken (gepland), each with its note in the reader's language
+- **AND** the title band shows no figures
+
+#### Scenario: A teacher opens launchpad
+
+- **GIVEN** the same install
+- **WHEN** `vo-docent-03` opens `/apps/launchpad/`
+- **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (vandaag)
+
+### Requirement: REQ-DEMO-042 The school's Vandaag eerst lists one row per topic
+
+The seed `zuiddrecht-college-boards` SHALL draw "Vandaag eerst" on the teachers', the mentor's and the administration's
+page with one row per attention source (its title, its reason with the count, its action), as board vaartveld/LpStart
+draws "Leesverslag H4b: 19 stukken binnen", not one card per record: the school's records carry no reader-facing name.
+A source's title, reason and action label, and the widget's header note, are reader texts (REQ-WTL-008).
+
+#### Scenario: The mentor opens launchpad
+
+- **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
+- **WHEN** `vo-docent-01` opens `/apps/launchpad/`
+- **THEN** "Vandaag eerst" shows "Nakijken" with "14 ingeleverde stukken wachten op nakijken", and no row titled by a uuid
+
+#### Scenario: An English reader
+
+- **GIVEN** the same install and `vo-docent-03` reads in English
+- **THEN** the rows read "Mark work" and "handed-in pieces wait to be marked"
+
 ### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
 The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its
 styleConfig.cssVars, so its case-type tags draw at 500 as on board kvk/Dashboard.

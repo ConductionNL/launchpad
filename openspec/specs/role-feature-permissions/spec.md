@@ -446,6 +446,14 @@ every dashboard. On upgrade, a shipped group rule that still allows and denies e
 versions seeded MUST be widened the same way, its denials kept. A group rule an administrator
 edited MUST be kept as it is.
 
+A shipped rule (the `default` rule or a shipped group rule) counts as untouched when it denies
+exactly what was seeded and allows exactly its seeded Nextcloud dashboard widgets plus either no
+LaunchPad types or one own-type list a LaunchPad version shipped (`lib/widget-types-shipped.json`,
+which records every list `lib/widget-types.json` ever held), with `tabs` added where that list held
+`container`. Every upgrade MUST widen an untouched shipped rule to the current list, so a widget type
+added in a later version reaches the members of those rules; a rule that already holds the current
+list is not written again.
+
 #### Scenario: A fresh install lets every user add a LaunchPad widget
 
 - GIVEN LaunchPad is installed and the seeded `default` rule is untouched
@@ -468,6 +476,14 @@ edited MUST be kept as it is.
 - THEN the `hrm` rule MUST allow every LaunchPad widget type besides those five, and still deny `system_monitor`
 - AND fatima MUST see the `text` widget
 - AND when an administrator had changed the `hrm` rule, it MUST stay as the administrator left it
+
+#### Scenario: A widget type added in a later version reaches a rule an older version widened
+
+- GIVEN an instance whose `managers` rule allows its six Nextcloud widgets plus the own-type list an older LaunchPad version shipped, and denies nothing
+- AND the current version adds the widget type `status-list` to `lib/widget-types.json`
+- WHEN LaunchPad is upgraded
+- THEN the `managers` rule MUST also allow `status-list`
+- AND when an administrator had removed a LaunchPad type from that rule, the rule MUST stay as the administrator left it
 
 ---
 

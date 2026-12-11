@@ -672,6 +672,7 @@
 	gap: 4px;
 }
 
+
 .launchpad-container .launchpad-widget--banner .cn-header-widget__date {
 	font-size: 14px;
 	font-weight: 600;
@@ -692,6 +693,43 @@
 	margin: 0;
 	font-size: 16px;
 	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+}
+
+/* The plain look (board LpToday "Welkom", `content.bannerLook: "plain"`):
+   one deep brand colour with an edge of the same colour, no skyline, the
+   text 20px in, a 13px kicker and a 24px greeting 6px apart. */
+.launchpad-container .launchpad-widget--banner-plain .cn-widget-wrapper {
+	border: 1px solid var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element)));
+	background: var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element)));
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget {
+	display: flex !important;
+	flex-direction: column;
+	justify-content: center;
+	background-color: var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element))) !important;
+	background-image: none !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__content {
+	box-sizing: border-box;
+	justify-content: center !important;
+	gap: 6px;
+	height: 100%;
+	/* The library sets 16px 24px on the banner's content. */
+	padding: 18px 20px !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__date {
+	font-size: 13px;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__title {
+	font-size: 24px;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__subtitle {
+	font-size: 14px;
 }
 
 .launchpad-container .cn-header-widget--ground .cn-header-widget__cta {

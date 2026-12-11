@@ -51,6 +51,19 @@ export function isWelcomeBanner(placement) {
 }
 
 /**
+ * Whether a welcome banner wears the plain look (`content.bannerLook:
+ * "plain"`, board LpToday): one deep brand colour with its own edge, no
+ * skyline, a 24px greeting. Without it the banner keeps LpIntranet's look.
+ *
+ * @param {object|null} placement The placement.
+ * @return {boolean}
+ * @spec openspec/specs/default-widget-bundle/spec.md
+ */
+export function isPlainBanner(placement) {
+	return isWelcomeBanner(placement) && placement?.content?.bannerLook === 'plain'
+}
+
+/**
  * Today's date written out with the week, as the banner's line: "Sunday 29
  * November 2026 · week 48". Each part only when the content asks for it.
  *

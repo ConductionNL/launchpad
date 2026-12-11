@@ -23,6 +23,7 @@
 			'launchpad-widget--announcement-flat': framedAsAnnouncement,
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
+			'launchpad-widget--banner-plain': isPlainBannerLook,
 			'launchpad-widget--ground': onGround,
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
@@ -231,7 +232,7 @@ import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
 import { readerText } from '../utils/readerLanguage.js'
-import { isWelcomeBanner } from '../utils/welcomeBanner.js'
+import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -407,6 +408,14 @@ export default {
 		 */
 		isBanner() {
 			return isWelcomeBanner(this.placement)
+		},
+
+		/**
+		 * @return {boolean} The welcome banner in LpToday's plain look (`content.bannerLook: "plain"`).
+		 * @spec openspec/specs/default-widget-bundle/spec.md
+		 */
+		isPlainBannerLook() {
+			return isPlainBanner(this.placement)
 		},
 
 		/**

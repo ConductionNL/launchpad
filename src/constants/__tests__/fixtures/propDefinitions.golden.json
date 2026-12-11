@@ -1709,6 +1709,12 @@
 		"validator": false,
 		"default": null
 	},
+	"../../components/Workspace/DashboardCreateAction.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/Workspace/DashboardDiscussion.vue | dashboard": {
 		"type": "Object",
 		"required": false,

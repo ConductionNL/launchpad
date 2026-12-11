@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DashboardCreateAction;
 use OCA\LaunchPad\Service\DemoSeedAccounts;
 use OCA\LaunchPad\Service\DemoSeedFolder;
 use PHPUnit\Framework\TestCase;
@@ -196,4 +197,47 @@ class ZuidwaardBoardsTest extends TestCase {
 			$this->assertStringStartsWith(prefix: '/index.php/apps/', string: $link['url']);
 		}
 	}//end testTheTechnicianPageHasTheBoardsSixQuickLinks()
+
+	/**
+	 * Boards zuidwaard/LpSales, LpPlanner and LpFinance write the top bar's button as the role's
+	 * object (Nieuwe lead, Nieuwe klus, Nieuwe factuur); LpOwner and LpTechnician draw none. Each
+	 * label has its English, each action is valid and opens the app that keeps the object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
+	 */
+	public function testTheStartPagesNameTheBoardsCreateButton(): void {
+		$english = json_decode(
+			json: (string) file_get_contents(filename: DemoSeedFolder::directory().'zuidwaard-boards.en.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		);
+		$expected = [
+			'zuidwaard/LpOwner'      => null,
+			'zuidwaard/LpSales'      => ['Nieuwe lead', 'New lead', '/index.php/apps/pipelinq/'],
+			'zuidwaard/LpPlanner'    => ['Nieuwe klus', 'New job', '/index.php/apps/planninq/'],
+			'zuidwaard/LpTechnician' => null,
+			'zuidwaard/LpFinance'    => ['Nieuwe factuur', 'New invoice', '/index.php/apps/shillinq/'],
+		];
+
+		$seen = [];
+		foreach (self::seed()['dashboards'] as $dashboard) {
+			$board        = (string) $dashboard['board'];
+			$seen[$board] = true;
+			$this->assertArrayHasKey(key: $board, array: $expected);
+			$action = DashboardCreateAction::validated(value: $dashboard['createAction'] ?? null);
+			if ($expected[$board] === null) {
+				$this->assertNull(actual: $action, message: $board);
+				continue;
+			}
+
+			[$label, $translation, $app] = $expected[$board];
+			$this->assertSame(expected: $label, actual: $action['label'], message: $board);
+			$this->assertSame(expected: $translation, actual: $english['strings'][$label] ?? null, message: $board);
+			$this->assertStringStartsWith(prefix: $app, string: $action['href'], message: $board);
+		}
+
+		$this->assertSame(expected: array_keys($expected), actual: array_keys($seen));
+	}//end testTheStartPagesNameTheBoardsCreateButton()
 }//end class

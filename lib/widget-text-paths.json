@@ -16,7 +16,11 @@
 		"app-tiles": [],
 		"assigned-cases": [],
 		"attention": [
-			"title"
+			"title",
+			"headerNote",
+			"sources[].title",
+			"sources[].reason",
+			"sources[].action.label"
 		],
 		"calendar": [
 			"title",

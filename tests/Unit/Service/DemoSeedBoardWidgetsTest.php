@@ -105,6 +105,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			'Team Vergunningen'    => ['Apps van het team'],
 			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
 			'Start'                => ['Mijn werk', 'Alle apps'],
+			// LpKiosk is the top of LpToday, down to its first group.
+			'Vandaag in Zuiddrecht' => ['Vandaag aan het werk'],
 		];
 		// LpStart heads its groups with a title only, no line under it.
 		$titleOnly = ['Start'];
@@ -252,7 +254,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testWorkPackageWidgetsNameTheirScope(): void {
 		$widgets = self::placementsOf(type: 'work-packages');
-		$this->assertCount(expectedCount: 5, haystack: $widgets);
+		// Five boards, and the kiosk screen repeats LpToday's.
+		$this->assertCount(expectedCount: 6, haystack: $widgets);
 		foreach ($widgets as $widget) {
 			$this->assertSame(expected: ['scope', 'project', 'limit'], actual: array_slice(array_keys($widget['content']), 0, 3));
 			$this->assertContains(needle: $widget['content']['scope'], haystack: ['mine', 'project']);
@@ -269,7 +272,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testCaseWidgetsReadTheDossiqRegister(): void {
 		$widgets = self::placementsOf(type: 'assigned-cases');
-		$this->assertCount(expectedCount: 4, haystack: $widgets);
+		// Four boards, and the kiosk screen repeats LpToday's.
+		$this->assertCount(expectedCount: 5, haystack: $widgets);
 		foreach ($widgets as $widget) {
 			$this->assertSame(expected: ['register' => 'dossiq', 'schema' => 'case', 'limit' => 4], actual: array_slice($widget['content'], 0, 3));
 			$this->assertArrayNotHasKey(key: 'fallback', array: $widget);

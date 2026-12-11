@@ -13,6 +13,7 @@
  * Gate-19 @e2e traceability:
  *   @e2e cross-widget-filter::the-widget-dialog-warns-about-an-unpublished-dimension
  *   @e2e cross-widget-filter::consuming-dimension-not-in-dashboard-hierarchies
+ *   @e2e cross-widget-filter::publishing-from-missing-field
  *
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md
  */
@@ -57,6 +58,38 @@ test('a chart consuming wijkCode without a hierarchy renders, stays off the bus 
 		const notice = dialog.getByRole('note').filter({ hasText: 'This widget consumes wijkCode' })
 		await expect(notice).toHaveCount(1)
 		await expect(notice).toContainText('This widget consumes wijkCode, but no hierarchy on this dashboard publishes it.')
+	} finally {
+		await seeds.cleanup()
+	}
+})
+
+// @e2e cross-widget-filter::publishing-from-missing-field
+test('a chart publishing from a field its data does not have logs a validation error and publishes nothing', async ({ page }) => {
+	const seeds = new Seeds(await adminApi())
+	try {
+		const dash = await seeds.dashboard(`E2E bus missing field ${Date.now()}`)
+		await clearSeededWidgets(seeds.api, dash.id)
+		const chart = await seeds.widget(dash, {
+			widgetId: 'chart', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4,
+			content: {
+				title: 'Gemeenten',
+				chartKind: 'bar-list',
+				dataSource: { register: 'e2e-none', schema: 'zaak', groupBy: 'gemeente' },
+				publishes: [{ dimension: 'gemeenteCode', fromField: 'missingField' }],
+			},
+		})
+
+		const errors: string[] = []
+		page.on('console', (message) => {
+			if (message.type() === 'error' && message.text().includes(`widget ${chart.id} is not on the filter bus: publishes-missing-field (gemeenteCode from missingField)`)) {
+				errors.push(message.text())
+			}
+		})
+		await installBundleOverride(page.context())
+		await openInEditMode(page, chart.id)
+
+		await expect(gridItem(page, chart.id)).toBeVisible({ timeout: 20_000 })
+		await expect.poll(() => errors.length, { timeout: 20_000 }).toBeGreaterThan(0)
 	} finally {
 		await seeds.cleanup()
 	}

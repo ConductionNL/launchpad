@@ -1136,9 +1136,25 @@
 			"permissionLevel": "full",
 			"widgets": [
 				{
-					"widgetId": "section-heading",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"subline": "description",
+						"greeting": false,
+						"showDate": false,
+						"showWeek": false,
+						"textGap": 16,
+						"blockOffset": -16
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1150,7 +1166,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 4,
-					"gridY": 0,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1162,7 +1178,7 @@
 				{
 					"widgetId": "clock",
 					"gridX": 8,
-					"gridY": 0,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 2,
 					"showTitle": 1,
@@ -1178,7 +1194,7 @@
 				{
 					"tile": "zaaksysteem",
 					"gridX": 0,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true,
@@ -1187,7 +1203,7 @@
 				{
 					"tile": "outlook",
 					"gridX": 1,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true,
@@ -1196,7 +1212,7 @@
 				{
 					"tile": "topdesk",
 					"gridX": 2,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1204,7 +1220,7 @@
 				{
 					"tile": "raadsinformatie",
 					"gridX": 3,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1212,7 +1228,7 @@
 				{
 					"tile": "kadaster",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1220,7 +1236,7 @@
 				{
 					"tile": "declaraties",
 					"gridX": 1,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1228,7 +1244,7 @@
 				{
 					"tile": "talk",
 					"gridX": 4,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1236,7 +1252,7 @@
 				{
 					"tile": "agenda",
 					"gridX": 5,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1244,7 +1260,7 @@
 				{
 					"tile": "word",
 					"gridX": 6,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1252,7 +1268,7 @@
 				{
 					"tile": "smoelenboek",
 					"gridX": 4,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1260,7 +1276,7 @@
 				{
 					"tile": "verlof",
 					"gridX": 5,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -1268,7 +1284,7 @@
 				{
 					"widgetId": "search",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 7,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -1287,7 +1303,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 10,
 					"gridWidth": 8,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1307,7 +1323,7 @@
 				{
 					"widgetId": "weather",
 					"gridX": 8,
-					"gridY": 8,
+					"gridY": 10,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 0,
@@ -1321,7 +1337,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1348,7 +1364,7 @@
 				{
 					"widgetId": "files",
 					"gridX": 4,
-					"gridY": 12,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1370,7 +1386,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 8,
-					"gridY": 12,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1435,7 +1451,7 @@
 				{
 					"widgetId": "wiki-pages",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1449,7 +1465,7 @@
 				{
 					"widgetId": "work-packages",
 					"gridX": 4,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1467,7 +1483,7 @@
 				{
 					"widgetId": "assigned-cases",
 					"gridX": 8,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1487,14 +1503,14 @@
 						"showActions": false
 					},
 					"gridX": 0,
-					"gridY": 24,
+					"gridY": 26,
 					"gridWidth": 8,
 					"gridHeight": 5
 				},
 				{
 					"widgetId": "quicklinks",
 					"gridX": 8,
-					"gridY": 24,
+					"gridY": 26,
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -1541,7 +1557,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 0,
-					"gridY": 29,
+					"gridY": 31,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -1557,7 +1573,7 @@
 				{
 					"widgetId": "link",
 					"gridX": 8,
-					"gridY": 29,
+					"gridY": 31,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -1574,7 +1590,7 @@
 				{
 					"widgetId": "menu",
 					"gridX": 0,
-					"gridY": 32,
+					"gridY": 34,
 					"gridWidth": 4,
 					"gridHeight": 8,
 					"showTitle": 1,

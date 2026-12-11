@@ -2868,7 +2868,7 @@
 					}
 				},
 				{
-					"widgetId": "status-report",
+					"widgetId": "status-list",
 					"gridX": 8,
 					"gridY": 15,
 					"gridWidth": 4,
@@ -2876,6 +2876,32 @@
 					"showTitle": 1,
 					"customTitle": "Compliance",
 					"content": {
+						"rows": [
+							{
+								"label": "GDPR requests on time",
+								"note": "14 of 15 within 1 month",
+								"value": "93%",
+								"tone": "warn"
+							},
+							{
+								"label": "Register of processing",
+								"note": "128 processing activities, 3 to review",
+								"value": "Up to date",
+								"tone": "ok"
+							},
+							{
+								"label": "Data breaches this quarter",
+								"note": "1 reported to the DPA within 72 hours",
+								"value": "1",
+								"tone": "neutral"
+							},
+							{
+								"label": "Woo requests on time",
+								"note": "41 of 46 within the term",
+								"value": "89%",
+								"tone": "bad"
+							}
+						],
 						"showActions": false
 					}
 				},
@@ -2901,7 +2927,7 @@
 					}
 				},
 				{
-					"widgetId": "status-report",
+					"widgetId": "status-list",
 					"gridX": 8,
 					"gridY": 20,
 					"gridWidth": 4,
@@ -2909,6 +2935,36 @@
 					"showTitle": 1,
 					"customTitle": "Security and access",
 					"content": {
+						"rows": [
+							{
+								"label": "MFA switched on",
+								"note": "412 of 431 accounts",
+								"value": "96%",
+								"tone": "ok"
+							},
+							{
+								"label": "Accounts without MFA",
+								"note": "of which 4 with admin rights",
+								"value": "19",
+								"tone": "bad"
+							},
+							{
+								"label": "Not used for 90 days",
+								"note": "proposal: block",
+								"value": "11",
+								"tone": "warn"
+							},
+							{
+								"label": "Failed sign-ins today",
+								"note": "no notable pattern",
+								"value": "23",
+								"tone": "neutral"
+							}
+						],
+						"link": {
+							"label": "View accounts without MFA",
+							"href": "/index.php/settings/users"
+						},
 						"showActions": false
 					}
 				},

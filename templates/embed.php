@@ -22,6 +22,7 @@
 \OCP\Util::addScript('launchpad', 'launchpad-embed');
 \OCP\Util::addStyle('launchpad', 'nextcloud-vue');
 \OCP\Util::addStyle('launchpad', 'launchpad');
+\OCP\Util::addStyle('launchpad', 'launchpad-embed');
 ?>
 <?php if ($_['themeCss'] !== '') : ?>
 <style><?php print_unescaped(str_ireplace('</style', '<\/style', $_['themeCss'])); ?></style>

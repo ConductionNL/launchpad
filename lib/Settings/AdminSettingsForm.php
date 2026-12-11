@@ -98,6 +98,8 @@ class AdminSettingsForm {
 		// (the build copies it to css/nextcloud-vue.css).
 		Util::addStyle(application: Application::APP_ID, file: 'nextcloud-vue');
 		Util::addStyle(application: Application::APP_ID, file: 'launchpad');
+		// The bundle's own component styles, extracted by the build to css/launchpad-settings.css.
+		Util::addStyle(application: Application::APP_ID, file: 'launchpad-settings');
 	}//end addAssets()
 
 	/**

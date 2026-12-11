@@ -217,25 +217,6 @@
 						"figureLinesOneLine": true,
 						"figures": [
 							{
-								"caption": "stukken nakijken",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "learniq",
-									"schema": "submission",
-									"metric": "count",
-									"filter": {
-										"markerIds": "@me",
-										"lifecycle": "submitted"
-									}
-								},
-								"link": "/index.php/apps/learniq/assignments",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
-							},
-							{
 								"caption": "verlofaanvragen in uw lessen",
 								"format": {
 									"style": "decimal",
@@ -352,51 +333,108 @@
 					}
 				},
 				{
-					"widgetId": "links",
+					"widgetId": "section-heading",
 					"gridX": 0,
 					"gridY": 9,
 					"gridWidth": 12,
-					"gridHeight": 2,
-					"showTitle": 1,
-					"customTitle": "Mijn werk",
+					"gridHeight": 1,
+					"showTitle": 0,
 					"content": {
-						"sections": [
-							{
-								"title": "Mijn werk",
-								"links": [
-									{
-										"label": "Lessen",
-										"url": "/index.php/apps/learniq/sessions/today",
-										"icon": "Calendar",
-										"description": "uw lessen van vandaag"
-									},
-									{
-										"label": "Nakijken",
-										"url": "/index.php/apps/learniq/assignments",
-										"icon": "FileDocumentOutline",
-										"description": "ingeleverd werk"
-									},
-									{
-										"label": "Aanwezigheid",
-										"url": "/index.php/apps/learniq/attendance/roll-call",
-										"icon": "CheckCircleOutline",
-										"description": "presentie invullen"
-									},
-									{
-										"label": "Berichten",
-										"url": "/index.php/apps/mail/",
-										"icon": "Email",
-										"description": "leerlingen, ouders en collega's"
-									}
-								]
-							}
-						]
+						"title": "Mijn werk",
+						"showRule": false
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Lessen · learniq",
+						"icon": "Calendar",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "lessen vandaag",
+						"endpointSource": {
+							"url": "/apps/learniq/api/today/lessons"
+						},
+						"valueField": "lessons.length",
+						"link": "/index.php/apps/learniq/sessions/today",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "presentie per les invullen",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 4,
+					"gridY": 10,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Nakijken · learniq",
+						"icon": "FormatListChecks",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "stukken",
+						"endpointSource": {
+							"url": "/apps/learniq/api/today/review"
+						},
+						"valueField": "toMark",
+						"link": "/index.php/apps/learniq/assignments",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "ingeleverd werk van uw groepen",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 8,
+					"gridY": 10,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Afwezig · learniq",
+						"icon": "AccountOff",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "leerlingen",
+						"endpointSource": {
+							"url": "/apps/learniq/api/today/absent"
+						},
+						"valueField": "absent",
+						"link": "/index.php/apps/learniq/attendance/roll-call",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "afwezig in uw lessen van vandaag",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
 					"widgetId": "nc-widget",
 					"gridX": 0,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -418,7 +456,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 4,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 5,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -443,7 +481,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 9,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 3,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -466,7 +504,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 16,
+					"gridY": 18,
 					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 1,
@@ -547,67 +585,7 @@
 						"dateLineContext": "Zuiddrecht College · mentor 3HV-B",
 						"figuresWrap": true,
 						"figuresBelow": true,
-						"figureLinesOneLine": true,
-						"figures": [
-							{
-								"caption": "stukken nakijken",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "learniq",
-									"schema": "submission",
-									"metric": "count",
-									"filter": {
-										"markerIds": "@me",
-										"lifecycle": "submitted"
-									}
-								},
-								"link": "/index.php/apps/learniq/assignments",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
-							},
-							{
-								"caption": "mentorgesprekken gepland",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "learniq",
-									"schema": "conference-slot",
-									"metric": "count",
-									"filter": {
-										"teacherId": "@me",
-										"lifecycle": "booked",
-										"startsAt[gte]": "@today"
-									}
-								},
-								"link": "/index.php/apps/learniq/conferences/schedule-board",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-primary-element)"
-							},
-							{
-								"caption": "signalen in de mentorklas",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "learniq",
-									"schema": "attendance-flag",
-									"metric": "count",
-									"filter": {
-										"mentorId": "@me",
-										"lifecycle": "reported"
-									}
-								},
-								"link": "/index.php/apps/learniq/attendance/flags",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-error-text)"
-							}
-						]
+						"figureLinesOneLine": true
 					}
 				},
 				{
@@ -728,63 +706,143 @@
 					}
 				},
 				{
-					"widgetId": "links",
+					"widgetId": "section-heading",
 					"gridX": 0,
 					"gridY": 9,
 					"gridWidth": 12,
-					"gridHeight": 2,
-					"showTitle": 1,
-					"customTitle": "Mijn werk",
+					"gridHeight": 1,
+					"showTitle": 0,
 					"content": {
-						"sections": [
-							{
-								"title": "Mijn werk",
-								"links": [
-									{
-										"label": "Lessen",
-										"url": "/index.php/apps/learniq/sessions/today",
-										"icon": "Calendar",
-										"description": "uw lessen van vandaag"
-									},
-									{
-										"label": "Nakijken",
-										"url": "/index.php/apps/learniq/assignments",
-										"icon": "FileDocumentOutline",
-										"description": "ingeleverd werk"
-									},
-									{
-										"label": "Aanwezigheid",
-										"url": "/index.php/apps/learniq/attendance/roll-call",
-										"icon": "CheckCircleOutline",
-										"description": "presentie invullen"
-									},
-									{
-										"label": "Mentorklas 3HV-B",
-										"url": "/index.php/apps/learniq/pupils",
-										"icon": "AccountGroup",
-										"description": "leerlingen en signalen"
-									},
-									{
-										"label": "Mentorgesprekken",
-										"url": "/index.php/apps/learniq/conferences/schedule-board",
-										"icon": "ClipboardList",
-										"description": "wie koos welke tijd"
-									},
-									{
-										"label": "Berichten",
-										"url": "/index.php/apps/mail/",
-										"icon": "Email",
-										"description": "leerlingen, ouders en collega's"
-									}
-								]
+						"title": "Mijn werk",
+						"showRule": false
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Lessen · learniq",
+						"icon": "Calendar",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "lessen vandaag",
+						"endpointSource": {
+							"url": "/apps/learniq/api/today/lessons"
+						},
+						"valueField": "lessons.length",
+						"link": "/index.php/apps/learniq/sessions/today",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "presentie per les invullen",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 3,
+					"gridY": 10,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Nakijken · learniq",
+						"icon": "FormatListChecks",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "stukken",
+						"endpointSource": {
+							"url": "/apps/learniq/api/today/review"
+						},
+						"valueField": "toMark",
+						"link": "/index.php/apps/learniq/assignments",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "ingeleverd werk van uw groepen",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 6,
+					"gridY": 10,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Mentorklas 3HV-B · learniq",
+						"icon": "AccountGroup",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "signalen",
+						"endpointSource": {
+							"url": "/apps/learniq/api/today/mentor-signals"
+						},
+						"valueField": "rows.length",
+						"link": "/index.php/apps/learniq/pupils",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "verzuim en cijfers in uw mentorklas",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 9,
+					"gridY": 10,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Mentorgesprekken · learniq",
+						"icon": "ClipboardList",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "gesprekken gepland",
+						"source": {
+							"register": "learniq",
+							"schema": "conference-slot",
+							"metric": "count",
+							"filter": {
+								"teacherId": "@me",
+								"lifecycle": "booked",
+								"startsAt[gte]": "@today"
 							}
-						]
+						},
+						"link": "/index.php/apps/learniq/conferences/schedule-board",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "wie koos welke tijd",
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
 					"widgetId": "nc-widget",
 					"gridX": 0,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -806,7 +864,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 4,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 5,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -831,7 +889,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 9,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 3,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -854,7 +912,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 16,
+					"gridY": 18,
 					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 1,

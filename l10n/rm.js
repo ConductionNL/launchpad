@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Clav allontanada.",
     "The provider URL must start with https:// or http://." : "L'adressa dal servetsch da l'aura sto cumenzar cun https:// u http://.",
     "The weather provider could not be saved." : "Il servetsch da l'aura n'ha betg pudì vegnir memorisà.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mussar l'aura actuala per in lieu. Las unitads suondan tes parameters da Nextcloud, sche ti na las tschernas betg qua sutvart."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mussar l'aura actuala per in lieu. Las unitads suondan tes parameters da Nextcloud, sche ti na las tschernas betg qua sutvart.",
+    "Clear all" : "Stizzar tut",
+    "Chosen in {widget}" : "Tschernì en {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget suonda il filter", "%n widgets suondan il filter"],
+    "{address} · shareable, the filter is in the address" : "{address} · pudair parter, il filter è en l’adressa",
+    "Drilldown" : "Detagl",
+    "Management" : "Direcziun"
 },
 "nplurals=2; plural=(n != 1);"
 );

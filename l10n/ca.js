@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "S'ha eliminat la clau.",
     "The provider URL must start with https:// or http://." : "L'adreça del servei meteorològic ha de començar per https:// o http://.",
     "The weather provider could not be saved." : "No s'ha pogut desar el servei meteorològic.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostra el temps actual d'una ubicació. Les unitats segueixen la configuració de Nextcloud, tret que les trieu a continuació."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostra el temps actual d'una ubicació. Les unitats segueixen la configuració de Nextcloud, tret que les trieu a continuació.",
+    "Clear all" : "Esborra-ho tot",
+    "Chosen in {widget}" : "Triat a {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n giny segueix el filtre", "%n ginys segueixen el filtre"],
+    "{address} · shareable, the filter is in the address" : "{address} · es pot compartir, el filtre és a l’adreça",
+    "Drilldown" : "Detall",
+    "Management" : "Direcció"
 },
 "nplurals=2; plural=(n != 1);"
 );

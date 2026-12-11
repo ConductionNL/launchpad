@@ -7,10 +7,11 @@
 	<section
 		v-if="clauses.length > 0 || card"
 		class="active-filters"
-		:class="{ 'active-filters--card': card }"
-		:aria-label="t('launchpad', 'Active filters')"
+		:class="{ 'active-filters--card': card, 'active-filters--management': isManagement }"
+		:aria-label="isManagement ? t('launchpad', 'Filter') : t('launchpad', 'Active filters')"
+		:data-look="isManagement ? 'management' : 'drilldown'"
 		data-testid="active-filters">
-		<span class="active-filters__heading">{{ t('launchpad', 'Active filters') }}</span>
+		<span class="active-filters__heading">{{ isManagement ? t('launchpad', 'Filter') : t('launchpad', 'Active filters') }}</span>
 		<span v-if="clauses.length === 0" class="active-filters__empty" data-testid="active-filters-empty">
 			{{ t('launchpad', 'None yet: choose a bar or a slice to filter this dashboard.') }}
 		</span>
@@ -44,8 +45,13 @@
 				</button>
 			</li>
 		</ul>
+		<!-- Management look (LpManagement): where the filter was chosen and how many widgets follow it. -->
+		<span
+			v-if="isManagement && sourceLine"
+			class="active-filters__source-line"
+			data-testid="active-filters-source-line">{{ sourceLine }}</span>
 		<!-- The drill-down path, in the card beside the chips (LpDemoDrilldown). -->
-		<slot />
+		<slot v-if="!isManagement" />
 		<NcButton
 			v-if="hasRemovable"
 			:variant="card ? 'secondary' : 'tertiary'"
@@ -55,18 +61,30 @@
 			<template v-if="!card" #icon>
 				<FilterRemove :size="20" />
 			</template>
-			{{ t('launchpad', 'Reset filters') }}
+			{{ isManagement ? t('launchpad', 'Clear all') : t('launchpad', 'Reset filters') }}
 		</NcButton>
+		<!-- Management look: the address carries the filter, so it can be shared. -->
+		<span
+			v-if="isManagement && clauses.length > 0 && address"
+			class="active-filters__address"
+			data-testid="active-filters-address">
+			<LinkVariant :size="14" class="active-filters__address-icon" />
+			<span class="active-filters__address-text" :title="address">{{ t('launchpad', '{address} · shareable, the filter is in the address', { address }) }}</span>
+		</span>
 	</section>
 </template>
 
 <script>
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import FilterRemove from 'vue-material-design-icons/FilterRemove.vue'
+import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
-import { FLAG_PROP, LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitions.js'
+import { FLAG_PROP, LIST_PROP, OBJECT_PROP, TEXT_PROP } from '../../constants/propDefinitions.js'
+
+/** The looks of the active-filters card (REQ-CWF-007): LpDemoDrilldown's, and LpManagement's. */
+export const ACTIVE_FILTERS_LOOKS = Object.freeze(['drilldown', 'management'])
 
 /**
  * ActiveFiltersPanel: the clauses of the dashboard's filter bus as chips
@@ -76,12 +94,18 @@ import { FLAG_PROP, LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitio
  * bus is empty, and "Reset filters" only shows when there is something it
  * would clear, so pressing it is never a no-op.
  *
+ * In the Management look (`look: 'management'`, board LpManagement) the card
+ * reads "Filter", says in which widget the filter was chosen and how many
+ * widgets follow it (only widgets that consume the dimension count), clears
+ * with "Clear all", and shows the page address with the filter in it, so it
+ * can be shared.
+ *
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
  */
 export default {
 	name: 'ActiveFiltersPanel',
 
-	components: { NcButton, Close, FilterRemove, Lock },
+	components: { NcButton, Close, FilterRemove, LinkVariant, Lock },
 
 	props: {
 		/** The bus's clauses (`dimension`, `operator`, `value`, `source`, `sourceWidgetId`, `pinned`). */
@@ -94,6 +118,12 @@ export default {
 		valueNames: OBJECT_PROP,
 		/** Drawn as a card on the grid (the active-filters widget), shown also while empty. */
 		card: FLAG_PROP,
+		/** The card's look: 'drilldown' (default) or 'management'. */
+		look: TEXT_PROP,
+		/** Per dimension, how many widgets on the dashboard consume it (Management look). */
+		followers: OBJECT_PROP,
+		/** The page address with the filter in it, without the scheme (Management look). */
+		address: TEXT_PROP,
 	},
 
 	emits: ['remove', 'reset'],
@@ -106,6 +136,36 @@ export default {
 		 */
 		hasRemovable() {
 			return this.clauses.some((clause) => !clause.pinned)
+		},
+
+		/**
+		 * Whether the card draws LpManagement's look.
+		 *
+		 * @return {boolean}
+		 */
+		isManagement() {
+			return this.card && this.look === 'management'
+		},
+
+		/**
+		 * "Chosen in <widget> · N widgets follow the filter": the widget the
+		 * newest widget-click clause came from, and how many widgets consume
+		 * any active dimension. A part that is unknown is left out, so the
+		 * line never claims a filter no widget applies.
+		 *
+		 * @return {string}
+		 */
+		sourceLine() {
+			const parts = []
+			const fromWidget = [...this.clauses].reverse().map((clause) => this.sourceName(clause)).find((name) => name !== '')
+			if (fromWidget) {
+				parts.push(t('launchpad', 'Chosen in {widget}', { widget: fromWidget }))
+			}
+			const following = Math.max(0, ...this.clauses.map((clause) => Number(this.followers[clause.dimension]) || 0))
+			if (following > 0) {
+				parts.push(n('launchpad', '%n widget follows the filter', '%n widgets follow the filter', following))
+			}
+			return parts.join(' · ')
 		},
 	},
 
@@ -251,6 +311,62 @@ export default {
 }
 
 /* Filters wissen as the board's outlined button. */
+.active-filters__source-line {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+/* LpManagement: "Filter" at 600, pill chips with a filled round clear
+   button, padding 10/14, and the shareable address on a row of its own. */
+.active-filters--management {
+	padding: 10px 14px;
+	gap: 10px;
+}
+
+.active-filters--management .active-filters__heading {
+	font-weight: 600;
+}
+
+.active-filters--management .active-filters__chip {
+	height: 32px;
+	gap: 8px;
+	padding: 0 6px 0 12px;
+	border-radius: 16px;
+	font-size: 14px;
+}
+
+.active-filters--management .active-filters__label {
+	margin-inline-end: -4px;
+}
+
+.active-filters--management .active-filters__remove {
+	background-color: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.active-filters--management .active-filters__remove:hover,
+.active-filters--management .active-filters__remove:focus-visible {
+	background-color: var(--color-primary-element-hover);
+}
+
+.active-filters__address {
+	flex: 1 1 100%;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--color-text-maxcontrast);
+	font: 400 13px ui-monospace, Menlo, monospace;
+}
+
+/* One line as the board draws it; the whole address is in the tooltip. */
+.active-filters__address-text {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
 .active-filters--card .active-filters__reset.button-vue {
 	min-height: 32px;
 	height: 32px;

@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Raktas pašalintas.",
     "The provider URL must start with https:// or http://." : "Orų paslaugos adresas turi prasidėti https:// arba http://.",
     "The weather provider could not be saved." : "Nepavyko įrašyti orų paslaugos.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rodyti dabartinius orus vietai. Vienetai atitinka jūsų Nextcloud nustatymus, nebent juos pasirinksite žemiau."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rodyti dabartinius orus vietai. Vienetai atitinka jūsų Nextcloud nustatymus, nebent juos pasirinksite žemiau.",
+    "Clear all" : "Išvalyti viską",
+    "Chosen in {widget}" : "Pasirinkta valdiklyje {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n valdiklis seka filtrą", "%n valdikliai seka filtrą", "%n valdiklių seka filtrą"],
+    "{address} · shareable, the filter is in the address" : "{address} · galima bendrinti, filtras yra adrese",
+    "Drilldown" : "Detalizavimas",
+    "Management" : "Vadovybė"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

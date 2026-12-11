@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Çelësi u hoq.",
     "The provider URL must start with https:// or http://." : "Adresa e shërbimit të motit duhet të fillojë me https:// ose http://.",
     "The weather provider could not be saved." : "Shërbimi i motit nuk mund të ruhej.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Shfaq motin aktual për një vendndodhje. Njësitë ndjekin cilësimet tuaja të Nextcloud, përveç nëse i zgjidhni më poshtë."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Shfaq motin aktual për një vendndodhje. Njësitë ndjekin cilësimet tuaja të Nextcloud, përveç nëse i zgjidhni më poshtë.",
+    "Clear all" : "Pastro të gjitha",
+    "Chosen in {widget}" : "Zgjedhur në {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget ndjek filtrin", "%n widget-e ndjekin filtrin"],
+    "{address} · shareable, the filter is in the address" : "{address} · mund të ndahet, filtri është në adresë",
+    "Drilldown" : "Zbërthim",
+    "Management" : "Drejtim"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3335,6 +3335,12 @@ OC.L10N.register(
     "Key removed." : "Ключ выдалены.",
     "The provider URL must start with https:// or http://." : "Адрас сэрвісу надвор'я павінен пачынацца з https:// або http://.",
     "The weather provider could not be saved." : "Не ўдалося захаваць сэрвіс надвор'я.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Паказваць бягучае надвор'е для месцазнаходжання. Адзінкі адпавядаюць наладам Nextcloud, калі вы не выберыце іх ніжэй."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Паказваць бягучае надвор'е для месцазнаходжання. Адзінкі адпавядаюць наладам Nextcloud, калі вы не выберыце іх ніжэй.",
+    "Clear all" : "Ачысціць усё",
+    "Chosen in {widget}" : "Выбрана ў {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n віджэт ужывае фільтр", "%n віджэты ўжываюць фільтр", "%n віджэтаў ужываюць фільтр"],
+    "{address} · shareable, the filter is in the address" : "{address} · можна падзяліцца, фільтр ёсць у адрасе",
+    "Drilldown" : "Дэталізацыя",
+    "Management" : "Кіраўніцтва"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

@@ -3343,6 +3343,12 @@
         "Key removed.": "Το κλειδί αφαιρέθηκε.",
         "The provider URL must start with https:// or http://.": "Η διεύθυνση της υπηρεσίας καιρού πρέπει να ξεκινά με https:// ή http://.",
         "The weather provider could not be saved.": "Δεν ήταν δυνατή η αποθήκευση της υπηρεσίας καιρού.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω.",
+        "Clear all": "Απαλοιφή όλων",
+        "Chosen in {widget}": "Επιλέχθηκε στο {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n γραφικό στοιχείο ακολουθεί το φίλτρο", "%n γραφικά στοιχεία ακολουθούν το φίλτρο"],
+        "{address} · shareable, the filter is in the address": "{address} · κοινοποιήσιμο, το φίλτρο είναι στη διεύθυνση",
+        "Drilldown": "Ανάλυση",
+        "Management": "Διοίκηση"
     }
 }

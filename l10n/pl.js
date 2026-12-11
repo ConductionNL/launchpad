@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Usunięto klucz.",
     "The provider URL must start with https:// or http://." : "Adres serwisu pogodowego musi zaczynać się od https:// lub http://.",
     "The weather provider could not be saved." : "Nie udało się zapisać serwisu pogodowego.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Pokaż bieżącą pogodę dla lokalizacji. Jednostki są zgodne z ustawieniami Nextcloud, chyba że wybierzesz je poniżej."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Pokaż bieżącą pogodę dla lokalizacji. Jednostki są zgodne z ustawieniami Nextcloud, chyba że wybierzesz je poniżej.",
+    "Clear all" : "Wyczyść wszystko",
+    "Chosen in {widget}" : "Wybrano w {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widżet stosuje filtr", "%n widżety stosują filtr", "%n widżetów stosuje filtr"],
+    "{address} · shareable, the filter is in the address" : "{address} · można udostępnić, filtr jest w adresie",
+    "Drilldown" : "Drążenie",
+    "Management" : "Zarząd"
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

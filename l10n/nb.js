@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Nøkkelen er fjernet.",
     "The provider URL must start with https:// or http://." : "Værtjenestens adresse må begynne med https:// eller http://.",
     "The weather provider could not be saved." : "Værtjenesten kunne ikke lagres.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis været nå for en plassering. Enhetene følger Nextcloud-innstillingene dine, med mindre du velger dem nedenfor."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis været nå for en plassering. Enhetene følger Nextcloud-innstillingene dine, med mindre du velger dem nedenfor.",
+    "Clear all" : "Tøm alle",
+    "Chosen in {widget}" : "Valgt i {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n modul følger filteret", "%n moduler følger filteret"],
+    "{address} · shareable, the filter is in the address" : "{address} · kan deles, filteret står i adressen",
+    "Drilldown" : "Drilldown",
+    "Management" : "Ledelse"
 },
 "nplurals=2; plural=(n != 1);"
 );

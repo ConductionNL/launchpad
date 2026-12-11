@@ -3343,6 +3343,12 @@
         "Key removed.": "Lykill fjarlægður.",
         "The provider URL must start with https:// or http://.": "Slóð veðurþjónustunnar verður að byrja á https:// eða http://.",
         "The weather provider could not be saved.": "Ekki tókst að vista veðurþjónustuna.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Sýna núverandi veður fyrir staðsetningu. Einingar fylgja Nextcloud-stillingunum þínum nema þú veljir þær hér fyrir neðan."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Sýna núverandi veður fyrir staðsetningu. Einingar fylgja Nextcloud-stillingunum þínum nema þú veljir þær hér fyrir neðan.",
+        "Clear all": "Hreinsa allt",
+        "Chosen in {widget}": "Valið í {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n græja fylgir síunni", "%n græjur fylgja síunni"],
+        "{address} · shareable, the filter is in the address": "{address} · hægt að deila, sían er í vefslóðinni",
+        "Drilldown": "Nánari sundurliðun",
+        "Management": "Stjórnun"
     }
 }

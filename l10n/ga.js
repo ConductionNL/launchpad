@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Baineadh an eochair.",
     "The provider URL must start with https:// or http://." : "Caithfidh seoladh na seirbhíse aimsire tosú le https:// nó http://.",
     "The weather provider could not be saved." : "Níorbh fhéidir an tseirbhís aimsire a shábháil.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Taispeáin an aimsir reatha do shuíomh. Leanann na haonaid do shocruithe Nextcloud, mura roghnaíonn tú iad thíos."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Taispeáin an aimsir reatha do shuíomh. Leanann na haonaid do shocruithe Nextcloud, mura roghnaíonn tú iad thíos.",
+    "Clear all" : "Glan gach rud",
+    "Chosen in {widget}" : "Roghnaithe in {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["Leanann %n ghiuirléid an scagaire", "Leanann %n ghiuirléid an scagaire", "Leanann %n ghiuirléid an scagaire", "Leanann %n ngiuirléid an scagaire", "Leanann %n giuirléid an scagaire"],
+    "{address} · shareable, the filter is in the address" : "{address} · is féidir é a roinnt, tá an scagaire sa seoladh",
+    "Drilldown" : "Druileáil síos",
+    "Management" : "Bainistíocht"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

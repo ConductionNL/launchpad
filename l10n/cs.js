@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Klíč odebrán.",
     "The provider URL must start with https:// or http://." : "Adresa meteorologické služby musí začínat https:// nebo http://.",
     "The weather provider could not be saved." : "Meteorologickou službu se nepodařilo uložit.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Zobrazit aktuální počasí pro umístění. Jednotky se řídí nastavením Nextcloudu, pokud je níže nezvolíte."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Zobrazit aktuální počasí pro umístění. Jednotky se řídí nastavením Nextcloudu, pokud je níže nezvolíte.",
+    "Clear all" : "Vymazat vše",
+    "Chosen in {widget}" : "Zvoleno v {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget sleduje filtr", "%n widgety sledují filtr", "%n widgetů sleduje filtr"],
+    "{address} · shareable, the filter is in the address" : "{address} · lze sdílet, filtr je v adrese",
+    "Drilldown" : "Rozpad",
+    "Management" : "Vedení"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

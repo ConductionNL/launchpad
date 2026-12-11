@@ -2585,6 +2585,7 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
+						"display": "management",
 						"showActions": false
 					}
 				},

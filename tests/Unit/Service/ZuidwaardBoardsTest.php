@@ -199,6 +199,48 @@ class ZuidwaardBoardsTest extends TestCase {
 	}//end testTheTechnicianPageHasTheBoardsSixQuickLinks()
 
 	/**
+	 * Board zuidwaard/LpPlanner: 'Nog in te plannen' lists the signed jobs that have no technician yet
+	 * (planninq's set seeds six, the board's KPI), in English too; 'Werk per monteur' counts only work
+	 * that has one, so the unplanned jobs draw no nameless bar.
+	 *
+	 * @return void
+	 */
+	public function testThePlannerPageListsTheJobsStillToPlan(): void {
+		$widgets = [];
+		foreach (self::seed()['dashboards'] as $dashboard) {
+			if (($dashboard['board'] ?? '') === 'zuidwaard/LpPlanner') {
+				$widgets = $dashboard['widgets'];
+			}
+		}
+
+		$queue = null;
+		$chart = null;
+		foreach ($widgets as $widget) {
+			if (($widget['customTitle'] ?? '') === 'Nog in te plannen') {
+				$queue = $widget['content'];
+			}
+
+			if ($widget['widgetId'] === 'chart') {
+				$chart = $widget['content'];
+			}
+		}
+
+		$this->assertNotNull(actual: $queue);
+		$this->assertSame(expected: ['planninq', 'task'], actual: [$queue['register'], $queue['schema']]);
+		$this->assertSame(expected: ['status' => 'open', 'assignedTo' => ['isnull' => true]], actual: $queue['filter']);
+		$this->assertSame(expected: 6, actual: $queue['limit']);
+		$this->assertSame(expected: ['isnull' => false], actual: $chart['dataSource']['filter']['assignedTo']);
+
+		$english = json_decode(
+			json: (string) file_get_contents(filename: DemoSeedFolder::directory().'zuidwaard-boards.en.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		);
+		$this->assertSame(expected: 'Still to plan', actual: $english['strings']['Nog in te plannen']);
+		$this->assertArrayHasKey(key: $queue['headerLink']['label'], array: $english['strings']);
+	}//end testThePlannerPageListsTheJobsStillToPlan()
+
+	/**
 	 * Boards zuidwaard/LpSales, LpPlanner and LpFinance write the top bar's button as the role's
 	 * object (Nieuwe lead, Nieuwe klus, Nieuwe factuur); LpOwner and LpTechnician draw none. Each
 	 * label has its English, each action is valid and opens the app that keeps the object.

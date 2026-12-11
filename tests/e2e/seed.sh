@@ -70,6 +70,15 @@ for app in "${SHIPPED_APPS[@]}"; do
 			echo "::warning::could not clone nextcloud/${app} at ${ref}; specs that read it will say so"
 			continue
 		fi
+		# Notifications loads composer's vendor/autoload.php, which the
+		# repository does not commit. An app that cannot load breaks every
+		# later `occ upgrade`, so one whose install fails is taken out again.
+		if grep -qs 'vendor/autoload.php' "apps/${app}/composer/autoload.php" && [ ! -d "apps/${app}/vendor" ] \
+			&& ! composer install --no-dev --no-interaction --quiet --working-dir="apps/${app}"; then
+			echo "::warning::composer install failed for ${app}; leaving it out"
+			rm -rf "apps/${app}"
+			continue
+		fi
 	fi
 	if ${OCC} app:enable "${app}"; then
 		echo "enabled ${app}"

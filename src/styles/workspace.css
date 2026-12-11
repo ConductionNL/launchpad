@@ -472,6 +472,12 @@
 	text-transform: uppercase;
 }
 
+/* Recent work's first row rule sits 4px under the title (LpToday "Continue
+   where you were"), not the header's usual 8px. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content .recent-work__list) > .cn-widget-wrapper__header {
+	padding-bottom: 4px;
+}
+
 /* A list in a card starts with a rule under the title, as the boards draw
    the rows of recent work, mail, the agenda and status lists. */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__item--vertical:first-child,

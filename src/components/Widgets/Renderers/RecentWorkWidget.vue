@@ -24,7 +24,7 @@
 						<span class="recent-work__title">{{ row.title }}</span>
 						<span class="recent-work__meta">{{ row.meta }}</span>
 					</span>
-					<ChevronRight class="recent-work__chevron" :size="20" aria-hidden="true" />
+					<ChevronRight class="recent-work__chevron" :size="16" aria-hidden="true" />
 				</a>
 			</li>
 		</ul>
@@ -255,8 +255,8 @@ export default {
 .recent-work__row:not(#recent-work-a):not(#recent-work-b) {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 0;
+	gap: 10px;
+	padding: 7px 0;
 	border-top: 1px solid var(--color-border);
 	color: var(--color-main-text) !important;
 	text-decoration: none !important;
@@ -266,20 +266,26 @@ export default {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
+	gap: 1px;
 	min-width: 0;
 }
 
 .recent-work__title {
 	overflow: hidden;
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 600;
+	line-height: 1.2;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .recent-work__meta {
+	overflow: hidden;
 	color: var(--color-text-maxcontrast);
-	font-size: 13px;
+	font-size: 12px;
+	line-height: 1.3;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .recent-work__chevron {

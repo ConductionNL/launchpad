@@ -174,6 +174,10 @@ class DemoSeedIntegrityTest extends TestCase {
 			$this->assertContains(needle: $group, haystack: $groups);
 		}
 
+		foreach ((array) ($seed['delegations']['announcements'] ?? []) as $group) {
+			$this->assertContains(needle: $group, haystack: $groups);
+		}
+
 		foreach (array_keys($seed['startDates']['offsets'] ?? []) as $userId) {
 			$this->assertContains(needle: $userId, haystack: $users);
 		}

@@ -3700,6 +3700,11 @@
 			]
 		}
 	],
+	"delegations": {
+		"announcements": [
+			"communicatie"
+		]
+	},
 	"adminSettings": {
 		"announcement_editor_groups": [
 			"communicatie",

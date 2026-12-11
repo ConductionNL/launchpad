@@ -92,8 +92,18 @@ describe('EmbedTokenForm', () => {
 		await wrapper.find('[data-test="embed-token-csp-toggle"]').trigger('click')
 		expect(wrapper.find('[data-test="embed-token-csp"]').text()).toBe('Content-Security-Policy: frame-ancestors https://www.zeist.nl')
 
+		// REQ-EMB-003 3.8: the previewed header can be copied as shown.
+		const writeText = vi.fn().mockResolvedValue(undefined)
+		vi.stubGlobal('navigator', { clipboard: { writeText } })
+		await wrapper.find('[data-test="embed-token-csp-copy"]').trigger('click')
+		await flushPromises()
+		expect(writeText).toHaveBeenCalledWith('Content-Security-Policy: frame-ancestors https://www.zeist.nl')
+		expect(wrapper.find('[data-test="embed-token-csp-copy"]').text()).toBe('Copied')
+		vi.unstubAllGlobals()
+
 		await wrapper.find('[data-test="embed-token-origins"] button').trigger('click')
 		expect(wrapper.findAll('[data-test="embed-token-origins"] code')).toHaveLength(0)
+		expect(wrapper.find('[data-test="embed-token-csp-copy"]').text(), 'a changed list is not copied yet').toBe('Copy')
 	})
 
 	it('names every missing required field and emits nothing', async () => {

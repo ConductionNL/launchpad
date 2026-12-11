@@ -62,6 +62,34 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
 	return contextFor(who?.username ?? ADMIN.user, who?.password ?? ADMIN.pass)
 }
 
+/**
+ * The titles OpenRegister gives a register and one of its schemas, by slug:
+ * what CnRegisterSchemaSelect shows for the chosen options.
+ *
+ * @param register The register slug.
+ * @param schema The schema slug.
+ * @return Both titles, each falling back to its slug as the select does.
+ */
+async function titlesOf(register: string, schema: string): Promise<{ registerTitle: string, schemaTitle: string }> {
+	const admin = await apiAs()
+	try {
+		const res = await admin.get('/index.php/apps/openregister/api/registers?_extend[]=schemas&_limit=100')
+		expect(res.status(), await res.text()).toBeLessThan(300)
+		const body = await res.json()
+		const rows: Array<Record<string, unknown>> = body.results ?? body
+		const found = rows.find((row) => row.slug === register)
+		expect(found, `register ${register} on this instance`).toBeTruthy()
+		const schemas = (found!.schemas ?? []) as Array<Record<string, unknown>>
+		const match = schemas.find((row) => row?.slug === schema)
+		return {
+			registerTitle: String(found!.title || register),
+			schemaTitle: String(match?.title || schema),
+		}
+	} finally {
+		await admin.dispose()
+	}
+}
+
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
@@ -135,9 +163,13 @@ test('the form names dossiq\'s register and schema', async ({ browser }) => {
 		await page.locator('[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]').click()
 		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-assigned-cases"]'))
-		// NcTextField carries the test id on the input itself, so the field is found by its label.
-		await expect(page.getByRole('textbox', { name: 'Register', exact: true })).toHaveValue('dossiq')
-		await expect(page.getByRole('textbox', { name: 'Schema', exact: true })).toHaveValue('case')
+		// The form picks register and schema with CnRegisterSchemaSelect: each
+		// dropdown shows the chosen option's title, so read the titles of the
+		// slugs dossiq and case from OpenRegister and expect those.
+		const { registerTitle, schemaTitle } = await titlesOf('dossiq', 'case')
+		const chosen = page.locator('.cn-register-schema-select .vs__selected')
+		await expect(chosen.nth(0)).toHaveText(registerTitle)
+		await expect(chosen.nth(1)).toHaveText(schemaTitle)
 	} finally {
 		await context.close()
 	}

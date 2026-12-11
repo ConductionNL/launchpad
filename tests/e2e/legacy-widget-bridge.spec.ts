@@ -48,6 +48,7 @@ import type {
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { catalogueFromApi } from './support/widgetCatalogue.ts'
 
 const ADMIN = {
@@ -223,11 +224,7 @@ async function registerPaintingCallback(
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: {
-			username: ADMIN.user,
-			password: ADMIN.pass,
-			send: 'always',
-		},
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 

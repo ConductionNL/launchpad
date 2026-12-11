@@ -136,6 +136,10 @@ describe('TileEditor as LpEditTile draws it', () => {
 	it('puts Delete tile at the left and Cancel and Save at the right, and only for a saved tile', () => {
 		const actions = mountEditor(caseSystem).find('.footer .tile-editor__actions')
 		expect(actions.element.firstElementChild.textContent.trim()).toBe('Delete tile')
+		// LpEditTile: a quiet red button with a bin, not the filled error variant.
+		const del = actions.find('[data-testid="tile-editor-delete"]')
+		expect(del.classes()).toContain('tile-editor__delete')
+		expect(del.attributes('variant') ?? 'tertiary').toBe('tertiary')
 		expect(actions.find('.tile-editor__actions-right').findAll('button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
 		expect(button(mountEditor(null), 'Delete tile')).toBeUndefined()
 	})

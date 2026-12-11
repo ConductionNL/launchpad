@@ -44,11 +44,17 @@ let admin: APIRequestContext
 let dashboard: { id: number; uuid: string; slug: string; name: string } | null = null
 let token = ''
 
-/** The placements: a label for everyone and a mail widget that needs a login. */
+/**
+ * The placements: a label for everyone, a widget that needs a login and that every server has (Recommended files),
+ * and Unread mail in a row of its own. Mail is not on every instance: where it is missing, the page and the screen
+ * both leave the card out and widen its row (REQ-WDG-074), so they still match.
+ */
 const PLACEMENTS = [
 	{ widgetId: 'label', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2, content: { label: 'Kantine vandaag' } },
-	{ widgetId: 'nc-widget', customTitle: 'Ongelezen mail', gridX: 0, gridY: 2, gridWidth: 3, gridHeight: 7, content: { widgetId: 'mail-unread' } },
-	{ widgetId: 'label', gridX: 3, gridY: 2, gridWidth: 3, gridHeight: 2, content: { label: 'Na de mail' } },
+	{ widgetId: 'nc-widget', customTitle: 'Aanbevolen bestanden', gridX: 0, gridY: 2, gridWidth: 3, gridHeight: 7, content: { widgetId: 'recommendations' } },
+	{ widgetId: 'label', gridX: 3, gridY: 2, gridWidth: 3, gridHeight: 2, content: { label: 'Na de bestanden' } },
+	{ widgetId: 'nc-widget', customTitle: 'Ongelezen mail', gridX: 0, gridY: 9, gridWidth: 3, gridHeight: 7, content: { widgetId: 'mail-unread' } },
+	{ widgetId: 'label', gridX: 3, gridY: 9, gridWidth: 3, gridHeight: 2, content: { label: 'Na de mail' } },
 ]
 
 test.describe.configure({ mode: 'serial' })
@@ -118,6 +124,7 @@ async function boxes(page: Page, grid: string, cell: string): Promise<Array<{ id
 
 // @e2e dashboard-kiosk-mode::the-screen-link-renders-the-dashboard-page-without-the-top-bar
 // @e2e dashboard-kiosk-mode::the-layout-does-not-shift
+// @e2e widgets::the-canteen-screen-without-mail
 test('the screen link shows the dashboard page without a top bar, widgets at the same place', async ({ browser }) => {
 	const own = await browser.newContext({ viewport: SCREEN })
 	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
@@ -126,9 +133,9 @@ test('the screen link shows the dashboard page without a top bar, widgets at the
 	try {
 		const page = await own.newPage()
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		// A new dashboard may also carry the starter widgets; every widget counts.
+		// A new dashboard may also carry the starter widgets; every widget counts. Unread mail is left out where Mail is missing.
 		const onPageCells = page.locator('.launchpad-grid-item[data-placement-id]')
-		await expect.poll(() => onPageCells.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(PLACEMENTS.length)
+		await expect.poll(() => onPageCells.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(PLACEMENTS.length - 1)
 		const pageCount = await onPageCells.count()
 		const onPage = await boxes(page, '.cn-dashboard-grid .grid-stack', '.grid-stack-item-content .launchpad-grid-item[data-placement-id]')
 
@@ -164,15 +171,16 @@ test('a widget that needs a login shows its sign-in state under its own heading'
 	try {
 		const player = await screen.newPage()
 		await player.goto(`${APP}/kiosk/${token}`)
-		const mail = player.locator('.public-share-view__cell').filter({ hasText: 'Ongelezen mail' })
-		await expect(mail).toHaveCount(1, { timeout: 30_000 })
-		await expect(mail.getByRole('heading', { name: 'Ongelezen mail' })).toBeVisible()
-		const state = mail.getByTestId('kiosk-signin-state')
+		const own = player.locator('.public-share-view__cell').filter({ hasText: 'Aanbevolen bestanden' })
+		await expect(own).toHaveCount(1, { timeout: 30_000 })
+		await expect(own.getByRole('heading', { name: 'Aanbevolen bestanden' })).toBeVisible()
+		const state = own.getByTestId('kiosk-signin-state')
 		await expect(state).toBeVisible()
 		await expect(state).toContainText(/Meld je aan om dit te zien|Sign in to see this/)
-		await expect(mail.locator('button, form, input')).toHaveCount(0)
+		await expect(own.locator('button, form, input')).toHaveCount(0)
 
 		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Kantine vandaag')
+		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Na de bestanden')
 		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Na de mail')
 	} finally {
 		await screen.close()

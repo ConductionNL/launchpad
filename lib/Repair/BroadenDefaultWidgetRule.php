@@ -6,8 +6,10 @@
  * Instances installed before REQ-RFP-011 carry a `default` widget rule that
  * allows only the activity and recommendations widgets, so every user without
  * a group rule was refused LaunchPad's own widgets. This step widens that rule
- * to what a fresh install seeds, but only while it still holds exactly the
- * shipped allow-list and no denials: a rule an administrator edited is kept.
+ * to what a fresh install seeds, but only while it still holds what was
+ * shipped: the two Nextcloud widgets plus no own types or an own-type list an
+ * older version shipped, and no denials. So a widget type added since reaches
+ * every user too. A rule an administrator edited is kept.
  *
  * @category Repair
  * @package  OCA\LaunchPad\Repair
@@ -88,14 +90,35 @@ class BroadenDefaultWidgetRule implements IRepairStep {
 			return;
 		}
 
-		if ($this->isShippedRule(rule: $rule) === false) {
+		try {
+			$types = new WidgetTypeList();
+			$allowed = $rule->getAllowedWidgetsDecoded();
+			$untouched = $types->isUntouchedShippedRule(
+				allowed: $allowed,
+				denied: $rule->getDeniedWidgetsDecoded(),
+				shippedAllowed: WidgetTypeList::DEFAULT_RULE_DASHBOARD_WIDGETS,
+				shippedDenied: []
+			);
+			$widened = $types->defaultRuleWidgets();
+		} catch (Throwable $e) {
+			$this->logger->warning(message: '[BroadenDefaultWidgetRule] could not read the widget type lists: ' . $e->getMessage());
+			$output->warning(message: 'The default widget rule was not widened: ' . $e->getMessage());
+			return;
+		}
+
+		if ($untouched === false) {
 			$output->info(message: 'An administrator changed the default widget rule, so LaunchPad keeps it.');
+			return;
+		}
+
+		if (array_diff($widened, $allowed) === []) {
+			$output->info(message: 'The default widget rule already lets every user add LaunchPad widgets.');
 			return;
 		}
 
 		try {
 			// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$rule->setAllowedWidgets(json_encode(value: (new WidgetTypeList())->defaultRuleWidgets()));
+			$rule->setAllowedWidgets(json_encode(value: $widened));
 			$rule->setUpdatedAt((new DateTime())->format(format: 'c'));
 			// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$this->permMapper->update(entity: $rule);
@@ -107,20 +130,4 @@ class BroadenDefaultWidgetRule implements IRepairStep {
 
 		$output->info(message: 'The default widget rule now lets every user add LaunchPad widgets.');
 	}//end run()
-
-	/**
-	 * Whether the rule still holds exactly what older versions shipped.
-	 *
-	 * @param RoleFeaturePermission $rule The `default` rule.
-	 *
-	 * @return bool True when it allows only the shipped widgets and denies none.
-	 */
-	private function isShippedRule(RoleFeaturePermission $rule): bool {
-		$allowed = $rule->getAllowedWidgetsDecoded();
-		sort($allowed);
-		$shipped = WidgetTypeList::DEFAULT_RULE_DASHBOARD_WIDGETS;
-		sort($shipped);
-
-		return $allowed === $shipped && $rule->getDeniedWidgetsDecoded() === [];
-	}//end isShippedRule()
 }//end class

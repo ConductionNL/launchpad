@@ -221,13 +221,14 @@ export default {
 		},
 
 		/**
-		 * A status list needs at least one row with a label.
+		 * Every state is valid: a list without rows says on the dashboard how
+		 * to add them, so it can be placed first and filled in later.
 		 *
-		 * @return {string[]} The validation errors.
+		 * @return {string[]} No errors.
 		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
 		 */
 		validate() {
-			return this.rows.some((row) => hasWidgetText(row.label)) ? [] : [t('launchpad', 'Give at least one row a label')]
+			return []
 		},
 	},
 }

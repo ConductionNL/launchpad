@@ -26,7 +26,8 @@ them.
 
 The widget's settings SHALL list its rows, each with Label (required), Line under the label, Value and Colour, and
 offer Add row and Remove row, and the link's text and address. Only rows with a label SHALL be stored; the link SHALL be
-stored only with a text and an address. Saving SHALL need at least one row with a label.
+stored only with a text and an address. A list without rows MAY be saved: it then says on the dashboard how to add
+them.
 
 #### Scenario: Add and remove rows
 @e2e exclude the settings form's row editing is asserted by src/components/Widgets/Renderers/__tests__/StatusListWidget.spec.js (StatusListWidgetForm)

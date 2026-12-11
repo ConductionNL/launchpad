@@ -66,7 +66,8 @@ describe('StatusListWidgetForm', () => {
 		wrapper.vm.remove(0)
 		content = wrapper.emitted('update:content').at(-1)[0]
 		expect(content.rows).toEqual([])
-		expect(wrapper.vm.validate()).toHaveLength(1)
+		// A list without rows can still be placed; it says how to fill it.
+		expect(wrapper.vm.validate()).toEqual([])
 	})
 
 	it('keeps the link only with a text and an address', () => {

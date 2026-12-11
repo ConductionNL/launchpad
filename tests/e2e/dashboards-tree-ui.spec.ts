@@ -22,6 +22,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e dashboards::nested-onboarding-pages
+ *   @e2e runtime-shell::children-under-their-parent
  *   @e2e dashboards::no-parents
  *   @e2e dashboards::breadcrumb
  *   @e2e dashboards::cycle-refused
@@ -149,6 +150,7 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 	})
 
 	// @e2e dashboards::nested-onboarding-pages
+	// @e2e runtime-shell::children-under-their-parent
 	test('a parent shows an expand control and, expanded, lists its children indented under it', async ({
 		browser,
 	}) => {
@@ -183,6 +185,12 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 				'Vacation rules',
 			])
 			expect(names.filter((name) => name === 'Onboarding')).toHaveLength(1)
+
+			// The same control hides them again.
+			await expander.click()
+			await expect(expander).toHaveAttribute('aria-expanded', 'false')
+			await expect(row(page, 'Onboarding')).toHaveCount(0)
+			await expect(row(page, 'Vacation rules')).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

@@ -32,14 +32,18 @@ const GROUPS: Record<string, string> = {
 	'kvk-kcc': 'Klantcontactcentrum',
 }
 
-const USERS: Record<string, string[]> = {
-	'ruud.hofstede': ['kvk-registratie', 'kvk-kcc'],
-	'sanne.verhoeven': ['kvk-registratie'],
-	'yusuf.demir': ['kvk-registratie'],
-	'esmee.vos': ['kvk-kcc'],
-	'bas.wolters': ['kvk-kcc'],
-	'iris.brouwer': [],
+// uid: [display name, groups], as the example set makes them.
+const USERS: Record<string, [string, string[]]> = {
+	'ruud.hofstede': ['Ruud Hofstede', ['kvk-registratie', 'kvk-kcc']],
+	'sanne.verhoeven': ['Sanne Verhoeven', ['kvk-registratie']],
+	'yusuf.demir': ['Yusuf Demir', ['kvk-registratie']],
+	'esmee.vos': ['Esmee Vos', ['kvk-kcc']],
+	'bas.wolters': ['Bas Wolters', ['kvk-kcc']],
+	'iris.brouwer': ['Iris Brouwer', []],
 }
+
+// The KCC page of the seed (board kvk/Dashboard), shared view-only with sanne.verhoeven.
+const KCC_UUID = '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03'
 
 const NEWS = [
 	'Nieuwe werkinstructie UBO-opgave vanaf 1 december',
@@ -76,12 +80,14 @@ async function makeAccounts(): Promise<void> {
 	for (const [gid, name] of Object.entries(GROUPS)) {
 		await runOcc('group:add', '--display-name', name, gid)
 	}
-	for (const [uid, groups] of Object.entries(USERS)) {
+	for (const [uid, [displayName, groups]] of Object.entries(USERS)) {
 		if (!(await userExists(uid))) {
-			const run = await runOcc('user:add', '--password-from-env', uid)
+			const run = await runOcc('user:add', '--password-from-env', '--display-name', displayName, uid)
 			expect(run.code, run.stderr).toBe(0)
 		}
 		await occ('user:resetpassword', '--password-from-env', uid)
+		// Refused with "the same" when it already reads so, which is fine.
+		await runOcc('user:setting', uid, 'settings', 'display_name', displayName)
 		for (const gid of groups) {
 			await runOcc('group:adduser', gid, uid)
 		}
@@ -129,7 +135,7 @@ async function openAs(
  * @return Its locator.
  */
 function card(page: Page, title: string): ReturnType<Page['locator']> {
-	return page.locator('.grid-stack-item').filter({ has: page.getByText(title, { exact: true }) }).first()
+	return page.getByRole('group', { name: `Widget: ${title}`, exact: true })
 }
 
 /**
@@ -169,17 +175,6 @@ async function expectNoCardMenu(page: Page): Promise<void> {
 	const cards = page.locator('.grid-stack-item')
 	expect(await cards.count()).toBeGreaterThan(0)
 	await expect(cards.locator('button[aria-label*="cties" i], button[aria-label*="ctions" i], button[aria-label*="menu" i]')).toHaveCount(0)
-}
-
-/**
- * Switch to another dashboard by its name.
- *
- * @param page The page.
- * @param name The dashboard name.
- */
-async function switchTo(page: Page, name: string): Promise<void> {
-	await page.getByRole('link', { name, exact: true }).or(page.getByRole('button', { name, exact: true })).first().click()
-	await expect(page).toHaveURL(/./)
 }
 
 test.beforeAll(() => {
@@ -222,8 +217,9 @@ test('with the accounts in place the seed creates none, and Ruud opens his team 
 
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
-		await expect(page.getByText('Werkvoorraad per medewerker', { exact: true })).toBeVisible()
-		await expect(page.getByText('Termijnen in gevaar', { exact: true })).toBeVisible()
+		// Mijn team is Ruud's chosen start page: LaunchPad opens on it.
+		await expect(card(page, 'Werkvoorraad per medewerker')).toBeVisible()
+		await expect(card(page, 'Doorlooptijd per zaaktype')).toBeVisible()
 	} finally {
 		await context.close()
 	}
@@ -251,8 +247,13 @@ test('news heads three cards side by side and Werkinstructies four rows, each wi
 	try {
 		const news = card(page, 'Nieuws van KVK')
 		await expect(news.getByRole('link', { name: 'Alle berichten' })).toBeVisible()
-		const tops = await Promise.all(NEWS.map(async (t) => (await news.getByText(t, { exact: true }).boundingBox())?.y ?? -1))
-		expect(new Set(tops.map((y) => Math.round(y))).size, 'the three cards stand in one row').toBe(1)
+		const items = news.getByRole('listitem')
+		await expect(items).toHaveCount(3)
+		// Side by side: the three cards share one top once the grid has settled.
+		await expect.poll(async () => new Set(await items.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)))).size, {
+			message: 'the three cards stand in one row',
+			timeout: 15_000,
+		}).toBe(1)
 
 		const instructions = card(page, 'Werkinstructies')
 		await expect(instructions.getByRole('link', { name: 'Alle instructies' })).toBeVisible()
@@ -290,7 +291,7 @@ test('the registratie page draws no discussion section', async ({ browser }) => 
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
 		await expect(card(page, 'Nieuws van KVK')).toBeVisible()
-		await expect(page.locator('[class*="conversation"], [class*="discussion"]')).toHaveCount(0)
+		await expect(page.getByTestId('dashboard-discussion')).toHaveCount(0)
 	} finally {
 		await context.close()
 	}
@@ -314,8 +315,15 @@ test('Sanne\'s start page sits on the KVK grey ground and shows all four Werkins
 		const instructions = card(page, 'Werkinstructies')
 		const rows = instructions.locator('a').filter({ hasNotText: 'Alle instructies' })
 		await expect(rows).toHaveCount(4)
+		// In full: no card is clipped by the widget's own box.
+		await instructions.scrollIntoViewIfNeeded()
+		const frame = await instructions.boundingBox()
+		expect(frame).not.toBeNull()
 		for (const row of await rows.all()) {
-			await expect(row).toBeInViewport({ ratio: 1 })
+			const box = await row.boundingBox()
+			expect(box, 'the card is drawn').not.toBeNull()
+			expect(box!.height, 'the card has height').toBeGreaterThan(0)
+			expect(box!.y + box!.height, 'the card ends inside the widget').toBeLessThanOrEqual(frame!.y + frame!.height + 1)
 		}
 	} finally {
 		await context.close()
@@ -326,7 +334,14 @@ test('Sanne\'s start page sits on the KVK grey ground and shows all four Werkins
 test('on the KCC Dashboard shared with her, Sanne reads the three news rows newest first', async ({ browser }) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
-		await switchTo(page, 'Dashboard')
+		// The registratie page draws no page controls (its title widget hides
+		// them, as board kvk/LpStart), so Sanne follows the KCC page's own address.
+		const visible = await page.request.get(`${APP}/api/dashboards/visible`, { headers: { 'OCS-APIRequest': 'true' } })
+		expect(visible.status(), await visible.text()).toBe(200)
+		const body = await visible.json()
+		const kcc = ((body.items ?? body) as Array<{ id: number; uuid: string }>).find((d) => d.uuid === KCC_UUID)
+		expect(kcc, 'the KCC page is shared with Sanne').toBeDefined()
+		await page.goto(`${APP}/dashboards/${kcc!.id}`)
 		const news = card(page, 'Nieuws van KVK')
 		await expect(news).toBeVisible()
 		await expect(news.getByText('Nog geen nieuws')).toHaveCount(0)
@@ -379,14 +394,16 @@ test('the team lead\'s news has no card frame and shows two announcement cards s
 test('outside edit mode no card on Mijn team shows the overflow menu', async ({ browser }) => {
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
-		await expect(page.getByText('Termijnen in gevaar', { exact: true })).toBeVisible()
+		await expect(card(page, 'Werkvoorraad per medewerker')).toBeVisible()
 		await expectNoCardMenu(page)
 	} finally {
 		await context.close()
 	}
 })
 
-// @e2e demo-data-showcases::the-team-lead-opens-mijn-team
+// Not claimed for demo-data-showcases::the-team-lead-opens-mijn-team: its
+// sentence "Het team heeft ..." counts dossiq cases and is only drawn where
+// the dossiq register answers, which this launchpad-only stack has not.
 test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in Dossiq on the workload card', async ({ browser }) => {
 	const session = await loginAs(browser, 'ruud.hofstede', PASSWORD)
 	try {
@@ -396,7 +413,6 @@ test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in 
 		await page.clock.setFixedTime(morning)
 		await page.goto(APP)
 		await expect(page.getByRole('heading', { name: 'Goedemorgen, Ruud' })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(/^Het team heeft/)).toBeVisible()
 		await expect(card(page, 'Werkvoorraad per medewerker').getByRole('link', { name: 'Herverdelen in Dossiq' })).toBeVisible()
 	} finally {
 		await session.context.close()

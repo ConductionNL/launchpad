@@ -300,14 +300,14 @@ class DashboardApiController extends Controller {
 		return $this->context->responseHelper->success(
 			data: [
 				'dashboard' => $view['fields'] + $dashboard->jsonSerialize(),
-				'placements' => $this->payloads()->readerPlacements(
+				// A reader of the start page gets its seeded widget texts in their language (REQ-DASH-045).
+				'placements' => $this->payloads()->startPage()->placementsForReader(
 					dashboard: $dashboard,
 					placements: $this->renderedPlacements(
 						placements: $view['placements'],
 						permissionLevel: (string)$result['permissionLevel']
 					),
-					permissionLevel: (string)$result['permissionLevel'],
-					userId: (string)$this->context->userId
+					mayChange: $view['mayChange']
 				),
 				'permissionLevel' => $result['permissionLevel'],
 				'isOwner' => $isOwner,

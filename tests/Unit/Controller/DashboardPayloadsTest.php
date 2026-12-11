@@ -292,6 +292,24 @@ class DashboardPayloadsTest extends TestCase {
 	}//end testAReaderOfTheStartPageGetsItsTextsInTheirLanguage()
 
 	/**
+	 * The serialised placements as the dashboard's address gives them to the
+	 * caller: forCaller() says whether they may change it, the start page's
+	 * reader texts follow from that.
+	 *
+	 * @param DashboardPayloads          $payloads   The builder.
+	 * @param Dashboard                  $dashboard  The dashboard.
+	 * @param list<array<string, mixed>> $placements The serialised placements.
+	 * @param string                     $level      The caller's permission level.
+	 *
+	 * @return list<array<string, mixed>> The placements.
+	 */
+	private function forReaderOf(DashboardPayloads $payloads, Dashboard $dashboard, array $placements, string $level): array {
+		$this->dashboardService->method('withReaderLayer')->willReturnArgument(0);
+		$mayChange = $payloads->forCaller(dashboard: $dashboard, placements: [], permissionLevel: $level, userId: 'alice')['mayChange'];
+		return $payloads->startPage()->placementsForReader(dashboard: $dashboard, placements: $placements, mayChange: $mayChange);
+	}//end forReaderOf()
+
+	/**
 	 * The start page's seeded widget texts in a placement payload.
 	 *
 	 * @param string $heading   The heading's stored title.
@@ -321,7 +339,7 @@ class DashboardPayloadsTest extends TestCase {
 		);
 		$seeded   = self::seededPlacements(heading: 'First thing today', colleague: 'Find a colleague');
 
-		$reader = $payloads->readerPlacements(dashboard: $this->startPage(uuid: 's', name: 'Today'), placements: $seeded, permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice');
+		$reader = $this->forReaderOf(payloads: $payloads, dashboard: $this->startPage(uuid: 's', name: 'Today'), placements: $seeded, level: Dashboard::PERMISSION_VIEW_ONLY);
 		self::assertSame(
 			expected: [
 				['id' => 1, 'widgetId' => 'section-heading', 'customTitle' => null, 'content' => ['title' => 'Vandaag eerst', 'description' => 'Agenda en waar je gebleven was']],
@@ -333,15 +351,15 @@ class DashboardPayloadsTest extends TestCase {
 		$own = self::seededPlacements(heading: 'Our week', colleague: 'Find a colleague');
 		self::assertSame(
 			expected: 'Our week',
-			actual: $payloads->readerPlacements(dashboard: $this->startPage(uuid: 's', name: 'Today'), placements: $own, permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice')[0]['content']['title']
+			actual: $this->forReaderOf(payloads: $payloads, dashboard: $this->startPage(uuid: 's', name: 'Today'), placements: $own, level: Dashboard::PERMISSION_VIEW_ONLY)[0]['content']['title']
 		);
 		self::assertSame(
 			expected: $seeded,
-			actual: $payloads->readerPlacements(dashboard: $this->startPage(uuid: 's', name: 'Today'), placements: $seeded, permissionLevel: 'full', userId: 'alice')
+			actual: $this->forReaderOf(payloads: $payloads, dashboard: $this->startPage(uuid: 's', name: 'Today'), placements: $seeded, level: 'full')
 		);
 		self::assertSame(
 			expected: $seeded,
-			actual: $payloads->readerPlacements(dashboard: $this->dashboard(uuid: 'o', userId: 'bob'), placements: $seeded, permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice')
+			actual: $this->forReaderOf(payloads: $payloads, dashboard: $this->dashboard(uuid: 'o', userId: 'bob'), placements: $seeded, level: Dashboard::PERMISSION_VIEW_ONLY)
 		);
 	}//end testAReaderOfTheStartPageGetsItsSeededWidgetTextsInTheirLanguage()
 
@@ -365,11 +383,11 @@ class DashboardPayloadsTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboardService, l10nFactory: $factory, publication: $this->readerOnly())
 		);
 
-		$placements = $payloads->readerPlacements(
+		$placements = $this->forReaderOf(
+			payloads: $payloads,
 			dashboard: $this->startPage(uuid: 's', name: 'Vandaag'),
 			placements: self::seededPlacements(heading: 'Vandaag eerst', colleague: 'Vind een collega'),
-			permissionLevel: Dashboard::PERMISSION_VIEW_ONLY,
-			userId: 'alice'
+			level: Dashboard::PERMISSION_VIEW_ONLY
 		);
 
 		self::assertSame(expected: ['First thing today', 'Find a colleague'], actual: [$placements[0]['content']['title'], $placements[1]['customTitle']]);

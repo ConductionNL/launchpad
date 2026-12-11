@@ -168,28 +168,44 @@ class StartPageReaderTexts {
 
 		$texts = $this->seededTexts();
 		foreach ($placements as $index => $placement) {
-			if (is_array($placement) === false) {
-				continue;
+			if (is_array($placement) === true) {
+				$placements[$index] = self::translated(placement: $placement, texts: $texts);
 			}
-
-			if (is_string($placement['customTitle'] ?? null) === true && isset($texts[$placement['customTitle']]) === true) {
-				$placement['customTitle'] = $texts[$placement['customTitle']];
-			}
-
-			if (is_array($placement['content'] ?? null) === true) {
-				foreach (self::CONTENT_FIELDS as $field) {
-					$value = $placement['content'][$field] ?? null;
-					if (is_string($value) === true && isset($texts[$value]) === true) {
-						$placement['content'][$field] = $texts[$value];
-					}
-				}
-			}
-
-			$placements[$index] = $placement;
 		}
 
 		return $placements;
 	}//end placementsForReader()
+
+	/**
+	 * One serialised placement with each seeded text it still holds (its
+	 * column title, its content's title and description) in the reader's
+	 * language.
+	 *
+	 * @param array<string, mixed>  $placement The serialised placement.
+	 * @param array<string, string> $texts     Stored seeded text => the reader's text.
+	 *
+	 * @return array<string, mixed> The placement.
+	 */
+	private static function translated(array $placement, array $texts): array {
+		$title = $placement['customTitle'] ?? null;
+		if (is_string($title) === true && isset($texts[$title]) === true) {
+			$placement['customTitle'] = $texts[$title];
+		}
+
+		$content = $placement['content'] ?? null;
+		if (is_array($content) === false) {
+			return $placement;
+		}
+
+		foreach (self::CONTENT_FIELDS as $field) {
+			$value = $content[$field] ?? null;
+			if (is_string($value) === true && isset($texts[$value]) === true) {
+				$placement['content'][$field] = $texts[$value];
+			}
+		}
+
+		return $placement;
+	}//end translated()
 
 	/**
 	 * Every seeded text as the seed may have stored it (English or the

@@ -167,8 +167,10 @@ class DashboardPayloads {
 	 * The start page's texts in the reader's language.
 	 *
 	 * @return StartPageReaderTexts The helper.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
 	 */
-	private function startPage(): StartPageReaderTexts {
+	public function startPage(): StartPageReaderTexts {
 		return new StartPageReaderTexts(l10nFactory: $this->services->l10nFactory);
 	}//end startPage()
 
@@ -324,31 +326,6 @@ class DashboardPayloads {
 	}//end mayChange()
 
 	/**
-	 * The serialised placements a caller gets of a dashboard, with the start
-	 * page's seeded texts in a reader's language (REQ-DASH-045).
-	 *
-	 * @param Dashboard                  $dashboard       The dashboard.
-	 * @param list<array<string, mixed>> $placements      The serialised placements.
-	 * @param string                     $permissionLevel The caller's permission level on it.
-	 * @param string                     $userId          The caller's uid.
-	 *
-	 * @return list<array<string, mixed>> The placements.
-	 *
-	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
-	 */
-	public function readerPlacements(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
-		if (StartPageWidgetSeeds::isStartPage(dashboard: $dashboard) === false) {
-			return $placements;
-		}
-
-		return $this->startPage()->placementsForReader(
-			dashboard: $dashboard,
-			placements: $placements,
-			mayChange: $this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId)
-		);
-	}//end readerPlacements()
-
-	/**
 	 * The placements and dashboard fields a caller gets: a reader the
 	 * published version's, an editor the working copy's.
 	 *
@@ -357,19 +334,19 @@ class DashboardPayloads {
 	 * @param string    $permissionLevel The caller's rights on it.
 	 * @param string    $userId          The caller.
 	 *
-	 * @return array{placements: array, fields: array<string, mixed>}
+	 * @return array{placements: array, fields: array<string, mixed>, mayChange: bool}
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function forCaller(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
 		if ($this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId) === true) {
-			return ['placements' => $placements, 'fields' => []];
+			return ['placements' => $placements, 'fields' => [], 'mayChange' => true];
 		}
 
 		// A reader gets the start page's own texts in their language.
 		$readerTexts = $this->startPage()->forReader(dashboard: $dashboard, mayChange: false);
 		if ($this->services->reader === null) {
-			return ['placements' => $placements, 'fields' => $readerTexts];
+			return ['placements' => $placements, 'fields' => $readerTexts, 'mayChange' => false];
 		}
 
 		// The published version, with the reader's own layer over it ("Hide for me", REQ-PERSUI-001).
@@ -380,6 +357,7 @@ class DashboardPayloads {
 				userId: $userId
 			),
 			'fields'     => $readerTexts + $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
+			'mayChange'  => false,
 		];
 	}//end forCaller()
 

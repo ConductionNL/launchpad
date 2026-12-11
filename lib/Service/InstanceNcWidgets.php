@@ -53,6 +53,8 @@ class InstanceNcWidgets {
 	 *
 	 * @return list<array<string, mixed>> The placements a screen shows.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UnavailableNcWidgets is the one stateless rule the page and the first paint share.
+	 *
 	 * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
 	 */
 	public function without(array $placements): array {

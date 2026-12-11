@@ -48,6 +48,19 @@ function mountGrid(props = {}) {
 }
 
 describe('PublicDashboardGrid on a screen', () => {
+	it('draws a section heading, which holds no one\'s data, instead of asking to sign in (board LpKiosk)', async () => {
+		const wrapper = mountGrid({
+			screen: true,
+			placements: [{ id: 3, widgetId: 'section-heading', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 1, content: { title: "Today's work", description: 'Mail, calendar, cases and work packages' } }],
+		})
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await wrapper.vm.$nextTick()
+		const cell = wrapper.find('[data-placement-id="3"]')
+		expect(cell.find('[data-testid="kiosk-signin-state"]').exists()).toBe(false)
+		await vi.waitFor(() => expect(cell.find('[data-testid="section-heading-widget"]').exists()).toBe(true))
+		expect(cell.text()).toContain("Today's work")
+	})
+
 	it('shows the sign-in state under the widget\'s own heading, in its card', () => {
 		const wrapper = mountGrid({ screen: true })
 		const cell = wrapper.find('[data-placement-id="1"]')

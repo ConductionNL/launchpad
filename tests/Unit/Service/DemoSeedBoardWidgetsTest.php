@@ -106,7 +106,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
 			'Start'                => ['Mijn werk', 'Alle apps'],
 			// LpKiosk is the top of LpToday, down to its first group.
-			'Vandaag in Zuiddrecht' => ['Vandaag aan het werk'],
+			'LpKiosk'              => ['Vandaag aan het werk'],
 		];
 		// LpStart heads its groups with a title only, no line under it.
 		$titleOnly = ['Start'];
@@ -134,7 +134,9 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 				$this->assertNotSame(expected: '', actual: $widget['content']['description'], message: $widget['content']['title']);
 			}
 
-			$this->assertSame(expected: ($expected[$dashboard['name']] ?? []), actual: $titles, message: $dashboard['name']);
+			// The kiosk screen is named Today like LpToday, so it is keyed by its board.
+			$name = (($dashboard['board'] ?? '') === 'LpKiosk') ? 'LpKiosk' : $dashboard['name'];
+			$this->assertSame(expected: ($expected[$name] ?? []), actual: $titles, message: $dashboard['name']);
 		}
 	}//end testGroupsAreHeadedBySectionHeadings()
 

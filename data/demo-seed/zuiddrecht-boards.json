@@ -2621,7 +2621,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "intake"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							},
@@ -2645,7 +2646,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "in-progress"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							},
@@ -2669,7 +2671,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "pending-info"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							},
@@ -2693,7 +2696,8 @@
 										"metric": "count",
 										"filter": {
 											"statusRole": "closed"
-										}
+										},
+										"periodField": "startDate"
 									}
 								}
 							}

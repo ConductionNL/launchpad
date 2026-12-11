@@ -405,7 +405,8 @@ test.describe('menu widget — empty state (REQ-MENU-011)', () => {
 		await expect(add).toBeVisible()
 		await add.click()
 
-		const dialog = page.getByRole('dialog', { name: /set up widget/i })
+		// The edit form is the kit's Widget settings window since #3902.
+		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 8_000 })
 		const form = dialog.locator('.cn-menu-form')
 		await form.locator('.cn-menu-form__add-top').click()

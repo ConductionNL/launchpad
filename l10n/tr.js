@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Anahtar kaldırıldı.",
     "The provider URL must start with https:// or http://." : "Hava durumu hizmetinin adresi https:// veya http:// ile başlamalıdır.",
     "The weather provider could not be saved." : "Hava durumu hizmeti kaydedilemedi.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Bir konum için şu anki hava durumunu göster. Birimler, aşağıda seçmediğiniz sürece Nextcloud ayarlarınızı izler."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Bir konum için şu anki hava durumunu göster. Birimler, aşağıda seçmediğiniz sürece Nextcloud ayarlarınızı izler.",
+    "Clear all" : "Tümünü temizle",
+    "Chosen in {widget}" : "{widget} içinde seçildi",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n pencere öğesi filtreyi izliyor", "%n pencere öğesi filtreyi izliyor"],
+    "{address} · shareable, the filter is in the address" : "{address} · paylaşılabilir, filtre adreste yer alır",
+    "Drilldown" : "Ayrıntıya inme",
+    "Management" : "Yönetim"
 },
 "nplurals=2; plural=(n != 1);"
 );

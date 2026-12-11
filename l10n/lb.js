@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Schlëssel ewechgeholl.",
     "The provider URL must start with https:// or http://." : "D'Adress vum Wiederdéngscht muss mat https:// oder http:// ufänken.",
     "The weather provider could not be saved." : "De Wiederdéngscht konnt net gespäichert ginn.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Aktuellt Wieder fir e Standuert weisen. D'Eenheete follegen Ären Nextcloud-Astellungen, ausser Dir wielt se hei ënnen."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Aktuellt Wieder fir e Standuert weisen. D'Eenheete follegen Ären Nextcloud-Astellungen, ausser Dir wielt se hei ënnen.",
+    "Clear all" : "Alles läschen",
+    "Chosen in {widget}" : "Gewielt an {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n Widget follegt dem Filter", "%n Widgete follegen dem Filter"],
+    "{address} · shareable, the filter is in the address" : "{address} · deelbar, de Filter steet an der Adress",
+    "Drilldown" : "Drilldown",
+    "Management" : "Management"
 },
 "nplurals=2; plural=(n != 1);"
 );

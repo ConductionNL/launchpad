@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Ključ je uklonjen.",
     "The provider URL must start with https:// or http://." : "Adresa meteorološke usluge mora počinjati s https:// ili http://.",
     "The weather provider could not be saved." : "Meteorološku uslugu nije moguće spremiti.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutačno vrijeme za lokaciju. Jedinice slijede vaše postavke Nextclouda, osim ako ih ne odaberete u nastavku."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutačno vrijeme za lokaciju. Jedinice slijede vaše postavke Nextclouda, osim ako ih ne odaberete u nastavku.",
+    "Clear all" : "Očisti sve",
+    "Chosen in {widget}" : "Odabrano u {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget prati filtar", "%n widgeta prate filtar", "%n widgeta prati filtar"],
+    "{address} · shareable, the filter is in the address" : "{address} · može se dijeliti, filtar je u adresi",
+    "Drilldown" : "Detaljni prikaz",
+    "Management" : "Upravljanje"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

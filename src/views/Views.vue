@@ -750,6 +750,7 @@ import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.j
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle, textOf } from '../utils/tileSort.js'
 import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -1516,6 +1517,17 @@ export default {
 		 */
 		currentUserId() {
 			return typeof window.OC?.currentUser === 'string' ? window.OC.currentUser : ''
+		},
+
+		/**
+		 * How many widgets on the dashboard consume each filter dimension, for
+		 * the active-filters card's Management look.
+		 *
+		 * @return {{[dimension: string]: number}}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+		 */
+		filterFollowers() {
+			return consumersPerDimension(this.widgetPlacements || [])
 		},
 
 		/**
@@ -5569,6 +5581,7 @@ export default {
 				clauses: live(() => this.filterClauses),
 				labels: live(() => this.filterSession?.labels ?? {}),
 				widgetNames: live(() => this.filterWidgetNames),
+				followers: live(() => this.filterFollowers),
 				valueNames: live(() => this.filterValueNames),
 				hierarchies: live(() => this.filterSession?.bus.hierarchies ?? []),
 			})

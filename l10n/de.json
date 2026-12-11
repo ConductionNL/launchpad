@@ -3343,6 +3343,12 @@
         "Key removed.": "Schlüssel entfernt.",
         "The provider URL must start with https:// or http://.": "Die Adresse des Wetterdienstes muss mit https:// oder http:// beginnen.",
         "The weather provider could not be saved.": "Der Wetterdienst konnte nicht gespeichert werden.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Aktuelles Wetter für einen Standort anzeigen. Die Einheiten folgen Ihrer Nextcloud-Einstellung, sofern Sie unten keine auswählen."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Aktuelles Wetter für einen Standort anzeigen. Die Einheiten folgen Ihrer Nextcloud-Einstellung, sofern Sie unten keine auswählen.",
+        "Clear all": "Alle löschen",
+        "Chosen in {widget}": "Gewählt in {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n Widget folgt dem Filter", "%n Widgets folgen dem Filter"],
+        "{address} · shareable, the filter is in the address": "{address} · teilbar, der Filter steht in der Adresse",
+        "Drilldown": "Drilldown",
+        "Management": "Management"
     }
 }

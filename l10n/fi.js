@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Avain poistettu.",
     "The provider URL must start with https:// or http://." : "Sääpalvelun osoitteen on alettava https:// tai http://.",
     "The weather provider could not be saved." : "Sääpalvelua ei voitu tallentaa.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näytä sijainnin nykyinen sää. Yksiköt noudattavat Nextcloud-asetuksiasi, ellet valitse niitä alla."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näytä sijainnin nykyinen sää. Yksiköt noudattavat Nextcloud-asetuksiasi, ellet valitse niitä alla.",
+    "Clear all" : "Tyhjennä kaikki",
+    "Chosen in {widget}" : "Valittu kohteessa {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n pienoisohjelma seuraa suodatinta", "%n pienoisohjelmaa seuraa suodatinta"],
+    "{address} · shareable, the filter is in the address" : "{address} · jaettavissa, suodatin on osoitteessa",
+    "Drilldown" : "Porautuminen",
+    "Management" : "Johto"
 },
 "nplurals=2; plural=(n != 1);"
 );

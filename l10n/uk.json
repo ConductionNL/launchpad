@@ -3346,6 +3346,12 @@
         "Key removed.": "Ключ видалено.",
         "The provider URL must start with https:// or http://.": "Адреса погодного сервісу має починатися з https:// або http://.",
         "The weather provider could not be saved.": "Не вдалося зберегти погодний сервіс.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче.",
+        "Clear all": "Очистити все",
+        "Chosen in {widget}": "Вибрано у {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n віджет застосовує фільтр", "%n віджети застосовують фільтр", "%n віджетів застосовують фільтр"],
+        "{address} · shareable, the filter is in the address": "{address} · можна поширити, фільтр міститься в адресі",
+        "Drilldown": "Деталізація",
+        "Management": "Керівництво"
     }
 }

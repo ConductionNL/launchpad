@@ -3335,7 +3335,13 @@ OC.L10N.register(
     "Key removed." : "Atslēga noņemta.",
     "The provider URL must start with https:// or http://." : "Laikapstākļu pakalpojuma adresei jāsākas ar https:// vai http://.",
     "The weather provider could not be saved." : "Laikapstākļu pakalpojumu neizdevās saglabāt.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk.",
+    "Clear all" : "Notīrīt visu",
+    "Chosen in {widget}" : "Izvēlēts logrīkā {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n logrīku seko filtram", "%n logrīks seko filtram", "%n logrīki seko filtram"],
+    "{address} · shareable, the filter is in the address" : "{address} · kopīgojams, filtrs ir adresē",
+    "Drilldown" : "Detalizācija",
+    "Management" : "Vadība"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

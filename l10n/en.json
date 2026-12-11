@@ -3312,6 +3312,12 @@
         "Remove {name}": "Remove {name}",
         "Making a new dashboard": "Making a new dashboard",
         "Your templates": "Your templates",
-        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one."
+        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one.",
+        "Clear all": "Clear all",
+        "Chosen in {widget}": "Chosen in {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget follows the filter", "%n widgets follow the filter"],
+        "{address} · shareable, the filter is in the address": "{address} · shareable, the filter is in the address",
+        "Drilldown": "Drilldown",
+        "Management": "Management"
     }
 }

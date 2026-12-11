@@ -1195,39 +1195,6 @@
 							"--cn-widget-header-gap": "11px"
 						}
 					}
-				},
-				{
-					"widgetId": "links",
-					"gridX": 0,
-					"gridY": 16,
-					"gridWidth": 8,
-					"gridHeight": 2,
-					"showTitle": 1,
-					"customTitle": "Snel naar",
-					"content": {
-						"sections": [
-							{
-								"title": "Snel naar",
-								"links": [
-									{
-										"label": "Planning buitendienst",
-										"url": "/index.php/apps/planninq/",
-										"icon": "CalendarClockOutline"
-									},
-									{
-										"label": "Verlof en afwezigheid",
-										"url": "/index.php/apps/humaniq/",
-										"icon": "CalendarWeekendOutline"
-									},
-									{
-										"label": "Inkooporders",
-										"url": "/index.php/apps/shillinq/",
-										"icon": "CartOutline"
-									}
-								]
-							}
-						]
-					}
 				}
 			]
 		},

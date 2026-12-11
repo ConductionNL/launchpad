@@ -4,7 +4,8 @@
  *
  * The embed SDK on a real host page: several embeds on one page that keep
  * their events apart, removing one handler while another keeps receiving,
- * and resize answered by the iframe.
+ * resize answered by the iframe, and a refused token that render() reports
+ * with its code at once.
  *
  * The host page is a small server on 127.0.0.1 (another origin than the
  * instance), loading the UMD bundle the instance serves, as a website
@@ -16,11 +17,7 @@
  *   @e2e embedded-analytics::610-multiple-embeds-on-same-page
  *   @e2e embedded-analytics::69-event-listener-management
  *   @e2e embedded-analytics::65-resize-api-for-responsive-layout
- *
- * Not claimed: 6.8 (error handling). The render route answers a refused token
- * with a bare 401, so no page runs in the iframe to post the error, and the
- * SDK rejects only on its timeout ("did not answer ... init in time") instead
- * of with the refusal's code. Measured on NC34 + PG16, 11 Dec 2026.
+ *   @e2e embedded-analytics::68-error-handling-in-sdk
  *
  * @spec openspec/specs/embedded-analytics/spec.md
  */
@@ -253,5 +250,25 @@ test('resize() posts the new container size and resolves once the iframe answers
 		const inner = await page.frameLocator('#e0 iframe').locator('html').evaluate((el) => el.clientWidth)
 		expect(inner, 'the embed lays out at the new width').toBe(width)
 	}
+	await page.close()
+})
+
+// @e2e embedded-analytics::68-error-handling-in-sdk
+test('render() rejects at once with the refusal code for a forged or a revoked token', async () => {
+	const [header, claims] = (await issueToken()).split('.')
+	const forged = `${header}.${claims}.AAAA`
+	const revoked = await issueToken()
+	const revoke = await admin.post(`${API}/embed-tokens/${issuedIds[issuedIds.length - 1]}/revoke`, { data: { reason: 'no_longer_needed' } })
+	expect(revoke.status(), await revoke.text()).toBeLessThan(300)
+
+	const started = Date.now()
+	const page = await openHost([configFor(forged), configFor(revoked)])
+	const states = await page.evaluate(() => (window as unknown as HostWindow).state)
+	expect(states[0], 'a forged signature is reported with its code').toMatch(/^failed:invalid_token:/)
+	expect(states[1], 'a revoked token is reported with its code').toMatch(/^failed:token_revoked:/)
+	// configFor() waits 20 s for an answer: the refusal arrives long before that.
+	expect(Date.now() - started).toBeLessThan(15_000)
+	// A refused render() removes its iframe again.
+	await expect(page.locator('iframe')).toHaveCount(0)
 	await page.close()
 })

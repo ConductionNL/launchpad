@@ -1479,6 +1479,23 @@
 		},
 		"fresh": true
 	},
+	"../../components/Widgets/TitleConfigureWindow.vue | placement": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../components/Widgets/TitleConfigureWindow.vue | anchor": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/TitleConfigureWindow.vue | grid": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/Widgets/VisibilityRuleRow.vue | rule": {
 		"type": "Object",
 		"required": true,

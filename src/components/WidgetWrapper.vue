@@ -229,6 +229,7 @@ import {
 	TEXT_PROP,
 } from '../constants/propDefinitions.js'
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
+import { placementShowsTitle } from '../utils/calendarCardContent.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
 import { readerText } from '../utils/readerLanguage.js'
@@ -672,15 +673,7 @@ export default {
 			if (this.isChromelessType && !this.placement.customTitle) {
 				return false
 			}
-			// `showTitle` round-trips through the DB as an integer (0/1) or a
-			// string, so a strict `!== false` check wrongly keeps the header
-			// for a stored 0. Treat 0 / '0' / false as "off"; an absent flag
-			// (legacy placements) still defaults to shown.
-			const flag = this.placement.showTitle
-			if (flag === undefined || flag === null) {
-				return true
-			}
-			return flag !== false && flag !== 0 && flag !== '0' && flag !== ''
+			return placementShowsTitle(this.placement)
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */

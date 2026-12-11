@@ -219,14 +219,12 @@ final class StartPageWidgetSeeds {
 			]);
 		}
 
-		// The card header names the calendar; the widget's own title would repeat it (#3441).
 		$seeds[] = self::widget(type: 'calendar', grid: [$column, 7, $width, 7], title: $l10n->t('Calendar today'), content: [
 			'viewMode' => 'agenda',
 			'daysAhead' => 0,
 			'internalCalendars' => ['personal'],
 			'externalIcsUrls' => [],
 			'showActions' => false,
-			'showTitle' => false,
 			'agendaLayout' => 'list',
 		]);
 		$seeds[] = self::widget(type: 'recent-work', grid: [$column + $width, 7, $width, 7], title: $l10n->t('Pick up where you left off'), content: [

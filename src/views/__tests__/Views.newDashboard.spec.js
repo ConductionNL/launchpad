@@ -23,6 +23,36 @@ beforeAll(async () => {
 	Views = (await import('../Views.vue')).default
 }, 60_000)
 
+describe('Views Duplicate as new dashboard (#3481)', () => {
+	const canDuplicate = (state) => Views.computed.canDuplicateActiveDashboard.call({
+		activeDashboard: { uuid: 'today' },
+		dashboardQuotaReached: false,
+		...state,
+	})
+
+	it('is offered to an administrator with personal dashboards off', () => {
+		expect(canDuplicate({ allowUserDashboards: false, isAdmin: true })).toBe(true)
+	})
+
+	it('is not offered to a regular user with personal dashboards off', () => {
+		expect(canDuplicate({ allowUserDashboards: false, isAdmin: false })).toBe(false)
+	})
+
+	it('is offered to both with personal dashboards on and the quota not reached', () => {
+		expect(canDuplicate({ allowUserDashboards: true, isAdmin: false })).toBe(true)
+		expect(canDuplicate({ allowUserDashboards: true, isAdmin: true })).toBe(true)
+	})
+
+	it('is not offered once the quota is reached, administrator or not', () => {
+		expect(canDuplicate({ allowUserDashboards: true, isAdmin: false, dashboardQuotaReached: true })).toBe(false)
+		expect(canDuplicate({ allowUserDashboards: false, isAdmin: true, dashboardQuotaReached: true })).toBe(false)
+	})
+
+	it('is not offered without an open dashboard', () => {
+		expect(canDuplicate({ allowUserDashboards: true, isAdmin: true, activeDashboard: null })).toBe(false)
+	})
+})
+
 describe('Views New dashboard', () => {
 	const canCreate = (state) => Views.computed.canCreatePersonalDashboard.call(state)
 

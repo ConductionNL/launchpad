@@ -104,6 +104,14 @@ class StatusReportStore {
 			return null;
 		}
 
+		// The schema types deadline as a string; a report without one leaves it out (#3731).
+		if (is_array($report['subject'] ?? null) === true
+			&& array_key_exists('deadline', $report['subject']) === true
+			&& $report['subject']['deadline'] === null
+		) {
+			unset($report['subject']['deadline']);
+		}
+
 		try {
 			$target  = new (self::FIND_TARGET)(register: self::REGISTER, schema: self::SCHEMA);
 			$stored  = $service->saveObject(object: $report, options: new (self::SAVE_OPTIONS)(target: $target));
@@ -122,6 +130,19 @@ class StatusReportStore {
 
 		return $stored;
 	}//end save()
+
+	/**
+	 * Whether OpenRegister is there to keep a report, so a failed save can say why it failed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.1
+	 */
+	public function available(): bool {
+		return class_exists(self::SAVE_OPTIONS) === true
+			&& class_exists(self::FIND_TARGET) === true
+			&& $this->service() !== null;
+	}//end available()
 
 	/**
 	 * The object service, or null without OpenRegister.

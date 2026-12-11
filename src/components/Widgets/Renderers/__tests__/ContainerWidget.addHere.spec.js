@@ -7,7 +7,7 @@
  * filled one the action in its header; outside edit mode, for an app list
  * and for a container nested in another (no page handler) nothing shows.
  *
- * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+ * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
  */
 
 import { mount } from '@vue/test-utils'

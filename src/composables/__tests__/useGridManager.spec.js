@@ -147,23 +147,62 @@ describe('useGridManager — grid configuration', () => {
 		})
 	})
 
-	describe('REQ-GRID-014 placeNewWidget() — always appends at the bottom', () => {
+	describe('REQ-GRID-006/014 placeNewWidget() — first free spot, else under the lowest widget (#3489)', () => {
 		it('exports the documented default constants', () => {
 			expect(DEFAULT_W).toBe(4)
 			expect(DEFAULT_H).toBe(4)
 		})
 
-		it('appends below the only existing widget without moving it', () => {
-			// Single existing widget at top-left occupying half the row.
+		it('takes the free spot beside the only existing widget without moving it', () => {
 			const placements = [
 				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 },
 			]
 			const result = placeNewWidget({ w: 4, h: 4 }, placements, {
 				gridColumns: 12,
 			})
-			// Free space remains at x=6,y=0, but we still drop the widget in a
-			// fresh row below everything (bottom edge of `a` is y=4).
+			expect(result).toMatchObject({ x: 6, y: 0, w: 4, h: 4, pushed: [] })
+			expect(placements[0]).toMatchObject({ gridX: 0, gridY: 0 })
+		})
+
+		it('appends under the lowest widget when the row is full', () => {
+			const placements = [
+				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 10, gridHeight: 4 },
+			]
+			const result = placeNewWidget({ w: 4, h: 4 }, placements, {
+				gridColumns: 12,
+			})
 			expect(result).toMatchObject({ x: 0, y: 4, w: 4, h: 4, pushed: [] })
+		})
+
+		it('fills a hole left by a removed widget, scanning rows from the top left (issue #3489 layout)', () => {
+			// Title 12x2, tiles at 0,2 and 8,2 (the one at 4,2 removed), Files 12x5 at 0,5.
+			const placements = [
+				{ id: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 },
+				{ id: 't1', gridX: 0, gridY: 2, gridWidth: 4, gridHeight: 3 },
+				{ id: 't3', gridX: 8, gridY: 2, gridWidth: 4, gridHeight: 3 },
+				{ id: 'files', gridX: 0, gridY: 5, gridWidth: 12, gridHeight: 5 },
+			]
+			expect(placeNewWidget({ w: 4, h: 3 }, placements, { gridColumns: 12 })).toMatchObject({ x: 4, y: 2 })
+			// Too tall for the hole: under the lowest widget.
+			expect(placeNewWidget({ w: 4, h: 4 }, placements, { gridColumns: 12 })).toMatchObject({ x: 0, y: 10 })
+		})
+
+		it('each next tile takes the next free spot', () => {
+			const placements = [
+				{ id: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 },
+			]
+			for (const expected of [[0, 2], [4, 2], [8, 2], [0, 5]]) {
+				const spot = placeNewWidget({ w: 4, h: 3 }, placements, { gridColumns: 12 })
+				expect([spot.x, spot.y]).toEqual(expected)
+				placements.push({ id: placements.length, gridX: spot.x, gridY: spot.y, gridWidth: 4, gridHeight: 3 })
+			}
+		})
+
+		it('respects a narrower grid (8 columns)', () => {
+			const placements = [
+				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 },
+			]
+			expect(placeNewWidget({ w: 4, h: 4 }, placements, { gridColumns: 8 })).toMatchObject({ x: 0, y: 4 })
 		})
 
 		it('applies the 4×4 default size when the spec omits w/h', () => {
@@ -176,7 +215,7 @@ describe('useGridManager — grid configuration', () => {
 			expect(result).toMatchObject({ w: 2, h: 2 })
 		})
 
-		it('places below the lowest widget and never pushes existing widgets', () => {
+		it('takes the first hole between widgets and never pushes existing widgets', () => {
 			// A full top region plus a widget that already lives lower down.
 			const placements = [
 				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 4 },
@@ -187,16 +226,16 @@ describe('useGridManager — grid configuration', () => {
 			const result = placeNewWidget({ w: 4, h: 4 }, placements, {
 				gridColumns: 12,
 			})
-			// Lowest bottom edge is `d` at gridY 6 + gridHeight 2 = 8.
-			expect(result).toMatchObject({ x: 0, y: 8, w: 4, h: 4, pushed: [] })
+			// The hole at 4,4 (rows 4-7 right of `d`) fits the 4x4 widget.
+			expect(result).toMatchObject({ x: 4, y: 4, w: 4, h: 4, pushed: [] })
 		})
 
 		it('uses the bottom edge of the lowest widget even when it is not the last in the array', () => {
 			const placements = [
-				{ id: 'low', gridX: 0, gridY: 5, gridWidth: 6, gridHeight: 3 }, // bottom edge = 8
-				{ id: 'high', gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 2 }, // bottom edge = 2
+				{ id: 'low', gridX: 0, gridY: 5, gridWidth: 12, gridHeight: 3 }, // bottom edge = 8
+				{ id: 'high', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 }, // bottom edge = 2
 			]
-			const result = placeNewWidget({ w: 6, h: 3 }, placements, {
+			const result = placeNewWidget({ w: 6, h: 4 }, placements, {
 				gridColumns: 12,
 			})
 			expect(result).toMatchObject({ x: 0, y: 8, pushed: [] })

@@ -129,6 +129,23 @@ describe('PublicationTab', () => {
 		expect(wrapper.find('[data-testid="publication-nothing"]').text()).toBe('This dashboard is offline. Only you and administrators see it.')
 	})
 
+	it('taken offline on a dashboard nobody else reads: offline, and the version that was live can be published again (#3490)', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [{ versionNumber: 1, note: null, publishedAt: '2026-12-09 10:00:00' }] } })
+		const wrapper = await mountTab(dashboard({ publishedVersion: null, hasDraft: false, hasReaders: false, draftVersion: { ...DRAFT, versionNumber: 1 } }))
+		expect(wrapper.find('[data-testid="publication-nothing"]').text()).toBe('This dashboard is offline. Only you and administrators see it.')
+		expect(wrapper.find('[data-testid="publication-no-draft"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="publication-draft-meta"]').text()).toBe('By Pieter Jansen')
+		expect(wrapper.find('[data-testid="publication-draft"] [data-testid="publication-publish"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="publication-schedule-hint"]').text()).toBe('The draft goes live by itself at the moment you choose. Until then only you and administrators see it.')
+	})
+
+	it('never published on a dashboard nobody else reads: nothing to publish yet (#3490)', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [{ versionNumber: 1, note: null, publishedAt: null }] } })
+		const wrapper = await mountTab(dashboard({ publishedVersion: null, hasDraft: false, hasReaders: false, draftVersion: { ...DRAFT, versionNumber: 1 } }))
+		expect(wrapper.find('[data-testid="publication-nothing"]').text()).toBe('This dashboard has never been published. Only you and administrators see it.')
+		expect(wrapper.find('[data-testid="publication-no-draft"]').text()).toBe('Nothing to publish yet. What you save next becomes a draft you can publish.')
+	})
+
 	it('without a draft the card Draft says the published version is the newest', async () => {
 		const wrapper = await mountTab(dashboard({ hasDraft: false, draftVersion: null }))
 		expect(wrapper.find('[data-testid="publication-no-draft"]').exists()).toBe(true)

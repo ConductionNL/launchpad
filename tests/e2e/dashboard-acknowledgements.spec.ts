@@ -259,7 +259,9 @@ test('a passed deadline is shown as overdue but the notice still needs an explic
 		const deadline = prompt.locator(
 			'[data-testid="acknowledgement-prompt-deadline"]',
 		)
-		await expect(deadline).toContainText(PAST_DEADLINE)
+		// "Confirm before 9 October", in the reader's language (en here).
+		const shown = new Date(PAST_DEADLINE).toLocaleDateString('en', { day: 'numeric', month: 'long' })
+		await expect(deadline).toHaveText(`Confirm before ${shown}`)
 		await expect(deadline).toHaveClass(/launchpad-ack-prompt__deadline--overdue/)
 
 		// THEN: … and the prompt still requires the explicit sign-off: nothing

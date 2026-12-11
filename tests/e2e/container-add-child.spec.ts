@@ -4,6 +4,8 @@
  *
  * Adding a widget into a container or a tab, and moving a container on the
  * dashboard (add-widgets-into-a-container task 5; Fixes #3499, checks #3480).
+ * A dashboard widget dropped onto a container stays on the dashboard grid
+ * (#3480 AC3: it used to vanish into the inner grid unseen by the draft).
  *
  * In edit mode an empty container offers "Add widget here"; the picker opens
  * scoped to that holder (its kicker reads "Add to: <holder>"), the chosen type's set-up window saves the child into
@@ -33,6 +35,8 @@ const CHILD = `Kind ${STAMP}`
 const TAB_CHILD = `Tabkind ${STAMP}`
 const TABS = `Werk ${STAMP}`
 const MOVED = `Verhuisd ${STAMP}`
+const TARGET = `Doel ${STAMP}`
+const DROPPED = `Tegel ${STAMP}`
 
 type Row = { id: number, widgetId: string, gridX: number, gridY: number, content: Record<string, any> }
 
@@ -114,6 +118,9 @@ test.beforeAll(async () => {
 		{ gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 4 })
 	await place('container', { title: MOVED, placements: [], backgroundColor: 'transparent', padding: 'medium' },
 		{ gridX: 6, gridY: 4, gridWidth: 4, gridHeight: 3 })
+	await place('container', { title: TARGET, placements: [], backgroundColor: 'transparent', padding: 'medium' },
+		{ gridX: 0, gridY: 8, gridWidth: 6, gridHeight: 4 })
+	await place('label', { text: DROPPED }, { gridX: 6, gridY: 8, gridWidth: 4, gridHeight: 2 })
 })
 
 test.afterAll(async () => {
@@ -190,4 +197,45 @@ test('a container dragged on the dashboard stays on the page', async ({ page }) 
 	expect(row).toBeTruthy()
 	// It really moved: the drag went down, so its row is no longer 4.
 	expect(row!.gridY).toBeGreaterThan(4)
+})
+
+// #3480 AC3: a dashboard widget dropped onto a container used to vanish into
+// its inner grid, unseen by the draft; the inner grid now takes no dragged widget.
+test('a widget dropped onto a container stays on the dashboard grid', async ({ page }) => {
+	const before = (await stored()).find((r) => r.content?.text === DROPPED)!
+	await openInEditMode(page)
+	const target = page.locator('.container-widget').filter({ has: page.getByText(TARGET, { exact: true }) })
+	await target.scrollIntoViewIfNeeded()
+	await expect(target.getByTestId('container-empty')).toBeVisible({ timeout: 15_000 })
+	const tile = page.locator('.grid-stack-item').filter({ has: page.getByText(DROPPED, { exact: true }) }).first()
+	await expect(tile).toBeVisible({ timeout: 15_000 })
+
+	const grip = (await tile.getByText(DROPPED, { exact: true }).boundingBox())!
+	const drop = (await target.getByTestId('container-empty').boundingBox())!
+	await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
+	await page.mouse.down()
+	for (let step = 1; step <= 10; step++) {
+		await page.mouse.move(
+			grip.x + grip.width / 2 + ((drop.x + drop.width / 2) - (grip.x + grip.width / 2)) * step / 10,
+			grip.y + grip.height / 2 + ((drop.y + drop.height / 2) - (grip.y + grip.height / 2)) * step / 10,
+			{ steps: 2 },
+		)
+	}
+	await page.mouse.up()
+
+	// Not inside the container: the container stays empty, the tile is a dashboard cell.
+	await expect(target.getByTestId('container-empty')).toBeVisible()
+	await expect(target.getByText(DROPPED, { exact: true })).toHaveCount(0)
+	await expect(page.locator('.launchpad-container-grid').getByText(DROPPED, { exact: true })).toHaveCount(0)
+	await expect(tile).toBeVisible()
+
+	// Nothing is lost on save and reload: the tile is still a dashboard placement and no container holds it.
+	expect(await saveEditDraft(page).catch(() => 200)).toBeLessThan(300)
+	const after = await stored()
+	const row = after.find((r) => r.id === before.id)
+	expect(row).toBeTruthy()
+	const holder = after.find((r) => r.content?.title === TARGET)!
+	expect(holder.content.placements ?? []).toHaveLength(0)
+	await page.reload()
+	await expect(page.getByText(DROPPED, { exact: true })).toBeVisible({ timeout: 30_000 })
 })

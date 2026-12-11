@@ -402,7 +402,8 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		const fridayDate = (await fridayRow.locator('td').nth(0).innerText()).trim()
 		expect(fridayDate).not.toBe('')
 		await fridayRow.click()
-		await dialog.locator('[data-testid="version-restore"]').click()
+		// Board LpVersions: Restore this version is in the dialog's footer.
+		await page.getByRole('dialog').locator('[data-testid="version-restore"]').click()
 
 		// The confirmation names the version's date.
 		const confirm = page.getByRole('dialog', { name: 'Restore this version?' })

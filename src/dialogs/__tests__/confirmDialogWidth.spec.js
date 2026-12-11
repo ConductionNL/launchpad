@@ -12,7 +12,6 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import DeleteDashboardDialog from '../DeleteDashboardDialog.vue'
 import DiscardChangesDialog from '../DiscardChangesDialog.vue'
-import EditDraftLeaveDialog from '../EditDraftLeaveDialog.vue'
 import RestoreVersionDialog from '../RestoreVersionDialog.vue'
 
 const stubs = {
@@ -28,7 +27,6 @@ const stubs = {
 describe('confirm dialogs use the confirm width role', () => {
 	it.each([
 		['DiscardChangesDialog', DiscardChangesDialog, {}],
-		['EditDraftLeaveDialog', EditDraftLeaveDialog, { open: true, mode: 'cancel', count: 1 }],
 		['DeleteDashboardDialog', DeleteDashboardDialog, { open: true, name: 'Team' }],
 		['RestoreVersionDialog', RestoreVersionDialog, { open: true }],
 	])('%s passes width="confirm"', (_name, component, props) => {

@@ -31,6 +31,7 @@ function instance() {
 		legacyUnavailable: false,
 		settle: vi.fn(),
 		mountLegacyWidget: vi.fn(),
+		$emit: vi.fn(),
 		$nextTick: (cb) => {
 			if (cb) {
 				cb()
@@ -55,6 +56,13 @@ describe('WidgetRenderer: older-type widget and the legacy widget bridge (#3781)
 		expect(ctx.legacyUnavailable).toBe(true)
 		expect(ctx.settle).toHaveBeenCalled()
 		expect(ctx.mountLegacyWidget).not.toHaveBeenCalled()
+	})
+
+	it('with the bridge off tells the card it is unavailable, so the card drops its footer links (#3781 recheck)', async () => {
+		bridge.on = false
+		const ctx = instance()
+		await ctx.initLegacyWidget()
+		expect(ctx.$emit).toHaveBeenCalledWith('unavailable')
 	})
 
 	it('with the bridge on tries to mount as before', async () => {

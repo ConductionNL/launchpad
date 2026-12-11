@@ -181,7 +181,7 @@ test('asking the assistant proposes Case system and Place it like this opens the
 		const tickedBox = '[data-testid^="tile-app-tick-"]:checked'
 		await expect(form.locator(tickedBox)).toHaveCount(1)
 		await expect(form.getByTestId('tile-app-row-catalogue').filter({ has: page.locator(tickedBox) })).toContainText(CASE_SYSTEM)
-		await form.getByTestId('tile-editor-save').click()
+		await picker.getByTestId('tile-editor-save').click()
 		await expect(picker).toBeHidden({ timeout: 15_000 })
 		// The tile joins the edit-mode draft; the edit bar's Save places it.
 		expect(await saveEditDraft(page)).toBeLessThan(300)

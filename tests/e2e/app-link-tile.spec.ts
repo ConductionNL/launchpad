@@ -68,7 +68,7 @@ async function openTileForm(page: Page): Promise<void> {
 	const card = page.getByTestId('widget-picker-type-tile')
 	await expect(card).toContainText('App or link tile')
 	await card.click()
-	await page.getByTestId('cn-widget-picker-add').click()
+	// A card with a form opens it on a click (nextcloud-vue#3271); there is no Add widget step.
 	await expect(page.getByTestId('tile-mode')).toBeVisible()
 }
 
@@ -155,3 +155,27 @@ test('White text: the preview draws white, and the saved tile draws white', asyn
 	await expect(title).toBeVisible()
 	await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
+
+// #3497: the tile form's Cancel and Save sit in Add widget's footer, the same
+// size as every Set up widget footer, and stay in view while the form scrolls.
+for (const size of [{ width: 1440, height: 1000 }, { width: 1024, height: 768 }]) {
+	test(`Cancel and Save of the tile form are in the window's footer at ${size.width} px (#3497)`, async ({ page }) => {
+		await page.setViewportSize(size)
+		await openTileForm(page)
+		const footer = page.getByTestId('widget-picker-tile-actions')
+		const save = footer.getByTestId('tile-editor-save')
+		const cancel = footer.getByTestId('tile-editor-cancel')
+		await expect(save).toBeVisible()
+		await expect(cancel).toBeVisible()
+		// Not in the scrolling form.
+		await expect(page.getByTestId('widget-picker-tile-form').getByTestId('tile-editor-save')).toHaveCount(0)
+		for (const button of [save, cancel]) {
+			await expect(button).toBeInViewport()
+			expect(Math.round((await button.boundingBox())!.height)).toBe(40)
+		}
+		// Cancel goes back to the cards; the picker's own footer returns.
+		await cancel.click()
+		await expect(page.getByTestId('tile-mode')).toHaveCount(0)
+		await expect(page.getByTestId('cn-widget-picker-add')).toBeVisible()
+	})
+}

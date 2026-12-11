@@ -322,12 +322,12 @@ test.describe('importing an archive through the admin page', () => {
 		expect(newer.status).toBe(400)
 		expect(newer.body?.error).toBe(
 			'Unsupported manifest schema version: 2. Only version 1 is supported. '
-				+ 'Upgrade LaunchPad to import archives of version 2.',
+				+ 'Upgrade Launchpad to import archives of version 2.',
 		)
 		// REQ-EXIM-009 asks for the admin to be TOLD to upgrade, which means on
 		// the page, not only in a response body they never see.
 		await expect(page.locator('.launchpad-export-import__error')).toContainText(
-			'Upgrade LaunchPad',
+			'Upgrade Launchpad',
 		)
 
 		const older = await importThroughThePage(

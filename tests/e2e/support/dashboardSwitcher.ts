@@ -89,8 +89,14 @@ export async function openTileAppChooser(page: Page): Promise<Locator> {
 	}
 	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	await page.getByTestId('widget-picker-type-tile').click()
-	await page.getByTestId('cn-widget-picker-add').click()
-	await expect(page.getByTestId('tile-mode')).toBeVisible({ timeout: 10_000 })
+	// The tile card opens its form inside Add widget (#3497); an older picker
+	// still asked for Add first.
+	const mode = page.getByTestId('tile-mode')
+	await expect(mode.or(page.getByTestId('cn-widget-picker-add')).first()).toBeVisible({ timeout: 10_000 })
+	if (!(await mode.isVisible())) {
+		await page.getByTestId('cn-widget-picker-add').click()
+	}
+	await expect(mode).toBeVisible({ timeout: 10_000 })
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible()

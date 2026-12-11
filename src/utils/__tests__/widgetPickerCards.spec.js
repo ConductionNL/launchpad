@@ -191,6 +191,17 @@ describe('the shared picker card shape (REQ-WDG-071)', () => {
 		expect(byKey('widget:notes').badge).toBe('Already added')
 	})
 
+	it('keeps both labels on an older widget that is already added (#3785)', () => {
+		const both = pickerCards({ ...INPUT, placedWidgetIds: ['notes', 'oldie'] }, t)
+		const oldie = both.find((card) => card.key === 'widget:oldie')
+		expect(oldie.badges).toEqual(['Already added', 'Older widget type'])
+		// The single badge a library without `badges` draws.
+		expect(oldie.badge).toBe('Already added')
+		expect(byKey('widget:oldie').badges).toEqual(['Older widget type'])
+		expect(byKey('widget:notes').badges).toEqual(['Already added'])
+		expect(byKey('type:pie-chart').badges).toEqual([])
+	})
+
 	it('sizes a card by the grid it lands on', () => {
 		const narrow = pickerCards({ ...INPUT, columns: 4 }, t).find((card) => card.key === 'type:pie-chart')
 		expect(narrow.size.w).toBeLessThanOrEqual(4)

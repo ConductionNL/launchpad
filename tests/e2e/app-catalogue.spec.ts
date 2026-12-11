@@ -229,8 +229,8 @@ test.describe('app catalogue (REQ-ACAT-002, REQ-ACAT-003, REQ-ACAT-004)', () => 
 			// app-link-tile-widget REQ-APPTILE-004: the catalogue is a source of
 			// the "Choose the app" list of the App or link tile form.
 			const dialog = await openAddFlow(page)
+			// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
 			await dialog.getByTestId('widget-picker-type-tile').click()
-			await dialog.getByTestId('cn-widget-picker-add').click()
 			await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 			const chooser = page.getByTestId('tile-app-chooser')
 			await expect(chooser).toBeVisible({ timeout: 10_000 })
@@ -305,8 +305,8 @@ test.describe('app catalogue (REQ-ACAT-002, REQ-ACAT-003, REQ-ACAT-004)', () => 
 			// app-link-tile-widget REQ-APPTILE-004: Request app from IT sits
 			// under the "Choose the app" list of the App or link tile form.
 			const dialog = await openAddFlow(memberPage)
+			// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
 			await dialog.getByTestId('widget-picker-type-tile').click()
-			await dialog.getByTestId('cn-widget-picker-add').click()
 			await memberPage.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 			const chooser = memberPage.getByTestId('tile-app-chooser')
 			await expect(chooser).toBeVisible({ timeout: 10_000 })

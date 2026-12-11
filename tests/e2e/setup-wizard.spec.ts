@@ -834,7 +834,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(
 				`[data-test="group-priority-inactive"] li[data-test-id="${GROUP_B}"]`,
 			)
-			.getByRole('button', { name: 'Move to active' })
+			.getByRole('button', { name: /^Move .+ to active$/ })
 			.click()
 		expect((await saved).status()).toBe(200)
 		expect(await readGroupOrder()).toEqual([GROUP_A, GROUP_B])
@@ -916,9 +916,10 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 2)
 		const component = root.locator('.group-priority')
 		await expect(component).toBeVisible()
-		await expect(component.locator('.group-priority__header h3')).toHaveText(
-			'Order of groups',
-		)
+		// #3846: in the wizard the step's own heading names the component, so
+		// the component's "Order of groups" heading is hidden there.
+		await expect(root.getByRole('heading', { name: 'Group priority order', level: 2 })).toBeVisible()
+		await expect(component.locator('.group-priority__header')).toHaveCount(0)
 		await expect(
 			root.locator('[data-test="group-priority-active"]'),
 		).toBeVisible()
@@ -931,7 +932,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(
 				`[data-test="group-priority-inactive"] li[data-test-id="${GROUP_B}"]`,
 			)
-			.getByRole('button', { name: 'Move to active' })
+			.getByRole('button', { name: /^Move .+ to active$/ })
 			.click()
 		expect((await saved).status()).toBe(200)
 		expect(await columnIds(root, 'active')).toEqual([GROUP_A, GROUP_B])
@@ -1021,7 +1022,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(
 				`[data-test="group-priority-inactive"] li[data-test-id="${GROUP_B}"]`,
 			)
-			.getByRole('button', { name: 'Move to active' })
+			.getByRole('button', { name: /^Move .+ to active$/ })
 			.click()
 		expect((await saved).status()).toBe(200)
 

@@ -582,6 +582,71 @@ class DashboardVersionServiceTest extends TestCase {
 	}//end testRestoreToCurrentIsNoOp()
 
 	/**
+	 * Board LpRestoreVersion: the current state stays as the next number
+	 * when the newest version differs from it, and the preview carries the
+	 * current placements for the "What changes" list.
+	 *
+	 * @return void
+	 */
+	public function testRestorePreviewKeepsTheCurrentStateAsTheNextNumber(): void {
+		$dashboard = $this->makeDashboard();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setId(1);
+
+		$current = new WidgetPlacement();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$current->setId(10);
+		$current->setDashboardId(1);
+		$current->setWidgetId('text');
+		$current->setGridWidth(6);
+		$newest = new DashboardVersion();
+		$newest->setDashboardUuid('d-uuid-1');
+		$newest->setVersionNumber(13);
+		$newest->setSnapshotJson(json_encode(['placements' => [['id' => 9, 'widgetId' => 'clock']]]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+
+		$this->placementMapper->method('findByDashboardId')->willReturn([$current]);
+		$this->versionMapper->method('findLatestByDashboard')->willReturn([$newest]);
+		$this->versionMapper->method('findMaxVersionNumber')->willReturn(13);
+
+		$preview = $this->service->restorePreview(dashboard: $dashboard);
+
+		$this->assertSame(14, $preview['keptAs']);
+		$this->assertCount(1, $preview['placements']);
+		$this->assertSame('text', $preview['placements'][0]['widgetId']);
+		$this->assertSame(6, $preview['placements'][0]['gridWidth']);
+	}//end testRestorePreviewKeepsTheCurrentStateAsTheNextNumber()
+
+	/**
+	 * When the newest version already holds the current placements no copy is
+	 * made, so the current state stays as that version.
+	 *
+	 * @return void
+	 */
+	public function testRestorePreviewKeepsTheCurrentStateAsTheNewestWhenItHoldsIt(): void {
+		$dashboard = $this->makeDashboard();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setId(1);
+
+		$current = new WidgetPlacement();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$current->setId(10);
+		$current->setDashboardId(1);
+		$current->setWidgetId('text');
+		$newest = new DashboardVersion();
+		$newest->setDashboardUuid('d-uuid-1');
+		$newest->setVersionNumber(13);
+		$newest->setSnapshotJson(json_encode(['placements' => [array_merge($current->jsonSerialize(), ['id' => 99])]]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+
+		$this->placementMapper->method('findByDashboardId')->willReturn([$current]);
+		$this->versionMapper->method('findLatestByDashboard')->willReturn([$newest]);
+		$this->versionMapper->method('findMaxVersionNumber')->willReturn(13);
+
+		$this->assertSame(13, $this->service->restorePreview(dashboard: $dashboard)['keptAs']);
+	}//end testRestorePreviewKeepsTheCurrentStateAsTheNewestWhenItHoldsIt()
+
+	/**
 	 * REQ-VERS-005 "Restore is reversible": the newest version is a
 	 * pre-restore snapshot that differs from the dashboard, so restoring it
 	 * is a real restore, not the no-op for the current version.

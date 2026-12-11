@@ -333,7 +333,7 @@ The frontend MUST use a layered rendering architecture: `DashboardGrid` -> `Widg
 
 ### Requirement: Widget Picker (REQ-WDG-010)
 
-The widget picker MUST be implemented as a single modal for the creation flow; editing a placed widget opens the shared widget settings window (`CnWidgetSettingsModal`) with the same type form. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
+The widget picker MUST be implemented as a single modal for the creation flow; editing a placed widget opens the shared widget settings window (`CnWidgetSettingsModal`) with the same type form. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Cancel in a form opened from Add widget MUST return to Add widget where it was left (REQ-WDG-013). Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
 
 #### Scenario: Open in create mode
 
@@ -466,6 +466,23 @@ The modal MUST close on three triggers:
 3. Press the `Escape` key while the modal is focused (emit `close`)
 
 Closing the modal MUST NOT submit. Reopening after a close MUST reset all form state to defaults (or re-load `editingWidget` if still set).
+
+A Set up widget form opened from Add widget (REQ-WDG-010) is the exception for its Cancel button: Cancel MUST close the form and bring Add widget back where it was left, with the same kind, search text and chosen card, and focus on that card (or on the search field when no card was chosen). Its close button (×) and `Escape` MUST close both windows. After a drop onto the grid, Cancel MUST still remove the dropped widget (REQ-WDG-051). Launchpad#3500.
+
+#### Scenario: Cancel in a set-up form returns to Add widget where it was left
+
+- GIVEN Add widget is open with a kind chosen, a search typed and a card chosen
+- AND the user went on to that card's Set up widget form
+- WHEN the user clicks Cancel in the form
+- THEN the form MUST close without adding a widget
+- AND Add widget MUST open again with the same kind, search text and chosen card
+- AND focus MUST be on the chosen card
+
+#### Scenario: The close button or Escape in a set-up form closes both windows
+
+- GIVEN a Set up widget form opened from Add widget
+- WHEN the user clicks its close button or presses `Escape`
+- THEN the form and Add widget MUST both be closed, nothing added
 
 #### Scenario: Backdrop click closes without submit
 
@@ -1638,6 +1655,59 @@ a reported one.
 - GIVEN a placement with its own `headerLink`
 - WHEN its widget reports a different link
 - THEN the card keeps the placement's link
+
+### Requirement: Add widget is the shared widget picker (REQ-WDG-071)
+
+Launchpad's Add widget window SHALL be nextcloud-vue's `CnWidgetPicker`, its drop outline `CnWidgetDropOutline` and its miniatures `CnWidgetMiniature`. Launchpad SHALL NOT keep its own copy of these components. Launchpad's stores SHALL supply the catalogue as cards, with launchpad's kinds (All, Content, Tiles and links, Layout, People, Data and charts, From other apps, Office) and its sections ("Widgets from Launchpad", "From other Nextcloud apps"). A click SHALL select a card, and Add widget or a double click SHALL place it at the first free spot, as the shared picker does for every host (nextcloud-vue REQ-SWG-004). Placing SHALL stay launchpad's: a card the picker hands back with `add` SHALL be placed in the edit draft (REQ-EDIT-001) as before, and nothing SHALL be stored until Save.
+
+#### Scenario: The window is the shared component
+- **GIVEN** Pieter edits My workspace
+- **WHEN** he chooses Add widget
+- **THEN** the dialog in the document is `CnWidgetPicker` with the kicker "My workspace"
+- **AND** launchpad's source holds no `WidgetPickerModal`, `DropOutline` or `WidgetMiniature` component
+
+#### Scenario: A click and Add widget place at the first free spot
+- **GIVEN** Pieter edits My workspace with Add widget open, and the first free spot for 4 by 3 is column 7, row 3
+- **WHEN** he clicks the Calendar card and chooses Add widget
+- **THEN** the draft holds a Calendar placement at column 7, row 3, and nothing is stored until he saves
+
+### Requirement: Launchpad's own parts of the window enter through slots (REQ-WDG-072)
+
+The assistant line (REQ-WDG-045) SHALL be launchpad's content in the picker's `#before-search` slot. The App or link tile form (REQ-WDG-040) SHALL be launchpad's `TileEditor` in the `#card-form` slot, opened by the App or link tile card. "Can't find your app?" SHALL be launchpad's content in the `#after-sections` slot. Each SHALL behave as its requirement says today.
+
+#### Scenario: The assistant line still proposes a card
+- **GIVEN** the server has a text-to-text assistant
+- **AND** Pieter opens Add widget on My workspace
+- **WHEN** he describes "where I handle my cases" and asks
+- **THEN** the line above the search proposes the app tile Case system with one sentence why
+- **AND** Place it like this places a one-cell tile for Case system in the draft
+
+#### Scenario: The tile form opens inside the window
+- **GIVEN** Add widget is open on Tiles and links
+- **WHEN** Pieter chooses App or link tile
+- **THEN** the tile form shows inside the window under "Tiles and links / App or link tile"
+- **AND** its back button shows the cards again
+
+### Requirement: Every Add widget behaviour survives the move (REQ-WDG-073)
+
+After the move, REQ-WDG-010, REQ-WDG-028, REQ-WDG-040, REQ-WDG-041, REQ-WDG-043, REQ-WDG-045, REQ-WDG-048, REQ-WDG-049, REQ-WDG-051 and REQ-WDG-052 SHALL hold unchanged. The Playwright journeys that cover them (`widgets-picker.spec.ts`, `widgets-picker-board-sync.spec.ts`, `widgets-picker-assistant.spec.ts`, `widget-picker-miniatures.spec.ts`, `drag-widget-onto-grid.spec.ts`, `add-widget-modal.spec.ts`, `more-menu-add-widget.spec.ts`) SHALL pass without a change to what they assert.
+
+#### Scenario: Dragging Calendar still lands in the draft
+- **GIVEN** Femke edits Mijn werkplek with Add widget open, and column 7, row 3 is free for 4 by 3 cells
+- **WHEN** she drags the Calendar card over column 7, row 3 and drops it
+- **THEN** the window had collapsed to the tray during the drag, and the grid showed "Calendar goes here"
+- **AND** the draft holds Calendar at column 7, row 3, 4 wide and 3 high, and the window is back
+
+#### Scenario: A role still cannot add what it may not
+- **GIVEN** the role Employee may not add Embedded page
+- **WHEN** an employee opens Add widget
+- **THEN** the Embedded page card is grey, says "Not allowed for your role" and cannot be chosen or dragged
+
+#### Scenario: Add at… by keyboard still works
+- **GIVEN** Femke tabs to the Calendar card, and the first free spot for 4 by 3 is column 7, row 3
+- **WHEN** she presses Enter and chooses the first item
+- **THEN** the menu read "Add Calendar at" with "First free spot: column 7, row 3" first
+- **AND** the draft holds Calendar at column 7, row 3
 
 ## Non-Functional Requirements
 

@@ -22,7 +22,8 @@
 			@header="(header) => $emit('header', header)"
 			@edit="$emit('editRequest')"
 			@editRequest="$emit('editRequest')"
-			@addChild="(target) => $emit('addChild', target || {})" />
+			@addChild="(target) => $emit('addChild', target || {})"
+			@update:content="(content) => $emit('childLayout', content)" />
 
 		<CalculatedValues v-if="registryEntry" :placement="placement" />
 
@@ -228,7 +229,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild'],
+	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout', 'unavailable'],
 
 	data() {
 		return {
@@ -670,6 +671,9 @@ export default {
 			// page; say so at once and count the card as settled.
 			if (!isLegacyWidgetBridgeOn() && !widgetBridge.hasWidgetCallback(this.widget.id)) {
 				this.legacyUnavailable = true
+				// The card leaves out the widget's own footer links, so the
+				// whole message fits (#3781 recheck: Teams' footer hid it).
+				this.$emit('unavailable')
 				this.$nextTick(this.settle)
 				return
 			}
@@ -846,5 +850,7 @@ export default {
 	width: 48px;
 	height: 48px;
 	object-fit: contain;
+	/* Apps' dashboard icons are dark glyphs; Nextcloud inverts them in dark theme (#3840). */
+	filter: var(--background-invert-if-dark);
 }
 </style>

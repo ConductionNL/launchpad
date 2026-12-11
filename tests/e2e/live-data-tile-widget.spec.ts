@@ -23,8 +23,12 @@
  * PRECONDITIONS
  * =============
  * - Nextcloud must reach this runner: LIVE_TILE_FIXTURE_HOST (default
- *   127.0.0.1) and `allow_local_remote_servers`. A probe tile checks it in
- *   beforeAll; tests fed by the fixture skip and say so when it cannot.
+ *   127.0.0.1) and `allow_local_remote_servers`. LaunchPad itself refuses
+ *   private and loopback addresses (EgressGuard, REQ-ASET-022) unless the
+ *   instance opens its escape hatch: `occ config:app:set launchpad
+ *   allowed_sites_reach_private --value=yes` with `allowed_sites_mode` other
+ *   than `all` (e.g. `list`). A probe tile checks it in beforeAll; tests fed
+ *   by the fixture skip and say so when it cannot.
  * - The caching scenarios need a distributed memcache (APCu/Redis). Without
  *   one Nextcloud hands out a null cache and they go red, which is right: the
  *   product then does not cache.
@@ -760,7 +764,9 @@ test('REQ-LIVETILE-003: a host removed from the allow-list after configuration i
 		await gotoLaunchPad(page)
 		const tile = tileOf(page, id)
 		await expect(tile).toBeVisible({ timeout: 30_000 })
-		await expect(tile.locator('.live-tile-widget__state--error')).toBeVisible({
+		// A host the list no longer allows is a blocked site: the tile says so
+		// with the REQ-ASET-023 notice, not the generic error state.
+		await expect(tile.getByTestId('blocked-site-notice')).toBeVisible({
 			timeout: 30_000,
 		})
 		expect(hitsOn('/removed.json')).toBe(0)

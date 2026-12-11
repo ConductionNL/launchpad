@@ -4,11 +4,11 @@
 -->
 
 <template>
-	<article class="announcement-feature" data-test="announcement-feature">
+	<article class="announcement-feature" :class="{ 'announcement-feature--small': small }" data-test="announcement-feature">
 		<div class="announcement-feature__head">
 			<span v-if="announcement.category" class="announcement-feature__chip announcement-feature__chip--category">{{ announcement.category }}</span>
 			<span
-				v-if="announcement.requiresConfirmation"
+				v-if="announcement.requiresConfirmation && !small"
 				class="announcement-feature__chip announcement-feature__chip--required"
 				data-test="announcement-feature-required">
 				<Lock :size="13" />{{ t('launchpad', 'Required') }}
@@ -31,7 +31,7 @@
 				<template #icon>
 					<Check :size="16" />
 				</template>
-				{{ confirmed ? t('launchpad', 'Read') : t('launchpad', 'I have read this') }}
+				{{ confirmed || small ? t('launchpad', 'Read') : t('launchpad', 'I have read this') }}
 			</NcButton>
 			<NcButton
 				variant="secondary"
@@ -51,10 +51,10 @@
 				:disabled="preview"
 				data-test="announcement-open"
 				@click="$emit('open', announcement.uuid)">
-				<template #icon>
+				<template v-if="!small" #icon>
 					<OpenInNew :size="16" />
 				</template>
-				{{ t('launchpad', 'Open announcement') }}
+				{{ small ? t('launchpad', 'Open') : t('launchpad', 'Open announcement') }}
 			</NcButton>
 			<NcButton
 				v-if="manageUrl"
@@ -137,6 +137,13 @@ export default {
 
 		/** A miniature: the buttons are inert. */
 		preview: { type: Boolean, default: false },
+
+		/**
+		 * The small card of board LpToday (REQ-ANN-016): no Required chip, a
+		 * 17px title, "Read" and "Open", tighter rhythm, so it fits a
+		 * three-row card with its read row.
+		 */
+		small: { type: Boolean, default: false },
 	},
 
 	emits: ['confirm', 'open'],
@@ -152,7 +159,7 @@ export default {
 			const deadline = this.announcement.requiresConfirmation
 				? confirmBeforeLabel(this.announcement.confirmBefore, getCanonicalLocale())
 				: ''
-			return featureNote(deadline, this.receipt, Boolean(this.announcement.requiresConfirmation))
+			return featureNote(deadline, this.receipt, Boolean(this.announcement.requiresConfirmation) && !this.small)
 		},
 	},
 
@@ -229,5 +236,25 @@ export default {
 
 .announcement-feature__spacer {
 	flex: 1;
+}
+
+/* LpToday's small card: 17px title, 14px text, 8px rhythm. */
+.announcement-feature--small {
+	gap: 8px;
+}
+
+.announcement-feature--small .announcement-feature__title {
+	font-size: 17px;
+	line-height: 1.25;
+}
+
+.announcement-feature--small .announcement-feature__body {
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.announcement-feature--small .announcement-feature__foot {
+	gap: 8px 12px;
+	padding-top: 8px;
 }
 </style>

@@ -1244,10 +1244,11 @@ class DemoSeedServiceTest extends TestCase {
 		// REQ-ANN-015: the intranet's Woo card is the announcement itself, shown on its own, without a widget acknowledgement.
 		$single = array_values(array: array_filter(
 			array: $this->placements,
-			callback: fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'announcements' && ($p->getContentArray()['display'] ?? '') === 'single'
+			callback: fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'announcements' && isset($p->getContentArray()['announcement']) === true
 		));
 		$this->assertCount(expectedCount: 1, haystack: $single);
 		$this->assertSame(expected: '5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11', actual: $single[0]->getContentArray()['announcement']);
+		$this->assertSame(expected: 'single', actual: $single[0]->getContentArray()['display']);
 		$this->assertSame(expected: 'announcement', actual: $single[0]->getContentArray()['frame']);
 		$this->assertNotSame(expected: 1, actual: (int) $single[0]->getRequiresAcknowledgement());
 

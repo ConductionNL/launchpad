@@ -105,6 +105,7 @@
 			:receipt="canAuthor ? receipt : null"
 			:manageUrl="canAuthor ? manageUrlOf(shown[0].uuid) : ''"
 			:preview="preview"
+			:small="content.cardSize === 'small'"
 			@confirm="confirm"
 			@open="open" />
 
@@ -232,7 +233,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact`, `cards` or `single`), `announcement` (the uuid the single display shows), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact`, `cards` or `single`), `announcement` (the uuid the single display shows), `cardSize` (`small`: the single card as LpToday draws it), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
 		content: {
 			type: Object,
 			default: () => ({}),

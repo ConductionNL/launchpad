@@ -416,6 +416,13 @@
 	padding-top: 18px;
 }
 
+/* LpToday's small card (REQ-ANN-016) keeps 14px above and 12px below, so
+   its read row fits a three-row card. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content:has(.announcement-feature--small) {
+	padding-top: 14px;
+	padding-bottom: 12px;
+}
+
 .cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card {
 	padding: 0;
 	border: 0;

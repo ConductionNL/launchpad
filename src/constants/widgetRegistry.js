@@ -585,7 +585,7 @@ registerDashboardWidget('active-filters', {
 // explanation, so this is a type of its own.
 registerDashboardWidget('section-heading', {
 	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
-	translatable: ['title', 'description'],
+	translatable: ['title', 'description', 'link.label'],
 	renderer: SectionHeadingWidget,
 	form: SectionHeadingWidgetForm,
 	defaultContent: {

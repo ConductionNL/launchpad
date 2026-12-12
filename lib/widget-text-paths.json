@@ -125,7 +125,8 @@
 		],
 		"section-heading": [
 			"title",
-			"description"
+			"description",
+			"link.label"
 		],
 		"spend-analytics": [],
 		"stat": [

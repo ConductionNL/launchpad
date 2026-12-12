@@ -107,6 +107,23 @@ class DemoSeedLanguagesTest extends TestCase {
 	}//end testAChildKeyedByTypeGetsMaps()
 
 	/**
+	 * A section heading's link label is a reader text, as its title is.
+	 *
+	 * @return void
+	 */
+	public function testASectionHeadingsLinkLabelGetsAMap(): void {
+		$payload = [
+			'widgetId' => 'section-heading',
+			'content'  => ['title' => 'Desk', 'link' => ['label' => 'News', 'href' => '/index.php/apps/launchpad/']],
+		];
+
+		$content = self::languages()->placement(payload: $payload, display: [])['content'];
+
+		$this->assertSame(expected: ['en' => 'News', 'nl' => 'Nieuws'], actual: $content['link']['label']);
+		$this->assertSame(expected: '/index.php/apps/launchpad/', actual: $content['link']['href']);
+	}//end testASectionHeadingsLinkLabelGetsAMap()
+
+	/**
 	 * The placements of each tab of a tabs widget get maps too.
 	 *
 	 * @return void

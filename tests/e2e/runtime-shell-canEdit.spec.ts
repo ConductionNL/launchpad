@@ -83,6 +83,34 @@ async function waitForShell(page: ReturnType<typeof test.extend>['page']) {
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 }
 
+/**
+ * A fresh member without favourites, with a dashboard of their own beside the
+ * shipped default one, and that one open.
+ *
+ * @param prefix The account name's prefix.
+ * @return The account and the id of the open dashboard; the caller deprovisions it.
+ */
+async function memberWithASecondDashboard(prefix: string): Promise<{ username: string, password: string, openId: number }> {
+	const { username, password } = await provisionThrowawayUser(prefix)
+	await setAllowUserDashboards(true)
+	const api = await contextFor(username, password)
+	try {
+		const created = await api.post('/index.php/apps/launchpad/api/dashboard', {
+			data: { name: `E2E ${prefix} ${Date.now()}` },
+		})
+		expect(created.status(), await created.text()).toBeLessThan(300)
+		const body = await created.json()
+		const dash = body.dashboard ?? body.data?.dashboard ?? body
+		const active = await api.post('/index.php/apps/launchpad/api/dashboards/default', {
+			data: { uuid: dash.uuid },
+		})
+		expect(active.status(), await active.text()).toBeLessThan(300)
+		return { username, password, openId: Number(dash.id) }
+	} finally {
+		await api.dispose()
+	}
+}
+
 test.describe('REQ-SHELL-014: the dashboards are reached through More', () => {
 	test.beforeEach(async ({ page }) => {
 		await waitForShell(page)
@@ -97,41 +125,33 @@ test.describe('REQ-SHELL-014: the dashboards are reached through More', () => {
 	})
 
 	// @e2e runtime-shell::more-unfolds-in-place
-	test('More in the Dashboards column unfolds it in place, and Less folds it, without a sidebar', async ({ page }) => {
-		await openDashboardSwitcher(page)
-		await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
-		const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-		await unfold.click()
-		await expect(unfold).toHaveAttribute('aria-expanded', 'false')
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
+	test('More in the Dashboards column unfolds it in place, and Less folds it, without a sidebar', async ({ browser }) => {
+		// More shows only when the folded column leaves dashboards out (#3442):
+		// a member without favourites and two dashboards has one left out.
+		const { username, password } = await memberWithASecondDashboard('e2e-more-unfold')
+		const { context, page } = await loginAs(browser, username, password)
+		try {
+			await waitForShell(page)
+			await openDashboardSwitcher(page)
+			await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
+			const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
+			await expect(unfold).toHaveAttribute('aria-expanded', 'true')
+			await unfold.click()
+			await expect(unfold).toHaveAttribute('aria-expanded', 'false')
+			await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
+		} finally {
+			await context.close()
+			await deprovisionUser(username)
+		}
 	})
 
 	// @e2e runtime-shell::no-active-dashboard-select-control
 	test('More marks the open dashboard and the page has no dashboard select', async ({ browser }) => {
 		// A fresh member without favourites: More's expanded list holds every
-		// dashboard they can open (REQ-SHELL-015).
-		const { username, password } = await provisionThrowawayUser('e2e-more-mark')
-		// Seed a second dashboard beside the shipped default one and make it
-		// the open one, so "the open dashboard is the marked one" is checked
-		// by id with more than one entry listed, not as "some row is checked".
-		await setAllowUserDashboards(true)
-		const api = await contextFor(username, password)
-		let openId: number
-		try {
-			const created = await api.post('/index.php/apps/launchpad/api/dashboard', {
-				data: { name: `E2E More mark ${Date.now()}` },
-			})
-			expect(created.status(), await created.text()).toBeLessThan(300)
-			const body = await created.json()
-			const dash = body.dashboard ?? body.data?.dashboard ?? body
-			openId = Number(dash.id)
-			const active = await api.post('/index.php/apps/launchpad/api/dashboards/default', {
-				data: { uuid: dash.uuid },
-			})
-			expect(active.status(), await active.text()).toBeLessThan(300)
-		} finally {
-			await api.dispose()
-		}
+		// dashboard they can open (REQ-SHELL-015). The second dashboard is the
+		// open one, so "the open dashboard is the marked one" is checked by id
+		// with more than one entry listed, not as "some row is checked".
+		const { username, password, openId } = await memberWithASecondDashboard('e2e-more-mark')
 		const { context, page } = await loginAs(browser, username, password)
 		try {
 			await waitForShell(page)

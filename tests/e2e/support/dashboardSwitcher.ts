@@ -16,6 +16,9 @@ import { expect } from '@playwright/test'
 /** The start page's More menu: present once the workspace shell rendered. */
 export const MORE_MENU = '[data-testid="launchpad-more-menu"]'
 
+/** The rows of More's Dashboards column, one per dashboard listed. */
+const DASHBOARD_ITEMS = '[data-testid^="launchpad-more-menu-item-dashboard-"]'
+
 /**
  * Open the More menu and unfold its Dashboards column into every dashboard.
  *
@@ -32,9 +35,15 @@ export async function openDashboardSwitcher(page: Page): Promise<void> {
 	}
 	// No slide-in panel any more (more-menu-favourites, REQ-SHELL-015):
 	// "More" at the bottom of the Dashboards column unfolds it in place into
-	// every dashboard the person can open, and the menu stays open.
+	// every dashboard the person can open, and the menu stays open. It shows
+	// only when the folded column leaves dashboards out (#3442); without it
+	// the column already lists every dashboard. A listed row or the toggle
+	// means the dashboards have loaded, so the toggle's absence is final then.
 	const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-	await expect(unfold).toBeVisible({ timeout: 10_000 })
+	await expect(page.locator(DASHBOARD_ITEMS).or(unfold).first()).toBeVisible({ timeout: 10_000 })
+	if (await unfold.count() === 0) {
+		return
+	}
 	if (await unfold.getAttribute('aria-expanded') !== 'true') {
 		await unfold.click()
 	}

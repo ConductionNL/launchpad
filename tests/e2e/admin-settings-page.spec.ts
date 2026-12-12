@@ -100,6 +100,7 @@ test.describe('REQ-ADM-034 delegated admin settings per area', () => {
 	})
 
 	// @e2e admin-settings::an-announcements-manager-who-is-not-an-administrator
+	// @e2e admin-settings::a-delegated-announcements-manager-does-not-see-it
 	test('an announcements manager sees only the Announcements tab, and the admin API refuses them', async ({ browser }) => {
 		const api = await adminContext()
 		const group = await createGroup(api, `e2e-ann-managers-${Date.now()}`)
@@ -124,6 +125,14 @@ test.describe('REQ-ADM-034 delegated admin settings per area', () => {
 				headers: { requesttoken: await page.evaluate(() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken) },
 			})
 			expect(refused.status()).toBe(403)
+
+			// The Security tab's allowed-websites mode is out of her reach as well (REQ-ADM-039).
+			const sites = await page.request.put('/index.php/apps/launchpad/api/admin/settings', {
+				data: { allowedSitesMode: 'all' },
+				headers: { requesttoken: await page.evaluate(() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken) },
+			})
+			expect(sites.status(), 'allowedSitesMode is refused for a delegated manager').toBe(403)
+			await expect(adminTab(page, 'security')).toHaveCount(0)
 		} finally {
 			await context.close()
 			await api.post(DELEGATION_URL, {

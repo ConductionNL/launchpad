@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace Unit\Service\ScheduledExport;
 
+use OCA\LaunchPad\Service\ScheduledExport\RenderException;
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -140,4 +142,21 @@ class TabularWriterTest extends TestCase {
 		unlink($path);
 		return $sheets;
 	}//end sheets()
+
+	/**
+	 * A workbook whose temporary file cannot be allocated is refused with the reason.
+	 *
+	 * @return void
+	 */
+	public function testAWorkbookWithoutATemporaryFileIsRefused(): void {
+		FunctionShadow::override(name: 'tempnam', override: static fn (): bool => false);
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The workbook could not be written');
+
+		try {
+			(new TabularWriter())->xlsx(tables: [self::CHART], cover: ['name' => 'x', 'runAt' => 't', 'sheetPerWidget' => false]);
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAWorkbookWithoutATemporaryFileIsRefused()
 }//end class

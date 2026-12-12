@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Tests\Unit\Service;
 
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ShippedTemplateStore;
 use OCA\LaunchPad\Service\ShippedTemplatePlatform;
 use OCA\LaunchPad\Service\AdminTemplateStores;
@@ -739,5 +740,26 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 			rmdir($dir);
 		}
+	}
+
+	/**
+	 * A shipped template whose archive cannot be written is not installed and nothing is recorded.
+	 */
+	public function testAnInstallWithoutATemporaryFileIsRefused(): void {
+		$instance = $this->makeInstance();
+		$service = $this->makeService($instance);
+		FunctionShadow::override(name: 'tempnam', override: static fn (): bool => false);
+
+		try {
+			$service->install(templateId: 'mijn-werkdag');
+			self::fail('the install must be refused');
+		} catch (RuntimeException $e) {
+			self::assertSame('Could not write the template archive.', $e->getMessage());
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		self::assertCount(0, $instance['dashboards']);
+		self::assertArrayNotHasKey('shipped_template_mijn-werkdag', $this->config);
 	}
 }

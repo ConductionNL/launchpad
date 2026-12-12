@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Közzététel ekkor (nem kötelező)",
     "This is how it looks" : "Így néz ki",
     "Preview as (user id)" : "Előnézet mint (felhasználói azonosító)",
+    "Preview as" : "Előnézet mint",
     "Check" : "Ellenőrzés",
     "{user} sees this announcement" : "{user} látja ezt a közleményt",
     "{user} does not see this announcement" : "{user} nem látja ezt a közleményt",

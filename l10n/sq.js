@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Publiko më (opsionale)",
     "This is how it looks" : "Kështu duket",
     "Preview as (user id)" : "Parapamje si (ID e përdoruesit)",
+    "Preview as" : "Parapamje si",
     "Check" : "Kontrollo",
     "{user} sees this announcement" : "{user} e sheh këtë njoftim",
     "{user} does not see this announcement" : "{user} nuk e sheh këtë njoftim",

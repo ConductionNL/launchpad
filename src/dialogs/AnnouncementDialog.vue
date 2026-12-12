@@ -153,11 +153,21 @@
 						{{ n('launchpad', 'Reaches {count} person', 'Reaches {count} people', reach, { count: reach }) }}
 					</p>
 					<form class="announcement-editor__preview-as" @submit.prevent="checkPreviewAs">
-						<NcTextField
-							v-model="previewAs"
+						<!-- A person is searched and picked, not typed as a user
+						     id (#3467). -->
+						<NcSelect
+							:modelValue="previewAsOption"
 							class="announcement-editor__preview-as-field"
-							:label="t('launchpad', 'Preview as (user id)')"
-							data-test="editor-preview-as" />
+							:inputLabel="t('launchpad', 'Preview as')"
+							:placeholder="t('launchpad', 'Search for a person')"
+							:options="previewAsOptions"
+							:loading="previewAsLoading"
+							:filterable="false"
+							label="displayName"
+							trackBy="id"
+							data-test="editor-preview-as"
+							@search="searchPreviewAs"
+							@update:modelValue="pickPreviewAs" />
 						<NcButton
 							type="submit"
 							class="announcement-editor__preview-as-check"
@@ -246,6 +256,7 @@ import NoticeBanner from '../components/Announcements/NoticeBanner.vue'
 import DiscardChangesDialog from './DiscardChangesDialog.vue'
 import { LANGUAGE_CODES } from '../constants/languageCodes.js'
 import { announcementsApi } from '../services/announcementsApi.js'
+import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
 
 /**
@@ -517,6 +528,10 @@ export default {
 			askDiscard: false,
 			initialForm: '',
 			previewAs: '',
+			previewAsOption: null,
+			previewAsOptions: [],
+			previewAsLoading: false,
+			previewAsSeq: 0,
 			previewAsUser: '',
 			previewAsAnswer: null,
 			activeLanguage: stored ? formFromAnnouncement(stored).language : authorLanguage(),
@@ -913,12 +928,59 @@ export default {
 			}
 		},
 
+		/**
+		 * Search the people "Preview as" can pick, as the reader types.
+		 *
+		 * @param {string} query The typed text.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/engagement-announcements/tasks.md#task-8
+		 */
+		async searchPreviewAs(query) {
+			const trimmed = String(query ?? '').trim()
+			const seq = ++this.previewAsSeq
+			if (trimmed === '') {
+				this.previewAsOptions = []
+				return
+			}
+			this.previewAsLoading = true
+			try {
+				const response = await api.searchSharees(trimmed)
+				if (seq !== this.previewAsSeq) {
+					return
+				}
+				this.previewAsOptions = (response?.data?.users ?? [])
+					.filter((user) => user?.id)
+					.map((user) => ({ id: String(user.id), displayName: user.displayName || String(user.id) }))
+			} catch (error) {
+				logger.error('Preview as search failed:', error)
+				this.previewAsOptions = []
+			} finally {
+				if (seq === this.previewAsSeq) {
+					this.previewAsLoading = false
+				}
+			}
+		},
+
+		/**
+		 * Take the picked person for "Preview as"; a new pick clears the
+		 * previous answer.
+		 *
+		 * @param {{id: string, displayName: string}|null} option The picked person.
+		 * @return {void}
+		 * @spec openspec/changes/engagement-announcements/tasks.md#task-8
+		 */
+		pickPreviewAs(option) {
+			this.previewAsOption = option ?? null
+			this.previewAs = option?.id ?? ''
+			this.previewAsAnswer = null
+		},
+
 		/** @spec openspec/changes/engagement-announcements/tasks.md#task-8 */
 		async checkPreviewAs() {
 			const user = this.previewAs.trim()
 			await this.run(async () => {
 				const { reachesUser } = await announcementsApi.reachFor(this.payload.targetGroups, user)
-				this.previewAsUser = user
+				this.previewAsUser = this.previewAsOption?.id === user ? (this.previewAsOption.displayName || user) : user
 				this.previewAsAnswer = reachesUser === true
 			})
 		},

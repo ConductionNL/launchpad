@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Paskelbti (neprivaloma)",
     "This is how it looks" : "Štai kaip tai atrodo",
     "Preview as (user id)" : "Peržiūrėti kaip (naudotojo ID)",
+    "Preview as" : "Peržiūrėti kaip",
     "Check" : "Tikrinti",
     "{user} sees this announcement" : "{user} mato šį pranešimą",
     "{user} does not see this announcement" : "{user} nemato šio pranešimo",

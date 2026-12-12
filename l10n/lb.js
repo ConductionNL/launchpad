@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Publizéieren den (optional)",
     "This is how it looks" : "Esou gesäit et aus",
     "Preview as (user id)" : "Virschau als (Benotzer-ID)",
+    "Preview as" : "Virschau als",
     "Check" : "Iwwerpréiwen",
     "{user} sees this announcement" : "{user} gesäit dës Matteelung",
     "{user} does not see this announcement" : "{user} gesäit dës Matteelung net",

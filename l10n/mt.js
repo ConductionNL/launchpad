@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Ippubblika fi (mhux obbligatorju)",
     "This is how it looks" : "Hekk jidher",
     "Preview as (user id)" : "Dehra minn qabel bħala (ID tal-utent)",
+    "Preview as" : "Dehra minn qabel bħala",
     "Check" : "Iċċekkja",
     "{user} sees this announcement" : "{user} jara dan l-avviż",
     "{user} does not see this announcement" : "{user} ma jarax dan l-avviż",

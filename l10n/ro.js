@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Publică pe (opțional)",
     "This is how it looks" : "Așa arată",
     "Preview as (user id)" : "Previzualizare ca (ID utilizator)",
+    "Preview as" : "Previzualizare ca",
     "Check" : "Verifică",
     "{user} sees this announcement" : "{user} vede acest anunț",
     "{user} does not see this announcement" : "{user} nu vede acest anunț",

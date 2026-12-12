@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Objavi dne (neobvezno)",
     "This is how it looks" : "Tako je videti",
     "Preview as (user id)" : "Predogled kot (ID uporabnika)",
+    "Preview as" : "Predogled kot",
     "Check" : "Preveri",
     "{user} sees this announcement" : "{user} vidi to obvestilo",
     "{user} does not see this announcement" : "{user} ne vidi tega obvestila",

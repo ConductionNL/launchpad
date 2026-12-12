@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Julkaisupäivä (valinnainen)",
     "This is how it looks" : "Tältä se näyttää",
     "Preview as (user id)" : "Esikatsele käyttäjänä (käyttäjätunnus)",
+    "Preview as" : "Esikatsele käyttäjänä",
     "Check" : "Tarkista",
     "{user} sees this announcement" : "{user} näkee tämän tiedotteen",
     "{user} does not see this announcement" : "{user} ei näe tätä tiedotetta",

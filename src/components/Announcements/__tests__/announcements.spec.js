@@ -52,6 +52,7 @@ vi.mock('../../../services/announcementsApi.js', () => ({
 		saveDismissedNotices: vi.fn(),
 	},
 }))
+import { api } from '../../../services/api.js'
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 function field (name) {
@@ -785,6 +786,32 @@ describe('AnnouncementDialog', () => {
 		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(announcementsApi.create).not.toHaveBeenCalled()
+	})
+
+	it('"Preview as" searches people by name and checks the picked one (#3467)', async () => {
+		const search = vi.spyOn(api, 'searchSharees').mockResolvedValue({ data: { users: [{ id: 'sanne', displayName: 'Sanne de Vries' }, { displayName: 'no id' }], groups: [{ id: 'g' }] } })
+		announcementsApi.reachFor.mockResolvedValue({ reach: 3, reachesUser: true })
+		const wrapper = mountWith(AnnouncementDialog)
+		await flushPromises()
+		const select = wrapper.findAllComponents({ name: 'nc-select' }).find((c) => c.props('inputLabel') === 'Preview as')
+
+		await wrapper.vm.searchPreviewAs('  ')
+		expect(search).not.toHaveBeenCalled()
+		await wrapper.vm.searchPreviewAs('san')
+		expect(search).toHaveBeenCalledWith('san')
+		expect(wrapper.vm.previewAsOptions).toEqual([{ id: 'sanne', displayName: 'Sanne de Vries' }])
+
+		select.vm.$emit('update:modelValue', { id: 'sanne', displayName: 'Sanne de Vries' })
+		await wrapper.vm.checkPreviewAs()
+		await flushPromises()
+		expect(announcementsApi.reachFor).toHaveBeenCalledWith(expect.any(Array), 'sanne')
+		expect(wrapper.find('[data-test="editor-preview-as-answer"]').text()).toBe('Sanne de Vries sees this announcement')
+
+		select.vm.$emit('update:modelValue', null)
+		await flushPromises()
+		expect(wrapper.vm.previewAs).toBe('')
+		expect(wrapper.find('[data-test="editor-preview-as-answer"]').exists()).toBe(false)
+		search.mockRestore()
 	})
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006

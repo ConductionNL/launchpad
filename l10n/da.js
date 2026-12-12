@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Udgiv den (valgfrit)",
     "This is how it looks" : "Sådan ser det ud",
     "Preview as (user id)" : "Forhåndsvis som (bruger-id)",
+    "Preview as" : "Forhåndsvis som",
     "Check" : "Kontrollér",
     "{user} sees this announcement" : "{user} ser denne meddelelse",
     "{user} does not see this announcement" : "{user} ser ikke denne meddelelse",

@@ -1054,11 +1054,11 @@ does, without creating or changing those accounts. Each `defaultFor` user SHALL 
 - **WHEN** `sanne.verhoeven` opens `/apps/launchpad/`
 - **THEN** she sees the group dashboard of `kvk-registratie` (board kvk/LpStart), not the default template or Vandaag
 
-#### Scenario: A KCC colleague opens launchpad
+#### Scenario: A KCC colleague lands on the KCC Dashboard
 
 - **GIVEN** the same install
 - **WHEN** `esmee.vos` opens `/apps/launchpad/`
-- **THEN** she sees the group dashboard of `kvk-kcc`
+- **THEN** she sees the KCC Dashboard (board kvk/Dashboard) that the seed shares with the group `kvk-kcc`, not the registratie page or the default template
 
 ### Requirement: The kvk Dashboard agenda colours appointments by kind
 The kvk seed SHALL colour the `kcc` Agenda bars by the event's place: "balie" magenta, "telefonisch" orange, others the

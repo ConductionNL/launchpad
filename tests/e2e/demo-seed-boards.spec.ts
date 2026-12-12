@@ -16,7 +16,7 @@
  * serially and each test starts from a run of the seed itself.
  */
 
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Browser } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
@@ -143,6 +143,76 @@ test('Pieter opens the Start dashboard by its address in a 1216 px column, and L
 
 		await page.goto(APP)
 		await expect(page.getByRole('heading', { level: 1, name: 'Vandaag', exact: true })).toBeVisible({ timeout: 30_000 })
+	} finally {
+		await context.close()
+	}
+})
+
+/**
+ * Open LaunchPad without an address as a seeded user who reads Dutch.
+ *
+ * @param browser The browser.
+ * @param uid The seeded user.
+ * @return The session; the caller closes its context.
+ */
+async function openStart(browser: Browser, uid: string): ReturnType<typeof loginAs> {
+	const lang = await runOcc('user:setting', uid, 'core', 'lang', 'nl')
+	expect(lang.code, lang.stderr).toBe(0)
+	const session = await loginAs(browser, uid, PASSWORD)
+	await session.page.goto(APP)
+	return session
+}
+
+// @e2e demo-data-showcases::the-team-lead-opens-launchpad
+test('Marieke opens LaunchPad on Team Vergunningen, not on Vandaag', async ({ browser }) => {
+	const { context, page } = await openStart(browser, 'marieke')
+	try {
+		// The dashboard's name is the title widget's h1 (dashboard-title-widget REQ-TTL-001).
+		// The page's one h1 is the board's name, so not the organisation's Vandaag.
+		await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(['Team Vergunningen'], { timeout: 30_000 })
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e demo-data-showcases::the-director-and-the-communications-team-open-launchpad
+test('Hanneke opens LaunchPad on Managementinformatie and communicatie on Intranet Zuiddrecht', async ({ browser }) => {
+	const director = await openStart(browser, 'hanneke')
+	try {
+		// The page's one h1 is the board's name, so not the organisation's Vandaag.
+		await expect(director.page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(['Managementinformatie'], { timeout: 30_000 })
+	} finally {
+		await director.context.close()
+	}
+	const communications = await openStart(browser, 'communicatie')
+	try {
+		// The page's one h1 is the board's name, so not the organisation's Vandaag.
+		await expect(communications.page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(['Intranet Zuiddrecht'], { timeout: 30_000 })
+	} finally {
+		await communications.context.close()
+	}
+})
+
+// @e2e demo-data-showcases::the-team-files-of-the-department-dashboard
+test('Team files on Team Vergunningen lists the four seeded files newest first, by their seeded change dates', async ({ browser }) => {
+	// The seed's `modified` map: today 10:12, -3 days, -7 days, -10 days. The card
+	// sorts on the change date, newest first, so only those dates give this order
+	// (the files are uploaded in another order: Besluit, Advies, Checklist, Planning
+	// all within the same second when the dates are not set).
+	const order = [
+		'Besluit kapvergunning Molenweg 4.docx',
+		'Advies welstand Havenpark.pdf',
+		'Checklist omgevingsvergunning.xlsx',
+		'Planning Havenpark Q4.xlsx',
+	]
+	const { context, page } = await loginAs(browser, 'marieke', PASSWORD)
+	try {
+		await page.goto(`${APP}/dashboards/8a3e5c10-1f2b-4c3d-9e4f-000000000004`)
+		const files = page.getByRole('group', { name: /^Widget: (Team files|Teambestanden)$/ })
+		await expect(files).toBeVisible({ timeout: 30_000 })
+		const names = files.getByText(new RegExp(order.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')))
+		await expect(names).toHaveCount(4, { timeout: 30_000 })
+		expect((await names.allTextContents()).map((t) => t.trim())).toEqual(order)
 	} finally {
 		await context.close()
 	}

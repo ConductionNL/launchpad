@@ -426,6 +426,29 @@ test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in 
 	}
 })
 
+// @e2e demo-data-showcases::a-kcc-colleague-lands-on-the-kcc-dashboard
+test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie page or the default template', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'esmee.vos')
+	try {
+		// The cards of board kvk/Dashboard that launchpad draws by itself; Mijn
+		// werk and Vragen van het KCC list dossiq and pipelinq records and are
+		// left out where those registers are absent.
+		for (const title of ['Agenda', 'Nieuws van KVK', 'Recente bestanden']) {
+			await expect(card(page, title)).toBeVisible()
+		}
+		// Exactly the cards of kvk/Dashboard that draw here (Mail needs the Mail
+		// app), none of another page's.
+		const titles = await page.getByRole('group', { name: /^Widget: / }).evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
+		expect(titles.sort()).toEqual(['Widget: Agenda', 'Widget: Nieuws van KVK', 'Widget: Recente bestanden', 'Widget: Titel'])
+		// Not the registratie group page (its own cards) and not Ruud's team page.
+		for (const title of ['Werkinstructies', 'Snel naar', 'Team registratie Utrecht', 'Werkvoorraad per medewerker']) {
+			await expect(card(page, title)).toHaveCount(0)
+		}
+	} finally {
+		await context.close()
+	}
+})
+
 // @e2e demo-data-showcases::a-registratiemedewerker-opens-launchpad
 test('Sanne lands on the registratie group page, not the KCC Dashboard or the default template', async ({ browser }) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')

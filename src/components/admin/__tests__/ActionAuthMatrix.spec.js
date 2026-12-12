@@ -166,6 +166,18 @@ describe('ActionAuthMatrix', () => {
 			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').text()).toContain('dashboard.list')
 		})
 
+		it('names every action in words, with its id below (#3467)', async () => {
+			const wrapper = await mountWith(labelled)
+			await wrapper.find('[data-testid="admin-action-matrix-fold"]').trigger('click')
+			const every = wrapper.find('[data-testid="admin-action-matrix-every"]')
+
+			const names = every.findAll('.launchpad-admin__matrix-action-name').map((n) => n.text())
+			expect(names).toContain('Add a widget to a dashboard')
+			expect(names).toContain('View own dashboards')
+			expect(names).not.toContain('widget.add-widget')
+			expect(every.findAll('.launchpad-admin__matrix-action-id').map((n) => n.text())).toContain('widget.add-widget')
+		})
+
 		it('half-ticks a label whose ids a group holds only partly', async () => {
 			const wrapper = await mountWith(labelled)
 			const row = wrapper.vm.labelRows.find((r) => r.key === 'add-widgets')

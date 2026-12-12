@@ -189,7 +189,11 @@ test('without ruud.hofstede the seed refuses, names him, and Sanne\'s page stays
 	const titlesOnSannesPage = async (): Promise<string[]> => {
 		const { context, page } = await openAs(browser, 'sanne.verhoeven')
 		try {
-			return (await page.locator('.grid-stack-item').allInnerTexts()).map((t) => t.trim()).sort()
+			// The cards' titles: what the seed writes. Their bodies (an agenda's
+			// empty line, the greeting's figures) load on their own clock.
+			return (await page.locator('.grid-stack-item').allInnerTexts())
+				.map((t) => t.trim().split('\n')[0].trim())
+				.sort()
 		} finally {
 			await context.close()
 		}
@@ -418,3 +422,22 @@ test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in 
 		await session.context.close()
 	}
 })
+
+// @e2e demo-data-showcases::a-registratiemedewerker-opens-launchpad
+test('Sanne lands on the registratie group page, not the KCC Dashboard or the default template', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'sanne.verhoeven')
+	try {
+		// The group page of kvk-registratie (board kvk/LpStart) and its own cards.
+		// Mijn werkvoorraad lists dossiq cases and is left out where dossiq is absent.
+		for (const title of ['Vandaag eerst', 'Agenda', 'Snel naar', 'Werkinstructies', 'Team registratie Utrecht']) {
+			await expect(card(page, title)).toBeVisible()
+		}
+		// Not the KCC Dashboard that is shared with her (its Recente bestanden
+		// card draws on this stack), and not Ruud's team page.
+		await expect(card(page, 'Recente bestanden')).toHaveCount(0)
+		await expect(card(page, 'Werkvoorraad per medewerker')).toHaveCount(0)
+	} finally {
+		await context.close()
+	}
+})
+

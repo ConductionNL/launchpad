@@ -15,16 +15,20 @@
  *   @e2e nc-unified-search-integration::typing-opens-nextclouds-search-dialog-on-launchpad
  *   @e2e nc-unified-search-integration::a-dashboard-found-from-deck
  *   @e2e nc-unified-search-integration::the-same-results-on-launchpad
+ *   @e2e nc-unified-search-integration::a-dashboard-someone-may-not-see-stays-out
  *
  * @spec openspec/changes/archive/2026-11-29-header-search-is-core/specs/nc-unified-search-integration/spec.md#requirement-req-srch-014-launchpad-leaves-the-top-bars-search-field-to-nextcloud
  */
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
+import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, request, test } from '@playwright/test'
+import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
 import { headerSearchControl, searchFromHeader } from './support/headerSearch.ts'
+import { setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 
 const ADMIN = {
 	user: process.env.NEXTCLOUD_USER || 'admin',
@@ -33,6 +37,7 @@ const ADMIN = {
 
 const LAUNCHPAD = '/index.php/apps/launchpad/start'
 const DECK = '/index.php/apps/deck/upcoming'
+const FILES = '/index.php/apps/files/'
 const DASHBOARDS = '/index.php/apps/launchpad/api/dashboard'
 const NAME = `Permits team ${Date.now()}`
 
@@ -161,5 +166,71 @@ test.describe('dashboards are found through Nextcloud\'s search on every page (R
 		const fromDeck = await titles(DECK)
 		const fromLaunchPad = await titles(LAUNCHPAD)
 		expect(fromLaunchPad).toEqual(fromDeck)
+	})
+})
+
+test.describe('a dashboard someone may not see stays out of the search (REQ-SRCH-015)', () => {
+	const STAMP = Date.now()
+	const HIDDEN = `Board minutes ${STAMP}`
+	const OWN = `Pieter minutes ${STAMP}`
+	let hidden: { id: number, uuid: string } | null = null
+	let pieter: OwnDashboard | undefined
+
+	test.beforeAll(async () => {
+		// The admin's private dashboard: nobody else is given access to it.
+		const created = await api.post(DASHBOARDS, { data: { name: HIDDEN } })
+		expect(created.status(), await created.text()).toBeLessThan(300)
+		const body = await created.json()
+		const dash = body.dashboard ?? body.data?.dashboard ?? body
+		hidden = { id: Number(dash.id), uuid: String(dash.uuid) }
+		// Pieter has one dashboard of his own matching the same word, so his
+		// results have something to show and the absence is read off a
+		// finished search, not an empty dialog.
+		pieter = await setUpOwnDashboard('pieter', OWN)
+	})
+
+	test.afterAll(async () => {
+		if (hidden?.id) {
+			await api.delete(`${DASHBOARDS}/${hidden.id}`)
+		}
+		await tearDownOwnDashboard(pieter)
+	})
+
+	/**
+	 * The result links in the dialog's Dashboards group pointing at a dashboard.
+	 *
+	 * @param dialog The search dialog.
+	 * @param uuid The dashboard's uuid.
+	 * @return The matching links.
+	 */
+	function dashboardResult(dialog: Locator, uuid: string): Locator {
+		return dialog.locator('.result')
+			.filter({ has: dialog.page().locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }) })
+			.locator(`a[href*="${uuid}"]`)
+	}
+
+	// @e2e nc-unified-search-integration::a-dashboard-someone-may-not-see-stays-out
+	test('Pieter searching "minutes" does not find the admin\'s Board minutes', async ({ browser, page }) => {
+		expect(hidden && pieter).toBeTruthy()
+
+		// The same search as the owner does find it: the term matches.
+		await page.goto(LAUNCHPAD)
+		const asOwner = await searchFromHeader(page, `minutes ${STAMP}`)
+		await expect(dashboardResult(asOwner, hidden!.uuid).first()).toBeVisible({ timeout: 20_000 })
+
+		const { context, page: his } = await loginAs(browser, pieter!.owner.username, pieter!.owner.password)
+		try {
+			// "From any page": LaunchPad and an app that is not LaunchPad.
+			for (const from of [LAUNCHPAD, FILES]) {
+				await his.goto(from)
+				const dialog = await searchFromHeader(his, `minutes ${STAMP}`)
+				await expect(dashboardResult(dialog, pieter!.uuid).first(), `his own dashboard is found on ${from}`)
+					.toBeVisible({ timeout: 20_000 })
+				await expect(dashboardResult(dialog, hidden!.uuid), `Board minutes stays out on ${from}`).toHaveCount(0)
+				await expect(dialog).not.toContainText(HIDDEN)
+			}
+		} finally {
+			await context.close()
+		}
 	})
 })

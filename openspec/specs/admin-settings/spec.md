@@ -1107,7 +1107,6 @@ fetched without redirects; every other server-side request stays guarded.
 - **GIVEN** the mode is Allow all and Services to discover lists Grafana at `http://localhost:3000`
 - **WHEN** the Add tiles dialog asks which services answer
 - **THEN** launchpad asks `http://localhost:3000`, and a live tile on the same address is still refused with blocked-private
-@e2e exclude a browser test cannot see which addresses the Nextcloud server asked; pinned by tests/Unit/Service/FoundServicesServiceTest.php testAServiceThatAnswersIsFound and testAnAddressNotOnTheListIsNeverAsked
 
 #### Scenario: A listed intranet host needs the escape hatch
 

@@ -82,7 +82,6 @@ SHALL NOT read anything the page does not already read.
 - **THEN** the first paint has no frame for the payroll widget and none for the news widget
 
 #### Scenario: The shell and the initial state name the same widgets
-@e2e exclude a server-side equality; pinned by tests/Unit/Controller/PageControllerIndexTest.php::testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads (same placement ids, same order, for an owned and a group dashboard) and ::testTheShellDrawsWhatThePageDrawsFirst (a deep-linked dashboard)
 
 - **GIVEN** any dashboard the workspace opens on
 - **WHEN** the page renders
@@ -214,7 +213,6 @@ paint (REQ-FPS-007).
 - **WHEN** the page loads and the title widget mounts over the shell
 - **THEN** the heading MUST keep its weight, and the page's largest contentful paint MUST remain the shell's heading
 
-@e2e exclude pinned by Vitest TitleWidget.firstContent.style.spec (the shell's and the widget's title weights are equal)
 
 ### Requirement: The shell says when the page could not load (REQ-FPS-008)
 
@@ -275,7 +273,6 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **THEN** the frame shows one block, both times
 
 #### Scenario: An invalid declaration falls back to rows
-@e2e exclude a server-side validation of a widget class's return value; pinned by tests/Unit/Service/WidgetFormatterTest.php::testInvalidPlaceholderIsDropped (a widget returning `spinner` gets no placeholder in its descriptor and draws rows)
 
 - **GIVEN** a Nextcloud widget whose class returns `spinner` from `getPlaceholder()`
 - **WHEN** the catalogue is built
@@ -342,7 +339,6 @@ without a content surface white) repaints the shell the same way.
 - **WHEN** a start page loads and the shell shows
 - **THEN** the shell's region MUST carry `app-content` and draw the same ground as the loaded page's `#app-content-vue`, so the page does not change colour at hand-over
 
-@e2e exclude pinned by Vitest firstPaintShellGround.spec (the shell's ground equals CnAppRoot's page ground; option defaults)
 
 ### Requirement: REQ-FPS-012 The shell draws an announcement card's text
 
@@ -367,4 +363,3 @@ keeps its placeholder.
 - **WHEN** the page loads
 - **THEN** the frame MUST show its placeholder rows, as the widget will show no card
 
-@e2e exclude pinned by PHPUnit FirstPaintAnnouncementTest and FirstPaintShellTest; the paint itself is measured on the reference stack (REQ-FPS-007)

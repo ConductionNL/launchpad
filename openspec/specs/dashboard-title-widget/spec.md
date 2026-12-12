@@ -91,7 +91,6 @@ me" SHALL NOT render on the title widget, also when its placement is not flagged
 - **THEN** the system answers 409 and the placement still exists
 
 #### Scenario: Hide for me skips the title
-@e2e exclude needs a second account on a group dashboard of the shared instance; asserted by tests/Unit/Service/ConditionalServiceRenderTest.php::testTheTitleIsNeverHidden, the personal layer's compulsory rule (PersonalLayerService::isCompulsory) and src/components/__tests__/WidgetWrapper.compulsory.spec.js
 
 - **GIVEN** a member on a group dashboard
 - **WHEN** she opens the hide action on the title widget

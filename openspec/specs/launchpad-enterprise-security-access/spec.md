@@ -78,7 +78,6 @@ The placement MUST persist `{type: 'security-access', content: {...}}` with:
 - **WHEN** `{type: 'security-access', content: {scope: 'tenant'}}` is saved
 - **THEN** validation MUST pass
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. There is no content schema to validate.
 
 #### Scenario: Group scope requires `groupIds`
 
@@ -86,7 +85,6 @@ The placement MUST persist `{type: 'security-access', content: {...}}` with:
 - **WHEN** `validate()` runs
 - **THEN** an error MUST surface ("Select at least one group")
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. There is no content schema to validate.
 
 ### REQ-ESA-003: The role-assignments card SHALL consume OR's RBAC abstraction via GraphQL — never mirror a local role table
 
@@ -148,7 +146,6 @@ the missing app.
 - **THEN** it MUST display the provider name + "SAML 2.0" + active
   status
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. Nothing in this app reads user_saml provider info.
 
 #### Scenario: SSO app absent
 
@@ -157,7 +154,6 @@ the missing app.
 - **THEN** it MUST display
   `t('launchpad', 'SSO unavailable — user_saml not installed')`
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. Nothing in this app reads user_saml provider info.
 
 ### REQ-ESA-005: The MFA enforcement card SHALL consume Nextcloud's TOTP / WebAuthn provider state — read-only
 
@@ -180,7 +176,6 @@ Nextcloud's `Settings → Security` UI for changes.
 - **THEN** the card MUST show `TOTP enabled` and
   `Enforcement: on for 1 group (admins)`
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. Nothing in this app reads TOTP or WebAuthn provider state.
 
 #### Scenario: No MFA providers
 
@@ -189,7 +184,6 @@ Nextcloud's `Settings → Security` UI for changes.
 - **THEN** the card MUST display the empty-state and the link to
   Nextcloud's Security settings
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. Nothing in this app reads TOTP or WebAuthn provider state.
 
 ### REQ-ESA-006: "View as another role" SHALL be a read-only preview, audited via OR's audit-trail-immutable (Specter source)
 
@@ -209,7 +203,6 @@ event table.
 - **THEN** the dashboard MUST re-render showing only widgets +
   data the target role can see (per `role-based-content`)
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. No view-as-another-role preview exists.
 
 #### Scenario: Persistent banner with exit control (Specter source)
 
@@ -218,7 +211,6 @@ event table.
 - **THEN** a persistent banner MUST display the assumed role with
   a one-click "Exit view" control
 
-@e2e exclude never built: `launchpad_security_access` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and is absent from widgetRegistry.js, src/manifest.json and lib/widget-types.json. No unit or Newman test covers it either. No view-as-another-role preview exists.
 
 #### Scenario: Impersonation audited (Specter source)
 

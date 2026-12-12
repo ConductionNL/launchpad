@@ -706,7 +706,6 @@ order.
 - **WHEN** any user opens the workspace page
 - **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
   the empty state
-@e2e exclude needs a brand-new install with no dashboard of any type, which would empty the shared instance. Pinned by tests/Unit/Service/DashboardServiceActiveResolutionTest.php::testStep7EmptyStateReturnsNull and tests/Unit/Controller/PageControllerHelpersTest.php::testNoActiveDashboardDescribesAnEmptyGroupWorkspace
 
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
@@ -1760,7 +1759,6 @@ dashboard to the draft flow, with the version of that moment published.
 - **WHEN** she saves edit mode
 - **THEN** the new version MUST be the published version and the page MUST show no draft bar
 
-@e2e exclude pinned by PHPUnit on DashboardPublicationService::afterSave without readers
 
 #### Scenario: The first share starts the draft flow
 
@@ -1768,7 +1766,6 @@ dashboard to the draft flow, with the version of that moment published.
 - **WHEN** Sanne shares it with Jan and then saves a change (version 4)
 - **THEN** Jan MUST see version 3, Sanne MUST see version 4 with the draft bar, and the bar MUST offer Publish now
 
-@e2e exclude pinned by PHPUnit on DashboardAudience::hasReaders and afterSave
 
 ### Requirement: REQ-PUB-002a The embed subjects are read once, not per page render
 
@@ -1882,7 +1879,6 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
-@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
 
 #### Scenario: A dashboard that never had a version
 
@@ -1890,7 +1886,6 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
 
-@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)
 
@@ -1916,7 +1911,6 @@ has no readers (REQ-PUB-002).
 - **WHEN** she chooses Save and publish under the edit bar
 - **THEN** one request MUST save the draft and publish it, edit mode MUST end and no bar MUST remain
 
-@e2e exclude pinned by Vitest ViewsVersionView (Save and publish asks the save to publish) and PHPUnit on the save
 
 #### Scenario: Viewing the published version
 

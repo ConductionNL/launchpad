@@ -922,7 +922,6 @@ before this rule lands on their group default or Vandaag until they choose Set a
 - **GIVEN** no group dashboard exists and the template targets Sanne's group
 - **WHEN** Sanne opens launchpad for the first time
 - **THEN** she MUST see the template's dashboard and MUST NOT see "No dashboards available"
-@e2e exclude Needs an instance with no group dashboard at all, and the e2e instance is shared with other suites' fixtures. Pinned by DashboardServiceTemplateRungTest::testWithNoOtherDashboardThePageStillShowsTheTemplate.
 
 #### Scenario: The default template replaces the dashboard for everyone
 

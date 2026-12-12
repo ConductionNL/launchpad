@@ -51,7 +51,6 @@ cannot render on mobile (e.g. complex multi-column tables) MUST set
 
 #### Scenario: Registry entry missing the field fails the completeness test
 
-@e2e exclude not built as specified: `mobileReady` exists since phone-hidden-widgets-named (archived 2026-11-24), but only `ai-assistant` declares it (src/constants/widgetRegistry.js) and an entry without it counts as phone-ready (src/utils/phoneHiddenWidgets.js isPhoneReady). No completeness test requires the field, and that test would be a vitest, not a browser behaviour.
 
 - **GIVEN** a registry entry omits `mobileReady`
 - **WHEN** `npm test` runs the completeness test
@@ -194,7 +193,6 @@ MUST resume without losing in-progress widget state.
 
 #### Scenario: Re-auth preserves in-progress state
 
-@e2e exclude needs an expired session, which the CI fixture cannot produce (see Session expires above), and launchpad has no re-auth handling of its own to test. No unit test either.
 
 - **GIVEN** a viewer is editing a widget's config when the session
   expires

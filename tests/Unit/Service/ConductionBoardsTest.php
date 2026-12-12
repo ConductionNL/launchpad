@@ -130,7 +130,8 @@ class ConductionBoardsTest extends TestCase {
 				$this->assertArrayHasKey(key: $key, array: $schemas, message: 'no field list for '.$key);
 				foreach (array_keys($source['filter'] ?? []) as $filterKey) {
 					// `_order[deadline]` and `deadline[lt]` both name `deadline`.
-					$field = preg_replace(pattern: '/\[.*$/', replacement: '', subject: preg_replace(pattern: '/^_order\[(.*)\]$/', replacement: '$1', subject: (string) $filterKey));
+					$named = preg_replace(pattern: '/^_order\[(.*)\]$/', replacement: '$1', subject: (string) $filterKey);
+					$field = preg_replace(pattern: '/\[.*$/', replacement: '', subject: $named);
 					$this->assertContains(needle: $field, haystack: $schemas[$key], message: $id.' filters '.$key.' on '.$field);
 				}
 			}

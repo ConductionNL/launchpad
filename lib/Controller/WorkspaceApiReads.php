@@ -31,7 +31,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Answers the workspace's first API reads in-process, through the very
@@ -298,7 +297,7 @@ class WorkspaceApiReads {
 	}//end attentionReads()
 
 	/**
-	 * Make one read; keep it only when it answered 200.
+	 * Make one read; keep it only when it answered 200 (see CarriedApiRead).
 	 *
 	 * @param array{path: string, params?: array<string, mixed>} $request The endpoint below `/apps/launchpad` and the query the client sends.
 	 * @param callable(): mixed                                   $read    Calls the controller action.
@@ -308,20 +307,6 @@ class WorkspaceApiReads {
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
 	 */
 	private function read(array $request, callable $read): ?array {
-		try {
-			$response = $read();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'LaunchPad: '.$request['path'].' left out of the page: '.$e->getMessage(),
-				['app' => 'launchpad']
-			);
-			return null;
-		}
-
-		if (($response instanceof JSONResponse) === false || $response->getStatus() !== Http::STATUS_OK) {
-			return null;
-		}
-
-		return ['path' => $request['path'], 'params' => $request['params'] ?? [], 'data' => $response->getData()];
+		return (new CarriedApiRead(logger: $this->logger))->read(request: $request, read: $read);
 	}//end read()
 }//end class

@@ -451,7 +451,230 @@
 			]
 		},
 		{
-			"name": "10 people",
+			"name": "10 work packages",
+			"item": [
+				{
+					"name": "GET api/work-packages?limit=1000 as admin answers 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/work-packages?limit=1000",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"a limit above 500 is a 400 naming the range (was a framework 500 page)\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.error === \"parameter_out_of_range\" && b.parameter === \"limit\" && b.min === 1 && b.max === 500).to.equal(true);",
+									"    pm.expect(b).to.not.have.property(\"entries\");",
+									"    pm.expect(b).to.not.have.property(\"results\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/work-packages?limit=abc as admin answers 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/work-packages?limit=abc",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"a limit that is no number is a 400 (was a framework 500 page)\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.error === \"parameter_out_of_range\" && b.value === 0).to.equal(true);",
+									"    pm.expect(b).to.not.have.property(\"entries\");",
+									"    pm.expect(b).to.not.have.property(\"results\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/work-packages?limit=1000 as non-admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/work-packages?limit=1000",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"the non-admin gets the same 400\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"entries\"); pm.expect(b).to.not.have.property(\"results\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/work-packages?limit=1000 anonymously is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/work-packages?limit=1000",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"entries\"); pm.expect(b).to.not.have.property(\"results\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "15 people",
 			"item": [
 				{
 					"name": "GET api/people?limit=-1 as admin answers 400",
@@ -615,7 +838,7 @@
 			]
 		},
 		{
-			"name": "15 widget picker",
+			"name": "20 widget picker",
 			"item": [
 				{
 					"name": "POST api/widget-picker/proposal as admin answers 400",
@@ -791,7 +1014,7 @@
 			]
 		},
 		{
-			"name": "20 iframe tile",
+			"name": "25 iframe tile",
 			"item": [
 				{
 					"name": "POST api/iframe/validate-url as admin answers 200",
@@ -1030,7 +1253,7 @@
 			]
 		},
 		{
-			"name": "25 live tile",
+			"name": "30 live tile",
 			"item": [
 				{
 					"name": "POST api/livetile/validate-source as admin answers 200",
@@ -1265,7 +1488,7 @@
 			]
 		},
 		{
-			"name": "30 health ping tile",
+			"name": "35 health ping tile",
 			"item": [
 				{
 					"name": "GET api/health-ping/999999999 as admin answers 403",
@@ -1429,7 +1652,7 @@
 			]
 		},
 		{
-			"name": "35 weather tile",
+			"name": "40 weather tile",
 			"item": [
 				{
 					"name": "GET api/weather/999999999 as admin answers 403",

@@ -273,3 +273,14 @@ sends input launchpad must refuse or flag, and asserts:
 Found while writing it (12 Dec 2026): `GET /api/colleague-activity?limit=abc` (or any `limit` outside 1..500)
 answered Nextcloud's bare 500 page. The dispatcher range-checks every int parameter named `limit`. `limit` is now
 taken as text: a non-number is a 400 `limit_not_a_number`, and a number is clamped by the service.
+
+`lib/Middleware/ParameterRangeMiddleware.php` (12 Dec 2026) does the same for every other route. When the
+dispatcher's range check throws `ParameterOutOfRangeException`, the middleware answers 400:
+
+```json
+{"error": "parameter_out_of_range", "parameter": "limit", "value": 1000, "min": 1, "max": 500}
+```
+
+Before, these requests got a 500 page. Affected routes include `work-packages`, `filter-event` reports,
+scheduled-export runs and news items. The collection asserts it on `work-packages` with `limit=1000` and `limit=abc`.
+

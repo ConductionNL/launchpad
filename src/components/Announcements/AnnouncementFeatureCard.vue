@@ -6,7 +6,7 @@
 <template>
 	<article class="announcement-feature" :class="{ 'announcement-feature--small': small }" data-test="announcement-feature">
 		<div class="announcement-feature__head">
-			<span v-if="announcement.category" class="announcement-feature__chip announcement-feature__chip--category">{{ announcement.category }}</span>
+			<span v-if="announcement.category" class="announcement-feature__chip announcement-feature__chip--category">{{ categoryName }}</span>
 			<span
 				v-if="announcement.requiresConfirmation && !small"
 				class="announcement-feature__chip announcement-feature__chip--required"
@@ -79,6 +79,7 @@ import Cog from 'vue-material-design-icons/Cog.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import { confirmBeforeLabel } from './AnnouncementCard.vue'
+import { categoryLabel } from '../../utils/announcementCategory.js'
 import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /**
@@ -150,6 +151,11 @@ export default {
 	emits: ['confirm', 'open'],
 
 	computed: {
+		/** @return {string} The category's name in the reader's language. */
+		categoryName() {
+			return categoryLabel(this.announcement)
+		},
+
 		/** @return {string} "Team informatie · today 08:30". */
 		meta() {
 			return [this.announcement.authorName, this.dayLabel].filter(Boolean).join(' · ')

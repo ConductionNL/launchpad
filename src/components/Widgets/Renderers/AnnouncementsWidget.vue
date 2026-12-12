@@ -73,12 +73,12 @@
 					data-test="announcement-tile"
 					@click="preview || open(item.uuid)">
 					<span v-if="cardMedia" class="announcements-widget__card-media">
-						<span v-if="item.category && !categoryInMeta" class="announcements-widget__card-chip">{{ item.category }}</span>
+						<span v-if="item.category && !categoryInMeta" class="announcements-widget__card-chip">{{ categoryLabel(item) }}</span>
 					</span>
 					<span class="announcements-widget__card-body">
 						<span
 							v-if="!cardMedia && item.category && !categoryInMeta"
-							class="announcements-widget__card-chip announcements-widget__card-chip--inline">{{ item.category }}</span>
+							class="announcements-widget__card-chip announcements-widget__card-chip--inline">{{ categoryLabel(item) }}</span>
 						<button
 							type="button"
 							class="announcements-widget__card-title"
@@ -142,6 +142,7 @@ import AnnouncementCard from '../../Announcements/AnnouncementCard.vue'
 import AnnouncementFeatureCard from '../../Announcements/AnnouncementFeatureCard.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { adminPageUrl } from '../../../utils/adminPage.js'
+import { categoryLabel } from '../../../utils/announcementCategory.js'
 import { logger } from '../../../utils/logger.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
@@ -416,7 +417,7 @@ export default {
 		categoryOptions() {
 			return [
 				{ value: '', label: t('launchpad', 'All categories') },
-				...this.categories.map((name) => ({ value: name, label: name })),
+				...this.categories.map((name) => ({ value: name, label: categoryLabel(this.announcements.find((item) => item.category === name) ?? { category: name }) })),
 			]
 		},
 	},
@@ -435,6 +436,8 @@ export default {
 	},
 
 	methods: {
+		categoryLabel,
+
 		t,
 
 		/**
@@ -525,7 +528,7 @@ export default {
 		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
 		rowMeta(item) {
-			return [item.category, this.dayLabel(item)].filter(Boolean).join(' · ')
+			return [categoryLabel(item), this.dayLabel(item)].filter(Boolean).join(' · ')
 		},
 
 		/**
@@ -554,7 +557,7 @@ export default {
 		 */
 		cardMeta(item) {
 			const author = this.cardMetaAuthor ? item.authorName : ''
-			const category = this.categoryInMeta ? item.category : ''
+			const category = this.categoryInMeta ? categoryLabel(item) : ''
 			return [category, this.dayLabel(item), author].filter(Boolean).join(' · ')
 		},
 

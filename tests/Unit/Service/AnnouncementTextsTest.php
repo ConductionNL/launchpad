@@ -185,6 +185,35 @@ class AnnouncementTextsTest extends TestCase {
 	}//end testAReaderGetsTheirLanguageFieldByField()
 
 	/**
+	 * REQ-ATL-007: a reader sees the category's name in their language while the column stays the key; an edit
+	 * keeps the names, and a renamed category shows as written instead of a stale name.
+	 *
+	 * @return void
+	 */
+	public function testTheCategoryReadsInTheReadersLanguage(): void {
+		$title        = ['en' => 'New work instruction', 'nl' => 'Nieuwe werkinstructie'];
+		$announcement = $this->written(input: ['title' => $title, 'category' => 'Handelsregister']);
+		AnnouncementTexts::writeCategoryNames(announcement: $announcement, names: ['nl' => 'Handelsregister', 'en' => 'Trade register']);
+
+		$english = AnnouncementTexts::forReader(announcement: $announcement, language: 'en_GB');
+		self::assertSame(expected: 'Trade register', actual: $english['categoryLabel']);
+		self::assertSame(expected: 'Handelsregister', actual: $english['category']);
+		self::assertSame(expected: 'Nieuwe werkinstructie', actual: AnnouncementTexts::forReader(announcement: $announcement, language: 'nl')['title']);
+		self::assertSame(expected: 'Handelsregister', actual: AnnouncementTexts::forReader(announcement: $announcement, language: 'nl')['categoryLabel']);
+
+		$title = ['en' => 'New work instruction 2.3', 'nl' => 'Nieuwe werkinstructie 2.3'];
+		(new AnnouncementInput())->apply(announcement: $announcement, input: ['title' => $title]);
+		self::assertSame(expected: 'Trade register', actual: AnnouncementTexts::categoryLabel(announcement: $announcement, language: 'en'));
+		self::assertSame(expected: 'New work instruction 2.3', actual: AnnouncementTexts::forReader(announcement: $announcement, language: 'en')['title']);
+
+		(new AnnouncementInput())->apply(announcement: $announcement, input: ['category' => 'Registratie']);
+		self::assertSame(expected: 'Registratie', actual: AnnouncementTexts::categoryLabel(announcement: $announcement, language: 'en'));
+
+		AnnouncementTexts::writeCategoryNames(announcement: $announcement, names: ['nl' => 'Registratie']);
+		self::assertSame(expected: ['title'], actual: array_keys((array)json_decode((string)$announcement->getTextTranslations(), true)));
+	}//end testTheCategoryReadsInTheReadersLanguage()
+
+	/**
 	 * REQ-ATL-004: a reminder names the announcement in the recipient's
 	 * language, read by its uuid; the stored title stays when it is gone.
 	 *

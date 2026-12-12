@@ -160,3 +160,26 @@ announcement.
 - **GIVEN** a news widget reading a Dutch RSS feed
 - **WHEN** Jan, in English, opens the dashboard
 - **THEN** the headlines MUST show in Dutch, as the feed has them
+
+### Requirement: The category reads in the reader's language (REQ-ATL-007)
+
+An announcement's `category` column MUST stay one value: the key a news widget filters on, a reader follows and an
+author types. Its names per language MAY sit beside it in `text_translations` under `category`. A reader's payload
+MUST carry `categoryLabel`: the name in the reader's language, else the primary's, as long as the stored names still
+hold the column's value; otherwise the column as written. Every place that shows the category to a reader MUST show
+`categoryLabel`, and every place that filters or follows MUST keep using `category`. The demo seed MUST write the names
+of every language it ships, and an announcement saved through the editor MUST keep them.
+
+#### Scenario: kvk-boards in every language
+
+- **GIVEN** `kvk-boards.json` with an announcement in category "Handelsregister" and `kvk-boards.en.json` mapping it to
+  "Trade register"
+- **WHEN** an administrator runs `occ launchpad:demo:load --seed kvk-boards`
+- **THEN** the column MUST read "Handelsregister" and a reader in English MUST see "Trade register" on the news card
+- **AND** following the category MUST still follow "Handelsregister"
+
+#### Scenario: An author renames the category
+
+- **GIVEN** that announcement, whose author changes its category to "Registratie"
+- **WHEN** a reader in English opens it
+- **THEN** the card MUST show "Registratie", not the stale English name

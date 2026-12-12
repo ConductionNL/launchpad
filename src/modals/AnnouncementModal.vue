@@ -45,7 +45,7 @@
 						variant="secondary"
 						data-test="announcements-follow"
 						@click="toggleFollow">
-						{{ isFollowed ? t('launchpad', 'Unfollow {category}', { category: announcement.category }) : t('launchpad', 'Follow {category}', { category: announcement.category }) }}
+						{{ isFollowed ? t('launchpad', 'Unfollow {category}', { category: categoryName }) : t('launchpad', 'Follow {category}', { category: categoryName }) }}
 					</NcButton>
 				</div>
 				<ul class="announcement-modal__comments" data-test="announcement-comment-list">
@@ -103,6 +103,7 @@ import ThumbUp from 'vue-material-design-icons/ThumbUp.vue'
 import ThumbUpOutline from 'vue-material-design-icons/ThumbUpOutline.vue'
 import { confirmBeforeLabel } from '../components/Announcements/AnnouncementCard.vue'
 import { announcementsApi } from '../services/announcementsApi.js'
+import { categoryLabel } from '../utils/announcementCategory.js'
 import { logger } from '../utils/logger.js'
 import { readerDateLocale } from '../utils/readerDateLocale.js'
 
@@ -178,7 +179,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-has-its-own-view-req-ann-011
 		 */
 		kicker() {
-			return [this.announcement?.category, this.formattedDate].filter(Boolean).join(' · ')
+			return [this.categoryName, this.formattedDate].filter(Boolean).join(' · ')
+		},
+
+		/**
+		 * @return {string} The category's name in the reader's language.
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
+		 */
+		categoryName() {
+			return categoryLabel(this.announcement)
 		},
 
 		/**

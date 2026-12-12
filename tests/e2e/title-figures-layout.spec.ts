@@ -18,6 +18,11 @@
  *   @e2e dashboard-title-widget::one-line
  *   @e2e dashboard-title-widget::a-placement-without-the-option
  *   @e2e dashboard-title-widget::without-textgap-nothing-changes
+ *   @e2e dashboard-title-widget::any-other-dashboard
+ *   @e2e dashboard-title-widget::a-department-dashboard-names-itself-and-who-shared-it
+ *   @e2e dashboard-title-widget::a-department-dashboard-with-its-chip-under-the-name
+ *   @e2e dashboard-title-widget::default
+ *   @e2e dashboard-title-widget::customize
  *
  * @spec openspec/specs/dashboard-title-widget/spec.md
  */
@@ -210,4 +215,47 @@ test('without textGap the title and its line stand 4px apart, as with textGap 4;
 	expect(gap(plain), 'the default is the 4px gap').toBeCloseTo(gap(four), 0)
 	expect(gap(plain), 'the line is there').toBeGreaterThan(-50)
 	expect(gap(twenty) - gap(plain)).toBeCloseTo(16, 0)
+})
+
+// @e2e dashboard-title-widget::any-other-dashboard
+test('a title without heading shows the dashboard\'s name; with heading greeting it greets', async ({ page }) => {
+	await setDashboard({ name: `E2E Titelcijfers ${STAMP}` })
+	await render(page, { subline: 'none' })
+	const heading = page.locator(TITLE).locator('[data-testid="title-widget-title"]')
+	await expect(heading).toHaveText(`E2E Titelcijfers ${STAMP}`)
+
+	await render(page, { heading: 'greeting', greeting: true, subline: 'none' })
+	await expect(heading).not.toHaveText(`E2E Titelcijfers ${STAMP}`)
+	await expect(heading).toContainText('admin')
+})
+
+// @e2e dashboard-title-widget::a-department-dashboard-names-itself-and-who-shared-it
+// @e2e dashboard-title-widget::a-department-dashboard-with-its-chip-under-the-name
+test('kindText is the chip\'s text, and textGap 16 puts the chip 16px under the name', async ({ page }) => {
+	const kindText = 'Department dashboard · shared by Marieke Jansen'
+	const own = await render(page, { subline: 'description', kindText, textGap: 16 })
+	const kind = page.locator(TITLE).locator('[data-testid="title-widget-kind"]')
+	await expect(kind).toHaveText(kindText)
+	expect(own.line.top - own.title.bottom, 'the chip stands 16px under the name').toBeCloseTo(16, 0)
+
+	await render(page, { subline: 'description' })
+	await expect(kind, 'without kindText the computed kind is shown').not.toHaveText(kindText)
+	await expect(kind).toBeVisible()
+})
+
+// @e2e dashboard-title-widget::default
+// @e2e dashboard-title-widget::customize
+test('the More button reads "More" by default and "Customize widgets" with menuButton customize, opening the same menu', async ({ page }) => {
+	await render(page, { subline: 'none' })
+	const actions = page.locator(TITLE).locator('[data-testid="title-widget-actions"]')
+	await expect(actions.getByRole('button', { name: 'More', exact: true })).toBeVisible({ timeout: 30_000 })
+	await expect(actions.getByRole('button', { name: 'Customize widgets' })).toHaveCount(0)
+
+	await render(page, { subline: 'none', menuButton: 'customize' })
+	const customize = actions.getByRole('button', { name: 'Customize widgets' })
+	await expect(customize).toBeVisible({ timeout: 30_000 })
+	await expect(actions.getByRole('button', { name: 'More', exact: true })).toHaveCount(0)
+	await customize.click()
+	await expect(page.getByRole('menu').first()).toBeVisible()
+	await expect(page.getByRole('menuitem').first()).toBeVisible()
 })

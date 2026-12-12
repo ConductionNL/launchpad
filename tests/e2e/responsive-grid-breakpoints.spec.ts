@@ -265,11 +265,25 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 				[tiles[5], { x: 1, y: 2, w: 1, h: 1 }],
 				[clock, { x: 0, y: 3, w: 4, h: 4 }],
 			])
-			await expect
-				.poll(async () => Object.fromEntries(await renderedRects(page)), {
-					timeout: 10_000,
-				})
-				.toEqual(Object.fromEntries(expected))
+			// On a phone the title cell holds the install offer and keeps its
+			// content's height (#4199), so the grid packs and draws every row as
+			// finer GridStack rows. Rows are counted from the heading, in the
+			// heading's height (one row).
+			const inRows = async (): Promise<Record<number, Rect>> => {
+				const rects = await renderedRects(page)
+				const first = rects.get(heading)
+				if (!first) {
+					return {}
+				}
+				const row = first.h
+				return Object.fromEntries([...rects].map(([id, r]) => [id, {
+					x: r.x,
+					y: (r.y - first.y) / row,
+					w: r.w,
+					h: r.h / row,
+				}]))
+			}
+			await expect.poll(inRows, { timeout: 10_000 }).toEqual(Object.fromEntries(expected))
 
 			// The tiles are on screen four to a row, not merely in the
 			// attributes: the first four share a top edge, the fifth starts a

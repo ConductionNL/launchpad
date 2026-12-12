@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Prikaži pločice",
     "View uploaded resources" : "Prikaži otpremljene resurse",
     "View usage statistics of a dashboard" : "Prikaži statistiku korištenja kontrolne ploče",
-    "Work out the address of a dashboard" : "Odredi adresu kontrolne ploče"
+    "Work out the address of a dashboard" : "Odredi adresu kontrolne ploče",
+    "Nothing needs you first today." : "Danas ništa ne traži vašu pažnju na prvom mjestu.",
+    "For today:" : "Za danas:",
+    "A greeting with today in one sentence and what comes first." : "Pozdrav s vašim danom u jednoj rečenici i onim što je prvo na redu.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Pozdravlja čitatelja i navodi šta je danas na prvom mjestu. Brojevi i izvori dolaze s kontrolnom pločom.",
+    "Title of the card" : "Naslov kartice",
+    "Today first" : "Danas prvo"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

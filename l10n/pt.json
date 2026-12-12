@@ -3669,6 +3669,12 @@
         "View tiles": "Ver mosaicos",
         "View uploaded resources": "Ver recursos carregados",
         "View usage statistics of a dashboard": "Ver as estatísticas de utilização de um painel",
-        "Work out the address of a dashboard": "Determinar o endereço de um painel"
+        "Work out the address of a dashboard": "Determinar o endereço de um painel",
+        "Nothing needs you first today.": "Hoje nada precisa de si primeiro.",
+        "For today:": "Para hoje:",
+        "A greeting with today in one sentence and what comes first.": "Uma saudação com o seu dia numa frase e o que vem primeiro.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Cumprimenta o leitor e lista as primeiras coisas de hoje. As contagens e as fontes vêm com o painel.",
+        "Title of the card": "Título do cartão",
+        "Today first": "Hoje primeiro"
     }
 }

@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Vezi plăcile",
     "View uploaded resources" : "Vezi resursele încărcate",
     "View usage statistics of a dashboard" : "Vezi statisticile de utilizare ale unui tablou de bord",
-    "Work out the address of a dashboard" : "Determină adresa unui tablou de bord"
+    "Work out the address of a dashboard" : "Determină adresa unui tablou de bord",
+    "Nothing needs you first today." : "Astăzi nimic nu are nevoie de tine mai întâi.",
+    "For today:" : "Pentru astăzi:",
+    "A greeting with today in one sentence and what comes first." : "Un salut cu ziua ta într-o singură propoziție și cu ceea ce urmează mai întâi.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Salută cititorul și enumeră primele lucruri de azi. Numărătorile și sursele vin împreună cu tabloul de bord.",
+    "Title of the card" : "Titlul cardului",
+    "Today first" : "Azi mai întâi"
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

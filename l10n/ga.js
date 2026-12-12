@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Féach ar thíleanna",
     "View uploaded resources" : "Féach ar acmhainní uaslódáilte",
     "View usage statistics of a dashboard" : "Féach ar staitisticí úsáide deise",
-    "Work out the address of a dashboard" : "Oibrigh amach seoladh deise"
+    "Work out the address of a dashboard" : "Oibrigh amach seoladh deise",
+    "Nothing needs you first today." : "Níl aon rud ag teastáil uait ar dtús inniu.",
+    "For today:" : "Do inniu:",
+    "A greeting with today in one sentence and what comes first." : "Beannú le do lá in aon abairt amháin agus an rud atá ar dtús.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Beannaíonn sé don léitheoir agus liostaíonn sé na chéad rudaí inniu. Tagann na comhaireamh agus na foinsí leis an deais.",
+    "Title of the card" : "Teideal an chárta",
+    "Today first" : "Inniu ar dtús"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

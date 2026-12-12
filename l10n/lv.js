@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Skatīt elementus",
     "View uploaded resources" : "Skatīt augšupielādētos resursus",
     "View usage statistics of a dashboard" : "Skatīt vadības paneļa lietojuma statistiku",
-    "Work out the address of a dashboard" : "Noteikt vadības paneļa adresi"
+    "Work out the address of a dashboard" : "Noteikt vadības paneļa adresi",
+    "Nothing needs you first today." : "Šodien nekas nav jāpaveic pirmām kārtām.",
+    "For today:" : "Šodienai:",
+    "A greeting with today in one sentence and what comes first." : "Sveiciens ar tavu dienu vienā teikumā un to, kas ir pirmais.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Sveic lasītāju un uzskaita pirmās šodienas lietas. Skaitļi un avoti nāk līdzi vadības panelim.",
+    "Title of the card" : "Kartītes nosaukums",
+    "Today first" : "Šodien vispirms"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

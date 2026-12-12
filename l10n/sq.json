@@ -3669,6 +3669,12 @@
         "View tiles": "Shiko pllakëzat",
         "View uploaded resources": "Shiko burimet e ngarkuara",
         "View usage statistics of a dashboard": "Shiko statistikat e përdorimit të një pulti",
-        "Work out the address of a dashboard": "Llogarit adresën e një pulti"
+        "Work out the address of a dashboard": "Llogarit adresën e një pulti",
+        "Nothing needs you first today.": "Sot asgjë nuk ka nevojë për ty së pari.",
+        "For today:": "Për sot:",
+        "A greeting with today in one sentence and what comes first.": "Një përshëndetje me ditën tënde në një fjali dhe me atë që vjen e para.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Përshëndet lexuesin dhe rendit gjërat e para të sotme. Numrat dhe burimet vijnë me pultin.",
+        "Title of the card": "Titulli i kartës",
+        "Today first": "Sot fillimisht"
     }
 }

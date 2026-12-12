@@ -3669,6 +3669,12 @@
         "View tiles": "Vis felter",
         "View uploaded resources": "Vis uploadede ressourcer",
         "View usage statistics of a dashboard": "Vis et dashboards brugsstatistik",
-        "Work out the address of a dashboard": "Find et dashboards adresse"
+        "Work out the address of a dashboard": "Find et dashboards adresse",
+        "Nothing needs you first today.": "Intet kræver dig først i dag.",
+        "For today:": "I dag:",
+        "A greeting with today in one sentence and what comes first.": "En hilsen med din dag i én sætning og det, der kommer først.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Hilser på læseren og lister det, der kommer først i dag. Tallene og kilderne følger med dashboardet.",
+        "Title of the card": "Kortets titel",
+        "Today first": "I dag først"
     }
 }

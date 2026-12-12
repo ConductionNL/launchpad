@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Zobrazit dlaždice",
     "View uploaded resources" : "Zobrazit nahrané zdroje",
     "View usage statistics of a dashboard" : "Zobrazit statistiky používání nástěnky",
-    "Work out the address of a dashboard" : "Zjistit adresu nástěnky"
+    "Work out the address of a dashboard" : "Zjistit adresu nástěnky",
+    "Nothing needs you first today." : "Dnes nic nevyžaduje vaši pozornost jako první.",
+    "For today:" : "Na dnes:",
+    "A greeting with today in one sentence and what comes first." : "Pozdrav s vaším dnem v jedné větě a tím, co je na řadě první.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Pozdraví čtenáře a vypíše, co je dnes na řadě první. Počty a zdroje přicházejí spolu s nástěnkou.",
+    "Title of the card" : "Název karty",
+    "Today first" : "Dnes především"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

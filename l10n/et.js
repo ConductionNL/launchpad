@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Vaata paane",
     "View uploaded resources" : "Vaata üleslaaditud ressursse",
     "View usage statistics of a dashboard" : "Vaata töölaua kasutusstatistikat",
-    "Work out the address of a dashboard" : "Leia töölaua aadress"
+    "Work out the address of a dashboard" : "Leia töölaua aadress",
+    "Nothing needs you first today." : "Täna ei vaja miski sind esimesena.",
+    "For today:" : "Tänaseks:",
+    "A greeting with today in one sentence and what comes first." : "Tervitus, mis võtab su päeva kokku ühe lausega ja ütleb, mis on esikohal.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Tervitab lugejat ja loetleb, mis on täna esikohal. Arvud ja allikad tulevad töölauaga kaasa.",
+    "Title of the card" : "Kaardi pealkiri",
+    "Today first" : "Täna esmalt"
 },
 "nplurals=2; plural=(n != 1);"
 );

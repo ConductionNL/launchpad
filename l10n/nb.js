@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Vis fliser",
     "View uploaded resources" : "Vis opplastede ressurser",
     "View usage statistics of a dashboard" : "Vis bruksstatistikk for et dashbord",
-    "Work out the address of a dashboard" : "Finn ut adressen til et dashbord"
+    "Work out the address of a dashboard" : "Finn ut adressen til et dashbord",
+    "Nothing needs you first today." : "Ingenting trenger deg først i dag.",
+    "For today:" : "For i dag:",
+    "A greeting with today in one sentence and what comes first." : "En hilsen med dagen din i én setning og det som kommer først.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Hilser på leseren og lister opp det som kommer først i dag. Tallene og kildene følger med dashbordet.",
+    "Title of the card" : "Tittel på kortet",
+    "Today first" : "I dag først"
 },
 "nplurals=2; plural=(n != 1);"
 );

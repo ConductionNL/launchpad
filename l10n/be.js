@@ -3661,6 +3661,12 @@ OC.L10N.register(
     "View tiles" : "Праглядаць пліткі",
     "View uploaded resources" : "Праглядаць загружаныя рэсурсы",
     "View usage statistics of a dashboard" : "Праглядаць статыстыку выкарыстання панэлі",
-    "Work out the address of a dashboard" : "Вызначыць адрас панэлі"
+    "Work out the address of a dashboard" : "Вызначыць адрас панэлі",
+    "Nothing needs you first today." : "Сёння нічога не патрабуе вашай увагі ў першую чаргу.",
+    "For today:" : "На сёння:",
+    "A greeting with today in one sentence and what comes first." : "Прывітанне з вашым днём у адным сказе і тым, што ісці першым.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Вітае чытача і пералічвае, што ў першую чаргу трэба зрабіць сёння. Лічбы і крыніцы падаюцца разам з панэллю.",
+    "Title of the card" : "Загаловак карткі",
+    "Today first" : "Сёння ў першую чаргу"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

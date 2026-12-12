@@ -3669,6 +3669,12 @@
         "View tiles": "Kutucukları görüntüle",
         "View uploaded resources": "Yüklenen kaynakları görüntüle",
         "View usage statistics of a dashboard": "Panonun kullanım istatistiklerini görüntüle",
-        "Work out the address of a dashboard": "Panonun adresini hesapla"
+        "Work out the address of a dashboard": "Panonun adresini hesapla",
+        "Nothing needs you first today.": "Bugün hiçbir şey önce sana ihtiyaç duymuyor.",
+        "For today:": "Bugün için:",
+        "A greeting with today in one sentence and what comes first.": "Gününüzü tek cümlede özetleyen bir karşılama ve önce gelenler.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Okuru karşılar ve bugünün ilk işlerini listeler. Sayılar ve kaynaklar pano ile birlikte gelir.",
+        "Title of the card": "Kartın başlığı",
+        "Today first": "Önce bugün"
     }
 }

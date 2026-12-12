@@ -617,6 +617,13 @@ describe('default sizes that fit the content (#3747, #3734, #3743)', () => {
 		expect(defaultSizeFor('activity-report', 12)).toEqual({ w: 4, h: 6 })
 	})
 
+	it('a new map, embedded page and week strip are eight rows tall, room for a 400 px frame', () => {
+		expect(defaultSizeFor('map', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('iframe', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('week-strip', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('week-strip', 2)).toEqual({ w: 2, h: 8 })
+	})
+
 	it('a new active filters panel starts two rows tall and may still shrink to one row', () => {
 		expect(defaultSizeFor('active-filters', 12)).toEqual({ w: 12, h: 2 })
 		const rect = { id: 1, gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, widgetId: 'active-filters' }

@@ -53,7 +53,6 @@ declaration.
 - **WHEN** the user opens the type picker
 - **THEN** `Compliance audit` MUST be selectable
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no `Compliance audit` type for the Add Widget modal's type picker to offer.
 
 ### REQ-CAP-002: The widget content shape SHALL declare posture, filter, and alert configuration
 
@@ -75,7 +74,6 @@ The placement MUST persist `{type: 'compliance-audit', content: {...}}` with:
 - **THEN** validation MUST pass
 - **AND** the defaults above MUST apply to unset fields
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no content-shape validator or default set for this type to exercise.
 
 #### Scenario: Unknown framework slug accepted (forward-compat)
 
@@ -86,7 +84,6 @@ The placement MUST persist `{type: 'compliance-audit', content: {...}}` with:
   framework definition lives on the compliance sibling app, not
   in launchpad)
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no `frameworks` validation to exercise.
 
 ### REQ-CAP-003: The audit-trail card SHALL be consumed from OR's `audit-trail-immutable` abstraction — never from a local audit table
 
@@ -106,7 +103,6 @@ the audit trail (ADR-022 anti-pattern: "Home-grown audit trails").
 - **AND** the GraphQL query MUST target OR's `/graphql` (no local
   table read, no axios to OR)
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no audit-trail card and no GraphQL query for it.
 
 #### Scenario: OR absent renders empty-state inline
 
@@ -116,7 +112,6 @@ the audit trail (ADR-022 anti-pattern: "Home-grown audit trails").
   `t('launchpad', 'Audit trail unavailable — OpenRegister not reachable')`
 - **AND** other cards on the widget MUST continue to render
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no audit card, and the 'Audit trail unavailable' string is not in src/ or l10n/en.js.
 
 #### Scenario: No write to audit trail
 
@@ -146,7 +141,6 @@ locally and MUST NOT cache retention metadata.
 - **AND** the Selectielijst reference for the largest bucket MUST
   surface as a tooltip
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no retention card and no archival/retention-rules query.
 
 #### Scenario: shillinq absent partial-renders the card
 
@@ -157,7 +151,6 @@ locally and MUST NOT cache retention metadata.
   `t('launchpad', 'Retention rules unavailable — shillinq not installed')`
 - **AND** no error MUST throw
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no retention card, and the 'Retention rules unavailable' string is not in src/ or l10n/en.js.
 
 ### REQ-CAP-005: The widget SHALL surface deadline alerts with cross-session persistence (Specter acceptance)
 
@@ -176,7 +169,6 @@ widget reuses the placement's existing
 - **WHEN** the viewer opens the dashboard
 - **THEN** an alert MUST display naming the deadline and due date
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no compliance-deadline source or alert to render.
 
 #### Scenario: Alert persists until acknowledged (Specter source)
 
@@ -187,7 +179,6 @@ widget reuses the placement's existing
   `content.acknowledgements` map via the existing widget PUT
   endpoint (no new endpoint added)
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no deadline alert, and no code writes `content.acknowledgements` for it.
 
 #### Scenario: Passed deadline updates to overdue (Specter source)
 
@@ -235,7 +226,6 @@ client-side filter MUST NOT replace the server-side variable.
 - **THEN** the audit-trail count, retention bucket counts, and
   evidence count MUST reflect only the selected portfolio's data
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There are no audit, retention or evidence cards whose counts could be filtered.
 
 ### REQ-CAP-007: The evidence card SHALL surface docudesk-attached compliance documents via OR's `object-interactions`
 
@@ -252,7 +242,6 @@ endpoints directly — uploads stay with docudesk.
 - **THEN** the evidence card MUST list each document with title +
   attachment date + framework tag
 
-@e2e exclude never built: `launchpad_compliance_audit` appears in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither it nor a `compliance-audit` type key is in widgetRegistry.js, src/manifest.json or lib/widget-types.json (the only `compliance-audit` string under src/ is a doc comment in src/modals/AcknowledgementReportModal.vue). No unit or Newman test covers it either. There is no evidence card and no object-interactions files query.
 
 #### Scenario: Click deep-links to docudesk
 

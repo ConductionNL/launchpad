@@ -43,7 +43,6 @@ the runtime GraphQL endpoints it consumes — never an entry in
 
 #### Scenario: Widget type listed in registry completeness test
 
-@e2e exclude unit-only: this scenario is a vitest, not a browser behaviour. src/constants/__tests__/widgetRegistry.completeness.spec.js pins `spend-analytics` in EXPECTED_TYPES (read from lib/widget-types.json) with non-null form, renderer, displayName, defaultContent and icon, and widgetRegistry.spec.js pins the LaunchPad form override. The `requires` clause differs from the text: the communal entry (nc-vue CnSpendAnalyticsWidget/index.js) declares `{graphql: ['financeq', 'procest']}`, not `financeq.transactions` / `procest.cases`, and no test asserts it.
 
 - **GIVEN** the registry completeness test (REQ-WDG-023 EXPECTED_TYPES)
 - **WHEN** the test runs
@@ -115,7 +114,6 @@ REQ-WDG-010 emit shape). The `content` object MUST carry:
 
 #### Scenario: Invalid viewMode rejected
 
-@e2e exclude unreachable from the UI and pinned by no test: CnSpendAnalyticsWidgetForm offers only the four valid view modes in its select and its data() coerces a stored out-of-enum `viewMode` to `summary`, so no person can put `forecast` into the form for validate() to reject. No vitest covers validate() since the launchpad form spec went away with b67cd6a9 (the renderer and form moved to nc-vue, whose tree has no spend test).
 
 - **GIVEN** the form attempts to save `content.viewMode = 'forecast'`
 - **WHEN** `validate()` runs
@@ -264,7 +262,6 @@ data.
 
 #### Scenario: drillThroughTarget=detail-page renders launchpad overlay
 
-@e2e exclude never built: `drillThroughTarget` is read only by the form; CnSpendAnalyticsWidget never reads it and always renders rows as plain links, and the 7d7da1bb renderer did the same. `git log --all -S'drillThroughTarget' -- src lib` finds only 7d7da1bb, fda6bd06 and 8e0488cf, none with an overlay. No unit test either.
 
 - **GIVEN** `content.drillThroughTarget === 'detail-page'` (the
   default — for users who prefer staying in launchpad)
@@ -284,7 +281,6 @@ the sibling app's responsibility.
 
 #### Scenario: Evidence files surface inline
 
-@e2e exclude never built: `attachEvidence` is read only by the form; no renderer, past or present, shows evidence chips or queries docudesk (`git log --all -S'attachEvidence' -- src lib` finds only 7d7da1bb, fda6bd06 and 8e0488cf, all form or registry code). No unit test either.
 
 - **GIVEN** a transaction with 2 docudesk-attached invoices
 - **WHEN** the widget renders the transaction row with
@@ -305,7 +301,6 @@ the sibling app's responsibility.
 
 #### Scenario: No evidence attached
 
-@e2e exclude never built: there are no transaction rows and no evidence area in CnSpendAnalyticsWidget, so there is no slot whose absence could be observed. No unit test either.
 
 - **GIVEN** a transaction with zero attached evidence
 - **WHEN** the row renders

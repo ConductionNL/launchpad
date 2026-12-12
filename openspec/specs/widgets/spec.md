@@ -1295,7 +1295,6 @@ rows.
 - **GIVEN** the widget registry
 - **WHEN** each type is rendered as a miniature
 - **THEN** each renders without a request, and a type without sample content fails the check
-@e2e exclude a registry-wide check over every widget type with the network watched is a unit test, not a browser journey; pinned by the miniature registry test in this change's tasks
 
 ### Requirement: Add widget is the only way to add to a dashboard (REQ-WDG-049)
 

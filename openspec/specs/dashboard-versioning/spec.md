@@ -471,7 +471,6 @@ Restoring a version (REQ-VERS-005) MUST bring back everything it holds, language
 - **THEN** the new version's snapshot MUST hold both variants with the new English name, and restoring the version
   before it MUST bring the old English name back
 
-@e2e exclude the snapshot body is not shown on any page; pinned by PHPUnit DashboardSnapshotTranslationsTest
 
 #### Scenario: A failed save makes no version
 

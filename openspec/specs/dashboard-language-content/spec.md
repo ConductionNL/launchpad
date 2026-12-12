@@ -350,7 +350,6 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 - **AND** a user whose language is English or German MUST get "Today" and "Team"
 
 #### Scenario: The organisation's start page in the reader's language
-@e2e exclude a server payload shape; pinned by tests/Unit/Controller/DashboardPayloadsTest.php::testVisibleListNamesTheStartPageInTheReadersLanguage and ::testAReaderOfTheStartPageGetsItsTextsInTheirLanguage
 
 - **GIVEN** the start page the app creates (slug `start`, the `default` group) named "Today" with its English description and no translations
 - **WHEN** a user whose Nextcloud language is Dutch reads the dashboard list, or opens the start page without the right to change it
@@ -359,7 +358,6 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 - **AND** once an administrator renames it, every reader MUST get the administrator's name
 
 #### Scenario: The start page's seeded widget texts in the reader's language
-@e2e exclude a server payload shape; pinned by tests/Unit/Controller/DashboardPayloadsTest.php::testAReaderOfTheStartPageGetsItsSeededWidgetTextsInTheirLanguage and ::testAStartPageSeededInTheInstanceLanguageReadsInEnglish
 
 - **GIVEN** the start page as the app seeds it (REQ-DWB-008) on an English instance, with "First thing today", the
   heading "At work today" over "Calendar and where you left off", "News and colleagues" and "Find a colleague"
@@ -418,7 +416,6 @@ publication, one draft and one published version cover every language.
 - **WHEN** Jan opens it before she publishes
 - **THEN** he sees the published Dutch name, and the new name after she publishes
 
-@e2e exclude a reader page in another language needs a second dashboard language set up through the language tabs; pinned by PHPUnit on PlacementReader::languagesForViewer and DashboardPayloads
 
 ## Non-Functional Requirements
 

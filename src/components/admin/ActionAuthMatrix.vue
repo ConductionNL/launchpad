@@ -73,7 +73,8 @@
 					<tbody v-if="showEvery" data-testid="admin-action-matrix-every">
 						<tr v-for="action in actions" :key="action">
 							<th scope="row" class="launchpad-admin__matrix-action">
-								{{ action }}
+								<span class="launchpad-admin__matrix-action-name">{{ actionName(action) }}</span>
+								<code class="launchpad-admin__matrix-action-id">{{ action }}</code>
 							</th>
 							<td
 								v-for="group in displayGroups"
@@ -86,7 +87,7 @@
 										t(
 											'launchpad',
 											'Allow group {group} to perform {action}',
-											{ group: groupLabel(group), action },
+											{ group: groupLabel(group), action: actionName(action) },
 										)
 									"
 									@update:modelValue="toggle(action, group, $event)" />
@@ -147,6 +148,7 @@ import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@conduction/nextcloud
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { api } from '../../services/api.js'
 import { ACTION_LABELS, applyLabel, labelState, presentIds } from '../../utils/actionLabels.js'
+import { actionName } from '../../utils/actionNames.js'
 import { logger } from '../../utils/logger.js'
 
 /**
@@ -288,6 +290,8 @@ export default {
 	},
 
 	methods: {
+		actionName,
+
 		/** @spec openspec/architecture/adr-023-action-authorization.md */
 		async load() {
 			this.loading = true
@@ -514,8 +518,19 @@ export default {
 }
 
 .launchpad-admin__matrix-action {
+	font-weight: normal;
+}
+
+.launchpad-admin__matrix-action-name {
+	display: block;
+}
+
+/* #3467: the id stays as a quiet second line for whoever reads the logs. */
+.launchpad-admin__matrix-action-id {
+	display: block;
 	font-family: var(--font-face-monospace, monospace);
-	font-size: 0.85em;
+	font-size: 0.8em;
+	color: var(--color-text-maxcontrast);
 	white-space: nowrap;
 }
 

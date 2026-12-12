@@ -49,6 +49,8 @@ const stub = (name) => ({ name, render: () => h('div') })
 
 export const NcModal = stub('NcModal')
 export const NcButton = stub('NcButton')
+export const NcActions = stub('NcActions')
+export const NcActionButton = stub('NcActionButton')
 export const NcTextField = stub('NcTextField')
 export const NcPasswordField = stub('NcPasswordField')
 export const NcNoteCard = stub('NcNoteCard')

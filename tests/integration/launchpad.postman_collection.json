@@ -207,7 +207,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+									"pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"});"
 								]
 							}
 						}
@@ -298,6 +302,45 @@
 			"name": "Dashboards - Fixture setup",
 			"item": [
 				{
+					"name": "GET /api/admin/settings (remember the personal-dashboards setting)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// The next request switches personal dashboards on for the fixtures; the teardown puts this value back",
+									"// so later collections on the same instance see the setting they started with.",
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"pm.test('allowUserDashboards is a boolean', () => {",
+									"    const s = pm.response.json().settings || pm.response.json();",
+									"    pm.expect(s.allowUserDashboards).to.be.a('boolean');",
+									"    pm.collectionVariables.set('lpAllowUserDashboardsWas', String(s.allowUserDashboards));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"admin",
+								"settings"
+							]
+						}
+					}
+				},
+				{
 					"name": "PUT /api/admin/settings (enable personal dashboards)",
 					"request": {
 						"method": "PUT",
@@ -334,7 +377,12 @@
 								"exec": [
 									"// REQ-ASET-003: personal dashboard creation is gated on this flag.",
 									"// Fresh CI installs default to false; flip it before any fixture POST.",
-									"pm.test('settings update accepted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+									"pm.test('settings update accepted', () => pm.expect([200, 204]).to.include(pm.response.code));",
+									"pm.test('personal dashboards are on afterwards', () => {",
+									"    pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/index.php/apps/launchpad/api/admin/settings'), method: 'GET',",
+									"        header: { 'OCS-APIRequest': 'true', Authorization: 'Basic ' + btoa(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPassword')) } },",
+									"        (err, res) => { pm.expect(err).to.be.null; const s = res.json().settings || res.json(); pm.expect(s.allowUserDashboards).to.eql(true); });",
+									"});"
 								]
 							}
 						}
@@ -1383,7 +1431,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+									"pm.test('2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"dashboard\"]).to.be.an('object');",
+									"});"
 								]
 							}
 						}
@@ -1425,7 +1479,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+									"pm.test('2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"dashboard\"]).to.be.an('object');",
+									"});"
 								]
 							}
 						}
@@ -1644,7 +1704,15 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+									"pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1724,7 +1792,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('201 Created', () => pm.response.to.have.status(201));"
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 201) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"translation\"]).to.be.an('object');",
+									"});"
 								]
 							}
 						}
@@ -1767,7 +1841,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"translation\"]).to.be.an('object');",
+									"});"
 								]
 							}
 						}
@@ -1811,7 +1891,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"translation\"]).to.be.an('object');",
+									"});"
 								]
 							}
 						}
@@ -3070,7 +3156,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('404', () => pm.response.to.have.status(404));"
+									"pm.test('404', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -4300,7 +4393,12 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('404', () => pm.response.to.have.status(404));"
+									"pm.test('404', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('array');",
+									"});"
 								]
 							}
 						}
@@ -5551,7 +5649,11 @@
 								"type": "text/javascript",
 								"exec": [
 									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
-									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"});"
 								]
 							}
 						}
@@ -5594,7 +5696,11 @@
 								"type": "text/javascript",
 								"exec": [
 									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
-									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"});"
 								]
 							}
 						}
@@ -5647,7 +5753,11 @@
 								"type": "text/javascript",
 								"exec": [
 									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
-									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"});"
 								]
 							}
 						}
@@ -8114,6 +8224,47 @@
 									"    pm.expect([400, 403, 404]).to.include(pm.response.code);",
 									"    pm.expect(pm.response.json()).to.satisfy((p) => 'error' in p || 'message' in p);",
 									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/admin/settings (put the personal-dashboards setting back)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"allowUserDashboards\": {{lpAllowUserDashboardsWas}}}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"admin",
+								"settings"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('settings update accepted', () => pm.expect([200, 204]).to.include(pm.response.code));"
 								]
 							}
 						}

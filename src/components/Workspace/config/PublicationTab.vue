@@ -6,7 +6,7 @@
 <template>
 	<div class="publication-tab" data-testid="publication-tab">
 		<p class="publication-tab__hint">
-			{{ t('launchpad', 'Colleagues only see the published version. Everything you change after that goes into a draft until you publish it.') }}
+			{{ hintText }}
 		</p>
 
 		<!-- A scheduled draft leads the tab (LpPublication, scheduled state). -->
@@ -306,6 +306,29 @@ export default {
 		},
 
 		/**
+		 * Whether a Save publishes at once: the dashboard has no readers
+		 * besides the people who may change it (REQ-PUB-002, #4198).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+		 */
+		publishesOnSave() {
+			return !this.state.legacy && this.state.hasReaders === false
+		},
+
+		/**
+		 * The line above the cards: what a Save does on this dashboard (#4198).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+		 */
+		hintText() {
+			return this.publishesOnSave
+				? t('launchpad', 'Nobody else sees this dashboard, so what you save goes live at once. Once colleagues can see it, your changes go into a draft until you publish them.')
+				: t('launchpad', 'Colleagues only see the published version. Everything you change after that goes into a draft until you publish it.')
+		},
+
+		/**
 		 * What the card Draft says without a draft: that the published version
 		 * is the newest only when one is published; otherwise what saving does
 		 * (#3490).
@@ -314,6 +337,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		noDraftText() {
+			if (this.publishesOnSave) {
+				return t('launchpad', 'Nobody else sees this dashboard, so what you save next goes live at once.')
+			}
 			return this.state.published
 				? t('launchpad', 'The published version is the newest. What you save next becomes a draft.')
 				: t('launchpad', 'Nothing to publish yet. What you save next becomes a draft you can publish.')

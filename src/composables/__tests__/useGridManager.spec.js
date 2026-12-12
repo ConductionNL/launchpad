@@ -605,6 +605,11 @@ describe('quicklinks sizing — REQ-QLNK-011', () => {
 })
 
 describe('default sizes that fit the content (#3747, #3734, #3743)', () => {
+	it('a new label keeps the default width and is two rows tall (#3747)', () => {
+		expect(defaultSizeFor('label', 12)).toEqual({ w: 4, h: 2 })
+		expect(defaultSizeFor('label', 3)).toEqual({ w: 3, h: 2 })
+	})
+
 	it('a new banner spans every column and is two rows tall', () => {
 		expect(defaultSizeFor('banner', 12)).toEqual({ w: 12, h: 2 })
 		expect(defaultSizeFor('banner', 6)).toEqual({ w: 6, h: 2 })
@@ -615,6 +620,13 @@ describe('default sizes that fit the content (#3747, #3734, #3743)', () => {
 		expect(defaultSizeFor('graph', 12)).toEqual({ w: 4, h: 6 })
 		expect(defaultSizeFor('pie-chart', 12)).toEqual({ w: 4, h: 5 })
 		expect(defaultSizeFor('activity-report', 12)).toEqual({ w: 4, h: 6 })
+	})
+
+	it('a new map, embedded page and week strip are eight rows tall, room for a 400 px frame', () => {
+		expect(defaultSizeFor('map', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('iframe', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('week-strip', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('week-strip', 2)).toEqual({ w: 2, h: 8 })
 	})
 
 	it('a new active filters panel starts two rows tall and may still shrink to one row', () => {

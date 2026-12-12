@@ -6943,6 +6943,10 @@
 								"exec": [
 									"pm.test(\"DELETE /api/dashboards/{uuid}/lock as a non-admin user answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -7013,6 +7017,10 @@
 								"exec": [
 									"pm.test(\"DELETE /api/dashboards/{uuid}/lock as admin answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -7366,6 +7374,10 @@
 								"exec": [
 									"pm.test(\"DELETE /api/dashboards/{uuid}/presence as a non-admin user answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -7436,6 +7448,10 @@
 								"exec": [
 									"pm.test(\"DELETE /api/dashboards/{uuid}/presence as admin answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -32363,6 +32379,10 @@
 								"exec": [
 									"pm.test(\"DELETE /api/admin/demo-showcases/{id} as admin answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -34549,6 +34569,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -34614,6 +34643,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}

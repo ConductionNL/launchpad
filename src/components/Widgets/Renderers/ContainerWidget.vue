@@ -40,7 +40,7 @@
 		<!-- REQ-CONT-010: an empty container in edit mode says so and offers Add widget here. -->
 		<div v-if="canAddHere && children.length === 0" class="container-widget__empty" data-testid="container-empty">
 			<p class="container-widget__empty-text">
-				{{ t('launchpad', 'Nothing in this container yet.') }}
+				{{ inTab ? t('launchpad', 'Nothing in this tab yet.') : t('launchpad', 'Nothing in this container yet.') }}
 			</p>
 			<NcButton
 				variant="secondary"
@@ -192,6 +192,9 @@ export default {
 		 * in another has no page handler, so it offers nothing.
 		 */
 		addable: FLAG_PROP,
+
+		/** Whether this container draws the open tab of a Tabs widget: its empty state names the tab (#4206). */
+		inTab: FLAG_PROP,
 	},
 
 	emits: ['update:content', 'addChild'],

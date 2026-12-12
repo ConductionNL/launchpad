@@ -293,8 +293,13 @@ export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'activ
  * default. Quicklinks is a compact row of icons, 4 by 2 (REQ-QLNK-011). An app
  * tile is one cell of two columns by two rows, the tile square inside it
  * (REQ-APPTILE-002). A banner is one line, so it is wide and two rows tall
- * (#3747). Chart and Graph need six rows and Pie chart five for their axis
+ * (#3747); a label is one line too, so it keeps the default width and is two
+ * rows tall (#3747). Chart and Graph need six rows and Pie chart five for their axis
  * and legend, Activity report six for its Show activity button (#3734).
+ * Map and Embedded page start with a 400 px frame and Week strip wraps its
+ * five days onto two or three rows, so each needs eight rows: at a 68 px
+ * row a 4 by 4 card leaves 190 px for content (158 px at 1024, where the
+ * header is taller), and each extra row adds 68 px (#3734).
  * `w: null` means every column of the dashboard.
  *
  * @type {Readonly<Record<string, {w: (number|null), h: number}>>}
@@ -303,10 +308,14 @@ const TYPE_DEFAULT_SIZES = Object.freeze({
 	quicklinks: Object.freeze({ w: 4, h: 2 }),
 	'app-tile': Object.freeze({ w: 2, h: 2 }),
 	banner: Object.freeze({ w: null, h: 2 }),
+	label: Object.freeze({ w: 4, h: 2 }),
 	chart: Object.freeze({ w: 4, h: 6 }),
 	graph: Object.freeze({ w: 4, h: 6 }),
 	'pie-chart': Object.freeze({ w: 4, h: 5 }),
 	'activity-report': Object.freeze({ w: 4, h: 6 }),
+	map: Object.freeze({ w: 4, h: 8 }),
+	iframe: Object.freeze({ w: 4, h: 8 }),
+	'week-strip': Object.freeze({ w: 4, h: 8 }),
 })
 
 /**
@@ -496,17 +505,10 @@ export function nudgePlacement(placement, action, allPlacements, options = {}) {
 // ---------------------------------------------------------------------------
 
 /**
- * Default popover dimensions used when clamping. `min-width: 150px`
- * (REQ-WDG-017) is only a lower bound — the actual rendered box is wider
- * once "Visibility rules…" is laid out at the default NC theme font
- * (measured ~156.5px), and taller now that the popover has grown to 5 menu
- * items (Edit, Move, Visibility rules…, Remove, Cancel —
- * WidgetContextMenu.vue; measured ~232.5px). These constants MUST be kept
- * at or above the real rendered size — and re-measured whenever
- * WidgetContextMenu.vue's item count or label text changes — or the clamp
- * math reports success while the real popover still renders past the
- * viewport edge (REQ-WDG-017). A small margin over the measured values
- * absorbs theme/font differences.
+ * Estimated popover size used for the first clamp at the cursor. The menu is
+ * the kit's CnContextMenu (WidgetContextMenu.vue, #3857); once it is shown it
+ * measures its real box and pulls itself inside the viewport (REQ-WDG-017),
+ * so these only need to be close to keep the first frame on screen.
  */
 const DEFAULT_MENU_WIDTH = 170
 const DEFAULT_MENU_HEIGHT = 245
@@ -677,7 +679,7 @@ export function useGridManager(options = {}) {
 		if (
 			target
 			&& typeof target.closest === 'function'
-			&& target.closest('.widget-context-menu')
+			&& target.closest('.widget-context-menu, [data-cn-ctx-menu-popper]')
 		) {
 			return
 		}

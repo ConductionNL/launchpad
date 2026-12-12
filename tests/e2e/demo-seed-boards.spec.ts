@@ -121,6 +121,33 @@ test('Pieter opens LaunchPad on Vandaag, with the other boards in his list', asy
 	}
 })
 
+// @e2e demo-data-showcases::pieter-opens-the-start-dashboard
+test('Pieter opens the Start dashboard by its address in a 1216 px column, and LaunchPad still opens Vandaag', async ({ browser }) => {
+	const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await page.goto(`${APP}/dashboards/8a3e5c10-1f2b-4c3d-9e4f-00000000000a`)
+		await expect(page.getByRole('heading', { level: 1, name: 'Start', exact: true })).toBeVisible({ timeout: 30_000 })
+		// The seed's CSS caps the grid at 1240 px with 12 px gutters: a 1216 px column.
+		const grid = page.locator('.grid-stack').first()
+		await expect(grid).toBeVisible()
+		const width = await grid.evaluate((el) => el.getBoundingClientRect().width)
+		expect(width).toBeGreaterThan(1200)
+		expect(width).toBeLessThanOrEqual(1240)
+		const column = await grid.evaluate((el) => {
+			const items = [...el.querySelectorAll(':scope > .grid-stack-item > .grid-stack-item-content')]
+			const boxes = items.map((i) => i.getBoundingClientRect())
+			return Math.max(...boxes.map((b) => b.right)) - Math.min(...boxes.map((b) => b.left))
+		})
+		expect(Math.round(column)).toBe(1216)
+
+		await page.goto(APP)
+		await expect(page.getByRole('heading', { level: 1, name: 'Vandaag', exact: true })).toBeVisible({ timeout: 30_000 })
+	} finally {
+		await context.close()
+	}
+})
+
 // @e2e demo-data-showcases::running-the-seed-twice
 test('a second run adds no user, group or board and leaves every board as it was', async () => {
 	const api = await apiAs('pieter')

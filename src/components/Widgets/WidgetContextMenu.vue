@@ -1,44 +1,36 @@
-<!--
-  - SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
-  - SPDX-License-Identifier: EUPL-1.2
--->
-
 <template>
-	<div
+	<!-- #3857: the kit's CnContextMenu (NcActions) draws the menu, so
+	     arrows, Home/End, Enter and Escape come from Nextcloud's own
+	     action menu. #3858: the same actions, order and names as the
+	     ⋮ Widget menu (utils/widgetMenuActions.js); Cancel closes it. -->
+	<CnContextMenu
+		ref="menu"
+		v-model:open="isOpen"
 		class="widget-context-menu"
-		role="menu"
-		data-testid="widget-context-menu"
-		:style="positionStyle"
-		@click.stop
-		@keydown="onKeydown">
-		<!-- #3858: the same actions, order and names as the ⋮ Widget menu
-		     (utils/widgetMenuActions.js); Cancel closes the popover. -->
-		<button
+		@close="onDismiss">
+		<NcActionButton
 			v-for="action in actions"
 			:key="action"
-			type="button"
-			class="widget-context-menu__item"
-			:class="{ 'widget-context-menu__item--danger': action === 'remove' }"
-			role="menuitem"
+			:class="{ 'cn-row-action--destructive': action === 'remove' }"
 			:disabled="action === 'embed' && embedDisabled"
-			:aria-disabled="action === 'embed' && embedDisabled ? 'true' : null"
 			:data-testid="testId(action)"
+			closeAfterClick
 			@click="onAction(action)">
 			{{ label(action) }}
-		</button>
-		<button
-			type="button"
-			class="widget-context-menu__item"
-			role="menuitem"
+		</NcActionButton>
+		<NcActionButton
 			data-testid="ctx-cancel"
+			closeAfterClick
 			@click="onCancel">
 			{{ t('launchpad', 'Cancel') }}
-		</button>
-	</div>
+		</NcActionButton>
+	</CnContextMenu>
 </template>
 
 <script>
+import { CnContextMenu, CTX_MENU_CSS_VAR_X, CTX_MENU_CSS_VAR_Y, CTX_MENU_DATA_ATTR } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
+import { NcActionButton } from '@nextcloud/vue'
 import { widgetMenuActions, widgetMenuLabel } from '../../utils/widgetMenuActions.js'
 
 /** Test ids of the items, kept from the hand-written menu. */
@@ -64,24 +56,30 @@ const EVENTS = Object.freeze({
 })
 
 /**
- * WidgetContextMenu — the right-click popover of a widget in edit mode
- * (REQ-WDG-015..017). It offers the same actions, in the same order and
- * under the same names, as the ⋮ Widget menu (utils/widgetMenuActions.js,
- * #3858), plus Cancel. The component is controlled: the parent owns `top` /
- * `left` (computed from cursor + viewport-clamping in the composable) and
- * toggles visibility via `v-if`. Each click emits the matching event AND
- * `close`, so the popover is always single-instance.
+ * WidgetContextMenu — the right-click menu of a widget in edit mode
+ * (REQ-WDG-015..017), drawn by the kit's `CnContextMenu` (#3857). It offers
+ * the same actions, in the same order and under the same names, as the ⋮
+ * Widget menu (utils/widgetMenuActions.js, #3858), plus Cancel. This file only
+ * maps those actions onto `CnContextMenu`; the menu itself, its keyboard use
+ * (arrows, Home/End, Enter, Escape) and its colours are Nextcloud's NcActions.
  *
- * Styling: fixed positioning, `min-width: 150px`, `z-index: 10000`
- * (REQ-WDG-017 — sits above the grid and shares the modal layer; clicking
- * a popover item closes the popover before any subsequent modal opens).
+ * The parent owns `top` / `left` (the cursor, clamped to the viewport by
+ * useGridManager) and toggles it with `v-if`. The position is handed to
+ * `CnContextMenu` through the kit's cursor variables. Each item emits its
+ * event AND `close`; a dismissal (Escape, Cancel, a press outside) emits
+ * `close` and gives the focus back to where it was (the widget).
  *
  * Emits `edit`, `move` (the keyboard-operable WidgetMovePanel, WCAG 2.1.1),
  * `visibilityRules`, `readConfirmation`, `duplicate`, `embed`, `remove`
- * (the placement-delete path of REQ-WDG-005) and `close` (Cancel).
+ * (the placement-delete path of REQ-WDG-005) and `close`.
  */
 export default {
 	name: 'WidgetContextMenu',
+
+	components: {
+		CnContextMenu,
+		NcActionButton,
+	},
 
 	props: {
 		top: {
@@ -124,7 +122,7 @@ export default {
 			default: '',
 		},
 
-		/** Label of the delete item, as the widget's ⋮ menu names it; '' keeps "Delete widget". */
+		/** Label of the delete item, as the widget's ⋮ menu names it; '' keeps "Remove widget". */
 		deleteLabel: {
 			type: String,
 			default: '',
@@ -156,8 +154,8 @@ export default {
 
 	data() {
 		return {
-			/** The position after fitting the rendered box into the viewport. */
-			fitted: null,
+			/** Whether the CnContextMenu is open. */
+			isOpen: false,
 		}
 	},
 
@@ -178,55 +176,53 @@ export default {
 				removeLocked: this.removeLocked,
 			})
 		},
-
-		/**
-		 * Absolute positioning + the fixed look (z-index, min-width) lives
-		 * here so the parent only has to pass coordinates. Position is
-		 * `fixed` (not `absolute`) so viewport-relative clientX/clientY
-		 * values from the right-click event map cleanly without having to
-		 * account for scroll offsets. The parent clamps with an estimated
-		 * size; once rendered, the popover pulls itself back inside the
-		 * viewport with its real size (REQ-WDG-017).
-		 *
-		 * @return {object}
-		 * @spec openspec/specs/widgets/spec.md
-		 */
-		positionStyle() {
-			const at = this.fitted ?? { top: this.top, left: this.left }
-			return {
-				top: `${at.top}px`,
-				left: `${at.left}px`,
-			}
-		},
 	},
 
 	watch: {
 		/**
-		 * Re-fit when the parent moves the popover.
+		 * Follow the parent when it moves the menu.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		top() {
+			this.place()
 			this.fitToViewport()
 		},
 
 		/**
-		 * Re-fit when the parent moves the popover.
+		 * Follow the parent when it moves the menu.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		left() {
+			this.place()
 			this.fitToViewport()
 		},
 	},
 
 	/** @spec openspec/specs/widgets/spec.md */
 	mounted() {
-		this.fitToViewport()
-		// #323: the menu takes the focus on its first item, and gives it
-		// back to where it was when Escape closes it.
+		// #323: the focus goes back here when the menu is dismissed.
 		this.returnFocus = typeof document === 'undefined' ? null : document.activeElement
-		this.focusAt(0)
+		this.acted = false
+		this.place()
+		// Opened after mount, so CnContextMenu tags its popper for the cursor CSS.
+		this.$nextTick(() => {
+			this.isOpen = true
+			// Tagged once fitted, so whoever waits for the menu finds it in place.
+			this.$nextTick(async () => {
+				await this.fitToViewport()
+				this.tagPopper()
+			})
+		})
+	},
+
+	/** @spec openspec/specs/widgets/spec.md */
+	beforeUnmount() {
+		// Unmounted by the parent while open: the "a context menu is open" marker goes too.
+		if (typeof document !== 'undefined') {
+			document.documentElement.removeAttribute(CTX_MENU_DATA_ATTR)
+		}
 	},
 
 	methods: {
@@ -267,147 +263,113 @@ export default {
 			if (action === 'embed' && this.embedDisabled) {
 				return
 			}
+			this.acted = true
 			this.$emit(EVENTS[action])
 			this.$emit('close')
 		},
 
 		/**
-		 * Measure the rendered popover and move it up or left so it ends
-		 * inside the viewport (REQ-WDG-017). The item count changes over time
-		 * (and Remove can be absent), so the real box is used, not a constant.
+		 * Put the menu at `top` / `left` through the kit's cursor variables
+		 * (what useContextMenu().open() writes for a mouse event).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		place() {
+			if (typeof document === 'undefined') {
+				return
+			}
+			const root = document.documentElement
+			root.style.setProperty(CTX_MENU_CSS_VAR_X, `${this.left}px`)
+			root.style.setProperty(CTX_MENU_CSS_VAR_Y, `${this.top}px`)
+			root.setAttribute(CTX_MENU_DATA_ATTR, '')
+		},
+
+		/**
+		 * Give the menu's popper the test id the e2e suite reads.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		tagPopper() {
+			const popper = this.popper()
+			if (!popper) {
+				return
+			}
+			popper.setAttribute('data-testid', 'widget-context-menu')
+			// REQ-WDG-017: above the grid, on the modal layer, at least 150px wide.
+			popper.style.zIndex = '10000'
+			popper.style.minWidth = '150px'
+		},
+
+		/**
+		 * @return {HTMLElement|null} The menu's popper (teleported to body).
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		popper() {
+			return this.$refs.menu?.$refs?.actions?.$refs?.popover?.getPopoverContentElement?.() ?? null
+		},
+
+		/**
+		 * Measure the shown menu and shift it so it ends inside the viewport at
+		 * `top` / `left` or as close as fits (REQ-WDG-017). The real box is used:
+		 * the item count changes (Remove can be absent) and the kit's popper
+		 * offset depends on where floating-vue placed it.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		async fitToViewport() {
-			this.fitted = null
-			await this.$nextTick()
-			const box = this.$el?.getBoundingClientRect?.()
-			if (!box || typeof window === 'undefined') {
+			const frame = () => new Promise((resolve) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(resolve) : setTimeout(resolve, 0)))
+			// The popper gets its box a frame or two after it opens.
+			let box = null
+			for (let tries = 0; tries < 20; tries++) {
+				await frame()
+				box = this.popper()?.getBoundingClientRect?.()
+				if (box?.height) {
+					break
+				}
+			}
+			if (!box?.height || typeof window === 'undefined') {
 				return
 			}
 			const top = Math.max(0, Math.min(this.top, window.innerHeight - box.height))
 			const left = Math.max(0, Math.min(this.left, window.innerWidth - box.width))
-			if (top !== this.top || left !== this.left) {
-				this.fitted = { top, left }
+			if (Math.abs(top - box.top) < 0.5 && Math.abs(left - box.left) < 0.5) {
+				return
 			}
+			const root = document.documentElement
+			const x = parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_X)) || 0
+			const y = parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_Y)) || 0
+			root.style.setProperty(CTX_MENU_CSS_VAR_X, `${x + left - box.left}px`)
+			root.style.setProperty(CTX_MENU_CSS_VAR_Y, `${y + top - box.top}px`)
+			await frame()
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */
 		onCancel() {
-			this.$emit('close')
+			this.onDismiss()
+			this.acted = true
 		},
 
 		/**
-		 * Keyboard use of the menu (#323): Arrow Down/Up move through the
-		 * items and wrap, Home/End go to the first/last, Escape closes and
-		 * returns the focus, Tab closes and lets the focus move on.
+		 * The menu closed. Unless an action was chosen, it was dismissed
+		 * (Escape, Cancel, a press outside): tell the parent and give the
+		 * focus back to the widget, as NcActions would to its own trigger.
 		 *
-		 * @param {KeyboardEvent} event The key pressed in the menu.
 		 * @return {void}
 		 * @spec openspec/specs/widgets/spec.md
 		 */
-		onKeydown(event) {
-			const handlers = {
-				ArrowDown: () => this.moveFocus(1),
-				ArrowUp: () => this.moveFocus(-1),
-				Home: () => this.focusAt(0),
-				End: () => this.focusAt(-1),
-				Escape: () => this.closeAndReturnFocus(),
-				Tab: () => this.$emit('close'),
-			}
-			const handle = handlers[event.key]
-			if (!handle) {
+		onDismiss() {
+			if (this.acted) {
 				return
 			}
-			if (event.key !== 'Tab') {
-				event.preventDefault()
-			}
-			handle()
-		},
-
-		/**
-		 * @return {HTMLElement[]} The menu's items, in order.
-		 * @spec openspec/specs/widgets/spec.md
-		 */
-		menuItems() {
-			return [...(this.$el?.querySelectorAll?.('[role="menuitem"]') ?? [])]
-		},
-
-		/**
-		 * Focus the item `step` places from the focused one, wrapping around.
-		 *
-		 * @param {number} step 1 for the next item, -1 for the previous.
-		 * @return {void}
-		 * @spec openspec/specs/widgets/spec.md
-		 */
-		moveFocus(step) {
-			const items = this.menuItems()
-			const current = items.indexOf(document.activeElement)
-			if (current < 0) {
-				this.focusAt(step > 0 ? 0 : -1)
-				return
-			}
-			items[(current + step + items.length) % items.length].focus()
-		},
-
-		/**
-		 * Focus the item at an index; a negative index counts from the end.
-		 *
-		 * @param {number} index The index.
-		 * @return {void}
-		 * @spec openspec/specs/widgets/spec.md
-		 */
-		focusAt(index) {
-			this.menuItems().at(index)?.focus()
-		},
-
-		/**
-		 * Close the menu and give the focus back to where it was.
-		 *
-		 * @return {void}
-		 * @spec openspec/specs/widgets/spec.md
-		 */
-		closeAndReturnFocus() {
 			this.$emit('close')
-			this.returnFocus?.focus?.()
+			const back = this.returnFocus
+			if (back && back !== document.body && typeof back.focus === 'function') {
+				setTimeout(() => back.isConnected && back.focus(), 0)
+			}
 		},
 	},
 }
 </script>
-
-<style scoped>
-.widget-context-menu {
-	position: fixed;
-	min-width: 150px;
-	z-index: 10000;
-	background: var(--color-main-background, #fff);
-	color: var(--color-main-text, #222);
-	border: 1px solid var(--color-border, #ddd);
-	border-radius: var(--border-radius, 6px);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-	padding: 4px 0;
-	display: flex;
-	flex-direction: column;
-}
-
-.widget-context-menu__item {
-	background: transparent;
-	border: 0;
-	padding: 8px 16px;
-	text-align: left;
-	cursor: pointer;
-	font: inherit;
-	color: inherit;
-}
-
-.widget-context-menu__item:hover,
-.widget-context-menu__item:focus {
-	background: var(--color-background-hover, rgba(0, 0, 0, 0.05));
-	outline: none;
-}
-
-.widget-context-menu__item--danger {
-	color: var(--color-error-text);
-}
-</style>

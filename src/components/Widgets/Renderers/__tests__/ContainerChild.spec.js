@@ -162,6 +162,10 @@ describe('ContainerChild — the edit menu of a widget inside a well (REQ-WDG-05
 	it('offers Duplicate, Create embed token and Remove in edit mode, and no form for a non-tile', () => {
 		const { wrapper, actions } = mountChild({ placement: { uuid: 'a', type: 'label' }, editMode: true })
 		expect(wrapper.find('[data-testid="container-child-menu"]').exists()).toBe(true)
+		// #4204: a grip and a bar above the content, the menu not over it.
+		expect(wrapper.find('[data-testid="container-child-grip"]').exists()).toBe(true)
+		expect(wrapper.find('.container-child__body').exists()).toBe(true)
+		expect(wrapper.find('.container-child__body [data-testid="container-child-menu"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="cn-widget-edit-cog-edit"]').exists()).toBe(false)
 		expect(actions.embedHref).toHaveBeenCalledWith({ id: 12 }, { uuid: 'a', type: 'label' })
 		const menu = wrapper.findComponent({ name: 'WidgetEditMenu' })

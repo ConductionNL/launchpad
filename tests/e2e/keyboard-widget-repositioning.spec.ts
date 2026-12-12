@@ -104,7 +104,7 @@ test.describe('keyboard-accessible widget repositioning (grid-layout)', () => {
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 
 		// Activate "Move" (keyboard) to open the move panel.
-		await page.locator('[data-testid="ctx-move"]').focus()
+		await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 		await page.keyboard.press('Enter')
 		const panel = page.locator('[data-test="widget-move-panel"]')
 		await expect(panel).toBeVisible({ timeout: 5_000 })
@@ -147,7 +147,7 @@ test.describe('keyboard-accessible widget repositioning (grid-layout)', () => {
 		await expect(
 			page.locator('[data-testid="widget-context-menu"]'),
 		).toBeVisible({ timeout: 5_000 })
-		await page.locator('[data-testid="ctx-move"]').focus()
+		await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 		await page.keyboard.press('Enter')
 
 		const panel = page.locator('[data-test="widget-move-panel"]')

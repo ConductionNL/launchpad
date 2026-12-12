@@ -200,7 +200,6 @@ the reader's language. The five organisation showcases stay NL-only.
 - **AND** `case-handler` MUST declare `showcaseLanguage: "en"`, because a role showcase places widgets whose labels are English
 
 #### Scenario: A Dutch reader sees the English case-handler showcase in Dutch
-@e2e exclude Pinned by DemoShowcasesServiceTest::testInstallWritesTheManifestTranslationsAsDashboardRows and the compdiff of board LpDemoCaseHandler as a Dutch reader (pixel/demo-showcases-2026-11-29.md on the state branch).
 
 - **GIVEN** showcase `case-handler` (`showcaseLanguage: "en"`) whose manifest names it "Zaakbehandelaar" in `nl`
 - **WHEN** an admin installs it

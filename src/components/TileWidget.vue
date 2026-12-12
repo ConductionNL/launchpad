@@ -32,7 +32,7 @@
 			<WidgetEditMenu
 				:menuLabel="t('launchpad', 'Tile menu')"
 				:editLabel="t('launchpad', 'Edit tile')"
-				:deleteLabel="t('launchpad', 'Delete tile')"
+				:deleteLabel="t('launchpad', 'Remove tile')"
 				:showMove="true"
 				:showReadConfirmation="true"
 				:removeLocked="removeLocked"

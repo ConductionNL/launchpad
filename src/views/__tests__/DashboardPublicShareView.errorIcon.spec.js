@@ -65,7 +65,7 @@ describe('DashboardPublicShareView error icon', () => {
 		})
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/tok/data', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/tok/data', { headers: {}, params: {} })
 		expect(wrapper.find('.public-share-view__error').exists()).toBe(true)
 		expect(wrapper.find('.empty__icon .alert-circle-icon svg').exists()).toBe(true)
 		expect(wrapper.find('.empty__name').text()).toBe('Not found')

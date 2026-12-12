@@ -12,6 +12,8 @@ import WidgetWrapper from '../WidgetWrapper.vue'
 
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
+	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
+	NcActionButton: { name: 'NcActionButton', template: '<button><slot /></button>' },
 	CnWidgetWrapper: {
 		name: 'CnWidgetWrapper',
 		props: ['showRefresh'],

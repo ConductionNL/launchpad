@@ -117,6 +117,7 @@ test.describe('allow-personal-dashboards-flag — sidebar button visibility', ()
 	})
 
 	// @e2e allow-personal-dashboards-flag::sidebar-add-button-hidden-when-flag-off
+	// @e2e runtime-shell::no-new-dashboard-without-personal-dashboards
 	// REQ-ASET-003 "Frontend hides create affordance when disabled" is about a
 	// plain user (alice); "Admins can always create dashboards" keeps the entry
 	// for a Nextcloud admin (#3481, #3812). So the hidden case is checked as a

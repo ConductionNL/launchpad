@@ -164,7 +164,9 @@ test('with figuresWrap four figures wrap under a sentence too wide to sit beside
 
 // @e2e dashboard-title-widget::one-line
 test('figureLinesOneLine keeps "werkdagen doorlooptijd" on one line in a tile wider than 128px', async ({ page }) => {
-	const content = { heading: 'greeting', greeting: true, subline: 'none', figures: [figure('werkdagen doorlooptijd')], figureLinesOneLine: true }
+	// A fixed value: a figure whose source cannot be read draws no caption.
+	const oneFigure = { caption: 'werkdagen doorlooptijd', staticValue: 12, format: { style: 'decimal', decimals: 0 } }
+	const content = { heading: 'greeting', greeting: true, subline: 'none', figures: [oneFigure], figureLinesOneLine: true }
 	await render(page, content)
 	const caption = page.locator(TITLE).locator('.cn-kpi-card__caption-line').first()
 	await expect(caption).toContainText('werkdagen doorlooptijd')

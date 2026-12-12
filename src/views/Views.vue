@@ -739,6 +739,7 @@ import { appTileFromDiscoveredApp, discoveredAppIdsOnDashboard, tileFromCatalogu
 import { handOver } from '../utils/firstPaintHandover.js'
 import { adoptStatusLine, countWaitingWidgets } from '../utils/firstPaintStatus.js'
 import { preloadFirstViewportRenderers } from '../utils/firstViewport.js'
+import { whenFitCellsSettle } from '../utils/fitCellsSettled.js'
 import { gridItemLabel } from '../utils/gridItemLabel.js'
 import { dashboardGroups, groupChildToTile, isGroupTileChild, parseTabGroupId, withGroupTileRemoved, withGroupTileSaved, withTileMovedIn, withTileMovedIntoTab } from '../utils/groupTiles.js'
 import { resolveHeaderActionsTarget } from '../utils/headerActionsDock.js'
@@ -2545,11 +2546,20 @@ export default {
 		dashboardStore.fetchPendingAcknowledgements()
 		const defaultPreference = this.loadDefaultDashboardPreference()
 
-		await Promise.all([
-			dashboardStore.loadDashboards(),
-			widgetStore.loadAvailableWidgets(),
-			tileStore.loadTiles(),
-		])
+		try {
+			await Promise.all([
+				dashboardStore.loadDashboards(),
+				widgetStore.loadAvailableWidgets(),
+				tileStore.loadTiles(),
+			])
+		} finally {
+			// first-paint-skeleton D4: without a dashboard there is no grid to
+			// wait for, so the page takes over from any shell at once. Asked once
+			// the dashboards are read: at mount they are often still on their way.
+			if (!this.activeDashboard) {
+				handOver()
+			}
+		}
 		await this.openDeepLinkedDashboard(bootPath())
 		await this.openHashLinkedDashboard(bootHash())
 		await this.replaceUrlAfterBoot()
@@ -2569,11 +2579,6 @@ export default {
 	mounted() {
 		// REQ-EDIT-003: a reload or closing the tab with unsaved changes warns.
 		window.addEventListener('beforeunload', this.onBeforeUnloadDraft)
-		// first-paint-skeleton D4: without a dashboard there is no grid to
-		// wait for, so the page takes over from any shell at once.
-		if (!this.activeDashboard) {
-			handOver()
-		}
 		if (this.kiosk) {
 			this.stopKiosk = startKioskView(window)
 			// REQ-KIOSK-004: a kiosk view re-reads its widgets in place.
@@ -2905,15 +2910,28 @@ export default {
 
 		/**
 		 * The grid has laid out (GridStack lays out in its mounted hook): the
-		 * page takes over from the server's first-paint shell in one frame.
+		 * page takes over from the server's first-paint shell in one frame,
+		 * on a phone with a title widget once the title's cell has its
+		 * content's height.
 		 *
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-12-12-first-paint-phone-notices-in-title/specs/first-paint-shell/spec.md
 		 */
 		onGridMounted() {
 			this.startStatusLine()
-			handOver()
-			this.settleGridAfterHandOver()
+			const takeOver = () => {
+				handOver()
+				this.settleGridAfterHandOver()
+			}
+			// Board LpMobile: the title's cell grows to its notices a few frames after
+			// the grid mounts; the page takes over once it has, so the cards under it
+			// do not slide on screen.
+			if (this.phoneNoticesInTitle) {
+				whenFitCellsSettle(this.$refs.dashboardGrid?.$el, takeOver)
+				return
+			}
+			takeOver()
 		},
 
 		/**

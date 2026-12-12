@@ -377,6 +377,8 @@ class FirstPaintShell {
 			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
 			'positions'    => $byColumns,
 			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
+			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).
+			'phoneTitle'   => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
 			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
 			'tile'         => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.

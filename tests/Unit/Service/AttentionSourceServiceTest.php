@@ -282,6 +282,8 @@ class AttentionSourceServiceTest extends TestCase {
 			'a path with a query' => [$one(['action' => ['label' => 'x', 'path' => '/things?a=1']]), '"action.path"'],
 			'a path with a fragment' => [$one(['action' => ['label' => 'x', 'path' => '/things#a']]), '"action.path"'],
 			'a path without a slash' => [$one(['action' => ['label' => 'x', 'path' => 'things']]), '"action.path"'],
+			'an empty path' => [$one(['action' => ['label' => 'x', 'path' => '']]), '"action.path"'],
+			'a double slash' => [$one(['action' => ['label' => 'x', 'path' => '//']]), '"action.path"'],
 			'a full address' => [$one(['action' => ['label' => 'x', 'path' => 'https://evil.example']]), '"action.path"'],
 		];
 	}
@@ -316,6 +318,7 @@ class AttentionSourceServiceTest extends TestCase {
 				'schema' => 'thing',
 				'filter' => ['status' => ['open', 'pending'], 'count[gte]' => 3, 'mine' => true],
 			], 'action' => ['label' => 'Open', 'path' => '/a/b-c/d_e/']]),
+			self::item(['id' => 'start', 'action' => ['label' => 'Open', 'path' => '/']]),
 		]]));
 
 		self::assertSame('info', $items[0]['severity']);
@@ -328,6 +331,7 @@ class AttentionSourceServiceTest extends TestCase {
 		self::assertSame(2.5, $items[1]['value']);
 		self::assertSame(['status' => ['open', 'pending'], 'count[gte]' => 3, 'mine' => true], $items[1]['source']['filter']);
 		self::assertSame('/apps/things/a/b-c/d_e/', $items[1]['action']['path']);
+		self::assertSame('/apps/things/', $items[2]['action']['path'], 'the app\'s start page is inside the app');
 	}
 
 	public function testAnEmptyDeclarationIsValidAndOffersNothing(): void {

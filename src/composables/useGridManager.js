@@ -505,17 +505,10 @@ export function nudgePlacement(placement, action, allPlacements, options = {}) {
 // ---------------------------------------------------------------------------
 
 /**
- * Default popover dimensions used when clamping. `min-width: 150px`
- * (REQ-WDG-017) is only a lower bound — the actual rendered box is wider
- * once "Visibility rules…" is laid out at the default NC theme font
- * (measured ~156.5px), and taller now that the popover has grown to 5 menu
- * items (Edit, Move, Visibility rules…, Remove, Cancel —
- * WidgetContextMenu.vue; measured ~232.5px). These constants MUST be kept
- * at or above the real rendered size — and re-measured whenever
- * WidgetContextMenu.vue's item count or label text changes — or the clamp
- * math reports success while the real popover still renders past the
- * viewport edge (REQ-WDG-017). A small margin over the measured values
- * absorbs theme/font differences.
+ * Estimated popover size used for the first clamp at the cursor. The menu is
+ * the kit's CnContextMenu (WidgetContextMenu.vue, #3857); once it is shown it
+ * measures its real box and pulls itself inside the viewport (REQ-WDG-017),
+ * so these only need to be close to keep the first frame on screen.
  */
 const DEFAULT_MENU_WIDTH = 170
 const DEFAULT_MENU_HEIGHT = 245
@@ -686,7 +679,7 @@ export function useGridManager(options = {}) {
 		if (
 			target
 			&& typeof target.closest === 'function'
-			&& target.closest('.widget-context-menu')
+			&& target.closest('.widget-context-menu, [data-cn-ctx-menu-popper]')
 		) {
 			return
 		}

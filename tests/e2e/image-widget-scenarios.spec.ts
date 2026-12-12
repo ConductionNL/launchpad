@@ -649,7 +649,7 @@ test.describe('image widget — broken-image fallback', () => {
 		await page.keyboard.press('Enter')
 		const menu = page.locator('[data-testid="widget-context-menu"]')
 		await expect(menu).toBeVisible({ timeout: 5_000 })
-		await page.locator('[data-testid="ctx-move"]').focus()
+		await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 		await page.keyboard.press('Enter')
 		const panel = page.locator('[data-test="widget-move-panel"]')
 		await expect(panel).toBeVisible({ timeout: 5_000 })

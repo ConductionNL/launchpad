@@ -590,7 +590,7 @@ test.describe('permission levels on a template copy the user owns', () => {
 			await expect(
 				page.locator('[data-testid="widget-context-menu"]'),
 			).toBeVisible()
-			await page.locator('[data-testid="ctx-move"]').focus()
+			await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 			await page.keyboard.press('Enter')
 			const panel = page.locator('[data-test="widget-move-panel"]')
 			await expect(panel).toBeVisible({ timeout: 5_000 })

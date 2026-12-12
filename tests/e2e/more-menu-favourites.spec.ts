@@ -22,6 +22,7 @@
  *   @e2e runtime-shell::unstar-a-dashboard
  *   @e2e runtime-shell::the-logos-are-in-the-menu
  *   @e2e runtime-shell::open-a-dashboard-from-the-full-list
+ *   @e2e dashboards::no-download-in-the-header
  *
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-12
  */
@@ -340,6 +341,28 @@ test('Powered by is the menu footer, and Download is in This dashboard between D
 		const at = (id: string) => ids.indexOf(`launchpad-more-menu-item-${id}`)
 		expect(at('download')).toBeGreaterThan(at('duplicate'))
 		expect(at('download')).toBeLessThan(at('set-default'))
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e dashboards::no-download-in-the-header
+test('the header shows no Download button; This dashboard in More lists Download (REQ-DPD-003)', async ({ browser }) => {
+	const { context, page } = await memberSession(browser)
+	try {
+		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
+		// Nothing outside the More menu offers a download.
+		await expect(page.getByRole('button', { name: /download/i })).toHaveCount(0)
+		await expect(page.getByRole('link', { name: /download/i })).toHaveCount(0)
+		await expect(page.locator('[data-testid*="download"]:visible')).toHaveCount(0)
+
+		await openMore(page)
+		const group = page.locator('[data-testid="launchpad-more-menu-group-this-dashboard"]')
+		const download = group.locator('[data-testid="launchpad-more-menu-item-download"]')
+		await expect(download).toBeVisible()
+		await expect(download).toContainText(/Download/)
+		// The only download control on the page is the one in This dashboard.
+		await expect(page.locator('[data-testid*="download"]:visible')).toHaveCount(1)
 	} finally {
 		await context.close()
 	}

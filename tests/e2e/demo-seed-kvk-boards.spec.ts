@@ -51,7 +51,9 @@ const NEWS = [
 	'Balie Utrecht op zaterdag 5 december open',
 ]
 
-test.describe.configure({ mode: 'serial' })
+// makeAccounts runs about forty occ commands, each a full Nextcloud boot of
+// about a second on a CI runner, before the seed and two sign-ins.
+test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 /**
  * Run occ and require it to succeed.
@@ -199,6 +201,7 @@ test('without ruud.hofstede the seed refuses, names him, and Sanne\'s page stays
 		}
 	}
 	const before = await titlesOnSannesPage()
+	expect(before.length, 'Sanne\'s page shows cards to compare').toBeGreaterThan(0)
 
 	const run = await loadKvk()
 	expect(run.code, 'the seed refuses').not.toBe(0)

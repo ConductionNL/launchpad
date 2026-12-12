@@ -205,6 +205,7 @@ test('a container dragged on the dashboard stays on the page', async ({ page }) 
 
 // #3480 AC3: a dashboard widget dropped onto a container used to vanish into
 // its inner grid, unseen by the draft; the inner grid now takes no dragged widget.
+// @e2e container-widget::a-dashboard-widget-dropped-onto-a-container-stays-on-the-dashboard
 test('a widget dropped onto a container stays on the dashboard grid', async ({ page }) => {
 	const before = (await stored()).find((r) => r.content?.text === DROPPED)!
 	await openInEditMode(page)

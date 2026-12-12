@@ -532,6 +532,12 @@ describe('widget sources (content.sources)', () => {
 		expect(widgetSource({ ...dueThisWeek, appName: undefined }).appName).toBe('dossiq')
 	})
 
+	it('accepts "/" as the action path: the app\'s own start page', () => {
+		expect(widgetSource({ ...dueThisWeek, appId: 'tasks', action: { label: 'Taak openen', path: '/' } }).action.path).toBe('/apps/tasks/')
+		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '' } })).toThrow('action.path')
+		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '//' } })).toThrow('action.path')
+	})
+
 	it('refuses a widget source that breaks a declaration rule', () => {
 		expect(() => widgetSource({ ...dueThisWeek, appId: '../x' })).toThrow('appId')
 		expect(() => widgetSource({ ...dueThisWeek, severity: 'loud' })).toThrow('severity')

@@ -34,6 +34,7 @@
 use OCA\LaunchPad\Controller\FirstPaintPage;
 use OCA\LaunchPad\Service\FirstPaintGreeting;
 use OCA\LaunchPad\Service\FirstPaintMeta;
+use OCA\LaunchPad\Service\FirstPaintPhoneNotice;
 use OCA\LaunchPad\Service\FirstPaintPlaceholder;
 use OCA\LaunchPad\Service\FirstPaintTitleHeading;
 
@@ -166,9 +167,10 @@ border-top:var(--lp-first-paint-card-accent,1px solid var(--sc-work-field,var(--
 <?php print_unescaped(FirstPaintPlaceholder::css()); ?>
 .lp-fp__d>.cn-widget-placeholder{flex:1 1 auto;min-height:0}
 .lp-fp__f--tiles .lp-fp__d,.lp-fp__f--tile .lp-fp__d{padding:0;border:0}
-.lp-fp__ib{display:none;margin:4px 0 14px;padding:14px 16px 14px 68px;border-radius:12px;font-size:14px;line-height:19.6px;
-background:var(--color-primary-element);color:var(--color-primary-element-text)}.lp-fp__ib b{display:block;margin-bottom:2px;font-size:16px;
-line-height:20px}.lp-fp__ib i{display:block;height:38px;margin-top:10px}
+.lp-fp__ib{display:none;margin:4px 0 14px;padding:14px 16px 14px 68px;border-radius:var(--cn-board-card-radius,12px);font-size:14px;
+line-height:19.6px;background:var(--sc-primary-deep,var(--nldesign-color-primary-hover,var(--color-primary-element)));
+color:var(--color-primary-element-text)}.lp-fp__ib b{display:block;margin-bottom:2px;font-size:16px;line-height:20px}
+.lp-fp__ib i{display:block;height:44px;margin-top:10px}
 @media (max-width:767.98px) and (display-mode:browser){.lp-fp__ib{display:block}}
 .lp-fp__x{flex:none;overflow:hidden;animation:lp-fp-x 0s 15s both}.lp-fp__a p{animation:lp-fp-x 0s 15s reverse forwards}
 @keyframes lp-fp-x{from{height:0;visibility:hidden}to{height:auto;visibility:visible}}.lp-fp__d *{animation-iteration-count:8}
@@ -182,6 +184,22 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 .lp-fp__t{flex:1 1 0;min-width:11ch;font-size:24px}.lp-fp__b{width:40px;padding:0;justify-content:center;font-size:0}
 .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lp-fp__ib{margin-inline:8px}}
 		</style>
+		<?php if ($header['mode'] === 'title') :
+			// Board LpMobile, only on a page with a title widget (the shared block above keeps its budget): on a phone
+			// the title's frame keeps its content's height with the notices in it, and the frames under it move by
+			// --tg (FirstPaintPage::TITLE_FIT_SCRIPT); its text takes TitleWidget's one-column sizes.
+			?>
+		<style>
+.lp-fp__hn{display:none;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 14px;padding:10px 12px 10px 42px;
+border:1px solid var(--color-border,#e4e6ea);border-radius:10px;background:var(--color-main-background);font-size:15px;line-height:1.5}
+.lp-fp__hn i{font-style:normal;font-weight:600;line-height:34px}
+@media (max-width:767.98px){.lp-fp__f--tt,.lp-fp__f--tt>.lp-fp__d{height:auto}.lp-fp__f--bt{top:calc(var(--y)*68px + var(--tg,0px))}
+.lp-fp__g{height:calc(var(--r)*68px + var(--tg,0px))}.lp-fp__hn{display:flex}}
+@media (max-width:640px){.lp-fp__f--tt .lp-fp__ib,.lp-fp__f--tt .lp-fp__hn{margin:16px 0 0}
+.lp-fp__tw h1{font-size:24px;line-height:1.2}.lp-fp__f--tt .lp-fp__tw .lp-fp__tx{flex-wrap:wrap;font-size:14px;line-height:1.4}
+.lp-fp__tw .lp-fp__tx{white-space:normal}.lp-fp__tw .lp-fp__k{flex:none;white-space:nowrap}}
+		</style>
+		<?php endif; ?>
 		<?php if ($header['mode'] === 'title' && FirstPaintTitleHeading::applies(content: $header['content']) === true) :
 			// The greeting as the title's heading, laid out as the mounted TitleWidget (only on such a page, so the
 			// shared block above keeps its budget).
@@ -282,12 +300,11 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 				<?php endif; ?>
 			</header>
 		<?php endif; ?>
-		<?php if (($fp['installOffer'] ?? false) === true) :
-			// The phone's offer to install (InstallBanner, REQ-PLB-009) in its
-			// place: same text and metrics, shown below 768 px in a browser tab;
-			// the script drops it within 30 days of "Not now", as the page does.
+		<?php if (($fp['installOffer'] ?? false) === true && $header['mode'] !== 'title') :
+			// The phone's offer to install (InstallBanner, REQ-PLB-009) above the grid on a dashboard without a
+			// title widget; with one it sits in the title's frame (below).
 			?>
-			<div class="lp-fp__ib" aria-hidden="true"><b><?php p($l->t('Put LaunchPad on your home screen')); ?></b><?php
+			<div class="lp-fp__ib" aria-hidden="true"><b><?php p($l->t('Put Launchpad on your home screen')); ?></b><?php
 				p($l->t('Then your workplace opens with one tap, like an app'));
 			?><i></i></div>
 			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>"><?php print_unescaped(FirstPaintPage::INSTALL_OFFER_SCRIPT); ?></script>
@@ -311,6 +328,25 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 					?></a>
 			</div>
 		</div>
+			<?php
+			// Board LpMobile: on a phone the install offer and the hidden-widgets notice sit in the title's frame,
+			// which keeps its content's height; the frames under it move by what it grows (TITLE_FIT_SCRIPT).
+			$phoneBand   = $bands[3];
+			$titleBottom = null;
+			$hiddenNames = [];
+			foreach ($fp['frames'] as $frame) {
+				if ($header['mode'] === 'title' && $frame['id'] === $header['groundId']) {
+					$at          = $frame['positions'][$phoneBand] ?? ['y' => 0, 'h' => 1];
+					$titleBottom = (int) $at['y'] + (int) $at['h'];
+				}
+
+				if ($frame['phoneHidden'] === true) {
+					$hiddenNames[] = (string) $frame['phoneTitle'];
+				}
+			}
+
+			$hiddenSentence = FirstPaintPhoneNotice::sentence(l: $l, titles: $hiddenNames);
+			?>
 			<div class="<?php p($gridClass); ?>" style="<?php p($gridStyle); ?>">
 			<?php foreach ($fp['frames'] as $frame) :
 				$style = '';
@@ -365,6 +401,10 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 
 				if ($frame['phoneHidden'] === true) {
 					$classes .= ' lp-fp__f--ph';
+				}
+
+				if ($title === false && $titleBottom !== null && (int) ($frame['positions'][$phoneBand]['y'] ?? 0) >= $titleBottom) {
+					$classes .= ' lp-fp__f--bt';
 				}
 
 				if ($fill === true && $frame['fitRows'] === true) {
@@ -479,9 +519,27 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 						<?php endif; ?>
 					<?php endif; ?>
 					</div>
+					<?php if ($title === true && ($fp['installOffer'] ?? false) === true) :
+						// The phone's offer to install (InstallBanner, REQ-PLB-009) in its place under the title: same
+						// text and metrics, shown below 768 px in a browser tab; the script drops it within 30 days of
+						// "Not now", as the page does.
+						?>
+						<div class="lp-fp__ib" aria-hidden="true"><b><?php p($l->t('Put Launchpad on your home screen')); ?></b><?php
+							p($l->t('Then your workplace opens with one tap, like an app'));
+						?><i></i></div>
+						<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>"><?php print_unescaped(FirstPaintPage::INSTALL_OFFER_SCRIPT); ?></script>
+					<?php endif; ?>
+					<?php if ($title === true && $hiddenSentence !== '') :
+						// The hidden-widgets notice (PhoneHiddenNotice, REQ-MRA-007) under it, its "Which?" drawn as a box.
+						?>
+						<p class="lp-fp__hn" aria-hidden="true"><span><?php p($hiddenSentence); ?></span> <i><?php p($l->t('Which?')); ?></i></p>
+					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
 			</div>
+			<?php if ($titleBottom !== null) : ?>
+			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>"><?php print_unescaped(FirstPaintPage::TITLE_FIT_SCRIPT); ?></script>
+			<?php endif; ?>
 		</div>
 	</div>
 <?php endif; ?>

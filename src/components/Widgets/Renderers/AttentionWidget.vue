@@ -720,7 +720,7 @@ export default {
 }
 
 .attention-widget__item--error {
-	border-inline-start-color: var(--color-error);
+	border-inline-start-color: var(--color-element-error, var(--color-error));
 }
 
 .attention-widget__item--warning {

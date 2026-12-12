@@ -682,8 +682,6 @@ A re-sync MUST write the change to each copy as a draft (publication-is-a-versio
 - THEN Pieter's copy MUST hold a new version 5 with the template's change
 - AND version 4 MUST stay published, so Jan still sees version 4
 
-@e2e exclude pinned by PHPUnit TemplateResyncServiceTest::testAReSyncWritesADraftOnTheCopy
-
 #### Scenario: Publish all copies
 
 - GIVEN Pieter's copy of template 1 is shared with Jan and has version 4 published

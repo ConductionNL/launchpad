@@ -555,7 +555,6 @@ When a header placement with `content.ground` true becomes the title placement, 
 - **THEN** the title's content has `blockOffset: -16` and `textGap: 6`
 
 #### Scenario: A non-number is dropped
-@e2e exclude asserted by tests/Unit/Service/TitlePlacementServiceTest.php
 
 - **GIVEN** a ground header with `blockOffset: "x"`
 - **WHEN** it becomes the title widget

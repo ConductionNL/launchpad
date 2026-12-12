@@ -491,5 +491,3 @@ When the imported dashboard has `type: "admin_template"`, the import MUST carry 
 - WHEN it is exported and imported
 - THEN the imported widget MUST NOT be compulsory
 
-@e2e exclude Pinned by ImportServiceTest::testCompulsoryIsCarriedForATemplateOnly.
-

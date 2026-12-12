@@ -43,14 +43,10 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - THEN neither MUST appear under `sources`
 - AND neither MUST appear under `invalid`
 
-@e2e exclude Pinned by AttentionSourceServiceTest::testAnAppWithoutTheFileDoesNotAppear.
-
 #### Scenario: An app that is disabled for this user does not appear
 - GIVEN decidiq is enabled only for the group "bestuur" and Pieter is not in it
 - WHEN Pieter's sources are collected
 - THEN decidiq MUST NOT appear
-
-@e2e exclude Pinned by AttentionSourceServiceTest::testOnlyAppsEnabledForTheUserAreRead.
 
 #### Scenario: A broken declaration is reported and the others still work
 - GIVEN dossiq ships a valid file and learniq ships a file whose filter nests an operator (`"deadline": {"lt": "@today"}`)
@@ -66,8 +62,6 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - WHEN the sources are collected
 - THEN the app MUST be reported under `invalid`
 
-@e2e exclude Pinned by AttentionSourceServiceTest::testEveryRuleOfTheDeclarationIsChecked.
-
 ### Requirement: REQ-ATT-002 The sources endpoint
 
 `GET /api/attention/sources` MUST return `{ userId, sources: [...], invalid: [...] }` for the signed-in user. `userId` is the user's own id, which the widget writes where a filter says `@me`. It MUST require a signed-in user and MUST NOT require an administrator. It MUST NOT run any count and MUST NOT return any object data: it returns what the apps declared.
@@ -82,8 +76,6 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 #### Scenario: Nobody signed in
 - WHEN a request without a session asks `GET /api/attention/sources`
 - THEN the answer MUST be HTTP 401
-
-@e2e exclude Pinned by AttentionControllerTest::testNobodySignedInGets401.
 
 ### Requirement: REQ-ATT-003 The count and the link come from one filter
 

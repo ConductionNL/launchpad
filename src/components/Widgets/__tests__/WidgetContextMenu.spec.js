@@ -2,68 +2,94 @@
  * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Vitest unit tests for `WidgetContextMenu.vue`. Covers REQ-WDG-015..017
- * — render of three buttons, position-style derivation, z-index and
- * min-width invariants, and event emission discipline (each button click
- * also emits `close` so the popover is always single-instance).
+ * Vitest unit tests for `WidgetContextMenu.vue`. Covers REQ-WDG-015..017:
+ * the actions it hands to the kit's CnContextMenu (#3857), their names and
+ * order (#3858), event discipline (each item also emits `close`), the cursor
+ * position handed over through the kit's CSS variables, and the focus going
+ * back to the widget on a dismissal (#323). The menu itself (NcActions:
+ * arrows, Escape) is the kit's and is driven live in
+ * tests/e2e/widget-context-menu.spec.ts.
  */
 
-import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { CTX_MENU_CSS_VAR_X, CTX_MENU_CSS_VAR_Y, CTX_MENU_DATA_ATTR } from '@conduction/nextcloud-vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import WidgetContextMenu from '../WidgetContextMenu.vue'
+
+/** CnContextMenu stand-in: renders its items and can be closed like NcActions. */
+const CnContextMenuStub = {
+	name: 'CnContextMenu',
+	props: { open: { type: Boolean, default: false } },
+	emits: ['update:open', 'close'],
+	template: '<div class="cn-context-menu-stub" :data-open="open"><slot /></div>',
+}
+
+/** NcActionButton stand-in: a button that emits click unless disabled. */
+const NcActionButtonStub = {
+	name: 'NcActionButton',
+	props: { disabled: { type: Boolean, default: false }, closeAfterClick: { type: Boolean, default: false } },
+	emits: ['click'],
+	template: '<button type="button" class="nc-action-stub" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+}
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
 })
 
+afterEach(() => {
+	document.documentElement.style.removeProperty(CTX_MENU_CSS_VAR_X)
+	document.documentElement.style.removeProperty(CTX_MENU_CSS_VAR_Y)
+	document.documentElement.removeAttribute(CTX_MENU_DATA_ATTR)
+})
+
 /**
- * Mount helper — supplies sensible defaults for the required position
- * props so individual tests stay focused on the behaviour under test.
+ * Mount helper with the kit's menu stubbed.
  *
  * @param {object} props prop overrides
- * @return {import('@vue/test-utils').Wrapper}
+ * @param {object} [options] extra mount options
+ * @return {import('@vue/test-utils').VueWrapper}
  */
-function mountMenu(props = {}) {
+function mountMenu(props = {}, options = {}) {
 	return mount(WidgetContextMenu, {
-		propsData: {
-			top: 100,
-			left: 200,
-			...props,
-		},
+		props: { top: 100, left: 200, ...props },
+		global: { stubs: { CnContextMenu: CnContextMenuStub, NcActionButton: NcActionButtonStub } },
+		...options,
 	})
 }
 
+/**
+ * @param {import('@vue/test-utils').VueWrapper} wrapper the menu
+ * @return {Array<string>} the item labels, in order
+ */
+const labels = (wrapper) => wrapper.findAll('.nc-action-stub').map((b) => b.text().trim())
+
 describe('WidgetContextMenu', () => {
-	it('REQ-WDG-017: moves itself up and left when its rendered box would pass the viewport edge', async () => {
-		const height = window.innerHeight
-		const width = window.innerWidth
-		const wrapper = mountMenu({ top: height - 20, left: width - 10 })
-		wrapper.element.getBoundingClientRect = () => ({ width: 170, height: 277 })
-		await wrapper.vm.fitToViewport()
-		expect(wrapper.element.style.top).toBe(`${height - 277}px`)
-		expect(wrapper.element.style.left).toBe(`${width - 170}px`)
-	})
-
-	it('REQ-WDG-017: stays at the given position when it fits', async () => {
-		const wrapper = mountMenu({ top: 100, left: 200 })
-		wrapper.element.getBoundingClientRect = () => ({ width: 170, height: 277 })
-		await wrapper.vm.fitToViewport()
-		expect(wrapper.element.style.top).toBe('100px')
-		expect(wrapper.element.style.left).toBe('200px')
-	})
-
-	it('REQ-WDG-015 / #3858: renders the ⋮ Widget menu\'s actions under its names, then Cancel', () => {
+	it('#3857: is drawn by the kit\'s CnContextMenu, opened once mounted', async () => {
 		const wrapper = mountMenu()
-		const labels = wrapper.findAll('.widget-context-menu__item').map((b) => b.text().trim())
-		expect(labels).toEqual([
+		const menu = wrapper.findComponent({ name: 'CnContextMenu' })
+		expect(menu.exists()).toBe(true)
+		await flushPromises()
+		expect(menu.props('open')).toBe(true)
+		expect(menu.classes()).toContain('widget-context-menu')
+	})
+
+	it('REQ-WDG-015 / #3858: offers the ⋮ Widget menu\'s actions under its names, then Cancel', () => {
+		expect(labels(mountMenu())).toEqual([
 			'Edit widget',
 			'Move',
 			'Who sees this widget?',
 			'Read confirmation…',
 			'Duplicate',
-			'Delete widget',
+			'Remove widget',
 			'Cancel',
 		])
+	})
+
+	it('#3857: Remove carries the kit\'s destructive class, nothing else does', () => {
+		const wrapper = mountMenu()
+		const destructive = wrapper.findAll('.cn-row-action--destructive')
+		expect(destructive).toHaveLength(1)
+		expect(destructive[0].attributes('data-testid')).toBe('ctx-remove')
 	})
 
 	it('#3858: offers Create embed token when the person may create one, disabled for an unsaved widget', async () => {
@@ -78,17 +104,9 @@ describe('WidgetContextMenu', () => {
 		expect(draft.find('[data-testid="ctx-embed"]').attributes('disabled')).toBeDefined()
 	})
 
-	it('#3858: Duplicate emits duplicate then close', async () => {
-		const wrapper = mountMenu()
-		await wrapper.find('[data-testid="ctx-duplicate"]').trigger('click')
-		expect(wrapper.emitted('duplicate')).toHaveLength(1)
-		expect(wrapper.emitted('close')).toHaveLength(1)
-	})
-
 	it('#3858: takes the ⋮ menu\'s own labels and leaves out what the title widget does not offer', () => {
 		const wrapper = mountMenu({ editLabel: 'Configure', hideWhoSees: true, hideReadConfirmation: true, hideDuplicate: true, removeLocked: true })
-		const labels = wrapper.findAll('.widget-context-menu__item').map((b) => b.text().trim())
-		expect(labels).toEqual(['Configure', 'Move', 'Cancel'])
+		expect(labels(wrapper)).toEqual(['Configure', 'Move', 'Cancel'])
 	})
 
 	it('REQ-PERM-002: offers no Remove when the widget may not be removed', () => {
@@ -97,128 +115,70 @@ describe('WidgetContextMenu', () => {
 		expect(wrapper.find('[data-testid="ctx-edit"]').exists()).toBe(true)
 	})
 
-	it('REQ-ACK-007: Read confirmation emits readConfirmation then close', async () => {
+	it.each([
+		['ctx-edit', 'edit'],
+		['ctx-move', 'move'],
+		['ctx-visibility-rules', 'visibilityRules'],
+		['ctx-read-confirmation', 'readConfirmation'],
+		['ctx-duplicate', 'duplicate'],
+		['ctx-remove', 'remove'],
+	])('REQ-WDG-015: %s emits %s then close (single-instance)', async (testId, event) => {
 		const wrapper = mountMenu()
-		await wrapper.find('[data-testid="ctx-read-confirmation"]').trigger('click')
-		expect(wrapper.emitted('readConfirmation')).toHaveLength(1)
+		await wrapper.find(`[data-testid="${testId}"]`).trigger('click')
+		expect(wrapper.emitted(event)).toHaveLength(1)
+		expect(wrapper.emitted('close')).toHaveLength(1)
+		// The kit closing its menu after the click is not a second close.
+		wrapper.findComponent({ name: 'CnContextMenu' }).vm.$emit('close')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
-	it('grid-layout: clicking Move emits move then close (single-instance)', async () => {
+	it('REQ-WDG-015 cancel: Cancel emits close only', async () => {
 		const wrapper = mountMenu()
-		const moveBtn = wrapper.find('[data-testid="ctx-move"]')
-		await moveBtn.trigger('click')
-		expect(wrapper.emitted('move')).toHaveLength(1)
+		await wrapper.find('[data-testid="ctx-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(wrapper.emitted('edit')).toBeFalsy()
-		expect(wrapper.emitted('remove')).toBeFalsy()
+		expect(wrapper.emitted('edit')).toBeUndefined()
+		expect(wrapper.emitted('remove')).toBeUndefined()
 	})
 
-	it('REQ-WDG-017: applies top / left from props as fixed positioning', () => {
-		const wrapper = mountMenu({ top: 250, left: 480 })
-		const root = wrapper.find('.widget-context-menu')
-		const style = root.element.style
-		expect(style.top).toBe('250px')
-		expect(style.left).toBe('480px')
-	})
-
-	it('REQ-WDG-017: root element carries z-index 10000 and min-width 150px in scoped CSS', () => {
-		// We can't read scoped <style> rules from jsdom, but we can assert
-		// the class is present so the styles in the SFC apply at runtime.
-		const wrapper = mountMenu()
-		const root = wrapper.find('.widget-context-menu')
-		expect(root.exists()).toBe(true)
-	})
-
-	it('REQ-WDG-015 edit: clicking Edit emits edit then close (single-instance)', async () => {
-		const wrapper = mountMenu()
-		const editBtn = wrapper.find('[data-testid="ctx-edit"]')
-		await editBtn.trigger('click')
-		expect(wrapper.emitted('edit')).toHaveLength(1)
-		expect(wrapper.emitted('close')).toHaveLength(1)
-	})
-
-	it('conditional-visibility: clicking Who sees this widget? emits visibility-rules then close', async () => {
-		const wrapper = mountMenu()
-		const btn = wrapper.find('[data-testid="ctx-visibility-rules"]')
-		await btn.trigger('click')
-		expect(wrapper.emitted('visibilityRules')).toHaveLength(1)
-		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(wrapper.emitted('edit')).toBeFalsy()
-		expect(wrapper.emitted('remove')).toBeFalsy()
-	})
-
-	it('REQ-WDG-015 remove: clicking Remove emits remove then close', async () => {
-		const wrapper = mountMenu()
-		const removeBtn = wrapper.find('[data-testid="ctx-remove"]')
-		await removeBtn.trigger('click')
-		expect(wrapper.emitted('remove')).toHaveLength(1)
-		expect(wrapper.emitted('close')).toHaveLength(1)
-	})
-
-	it('REQ-WDG-015 cancel: clicking Cancel emits close only (no edit, no remove)', async () => {
-		const wrapper = mountMenu()
-		const cancelBtn = wrapper.find('[data-testid="ctx-cancel"]')
-		await cancelBtn.trigger('click')
-		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(wrapper.emitted('edit')).toBeFalsy()
-		expect(wrapper.emitted('remove')).toBeFalsy()
-	})
-
-	it('REQ-WDG-016: stops click propagation so the document-level outside-click listener does not fire', async () => {
-		// The popover root carries `@click.stop`. In jsdom we assert the
-		// modifier resolves by dispatching a click and confirming it does
-		// NOT bubble to the document.
-		const wrapper = mountMenu({ attachTo: document.body })
-		let bubbled = false
-		const handler = () => {
-			bubbled = true
-		}
-		document.addEventListener('click', handler)
-		await wrapper.find('.widget-context-menu').trigger('click')
-		expect(bubbled).toBe(false)
-		document.removeEventListener('click', handler)
+	it('REQ-WDG-017: hands top / left to the kit\'s cursor variables and follows them', async () => {
+		const wrapper = mountMenu({ top: 120, left: 340 })
+		const root = document.documentElement
+		expect(root.style.getPropertyValue(CTX_MENU_CSS_VAR_X)).toBe('340px')
+		expect(root.style.getPropertyValue(CTX_MENU_CSS_VAR_Y)).toBe('120px')
+		expect(root.hasAttribute(CTX_MENU_DATA_ATTR)).toBe(true)
+		await wrapper.setProps({ top: 10, left: 20 })
+		expect(root.style.getPropertyValue(CTX_MENU_CSS_VAR_X)).toBe('20px')
+		expect(root.style.getPropertyValue(CTX_MENU_CSS_VAR_Y)).toBe('10px')
 		wrapper.unmount()
+		expect(root.hasAttribute(CTX_MENU_DATA_ATTR)).toBe(false)
 	})
 })
 
-describe('WidgetContextMenu keyboard (#323)', () => {
-	const focused = () => document.activeElement?.getAttribute('data-testid')
-
-	it('focuses the first item, moves with the arrows and wraps, Home and End jump', async () => {
-		const wrapper = mount(WidgetContextMenu, { props: { top: 10, left: 10 }, attachTo: document.body })
-		await wrapper.vm.$nextTick()
-		expect(focused()).toBe('ctx-edit')
-		const menu = wrapper.find('[data-testid="widget-context-menu"]')
-		await menu.trigger('keydown', { key: 'ArrowDown' })
-		expect(focused()).toBe('ctx-move')
-		await menu.trigger('keydown', { key: 'ArrowUp' })
-		await menu.trigger('keydown', { key: 'ArrowUp' })
-		expect(focused()).toBe('ctx-cancel')
-		await menu.trigger('keydown', { key: 'ArrowDown' })
-		expect(focused()).toBe('ctx-edit')
-		await menu.trigger('keydown', { key: 'End' })
-		expect(focused()).toBe('ctx-cancel')
-		await menu.trigger('keydown', { key: 'Home' })
-		expect(focused()).toBe('ctx-edit')
-		wrapper.unmount()
-	})
-
-	it('closes on Escape and gives the focus back; closes on Tab', async () => {
-		const widget = document.createElement('button')
-		widget.setAttribute('data-testid', 'the-widget')
+describe('WidgetContextMenu focus (#323, #3857)', () => {
+	it('a dismissal (Escape or a press outside) emits close and gives the focus back to the widget', async () => {
+		const widget = document.createElement('div')
+		widget.tabIndex = 0
 		document.body.appendChild(widget)
 		widget.focus()
-		const wrapper = mount(WidgetContextMenu, { props: { top: 10, left: 10 }, attachTo: document.body })
-		await wrapper.vm.$nextTick()
-		const menu = wrapper.find('[data-testid="widget-context-menu"]')
-		await menu.trigger('keydown', { key: 'Escape' })
+		const wrapper = mountMenu({}, { attachTo: document.body })
+		widget.blur()
+		wrapper.findComponent({ name: 'CnContextMenu' }).vm.$emit('close')
 		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(focused()).toBe('the-widget')
-		await menu.trigger('keydown', { key: 'Tab' })
-		expect(wrapper.emitted('close')).toHaveLength(2)
-		await menu.trigger('keydown', { key: 'a' })
-		expect(wrapper.emitted('close')).toHaveLength(2)
+		await new Promise((resolve) => setTimeout(resolve, 5))
+		expect(document.activeElement).toBe(widget)
+		wrapper.unmount()
+		widget.remove()
+	})
+
+	it('Cancel gives the focus back to the widget too', async () => {
+		const widget = document.createElement('button')
+		document.body.appendChild(widget)
+		widget.focus()
+		const wrapper = mountMenu({}, { attachTo: document.body })
+		widget.blur()
+		await wrapper.find('[data-testid="ctx-cancel"]').trigger('click')
+		await new Promise((resolve) => setTimeout(resolve, 5))
+		expect(document.activeElement).toBe(widget)
 		wrapper.unmount()
 		widget.remove()
 	})

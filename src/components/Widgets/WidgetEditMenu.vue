@@ -6,7 +6,7 @@
 <!--
 	WidgetEditMenu — the three-dot menu a widget shows in edit mode (board
 	LpEdit): Edit widget, Move, "Who sees this widget?", Read confirmation…,
-	Duplicate, Create embed token and Delete widget, from the one action list
+	Duplicate, Create embed token and Remove widget, from the one action list
 	the right-click menu uses too (utils/widgetMenuActions.js, #3858). Tiles use it too, with their own labels. Create embed token
 	is an edit-mode action only (REQ-WDG-050, review 27 Nov item 21).
 	The same look and test ids as nc-vue's CnWidgetEditCog, which offers no
@@ -192,7 +192,7 @@ export default {
 			default: '',
 		},
 
-		/** Label of the delete item; '' keeps "Delete widget". */
+		/** Label of the delete item; '' keeps "Remove widget". */
 		deleteLabel: {
 			type: String,
 			default: '',

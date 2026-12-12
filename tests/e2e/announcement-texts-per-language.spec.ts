@@ -65,7 +65,7 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e announcement-texts-per-language::a-reader-sees-their-language
+// @e2e announcement-texts-per-language::a-missing-translation-falls-back-per-field
 test('a reader sees the notice in English, then in Dutch after changing their language', async ({ browser }) => {
 	const manage = await admin.get(`${API}/announcements/manage`)
 	const stored = (await manage.json()).announcements.find((item: { uuid: string }) => item.uuid === uuid)

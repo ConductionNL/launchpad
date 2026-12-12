@@ -102,7 +102,7 @@ describe('DashboardPublicShareView loading', () => {
 		axios.get.mockResolvedValue({ data: { dashboard: { name: 'Board' }, share: {}, placements: [] } })
 		await mountView()
 
-		expect(axios.get).toHaveBeenCalledWith(DATA_URL, { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(DATA_URL, { headers: {}, params: {} })
 	})
 
 	it('renders the dashboard read-only with its name and description', async () => {
@@ -206,7 +206,7 @@ describe('DashboardPublicShareView unlock', () => {
 
 		expect(axios.post).toHaveBeenCalledWith(UNLOCK_URL, { password: 'hunter2' })
 		expect(shareStore.markUnlocked).toHaveBeenCalledWith(TOKEN)
-		expect(axios.get).toHaveBeenLastCalledWith(DATA_URL, { headers: { 'X-Share-Password': 'hunter2' } })
+		expect(axios.get).toHaveBeenLastCalledWith(DATA_URL, { headers: { 'X-Share-Password': 'hunter2' }, params: {} })
 		expect(dialog(wrapper).exists()).toBe(false)
 		expect(wrapper.find('h1').text()).toBe('Secret board')
 		expect(wrapper.vm.unlocking).toBe(false)

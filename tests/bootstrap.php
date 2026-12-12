@@ -27,6 +27,12 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader.
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced pass-through shadows of dns_get_record(), tempnam() and friends
+// (tests/Support/FunctionShadow.php), loaded before any lib class runs: PHP
+// caches where an unqualified call resolves on its first execution.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\LaunchPad\Tests\Support\FunctionShadow::loadShadows();
+
 // Bootstrap Nextcloud — use full NC environment when explicitly requested
 // (PHPUNIT_USE_NC_BOOTSTRAP=1) or when the environment is pre-configured
 // (e.g. a running NC container). Fall back to OCP stubs otherwise so that

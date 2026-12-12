@@ -156,7 +156,7 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 			menu.getByRole('menuitem', { name: 'Edit widget', exact: true }),
 		).toBeVisible()
 		await expect(
-			menu.getByRole('menuitem', { name: 'Delete widget', exact: true }),
+			menu.getByRole('menuitem', { name: 'Remove widget', exact: true }),
 		).toBeVisible()
 		await expect(
 			menu.getByRole('menuitem', { name: 'Cancel', exact: true }),

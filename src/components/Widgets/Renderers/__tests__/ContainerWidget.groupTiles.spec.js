@@ -54,7 +54,7 @@ describe('ContainerChild — the tile menu of a tile in a group', () => {
 			expect(menu.exists()).toBe(true)
 			expect(menu.find('.cog').attributes('data-menu')).toBe('Tile menu')
 			expect(menu.find('.edit').text()).toBe('Edit tile')
-			expect(menu.find('.remove').text()).toBe('Delete tile')
+			expect(menu.find('.remove').text()).toBe('Remove tile')
 		}
 	})
 

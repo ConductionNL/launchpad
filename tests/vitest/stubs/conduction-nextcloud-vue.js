@@ -49,6 +49,8 @@ const stub = (name) => ({ name, render: () => h('div') })
 
 export const NcModal = stub('NcModal')
 export const NcButton = stub('NcButton')
+export const NcActions = stub('NcActions')
+export const NcActionButton = stub('NcActionButton')
 export const NcTextField = stub('NcTextField')
 export const NcPasswordField = stub('NcPasswordField')
 export const NcNoteCard = stub('NcNoteCard')
@@ -63,6 +65,11 @@ export const NcLoadingIcon = stub('NcLoadingIcon')
 export const CnWidgetWrapper = stub('CnWidgetWrapper')
 export const CnWidgetEditCog = stub('CnWidgetEditCog')
 export const CnWidgetPicker = stub('CnWidgetPicker')
+export const CnContextMenu = stub('CnContextMenu')
+// The kit's cursor variables (useContextMenu.js), real values.
+export const CTX_MENU_CSS_VAR_X = '--cn-ctx-menu-x'
+export const CTX_MENU_CSS_VAR_Y = '--cn-ctx-menu-y'
+export const CTX_MENU_DATA_ATTR = 'data-cn-ctx-menu'
 export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
 // The kit's widget settings window (hydra shared-page-editor-kit 2.3).
 export const CnWidgetSettingsModal = stub('CnWidgetSettingsModal')

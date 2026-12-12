@@ -688,8 +688,6 @@ A re-sync MUST write the change to each copy as a draft (publication-is-a-versio
 - WHEN the admin chooses "Publish all copies" and pushes the change
 - THEN version 5 MUST be published on Pieter's copy, so Jan sees the change
 
-@e2e exclude pinned by PHPUnit TemplateResyncServiceTest::testPublishAllCopiesPublishesEachCopy and Vitest TemplateResyncModal
-
 #### Scenario: Non-admin cannot re-sync
 
 - GIVEN admin template id 1 exists with provisioned copies

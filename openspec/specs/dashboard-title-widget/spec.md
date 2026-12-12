@@ -32,7 +32,6 @@ bool, showWeek: bool}`, with subline `greeting` and the three switches true by d
 - **THEN** the title widget reads "Werkplek Ruimte" without any change to the placement
 
 #### Scenario: A dashboard in the reader's language has one heading
-@e2e exclude needs a dashboard with a second language version and a reader in that language on the shared instance; asserted by src/components/Workspace/__tests__/DashboardLanguageHeading.spec.js (no heading with the title widget, the translation handed over, the fallback note kept) and src/utils/__tests__/titleWidget.spec.js (translatedDashboard)
 
 - **GIVEN** "My Dashboard" with a Dutch version "Mijn dashboard" and its title widget
 - **WHEN** Pieter, who reads Dutch, opens it
@@ -153,7 +152,6 @@ show); Cancel and Escape SHALL leave it unchanged.
 - **THEN** the subline reads "Goedemorgen, Pieter · dinsdag 24 november 2026"
 
 #### Scenario: Description mode on a group dashboard
-@e2e exclude needs a view-only member of a group dashboard on the shared instance; asserted by src/components/Widgets/Renderers/__tests__/TitleWidget.spec.js (the group chip), src/utils/__tests__/titleWidget.spec.js (the line without the kind) and tests/Unit/Service/FirstPaintMetaTest.php::testTheTitleChip
 
 - **GIVEN** the group dashboard "Managementinformatie" of Bedrijfsvoering with the description "Cijfers van deze maand", view-only for Pieter, last changed today at 10:45, title in description mode
 - **WHEN** Pieter opens it

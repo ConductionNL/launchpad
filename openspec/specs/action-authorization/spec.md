@@ -87,7 +87,6 @@ A label cell MUST be ticked when the group holds every id of the row, half-ticke
 - THEN the request MUST carry `dashboard.publish: ["admin", "redactie"]`
 - AND the table MUST redraw from the matrix the server returns
 - AND the message "Action matrix saved." MUST appear
-@e2e exclude would widen an administrative action on the shared instance; pinned by src/components/admin/__tests__/ActionAuthMatrix.spec.js ('persists the sentinel through a save round-trip') and tests/Unit/Controller/ActionMatrixControllerTest.php::testSetMatrixWritesTheSubmittedMatrixAndReturnsTheStoredOne
 
 #### Scenario: A drawn label grants its actions together
 - GIVEN Fatima is an administrator on the Roles and permissions tab

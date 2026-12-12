@@ -27,6 +27,7 @@
  *   @e2e dashboards::breadcrumb
  *   @e2e dashboards::cycle-refused
  *   @e2e dashboards::the-hint-names-where-the-tree-appears
+ *   @e2e dashboards::two-child-pages-made-in-one-go
  *
  * @spec openspec/specs/dashboards/spec.md
  */
@@ -191,6 +192,35 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 			await expect(expander).toHaveAttribute('aria-expanded', 'false')
 			await expect(row(page, 'Onboarding')).toHaveCount(0)
 			await expect(row(page, 'Vacation rules')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboards::two-child-pages-made-in-one-go
+	test('two children made back to back keep their creation order on every load', async ({
+		browser,
+	}) => {
+		// beforeAll creates Onboarding and Vacation rules one call after the
+		// other, within the same second on this stack (created timestamps have
+		// second precision), so only the tie-break decides their order.
+		expect(onboarding.id).toBeLessThan(vacation.id)
+		const { context, page } = await openAs(browser, sanne!, hr)
+		try {
+			for (let load = 1; load <= 3; load++) {
+				if (load > 1) {
+					await page.reload()
+				}
+				await openDashboardSwitcher(page)
+				const expander = row(page, HR).getByTestId(`tree-expand-${hr.uuid}`)
+				if (await expander.getAttribute('aria-expanded') !== 'true') {
+					await expander.click()
+				}
+				await expect(row(page, 'Vacation rules')).toBeVisible()
+				const names = (await page.locator(`${ROW} ${LABEL}`).allTextContents()).map((n) => n.trim())
+				const at = names.indexOf(HR)
+				expect(names.slice(at + 1, at + 3), `load ${load}`).toEqual(['Onboarding', 'Vacation rules'])
+			}
 		} finally {
 			await context.close()
 		}

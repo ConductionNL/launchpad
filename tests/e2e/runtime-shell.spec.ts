@@ -268,6 +268,32 @@ async function gotoWorkspaceAndSettle(page: Page, key: string): Promise<void> {
 	expect(reads, 'the Workspace read the tour preference instead of taking it from the page').toEqual([])
 }
 
+/**
+ * Open the admin page and let the tour decide. The admin page carries the
+ * tour's preferences in its initial state (`adminApiReads`, REQ-ADM-040), so
+ * it reads none from the server: wait for the tabs, check the key came with
+ * the page and no read went out, then give the decision a beat to render.
+ *
+ * @param page the page.
+ * @param key the tour's preference key.
+ * @return nothing.
+ */
+async function gotoAdminAndSettle(page: Page, key: string): Promise<void> {
+	const reads: string[] = []
+	page.on('request', (req) => {
+		if (req.method() === 'GET' && req.url().includes(`/api/preferences/${key}`)) {
+			reads.push(req.url())
+		}
+	})
+	await page.goto(ADMIN_PAGE_URL)
+	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({ timeout: 30_000 })
+	const carried = await page.locator('#initial-state-launchpad-adminApiReads').getAttribute('value')
+	const paths = (JSON.parse(atob(carried ?? '')) as Array<{ path: string }>).map((read) => read.path)
+	expect(paths, 'the admin page did not carry the tour preference').toContain(`/api/preferences/${key}`)
+	await page.waitForTimeout(1_500)
+	expect(reads, 'the admin page read the tour preference instead of taking it from the page').toEqual([])
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // REQ-SHELL-001 Single mount point
 // ─────────────────────────────────────────────────────────────────────────────
@@ -892,7 +918,7 @@ test.describe('REQ-SHELL-011: the admin page tour', () => {
 				.poll(() => readPreference(noor.api, ADMIN_TOUR_KEY))
 				.toBeTruthy()
 
-			await gotoAndSettle(first.page, ADMIN_PAGE_URL, ADMIN_TOUR_KEY)
+			await gotoAdminAndSettle(first.page, ADMIN_TOUR_KEY)
 			await expect(
 				first.page.locator('[data-testid="admin-default-settings"]'),
 			).toBeVisible()
@@ -904,7 +930,7 @@ test.describe('REQ-SHELL-011: the admin page tour', () => {
 		// Stored per user, not per browser.
 		const second = await sessionOf(browser, noor)
 		try {
-			await gotoAndSettle(second.page, ADMIN_PAGE_URL, ADMIN_TOUR_KEY)
+			await gotoAdminAndSettle(second.page, ADMIN_TOUR_KEY)
 			await expect(
 				second.page.locator('[data-testid="admin-default-settings"]'),
 			).toBeVisible()

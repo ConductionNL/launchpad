@@ -17,7 +17,7 @@ import { expect } from '@playwright/test'
 export const MORE_MENU = '[data-testid="launchpad-more-menu"]'
 
 /** The rows of More's Dashboards column, one per dashboard listed. */
-const DASHBOARD_ROWS = '[data-testid^="launchpad-more-menu-item-dashboard-"]'
+const DASHBOARD_ITEMS = '[data-testid^="launchpad-more-menu-item-dashboard-"]'
 
 /**
  * Open the More menu and unfold its Dashboards column into every dashboard.
@@ -40,7 +40,7 @@ export async function openDashboardSwitcher(page: Page): Promise<void> {
 	// the column already lists every dashboard. A listed row or the toggle
 	// means the dashboards have loaded, so the toggle's absence is final then.
 	const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-	await expect(page.locator(DASHBOARD_ROWS).or(unfold).first()).toBeVisible({ timeout: 10_000 })
+	await expect(page.locator(DASHBOARD_ITEMS).or(unfold).first()).toBeVisible({ timeout: 10_000 })
 	if (await unfold.count() === 0) {
 		return
 	}

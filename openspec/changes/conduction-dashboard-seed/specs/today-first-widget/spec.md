@@ -40,7 +40,7 @@ Nextcloud (starting with one `/`, never `//` or another host). The primary SHALL
 label or with another address SHALL be left out.
 
 #### Scenario: Two actions, one of them from elsewhere
-- GIVEN actions "Naar mijn zaken" (`/apps/dossiq/`, primary), "Agenda" (`/apps/calendar/`) and one to `https://example.org/`
+- GIVEN actions "Naar mijn zaken" (`/apps/pipelinq/tickets`, primary), "Agenda" (`/apps/calendar/`) and one to `https://example.org/`
 - WHEN the widget is drawn
 - THEN it shows "Naar mijn zaken" then "Agenda"
 - AND no link leaves this Nextcloud

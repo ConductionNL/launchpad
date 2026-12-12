@@ -7,6 +7,7 @@
 - [x] Register fixtures `pipelinq-client`, `tasks-nc-task`; `pipelinq-ticket` refreshed (adds `reference`)
 - [x] Demo seed `conduction-boards` with English strings, a first-run user and one example file
 - [x] `ConductionBoardsTest`: the hero's fields exist, no faked figures, no operator named, the seed page equals the template
+- [x] Conduction staff's "Naar mijn zaken" and "Mijn zaken" read pipelinq tickets, not dossiq cases (Ruben, 12 Dec)
 - [ ] Ruben: install `conduction` on cloud.conduction.nl and check the people widget's group id there (decision 2 in the hand-back)
 - [ ] Pixel pass against the Fable lane's TodayFirst board once it is merged; tune `--today-first-*` in the thematiq conduction theme
 - [ ] Gaps 1 to 7 of the proposal, each its own change

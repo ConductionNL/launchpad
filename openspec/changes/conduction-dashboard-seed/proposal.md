@@ -36,7 +36,7 @@ data source is listed as a gap below, not faked.
 |---|---|---|---|
 | Hero (Ruben's addition, part TodayFirst) | `today-first` | date + week, greeting, "Je hebt {tasks} en {tickets}." (tasks/nc-task open, pipelinq ticket new/in_progress on `@me`), Naar mijn zaken / Agenda, "Vandaag eerst": tickets waiting on the reader, meetings today | built |
 | Title row ("Goedemorgen, Noor", Widgets, Naar mijn zaken) | `title` + hero | the page h1 stays the title widget (REQ-TTL-002), one row, the page's controls; the greeting and the actions moved into the hero | partial, see decision 1 |
-| KPI Mijn zaken "5 open" | `stat` | dossiq `case`, `assignee` `@me`, open | built; the status chip ("Op schema") has no renderer |
+| KPI Mijn zaken "5 open" | `stat` | pipelinq `ticket`, `assignee` `@me`, in_progress, linked to the pipelinq tickets | built; the status chip ("Op schema") has no renderer |
 | KPI Klanttickets "7" | `stat` | pipelinq `ticket`, `assignee` `@me`, new / in_progress / awaiting_customer | built; no status chip |
 | KPI Upgrades gepland "12 van 31" | none | | gap 1 |
 | KPI Uptime klanten "99,97%" | none | | gap 2 |
@@ -78,9 +78,16 @@ data source is listed as a gap below, not faked.
 | Mededelingen | `announcements` | newest first | built |
 | Team Burgerzaken | `people` | no group filter in the template; the installer sets it | built |
 
+## Conduction staff's cases are pipelinq tickets
+Ruben (12 Dec 2026): at Conduction "mijn zaken" are the customer tickets in pipelinq, not dossiq cases. So the hero's
+"Naar mijn zaken" opens `/apps/pipelinq/tickets`, the "Mijn zaken" figure counts the reader's tickets in progress and
+links there, and the `conduction` template reads no dossiq at all (template version 2, seed version 2). The Common
+Ground workspace keeps dossiq: there the cases are a municipality's.
+
 ## Not in this change
-- The data for the demo seed's pipelinq widgets: no pipelinq example set for Conduction exists, so on a demo instance
-  the ticket and customer lists stay empty or hidden (`hideWhenUnavailable`). The seed creates no tasks or events.
+- The data for the demo seed's pipelinq widgets. A pipelinq example data set for Conduction is being built in parallel
+  in ConductionNL/pipelinq; once it is merged the seed can run on its accounts and rows. Until then the ticket and
+  customer lists stay empty or hidden (`hideWhenUnavailable`). The seed creates no tasks or events.
 - Installing on cloud.conduction.nl (Ruben, `occ launchpad:template:install conduction`).
 - The pixel match against the Fable lane's TodayFirst board: the hero takes its colours from theme tokens and exposes
   `--today-first-*` custom properties for the theme to tune.

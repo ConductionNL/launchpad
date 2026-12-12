@@ -156,6 +156,26 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionPageFakesNoFigures()
 
 	/**
+	 * Conduction staff's cases are their customer tickets in pipelinq: the hero's primary
+	 * action, the "Mijn zaken" figure and every list of the page read pipelinq, none dossiq.
+	 *
+	 * @return void
+	 */
+	public function testTheConductionCasesAreThePipelinqTickets(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$primary = array_values(array_filter($widgets[1]['content']['actions'], static fn (array $action): bool => $action['variant'] === 'primary'));
+		$this->assertSame(expected: ['Naar mijn zaken', '/apps/pipelinq/tickets'], actual: [$primary[0]['label'], $primary[0]['href']]);
+
+		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Mijn zaken'));
+		$this->assertCount(expectedCount: 1, haystack: $cases);
+		$this->assertSame(expected: ['pipelinq', 'ticket'], actual: [$cases[0]['content']['source']['register'], $cases[0]['content']['source']['schema']]);
+		$this->assertSame(expected: '/index.php/apps/pipelinq/tickets', actual: $cases[0]['content']['link']);
+
+		$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/conduction.json');
+		$this->assertStringNotContainsString(needle: 'dossiq', haystack: $raw);
+	}//end testTheConductionCasesAreThePipelinqTickets()
+
+	/**
 	 * The Common Ground workspace names no operator or hosting partner.
 	 *
 	 * @return void

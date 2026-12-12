@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 1,
+	"seedVersion": 2,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -208,7 +208,7 @@
 						"actions": [
 							{
 								"label": "Naar mijn zaken",
-								"href": "/apps/dossiq/",
+								"href": "/apps/pipelinq/tickets",
 								"variant": "primary"
 							},
 							{
@@ -284,7 +284,7 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Mijn zaken",
-						"caption": "open zaken",
+						"caption": "in behandeling",
 						"icon": "BriefcaseOutline",
 						"layout": "horizontal",
 						"format": {
@@ -292,17 +292,17 @@
 							"decimals": 0
 						},
 						"source": {
-							"register": "dossiq",
-							"schema": "case",
+							"register": "pipelinq",
+							"schema": "ticket",
 							"metric": "count",
 							"filter": {
 								"assignee": "@me",
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false
+								"status": [
+									"in_progress"
+								]
 							}
 						},
-						"link": "/index.php/apps/dossiq/",
+						"link": "/index.php/apps/pipelinq/tickets",
 						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
@@ -336,7 +336,7 @@
 								]
 							}
 						},
-						"link": "/index.php/apps/pipelinq/",
+						"link": "/index.php/apps/pipelinq/tickets",
 						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
@@ -515,7 +515,7 @@
 						"sizeToContent": true,
 						"headerLink": {
 							"label": "Alle tickets",
-							"href": "/index.php/apps/pipelinq/",
+							"href": "/index.php/apps/pipelinq/tickets",
 							"placement": "header"
 						}
 					},

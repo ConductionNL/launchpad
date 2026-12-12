@@ -557,7 +557,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
 		// REQ-TMPL-024, REQ-TMPL-025: the Conduction start and the Common Ground workspace.
 		self::assertSame(['conduction', 'Vandaag'], [$listing[2]['id'], $listing[2]['name']]);
-		self::assertSame(['dossiq', 'pipelinq', 'tasks'], $listing[2]['registers']);
+		self::assertSame(['pipelinq', 'tasks'], $listing[2]['registers']);
 		self::assertSame([], $listing[2]['missingWidgets']);
 		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
 		self::assertSame(['dossiq'], $listing[3]['registers']);

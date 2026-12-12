@@ -24,9 +24,12 @@ import { readWorkspaceApiReads } from './loadInitialState.js'
 
 const APP_SEGMENT = '/apps/launchpad'
 
-/** @type {Map<string, object|Array|string|null>|null} Carried reads by request key, emptied as they are used. */
+/** @type {Map<string, {data: (object|Array|string|null), status: number}>|null} Carried reads by request key, emptied as they are used. */
 let carried = null
 let installed = false
+
+/** @type {function(): Array<object>} Where the page carries its reads (the workspace's by default). */
+let carriedSource = readWorkspaceApiReads
 
 /** How long an early read waits for the GET that wants it. */
 export const EARLY_TTL_MS = 5000
@@ -76,24 +79,29 @@ function queryEntries(query, params) {
 /**
  * The carried reads, read from the page once.
  *
- * @return {Map<string, object|Array|string|null>} The reads by key.
+ * @return {Map<string, {data: (object|Array|string|null), status: number}>} The reads by key.
  */
 function reads() {
 	if (carried === null) {
-		carried = keyed(readWorkspaceApiReads())
+		carried = keyed(carriedSource())
 	}
 	return carried
 }
 
 /**
- * The well-formed entries by request key.
+ * The well-formed entries by request key, each with the status it answered
+ * (200 unless the entry names another, such as a 410 the client reads).
  *
- * @param {Array<object>} list The `{path, params, data}` entries.
- * @return {Map<string, object|Array|string|null>} The reads by key.
+ * @param {Array<object>} list The `{path, params, data, status?}` entries.
+ * @return {Map<string, {data: (object|Array|string|null), status: number}>} The reads by key.
+ * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
  */
 function keyed(list) {
 	const usable = list.filter((entry) => typeof entry?.path === 'string' && Object.hasOwn(entry, 'data'))
-	return new Map(usable.map((entry) => [requestKey(APP_SEGMENT + entry.path, entry.params || {}), entry.data]))
+	return new Map(usable.map((entry) => [
+		requestKey(APP_SEGMENT + entry.path, entry.params || {}),
+		{ data: entry.data, status: Number.isInteger(entry.status) ? entry.status : 200 },
+	]))
 }
 
 /**
@@ -101,8 +109,9 @@ function keyed(list) {
  *
  * @param {string} url The request URL.
  * @param {object} [params] The request's params.
- * @return {{data: (object|Array|string|null)}|null} The answer, or null when the page did not carry it or it was taken.
+ * @return {{data: (object|Array|string|null), status: number}|null} The answer, or null when the page did not carry it or it was taken.
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
  */
 export function takeCarriedRead(url, params) {
 	const key = requestKey(url, params)
@@ -110,9 +119,9 @@ export function takeCarriedRead(url, params) {
 	if (key === null || !all.has(key)) {
 		return null
 	}
-	const data = all.get(key)
+	const read = all.get(key)
 	all.delete(key)
-	return { data }
+	return read
 }
 
 /**
@@ -121,19 +130,21 @@ export function takeCarriedRead(url, params) {
  * @param {object} config The axios request config.
  * @return {object} The config, with an adapter that answers from the page when carried.
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
  */
 export function answerCarried(config) {
 	if (String(config?.method || 'get').toLowerCase() !== 'get') {
 		return config
 	}
 	const hit = takeCarriedRead(config.url, config.params)
-	if (hit === null) {
+	// A carried status the request would refuse (a 410 read by a client that wants 200) goes out instead.
+	if (hit === null || (typeof config.validateStatus === 'function' && !config.validateStatus(hit.status))) {
 		return config[EARLY_FLAG] === true ? config : answerEarly(config)
 	}
 	config.adapter = () => Promise.resolve({
 		data: hit.data,
-		status: 200,
-		statusText: 'OK',
+		status: hit.status,
+		statusText: hit.status === 200 ? 'OK' : '',
 		headers: {},
 		config,
 		request: null,
@@ -217,14 +228,17 @@ export function dropEarlyReads() {
  * Install the carried reads on the app's HTTP client, once.
  *
  * @param {object} [client] The axios instance (default: `@nextcloud/axios`).
+ * @param {function(): Array<object>} [source] Reads the page's `[{path, params, data}]` (default: the workspace's).
  * @return {void}
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
  */
-export function installCarriedReads(client = axios) {
+export function installCarriedReads(client = axios, source = readWorkspaceApiReads) {
 	if (installed) {
 		return
 	}
 	installed = true
+	carriedSource = source
 	client.interceptors.request.use(answerCarried)
 }
 
@@ -237,5 +251,6 @@ export function installCarriedReads(client = axios) {
 export function resetCarriedReads() {
 	carried = null
 	installed = false
+	carriedSource = readWorkspaceApiReads
 	early.clear()
 }

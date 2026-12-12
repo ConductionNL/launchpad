@@ -29,6 +29,7 @@ use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\FileService;
 use OCA\LaunchPad\Service\InitialStateBuilder;
 use OCA\LaunchPad\Service\WidgetService;
+use OCA\LaunchPad\Settings\AdminApiReads;
 use OCA\LaunchPad\Settings\AdminFormState;
 use OCA\LaunchPad\Settings\AdminPageSources;
 use OCP\AppFramework\Services\IInitialState;
@@ -70,6 +71,13 @@ class AdminFormStateTest extends TestCase {
 	private WidgetService $widgets;
 
 	/**
+	 * The page's first reads.
+	 *
+	 * @var AdminApiReads&MockObject
+	 */
+	private AdminApiReads $apiReads;
+
+	/**
 	 * Build the state with mocked sources.
 	 *
 	 * @return AdminFormState
@@ -92,6 +100,7 @@ class AdminFormStateTest extends TestCase {
 		$dashboards->method('getAllowUserDashboards')->willReturn(false);
 		$files = $this->createMock(originalClassName: FileService::class);
 		$files->method('getAllowedExtensions')->willReturn(['docx', 'md']);
+		$this->apiReads = $this->createMock(originalClassName: AdminApiReads::class);
 
 		return new AdminFormState(
 			initialState: $initialState,
@@ -103,6 +112,7 @@ class AdminFormStateTest extends TestCase {
 				fileService: $files,
 			),
 			settingsService: $this->settingsService,
+			apiReads: $this->apiReads,
 		);
 	}//end state()
 
@@ -233,4 +243,44 @@ class AdminFormStateTest extends TestCase {
 
 		$this->assertSame(expected: [['id' => 'weather']], actual: $this->provided['widgets']);
 	}//end testWithoutACatalogueTheLoadingReadIsTheFallback()
+
+	/**
+	 * The reads the page makes as it mounts come with it, for the curated
+	 * groups the page lists; none are left out of the page as an empty key.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstReadsComeWithThePage(): void {
+		$state = $this->state();
+		$this->widgets->method('getWidgetCatalogue')->willReturn([]);
+		$this->groupManager->method('search')->willReturn([]);
+		$this->settingsService->method('getGroupOrder')->willReturn(['staff']);
+		$read = ['path' => '/api/admin/settings', 'params' => [], 'data' => ['status' => 'success']];
+		$this->apiReads->expects($this->once())
+			->method('firstLoad')
+			->with(['staff'])
+			->willReturn([$read]);
+
+		$state->provide();
+
+		$this->assertSame(expected: [$read], actual: $this->provided['adminApiReads']);
+	}//end testTheFirstReadsComeWithThePage()
+
+	/**
+	 * Without reads the page carries no key for them.
+	 *
+	 * @return void
+	 */
+	public function testWithoutReadsThereIsNoKey(): void {
+		$state = $this->state();
+		$this->widgets->method('getWidgetCatalogue')->willReturn([]);
+		$this->groupManager->method('search')->willReturn([]);
+		$this->settingsService->method('getGroupOrder')->willReturn([]);
+		$this->settingMapper->method('getValue')->willReturn([]);
+		$this->apiReads->method('firstLoad')->willReturn([]);
+
+		$state->provide();
+
+		$this->assertArrayNotHasKey(key: 'adminApiReads', array: $this->provided);
+	}//end testWithoutReadsThereIsNoKey()
 }//end class

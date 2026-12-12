@@ -27,6 +27,9 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader.
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// A pass-through dns_get_record() for the Service namespace, before any lib class runs.
+require_once __DIR__ . '/Support/DnsShadow.php';
+
 // Bootstrap Nextcloud — use full NC environment when explicitly requested
 // (PHPUNIT_USE_NC_BOOTSTRAP=1) or when the environment is pre-configured
 // (e.g. a running NC container). Fall back to OCP stubs otherwise so that

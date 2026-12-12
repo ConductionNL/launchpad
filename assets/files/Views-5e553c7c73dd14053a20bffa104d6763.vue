@@ -271,10 +271,12 @@
 				refusal says so, and colleagues editing are shown. -->
 			<!-- platform-baseline REQ-PLB-009: on a phone, the offer to put
 			     LaunchPad on the home screen (board LpMobile). -->
-			<InstallBanner v-if="!kiosk && !isEditMode" :kiosk="kiosk" />
+			<!-- On a phone with a title widget both notices sit under the title,
+			     inside its cell (board LpMobile); see phoneNoticesInTitle. -->
+			<InstallBanner v-if="!kiosk && !isEditMode && !phoneNoticesInTitle" :kiosk="kiosk" />
 			<!-- phone-hidden-widgets-named REQ-MRA-007: on a phone, the
 			     widgets that need a larger screen are hidden and named. -->
-			<PhoneHiddenNotice v-if="!kiosk" :titles="phoneHiddenTitles" />
+			<PhoneHiddenNotice v-if="!kiosk && !phoneNoticesInTitle" :titles="phoneHiddenTitles" />
 			<EditLockBanner :status="presence.state.status" />
 			<CoEditorsBanner
 				v-if="isEditMode"
@@ -371,6 +373,12 @@
 								@hideForMe="onHideForMe"
 								@addChild="onAddChild"
 								@childLayout="onChildLayout" />
+							<!-- Board LpMobile: on a phone the install offer and the
+							     hidden-widgets notice follow the title widget. -->
+							<template v-if="phoneNoticesInTitle && isTitleCell(item)">
+								<InstallBanner :kiosk="kiosk" />
+								<PhoneHiddenNotice :titles="phoneHiddenTitles" />
+							</template>
 						</div>
 					</template>
 				</template>
@@ -1646,7 +1654,24 @@ export default {
 		 */
 		packsCardsUp() {
 			return !this.isEditMode
-				&& this.shownPlacements.some((p) => p?.content?.sizeToContent === true)
+				&& (this.phoneNoticesInTitle
+					|| this.shownPlacements.some((p) => p?.content?.sizeToContent === true))
+		},
+
+		/**
+		 * Whether the phone notices (the install offer, REQ-PLB-009, and the
+		 * hidden-widgets notice, REQ-MRA-007) render inside the title widget's
+		 * cell, under the title, as board LpMobile draws them: in view mode on
+		 * a phone, on a dashboard with a title widget, outside kiosk. The title
+		 * cell then keeps the height of its content so the notices fit.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/platform-baseline/spec.md#requirement-a-phone-offers-to-put-launchpad-on-the-home-screen-req-plb-009
+		 * @spec openspec/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
+		 */
+		phoneNoticesInTitle() {
+			return !this.kiosk && !this.isEditMode && this.hasTitleWidget
+				&& isPhoneWidth(this.viewportWidth)
 		},
 
 		/**
@@ -1758,7 +1783,8 @@ export default {
 					item = { ...item, fitRows: true }
 				}
 				// A card that keeps its own height: the grid sizes the cell to its content.
-				if (p?.content?.sizeToContent === true) {
+				if (p?.content?.sizeToContent === true
+					|| (this.phoneNoticesInTitle && isTitlePlacement(p))) {
 					item = { ...item, sizeToContent: true }
 				}
 				// A card that starts below every card of the rows above it.
@@ -2610,6 +2636,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether a grid cell holds the title widget (template helper).
+		 *
+		 * @param {object} item The placement.
+		 * @return {boolean}
+		 * @spec openspec/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
+		 */
+		isTitleCell(item) {
+			return isTitlePlacement(item)
+		},
+
 		/**
 		 * Follow the viewport width for the phone rule.
 		 *

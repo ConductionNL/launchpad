@@ -37,6 +37,8 @@ const TABS = `Werk ${STAMP}`
 const MOVED = `Verhuisd ${STAMP}`
 const TARGET = `Doel ${STAMP}`
 const DROPPED = `Tegel ${STAMP}`
+const EMPTY = `Werk-bak ${STAMP}`
+const FILLED = `Label ${STAMP}`
 
 type Row = { id: number, widgetId: string, gridX: number, gridY: number, content: Record<string, any> }
 
@@ -121,6 +123,8 @@ test.beforeAll(async () => {
 	await place('container', { title: TARGET, placements: [], backgroundColor: 'transparent', padding: 'medium' },
 		{ gridX: 0, gridY: 8, gridWidth: 6, gridHeight: 4 })
 	await place('label', { text: DROPPED }, { gridX: 6, gridY: 8, gridWidth: 4, gridHeight: 2 })
+	await place('container', { title: EMPTY, placements: [], backgroundColor: 'transparent', padding: 'medium' },
+		{ gridX: 0, gridY: 12, gridWidth: 6, gridHeight: 4 })
 })
 
 test.afterAll(async () => {
@@ -238,4 +242,70 @@ test('a widget dropped onto a container stays on the dashboard grid', async ({ p
 	expect(holder.content.placements ?? []).toHaveLength(0)
 	await page.reload()
 	await expect(page.getByText(DROPPED, { exact: true })).toBeVisible({ timeout: 30_000 })
+})
+
+/**
+ * The stored inner placements of the EMPTY container.
+ *
+ * @return its `content.placements`.
+ */
+async function emptyHolderPlacements(): Promise<Array<Record<string, any>>> {
+	const row = (await stored()).find((r) => r.content?.title === EMPTY)
+	expect(row, 'the empty container is stored').toBeDefined()
+	return row!.content.placements ?? []
+}
+
+// @e2e container-widget::no-action-outside-edit-mode
+test('outside edit mode an empty container offers no Add widget here', async ({ page }) => {
+	await admin.post('/index.php/apps/launchpad/api/dashboards/active', { data: { uuid: dashboard!.uuid } })
+	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
+	const holder = page.locator('.container-widget').filter({ has: page.getByText(EMPTY, { exact: true }) })
+	await expect(holder).toHaveCount(1, { timeout: 30_000 })
+	await expect(holder.getByTestId('container-add-here-empty')).toHaveCount(0)
+	await expect(holder.getByRole('button', { name: /add widget here/i })).toHaveCount(0)
+
+	// In edit mode the same container does offer it.
+	await enterEditMode(page)
+	await expect(holder.getByTestId('container-add-here-empty')).toBeVisible({ timeout: 15_000 })
+})
+
+// @e2e container-widget::cancel-adds-nothing
+test('Cancel in the scoped picker leaves the container and the stored dashboard unchanged', async ({ page }) => {
+	const before = await stored()
+	await openInEditMode(page)
+	const holder = page.locator('.container-widget').filter({ has: page.getByText(EMPTY, { exact: true }) })
+	await holder.getByTestId('container-add-here-empty').click()
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
+	await expect(picker).toBeVisible({ timeout: 10_000 })
+	await expect(picker.getByText(`Add to: ${EMPTY}`)).toBeVisible()
+	await picker.getByRole('button', { name: /^cancel$/i }).click()
+	await expect(picker).toBeHidden({ timeout: 8_000 })
+
+	await expect(holder.getByTestId('container-empty')).toBeVisible()
+	// The draft has no change, so the edit bar has nothing to save.
+	await expect(page.locator('[data-testid="cn-page-edit-bar-save"]')).toBeDisabled()
+	expect(await emptyHolderPlacements()).toHaveLength(0)
+	const after = await stored()
+	expect(after.map((r) => [r.id, r.gridX, r.gridY]), 'the draft carried no change').toEqual(before.map((r) => [r.id, r.gridX, r.gridY]))
+})
+
+// @e2e container-widget::fill-an-empty-container
+test('Add widget here fills an empty container at column 1, row 1 of its inner grid; nothing else moves', async ({ page }) => {
+	const before = await stored()
+	await openInEditMode(page)
+	const holder = page.locator('.container-widget').filter({ has: page.getByText(EMPTY, { exact: true }) })
+	await holder.getByTestId('container-add-here-empty').click()
+	await addLabelThroughPicker(page, FILLED, EMPTY)
+	await expect(holder.getByText(FILLED)).toBeVisible({ timeout: 10_000 })
+	expect(await saveEditDraft(page)).toBeLessThan(300)
+
+	const inner = await emptyHolderPlacements()
+	expect(inner).toHaveLength(1)
+	expect(inner[0].content.text).toBe(FILLED)
+	expect([Number(inner[0].gridX ?? 0), Number(inner[0].gridY ?? 0)], 'column 1, row 1').toEqual([0, 0])
+	const after = await stored()
+	for (const row of before) {
+		const now = after.find((r) => r.id === row.id)!
+		expect([now.gridX, now.gridY], `placement ${row.id} did not move`).toEqual([row.gridX, row.gridY])
+	}
 })

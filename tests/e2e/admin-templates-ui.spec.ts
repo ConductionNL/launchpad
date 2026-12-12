@@ -551,6 +551,7 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 	}
 
 	// @e2e admin-templates::delete-widget-on-a-compulsory-widget
+	// @e2e admin-templates::remove-widget-on-a-compulsory-widget
 	test('the widget menu offers no delete on a compulsory widget, and nothing is sent or removed', async () => {
 		const { page, who, copyId } = session!
 		const deletes: string[] = []

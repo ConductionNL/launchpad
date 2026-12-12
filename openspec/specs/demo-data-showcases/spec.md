@@ -1043,6 +1043,7 @@ The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWh
 - **GIVEN** a user who has seen tour 4
 - **WHEN** a seed for tour 3 is loaded
 - **THEN** the user keeps tour 4
+- @e2e exclude {no screen: a stored version above the manifest's shows the same closed tour as an equal one, so a browser cannot tell kept from lowered; asserted by DemoSeedTourSeenTest::testANewerVersionIsNeverLowered}
 
 ### Requirement: REQ-DEMO-016 A seed on existing accounts may choose their start dashboard
 

@@ -46,6 +46,7 @@ type Dashboard = { id: number; uuid: string }
 
 let account: Account | null = null
 let dashA: Dashboard
+let dashB: Dashboard
 
 /**
  * An API context as the administrator, or as the given account. It never
@@ -126,7 +127,7 @@ test.beforeAll(async () => {
 	const api = await apiAs(account)
 	try {
 		dashA = await createDashboard(api, NAME_A)
-		await createDashboard(api, NAME_B)
+		dashB = await createDashboard(api, NAME_B)
 		const preference = await api.post(`${API}/dashboards/active`, { data: { uuid: dashA.uuid } })
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 	} finally {
@@ -230,6 +231,8 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 			// Open B through More, then This dashboard → Set as default.
 			await row(page, NAME_B).click()
 			await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
+			// Set as default acts on the active dashboard: wait until that is B.
+			await expect(page.getByTestId('launchpad-dashboard-region')).toHaveAttribute('data-dashboard-uuid', dashB.uuid, { timeout: 30_000 })
 			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
 			await page.locator('[data-testid="launchpad-more-menu-item-set-default"]').click()
 			await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()

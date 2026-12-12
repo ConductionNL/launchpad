@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oransje: krever oppmerksomhet",
     "Red: not in order" : "Rød: ikke i orden",
     "Remove row" : "Fjern rad",
-    "Row {number}" : "Rad {number}"
+    "Row {number}" : "Rad {number}",
+    "Remove widget" : "Fjern widget",
+    "Remove tile" : "Fjern flis"
 },
 "nplurals=2; plural=(n != 1);"
 );

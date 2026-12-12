@@ -1117,19 +1117,19 @@ there, the page SHALL answer nothing and the browser asks.
 
 ### Requirement: REQ-TMPL-023 A refused delete of a compulsory widget says why
 
-On a copy made from an admin template whose permission level is not `full`, the widget's own menu MUST NOT offer "Delete widget" for a compulsory widget, and the right-click menu MUST NOT offer "Remove" for it. Nothing is sent and the page does not change; the server would answer 403 (REQ-TMPL-006). When a delete of a compulsory widget is still asked for (the page's `removeWidget`), the page MUST say that the widget is part of the start page the administrator set for their group and cannot be removed, naming the widget by its title, and MUST NOT send the delete.
+On a copy made from an admin template whose permission level is not `full`, the widget's own menu MUST NOT offer "Remove widget" for a compulsory widget, and the right-click menu MUST NOT offer "Remove" for it. Nothing is sent and the page does not change; the server would answer 403 (REQ-TMPL-006). When a delete of a compulsory widget is still asked for (the page's `removeWidget`), the page MUST say that the widget is part of the start page the administrator set for their group and cannot be removed, naming the widget by its title, and MUST NOT send the delete.
 
 **Why.** The entry was offered and did nothing: no request, no message, the widget stayed after a reload (#780). The widget menu is LaunchPad's own now (WidgetEditMenu, #1794) and withholds the entry, as the right-click menu does.
 
-#### Scenario: Delete widget on a compulsory widget
+#### Scenario: Remove widget on a compulsory widget
 - GIVEN Pieter's copy of "Mijn werkdag" holds the compulsory list "Vandaag eerst"
 - WHEN he opens edit mode and opens the widget menu on it
-- THEN the menu MUST NOT offer "Delete widget"
+- THEN the menu MUST NOT offer "Remove widget"
 - AND no request MUST be sent and the widget MUST stay
 
 #### Scenario: A widget that is not compulsory is deleted as before
 - GIVEN Pieter's copy also holds "Mijn zaken", not compulsory
-- WHEN he chooses "Delete widget" on it
+- WHEN he chooses "Remove widget" on it
 - THEN it MUST be removed as before, with no message
 
 ### Requirement: REQ-RESYNC-006 Add-only strategy adds new template widgets and changes nothing else

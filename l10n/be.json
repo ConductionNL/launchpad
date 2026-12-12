@@ -3373,6 +3373,8 @@
         "Orange: needs attention": "Аранжавы: патрабуе ўвагі",
         "Red: not in order": "Чырвоны: не ў парадку",
         "Remove row": "Выдаліць радок",
-        "Row {number}": "Радок {number}"
+        "Row {number}": "Радок {number}",
+        "Remove widget": "Выдаліць віджэт",
+        "Remove tile": "Выдаліць плітку"
     }
 }

@@ -61,7 +61,7 @@ describe('WidgetContextMenu', () => {
 			'Who sees this widget?',
 			'Read confirmation…',
 			'Duplicate',
-			'Delete widget',
+			'Remove widget',
 			'Cancel',
 		])
 	})

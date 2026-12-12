@@ -3373,6 +3373,8 @@
         "Orange: needs attention": "Pomarańczowy: wymaga uwagi",
         "Red: not in order": "Czerwony: nie w porządku",
         "Remove row": "Usuń wiersz",
-        "Row {number}": "Wiersz {number}"
+        "Row {number}": "Wiersz {number}",
+        "Remove widget": "Usuń widżet",
+        "Remove tile": "Usuń kafelek"
     }
 }

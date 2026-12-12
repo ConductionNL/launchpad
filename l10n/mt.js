@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oranġjo: jeħtieġ attenzjoni",
     "Red: not in order" : "Aħmar: mhux f'ordni",
     "Remove row" : "Neħħi r-ringiela",
-    "Row {number}" : "Ringiela {number}"
+    "Row {number}" : "Ringiela {number}",
+    "Remove widget" : "Neħħi l-widget",
+    "Remove tile" : "Neħħi l-madonna"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

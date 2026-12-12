@@ -3555,7 +3555,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oranje: vraagt aandacht",
     "Red: not in order" : "Rood: niet in orde",
     "Remove row" : "Regel verwijderen",
-    "Row {number}" : "Regel {number}"
+    "Row {number}" : "Regel {number}",
+    "Remove widget" : "Widget verwijderen",
+    "Remove tile" : "Tegel verwijderen"
 },
 "nplurals=2; plural=(n != 1);"
 );

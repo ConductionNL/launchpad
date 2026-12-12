@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oransch: dovra attenziun",
     "Red: not in order" : "Cotschen: betg en urden",
     "Remove row" : "Allontanar la lingia",
-    "Row {number}" : "Lingia {number}"
+    "Row {number}" : "Lingia {number}",
+    "Remove widget" : "Allontanar il widget",
+    "Remove tile" : "Allontanar la plattina"
 },
 "nplurals=2; plural=(n != 1);"
 );

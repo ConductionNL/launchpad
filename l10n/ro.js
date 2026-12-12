@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Portocaliu: necesită atenție",
     "Red: not in order" : "Roșu: nu este în regulă",
     "Remove row" : "Eliminați rândul",
-    "Row {number}" : "Rândul {number}"
+    "Row {number}" : "Rândul {number}",
+    "Remove widget" : "Elimină widgetul",
+    "Remove tile" : "Elimină dala"
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

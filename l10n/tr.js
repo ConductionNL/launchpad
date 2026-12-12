@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Turuncu: dikkat gerektiriyor",
     "Red: not in order" : "Kırmızı: yolunda değil",
     "Remove row" : "Satırı kaldır",
-    "Row {number}" : "Satır {number}"
+    "Row {number}" : "Satır {number}",
+    "Remove widget" : "Widget'ı kaldır",
+    "Remove tile" : "Kutucuğu kaldır"
 },
 "nplurals=2; plural=(n != 1);"
 );

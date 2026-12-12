@@ -546,7 +546,7 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 
 	async function chooseDelete(title: string): Promise<void> {
 		await openWidgetMenu(title)
-		await session!.page.getByRole('menuitem', { name: 'Delete widget' }).click()
+		await session!.page.getByRole('menuitem', { name: 'Remove widget' }).click()
 		await session!.page.getByTestId('cn-remove-widget-confirm').click()
 	}
 
@@ -563,7 +563,7 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 		await openWidgetMenu(COMPULSORY)
 		// CONTROL: the menu is open.
 		await expect(page.getByRole('menuitem', { name: 'Edit widget' })).toBeVisible()
-		await expect(page.getByRole('menuitem', { name: 'Delete widget' })).toHaveCount(0)
+		await expect(page.getByRole('menuitem', { name: 'Remove widget' })).toHaveCount(0)
 		await page.keyboard.press('Escape')
 		await page.waitForTimeout(1_000)
 		expect(deletes).toEqual([])

@@ -3373,6 +3373,8 @@
         "Orange: needs attention": "Portocaliu: necesită atenție",
         "Red: not in order": "Roșu: nu este în regulă",
         "Remove row": "Eliminați rândul",
-        "Row {number}": "Rândul {number}"
+        "Row {number}": "Rândul {number}",
+        "Remove widget": "Elimină widgetul",
+        "Remove tile": "Elimină dala"
     }
 }

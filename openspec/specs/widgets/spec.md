@@ -529,14 +529,14 @@ The set of supported widget types MUST come from a single in-frontend registry t
 
 ### Requirement: Right-click context menu in edit mode (REQ-WDG-015)
 
-When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Delete widget**, **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Delete widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Delete tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
+When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Remove widget** (the same verb as the question it opens, board LpRemoveWidget, #4205), **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Remove widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Remove tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
 
 #### Scenario: Right-click in edit mode opens popover
 
 - GIVEN `canEdit === true` and a widget placement is rendered at coordinates (300, 400) on screen
 - WHEN the user right-clicks anywhere within that widget's content area
 - THEN the system MUST emit a popover at the click position (300, 400)
-- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Delete widget')`, `t('Cancel')`
+- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Remove widget')`, `t('Cancel')`
 - AND the browser's native context menu MUST NOT appear
 
 #### Scenario: Right-click in view mode does nothing
@@ -556,7 +556,7 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 #### Scenario: Remove click deletes the placement
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Delete widget`
+- WHEN the user clicks `Remove widget`
 - THEN the system MUST close the popover
 - AND MUST trigger the placement deletion path of REQ-WDG-005 (DELETE `/api/placements/{id}`)
 - AND on success MUST remove the widget's DOM via GridStack `removeWidget`
@@ -889,14 +889,14 @@ The response MUST be parsed as `{items: {[widgetId]: WidgetItem[]}, meta: {[widg
 
 ### Requirement: REQ-WDG-015 Right-click context menu in edit mode
 
-When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Delete widget**, **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Delete widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Delete tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
+When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Remove widget** (the same verb as the question it opens, board LpRemoveWidget, #4205), **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Remove widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Remove tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
 
 #### Scenario: Right-click in edit mode opens popover
 
 - GIVEN `canEdit === true` and a widget placement is rendered at coordinates (300, 400) on screen
 - WHEN the user right-clicks anywhere within that widget's content area
 - THEN the system MUST emit a popover at the click position (300, 400)
-- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Delete widget')`, `t('Cancel')`
+- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Remove widget')`, `t('Cancel')`
 - AND the browser's native context menu MUST NOT appear
 
 #### Scenario: Right-click in view mode does nothing
@@ -916,7 +916,7 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 #### Scenario: Remove click deletes the placement
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Delete widget`
+- WHEN the user clicks `Remove widget`
 - THEN the system MUST close the popover
 - AND MUST trigger the placement deletion path of REQ-WDG-005 (DELETE `/api/placements/{id}`)
 - AND on success MUST remove the widget's DOM via GridStack `removeWidget`

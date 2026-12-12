@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Portokalli: kërkon vëmendje",
     "Red: not in order" : "E kuqe: jo në rregull",
     "Remove row" : "Hiq rreshtin",
-    "Row {number}" : "Rreshti {number}"
+    "Row {number}" : "Rreshti {number}",
+    "Remove widget" : "Hiq widget-in",
+    "Remove tile" : "Hiq pllakën"
 },
 "nplurals=2; plural=(n != 1);"
 );

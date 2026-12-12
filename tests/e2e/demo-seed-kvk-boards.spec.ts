@@ -51,7 +51,9 @@ const NEWS = [
 	'Balie Utrecht op zaterdag 5 december open',
 ]
 
-test.describe.configure({ mode: 'serial' })
+// makeAccounts runs about forty occ commands, each a full Nextcloud boot of
+// about a second on a CI runner, before the seed and two sign-ins.
+test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 /**
  * Run occ and require it to succeed.
@@ -189,12 +191,18 @@ test('without ruud.hofstede the seed refuses, names him, and Sanne\'s page stays
 	const titlesOnSannesPage = async (): Promise<string[]> => {
 		const { context, page } = await openAs(browser, 'sanne.verhoeven')
 		try {
-			return (await page.locator('.grid-stack-item').allInnerTexts()).map((t) => t.trim()).sort()
+			// The cards' names, not their bodies: a body that fills in after
+			// the grid draws (Verder waar je was loading the recent files)
+			// reads differently from one sign-in to the next.
+			return (await page.locator('.grid-stack-item').evaluateAll(
+				(items) => items.map((item) => item.getAttribute('aria-label') ?? ''),
+			)).sort()
 		} finally {
 			await context.close()
 		}
 	}
 	const before = await titlesOnSannesPage()
+	expect(before.length, 'Sanne\'s page shows cards to compare').toBeGreaterThan(0)
 
 	const run = await loadKvk()
 	expect(run.code, 'the seed refuses').not.toBe(0)

@@ -107,4 +107,29 @@ class ParentFirstPageOrderTest extends TestCase {
 	public function testEmptyInputGivesEmptyOutput(): void {
 		$this->assertSame([], (new ParentFirstPageOrder([]))->order([]));
 	}
+
+	/**
+	 * A malformed export where two pages name each other as parent must not recurse forever:
+	 * the cycle is broken where it closes and every page is emitted once.
+	 */
+	public function testTwoPageParentCycleEmitsEachPageOnce(): void {
+		$pages = [$this->page('a', 'b'), $this->page('b', 'a')];
+
+		$ordered = (new ParentFirstPageOrder($this->index($pages)))->order($pages);
+
+		$this->assertSame(['b', 'a'], $this->ids($ordered));
+	}
+
+	public function testLongerCycleKeepsItsChildAfterTheCycle(): void {
+		$pages = [
+			$this->page('child', 'x'),
+			$this->page('x', 'y'),
+			$this->page('y', 'Z'),
+			$this->page('z', 'x'),
+		];
+
+		$ordered = (new ParentFirstPageOrder($this->index($pages)))->order($pages);
+
+		$this->assertSame(['z', 'y', 'x', 'child'], $this->ids($ordered));
+	}
 }

@@ -52,6 +52,7 @@ import {
 	seedFilesPlacement,
 	trashEntries,
 } from './support/filesWidget.ts'
+import { describeRun, onInstance } from './support/occ.ts'
 
 const RUN = Date.now()
 const ROOT = `E2E-FW-actions-${RUN}`
@@ -206,8 +207,29 @@ function uploadEntry(widget: Locator, name: string): Locator {
 	return widget.getByRole('status').getByRole('listitem').filter({ hasText: name })
 }
 
+/**
+ * The largest upload PHP on the instance takes in one request, in bytes:
+ * the smaller of `post_max_size` and `upload_max_filesize` (0 is no limit).
+ *
+ * @return the limit, or Infinity when neither sets one.
+ */
+async function uploadLimit(): Promise<number> {
+	const run = await onInstance('php', '-r', 'echo ini_get("post_max_size"), " ", ini_get("upload_max_filesize");')
+	expect(run.code, describeRun(run)).toBe(0)
+	const bytes = (value: string): number => {
+		const match = /^(\d+)\s*([kmg]?)$/i.exec(value.trim())
+		const size = match ? Number(match[1]) * 1024 ** ' kmg'.indexOf((match[2] || ' ').toLowerCase()) : NaN
+		return size === 0 ? Infinity : size
+	}
+	return Math.min(...run.stdout.trim().split(/\s+/).map(bytes))
+}
+
 // @e2e files-widget::upload-progress-indication
 test('a 50 MB upload shows how far it is and which files are queued, uploading or done', async ({ page }, testInfo) => {
+	// The scenario's GIVEN is a server that takes a 50 MB file; one that does
+	// not answers 413 upload_too_large, as it should.
+	const limit = await uploadLimit()
+	test.skip(limit < 51_000_000, `PHP on this instance takes at most ${limit} bytes per upload (post_max_size, upload_max_filesize); the scenario needs a 50 MB file`)
 	const { dir, id } = await folderWidget('progress', { 'existing.txt': 'x' }, { allowUpload: true })
 	const big = testInfo.outputPath(`big-${RUN}.bin`)
 	fs.writeFileSync(big, Buffer.alloc(50_000_000, 0x61))

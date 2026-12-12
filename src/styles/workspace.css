@@ -183,6 +183,23 @@
 	padding-inline: 20px;
 }
 
+/* Board LpMobile: the phone's hidden-widgets notice is a plain white card
+   with the set's hairline edge, not the board look's tinted info note
+   (nextcloud-vue look-board.css paints that with !important). */
+#content.app-launchpad .launchpad-phone-hidden .notecard.notecard--info {
+	margin: 0;
+	padding: 10px 12px;
+	gap: 10px;
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: 10px;
+	background-color: var(--color-main-background, #fff) !important;
+	color: var(--color-main-text) !important;
+}
+
+#content.app-launchpad .launchpad-phone-hidden .notecard.notecard--info p {
+	color: var(--color-main-text) !important;
+}
+
 /* On a phone the page runs 16px in from the window: 8px here and the
    grid's 8px item margin (LpMobile). */
 @media (max-width: 640px) {
@@ -195,6 +212,13 @@
 	#content.app-launchpad .launchpad-install-banner,
 	#content.app-launchpad .launchpad-phone-hidden {
 		margin-inline: 8px;
+	}
+
+	/* Board LpMobile: under the title widget, inside its cell, the notices
+	   run the cell's width with the grid's 16px gap above each. */
+	#content.app-launchpad .launchpad-grid-item > .launchpad-install-banner,
+	#content.app-launchpad .launchpad-grid-item > .launchpad-phone-hidden {
+		margin: 16px 0 0;
 	}
 }
 
@@ -357,6 +381,11 @@
 	vertical-align: top;
 }
 
+/* The cells in the boards' soft text (#3d4047 on LpIntranet), not the ink. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget td {
+	color: var(--cn-board-text-soft, var(--color-main-text));
+}
+
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget th {
 	background: none;
 	color: var(--color-text-maxcontrast);
@@ -406,6 +435,18 @@
 	padding-top: 16px;
 }
 
+/* LpIntranet's Woo card (REQ-ANN-014, display `single`): 18px from the top. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content:has(.announcement-feature) {
+	padding-top: 18px;
+}
+
+/* LpToday's small card (REQ-ANN-016) keeps 14px above and 12px below, so
+   its read row fits a three-row card. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content:has(.announcement-feature--small) {
+	padding-top: 14px;
+	padding-bottom: 12px;
+}
+
 .cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card {
 	padding: 0;
 	border: 0;
@@ -453,6 +494,47 @@
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
+}
+
+/* A people card's search is the boards' search field (LpIntranet, LpToday
+   "Find a colleague by expertise"): 38px high, a magnifier 10px in, no
+   refresh button beside it. The magnifier is a mask in the muted text colour,
+   so it follows the theme. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget__header {
+	position: relative;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget__header::before {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 10px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--color-text-maxcontrast);
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget__search {
+	box-sizing: border-box;
+	height: 38px;
+	padding-block: 0;
+	padding-inline: 34px 10px;
+	border-color: var(--color-border-maxcontrast);
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget__refresh {
+	display: none;
+}
+
+/* Recent work's first row rule sits 4px under the title (LpToday "Continue
+   where you were"), not the header's usual 8px. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content .recent-work__list) > .cn-widget-wrapper__header {
+	padding-bottom: 4px;
 }
 
 /* A list in a card starts with a rule under the title, as the boards draw
@@ -594,14 +676,21 @@
 	overflow: hidden;
 }
 
+/* #3437: the text is the primary colour's text token (white on the light
+   theme, black on the dark one), so the deep end sits under the text and is
+   the primary colour mixed away from that text colour; the light end lies
+   away from the text (top right, top left in a right-to-left language) and
+   the skyline is faint. Every line then reaches 4.5:1 on both themes from
+   1024 px up. A browser without relative colours gets the plain gradient. */
 .launchpad-container .launchpad-widget--banner .cn-header-widget {
+	--lp-band-angle: 60deg;
+	--lp-band-skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E");
 	border-radius: 12px;
 	background-color: var(--color-primary-element) !important;
 	background-image:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.22' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E"),
+		var(--lp-band-skyline),
 		linear-gradient(
-			120deg,
-			color-mix(in srgb, var(--color-primary-element) 65%, #000000) 0%,
+			var(--lp-band-angle),
 			var(--color-primary-element) 70%,
 			var(--color-primary-element-light) 140%
 		) !important;
@@ -610,9 +699,28 @@
 	background-size: 100% 60%, cover !important;
 }
 
+/* The text sits on the right in a right-to-left language. */
+.launchpad-container .launchpad-widget--banner .cn-header-widget:dir(rtl) {
+	--lp-band-angle: -60deg;
+}
+
+@supports (color: rgb(from red r g b)) {
+	.launchpad-container .launchpad-widget--banner .cn-header-widget {
+		background-image:
+			var(--lp-band-skyline),
+			linear-gradient(
+				var(--lp-band-angle),
+				color-mix(in srgb, var(--color-primary-element) 65%, rgb(from var(--color-primary-element-text) calc(255 - r) calc(255 - g) calc(255 - b))) 0%,
+				var(--color-primary-element) 70%,
+				var(--color-primary-element-light) 140%
+			) !important;
+	}
+}
+
 .launchpad-container .launchpad-widget--banner .cn-header-widget__content {
 	gap: 4px;
 }
+
 
 .launchpad-container .launchpad-widget--banner .cn-header-widget__date {
 	font-size: 14px;
@@ -634,6 +742,43 @@
 	margin: 0;
 	font-size: 16px;
 	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+}
+
+/* The plain look (board LpToday "Welkom", `content.bannerLook: "plain"`):
+   one deep brand colour with an edge of the same colour, no skyline, the
+   text 20px in, a 13px kicker and a 24px greeting 6px apart. */
+.launchpad-container .launchpad-widget--banner-plain .cn-widget-wrapper {
+	border: 1px solid var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element)));
+	background: var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element)));
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget {
+	display: flex !important;
+	flex-direction: column;
+	justify-content: center;
+	background-color: var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element))) !important;
+	background-image: none !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__content {
+	box-sizing: border-box;
+	justify-content: center !important;
+	gap: 6px;
+	height: 100%;
+	/* The library sets 16px 24px on the banner's content. */
+	padding: 18px 20px !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__date {
+	font-size: 13px;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__title {
+	font-size: 24px;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__subtitle {
+	font-size: 14px;
 }
 
 .launchpad-container .cn-header-widget--ground .cn-header-widget__cta {

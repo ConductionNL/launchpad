@@ -30,6 +30,7 @@ import { expect, request, test } from '@playwright/test'
 import { createServer } from 'node:http'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -119,7 +120,7 @@ test.beforeAll(async () => {
 
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	previousHosts = await readHosts()

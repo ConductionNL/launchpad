@@ -25,6 +25,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\KioskPlaylist;
 use OCA\LaunchPad\Db\PublicShare;
+use OCA\LaunchPad\Service\AnnouncementDelegation;
 use OCA\LaunchPad\Service\DemoSeedPublishing;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
@@ -68,7 +69,8 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing     = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $this->createMock(originalClassName: KioskService::class)
+			kiosk: $this->createMock(originalClassName: KioskService::class),
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$publishing->mergeAdminSettings(values: ['announcement_editor_groups' => ['communicatie', 'redactie']]);
@@ -93,7 +95,8 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $shares,
-			kiosk: $this->createMock(originalClassName: KioskService::class)
+			kiosk: $this->createMock(originalClassName: KioskService::class),
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$this->assertSame(expected: 'open-token', actual: $publishing->publishStartPage(dashboardUuid: 'd8', publisher: 'beheer'));
@@ -119,7 +122,8 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $shares,
-			kiosk: $this->createMock(originalClassName: KioskService::class)
+			kiosk: $this->createMock(originalClassName: KioskService::class),
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$publishing->publishStartPage(dashboardUuid: 'd8', publisher: 'beheer');
@@ -144,7 +148,8 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $shares,
-			kiosk: $this->createMock(originalClassName: KioskService::class)
+			kiosk: $this->createMock(originalClassName: KioskService::class),
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$this->assertSame(expected: 'new-token', actual: $publishing->publishStartPage(dashboardUuid: 'd8', publisher: 'beheer'));
@@ -172,7 +177,8 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $kiosk
+			kiosk: $kiosk,
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$token = $publishing->ensurePlaylist(
@@ -192,7 +198,8 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing     = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $this->createMock(originalClassName: KioskService::class)
+			kiosk: $this->createMock(originalClassName: KioskService::class),
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$publishing->mergeAdminSettings(values: ['announcement_editor_groups' => ['communicatie']]);
@@ -231,9 +238,29 @@ class DemoSeedPublishingTest extends TestCase {
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $kiosk
+			kiosk: $kiosk,
+			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
 		);
 
 		$this->assertSame(expected: 'new-token', actual: $publishing->ensurePlaylist(playlist: ['name' => 'Kantine'], publisher: 'beheer'));
 	}//end testANewPlaylistIsMadeWithoutALiveOneOfTheName()
+
+	/**
+	 * The seeded delegations reach Nextcloud's delegation of the announcements
+	 * setting; an unknown setting name is ignored.
+	 *
+	 * @return void
+	 */
+	public function testDelegationsReachTheAnnouncementsSetting(): void {
+		$delegation = $this->createMock(originalClassName: AnnouncementDelegation::class);
+		$delegation->expects($this->once())->method('delegate')->with(['communicatie'])->willReturn(1);
+		$publishing = new DemoSeedPublishing(
+			settings: $this->settingsMapper(),
+			shares: $this->createMock(originalClassName: PublicShareService::class),
+			kiosk: $this->createMock(originalClassName: KioskService::class),
+			delegation: $delegation
+		);
+
+		$this->assertSame(expected: 1, actual: $publishing->delegateSettings(definition: ['announcements' => ['communicatie'], 'other' => ['x']]));
+	}//end testDelegationsReachTheAnnouncementsSetting()
 }//end class

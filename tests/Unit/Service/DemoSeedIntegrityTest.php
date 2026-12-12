@@ -174,6 +174,10 @@ class DemoSeedIntegrityTest extends TestCase {
 			$this->assertContains(needle: $group, haystack: $groups);
 		}
 
+		foreach ((array) ($seed['delegations']['announcements'] ?? []) as $group) {
+			$this->assertContains(needle: $group, haystack: $groups);
+		}
+
 		foreach (array_keys($seed['startDates']['offsets'] ?? []) as $userId) {
 			$this->assertContains(needle: $userId, haystack: $users);
 		}
@@ -345,6 +349,21 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end testZuiddrechtManagementCaseTypeChartFiltersTheDashboard()
 
 	/**
+	 * Today's welcome banner wears the plain look (board LpToday).
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtTodaysWelcomeBannerIsPlain(): void {
+		$today   = self::seed(seedId: 'zuiddrecht-boards')['dashboards'][0];
+		$banners = array_values(array: array_filter(array: $today['widgets'], callback: static fn (array $w): bool => ($w['widgetId'] ?? '') === 'header' && ($w['content']['banner'] ?? false) === true));
+		$this->assertCount(expectedCount: 1, haystack: $banners);
+		// Board LpToday draws the welcome as one deep brand colour, no skyline.
+		$this->assertSame(expected: 'plain', actual: $banners[0]['content']['bannerLook']);
+	}//end testZuiddrechtTodaysWelcomeBannerIsPlain()
+
+	/**
 	 * Today's top right is the Woo announcement as an announcement card (board
 	 * LpToday): an announcements placement on its own category without filter,
 	 * no blocking acknowledgement on Today, and News does not repeat it.
@@ -364,6 +383,9 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $cards[0]['content']['limit']);
 		// REQ-ACK-012: the placement is the card itself, in the announcement frame.
 		$this->assertSame(expected: 'announcement', actual: $cards[0]['content']['frame']);
+		// REQ-ANN-016: LpToday's small single card, so its read row fits the three-row card.
+		$this->assertSame(expected: 'single', actual: $cards[0]['content']['display']);
+		$this->assertSame(expected: 'small', actual: $cards[0]['content']['cardSize']);
 
 		$acks = array_filter(array: $today['widgets'], callback: static fn (array $w): bool => (int)($w['requiresAcknowledgement'] ?? 0) === 1);
 		$this->assertSame(expected: [], actual: $acks);

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "vinkje en kruisje tellen allebei als gelezen",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} van {audience} collega's bevestigden",
+        "Read, do not show again": "Gelezen, niet meer tonen",
+        "Open announcement": "Aankondiging openen",
         "Dashboard Admin role: no group given.": "Rol Dashboard Admin: geen groep gekozen.",
         "Dashboard Admin role: {group}": "Rol Dashboard Admin: {group}",
         "Dashboard admins": "Dashboardbeheerders",
@@ -2724,6 +2728,20 @@
         "Choose a file": "Kies een bestand",
         "Close the icon list": "Sluit de pictogrammenlijst",
         "Colour": "Kleur",
+        "No rows yet: add them in the widget settings.": "Nog geen regels: voeg ze toe in de widgetinstellingen.",
+        "Row {number}": "Regel {number}",
+        "Line under the label": "Regel onder het label",
+        "Remove row": "Regel verwijderen",
+        "Add row": "Regel toevoegen",
+        "Link under the rows": "Link onder de regels",
+        "Link text": "Linktekst",
+        "Link address": "Linkadres",
+        "Green: in order": "Groen: in orde",
+        "Orange: needs attention": "Oranje: vraagt aandacht",
+        "Red: not in order": "Rood: niet in orde",
+        "Grey: for information": "Grijs: ter informatie",
+        "A few states you write, each with a coloured value.": "Een paar standen die u zelf schrijft, elk met een gekleurde waarde.",
+        "Status list": "Statuslijst",
         "Edit tile: {name}": "Tegel bewerken: {name}",
         "Enter tile name": "Voer de naam van de tegel in",
         "Icon and text": "Pictogram en tekst",
@@ -3528,6 +3546,12 @@
         "_%n of {total} does not answer_::_%n of {total} do not answer_": ["%n van {total} geeft geen antwoord", "%n van {total} geven geen antwoord"],
         "Making a new dashboard": "Nieuw dashboard wordt gemaakt",
         "Your templates": "Jouw sjablonen",
-        "None yet. Add a ready-made template above or create one.": "Nog geen. Voeg hierboven een kant-en-klaar sjabloon toe of maak er een."
+        "None yet. Add a ready-made template above or create one.": "Nog geen. Voeg hierboven een kant-en-klaar sjabloon toe of maak er een.",
+        "Clear all": "Alles wissen",
+        "Chosen in {widget}": "Gekozen in {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget volgt het filter", "%n widgets volgen het filter"],
+        "{address} · shareable, the filter is in the address": "{address} · deelbaar, het filter staat in het adres",
+        "Drilldown": "Inzoomen",
+        "Management": "Management"
     }
 }

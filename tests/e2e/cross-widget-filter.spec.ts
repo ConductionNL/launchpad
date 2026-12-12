@@ -15,6 +15,11 @@
  *   @e2e cross-widget-filter::reset-keeps-only-the-pinned-clause
  *   @e2e cross-widget-filter::reset-on-empty-bus-changes-nothing
  *   @e2e cross-widget-filter::panel-shows-sources-and-removes-one
+ *   @e2e cross-widget-filter::url-encodes-active-filter-state
+ *   @e2e cross-widget-filter::reset-clears-non-pinned-clauses-keeps-pinned
+ *   @e2e cross-widget-filter::reset-on-empty-bus-is-a-no-op
+ *   @e2e cross-widget-filter::active-filters-panel-shows-all-clauses-with-source
+ *   @e2e cross-widget-filter::malformed-url-parameter-does-not-crash
  *
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md
  */
@@ -60,6 +65,7 @@ test.afterAll(async () => {
 
 test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () => {
 	// @e2e cross-widget-filter::url-restores-in-a-fresh-browser
+	// @e2e cross-widget-filter::url-encodes-active-filter-state
 	test('a filtered URL restores the same filters in a fresh browser context', async ({
 		browser,
 	}) => {
@@ -75,7 +81,13 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 			await expect(chip(first.page, 'gemeenteCode')).toContainText('GM0355')
 			await expect(chip(first.page, 'status')).toContainText('open')
 			copied = first.page.url()
-			expect(currentFilterParam(first.page)).not.toBeNull()
+			// The address holds both clauses in its f parameter.
+			const value = currentFilterParam(first.page)
+			expect(value).not.toBeNull()
+			expect(decodeFilterParam(value!).map((c) => [c.d, c.v])).toEqual([
+				['gemeenteCode', 'GM0355'],
+				['status', ['open']],
+			])
 		} finally {
 			await first.context.close()
 		}
@@ -92,6 +104,7 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 	})
 
 	// @e2e cross-widget-filter::reset-keeps-only-the-pinned-clause
+	// @e2e cross-widget-filter::reset-clears-non-pinned-clauses-keeps-pinned
 	test('Reset filters clears every non-pinned clause, keeps the pinned one and drops f', async ({
 		browser,
 	}) => {
@@ -122,6 +135,7 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 	})
 
 	// @e2e cross-widget-filter::reset-on-empty-bus-changes-nothing
+	// @e2e cross-widget-filter::reset-on-empty-bus-is-a-no-op
 	test('an unfiltered dashboard shows no panel, no reset and no f parameter', async ({
 		browser,
 	}) => {
@@ -137,6 +151,7 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 	})
 
 	// @e2e cross-widget-filter::panel-shows-sources-and-removes-one
+	// @e2e cross-widget-filter::active-filters-panel-shows-all-clauses-with-source
 	test('the panel marks each source, has no remove button on a pinned clause and removes one clause', async ({
 		browser,
 	}) => {
@@ -172,6 +187,30 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 					return value === null ? [] : decodeFilterParam(value).map((c) => c.d).sort()
 				}, { timeout: 5_000 })
 				.not.toContain('status')
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e cross-widget-filter::malformed-url-parameter-does-not-crash
+	test('a malformed f parameter opens the dashboard unfiltered, with one console warning and no toast', async ({
+		browser,
+	}) => {
+		const { context, page } = await openFiltered(browser, user!)
+		try {
+			const warnings: string[] = []
+			page.on('console', (message) => {
+				if (message.text().includes('the filter in the URL could not be read')) {
+					warnings.push(message.text())
+				}
+			})
+			await page.goto('/index.php/apps/launchpad?f=not-json%25%25')
+			await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({ timeout: 30_000 })
+			await expect.poll(() => warnings.length, { timeout: 10_000 }).toBe(1)
+			await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(0)
+			await expect(page.locator('.toastify')).toHaveCount(0)
+			await page.waitForTimeout(1_000)
+			expect(warnings).toHaveLength(1)
 		} finally {
 			await context.close()
 		}

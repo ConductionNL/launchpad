@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "la coche et la croix comptent toutes deux comme lu",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} collègues sur {audience} ont confirmé",
+        "Read, do not show again": "Lu, ne plus afficher",
+        "Open announcement": "Ouvrir l'annonce",
         "Dashboard Admin role: no group given.": "Rôle Dashboard Admin : aucun groupe choisi.",
         "Dashboard Admin role: {group}": "Rôle Dashboard Admin : {group}",
         "Dashboard admins": "Administrateurs du tableau de bord",
@@ -3343,6 +3347,12 @@
         "Key removed.": "Clé supprimée.",
         "The provider URL must start with https:// or http://.": "L'adresse du service météo doit commencer par https:// ou http://.",
         "The weather provider could not be saved.": "Le service météo n'a pas pu être enregistré.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Afficher la météo actuelle pour un lieu. Les unités suivent vos paramètres Nextcloud, sauf si vous les choisissez ci-dessous."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Afficher la météo actuelle pour un lieu. Les unités suivent vos paramètres Nextcloud, sauf si vous les choisissez ci-dessous.",
+        "Clear all": "Tout effacer",
+        "Chosen in {widget}": "Choisi dans {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget suit le filtre", "%n widgets suivent le filtre"],
+        "{address} · shareable, the filter is in the address": "{address} · partageable, le filtre est dans l’adresse",
+        "Drilldown": "Exploration",
+        "Management": "Direction"
     }
 }

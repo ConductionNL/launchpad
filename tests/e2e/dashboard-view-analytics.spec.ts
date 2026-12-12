@@ -1326,6 +1326,12 @@ test.describe.serial('the frontend view-event (REQ-ANLT-011)', () => {
 		try {
 			const second = await context.newPage()
 			const sent = collectViewEvents(context, dashA.uuid)
+			const sentAt: number[] = []
+			context.on('request', (req) => {
+				if (isViewEvent(req, dashA.uuid)) {
+					sentAt.push(Date.now())
+				}
+			})
 			await Promise.all([page.goto(`${APP}/${dashA.slug}`), second.goto(`${APP}/${dashA.slug}`)])
 			await Promise.all([waitForDashboard(page, dashA.uuid), waitForDashboard(second, dashA.uuid)])
 			// The view-event goes out once the page has settled (2.5 s plus
@@ -1333,7 +1339,19 @@ test.describe.serial('the frontend view-event (REQ-ANLT-011)', () => {
 			// then give the other tab well past its own settle time.
 			await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
 			await page.waitForTimeout(5_000)
-			expect(sent, 'view-event POSTs across both tabs').toHaveLength(1)
+			// The spec debounces tabs that post WITHIN one second of each other:
+			// the sending tab holds the dashboard's Web Lock for 1 s and a tab
+			// that finds it held sends nothing. Each tab posts once its own page
+			// has settled, so on a slow server the second tab can settle more
+			// than a second after the first and rightly count as its own view
+			// (seen on a php -S rig: 1031 ms apart). What must never happen is
+			// two view-events inside that second. The times are taken where the
+			// test sees the requests, so allow 100 ms of observation jitter.
+			const times = sentAt.slice().sort((a, b) => a - b)
+			expect(times.length, 'view-event POSTs across both tabs').toBeLessThanOrEqual(2)
+			for (let i = 1; i < times.length; i++) {
+				expect(times[i] - times[i - 1], 'a second view-event came inside the 1 s debounce').toBeGreaterThanOrEqual(900)
+			}
 		} finally {
 			await context.close()
 		}
@@ -1424,6 +1442,9 @@ test.describe.serial('"Count my visits" in personal settings (REQ-ANLT-UI-001)',
 	 * @return nothing.
 	 */
 	async function flip(page: Page, optedOut: boolean): Promise<void> {
+		// The switch stays disabled until GET analytics/me has answered, and a
+		// click on the track of a disabled switch changes nothing.
+		await expect(page.locator('[data-testid="launchpad-count-my-visits"]')).toBeEnabled({ timeout: 20_000 })
 		const stored = page.waitForResponse(
 			(res) => res.request().method() === 'PUT' && /\/api\/(v1\/)?analytics\/me$/.test(new URL(res.url()).pathname),
 		)

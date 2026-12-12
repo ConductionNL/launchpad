@@ -16,7 +16,7 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	getLanguage: () => language,
 }))
 
-const { readerContent, readerLanguage, readerText, setPrimaryLanguage } = await import('../readerLanguage.js')
+const { pageLanguageParams, readerContent, readerLanguage, readerText, setPrimaryLanguage } = await import('../readerLanguage.js')
 const { resolveWidgetTitle } = await import('../widgetTitle.js')
 await import('../../constants/widgetRegistry.js')
 
@@ -48,5 +48,26 @@ describe('reader language', () => {
 	it('titles a placement in the reader language', () => {
 		setPrimaryLanguage('nl')
 		expect(resolveWidgetTitle({ widgetId: 'text', customTitle: { nl: 'Nieuws', en: 'News' } }, [])).toBe('News')
+	})
+})
+
+describe('the link\'s own language', () => {
+	it('forwards ?lang= of a kiosk or share link to the data request', () => {
+		expect(pageLanguageParams('?lang=en')).toEqual({ lang: 'en' })
+		expect(pageLanguageParams('?kiosk=1&lang=pt_BR')).toEqual({ lang: 'pt_BR' })
+	})
+
+	it('sends nothing without one, or with something that is not a language', () => {
+		expect(pageLanguageParams('')).toEqual({})
+		expect(pageLanguageParams('?kiosk=1')).toEqual({})
+		expect(pageLanguageParams('?lang=')).toEqual({})
+		expect(pageLanguageParams('?lang=<script>')).toEqual({})
+	})
+
+	it('reads the page\'s own address when given none', () => {
+		window.history.replaceState(null, '', '/apps/launchpad/kiosk/abc?lang=de')
+		expect(pageLanguageParams()).toEqual({ lang: 'de' })
+		window.history.replaceState(null, '', '/')
+		expect(pageLanguageParams()).toEqual({})
 	})
 })

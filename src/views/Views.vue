@@ -271,10 +271,12 @@
 				refusal says so, and colleagues editing are shown. -->
 			<!-- platform-baseline REQ-PLB-009: on a phone, the offer to put
 			     LaunchPad on the home screen (board LpMobile). -->
-			<InstallBanner v-if="!kiosk && !isEditMode" :kiosk="kiosk" />
+			<!-- On a phone with a title widget both notices sit under the title,
+			     inside its cell (board LpMobile); see phoneNoticesInTitle. -->
+			<InstallBanner v-if="!kiosk && !isEditMode && !phoneNoticesInTitle" :kiosk="kiosk" />
 			<!-- phone-hidden-widgets-named REQ-MRA-007: on a phone, the
 			     widgets that need a larger screen are hidden and named. -->
-			<PhoneHiddenNotice v-if="!kiosk" :titles="phoneHiddenTitles" />
+			<PhoneHiddenNotice v-if="!kiosk && !phoneNoticesInTitle" :titles="phoneHiddenTitles" />
 			<EditLockBanner :status="presence.state.status" />
 			<CoEditorsBanner
 				v-if="isEditMode"
@@ -371,6 +373,12 @@
 								@hideForMe="onHideForMe"
 								@addChild="onAddChild"
 								@childLayout="onChildLayout" />
+							<!-- Board LpMobile: on a phone the install offer and the
+							     hidden-widgets notice follow the title widget. -->
+							<template v-if="phoneNoticesInTitle && isTitleCell(item)">
+								<InstallBanner :kiosk="kiosk" />
+								<PhoneHiddenNotice :titles="phoneHiddenTitles" />
+							</template>
 						</div>
 					</template>
 				</template>
@@ -750,6 +758,8 @@ import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.j
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle, textOf } from '../utils/tileSort.js'
 import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import { withoutUnavailableNcWidgets } from '../utils/unavailableNcWidgets.js'
+import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -908,12 +918,14 @@ function dashboardUpdateData({ name, description, icon, parentUuid, slug, look, 
 
 /**
  * The placements this viewer may see, before the phone rule: visible ones,
- * and outside edit mode not those whose source is missing or whose type is
- * not offered to this viewer.
+ * and outside edit mode not those whose source is missing, whose type is
+ * not offered to this viewer, or that are a Nextcloud widget whose app is
+ * missing.
  *
  * @param {object} vm The Views instance.
  * @return {Array<object>} The placements.
  * @spec openspec/changes/archive/2026-11-24-phone-hidden-widgets-named/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
+ * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
  */
 function viewerPlacementsOf(vm) {
 	const all = (vm.viewedVersion?.placements ?? vm.widgetPlacements ?? []).filter(
@@ -923,12 +935,14 @@ function viewerPlacementsOf(vm) {
 		return all
 	}
 	const unavailable = vm.unavailableSources || {}
-	return all.filter(
+	const shown = all.filter(
 		(p) =>
 			(!hidesWhenUnavailable(p)
 			|| unavailable[sourceKey(p.content)] !== true)
 			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
+	// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
+	return withoutUnavailableNcWidgets(shown, vm.availableWidgets)
 }
 
 /**
@@ -1519,6 +1533,17 @@ export default {
 		},
 
 		/**
+		 * How many widgets on the dashboard consume each filter dimension, for
+		 * the active-filters card's Management look.
+		 *
+		 * @return {{[dimension: string]: number}}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+		 */
+		filterFollowers() {
+			return consumersPerDimension(this.widgetPlacements || [])
+		},
+
+		/**
 		 * Each placement's title by placement id, so a chip names the widget
 		 * a clause was clicked in.
 		 *
@@ -1629,7 +1654,24 @@ export default {
 		 */
 		packsCardsUp() {
 			return !this.isEditMode
-				&& this.shownPlacements.some((p) => p?.content?.sizeToContent === true)
+				&& (this.phoneNoticesInTitle
+					|| this.shownPlacements.some((p) => p?.content?.sizeToContent === true))
+		},
+
+		/**
+		 * Whether the phone notices (the install offer, REQ-PLB-009, and the
+		 * hidden-widgets notice, REQ-MRA-007) render inside the title widget's
+		 * cell, under the title, as board LpMobile draws them: in view mode on
+		 * a phone, on a dashboard with a title widget, outside kiosk. The title
+		 * cell then keeps the height of its content so the notices fit.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/platform-baseline/spec.md#requirement-a-phone-offers-to-put-launchpad-on-the-home-screen-req-plb-009
+		 * @spec openspec/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
+		 */
+		phoneNoticesInTitle() {
+			return !this.kiosk && !this.isEditMode && this.hasTitleWidget
+				&& isPhoneWidth(this.viewportWidth)
 		},
 
 		/**
@@ -1741,7 +1783,8 @@ export default {
 					item = { ...item, fitRows: true }
 				}
 				// A card that keeps its own height: the grid sizes the cell to its content.
-				if (p?.content?.sizeToContent === true) {
+				if (p?.content?.sizeToContent === true
+					|| (this.phoneNoticesInTitle && isTitlePlacement(p))) {
 					item = { ...item, sizeToContent: true }
 				}
 				// A card that starts below every card of the rows above it.
@@ -2593,6 +2636,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether a grid cell holds the title widget (template helper).
+		 *
+		 * @param {object} item The placement.
+		 * @return {boolean}
+		 * @spec openspec/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
+		 */
+		isTitleCell(item) {
+			return isTitlePlacement(item)
+		},
+
 		/**
 		 * Follow the viewport width for the phone rule.
 		 *
@@ -5569,6 +5623,7 @@ export default {
 				clauses: live(() => this.filterClauses),
 				labels: live(() => this.filterSession?.labels ?? {}),
 				widgetNames: live(() => this.filterWidgetNames),
+				followers: live(() => this.filterFollowers),
 				valueNames: live(() => this.filterValueNames),
 				hierarchies: live(() => this.filterSession?.bus.hierarchies ?? []),
 			})

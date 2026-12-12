@@ -125,7 +125,8 @@
 		],
 		"section-heading": [
 			"title",
-			"description"
+			"description",
+			"link.label"
 		],
 		"spend-analytics": [],
 		"stat": [
@@ -135,6 +136,12 @@
 		],
 		"stats-block": [],
 		"status-report": [],
+		"status-list": [
+			"rows[].label",
+			"rows[].note",
+			"rows[].value",
+			"link.label"
+		],
 		"table": [
 			"title",
 			"headerLink.label",

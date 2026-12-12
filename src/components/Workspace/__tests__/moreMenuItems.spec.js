@@ -127,8 +127,10 @@ describe('dashboardItems', () => {
 	it('offers no More when nothing is hidden and unfolding offers nothing else (#3442)', () => {
 		const only = { userDashboards: [{ id: 1, uuid: 'only', name: 'Today' }], activeId: 1 }
 		expect(dashboardItems(only).some((i) => i.id === 'all-dashboards')).toBe(false)
-		// Unfolding still offers New dashboard, so the toggle stays.
-		expect(dashboardItems({ ...only, onNewDashboard: vi.fn() }).at(-1).id).toBe('all-dashboards')
+		// With nothing hidden, New dashboard stands in the folded column itself: no "0 more dashboards".
+		const folded = dashboardItems({ ...only, onNewDashboard: vi.fn() })
+		expect(folded.some((i) => i.id === 'all-dashboards')).toBe(false)
+		expect(folded.at(-1).id).toBe('new-dashboard')
 		// Unfolded, Less is always there to fold again.
 		expect(dashboardItems({ ...only, expanded: true }).at(-1).label).toBe('Less')
 		const two = { userDashboards: [...only.userDashboards, { id: 2, uuid: 'two', name: 'Two' }], activeId: 1 }

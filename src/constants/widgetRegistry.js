@@ -104,6 +104,9 @@ const SearchWidgetForm = lazyComponent(() => import('../components/Widgets/Rende
 // grid (REQ-CWF-007, board LpDemoDrilldown).
 const ActiveFiltersWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidget.vue'), 'ActiveFiltersWidget')
 const ActiveFiltersWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue'), 'ActiveFiltersWidgetForm')
+// `status-list`: rows with a coloured value, board LpManagement's Compliance card.
+const StatusListWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidget.vue'), 'StatusListWidget')
+const StatusListWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidgetForm.vue'), 'StatusListWidgetForm')
 // `section-heading` — "Tussenkop": a full-width heading with one line of
 // explanation over the widgets or tiles that follow it (REQ-WDG-031).
 const SectionHeadingWidget = lazyComponent(() => import('../components/Widgets/Renderers/SectionHeadingWidget.vue'), 'SectionHeadingWidget')
@@ -247,6 +250,17 @@ export const COMPULSORY_TYPES = ['title']
 // REQ-APPTILE-001: one widget, "App or link tile", in place of the App tile
 // and the link tile. It keeps the key `tile`: every link tile already is one.
 // New tiles start as a link with white text; the form chooses the mode.
+// A placed Spend analytics without financeq shows its own empty state
+// ('No spend data — financeq is not installed', REQ-SAW-005), so the page keeps
+// it; Add widget still offers it only where financeq or procest is enabled.
+// @spec openspec/specs/launchpad-spend-analytics-widget/spec.md
+if (cnGetWidgetTypeEntry('spend-analytics')) {
+	registerDashboardWidget('spend-analytics', {
+		...cnGetWidgetTypeEntry('spend-analytics'),
+		explainsWithoutApp: true,
+	})
+}
+
 if (cnGetWidgetTypeEntry('tile')) {
 	const base = cnGetWidgetTypeEntry('tile')
 	registerDashboardWidget('tile', {
@@ -345,8 +359,10 @@ registerDashboardWidget('ai-assistant', {
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
 	// #3733: Add widget offers it only where Hermiq answers its questions;
-	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004).
+	// a placed Assistant without Hermiq keeps its own message (REQ-ADA-004),
+	// so the page keeps it instead of leaving it out (shownForViewer).
 	requiresApp: 'hermiq',
+	explainsWithoutApp: true,
 	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,
@@ -423,6 +439,19 @@ registerDashboardWidget('status-report', {
 	defaultContent: {},
 	displayName: 'Status report',
 	icon: 'ClipboardTextOutline',
+})
+
+// REQ-STL-001: board LpManagement's Compliance and Security and access cards,
+// rows with a line under each and the value in a coloured pill, written in
+// the widget (no source).
+registerDashboardWidget('status-list', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['rows[].label', 'rows[].note', 'rows[].value', 'link.label'],
+	renderer: StatusListWidget,
+	form: StatusListWidgetForm,
+	defaultContent: { rows: [] },
+	displayName: 'Status list',
+	icon: 'FormatListChecks',
 })
 
 registerDashboardWidget('clock', {
@@ -556,7 +585,7 @@ registerDashboardWidget('active-filters', {
 // explanation, so this is a type of its own.
 registerDashboardWidget('section-heading', {
 	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
-	translatable: ['title', 'description'],
+	translatable: ['title', 'description', 'link.label'],
 	renderer: SectionHeadingWidget,
 	form: SectionHeadingWidgetForm,
 	defaultContent: {

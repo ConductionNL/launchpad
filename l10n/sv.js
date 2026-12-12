@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "bock och kryss räknas båda som läst",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} av {audience} kollegor har bekräftat",
+    "Read, do not show again" : "Läst, visa inte igen",
+    "Open announcement" : "Öppna meddelandet",
     "Dashboard Admin role: no group given." : "Rollen Dashboard Admin: ingen grupp vald.",
     "Dashboard Admin role: {group}" : "Rollen Dashboard Admin: {group}",
     "Dashboard admins" : "Instrumentpanelsadministratörer",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Nyckeln har tagits bort.",
     "The provider URL must start with https:// or http://." : "Vädertjänstens adress måste börja med https:// eller http://.",
     "The weather provider could not be saved." : "Vädertjänsten kunde inte sparas.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Visa aktuellt väder för en plats. Enheterna följer dina Nextcloud-inställningar om du inte väljer dem nedan."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Visa aktuellt väder för en plats. Enheterna följer dina Nextcloud-inställningar om du inte väljer dem nedan.",
+    "Clear all" : "Rensa alla",
+    "Chosen in {widget}" : "Vald i {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget följer filtret", "%n widgetar följer filtret"],
+    "{address} · shareable, the filter is in the address" : "{address} · kan delas, filtret står i adressen",
+    "Drilldown" : "Detaljnivå",
+    "Management" : "Ledning"
 },
 "nplurals=2; plural=(n != 1);"
 );

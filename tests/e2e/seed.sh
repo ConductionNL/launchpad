@@ -53,6 +53,50 @@ readonly SEED_ACCOUNTS=(
 
 OCC="${OCC_CMD:-php occ}"
 
+# Apps a Nextcloud release ships but the nextcloud/server git checkout does not
+# contain. Activity backs the activity feed, versioning and resync specs,
+# notifications the resync and catalogue notices, recommendations the "an app
+# that comes up adds its widget" spec. Each repository commits its built js/,
+# so a clone of the branch matching the server's major version is the app as a
+# release ships it, with no frontend build. A clone that fails is a warning,
+# not a stop: the specs that read the app name its absence themselves.
+readonly SHIPPED_APPS=(activity notifications recommendations)
+NC_MAJOR="$(${OCC} status --output=json 2>/dev/null | php -r '$s = json_decode(stream_get_contents(STDIN), true); echo explode(".", (string)($s["version"] ?? ""))[0];')"
+for app in "${SHIPPED_APPS[@]}"; do
+	if [ ! -d "apps/${app}" ]; then
+		ref="stable${NC_MAJOR}"
+		git ls-remote --exit-code --heads "https://github.com/nextcloud/${app}.git" "${ref}" >/dev/null 2>&1 || ref=master
+		if ! git clone -q --depth 1 --branch "${ref}" "https://github.com/nextcloud/${app}.git" "apps/${app}"; then
+			echo "::warning::could not clone nextcloud/${app} at ${ref}; specs that read it will say so"
+			continue
+		fi
+		# Notifications loads composer's vendor/autoload.php, which the
+		# repository does not commit. An app that cannot load breaks every
+		# later `occ upgrade`, so one whose install fails is taken out again.
+		if grep -qs 'vendor/autoload.php' "apps/${app}/composer/autoload.php" && [ ! -d "apps/${app}/vendor" ] \
+			&& ! composer install --no-dev --no-interaction --quiet --working-dir="apps/${app}"; then
+			echo "::warning::composer install failed for ${app}; leaving it out"
+			rm -rf "apps/${app}"
+			continue
+		fi
+	fi
+	if ${OCC} app:enable "${app}"; then
+		echo "enabled ${app}"
+	else
+		echo "::warning::could not enable ${app}; specs that read it will say so"
+	fi
+done
+
+# Deck is the other app's page that header-search-is-core compares LaunchPad's
+# top bar against (REQ-SRCH-014). Its repository commits no built js/, so it
+# comes from the App Store as a release. A failure is a warning: that spec then
+# meets a "Page not found" on /apps/deck/upcoming and says so.
+if [ -d apps/deck ] || [ -d custom_apps/deck ] || ${OCC} app:install deck; then
+	${OCC} app:enable deck && echo "enabled deck" || echo "::warning::could not enable deck"
+else
+	echo "::warning::could not install deck from the App Store; header-search-is-core needs it"
+fi
+
 # Exit non-zero if ANY account could not be seeded. Each account is handled
 # independently so one already-present account never masks a real failure on
 # another.

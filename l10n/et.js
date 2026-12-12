@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "linnuke ja rist loevad mõlemad loetuks",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} kolleegi {audience}-st kinnitasid",
+    "Read, do not show again" : "Loetud, ära enam näita",
+    "Open announcement" : "Ava teadaanne",
     "Dashboard Admin role: no group given." : "Roll Töölaua administraator: gruppi pole valitud.",
     "Dashboard Admin role: {group}" : "Roll Töölaua administraator: {group}",
     "Dashboard admins" : "Töölaua administraatorid",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Võti eemaldatud.",
     "The provider URL must start with https:// or http://." : "Ilmateenuse aadress peab algama https:// või http://.",
     "The weather provider could not be saved." : "Ilmateenust ei õnnestunud salvestada.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näita asukoha praegust ilma. Ühikud järgivad teie Nextcloudi seadeid, kui te neid allpool ei vali."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näita asukoha praegust ilma. Ühikud järgivad teie Nextcloudi seadeid, kui te neid allpool ei vali.",
+    "Clear all" : "Tühjenda kõik",
+    "Chosen in {widget}" : "Valitud vidinas {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n vidin järgib filtrit", "%n vidinat järgib filtrit"],
+    "{address} · shareable, the filter is in the address" : "{address} · jagatav, filter on aadressis",
+    "Drilldown" : "Süvitsi",
+    "Management" : "Juhtimine"
 },
 "nplurals=2; plural=(n != 1);"
 );

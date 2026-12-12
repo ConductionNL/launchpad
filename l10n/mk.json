@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "штиклирањето и икс-от се бројат како прочитано",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} од {audience} колеги потврдија",
+        "Read, do not show again": "Прочитано, не прикажувај повеќе",
+        "Open announcement": "Отвори го известувањето",
         "Dashboard Admin role: no group given.": "Улога Dashboard Admin: не е избрана група.",
         "Dashboard Admin role: {group}": "Улога Dashboard Admin: {group}",
         "Dashboard admins": "Администратори на контролната табла",
@@ -3343,6 +3347,12 @@
         "Key removed.": "Клучот е отстранет.",
         "The provider URL must start with https:// or http://.": "Адресата на метеоролошката услуга мора да започнува со https:// или http://.",
         "The weather provider could not be saved.": "Метеоролошката услуга не можеше да се зачува.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Прикажи го моменталното време за локација. Единиците ги следат вашите поставки на Nextcloud, освен ако не ги изберете подолу."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Прикажи го моменталното време за локација. Единиците ги следат вашите поставки на Nextcloud, освен ако не ги изберете подолу.",
+        "Clear all": "Исчисти сè",
+        "Chosen in {widget}": "Избрано во {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n виџет го следи филтерот", "%n виџети го следат филтерот"],
+        "{address} · shareable, the filter is in the address": "{address} · може да се сподели, филтерот е во адресата",
+        "Drilldown": "Детален приказ",
+        "Management": "Раководство"
     }
 }

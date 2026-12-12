@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "vinkje en kruisje tellen allebei als gelezen",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} van {audience} collega's bevestigden",
+    "Read, do not show again" : "Gelezen, niet meer tonen",
+    "Open announcement" : "Aankondiging openen",
     "Dashboard Admin role: no group given." : "Rol Dashboard Admin: geen groep gekozen.",
     "Dashboard Admin role: {group}" : "Rol Dashboard Admin: {group}",
     "Dashboard admins" : "Dashboardbeheerders",
@@ -3528,7 +3532,13 @@ OC.L10N.register(
     "_Shared by %1$s · %n widget_::_Shared by %1$s · %n widgets_" : ["Gedeeld door %1$s · %n widget", "Gedeeld door %1$s · %n widgets"],
     "Making a new dashboard" : "Nieuw dashboard wordt gemaakt",
     "Your templates" : "Jouw sjablonen",
-    "None yet. Add a ready-made template above or create one." : "Nog geen. Voeg hierboven een kant-en-klaar sjabloon toe of maak er een."
+    "None yet. Add a ready-made template above or create one." : "Nog geen. Voeg hierboven een kant-en-klaar sjabloon toe of maak er een.",
+    "Clear all" : "Alles wissen",
+    "Chosen in {widget}" : "Gekozen in {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget volgt het filter", "%n widgets volgen het filter"],
+    "{address} · shareable, the filter is in the address" : "{address} · deelbaar, het filter staat in het adres",
+    "Drilldown" : "Inzoomen",
+    "Management" : "Management"
 },
 "nplurals=2; plural=(n != 1);"
 );

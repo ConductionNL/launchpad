@@ -549,7 +549,8 @@ function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onTog
 
 /**
  * The foot of the Dashboards column: New dashboard (expanded, when creating
- * is allowed) and More / Less (REQ-SHELL-015); no More when it would reveal nothing.
+ * is allowed) and More / Less (REQ-SHELL-015); no More when it would reveal
+ * nothing, and New dashboard folded then.
  *
  * @param {number} hidden How many dashboards the folded column leaves out.
  * @param {boolean} expanded Whether the column lists every dashboard.
@@ -560,20 +561,42 @@ function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onTog
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
  */
 function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
-	const foot = []
-	if (expanded && typeof onNewDashboard === 'function') {
-		foot.push({
-			id: 'new-dashboard',
-			label: t('launchpad', 'New dashboard'),
-			icon: markRaw(Plus),
-			onClick: () => onNewDashboard(),
-		})
+	// #3442: with nothing hidden, unfolding would only add New dashboard, so it stands here at once.
+	const nothingHidden = !expanded && hidden <= 0
+	const foot = expanded || nothingHidden ? newDashboardItems(onNewDashboard) : []
+	return nothingHidden ? foot : [...foot, moreToggle(hidden, expanded, onToggleExpanded)]
+}
+
+/**
+ * New dashboard, when creating is allowed.
+ *
+ * @param {(() => void)|null} onNewDashboard Create a dashboard, or null.
+ * @return {object[]} The item, or none.
+ * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
+ */
+function newDashboardItems(onNewDashboard) {
+	if (typeof onNewDashboard !== 'function') {
+		return []
 	}
-	// #3442: folded, with nothing hidden and nothing else to unfold to, there is no toggle.
-	if (!expanded && hidden <= 0 && typeof onNewDashboard !== 'function') {
-		return foot
-	}
-	foot.push({
+	return [{
+		id: 'new-dashboard',
+		label: t('launchpad', 'New dashboard'),
+		icon: markRaw(Plus),
+		onClick: () => onNewDashboard(),
+	}]
+}
+
+/**
+ * More (folded) or Less (expanded), REQ-SHELL-015.
+ *
+ * @param {number} hidden How many dashboards the folded column leaves out.
+ * @param {boolean} expanded Whether the column lists every dashboard.
+ * @param {() => void} onToggleExpanded Unfold or fold the column.
+ * @return {object} The item.
+ * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
+ */
+function moreToggle(hidden, expanded, onToggleExpanded) {
+	return {
 		id: 'all-dashboards',
 		label: expanded ? t('launchpad', 'Less') : t('launchpad', 'More'),
 		meta: expanded
@@ -584,8 +607,7 @@ function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
 		keepOpen: true,
 		expanded,
 		onClick: () => onToggleExpanded(),
-	})
-	return foot
+	}
 }
 
 /**

@@ -13,6 +13,7 @@
 		<component
 			:is="registryEntry.renderer"
 			v-if="registryEntry"
+			ref="content"
 			:content="periodContent"
 			:placement="placement"
 			v-bind="rendererProps"
@@ -123,6 +124,7 @@ import {
 import { useCalculatedFieldsStore } from '../stores/calculatedFields.js'
 import { useTileStore } from '../stores/tiles.js'
 import { useWidgetStore } from '../stores/widgets.js'
+import { calendarCardContent } from '../utils/calendarCardContent.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { isLegacyWidgetBridgeOn } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
@@ -266,21 +268,27 @@ export default {
 		 * The content a registry renderer gets: with the dashboard's period on
 		 * every register source that names a period field, so the stat card,
 		 * stats block, chart and table count only the chosen period. A widget
-		 * without a period field gets its content as stored.
+		 * without a period field gets its content as stored. A calendar under
+		 * its card title draws no title of its own (#3441).
 		 *
 		 * @return {object} the content.
 		 *
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
+		 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-008-render-modes
 		 */
 		periodContent() {
 			if (isWelcomeBanner(this.placement)) {
 				return welcomeBannerContent(this.readerContent)
 			}
+			const content = calendarCardContent(this.placement, this.readerContent)
 			const period = unref(this.dashboardPeriod)
-			if (!period) {
-				return this.readerContent
+			// In edit mode a container writes its children back from this
+			// content, so the period is left off there: a move must never
+			// store the period's date filter.
+			if (!period || (this.editMode && Array.isArray(this.readerContent?.placements))) {
+				return content
 			}
-			return contentWithPeriod(this.readerContent, period, new Date())
+			return contentWithPeriod(content, period, new Date())
 		},
 
 		/**
@@ -529,6 +537,18 @@ export default {
 
 	methods: {
 		...mapActions(useWidgetStore, ['loadWidgetItems', 'refreshWidgetItems']),
+
+		/**
+		 * Refresh the widget now, from the card's Actions menu: a renderer
+		 * with a `forceRefresh` (the people widget) drops its cache and
+		 * fetches again (REQ-PPL-012). Others are left as they are.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		refresh() {
+			this.$refs.content?.forceRefresh?.()
+		},
 
 		/**
 		 * Say once that the first content has settled, loaded or failed, so

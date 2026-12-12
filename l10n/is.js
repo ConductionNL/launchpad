@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "hak og kross teljast bæði sem lesið",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} af {audience} samstarfsmönnum staðfestu",
+    "Read, do not show again" : "Lesið, ekki sýna aftur",
+    "Open announcement" : "Opna tilkynningu",
     "Dashboard Admin role: no group given." : "Hlutverkið Dashboard Admin: enginn hópur valinn.",
     "Dashboard Admin role: {group}" : "Hlutverkið Dashboard Admin: {group}",
     "Dashboard admins" : "Stjórnendur stjórnborðs",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Lykill fjarlægður.",
     "The provider URL must start with https:// or http://." : "Slóð veðurþjónustunnar verður að byrja á https:// eða http://.",
     "The weather provider could not be saved." : "Ekki tókst að vista veðurþjónustuna.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Sýna núverandi veður fyrir staðsetningu. Einingar fylgja Nextcloud-stillingunum þínum nema þú veljir þær hér fyrir neðan."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Sýna núverandi veður fyrir staðsetningu. Einingar fylgja Nextcloud-stillingunum þínum nema þú veljir þær hér fyrir neðan.",
+    "Clear all" : "Hreinsa allt",
+    "Chosen in {widget}" : "Valið í {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n græja fylgir síunni", "%n græjur fylgja síunni"],
+    "{address} · shareable, the filter is in the address" : "{address} · hægt að deila, sían er í vefslóðinni",
+    "Drilldown" : "Nánari sundurliðun",
+    "Management" : "Stjórnun"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

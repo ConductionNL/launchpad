@@ -30,6 +30,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e dashboard-metadata-fields::create-a-text-field-definition
+ *   @e2e runtime-shell::filter-by-detail
  *   @e2e dashboard-metadata-fields::validate-key-format
  *   @e2e dashboard-metadata-fields::create-a-select-field-with-options
  *   @e2e dashboard-metadata-fields::select-field-without-options-is-rejected
@@ -1069,6 +1070,7 @@ test.describe.serial('detail fields in the pages (REQ-MDUI-001..003)', () => {
 	})
 
 	// @e2e dashboard-metadata-fields::filter-to-finance
+	// @e2e runtime-shell::filter-by-detail
 	test('filtering More\'s full list by Department Finance lists only Payroll', async ({
 		browser,
 	}) => {

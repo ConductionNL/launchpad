@@ -40,7 +40,7 @@ import { BASE_URL } from './support/baseUrl.ts'
 import { PERF_OBJECT_COUNT, PERF_REGISTER, PERF_SCHEMA, seededCount } from './support/cwfPerfSeed.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { NL_ADMINISTRATIVE, storeHierarchies } from './support/hierarchies.ts'
-import { isOrApi } from './support/orApiPath.ts'
+import { orApi } from './support/orApiPath.ts'
 import { adminApi, gridItem, openWorkspace, Seeds } from './support/widgetPlacements.ts'
 
 const BOUND_MS = 300
@@ -76,8 +76,23 @@ const BAR_LIST: Renderer = {
 async function instrument(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const w = window as any
-		w.__cwf = { click: 0, mutations: {}, longtasks: [] }
+		w.__cwf = { click: 0, mutations: {}, longtasks: [], batches: [] }
 		performance.setResourceTimingBufferSize(10_000)
+		// Two or more reads in one tick go out as one POST .../aggregations/batch
+		// with each read's query string in the body, not in the address: keep the
+		// bodies, in order, so every batch's resource timing can be split per read.
+		const send = window.fetch.bind(window)
+		window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+			const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+			if (url.includes('/objects/aggregations/batch') && typeof init?.body === 'string') {
+				try {
+					w.__cwf.batches.push((JSON.parse(init.body).reads ?? []).map((read: { query?: string }) => read.query ?? ''))
+				} catch {
+					w.__cwf.batches.push([])
+				}
+			}
+			return send(input, init)
+		}
 		// ApexCharts selects on the press, so a click starts at pointerdown.
 		document.addEventListener('pointerdown', () => { w.__cwf.click = performance.now() }, true)
 		new PerformanceObserver((list) => {
@@ -126,21 +141,35 @@ async function instrument(page: Page): Promise<void> {
 type Timing = { url: string; start: number; serverMs: number; responseEnd: number }
 
 /**
- * The page's resource timings of OpenRegister aggregation requests since a moment.
+ * The page's resource timings of OpenRegister aggregation reads since a moment,
+ * one per read: a batch request counts once for every read it carries, under
+ * that read's query string, with the batch's timings.
  *
  * @param page the page.
  * @param since a performance.now() value.
  * @return the timings.
  */
 async function aggregationsSince(page: Page, since: number): Promise<Timing[]> {
-	return page.evaluate((from) => (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-		.filter((entry) => isOrApi(entry.name, 'objects/aggregations/') && entry.startTime >= from)
-		.map((entry) => ({
-			url: decodeURIComponent(entry.name),
-			start: entry.startTime,
-			serverMs: entry.responseStart - entry.requestStart,
-			responseEnd: entry.responseEnd,
-		})), since)
+	// The callback runs in the browser, where the imported helper does not exist: hand it the pattern's source.
+	return page.evaluate(({ from, pattern }) => {
+		const batches: string[][] = (window as any).__cwf.batches
+		let batch = 0
+		return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+			.filter((entry) => new RegExp(pattern).test(entry.name))
+			.flatMap((entry) => {
+				const reads = entry.name.includes('/objects/aggregations/batch')
+					? (batches[batch++] ?? []).map((query) => `${entry.name}?${query}`)
+					: [entry.name]
+				return entry.startTime < from
+					? []
+					: reads.map((name) => ({
+						url: decodeURIComponent(name),
+						start: entry.startTime,
+						serverMs: entry.responseStart - entry.requestStart,
+						responseEnd: entry.responseEnd,
+					}))
+			})
+	}, { from: since, pattern: orApi('objects/aggregations/').source })
 }
 
 /**
@@ -366,7 +395,8 @@ test.describe('cross-widget filter performance on 50,000 objects (REQ-CWF-002)',
 				for (const variant of ['off', 'on']) {
 					await seeds.activate(variants[variant].dash)
 					await openWorkspace(page, variants[variant].first)
-					await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(COUNT, { timeout: 60_000 })
+					// The 110 charts plus the title widget every dashboard keeps (REQ-TTL-003).
+					await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(COUNT + 1, { timeout: 60_000 })
 					await expect(page.locator('[data-testid="cn-chart-widget-bar-row"]')).toHaveCount(COUNT * 3, { timeout: 120_000 })
 					await page.waitForTimeout(3_000)
 					for (let gc = 0; gc < 3; gc++) {

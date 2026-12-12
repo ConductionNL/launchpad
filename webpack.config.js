@@ -5,6 +5,7 @@
 
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const fs = require('fs')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const path = require('path')
 const webpack = require('webpack')
 
@@ -20,6 +21,8 @@ webpackConfig.entry = {
 	kiosk: path.join(__dirname, 'src', 'kiosk.js'),
 	// Public embed page shown in a host site's iframe (/apps/launchpad/embed/{subjectType}/{subjectId}).
 	embed: path.join(__dirname, 'src', 'embed-entry.js'),
+	// The page a refused embed shows in its iframe: answers the SDK with the refusal (embedded-analytics 6.8).
+	'embed-refused': path.join(__dirname, 'src', 'embed-refused.js'),
 	// Personal settings: the person's own profile fields (REQ-PEX-002).
 }
 
@@ -128,6 +131,27 @@ for (const rule of webpackConfig.module.rules) {
 		? { loader: 'css-loader', options: { sourceMap: false } }
 		: loader))
 }
+
+// Each entry's stylesheets go to css/launchpad-<entry>.css, which the page
+// links (PageController::stylesFor, the settings form, the embed template),
+// instead of launchpad-main inserting ~100 <style> tags while it runs: a
+// linked sheet stays parsed between page loads and launchpad-main is ~0.3 MB
+// lighter. A lazy chunk's stylesheet loads beside the chunk, as before.
+for (const rule of webpackConfig.module.rules) {
+	if (!Array.isArray(rule.use)) {
+		continue
+	}
+	rule.use = rule.use.map((loader) => ((loader === 'style-loader' || loader?.loader === 'style-loader')
+		? MiniCssExtractPlugin.loader
+		: loader))
+}
+webpackConfig.plugins.push(new MiniCssExtractPlugin({
+	filename: '../css/launchpad-[name].css',
+	chunkFilename: 'launchpad-[name].css?v=[contenthash]',
+	// The order warnings are between independent, scoped component sheets
+	// (@nextcloud/vue's) that a lazy chunk shares with another one.
+	ignoreOrder: true,
+}))
 
 // launchpad's own toasts load `@nextcloud/dialogs` on first use
 // (src/utils/lazyToasts.js): the package and its translations of every language

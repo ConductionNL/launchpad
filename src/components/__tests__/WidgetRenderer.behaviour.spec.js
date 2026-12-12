@@ -77,6 +77,21 @@ describe('WidgetRenderer dispatch computeds', () => {
 		expect(computed.periodContent.call({ readerContent: embed, dashboardPeriod: ref('quarter') })).toBe(embed)
 	})
 
+	it('gives a container its children with the period in view, and leaves it off in edit mode so a move never stores it', () => {
+		const container = { placements: [{ type: 'stat', content: { source: { register: 'zaken', schema: 'zaak', periodField: 'startDate' } } }] }
+		const dated = computed.periodContent.call({ readerContent: container, dashboardPeriod: ref('year'), editMode: false })
+		expect(Object.keys(dated.placements[0].content.source.filter)).toEqual(['startDate[gte]', 'startDate[lte]'])
+		expect(computed.periodContent.call({ readerContent: container, dashboardPeriod: ref('year'), editMode: true })).toBe(container)
+	})
+
+	it('gives a Calendar under its card title no title of its own (#3441)', () => {
+		const content = { viewMode: 'agenda' }
+		expect(computed.periodContent.call({ placement: { widgetId: 'calendar', showTitle: 1 }, readerContent: content, dashboardPeriod: null }))
+			.toEqual({ viewMode: 'agenda', showTitle: false })
+		expect(computed.periodContent.call({ placement: { widgetId: 'calendar', showTitle: 0 }, readerContent: content, dashboardPeriod: null }))
+			.toEqual({ viewMode: 'agenda', showTitle: true })
+	})
+
 	it('finds a registry renderer only for a known, non-empty string widget id', () => {
 		const entry = computed.registryEntry.call({ placement: { widgetId: 'label' } })
 		expect(entry).not.toBeNull()

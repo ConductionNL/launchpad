@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "позначка і хрестик обидва зараховуються як прочитане",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} з {audience} колег підтвердили",
+    "Read, do not show again" : "Прочитано, більше не показувати",
+    "Open announcement" : "Відкрити оголошення",
     "Dashboard Admin role: no group given." : "Роль Dashboard Admin: групу не вибрано.",
     "Dashboard Admin role: {group}" : "Роль Dashboard Admin: {group}",
     "Dashboard admins" : "Адміністратори панелі",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Ключ видалено.",
     "The provider URL must start with https:// or http://." : "Адреса погодного сервісу має починатися з https:// або http://.",
     "The weather provider could not be saved." : "Не вдалося зберегти погодний сервіс.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче.",
+    "Clear all" : "Очистити все",
+    "Chosen in {widget}" : "Вибрано у {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n віджет застосовує фільтр", "%n віджети застосовують фільтр", "%n віджетів застосовують фільтр"],
+    "{address} · shareable, the filter is in the address" : "{address} · можна поширити, фільтр міститься в адресі",
+    "Drilldown" : "Деталізація",
+    "Management" : "Керівництво"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

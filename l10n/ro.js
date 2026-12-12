@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "bifa și x-ul contează ambele ca citit",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} din {audience} colegi au confirmat",
+    "Read, do not show again" : "Citit, nu mai afișa",
+    "Open announcement" : "Deschide anunțul",
     "Dashboard Admin role: no group given." : "Rolul Dashboard Admin: niciun grup ales.",
     "Dashboard Admin role: {group}" : "Rolul Dashboard Admin: {group}",
     "Dashboard admins" : "Administratori ai tabloului de bord",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Cheia a fost eliminată.",
     "The provider URL must start with https:// or http://." : "Adresa serviciului meteo trebuie să înceapă cu https:// sau http://.",
     "The weather provider could not be saved." : "Serviciul meteo nu a putut fi salvat.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Afișează vremea actuală pentru o locație. Unitățile urmează setările Nextcloud, dacă nu le alegeți mai jos."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Afișează vremea actuală pentru o locație. Unitățile urmează setările Nextcloud, dacă nu le alegeți mai jos.",
+    "Clear all" : "Șterge tot",
+    "Chosen in {widget}" : "Ales în {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget urmează filtrul", "%n widgeturi urmează filtrul", "%n de widgeturi urmează filtrul"],
+    "{address} · shareable, the filter is in the address" : "{address} · poate fi partajat, filtrul este în adresă",
+    "Drilldown" : "Detaliere",
+    "Management" : "Conducere"
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

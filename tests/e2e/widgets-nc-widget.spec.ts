@@ -42,7 +42,7 @@ import type { Page, Request } from '@playwright/test'
 import type { Placement } from './support/widgetPlacements.ts'
 
 import { expect, test } from '@playwright/test'
-import { MORE_MENU } from './support/dashboardSwitcher.ts'
+import { enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
 import { catalogueFromApi } from './support/widgetCatalogue.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 import {
@@ -401,6 +401,8 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		page,
 	}) => {
 		const widgetId = `e2e-native-${RUN}`
+		// A widget that registers a callback is a server widget, so the page's catalogue lists it (REQ-WDG-074).
+		await offerInCatalogue(page, widgetId)
 		await registerNativeEarly(page, widgetId)
 		const itemRequests: Request[] = []
 		page.on('request', (req) => {
@@ -653,7 +655,8 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 	//
 	// The sandbox and CI instances do not have the Mail app, so `mail-unread`
 	// is outside the catalogue the page carries, and no role allow-list
-	// applies to the admin.
+	// applies to the admin. Outside edit mode the page leaves the card out
+	// (REQ-WDG-074); edit mode keeps it with its message.
 	test('a card of a widget the server does not have asks neither items API and says it cannot be shown', async ({
 		page,
 	}) => {
@@ -663,7 +666,10 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 			widgetId,
 			displayMode: 'vertical',
 		})
-		await openWorkspace(page, placement.id)
+		await openWorkspace(page)
+		await expect(gridItem(page, placement.id)).toHaveCount(0)
+		await enterEditMode(page)
+		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 20_000 })
 
 		const cell = gridItem(page, placement.id).locator(CELL)
 		await expect(cell.locator('[data-testid="nc-widget-unsupported"]')).toBeVisible({
@@ -675,7 +681,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 	})
 
 	// @e2e legacy-widget-bridge::reader-with-a-role-allow-list
-	test('with a role allow-list a card of a widget outside the catalogue still asks the items API', async ({
+	test('with a role allow-list a card of a widget outside the catalogue still asks the items API in edit mode', async ({
 		page,
 	}) => {
 		const widgetId = `e2e-allow-list-${RUN}`
@@ -686,7 +692,11 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 			widgetId,
 			displayMode: 'vertical',
 		})
-		await openWorkspace(page, placement.id)
+		// Outside the reader's catalogue, so the page leaves it out until edit mode (REQ-WDG-074).
+		await openWorkspace(page)
+		await expect(gridItem(page, placement.id)).toHaveCount(0)
+		await enterEditMode(page)
+		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 20_000 })
 
 		const cell = gridItem(page, placement.id).locator(CELL)
 		await expect(cell.locator('.cn-nc-widget-widget__item')).toHaveCount(4, {

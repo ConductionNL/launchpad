@@ -22,7 +22,9 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
+import { headerSearchControl, searchFromHeader } from './support/headerSearch.ts'
 
 const ADMIN = {
 	user: process.env.NEXTCLOUD_USER || 'admin',
@@ -32,7 +34,6 @@ const ADMIN = {
 const LAUNCHPAD = '/index.php/apps/launchpad/start'
 const DECK = '/index.php/apps/deck/upcoming'
 const DASHBOARDS = '/index.php/apps/launchpad/api/dashboard'
-const BUTTON = '#header .unified-search-input__button'
 const NAME = `Permits team ${Date.now()}`
 
 let api: APIRequestContext
@@ -43,7 +44,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	const created = await api.post(DASHBOARDS, { data: { name: NAME } })
@@ -67,15 +68,15 @@ test.beforeEach(async ({ page }) => {
 })
 
 /**
- * The search button's box, fill, icon and label, as the browser draws them.
+ * The search control's box, fill, icon and label, as the browser draws them.
  *
  * @param page A page with the top bar loaded.
- * @return The measured look of core's search button.
+ * @return The measured look of core's search field (or, on Nextcloud 34, button).
  */
 async function fieldLook(page: Page): Promise<Record<string, unknown>> {
-	const button = page.locator(BUTTON).first()
-	await expect(button).toBeVisible({ timeout: 20_000 })
-	return button.evaluate((el) => {
+	const control = headerSearchControl(page)
+	await expect(control).toBeVisible({ timeout: 20_000 })
+	return control.evaluate((el) => {
 		const style = getComputedStyle(el)
 		const box = el.getBoundingClientRect()
 		const icon = el.querySelector('svg, .material-design-icon, [class*="icon"]')
@@ -94,28 +95,6 @@ async function fieldLook(page: Page): Promise<Record<string, unknown>> {
 			labelColour: labelStyle ? labelStyle.color : null,
 		}
 	})
-}
-
-/**
- * Open Nextcloud's search dialog from the top bar and type a term.
- *
- * @param page A page with the top bar loaded.
- * @param term The term to type.
- * @return The search dialog.
- */
-async function search(page: Page, term: string): Promise<Locator> {
-	await page.locator(BUTTON).first().click()
-	const dialog = page.locator('.unified-search-modal').or(page.getByRole('dialog', { name: /search/i })).first()
-	// An app with its own filter (Deck) first offers "Search in current app"; "Search everywhere" opens the dialog.
-	const everywhere = page.locator('#header').getByRole('button', { name: /search everywhere/i })
-	await expect(dialog.or(everywhere).first()).toBeVisible({ timeout: 15_000 })
-	if (await everywhere.isVisible()) {
-		// thematiq's field label lies over the button while the local search is open.
-		await everywhere.dispatchEvent('click')
-	}
-	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	await dialog.getByRole('textbox').first().fill(term)
-	return dialog
 }
 
 /**
@@ -151,8 +130,10 @@ test.describe('the top bar search field is Nextcloud\'s on every page (REQ-SRCH-
 	// @e2e nc-unified-search-integration::typing-opens-nextclouds-search-dialog-on-launchpad
 	test('typing on LaunchPad opens Nextcloud\'s search dialog', async ({ page }) => {
 		await page.goto(LAUNCHPAD)
-		const dialog = await search(page, 'team')
-		await expect(dialog.getByRole('textbox').first()).toHaveValue('team')
+		const dialog = await searchFromHeader(page, 'team')
+		// Nextcloud 35 types into the top bar's own field; 34 into the dialog's text box.
+		const typed = page.locator('#header input.unified-search-input__input').or(dialog.getByRole('textbox')).first()
+		await expect(typed).toHaveValue('team')
 		await expect(page.locator('[data-testid="header-search-dropdown"]')).toHaveCount(0)
 	})
 })
@@ -161,7 +142,7 @@ test.describe('dashboards are found through Nextcloud\'s search on every page (R
 	// @e2e nc-unified-search-integration::a-dashboard-found-from-deck
 	test('a dashboard found from Deck opens in LaunchPad', async ({ page }) => {
 		await page.goto(DECK)
-		const dialog = await search(page, NAME)
+		const dialog = await searchFromHeader(page, NAME)
 		const result = seededResult(dialog)
 		await expect(result.first()).toBeVisible({ timeout: 20_000 })
 		await expect(result.first()).toContainText(NAME)
@@ -173,7 +154,7 @@ test.describe('dashboards are found through Nextcloud\'s search on every page (R
 	test('LaunchPad shows the same dashboard results as Deck', async ({ page }) => {
 		const titles = async (from: string): Promise<string[]> => {
 			await page.goto(from)
-			const dialog = await search(page, NAME)
+			const dialog = await searchFromHeader(page, NAME)
 			await expect(seededResult(dialog).first()).toBeVisible({ timeout: 20_000 })
 			return seededResult(dialog).allInnerTexts()
 		}

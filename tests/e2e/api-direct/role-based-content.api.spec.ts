@@ -21,6 +21,7 @@
 
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../support/baseUrl.ts'
+import { basicAuth } from '../support/basicAuth.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -39,7 +40,7 @@ const WIDGETS_URL = `${BASE}/index.php/apps/launchpad/api/widgets`
 test('employee-role user: restricted widget absent from API response', async () => {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 
@@ -79,7 +80,7 @@ test('employee-role user: restricted widget absent from API response', async () 
 test('GET /api/role-feature-permissions accessible by admin (smoke)', async () => {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 

@@ -101,9 +101,15 @@ final class StartPageWidgetSeeds {
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
 	public static function seeds(IL10N $l10n, array $brandTiles, ?callable $isEnabled=null): array {
+		$mailEnabled = true;
+		if ($isEnabled !== null) {
+			$mailAnswer  = $isEnabled('mail');
+			$mailEnabled = ($mailAnswer === true);
+		}
+
 		$seeds = array_merge(
 			self::today(l10n: $l10n, brandTiles: $brandTiles),
-			self::workingDay(l10n: $l10n, mailEnabled: $isEnabled === null || $isEnabled('mail') === true),
+			self::workingDay(l10n: $l10n, mailEnabled: $mailEnabled),
 			self::newsAndColleagues(l10n: $l10n)
 		);
 		foreach (array_keys($seeds) as $order) {
@@ -205,9 +211,14 @@ final class StartPageWidgetSeeds {
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
 	private static function workingDay(IL10N $l10n, bool $mailEnabled=true): array {
-		$width   = $mailEnabled === true ? 4 : 6;
-		$column  = $mailEnabled === true ? 4 : 0;
-		$heading = $mailEnabled === true ? $l10n->t('Mail, calendar and where you left off') : $l10n->t('Calendar and where you left off');
+		$width   = 6;
+		$column  = 0;
+		$heading = $l10n->t('Calendar and where you left off');
+		if ($mailEnabled === true) {
+			$width   = 4;
+			$column  = 4;
+			$heading = $l10n->t('Mail, calendar and where you left off');
+		}
 
 		$seeds = [self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $heading)];
 		if ($mailEnabled === true) {
@@ -219,14 +230,12 @@ final class StartPageWidgetSeeds {
 			]);
 		}
 
-		// The card header names the calendar; the widget's own title would repeat it (#3441).
 		$seeds[] = self::widget(type: 'calendar', grid: [$column, 7, $width, 7], title: $l10n->t('Calendar today'), content: [
 			'viewMode' => 'agenda',
 			'daysAhead' => 0,
 			'internalCalendars' => ['personal'],
 			'externalIcsUrls' => [],
 			'showActions' => false,
-			'showTitle' => false,
 			'agendaLayout' => 'list',
 		]);
 		$seeds[] = self::widget(type: 'recent-work', grid: [$column + $width, 7, $width, 7], title: $l10n->t('Pick up where you left off'), content: [

@@ -16,6 +16,7 @@
  *   @e2e add-widget-modal::one-scroll-search-and-footer-visible
  *   @e2e add-widget-modal::hover-shows-full-description
  *   @e2e add-widget-modal::other-app-cards-draw-their-own-widget
+ *   @e2e widgets::one-content-and-one-appearance-section
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -24,6 +25,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { ensureDefaultWidgetRestriction } from './fixtures/role-feature-permissions.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -53,7 +55,7 @@ test.beforeAll(async () => {
 	 */
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E AddWidget ${Date.now()}`)
@@ -326,6 +328,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 	})
 
 	// @e2e add-widget-modal::announcements-window-follows-the-board
+	// @e2e widgets::one-content-and-one-appearance-section
 	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 	test('REQ-WDG-010: Announcements opens the board window (kicker, Content, Appearance, Preview) and Save adds it', async ({
 		page,

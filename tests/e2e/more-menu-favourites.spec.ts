@@ -15,6 +15,13 @@
  *   @e2e runtime-shell::download-from-more
  *   @e2e runtime-shell::new-dashboard-from-the-full-list
  *   @e2e runtime-shell::favourite-of-a-hidden-dashboard-is-404
+ *   @e2e runtime-shell::no-favourites-yet
+ *   @e2e runtime-shell::expand-and-collapse
+ *   @e2e runtime-shell::opening-the-menu-fetches-nothing
+ *   @e2e runtime-shell::star-a-dashboard
+ *   @e2e runtime-shell::unstar-a-dashboard
+ *   @e2e runtime-shell::the-logos-are-in-the-menu
+ *   @e2e runtime-shell::open-a-dashboard-from-the-full-list
  *
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-12
  */
@@ -26,6 +33,7 @@ import type { Principal } from './support/principals.ts'
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
 import { API, createPrincipal, removePrincipal } from './support/principals.ts'
@@ -56,7 +64,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	// Also turns personal dashboards on, which the member's own need.
@@ -133,6 +141,7 @@ test('the dashboard has no Dashboards panel and its header keeps only More', asy
 	}
 })
 
+// @e2e runtime-shell::no-favourites-yet
 test('without favourites the column shows the open dashboard, the starring line and More (REQ-SHELL-014)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {
@@ -151,6 +160,8 @@ test('without favourites the column shows the open dashboard, the starring line 
 	}
 })
 
+// @e2e runtime-shell::expand-and-collapse
+// @e2e runtime-shell::opening-the-menu-fetches-nothing
 test('More turns the column into All dashboards with a star per row, New dashboard below it, and Less folds it (REQ-SHELL-015)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {
@@ -190,6 +201,8 @@ test('More turns the column into All dashboards with a star per row, New dashboa
 	}
 })
 
+// @e2e runtime-shell::star-a-dashboard
+// @e2e runtime-shell::unstar-a-dashboard
 test('a star is stored for the person, survives a reload, and unstarring removes it (REQ-SHELL-016)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {
@@ -222,6 +235,11 @@ test('a star is stored for the person, survives a reload, and unstarring removes
 		expect((await removed).status()).toBe(200)
 		expect(await rows(page)).toEqual([own[0].name])
 		await expect(page.locator(HINT)).toBeVisible()
+		// The start dashboard is unchanged: a fresh load still opens the first one.
+		await page.reload()
+		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
+		await page.locator(TRIGGER).click()
+		await expect(page.locator(`[data-testid="launchpad-more-menu-item-dashboard-${own[0].id}"]`)).toHaveAttribute('aria-checked', 'true')
 	} finally {
 		await context.close()
 	}
@@ -241,6 +259,24 @@ test('the server refuses a favourite on a dashboard the person cannot open with 
 		expect(unknown.status()).toBe(404)
 	} finally {
 		await api.delete(`${API}/dashboard/${dash.id}`)
+	}
+})
+
+// @e2e runtime-shell::open-a-dashboard-from-the-full-list
+test('choosing a dashboard in the expanded list opens it and closes the menu (REQ-SHELL-015)', async ({ browser }) => {
+	const { context, page } = await memberSession(browser)
+	try {
+		await openMore(page)
+		await page.locator(UNFOLD).click()
+		const target = own[2]
+		await page.locator(`${LIST} [data-testid="launchpad-more-menu-item-dashboard-${target.id}"]`).click()
+		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
+		await page.locator(TRIGGER).click()
+		await expect(page.locator(`[data-testid="launchpad-more-menu-item-dashboard-${target.id}"]`)).toHaveAttribute('aria-checked', 'true')
+		// Without favourites the folded column shows only the open dashboard: now the chosen one.
+		expect(await rows(page)).toEqual([target.name])
+	} finally {
+		await context.close()
 	}
 })
 
@@ -286,6 +322,7 @@ test('the open dashboard\'s star sits inside its tinted row (board LpMore)', asy
 	}
 })
 
+// @e2e runtime-shell::the-logos-are-in-the-menu
 test('Powered by is the menu footer, and Download is in This dashboard between Duplicate and Set as default (REQ-SHELL-017, REQ-DPD-003)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {
@@ -295,6 +332,7 @@ test('Powered by is the menu footer, and Download is in This dashboard between D
 		await expect(footer).toContainText('Powered by')
 		for (const href of ['https://sendent.com', 'https://conduction.nl']) {
 			await expect(footer.locator(`a[href="${href}"]`)).toHaveAttribute('rel', 'noopener noreferrer')
+			await expect(footer.locator(`a[href="${href}"]`)).toHaveAttribute('target', '_blank')
 		}
 		const group = page.locator('[data-testid="launchpad-more-menu-group-this-dashboard"]')
 		await expect(group.locator('[data-testid="launchpad-more-menu-item-download"]')).toBeVisible()

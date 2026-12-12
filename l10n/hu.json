@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "a pipa és az x is olvasottnak számít",
+        "{confirmed} of {audience} colleagues confirmed": "{audience} kollégából {confirmed} megerősítette",
+        "Read, do not show again": "Elolvastam, ne mutasd többé",
+        "Open announcement": "Közlemény megnyitása",
         "Dashboard Admin role: no group given.": "Dashboard Admin szerepkör: nincs kiválasztott csoport.",
         "Dashboard Admin role: {group}": "Dashboard Admin szerepkör: {group}",
         "Dashboard admins": "Irányítópult-adminisztrátorok",
@@ -3343,6 +3347,12 @@
         "Key removed.": "Kulcs eltávolítva.",
         "The provider URL must start with https:// or http://.": "Az időjárás-szolgáltatás címének https:// vagy http:// előtaggal kell kezdődnie.",
         "The weather provider could not be saved.": "Az időjárás-szolgáltatást nem sikerült menteni.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Egy helyszín aktuális időjárásának megjelenítése. A mértékegységek a Nextcloud-beállításait követik, hacsak alább nem választ másokat."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Egy helyszín aktuális időjárásának megjelenítése. A mértékegységek a Nextcloud-beállításait követik, hacsak alább nem választ másokat.",
+        "Clear all": "Összes törlése",
+        "Chosen in {widget}": "Kiválasztva itt: {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget követi a szűrőt", "%n widget követi a szűrőt"],
+        "{address} · shareable, the filter is in the address": "{address} · megosztható, a szűrő a címben van",
+        "Drilldown": "Lefúrás",
+        "Management": "Vezetés"
     }
 }

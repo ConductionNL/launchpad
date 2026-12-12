@@ -7,7 +7,14 @@
  * shows no "..." at all; in edit mode an administrator finds Create embed
  * token in the edit menu of a widget and of a tile, linking to the Embeds
  * section of launchpad's admin page with that widget chosen; a widget inside
- * a well has the same menu (Configure, Duplicate, Create embed token, Remove).
+ * a well has the same menu (Configure, Duplicate, Create embed token, Remove);
+ * a member who edits their own dashboard but may not create embed tokens gets
+ * Configure, Duplicate and Remove, and no Create embed token.
+ *
+ * Gate-19 @e2e traceability:
+ *   @e2e widgets::view-mode-shows-no-embed-action
+ *   @e2e widgets::edit-mode-offers-the-embed-action
+ *   @e2e widgets::a-member-without-embed-rights
  *
  * Seeds its own dashboard: a new dashboard gets the default bundle, tiles
  * and a Files widget.
@@ -21,6 +28,12 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, test } from '@playwright/test'
 import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
 import { enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
+import {
+	openOwnDashboard,
+	seedTextWidget,
+	setUpOwnDashboard,
+	tearDownOwnDashboard,
+} from './support/ownDashboard.ts'
 import { adminContext } from './support/principals.ts'
 
 const STAMP = Date.now().toString(36)
@@ -154,4 +167,30 @@ test('edit mode: a widget inside a well has Configure, Duplicate, Create embed t
 	await page.locator(EMBED).filter({ visible: true }).click()
 	await expect(page).toHaveURL(/settings\/admin\/launchpad/, { timeout: 30_000 })
 	await expect(page.locator('[data-test="embed-subject-widget"]')).toContainText('›', { timeout: 30_000 })
+})
+
+// @e2e widgets::a-member-without-embed-rights
+test('a member editing their own dashboard sees Configure, Duplicate and Remove, and no Create embed token', async ({ browser }) => {
+	const own = await setUpOwnDashboard('e2e-menu-member', `E2E member menu ${STAMP}`)
+	// A plain account (no admin): it edits its own dashboard, and only an
+	// administrator may create embed tokens.
+	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 3 }, 'Member widget')
+	const { context, page } = await openOwnDashboard(browser, own, 1)
+	try {
+		await enterEditMode(page)
+		const menu = page.locator('.launchpad-grid-item')
+			.filter({ hasNot: page.locator('.lp-title-widget') })
+			.getByTestId('cn-widget-edit-cog')
+		await expect(menu).toHaveCount(1, { timeout: 30_000 })
+		await menu.locator('button').first().click()
+		await expect(page.getByTestId('cn-widget-edit-cog-edit').filter({ visible: true })).toHaveCount(1)
+		await expect(page.getByTestId('widget-duplicate').filter({ visible: true })).toHaveCount(1)
+		await expect(page.getByTestId('cn-widget-edit-cog-delete').filter({ visible: true })).toHaveCount(1)
+		await expect(page.locator(EMBED)).toHaveCount(0)
+		await expect(page.getByRole('menuitem', { name: /embed token/i })).toHaveCount(0)
+		await page.keyboard.press('Escape')
+	} finally {
+		await context.close()
+		await tearDownOwnDashboard(own)
+	}
 })

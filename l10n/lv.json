@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "ķeksītis un krustiņš abi skaitās kā izlasīts",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} no {audience} kolēģiem apstiprināja",
+        "Read, do not show again": "Izlasīts, vairs nerādīt",
+        "Open announcement": "Atvērt paziņojumu",
         "Dashboard Admin role: no group given.": "Loma Dashboard Admin: grupa nav izvēlēta.",
         "Dashboard Admin role: {group}": "Loma Dashboard Admin: {group}",
         "Dashboard admins": "Informācijas paneļa administratori",
@@ -3346,6 +3350,12 @@
         "Key removed.": "Atslēga noņemta.",
         "The provider URL must start with https:// or http://.": "Laikapstākļu pakalpojuma adresei jāsākas ar https:// vai http://.",
         "The weather provider could not be saved.": "Laikapstākļu pakalpojumu neizdevās saglabāt.",
-        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk."
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk.",
+        "Clear all": "Notīrīt visu",
+        "Chosen in {widget}": "Izvēlēts logrīkā {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n logrīku seko filtram", "%n logrīks seko filtram", "%n logrīki seko filtram"],
+        "{address} · shareable, the filter is in the address": "{address} · kopīgojams, filtrs ir adresē",
+        "Drilldown": "Detalizācija",
+        "Management": "Vadība"
     }
 }

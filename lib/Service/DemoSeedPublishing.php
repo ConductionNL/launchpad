@@ -40,11 +40,13 @@ class DemoSeedPublishing {
 	 * @param AdminSettingMapper $settings The administrator settings.
 	 * @param PublicShareService $shares   Public links.
 	 * @param KioskService       $kiosk    Kiosk playlists.
+	 * @param AnnouncementDelegation $delegation Nextcloud's delegation of the announcements setting.
 	 */
 	public function __construct(
 		private readonly AdminSettingMapper $settings,
 		private readonly PublicShareService $shares,
 		private readonly KioskService $kiosk,
+		private readonly AnnouncementDelegation $delegation,
 	) {
 	}//end __construct()
 
@@ -72,6 +74,27 @@ class DemoSeedPublishing {
 			$this->settings->setSetting(key: (string)$key, value: $value);
 		}
 	}//end mergeAdminSettings()
+
+	/**
+	 * Delegate administrator settings to the seeded groups, as an
+	 * administrator would in Administration privileges. Only the
+	 * announcements setting is known ('announcements': list of group ids); a
+	 * re-run adds nothing twice.
+	 *
+	 * @param array<string, mixed> $definition Setting name to group ids.
+	 *
+	 * @return int The number of groups newly delegated.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function delegateSettings(array $definition): int {
+		$groups = $definition['announcements'] ?? [];
+		if (is_array($groups) === false) {
+			return 0;
+		}
+
+		return $this->delegation->delegate(groupIds: array_values(array: $groups));
+	}//end delegateSettings()
 
 	/**
 	 * Prepare a dashboard as the public start page: its first public link

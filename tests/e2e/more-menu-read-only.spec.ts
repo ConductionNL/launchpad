@@ -14,6 +14,11 @@
  *   @e2e runtime-shell::read-only-pinned-notice
  *   @e2e runtime-shell::read-only-owner-no-notice
  *   @e2e runtime-shell::read-only-arrow-keys-skip-notice
+ *   @e2e runtime-shell::a-group-dashboard-says-why
+ *   @e2e runtime-shell::the-arrow-keys-skip-the-notice
+ *   @e2e runtime-shell::a-dashboard-shared-to-view
+ *   @e2e runtime-shell::the-dashboard-the-administrator-provides
+ *   @e2e runtime-shell::the-owner-sees-no-notice
  *
  * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/tasks.md#task-4
  */
@@ -110,6 +115,7 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 	})
 
 	// @e2e runtime-shell::read-only-group-notice
+	// @e2e runtime-shell::a-group-dashboard-says-why
 	test('a member on a group dashboard reads the group notice and exactly three actions', async ({ browser }) => {
 		const dashboard = await createGroupDashboard(admin, groupId!, `${STAMP} group`)
 		groupDashboards.push({ groupId: groupId!, uuid: String(dashboard.uuid) })
@@ -128,6 +134,7 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 	})
 
 	// @e2e runtime-shell::read-only-arrow-keys-skip-notice
+	// @e2e runtime-shell::the-arrow-keys-skip-the-notice
 	test('the arrow keys move from the Dashboards column past the notice to Copy link', async ({ browser }) => {
 		const { context, page } = await loginAs(browser, member!.username, member!.password)
 		try {
@@ -143,6 +150,7 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 	})
 
 	// @e2e runtime-shell::read-only-shared-notice
+	// @e2e runtime-shell::a-dashboard-shared-to-view
 	test('a dashboard shared to view says so', async ({ browser }) => {
 		const shared = await seedDashboardWithWidget(admin, `${STAMP} shared`)
 		// A new dashboard is a draft, hidden from members (REQ-DASH-031/036).
@@ -163,6 +171,7 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 	})
 
 	// @e2e runtime-shell::read-only-pinned-notice
+	// @e2e runtime-shell::the-dashboard-the-administrator-provides
 	test('the dashboard the administrator provides for everyone says it is pinned', async ({ browser }) => {
 		const ensured = await ensureDefaultGroupDefault(admin, `${STAMP} pinned`)
 		restoreDefault = ensured.restore
@@ -178,6 +187,7 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 	})
 
 	// @e2e runtime-shell::read-only-owner-no-notice
+	// @e2e runtime-shell::the-owner-sees-no-notice
 	test('the owner of a dashboard sees no notice and the full list', async ({ browser }) => {
 		const own = await seedDashboardWithWidget(member!.api, `${STAMP} own`)
 		await setStartDashboard(member!.api, own.uuid)

@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { busDeclarationsOf, chosenKeys, consumedFilter, publishedClauses, withBusFilter } from '../widgetBusConsumption.js'
+import { busDeclarationsOf, chosenKeys, consumedFilter, consumersPerDimension, publishedClauses, withBusFilter } from '../widgetBusConsumption.js'
 
 describe('busDeclarationsOf', () => {
 	it('reads the declarations from the content, else from content.props, strings as dimensions', () => {
@@ -96,5 +96,22 @@ describe('chosenKeys', () => {
 		expect(chosenKeys([{ dimension: 'provincieCode', operator: 'in', value: ['PV26'] }], publishes)).toEqual([])
 		expect(chosenKeys(null, publishes)).toEqual([])
 		expect(chosenKeys([{ dimension: 'provincieCode', operator: 'eq', value: 'PV26' }], [])).toEqual([])
+	})
+})
+
+describe('consumersPerDimension', () => {
+	it('REQ-CWF-007: counts each widget that consumes a dimension once, in wells and tabs too', () => {
+		const placements = [
+			{ content: { publishes: ['caseType'] } },
+			{ content: { consumes: ['caseType', { dimension: 'caseType', field: 'type' }] } },
+			{ content: { props: { consumes: ['caseType', 'status'] } } },
+			{ content: { placements: [{ content: { consumes: ['caseType'] } }, { content: {} }] } },
+			{ content: { tabs: [{ placements: [{ content: { consumes: ['status'] } }] }, null] } },
+			{ content: null },
+			null,
+		]
+
+		expect(consumersPerDimension(placements)).toEqual({ caseType: 3, status: 2 })
+		expect(consumersPerDimension(undefined)).toEqual({})
 	})
 })

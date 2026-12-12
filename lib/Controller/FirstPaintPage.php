@@ -87,7 +87,7 @@ class FirstPaintPage {
 	 * src/constants/widgetRegistry.js (`shownForViewer`). FirstPaintPageTest
 	 * keeps the two lists equal.
 	 */
-	public const EXPLAINS_WITHOUT_APP = ['communities', 'recent-work'];
+	public const EXPLAINS_WITHOUT_APP = ['ai-assistant', 'communities', 'recent-work', 'spend-analytics'];
 
 	/**
 	 * The template's parameters: the shell, drawn from the values the page's

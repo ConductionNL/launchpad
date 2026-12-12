@@ -70,6 +70,16 @@ describe('shownForViewer: a placed widget that explains itself stays', () => {
 		}
 	})
 
+	it('keeps a placed Assistant without Hermiq and a placed Spend analytics without financeq, offering neither', () => {
+		// launchpad-ai-dashboard-assistant REQ-ADA-004; launchpad-spend-analytics-widget REQ-SAW-005.
+		for (const type of ['ai-assistant', 'spend-analytics']) {
+			expect(getWidgetTypeEntry(type)?.explainsWithoutApp, type).toBe(true)
+			expect(shownForViewer(getWidgetTypeEntry(type), {}), type).toBe(true)
+		}
+		expect(offeredForViewer(getWidgetTypeEntry('ai-assistant'), {})).toBe(false)
+		expect(offeredForViewer({ ...getWidgetTypeEntry('spend-analytics'), requires: { graphql: ['financeq', 'procest'] } }, {})).toBe(false)
+	})
+
 	it('leaves out a placed widget of a missing app that does not explain itself', () => {
 		for (const type of ['colleague-activity', 'activity-report', 'wiki-pages']) {
 			expect(shownForViewer(getWidgetTypeEntry(type), {}), type).toBe(false)

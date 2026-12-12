@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "il-marka u s-salib it-tnejn jgħoddu bħala moqri",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} minn {audience} kollegi kkonfermaw",
+    "Read, do not show again" : "Moqri, terġax turih",
+    "Open announcement" : "Iftaħ l-avviż",
     "Dashboard Admin role: no group given." : "Rwol Dashboard Admin: l-ebda grupp magħżul.",
     "Dashboard Admin role: {group}" : "Rwol Dashboard Admin: {group}",
     "Dashboard admins" : "Amministraturi tad-dashboard",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Iċ-ċavetta tneħħiet.",
     "The provider URL must start with https:// or http://." : "L-indirizz tas-servizz tat-temp irid jibda b'https:// jew http://.",
     "The weather provider could not be saved." : "Is-servizz tat-temp ma setax jiġi ssejvjat.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Uri t-temp attwali għal post. L-unitajiet isegwu s-settings ta' Nextcloud tiegħek, sakemm ma tagħżilhomx hawn taħt."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Uri t-temp attwali għal post. L-unitajiet isegwu s-settings ta' Nextcloud tiegħek, sakemm ma tagħżilhomx hawn taħt.",
+    "Clear all" : "Ħassar kollox",
+    "Chosen in {widget}" : "Magħżul f’{widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget isegwi l-filtru", "%n widgets isegwu l-filtru", "%n widgets isegwu l-filtru", "%n widgets isegwu l-filtru"],
+    "{address} · shareable, the filter is in the address" : "{address} · jista’ jinqasam, il-filtru jinsab fl-indirizz",
+    "Drilldown" : "Analiżi dettaljata",
+    "Management" : "Maniġment"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

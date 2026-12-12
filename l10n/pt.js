@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "o visto e a cruz contam ambos como lido",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} de {audience} colegas confirmaram",
+    "Read, do not show again" : "Lido, não mostrar novamente",
+    "Open announcement" : "Abrir o anúncio",
     "Dashboard Admin role: no group given." : "Função Dashboard Admin: nenhum grupo escolhido.",
     "Dashboard Admin role: {group}" : "Função Dashboard Admin: {group}",
     "Dashboard admins" : "Administradores do painel",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Chave removida.",
     "The provider URL must start with https:// or http://." : "O endereço do serviço meteorológico tem de começar por https:// ou http://.",
     "The weather provider could not be saved." : "Não foi possível guardar o serviço meteorológico.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostrar o tempo atual para uma localização. As unidades seguem as definições do Nextcloud, exceto se as escolher abaixo."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostrar o tempo atual para uma localização. As unidades seguem as definições do Nextcloud, exceto se as escolher abaixo.",
+    "Clear all" : "Limpar tudo",
+    "Chosen in {widget}" : "Escolhido em {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget segue o filtro", "%n widgets seguem o filtro"],
+    "{address} · shareable, the filter is in the address" : "{address} · partilhável, o filtro está no endereço",
+    "Drilldown" : "Detalhe",
+    "Management" : "Gestão"
 },
 "nplurals=2; plural=(n != 1);"
 );

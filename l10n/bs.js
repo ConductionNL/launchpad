@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "kvačica i iks se oboje računaju kao pročitano",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} od {audience} kolega je potvrdilo",
+    "Read, do not show again" : "Pročitano, ne prikazuj više",
+    "Open announcement" : "Otvori obavijest",
     "Dashboard Admin role: no group given." : "Uloga Dashboard Admin: nije odabrana grupa.",
     "Dashboard Admin role: {group}" : "Uloga Dashboard Admin: {group}",
     "Dashboard admins" : "Administratori kontrolne ploče",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Ključ je uklonjen.",
     "The provider URL must start with https:// or http://." : "Adresa meteorološke usluge mora počinjati s https:// ili http://.",
     "The weather provider could not be saved." : "Meteorološku uslugu nije moguće sačuvati.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutno vrijeme za lokaciju. Jedinice prate vaše postavke Nextclouda, osim ako ih ne odaberete ispod."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutno vrijeme za lokaciju. Jedinice prate vaše postavke Nextclouda, osim ako ih ne odaberete ispod.",
+    "Clear all" : "Očisti sve",
+    "Chosen in {widget}" : "Odabrano u {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget prati filter", "%n widgeta prate filter", "%n widgeta prati filter"],
+    "{address} · shareable, the filter is in the address" : "{address} · može se dijeliti, filter je u adresi",
+    "Drilldown" : "Detaljni prikaz",
+    "Management" : "Uprava"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

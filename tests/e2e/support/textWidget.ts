@@ -26,6 +26,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request } from '@playwright/test'
 import { BASE_URL } from './baseUrl.ts'
+import { basicAuth } from './basicAuth.ts'
 import { enterEditMode, MORE_MENU } from './dashboardSwitcher.ts'
 import { chooseAndAdd } from './widgetPicker.ts'
 
@@ -83,7 +84,7 @@ export interface RenderedCell {
 export async function adminApi(): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }
@@ -376,7 +377,9 @@ export async function submitEdit(
 	dialog: Locator,
 	placementId: number,
 ): Promise<{ body: Record<string, any>; status: number }> {
-	const save = dialog.getByTestId('add-widget-save')
+	// Editing a placed widget opens the kit's "Widget settings" window (#3902),
+	// whose Save is cn-widget-style-save; the new-widget form keeps add-widget-save.
+	const save = dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
 	await expect(save).toBeEnabled({ timeout: 5_000 })
 	await save.click()
 	await expect(dialog).toBeHidden({ timeout: 10_000 })

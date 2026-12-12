@@ -1,5 +1,9 @@
 {
     "translations": {
+        "check and x both count as read": "check and x both count as read",
+        "{confirmed} of {audience} colleagues confirmed": "{confirmed} of {audience} colleagues confirmed",
+        "Read, do not show again": "Read, do not show again",
+        "Open announcement": "Open announcement",
         "Dashboard Admin role: no group given.": "Dashboard Admin role: no group given.",
         "Dashboard Admin role: {group}": "Dashboard Admin role: {group}",
         "Dashboard admins": "Dashboard admins",
@@ -3312,6 +3316,12 @@
         "Remove {name}": "Remove {name}",
         "Making a new dashboard": "Making a new dashboard",
         "Your templates": "Your templates",
-        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one."
+        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one.",
+        "Clear all": "Clear all",
+        "Chosen in {widget}": "Chosen in {widget}",
+        "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget follows the filter", "%n widgets follow the filter"],
+        "{address} · shareable, the filter is in the address": "{address} · shareable, the filter is in the address",
+        "Drilldown": "Drilldown",
+        "Management": "Management"
     }
 }

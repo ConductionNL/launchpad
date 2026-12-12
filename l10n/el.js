@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "το τικ και το Χ μετρούν και τα δύο ως αναγνωσμένο",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} από {audience} συναδέλφους επιβεβαίωσαν",
+    "Read, do not show again" : "Διαβάστηκε, να μην εμφανίζεται ξανά",
+    "Open announcement" : "Άνοιγμα ανακοίνωσης",
     "Dashboard Admin role: no group given." : "Ρόλος Διαχειριστής πίνακα: δεν επιλέχθηκε ομάδα.",
     "Dashboard Admin role: {group}" : "Ρόλος Διαχειριστής πίνακα: {group}",
     "Dashboard admins" : "Διαχειριστές πίνακα",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Το κλειδί αφαιρέθηκε.",
     "The provider URL must start with https:// or http://." : "Η διεύθυνση της υπηρεσίας καιρού πρέπει να ξεκινά με https:// ή http://.",
     "The weather provider could not be saved." : "Δεν ήταν δυνατή η αποθήκευση της υπηρεσίας καιρού.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω.",
+    "Clear all" : "Απαλοιφή όλων",
+    "Chosen in {widget}" : "Επιλέχθηκε στο {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n γραφικό στοιχείο ακολουθεί το φίλτρο", "%n γραφικά στοιχεία ακολουθούν το φίλτρο"],
+    "{address} · shareable, the filter is in the address" : "{address} · κοινοποιήσιμο, το φίλτρο είναι στη διεύθυνση",
+    "Drilldown" : "Ανάλυση",
+    "Management" : "Διοίκηση"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "check and x both count as read" : "flueben og kryds tæller begge som læst",
+    "{confirmed} of {audience} colleagues confirmed" : "{confirmed} af {audience} kolleger har bekræftet",
+    "Read, do not show again" : "Læst, vis ikke igen",
+    "Open announcement" : "Åbn meddelelsen",
     "Dashboard Admin role: no group given." : "Rollen Dashboard-administrator: ingen gruppe valgt.",
     "Dashboard Admin role: {group}" : "Rollen Dashboard-administrator: {group}",
     "Dashboard admins" : "Dashboard-administratorer",
@@ -3335,7 +3339,13 @@ OC.L10N.register(
     "Key removed." : "Nøgle fjernet.",
     "The provider URL must start with https:// or http://." : "Vejrtjenestens adresse skal begynde med https:// eller http://.",
     "The weather provider could not be saved." : "Vejrtjenesten kunne ikke gemmes.",
-    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis det aktuelle vejr for en placering. Enhederne følger dine Nextcloud-indstillinger, medmindre du vælger dem nedenfor."
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis det aktuelle vejr for en placering. Enhederne følger dine Nextcloud-indstillinger, medmindre du vælger dem nedenfor.",
+    "Clear all" : "Ryd alle",
+    "Chosen in {widget}" : "Valgt i {widget}",
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget følger filteret", "%n widgets følger filteret"],
+    "{address} · shareable, the filter is in the address" : "{address} · kan deles, filteret står i adressen",
+    "Drilldown" : "Drilldown",
+    "Management" : "Ledelse"
 },
 "nplurals=2; plural=(n != 1);"
 );

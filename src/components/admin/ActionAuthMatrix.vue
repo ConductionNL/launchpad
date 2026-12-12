@@ -479,7 +479,7 @@ export default {
 }
 
 .launchpad-admin__action-error {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 	color: var(--color-primary-element-text);
 	padding: 8px 12px;
 	border-radius: var(--border-radius);

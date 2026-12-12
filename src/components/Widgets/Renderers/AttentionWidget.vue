@@ -687,7 +687,7 @@ export default {
 }
 
 .attention-widget__item--error .attention-widget__mark {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 }
 
 .attention-widget__item--warning .attention-widget__mark {

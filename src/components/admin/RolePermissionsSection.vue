@@ -575,7 +575,7 @@ export default {
 
 <style scoped>
 .launchpad-admin__chip--denied {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 	color: var(--color-primary-element-text);
 }
 

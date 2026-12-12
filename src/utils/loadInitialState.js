@@ -151,6 +151,9 @@ const PAGE_KEYS = {
 		version: '',
 		// The tab pills (board LpAdminGeneral): tab id -> the rows it lists. Optional key.
 		adminTabCounts: {},
+		// admin-page-carries-its-first-reads: the GETs the page makes as it
+		// mounts, answered with the page (`[{path, params, data}]`). Optional key.
+		adminApiReads: [],
 	},
 	// sharing-public-start-page D3 (version 3): the public link the start
 	// page at /apps/launchpad/start shows. Absent on /s/{token}, where the
@@ -298,6 +301,19 @@ export function takeBootRead(part) {
  */
 export function readWorkspaceApiReads() {
 	const reads = readKey('workspaceApiReads', [])
+	return Array.isArray(reads) ? reads : []
+}
+
+/**
+ * The API reads the admin settings page answered while it rendered
+ * (`adminApiReads`: `[{path, params, data}]`), or an empty list when the page
+ * carries none or the key is malformed.
+ *
+ * @return {Array<object>} The reads.
+ * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
+ */
+export function readAdminApiReads() {
+	const reads = readKey('adminApiReads', [])
 	return Array.isArray(reads) ? reads : []
 }
 

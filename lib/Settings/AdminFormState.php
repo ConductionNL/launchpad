@@ -49,12 +49,14 @@ class AdminFormState {
 	 * @param AdminPageSources     $sources         The widget service, setting mapper, dashboard service and file service.
 	 * @param AdminSettingsService $settingsService Admin-settings service exposing the `group_order` setting
 	 *                                              (REQ-ASET-012).
+	 * @param AdminApiReads        $apiReads        The reads the page makes as it mounts.
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
 		private readonly IGroupManager $groupManager,
 		private readonly AdminPageSources $sources,
 		private readonly AdminSettingsService $settingsService,
+		private readonly AdminApiReads $apiReads,
 	) {
 	}//end __construct()
 
@@ -70,6 +72,7 @@ class AdminFormState {
 	 * @spec openspec/specs/initial-state-contract/spec.md#requirement-versioned-key-set-per-page-req-init-002
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+	 * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
 	 */
 	public function provide(array $tabs=AdminTabs::TABS, string $version='', array $tabCounts=[]): void {
 		$allGroups = [];
@@ -111,6 +114,8 @@ class AdminFormState {
 			->setAdminPage(array_values($tabs), $version)
 			// The tab pills count the rows each tab lists (board LpAdminGeneral).
 			->setAdminTabCounts($tabCounts)
+			// The reads the page makes as it mounts, answered with the page.
+			->setAdminApiReads($this->apiReads->firstLoad(configuredGroups: $configuredGroups))
 			->setAllGroups($allGroups)
 			->setConfiguredGroups($configuredGroups)
 			->setWidgets($this->widgets())

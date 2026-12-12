@@ -13,6 +13,7 @@
  */
 
 import { registerIcons, registerTranslations } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createPinia } from 'pinia'
 import { createApp, h } from 'vue'
@@ -22,7 +23,8 @@ import { LAUNCHPAD_ICONS } from './icons.js'
 // which loads every dashboard widget's bundle onto the page; those register
 // through OCA.Dashboard.register(), which the bridge provides here too.
 import { widgetBridge } from './services/widgetBridge.js'
-import { loadInitialState } from './utils/loadInitialState.js'
+import { installCarriedReads } from './utils/carriedApiReads.js'
+import { loadInitialState, readAdminApiReads } from './utils/loadInitialState.js'
 
 import './publicPath.js'
 // The library's stylesheet is linked by the page (AdminSettingsForm adds
@@ -37,6 +39,9 @@ registerIcons(LAUNCHPAD_ICONS)
 
 const target = document.getElementById('launchpad-admin-settings')
 if (target) {
+	// The GETs the page answered while it rendered (adminApiReads) are served
+	// from the page once, before any tab asks for them.
+	installCarriedReads(axios, readAdminApiReads)
 	const app = createApp({
 		name: 'LaunchpadSettingsRoot',
 		render: () => h(AdminRoot),

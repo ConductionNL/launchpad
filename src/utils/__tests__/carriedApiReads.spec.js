@@ -31,13 +31,13 @@ describe('carriedApiReads', () => {
 	})
 
 	it('hands each carried read out once', () => {
-		expect(takeCarriedRead('/index.php/apps/launchpad/api/announcements')).toEqual({ data: { announcements: [{ uuid: 'a' }] } })
+		expect(takeCarriedRead('/index.php/apps/launchpad/api/announcements')).toEqual({ data: { announcements: [{ uuid: 'a' }] }, status: 200 })
 		expect(takeCarriedRead('/index.php/apps/launchpad/api/announcements')).toBeNull()
 	})
 
 	it('matches only the carried query', () => {
 		expect(takeCarriedRead('/index.php/apps/launchpad/api/widgets/files/4/contents', { currentPath: '/Documents', limit: 50 })).toBeNull()
-		expect(takeCarriedRead('/index.php/apps/launchpad/api/widgets/files/4/contents', { currentPath: '/', limit: 50 })).toEqual({ data: { items: [1] } })
+		expect(takeCarriedRead('/index.php/apps/launchpad/api/widgets/files/4/contents', { currentPath: '/', limit: 50 })).toEqual({ data: { items: [1] }, status: 200 })
 	})
 
 	it('answers a carried GET without sending it', async () => {
@@ -64,5 +64,32 @@ describe('carriedApiReads', () => {
 		installCarriedReads(client)
 		installCarriedReads(client)
 		expect(client.interceptors.request.use).toHaveBeenCalledTimes(1)
+	})
+
+	// @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
+	it('answers from the reads of the page it was installed on', async () => {
+		const client = { interceptors: { request: { use: vi.fn() } } }
+		installCarriedReads(client, () => [
+			{ path: '/api/preferences/admin-walkthrough-completed-version', params: [], data: { value: '1.2.0' } },
+		])
+		const tour = answerCarried({ method: 'get', url: '/index.php/apps/launchpad/api/preferences/admin-walkthrough-completed-version' })
+		expect((await tour.adapter(tour)).data).toEqual({ value: '1.2.0' })
+		// The workspace's reads are not this page's.
+		expect(takeCarriedRead('/index.php/apps/launchpad/api/announcements')).toBeNull()
+	})
+
+	// @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
+	it('answers with the status the page carried, when the request takes it', async () => {
+		const gone = { path: '/api/admin/org-navigation', params: [], data: { dashboardUuid: 'd' }, status: 410 }
+		installCarriedReads({ interceptors: { request: { use: vi.fn() } } }, () => [gone])
+		const taken = answerCarried({ method: 'get', url: '/index.php/apps/launchpad/api/admin/org-navigation', validateStatus: (status) => status === 410 })
+		const response = await taken.adapter(taken)
+		expect(response.status).toBe(410)
+		expect(response.data).toEqual({ dashboardUuid: 'd' })
+
+		resetCarriedReads()
+		installCarriedReads({ interceptors: { request: { use: vi.fn() } } }, () => [gone])
+		const refused = answerCarried({ method: 'get', url: '/index.php/apps/launchpad/api/admin/org-navigation', validateStatus: (status) => status === 200 })
+		expect(refused.adapter).toBeUndefined()
 	})
 })

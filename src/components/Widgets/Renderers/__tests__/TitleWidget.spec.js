@@ -20,6 +20,7 @@ vi.mock('../../../../services/tileCount.js', () => ({ resolveTileCount: vi.fn() 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
 	getCanonicalLocale: () => 'nl',
+	getLanguage: () => 'nl',
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? ''),
 	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? ''),
 }))

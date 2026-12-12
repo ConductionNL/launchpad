@@ -301,6 +301,22 @@ if (cnGetWidgetTypeEntry('stat')) {
 	})
 }
 
+// The object list and the table: a column's `valueWhen` names the cell's
+// value by row rules ("In de route" for a running approval route), and a
+// badge draws that value. It is a reader text, so it resolves in the
+// reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
+export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].valueWhen[].value']
+for (const type of ['object-list', 'table']) {
+	const base = cnGetWidgetTypeEntry(type)
+	if (base) {
+		const declared = Array.isArray(base.translatable) ? base.translatable : []
+		registerDashboardWidget(type, {
+			...base,
+			translatable: [...declared, ...ROW_LIST_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+		})
+	}
+}
+
 // The shared bundle (beta.155) exports CnNcWidgetWidget but its self-
 // registration side-effect is absent from the published dist, so
 // `getWidgetTypeEntry('nc-widget')` resolves to null. That drops every existing

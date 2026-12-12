@@ -11,7 +11,8 @@
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { translate as t } from '@nextcloud/l10n'
+import { readerDateLocale } from './readerDateLocale.js'
 
 /**
  * The ISO 8601 week number of a date.
@@ -75,13 +76,7 @@ function dateLine(content, now) {
 	const parts = []
 	if (content.showDate === true) {
 		const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-		let locale
-		try {
-			locale = getCanonicalLocale()
-		} catch {
-			locale = undefined
-		}
-		parts.push(new Intl.DateTimeFormat(locale || undefined, options).format(now))
+		parts.push(new Intl.DateTimeFormat(readerDateLocale(), options).format(now))
 	}
 	if (content.showWeek === true) {
 		parts.push(t('launchpad', 'week {number}', { number: isoWeek(now) }))

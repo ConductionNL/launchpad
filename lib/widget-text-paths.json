@@ -110,7 +110,8 @@
 			"headerLink.label",
 			"addLabel",
 			"emptyText",
-			"columns[].label"
+			"columns[].label",
+			"columns[].valueWhen[].value"
 		],
 		"people": [],
 		"pie-chart": [
@@ -147,7 +148,8 @@
 			"headerLink.label",
 			"addLabel",
 			"emptyText",
-			"columns[].label"
+			"columns[].label",
+			"columns[].valueWhen[].value"
 		],
 		"text": [
 			"text"

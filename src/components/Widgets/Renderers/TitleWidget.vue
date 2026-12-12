@@ -67,13 +67,13 @@
 <script>
 import { CnHeaderWidget } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
-import { getCanonicalLocale } from '@nextcloud/l10n'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
 import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
 
@@ -91,16 +91,13 @@ function readerDisplayName() {
 }
 
 /**
- * The reader's locale, undefined when unknown.
+ * The reader's locale for dates: the language's words in the locale's region,
+ * undefined when unknown.
  *
  * @return {string|undefined}
  */
 function readerLocale() {
-	try {
-		return getCanonicalLocale() || undefined
-	} catch {
-		return undefined
-	}
+	return readerDateLocale()
 }
 
 /**

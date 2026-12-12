@@ -106,8 +106,9 @@ the chrome slot.
 #### Scenario: Both are present on the dashboard route
 
 - GIVEN a user opens `/`
-- THEN `CnAppNav` MUST render
-- AND `.workspace-shell` MUST render inside the content area
+- THEN the shared chrome (`CnAppRoot`) MUST render (its navigation panel is left out on the
+  dashboard canvas since runtime-shell REQ-SHELL-009; the destinations are in the More menu)
+- AND `.workspace-shell` MUST render inside it
 
 ### Requirement: REQ-ROUTE-005 One skip link
 

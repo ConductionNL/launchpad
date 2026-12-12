@@ -64,7 +64,7 @@
 		animation: none;
 	}
 
-	.launchpad-grid-item--motion .launchpad-widget > .cn-widget-wrapper,
+	.launchpad-grid-item--motion .launchpad-widget > .cn-widget-wrapper:not(.cn-widget-wrapper--borderless),
 	.launchpad-grid-item--motion .cn-table-row {
 		transition: none;
 	}

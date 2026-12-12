@@ -26,6 +26,16 @@
 			"script": {
 				"type": "text/javascript",
 				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if ((!auth || auth.type === 'inherit') && !false) { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();",
 					"// Per-request defaults: every LaunchPad route is shaped as a Nextcloud OCS endpoint.",
 					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
 					"pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
@@ -6448,7 +6458,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403 / 401 / 200 (env-dependent)', () => pm.expect([200, 401, 403]).to.include(pm.response.code));",
+									"pm.test('a non-admin is refused (401/403)', () => pm.expect([401, 403]).to.include(pm.response.code));",
 									"pm.test('error envelope when blocked', () => {",
 									"    if (pm.response.code >= 400) pm.expect(pm.response.json()).to.satisfy((p) => 'error' in p || 'message' in p);",
 									"});"
@@ -6497,7 +6507,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403 / 401 / 200 (env-dependent)', () => pm.expect([200, 401, 403]).to.include(pm.response.code));"
+									"pm.test('a non-admin is refused (401/403)', () => pm.expect([401, 403]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -6509,7 +6519,7 @@
 			"name": "Auth - Unauthenticated rejection",
 			"item": [
 				{
-					"name": "GET /api/dashboards (no auth — accept 200 only when prior cookie still bound)",
+					"name": "GET /api/dashboards (no auth -> 401)",
 					"request": {
 						"auth": {
 							"type": "noauth"
@@ -6535,17 +6545,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"// Newman runs the whole collection with a single cookie jar, so",
-									"// cookies set by earlier admin-authenticated requests still apply",
-									"// even when a single item is set to `auth: noauth`. The jar-clear",
-									"// hook from `pm.cookies.jar()` is fire-and-forget async, which",
-									"// means it cannot be relied on to land before the request goes",
-									"// out. Until the suite is split into separate Newman invocations",
-									"// for auth/no-auth, accept the 200 fall-through as well — the test",
-									"// still flags real auth regressions because a bad-auth path that",
-									"// 500s or 403s is something we want surfaced. (Real no-auth",
-									"// rejection coverage is enforced separately by PHPUnit.)",
-									"pm.test('no 5xx, no 403', () => pm.expect([200, 302, 401]).to.include(pm.response.code));"
+									"// The collection pre-request clears the cookie jar before every non-admin request",
+									"// (cov-newman-d1, measured: no Cookie header goes out), so an anonymous call no longer",
+									"// rides an earlier admin session and must be refused.",
+									"pm.test('anonymous is refused (401)', () => pm.expect(pm.response.code).to.equal(401));"
 								]
 							}
 						}

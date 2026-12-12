@@ -16,7 +16,7 @@
  * serially and each test starts from a run of the seed itself.
  */
 
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Browser } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
@@ -149,36 +149,48 @@ test('Pieter opens the Start dashboard by its address in a 1216 px column, and L
 })
 
 /**
- * Open LaunchPad without an address as a seeded user and return the page's h1.
+ * Open LaunchPad without an address as a seeded user who reads Dutch.
  *
  * @param browser The browser.
- * @param uid The seeded user, who reads Dutch.
- * @param expected The board name the page must open on.
+ * @param uid The seeded user.
+ * @return The session; the caller closes its context.
  */
-async function opensOn(browser: Parameters<typeof loginAs>[0], uid: string, expected: string): Promise<void> {
+async function openStart(browser: Browser, uid: string): ReturnType<typeof loginAs> {
 	const lang = await runOcc('user:setting', uid, 'core', 'lang', 'nl')
 	expect(lang.code, lang.stderr).toBe(0)
-	const { context, page } = await loginAs(browser, uid, PASSWORD)
-	try {
-		await page.goto(APP)
-		// The dashboard's name is the title widget's h1 (dashboard-title-widget REQ-TTL-001).
-		const h1 = page.getByRole('heading', { level: 1 })
-		await expect(h1.filter({ hasText: expected }).first(), `${uid} opens on ${expected}`).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('heading', { level: 1, name: 'Vandaag', exact: true }), `${uid} does not open on the organisation's Vandaag`).toHaveCount(0)
-	} finally {
-		await context.close()
-	}
+	const session = await loginAs(browser, uid, PASSWORD)
+	await session.page.goto(APP)
+	return session
 }
 
 // @e2e demo-data-showcases::the-team-lead-opens-launchpad
 test('Marieke opens LaunchPad on Team Vergunningen, not on Vandaag', async ({ browser }) => {
-	await opensOn(browser, 'marieke', 'Team Vergunningen')
+	const { context, page } = await openStart(browser, 'marieke')
+	try {
+		// The dashboard's name is the title widget's h1 (dashboard-title-widget REQ-TTL-001).
+		// The page's one h1 is the board's name, so not the organisation's Vandaag.
+		await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(['Team Vergunningen'], { timeout: 30_000 })
+	} finally {
+		await context.close()
+	}
 })
 
 // @e2e demo-data-showcases::the-director-and-the-communications-team-open-launchpad
 test('Hanneke opens LaunchPad on Managementinformatie and communicatie on Intranet Zuiddrecht', async ({ browser }) => {
-	await opensOn(browser, 'hanneke', 'Managementinformatie')
-	await opensOn(browser, 'communicatie', 'Intranet Zuiddrecht')
+	const director = await openStart(browser, 'hanneke')
+	try {
+		// The page's one h1 is the board's name, so not the organisation's Vandaag.
+		await expect(director.page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(['Managementinformatie'], { timeout: 30_000 })
+	} finally {
+		await director.context.close()
+	}
+	const communications = await openStart(browser, 'communicatie')
+	try {
+		// The page's one h1 is the board's name, so not the organisation's Vandaag.
+		await expect(communications.page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(['Intranet Zuiddrecht'], { timeout: 30_000 })
+	} finally {
+		await communications.context.close()
+	}
 })
 
 // @e2e demo-data-showcases::the-team-files-of-the-department-dashboard

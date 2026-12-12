@@ -436,6 +436,10 @@ test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie
 		for (const title of ['Agenda', 'Nieuws van KVK', 'Recente bestanden']) {
 			await expect(card(page, title)).toBeVisible()
 		}
+		// Exactly the cards of kvk/Dashboard that draw here (Mail needs the Mail
+		// app), none of another page's.
+		const titles = await page.getByRole('group', { name: /^Widget: / }).evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
+		expect(titles.sort()).toEqual(['Widget: Agenda', 'Widget: Nieuws van KVK', 'Widget: Recente bestanden', 'Widget: Titel'])
 		// Not the registratie group page (its own cards) and not Ruud's team page.
 		for (const title of ['Werkinstructies', 'Snel naar', 'Team registratie Utrecht', 'Werkvoorraad per medewerker']) {
 			await expect(card(page, title)).toHaveCount(0)

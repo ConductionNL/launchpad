@@ -7,8 +7,8 @@
 	<CnDialog
 		:name="
 			row.id
-				? t('launchpad', 'Edit layout default')
-				: t('launchpad', 'Add layout default')
+				? t('launchpad', 'Edit starting layout')
+				: t('launchpad', 'Add starting layout')
 		"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
@@ -26,19 +26,29 @@
 					@update:modelValue="
 						$emit('update:row', { ...row, name: $event })
 					" />
-				<NcTextField
-					:modelValue="row.groupId"
-					:label="t('launchpad', 'Group ID')"
-					placeholder="managers"
+				<!-- Group and widget are chosen from what exists, not typed
+				     as raw ids (#3467). -->
+				<NcSelect
+					:modelValue="groupOption"
+					:inputLabel="t('launchpad', 'Group')"
+					:options="groupOptions"
+					:loading="loadingChoices"
+					label="label"
+					trackBy="id"
+					data-testid="layout-default-group"
 					@update:modelValue="
-						$emit('update:row', { ...row, groupId: $event })
+						$emit('update:row', { ...row, groupId: $event ? $event.id : '' })
 					" />
-				<NcTextField
-					:modelValue="row.widgetId"
-					:label="t('launchpad', 'Widget ID')"
-					placeholder="analytics_dashboard"
+				<NcSelect
+					:modelValue="widgetOption"
+					:inputLabel="t('launchpad', 'Widget')"
+					:options="widgetOptions"
+					:loading="loadingChoices"
+					label="label"
+					trackBy="id"
+					data-testid="layout-default-widget"
 					@update:modelValue="
-						$emit('update:row', { ...row, widgetId: $event })
+						$emit('update:row', { ...row, widgetId: $event ? $event.id : '' })
 					" />
 				<div class="launchpad-admin__editor-row">
 					<NcTextField
@@ -121,8 +131,12 @@ import {
 	CnDialog,
 	NcButton,
 	NcCheckboxRadioSwitch,
+	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
+import { loadGroupChoices, choiceOption, choiceOptions } from '../utils/adminChoices.js'
+import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
+import { logger } from '../utils/logger.js'
 
 /**
  * RoleLayoutDefaultEditorDialog — editor extracted from
@@ -139,6 +153,7 @@ export default {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		CnDialog,
+		NcSelect,
 		NcTextField,
 	},
 
@@ -149,6 +164,88 @@ export default {
 	},
 
 	emits: ['update:open', 'update:row', 'save'],
+
+	data() {
+		return {
+			groups: [],
+			widgets: [],
+			loadingChoices: false,
+			choicesLoaded: false,
+		}
+	},
+
+	computed: {
+		/**
+		 * The group picker's options; a stored group that no longer exists
+		 * stays listed by its id.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		groupOptions() {
+			return choiceOptions(this.groups, this.row.groupId)
+		},
+
+		/**
+		 * The widget picker's options, the catalogue by name.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		widgetOptions() {
+			return choiceOptions(this.widgets, this.row.widgetId)
+		},
+
+		/** @return {object|null} The chosen group option. */
+		groupOption() {
+			return choiceOption(this.groupOptions, this.row.groupId)
+		},
+
+		/** @return {object|null} The chosen widget option. */
+		widgetOption() {
+			return choiceOption(this.widgetOptions, this.row.widgetId)
+		},
+	},
+
+	watch: {
+		open: {
+			immediate: true,
+			handler(open) {
+				if (open) {
+					this.loadChoices()
+				}
+			},
+		},
+	},
+
+	methods: {
+		/**
+		 * Load the groups and the widget catalogue once, the first time the
+		 * dialog opens.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		async loadChoices() {
+			if (this.choicesLoaded || this.loadingChoices) {
+				return
+			}
+			this.loadingChoices = true
+			try {
+				const [groups, widgets] = await Promise.all([
+					loadGroupChoices(),
+					loadWidgetCatalogueNames().catch(() => []),
+				])
+				this.groups = groups
+				this.widgets = widgets
+				this.choicesLoaded = true
+			} catch (e) {
+				logger.error('Failed to load the groups and widgets', e)
+			} finally {
+				this.loadingChoices = false
+			}
+		},
+	},
 }
 </script>
 

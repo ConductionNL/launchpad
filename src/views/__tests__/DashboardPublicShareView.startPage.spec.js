@@ -81,7 +81,7 @@ describe('DashboardPublicShareView as the public start page', () => {
 	it('reads the chosen link through the share data endpoint', async () => {
 		await mountView({ token: 'Bib1Noord', startPage: true })
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/Bib1Noord/data', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/Bib1Noord/data', { headers: {}, params: {} })
 	})
 
 	it('keeps the way in when the link cannot be loaded', async () => {

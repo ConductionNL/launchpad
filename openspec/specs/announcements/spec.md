@@ -8,7 +8,6 @@ count) without the "check and x both count as read" note, and an 8px rhythm. Its
 grid rows high. Without the key the card SHALL stay as REQ-ANN-014 draws it.
 
 #### Scenario: Pieter confirms on Today
-@e2e exclude Unit: vitest src/components/Widgets/Renderers/__tests__/AnnouncementsWidget.single.spec.js; compdiff LpToday
 - **GIVEN** Today's announcement placement has `display: "single"`, `cardSize: "small"` and category "Announcement"
 - **WHEN** Pieter opens Today at 1920px
 - **THEN** the card shows the Announcement chip, the author and time, the title, the text and Read, the x, the deadline

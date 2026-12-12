@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oráiste: tá aird ag teastáil",
     "Red: not in order" : "Dearg: níl sé in ord",
     "Remove row" : "Bain an líne",
-    "Row {number}" : "Líne {number}"
+    "Row {number}" : "Líne {number}",
+    "Remove widget" : "Bain an ghiuirléid",
+    "Remove tile" : "Bain an tíl"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

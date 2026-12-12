@@ -644,14 +644,14 @@ test.describe('permission levels on a template copy the user owns', () => {
 
 			// Control: a non-compulsory widget offers Delete, so the locator
 			// below finds the option when it is there.
-			expect(await cogItems(page, loose!.id)).toContain('Delete widget')
+			expect(await cogItems(page, loose!.id)).toContain('Remove widget')
 
 			// The spec says the option MUST NOT be available: WidgetEditMenu
 			// and WidgetContextMenu leave Delete/Remove out through
 			// Views.vue's isRemovablePlacement().
 			expect
 				.soft(await cogItems(page, locked.id), 'compulsory widget cog')
-				.not.toContain('Delete widget')
+				.not.toContain('Remove widget')
 
 			await page
 				.locator(`.launchpad-grid-item[data-placement-id="${locked.id}"]`)
@@ -916,7 +916,7 @@ test.describe('permission levels on a template copy the user owns', () => {
 
 			const cog = await cogItems(page, locked.id)
 			expect(cog).toContain('Edit widget')
-			expect(cog).toContain('Delete widget')
+			expect(cog).toContain('Remove widget')
 
 			await page
 				.locator(`.launchpad-grid-item[data-placement-id="${locked.id}"]`)

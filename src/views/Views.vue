@@ -2164,7 +2164,7 @@ export default {
 		contextMenuLabels() {
 			const selected = this.grid.state.selectedWidget
 			if (selected && this.isTilePlacement(selected)) {
-				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Delete tile') }
+				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Remove tile') }
 			}
 			if (this.contextMenuOnTitle) {
 				return { edit: t('launchpad', 'Configure'), remove: '' }

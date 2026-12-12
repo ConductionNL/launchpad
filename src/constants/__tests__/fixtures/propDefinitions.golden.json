@@ -951,6 +951,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/Renderers/ContainerWidget.vue | inTab": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Widgets/Renderers/ContainerWidgetForm.vue | editingWidget": {
 		"type": "Object",
 		"required": false,

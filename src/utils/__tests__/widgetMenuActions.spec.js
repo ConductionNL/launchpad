@@ -17,7 +17,7 @@ describe('widgetMenuActions', () => {
 			'Read confirmation…',
 			'Duplicate',
 			'Create embed token',
-			'Delete widget',
+			'Remove widget',
 		])
 		expect(widgetMenuLabel('unknown')).toBe('')
 	})

@@ -3376,6 +3376,8 @@
         "Orange: needs attention": "Oranžno: zahteva pozornost",
         "Red: not in order": "Rdeče: ni v redu",
         "Remove row": "Odstrani vrstico",
-        "Row {number}": "Vrstica {number}"
+        "Row {number}": "Vrstica {number}",
+        "Remove widget": "Odstrani gradnik",
+        "Remove tile": "Odstrani ploščico"
     }
 }

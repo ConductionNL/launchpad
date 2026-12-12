@@ -106,7 +106,7 @@ describe('KioskPlayerView', () => {
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledWith(
 			'/index.php/apps/launchpad/kiosk/tok',
-			{ headers: { Accept: 'application/json' } },
+			{ headers: { Accept: 'application/json' }, params: {} },
 		)
 		expect(wrapper.text()).toContain('Nieuws')
 		await vi.advanceTimersByTimeAsync(30_000)

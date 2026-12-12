@@ -3370,6 +3370,8 @@
         "Orange: needs attention": "Orange : demande de l'attention",
         "Red: not in order": "Rouge : pas en ordre",
         "Remove row": "Supprimer la ligne",
-        "Row {number}": "Ligne {number}"
+        "Row {number}": "Ligne {number}",
+        "Remove widget": "Retirer le widget",
+        "Remove tile": "Retirer la tuile"
     }
 }

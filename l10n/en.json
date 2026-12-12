@@ -3339,6 +3339,8 @@
         "Orange: needs attention": "Orange: needs attention",
         "Red: not in order": "Red: not in order",
         "Remove row": "Remove row",
-        "Row {number}": "Row {number}"
+        "Row {number}": "Row {number}",
+        "Remove widget": "Remove widget",
+        "Remove tile": "Remove tile"
     }
 }

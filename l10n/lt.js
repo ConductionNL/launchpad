@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oranžinė: reikia dėmesio",
     "Red: not in order" : "Raudona: ne tvarkoje",
     "Remove row" : "Šalinti eilutę",
-    "Row {number}" : "Eilutė {number}"
+    "Row {number}" : "Eilutė {number}",
+    "Remove widget" : "Šalinti valdiklį",
+    "Remove tile" : "Šalinti plytelę"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

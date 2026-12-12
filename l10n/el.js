@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Πορτοκαλί: χρειάζεται προσοχή",
     "Red: not in order" : "Κόκκινο: όχι εντάξει",
     "Remove row" : "Αφαίρεση γραμμής",
-    "Row {number}" : "Γραμμή {number}"
+    "Row {number}" : "Γραμμή {number}",
+    "Remove widget" : "Αφαίρεση γραφικού στοιχείου",
+    "Remove tile" : "Αφαίρεση πλακιδίου"
 },
 "nplurals=2; plural=(n != 1);"
 );

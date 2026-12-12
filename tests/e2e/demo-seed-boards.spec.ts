@@ -148,6 +148,64 @@ test('Pieter opens the Start dashboard by its address in a 1216 px column, and L
 	}
 })
 
+/**
+ * Open LaunchPad without an address as a seeded user and return the page's h1.
+ *
+ * @param browser The browser.
+ * @param uid The seeded user, who reads Dutch.
+ * @param expected The board name the page must open on.
+ */
+async function opensOn(browser: Parameters<typeof loginAs>[0], uid: string, expected: string): Promise<void> {
+	const lang = await runOcc('user:setting', uid, 'core', 'lang', 'nl')
+	expect(lang.code, lang.stderr).toBe(0)
+	const { context, page } = await loginAs(browser, uid, PASSWORD)
+	try {
+		await page.goto(APP)
+		// The dashboard's name is the title widget's h1 (dashboard-title-widget REQ-TTL-001).
+		const h1 = page.getByRole('heading', { level: 1 })
+		await expect(h1.filter({ hasText: expected }).first(), `${uid} opens on ${expected}`).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('heading', { level: 1, name: 'Vandaag', exact: true }), `${uid} does not open on the organisation's Vandaag`).toHaveCount(0)
+	} finally {
+		await context.close()
+	}
+}
+
+// @e2e demo-data-showcases::the-team-lead-opens-launchpad
+test('Marieke opens LaunchPad on Team Vergunningen, not on Vandaag', async ({ browser }) => {
+	await opensOn(browser, 'marieke', 'Team Vergunningen')
+})
+
+// @e2e demo-data-showcases::the-director-and-the-communications-team-open-launchpad
+test('Hanneke opens LaunchPad on Managementinformatie and communicatie on Intranet Zuiddrecht', async ({ browser }) => {
+	await opensOn(browser, 'hanneke', 'Managementinformatie')
+	await opensOn(browser, 'communicatie', 'Intranet Zuiddrecht')
+})
+
+// @e2e demo-data-showcases::the-team-files-of-the-department-dashboard
+test('Team files on Team Vergunningen lists the four seeded files newest first, by their seeded change dates', async ({ browser }) => {
+	// The seed's `modified` map: today 10:12, -3 days, -7 days, -10 days. The card
+	// sorts on the change date, newest first, so only those dates give this order
+	// (the files are uploaded in another order: Besluit, Advies, Checklist, Planning
+	// all within the same second when the dates are not set).
+	const order = [
+		'Besluit kapvergunning Molenweg 4.docx',
+		'Advies welstand Havenpark.pdf',
+		'Checklist omgevingsvergunning.xlsx',
+		'Planning Havenpark Q4.xlsx',
+	]
+	const { context, page } = await loginAs(browser, 'marieke', PASSWORD)
+	try {
+		await page.goto(`${APP}/dashboards/8a3e5c10-1f2b-4c3d-9e4f-000000000004`)
+		const files = page.getByRole('group', { name: /^Widget: (Team files|Teambestanden)$/ })
+		await expect(files).toBeVisible({ timeout: 30_000 })
+		const names = files.getByText(new RegExp(order.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')))
+		await expect(names).toHaveCount(4, { timeout: 30_000 })
+		expect((await names.allTextContents()).map((t) => t.trim())).toEqual(order)
+	} finally {
+		await context.close()
+	}
+})
+
 // @e2e demo-data-showcases::running-the-seed-twice
 test('a second run adds no user, group or board and leaves every board as it was', async () => {
 	const api = await apiAs('pieter')

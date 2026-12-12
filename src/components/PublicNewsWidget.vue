@@ -19,7 +19,7 @@
 				class="public-news-widget__item"
 				data-test="public-news-item">
 				<header class="public-news-widget__meta">
-					<span v-if="item.category">{{ item.category }}</span>
+					<span v-if="item.category">{{ categoryLabel(item) }}</span>
 					<time v-if="item.publishAt" :datetime="item.publishAt">
 						{{ formatDate(item.publishAt) }}
 					</time>
@@ -38,6 +38,7 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import { categoryLabel } from '../utils/announcementCategory.js'
 
 /**
  * PublicNewsWidget: the news (announcements) widget as an anonymous
@@ -80,6 +81,7 @@ export default {
 
 	methods: {
 		t,
+		categoryLabel,
 
 		/**
 		 * Load the news items; a failed read shows that news is unavailable.

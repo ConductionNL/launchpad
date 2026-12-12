@@ -16,6 +16,7 @@ use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCA\LaunchPad\Service\DemoSeedContent;
 use OCA\LaunchPad\Service\DemoSeedLanguages;
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -126,6 +127,28 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		self::assertSame(expected: 'Aankondiging', actual: $inserted[0]->getCategory());
 		self::assertSame(expected: 'zuiddrecht.nl', actual: $inserted[1]->getCategory());
 	}//end testTheCategoryTakesTheDisplayLanguage()
+
+	/**
+	 * A seed loaded in every language writes the category's names beside the column, so an English reader of a
+	 * Dutch seed reads "Trade register" (REQ-ATL-007); a category no translation names gets no names.
+	 *
+	 * @return void
+	 */
+	public function testTheCategoryGetsItsNamesPerLanguage(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000009', 'kind' => 'news', 'title' => 'I', 'body' => 'i', 'category' => 'Handelsregister'],
+				['uuid' => '00000000-0000-4000-8000-000000000010', 'kind' => 'news', 'title' => 'J', 'body' => 'j', 'category' => 'IT'],
+			],
+			languages: new DemoSeedLanguages(source: 'nl', translations: ['en' => ['Handelsregister' => 'Trade register']])
+		);
+
+		self::assertSame(expected: 'Handelsregister', actual: $inserted[0]->getCategory());
+		self::assertSame(expected: 'Trade register', actual: AnnouncementTexts::categoryLabel(announcement: $inserted[0], language: 'en'));
+		self::assertSame(expected: 'Handelsregister', actual: AnnouncementTexts::categoryLabel(announcement: $inserted[0], language: 'nl'));
+		self::assertSame(expected: 'IT', actual: AnnouncementTexts::categoryLabel(announcement: $inserted[1], language: 'en'));
+		self::assertNull(actual: $inserted[1]->getTextTranslations());
+	}//end testTheCategoryGetsItsNamesPerLanguage()
 
 	/**
 	 * An unknown `timezone` reads the time in the server's own zone.

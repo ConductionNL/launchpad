@@ -6,7 +6,7 @@
 <template>
 	<article class="announcement-card" :class="{ 'announcement-card--preview': preview }" data-test="announcement-card">
 		<header class="announcement-card__header">
-			<span v-if="announcement.category" class="announcement-card__category">{{ announcement.category }}</span>
+			<span v-if="announcement.category" class="announcement-card__category">{{ categoryName }}</span>
 			<time v-if="announcement.publishAt" class="announcement-card__date" :datetime="announcement.publishAt">
 				{{ formattedDate }}
 			</time>
@@ -73,6 +73,7 @@ import { NcButton } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
+import { categoryLabel } from '../../utils/announcementCategory.js'
 import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /**
@@ -140,6 +141,14 @@ export default {
 	emits: ['confirm', 'open'],
 
 	computed: {
+		/**
+		 * @return {string} The category's name in the reader's language.
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
+		 */
+		categoryName() {
+			return categoryLabel(this.announcement)
+		},
+
 		/**
 		 * @return {string} The publish date in the reader's locale.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010

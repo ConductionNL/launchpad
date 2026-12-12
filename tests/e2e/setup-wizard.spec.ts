@@ -1075,7 +1075,17 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 	test('Step 3 shows the sample cards as drawn', async ({ page }) => {
 		// @e2e setup-wizard::step-3-shows-the-sample-cards-as-drawn
 		// @e2e setup-wizard::the-card-shows-what-the-board-draws
-		const samples = samplesOf(await readJson<Showcase[]>(SHOWCASES_API))
+		// @e2e demo-data-showcases::the-three-samples-are-flagged-and-ordered
+		const all = await readJson<Showcase[]>(SHOWCASES_API)
+		// The list puts the three samples first, flagged; nothing after them is a sample.
+		expect(all.slice(0, 3).map((s) => [s.id, s.wizardSample])).toEqual([
+			['zuiddrecht-intranet', true],
+			['zuiddrecht-kcc', true],
+			['zuiddrecht-management', true],
+		])
+		expect(all.length).toBeGreaterThan(3)
+		expect(all.slice(3).filter((s) => s.wizardSample !== false).map((s) => s.id)).toEqual([])
+		const samples = samplesOf(all)
 		expect(samples.map((s) => s.id)).toEqual([
 			'zuiddrecht-intranet',
 			'zuiddrecht-kcc',

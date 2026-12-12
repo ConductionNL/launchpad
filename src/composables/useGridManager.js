@@ -295,6 +295,10 @@ export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'activ
  * (REQ-APPTILE-002). A banner is one line, so it is wide and two rows tall
  * (#3747). Chart and Graph need six rows and Pie chart five for their axis
  * and legend, Activity report six for its Show activity button (#3734).
+ * Map and Embedded page start with a 400 px frame and Week strip wraps its
+ * five days onto two or three rows, so each needs eight rows: at a 68 px
+ * row a 4 by 4 card leaves 190 px for content (158 px at 1024, where the
+ * header is taller), and each extra row adds 68 px (#3734).
  * `w: null` means every column of the dashboard.
  *
  * @type {Readonly<Record<string, {w: (number|null), h: number}>>}
@@ -307,6 +311,9 @@ const TYPE_DEFAULT_SIZES = Object.freeze({
 	graph: Object.freeze({ w: 4, h: 6 }),
 	'pie-chart': Object.freeze({ w: 4, h: 5 }),
 	'activity-report': Object.freeze({ w: 4, h: 6 }),
+	map: Object.freeze({ w: 4, h: 8 }),
+	iframe: Object.freeze({ w: 4, h: 8 }),
+	'week-strip': Object.freeze({ w: 4, h: 8 }),
 })
 
 /**

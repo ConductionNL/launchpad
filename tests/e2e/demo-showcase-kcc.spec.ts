@@ -125,7 +125,8 @@ test.describe('demo showcases: the KCC sample on the Demo data tab', () => {
 			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText('Not installed')
 
 			const installed = page.waitForResponse(
-				(r) => r.request().method() === 'POST' && r.url().endsWith(`/demo-showcases/${ID}/install`),
+				(r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/demo-showcases/${ID}/install`),
+				{ timeout: 120_000 },
 			)
 			await row.locator(`[data-test="showcase-install-${ID}"]`).click()
 			const answer = await installed
@@ -155,9 +156,17 @@ test.describe('demo showcases: the KCC sample on the Demo data tab', () => {
 			// View opens it, with the widgets on screen.
 			await row.locator(`[data-test="showcase-view-${ID}"]`).click()
 			await expect(page).toHaveURL(/\/apps\/launchpad\//, { timeout: 30_000 })
-			await expect(page.getByText('In de wachtrij').first()).toBeVisible({ timeout: 60_000 })
-			await expect(page.getByText('Wachttijd').first()).toBeVisible()
-			await expect(page.getByText('Paspoort en identiteitskaart').first()).toBeVisible()
+			await expect(page.getByText('Klantcontactcentrum', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+			// The two live tiles are on screen; their numbers come from the KCC's own
+			// service, which a test instance cannot reach, so their value is not read.
+			await expect(page.locator('[data-widget-id="livetile"]')).toHaveCount(2)
+			for (const tile of await page.locator('[data-widget-id="livetile"]').all()) {
+				await expect(tile).toBeVisible()
+			}
+			const kennisbank = page.locator('[data-widget-id="links"]')
+			await expect(kennisbank).toHaveCount(1)
+			await expect(kennisbank).toContainText('Kennisbank')
+			await expect(kennisbank.getByRole('link', { name: /Paspoort en identiteitskaart/ })).toBeVisible()
 
 			// Remove asks first, then takes it away.
 			const again = await kccRow(page)

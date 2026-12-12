@@ -57,11 +57,12 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { mapActions, mapState } from 'pinia'
 import { TEXT_PROP } from '../../constants/propDefinitions.js'
 import { api } from '../../services/api.js'
 import { useDashboardStore } from '../../stores/dashboard.js'
+import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /** Milliseconds in a day. */
 const DAY_MS = 86400000
@@ -176,7 +177,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-reactions-bar-at-the-foot/specs/dashboard-reactions/spec.md#requirement-req-rxn-010-a-viewer-can-react-from-the-dashboard
 		 */
 		lastChangeLine() {
-			return lastChangeText(this.summary?.lastChange, new Date(), getCanonicalLocale())
+			return lastChangeText(this.summary?.lastChange, new Date(), readerDateLocale())
 		},
 	},
 

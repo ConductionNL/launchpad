@@ -104,12 +104,13 @@
 <script>
 import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
 import { logger } from '../../../utils/logger.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
 import { greetingHeading } from '../../../utils/titleWidget.js'
 
@@ -139,7 +140,7 @@ function reader() {
  */
 function readerLocale() {
 	try {
-		return getCanonicalLocale() || undefined
+		return readerDateLocale() || undefined
 	} catch {
 		return undefined
 	}

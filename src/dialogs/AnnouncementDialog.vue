@@ -248,7 +248,7 @@ import {
 	widgetLanguageName,
 	widgetTextIn,
 } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
-import { getCanonicalLocale, getLanguage, n, t } from '@nextcloud/l10n'
+import { getLanguage, n, t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import { computed } from 'vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
@@ -258,6 +258,7 @@ import { LANGUAGE_CODES } from '../constants/languageCodes.js'
 import { announcementsApi } from '../services/announcementsApi.js'
 import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 
 /**
  * A `datetime-local` value as an ISO string with the browser's offset, or null when empty.
@@ -604,7 +605,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		previewNote() {
-			return previewNoteText(this.form.publishAt, getCanonicalLocale())
+			return previewNoteText(this.form.publishAt, readerDateLocale())
 		},
 
 		/** @return {Array<object>} */
@@ -645,7 +646,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 		 */
 		visibleUntil() {
-			return visibleUntilText(this.form.expiresAt, getCanonicalLocale())
+			return visibleUntilText(this.form.expiresAt, readerDateLocale())
 		},
 
 		/**

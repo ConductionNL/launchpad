@@ -94,7 +94,7 @@
 
 <script>
 import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -104,6 +104,7 @@ import ThumbUpOutline from 'vue-material-design-icons/ThumbUpOutline.vue'
 import { confirmBeforeLabel } from '../components/Announcements/AnnouncementCard.vue'
 import { announcementsApi } from '../services/announcementsApi.js'
 import { logger } from '../utils/logger.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 
 /**
  * AnnouncementModal — an announcement's own view (REQ-ANN-011), opened with
@@ -185,7 +186,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-has-its-own-view-req-ann-011
 		 */
 		confirmBeforeText() {
-			return confirmBeforeLabel(this.announcement?.confirmBefore ?? null, getCanonicalLocale())
+			return confirmBeforeLabel(this.announcement?.confirmBefore ?? null, readerDateLocale())
 		},
 
 		/**

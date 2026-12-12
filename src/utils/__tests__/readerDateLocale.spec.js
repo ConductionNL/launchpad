@@ -40,8 +40,9 @@ describe('readerDateLocale', () => {
 		expect(dateLocale('en', 'en_GB')).toBe('en-GB')
 	})
 
-	it('keeps a language that names its own region', () => {
-		expect(dateLocale('pt_BR', 'nl-NL')).toBe('pt-BR')
+	it('takes the region from the locale, also when the language names one', () => {
+		expect(dateLocale('en_US', 'nl-NL')).toBe('en-NL')
+		expect(new Date(2026, 10, 25, 21, 12).toLocaleTimeString(dateLocale('en_US', 'nl-NL'), { hour: '2-digit', minute: '2-digit' })).toBe('21:12')
 	})
 
 	it('falls back to the language without a region, and to the locale without a language', () => {

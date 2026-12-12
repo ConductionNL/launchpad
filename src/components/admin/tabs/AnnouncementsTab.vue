@@ -223,13 +223,14 @@
 <script>
 import { CnConfirmDialog, CnSettingsSection } from '@conduction/nextcloud-vue'
 import { resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
-import { getCanonicalLocale, getLanguage } from '@nextcloud/l10n'
+import { getLanguage } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import AnnouncementDialog from '../../../dialogs/AnnouncementDialog.vue'
 import AcknowledgementReportModal from '../../../modals/AcknowledgementReportModal.vue'
 import AnnouncementReceipts from './AnnouncementReceipts.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { logger } from '../../../utils/logger.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 import { receiptDate } from '../../../utils/readReceipts.js'
 
 /**
@@ -769,13 +770,13 @@ export default {
 			const day = (iso) => {
 				const date = iso ? new Date(iso) : null
 				return date && !Number.isNaN(date.getTime())
-					? date.toLocaleDateString(getCanonicalLocale(), { day: 'numeric', month: 'short' })
+					? date.toLocaleDateString(readerDateLocale(), { day: 'numeric', month: 'short' })
 					: ''
 			}
 			const moment = (iso) => {
 				const date = iso ? new Date(iso) : null
 				return date && !Number.isNaN(date.getTime())
-					? date.toLocaleString(getCanonicalLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+					? date.toLocaleString(readerDateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 					: ''
 			}
 			const label = this.statusLabel(item)
@@ -813,7 +814,7 @@ export default {
 			const date = new Date(iso)
 			return Number.isNaN(date.getTime())
 				? '–'
-				: date.toLocaleString(getCanonicalLocale(), { dateStyle: 'medium', timeStyle: 'short' })
+				: date.toLocaleString(readerDateLocale(), { dateStyle: 'medium', timeStyle: 'short' })
 		},
 	},
 }

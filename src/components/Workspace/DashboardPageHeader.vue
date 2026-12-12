@@ -51,12 +51,13 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import DashboardPeriodControl from './DashboardPeriodControl.vue'
 import { PAGE_HEADER_DOCK_CLASS } from '../../utils/headerActionsDock.js'
+import { readerDateLocale } from '../../utils/readerDateLocale.js'
 import { dashboardKindText, lastChangedText, rightsText } from '../../utils/titleWidget.js'
 
 export { lastChangedText, rightsText }
@@ -191,7 +192,7 @@ export default {
 		metaRest() {
 			return [
 				rightsText(this.permissionLevel, this.dashboard),
-				lastChangedText(this.dashboard.updatedAt, new Date(), getCanonicalLocale()),
+				lastChangedText(this.dashboard.updatedAt, new Date(), readerDateLocale()),
 			].filter((part) => part !== '').join(' · ')
 		},
 	},

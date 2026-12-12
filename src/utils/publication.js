@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
+import { readerDateLocale } from './readerDateLocale.js'
 import { parseServerStamp } from './serverStamp.js'
 
 /**
@@ -22,7 +23,7 @@ export function versionDay(value, now = new Date()) {
 	if (parsed.toDateString() === now.toDateString()) {
 		return t('launchpad', 'today')
 	}
-	return parsed.toLocaleDateString(getCanonicalLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
+	return parsed.toLocaleDateString(readerDateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 /**
@@ -38,7 +39,7 @@ export function versionMoment(value, now = new Date()) {
 	if (parsed === null) {
 		return ''
 	}
-	const time = parsed.toLocaleTimeString(getCanonicalLocale(), { hour: '2-digit', minute: '2-digit' })
+	const time = parsed.toLocaleTimeString(readerDateLocale(), { hour: '2-digit', minute: '2-digit' })
 	return `${versionDay(value, now)}, ${time}`
 }
 

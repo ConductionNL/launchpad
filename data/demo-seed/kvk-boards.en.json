@@ -97,6 +97,9 @@
 		"weekstart om 09:30 in kamer 3.08": "week start at 09:30 in room 3.08",
 		"Ruud Hofstede is teamleider · ": "Ruud Hofstede is team lead · ",
 		"{total} collega's, {present} aanwezig": "{total} colleagues, {present} present",
+		"vandaag": "today",
+		"{count} dag te laat": "{count} day late",
+		"{count} dagen te laat": "{count} days late",
 		"Inschrijven eenmanszaak 4.1": "Registering a sole proprietorship 4.1",
 		"controle identiteit, termijn Hrw 20, nummer uitreiken aan de balie": "identity check, Hrw 20 deadline, issue the number at the desk",
 		"UBO-opgave 2.3": "UBO filing 2.3",
@@ -129,6 +132,10 @@
 		"mail": "email",
 		"balie": "counter",
 		"brief": "letter",
-		"afspraak balie": "desk appointment"
+		"afspraak balie": "desk appointment",
+		"{longdate}": "{longdate}",
+		"Inschrijven": "Registration",
+		"Uitschrijven": "Deregistration",
+		"Wijzigen": "Change"
 	}
 }

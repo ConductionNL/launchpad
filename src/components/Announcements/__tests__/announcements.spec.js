@@ -285,6 +285,13 @@ describe('AnnouncementsWidget compact display (REQ-ANN-010)', () => {
 		expect(publishedDayLabel(yesterday, now, 'nl-NL')).toBe('zondag')
 		expect(publishedDayLabel(new Date(2026, 10, 27, 7, 0).toISOString(), now, 'nl-NL', true)).toBe('vrijdag')
 	})
+
+	it('writes the day in the reader\'s language when the locale is Dutch (en with nl_NL)', () => {
+		const now = new Date(2026, 10, 30, 10, 0)
+		const yesterday = new Date(2026, 10, 29, 17, 20).toISOString()
+		expect(publishedDayLabel(yesterday, now, 'en-NL', true)).toBe('yesterday 17:20')
+		expect(publishedDayLabel(new Date(2026, 10, 25, 7, 0).toISOString(), now, 'en-NL')).toBe('Wednesday')
+	})
 })
 
 describe('AnnouncementsWidget cards display', () => {

@@ -118,6 +118,7 @@
 		"Inplannen": "Plan",
 		"Nieuwe lead": "New lead",
 		"Nieuwe klus": "New job",
-		"Nieuwe factuur": "New invoice"
+		"Nieuwe factuur": "New invoice",
+		"{total} collega's, {present} aanwezig": "{total} colleagues, {present} present"
 	}
 }

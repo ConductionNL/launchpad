@@ -68,11 +68,12 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
+import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /**
  * "Confirm before 30 October" in the reader's language, or '' without a
@@ -153,7 +154,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 		 */
 		confirmBeforeText() {
-			return confirmBeforeLabel(this.announcement.confirmBefore, getCanonicalLocale())
+			return confirmBeforeLabel(this.announcement.confirmBefore, readerDateLocale())
 		},
 	},
 

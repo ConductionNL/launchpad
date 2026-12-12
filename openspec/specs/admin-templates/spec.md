@@ -855,8 +855,6 @@ The first shipped template is `mijn-werkdag`, a start page for a municipal emplo
 - THEN no widget MUST show "This widget can only be shown on the Nextcloud dashboard itself." or a raw widget id as its heading
 - AND the "Termijn" column of both case lists MUST show each case's deadline
 
-@e2e exclude Needs dossiq with cases on the instance, which the e2e instance does not have. Pinned by ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled, and seen in a browser on a test instance on 5 October 2026.
-
 #### Scenario: Every widget in the shipped template is one LaunchPad can place
 - GIVEN the shipped definition `data/templates/mijn-werkdag.json`
 - WHEN its widgets are read

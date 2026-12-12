@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Birta þann (valfrjálst)",
     "This is how it looks" : "Svona lítur þetta út",
     "Preview as (user id)" : "Forskoða sem (notandaauðkenni)",
+    "Preview as" : "Forskoða sem",
     "Check" : "Athuga",
     "{user} sees this announcement" : "{user} sér þessa tilkynningu",
     "{user} does not see this announcement" : "{user} sér ekki þessa tilkynningu",

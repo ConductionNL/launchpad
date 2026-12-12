@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Yayın tarihi (isteğe bağlı)",
     "This is how it looks" : "İşte böyle görünüyor",
     "Preview as (user id)" : "Şu kullanıcı olarak önizle (kullanıcı kimliği)",
+    "Preview as" : "Şu kullanıcı olarak önizle",
     "Check" : "Denetle",
     "{user} sees this announcement" : "{user} bu duyuruyu görüyor",
     "{user} does not see this announcement" : "{user} bu duyuruyu görmüyor",

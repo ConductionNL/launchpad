@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Zverejniť dňa (voliteľné)",
     "This is how it looks" : "Takto to vyzerá",
     "Preview as (user id)" : "Náhľad ako (ID používateľa)",
+    "Preview as" : "Náhľad ako",
     "Check" : "Overiť",
     "{user} sees this announcement" : "{user} vidí toto oznámenie",
     "{user} does not see this announcement" : "{user} nevidí toto oznámenie",

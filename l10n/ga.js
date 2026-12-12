@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Foilsigh ar (roghnach)",
     "This is how it looks" : "Seo mar a bhreathnaíonn sé",
     "Preview as (user id)" : "Réamhamharc mar (aitheantas úsáideora)",
+    "Preview as" : "Réamhamharc mar",
     "Check" : "Seiceáil",
     "{user} sees this announcement" : "Feiceann {user} an fógra seo",
     "{user} does not see this announcement" : "Ní fheiceann {user} an fógra seo",

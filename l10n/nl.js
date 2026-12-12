@@ -431,6 +431,7 @@ OC.L10N.register(
     "Ends at" : "Eindigt op",
     "Ends at (optional)" : "Eindigt op (optioneel)",
     "Preview as (user id)" : "Voorbeeld bekijken als (gebruikers-id)",
+    "Preview as" : "Voorbeeld bekijken als",
     "Check" : "Controleren",
     "{user} sees this announcement" : "{user} ziet deze aankondiging",
     "{user} does not see this announcement" : "{user} ziet deze aankondiging niet",

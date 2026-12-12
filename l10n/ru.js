@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Опубликовать (необязательно)",
     "This is how it looks" : "Вот как это выглядит",
     "Preview as (user id)" : "Просмотр от имени (ID пользователя)",
+    "Preview as" : "Просмотр от имени",
     "Check" : "Проверить",
     "{user} sees this announcement" : "{user} видит это объявление",
     "{user} does not see this announcement" : "{user} не видит это объявление",

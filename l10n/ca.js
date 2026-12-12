@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Publica el (opcional)",
     "This is how it looks" : "Així és com es veu",
     "Preview as (user id)" : "Previsualitza com a (ID d'usuari)",
+    "Preview as" : "Previsualitza com a",
     "Check" : "Comprova",
     "{user} sees this announcement" : "{user} veu aquest anunci",
     "{user} does not see this announcement" : "{user} no veu aquest anunci",

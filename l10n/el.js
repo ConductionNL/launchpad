@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Publish on (optional)" : "Δημοσίευση στις (προαιρετικό)",
     "This is how it looks" : "Έτσι φαίνεται",
     "Preview as (user id)" : "Προεπισκόπηση ως (ID χρήστη)",
+    "Preview as" : "Προεπισκόπηση ως",
     "Check" : "Έλεγχος",
     "{user} sees this announcement" : "Ο/Η {user} βλέπει αυτή την ανακοίνωση",
     "{user} does not see this announcement" : "Ο/Η {user} δεν βλέπει αυτή την ανακοίνωση",

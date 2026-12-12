@@ -392,3 +392,17 @@ describe('readCanManageAnnouncements', () => {
 		expect(readCanManageAnnouncements()).toBe(false)
 	})
 })
+
+// @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
+describe('readAdminApiReads', () => {
+	it('reads the admin page reads, and an empty list for a missing or malformed key', async () => {
+		const read = { path: '/api/admin/settings', params: [], data: { status: 'success' } }
+		for (const [value, expected] of [[[read], [read]], ['not a list', []], [undefined, []]]) {
+			pushedState = value === undefined ? {} : { adminApiReads: value }
+			vi.resetModules()
+			const { readAdminApiReads } = await import('../loadInitialState.js')
+			expect(readAdminApiReads()).toEqual(expected)
+		}
+		pushedState = {}
+	})
+})

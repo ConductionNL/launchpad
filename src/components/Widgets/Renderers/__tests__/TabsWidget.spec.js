@@ -21,7 +21,7 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 vi.mock('../ContainerWidget.vue', () => ({
 	default: {
 		name: 'ContainerWidget',
-		props: ['content', 'placement', 'editMode', 'addable'],
+		props: ['content', 'placement', 'editMode', 'addable', 'inTab'],
 		emits: ['update:content', 'addChild'],
 		template: '<div class="container-stub">{{ (content.placements || []).map((p) => p.widgetId).join(",") }}</div>',
 	},
@@ -121,6 +121,7 @@ describe('TabsWidget', () => {
 		await wrapper.findAll('[role="tab"]')[1].trigger('click')
 		const panel = wrapper.findComponent({ name: 'ContainerWidget' })
 		expect(panel.props('addable')).toBe(true)
+		expect(panel.props('inTab')).toBe(true)
 		panel.vm.$emit('addChild')
 		expect(wrapper.emitted('addChild')[0]).toEqual([{ tabKey: 'b' }])
 	})

@@ -143,7 +143,23 @@ describe('PublicationTab', () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [{ versionNumber: 1, note: null, publishedAt: null }] } })
 		const wrapper = await mountTab(dashboard({ publishedVersion: null, hasDraft: false, hasReaders: false, draftVersion: { ...DRAFT, versionNumber: 1 } }))
 		expect(wrapper.find('[data-testid="publication-nothing"]').text()).toBe('This dashboard has never been published. Only you and administrators see it.')
-		expect(wrapper.find('[data-testid="publication-no-draft"]').text()).toBe('Nothing to publish yet. What you save next becomes a draft you can publish.')
+		expect(wrapper.find('[data-testid="publication-no-draft"]').text()).toBe('Nobody else sees this dashboard, so what you save next goes live at once.')
+	})
+
+	it('a dashboard nobody else reads says a Save goes live at once, published or not (#4198)', async () => {
+		const live = await mountTab(dashboard({ hasDraft: false, draftVersion: null, hasReaders: false }))
+		expect(live.find('.publication-tab__hint').text()).toBe('Nobody else sees this dashboard, so what you save goes live at once. Once colleagues can see it, your changes go into a draft until you publish them.')
+		expect(live.find('[data-testid="publication-no-draft"]').text()).toBe('Nobody else sees this dashboard, so what you save next goes live at once.')
+
+		const never = await mountTab(dashboard({ publishedVersion: null, hasDraft: false, draftVersion: null, hasReaders: false }))
+		expect(never.find('[data-testid="publication-no-draft"]').text()).toBe('Nobody else sees this dashboard, so what you save next goes live at once.')
+		expect(never.text()).not.toContain('becomes a draft')
+	})
+
+	it('a dashboard with readers keeps the draft texts (#4198)', async () => {
+		const live = await mountTab(dashboard({ hasDraft: false, draftVersion: null }))
+		expect(live.find('.publication-tab__hint').text()).toBe('Colleagues only see the published version. Everything you change after that goes into a draft until you publish it.')
+		expect(live.find('[data-testid="publication-no-draft"]').text()).toBe('The published version is the newest. What you save next becomes a draft.')
 	})
 
 	it('without a draft the card Draft says the published version is the newest', async () => {

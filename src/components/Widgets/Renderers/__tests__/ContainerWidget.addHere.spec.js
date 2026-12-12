@@ -29,6 +29,12 @@ describe('ContainerWidget — REQ-CONT-010 Add widget here', () => {
 		expect(wrapper.find('[data-testid="container-add-here"]').exists()).toBe(false)
 	})
 
+	it('an empty tab says the tab is empty, not a container (#4206)', () => {
+		const wrapper = mountContainer({ content: { title: 'Tab 1' }, editMode: true, addable: true, inTab: true })
+		expect(wrapper.find('[data-testid="container-empty"]').text()).toContain('Nothing in this tab yet.')
+		expect(wrapper.find('[data-testid="container-empty"]').text()).not.toContain('container')
+	})
+
 	it('a filled container offers it in its header', async () => {
 		const wrapper = mountContainer({ content: filled, editMode: true, addable: true })
 		expect(wrapper.find('[data-testid="container-empty"]').exists()).toBe(false)

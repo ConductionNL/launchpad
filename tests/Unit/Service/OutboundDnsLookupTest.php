@@ -22,7 +22,7 @@ namespace OCA\LaunchPad\Tests\Unit\Service;
 
 use OCA\LaunchPad\Service\EgressGuard;
 use OCA\LaunchPad\Service\PublicAddressGuard;
-use OCA\LaunchPad\Tests\Support\DnsShadow;
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -41,7 +41,7 @@ final class OutboundDnsLookupTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		DnsShadow::reset();
+		FunctionShadow::reset();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -53,8 +53,31 @@ final class OutboundDnsLookupTest extends TestCase {
 	 * @return void
 	 */
 	private static function dns(array $records): void {
-		DnsShadow::$answer = static fn (string $host): array|false => ($records[$host] ?? false);
+		FunctionShadow::override(
+			name: 'dns_get_record',
+			override: static fn (array $args): array|false => ($records[self::host(args: $args)] ?? false)
+		);
 	}//end dns()
+
+	/**
+	 * The host of a dns_get_record() call, passed by position or by name.
+	 *
+	 * @param array<int|string, mixed> $args The call's arguments.
+	 *
+	 * @return string
+	 */
+	private static function host(array $args): string {
+		return (string) ($args['hostname'] ?? $args[0]);
+	}//end host()
+
+	/**
+	 * The hosts looked up so far.
+	 *
+	 * @return list<string>
+	 */
+	private static function asked(): array {
+		return array_map(callback: static fn (array $args): string => self::host(args: $args), array: (FunctionShadow::$calls['dns_get_record'] ?? []));
+	}//end asked()
 
 	/**
 	 * A host whose A and AAAA records are public is public; a record without an address is skipped.
@@ -80,7 +103,7 @@ final class OutboundDnsLookupTest extends TestCase {
 		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://inward.example.com/'));
 		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://empty.example.com/'));
 		$this->assertTrue(condition: $guard->isPublicHost(host: 'v6.example.com'));
-		$this->assertSame(expected: ['public.example.com', 'inward.example.com', 'empty.example.com', 'v6.example.com'], actual: DnsShadow::$asked);
+		$this->assertSame(expected: ['public.example.com', 'inward.example.com', 'empty.example.com', 'v6.example.com'], actual: self::asked());
 	}//end testThePublicGuardJudgesEveryAddressDnsAnswers()
 
 	/**
@@ -89,10 +112,10 @@ final class OutboundDnsLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePublicGuardRefusesAFailedLookupWithoutAWarning(): void {
-		DnsShadow::$answer = static function (string $host): bool {
+		FunctionShadow::override(name: 'dns_get_record', override: static function (array $args): bool {
 			trigger_error(message: 'dns_get_record(): A temporary server error occurred.', error_level: E_USER_WARNING);
 			return false;
-		};
+		});
 
 		$warnings = [];
 		set_error_handler(
@@ -138,6 +161,6 @@ final class OutboundDnsLookupTest extends TestCase {
 		self::dns(records: []);
 
 		$this->assertNull(actual: (new EgressGuard())->refusal(url: 'https://nowhere.example.com/'));
-		$this->assertSame(expected: ['nowhere.example.com'], actual: DnsShadow::$asked);
+		$this->assertSame(expected: ['nowhere.example.com'], actual: self::asked());
 	}//end testTheEgressGuardLeavesAFailedLookupToTheConnection()
 }//end class

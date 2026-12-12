@@ -655,7 +655,8 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 		try {
 			let panel = await openPublicationTab(page)
 			await expect(panel.getByTestId('publication-nothing')).toHaveText('This dashboard has never been published. Only you and administrators see it.')
-			await expect(panel.getByTestId('publication-no-draft')).toHaveText('Nothing to publish yet. What you save next becomes a draft you can publish.')
+			// Nobody else reads Alice's dashboard, so a Save goes live at once (REQ-PUB-002, #4198).
+			await expect(panel.getByTestId('publication-no-draft')).toHaveText('Nobody else sees this dashboard, so what you save next goes live at once.')
 			await page.keyboard.press('Escape')
 
 			expect((await alice!.api.post(`${API}/dashboards/${dash.uuid}/publish`)).status()).toBe(200)

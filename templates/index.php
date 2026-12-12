@@ -129,7 +129,7 @@ background:var(--nldesign-component-content-surface-background-color,var(--color
 .lp-fp__a{display:flex;flex:none;align-items:center;gap:10px;margin-inline-start:auto;white-space:nowrap}
 .lp-fp__b{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;
 border:1px solid var(--cn-board-control-border,var(--color-border-dark));border-radius:var(--border-radius-element);font-size:14px;
-font-weight:var(--font-weight-element,600)}.lp-fp__bi{flex:none;width:16px;overflow:hidden;text-align:center}
+font-weight:600}.lp-fp__bi{flex:none;width:16px;overflow:hidden;text-align:center}
 .lp-fp__s{margin:0;font-size:13px;color:var(--color-text-maxcontrast)}
 .lp-fp__m{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;font-size:15px;color:var(--color-text-maxcontrast)}
 .lp-fp__mr--j{margin-inline-start:-8px}

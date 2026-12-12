@@ -193,6 +193,16 @@
 		"tasks": [
 			"emptyText"
 		],
-		"week-strip": []
+		"week-strip": [],
+		"today-first": [
+			"summary.text",
+			"summary.counts[].one",
+			"summary.counts[].other",
+			"actions[].label",
+			"firstTitle",
+			"sources[].title",
+			"sources[].reason",
+			"sources[].action.label"
+		]
 	}
 }

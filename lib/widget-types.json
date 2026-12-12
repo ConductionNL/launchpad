@@ -69,6 +69,7 @@
 		"shared-with-me",
 		"stacked-bar",
 		"tasks",
-		"week-strip"
+		"week-strip",
+		"today-first"
 	]
 }

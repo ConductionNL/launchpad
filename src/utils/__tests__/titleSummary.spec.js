@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { summaryCounts, summaryText } from '../titleSummary.js'
+import { countSource, summaryCounts, summaryText } from '../titleSummary.js'
 
 const SUMMARY = {
 	text: 'Vandaag {cases} op jouw naam en {deadlines} deze week af.',
@@ -20,8 +20,20 @@ describe('titleSummary', () => {
 	it('reads counts from a list and from a map keyed by name', () => {
 		expect(summaryCounts(SUMMARY).map((c) => c.name)).toEqual(['cases', 'deadlines'])
 		expect(summaryCounts({ text: 'x {a}', counts: { a: { register: 'r', schema: 's' } } })).toEqual([
-			{ name: 'a', register: 'r', schema: 's', filter: {}, one: '', other: '' },
+			{ name: 'a', type: 'register', register: 'r', schema: 's', widgetId: '', limit: 0, filter: {}, one: '', other: '' },
 		])
+	})
+
+	it('reads a count from a Nextcloud dashboard widget, with the limit it asks for', () => {
+		const [mail] = summaryCounts({ text: '{mail}', counts: [{ name: 'mail', type: 'nc-widget', widgetId: 'mail-unread', limit: 30 }] })
+		expect(mail).toMatchObject({ type: 'nc-widget', widgetId: 'mail-unread', limit: 30, register: '', schema: '' })
+		expect(countSource(mail)).toEqual({ type: 'nc-widget', widgetId: 'mail-unread', limit: 30 })
+		expect(summaryCounts({ text: '{mail}', counts: [{ name: 'mail', type: 'nc-widget' }] })).toEqual([])
+	})
+
+	it('hands a register count to the counter as a register source', () => {
+		const [cases] = summaryCounts(SUMMARY)
+		expect(countSource(cases)).toEqual({ type: 'register', register: 'r', schema: 'case', filter: { assignee: '@me' } })
 	})
 
 	it('skips counts without a register or schema, and a summary without text', () => {

@@ -3750,7 +3750,13 @@ OC.L10N.register(
     "active signs new tokens; retiring only verifies tokens it signed; revoked verifies nothing." : "active ondertekent nieuwe tokens; retiring controleert alleen tokens die de sleutel heeft ondertekend; revoked controleert niets.",
     "read shows the embed only; read-with-interactions also allows the actions listed in allowed actions." : "read toont alleen de insluiting; read-with-interactions staat ook de acties toe die onder toegestane acties staan.",
     "sha256 of the full user agent string; the string itself is not kept." : "sha256 van de volledige user-agent-tekenreeks; de tekenreeks zelf wordt niet bewaard.",
-    "{requestsPerMinute, burstSize}." : "Limieten als {requestsPerMinute, burstSize}."
+    "{requestsPerMinute, burstSize}." : "Limieten als {requestsPerMinute, burstSize}.",
+    "Nothing needs you first today." : "Niets hoeft vandaag eerst.",
+    "For today:" : "Voor vandaag:",
+    "A greeting with today in one sentence and what comes first." : "Een begroeting met je dag in één zin en wat eerst moet.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Begroet de lezer en zet op een rij wat vandaag eerst moet. De tellingen en bronnen komen met het dashboard mee.",
+    "Title of the card" : "Titel van de kaart",
+    "Today first" : "Vandaag eerst"
 },
 "nplurals=2; plural=(n != 1);"
 );

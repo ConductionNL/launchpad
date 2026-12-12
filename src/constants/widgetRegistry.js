@@ -114,6 +114,8 @@ const SectionHeadingWidgetForm = lazyComponent(() => import('../components/Widge
 const StatsBlockHost = lazyComponent(() => import('../components/Widgets/Renderers/StatsBlockHost.vue'), 'StatsBlockHost')
 const StatusReportWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusReportWidget.vue'), 'StatusReportWidget')
 const StatusReportWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusReportWidgetForm.vue'), 'StatusReportWidgetForm')
+const TodayFirstWidget = lazyComponent(() => import('../components/Widgets/Renderers/TodayFirstWidget.vue'), 'TodayFirstWidget')
+const TodayFirstWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TodayFirstWidgetForm.vue'), 'TodayFirstWidgetForm')
 const TitleWidget = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidget.vue'), 'TitleWidget')
 const TitleWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidgetForm.vue'), 'TitleWidgetForm')
 const TileHost = lazyComponent(() => import('../components/Widgets/Renderers/TileHost.vue'), 'TileHost')
@@ -627,6 +629,25 @@ registerDashboardWidget('title', {
 	// dashboard's name, so the window has no Appearance block (title, colour,
 	// icon, show title) and no translatable chrome title.
 	noChrome: true,
+})
+
+// today-first-widget REQ-TFW-001..005: the hero a start page opens with, the
+// greeting, a sentence of live counts, two actions and the first things of
+// today. Its counts and rows are configuration (title summary counts and
+// attention sources); it names no app.
+registerDashboardWidget('today-first', {
+	renderer: TodayFirstWidget,
+	form: TodayFirstWidgetForm,
+	defaultContent: {
+		showDate: true,
+		limit: 3,
+		sources: [],
+	},
+	displayName: 'Today first',
+	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'actions[].label', 'firstTitle', 'sources[].title', 'sources[].reason', 'sources[].action.label'],
+	icon: 'WeatherSunny',
+	minWidth: 6,
+	minHeight: 3,
 })
 
 // wiki-widget REQ-WIKI-001..004: the wiki through OpenRegister's XWiki

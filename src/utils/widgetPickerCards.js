@@ -170,6 +170,7 @@ export function typeLine(type, t) {
 		map: () => t('launchpad', 'Places on a map.'),
 		'ai-assistant': () => t('launchpad', 'Ask the assistant a question.'),
 		attention: () => t('launchpad', 'What needs you first, across apps.'),
+		'today-first': () => t('launchpad', 'A greeting with today in one sentence and what comes first.'),
 		'colleague-activity': () => t('launchpad', 'What colleagues worked on.'),
 		'recent-work': () => t('launchpad', 'Files and items you opened lately.'),
 		'activity-report': () => t('launchpad', 'Activity per month.'),

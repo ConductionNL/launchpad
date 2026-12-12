@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Narancs: figyelmet igényel",
     "Red: not in order" : "Piros: nincs rendben",
     "Remove row" : "Sor eltávolítása",
-    "Row {number}" : "{number}. sor"
+    "Row {number}" : "{number}. sor",
+    "Remove widget" : "Modul eltávolítása",
+    "Remove tile" : "Csempe eltávolítása"
 },
 "nplurals=2; plural=(n != 1);"
 );

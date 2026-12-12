@@ -3370,6 +3370,8 @@
         "Orange: needs attention": "Oranssi: vaatii huomiota",
         "Red: not in order": "Punainen: ei kunnossa",
         "Remove row": "Poista rivi",
-        "Row {number}": "Rivi {number}"
+        "Row {number}": "Rivi {number}",
+        "Remove widget": "Poista sovelma",
+        "Remove tile": "Poista ruutu"
     }
 }

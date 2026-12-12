@@ -3362,6 +3362,8 @@ OC.L10N.register(
     "Orange: needs attention" : "Наранџасто: тражи пажњу",
     "Red: not in order" : "Црвено: није у реду",
     "Remove row" : "Уклони ред",
-    "Row {number}" : "Ред {number}"
+    "Row {number}" : "Ред {number}",
+    "Remove widget" : "Уклони виџет",
+    "Remove tile" : "Уклони плочицу"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

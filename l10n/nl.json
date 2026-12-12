@@ -3555,6 +3555,8 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget volgt het filter", "%n widgets volgen het filter"],
         "{address} · shareable, the filter is in the address": "{address} · deelbaar, het filter staat in het adres",
         "Drilldown": "Inzoomen",
-        "Management": "Management"
+        "Management": "Management",
+        "Remove widget": "Widget verwijderen",
+        "Remove tile": "Tegel verwijderen"
     }
 }

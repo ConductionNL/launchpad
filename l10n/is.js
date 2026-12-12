@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Appelsínugult: þarfnast athygli",
     "Red: not in order" : "Rautt: ekki í lagi",
     "Remove row" : "Fjarlægja línu",
-    "Row {number}" : "Lína {number}"
+    "Row {number}" : "Lína {number}",
+    "Remove widget" : "Fjarlægja viðmótshluta",
+    "Remove tile" : "Fjarlægja reit"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

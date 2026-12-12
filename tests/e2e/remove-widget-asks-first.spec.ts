@@ -92,7 +92,7 @@ test.afterAll(async () => {
 	}
 })
 
-test('Delete widget asks first: Cancel keeps it, Remove takes it off the draft', async ({ page }) => {
+test('Remove widget asks first: Cancel keeps it, Remove takes it off the draft', async ({ page }) => {
 	await openInEditMode(page)
 	const widget = page.locator('.grid-stack-item').filter({ hasText: 'Light rain' })
 	await expect(widget).toHaveCount(1)

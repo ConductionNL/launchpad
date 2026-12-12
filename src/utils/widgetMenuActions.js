@@ -46,7 +46,7 @@ export function widgetMenuLabel(id) {
 	case 'embed':
 		return t('launchpad', 'Create embed token')
 	case 'remove':
-		return t('launchpad', 'Delete widget')
+		return t('launchpad', 'Remove widget')
 	default:
 		return ''
 	}

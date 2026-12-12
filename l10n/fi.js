@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oranssi: vaatii huomiota",
     "Red: not in order" : "Punainen: ei kunnossa",
     "Remove row" : "Poista rivi",
-    "Row {number}" : "Rivi {number}"
+    "Row {number}" : "Rivi {number}",
+    "Remove widget" : "Poista sovelma",
+    "Remove tile" : "Poista ruutu"
 },
 "nplurals=2; plural=(n != 1);"
 );

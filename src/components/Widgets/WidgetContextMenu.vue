@@ -124,7 +124,7 @@ export default {
 			default: '',
 		},
 
-		/** Label of the delete item, as the widget's ⋮ menu names it; '' keeps "Delete widget". */
+		/** Label of the delete item, as the widget's ⋮ menu names it; '' keeps "Remove widget". */
 		deleteLabel: {
 			type: String,
 			default: '',

@@ -3373,6 +3373,8 @@
         "Orange: needs attention": "Oranžinė: reikia dėmesio",
         "Red: not in order": "Raudona: ne tvarkoje",
         "Remove row": "Šalinti eilutę",
-        "Row {number}": "Eilutė {number}"
+        "Row {number}": "Eilutė {number}",
+        "Remove widget": "Šalinti valdiklį",
+        "Remove tile": "Šalinti plytelę"
     }
 }

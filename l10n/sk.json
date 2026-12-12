@@ -3373,6 +3373,8 @@
         "Orange: needs attention": "Oranžová: vyžaduje pozornosť",
         "Red: not in order": "Červená: nie je v poriadku",
         "Remove row": "Odstrániť riadok",
-        "Row {number}": "Riadok {number}"
+        "Row {number}": "Riadok {number}",
+        "Remove widget": "Odstrániť widget",
+        "Remove tile": "Odstrániť dlaždicu"
     }
 }

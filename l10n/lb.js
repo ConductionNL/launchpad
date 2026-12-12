@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Orange: brauch Opmierksamkeet",
     "Red: not in order" : "Rout: net an Uerdnung",
     "Remove row" : "Zeil ewechhuelen",
-    "Row {number}" : "Zeil {number}"
+    "Row {number}" : "Zeil {number}",
+    "Remove widget" : "Widget ewechhuelen",
+    "Remove tile" : "Kachel ewechhuelen"
 },
 "nplurals=2; plural=(n != 1);"
 );

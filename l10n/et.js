@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Orange: needs attention" : "Oranž: vajab tähelepanu",
     "Red: not in order" : "Punane: pole korras",
     "Remove row" : "Eemalda rida",
-    "Row {number}" : "Rida {number}"
+    "Row {number}" : "Rida {number}",
+    "Remove widget" : "Eemalda vidin",
+    "Remove tile" : "Eemalda paan"
 },
 "nplurals=2; plural=(n != 1);"
 );

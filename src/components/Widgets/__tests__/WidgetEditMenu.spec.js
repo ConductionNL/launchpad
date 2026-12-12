@@ -36,15 +36,15 @@ function mountMenu(props = {}) {
 }
 
 describe('WidgetEditMenu', () => {
-	it('offers Edit widget, Who sees this widget?, Duplicate and Delete widget, in that order', () => {
+	it('offers Edit widget, Who sees this widget?, Duplicate and Remove widget, in that order', () => {
 		const items = mountMenu().findAll('[role="menuitem"]').map((item) => item.text())
-		expect(items).toEqual(['Edit widget', 'Who sees this widget?', 'Duplicate', 'Delete widget'])
+		expect(items).toEqual(['Edit widget', 'Who sees this widget?', 'Duplicate', 'Remove widget'])
 	})
 
 	it('#3858: with Move and Read confirmation on, offers the right-click menu\'s actions in its order', async () => {
 		const wrapper = mountMenu({ showMove: true, showReadConfirmation: true })
 		const items = wrapper.findAll('[role="menuitem"]').map((item) => item.text())
-		expect(items).toEqual(['Edit widget', 'Move', 'Who sees this widget?', 'Read confirmation…', 'Duplicate', 'Delete widget'])
+		expect(items).toEqual(['Edit widget', 'Move', 'Who sees this widget?', 'Read confirmation…', 'Duplicate', 'Remove widget'])
 		await wrapper.find('[data-testid="widget-move"]').trigger('click')
 		await wrapper.find('[data-testid="widget-read-confirmation"]').trigger('click')
 		expect(wrapper.emitted('move')).toHaveLength(1)

@@ -281,7 +281,7 @@ test('Publish now moves colleagues onto the draft', async ({ page }) => {
 })
 
 // @e2e dashboard-versioning::view-restore-from-the-bar-back
-// @e2e dashboard-versioning::restore-last-week-s-layout
+// @e2e dashboard-versioning::restore-last-weeks-layout
 test('View this version opens it read-only, Back writes nothing, Restore makes a draft', async ({ page }) => {
 	await save('Nog een concept')
 	const before = await versions()

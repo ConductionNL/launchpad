@@ -6,7 +6,7 @@
  * card title is the only title; with it off, the widget keeps its own.
  *
  * Gate-19 @e2e traceability:
- *   @e2e calendar-widget::the-card-title-is-the-calendar-s-only-title
+ *   @e2e calendar-widget::the-card-title-is-the-calendars-only-title
  *   @e2e calendar-widget::without-a-card-title-the-calendar-keeps-its-own
  *
  * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-008-render-modes

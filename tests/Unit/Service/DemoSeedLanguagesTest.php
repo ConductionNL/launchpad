@@ -124,6 +124,34 @@ class DemoSeedLanguagesTest extends TestCase {
 	}//end testASectionHeadingsLinkLabelGetsAMap()
 
 	/**
+	 * The value a column's row rule names is a reader text, so a badge reads
+	 * it in the reader's language; the rule's condition stays as written.
+	 *
+	 * @return void
+	 */
+	public function testAColumnsValueWhenValueGetsAMap(): void {
+		$payload = [
+			'widgetId' => 'object-list',
+			'content'  => [
+				'columns' => [
+					[
+						'key'       => 'status',
+						'label'     => 'Desk',
+						'valueWhen' => [
+							['when' => ['field' => 'status', 'op' => 'eq', 'value' => 'Calm'], 'value' => 'Calm'],
+						],
+					],
+				],
+			],
+		];
+
+		$rule = self::languages()->placement(payload: $payload, display: [])['content']['columns'][0]['valueWhen'][0];
+
+		$this->assertSame(expected: ['en' => 'Calm', 'nl' => 'Rustig'], actual: $rule['value']);
+		$this->assertSame(expected: 'Calm', actual: $rule['when']['value']);
+	}//end testAColumnsValueWhenValueGetsAMap()
+
+	/**
 	 * The placements of each tab of a tabs widget get maps too.
 	 *
 	 * @return void

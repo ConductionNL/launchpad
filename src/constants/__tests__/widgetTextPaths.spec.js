@@ -46,4 +46,16 @@ describe('widget text paths (REQ-WTL-008)', () => {
 		}
 		expect(textPaths.paths.chart).toEqual(expect.arrayContaining(['props.categories[]', 'props.labels[]', 'props.series[].name']))
 	})
+
+	it('the object list and the table declare the value a column rule names, on both sides', async () => {
+		const { ROW_LIST_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
+		expect(ROW_LIST_HOST_TEXT_PATHS).toEqual(['columns[].valueWhen[].value'])
+		for (const type of ['object-list', 'table']) {
+			const client = getTranslatablePaths(type)
+			for (const path of ROW_LIST_HOST_TEXT_PATHS) {
+				expect(client).toContain(path)
+				expect(textPaths.paths[type]).toContain(path)
+			}
+		}
+	})
 })

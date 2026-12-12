@@ -117,7 +117,7 @@
 
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import { markRaw } from 'vue'
 import BullhornOutline from 'vue-material-design-icons/BullhornOutline.vue'
@@ -136,6 +136,7 @@ import Views from './Views.vue'
 import { useDashboardStore } from '../stores/dashboard.js'
 import { logger } from '../utils/logger.js'
 import { publishPageName } from '../utils/pageName.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 
 /**
  * The starter widgets a first dashboard gets, in the order the server seeds
@@ -253,7 +254,7 @@ export default {
 		 */
 		welcomeLine() {
 			const name = (getCurrentUser()?.displayName ?? '').trim().split(/\s+/)[0] ?? ''
-			const date = new Date().toLocaleDateString(getCanonicalLocale(), {
+			const date = new Date().toLocaleDateString(readerDateLocale(), {
 				weekday: 'long',
 				day: 'numeric',
 				month: 'long',

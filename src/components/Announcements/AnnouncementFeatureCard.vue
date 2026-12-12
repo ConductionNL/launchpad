@@ -71,7 +71,7 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import Check from 'vue-material-design-icons/Check.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -79,6 +79,7 @@ import Cog from 'vue-material-design-icons/Cog.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import { confirmBeforeLabel } from './AnnouncementCard.vue'
+import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /**
  * The foot row's line: the deadline, then (for a manager) how many of the
@@ -157,7 +158,7 @@ export default {
 		/** @return {string} The deadline and, for a manager, the confirmed count. */
 		note() {
 			const deadline = this.announcement.requiresConfirmation
-				? confirmBeforeLabel(this.announcement.confirmBefore, getCanonicalLocale())
+				? confirmBeforeLabel(this.announcement.confirmBefore, readerDateLocale())
 				: ''
 			return featureNote(deadline, this.receipt, Boolean(this.announcement.requiresConfirmation) && !this.small)
 		},

@@ -39,7 +39,8 @@ function supported(candidate) {
 
 /**
  * The tag to write a date in: the locale when it speaks the language, else
- * the language with the locale's region, else the language.
+ * the language with the locale's region (formats follow the locale, words
+ * the language), else the language.
  *
  * @param {string} language The reader's language (`en`, `en_GB`, `nl`).
  * @param {string} locale The reader's locale (`nl-NL`, `nl_NL`).
@@ -52,12 +53,12 @@ export function dateLocale(language, locale) {
 	if (lang === '') {
 		return loc || undefined
 	}
-	const [langBase, langRegion] = lang.split('-')
+	const [langBase] = lang.split('-')
 	const [locBase, locRegion] = loc.split('-')
 	if (loc !== '' && langBase.toLowerCase() === locBase.toLowerCase()) {
 		return loc
 	}
-	if (langRegion === undefined && locRegion !== undefined) {
+	if (locRegion !== undefined) {
 		const combined = `${langBase}-${locRegion}`
 		if (supported(combined)) {
 			return combined
@@ -73,7 +74,7 @@ export function dateLocale(language, locale) {
  * @spec openspec/changes/archive/2026-12-04-title-date-line-parts/specs/dashboard-title-widget/spec.md
  */
 export function readerDateLocale() {
-	return dateLocale(safely(getLanguage), safely(getCanonicalLocale))
+	return dateLocale(safely(() => getLanguage()), safely(() => getCanonicalLocale()))
 }
 
 /**

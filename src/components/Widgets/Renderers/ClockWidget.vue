@@ -54,9 +54,10 @@
 </template>
 
 <script>
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { translate as t } from '@nextcloud/l10n'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
 /**
  * Persisted-content field defaults (REQ-CLOCK-002). `timezone: ''` means
@@ -224,7 +225,7 @@ export default {
 		 * @return {string}
 		 */
 		locale() {
-			return getCanonicalLocale()
+			return readerDateLocale()
 		},
 
 		/**

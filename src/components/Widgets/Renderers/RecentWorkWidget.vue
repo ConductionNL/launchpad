@@ -33,9 +33,10 @@
 
 <script>
 import { CnWidgetEmptyState, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
 /** Milliseconds in a day. */
 const DAY_MS = 86400000
@@ -204,7 +205,7 @@ export default {
 		rows() {
 			const limit = Number(this.content?.limit) > 0 ? Number(this.content.limit) : 6
 			const apps = Array.isArray(this.content?.apps) ? this.content.apps : []
-			return recentWorkRows(this.activities, limit, new Date(), getCanonicalLocale(), apps)
+			return recentWorkRows(this.activities, limit, new Date(), readerDateLocale(), apps)
 		},
 	},
 

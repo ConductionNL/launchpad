@@ -102,6 +102,7 @@ describe('ClockWidget — REQ-CLOCK-002/003 style, format, timezone', () => {
 	})
 
 	it('formats the date per the Dutch locale via Intl, not hardcoded English', () => {
+		setLanguage('nl')
 		setLocale('nl_NL')
 		const wrapper = mount(ClockWidget, {
 			propsData: {
@@ -117,6 +118,16 @@ describe('ClockWidget — REQ-CLOCK-002/003 style, format, timezone', () => {
 		// in "juni".
 		expect(dateText.toLowerCase()).toContain('zaterdag')
 		expect(dateText.toLowerCase()).toContain('juni')
+	})
+
+	it('writes the date in an English reader\'s words on a Dutch locale', () => {
+		setLocale('nl_NL')
+		const wrapper = mount(ClockWidget, {
+			propsData: { content: { style: 'digital', timezone: 'Europe/Amsterdam', showDate: true } },
+		})
+		const dateText = wrapper.find('.clock-widget__date').text().toLowerCase()
+		expect(dateText).toContain('saturday')
+		expect(dateText).not.toContain('zaterdag')
 	})
 
 	it('defaults to style=digital, timezone follows device, showDate=true when content is empty', () => {

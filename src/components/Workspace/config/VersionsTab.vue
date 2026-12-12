@@ -178,12 +178,13 @@ import {
 	NcLoadingIcon,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import Restore from 'vue-material-design-icons/Restore.vue'
 import RestoreVersionDialog from '../../../dialogs/RestoreVersionDialog.vue'
 import { NULLABLE_OBJECT_PROP, TEXT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { versionMoment, versionState } from '../../../utils/publication.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 import { showRestored } from '../../../utils/restoredToast.js'
 import { parseServerStamp } from '../../../utils/serverStamp.js'
 
@@ -430,7 +431,7 @@ export default {
 			if (parsed === null) {
 				return value ? String(value) : ''
 			}
-			const locale = getCanonicalLocale()
+			const locale = readerDateLocale()
 			const time = parsed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 			const now = new Date()
 			if (parsed.toDateString() === now.toDateString()) {

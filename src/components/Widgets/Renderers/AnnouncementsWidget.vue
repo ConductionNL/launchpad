@@ -135,7 +135,7 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
 import AnnouncementCard from '../../Announcements/AnnouncementCard.vue'
@@ -143,6 +143,7 @@ import AnnouncementFeatureCard from '../../Announcements/AnnouncementFeatureCard
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { adminPageUrl } from '../../../utils/adminPage.js'
 import { logger } from '../../../utils/logger.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
 /**
  * The reader's receipt state of the list: the uuids seen, confirmed and
@@ -170,7 +171,7 @@ export function readConfirmationState(state) {
  * @return {string} The label, or '' without a valid date.
  * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
  */
-export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale(), yesterdayWithTime = false) {
+export function publishedDayLabel(iso, now = new Date(), locale = readerDateLocale(), yesterdayWithTime = false) {
 	const date = iso ? new Date(iso) : null
 	if (!date || Number.isNaN(date.getTime())) {
 		return ''
@@ -499,7 +500,7 @@ export default {
 			if (!day || !date || Number.isNaN(date.getTime()) || /\d:\d/.test(day)) {
 				return day
 			}
-			return day + ' ' + date.toLocaleTimeString(getCanonicalLocale(), { hour: '2-digit', minute: '2-digit' })
+			return day + ' ' + date.toLocaleTimeString(readerDateLocale(), { hour: '2-digit', minute: '2-digit' })
 		},
 
 		/**
@@ -533,7 +534,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		dayLabel(item) {
-			return publishedDayLabel(item.publishAt, new Date(), getCanonicalLocale(), this.content?.yesterdayWithTime === true)
+			return publishedDayLabel(item.publishAt, new Date(), readerDateLocale(), this.content?.yesterdayWithTime === true)
 		},
 
 		/**

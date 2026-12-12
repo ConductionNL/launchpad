@@ -152,6 +152,45 @@ class DemoSeedLanguagesTest extends TestCase {
 	}//end testAColumnsValueWhenValueGetsAMap()
 
 	/**
+	 * A date column's deadline labels and a people strip's presence line and
+	 * header link are reader texts too.
+	 *
+	 * @return void
+	 */
+	public function testDueLabelsAndThePresenceLineGetMaps(): void {
+		$languages = self::languages();
+		$list      = [
+			'widgetId' => 'object-list',
+			'content'  => [
+				'columns' => [
+					[
+						'key'         => 'dueDate',
+						'widgetProps' => ['due' => ['todayLabel' => 'Today', 'upcomingLabel' => ['one' => 'Calm', 'other' => 'News']]],
+					],
+				],
+			],
+		];
+		$people    = [
+			'widgetId' => 'people',
+			'content'  => [
+				'presenceSummaryText' => 'Desk',
+				'headerLink'          => ['label' => 'News', 'lead' => 'Tab', 'href' => '/index.php/apps/calendar/'],
+			],
+		];
+
+		$due   = $languages->placement(payload: $list, display: [])['content']['columns'][0]['widgetProps']['due'];
+		$strip = $languages->placement(payload: $people, display: [])['content'];
+
+		$this->assertSame(expected: ['en' => 'Today', 'nl' => 'Vandaag', 'de' => 'Heute'], actual: $due['todayLabel']);
+		$this->assertSame(expected: ['en' => 'Calm', 'nl' => 'Rustig'], actual: $due['upcomingLabel']['one']);
+		$this->assertSame(expected: ['en' => 'News', 'nl' => 'Nieuws'], actual: $due['upcomingLabel']['other']);
+		$this->assertSame(expected: ['en' => 'Desk', 'nl' => 'Balie'], actual: $strip['presenceSummaryText']);
+		$this->assertSame(expected: ['en' => 'News', 'nl' => 'Nieuws'], actual: $strip['headerLink']['label']);
+		$this->assertSame(expected: ['en' => 'Tab', 'nl' => 'Tabblad'], actual: $strip['headerLink']['lead']);
+		$this->assertSame(expected: '/index.php/apps/calendar/', actual: $strip['headerLink']['href']);
+	}//end testDueLabelsAndThePresenceLineGetMaps()
+
+	/**
 	 * The placements of each tab of a tabs widget get maps too.
 	 *
 	 * @return void

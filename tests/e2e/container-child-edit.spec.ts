@@ -205,7 +205,7 @@ test('a child removed from its menu is gone from the container after Save', asyn
 	await cell.scrollIntoViewIfNeeded()
 	await cell.hover()
 	await cell.getByRole('button', { name: /widget menu/i }).click()
-	await page.getByRole('menuitem', { name: /delete widget/i }).click()
+	await page.getByRole('menuitem', { name: /remove widget/i }).click()
 	// Deleting may ask first (the kit's remove dialog); confirm when it does.
 	const ask = page.getByRole('dialog', { name: /remove|delete/i })
 	if (await ask.isVisible({ timeout: 2_000 }).catch(() => false)) {

@@ -87,6 +87,16 @@ for app in "${SHIPPED_APPS[@]}"; do
 	fi
 done
 
+# Deck is the other app's page that header-search-is-core compares LaunchPad's
+# top bar against (REQ-SRCH-014). Its repository commits no built js/, so it
+# comes from the App Store as a release. A failure is a warning: that spec then
+# meets a "Page not found" on /apps/deck/upcoming and says so.
+if [ -d apps/deck ] || [ -d custom_apps/deck ] || ${OCC} app:install deck; then
+	${OCC} app:enable deck && echo "enabled deck" || echo "::warning::could not enable deck"
+else
+	echo "::warning::could not install deck from the App Store; header-search-is-core needs it"
+fi
+
 # Exit non-zero if ANY account could not be seeded. Each account is handled
 # independently so one already-present account never masks a real failure on
 # another.

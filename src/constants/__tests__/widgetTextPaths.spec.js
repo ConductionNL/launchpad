@@ -50,6 +50,7 @@ describe('widget text paths (REQ-WTL-008)', () => {
 	it('the object list and the table declare the value a column rule names, on both sides', async () => {
 		const { ROW_LIST_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
 		expect(ROW_LIST_HOST_TEXT_PATHS).toEqual([
+			'columns[].secondary',
 			'columns[].valueWhen[].value',
 			'columns[].widgetProps.due.todayLabel',
 			'columns[].widgetProps.due.overdueLabel.one',

@@ -20,6 +20,8 @@
 			"headerNote",
 			"sources[].title",
 			"sources[].reason",
+			"sources[].recordTitle",
+			"sources[].recordReason",
 			"sources[].action.label"
 		],
 		"calendar": [
@@ -111,6 +113,7 @@
 			"addLabel",
 			"emptyText",
 			"columns[].label",
+			"columns[].secondary",
 			"columns[].valueWhen[].value",
 			"columns[].widgetProps.due.todayLabel",
 			"columns[].widgetProps.due.overdueLabel.one",
@@ -158,6 +161,7 @@
 			"addLabel",
 			"emptyText",
 			"columns[].label",
+			"columns[].secondary",
 			"columns[].valueWhen[].value",
 			"columns[].widgetProps.due.todayLabel",
 			"columns[].widgetProps.due.overdueLabel.one",
@@ -218,6 +222,8 @@
 			"firstTitle",
 			"sources[].title",
 			"sources[].reason",
+			"sources[].recordTitle",
+			"sources[].recordReason",
 			"sources[].action.label"
 		]
 	}

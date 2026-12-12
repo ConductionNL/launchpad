@@ -110,6 +110,24 @@ describe('narrowGridLayout', () => {
 		])
 	})
 
+	it('reads each tile group under its own heading on a grid that splits every row into 80', () => {
+		const split = workplace().map((node) => ({ ...node, y: node.y * 80, h: node.h * 80 }))
+		expect(readingOrder(split, 12, 80).map((node) => node.id)).toEqual([
+			'my-apps', 'case', 'mail', 'topdesk', 'council', 'land', 'claims',
+			'collaborate', 'talk', 'calendar', 'people',
+			'clock', 'search',
+		])
+	})
+
+	it('lays a split-row grid out on a phone as the same grid in whole rows', () => {
+		const whole = []
+		dashboardColumnLayout(4, 12, whole, workplace())
+		const split = []
+		dashboardGridColumnOpts(12, 80).layout(4, 12, split, workplace().map((node) => ({ ...node, y: node.y * 80, h: node.h * 80 })))
+		expect(split.map((node) => [node.id, node.x, node.y / 80, node.w, node.h / 80]))
+			.toEqual(whole.map((node) => [node.id, node.x, node.y, node.w, node.h]))
+	})
+
 	it('flows the tiles four to a row and gives every other widget a full row', () => {
 		const placed = []
 		const nodes = workplace()

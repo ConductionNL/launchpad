@@ -605,6 +605,11 @@ describe('quicklinks sizing — REQ-QLNK-011', () => {
 })
 
 describe('default sizes that fit the content (#3747, #3734, #3743)', () => {
+	it('a new label keeps the default width and is two rows tall (#3747)', () => {
+		expect(defaultSizeFor('label', 12)).toEqual({ w: 4, h: 2 })
+		expect(defaultSizeFor('label', 3)).toEqual({ w: 3, h: 2 })
+	})
+
 	it('a new banner spans every column and is two rows tall', () => {
 		expect(defaultSizeFor('banner', 12)).toEqual({ w: 12, h: 2 })
 		expect(defaultSizeFor('banner', 6)).toEqual({ w: 6, h: 2 })

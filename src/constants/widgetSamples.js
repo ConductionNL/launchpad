@@ -117,6 +117,19 @@ export const SAMPLE_CONTENT = Object.freeze({
 			],
 		},
 	},
+	'today-first': {
+		limit: 3,
+		firstTitle: 'First today',
+		sampleSummary: 'You have 3 meetings and 2 cases with a deadline today.',
+		actions: [{ label: 'My cases', href: '/apps/launchpad/', variant: 'primary' }, { label: 'My calendar', href: '/apps/launchpad/', variant: 'secondary' }],
+		sampleData: {
+			items: [
+				{ key: 't1', title: 'Permit Dorpsstraat 12', reason: 'Deadline today', severity: 'error', href: '#' },
+				{ key: 't2', title: 'Team meeting', reason: '09:30', severity: 'info', href: '#' },
+				{ key: 't3', title: 'Question about the subsidy', reason: 'Waiting on you', severity: 'warning', href: '#' },
+			],
+		},
+	},
 	'colleague-activity': {
 		limit: 3,
 		days: 7,

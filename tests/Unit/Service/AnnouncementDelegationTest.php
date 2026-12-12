@@ -201,4 +201,48 @@ class AnnouncementDelegationTest extends TestCase {
 		$this->assertSame(expected: [['communicatie', LaunchPadAnnouncementsAdmin::class]], actual: $service->created);
 		$this->assertSame(expected: 0, actual: $this->delegation(service: null)->delegate(groupIds: ['communicatie']));
 	}//end testDelegateAddsOnlyNewExistingGroups()
-}//end class
+
+	/**
+	 * A settings service that fails while delegating is logged and counts as nothing delegated.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSettingsServiceDelegatesNothingAndIsLogged(): void {
+		$service = new class {
+			/**
+			 * The existing delegations.
+			 *
+			 * @param string $class The settings class.
+			 *
+			 * @return array<int, object>
+			 */
+			public function findExistingGroupsForClass(string $class): array {
+				return [];
+			}
+
+			/**
+			 * A delegation write that fails.
+			 *
+			 * @param string $groupId The group.
+			 * @param string $class   The settings class.
+			 *
+			 * @return void
+			 */
+			public function create(string $groupId, string $class): void {
+				throw new RuntimeException('database is locked');
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturn($service);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('groupExists')->willReturn(true);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Could not delegate the announcements setting: database is locked');
+
+		$delegation = new AnnouncementDelegation(container: $container, groupManager: $groups, logger: $logger);
+
+		$this->assertSame(0, $delegation->delegate(['communications']));
+	}//end testAFailingSettingsServiceDelegatesNothingAndIsLogged()
+}

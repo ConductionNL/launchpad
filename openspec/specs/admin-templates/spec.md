@@ -688,8 +688,6 @@ A re-sync MUST write the change to each copy as a draft (publication-is-a-versio
 - WHEN the admin chooses "Publish all copies" and pushes the change
 - THEN version 5 MUST be published on Pieter's copy, so Jan sees the change
 
-@e2e exclude pinned by PHPUnit TemplateResyncServiceTest::testPublishAllCopiesPublishesEachCopy and Vitest TemplateResyncModal
-
 #### Scenario: Non-admin cannot re-sync
 
 - GIVEN admin template id 1 exists with provisioned copies
@@ -856,8 +854,6 @@ The first shipped template is `mijn-werkdag`, a start page for a municipal emplo
 - WHEN a member opens the dashboard made from it
 - THEN no widget MUST show "This widget can only be shown on the Nextcloud dashboard itself." or a raw widget id as its heading
 - AND the "Termijn" column of both case lists MUST show each case's deadline
-
-@e2e exclude Needs dossiq with cases on the instance, which the e2e instance does not have. Pinned by ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled, and seen in a browser on a test instance on 5 October 2026.
 
 #### Scenario: Every widget in the shipped template is one LaunchPad can place
 - GIVEN the shipped definition `data/templates/mijn-werkdag.json`

@@ -1421,6 +1421,46 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/Widgets/Renderers/TodayFirstWidget.vue | preview": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/Renderers/TodayFirstWidget.vue | placement": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/TodayFirstWidget.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/TodayFirstWidget.vue | now": {
+		"type": "Date",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/TodayFirstWidgetForm.vue | editingWidget": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/TodayFirstWidgetForm.vue | value": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {
+			"limit": 3
+		},
+		"fresh": true
+	},
 	"../../components/Widgets/Renderers/VideoHost.vue | content": {
 		"type": "Object",
 		"required": false,

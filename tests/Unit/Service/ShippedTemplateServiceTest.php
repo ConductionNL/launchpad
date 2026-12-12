@@ -541,7 +541,7 @@ class ShippedTemplateServiceTest extends TestCase {
 
 		$listing = $service->listTemplates();
 
-		self::assertCount(2, $listing);
+		self::assertCount(4, $listing);
 		self::assertSame('mijn-werkdag', $listing[0]['id']);
 		self::assertSame('Mijn werkdag', $listing[0]['name']);
 		self::assertSame('nl', $listing[0]['language']);
@@ -555,6 +555,12 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(expected: 11, actual: $listing[1]['widgetCount']);
 		self::assertSame(['dossiq'], $listing[1]['registers']);
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
+		// REQ-TMPL-024, REQ-TMPL-025: the Conduction start and the Common Ground workspace.
+		self::assertSame(['conduction', 'Vandaag'], [$listing[2]['id'], $listing[2]['name']]);
+		self::assertSame(['pipelinq', 'tasks'], $listing[2]['registers']);
+		self::assertSame([], $listing[2]['missingWidgets']);
+		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
+		self::assertSame(['dossiq'], $listing[3]['registers']);
 	}
 
 	/**
@@ -666,7 +672,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(7, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team');
+		self::assertSame(13, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the two figures and three lists of Vandaag; the cases list of the Common Ground workspace');
 	}
 
 	/**
@@ -714,7 +720,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		$dir = sys_get_temp_dir() . '/launchpad-templates-' . bin2hex(random_bytes(4));
 		mkdir($dir);
 		$widgets = ['not a widget', ['widgetId' => 'object-list', 'content' => ['register' => 'zaken']]];
-		foreach (['mijn-werkdag', 'teamleider'] as $id) {
+		foreach (ShippedTemplateService::SHIPPED_IDS as $id) {
 			file_put_contents(
 				$dir . '/' . $id . '.json',
 				json_encode(['templateVersion' => 1, 'dashboard' => ['uuid' => 'x-' . $id, 'name' => $id, 'widgets' => $widgets]])
@@ -735,7 +741,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		} catch (RuntimeException $e) {
 			self::assertSame('Template not installed: Failed to import dashboard: db down', $e->getMessage());
 		} finally {
-			foreach (['mijn-werkdag', 'teamleider'] as $id) {
+			foreach (ShippedTemplateService::SHIPPED_IDS as $id) {
 				unlink($dir . '/' . $id . '.json');
 			}
 			rmdir($dir);

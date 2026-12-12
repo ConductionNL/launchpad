@@ -1,0 +1,174 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * TodayFirstWidget: the hero a start page opens with. The feed and the
+ * counts are given; here the screen is read.
+ *
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+ */
+
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	translate: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+	getCanonicalLocale: () => 'en-GB',
+}))
+vi.mock('@nextcloud/auth', async (importOriginal) => ({
+	...(await importOriginal()),
+	getCurrentUser: () => ({ uid: 'noor', displayName: 'Noor de Vries' }),
+}))
+vi.mock('@nextcloud/router', async (importOriginal) => ({
+	...(await importOriginal()),
+	generateUrl: (path) => `/index.php${path}`,
+}))
+vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
+
+const loadAttentionFeed = vi.fn()
+vi.mock('../../../../services/attentionFeed.js', async (importOriginal) => {
+	const actual = await importOriginal()
+	return {
+		loadAttentionFeed: (...args) => loadAttentionFeed(...args),
+		expandToRecords: (items) => items,
+		whenDate: actual.whenDate,
+		orderByWhen: actual.orderByWhen,
+	}
+})
+
+const resolveTileCount = vi.fn()
+vi.mock('../../../../services/tileCount.js', () => ({
+	resolveTileCount: (...args) => resolveTileCount(...args),
+}))
+
+import TodayFirstWidget, { heroActions } from '../TodayFirstWidget.vue'
+
+const NOW = new Date(2026, 11, 12, 8, 30)
+
+const CONTENT = {
+	showDate: true,
+	summary: {
+		text: 'You have {tasks} and {mail}.',
+		counts: [
+			{ name: 'tasks', register: 'tasks', schema: 'nc-task', one: '{n} open task', other: '{n} open tasks' },
+			{ name: 'mail', type: 'nc-widget', widgetId: 'mail-unread', limit: 30, one: '{n} unread mail', other: '{n} unread mails' },
+		],
+	},
+	actions: [
+		{ label: 'My calendar', href: '/apps/calendar/', variant: 'secondary' },
+		{ label: 'My cases', href: '/apps/dossiq/', variant: 'primary' },
+	],
+	firstTitle: 'First today',
+	limit: 2,
+	order: 'when',
+	whenField: 'start',
+	sources: [{ id: 'meetings' }],
+}
+
+function row(key, title, severity, record = null, reason = '') {
+	return { key, title, severity, href: `/index.php/apps/x/${key}`, record, reason }
+}
+
+async function mountWith(feed, content = CONTENT) {
+	if (feed instanceof Error) {
+		loadAttentionFeed.mockRejectedValue(feed)
+	} else {
+		loadAttentionFeed.mockResolvedValue(feed)
+	}
+	const wrapper = mount(TodayFirstWidget, { props: { content, now: NOW, placement: { id: 42 } } })
+	await flushPromises()
+	return wrapper
+}
+
+beforeEach(() => {
+	loadAttentionFeed.mockReset()
+	resolveTileCount.mockReset()
+	resolveTileCount.mockImplementation((source) => Promise.resolve(source.type === 'nc-widget' ? 12 : 1))
+})
+
+describe('TodayFirstWidget', () => {
+	it('greets the reader by first name under the date', async () => {
+		const wrapper = await mountWith({ items: [] })
+		expect(wrapper.get('[data-testid="today-first-greeting"]').text()).toBe('Good morning, Noor')
+		expect(wrapper.get('[data-testid="today-first-date"]').text()).toContain('12 December')
+	})
+
+	it('says one sentence of live counts, read from a register and from a dashboard widget', async () => {
+		const wrapper = await mountWith({ items: [] })
+		expect(wrapper.get('[data-testid="today-first-summary"]').text()).toBe('You have 1 open task and 12 unread mails.')
+		expect(resolveTileCount).toHaveBeenCalledWith({ type: 'nc-widget', widgetId: 'mail-unread', limit: 30 }, 'noor')
+		expect(resolveTileCount).toHaveBeenCalledWith({ type: 'register', register: 'tasks', schema: 'nc-task', filter: {} }, 'noor')
+	})
+
+	it('leaves the sentence out when a count does not answer', async () => {
+		resolveTileCount.mockImplementation(() => Promise.resolve(null))
+		const wrapper = await mountWith({ items: [] })
+		expect(wrapper.find('[data-testid="today-first-summary"]').exists()).toBe(false)
+	})
+
+	it('draws the primary action first and the secondary after it', async () => {
+		const wrapper = await mountWith({ items: [] })
+		const links = wrapper.findAll('.today-first__action')
+		expect(links.map((link) => link.text())).toEqual(['My cases', 'My calendar'])
+		expect(links[0].attributes('href')).toBe('/index.php/apps/dossiq/')
+	})
+
+	it('lists the first things numbered, marked by severity, up to its limit, earliest first', async () => {
+		const wrapper = await mountWith({
+			items: [
+				row('case', 'Woo request parking', 'error', { id: 'c1' }, 'Z-2026-0412'),
+				row('meeting', 'Team meeting', 'info', { id: 'e1', start: '2026-12-12T09:30:00' }),
+				row('desk', 'Desk duty', 'warning', { id: 'e2', start: '2026-12-12T13:00:00' }),
+			],
+		})
+		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
+		expect(items).toHaveLength(2)
+		expect(items[0].text()).toContain('Team meeting')
+		expect(items[0].get('.today-first__mark').text()).toBe('1')
+		expect(items[0].get('[data-testid="today-first-meta"]').text()).toBe('09:30')
+		expect(items[1].classes()).toContain('today-first__item--warning')
+		expect(items[1].get('a').attributes('href')).toBe('/index.php/apps/x/desk')
+		expect(loadAttentionFeed).toHaveBeenCalledWith(expect.objectContaining({ perSource: 2, placementId: 42, appSources: false, sources: CONTENT.sources }))
+	})
+
+	it('shows a record row\'s reference when it has no time today', async () => {
+		const wrapper = await mountWith({ items: [row('case', 'Woo request parking', 'error', { id: 'c1' }, 'Z-2026-0412')] })
+		expect(wrapper.get('[data-testid="today-first-meta"]').text()).toBe('Z-2026-0412')
+		expect(wrapper.get('[data-testid="today-first-item-0"]').text()).toContain('Urgent:')
+	})
+
+	it('says so when nothing comes first, and when the list cannot be read', async () => {
+		expect((await mountWith({ items: [] })).find('[data-testid="today-first-clear"]').exists()).toBe(true)
+		expect((await mountWith(new Error('down'))).find('[data-testid="today-first-error"]').exists()).toBe(true)
+	})
+
+	it('draws its sample in Add widget without asking anything', async () => {
+		const wrapper = mount(TodayFirstWidget, {
+			props: { preview: true, now: NOW, content: { sampleSummary: 'Sample line.', sampleData: { items: [row('a', 'Sample', 'info')] } } },
+		})
+		await flushPromises()
+		expect(loadAttentionFeed).not.toHaveBeenCalled()
+		expect(resolveTileCount).not.toHaveBeenCalled()
+		expect(wrapper.get('[data-testid="today-first-summary"]').text()).toBe('Sample line.')
+		expect(wrapper.get('[data-testid="today-first-card"]').text()).toContain('First today')
+	})
+})
+
+describe('heroActions', () => {
+	it('keeps one action per kind, each a path on this Nextcloud', () => {
+		expect(heroActions([
+			{ label: 'Elsewhere', href: 'https://example.org/' },
+			{ label: 'Protocol relative', href: '//example.org/' },
+			{ label: '', href: '/apps/x/' },
+			{ label: 'One', href: '/apps/one/', variant: 'primary' },
+			{ label: 'Two', href: '/apps/two/', variant: 'primary' },
+			{ label: 'Three', href: '/index.php/apps/three/' },
+		])).toEqual([
+			{ label: 'One', href: '/apps/one/', url: '/index.php/apps/one/', variant: 'primary' },
+			{ label: 'Three', href: '/index.php/apps/three/', url: '/index.php/apps/three/', variant: 'secondary' },
+		])
+		expect(heroActions(null)).toEqual([])
+	})
+})

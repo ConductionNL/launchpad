@@ -6353,9 +6353,9 @@
                         "name": "limit",
                         "in": "query",
                         "required": false,
-                        "description": "How many entries to list.",
+                        "description": "How many entries to list, as a whole number, or empty for the default.",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     },
                     {
@@ -6381,6 +6381,9 @@
                                 "schema": {}
                             }
                         }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"

@@ -452,4 +452,27 @@ class ExportServiceTest extends TestCase {
 			FunctionShadow::reset();
 		}
 	}//end testAnExportWithoutATemporaryFileFails()
+
+	/**
+	 * A temporary file the ZIP library cannot open fails the export and removes the file.
+	 *
+	 * @return void
+	 */
+	public function testAnExportWhoseArchiveCannotBeOpenedFailsAndCleansUp(): void {
+		$this->dashboardMapper->method('findAdminTemplates')->willReturn([]);
+		$this->groupManager->method('search')->willReturn([]);
+		$path = sys_get_temp_dir() . '/launchpad-no-such-dir-' . bin2hex(random_bytes(4)) . '/export.zip';
+		FunctionShadow::override(name: 'tempnam', override: static fn (): string => $path);
+		FunctionShadow::override(name: 'unlink', override: static fn (): bool => true);
+
+		try {
+			$this->service->exportSite(currentUserId: 'admin');
+			$this->fail('The export must fail when its archive cannot be opened.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('Could not open ZIP archive for writing.', $e->getMessage());
+			$this->assertSame([['filename' => $path]], FunctionShadow::$calls['unlink']);
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAnExportWhoseArchiveCannotBeOpenedFailsAndCleansUp()
 }

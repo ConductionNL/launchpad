@@ -28,11 +28,14 @@ const DASHBOARD_ITEMS = '[data-testid^="launchpad-more-menu-item-dashboard-"]'
 export async function openDashboardSwitcher(page: Page): Promise<void> {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout: 30_000 })
-	// Idempotent: a menu that is already open is not toggled shut.
-	const panel = page.locator('[data-testid="launchpad-more-menu-panel"]')
-	if (!await panel.isVisible().catch(() => false)) {
-		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	// Idempotent: a menu that is already open is not toggled shut. The
+	// trigger's aria-expanded says whether it is open; the panel stays
+	// visible while a just-closed menu fades out.
+	const trigger = more.locator('[data-testid="launchpad-more-menu-trigger"]')
+	if (await trigger.getAttribute('aria-expanded') !== 'true') {
+		await trigger.click()
 	}
+	await expect(trigger).toHaveAttribute('aria-expanded', 'true')
 	// No slide-in panel any more (more-menu-favourites, REQ-SHELL-015):
 	// "More" at the bottom of the Dashboards column unfolds it in place into
 	// every dashboard the person can open, and the menu stays open. It shows

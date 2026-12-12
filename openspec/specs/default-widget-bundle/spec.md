@@ -96,7 +96,6 @@ four-widget bundle when no admin template applies.
 WHEN an admin template applies (the `DashboardResolver::handleTemplateResult()` path) the resolver MUST seed the dashboard with the template's declared widget set, NOT the four-widget bundle. Template authors own the layout; the default bundle is for users who didn't get an admin template.
 
 #### Scenario: Admin template overrides the default bundle
-@e2e exclude no e2e yet: needs an admin template applied to a group the account is in; pinned by tests/Unit/Service/DashboardResolverGoldenTest.php::testTemplateRung and DashboardServiceCreationGoldenTest::testProvisionWithATemplateHandsItToTheResolver
 - **GIVEN** an admin template applies during dashboard resolution
 - **WHEN** `handleTemplateResult()` seeds the dashboard
 - **THEN** the dashboard MUST receive the template's declared widget set, NOT the four-widget default bundle

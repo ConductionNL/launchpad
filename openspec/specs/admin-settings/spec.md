@@ -902,7 +902,6 @@ and Revoke on an active token and Restore on a revoked one, followed by New embe
 details.
 
 #### Scenario: The token table as drawn
-@e2e exclude embed tokens need OpenRegister, which the e2e sandbox lacks; the columns, Edit/Revoke and Restore are pinned by src/components/admin/embed/__tests__/EmbedTokenManager.spec.js
 
 - GIVEN an active token "Website Zuiddrecht" for `https://www.zuiddrecht.nl` without an expiry and a revoked token
 - WHEN an administrator opens the Security tab

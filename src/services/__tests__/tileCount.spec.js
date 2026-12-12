@@ -68,6 +68,12 @@ describe('nc-widget sources', () => {
 		expect(axios.get).toHaveBeenCalledWith('/ocs/v2.php/apps/dashboard/api/v2/widget-items', { params: { 'widgets[]': 'spreed' } })
 	})
 
+	it('asks for more items than the default 7 when the source names a limit, at most 30', async () => {
+		axios.get.mockResolvedValue({ data: { ocs: { data: { 'mail-unread': new Array(12).fill({}) } } } })
+		expect(await resolveTileCount({ type: 'nc-widget', widgetId: 'mail-unread', limit: 50 }, 'pieter')).toBe(12)
+		expect(axios.get).toHaveBeenCalledWith('/ocs/v2.php/apps/dashboard/api/v2/widget-items', { params: { 'widgets[]': 'mail-unread', limit: 30 } })
+	})
+
 	it('reads no count for a widget the answer does not hold', () => {
 		expect(widgetItemsCount({ ocs: { data: {} } }, 'spreed')).toBeNull()
 		expect(widgetItemsCount({ ocs: { data: { spreed: { items: [{}] } } } }, 'spreed')).toBe(1)

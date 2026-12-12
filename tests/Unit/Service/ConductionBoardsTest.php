@@ -1,0 +1,227 @@
+<?php
+
+/**
+ * ConductionBoardsTest
+ *
+ * The Conduction start page (board conduction/LpToday with the today-first
+ * hero) as shipped template and as demo seed, and the Common Ground
+ * workspace template (board commonground/LpWorkspace).
+ *
+ * @category  Test
+ * @package   OCA\LaunchPad\Tests\Unit\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/conduction-dashboard-seed/specs/admin-templates/spec.md
+ * @spec openspec/changes/conduction-dashboard-seed/specs/demo-seed/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use OCA\LaunchPad\Service\DemoSeedFolder;
+use OCA\LaunchPad\Service\ShippedTemplateService;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Reads data/templates/conduction.json, data/templates/commonground-werkplek.json
+ * and data/demo-seed/conduction-boards.json.
+ */
+class ConductionBoardsTest extends TestCase {
+
+	/**
+	 * The keys a template placement carries that a seed placement leaves to the loader.
+	 */
+	private const TEMPLATE_ONLY_KEYS = ['isCompulsory', 'isVisible', 'customIcon', 'sortOrder'];
+
+	/**
+	 * A JSON file under data/.
+	 *
+	 * @param string $path The path below data/.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function data(string $path): array {
+		$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/'.$path);
+
+		return json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR);
+	}//end data()
+
+	/**
+	 * The widgets of a shipped template.
+	 *
+	 * @param string $templateId The template id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function templateWidgets(string $templateId): array {
+		return self::data(path: 'templates/'.$templateId.'.json')['dashboard']['widgets'];
+	}//end templateWidgets()
+
+	/**
+	 * Field names per `register/schema`, from tests/fixtures/registers.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private static function schemas(): array {
+		$schemas = [];
+		foreach ((array) glob(dirname(__DIR__, 2).'/fixtures/registers/*.json') as $file) {
+			$fixture = json_decode(json: (string) file_get_contents((string) $file), associative: true, flags: JSON_THROW_ON_ERROR);
+			$schemas[$fixture['register'].'/'.$fixture['schema']] = $fixture['properties'];
+		}
+
+		return $schemas;
+	}//end schemas()
+
+	/**
+	 * Both templates ship, in Dutch, and open with the title and then the hero.
+	 *
+	 * @return void
+	 */
+	public function testBothTemplatesShipAndOpenWithTheHero(): void {
+		$this->assertContains(needle: 'conduction', haystack: ShippedTemplateService::SHIPPED_IDS);
+		$this->assertContains(needle: 'commonground-werkplek', haystack: ShippedTemplateService::SHIPPED_IDS);
+		foreach (['conduction', 'commonground-werkplek'] as $id) {
+			$definition = self::data(path: 'templates/'.$id.'.json');
+			$this->assertSame(expected: 'nl', actual: $definition['language']);
+			$widgets = $definition['dashboard']['widgets'];
+			$this->assertSame(expected: ['title', 'today-first'], actual: [$widgets[0]['widgetId'], $widgets[1]['widgetId']], message: $id);
+			$this->assertSame(expected: 1, actual: $widgets[1]['isCompulsory'], message: $id);
+			$this->assertSame(expected: 12, actual: $widgets[1]['gridWidth'], message: $id);
+		}
+	}//end testBothTemplatesShipAndOpenWithTheHero()
+
+	/**
+	 * The hero is configuration: at most one primary and one secondary action, each a path
+	 * here, at most five rows, and every field its counts and sources name exists in its schema.
+	 *
+	 * @return void
+	 */
+	public function testTheHeroReadsFieldsItsSchemasHave(): void {
+		$schemas = self::schemas();
+		foreach (['conduction', 'commonground-werkplek'] as $id) {
+			$hero = self::templateWidgets(templateId: $id)[1]['content'];
+			$this->assertSame(expected: ['primary', 'secondary'], actual: array_column(array: $hero['actions'], column_key: 'variant'), message: $id);
+			foreach ($hero['actions'] as $action) {
+				$this->assertMatchesRegularExpression(pattern: '#^/(?!/)#', string: $action['href']);
+			}
+
+			$this->assertLessThanOrEqual(expected: 5, actual: $hero['limit']);
+			$sources = [];
+			foreach ($hero['summary']['counts'] as $count) {
+				if (($count['type'] ?? 'register') === 'register') {
+					$sources[] = $count;
+				}
+			}
+
+			foreach ($hero['sources'] as $source) {
+				if (($source['kind'] ?? '') !== 'calendar') {
+					$sources[] = $source['source'];
+				}
+			}
+
+			foreach ($sources as $source) {
+				$key = $source['register'].'/'.$source['schema'];
+				$this->assertArrayHasKey(key: $key, array: $schemas, message: 'no field list for '.$key);
+				foreach (array_keys($source['filter'] ?? []) as $filterKey) {
+					// `_order[deadline]` and `deadline[lt]` both name `deadline`.
+					$named = preg_replace(pattern: '/^_order\[(.*)\]$/', replacement: '$1', subject: (string) $filterKey);
+					$field = preg_replace(pattern: '/\[.*$/', replacement: '', subject: $named);
+					$this->assertContains(needle: $field, haystack: $schemas[$key], message: $id.' filters '.$key.' on '.$field);
+				}
+			}
+		}//end foreach
+	}//end testTheHeroReadsFieldsItsSchemasHave()
+
+	/**
+	 * Board conduction/LpToday's blocks without a data source are not placed with made-up numbers.
+	 *
+	 * @return void
+	 */
+	public function testTheConductionPageFakesNoFigures(): void {
+		$titles = array_filter(array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: 'customTitle'));
+		foreach (['Upgrades gepland', 'Uptime klanten', 'Installaties deze week'] as $gap) {
+			$this->assertNotContains(needle: $gap, haystack: $titles);
+		}
+
+		$this->assertSame(
+			expected: ['Mijn taken', 'Vandaag', 'Klanttickets', 'Mijn klanten', 'Team Dienstverlening', 'Van Conduction'],
+			actual: array_values($titles)
+		);
+	}//end testTheConductionPageFakesNoFigures()
+
+	/**
+	 * Conduction staff's cases are their customer tickets in pipelinq: the hero's primary
+	 * action, the "Mijn zaken" figure and every list of the page read pipelinq, none dossiq.
+	 *
+	 * @return void
+	 */
+	public function testTheConductionCasesAreThePipelinqTickets(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$primary = array_values(array_filter($widgets[1]['content']['actions'], static fn (array $action): bool => $action['variant'] === 'primary'));
+		$this->assertSame(expected: ['Naar mijn zaken', '/apps/pipelinq/tickets'], actual: [$primary[0]['label'], $primary[0]['href']]);
+
+		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Mijn zaken'));
+		$this->assertCount(expectedCount: 1, haystack: $cases);
+		$this->assertSame(expected: ['pipelinq', 'ticket'], actual: [$cases[0]['content']['source']['register'], $cases[0]['content']['source']['schema']]);
+		$this->assertSame(expected: '/index.php/apps/pipelinq/tickets', actual: $cases[0]['content']['link']);
+
+		$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/conduction.json');
+		$this->assertStringNotContainsString(needle: 'dossiq', haystack: $raw);
+	}//end testTheConductionCasesAreThePipelinqTickets()
+
+	/**
+	 * The Common Ground workspace names no operator or hosting partner.
+	 *
+	 * @return void
+	 */
+	public function testTheCommonGroundWorkspaceNamesNoOperator(): void {
+		$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/commonground-werkplek.json');
+		foreach (['Centric', 'Conduction', 'Zuiddrecht'] as $name) {
+			$this->assertStringNotContainsStringIgnoringCase(needle: $name, haystack: $raw);
+		}
+	}//end testTheCommonGroundWorkspaceNamesNoOperator()
+
+	/**
+	 * The seed's start page is the shipped template `conduction`, so the two cannot drift apart.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedPageIsTheTemplate(): void {
+		$seed = self::data(path: 'demo-seed/conduction-boards.json');
+		$this->assertCount(expectedCount: 1, haystack: $seed['dashboards']);
+		$page = $seed['dashboards'][0];
+		$this->assertSame(expected: 'conduction/LpToday', actual: $page['board']);
+
+		$expected = array_map(
+			static function (array $widget): array {
+				$widget = array_diff_key($widget, array_flip(self::TEMPLATE_ONLY_KEYS));
+				return array_filter($widget, static fn (mixed $value): bool => $value !== null && $value !== []);
+			},
+			self::templateWidgets(templateId: 'conduction')
+		);
+		$this->assertSame(expected: $expected, actual: $page['widgets']);
+	}//end testTheSeedPageIsTheTemplate()
+
+	/**
+	 * The board's team starts on the page; the first-run user starts empty; every address is made up.
+	 *
+	 * @return void
+	 */
+	public function testTheTeamStartsOnTheBoardsPage(): void {
+		$seed = self::data(path: 'demo-seed/conduction-boards.json');
+		$page = $seed['dashboards'][0];
+		$this->assertSame(expected: ['noor', 'jules', 'sam', 'fenna'], actual: $page['defaultFor']);
+		$this->assertSame(expected: 'conduction-dienstverlening', actual: $page['group']);
+		foreach ($seed['users'] as $user) {
+			$this->assertStringEndsWith(suffix: '@conduction.example', string: $user['email'], message: $user['id']);
+		}
+
+		$this->assertFileExists(filename: DemoSeedFolder::directory().'conduction-boards.en.json');
+	}//end testTheTeamStartsOnTheBoardsPage()
+}//end class

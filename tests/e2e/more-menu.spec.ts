@@ -271,7 +271,12 @@ test('a dashboard picked under Dashboards opens, and stays open after a reload',
 		await item.click()
 		await expect(panel).toBeHidden()
 		await stored
-		await expect(page).not.toHaveURL(/\/apps\/launchpad\/?$/)
+		// The boot address already names the start dashboard, so wait for the picked one's path.
+		const res = await owner.get(`${API}/dashboards/${other.uuid}/path`)
+		expect(res.status(), await res.text()).toBe(200)
+		const { path } = await res.json() as { path: string }
+		expect(path).toBeTruthy()
+		await expect(page).toHaveURL((url) => url.pathname.endsWith(path))
 
 		await page.locator(TRIGGER).click()
 		await expect(page.locator(PANEL).locator(`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`)).toHaveAttribute('aria-checked', 'true')

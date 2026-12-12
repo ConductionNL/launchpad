@@ -141,7 +141,9 @@ async function fetchCount(source, uid) {
 			return registerTotal(response?.data)
 		}
 		const url = generateOcsUrl('/apps/dashboard/api/v2/widget-items')
-		const response = await axios.get(url, { params: { 'widgets[]': source.widgetId } })
+		// `limit` (1 to 30) asks for more items than the API's default 7, so a count can pass 7.
+		const limit = Number.isInteger(source.limit) && source.limit > 0 ? { limit: Math.min(source.limit, 30) } : {}
+		const response = await axios.get(url, { params: { 'widgets[]': source.widgetId, ...limit } })
 		return widgetItemsCount(response?.data, source.widgetId)
 	} catch {
 		return null

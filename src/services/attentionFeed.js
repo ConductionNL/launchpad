@@ -398,7 +398,8 @@ export function expandToRecords(entries, label) {
 const APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const ITEM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/
-const APP_PATH = /^(\/[A-Za-z0-9._~-]+)+\/?$/
+// "/" is the app's own start page; any other path stays below it.
+const APP_PATH = /^(?:\/|(\/[A-Za-z0-9._~-]+)+\/?)$/
 const FIELD = /^[A-Za-z0-9_.]{1,128}$/
 const RECORD_PATH = /^(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?$/
 

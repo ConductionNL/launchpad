@@ -84,6 +84,14 @@ describe('WidgetRenderer dispatch computeds', () => {
 		expect(computed.periodContent.call({ readerContent: container, dashboardPeriod: ref('year'), editMode: true })).toBe(container)
 	})
 
+	it('gives a Calendar under its card title no title of its own (#3441)', () => {
+		const content = { viewMode: 'agenda' }
+		expect(computed.periodContent.call({ placement: { widgetId: 'calendar', showTitle: 1 }, readerContent: content, dashboardPeriod: null }))
+			.toEqual({ viewMode: 'agenda', showTitle: false })
+		expect(computed.periodContent.call({ placement: { widgetId: 'calendar', showTitle: 0 }, readerContent: content, dashboardPeriod: null }))
+			.toEqual({ viewMode: 'agenda', showTitle: true })
+	})
+
 	it('finds a registry renderer only for a known, non-empty string widget id', () => {
 		const entry = computed.registryEntry.call({ placement: { widgetId: 'label' } })
 		expect(entry).not.toBeNull()

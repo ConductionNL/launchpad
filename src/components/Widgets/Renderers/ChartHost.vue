@@ -262,7 +262,35 @@ export default {
 			if (this.bus === null || (publishes.length === 0 && consumes.length === 0)) {
 				return { participates: false, findings: [] }
 			}
-			return validateBusDeclarations({ widget: { publishes, consumes }, hierarchies: this.bus.hierarchies })
+			return validateBusDeclarations({ widget: { publishes, consumes }, hierarchies: this.bus.hierarchies, sampleRow: this.dataShapeRow })
+		},
+
+		/**
+		 * The shape of one row of the chart's data, for the `fromField` check
+		 * (REQ-CWF-008 "Publishing from missing field"): a chart that reads a
+		 * data source groups its rows by one field, and a pick publishes that
+		 * field's value. A declaration without `fromField` publishes whatever
+		 * field is picked, so its dimension counts as present. Null when the
+		 * chart names no grouping (fixed categories): then nothing is checked.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-008-widget-manifest-declares-publishesconsumes-dashboard-validates-compatibility
+		 */
+		dataShapeRow() {
+			// The chart's own source, before the bus filter: the bus filter itself waits on this check.
+			const source = this.content.source === 'manual' ? null : (this.content.dataSource || this.content.props?.dataSource || null)
+			const groupBy = source?.groupBy
+			const field = typeof groupBy === 'string' ? groupBy : (typeof groupBy?.field === 'string' ? groupBy.field : '')
+			if (field === '') {
+				return null
+			}
+			const row = { [field]: null }
+			for (const entry of this.busDeclarations.publishes) {
+				if (typeof entry?.fromField !== 'string' || entry.fromField === '') {
+					row[entry?.dimension ?? entry] = null
+				}
+			}
+			return row
 		},
 
 		/**
@@ -349,6 +377,11 @@ export default {
 			 */
 			handler(check) {
 				for (const finding of check.findings) {
+					if (finding.level === 'error') {
+						// A manifest-validation error: the chart publishes a field its data does not have (REQ-CWF-008).
+						logger.error(`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension} from ${finding.field})`)
+						continue
+					}
 					logger.warn(`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension})`)
 				}
 			},

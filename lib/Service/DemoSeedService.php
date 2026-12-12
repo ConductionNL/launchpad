@@ -251,6 +251,7 @@ class DemoSeedService {
 		$report['dashboards'] = $this->seedDashboards(seed: $dashboards, languages: $languages, display: $display);
 
 		$this->publishing->mergeAdminSettings(values: (array)($seed['adminSettings'] ?? []));
+		$report['delegated'] = $this->publishing->delegateSettings(definition: (array)($seed['delegations'] ?? []));
 		$report['published'] = $this->publish(definition: (array)($seed['publishing'] ?? []));
 		$report['firstRun']      = $this->resetFirstRunUsers(users: (array)($seed['users'] ?? []));
 		$report['tourSeen']      = $this->parts->firstRun->markTourSeenForSeed(

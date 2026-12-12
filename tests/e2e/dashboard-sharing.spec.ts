@@ -55,6 +55,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { ensureKnownPassword, loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -186,7 +187,7 @@ test.describe('dashboard-sharing UI (REQ-SHARE-001/002/004)', () => {
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			...basicAuth(ADMIN.user, ADMIN.pass),
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		await ensureRecipient(api, SHAREE, RECIPIENT_PASSWORD)

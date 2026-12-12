@@ -13,6 +13,15 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e first-paint-shell::the-shell-and-the-card-draw-the-same-shape
+ *   @e2e first-paint-shell::a-widget-the-reader-may-not-see-is-not-drawn
+ *   @e2e first-paint-shell::a-screen-reader-hears-one-status-line
+ *   @e2e first-paint-shell::every-widget-sits-at-its-place-in-the-first-paint
+ *   @e2e first-paint-shell::the-narrow-layout-is-the-grids-narrow-layout
+ *   @e2e first-paint-shell::nothing-moves-when-the-page-takes-over
+ *   @e2e first-paint-shell::the-scripts-do-not-arrive
+ *   @e2e first-paint-shell::a-slow-widget-does-not-hold-up-the-others
+ *   @e2e first-paint-shell::the-status-line-counts-down-and-goes
+ *   @e2e first-paint-shell::no-shimmer-with-reduced-motion
  *
  * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
@@ -157,6 +166,8 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await removeSeededDashboard(admin, own)
 	})
 
+	// @e2e first-paint-shell::a-widget-the-reader-may-not-see-is-not-drawn
+	// @e2e first-paint-shell::a-screen-reader-hears-one-status-line
 	test('the header and the frames paint without script; hidden and refused widgets have none', async ({ browser }) => {
 		const context = await browser.newContext({ javaScriptEnabled: false, httpCredentials: { username: ADMIN.user, password: ADMIN.pass } })
 		const page = await context.newPage()
@@ -178,6 +189,9 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await context.close()
 	})
 
+	// @e2e first-paint-shell::every-widget-sits-at-its-place-in-the-first-paint
+	// @e2e first-paint-shell::the-narrow-layout-is-the-grids-narrow-layout
+	// @e2e first-paint-shell::nothing-moves-when-the-page-takes-over
 	for (const viewport of [{ width: 1440, height: 900 }, { width: 1100, height: 900 }, { width: 390, height: 844 }]) {
 		test(`every frame sits where the grid puts its widget at ${viewport.width} px, without a shift`, async ({ page }) => {
 			await page.context().setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
@@ -239,6 +253,7 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		})
 	}
 
+	// @e2e first-paint-shell::the-scripts-do-not-arrive
 	test('without the scripts the shell says after 15 seconds that the page could not load', async ({ page }) => {
 		await page.context().setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 		await page.route(BUNDLE, (route) => route.abort())
@@ -258,6 +273,9 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await expect(page.locator('#launchpad-first-paint .lp-fp__s')).toBeHidden()
 	})
 
+	// @e2e first-paint-shell::a-slow-widget-does-not-hold-up-the-others
+	// @e2e first-paint-shell::the-status-line-counts-down-and-goes
+	// @e2e first-paint-shell::a-screen-reader-hears-one-status-line
 	test('a slow widget keeps its placeholder while the others fill; the status line counts it, then says all loaded once', async ({ page }) => {
 		await page.context().setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 		await page.setViewportSize({ width: 1440, height: 900 })
@@ -299,6 +317,7 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		expect(said).toContain('Still loading 1 widget')
 	})
 
+	// @e2e first-paint-shell::no-shimmer-with-reduced-motion
 	test('no shimmer under reduced motion', async ({ browser }) => {
 		const context = await browser.newContext({ reducedMotion: 'reduce', httpCredentials: { username: ADMIN.user, password: ADMIN.pass } })
 		const page = await context.newPage()

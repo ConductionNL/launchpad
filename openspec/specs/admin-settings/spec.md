@@ -733,10 +733,11 @@ that the reader is a (delegated) administrator SHALL come before that redirect.
   without Organisation menu
 - **AND** General holds the Search shortcuts card and no Allowed websites or Embeds card
 
-#### Scenario: An old address opens its section on Security
+#### Scenario: An old address opens its section
 
 - **WHEN** an administrator opens `/apps/launchpad/admin/app-catalogue`
-- **THEN** the address becomes `/settings/admin/launchpad#security` with the App catalogue card in view
+- **THEN** the address becomes `/settings/admin/launchpad#app-catalogue`, the Security tab is selected and the App
+  catalogue card is in view
 
 #### Scenario: A link into the embeds keeps its pre-selection
 

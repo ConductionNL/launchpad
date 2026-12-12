@@ -114,6 +114,7 @@ class KioskService {
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
 	 * @param IUserManager|null $userManager Display name of a screen link's maker.
 	 * @param PlacementReader|null $reader The published version (publication-is-a-version REQ-PUB-003).
+	 * @param InstanceNcWidgets|null $ncWidgets Leaves out a Nextcloud widget the instance does not have (REQ-WDG-074).
 	 */
 	public function __construct(
 		private readonly KioskStores $stores,
@@ -123,6 +124,7 @@ class KioskService {
 		private readonly ?ConditionalServiceInterface $visibility = null,
 		private readonly ?IUserManager $userManager = null,
 		private readonly ?PlacementReader $reader = null,
+		private readonly ?InstanceNcWidgets $ncWidgets = null,
 	) {
 	}//end __construct()
 
@@ -485,6 +487,8 @@ class KioskService {
 			array: $this->reader?->forViewer(dashboard: $dashboard, mayChange: false)
 				?? $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId())
 		);
+		// A Nextcloud widget the instance does not have is left out, as on the page (REQ-WDG-074, REQ-KIOSK-001).
+		$placements = ($this->ncWidgets?->without(placements: $placements) ?? $placements);
 
 		return [
 			'dwellSeconds' => $entry['dwellSeconds'],

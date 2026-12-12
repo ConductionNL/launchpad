@@ -95,6 +95,7 @@ import { REQUIRED_TEXT_PROP } from '../constants/propDefinitions.js'
 import { kioskWidgetReader } from '../services/publicWidgetClient.js'
 import { hideCursorWhenIdle } from '../utils/kioskMode.js'
 import { prefersReducedMotion, transitionPlan, TRANSITIONS } from '../utils/kioskTransition.js'
+import { pageLanguageParams } from '../utils/readerLanguage.js'
 import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 /** A network failure is retried this soon, whatever the refresh interval. */
@@ -447,7 +448,7 @@ export default {
 					generateUrl(
 						`/apps/launchpad/kiosk/${encodeURIComponent(this.token)}`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					{ headers: { Accept: 'application/json' }, params: pageLanguageParams() },
 				)
 				this.apply(data)
 				this.offline = false
@@ -564,7 +565,7 @@ export default {
 					generateUrl(
 						`/apps/launchpad/kiosk/${encodeURIComponent(this.token)}/dashboards/${encodeURIComponent(uuid)}`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					{ headers: { Accept: 'application/json' }, params: pageLanguageParams() },
 				)
 				.then(({ data }) => (data?.dashboard ? { ...entry, ...data } : null))
 				.catch(() => null)

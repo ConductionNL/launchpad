@@ -164,6 +164,7 @@ import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
+import { catalogueText } from '../../../utils/catalogueText.js'
 import { logger } from '../../../utils/logger.js'
 import { filterRows } from '../../../utils/rowFilter.js'
 
@@ -315,7 +316,8 @@ export default {
 		 */
 		heading() {
 			const title = this.content?.title
-			return typeof title === 'string' ? title : ''
+			// The seeded start page's "First thing today" reads in the reader's language.
+			return typeof title === 'string' ? catalogueText(title, this.content) : ''
 		},
 
 		visibleItems() {

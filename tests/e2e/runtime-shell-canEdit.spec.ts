@@ -29,6 +29,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
 import { contextFor } from './support/principals.ts'
 
@@ -58,7 +59,7 @@ const SETTINGS_URL = `${BASE}/index.php/apps/launchpad/api/admin/settings`
 async function setAllowUserDashboards(enabled: boolean): Promise<void> {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	try {

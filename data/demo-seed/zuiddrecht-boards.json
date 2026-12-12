@@ -527,6 +527,7 @@
 					"content": {
 						"title": "Today",
 						"banner": true,
+						"bannerLook": "plain",
 						"greeting": true,
 						"showDate": false,
 						"showWeek": false,
@@ -3699,6 +3700,11 @@
 			]
 		}
 	],
+	"delegations": {
+		"announcements": [
+			"communicatie"
+		]
+	},
 	"adminSettings": {
 		"announcement_editor_groups": [
 			"communicatie",

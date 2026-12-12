@@ -33,6 +33,7 @@ import type { SeededDashboard } from '../support/dashboardFixture.ts'
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { ensureDefaultWidgetRestriction } from '../fixtures/role-feature-permissions.ts'
 import { BASE_URL } from '../support/baseUrl.ts'
+import { basicAuth } from '../support/basicAuth.ts'
 import { removeSeededDashboard, seedActiveDashboard } from '../support/dashboardFixture.ts'
 import { addWidgetFromMore, MORE_MENU } from '../support/dashboardSwitcher.ts'
 import { chooseAndAdd } from '../support/widgetPicker.ts'
@@ -56,10 +57,10 @@ test.beforeAll(async () => {
 	// sidebar row cog these tests once used on any personal row is gone).
 	adminApi = await pwRequest.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: {
-			username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
-			password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
-		},
+		...basicAuth(
+			process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
+			process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
+		),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	own = await seedActiveDashboard(adminApi, `E2E spec coverage ${Date.now()}`)

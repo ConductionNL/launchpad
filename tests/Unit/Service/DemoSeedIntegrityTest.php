@@ -174,6 +174,10 @@ class DemoSeedIntegrityTest extends TestCase {
 			$this->assertContains(needle: $group, haystack: $groups);
 		}
 
+		foreach ((array) ($seed['delegations']['announcements'] ?? []) as $group) {
+			$this->assertContains(needle: $group, haystack: $groups);
+		}
+
 		foreach (array_keys($seed['startDates']['offsets'] ?? []) as $userId) {
 			$this->assertContains(needle: $userId, haystack: $users);
 		}
@@ -343,6 +347,21 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $charts);
 		$this->assertSame(expected: [['dimension' => 'caseType']], actual: $charts[0]['content']['publishes']);
 	}//end testZuiddrechtManagementCaseTypeChartFiltersTheDashboard()
+
+	/**
+	 * Today's welcome banner wears the plain look (board LpToday).
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtTodaysWelcomeBannerIsPlain(): void {
+		$today   = self::seed(seedId: 'zuiddrecht-boards')['dashboards'][0];
+		$banners = array_values(array: array_filter(array: $today['widgets'], callback: static fn (array $w): bool => ($w['widgetId'] ?? '') === 'header' && ($w['content']['banner'] ?? false) === true));
+		$this->assertCount(expectedCount: 1, haystack: $banners);
+		// Board LpToday draws the welcome as one deep brand colour, no skyline.
+		$this->assertSame(expected: 'plain', actual: $banners[0]['content']['bannerLook']);
+	}//end testZuiddrechtTodaysWelcomeBannerIsPlain()
 
 	/**
 	 * Today's top right is the Woo announcement as an announcement card (board

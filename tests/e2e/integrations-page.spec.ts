@@ -40,6 +40,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 
 /** LaunchPad's app root, relative to the base URL. */
 const APP = '/index.php/apps/launchpad'
@@ -81,7 +82,7 @@ const UNREACHABLE_REGISTRY = 'https://registry.example.invalid/index.php'
 async function adminApi(): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 }

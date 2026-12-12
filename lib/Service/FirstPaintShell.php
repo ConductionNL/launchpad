@@ -135,6 +135,8 @@ class FirstPaintShell {
 			static fn (array $placement): array => ['content' => (array) ($placement['content'] ?? [])] + $placement,
 			$shown
 		);
+		// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
+		$shown = UnavailableNcWidgets::without(placements: $shown, catalogue: $catalogue);
 
 		$header  = self::header(dashboard: $dashboard, placements: $shown);
 		$firstId = '';

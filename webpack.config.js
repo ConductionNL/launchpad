@@ -21,6 +21,8 @@ webpackConfig.entry = {
 	kiosk: path.join(__dirname, 'src', 'kiosk.js'),
 	// Public embed page shown in a host site's iframe (/apps/launchpad/embed/{subjectType}/{subjectId}).
 	embed: path.join(__dirname, 'src', 'embed-entry.js'),
+	// The page a refused embed shows in its iframe: answers the SDK with the refusal (embedded-analytics 6.8).
+	'embed-refused': path.join(__dirname, 'src', 'embed-refused.js'),
 	// Personal settings: the person's own profile fields (REQ-PEX-002).
 }
 

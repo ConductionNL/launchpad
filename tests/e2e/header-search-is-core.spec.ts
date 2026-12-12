@@ -22,6 +22,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
 import { headerSearchControl, searchFromHeader } from './support/headerSearch.ts'
 
@@ -43,7 +44,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	const created = await api.post(DASHBOARDS, { data: { name: NAME } })

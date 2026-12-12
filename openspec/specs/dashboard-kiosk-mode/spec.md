@@ -526,7 +526,9 @@ any `nc-widget` that reads the viewer's own data) SHALL keep its place, size and
 heading and meta line as on the dashboard page, and SHALL show in its body a calm sign-in state: a muted person icon,
 the line "Meld je aan om dit te zien" ("Sign in to see this") and one line that says the widget shows the data of
 whoever is signed in. It SHALL NOT show an error, a login form, a button or the data of any other person, and it SHALL
-NOT be left out of the grid or collapsed, so the layout of the screen is the layout of the dashboard page. The text
+NOT be left out of the grid or collapsed, so the layout of the screen is the layout of the dashboard page. A Nextcloud
+widget whose app the instance does not have is not such a widget: the screen leaves it out and widens its row, as the
+dashboard page does (widgets REQ-WDG-074). The text
 SHALL be in the dashboard's language. A widget that does not need a login (news, weather, text, live data, tiles,
 announcements for everyone; dashboard-public-share REQ-PSHR-011, REQ-PSHR-012) SHALL show its content as on the
 dashboard page.

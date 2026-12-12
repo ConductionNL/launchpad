@@ -137,7 +137,11 @@ test('the dashboard canvas has no panel and every destination in More', async ({
 				`${id} is not in More`,
 			).toBeVisible()
 		}
-		await expect(page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')).toBeVisible()
+		// The dashboards are in More's column. Its More/Less toggle only shows
+		// when the folded column leaves dashboards out (#3442,
+		// more-menu-nothing-hidden.spec.ts), which depends on how many
+		// dashboards the instance holds, so it is not asserted here.
+		await expect(page.locator('[data-testid="launchpad-more-menu-dashboard-list"]')).toBeVisible()
 		await expect(page.locator('[data-testid="launchpad-more-menu-item-personal-settings"]')).toBeVisible()
 		await expect(page.locator('[data-testid="launchpad-more-menu-item-admin-settings-link"]')).toHaveCount(0)
 	} finally {

@@ -63,19 +63,33 @@ class ColleagueActivityController extends Controller {
 	/**
 	 * GET the recent activity of other people the caller may see: `limit` entries over `days` days.
 	 *
-	 * @param int $limit How many entries to list.
-	 * @param int $days  How many days back.
+	 * `limit` is taken as text on purpose: Nextcloud's dispatcher range-checks every int parameter named
+	 * `limit` (1 to 500) and answers a bare 500 page for anything outside it. As text it reaches this method,
+	 * where a non-number is a 400 and a number is clamped by the service (1 to MAX_LIMIT).
 	 *
-	 * @return JSONResponse {available, days, entries, total, counts, actors}, or 401.
+	 * @param string $limit How many entries to list, as a whole number, or empty for the default.
+	 * @param int    $days  How many days back.
+	 *
+	 * @return JSONResponse {available, days, entries, total, counts, actors}, 400 for a limit that is no number, or 401.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-5.1
 	 */
 	#[NoAdminRequired]
-	public function index(int $limit=ColleagueActivityService::DEFAULT_LIMIT, int $days=ColleagueActivityService::DEFAULT_DAYS): JSONResponse {
+	public function index(string $limit='', int $days=ColleagueActivityService::DEFAULT_DAYS): JSONResponse {
 		if ($this->userId === null) {
 			return $this->failure(message: 'not_logged_in', statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse($this->activity->recent(readerId: $this->userId, window: ['limit' => $limit, 'days' => $days]));
+		$limit = trim($limit);
+		if ($limit !== '' && preg_match(pattern: '/^-?\d+$/', subject: $limit) !== 1) {
+			return $this->failure(message: 'limit_not_a_number', statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		$entries = ColleagueActivityService::DEFAULT_LIMIT;
+		if ($limit !== '') {
+			$entries = (int) $limit;
+		}
+
+		return new JSONResponse($this->activity->recent(readerId: $this->userId, window: ['limit' => $entries, 'days' => $days]));
 	}//end index()
 }//end class

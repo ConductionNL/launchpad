@@ -184,9 +184,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     seeded gets the welcome banner, with the brand tiles that are
 			     still in place beside it. Anything changed is kept. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage</step>
-			<!-- #3441: the start page's Calendar today card shows one title, its
-			     card header; a calendar whose showTitle was chosen is kept. Idempotent. -->
-			<step>OCA\LaunchPad\Repair\HideCalendarTitleOnStartPage</step>
 			<!-- #3777: every Markdown widget becomes a Text widget in Markdown
 			     mode with the same text; Add widget no longer offers Markdown. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText</step>

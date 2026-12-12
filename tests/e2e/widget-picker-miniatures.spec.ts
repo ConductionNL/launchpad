@@ -22,6 +22,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -41,7 +42,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Picker miniatures ${Date.now()}`)
@@ -112,6 +113,13 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
 	await expect(page.getByTestId('launchpad-dashboard-region')).toBeVisible()
+	// Communities needs Talk (#3485, `requiresApp: 'spreed'`): without Talk the
+	// picker does not offer it, so its sample is checked only where Talk runs.
+	// Asked before the request listener starts, so it is not counted.
+	const talk = await page.request.get('/ocs/v2.php/apps/spreed/api/v4/listed-room', {
+		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+	})
+	const hasTalk = talk.status() !== 404
 	await page.waitForTimeout(1500)
 	// REQ-WDG-048: these read OpenRegister aggregates, the calendar, Talk or
 	// the activity report, flow runs, tasks or saved views when in use; as a
@@ -147,6 +155,10 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 	}
 	for (const [type, text] of Object.entries(samples)) {
 		const card = page.getByTestId(`widget-picker-type-${type}`)
+		if (type === 'communities' && !hasTalk) {
+			await expect(card, 'Communities is offered without Talk').toHaveCount(0)
+			continue
+		}
 		await card.scrollIntoViewIfNeeded()
 		const miniature = card.getByTestId(`cn-widget-miniature-${type}`)
 		await expect(miniature, type).toHaveAttribute('data-state', 'ready', { timeout: 10_000 })

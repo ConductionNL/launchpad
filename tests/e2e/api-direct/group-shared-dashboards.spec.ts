@@ -54,6 +54,7 @@
 
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../support/baseUrl.ts'
+import { basicAuth } from '../support/basicAuth.ts'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -76,7 +77,7 @@ type Creds = { user: string; pass: string }
 async function apiAs(creds: Creds): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: creds.user, password: creds.pass },
+		...basicAuth(creds.user, creds.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

@@ -10,6 +10,8 @@
  * (the project's storage state).
  *
  * @e2e openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md
+ *   @e2e admin-settings::the-security-tab-by-its-link
+ *   @e2e admin-settings::a-folded-tab-opens-its-section
  */
 
 import { expect, test } from '@playwright/test'
@@ -73,6 +75,12 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 			await expect(page.locator(`[data-admin-section="${former}"]${content}, [data-admin-section="${former}"] ${content}`)).toBeVisible()
 			await expect(section, `${former} is scrolled into view`).toBeInViewport()
 		}
+
+		// The former route address redirects to the same fragment.
+		await page.goto('/index.php/apps/launchpad/admin/app-catalogue')
+		await expect(page).toHaveURL(/\/settings\/admin\/launchpad#app-catalogue$/)
+		await expect(adminTab(page, 'security')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+		await expect(page.locator('[data-admin-section="app-catalogue"]')).toBeInViewport()
 	})
 
 	// @e2e admin-settings::no-orange-button-on-the-admin-page
@@ -132,5 +140,29 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 			&& url.searchParams.get('embedId') === 'e2e-drawn-tabs-uuid'
 			&& url.searchParams.get('embedDashboard') === '1')
 		await expect(page.locator('[data-test="embed-token-form"]')).toBeVisible({ timeout: 60_000 })
+	})
+
+	// @e2e admin-settings::the-security-tab-by-its-link
+	test('the Security link opens the Security tab with its content inside its tabpanel', async ({ page }) => {
+		await page.goto(`${ADMIN_PAGE}#security`)
+		const tab = adminTab(page, 'security')
+		await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+		const panel = page.locator(`[role="tabpanel"]#${await tab.getAttribute('aria-controls')}`)
+		await expect(panel).toBeVisible()
+		// Its cards, App catalogue and Embed tokens among them, sit inside that tabpanel.
+		await expect(panel.locator('[data-testid="app-catalogue-tab"]')).toBeVisible()
+		await expect(panel.locator('[data-admin-section="embeds"] [data-test="embeds-tab"]')).toBeVisible()
+	})
+
+	// @e2e admin-settings::a-folded-tab-opens-its-section
+	test('#embeds opens Security at its Embed tokens card, and the strip has no Embeds tab', async ({ page }) => {
+		await page.goto(`${ADMIN_PAGE}#embeds`)
+		await expect(adminTab(page, 'security')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+		const section = page.locator('[data-admin-section="embeds"]')
+		await expect(section.locator('[data-test="embeds-tab"]')).toBeVisible()
+		await expect(section).toBeInViewport()
+		const strip = page.getByTestId('cn-admin-settings-tabs')
+		await expect(adminTab(page, 'embeds')).toHaveCount(0)
+		await expect(strip.getByRole('tab', { name: /embed/i })).toHaveCount(0)
 	})
 })

@@ -75,3 +75,28 @@ export function readerContent(entry, content) {
 	const paths = Array.isArray(entry?.translatable) ? entry.translatable : []
 	return resolveWidgetContent(content, paths, currentLanguage(), primaryLanguage)
 }
+
+/**
+ * The `?lang=` of the page's own address, as query parameters for the
+ * page's data request. A kiosk screen and a public share read their texts
+ * in the language their link names (REQ-WTL-003); the server resolves them,
+ * so the player and the share view forward the link's `lang` to it. An
+ * address without one gives no parameters: the server then falls back to
+ * `Accept-Language` (share) or the primary language (kiosk).
+ *
+ * @param {string} [search] A query string; defaults to the page's own.
+ * @return {{lang?: string}}
+ * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+ */
+export function pageLanguageParams(search) {
+	let query = search
+	if (typeof query !== 'string') {
+		try {
+			query = window.location.search
+		} catch {
+			query = ''
+		}
+	}
+	const lang = (new URLSearchParams(query || '').get('lang') || '').trim()
+	return /^[A-Za-z]{2,3}([_-][A-Za-z0-9]{2,8})?$/.test(lang) ? { lang } : {}
+}

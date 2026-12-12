@@ -394,11 +394,21 @@ test.describe('demo showcase — case-handler', () => {
 		 * again. A placement the frontend cannot map to a registered widget
 		 * type is dropped at render time, which is a second, independent way
 		 * to end up with fewer tiles than the showcase promised.
+		 *
+		 * Outside edit mode an `nc-widget` whose Nextcloud widget the reader's
+		 * catalogue lacks (Tasks or Mail not installed) is left out by design
+		 * (widgets REQ-WDG-074); an empty catalogue leaves nothing out.
 		 */
+		const registry = await api.get('/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json')
+		expect(registry.status(), await registry.text()).toBe(200)
+		const catalogue = Object.keys((await registry.json()).ocs.data ?? {})
+		const shown = EXPECTED_WIDGETS.filter(
+			(w) => w.proxies === null || catalogue.length === 0 || catalogue.includes(w.proxies),
+		)
 		const items = page.locator('.grid-stack-item')
 		await expect(
 			items,
-			'the grid rendered a different number of widgets than the showcase promises',
-		).toHaveCount(EXPECTED_WIDGETS.length, { timeout: 20_000 })
+			`the grid rendered a different number of widgets than the showcase promises (${shown.length} of ${EXPECTED_WIDGETS.length} in this instance's catalogue)`,
+		).toHaveCount(shown.length, { timeout: 20_000 })
 	})
 })

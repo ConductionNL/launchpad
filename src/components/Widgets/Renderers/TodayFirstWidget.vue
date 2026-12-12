@@ -12,9 +12,9 @@
 			<p v-if="dateLine !== ''" class="today-first__date" data-testid="today-first-date">
 				{{ dateLine }}
 			</p>
-			<h1 :id="headingId" class="today-first__greeting" data-testid="today-first-greeting">
+			<h2 :id="headingId" class="today-first__greeting" data-testid="today-first-greeting">
 				{{ greeting }}
-			</h1>
+			</h2>
 			<p v-if="summary !== ''" class="today-first__summary" data-testid="today-first-summary">
 				{{ summary }}
 			</p>
@@ -32,9 +32,9 @@
 		</div>
 
 		<div class="today-first__card" data-testid="today-first-card">
-			<h2 class="today-first__card-title">
+			<h3 class="today-first__card-title">
 				{{ firstTitle }}
-			</h2>
+			</h3>
 			<div v-if="state === 'loading'" class="today-first__state" data-testid="today-first-loading">
 				<CnWidgetPlaceholder shape="rows" :count="limit" />
 				<span class="today-first__sr">{{ t('launchpad', 'Checking your apps…') }}</span>
@@ -149,6 +149,9 @@ export function heroActions(raw) {
  * with. The date, a greeting with the reader's first name, one sentence of
  * live counts, up to two actions, and a card with the first things of today
  * (at most five, three by default), each numbered and marked by severity.
+ *
+ * The page's h1 stays the title widget (REQ-TTL-002), so the greeting is an
+ * h2 and the card's title an h3.
  *
  * Nothing in it names an app or an organisation: the counts are the title
  * widget's summary counts (a register query or a Nextcloud dashboard widget),

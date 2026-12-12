@@ -736,4 +736,26 @@ class StoreServiceTest extends TestCase {
 
 		$this->assertSame(['success' => false, 'message' => 'That template could not be prepared for import.', 'components' => []], $result);
 	}//end testAnInstallWithoutATemporaryFileFailsWithoutImporting()
+
+	/**
+	 * A temporary file the ZIP library cannot open fails the install, removes the file and imports nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallWhoseArchiveCannotBeOpenedFailsWithoutImporting(): void {
+		$this->importService->expects($this->never())->method('import');
+		$path = sys_get_temp_dir() . '/launchpad-no-such-dir-' . bin2hex(random_bytes(4)) . '/store.zip';
+		FunctionShadow::override(name: 'tempnam', override: static fn (): string => $path);
+		FunctionShadow::override(name: 'unlink', override: static fn (): bool => true);
+
+		try {
+			$result = $this->serviceResolving(item: self::ITEM)->install(slug: 'sales-overview', userId: 'alice');
+			$unlinked = FunctionShadow::$calls['unlink'];
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(['success' => false, 'message' => 'That template could not be prepared for import.', 'components' => []], $result);
+		$this->assertSame([['filename' => $path]], $unlinked);
+	}//end testAnInstallWhoseArchiveCannotBeOpenedFailsWithoutImporting()
 }//end class

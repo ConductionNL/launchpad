@@ -241,6 +241,31 @@ class ZuidwaardBoardsTest extends TestCase {
 	}//end testThePlannerPageListsTheJobsStillToPlan()
 
 	/**
+	 * Board zuidwaard/LpPlanner draws no quick links (LpSales, LpOwner and LpTechnician do), so the
+	 * planner page carries no links widget, and no widget runs past the bottom of 'Nog in te plannen'.
+	 *
+	 * @return void
+	 */
+	public function testThePlannerPageHasNoQuickLinks(): void {
+		$widgets = [];
+		foreach (self::seed()['dashboards'] as $dashboard) {
+			if (($dashboard['board'] ?? '') === 'zuidwaard/LpPlanner') {
+				$widgets = $dashboard['widgets'];
+			}
+		}
+
+		$this->assertNotSame(expected: [], actual: $widgets);
+		$this->assertNotContains(needle: 'links', haystack: array_column(array: $widgets, column_key: 'widgetId'));
+
+		$bottom = 0;
+		foreach ($widgets as $widget) {
+			$bottom = max($bottom, $widget['gridY'] + $widget['gridHeight']);
+		}
+
+		$this->assertSame(expected: 16, actual: $bottom);
+	}//end testThePlannerPageHasNoQuickLinks()
+
+	/**
 	 * Boards zuidwaard/LpSales, LpPlanner and LpFinance write the top bar's button as the role's
 	 * object (Nieuwe lead, Nieuwe klus, Nieuwe factuur); LpOwner and LpTechnician draw none. Each
 	 * label has its English, each action is valid and opens the app that keeps the object.

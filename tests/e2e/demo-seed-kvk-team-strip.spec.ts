@@ -143,6 +143,9 @@ async function styleOf(target: Locator, property: string): Promise<string> {
 }
 
 test.beforeAll(async () => {
+	// makeAccounts runs about seventy occ commands, each a full Nextcloud boot
+	// of about a second on a CI runner, before the seed.
+	test.setTimeout(240_000)
 	process.env.OC_PASS = PASSWORD
 	await makeAccounts()
 	const run = await runOcc('launchpad:demo:load', '--seed', 'kvk-boards', '--lang', 'nl')

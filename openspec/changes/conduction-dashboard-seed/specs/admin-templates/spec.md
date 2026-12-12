@@ -1,31 +1,39 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-TMPL-024 The shipped template `conduction` follows board conduction/LpToday
-LaunchPad SHALL ship a template `conduction` (`data/templates/conduction.json`, in Dutch) that reproduces board
-`conduction/LpToday` of the design system with existing widgets, with the `today-first` hero (REQ-TFW-001) at the top:
-a one-row title widget, the hero (greeting, a sentence of the reader's open tasks and the tickets waiting on them,
-"Naar mijn zaken" to the pipelinq tickets and "Agenda", "Vandaag eerst" from pipelinq tickets and the calendar), the
-counts "Mijn zaken" (the reader's pipelinq tickets in progress) and "Klanttickets", the lists "Mijn taken" (the reader's CalDAV tasks), "Vandaag" (calendar), "Klanttickets" and "Mijn
-klanten" (pipelinq), the team (people widget, group `conduction-dienstverlening`) and "Van Conduction"
-(announcements). The board's blocks without a data source (upgrades planned, uptime, app store installs, response time,
-apps and users per customer) SHALL NOT be placed with made-up numbers. The rules of REQ-TMPL-018 hold: no target
-groups, not the default, every list hides where its register is not here, every field it names exists in its schema.
+LaunchPad SHALL ship a template `conduction` (in Dutch) that reproduces board `conduction/LpToday` with existing
+widgets: a one-row title, the `today-first` hero, the counts "Mijn zaken" and "Klanttickets", the lists "Mijn taken",
+"Vandaag", "Klanttickets" and "Mijn leads", the team (people widget, group `conduction-dienstverlening`) and "Van
+Conduction" (announcements). Blocks without a data source SHALL NOT be placed with made-up numbers. REQ-TMPL-018 holds.
 
 #### Scenario: Ruben installs the template for the service team
 - GIVEN LaunchPad on cloud.conduction.nl with pipelinq
 - WHEN Ruben runs `occ launchpad:template:install conduction` and gives it to the service team
 - THEN a member of that team opens a dashboard that starts with the title, then the hero, then the two counts
-- AND every list reads that member's own tasks, tickets and customers
+- AND every list reads that member's own tasks, tickets and open leads
 - AND "Naar mijn zaken" and the "Mijn zaken" figure open that member's tickets in pipelinq, and nothing on the page reads dossiq
 
 @e2e exclude Needs pipelinq data on the instance; pinned by ShippedTemplateServiceTest and ConductionBoardsTest.
 
+### Requirement: REQ-TMPL-026 "Mijn leads" lists the reader's open leads
+The `conduction` template SHALL place "Mijn leads" where the board draws it: an `object-list` on pipelinq `lead` with
+`assignee` `@me` and status `open`, largest value first, each row the lead's title over its client's name, its stage as
+a badge, its value as an amount and its expected close date, with "Pijplijn Uitbreidingen" and "Alle leads" linking to
+pipelinq. It SHALL NOT draw open or weighted totals while no list aggregate can write them as amounts.
+
+#### Scenario: Noor's leads
+- GIVEN pipelinq with the `conduction` example set
+- WHEN Noor de Vries opens "Vandaag"
+- THEN "Mijn leads" lists Uitbreiding met Decidiq, Learniq voor 640 medewerkers, Filinq naast OpenCatalogi and Dossiq naar 120 gebruikers in that order
+- AND the first row reads Gemeente Zuiddrecht, Offerte and € 24.000
+
+@e2e exclude Needs pipelinq data on the instance; pinned by ConductionBoardsTest and ShippedTemplateServiceTest.
+
 ### Requirement: REQ-TMPL-025 The shipped template `commonground-werkplek` follows board commonground/LpWorkspace
-LaunchPad SHALL ship a template `commonground-werkplek` (in Dutch) that reproduces board `commonground/LpWorkspace`, the
-DAWO workspace: the title, the `today-first` hero (cases with a deadline this week and unread mail in one sentence, "Naar
-mijn zaken" and "Mijn agenda", "Vandaag eerst" from dossiq deadlines and the calendar), "Agenda", "Mijn zaken met een
-termijn", "Postvak" (Nextcloud Mail's unread widget), "Recente bestanden", "Je apps", "Mededelingen" and the team. It
-names no operator or hosting partner.
+LaunchPad SHALL ship a template `commonground-werkplek` (in Dutch) that reproduces board `commonground/LpWorkspace`:
+the title, the `today-first` hero (cases due this week and unread mail, "Naar mijn zaken", "Mijn agenda", "Vandaag
+eerst" from dossiq deadlines and the calendar), "Agenda", "Mijn zaken met een termijn", "Postvak", "Recente
+bestanden", "Je apps", "Mededelingen" and the team. It names no operator or hosting partner.
 
 #### Scenario: A DAWO workspace starts from the template
 - GIVEN the template installed on a Common Ground workspace with dossiq and Mail

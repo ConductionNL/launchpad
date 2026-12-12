@@ -209,9 +209,10 @@ export default {
 		// Opened after mount, so CnContextMenu tags its popper for the cursor CSS.
 		this.$nextTick(() => {
 			this.isOpen = true
-			this.$nextTick(() => {
+			// Tagged once fitted, so whoever waits for the menu finds it in place.
+			this.$nextTick(async () => {
+				await this.fitToViewport()
 				this.tagPopper()
-				this.fitToViewport()
 			})
 		})
 	},
@@ -291,7 +292,14 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		tagPopper() {
-			this.popper()?.setAttribute?.('data-testid', 'widget-context-menu')
+			const popper = this.popper()
+			if (!popper) {
+				return
+			}
+			popper.setAttribute('data-testid', 'widget-context-menu')
+			// REQ-WDG-017: above the grid, on the modal layer, at least 150px wide.
+			popper.style.zIndex = '10000'
+			popper.style.minWidth = '150px'
 		},
 
 		/**
@@ -312,18 +320,30 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		async fitToViewport() {
-			await new Promise((resolve) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(resolve) : setTimeout(resolve, 0)))
-			const box = this.popper()?.getBoundingClientRect?.()
-			if (!box || !box.height || typeof window === 'undefined') {
+			const frame = () => new Promise((resolve) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(resolve) : setTimeout(resolve, 0)))
+			// The popper gets its box a frame or two after it opens.
+			let box = null
+			for (let tries = 0; tries < 20; tries++) {
+				await frame()
+				box = this.popper()?.getBoundingClientRect?.()
+				if (box?.height) {
+					break
+				}
+			}
+			if (!box?.height || typeof window === 'undefined') {
 				return
 			}
 			const top = Math.max(0, Math.min(this.top, window.innerHeight - box.height))
 			const left = Math.max(0, Math.min(this.left, window.innerWidth - box.width))
+			if (Math.abs(top - box.top) < 0.5 && Math.abs(left - box.left) < 0.5) {
+				return
+			}
 			const root = document.documentElement
 			const x = parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_X)) || 0
 			const y = parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_Y)) || 0
 			root.style.setProperty(CTX_MENU_CSS_VAR_X, `${x + left - box.left}px`)
 			root.style.setProperty(CTX_MENU_CSS_VAR_Y, `${y + top - box.top}px`)
+			await frame()
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */

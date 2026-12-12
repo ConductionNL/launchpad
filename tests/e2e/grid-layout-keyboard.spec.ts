@@ -116,7 +116,7 @@ async function openMovePanel(page: Page, id: number): Promise<Locator> {
 	await item(page, id).focus()
 	await page.keyboard.press('Enter')
 	await expect(page.locator(MENU)).toBeVisible()
-	await page.locator('[data-testid="ctx-move"]').focus()
+	await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 	await page.keyboard.press('Enter')
 	const panel = page.locator(PANEL)
 	await expect(panel).toBeVisible()

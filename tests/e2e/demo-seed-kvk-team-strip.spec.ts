@@ -26,12 +26,14 @@
  * @e2e demo-data-showcases::seeded-placement
  * @e2e demo-data-showcases::petrol-heading
  * @e2e demo-data-showcases::compact-descriptions
+ * @e2e demo-data-showcases::presence-look
  */
 
 import type { Locator, Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { BASE_URL } from './support/baseUrl.ts'
 import { runOcc } from './support/occ.ts'
 
 const APP = '/index.php/apps/launchpad'
@@ -253,6 +255,83 @@ test('the Werkinstructies descriptions draw at a normal line height', async ({ b
 		for (const value of await descriptions.evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).lineHeight))) {
 			expect(value).toBe('normal')
 		}
+	} finally {
+		await context.close()
+	}
+})
+
+/**
+ * Set a colleague's own user status and status message, as they would in the status menu.
+ *
+ * @param uid The colleague.
+ * @param status online, away, dnd or invisible.
+ * @param message The custom message.
+ * @param icon The message's emoji.
+ */
+async function setStatus(uid: string, status: string, message: string, icon: string): Promise<void> {
+	const api = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: undefined,
+		httpCredentials: { username: uid, password: PASSWORD, send: 'always' },
+		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+	})
+	try {
+		const base = '/ocs/v2.php/apps/user_status/api/v1/user_status'
+		const a = await api.put(`${base}/status`, { data: { statusType: status } })
+		expect(a.status(), await a.text()).toBe(200)
+		const b = await api.put(`${base}/message/custom`, { data: { message, statusIcon: icon } })
+		expect(b.status(), await b.text()).toBe(200)
+	} finally {
+		await api.dispose()
+	}
+}
+
+/**
+ * A colour expression resolved the way the page resolves it.
+ *
+ * @param page The page.
+ * @param expression A CSS colour, e.g. var(--color-success-text).
+ * @return The computed rgb() string.
+ */
+async function colourOf(page: Page, expression: string): Promise<string> {
+	return page.evaluate((value) => {
+		const probe = document.createElement('span')
+		probe.style.color = value
+		document.body.appendChild(probe)
+		const colour = getComputedStyle(probe).color
+		probe.remove()
+		return colour
+	}, expression)
+}
+
+test('Team vandaag marks Aanwezig with a green dot, Thuis with a petrol dot and no emoji, Verlof with a grey dot', async ({ browser }) => {
+	await setStatus('sanne.verhoeven', 'online', 'Aanwezig', '🏢')
+	await setStatus('petra.kwakman', 'online', 'Thuis', '🏠')
+	await setStatus('thomas.akkerman', 'away', 'Verlof', '🌴')
+
+	const { context, page } = await openAs(browser, 'ruud.hofstede')
+	try {
+		const team = card(page, 'Team vandaag')
+		const statusOf = (name: string): Locator => team.locator('.cn-people-widget__item').filter({ hasText: name }).getByTestId('cn-people-status')
+		await expect(statusOf('Sanne Verhoeven')).toHaveText('Aanwezig', { timeout: 15_000 })
+		await expect(statusOf('Petra Kwakman'), 'the message without its emoji').toHaveText('Thuis')
+		await expect(statusOf('Thomas Akkerman')).toHaveText('Verlof')
+
+		const dotOf = async (name: string): Promise<string> => statusOf(name).evaluate((n) => getComputedStyle(n, '::before').backgroundColor)
+		for (const name of ['Sanne Verhoeven', 'Petra Kwakman', 'Thomas Akkerman']) {
+			const size = await statusOf(name).evaluate((n) => [getComputedStyle(n, '::before').width, getComputedStyle(n, '::before').borderRadius])
+			expect(size, `${name}: a round dot`).toEqual(['8px', '50%'])
+		}
+		const green = await colourOf(page, 'var(--color-success-text)')
+		const primary = await colourOf(page, 'var(--color-primary-element)')
+		const grey = await colourOf(page, 'var(--color-text-maxcontrast)')
+		expect(new Set([green, primary, grey]).size, 'three distinct tones on this instance').toBe(3)
+		expect(await dotOf('Sanne Verhoeven'), 'Aanwezig: green').toBe(green)
+		expect(await dotOf('Petra Kwakman'), 'Thuis: petrol (the primary colour without the kvk token)').toBe(primary)
+		expect(await dotOf('Thomas Akkerman'), 'Verlof (away): grey').toBe(grey)
+
+		await page.addStyleTag({ content: ':root { --kvk-basis-color-accent-1-color-default: rgb(1, 2, 3); }' })
+		await expect.poll(() => dotOf('Petra Kwakman'), { message: 'Thuis takes the kvk petrol token' }).toBe('rgb(1, 2, 3)')
 	} finally {
 		await context.close()
 	}

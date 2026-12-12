@@ -1442,6 +1442,9 @@ test.describe.serial('"Count my visits" in personal settings (REQ-ANLT-UI-001)',
 	 * @return nothing.
 	 */
 	async function flip(page: Page, optedOut: boolean): Promise<void> {
+		// The switch stays disabled until GET analytics/me has answered, and a
+		// click on the track of a disabled switch changes nothing.
+		await expect(page.locator('[data-testid="launchpad-count-my-visits"]')).toBeEnabled({ timeout: 20_000 })
 		const stored = page.waitForResponse(
 			(res) => res.request().method() === 'PUT' && /\/api\/(v1\/)?analytics\/me$/.test(new URL(res.url()).pathname),
 		)

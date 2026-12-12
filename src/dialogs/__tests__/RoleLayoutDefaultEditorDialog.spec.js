@@ -45,7 +45,13 @@ const stubs = vi.hoisted(() => {
 		emits: ['update:modelValue'],
 		template: '<input type="checkbox" class="check" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)">',
 	}
-	return { dialog, button, textField, checkbox }
+	const select = {
+		name: 'NcSelect',
+		props: ['modelValue', 'inputLabel', 'options', 'loading'],
+		emits: ['update:modelValue'],
+		template: '<div class="select" :data-label="inputLabel" />',
+	}
+	return { dialog, button, textField, checkbox, select }
 })
 
 vi.mock('@nextcloud/l10n', () => ({
@@ -58,7 +64,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	NcButton: stubs.button,
 	NcTextField: stubs.textField,
 	NcCheckboxRadioSwitch: stubs.checkbox,
+	NcSelect: stubs.select,
 }))
+vi.mock('../../services/api.js', () => ({ api: { getVisibilityGroups: async () => ({ data: { groups: [] } }) } }))
+vi.mock('../../utils/widgetCatalogueNames.js', () => ({ loadWidgetCatalogueNames: async () => [] }))
 
 /**
  * Mount a dialog with a global t().
@@ -91,16 +100,17 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 	const field = (wrapper, label) => wrapper.get(`input[aria-label="${label}"]`)
 
 	it('titles an existing row Edit and a new one Add', () => {
-		expect(mounted(RoleLayoutDefaultEditorDialog, { open: true, row }).get('.dialog').attributes('data-name')).toBe('Edit layout default')
-		expect(mounted(RoleLayoutDefaultEditorDialog, { open: true, row: { ...row, id: null } }).get('.dialog').attributes('data-name')).toBe('Add layout default')
+		expect(mounted(RoleLayoutDefaultEditorDialog, { open: true, row }).get('.dialog').attributes('data-name')).toBe('Edit starting layout')
+		expect(mounted(RoleLayoutDefaultEditorDialog, { open: true, row: { ...row, id: null } }).get('.dialog').attributes('data-name')).toBe('Add starting layout')
 	})
 
 	it('emits the whole row with each edited field, numbers as numbers', async () => {
 		const wrapper = mounted(RoleLayoutDefaultEditorDialog, { open: true, row })
 
 		await field(wrapper, 'Name').setValue('Leads')
-		await field(wrapper, 'Group ID').setValue('leads')
-		await field(wrapper, 'Widget ID').setValue('calendar')
+		const [group, widget] = wrapper.findAllComponents({ name: 'NcSelect' })
+		group.vm.$emit('update:modelValue', { id: 'leads', label: 'leads' })
+		widget.vm.$emit('update:modelValue', { id: 'calendar', label: 'calendar' })
 		await field(wrapper, 'Grid X').setValue('2')
 		await field(wrapper, 'Grid Y').setValue('5')
 		await field(wrapper, 'Width (columns)').setValue('6')

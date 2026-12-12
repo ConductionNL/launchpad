@@ -23,24 +23,43 @@
 				:label="t('launchpad', 'Name')"
 				required
 				@update:modelValue="updateRow('name', $event)" />
-			<NcTextField
-				:modelValue="row.groupId"
-				:label="t('launchpad', 'Nextcloud group ID')"
-				required
+			<!-- Group and widgets are chosen from what exists, not typed as
+			     raw ids (#3467). -->
+			<NcSelect
+				:modelValue="groupOption"
+				:inputLabel="t('launchpad', 'Group')"
+				:options="groupOptions"
+				:loading="loadingChoices"
 				:disabled="!!row.id"
-				@update:modelValue="updateRow('groupId', $event)" />
+				label="label"
+				trackBy="id"
+				required
+				data-testid="role-permission-group"
+				@update:modelValue="updateRow('groupId', $event ? $event.id : '')" />
 			<NcTextField
 				:modelValue="row.description"
 				:label="t('launchpad', 'Description (optional)')"
 				@update:modelValue="updateRow('description', $event)" />
-			<NcTextField
-				:modelValue="allowedWidgetsCsv"
-				:label="t('launchpad', 'Allowed widget IDs (comma separated)')"
-				@update:modelValue="$emit('update:allowedWidgetsCsv', $event)" />
-			<NcTextField
-				:modelValue="deniedWidgetsCsv"
-				:label="t('launchpad', 'Denied widget IDs (comma separated)')"
-				@update:modelValue="$emit('update:deniedWidgetsCsv', $event)" />
+			<NcSelect
+				:modelValue="allowedOptions"
+				:inputLabel="t('launchpad', 'Allowed widgets')"
+				:options="widgetOptions"
+				:loading="loadingChoices"
+				label="label"
+				trackBy="id"
+				multiple
+				data-testid="role-permission-allowed"
+				@update:modelValue="$emit('update:allowedWidgetsCsv', toCsv($event))" />
+			<NcSelect
+				:modelValue="deniedOptions"
+				:inputLabel="t('launchpad', 'Denied widgets')"
+				:options="widgetOptions"
+				:loading="loadingChoices"
+				label="label"
+				trackBy="id"
+				multiple
+				data-testid="role-permission-denied"
+				@update:modelValue="$emit('update:deniedWidgetsCsv', toCsv($event))" />
 		</div>
 		<template #actions>
 			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
@@ -57,7 +76,10 @@
 </template>
 
 <script>
-import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { choiceOption, choiceOptions, csvIds, csvOptions, loadGroupChoices } from '../utils/adminChoices.js'
+import { logger } from '../utils/logger.js'
+import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
 
 export default {
 	name: 'RolePermissionEditorModal',
@@ -65,6 +87,7 @@ export default {
 	components: {
 		CnDialog,
 		NcButton,
+		NcSelect,
 		NcTextField,
 	},
 
@@ -98,7 +121,52 @@ export default {
 		'update:deniedWidgetsCsv',
 	],
 
+	data() {
+		return {
+			groups: [],
+			widgets: [],
+			loadingChoices: false,
+		}
+	},
+
 	computed: {
+		/**
+		 * The group picker's options; a stored group that no longer exists
+		 * stays listed by its id.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		groupOptions() {
+			return choiceOptions(this.groups, this.row.groupId)
+		},
+
+		/** @return {object|null} The chosen group option. */
+		groupOption() {
+			return choiceOption(this.groupOptions, this.row.groupId)
+		},
+
+		/**
+		 * The widget pickers' options: the catalogue by name, plus any id the
+		 * rule holds that the catalogue does not.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		widgetOptions() {
+			return choiceOptions(this.widgets, [...csvIds(this.allowedWidgetsCsv), ...csvIds(this.deniedWidgetsCsv)])
+		},
+
+		/** @return {Array<object>} The allowed widgets as options. */
+		allowedOptions() {
+			return csvOptions(this.widgetOptions, this.allowedWidgetsCsv)
+		},
+
+		/** @return {Array<object>} The denied widgets as options. */
+		deniedOptions() {
+			return csvOptions(this.widgetOptions, this.deniedWidgetsCsv)
+		},
+
 		/**
 		 * The dialog title, Add for a new row and Edit for a stored one.
 		 *
@@ -112,7 +180,35 @@ export default {
 		},
 	},
 
+	/** @spec openspec/specs/admin-roles/spec.md */
+	async mounted() {
+		this.loadingChoices = true
+		try {
+			const [groups, widgets] = await Promise.all([
+				loadGroupChoices(),
+				loadWidgetCatalogueNames().catch(() => []),
+			])
+			this.groups = groups
+			this.widgets = widgets
+		} catch (e) {
+			logger.error('Failed to load the groups and widgets', e)
+		} finally {
+			this.loadingChoices = false
+		}
+	},
+
 	methods: {
+		/**
+		 * The parent keeps the lists as comma-separated ids.
+		 *
+		 * @param {Array<{id: string}>|null} options The chosen options.
+		 * @return {string} The ids, comma separated.
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		toCsv(options) {
+			return (options ?? []).map((option) => option.id).join(',')
+		},
+
 		/**
 		 * Close when the dialog shell reports it closed (Escape, backdrop or
 		 * its close button).

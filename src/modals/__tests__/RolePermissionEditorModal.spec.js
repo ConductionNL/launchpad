@@ -7,9 +7,17 @@
  * editing, and when Save is enabled.
  */
 
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import RolePermissionEditorModal from '../RolePermissionEditorModal.vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('../../services/api.js', () => ({
+	api: { getVisibilityGroups: vi.fn(async () => ({ data: { groups: [{ id: 'editors', displayName: 'Editors' }, { id: 'writers', displayName: 'Writers' }] } })) },
+}))
+vi.mock('../../utils/widgetCatalogueNames.js', () => ({
+	loadWidgetCatalogueNames: vi.fn(async () => [{ id: 'a', name: 'Agenda' }, { id: 'c', name: 'Calendar' }]),
+}))
+
+const { default: RolePermissionEditorModal } = await import('../RolePermissionEditorModal.vue')
 
 const TextFieldStub = {
 	props: ['modelValue', 'label', 'disabled'],
@@ -23,7 +31,15 @@ const ButtonStub = {
 	template: '<button class="btn" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 
+const SelectStub = {
+	name: 'NcSelect',
+	props: ['modelValue', 'inputLabel', 'options', 'loading', 'multiple', 'disabled'],
+	emits: ['update:modelValue'],
+	template: '<div class="select" :data-label="inputLabel" />',
+}
+
 const stubs = {
+	NcSelect: SelectStub,
 	CnDialog: {
 		name: 'CnDialog',
 		props: ['name', 'size'],
@@ -43,6 +59,9 @@ function mountModal(props = {}) {
 
 function field (wrapper, label) {
   return wrapper.findAllComponents(TextFieldStub).find((f) => f.props('label') === label)
+}
+function select (wrapper, label) {
+  return wrapper.findAllComponents(SelectStub).find((f) => f.props('inputLabel') === label)
 }
 function button (wrapper, label) {
   return wrapper.findAll('button.btn').find((b) => b.text() === label)
@@ -77,7 +96,7 @@ describe('RolePermissionEditorModal', () => {
 		const wrapper = mountModal({ row })
 
 		field(wrapper, 'Name').vm.$emit('update:modelValue', 'Writers')
-		field(wrapper, 'Nextcloud group ID').vm.$emit('update:modelValue', 'writers')
+		select(wrapper, 'Group').vm.$emit('update:modelValue', { id: 'writers', label: 'Writers' })
 		field(wrapper, 'Description (optional)').vm.$emit('update:modelValue', 'Can write')
 
 		expect(wrapper.emitted('update:row')).toEqual([
@@ -88,21 +107,36 @@ describe('RolePermissionEditorModal', () => {
 		expect(row).toEqual({ name: 'Editors', groupId: 'editors', description: '' })
 	})
 
-	it('forwards the widget CSV fields as their own update events', () => {
-		const wrapper = mountModal({ allowedWidgetsCsv: 'a', deniedWidgetsCsv: 'b' })
-		expect(field(wrapper, 'Allowed widget IDs (comma separated)').props('modelValue')).toBe('a')
+	it('offers the widgets by name and forwards the choice as comma-separated ids (#3467)', async () => {
+		const wrapper = mountModal({ allowedWidgetsCsv: 'a, gone', deniedWidgetsCsv: 'c' })
+		await flushPromises()
 
-		field(wrapper, 'Allowed widget IDs (comma separated)').vm.$emit('update:modelValue', 'a,c')
-		field(wrapper, 'Denied widget IDs (comma separated)').vm.$emit('update:modelValue', 'd')
+		expect(select(wrapper, 'Allowed widgets').props('options')).toEqual([
+			{ id: 'a', label: 'Agenda' },
+			{ id: 'c', label: 'Calendar' },
+			{ id: 'gone', label: 'gone' },
+		])
+		expect(select(wrapper, 'Allowed widgets').props('modelValue').map((o) => o.id)).toEqual(['a', 'gone'])
+		expect(select(wrapper, 'Denied widgets').props('modelValue').map((o) => o.id)).toEqual(['c'])
+
+		select(wrapper, 'Allowed widgets').vm.$emit('update:modelValue', [{ id: 'a' }, { id: 'c' }])
+		select(wrapper, 'Denied widgets').vm.$emit('update:modelValue', [])
 
 		expect(wrapper.emitted('update:allowedWidgetsCsv')).toEqual([['a,c']])
-		expect(wrapper.emitted('update:deniedWidgetsCsv')).toEqual([['d']])
+		expect(wrapper.emitted('update:deniedWidgetsCsv')).toEqual([['']])
 		expect(wrapper.emitted('update:row')).toBeUndefined()
 	})
 
-	it('locks the group id only when editing an existing row', () => {
-		expect(field(mountModal(), 'Nextcloud group ID').props('disabled')).toBe(false)
-		expect(field(mountModal({ row: { id: 1, name: 'a', groupId: 'g' } }), 'Nextcloud group ID').props('disabled')).toBe(true)
+	it('offers the groups that exist, by name', async () => {
+		const wrapper = mountModal()
+		await flushPromises()
+		expect(select(wrapper, 'Group').props('options')).toEqual([{ id: 'editors', label: 'Editors' }, { id: 'writers', label: 'Writers' }])
+		expect(select(wrapper, 'Group').props('modelValue')).toEqual({ id: 'editors', label: 'Editors' })
+	})
+
+	it('locks the group only when editing an existing row', () => {
+		expect(select(mountModal(), 'Group').props('disabled')).toBe(false)
+		expect(select(mountModal({ row: { id: 1, name: 'a', groupId: 'g' } }), 'Group').props('disabled')).toBe(true)
 	})
 
 	it.each([

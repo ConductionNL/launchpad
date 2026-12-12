@@ -7,7 +7,7 @@
  * cancel and save are disabled while saving.
  */
 
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({
@@ -40,12 +40,28 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		emits: ['update:modelValue'],
 		template: '<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
+	NcSelect: {
+		name: 'NcSelect',
+		props: ['modelValue', 'inputLabel', 'options', 'loading', 'multiple', 'disabled'],
+		emits: ['update:modelValue'],
+		template: '<div class="select" :data-label="inputLabel" />',
+	},
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
 		template: '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>',
 	},
+}))
+
+vi.mock('../../services/api.js', () => ({
+	api: {
+		getVisibilityGroups: vi.fn(async () => ({ data: { groups: [{ id: 'managers', displayName: 'Managers' }, { id: 'leads', displayName: 'Team leads' }] } })),
+	},
+}))
+
+vi.mock('../../utils/widgetCatalogueNames.js', () => ({
+	loadWidgetCatalogueNames: vi.fn(async () => [{ id: 'calendar', name: 'Calendar' }]),
 }))
 
 const { default: RoleLayoutDefaultEditorDialog } = await import('../RoleLayoutDefaultEditorDialog.vue')
@@ -87,8 +103,34 @@ function input(wrapper, label) {
 
 describe('RoleLayoutDefaultEditorDialog', () => {
 	it('says edit for a stored row and add for a new one', () => {
-		expect(mountEditor().find('.dialog').attributes('data-name')).toBe('Edit layout default')
-		expect(mountEditor({ row: { ...row, id: null } }).find('.dialog').attributes('data-name')).toBe('Add layout default')
+		expect(mountEditor().find('.dialog').attributes('data-name')).toBe('Edit starting layout')
+		expect(mountEditor({ row: { ...row, id: null } }).find('.dialog').attributes('data-name')).toBe('Add starting layout')
+	})
+
+	it('offers the groups and widgets that exist, keeping a stored id that is gone (#3467)', async () => {
+		const wrapper = mountEditor()
+		await flushPromises()
+		const [group, widget] = wrapper.findAllComponents({ name: 'NcSelect' })
+
+		expect(group.props('inputLabel')).toBe('Group')
+		expect(group.props('options')).toEqual([{ id: 'managers', label: 'Managers' }, { id: 'leads', label: 'Team leads' }])
+		expect(group.props('modelValue')).toEqual({ id: 'managers', label: 'Managers' })
+		expect(widget.props('inputLabel')).toBe('Widget')
+		expect(widget.props('options')).toEqual([{ id: 'calendar', label: 'Calendar' }, { id: 'analytics_dashboard', label: 'analytics_dashboard' }])
+		expect(wrapper.find('input[aria-label="Group ID"]').exists()).toBe(false)
+	})
+
+	it.each([
+		[0, { id: 'leads', label: 'Team leads' }, { groupId: 'leads' }],
+		[1, { id: 'calendar', label: 'Calendar' }, { widgetId: 'calendar' }],
+		[0, null, { groupId: '' }],
+	])('picker %s emits the row with only its id changed', async (index, option, change) => {
+		const wrapper = mountEditor()
+		await flushPromises()
+
+		wrapper.findAllComponents({ name: 'NcSelect' })[index].vm.$emit('update:modelValue', option)
+
+		expect(wrapper.emitted('update:row')).toEqual([[{ ...row, ...change }]])
 	})
 
 	it('shows the row, numbers as text and a missing description as empty', () => {
@@ -102,8 +144,6 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 
 	it.each([
 		['Name', 'Directors', { name: 'Directors' }],
-		['Group ID', 'directors', { groupId: 'directors' }],
-		['Widget ID', 'kpi', { widgetId: 'kpi' }],
 		['Description (optional)', 'For the board', { description: 'For the board' }],
 	])('the %s field emits the row with only that text changed', async (label, value, change) => {
 		const wrapper = mountEditor()

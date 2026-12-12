@@ -134,9 +134,9 @@ import {
 	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
-import { loadGroupChoices, choiceOption, choiceOptions } from '../utils/adminChoices.js'
-import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
+import { choiceOption, choiceOptions, loadGroupChoices } from '../utils/adminChoices.js'
 import { logger } from '../utils/logger.js'
+import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
 
 /**
  * RoleLayoutDefaultEditorDialog — editor extracted from

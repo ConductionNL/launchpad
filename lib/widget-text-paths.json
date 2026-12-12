@@ -111,9 +111,18 @@
 			"addLabel",
 			"emptyText",
 			"columns[].label",
-			"columns[].valueWhen[].value"
+			"columns[].valueWhen[].value",
+			"columns[].widgetProps.due.todayLabel",
+			"columns[].widgetProps.due.overdueLabel.one",
+			"columns[].widgetProps.due.overdueLabel.other",
+			"columns[].widgetProps.due.upcomingLabel.one",
+			"columns[].widgetProps.due.upcomingLabel.other"
 		],
-		"people": [],
+		"people": [
+			"presenceSummaryText",
+			"headerLink.label",
+			"headerLink.lead"
+		],
 		"pie-chart": [
 			"labels[]"
 		],
@@ -149,7 +158,12 @@
 			"addLabel",
 			"emptyText",
 			"columns[].label",
-			"columns[].valueWhen[].value"
+			"columns[].valueWhen[].value",
+			"columns[].widgetProps.due.todayLabel",
+			"columns[].widgetProps.due.overdueLabel.one",
+			"columns[].widgetProps.due.overdueLabel.other",
+			"columns[].widgetProps.due.upcomingLabel.one",
+			"columns[].widgetProps.due.upcomingLabel.other"
 		],
 		"text": [
 			"text"

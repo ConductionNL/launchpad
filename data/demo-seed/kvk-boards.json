@@ -1604,7 +1604,10 @@
 								"colorMap": {
 									"Inschrijven": "primary",
 									"Wijzigen": "primary",
-									"Uitschrijven": "primary"
+									"Uitschrijven": "primary",
+									"Registration": "primary",
+									"Change": "primary",
+									"Deregistration": "primary"
 								},
 								"valueWhen": [
 									{

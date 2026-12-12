@@ -39,6 +39,12 @@
 		"Alle organisaties": "All organisations",
 		"Team Dienstverlening": "Services team",
 		"Van Conduction": "From Conduction",
-		"Alle berichten": "All messages"
+		"Alle berichten": "All messages",
+		"vandaag": "today",
+		"{count} dag te laat": "{count} day late",
+		"{count} dagen te laat": "{count} days late",
+		"Nieuw": "New",
+		"In behandeling": "In progress",
+		"Wacht op klant": "Waiting for customer"
 	}
 }

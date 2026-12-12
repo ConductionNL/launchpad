@@ -14,8 +14,9 @@
  * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md#requirement-the-add-tiles-dialog-req-tile-043
  */
 
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { translate as t } from '@nextcloud/l10n'
 import { tileFromCatalogueApp } from './discoveredTile.js'
+import { readerDateLocale } from './readerDateLocale.js'
 
 /**
  * The key of an ordinary tile: its link type and value; an app tile and an
@@ -166,7 +167,7 @@ export function foundServiceMeta(service) {
 		: t('launchpad', 'Not responding')
 	const parts = [state, t('launchpad', 'port {port}', { port: String(service.port) })]
 	if (Number(service.foundAt) > 0) {
-		const when = new Date(Number(service.foundAt) * 1000).toLocaleString(getCanonicalLocale(), {
+		const when = new Date(Number(service.foundAt) * 1000).toLocaleString(readerDateLocale(), {
 			dateStyle: 'short',
 			timeStyle: 'short',
 		})

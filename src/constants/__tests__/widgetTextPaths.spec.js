@@ -49,13 +49,30 @@ describe('widget text paths (REQ-WTL-008)', () => {
 
 	it('the object list and the table declare the value a column rule names, on both sides', async () => {
 		const { ROW_LIST_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
-		expect(ROW_LIST_HOST_TEXT_PATHS).toEqual(['columns[].valueWhen[].value'])
+		expect(ROW_LIST_HOST_TEXT_PATHS).toEqual([
+			'columns[].valueWhen[].value',
+			'columns[].widgetProps.due.todayLabel',
+			'columns[].widgetProps.due.overdueLabel.one',
+			'columns[].widgetProps.due.overdueLabel.other',
+			'columns[].widgetProps.due.upcomingLabel.one',
+			'columns[].widgetProps.due.upcomingLabel.other',
+		])
 		for (const type of ['object-list', 'table']) {
 			const client = getTranslatablePaths(type)
 			for (const path of ROW_LIST_HOST_TEXT_PATHS) {
 				expect(client).toContain(path)
 				expect(textPaths.paths[type]).toContain(path)
 			}
+		}
+	})
+
+	it('the people strip declares its presence line and header link, on both sides', async () => {
+		const { PEOPLE_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
+		expect(PEOPLE_HOST_TEXT_PATHS).toEqual(['presenceSummaryText', 'headerLink.label', 'headerLink.lead'])
+		const client = getTranslatablePaths('people')
+		for (const path of PEOPLE_HOST_TEXT_PATHS) {
+			expect(client).toContain(path)
+			expect(textPaths.paths.people).toContain(path)
 		}
 	})
 })

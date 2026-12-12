@@ -301,21 +301,40 @@ if (cnGetWidgetTypeEntry('stat')) {
 	})
 }
 
-// The object list and the table: a column's `valueWhen` names the cell's
-// value by row rules ("In de route" for a running approval route), and a
-// badge draws that value. It is a reader text, so it resolves in the
-// reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].valueWhen[].value']
-for (const type of ['object-list', 'table']) {
+/**
+ * Add reader texts to a kit widget type's translatable paths.
+ *
+ * @param {string} type The widget type.
+ * @param {Array<string>} paths The paths to add.
+ * @return {void}
+ */
+function addTranslatable(type, paths) {
 	const base = cnGetWidgetTypeEntry(type)
 	if (base) {
 		const declared = Array.isArray(base.translatable) ? base.translatable : []
 		registerDashboardWidget(type, {
 			...base,
-			translatable: [...declared, ...ROW_LIST_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+			translatable: [...declared, ...paths.filter((path) => !declared.includes(path))],
 		})
 	}
 }
+
+// The object list and the table: a column's `valueWhen` names the cell's
+// value by row rules ("In de route" for a running approval route), and a
+// badge draws that value; a date column's `due` labels word a deadline
+// ("vandaag", "nog {count} dagen"). They are reader texts, so they resolve in
+// the reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
+const DUE_LABEL_PATHS = ['todayLabel', 'overdueLabel.one', 'overdueLabel.other', 'upcomingLabel.one', 'upcomingLabel.other']
+	.map((path) => `columns[].widgetProps.due.${path}`)
+export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].valueWhen[].value', ...DUE_LABEL_PATHS]
+addTranslatable('object-list', ROW_LIST_HOST_TEXT_PATHS)
+addTranslatable('table', ROW_LIST_HOST_TEXT_PATHS)
+
+// The people strip: its presence line ("{total} collega's, {present}
+// aanwezig") and its header link with the text before it are reader texts
+// (REQ-WTL-008); lib/widget-text-paths.json lists the same.
+export const PEOPLE_HOST_TEXT_PATHS = ['presenceSummaryText', 'headerLink.label', 'headerLink.lead']
+addTranslatable('people', PEOPLE_HOST_TEXT_PATHS)
 
 // The shared bundle (beta.155) exports CnNcWidgetWidget but its self-
 // registration side-effect is absent from the published dist, so

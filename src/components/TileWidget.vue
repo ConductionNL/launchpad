@@ -159,7 +159,7 @@
 import { CnDashboardIcon } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent } from 'vue'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
@@ -174,6 +174,7 @@ import { useTilePanelStore } from '../stores/tilePanel.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { isOnOfficeNetwork } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 import { tileBackground } from '../utils/tileColour.js'
 import { launchHref, launchTarget, LINK_PROGRAM } from '../utils/tileLaunch.js'
 import { isSameOrigin, NEW_TAB, resolveLinkTarget, SIDE_PANEL } from '../utils/tileLinkTarget.js'
@@ -381,7 +382,7 @@ export default {
 			if (!date || Number.isNaN(date.getTime())) {
 				return ''
 			}
-			return date.toLocaleTimeString(getCanonicalLocale(), { hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleTimeString(readerDateLocale(), { hour: '2-digit', minute: '2-digit' })
 		},
 
 		/**

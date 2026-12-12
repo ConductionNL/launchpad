@@ -17,6 +17,7 @@ import { PAGE_HEADER_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
 	getCanonicalLocale: () => 'nl',
+	getLanguage: () => 'nl',
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? ''),
 }))
 

@@ -14,7 +14,7 @@ import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
 
 vi.mock('../../../services/api.js', () => ({
-	api: { confluenceImportDryRun: vi.fn(), confluenceImport: vi.fn() },
+	api: { confluenceImportDryRun: vi.fn(), confluenceImport: vi.fn(), getVisibleDashboards: vi.fn() },
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
@@ -24,11 +24,18 @@ const ButtonStub = {
 	template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 
+const SelectStub = {
+	name: 'NcSelect',
+	props: ['modelValue', 'inputLabel', 'options', 'loading', 'placeholder'],
+	emits: ['update:modelValue'],
+	template: '<div class="select" :data-label="inputLabel" />',
+}
+
 const ZIP = new File(['zip'], 'export.zip', { type: 'application/zip' })
 
 function mountImport() {
 	return mount(ConfluenceImport, {
-		global: { stubs: { NcButton: ButtonStub, Eye: true, Upload: true } },
+		global: { stubs: { NcButton: ButtonStub, NcSelect: SelectStub, Eye: true, Upload: true } },
 	})
 }
 
@@ -49,6 +56,7 @@ async function pick(wrapper, files) {
 
 beforeEach(() => {
 	vi.clearAllMocks()
+	api.getVisibleDashboards.mockResolvedValue({ data: [{ uuid: 'parent-uuid', name: 'Handbook' }, { uuid: 'u2', name: '' }, { name: 'no uuid' }] })
 })
 
 describe('ConfluenceImport', () => {
@@ -103,7 +111,7 @@ describe('ConfluenceImport', () => {
 		await pick(wrapper, [ZIP])
 		await wrapper.vm.runDryRun()
 		await flushPromises()
-		await wrapper.find('#launchpad-cfli-parent').setValue('parent-uuid')
+		wrapper.findComponent(SelectStub).vm.$emit('update:modelValue', { uuid: 'parent-uuid', name: 'Handbook' })
 
 		await wrapper.vm.runImport()
 		await flushPromises()
@@ -112,6 +120,26 @@ describe('ConfluenceImport', () => {
 		expect(wrapper.vm.dryRunResult).toBeNull()
 		expect(wrapper.findAll('.launchpad-confluence-import__result li').map((li) => li.text())).toEqual(['p9: empty', 'w1'])
 		expect(wrapper.find('.launchpad-confluence-import__sub').exists()).toBe(false)
+	})
+
+	it('offers the dashboards by name as the parent, not a typed UUID (#3467)', async () => {
+		const wrapper = mountImport()
+		await flushPromises()
+		const select = wrapper.findComponent(SelectStub)
+		expect(select.props('inputLabel')).toBe('Parent dashboard')
+		expect(select.props('options')).toEqual([{ uuid: 'parent-uuid', name: 'Handbook' }, { uuid: 'u2', name: 'u2' }])
+		expect(wrapper.find('input[type="text"]').exists()).toBe(false)
+	})
+
+	it('still imports when the dashboards cannot be read', async () => {
+		api.getVisibleDashboards.mockRejectedValueOnce(new Error('500'))
+		api.confluenceImport.mockResolvedValue({ data: {} })
+		const wrapper = mountImport()
+		await flushPromises()
+		expect(wrapper.findComponent(SelectStub).props('options')).toEqual([])
+		await pick(wrapper, [ZIP])
+		await wrapper.vm.runImport()
+		expect(api.confluenceImport).toHaveBeenCalledWith(ZIP, { parentUuid: null })
 	})
 
 	it('imports as root dashboards without a parent', async () => {

@@ -3669,6 +3669,12 @@
         "View tiles": "Преглед на плочки",
         "View uploaded resources": "Преглед на качени ресурси",
         "View usage statistics of a dashboard": "Преглед на статистиката за използване на табло",
-        "Work out the address of a dashboard": "Определяне на адреса на табло"
+        "Work out the address of a dashboard": "Определяне на адреса на табло",
+        "Nothing needs you first today.": "Днес нищо не изисква вниманието ви първо.",
+        "For today:": "За днес:",
+        "A greeting with today in one sentence and what comes first.": "Поздрав с вашия ден в едно изречение и с това, което е първо.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Поздравява читателя и изброява какво е най-важно днес. Бройките и източниците идват заедно с таблото.",
+        "Title of the card": "Заглавие на картата",
+        "Today first": "Днес на първо място"
     }
 }

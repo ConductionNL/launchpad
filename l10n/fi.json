@@ -3669,6 +3669,12 @@
         "View tiles": "Näytä ruudut",
         "View uploaded resources": "Näytä ladatut resurssit",
         "View usage statistics of a dashboard": "Näytä koontinäytön käyttötilastot",
-        "Work out the address of a dashboard": "Selvitä koontinäytön osoite"
+        "Work out the address of a dashboard": "Selvitä koontinäytön osoite",
+        "Nothing needs you first today.": "Mikään ei vaadi sinua tänään ensimmäisenä.",
+        "For today:": "Tälle päivälle:",
+        "A greeting with today in one sentence and what comes first.": "Tervehdys, joka kertoo päiväsi yhdellä lauseella ja sen, mikä on ensin.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Tervehtii lukijaa ja luettelee tämän päivän ensimmäiset asiat. Määrät ja lähteet tulevat koontinäytön mukana.",
+        "Title of the card": "Kortin otsikko",
+        "Today first": "Tänään ensin"
     }
 }

@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Прикажи плочки",
     "View uploaded resources" : "Прикажи прикачени ресурси",
     "View usage statistics of a dashboard" : "Прикажи статистика за користење на контролна табла",
-    "Work out the address of a dashboard" : "Утврди ја адресата на контролна табла"
+    "Work out the address of a dashboard" : "Утврди ја адресата на контролна табла",
+    "Nothing needs you first today." : "Денес ништо не бара вашо внимание прво.",
+    "For today:" : "За денес:",
+    "A greeting with today in one sentence and what comes first." : "Поздрав со вашиот ден во една реченица и со она што е прво на ред.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Го поздравува читателот и ги наведува првите работи за денес. Броевите и изворите доаѓаат со контролната табла.",
+    "Title of the card" : "Наслов на картичката",
+    "Today first" : "Денес прво"
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

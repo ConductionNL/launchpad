@@ -3675,6 +3675,12 @@
         "View tiles": "Ara tiles",
         "View uploaded resources": "Ara riżorsi mtellgħin",
         "View usage statistics of a dashboard": "Ara l-istatistika tal-użu ta' dashboard",
-        "Work out the address of a dashboard": "Iddetermina l-indirizz ta' dashboard"
+        "Work out the address of a dashboard": "Iddetermina l-indirizz ta' dashboard",
+        "Nothing needs you first today.": "Illum xejn ma jeħtieġek l-ewwel.",
+        "For today:": "Għal illum:",
+        "A greeting with today in one sentence and what comes first.": "Merħba b'ġurnata tiegħek f'sentenza waħda u b'dak li jiġi l-ewwel.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Jilqa' lill-qarrej u jelenka l-ewwel affarijiet ta' llum. L-għadd u s-sorsi jiġu mad-Dashboard.",
+        "Title of the card": "Titlu tal-karta",
+        "Today first": "Illum l-ewwel"
     }
 }

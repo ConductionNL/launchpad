@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Skoða reiti",
     "View uploaded resources" : "Skoða innsendar auðlindir",
     "View usage statistics of a dashboard" : "Skoða notkunartölfræði mælaborðs",
-    "Work out the address of a dashboard" : "Finna út slóð mælaborðs"
+    "Work out the address of a dashboard" : "Finna út slóð mælaborðs",
+    "Nothing needs you first today." : "Ekkert krefst þín fyrst í dag.",
+    "For today:" : "Fyrir daginn í dag:",
+    "A greeting with today in one sentence and what comes first." : "Kveðja með deginum þínum í einni setningu og því sem kemur fyrst.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Heilsar lesandanum og telur upp það sem kemur fyrst í dag. Tölurnar og heimildirnar fylgja mælaborðinu.",
+    "Title of the card" : "Titill spjaldsins",
+    "Today first" : "Í dag fyrst"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

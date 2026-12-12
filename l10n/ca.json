@@ -3669,6 +3669,12 @@
         "View tiles": "Mostra els mosaics",
         "View uploaded resources": "Mostra els recursos pujats",
         "View usage statistics of a dashboard": "Mostra les estadístiques d'ús d'un tauler",
-        "Work out the address of a dashboard": "Calcula l'adreça d'un tauler"
+        "Work out the address of a dashboard": "Calcula l'adreça d'un tauler",
+        "Nothing needs you first today.": "Avui res no et reclama primer.",
+        "For today:": "Per avui:",
+        "A greeting with today in one sentence and what comes first.": "Una salutació amb el teu dia en una frase i el que va primer.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluda el lector i enumera el que va primer avui. Els recomptes i les fonts arriben amb el tauler.",
+        "Title of the card": "Títol de la targeta",
+        "Today first": "Avui primer"
     }
 }

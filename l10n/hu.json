@@ -3669,6 +3669,12 @@
         "View tiles": "Csempék megtekintése",
         "View uploaded resources": "Feltöltött erőforrások megtekintése",
         "View usage statistics of a dashboard": "Egy irányítópult használati statisztikáinak megtekintése",
-        "Work out the address of a dashboard": "Egy irányítópult címének meghatározása"
+        "Work out the address of a dashboard": "Egy irányítópult címének meghatározása",
+        "Nothing needs you first today.": "Ma semmi sem vár rád elsőként.",
+        "For today:": "Mára:",
+        "A greeting with today in one sentence and what comes first.": "Üdvözlés a mai napoddal egy mondatban, és azzal, hogy mi van előtérben.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Köszönti az olvasót, és felsorolja a mai nap első teendőit. A számok és a források az irányítópulttal együtt érkeznek.",
+        "Title of the card": "A kártya címe",
+        "Today first": "Ma először"
     }
 }

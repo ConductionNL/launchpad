@@ -3669,6 +3669,12 @@
         "View tiles": "Προβολή πλακιδίων",
         "View uploaded resources": "Προβολή ανεβασμένων πόρων",
         "View usage statistics of a dashboard": "Προβολή στατιστικών χρήσης πίνακα",
-        "Work out the address of a dashboard": "Υπολογισμός της διεύθυνσης πίνακα"
+        "Work out the address of a dashboard": "Υπολογισμός της διεύθυνσης πίνακα",
+        "Nothing needs you first today.": "Σήμερα τίποτα δεν σας χρειάζεται πρώτο.",
+        "For today:": "Για σήμερα:",
+        "A greeting with today in one sentence and what comes first.": "Ένας χαιρετισμός με τη σημερινή σας ημέρα σε μία πρόταση και με ό,τι προηγείται.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Χαιρετά τον αναγνώστη και απαριθμεί τα πρώτα πράγματα της ημέρας. Οι αριθμοί και οι πηγές έρχονται με τον πίνακα.",
+        "Title of the card": "Τίτλος της κάρτας",
+        "Today first": "Σήμερα πρώτα"
     }
 }

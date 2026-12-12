@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Wyświetl kafelki",
     "View uploaded resources" : "Wyświetl przesłane zasoby",
     "View usage statistics of a dashboard" : "Wyświetl statystyki użycia pulpitu",
-    "Work out the address of a dashboard" : "Ustal adres pulpitu"
+    "Work out the address of a dashboard" : "Ustal adres pulpitu",
+    "Nothing needs you first today." : "Dziś nic nie wymaga Twojej uwagi w pierwszej kolejności.",
+    "For today:" : "Na dziś:",
+    "A greeting with today in one sentence and what comes first." : "Powitanie z Twoim dniem w jednym zdaniu i tym, co jest najpierw.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Wita czytelnika i wymienia to, co dziś jest najpierw. Liczby i źródła dochodzą wraz z pulpitem nawigacyjnym.",
+    "Title of the card" : "Tytuł karty",
+    "Today first" : "Dziś najpierw"
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -3661,7 +3661,13 @@ OC.L10N.register(
     "View tiles" : "Peržiūrėti plyteles",
     "View uploaded resources" : "Peržiūrėti įkeltus išteklius",
     "View usage statistics of a dashboard" : "Peržiūrėti skydelio naudojimo statistiką",
-    "Work out the address of a dashboard" : "Nustatyti skydelio adresą"
+    "Work out the address of a dashboard" : "Nustatyti skydelio adresą",
+    "Nothing needs you first today." : "Šiandien niekas pirmiausia nereikalauja jūsų dėmesio.",
+    "For today:" : "Šiandienai:",
+    "A greeting with today in one sentence and what comes first." : "Pasveikinimas su jūsų diena vienu sakiniu ir tuo, kas svarbiausia pirmiausia.",
+    "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Pasveikina skaitytoją ir išvardija, kas šiandien svarbiausia pirmiausia. Skaičiai ir šaltiniai ateina kartu su skydeliu.",
+    "Title of the card" : "Kortelės pavadinimas",
+    "Today first" : "Šiandien pirmiausia"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

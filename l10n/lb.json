@@ -3669,6 +3669,12 @@
         "View tiles": "Kachele weisen",
         "View uploaded resources": "Eropgeluede Ressourcen weisen",
         "View usage statistics of a dashboard": "Notzungsstatistike vun engem Dashboard weisen",
-        "Work out the address of a dashboard": "D'Adress vun engem Dashboard erausfannen"
+        "Work out the address of a dashboard": "D'Adress vun engem Dashboard erausfannen",
+        "Nothing needs you first today.": "Haut brauch dech näischt als Éischt.",
+        "For today:": "Fir haut:",
+        "A greeting with today in one sentence and what comes first.": "E Gréiss mat denger Dag an engem Saz an dem, wat als Éischt kënnt.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Gréisst de Lieser a lëscht op, wat haut als Éischt kënnt. D'Zuelen an d'Quelle kommen mam Dashboard.",
+        "Title of the card": "Titel vun der Kaart",
+        "Today first": "Haut als Éischt"
     }
 }

@@ -319,14 +319,15 @@ function addTranslatable(type, paths) {
 	}
 }
 
-// The object list and the table: a column's `valueWhen` names the cell's
+// The object list and the table: a column's `secondary` line ("{identifier}
+// · termijn {deadline|longdate}") sits under its value, a column's `valueWhen` names the cell's
 // value by row rules ("In de route" for a running approval route), and a
 // badge draws that value; a date column's `due` labels word a deadline
 // ("vandaag", "nog {count} dagen"). They are reader texts, so they resolve in
 // the reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
 const DUE_LABEL_PATHS = ['todayLabel', 'overdueLabel.one', 'overdueLabel.other', 'upcomingLabel.one', 'upcomingLabel.other']
 	.map((path) => `columns[].widgetProps.due.${path}`)
-export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].valueWhen[].value', ...DUE_LABEL_PATHS]
+export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].secondary', 'columns[].valueWhen[].value', ...DUE_LABEL_PATHS]
 addTranslatable('object-list', ROW_LIST_HOST_TEXT_PATHS)
 addTranslatable('table', ROW_LIST_HOST_TEXT_PATHS)
 
@@ -415,10 +416,10 @@ registerDashboardWidget('attention', {
 		limit: 5,
 	},
 	displayName: 'First today',
-	// The heading, its note and each own source's title, reason and action
-	// label are what the reader sees of a source (board LpStart "Vandaag
-	// eerst"), so they resolve in the reader's language (REQ-WTL-008).
-	translatable: ['title', 'headerNote', 'sources[].title', 'sources[].reason', 'sources[].action.label'],
+	// The heading, its note and each own source's title, reason, per-record
+	// lines and action label are what the reader sees of a source (board
+	// LpStart "Vandaag eerst"), so they resolve in the reader's language (REQ-WTL-008).
+	translatable: ['title', 'headerNote', 'sources[].title', 'sources[].reason', 'sources[].recordTitle', 'sources[].recordReason', 'sources[].action.label'],
 	icon: 'AlertCircleOutline',
 })
 
@@ -679,7 +680,7 @@ registerDashboardWidget('today-first', {
 		sources: [],
 	},
 	displayName: 'Today first',
-	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'actions[].label', 'firstTitle', 'sources[].title', 'sources[].reason', 'sources[].action.label'],
+	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'actions[].label', 'firstTitle', 'sources[].title', 'sources[].reason', 'sources[].recordTitle', 'sources[].recordReason', 'sources[].action.label'],
 	icon: 'WeatherSunny',
 	minWidth: 6,
 	minHeight: 3,

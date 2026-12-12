@@ -191,6 +191,32 @@ class DemoSeedLanguagesTest extends TestCase {
 	}//end testDueLabelsAndThePresenceLineGetMaps()
 
 	/**
+	 * A source's per-record title and line, on Today first and on the
+	 * attention list, and a column's secondary line are reader texts: each
+	 * row reads them in the reader's language.
+	 *
+	 * @return void
+	 */
+	public function testRecordLinesAndASecondaryLineGetMaps(): void {
+		$languages = self::languages();
+		$source    = ['id' => 'a', 'title' => 'Today', 'recordTitle' => 'Desk', 'recordReason' => 'Calm', 'source' => ['schema' => 'Desk']];
+
+		foreach (['today-first', 'attention'] as $type) {
+			$out = $languages->placement(payload: ['widgetId' => $type, 'content' => ['sources' => [$source]]], display: [])['content']['sources'][0];
+			$this->assertSame(expected: ['en' => 'Desk', 'nl' => 'Balie'], actual: $out['recordTitle'], message: $type);
+			$this->assertSame(expected: ['en' => 'Calm', 'nl' => 'Rustig'], actual: $out['recordReason'], message: $type);
+			$this->assertSame(expected: 'Desk', actual: $out['source']['schema'], message: $type);
+		}
+
+		foreach (['object-list', 'table'] as $type) {
+			$payload = ['widgetId' => $type, 'content' => ['columns' => [['key' => 'title', 'secondary' => 'News']]]];
+			$column  = $languages->placement(payload: $payload, display: [])['content']['columns'][0];
+			$this->assertSame(expected: ['en' => 'News', 'nl' => 'Nieuws'], actual: $column['secondary'], message: $type);
+			$this->assertSame(expected: 'title', actual: $column['key'], message: $type);
+		}
+	}//end testRecordLinesAndASecondaryLineGetMaps()
+
+	/**
 	 * The placements of each tab of a tabs widget get maps too.
 	 *
 	 * @return void

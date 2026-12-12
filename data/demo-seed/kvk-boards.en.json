@@ -5,6 +5,11 @@
 	],
 	"language": "en",
 	"strings": {
+		"{notes}": "{notes}",
+		"{reference} · {handoverNote}": "{reference} · {handoverNote}",
+		"{description}": "{description}",
+		"{identifier}": "{identifier}",
+		"{channel} · {occurredAt|soon} · {handoverNote}": "{channel} · {occurredAt|soon} · {handoverNote}",
 		"Vandaag {cases} op jouw naam, {appointments} en {deadlines} deze week af.": "Today {cases} in your name, {appointments} and {deadlines} this week.",
 		"staat er {n} zaak": "there is {n} case",
 		"staan er {n} zaken": "there are {n} cases",

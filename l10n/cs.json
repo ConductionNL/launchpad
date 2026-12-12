@@ -3359,6 +3359,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget sleduje filtr", "%n widgety sledují filtr", "%n widgetů sleduje filtr"],
         "{address} · shareable, the filter is in the address": "{address} · lze sdílet, filtr je v adrese",
         "Drilldown": "Rozpad",
-        "Management": "Vedení"
+        "Management": "Vedení",
+        "A few states you write, each with a coloured value.": "Několik stavů, které napíšete sami, každý s barevnou hodnotou.",
+        "Add row": "Přidat řádek",
+        "Configure title": "Nastavit nadpis",
+        "Green: in order": "Zelená: v pořádku",
+        "Grey: for information": "Šedá: pro informaci",
+        "Line under the label": "Řádek pod popiskem",
+        "Link address": "Adresa odkazu",
+        "Link text": "Text odkazu",
+        "Link under the rows": "Odkaz pod řádky",
+        "No rows yet: add them in the widget settings.": "Zatím žádné řádky: přidejte je v nastavení widgetu.",
+        "Orange: needs attention": "Oranžová: vyžaduje pozornost",
+        "Red: not in order": "Červená: není v pořádku",
+        "Remove row": "Odebrat řádek",
+        "Row {number}": "Řádek {number}"
     }
 }

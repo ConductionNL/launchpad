@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n джаджа следва филтъра", "%n джаджи следват филтъра"],
     "{address} · shareable, the filter is in the address" : "{address} · може да се споделя, филтърът е в адреса",
     "Drilldown" : "Детайлизиране",
-    "Management" : "Управление"
+    "Management" : "Управление",
+    "A few states you write, each with a coloured value." : "Няколко състояния, които пишете сами, всяко с цветна стойност.",
+    "Add row" : "Добавяне на ред",
+    "Configure title" : "Настройване на заглавието",
+    "Green: in order" : "Зелено: наред",
+    "Grey: for information" : "Сиво: за информация",
+    "Line under the label" : "Ред под етикета",
+    "Link address" : "Адрес на връзката",
+    "Link text" : "Текст на връзката",
+    "Link under the rows" : "Връзка под редовете",
+    "No rows yet: add them in the widget settings." : "Все още няма редове: добавете ги в настройките на уиджета.",
+    "Orange: needs attention" : "Оранжево: изисква внимание",
+    "Red: not in order" : "Червено: не е наред",
+    "Remove row" : "Премахване на реда",
+    "Row {number}" : "Ред {number}"
 },
 "nplurals=2; plural=(n != 1);"
 );

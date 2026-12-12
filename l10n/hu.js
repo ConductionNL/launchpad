@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget követi a szűrőt", "%n widget követi a szűrőt"],
     "{address} · shareable, the filter is in the address" : "{address} · megosztható, a szűrő a címben van",
     "Drilldown" : "Lefúrás",
-    "Management" : "Vezetés"
+    "Management" : "Vezetés",
+    "A few states you write, each with a coloured value." : "Néhány állapot, amelyet Ön ír meg, mindegyik színes értékkel.",
+    "Add row" : "Sor hozzáadása",
+    "Configure title" : "Cím beállítása",
+    "Green: in order" : "Zöld: rendben",
+    "Grey: for information" : "Szürke: tájékoztatásul",
+    "Line under the label" : "Sor a címke alatt",
+    "Link address" : "Hivatkozás címe",
+    "Link text" : "Hivatkozás szövege",
+    "Link under the rows" : "Hivatkozás a sorok alatt",
+    "No rows yet: add them in the widget settings." : "Még nincsenek sorok: adja hozzá őket a widget beállításaiban.",
+    "Orange: needs attention" : "Narancs: figyelmet igényel",
+    "Red: not in order" : "Piros: nincs rendben",
+    "Remove row" : "Sor eltávolítása",
+    "Row {number}" : "{number}. sor"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3365,6 +3365,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["Leanann %n ghiuirléid an scagaire", "Leanann %n ghiuirléid an scagaire", "Leanann %n ghiuirléid an scagaire", "Leanann %n ngiuirléid an scagaire", "Leanann %n giuirléid an scagaire"],
         "{address} · shareable, the filter is in the address": "{address} · is féidir é a roinnt, tá an scagaire sa seoladh",
         "Drilldown": "Druileáil síos",
-        "Management": "Bainistíocht"
+        "Management": "Bainistíocht",
+        "A few states you write, each with a coloured value.": "Cúpla staid a scríobhann tú féin, gach ceann acu le luach daite.",
+        "Add row": "Cuir líne leis",
+        "Configure title": "Socraigh an teideal",
+        "Green: in order": "Glas: in ord",
+        "Grey: for information": "Liath: mar eolas",
+        "Line under the label": "Líne faoin lipéad",
+        "Link address": "Seoladh an naisc",
+        "Link text": "Téacs an naisc",
+        "Link under the rows": "Nasc faoi na línte",
+        "No rows yet: add them in the widget settings.": "Níl aon línte ann fós: cuir leis iad i socruithe an ghiuirléid.",
+        "Orange: needs attention": "Oráiste: tá aird ag teastáil",
+        "Red: not in order": "Dearg: níl sé in ord",
+        "Remove row": "Bain an líne",
+        "Row {number}": "Líne {number}"
     }
 }

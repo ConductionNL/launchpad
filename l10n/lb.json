@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n Widget follegt dem Filter", "%n Widgete follegen dem Filter"],
         "{address} · shareable, the filter is in the address": "{address} · deelbar, de Filter steet an der Adress",
         "Drilldown": "Drilldown",
-        "Management": "Management"
+        "Management": "Management",
+        "A few states you write, each with a coloured value.": "E puer Zoustänn, déi Dir selwer schreift, all mat engem faarwege Wäert.",
+        "Add row": "Zeil derbäisetzen",
+        "Configure title": "Titel astellen",
+        "Green: in order": "Gréng: an Uerdnung",
+        "Grey: for information": "Gro: zur Informatioun",
+        "Line under the label": "Zeil ënner der Beschrëftung",
+        "Link address": "Linkadress",
+        "Link text": "Linktext",
+        "Link under the rows": "Link ënner de Zeilen",
+        "No rows yet: add them in the widget settings.": "Nach keng Zeilen: setzt se an de Widget-Astellungen derbäi.",
+        "Orange: needs attention": "Orange: brauch Opmierksamkeet",
+        "Red: not in order": "Rout: net an Uerdnung",
+        "Remove row": "Zeil ewechhuelen",
+        "Row {number}": "Zeil {number}"
     }
 }

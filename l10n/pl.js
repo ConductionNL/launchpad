@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widżet stosuje filtr", "%n widżety stosują filtr", "%n widżetów stosuje filtr"],
     "{address} · shareable, the filter is in the address" : "{address} · można udostępnić, filtr jest w adresie",
     "Drilldown" : "Drążenie",
-    "Management" : "Zarząd"
+    "Management" : "Zarząd",
+    "A few states you write, each with a coloured value." : "Kilka stanów, które wpisujesz samodzielnie, każdy z kolorową wartością.",
+    "Add row" : "Dodaj wiersz",
+    "Configure title" : "Ustaw tytuł",
+    "Green: in order" : "Zielony: w porządku",
+    "Grey: for information" : "Szary: do informacji",
+    "Line under the label" : "Wiersz pod etykietą",
+    "Link address" : "Adres linku",
+    "Link text" : "Tekst linku",
+    "Link under the rows" : "Link pod wierszami",
+    "No rows yet: add them in the widget settings." : "Nie ma jeszcze wierszy: dodaj je w ustawieniach widżetu.",
+    "Orange: needs attention" : "Pomarańczowy: wymaga uwagi",
+    "Red: not in order" : "Czerwony: nie w porządku",
+    "Remove row" : "Usuń wiersz",
+    "Row {number}" : "Wiersz {number}"
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

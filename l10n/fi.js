@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n pienoisohjelma seuraa suodatinta", "%n pienoisohjelmaa seuraa suodatinta"],
     "{address} · shareable, the filter is in the address" : "{address} · jaettavissa, suodatin on osoitteessa",
     "Drilldown" : "Porautuminen",
-    "Management" : "Johto"
+    "Management" : "Johto",
+    "A few states you write, each with a coloured value." : "Muutama itse kirjoittamasi tila, kullakin värillinen arvo.",
+    "Add row" : "Lisää rivi",
+    "Configure title" : "Määritä otsikko",
+    "Green: in order" : "Vihreä: kunnossa",
+    "Grey: for information" : "Harmaa: tiedoksi",
+    "Line under the label" : "Rivi nimiön alla",
+    "Link address" : "Linkin osoite",
+    "Link text" : "Linkin teksti",
+    "Link under the rows" : "Linkki rivien alla",
+    "No rows yet: add them in the widget settings." : "Ei vielä rivejä: lisää ne pienoisohjelman asetuksissa.",
+    "Orange: needs attention" : "Oranssi: vaatii huomiota",
+    "Red: not in order" : "Punainen: ei kunnossa",
+    "Remove row" : "Poista rivi",
+    "Row {number}" : "Rivi {number}"
 },
 "nplurals=2; plural=(n != 1);"
 );

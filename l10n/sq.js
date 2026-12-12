@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget ndjek filtrin", "%n widget-e ndjekin filtrin"],
     "{address} · shareable, the filter is in the address" : "{address} · mund të ndahet, filtri është në adresë",
     "Drilldown" : "Zbërthim",
-    "Management" : "Drejtim"
+    "Management" : "Drejtim",
+    "A few states you write, each with a coloured value." : "Disa gjendje që i shkruani vetë, secila me një vlerë me ngjyrë.",
+    "Add row" : "Shto rresht",
+    "Configure title" : "Cakto titullin",
+    "Green: in order" : "E gjelbër: në rregull",
+    "Grey: for information" : "Gri: për informacion",
+    "Line under the label" : "Rresht nën etiketë",
+    "Link address" : "Adresa e lidhjes",
+    "Link text" : "Teksti i lidhjes",
+    "Link under the rows" : "Lidhje nën rreshta",
+    "No rows yet: add them in the widget settings." : "Ende nuk ka rreshta: shtojini te cilësimet e widget-it.",
+    "Orange: needs attention" : "Portokalli: kërkon vëmendje",
+    "Red: not in order" : "E kuqe: jo në rregull",
+    "Remove row" : "Hiq rreshtin",
+    "Row {number}" : "Rreshti {number}"
 },
 "nplurals=2; plural=(n != 1);"
 );

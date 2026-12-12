@@ -3362,6 +3362,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n gradnik sledi filtru", "%n gradnika sledita filtru", "%n gradniki sledijo filtru", "%n gradnikov sledi filtru"],
         "{address} · shareable, the filter is in the address": "{address} · mogoče deliti, filter je v naslovu",
         "Drilldown": "Podrobni pogled",
-        "Management": "Vodstvo"
+        "Management": "Vodstvo",
+        "A few states you write, each with a coloured value.": "Nekaj stanj, ki jih napišete sami, vsako z obarvano vrednostjo.",
+        "Add row": "Dodaj vrstico",
+        "Configure title": "Nastavi naslov",
+        "Green: in order": "Zeleno: v redu",
+        "Grey: for information": "Sivo: v vednost",
+        "Line under the label": "Vrstica pod oznako",
+        "Link address": "Naslov povezave",
+        "Link text": "Besedilo povezave",
+        "Link under the rows": "Povezava pod vrsticami",
+        "No rows yet: add them in the widget settings.": "Še ni vrstic: dodajte jih v nastavitvah gradnika.",
+        "Orange: needs attention": "Oranžno: zahteva pozornost",
+        "Red: not in order": "Rdeče: ni v redu",
+        "Remove row": "Odstrani vrstico",
+        "Row {number}": "Vrstica {number}"
     }
 }

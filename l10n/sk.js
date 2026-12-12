@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget sleduje filter", "%n widgety sledujú filter", "%n widgetov sleduje filter"],
     "{address} · shareable, the filter is in the address" : "{address} · dá sa zdieľať, filter je v adrese",
     "Drilldown" : "Rozpad",
-    "Management" : "Vedenie"
+    "Management" : "Vedenie",
+    "A few states you write, each with a coloured value." : "Niekoľko stavov, ktoré napíšete sami, každý s farebnou hodnotou.",
+    "Add row" : "Pridať riadok",
+    "Configure title" : "Nastaviť nadpis",
+    "Green: in order" : "Zelená: v poriadku",
+    "Grey: for information" : "Sivá: na informáciu",
+    "Line under the label" : "Riadok pod označením",
+    "Link address" : "Adresa odkazu",
+    "Link text" : "Text odkazu",
+    "Link under the rows" : "Odkaz pod riadkami",
+    "No rows yet: add them in the widget settings." : "Zatiaľ žiadne riadky: pridajte ich v nastaveniach widgetu.",
+    "Orange: needs attention" : "Oranžová: vyžaduje pozornosť",
+    "Red: not in order" : "Červená: nie je v poriadku",
+    "Remove row" : "Odstrániť riadok",
+    "Row {number}" : "Riadok {number}"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

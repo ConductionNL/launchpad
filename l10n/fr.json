@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget suit le filtre", "%n widgets suivent le filtre"],
         "{address} · shareable, the filter is in the address": "{address} · partageable, le filtre est dans l’adresse",
         "Drilldown": "Exploration",
-        "Management": "Direction"
+        "Management": "Direction",
+        "A few states you write, each with a coloured value.": "Quelques états que vous rédigez vous-même, chacun avec une valeur en couleur.",
+        "Add row": "Ajouter une ligne",
+        "Configure title": "Configurer le titre",
+        "Green: in order": "Vert : en ordre",
+        "Grey: for information": "Gris : pour information",
+        "Line under the label": "Ligne sous le libellé",
+        "Link address": "Adresse du lien",
+        "Link text": "Texte du lien",
+        "Link under the rows": "Lien sous les lignes",
+        "No rows yet: add them in the widget settings.": "Aucune ligne pour l'instant : ajoutez-les dans les paramètres du widget.",
+        "Orange: needs attention": "Orange : demande de l'attention",
+        "Red: not in order": "Rouge : pas en ordre",
+        "Remove row": "Supprimer la ligne",
+        "Row {number}": "Ligne {number}"
     }
 }

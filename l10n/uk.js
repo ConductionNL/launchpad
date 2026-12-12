@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n віджет застосовує фільтр", "%n віджети застосовують фільтр", "%n віджетів застосовують фільтр"],
     "{address} · shareable, the filter is in the address" : "{address} · можна поширити, фільтр міститься в адресі",
     "Drilldown" : "Деталізація",
-    "Management" : "Керівництво"
+    "Management" : "Керівництво",
+    "A few states you write, each with a coloured value." : "Кілька станів, які ви пишете самі, кожен із кольоровим значенням.",
+    "Add row" : "Додати рядок",
+    "Configure title" : "Налаштувати заголовок",
+    "Green: in order" : "Зелений: усе гаразд",
+    "Grey: for information" : "Сірий: для інформації",
+    "Line under the label" : "Рядок під міткою",
+    "Link address" : "Адреса посилання",
+    "Link text" : "Текст посилання",
+    "Link under the rows" : "Посилання під рядками",
+    "No rows yet: add them in the widget settings." : "Рядків поки немає: додайте їх у налаштуваннях віджета.",
+    "Orange: needs attention" : "Помаранчевий: потребує уваги",
+    "Red: not in order" : "Червоний: не гаразд",
+    "Remove row" : "Вилучити рядок",
+    "Row {number}" : "Рядок {number}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

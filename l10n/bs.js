@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget prati filter", "%n widgeta prate filter", "%n widgeta prati filter"],
     "{address} · shareable, the filter is in the address" : "{address} · može se dijeliti, filter je u adresi",
     "Drilldown" : "Detaljni prikaz",
-    "Management" : "Uprava"
+    "Management" : "Uprava",
+    "A few states you write, each with a coloured value." : "Nekoliko stanja koja sami pišete, svako s obojenom vrijednošću.",
+    "Add row" : "Dodaj red",
+    "Configure title" : "Podesi naslov",
+    "Green: in order" : "Zeleno: u redu",
+    "Grey: for information" : "Sivo: za informaciju",
+    "Line under the label" : "Red ispod oznake",
+    "Link address" : "Adresa linka",
+    "Link text" : "Tekst linka",
+    "Link under the rows" : "Link ispod redova",
+    "No rows yet: add them in the widget settings." : "Još nema redova: dodajte ih u postavkama widgeta.",
+    "Orange: needs attention" : "Narandžasto: traži pažnju",
+    "Red: not in order" : "Crveno: nije u redu",
+    "Remove row" : "Ukloni red",
+    "Row {number}" : "Red {number}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

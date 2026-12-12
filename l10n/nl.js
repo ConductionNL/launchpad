@@ -3541,7 +3541,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget volgt het filter", "%n widgets volgen het filter"],
     "{address} · shareable, the filter is in the address" : "{address} · deelbaar, het filter staat in het adres",
     "Drilldown" : "Inzoomen",
-    "Management" : "Management"
+    "Management" : "Management",
+    "A few states you write, each with a coloured value." : "Een paar standen die u zelf schrijft, elk met een gekleurde waarde.",
+    "Add row" : "Regel toevoegen",
+    "Configure title" : "Titel instellen",
+    "Green: in order" : "Groen: in orde",
+    "Grey: for information" : "Grijs: ter informatie",
+    "Line under the label" : "Regel onder het label",
+    "Link address" : "Linkadres",
+    "Link text" : "Linktekst",
+    "Link under the rows" : "Link onder de regels",
+    "No rows yet: add them in the widget settings." : "Nog geen regels: voeg ze toe in de widgetinstellingen.",
+    "Orange: needs attention" : "Oranje: vraagt aandacht",
+    "Red: not in order" : "Rood: niet in orde",
+    "Remove row" : "Regel verwijderen",
+    "Row {number}" : "Regel {number}"
 },
 "nplurals=2; plural=(n != 1);"
 );

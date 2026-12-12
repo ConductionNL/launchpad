@@ -746,7 +746,7 @@ import { isKioskMode, KIOSK_REFRESH_MS, startKioskView } from '../utils/kioskMod
 import { isContentLinkTile, linkTileFieldContent, linkTileFields } from '../utils/linkTileFields.js'
 import { loadInitialState, takeBootRead } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
-import { dashboardGridColumnOpts } from '../utils/narrowGridLayout.js'
+import { dashboardGridColumnOpts, PACKED_ROW_SPLIT } from '../utils/narrowGridLayout.js'
 import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
@@ -1862,7 +1862,8 @@ export default {
 		 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 		 */
 		dashboardColumnOpts() {
-			return dashboardGridColumnOpts(this.activeDashboard?.gridColumns || 12)
+			// A packing grid in view mode draws each row as PACKED_ROW_SPLIT rows.
+			return dashboardGridColumnOpts(this.activeDashboard?.gridColumns || 12, this.packsCardsUp ? PACKED_ROW_SPLIT : 1)
 		},
 
 		/**
@@ -2164,7 +2165,7 @@ export default {
 		contextMenuLabels() {
 			const selected = this.grid.state.selectedWidget
 			if (selected && this.isTilePlacement(selected)) {
-				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Delete tile') }
+				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Remove tile') }
 			}
 			if (this.contextMenuOnTitle) {
 				return { edit: t('launchpad', 'Configure'), remove: '' }

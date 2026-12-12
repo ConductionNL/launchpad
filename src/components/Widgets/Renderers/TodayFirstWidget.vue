@@ -8,6 +8,36 @@
 		class="today-first"
 		:aria-labelledby="headingId"
 		data-testid="today-first-widget">
+		<svg
+			v-if="content?.mesh === true"
+			class="today-first__mesh"
+			aria-hidden="true"
+			focusable="false"
+			viewBox="0 0 720 300"
+			preserveAspectRatio="xMaxYMin slice"
+			data-testid="today-first-mesh">
+			<defs>
+				<pattern
+					:id="meshId"
+					x="20"
+					y="6"
+					width="55.43"
+					height="96"
+					patternUnits="userSpaceOnUse">
+					<g class="today-first__mesh-line">
+						<polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16" />
+						<polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16" />
+						<polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32" />
+						<polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80" />
+						<polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80" />
+					</g>
+				</pattern>
+			</defs>
+			<rect width="720" height="300" :fill="`url(#${meshId})`" />
+			<polygon class="today-first__mesh-solid" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" />
+			<polygon class="today-first__mesh-solid today-first__mesh-solid--second" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" />
+			<polygon class="today-first__mesh-solid today-first__mesh-solid--third" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" />
+		</svg>
 		<div class="today-first__intro">
 			<p v-if="dateLine !== ''" class="today-first__date" data-testid="today-first-date">
 				{{ dateLine }}
@@ -55,6 +85,7 @@
 					:key="item.key"
 					class="today-first__item"
 					:class="`today-first__item--${severityOf(item)}`"
+					:style="{ '--today-first-index': index }"
 					:data-testid="`today-first-item-${index}`">
 					<a class="today-first__row" :href="item.href">
 						<span class="today-first__mark" aria-hidden="true">{{ index + 1 }}</span>
@@ -173,7 +204,7 @@ export default {
 		placement: { type: Object, default: null },
 		/**
 		 * Persisted content: `{showDate, dateLineWeek, summary, actions, firstTitle,
-		 * limit, sources, appSources, order, whenField, internalCalendars}`.
+		 * limit, sources, appSources, order, whenField, internalCalendars, mesh}`.
 		 */
 		content: OBJECT_PROP,
 		/** The moment the greeting and the date are written for; now when left out. */
@@ -197,6 +228,16 @@ export default {
 		 */
 		headingId() {
 			return `today-first-${this.placement?.id ?? 'preview'}`
+		},
+
+		/**
+		 * The id of the mesh's pattern, one per placement.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-006-the-hero-moves-a-little-and-never-under-reduced-motion
+		 */
+		meshId() {
+			return `${this.headingId}-mesh`
 		},
 
 		/**
@@ -395,6 +436,10 @@ export default {
 	--today-first-row: var(--color-primary-element);
 	--today-first-action: var(--color-main-background);
 	--today-first-action-text: var(--color-primary-element);
+	--today-first-mesh-line: var(--today-first-card);
+	--today-first-mesh-solid: var(--today-first-card);
+	position: relative;
+	overflow: hidden;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
 	gap: 32px;
@@ -405,6 +450,56 @@ export default {
 	border-radius: var(--border-radius-container-large, 12px);
 	background: var(--today-first-ground);
 	color: var(--today-first-text);
+}
+
+/* The mesh: hex outlines that stay still and three solid hexes that drift
+   out of step (REQ-TFW-006). Decoration only, under the content. */
+.today-first__mesh {
+	position: absolute;
+	top: 0;
+	inset-inline-end: 0;
+	width: min(720px, 100%);
+	height: 100%;
+	pointer-events: none;
+}
+
+.today-first__mesh-line {
+	fill: none;
+	stroke: var(--today-first-mesh-line);
+	stroke-width: 1.5;
+}
+
+.today-first__mesh-solid {
+	fill: var(--today-first-mesh-solid);
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: today-first-drift var(--lp-motion-ambient, 9s) ease-in-out infinite;
+}
+
+.today-first__mesh-solid--second {
+	animation-delay: calc(var(--lp-motion-ambient, 9s) / -3);
+}
+
+.today-first__mesh-solid--third {
+	animation-delay: calc(var(--lp-motion-ambient, 9s) / -1.5);
+}
+
+@keyframes today-first-drift {
+	0%,
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	50% {
+		opacity: var(--lp-motion-ambient-dim, 0.45);
+		transform: translateY(calc(-1 * var(--lp-motion-ambient-rise, 6px)));
+	}
+}
+
+.today-first__intro,
+.today-first__card {
+	position: relative;
 }
 
 .today-first__date {
@@ -497,6 +592,19 @@ export default {
 	text-decoration: none;
 }
 
+/* The rows enter once, one after the other; on hover only the number lifts. */
+.today-first__item {
+	animation: today-first-enter var(--lp-motion-enter, 320ms) var(--lp-motion-ease, cubic-bezier(0.2, 0, 0, 1)) backwards;
+	animation-delay: calc(var(--today-first-index, 0) * var(--lp-motion-stagger-row, 70ms));
+}
+
+@keyframes today-first-enter {
+	from {
+		opacity: 0;
+		transform: translateY(var(--lp-motion-rise-row, 6px));
+	}
+}
+
 .today-first__row:focus-visible {
 	outline: 2px solid var(--today-first-text);
 	outline-offset: 2px;
@@ -513,6 +621,11 @@ export default {
 	font-weight: 700;
 	background: var(--color-main-background);
 	color: var(--color-main-text);
+	transition: transform var(--lp-motion-fast, 160ms) var(--lp-motion-ease, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.today-first__row:hover .today-first__mark {
+	transform: translateY(calc(-1 * var(--lp-motion-lift, 2px)));
 }
 
 .today-first__item--error .today-first__mark {
@@ -552,6 +665,25 @@ export default {
 	.today-first {
 		grid-template-columns: minmax(0, 1fr);
 		padding: 24px 16px;
+	}
+
+	.today-first__mesh {
+		height: 120px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.today-first__mesh-solid,
+	.today-first__item {
+		animation: none;
+	}
+
+	.today-first__mark {
+		transition: none;
+	}
+
+	.today-first__row:hover .today-first__mark {
+		transform: none;
 	}
 }
 </style>

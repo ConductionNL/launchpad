@@ -15,11 +15,10 @@ the title widget (REQ-TTL-002): the greeting is an h2 and the card's title an h3
 @e2e exclude Pinned by TodayFirstWidget.spec.js; the greeting depends on the clock, which the e2e instance does not fix.
 
 ### Requirement: REQ-TFW-002 One sentence of live counts
-The widget SHALL say one sentence under the greeting, `content.summary`, in the shape of the title widget's summary
-(REQ-TTL-010): a text whose `{name}` placeholders become counts, each in its `one` or `other` form. A count SHALL read a
-register (`register`, `schema`, `filter`, `@me` and `@today` tokens resolved) or a Nextcloud dashboard widget's items
-(`type: "nc-widget"`, `widgetId`, optional `limit` of at most 30 items). The sentence SHALL be left out when any count
-does not answer, so it never shows a wrong number. The title widget SHALL read the same two kinds of count.
+The widget SHALL say one sentence under the greeting, `content.summary`, shaped like the title widget's summary
+(REQ-TTL-010): `{name}` placeholders become counts in their `one` or `other` form. A count SHALL read a register
+(`@me` and `@today` resolved) or a Nextcloud dashboard widget's items (`type: "nc-widget"`, `widgetId`, `limit` up to
+30). The sentence SHALL be left out when a count does not answer. The title widget SHALL read the same counts.
 
 #### Scenario: Tasks from a register and unread mail from Nextcloud Mail
 - GIVEN a summary "Je hebt {tasks} en {mail}." with a count on `tasks/nc-task` and a count on `mail-unread` with `limit` 30
@@ -48,12 +47,10 @@ label or with another address SHALL be left out.
 @e2e exclude Pinned by TodayFirstWidget.spec.js (heroActions).
 
 ### Requirement: REQ-TFW-004 The card lists the first things of today
-The widget's card SHALL list at most `limit` rows (1 to 5, 3 by default) from the attention sources the widget declares
-(`content.sources`: register sources and `kind: "calendar"` sources, the rules of the attention feed), one row per
-record, earliest first when `order` is `when`. The apps' own declarations SHALL count only when `appSources` is true.
-Each row SHALL be a link with a number, a mark in the colour of its severity (`error`, `warning`, `info`; read out for
-assistive technology), its title and, at the right, the time when it falls today with a time, else its per-record line
-(a reference). With nothing to list the card SHALL say so; when the list cannot be read it SHALL say that instead.
+The card SHALL list at most `limit` rows (1 to 5, default 3) from `content.sources` (register and calendar sources;
+the apps' own only with `appSources`), one per record, earliest first when `order` is `when`. Each row SHALL be a link
+with a number, a severity mark read out for assistive technology, its title and at the right its time today or its
+per-record line. An empty list and a failed read SHALL each say so.
 
 #### Scenario: A meeting and a case
 - GIVEN sources for cases with a deadline today (`error`, `recordReason` "{identifier}") and for meetings today
@@ -64,11 +61,9 @@ assistive technology), its title and, at the right, the time when it falls today
 @e2e exclude Needs dossiq cases and calendar events on the instance; pinned by TodayFirstWidget.spec.js.
 
 ### Requirement: REQ-TFW-005 The widget is configuration
-The widget SHALL name no app and no organisation in its code: its counts, actions and sources come with the dashboard
-(a template, a seed or an import). Its colours SHALL be theme tokens, with `--today-first-ground`, `--today-first-card`,
-`--today-first-row`, `--today-first-action` and their text colours as custom properties a theme can set. Its settings
-form SHALL edit the card's title and its number of lines and SHALL keep every other part of the content as it was. Its
-reader texts (summary text and forms, action labels, the card's title, the sources' texts) SHALL be translatable
+The widget SHALL name no app and no organisation in its code: counts, actions and sources come with the dashboard.
+Its colours SHALL be theme tokens, with `--today-first-*` custom properties a theme can set. Its settings form SHALL
+edit the card's title and number of lines and keep the rest of the content. Its reader texts SHALL be translatable
 (REQ-WTL-008).
 
 #### Scenario: An editor shortens the card
@@ -78,3 +73,17 @@ reader texts (summary text and forms, action labels, the card's title, the sourc
 - AND the counts, actions and sources are unchanged
 
 @e2e exclude Pinned by TodayFirstWidgetForm.spec.js; the add-widget modal's merge is nc-vue's.
+
+### Requirement: REQ-TFW-006 The hero moves a little, and never under reduced motion
+With `content.mesh` the hero SHALL draw a decorative hex mesh (`aria-hidden`) in the corner of its ground, whose three
+solid hexes drift in a slow loop (opacity and a small rise, each out of step) while its outlines stay still. The rows of
+the card SHALL enter once, one after the other, and on hover only a row's number SHALL lift. Tempos and distances SHALL
+be `--lp-motion-*` custom properties a theme can set. Under `prefers-reduced-motion: reduce` nothing SHALL move.
+
+#### Scenario: A reader who asked for less motion
+- GIVEN the `conduction` template, whose hero has `mesh: true`
+- WHEN a reader whose system asks for reduced motion opens the dashboard
+- THEN the mesh and the rows are drawn at rest, at full opacity
+- AND hovering a row moves nothing
+
+@e2e exclude Motion is CSS; pinned by TodayFirstWidget.spec.js and checked in a browser with reduced motion emulated.

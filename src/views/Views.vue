@@ -311,7 +311,9 @@
 							:class="{
 								'launchpad-grid-item--dimmed': isTileDimmed(item),
 								'launchpad-grid-item--hidden-for-viewers': item.hiddenForViewers === true,
+								'launchpad-grid-item--motion': !isEditMode,
 							}"
+							:style="motionStyle(item)"
 							:data-placement-id="item.id"
 							@contextmenu="onWidgetRightClick($event, item)">
 							<!-- REQ-VIS-013: the visibility rules hide this widget for its
@@ -734,6 +736,7 @@ import { useWidgetStore } from '../stores/widgets.js'
 import { appBase, bootHash, bootPath, dashboardUuidFromHash } from '../utils/bootPath.js'
 import { applyCustomCss, DASHBOARD_STYLE_ID } from '../utils/customCss.js'
 import { lookStyle } from '../utils/dashboardLook.js'
+import { entranceSteps } from '../utils/dashboardMotion.js'
 import { addressWithPeriod, namesPeriod, readPeriod } from '../utils/dashboardPeriod.js'
 import { appTileFromDiscoveredApp, discoveredAppIdsOnDashboard, tileFromCatalogueApp } from '../utils/discoveredTile.js'
 import { handOver } from '../utils/firstPaintHandover.js'
@@ -1772,6 +1775,16 @@ export default {
 			return toEditPage(this.gridLayout, this.activeDashboard?.gridColumns || 12)
 		},
 
+		/**
+		 * Each card's entrance step in view mode (REQ-MOT-001).
+		 *
+		 * @return {Map<string, number>}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/dashboard-motion/spec.md#requirement-req-mot-001-cards-enter-once-in-reading-order
+		 */
+		entranceStepById() {
+			return this.isEditMode ? new Map() : entranceSteps(this.gridLayout)
+		},
+
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -2644,6 +2657,19 @@ export default {
 		 * @return {boolean}
 		 * @spec openspec/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
 		 */
+		/**
+		 * The card's entrance step as a custom property; a card that does not
+		 * enter gets none and is in place at once.
+		 *
+		 * @param {object} item The placement.
+		 * @return {object}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/dashboard-motion/spec.md#requirement-req-mot-001-cards-enter-once-in-reading-order
+		 */
+		motionStyle(item) {
+			const step = this.entranceStepById.get(String(item?.id))
+			return step === undefined ? { animation: 'none' } : { '--lp-motion-step': String(step) }
+		},
+
 		isTitleCell(item) {
 			return isTitlePlacement(item)
 		},

@@ -61,6 +61,9 @@ export default {
 		const initial = this.editingWidget?.content || this.value || {}
 		const limit = Number(initial.limit)
 		return {
+			// The rest of the content (counts, actions, sources): the modal
+			// replaces the content with what the form sends, so it travels along.
+			base: { ...initial },
 			limitOptions: LIMIT_OPTIONS,
 			limit: LIMIT_OPTIONS.includes(limit) ? limit : DEFAULT_LIMIT,
 			firstTitle: typeof initial.firstTitle === 'string' ? initial.firstTitle : '',
@@ -71,7 +74,7 @@ export default {
 		t,
 
 		/**
-		 * Keep a changed setting and tell the modal.
+		 * Keep a changed setting and tell the modal, with the rest of the content unchanged.
 		 *
 		 * @param {{limit?: number, firstTitle?: string}} change The changed setting.
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
@@ -83,7 +86,7 @@ export default {
 			if ('firstTitle' in change) {
 				this.firstTitle = String(change.firstTitle ?? '')
 			}
-			this.$emit('update:content', { limit: this.limit, firstTitle: this.firstTitle })
+			this.$emit('update:content', { ...this.base, limit: this.limit, firstTitle: this.firstTitle })
 		},
 
 		/**

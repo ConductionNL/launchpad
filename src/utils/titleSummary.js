@@ -8,7 +8,8 @@
  *
  * `summary` is `{ text, counts: [{ name, register, schema, filter?, one?, other? }] }`.
  * A count can instead read a Nextcloud dashboard widget's items
- * (`{ name, type: 'nc-widget', widgetId }`, unread mail say).
+ * (`{ name, type: 'nc-widget', widgetId, limit? }`, unread mail say; the API
+ * lists 7 items unless `limit` asks for up to 30).
  * A `counts` object keyed by name (`{ <name>: { register, schema, ... } }`, the
  * shape of nextcloud-vue's CnHeaderWidget) is read the same way. No app is
  * named here: the counts are tileCount sources.
@@ -21,7 +22,7 @@
  * and a schema or, with `type: 'nc-widget'`, a dashboard widget id.
  *
  * @param {object|null} summary The title's `content.summary`.
- * @return {Array<{name: string, type: string, register: string, schema: string, widgetId: string, filter: object, one: string, other: string}>}
+ * @return {Array<{name: string, type: string, register: string, schema: string, widgetId: string, limit: number, filter: object, one: string, other: string}>}
  * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
  */
 export function summaryCounts(summary) {
@@ -48,6 +49,7 @@ export function summaryCounts(summary) {
 			register: c.type === 'nc-widget' ? '' : c.register,
 			schema: c.type === 'nc-widget' ? '' : c.schema,
 			widgetId: c.type === 'nc-widget' ? c.widgetId : '',
+			limit: c.type === 'nc-widget' && Number.isInteger(c.limit) && c.limit > 0 ? c.limit : 0,
 			filter: c.filter && typeof c.filter === 'object' ? c.filter : {},
 			one: typeof c.one === 'string' ? c.one : '',
 			other: typeof c.other === 'string' ? c.other : '',
@@ -63,7 +65,7 @@ export function summaryCounts(summary) {
  */
 export function countSource(count) {
 	return count.type === 'nc-widget'
-		? { type: 'nc-widget', widgetId: count.widgetId }
+		? { type: 'nc-widget', widgetId: count.widgetId, ...(count.limit ? { limit: count.limit } : {}) }
 		: { type: 'register', register: count.register, schema: count.schema, filter: count.filter }
 }
 

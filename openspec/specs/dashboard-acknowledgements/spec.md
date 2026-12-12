@@ -155,8 +155,6 @@ announcement.
 
 #### Scenario: A member of a group dashboard's group must confirm
 
-@e2e exclude A group dashboard fixture with a member account is not in the e2e rig yet; pinned by tests/Unit/Service/AcknowledgementServiceTest.php (testMembersOfAGroupDashboardAreInTheAudience, testPendingListsAnAnnouncementOnAGroupDashboardOfTheUser) and measured with compdiff on LpIntranet.
-
 - **GIVEN** group dashboard "Intranet" of group "medewerkers" holds a widget that asks for a read confirmation, and "pieter" is a member of "medewerkers"
 - **WHEN** pieter's outstanding items are listed
 - **THEN** the announcement MUST be pending for pieter and his Intranet MUST show the sign-off row under the widget
@@ -328,15 +326,12 @@ right, and a 17px title. It SHALL keep this frame after the reader confirmed and
 - **WHEN** he opens Vandaag
 - **THEN** the card has a bar in the primary colour on its left edge and a 17px title
 
-@e2e exclude A frame of the board look; pinned by src/components/__tests__/WidgetWrapper.announcement.spec.js and measured with compdiff on LpToday / LpIntranet.
-
 ### Requirement: REQ-ACK-012 A placement can wear the announcement frame without a read gate
 A placement whose content sets `frame: "announcement"` MUST wear the announcement frame of REQ-ACK-011 (the bar in the
 primary colour, the 24px/20px inset) without asking for a read confirmation, and the announcement card inside it MUST
 draw no box of its own. A placement without the key MUST look as before.
 
 #### Scenario: Today's announcement card
-@e2e exclude Unit: vitest src/components/__tests__/WidgetWrapper.announcement.spec.js
 - GIVEN an announcements placement with `frame: "announcement"`, `category: "Announcement"` and `limit: 1`
 - WHEN Pieter opens Today in the board look
 - THEN the placement shows a 4px primary bar on its left edge and the announcement 24px in
@@ -344,7 +339,6 @@ draw no box of its own. A placement without the key MUST look as before.
 - AND there is no second box around the announcement and no acknowledgement prompt
 
 #### Scenario: A placement without the key
-@e2e exclude Unit: vitest src/components/__tests__/WidgetWrapper.announcement.spec.js
 - GIVEN an announcements placement without `frame`
 - WHEN a reader opens the dashboard
 - THEN the placement has no announcement frame and its cards keep their own box

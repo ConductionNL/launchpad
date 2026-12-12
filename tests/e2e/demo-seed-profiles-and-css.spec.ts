@@ -118,6 +118,10 @@ test.describe('the zuiddrecht seed writes profiles and dashboard CSS', () => {
 	// @e2e demo-data-showcases::a-new-colleague-shows-role-and-team
 	test('a run without --lang on an English instance gives Yasmina her English role and team, listed under New colleagues', async ({ browser }) => {
 		expect(SEED.users.find((u: { id?: string }) => u.id === 'yasmina')?.profile?.role?.en, 'GIVEN the seed gives Yasmina this role').toBe('Permits adviser')
+		// Without --lang the seed takes its first user's language before the
+		// server's. demo-seed-boards.spec.ts gives Pieter Dutch, so he reads
+		// English here; on a fresh instance he does not exist yet.
+		await runOcc('user:setting', 'pieter', 'core', 'lang', 'en')
 		await loadSeed()
 		const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
 		try {

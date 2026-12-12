@@ -74,6 +74,11 @@ test.describe('a demo seed marks the current tour seen for its whole cast', () =
 
 		const run = await runOcc('launchpad:demo:load', '--lang', 'en')
 		expect(run.code, `${run.stdout}\n${run.stderr}`).toBe(0)
+		// The first-run scenario reads the English first visit; demo-seed-boards.spec.ts
+		// leaves the first-run user on Dutch.
+		const firstRun = SEED.users.find((u: { firstRun?: boolean }) => u.firstRun === true)
+		expect(firstRun, 'GIVEN the seed has a first-run user').toBeTruthy()
+		await runOcc('user:setting', firstRun.id, 'core', 'lang', 'en')
 	})
 
 	test.afterAll(async () => {

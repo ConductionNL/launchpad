@@ -1,0 +1,68 @@
+{
+	"_comment": [
+		"Property names of pipelinq's `lead` schema (lib/Settings/pipelinq_register.json plus register.d fragments),",
+		"copied from ConductionNL/pipelinq at 0860312 on 2026-12-12. ShippedTemplateServiceTest holds every",
+		"field a shipped template names on register `pipelinq`, schema `lead`, against this list. It is a COPY: refresh it when the template changes."
+	],
+	"register": "pipelinq",
+	"schema": "lead",
+	"enums": {
+		"priority": [
+			"low",
+			"normal",
+			"high",
+			"urgent"
+		],
+		"status": [
+			"open",
+			"won",
+			"lost"
+		]
+	},
+	"properties": [
+		"assignee",
+		"assignmentReason",
+		"calculatedValue",
+		"campaignId",
+		"category",
+		"client",
+		"collaborators",
+		"commit_justification",
+		"contact",
+		"currency",
+		"decisions",
+		"description",
+		"expectedCloseDate",
+		"firstTouch",
+		"forecast_category",
+		"intakeAnswers",
+		"labels",
+		"lastTouch",
+		"lines",
+		"message",
+		"nonce",
+		"notes",
+		"pageId",
+		"pipeline",
+		"priority",
+		"probability",
+		"qualificationScore",
+		"referrer",
+		"signals",
+		"slip_reason",
+		"slipped_at",
+		"slipped_from",
+		"source",
+		"stage",
+		"stageEnteredAt",
+		"stageOrder",
+		"status",
+		"submittedAt",
+		"submitterEmail",
+		"submitterName",
+		"submitterOrganisation",
+		"title",
+		"value",
+		"valueOverridden"
+	]
+}

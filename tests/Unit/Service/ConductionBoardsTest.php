@@ -150,7 +150,7 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['Mijn taken', 'Vandaag', 'Klanttickets', 'Mijn klanten', 'Team Dienstverlening', 'Van Conduction'],
+			expected: ['Mijn taken', 'Vandaag', 'Klanttickets', 'Mijn leads', 'Team Dienstverlening', 'Van Conduction'],
 			actual: array_values($titles)
 		);
 	}//end testTheConductionPageFakesNoFigures()
@@ -174,6 +174,35 @@ class ConductionBoardsTest extends TestCase {
 		$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/conduction.json');
 		$this->assertStringNotContainsString(needle: 'dossiq', haystack: $raw);
 	}//end testTheConductionCasesAreThePipelinqTickets()
+
+	/**
+	 * Board conduction/LpToday's "Mijn leads": the reader's open pipelinq leads, largest value first,
+	 * as amounts, and no totals the list cannot write as amounts.
+	 *
+	 * @spec openspec/changes/conduction-dashboard-seed/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
+	 *
+	 * @return void
+	 */
+	public function testMyLeadsListsTheOpenPipelinqLeads(): void {
+		$leads = array_values(
+			array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Mijn leads')
+		);
+		$this->assertCount(expectedCount: 1, haystack: $leads);
+		$content = $leads[0]['content'];
+		$this->assertSame(expected: ['pipelinq', 'lead'], actual: [$content['register'], $content['schema']]);
+		$this->assertSame(expected: ['assignee' => '@me', 'status' => ['open']], actual: $content['filter']);
+		$this->assertSame(expected: ['field' => 'value', 'dir' => 'desc'], actual: $content['sort']);
+		$this->assertSame(expected: ['title', 'stage', 'value', 'expectedCloseDate'], actual: array_column(array: $content['columns'], column_key: 'key'));
+		$this->assertSame(expected: '{client.name}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: ['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0], actual: $content['columns'][2]['format']);
+		$this->assertSame(expected: ['client'], actual: $content['extend']);
+		$this->assertArrayNotHasKey(key: 'summary', array: $content);
+		$this->assertSame(expected: '/index.php/apps/pipelinq/leads', actual: $content['footerLinks'][0]['href']);
+
+		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[1]['content']['mesh']);
+		$this->assertSame(expected: 3, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 3, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+	}//end testMyLeadsListsTheOpenPipelinqLeads()
 
 	/**
 	 * The Common Ground workspace names no operator or hosting partner.

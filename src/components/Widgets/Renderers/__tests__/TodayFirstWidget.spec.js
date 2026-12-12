@@ -9,6 +9,8 @@
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
@@ -153,6 +155,43 @@ describe('TodayFirstWidget', () => {
 		expect(resolveTileCount).not.toHaveBeenCalled()
 		expect(wrapper.get('[data-testid="today-first-summary"]').text()).toBe('Sample line.')
 		expect(wrapper.get('[data-testid="today-first-card"]').text()).toContain('First today')
+	})
+
+	it('draws the mesh only when the content asks for it, hidden from assistive technology', async () => {
+		expect((await mountWith({ items: [] })).find('[data-testid="today-first-mesh"]').exists()).toBe(false)
+		const mesh = (await mountWith({ items: [] }, { ...CONTENT, mesh: true })).get('[data-testid="today-first-mesh"]')
+		expect(mesh.attributes('aria-hidden')).toBe('true')
+		expect(mesh.get('pattern').attributes('id')).toBe('today-first-42-mesh')
+		expect(mesh.get('rect').attributes('fill')).toBe('url(#today-first-42-mesh)')
+		expect(mesh.findAll('.today-first__mesh-solid')).toHaveLength(3)
+	})
+
+	it('gives each row its place, so the rows enter one after the other', async () => {
+		const wrapper = await mountWith({ items: [row('a', 'First', 'info'), row('b', 'Second', 'info')] })
+		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
+		expect(items.map((item) => item.attributes('style'))).toEqual(['--today-first-index: 0;', '--today-first-index: 1;'])
+	})
+})
+
+describe('TodayFirstWidget motion styles', () => {
+	const source = readFileSync(resolve(__dirname, '../TodayFirstWidget.vue'), 'utf8')
+	const css = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
+
+	it('drifts the solid hexes on the ambient token and leaves the outlines still', () => {
+		expect(css).toMatch(/\.today-first__mesh-solid \{[^}]*animation: today-first-drift var\(--lp-motion-ambient, 9s\) ease-in-out infinite/)
+		expect(css).not.toMatch(/\.today-first__mesh-line \{[^}]*animation/)
+	})
+
+	it('lifts only the number on hover', () => {
+		expect(css).toMatch(/\.today-first__row:hover \.today-first__mark \{[^}]*translateY/)
+		expect(css).not.toMatch(/\.today-first__title[^{]*\{[^}]*transform/)
+	})
+
+	it('stops all of it under reduced motion', () => {
+		const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+		expect(reduced).toMatch(/\.today-first__mesh-solid,\s*\.today-first__item \{\s*animation: none/)
+		expect(reduced).toMatch(/transition: none/)
+		expect(reduced).toMatch(/transform: none/)
 	})
 })
 

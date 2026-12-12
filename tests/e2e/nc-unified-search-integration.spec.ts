@@ -432,6 +432,38 @@ async function sectionTitles(dialog: Locator): Promise<string[]> {
 }
 
 /**
+ * Hand the page each provider's search answer only after every provider listed
+ * before it has answered.
+ *
+ * Nextcloud 35 shows the groups in provider order only for answers that land in
+ * its first second (`REVEAL_INTERVAL_MS`); a later answer goes to the bottom.
+ * Releasing the real answers in list order takes server latency out of what the
+ * test sees.
+ *
+ * @param page the page that will search.
+ * @param listed the providers, in the order Nextcloud lists them.
+ */
+async function releaseInProviderOrder(page: Page, listed: Provider[]): Promise<void> {
+	const released = new Map<string, Promise<void>>()
+	await page.route(/\/ocs\/v2\.php\/search\/providers\/[^/?]+\/search/, async (route) => {
+		const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/').slice(-2)[0])
+		let done = (): void => {}
+		released.set(id, new Promise<void>((resolve) => { done = resolve }))
+		try {
+			const response = await route.fetch()
+			const at = listed.findIndex((p) => p.id === id)
+			const before = listed.slice(0, Math.max(at, 0)).map((p) => released.get(p.id)).filter(Boolean)
+			await Promise.all(before)
+			await route.fulfill({ response })
+		} catch {
+			await route.abort().catch(() => {})
+		} finally {
+			done()
+		}
+	})
+}
+
+/**
  * Upload a small file into an account's home over WebDAV.
  *
  * @param who the account.
@@ -1221,6 +1253,7 @@ test.describe.serial('unified search: provider order (REQ-SRCH-012)', () => {
 		const orderOf = new Map(listed.map((p) => [p.name, p.order]))
 		const { context, page } = await loginAs(browser, alice.username, alice.password)
 		try {
+			await releaseInProviderOrder(page, listed)
 			const dialog = await openUnifiedSearch(page, token)
 			await expect(resultSection(dialog, listed[index].name).locator(`a[href*="${dash.uuid}"]`))
 				.toBeVisible({ timeout: 20_000 })

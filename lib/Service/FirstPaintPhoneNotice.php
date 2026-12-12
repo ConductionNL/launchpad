@@ -54,7 +54,7 @@ class FirstPaintPhoneNotice {
 	 *
 	 * @spec openspec/changes/archive/2026-12-12-first-paint-phone-notices-in-title/specs/first-paint-shell/spec.md
 	 */
-	public static function title(array $placement, array $entry): string {
+	public function title(array $placement, array $entry): string {
 		$content    = (array) ($placement['content'] ?? []);
 		$candidates = [
 			$placement['customTitle'] ?? null,

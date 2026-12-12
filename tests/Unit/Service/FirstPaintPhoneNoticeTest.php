@@ -88,10 +88,11 @@ class FirstPaintPhoneNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTitleFollowsThePage(): void {
-		$chart = ['title' => 'Chart'];
-		$this->assertSame(expected: 'Mine', actual: FirstPaintPhoneNotice::title(placement: ['customTitle' => ' Mine '], entry: $chart));
-		$this->assertSame(expected: 'Sales', actual: FirstPaintPhoneNotice::title(placement: ['content' => ['title' => 'Sales']], entry: $chart));
-		$this->assertSame(expected: 'Chart', actual: FirstPaintPhoneNotice::title(placement: ['customTitle' => '', 'widgetId' => 'chart'], entry: $chart));
-		$this->assertSame(expected: 'chart', actual: FirstPaintPhoneNotice::title(placement: ['widgetId' => 'chart'], entry: []));
+		$chart  = ['title' => 'Chart'];
+		$notice = new FirstPaintPhoneNotice();
+		$this->assertSame(expected: 'Mine', actual: $notice->title(placement: ['customTitle' => ' Mine '], entry: $chart));
+		$this->assertSame(expected: 'Sales', actual: $notice->title(placement: ['content' => ['title' => 'Sales']], entry: $chart));
+		$this->assertSame(expected: 'Chart', actual: $notice->title(placement: ['customTitle' => '', 'widgetId' => 'chart'], entry: $chart));
+		$this->assertSame(expected: 'chart', actual: $notice->title(placement: ['widgetId' => 'chart'], entry: []));
 	}//end testTheTitleFollowsThePage()
 }//end class

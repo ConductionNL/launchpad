@@ -46,12 +46,24 @@ use OCP\IUser;
 class FirstPaintPage {
 
 	/**
-	 * The shell's only script: drops the phone's install-offer box (the
+	 * The shell's script beside the offer: drops the phone's install-offer box (the
 	 * element before it) within 30 days of the reader's "Not now", which
 	 * InstallBanner keeps in localStorage and the server cannot know.
 	 */
 	public const INSTALL_OFFER_SCRIPT = "try{var t=+localStorage.getItem('launchpad.installBanner.notNowAt');"
 		."t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}";
+
+	/**
+	 * Board LpMobile on a phone (below 768 px): the title's frame keeps the
+	 * height of its content, the install offer and the hidden-widgets notice
+	 * included, in the grid's packed rows of 68/80 px, as the mounted grid
+	 * sizes the title's cell (CnDashboardGrid `contentFit`); the grid before
+	 * it gets the difference with the authored rows as `--tg`, which moves
+	 * the frames under the title. Runs before the first paint, so nothing jumps.
+	 */
+	public const TITLE_FIT_SCRIPT = "try{var g=document.currentScript.previousElementSibling,f=g.querySelector('.lp-fp__f--tt'),c=68/80;"
+		."if(f&&innerWidth<768){g.style.setProperty('--tg',Math.ceil(f.getBoundingClientRect().height/c-1e-6)*c"
+		."-parseFloat(getComputedStyle(f).getPropertyValue('--h'))*68+'px')}}catch(e){}";
 
 	/**
 	 * The first path segments of the app's pages that are not the dashboard

@@ -391,7 +391,7 @@ class FirstPaintTemplateTest extends TestCase {
 		$html   = $this->render(params: $params + ['cspNonce' => 'n0nce']);
 
 		$this->assertStringContainsString(
-			needle: '<div class="lp-fp__ib" aria-hidden="true"><b>Put LaunchPad on your home screen</b>'
+			needle: '<div class="lp-fp__ib" aria-hidden="true"><b>Put Launchpad on your home screen</b>'
 				.'Then your workplace opens with one tap, like an app<i></i></div>',
 			haystack: $html
 		);
@@ -406,4 +406,30 @@ class FirstPaintTemplateTest extends TestCase {
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__ib"', haystack: $kiosk);
 		$this->assertStringNotContainsString(needle: 'notNowAt', haystack: $kiosk);
 	}//end testThePhoneInstallOfferHasItsPlace()
+
+	/**
+	 * Board LpMobile: with a title widget the offer is in the title's frame, after its card, the frames under the
+	 * title on the phone's four columns move with it, and the script that fits the title's frame follows the grid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-12-first-paint-phone-notices-in-title/specs/first-paint-shell/spec.md
+	 */
+	public function testWithATitleWidgetThePhoneOfferIsInTheTitleFrame(): void {
+		$title = ['id' => 5, 'widgetId' => 'title', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 2, 'isVisible' => 1, 'showTitle' => 0];
+		$card  = ['id' => 6, 'widgetId' => 'calendar', 'gridX' => 0, 'gridY' => 2, 'gridWidth' => 12, 'gridHeight' => 3, 'isVisible' => 1];
+		$html  = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: [], placements: [$title, $card]), context: []) + ['cspNonce' => 'n0nce']
+		);
+
+		$frame = strpos($html, 'data-placement-id="5"');
+		$offer = strpos($html, 'class="lp-fp__ib"');
+		$next  = strpos($html, 'data-placement-id="6"');
+		$this->assertSame(expected: 1, actual: substr_count($html, 'class="lp-fp__ib"'));
+		$this->assertGreaterThan(expected: $frame, actual: $offer);
+		$this->assertLessThan(expected: $next, actual: $offer);
+		$this->assertMatchesRegularExpression(pattern: '#class="lp-fp__f lp-fp__f--[a-z]+ lp-fp__f--bt"[^>]*data-placement-id="6"#', string: $html);
+		$this->assertStringContainsString(needle: FirstPaintPage::TITLE_FIT_SCRIPT, haystack: $html);
+		$this->assertGreaterThan(expected: $next, actual: strpos($html, FirstPaintPage::TITLE_FIT_SCRIPT));
+	}//end testWithATitleWidgetThePhoneOfferIsInTheTitleFrame()
 }//end class

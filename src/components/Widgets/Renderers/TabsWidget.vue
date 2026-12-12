@@ -45,6 +45,7 @@
 				:placement="panelPlacement"
 				:editMode="editMode"
 				:addable="addable"
+				:inTab="true"
 				@update:content="onPanelContent"
 				@addChild="addToTab" />
 		</div>

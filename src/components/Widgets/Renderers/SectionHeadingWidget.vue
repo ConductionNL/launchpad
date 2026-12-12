@@ -27,6 +27,7 @@
 <script>
 import { t } from '@nextcloud/l10n'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { catalogueText } from '../../../utils/catalogueText.js'
 
 /**
  * SectionHeadingWidget: the `section-heading` widget ("Tussenkop", boards
@@ -58,7 +59,8 @@ export default {
 		 */
 		title() {
 			const value = typeof this.content?.title === 'string' ? this.content.title.trim() : ''
-			return value || t('launchpad', 'Section heading')
+			// The seeded start page's "At work today" reads in the reader's language.
+			return catalogueText(value, this.content) || t('launchpad', 'Section heading')
 		},
 
 		/**
@@ -68,7 +70,8 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		description() {
-			return typeof this.content?.description === 'string' ? this.content.description.trim() : ''
+			const value = typeof this.content?.description === 'string' ? this.content.description.trim() : ''
+			return catalogueText(value, this.content)
 		},
 
 		/**

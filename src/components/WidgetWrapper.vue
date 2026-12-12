@@ -9,9 +9,9 @@
 	Renders the shared nc-vue `CnWidgetWrapper` (header, content, footer,
 	styleConfig) so launchpad widgets match the OpenBuild widget surface, and
 	overlays the single shared `WidgetEditCog` (Edit / Delete) in edit mode.
-	The wrapper's own overflow actions menu is suppressed (`:show-refresh` /
-	`:show-request-feature` false, no action-items) so the gear cog is the only
-	affordance.
+	The wrapper's own overflow actions menu holds no Request-a-feature and no
+	Refresh, except Refresh on a people card (REQ-PPL-012: the board look draws
+	the search field without its inline refresh button).
 -->
 
 <template>
@@ -48,14 +48,15 @@
 			:subtitle="headStatus.subtitle"
 			:borderless="isChromelessFrame || onGround"
 			:flush="isChromelessFrame || rendersOwnHeader || onGround"
-			:showRefresh="false"
+			:showRefresh="refreshesFromMenu"
 			:showRequestFeature="false"
 			:documentationUrl="widgetDocsUrl"
 			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="showActionsMenu"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
-			titleIconPosition="left">
+			titleIconPosition="left"
+			@refresh="onMenuRefresh">
 			<!-- REQ-WDG-055: the placement's own icon left of the title
 			     (`content.titleIcon`: a registry key, a URL or an SVG path). -->
 			<template v-if="titleIcon" #title-icon>
@@ -106,6 +107,7 @@
 			<LazyMount :eager="mountsAtOnce">
 				<WidgetErrorBoundary @failed="contentLoaded = true">
 					<WidgetRenderer
+						ref="renderer"
 						:widget="widget"
 						:placement="placement"
 						:editMode="editMode"
@@ -623,6 +625,19 @@ export default {
 		},
 
 		/**
+		 * Whether the card's Actions menu offers Refresh. Only the people
+		 * widget refreshes from there: the board look (LpIntranet, LpToday)
+		 * draws its search field without the inline refresh button, so the
+		 * force refresh REQ-PPL-012 requires moves into the card's menu.
+		 *
+		 * @spec openspec/specs/people-widget/spec.md
+		 * @return {boolean}
+		 */
+		refreshesFromMenu() {
+			return this.placement?.widgetId === 'people'
+		},
+
+		/**
 		 * Buttons in the card's title row. The compact Files list draws its
 		 * Upload there (LpWorkspace "Bestanden") and asks the widget to open
 		 * its file picker.
@@ -839,6 +854,21 @@ export default {
 
 	methods: {
 		widgetDocsAnchor,
+		/**
+		 * The Actions menu's Refresh: the widget drops its cache and fetches
+		 * again at once (REQ-PPL-012). The menu's default broadcast is not
+		 * needed, the renderer is reached directly.
+		 *
+		 * @param {object} _payload The menu's `{ widgetId, title }`.
+		 * @param {{ preventDefault: () => void }} [ev] The menu's synthetic event.
+		 * @return {void}
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		onMenuRefresh(_payload, ev) {
+			ev?.preventDefault?.()
+			this.$refs.renderer?.refresh?.()
+		},
+
 		/**
 		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
 		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),

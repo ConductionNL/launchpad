@@ -331,7 +331,11 @@ test.describe('REQ-PPL-012: client-side cache', () => {
 
 			await mustEditAccount(admin, renamed.username, 'displayname', `Na ${STAMP}`)
 			const refetch = page.waitForRequest((req) => isPeopleRequest(req.url()), { timeout: 5_000 })
-			await widget.getByRole('button', { name: /^refresh$/i }).click()
+			// The board look draws the search field without an inline refresh
+			// button; Refresh is an item in the card's Actions menu (REQ-PPL-012).
+			const card = page.locator('.launchpad-widget').filter({ has: widget })
+			await card.getByRole('button', { name: /^actions$/i }).click()
+			await page.getByRole('menuitem', { name: /^refresh$/i }).click()
 			await refetch
 			await expect(personItem(widget, `Na ${STAMP}`)).toBeVisible({ timeout: 10_000 })
 			await expect(personItem(widget, `Voor ${STAMP}`)).toHaveCount(0)

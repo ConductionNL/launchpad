@@ -1841,7 +1841,7 @@ The system MUST serialize widget items via `WidgetItem::jsonSerialize()` (both V
 
 ### Requirement: A Nextcloud widget whose app is missing is left out outside edit mode (REQ-WDG-074)
 
-Outside edit mode, an `nc-widget` placement whose `content.widgetId` is not in the reader's widget catalogue (the `widgets` the page carries, from `IManager::getWidgets()` after the role allow-list) MUST NOT be shown: its app is not installed or not enabled, or the reader may not see it, so the card could only say that it is unavailable (#3439). The widgets of the same row (same `gridY` and `gridHeight`, side by side without gaps) MUST then widen in proportion to fill the row's width. A catalogue that is empty counts as unknown: nothing is left out. In edit mode the placement MUST stay, with its message, so whoever edits can remove it. The first-paint shell MUST leave out and widen the same way, so the card never shows on load.
+Outside edit mode, an `nc-widget` placement whose `content.widgetId` is not in the reader's widget catalogue (the `widgets` the page carries, from `IManager::getWidgets()` after the role allow-list) MUST NOT be shown: its app is not installed or not enabled, or the reader may not see it, so the card could only say that it is unavailable (#3439). The widgets of the same row (same `gridY` and `gridHeight`, side by side without gaps) MUST then widen in proportion to fill the row's width. A catalogue that is empty counts as unknown: nothing is left out. In edit mode the placement MUST stay, with its message, so whoever edits can remove it. The first-paint shell MUST leave out and widen the same way, so the card never shows on load. A screen link, a kiosk playlist and a public link have no signed-in reader: they MUST leave out and widen the same way an `nc-widget` whose widget the instance's registry (`IManager::getWidgets()`) does not list, so the screen still matches the page (REQ-KIOSK-001).
 
 #### Scenario: The start page without Mail
 
@@ -1850,6 +1850,13 @@ Outside edit mode, an `nc-widget` placement whose `content.widgetId` is not in t
 - WHEN a person opens the start page
 - THEN Unread mail MUST NOT be shown
 - AND Calendar today and Pick up where you left off MUST each take 6 of 12 columns
+
+#### Scenario: The canteen screen without Mail
+
+- GIVEN a dashboard with Unread mail (`mail-unread`) and a label beside it in one row, and an active screen link
+- AND the Mail app is not installed
+- WHEN a screen opens `/apps/launchpad/kiosk/{token}` without a login
+- THEN Unread mail MUST NOT be shown and the label MUST widen to fill the row, as on the dashboard page
 
 #### Scenario: Edit mode keeps the missing widget
 

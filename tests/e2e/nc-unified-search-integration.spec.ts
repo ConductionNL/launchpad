@@ -75,6 +75,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import { searchFromHeader } from './support/headerSearch.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -397,24 +398,11 @@ function escapeRe(text: string): string {
  *
  * @param page a logged-in page.
  * @param term the term to type.
- * @return the search dialog.
+ * @return where the results show (Nextcloud 35's popover, 34's dialog).
  */
 async function openUnifiedSearch(page: Page, term: string): Promise<Locator> {
 	await page.goto(OFF_APP)
-	// Nextcloud 34 draws the trigger as a search-bar button in the header.
-	const trigger = page
-		.locator('.unified-search-input__button')
-		.or(page.locator('#unified-search button'))
-		.or(page.getByRole('button', { name: /unified search/i }))
-		.first()
-	await trigger.click()
-	const dialog = page
-		.locator('.unified-search-modal')
-		.or(page.getByRole('dialog', { name: /unified search/i }))
-		.first()
-	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	await dialog.getByRole('textbox').first().fill(term)
-	return dialog
+	return searchFromHeader(page, term)
 }
 
 /**
@@ -1058,7 +1046,7 @@ test.describe.serial('unified search: empty results (REQ-SRCH-009)', () => {
 		const { context, page } = await loginAs(browser, alice.username, alice.password)
 		try {
 			const dialog = await openUnifiedSearch(page, term)
-			// The scenario allows "or equivalent": Nextcloud 34's dialog says "No matching results".
+			// The scenario allows "or equivalent": Nextcloud 34 and 35 say "No matching results".
 			await expect(dialog).toContainText(
 				new RegExp(`No results for.*${escapeRe(term)}|No matching results`),
 				{ timeout: 20_000 },

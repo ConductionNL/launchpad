@@ -61,7 +61,7 @@ import { expect, test } from '@playwright/test'
 import { createServer } from 'node:http'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
-import { describeRun, executeJobNow } from './support/occ.ts'
+import { describeRun, executeJobNow, runOcc } from './support/occ.ts'
 import {
 	adminContext,
 	allowPersonalDashboards,
@@ -705,6 +705,14 @@ test('a second read inside the interval is served from cache without a new upstr
 // @e2e service-health-ping::background-refresh-of-due-entries
 test('the refresh job pings the due ping-enabled tiles only, and skips a host off the allow-list', async () => {
 	test.skip(!reachable, UNREACHABLE)
+	// The job runs in occ's process and the badge reads in the web server's, so
+	// they share readings only through a cache both reach. APCu lives in one
+	// process: with it as the distributed cache, occ sees no reading at all and
+	// finds every tile due.
+	const distributed = (await runOcc('config:system:get', 'memcache.distributed')).stdout.trim()
+		|| (await runOcc('config:system:get', 'memcache.local')).stdout.trim()
+	test.skip(distributed === '' || /APCu|ArrayCache/i.test(distributed),
+		`the distributed cache is ${distributed || 'not set'}, which occ and the web server do not share; this needs one they both reach, such as Redis`)
 	test.setTimeout(150_000)
 	await allowFixtureHost()
 	const dueUrl = `${upstreamBase}/ok?p=job-due`

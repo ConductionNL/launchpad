@@ -66,8 +66,9 @@ async function openInEditMode(page: Page): Promise<Request[]> {
 	const writes: Request[] = []
 	page.on('request', (req) => {
 		const writing = ['PUT', 'POST', 'DELETE'].includes(req.method())
-		// The edit presence (co-editing) is not a change to the dashboard.
-		if (writing && /\/apps\/launchpad\/api\/(dashboard|widgets)/.test(req.url()) && !req.url().endsWith('/presence')) {
+		// The edit presence (co-editing) and the view count the page sends once
+		// it has settled (REQ-ANLT-011) are not changes to the dashboard.
+		if (writing && /\/apps\/launchpad\/api\/(dashboard|widgets)/.test(req.url()) && !/\/(presence|view-event)$/.test(req.url())) {
 			writes.push(req)
 		}
 	})

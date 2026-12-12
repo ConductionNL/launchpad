@@ -293,7 +293,8 @@ export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'activ
  * default. Quicklinks is a compact row of icons, 4 by 2 (REQ-QLNK-011). An app
  * tile is one cell of two columns by two rows, the tile square inside it
  * (REQ-APPTILE-002). A banner is one line, so it is wide and two rows tall
- * (#3747). Chart and Graph need six rows and Pie chart five for their axis
+ * (#3747); a label is one line too, so it keeps the default width and is two
+ * rows tall (#3747). Chart and Graph need six rows and Pie chart five for their axis
  * and legend, Activity report six for its Show activity button (#3734).
  * Map and Embedded page start with a 400 px frame and Week strip wraps its
  * five days onto two or three rows, so each needs eight rows: at a 68 px
@@ -307,6 +308,7 @@ const TYPE_DEFAULT_SIZES = Object.freeze({
 	quicklinks: Object.freeze({ w: 4, h: 2 }),
 	'app-tile': Object.freeze({ w: 2, h: 2 }),
 	banner: Object.freeze({ w: null, h: 2 }),
+	label: Object.freeze({ w: 4, h: 2 }),
 	chart: Object.freeze({ w: 4, h: 6 }),
 	graph: Object.freeze({ w: 4, h: 6 }),
 	'pie-chart': Object.freeze({ w: 4, h: 5 }),

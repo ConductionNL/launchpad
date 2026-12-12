@@ -7,18 +7,22 @@
  * its `one` form for 1 and its `other` form otherwise (`{n}` is the number).
  *
  * `summary` is `{ text, counts: [{ name, register, schema, filter?, one?, other? }] }`.
+ * A count can instead read a Nextcloud dashboard widget's items
+ * (`{ name, type: 'nc-widget', widgetId }`, unread mail say).
  * A `counts` object keyed by name (`{ <name>: { register, schema, ... } }`, the
  * shape of nextcloud-vue's CnHeaderWidget) is read the same way. No app is
- * named here: the counts are register sources read with tileCount.
+ * named here: the counts are tileCount sources.
  *
  * @spec openspec/changes/archive/2026-12-04-title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
  */
 
 /**
- * The readable counts of a summary: those with a name, a register and a schema.
+ * The readable counts of a summary: those with a name and either a register
+ * and a schema or, with `type: 'nc-widget'`, a dashboard widget id.
  *
  * @param {object|null} summary The title's `content.summary`.
- * @return {Array<{name: string, register: string, schema: string, filter: object, one: string, other: string}>}
+ * @return {Array<{name: string, type: string, register: string, schema: string, widgetId: string, filter: object, one: string, other: string}>}
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
  */
 export function summaryCounts(summary) {
 	if (!summary || typeof summary !== 'object' || typeof summary.text !== 'string' || summary.text === '') {
@@ -34,16 +38,33 @@ export function summaryCounts(summary) {
 	return list
 		.filter((c) => c && typeof c === 'object'
 			&& typeof c.name === 'string' && /^[A-Za-z0-9_]+$/.test(c.name)
-			&& typeof c.register === 'string' && c.register !== ''
-			&& typeof c.schema === 'string' && c.schema !== '')
+			&& (c.type === 'nc-widget'
+				? typeof c.widgetId === 'string' && c.widgetId !== ''
+				: typeof c.register === 'string' && c.register !== ''
+					&& typeof c.schema === 'string' && c.schema !== ''))
 		.map((c) => ({
 			name: c.name,
-			register: c.register,
-			schema: c.schema,
+			type: c.type === 'nc-widget' ? 'nc-widget' : 'register',
+			register: c.type === 'nc-widget' ? '' : c.register,
+			schema: c.type === 'nc-widget' ? '' : c.schema,
+			widgetId: c.type === 'nc-widget' ? c.widgetId : '',
 			filter: c.filter && typeof c.filter === 'object' ? c.filter : {},
 			one: typeof c.one === 'string' ? c.one : '',
 			other: typeof c.other === 'string' ? c.other : '',
 		}))
+}
+
+/**
+ * The tileCount source of one summary count.
+ *
+ * @param {{type: string, register: string, schema: string, widgetId: string, filter: object}} count A count from {@link summaryCounts}.
+ * @return {object} The source to hand to resolveTileCount.
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
+ */
+export function countSource(count) {
+	return count.type === 'nc-widget'
+		? { type: 'nc-widget', widgetId: count.widgetId }
+		: { type: 'register', register: count.register, schema: count.schema, filter: count.filter }
 }
 
 /**

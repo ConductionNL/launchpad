@@ -1,0 +1,554 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
+
+<template>
+	<section
+		class="today-first"
+		:aria-labelledby="headingId"
+		data-testid="today-first-widget">
+		<div class="today-first__intro">
+			<p v-if="dateLine !== ''" class="today-first__date" data-testid="today-first-date">
+				{{ dateLine }}
+			</p>
+			<h1 :id="headingId" class="today-first__greeting" data-testid="today-first-greeting">
+				{{ greeting }}
+			</h1>
+			<p v-if="summary !== ''" class="today-first__summary" data-testid="today-first-summary">
+				{{ summary }}
+			</p>
+			<div v-if="actions.length > 0" class="today-first__actions">
+				<a
+					v-for="action in actions"
+					:key="action.href + action.label"
+					:href="action.url"
+					class="today-first__action"
+					:class="`today-first__action--${action.variant}`"
+					:data-testid="`today-first-action-${action.variant}`">
+					{{ action.label }}
+				</a>
+			</div>
+		</div>
+
+		<div class="today-first__card" data-testid="today-first-card">
+			<h2 class="today-first__card-title">
+				{{ firstTitle }}
+			</h2>
+			<div v-if="state === 'loading'" class="today-first__state" data-testid="today-first-loading">
+				<CnWidgetPlaceholder shape="rows" :count="limit" />
+				<span class="today-first__sr">{{ t('launchpad', 'Checking your apps…') }}</span>
+			</div>
+			<p
+				v-else-if="state === 'error'"
+				class="today-first__state"
+				role="alert"
+				data-testid="today-first-error">
+				{{ t('launchpad', 'This list could not be loaded. Reload the page to try again.') }}
+			</p>
+			<p v-else-if="state === 'clear'" class="today-first__state" data-testid="today-first-clear">
+				{{ t('launchpad', 'Nothing needs you first today.') }}
+			</p>
+			<ol v-else class="today-first__list" data-testid="today-first-list">
+				<li
+					v-for="(item, index) in visibleItems"
+					:key="item.key"
+					class="today-first__item"
+					:class="`today-first__item--${severityOf(item)}`"
+					:data-testid="`today-first-item-${index}`">
+					<a class="today-first__row" :href="item.href">
+						<span class="today-first__mark" aria-hidden="true">{{ index + 1 }}</span>
+						<span class="today-first__title">
+							<span class="today-first__sr">{{ severityLabel(item) }}</span>
+							{{ item.title }}
+						</span>
+						<span v-if="metaOf(item) !== ''" class="today-first__meta" data-testid="today-first-meta">{{ metaOf(item) }}</span>
+					</a>
+				</li>
+			</ol>
+		</div>
+	</section>
+</template>
+
+<script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
+import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
+import { resolveTileCount } from '../../../services/tileCount.js'
+import { logger } from '../../../utils/logger.js'
+import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
+import { greetingHeading } from '../../../utils/titleWidget.js'
+
+const DEFAULT_LIMIT = 3
+const MAX_LIMIT = 5
+const VARIANTS = ['primary', 'secondary']
+const SEVERITIES = ['error', 'warning', 'info']
+
+/**
+ * The reader's display name and uid, empty when unknown.
+ *
+ * @return {{displayName: string, uid: string}}
+ */
+function reader() {
+	try {
+		const user = getCurrentUser()
+		return { displayName: String(user?.displayName ?? ''), uid: String(user?.uid ?? '') }
+	} catch {
+		return { displayName: '', uid: '' }
+	}
+}
+
+/**
+ * The reader's locale, undefined when unknown.
+ *
+ * @return {string|undefined}
+ */
+function readerLocale() {
+	try {
+		return getCanonicalLocale() || undefined
+	} catch {
+		return undefined
+	}
+}
+
+/**
+ * The actions a content names: at most one primary and one secondary, each a
+ * label and a path on this Nextcloud.
+ *
+ * @param {unknown} raw The `content.actions` value.
+ * @return {Array<{label: string, href: string, url: string, variant: string}>}
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-003-the-hero-carries-at-most-two-actions
+ */
+export function heroActions(raw) {
+	const seen = new Set()
+	return (Array.isArray(raw) ? raw : [])
+		.filter((action) => action && typeof action === 'object'
+			&& typeof action.label === 'string' && action.label.trim() !== ''
+			&& typeof action.href === 'string' && /^\/(?!\/)/.test(action.href))
+		.map((action) => ({
+			label: action.label.trim(),
+			href: action.href,
+			url: action.href.startsWith('/index.php/') ? action.href : generateUrl(action.href),
+			variant: VARIANTS.includes(action.variant) ? action.variant : 'secondary',
+		}))
+		.filter((action) => {
+			if (seen.has(action.variant)) {
+				return false
+			}
+			seen.add(action.variant)
+			return true
+		})
+		.sort((a, b) => VARIANTS.indexOf(a.variant) - VARIANTS.indexOf(b.variant))
+}
+
+/**
+ * TodayFirstWidget: the `today-first` widget, the hero a start page opens
+ * with. The date, a greeting with the reader's first name, one sentence of
+ * live counts, up to two actions, and a card with the first things of today
+ * (at most five, three by default), each numbered and marked by severity.
+ *
+ * Nothing in it names an app or an organisation: the counts are the title
+ * widget's summary counts (a register query or a Nextcloud dashboard widget),
+ * the card's rows are attention sources (`content.sources`, a register or the
+ * reader's calendar), and the look comes from the theme's tokens.
+ *
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+ */
+export default {
+	name: 'TodayFirstWidget',
+
+	components: { CnWidgetPlaceholder },
+
+	props: {
+		/** The widget is a miniature in Add widget: it draws its sample content and sends no request. */
+		preview: { type: Boolean, default: false },
+		/** The placement, whose id a calendar source reads its events through. */
+		placement: { type: Object, default: null },
+		/**
+		 * Persisted content: `{showDate, dateLineWeek, summary, actions, firstTitle,
+		 * limit, sources, appSources, order, whenField, internalCalendars}`.
+		 */
+		content: OBJECT_PROP,
+		/** The moment the greeting and the date are written for; now when left out. */
+		now: { type: Date, default: null },
+	},
+
+	data() {
+		return {
+			loading: true,
+			loadFailed: false,
+			items: [],
+			summaryValues: null,
+		}
+	},
+
+	computed: {
+		/**
+		 * The id that ties the section to its greeting.
+		 *
+		 * @return {string}
+		 */
+		headingId() {
+			return `today-first-${this.placement?.id ?? 'preview'}`
+		},
+
+		/**
+		 * The greeting and the date line, written by the title widget's helper.
+		 *
+		 * @return {{heading: string, dateLine: string}}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-001-the-hero-greets-the-reader-by-first-name
+		 */
+		greetingParts() {
+			const content = { showDate: this.content?.showDate !== false, dateLineWeek: this.content?.dateLineWeek === true }
+			return greetingHeading(content, { displayName: reader().displayName, now: this.now ?? new Date(), locale: readerLocale() })
+		},
+
+		greeting() {
+			return this.greetingParts.heading
+		},
+
+		dateLine() {
+			return this.greetingParts.dateLine
+		},
+
+		/**
+		 * The summary sentence; '' until every count is read, or when one does not answer.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
+		 */
+		summary() {
+			if (this.preview) {
+				return String(this.content?.sampleSummary ?? '')
+			}
+			return summaryText(this.content?.summary, this.summaryValues, readerLocale())
+		},
+
+		actions() {
+			return heroActions(this.content?.actions)
+		},
+
+		firstTitle() {
+			const title = this.content?.firstTitle
+			return typeof title === 'string' && title.trim() !== '' ? title : t('launchpad', 'First today')
+		},
+
+		/**
+		 * How many rows the card shows: the content's limit, 1 to 5, 3 by default.
+		 *
+		 * @return {number}
+		 */
+		limit() {
+			const asked = Number(this.content?.limit)
+			return Number.isInteger(asked) && asked >= 1 ? Math.min(asked, MAX_LIMIT) : DEFAULT_LIMIT
+		},
+
+		visibleItems() {
+			return this.items.slice(0, this.limit)
+		},
+
+		/**
+		 * The card's state: `loading`, `error`, `items` or `clear`.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
+		 */
+		state() {
+			if (this.loading) {
+				return 'loading'
+			}
+			if (this.loadFailed) {
+				return 'error'
+			}
+			return this.items.length > 0 ? 'items' : 'clear'
+		},
+	},
+
+	watch: {
+		'content.summary'() {
+			this.loadSummary()
+		},
+	},
+
+	async created() {
+		if (this.preview) {
+			Object.assign(this.$data, { loading: false, items: this.content?.sampleData?.items ?? [] })
+			return
+		}
+		await Promise.all([this.loadSummary(), this.loadItems()])
+	},
+
+	methods: {
+		t,
+
+		/**
+		 * Read every count the summary names.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
+		 */
+		async loadSummary() {
+			const asked = this.content?.summary
+			const counts = summaryCounts(asked)
+			this.summaryValues = null
+			if (counts.length === 0) {
+				return
+			}
+			const { uid } = reader()
+			const values = await Promise.all(counts.map((count) => resolveTileCount(countSource(count), uid)))
+			if (this.content?.summary !== asked) {
+				return
+			}
+			this.summaryValues = Object.fromEntries(counts.map((count, i) => [count.name, values[i]]))
+		},
+
+		/**
+		 * Read the card's rows: one per record of each source, earliest first
+		 * when `order` is `when`, else as the sources rank them.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
+		 */
+		async loadItems() {
+			this.loading = true
+			this.loadFailed = false
+			try {
+				const feed = await loadAttentionFeed({
+					perSource: this.limit,
+					sources: this.content?.sources,
+					placementId: this.placement?.id,
+					appSources: this.content?.appSources === true,
+				})
+				const items = expandToRecords(feed.items, () => t('launchpad', 'Open'))
+				this.items = this.content?.order === 'when' ? orderByWhen(items, this.content?.whenField) : items
+			} catch (error) {
+				logger.error('Failed to load the first things of today:', error)
+				this.loadFailed = true
+			} finally {
+				this.loading = false
+			}
+		},
+
+		/**
+		 * The severity a row is marked with; `info` for an unknown one.
+		 *
+		 * @param {object} item The row.
+		 * @return {string}
+		 */
+		severityOf(item) {
+			return SEVERITIES.includes(item?.severity) ? item.severity : 'info'
+		},
+
+		/**
+		 * The words for a row's severity, for assistive technology.
+		 *
+		 * @param {object} item The row.
+		 * @return {string}
+		 */
+		severityLabel(item) {
+			const labels = {
+				error: t('launchpad', 'Urgent:'),
+				warning: t('launchpad', 'Soon:'),
+				info: t('launchpad', 'For today:'),
+			}
+			return labels[this.severityOf(item)]
+		},
+
+		/**
+		 * What stands at the right of a row: the time when its date falls
+		 * today and has one, else its per-record line (a reference, say).
+		 *
+		 * @param {object} item The row.
+		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
+		 */
+		metaOf(item) {
+			const date = whenDate(item, this.content?.whenField)
+			const now = this.now ?? new Date()
+			const field = item?.whenField || this.content?.whenField
+			const raw = String(item?.record?.[field] ?? '')
+			if (date && date.toDateString() === now.toDateString() && raw.includes('T')) {
+				return date.toLocaleTimeString(readerLocale(), { hour: '2-digit', minute: '2-digit' })
+			}
+			return item?.record ? String(item.reason ?? '') : ''
+		},
+	},
+}
+</script>
+
+<style scoped>
+/* The hero on the theme's primary ground: the greeting at the left, the card
+   of first things at the right. Every colour is a theme token, so each house
+   style draws it in its own colours; the custom properties let a theme set
+   the card and the primary action apart. */
+.today-first {
+	--today-first-ground: var(--color-primary-element);
+	--today-first-text: var(--color-primary-element-text);
+	--today-first-card: var(--color-primary-element-hover);
+	--today-first-row: var(--color-primary-element);
+	--today-first-action: var(--color-main-background);
+	--today-first-action-text: var(--color-primary-element);
+
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
+	gap: 32px;
+	align-items: center;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 40px 32px;
+	border-radius: var(--border-radius-container-large, 12px);
+	background: var(--today-first-ground);
+	color: var(--today-first-text);
+}
+
+.today-first__date {
+	margin: 0 0 8px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.today-first__greeting {
+	margin: 0;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: inherit;
+}
+
+.today-first__summary {
+	margin: 12px 0 0;
+	max-width: 60ch;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.today-first__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.today-first__action {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: var(--border-radius-element, 6px);
+	border: 1px solid var(--today-first-text);
+	font-weight: 600;
+	text-decoration: none;
+	color: var(--today-first-text);
+}
+
+.today-first__action--primary {
+	background: var(--today-first-action);
+	border-color: var(--today-first-action);
+	color: var(--today-first-action-text);
+}
+
+.today-first__action:focus-visible {
+	outline: 2px solid var(--today-first-text);
+	outline-offset: 2px;
+}
+
+.today-first__card {
+	padding: 20px 16px 16px;
+	border-radius: var(--border-radius-container, 10px);
+	background: var(--today-first-card);
+}
+
+.today-first__card-title {
+	margin: 0 0 12px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: inherit;
+}
+
+.today-first__list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.today-first__row {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	min-height: 44px;
+	padding: 8px 12px;
+	border-radius: var(--border-radius-element, 6px);
+	background: var(--today-first-row);
+	color: inherit;
+	text-decoration: none;
+}
+
+.today-first__row:focus-visible {
+	outline: 2px solid var(--today-first-text);
+	outline-offset: 2px;
+}
+
+.today-first__mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	font-size: 12px;
+	font-weight: 700;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+.today-first__item--error .today-first__mark {
+	background: var(--color-error);
+	color: var(--color-error-text, var(--color-primary-element-text));
+}
+
+.today-first__item--warning .today-first__mark {
+	background: var(--color-warning);
+	color: var(--color-warning-text, var(--color-main-text));
+}
+
+.today-first__title {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.today-first__meta {
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.today-first__state {
+	margin: 0;
+}
+
+.today-first__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+	.today-first {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 24px 16px;
+	}
+}
+</style>

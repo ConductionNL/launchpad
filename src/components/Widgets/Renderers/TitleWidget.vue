@@ -74,7 +74,7 @@ import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
-import { summaryCounts, summaryText } from '../../../utils/titleSummary.js'
+import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
 import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
 
 /**
@@ -517,7 +517,7 @@ export default {
 			} catch {
 				uid = ''
 			}
-			const values = await Promise.all(counts.map((c) => resolveTileCount({ type: 'register', register: c.register, schema: c.schema, filter: c.filter }, uid)))
+			const values = await Promise.all(counts.map((c) => resolveTileCount(countSource(c), uid)))
 			if (this.content?.summary !== asked) {
 				return
 			}

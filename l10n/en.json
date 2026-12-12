@@ -3536,6 +3536,12 @@
         "active signs new tokens; retiring only verifies tokens it signed; revoked verifies nothing.": "active signs new tokens; retiring only verifies tokens it signed; revoked verifies nothing.",
         "read shows the embed only; read-with-interactions also allows the actions listed in allowed actions.": "read shows the embed only; read-with-interactions also allows the actions listed in allowed actions.",
         "sha256 of the full user agent string; the string itself is not kept.": "sha256 of the full user agent string; the string itself is not kept.",
-        "{requestsPerMinute, burstSize}.": "{requestsPerMinute, burstSize}."
+        "{requestsPerMinute, burstSize}.": "{requestsPerMinute, burstSize}.",
+        "Nothing needs you first today.": "Nothing needs you first today.",
+        "For today:": "For today:",
+        "A greeting with today in one sentence and what comes first.": "A greeting with today in one sentence and what comes first.",
+        "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.",
+        "Title of the card": "Title of the card",
+        "Today first": "Today first"
     }
 }

@@ -43,7 +43,7 @@
 				"gridX": 0,
 				"gridY": 1,
 				"gridWidth": 12,
-				"gridHeight": 5,
+				"gridHeight": 4,
 				"isCompulsory": 1,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -157,7 +157,7 @@
 			{
 				"widgetId": "calendar",
 				"gridX": 0,
-				"gridY": 6,
+				"gridY": 5,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -190,7 +190,7 @@
 			{
 				"widgetId": "object-list",
 				"gridX": 4,
-				"gridY": 6,
+				"gridY": 5,
 				"gridWidth": 8,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -267,7 +267,7 @@
 			{
 				"widgetId": "recent-work",
 				"gridX": 0,
-				"gridY": 12,
+				"gridY": 11,
 				"gridWidth": 8,
 				"gridHeight": 4,
 				"isCompulsory": 0,
@@ -293,7 +293,7 @@
 			{
 				"widgetId": "announcements",
 				"gridX": 8,
-				"gridY": 12,
+				"gridY": 11,
 				"gridWidth": 4,
 				"gridHeight": 4,
 				"isCompulsory": 0,
@@ -318,7 +318,7 @@
 			{
 				"widgetId": "container",
 				"gridX": 0,
-				"gridY": 16,
+				"gridY": 15,
 				"gridWidth": 8,
 				"gridHeight": 4,
 				"isCompulsory": 0,
@@ -339,13 +339,13 @@
 					},
 					"showActions": false
 				},
-				"showTitle": 1,
+				"showTitle": 0,
 				"sortOrder": 6
 			},
 			{
 				"widgetId": "people",
 				"gridX": 8,
-				"gridY": 16,
+				"gridY": 15,
 				"gridWidth": 4,
 				"gridHeight": 5,
 				"isCompulsory": 0,

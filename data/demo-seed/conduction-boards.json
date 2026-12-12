@@ -169,7 +169,7 @@
 					"gridX": 0,
 					"gridY": 1,
 					"gridWidth": 12,
-					"gridHeight": 5,
+					"gridHeight": 4,
 					"content": {
 						"showDate": true,
 						"dateLineWeek": true,
@@ -279,7 +279,7 @@
 				{
 					"widgetId": "stat",
 					"gridX": 0,
-					"gridY": 6,
+					"gridY": 5,
 					"gridWidth": 6,
 					"gridHeight": 2,
 					"content": {
@@ -311,7 +311,7 @@
 				{
 					"widgetId": "stat",
 					"gridX": 6,
-					"gridY": 6,
+					"gridY": 5,
 					"gridWidth": 6,
 					"gridHeight": 2,
 					"content": {
@@ -345,7 +345,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mijn taken",
@@ -411,7 +411,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Vandaag",
@@ -439,7 +439,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Klanttickets",
@@ -524,7 +524,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 13,
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"customTitle": "Mijn klanten",
@@ -564,7 +564,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 14,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"customTitle": "Team Dienstverlening",
@@ -593,7 +593,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 18,
 					"gridWidth": 12,
 					"gridHeight": 4,
 					"customTitle": "Van Conduction",

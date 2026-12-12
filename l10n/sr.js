@@ -3348,6 +3348,20 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n виџет прати филтер", "%n виџета прате филтер", "%n виџета прати филтер"],
     "{address} · shareable, the filter is in the address" : "{address} · може се делити, филтер је у адреси",
     "Drilldown" : "Детаљни приказ",
-    "Management" : "Управа"
+    "Management" : "Управа",
+    "A few states you write, each with a coloured value." : "Неколико стања која сами пишете, свако са обојеном вредношћу.",
+    "Add row" : "Додај ред",
+    "Configure title" : "Подеси наслов",
+    "Green: in order" : "Зелено: у реду",
+    "Grey: for information" : "Сиво: за информацију",
+    "Line under the label" : "Ред испод ознаке",
+    "Link address" : "Адреса везе",
+    "Link text" : "Текст везе",
+    "Link under the rows" : "Веза испод редова",
+    "No rows yet: add them in the widget settings." : "Још нема редова: додајте их у подешавањима виџета.",
+    "Orange: needs attention" : "Наранџасто: тражи пажњу",
+    "Red: not in order" : "Црвено: није у реду",
+    "Remove row" : "Уклони ред",
+    "Row {number}" : "Ред {number}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

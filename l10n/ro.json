@@ -3359,6 +3359,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget urmează filtrul", "%n widgeturi urmează filtrul", "%n de widgeturi urmează filtrul"],
         "{address} · shareable, the filter is in the address": "{address} · poate fi partajat, filtrul este în adresă",
         "Drilldown": "Detaliere",
-        "Management": "Conducere"
+        "Management": "Conducere",
+        "A few states you write, each with a coloured value.": "Câteva stări pe care le scrieți singur, fiecare cu o valoare colorată.",
+        "Add row": "Adăugați un rând",
+        "Configure title": "Configurați titlul",
+        "Green: in order": "Verde: în regulă",
+        "Grey: for information": "Gri: pentru informare",
+        "Line under the label": "Rând sub etichetă",
+        "Link address": "Adresa linkului",
+        "Link text": "Textul linkului",
+        "Link under the rows": "Link sub rânduri",
+        "No rows yet: add them in the widget settings.": "Încă nu există rânduri: adăugați-le în setările widgetului.",
+        "Orange: needs attention": "Portocaliu: necesită atenție",
+        "Red: not in order": "Roșu: nu este în regulă",
+        "Remove row": "Eliminați rândul",
+        "Row {number}": "Rândul {number}"
     }
 }

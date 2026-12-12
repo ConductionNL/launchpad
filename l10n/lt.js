@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n valdiklis seka filtrą", "%n valdikliai seka filtrą", "%n valdiklių seka filtrą"],
     "{address} · shareable, the filter is in the address" : "{address} · galima bendrinti, filtras yra adrese",
     "Drilldown" : "Detalizavimas",
-    "Management" : "Vadovybė"
+    "Management" : "Vadovybė",
+    "A few states you write, each with a coloured value." : "Keletas būsenų, kurias rašote patys, kiekviena su spalvota reikšme.",
+    "Add row" : "Pridėti eilutę",
+    "Configure title" : "Nustatyti pavadinimą",
+    "Green: in order" : "Žalia: tvarkoje",
+    "Grey: for information" : "Pilka: informacijai",
+    "Line under the label" : "Eilutė po žyme",
+    "Link address" : "Nuorodos adresas",
+    "Link text" : "Nuorodos tekstas",
+    "Link under the rows" : "Nuoroda po eilutėmis",
+    "No rows yet: add them in the widget settings." : "Eilučių dar nėra: pridėkite jas valdiklio nustatymuose.",
+    "Orange: needs attention" : "Oranžinė: reikia dėmesio",
+    "Red: not in order" : "Raudona: ne tvarkoje",
+    "Remove row" : "Šalinti eilutę",
+    "Row {number}" : "Eilutė {number}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

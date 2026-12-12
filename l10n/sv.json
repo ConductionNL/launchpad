@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget följer filtret", "%n widgetar följer filtret"],
         "{address} · shareable, the filter is in the address": "{address} · kan delas, filtret står i adressen",
         "Drilldown": "Detaljnivå",
-        "Management": "Ledning"
+        "Management": "Ledning",
+        "A few states you write, each with a coloured value.": "Några tillstånd som du skriver själv, vart och ett med ett färgat värde.",
+        "Add row": "Lägg till rad",
+        "Configure title": "Ställ in rubrik",
+        "Green: in order": "Grön: i ordning",
+        "Grey: for information": "Grå: för kännedom",
+        "Line under the label": "Rad under etiketten",
+        "Link address": "Länkadress",
+        "Link text": "Länktext",
+        "Link under the rows": "Länk under raderna",
+        "No rows yet: add them in the widget settings.": "Inga rader ännu: lägg till dem i widgetinställningarna.",
+        "Orange: needs attention": "Orange: kräver uppmärksamhet",
+        "Red: not in order": "Röd: inte i ordning",
+        "Remove row": "Ta bort rad",
+        "Row {number}": "Rad {number}"
     }
 }

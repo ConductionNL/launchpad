@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n giny segueix el filtre", "%n ginys segueixen el filtre"],
         "{address} · shareable, the filter is in the address": "{address} · es pot compartir, el filtre és a l’adreça",
         "Drilldown": "Detall",
-        "Management": "Direcció"
+        "Management": "Direcció",
+        "A few states you write, each with a coloured value.": "Uns quants estats que escriviu vosaltres, cadascun amb un valor de color.",
+        "Add row": "Afegeix una fila",
+        "Configure title": "Configura el títol",
+        "Green: in order": "Verd: en ordre",
+        "Grey: for information": "Gris: per a informació",
+        "Line under the label": "Línia sota l'etiqueta",
+        "Link address": "Adreça de l'enllaç",
+        "Link text": "Text de l'enllaç",
+        "Link under the rows": "Enllaç sota les files",
+        "No rows yet: add them in the widget settings.": "Encara no hi ha files: afegiu-les a la configuració del giny.",
+        "Orange: needs attention": "Taronja: requereix atenció",
+        "Red: not in order": "Vermell: no està en ordre",
+        "Remove row": "Elimina la fila",
+        "Row {number}": "Fila {number}"
     }
 }

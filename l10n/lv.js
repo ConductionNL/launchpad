@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n logrīku seko filtram", "%n logrīks seko filtram", "%n logrīki seko filtram"],
     "{address} · shareable, the filter is in the address" : "{address} · kopīgojams, filtrs ir adresē",
     "Drilldown" : "Detalizācija",
-    "Management" : "Vadība"
+    "Management" : "Vadība",
+    "A few states you write, each with a coloured value." : "Daži stāvokļi, ko rakstāt paši, katrs ar krāsainu vērtību.",
+    "Add row" : "Pievienot rindu",
+    "Configure title" : "Iestatīt virsrakstu",
+    "Green: in order" : "Zaļš: kārtībā",
+    "Grey: for information" : "Pelēks: informācijai",
+    "Line under the label" : "Rinda zem etiķetes",
+    "Link address" : "Saites adrese",
+    "Link text" : "Saites teksts",
+    "Link under the rows" : "Saite zem rindām",
+    "No rows yet: add them in the widget settings." : "Rindu vēl nav: pievienojiet tās logrīka iestatījumos.",
+    "Orange: needs attention" : "Oranžs: prasa uzmanību",
+    "Red: not in order" : "Sarkans: nav kārtībā",
+    "Remove row" : "Noņemt rindu",
+    "Row {number}" : "Rinda {number}"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

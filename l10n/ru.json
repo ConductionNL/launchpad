@@ -3359,6 +3359,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n виджет применяет фильтр", "%n виджета применяют фильтр", "%n виджетов применяют фильтр"],
         "{address} · shareable, the filter is in the address": "{address} · можно поделиться, фильтр содержится в адресе",
         "Drilldown": "Детализация",
-        "Management": "Руководство"
+        "Management": "Руководство",
+        "A few states you write, each with a coloured value.": "Несколько состояний, которые вы пишете сами, каждое с цветным значением.",
+        "Add row": "Добавить строку",
+        "Configure title": "Настроить заголовок",
+        "Green: in order": "Зелёный: в порядке",
+        "Grey: for information": "Серый: для информации",
+        "Line under the label": "Строка под меткой",
+        "Link address": "Адрес ссылки",
+        "Link text": "Текст ссылки",
+        "Link under the rows": "Ссылка под строками",
+        "No rows yet: add them in the widget settings.": "Строк пока нет: добавьте их в настройках виджета.",
+        "Orange: needs attention": "Оранжевый: требует внимания",
+        "Red: not in order": "Красный: не в порядке",
+        "Remove row": "Удалить строку",
+        "Row {number}": "Строка {number}"
     }
 }

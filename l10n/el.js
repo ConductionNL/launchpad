@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n γραφικό στοιχείο ακολουθεί το φίλτρο", "%n γραφικά στοιχεία ακολουθούν το φίλτρο"],
     "{address} · shareable, the filter is in the address" : "{address} · κοινοποιήσιμο, το φίλτρο είναι στη διεύθυνση",
     "Drilldown" : "Ανάλυση",
-    "Management" : "Διοίκηση"
+    "Management" : "Διοίκηση",
+    "A few states you write, each with a coloured value." : "Μερικές καταστάσεις που γράφετε εσείς, καθεμία με μια χρωματιστή τιμή.",
+    "Add row" : "Προσθήκη γραμμής",
+    "Configure title" : "Ρύθμιση τίτλου",
+    "Green: in order" : "Πράσινο: εντάξει",
+    "Grey: for information" : "Γκρι: για ενημέρωση",
+    "Line under the label" : "Γραμμή κάτω από την ετικέτα",
+    "Link address" : "Διεύθυνση συνδέσμου",
+    "Link text" : "Κείμενο συνδέσμου",
+    "Link under the rows" : "Σύνδεσμος κάτω από τις γραμμές",
+    "No rows yet: add them in the widget settings." : "Δεν υπάρχουν ακόμη γραμμές: προσθέστε τις στις ρυθμίσεις του γραφικού στοιχείου.",
+    "Orange: needs attention" : "Πορτοκαλί: χρειάζεται προσοχή",
+    "Red: not in order" : "Κόκκινο: όχι εντάξει",
+    "Remove row" : "Αφαίρεση γραμμής",
+    "Row {number}" : "Γραμμή {number}"
 },
 "nplurals=2; plural=(n != 1);"
 );

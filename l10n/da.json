@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget følger filteret", "%n widgets følger filteret"],
         "{address} · shareable, the filter is in the address": "{address} · kan deles, filteret står i adressen",
         "Drilldown": "Drilldown",
-        "Management": "Ledelse"
+        "Management": "Ledelse",
+        "A few states you write, each with a coloured value.": "Nogle få tilstande, du selv skriver, hver med en farvet værdi.",
+        "Add row": "Tilføj række",
+        "Configure title": "Indstil titel",
+        "Green: in order": "Grøn: i orden",
+        "Grey: for information": "Grå: til orientering",
+        "Line under the label": "Linje under etiketten",
+        "Link address": "Linkadresse",
+        "Link text": "Linktekst",
+        "Link under the rows": "Link under rækkerne",
+        "No rows yet: add them in the widget settings.": "Ingen rækker endnu: tilføj dem i widgetindstillingerne.",
+        "Orange: needs attention": "Orange: kræver opmærksomhed",
+        "Red: not in order": "Rød: ikke i orden",
+        "Remove row": "Fjern række",
+        "Row {number}": "Række {number}"
     }
 }

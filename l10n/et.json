@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n vidin järgib filtrit", "%n vidinat järgib filtrit"],
         "{address} · shareable, the filter is in the address": "{address} · jagatav, filter on aadressis",
         "Drilldown": "Süvitsi",
-        "Management": "Juhtimine"
+        "Management": "Juhtimine",
+        "A few states you write, each with a coloured value.": "Mõned olekud, mille kirjutate ise, igaühel värviline väärtus.",
+        "Add row": "Lisa rida",
+        "Configure title": "Seadista pealkiri",
+        "Green: in order": "Roheline: korras",
+        "Grey: for information": "Hall: teadmiseks",
+        "Line under the label": "Rida sildi all",
+        "Link address": "Lingi aadress",
+        "Link text": "Lingi tekst",
+        "Link under the rows": "Link ridade all",
+        "No rows yet: add them in the widget settings.": "Ridu veel pole: lisage need vidina seadetes.",
+        "Orange: needs attention": "Oranž: vajab tähelepanu",
+        "Red: not in order": "Punane: pole korras",
+        "Remove row": "Eemalda rida",
+        "Row {number}": "Rida {number}"
     }
 }

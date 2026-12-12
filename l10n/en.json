@@ -3325,6 +3325,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget follows the filter", "%n widgets follow the filter"],
         "{address} · shareable, the filter is in the address": "{address} · shareable, the filter is in the address",
         "Drilldown": "Drilldown",
-        "Management": "Management"
+        "Management": "Management",
+        "A few states you write, each with a coloured value.": "A few states you write, each with a coloured value.",
+        "Add row": "Add row",
+        "Configure title": "Configure title",
+        "Green: in order": "Green: in order",
+        "Grey: for information": "Grey: for information",
+        "Line under the label": "Line under the label",
+        "Link address": "Link address",
+        "Link text": "Link text",
+        "Link under the rows": "Link under the rows",
+        "No rows yet: add them in the widget settings.": "No rows yet: add them in the widget settings.",
+        "Orange: needs attention": "Orange: needs attention",
+        "Red: not in order": "Red: not in order",
+        "Remove row": "Remove row",
+        "Row {number}": "Row {number}"
     }
 }

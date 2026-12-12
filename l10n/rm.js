@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget suonda il filter", "%n widgets suondan il filter"],
     "{address} · shareable, the filter is in the address" : "{address} · pudair parter, il filter è en l’adressa",
     "Drilldown" : "Detagl",
-    "Management" : "Direcziun"
+    "Management" : "Direcziun",
+    "A few states you write, each with a coloured value." : "Intgins stadis che Vus scrivais sez, mintgin cun ina valur colurada.",
+    "Add row" : "Agiuntar ina lingia",
+    "Configure title" : "Configurar il titel",
+    "Green: in order" : "Verd: en urden",
+    "Grey: for information" : "Grisch: per infurmaziun",
+    "Line under the label" : "Lingia sut la etichetta",
+    "Link address" : "Adressa da la colliaziun",
+    "Link text" : "Text da la colliaziun",
+    "Link under the rows" : "Colliaziun sut las lingias",
+    "No rows yet: add them in the widget settings." : "Anc naginas lingias: agiuntai ellas en ils parameters dal widget.",
+    "Orange: needs attention" : "Oransch: dovra attenziun",
+    "Red: not in order" : "Cotschen: betg en urden",
+    "Remove row" : "Allontanar la lingia",
+    "Row {number}" : "Lingia {number}"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3362,6 +3362,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n widget isegwi l-filtru", "%n widgets isegwu l-filtru", "%n widgets isegwu l-filtru", "%n widgets isegwu l-filtru"],
         "{address} · shareable, the filter is in the address": "{address} · jista’ jinqasam, il-filtru jinsab fl-indirizz",
         "Drilldown": "Analiżi dettaljata",
-        "Management": "Maniġment"
+        "Management": "Maniġment",
+        "A few states you write, each with a coloured value.": "Ftit stati li tikteb int, kull wieħed b'valur ikkulurit.",
+        "Add row": "Żid ringiela",
+        "Configure title": "Issettja t-titlu",
+        "Green: in order": "Aħdar: f'ordni",
+        "Grey: for information": "Griż: għall-informazzjoni",
+        "Line under the label": "Linja taħt it-tikketta",
+        "Link address": "Indirizz tal-link",
+        "Link text": "Test tal-link",
+        "Link under the rows": "Link taħt ir-ringieli",
+        "No rows yet: add them in the widget settings.": "Għad m'hemmx ringieli: żidhom fis-settings tal-widget.",
+        "Orange: needs attention": "Oranġjo: jeħtieġ attenzjoni",
+        "Red: not in order": "Aħmar: mhux f'ordni",
+        "Remove row": "Neħħi r-ringiela",
+        "Row {number}": "Ringiela {number}"
     }
 }

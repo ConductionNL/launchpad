@@ -3348,7 +3348,21 @@ OC.L10N.register(
     "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n græja fylgir síunni", "%n græjur fylgja síunni"],
     "{address} · shareable, the filter is in the address" : "{address} · hægt að deila, sían er í vefslóðinni",
     "Drilldown" : "Nánari sundurliðun",
-    "Management" : "Stjórnun"
+    "Management" : "Stjórnun",
+    "A few states you write, each with a coloured value." : "Nokkrar stöður sem þú skrifar, hver með lituðu gildi.",
+    "Add row" : "Bæta við línu",
+    "Configure title" : "Stilla titil",
+    "Green: in order" : "Grænt: í lagi",
+    "Grey: for information" : "Grátt: til upplýsingar",
+    "Line under the label" : "Lína undir merkinu",
+    "Link address" : "Vistfang tengils",
+    "Link text" : "Texti tengils",
+    "Link under the rows" : "Tengill undir línunum",
+    "No rows yet: add them in the widget settings." : "Engar línur enn: bættu þeim við í stillingum viðmótshlutans.",
+    "Orange: needs attention" : "Appelsínugult: þarfnast athygli",
+    "Red: not in order" : "Rautt: ekki í lagi",
+    "Remove row" : "Fjarlægja línu",
+    "Row {number}" : "Lína {number}"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

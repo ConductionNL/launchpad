@@ -3356,6 +3356,20 @@
         "_%n widget follows the filter_::_%n widgets follow the filter_": ["%n pencere öğesi filtreyi izliyor", "%n pencere öğesi filtreyi izliyor"],
         "{address} · shareable, the filter is in the address": "{address} · paylaşılabilir, filtre adreste yer alır",
         "Drilldown": "Ayrıntıya inme",
-        "Management": "Yönetim"
+        "Management": "Yönetim",
+        "A few states you write, each with a coloured value.": "Kendiniz yazdığınız birkaç durum, her biri renkli bir değerle.",
+        "Add row": "Satır ekle",
+        "Configure title": "Başlığı ayarla",
+        "Green: in order": "Yeşil: yolunda",
+        "Grey: for information": "Gri: bilgi için",
+        "Line under the label": "Etiketin altındaki satır",
+        "Link address": "Bağlantı adresi",
+        "Link text": "Bağlantı metni",
+        "Link under the rows": "Satırların altındaki bağlantı",
+        "No rows yet: add them in the widget settings.": "Henüz satır yok: bunları widget ayarlarından ekleyin.",
+        "Orange: needs attention": "Turuncu: dikkat gerektiriyor",
+        "Red: not in order": "Kırmızı: yolunda değil",
+        "Remove row": "Satırı kaldır",
+        "Row {number}": "Satır {number}"
     }
 }

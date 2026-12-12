@@ -51,7 +51,9 @@ const NEWS = [
 	'Balie Utrecht op zaterdag 5 december open',
 ]
 
-test.describe.configure({ mode: 'serial' })
+// makeAccounts runs about forty occ commands, each a full Nextcloud boot of
+// about a second on a CI runner, before the seed and two sign-ins.
+test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 /**
  * Run occ and require it to succeed.

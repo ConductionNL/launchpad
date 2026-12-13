@@ -305,7 +305,7 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 
 // Board LpAnnouncements: a row offers Edit and Seen and confirmed only; End now
 // and Delete live in the announcement's form (REQ-ANN-006, REQ-ANN-008).
-// @e2e announcements::end-now-and-delete-from-the-form
+// @e2e announcements::end-an-announcement-now
 // @e2e announcements::edit-opens-the-dialog-over-the-list
 test('the list shows Active by default, and End now and Delete work from the announcement\'s form', async ({ browser }) => {
 	const title = `Formulier beëindigen ${STAMP}`

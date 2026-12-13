@@ -7,6 +7,7 @@
 	<section
 		class="today-first"
 		:class="{ 'today-first--card-light': lightCard }"
+		:style="accentStyle"
 		:aria-labelledby="headingId"
 		data-testid="today-first-widget">
 		<svg
@@ -247,6 +248,21 @@ export default {
 		 * @return {boolean}
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-007-the-hero-keeps-its-own-text-colour-and-can-draw-a-light-card
 		 */
+		/**
+		 * The primary action's own colour, from `content.accent` (a #rrggbb
+		 * hex): a house style whose primary action is not the ground's
+		 * opposite, such as orange on cobalt. The label turns white on it.
+		 *
+		 * @return {object} Custom properties for the hero, or none.
+		 */
+		accentStyle() {
+			const accent = this.content?.accent
+			if (typeof accent !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(accent)) {
+				return {}
+			}
+			return { '--today-first-action': accent, '--today-first-action-text': '#ffffff' }
+		},
+
 		lightCard() {
 			return this.content?.card === 'light'
 		},
@@ -476,6 +492,7 @@ export default {
 
 .today-first__mesh-line {
 	fill: none;
+	animation: today-first-parallax calc(var(--lp-motion-ambient, 9s) * 2) ease-in-out infinite alternate;
 	stroke: var(--today-first-mesh-line);
 	stroke-width: 1.5;
 }
@@ -493,6 +510,17 @@ export default {
 
 .today-first__mesh-solid--third {
 	animation-delay: calc(var(--lp-motion-ambient, 9s) / -1.5);
+}
+
+/* The outlines sway a few px, slower than the solid hexes: calm, but alive. */
+@keyframes today-first-parallax {
+	from {
+		transform: translateX(0);
+	}
+
+	to {
+		transform: translateX(calc(-1 * var(--lp-motion-ambient-rise, 6px)));
+	}
 }
 
 @keyframes today-first-drift {
@@ -540,6 +568,7 @@ export default {
 
 .today-first__greeting {
 	margin: 0;
+	font-family: var(--today-first-display, Figtree, var(--font-face, sans-serif));
 	font-size: 32px;
 	font-weight: 700;
 	line-height: 1.2;
@@ -568,7 +597,8 @@ export default {
 	border-radius: var(--border-radius-element, 6px);
 	border: 1px solid var(--today-first-text);
 	font-weight: 600;
-	text-decoration: none;
+	/* A theme's link rule underlines anchors by id; the actions are buttons. */
+	text-decoration: none !important;
 	color: var(--today-first-text);
 }
 
@@ -761,6 +791,7 @@ export default {
 
 @media (prefers-reduced-motion: reduce) {
 	.today-first__mesh-solid,
+	.today-first__mesh-line,
 	.today-first__item {
 		animation: none;
 	}

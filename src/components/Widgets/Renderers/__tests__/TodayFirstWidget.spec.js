@@ -157,6 +157,16 @@ describe('TodayFirstWidget', () => {
 		expect(wrapper.get('[data-testid="today-first-card"]').text()).toContain('First today')
 	})
 
+	it('paints the primary action in the content accent with a white label, and ignores a non-hex accent', async () => {
+		const plain = (await mountWith({ items: [] })).get('[data-testid="today-first-widget"]')
+		expect(plain.attributes('style') ?? '').not.toContain('--today-first-action')
+		const accented = (await mountWith({ items: [] }, { ...CONTENT, accent: '#c64e0b' })).get('[data-testid="today-first-widget"]')
+		expect(accented.attributes('style')).toContain('--today-first-action: #c64e0b')
+		expect(accented.attributes('style')).toContain('--today-first-action-text: #ffffff')
+		const odd = (await mountWith({ items: [] }, { ...CONTENT, accent: 'red; background: url(x)' })).get('[data-testid="today-first-widget"]')
+		expect(odd.attributes('style') ?? '').not.toContain('--today-first-action')
+	})
+
 	it('draws the mesh only when the content asks for it, hidden from assistive technology', async () => {
 		expect((await mountWith({ items: [] })).find('[data-testid="today-first-mesh"]').exists()).toBe(false)
 		const mesh = (await mountWith({ items: [] }, { ...CONTENT, mesh: true })).get('[data-testid="today-first-mesh"]')
@@ -192,9 +202,14 @@ describe('TodayFirstWidget motion styles', () => {
 		expect(css).toMatch(/\.today-first--card-light \.today-first__mark \{[^}]*width: 28px;[^}]*height: 32px;[^}]*clip-path: polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)/)
 	})
 
-	it('drifts the solid hexes on the ambient token and leaves the outlines still', () => {
+	it('drifts the solid hexes on the ambient token', () => {
 		expect(css).toMatch(/\.today-first__mesh-solid \{[^}]*animation: today-first-drift var\(--lp-motion-ambient, 9s\) ease-in-out infinite/)
-		expect(css).not.toMatch(/\.today-first__mesh-line \{[^}]*animation/)
+	})
+
+	it('sways the mesh outlines slower than the solid hexes, and never underlines an action', () => {
+		expect(css).toMatch(/\.today-first__mesh-line \{[^}]*animation: today-first-parallax calc\(var\(--lp-motion-ambient, 9s\) \* 2\)/)
+		expect(css).toMatch(/@keyframes today-first-parallax/)
+		expect(css).toMatch(/\.today-first__action \{[^}]*text-decoration: none !important/)
 	})
 
 	it('lifts only the number on hover', () => {
@@ -204,7 +219,7 @@ describe('TodayFirstWidget motion styles', () => {
 
 	it('stops all of it under reduced motion', () => {
 		const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
-		expect(reduced).toMatch(/\.today-first__mesh-solid,\s*\.today-first__item \{\s*animation: none/)
+		expect(reduced).toMatch(/\.today-first__mesh-solid,\s*\.today-first__mesh-line,\s*\.today-first__item \{\s*animation: none/)
 		expect(reduced).toMatch(/transition: none/)
 		expect(reduced).toMatch(/transform: none/)
 	})

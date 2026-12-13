@@ -75,10 +75,10 @@ edit the card's title and number of lines and keep the rest of the content. Its 
 @e2e exclude Pinned by TodayFirstWidgetForm.spec.js; the add-widget modal's merge is nc-vue's.
 
 ### Requirement: REQ-TFW-006 The hero moves a little, and never under reduced motion
-With `content.mesh` the hero SHALL draw a decorative hex mesh (`aria-hidden`) in the corner of its ground, whose three
-solid hexes drift in a slow loop (opacity and a small rise, each out of step) while its outlines stay still. The rows of
-the card SHALL enter once, one after the other, and on hover only a row's number SHALL lift. Tempos and distances SHALL
-be `--lp-motion-*` custom properties a theme can set. Under `prefers-reduced-motion: reduce` nothing SHALL move.
+With `content.mesh` the hero SHALL draw a decorative hex mesh (`aria-hidden`) in its corner: three solid hexes drift
+out of step (opacity and a small rise), the outlines sway a few px at half that tempo. The card's rows SHALL enter once,
+staggered; on hover only a row's number SHALL lift. Tempos SHALL be `--lp-motion-*` properties. Under
+`prefers-reduced-motion: reduce` nothing SHALL move.
 
 #### Scenario: A reader who asked for less motion
 - GIVEN the `conduction` template, whose hero has `mesh: true`
@@ -106,3 +106,16 @@ each row's number in a pointy-top hex in its severity colour. Without it the car
 - AND the per-record line is set in a monospace face
 
 @e2e exclude Colours are CSS; pinned by TodayFirstWidget.spec.js and checked against the conduction/TodayFirst board.
+
+### Requirement: REQ-TFW-008 The hero is the dashboard's first block, chrome-less, with its own accent
+The `today-first` widget SHALL render without the widget card round it (no frame, no wrapper header), so the hero's own
+ground and radius are the outer edge. With `content.accent` set to a `#rrggbb` colour the primary action SHALL be drawn
+in that colour with a white label; any other value SHALL be ignored. No action SHALL be underlined by a theme's link rule.
+
+#### Scenario: The conduction hero
+- GIVEN the `conduction` template, whose hero has `accent: "#c64e0b"`
+- WHEN the reader opens the dashboard
+- THEN the hero is not wrapped in a white widget card
+- AND "Naar mijn zaken" is a solid orange button with a white, not underlined, label, and "Mijn agenda" the outlined one
+
+@e2e exclude Chrome and colours are CSS and wrapper props; pinned by TodayFirstWidget.spec.js and WidgetWrapper specs, checked against the conduction/TodayFirst board.

@@ -74,7 +74,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 		const card = mountWrapper({ id: 1, widgetId: 'data' }).vm
 		expect([card.wrapperChrome, card.isChromelessFrame, card.isTileWidget]).toEqual(['nc-dashboard', false, false])
 
-		for (const widgetId of ['tile-7', 'tile', 'header', 'label', 'divider']) {
+		for (const widgetId of ['tile-7', 'tile', 'header', 'label', 'divider', 'today-first']) {
 			const vm = mountWrapper({ id: 1, widgetId }).vm
 			expect([vm.wrapperChrome, vm.isChromelessFrame], widgetId).toEqual(['default', true])
 		}

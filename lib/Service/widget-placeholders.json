@@ -140,6 +140,9 @@
 	"map": {
 		"shape": "block"
 	},
+	"mark-grid": {
+		"shape": "counter"
+	},
 	"markdown": {
 		"shape": "lines"
 	},

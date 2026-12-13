@@ -24,9 +24,9 @@
  * dashboard is removed afterwards. The tests share it, so they run serially.
  *
  * Gate-19 @e2e traceability:
- *   @e2e keyboard-widget-repositioning::grid-item-keyboard-focusable-and-named
- *   @e2e keyboard-widget-repositioning::keyboard-move-persists-across-reload
- *   @e2e keyboard-widget-repositioning::move-panel-traps-focus
+ *   @e2e grid-layout::grid-item-is-keyboard-focusable
+ *   @e2e grid-layout::confirming-and-cancelling
+ *   @e2e grid-layout::opening-the-move-panel-via-keyboard
  */
 
 import type { Placement } from './support/widgetPlacements.ts'

@@ -279,3 +279,22 @@ so the schema version does not change.
 
 - WHEN a visitor opens a public share link
 - THEN the page carries `imageSites` with the allowed websites' mode and Embed hosts
+
+### Requirement: A dashboard granted in OpenRegister reaches the recipient's manifest (REQ-INIT-014)
+
+The manifest MUST list the dashboards the user owns AND the dashboards another user granted them through OpenRegister's per-object grant (`POST /api/objects/{register}/{schema}/{id}/shares`). It MUST NOT list a dashboard nobody granted them: the grant is added to the owner filter, never a reason to drop it. Because the manifest is kept per user (REQ-INIT-009), a grant or a revoke reaches the recipient at most one kept window later.
+
+#### Scenario: Granted dashboard appears for recipient
+- GIVEN an administrator owns a dashboard and grants a user read on it
+- WHEN that user's manifest is read after the kept window
+- THEN it MUST list the granted dashboard
+
+#### Scenario: Recipient sees only the granted one
+- GIVEN the same administrator owns a second dashboard that is not granted
+- WHEN the recipient's manifest lists the granted dashboard
+- THEN it MUST NOT list the second one
+
+#### Scenario: Revoking removes it again
+- GIVEN the recipient's manifest lists the granted dashboard
+- WHEN the administrator deletes the grant
+- THEN after the kept window the recipient's manifest MUST NOT list it any more

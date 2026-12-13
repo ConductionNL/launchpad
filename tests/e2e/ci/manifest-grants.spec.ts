@@ -24,9 +24,9 @@
  * `playwright-seed-command` in .github/workflows/code-quality.yml).
  *
  * Scenarios covered:
- *   @e2e manifest-grants::granted-dashboard-appears-for-recipient
- *   @e2e manifest-grants::recipient-sees-only-the-granted-one
- *   @e2e manifest-grants::revoking-removes-it-again
+ *   @e2e initial-state-contract::granted-dashboard-appears-for-recipient
+ *   @e2e initial-state-contract::recipient-sees-only-the-granted-one
+ *   @e2e initial-state-contract::revoking-removes-it-again
  *
  * THE MANIFEST IS KEPT FOR A MINUTE (REQ-INIT-009). `GET /api/manifest` keeps
  * the manifest it builds per user for {@link MANIFEST_KEPT_MS}, and the control

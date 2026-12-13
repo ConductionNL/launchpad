@@ -135,6 +135,33 @@
 				:clearable="false"
 				data-test="embed-token-theme"
 				@update:modelValue="form.tenantThemeId = $event && $event.id !== '' ? $event.id : null" />
+			<div v-if="themePreview" class="embed-token-form__theme-preview" data-test="embed-token-theme-preview">
+				<strong data-test="embed-token-theme-preview-name">{{ themePreview.name }}</strong>
+				<ul class="embed-token-form__swatches">
+					<li
+v-for="swatch in themePreview.swatches"
+						:key="swatch.variable"
+						class="embed-token-form__swatch"
+						:data-test="`embed-token-theme-swatch-${swatch.variable}`">
+						<span class="embed-token-form__swatch-colour" :style="{ backgroundColor: swatch.value }" aria-hidden="true" />
+						{{ swatch.label }} <code>{{ swatch.value }}</code>
+					</li>
+				</ul>
+				<img
+v-if="themePreview.logoUrl"
+					:src="themePreview.logoUrl"
+					:alt="t('launchpad', 'Logo')"
+					class="embed-token-form__theme-logo"
+					data-test="embed-token-theme-logo">
+				<NcButton
+variant="tertiary"
+					:aria-expanded="showThemeCss ? 'true' : 'false'"
+					data-test="embed-token-theme-css-toggle"
+					@click="showThemeCss = !showThemeCss">
+					{{ t('launchpad', 'CSS variables') }}
+				</NcButton>
+				<pre v-if="showThemeCss" class="embed-token-form__csp" data-test="embed-token-theme-css">{{ themePreview.css }}</pre>
+			</div>
 			<NcTextField
 				v-model="form.tokenExpiresAt"
 				type="date"
@@ -224,7 +251,7 @@ export default {
 			default: () => [],
 		},
 
-		/** The tenant themes: {id, name}. */
+		/** The tenant themes: {id, name, cssVariables?, logoUrl?}. */
 		themes: {
 			type: Array,
 			default: () => [],
@@ -252,6 +279,7 @@ export default {
 			loadingPlacements: false,
 			newOrigin: '',
 			showCsp: false,
+			showThemeCss: false,
 			cspCopied: false,
 			errors: { name: '', subject: '', hostOrigins: '' },
 		}
@@ -311,6 +339,35 @@ export default {
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
+		/**
+		 * The chosen theme as the form previews it (embedded-analytics 5.6):
+		 * its name, the primary, surface and text colours, its logo and its
+		 * variables as CSS. Null while no theme is chosen.
+		 *
+		 * @spec openspec/specs/embedded-analytics/spec.md
+		 */
+		themePreview() {
+			const theme = this.themes.find((entry) => entry.id === this.form.tenantThemeId)
+			if (!theme) {
+				return null
+			}
+			const variables = theme.cssVariables && typeof theme.cssVariables === 'object' ? theme.cssVariables : {}
+			const labels = {
+				'--c-primary': t('launchpad', 'Primary colour'),
+				'--c-surface': t('launchpad', 'Surface colour'),
+				'--c-text': t('launchpad', 'Text colour'),
+			}
+			return {
+				name: theme.name,
+				swatches: Object.entries(labels)
+					.filter(([variable]) => typeof variables[variable] === 'string' && variables[variable] !== '')
+					.map(([variable, label]) => ({ variable, label, value: variables[variable] })),
+
+				logoUrl: typeof theme.logoUrl === 'string' ? theme.logoUrl : '',
+				css: Object.entries(variables).map(([name, value]) => `${name}: ${value};`).join('\n'),
+			}
+		},
+
 		selectedTheme() {
 			return this.themeOptions.find((theme) => theme.id === (this.form.tenantThemeId ?? '')) ?? this.themeOptions[0]
 		},
@@ -436,6 +493,40 @@ export default {
 </script>
 
 <style scoped>
+.embed-token-form__theme-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.embed-token-form__swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.embed-token-form__swatch {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.embed-token-form__swatch-colour {
+	width: 20px;
+	height: 20px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: 4px;
+}
+
+.embed-token-form__theme-logo {
+	max-height: 40px;
+	max-width: 240px;
+	align-self: flex-start;
+}
+
 .embed-token-form {
 	display: flex;
 	flex-direction: column;

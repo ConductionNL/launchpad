@@ -253,7 +253,7 @@ export default {
 			const dashboardList = dashboards.status === 'fulfilled' ? dashboards.value?.data : null
 			this.dashboards = (Array.isArray(dashboardList) ? dashboardList : (dashboardList?.items ?? dashboardList?.results ?? []))
 				.map((dashboard) => ({ id: dashboard.id, uuid: dashboard.uuid, name: dashboard.name }))
-			this.themes = themes.status === 'fulfilled' ? themes.value.map((theme) => ({ id: theme.id, name: theme.name })) : []
+			this.themes = themes.status === 'fulfilled' ? themes.value.map((theme) => ({ id: theme.id, name: theme.name, cssVariables: theme.cssVariables ?? {}, logoUrl: theme.logoUrl ?? '' })) : []
 			this.loading = false
 			this.loadWidgetNames()
 		},

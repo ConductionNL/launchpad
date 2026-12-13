@@ -11,6 +11,7 @@
  *   @e2e embedded-analytics::57-multiple-tokens-can-share-a-theme
  *   @e2e embedded-analytics::54-no-theme-uses-platform-default
  *   @e2e embedded-analytics::55-theme-logo-displayed-in-embed-header
+ *   @e2e embedded-analytics::56-theme-inheritance-in-admin-ui
  *
  * @spec openspec/specs/embedded-analytics/spec.md
  */
@@ -250,5 +251,48 @@ test('a theme with a logo heads the embed with it in a bare header; a token with
 		await expect(plain.frame.locator('.embed-header')).toHaveCount(0)
 	} finally {
 		await plain.context.close()
+	}
+})
+
+// @e2e embedded-analytics::56-theme-inheritance-in-admin-ui
+test('choosing a theme in the new-token form previews its name, colours, logo and CSS variables', async ({ page }) => {
+	const name = `Gemeente Zeist preview ${STAMP}`
+	const logoUrl = 'https://www.zeist.nl/logo.svg'
+	const theme = await admin.post(`${API}/tenant-themes`, { data: { name, cssVariables: BRAND, logoUrl } })
+	expect(theme.status(), await theme.text()).toBeLessThan(300)
+	const previewThemeId = String((await theme.json()).id)
+	try {
+		const query = new URLSearchParams({ tab: 'embeds', embedType: 'dashboard', embedId: String(dashboard?.uuid), embedDashboard: String(dashboard?.id) })
+		await page.goto(`${SETTINGS_PAGE}?${query}#embeds`)
+		const form = page.locator('[data-test="embed-token-form"]')
+		await expect(form).toBeVisible({ timeout: 30_000 })
+		await expect(form.locator('[data-test="embed-token-theme-preview"]')).toHaveCount(0)
+
+		await form.locator('[data-test="embed-token-theme"]').click()
+		await page.getByRole('option').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) }).click()
+
+		const preview = form.locator('[data-test="embed-token-theme-preview"]')
+		await expect(preview.locator('[data-test="embed-token-theme-preview-name"]')).toHaveText(name)
+		for (const [variable, label] of [['--c-primary', 'Primary colour'], ['--c-surface', 'Surface colour'], ['--c-text', 'Text colour']]) {
+			const swatch = preview.locator(`[data-test="embed-token-theme-swatch-${variable}"]`)
+			await expect(swatch).toContainText(label)
+			await expect(swatch).toContainText(BRAND[variable as keyof typeof BRAND])
+			// The swatch paints the colour itself, not only its code.
+			const painted = await swatch.locator('span').first().evaluate((el) => getComputedStyle(el).backgroundColor)
+			const hex = BRAND[variable as keyof typeof BRAND]
+			const rgb = `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`
+			expect(painted).toBe(rgb)
+		}
+		await expect(preview.locator('[data-test="embed-token-theme-logo"]')).toHaveAttribute('src', logoUrl)
+
+		const toggle = preview.getByRole('button', { name: 'CSS variables' })
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+		await toggle.click()
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+		await expect(preview.locator('[data-test="embed-token-theme-css"]')).toHaveText(
+			Object.entries(BRAND).map(([variable, value]) => `${variable}: ${value};`).join('\n'),
+		)
+	} finally {
+		await admin.delete(`${API}/tenant-themes/${previewThemeId}?force=true`)
 	}
 })

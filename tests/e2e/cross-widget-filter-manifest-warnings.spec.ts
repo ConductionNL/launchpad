@@ -11,7 +11,6 @@
  * holds only that chart (static data, so no data set is needed).
  *
  * Gate-19 @e2e traceability:
- *   @e2e cross-widget-filter::the-widget-dialog-warns-about-an-unpublished-dimension
  *   @e2e cross-widget-filter::consuming-dimension-not-in-dashboard-hierarchies
  *   @e2e cross-widget-filter::publishing-from-missing-field
  *
@@ -23,7 +22,6 @@ import { installBundleOverride } from './support/bundleOverride.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { adminApi, contentCentre, gridItem, openInEditMode, rightClickAt, Seeds } from './support/widgetPlacements.ts'
 
-// @e2e cross-widget-filter::the-widget-dialog-warns-about-an-unpublished-dimension
 // @e2e cross-widget-filter::consuming-dimension-not-in-dashboard-hierarchies
 test('a chart consuming wijkCode without a hierarchy renders, stays off the bus and its dialog warns', async ({ page }) => {
 	const seeds = new Seeds(await adminApi())

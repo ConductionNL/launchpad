@@ -7,15 +7,7 @@
  * edit-mode no-stale-state contract from the widget-add-edit-modal spec.
  *
  * Gate-19 @e2e traceability:
- *   @e2e add-widget-modal::cancel-closes-without-submit
- *   @e2e add-widget-modal::esc-closes-without-submit
  *   @e2e widgets::backdrop-click-closes-without-submit
- *   @e2e add-widget-modal::edit-mode-no-stale-state-on-reopen
- *   @e2e add-widget-modal::set-up-widget-window-create-and-edit
- *   @e2e add-widget-modal::cards-align-in-an-even-grid
- *   @e2e add-widget-modal::one-scroll-search-and-footer-visible
- *   @e2e add-widget-modal::hover-shows-full-description
- *   @e2e add-widget-modal::other-app-cards-draw-their-own-widget
  *   @e2e widgets::one-content-and-one-appearance-section
  */
 
@@ -327,7 +319,6 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await expect(editDialog.getByRole('button', { name: /^save$/i })).toBeVisible()
 	})
 
-	// @e2e add-widget-modal::announcements-window-follows-the-board
 	// @e2e widgets::one-content-and-one-appearance-section
 	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 	test('REQ-WDG-010: Announcements opens the board window (kicker, Content, Appearance, Preview) and Save adds it', async ({

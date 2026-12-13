@@ -15,12 +15,8 @@
  * whose labels are the grouped codes.
  *
  * Gate-19 @e2e traceability:
- *   @e2e cross-widget-filter::a-click-filters-the-consumers-and-the-url
  *   @e2e cross-widget-filter::drilling-down-infers-ancestor-filters
  *   @e2e cross-widget-filter::going-back-up-the-breadcrumb-clears-the-levels-below
- *   @e2e cross-widget-filter::a-second-publisher-replaces-the-filter-with-a-toast
- *   @e2e cross-widget-filter::removing-a-clicked-clause-unfilters-the-consumers
- *   @e2e cross-widget-filter::telemetry-records-an-apply-without-a-value
  *   @e2e cross-widget-filter::bar-chart-click-publishes-a-clause
  *   @e2e cross-widget-filter::selective-widget-re-render
  *   @e2e cross-widget-filter::clicking-the-same-clause-again-removes-it-toggle
@@ -204,7 +200,6 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 		test.setTimeout(240_000)
 	})
 
-	// @e2e cross-widget-filter::a-click-filters-the-consumers-and-the-url
 	// @e2e cross-widget-filter::bar-chart-click-publishes-a-clause
 	// @e2e cross-widget-filter::selective-widget-re-render
 	// @e2e cross-widget-filter::clicking-the-same-clause-again-removes-it-toggle
@@ -314,7 +309,6 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 		}
 	})
 
-	// @e2e cross-widget-filter::a-second-publisher-replaces-the-filter-with-a-toast
 	// @e2e cross-widget-filter::widget-click-replaces-widget-click
 	test('a pick on a second chart replaces the first chart\'s filter and says so in a toast', async ({ page }) => {
 		const seeds = new Seeds(await adminApi())
@@ -345,7 +339,6 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 		}
 	})
 
-	// @e2e cross-widget-filter::removing-a-clicked-clause-unfilters-the-consumers
 	// @e2e cross-widget-filter::remove-single-clause-from-panel
 	test('a clicked clause names its chart, and removing it unfilters the consumer and drops f', async ({ page }) => {
 		const seeds = new Seeds(await adminApi())
@@ -368,7 +361,6 @@ test.describe('widget clicks on the filter bus (REQ-CWF-001, REQ-CWF-002, REQ-CW
 		}
 	})
 
-	// @e2e cross-widget-filter::telemetry-records-an-apply-without-a-value
 	// @e2e cross-widget-filter::filter-apply-event-is-recorded
 	test('with telemetry on, a click writes an apply row with the dimension and the chart but no value', async ({ page }) => {
 		const seeds = new Seeds(await adminApi())

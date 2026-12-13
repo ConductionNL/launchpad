@@ -8,13 +8,7 @@
  * dashboard in place with a star each, and "Powered by" in the menu.
  *
  * Gate-19 @e2e traceability:
- *   @e2e runtime-shell::no-dashboards-panel
- *   @e2e runtime-shell::favourites-only
- *   @e2e runtime-shell::more-unfolds-in-place
- *   @e2e runtime-shell::starring-survives-a-reload
- *   @e2e runtime-shell::download-from-more
  *   @e2e runtime-shell::new-dashboard-from-the-full-list
- *   @e2e runtime-shell::favourite-of-a-hidden-dashboard-is-404
  *   @e2e runtime-shell::no-favourites-yet
  *   @e2e runtime-shell::expand-and-collapse
  *   @e2e runtime-shell::opening-the-menu-fetches-nothing

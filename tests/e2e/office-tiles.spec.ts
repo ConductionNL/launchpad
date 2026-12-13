@@ -16,7 +16,6 @@
  * state.
  *
  * Gate-19 @e2e traceability:
- *   @e2e office-tiles::pack-placed-and-document-created-twice
  *   @e2e office-tiles::office-tiles-on-a-server-with-nextcloud-office
  *   @e2e office-tiles::unknown-creator-refused
  *
@@ -167,7 +166,6 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e office-tiles::pack-placed-and-document-created-twice
 // @e2e office-tiles::office-tiles-on-a-server-with-nextcloud-office
 test('a New document tile is placed through the App or link tile form and a document created twice gives two files', async ({
 	browser,

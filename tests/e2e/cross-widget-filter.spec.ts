@@ -11,10 +11,6 @@
  * cross-widget-filter-clicks.spec.ts.
  *
  * Gate-19 @e2e traceability:
- *   @e2e cross-widget-filter::url-restores-in-a-fresh-browser
- *   @e2e cross-widget-filter::reset-keeps-only-the-pinned-clause
- *   @e2e cross-widget-filter::reset-on-empty-bus-changes-nothing
- *   @e2e cross-widget-filter::panel-shows-sources-and-removes-one
  *   @e2e cross-widget-filter::url-encodes-active-filter-state
  *   @e2e cross-widget-filter::reset-clears-non-pinned-clauses-keeps-pinned
  *   @e2e cross-widget-filter::reset-on-empty-bus-is-a-no-op
@@ -64,7 +60,6 @@ test.afterAll(async () => {
 })
 
 test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () => {
-	// @e2e cross-widget-filter::url-restores-in-a-fresh-browser
 	// @e2e cross-widget-filter::url-encodes-active-filter-state
 	test('a filtered URL restores the same filters in a fresh browser context', async ({
 		browser,
@@ -103,7 +98,6 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 		}
 	})
 
-	// @e2e cross-widget-filter::reset-keeps-only-the-pinned-clause
 	// @e2e cross-widget-filter::reset-clears-non-pinned-clauses-keeps-pinned
 	test('Reset filters clears every non-pinned clause, keeps the pinned one and drops f', async ({
 		browser,
@@ -134,7 +128,6 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 		}
 	})
 
-	// @e2e cross-widget-filter::reset-on-empty-bus-changes-nothing
 	// @e2e cross-widget-filter::reset-on-empty-bus-is-a-no-op
 	test('an unfiltered dashboard shows no panel, no reset and no f parameter', async ({
 		browser,
@@ -150,7 +143,6 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 		}
 	})
 
-	// @e2e cross-widget-filter::panel-shows-sources-and-removes-one
 	// @e2e cross-widget-filter::active-filters-panel-shows-all-clauses-with-source
 	test('the panel marks each source, has no remove button on a pinned clause and removes one clause', async ({
 		browser,

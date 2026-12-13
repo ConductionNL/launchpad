@@ -40,7 +40,6 @@
  * Gate-19 @e2e traceability:
  *   @e2e widgets::open-the-picker
  *   @e2e widgets::filter-by-kind
- *   @e2e widgets::place-an-app-tile
  *   @e2e widgets::embedded-page-not-allowed
  *   @e2e widgets::a-role-still-cannot-add-what-it-may-not
  *   @e2e widgets::the-window-is-the-shared-component

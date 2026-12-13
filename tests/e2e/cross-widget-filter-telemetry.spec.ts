@@ -11,8 +11,6 @@
  * The `apply` row of a widget click is in cross-widget-filter-clicks.spec.ts.
  *
  * Gate-19 @e2e traceability:
- *   @e2e cross-widget-filter::telemetry-records-bookmark-and-reset
- *   @e2e cross-widget-filter::telemetry-off-writes-nothing
  *   @e2e cross-widget-filter::bookmark-event-on-page-load
  *   @e2e cross-widget-filter::telemetry-disabled-default
  *
@@ -88,7 +86,6 @@ test.afterAll(async () => {
 })
 
 test.describe.serial('filter telemetry (REQ-CWF-010)', () => {
-	// @e2e cross-widget-filter::telemetry-records-bookmark-and-reset
 	// @e2e cross-widget-filter::bookmark-event-on-page-load
 	test('with telemetry on, a bookmark and a reset are recorded without values', async ({
 		browser,
@@ -124,7 +121,6 @@ test.describe.serial('filter telemetry (REQ-CWF-010)', () => {
 		}
 	})
 
-	// @e2e cross-widget-filter::telemetry-off-writes-nothing
 	// @e2e cross-widget-filter::telemetry-disabled-default
 	test('with telemetry off, no further rows are written', async ({ browser }) => {
 		await putAdminSettings({ filterTelemetryEnabled: false })

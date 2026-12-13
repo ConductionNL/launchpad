@@ -2624,6 +2624,7 @@
         "Choose a public link without a password": "Vyberte verejný odkaz bez hesla",
         "You have items awaiting acknowledgement": "Máte položky čakajúce na potvrdenie",
         "The report could not be made. Try again.": "Prehľad sa nepodarilo vytvoriť. Skúste to znova.",
+        "The report could not be kept. Try again.": "Prehľad sa nepodarilo uložiť. Skúste to znova.",
         "Move and resize widget with the keyboard": "Presunúť a zmeniť veľkosť widgetu klávesnicou",
         "Activity reporting needs the Activity app.": "Prehľady aktivity potrebujú aplikáciu Aktivita.",
         "Title, live mark and source inside the card": "Názov, značka naživo a zdroj vnútri karty",

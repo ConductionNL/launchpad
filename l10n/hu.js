@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Válassz jelszó nélküli nyilvános hivatkozást",
     "You have items awaiting acknowledgement" : "Vannak megerősítésre váró elemeid",
     "The report could not be made. Try again." : "A jelentést nem sikerült elkészíteni. Próbáld újra.",
+    "The report could not be kept. Try again." : "A jelentést nem sikerült megtartani. Próbáld újra.",
     "Move and resize widget with the keyboard" : "A modul mozgatása és átméretezése billentyűzettel",
     "Activity reporting needs the Activity app." : "A tevékenységjelentésekhez a Tevékenység alkalmazás kell.",
     "Title, live mark and source inside the card" : "Cím, élő jelzés és forrás a kártyán belül",

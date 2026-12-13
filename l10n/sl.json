@@ -2627,6 +2627,7 @@
         "Choose a public link without a password": "Izberite javno povezavo brez gesla",
         "You have items awaiting acknowledgement": "Imate elemente, ki čakajo na potrditev",
         "The report could not be made. Try again.": "Poročila ni bilo mogoče pripraviti. Poskusite znova.",
+        "The report could not be kept. Try again.": "Poročila ni bilo mogoče shraniti. Poskusite znova.",
         "Move and resize widget with the keyboard": "Premakni gradnik in mu spremeni velikost s tipkovnico",
         "Activity reporting needs the Activity app.": "Poročila o dejavnosti potrebujejo aplikacijo Dejavnost.",
         "Title, live mark and source inside the card": "Naslov, oznaka v živo in vir na kartici",

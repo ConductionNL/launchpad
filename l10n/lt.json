@@ -2624,6 +2624,7 @@
         "Choose a public link without a password": "Pasirinkite viešą nuorodą be slaptažodžio",
         "You have items awaiting acknowledgement": "Turite elementų, laukiančių patvirtinimo",
         "The report could not be made. Try again.": "Nepavyko sudaryti ataskaitos. Bandykite dar kartą.",
+        "The report could not be kept. Try again.": "Nepavyko išsaugoti ataskaitos. Bandykite dar kartą.",
         "Move and resize widget with the keyboard": "Perkelti valdiklį ir keisti jo dydį klaviatūra",
         "Activity reporting needs the Activity app.": "Veiklos ataskaitoms reikia programos Veikla.",
         "Title, live mark and source inside the card": "Pavadinimas, tiesioginio rodymo žymė ir šaltinis kortelėje",

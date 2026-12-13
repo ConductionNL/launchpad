@@ -2624,6 +2624,7 @@
         "Choose a public link without a password": "Изаберите јавну везу без лозинке",
         "You have items awaiting acknowledgement": "Имате ставке које чекају потврду",
         "The report could not be made. Try again.": "Извештај није могуће направити. Покушајте поново.",
+        "The report could not be kept. Try again.": "Извештај није могуће сачувати. Покушајте поново.",
         "Move and resize widget with the keyboard": "Помери виџет и промени му величину тастатуром",
         "Activity reporting needs the Activity app.": "За извештаје о активности потребна је апликација Активност.",
         "Title, live mark and source inside the card": "Наслов, ознака уживо и извор у картици",

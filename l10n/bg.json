@@ -2621,6 +2621,7 @@
         "Choose a public link without a password": "Изберете публична връзка без парола",
         "You have items awaiting acknowledgement": "Имате елементи, които чакат потвърждение",
         "The report could not be made. Try again.": "Отчетът не можа да се създаде. Опитайте отново.",
+        "The report could not be kept. Try again.": "Отчетът не можа да се запази. Опитайте отново.",
         "Move and resize widget with the keyboard": "Преместване и преоразмеряване на уиджета с клавиатурата",
         "Activity reporting needs the Activity app.": "Отчетите за активност изискват приложението Активност.",
         "Title, live mark and source inside the card": "Заглавие, знак за пряко предаване и източник в картата",

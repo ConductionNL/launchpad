@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Vali parooliga kaitsmata avalik link",
     "You have items awaiting acknowledgement" : "Sul on kinnitust ootavaid üksusi",
     "The report could not be made. Try again." : "Aruannet ei õnnestunud koostada. Proovi uuesti.",
+    "The report could not be kept. Try again." : "Aruannet ei õnnestunud säilitada. Proovi uuesti.",
     "Move and resize widget with the keyboard" : "Liiguta vidinat ja muuda selle suurust klaviatuuriga",
     "Activity reporting needs the Activity app." : "Tegevusaruanded vajavad rakendust Tegevused.",
     "Title, live mark and source inside the card" : "Pealkiri, otseülekande märk ja allikas kaardil",

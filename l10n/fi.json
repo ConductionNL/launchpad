@@ -2621,6 +2621,7 @@
         "Choose a public link without a password": "Valitse julkinen linkki ilman salasanaa",
         "You have items awaiting acknowledgement": "Sinulla on vahvistusta odottavia kohteita",
         "The report could not be made. Try again.": "Raporttia ei voitu tehdä. Yritä uudelleen.",
+        "The report could not be kept. Try again.": "Raporttia ei voitu säilyttää. Yritä uudelleen.",
         "Move and resize widget with the keyboard": "Siirrä ja muuta sovelman kokoa näppäimistöllä",
         "Activity reporting needs the Activity app.": "Toimintaraportit tarvitsevat Tapahtumat-sovelluksen.",
         "Title, live mark and source inside the card": "Otsikko, live-merkki ja lähde kortin sisällä",

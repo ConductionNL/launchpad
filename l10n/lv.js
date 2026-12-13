@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Izvēlieties publisku saiti bez paroles",
     "You have items awaiting acknowledgement" : "Jums ir vienumi, kas gaida apstiprinājumu",
     "The report could not be made. Try again." : "Pārskatu neizdevās izveidot. Mēģiniet vēlreiz.",
+    "The report could not be kept. Try again." : "Pārskatu neizdevās saglabāt. Mēģiniet vēlreiz.",
     "Move and resize widget with the keyboard" : "Pārvietot sīkrīku un mainīt tā izmēru ar tastatūru",
     "Activity reporting needs the Activity app." : "Darbību pārskatiem vajag lietotni Aktivitāte.",
     "Title, live mark and source inside the card" : "Nosaukums, tiešraides zīme un avots kartītē",

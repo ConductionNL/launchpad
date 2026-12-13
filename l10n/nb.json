@@ -2621,6 +2621,7 @@
         "Choose a public link without a password": "Velg en offentlig lenke uten passord",
         "You have items awaiting acknowledgement": "Du har elementer som venter på bekreftelse",
         "The report could not be made. Try again.": "Rapporten kunne ikke lages. Prøv igjen.",
+        "The report could not be kept. Try again.": "Rapporten kunne ikke lagres. Prøv igjen.",
         "Move and resize widget with the keyboard": "Flytt og endre størrelse på widgeten med tastaturet",
         "Activity reporting needs the Activity app.": "Aktivitetsrapporter krever appen Aktivitet.",
         "Title, live mark and source inside the card": "Tittel, live-merke og kilde inne i kortet",

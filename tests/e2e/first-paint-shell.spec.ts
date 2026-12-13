@@ -12,7 +12,6 @@
  * instance (it is not run in the cloud sandbox).
  *
  * Gate-19 @e2e traceability:
- *   @e2e first-paint-shell::the-shell-and-the-card-draw-the-same-shape
  *   @e2e first-paint-shell::a-widget-the-reader-may-not-see-is-not-drawn
  *   @e2e first-paint-shell::a-screen-reader-hears-one-status-line
  *   @e2e first-paint-shell::every-widget-sits-at-its-place-in-the-first-paint

@@ -17,7 +17,6 @@
  * state.
  *
  * Gate-19 @e2e traceability:
- *   @e2e discover-server-services::deck-discovered-and-placed
  *   @e2e app-tile-widget::files-in-the-picker
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-discover-server-services/specs/tiles/spec.md
@@ -131,7 +130,6 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e discover-server-services::deck-discovered-and-placed
 // @e2e app-tile-widget::files-in-the-picker
 test('Deck is discovered, placed in one click and then marked as on this dashboard', async ({
 	browser,

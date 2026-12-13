@@ -27,7 +27,6 @@
  *   @e2e quicklinks-widget::javascript-protocol-rejected
  *   @e2e quicklinks-widget::data-url-rejected
  *   @e2e quicklinks-widget::empty-url-rejected
- *   @e2e quicklinks-widget::clicking-empty-state-affordance-opens-edit-form
  *
  * @spec openspec/specs/quicklinks-widget/spec.md
  */

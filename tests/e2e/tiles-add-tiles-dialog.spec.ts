@@ -30,7 +30,6 @@
  *   below), since no CI instance runs an office server.
  *
  * Gate-19 @e2e traceability:
- *   @e2e tiles::add-office-tiles
  *   @e2e tiles::grafana-found
  *   @e2e tiles::an-address-that-is-not-a-web-address-is-refused
  *

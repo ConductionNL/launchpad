@@ -16,8 +16,6 @@
  * (measured, see serverClockOffset) and poll Bob's listing until it passes.
  *
  * Gate-19 @e2e traceability:
- *   @e2e dashboards::timestamp-formats
- *   @e2e dashboards::scheduled-state-requires-publishat
  *   @e2e dashboards::publish-a-draft-dashboard
  *   @e2e dashboards::publish-is-idempotent
  *   @e2e dashboards::only-owner-or-admin-can-publish
@@ -29,10 +27,6 @@
  *   @e2e dashboards::cannot-schedule-with-empty-unparseable-publishat
  *   @e2e dashboards::scheduled-dashboard-becomes-visible-when-publishat-passes-lazy-materialisation
  *   @e2e dashboards::future-scheduled-dashboard-hidden-from-non-owners
- *   @e2e dashboards::new-dashboards-default-to-draft-despite-the-column-default
- *   @e2e dashboards::draft-dashboard-hidden-from-other-users
- *   @e2e dashboards::draft-dashboard-visible-to-owner
- *   @e2e dashboards::admin-can-see-draft-dashboards-of-other-users
  *   @e2e dashboards::publish-unpublish-schedule-actions-patch-local-state
  *   @e2e dashboards::schedule-go-live
  *   @e2e dashboards::past-time-refused
@@ -520,7 +514,6 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 
 	// ── REQ-DASH-035 ────────────────────────────────────────────────────
 
-	// @e2e dashboards::new-dashboards-default-to-draft-despite-the-column-default
 	// @e2e dashboard-sharing::a-shared-draft-stays-hidden-until-it-is-published
 	test('a new dashboard is a draft, hidden from a colleague until it is published', async () => {
 		const dash = await aliceDashboard('Born draft')

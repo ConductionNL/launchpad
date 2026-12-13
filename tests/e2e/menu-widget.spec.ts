@@ -34,7 +34,6 @@
  *   @e2e menu-widget::depth-validation-prevents-overly-nested-drops
  *   @e2e menu-widget::icon-picker-per-item
  *   @e2e menu-widget::empty-menu-shows-placeholder
- *   @e2e menu-widget::edit-mode-enables-gear-icon-click
  *   @e2e menu-widget::non-empty-menu-hides-placeholder
  *
  * @spec openspec/specs/menu-widget/spec.md

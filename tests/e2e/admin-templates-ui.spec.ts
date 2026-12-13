@@ -28,7 +28,6 @@
  *   @e2e admin-templates::configured-group-that-no-longer-exists-in-nextcloud-is-harmless
  *   @e2e admin-templates::a-list-whose-source-could-not-be-asked-still-shows
  *   @e2e admin-templates::in-edit-mode-the-list-is-there
- *   @e2e admin-templates::delete-widget-on-a-compulsory-widget
  *   @e2e admin-templates::a-widget-that-is-not-compulsory-is-deleted-as-before
  *
  * @spec openspec/specs/admin-templates/spec.md
@@ -550,7 +549,6 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 		await session!.page.getByTestId('cn-remove-widget-confirm').click()
 	}
 
-	// @e2e admin-templates::delete-widget-on-a-compulsory-widget
 	// @e2e admin-templates::remove-widget-on-a-compulsory-widget
 	test('the widget menu offers no delete on a compulsory widget, and nothing is sent or removed', async () => {
 		const { page, who, copyId } = session!

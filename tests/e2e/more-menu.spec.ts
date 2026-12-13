@@ -12,7 +12,6 @@
  *   @e2e runtime-shell::settings-unfolds-in-place
  *   @e2e runtime-shell::this-dashboard-ends-in-delete
  *   @e2e runtime-shell::escape-returns-focus-to-more
- *   @e2e lpvandaag-start-page::a-person-switches-dashboards-from-meer
  *
  * @spec openspec/specs/runtime-shell/spec.md
  */

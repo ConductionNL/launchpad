@@ -15,8 +15,6 @@
  *  - the empty-list response shows the translated "No items available" string
  *
  * Gate traceability:
- *   @e2e nc-dashboard-widget::native-render-when-bundle-present
- *   @e2e nc-dashboard-widget::api-fallback-when-bundle-absent
  *   @e2e widgets::empty-list-state
  *
  * @spec openspec/changes/nc-dashboard-widget-proxy/tasks.md#task-8

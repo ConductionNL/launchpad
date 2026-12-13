@@ -36,7 +36,6 @@
  *   @e2e links-widget::description-visibility-toggle
  *   @e2e links-widget::empty-state-appears-with-no-sections
  *   @e2e links-widget::empty-state-appears-when-all-sections-are-empty
- *   @e2e links-widget::gear-icon-navigates-to-edit
  *
  * @spec openspec/specs/links-widget/spec.md
  */

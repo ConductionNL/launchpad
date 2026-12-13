@@ -8,9 +8,6 @@
  * last tab is Versions.
  *
  * Gate-19 @e2e traceability:
- *   @e2e dashboards::edit-mode-shows-the-edit-bar
- *   @e2e dashboards::columns-change-the-grid-and-are-kept
- *   @e2e dashboards::done-leaves-edit-mode
  *   @e2e dashboards::the-versions-tab-lists-the-saved-versions
  *
  * @spec openspec/specs/dashboards/spec.md

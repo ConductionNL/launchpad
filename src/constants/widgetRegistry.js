@@ -330,6 +330,11 @@ export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].valueWhen[].value', ...DUE_L
 addTranslatable('object-list', ROW_LIST_HOST_TEXT_PATHS)
 addTranslatable('table', ROW_LIST_HOST_TEXT_PATHS)
 
+// The object list's sum line ("Open: {sum} · gewogen {weighted}") is a reader
+// text too; lib/widget-text-paths.json lists the same.
+export const OBJECT_LIST_HOST_TEXT_PATHS = ['footerSum.text']
+addTranslatable('object-list', OBJECT_LIST_HOST_TEXT_PATHS)
+
 // The people strip: its presence line ("{total} collega's, {present}
 // aanwezig") and its header link with the text before it are reader texts
 // (REQ-WTL-008); lib/widget-text-paths.json lists the same.

@@ -42,6 +42,8 @@
 		"Fase": "Stage",
 		"Waarde": "Value",
 		"Verwacht": "Expected",
+		"Volgende stap": "Next step",
+		"Open: {sum} · gewogen {weighted}": "Open: {sum} · weighted {weighted}",
 		"Pijplijn Uitbreidingen": "Customer extensions pipeline",
 		"Alle leads": "All leads",
 		"Team Dienstverlening": "Services team",

@@ -66,6 +66,13 @@ describe('widget text paths (REQ-WTL-008)', () => {
 		}
 	})
 
+	it('the object list declares its sum line, on both sides', async () => {
+		const { OBJECT_LIST_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
+		expect(OBJECT_LIST_HOST_TEXT_PATHS).toEqual(['footerSum.text'])
+		expect(getTranslatablePaths('object-list')).toContain('footerSum.text')
+		expect(textPaths.paths['object-list']).toContain('footerSum.text')
+	})
+
 	it('the people strip declares its presence line and header link, on both sides', async () => {
 		const { PEOPLE_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
 		expect(PEOPLE_HOST_TEXT_PATHS).toEqual(['presenceSummaryText', 'headerLink.label', 'headerLink.lead'])

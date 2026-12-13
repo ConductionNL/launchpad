@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 3,
+	"seedVersion": 4,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -545,7 +545,8 @@
 						"limit": 4,
 						"allowCreate": false,
 						"extend": [
-							"client"
+							"client",
+							"pipeline"
 						],
 						"columns": [
 							{
@@ -570,9 +571,20 @@
 								"align": "end"
 							},
 							{
-								"key": "expectedCloseDate",
-								"label": "Verwacht",
-								"align": "end"
+								"key": "nextStep",
+								"label": "Volgende stap",
+								"align": "end",
+								"nextStep": {
+									"register": "pipelinq",
+									"schema": "crmTask",
+									"foreignKey": "leadId",
+									"filter": {
+										"status": "open"
+									},
+									"titleField": "subject",
+									"dateField": "deadline",
+									"fallbackField": "preferredTimeSlot"
+								}
 							}
 						],
 						"rowTitle": "plain",
@@ -584,14 +596,36 @@
 						"headerLink": {
 							"label": "Pijplijn Uitbreidingen",
 							"href": "/index.php/apps/pipelinq/pipeline",
+							"query": {
+								"pipeline": "uitbreidingen-bij-klanten"
+							},
 							"placement": "header"
+						},
+						"footerSum": {
+							"text": "Open: {sum} · gewogen {weighted}",
+							"field": "value",
+							"currency": "EUR",
+							"decimals": 0,
+							"round": 100,
+							"weight": {
+								"path": "pipeline.stages",
+								"match": {
+									"name": "stage"
+								},
+								"field": "probability",
+								"fallback": "probability"
+							}
 						},
 						"footerLinks": [
 							{
 								"label": "Alle leads",
 								"href": "/index.php/apps/pipelinq/leads"
 							}
-						]
+						],
+						"rowLink": {
+							"app": "pipelinq",
+							"path": "/leads/{id}"
+						}
 					},
 					"showTitle": 1
 				},

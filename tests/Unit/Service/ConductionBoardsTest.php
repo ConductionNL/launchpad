@@ -177,7 +177,8 @@ class ConductionBoardsTest extends TestCase {
 
 	/**
 	 * Board conduction/LpToday's "Mijn leads": the reader's open pipelinq leads, largest value first,
-	 * as amounts, and no totals the list cannot write as amounts.
+	 * as amounts, with their next step, the open and weighted sums, rows into pipelinq and the
+	 * pipeline link by slug.
 	 *
 	 * @spec openspec/changes/conduction-dashboard-seed/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
 	 *
@@ -192,16 +193,33 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertSame(expected: ['pipelinq', 'lead'], actual: [$content['register'], $content['schema']]);
 		$this->assertSame(expected: ['assignee' => '@me', 'status' => ['open']], actual: $content['filter']);
 		$this->assertSame(expected: ['field' => 'value', 'dir' => 'desc'], actual: $content['sort']);
-		$this->assertSame(expected: ['title', 'stage', 'value', 'expectedCloseDate'], actual: array_column(array: $content['columns'], column_key: 'key'));
+		$this->assertSame(expected: ['title', 'stage', 'value', 'nextStep'], actual: array_column(array: $content['columns'], column_key: 'key'));
 		$this->assertSame(expected: '{client.name}', actual: $content['columns'][0]['secondary']);
 		$this->assertSame(expected: ['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0], actual: $content['columns'][2]['format']);
-		$this->assertSame(expected: ['client'], actual: $content['extend']);
+		$this->assertSame(expected: ['client', 'pipeline'], actual: $content['extend']);
 		$this->assertArrayNotHasKey(key: 'summary', array: $content);
 		$this->assertSame(expected: '/index.php/apps/pipelinq/leads', actual: $content['footerLinks'][0]['href']);
 
+		$nextStep = $content['columns'][3]['nextStep'];
+		$this->assertSame(expected: ['pipelinq', 'crmTask', 'leadId'], actual: [$nextStep['register'], $nextStep['schema'], $nextStep['foreignKey']]);
+		$this->assertSame(expected: ['status' => 'open'], actual: $nextStep['filter']);
+		$this->assertSame(expected: ['subject', 'deadline', 'preferredTimeSlot'], actual: [$nextStep['titleField'], $nextStep['dateField'], $nextStep['fallbackField']]);
+
+		$sum = $content['footerSum'];
+		$this->assertSame(expected: 'Open: {sum} · gewogen {weighted}', actual: $sum['text']);
+		$this->assertSame(expected: ['value', 'EUR', 0, 100], actual: [$sum['field'], $sum['currency'], $sum['decimals'], $sum['round']]);
+		$this->assertSame(
+			expected: ['path' => 'pipeline.stages', 'match' => ['name' => 'stage'], 'field' => 'probability', 'fallback' => 'probability'],
+			actual: $sum['weight']
+		);
+
+		$this->assertSame(expected: ['app' => 'pipelinq', 'path' => '/leads/{id}'], actual: $content['rowLink']);
+		$this->assertSame(expected: '/index.php/apps/pipelinq/pipeline', actual: $content['headerLink']['href']);
+		$this->assertSame(expected: ['pipeline' => 'uitbreidingen-bij-klanten'], actual: $content['headerLink']['query']);
+
 		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[1]['content']['mesh']);
-		$this->assertSame(expected: 3, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 3, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 4, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 4, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
 
 	/**

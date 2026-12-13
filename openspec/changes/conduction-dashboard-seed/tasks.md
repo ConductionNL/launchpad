@@ -10,6 +10,7 @@
 - [x] Conduction staff's "Naar mijn zaken" and "Mijn zaken" read pipelinq tickets, not dossiq cases (Ruben, 12 Dec)
 - [x] Motion from board block 13 "Beweging": hero mesh drift, row entrance and number lift (REQ-TFW-006); cards enter in reading order, figure lift, hairline and row hover, `--lp-motion-*` tokens, all off under reduced motion (REQ-MOT-001..003)
 - [x] "Mijn klanten" becomes "Mijn leads" on pipelinq `lead` (REQ-TMPL-026); template and seed version 3
+- [x] "Mijn leads" closes the board gaps (REQ-TMPL-026, decision D-N7): open and weighted sum, next step, rows open the lead in pipelinq, "Pijplijn Uitbreidingen" opens that pipeline; template version 4, seed version 4. Needs nextcloud-vue `object-list-totals-next-step-links`
 - [ ] Ruben: install `conduction` on cloud.conduction.nl and check the people widget's group id there (decision 2 in the hand-back)
 - [ ] Pixel pass against the Fable lane's TodayFirst board once it is merged; tune `--today-first-*` in the thematiq conduction theme
 - [ ] Gaps 1 to 7 of the proposal, each its own change

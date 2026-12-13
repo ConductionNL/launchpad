@@ -18,14 +18,23 @@ Conduction" (announcements). Blocks without a data source SHALL NOT be placed wi
 ### Requirement: REQ-TMPL-026 "Mijn leads" lists the reader's open leads
 The `conduction` template SHALL place "Mijn leads" where the board draws it: an `object-list` on pipelinq `lead` with
 `assignee` `@me` and status `open`, largest value first, each row the lead's title over its client's name, its stage as
-a badge, its value as an amount and its expected close date, with "Pijplijn Uitbreidingen" and "Alle leads" linking to
-pipelinq. It SHALL NOT draw open or weighted totals while no list aggregate can write them as amounts.
+a badge, its value as an amount and its next step (the earliest open pipelinq task of the lead, title and date). A row
+SHALL open the lead in pipelinq. Under the list it SHALL write the open sum and the sum weighted by each lead's stage
+probability, as amounts rounded to hundreds, beside "Alle leads". "Pijplijn Uitbreidingen" SHALL open pipelinq's board
+on the pipeline `uitbreidingen-bij-klanten`.
 
 #### Scenario: Noor's leads
 - GIVEN pipelinq with the `conduction` example set
 - WHEN Noor de Vries opens "Vandaag"
 - THEN "Mijn leads" lists Uitbreiding met Decidiq, Learniq voor 640 medewerkers, Filinq naast OpenCatalogi and Dossiq naar 120 gebruikers in that order
-- AND the first row reads Gemeente Zuiddrecht, Offerte and € 24.000
+- AND the first row reads Gemeente Zuiddrecht, Offerte, € 24.000 and Offerte Decidiq versturen with its date
+- AND the footer reads "Open: € 58.700 · gewogen € 24.300" beside "Alle leads"
+
+#### Scenario: From the card into pipelinq
+- GIVEN Noor's "Mijn leads"
+- WHEN she clicks Uitbreiding met Decidiq
+- THEN pipelinq opens that lead
+- AND "Pijplijn Uitbreidingen" links to `/index.php/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten`
 
 @e2e exclude Needs pipelinq data on the instance; pinned by ConductionBoardsTest and ShippedTemplateServiceTest.
 

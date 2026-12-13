@@ -24,7 +24,7 @@ offset its centred block by -6px (`blockOffset`), so the band measures 279.6px a
 The kvk example set's teamleider "Doorlooptijd per zaaktype" placement SHALL set `--cn-chart-bar-list-gap` to 20px,
 so its bar rows sit 36px apart.
 
-#### Scenario: The kvk team lead start page
+#### Scenario: The kvk team lead start page (kvk team lead processing time rows follow the board)
 - **GIVEN** the kvk example set's teamleider dashboard and the kvk token set
 - **WHEN** ruud.hofstede opens his start page at 1440px
 - **THEN** the rows of "Doorlooptijd per zaaktype" are about 36px apart
@@ -35,7 +35,7 @@ The kvk example set's teamleider title placement SHALL offset its centred block 
 Agenda placement SHALL set `--cn-widget-header-gap` to 10.4px, so the greeting's top is at y 135 and the Agenda's first
 row starts 25px under its title.
 
-#### Scenario: The kvk team lead start page
+#### Scenario: The kvk team lead start page (kvk team lead greeting and Agenda follow the board)
 - **GIVEN** the kvk example set's teamleider dashboard and the kvk token set
 - **WHEN** ruud.hofstede opens his start page at 1440px
 - **THEN** the greeting's top is at about y 135 and the figure tiles at about y 229
@@ -56,7 +56,7 @@ The kvk example set's teamleider "Termijnen in gevaar" placement SHALL draw its 
 The kvk example set's teamleider Werkvoorraad per medewerker placement SHALL show the footnote "Balk: open zaken. Het
 eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen."
 
-#### Scenario: The kvk team lead start page
+#### Scenario: The kvk team lead start page (kvk team lead workload footnote follows the board)
 - **GIVEN** the kvk example set's teamleider dashboard
 - **WHEN** ruud.hofstede opens his start page
 - **THEN** the Werkvoorraad card ends with the board's two-clause footnote

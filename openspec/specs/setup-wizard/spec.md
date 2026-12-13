@@ -243,7 +243,7 @@ The system MUST expose a `POST /api/admin/setup-wizard/complete` endpoint that i
 - AND `complete` in the response MUST be true
 - AND no error is raised
 
-#### Scenario: Non-admin requests receive 403
+#### Scenario: Non-admin requests receive 403 (mark Wizard Complete via API Endpoint)
 - GIVEN a non-admin user
 - WHEN they call `POST /api/admin/setup-wizard/complete`
 - THEN the system MUST return HTTP 403 (Forbidden)

@@ -1074,7 +1074,7 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 	})
 
 	test('a signed-in non-admin posting a file is refused with Nextcloud\'s 403 and writes nothing', async () => {
-		// @e2e resource-uploads::non-admin-rejected
+		// @e2e resource-uploads::non-admin-rejected-raw-multipart-upload-endpoint
 		test.setTimeout(120_000)
 		let user: Principal | null = null
 		try {
@@ -1097,7 +1097,7 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 	})
 
 	test('an anonymous file post is refused with Nextcloud\'s 401 and writes nothing', async () => {
-		// @e2e resource-uploads::unauthenticated-request-rejected
+		// @e2e resource-uploads::unauthenticated-request-rejected-raw-multipart-upload-endpoint
 		const anonymous = await pwRequest.newContext({
 			baseURL: BASE_URL,
 			storageState: { cookies: [], origins: [] },

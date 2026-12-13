@@ -260,7 +260,7 @@ Administrators MUST be able to configure which emoji are allowed via an admin se
 
 Only users who can VIEW a dashboard MUST be able to react, retrieve reactions, or list reactors.
 
-#### Scenario: User cannot react to a dashboard they cannot view
+#### Scenario: User cannot react to a dashboard they cannot view (permission Enforcement)
 - GIVEN user "alice" does NOT have VIEW permission on dashboard `dash-secret`
 - WHEN she sends `POST /api/dashboards/dash-secret/reactions` with any body
 - THEN the system MUST return HTTP 403

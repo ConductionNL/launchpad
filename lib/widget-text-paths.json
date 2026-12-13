@@ -119,7 +119,9 @@
 			"columns[].widgetProps.due.overdueLabel.one",
 			"columns[].widgetProps.due.overdueLabel.other",
 			"columns[].widgetProps.due.upcomingLabel.one",
-			"columns[].widgetProps.due.upcomingLabel.other"
+			"columns[].widgetProps.due.upcomingLabel.other",
+			"footerSum.text",
+			"columns[].nextStep.emptyLabel"
 		],
 		"people": [
 			"presenceSummaryText",

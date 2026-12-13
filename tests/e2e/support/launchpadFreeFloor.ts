@@ -17,6 +17,11 @@
  * Every other navigation runs unblocked. The switch is made before the
  * navigation starts, so no request of the floor page can slip through.
  *
+ * Without launchpad's scripts nothing renders the page's `main` landmark (the
+ * mounted app does), so the harness's default ready selector would never
+ * match: on the floor page markFloorMain gives Nextcloud's own content region
+ * `role="main"` once the document is parsed.
+ *
  * @spec openspec/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
  */
 
@@ -39,6 +44,31 @@ export function blockedFor(url: string): string[] {
 }
 
 /**
+ * On the floor page, give Nextcloud's content region the main role when no
+ * main landmark exists. Runs in the browser as an init script, so it takes no
+ * outside references.
+ *
+ * @param marker FLOOR_MARKER.
+ * @param doc The document (the page's own in the browser).
+ * @param href The page's address.
+ */
+export function markFloorMain(marker: string, doc: Document = document, href: string = location.href): void {
+	if (!href.includes(marker)) {
+		return
+	}
+	const mark = () => {
+		if (doc.querySelector('main, [role="main"]') === null) {
+			(doc.getElementById('content') ?? doc.body)?.setAttribute('role', 'main')
+		}
+	}
+	if (doc.readyState === 'loading') {
+		doc.addEventListener('DOMContentLoaded', mark)
+	} else {
+		mark()
+	}
+}
+
+/**
  * Make `page` load the floor page without launchpad's assets. Chromium only;
  * on another browser the floor page loads in full (a stricter floor, never a
  * looser one).
@@ -54,6 +84,7 @@ export async function installLaunchpadFreeFloor(page: Page): Promise<boolean> {
 	} catch {
 		return false
 	}
+	await page.addInitScript(markFloorMain, FLOOR_MARKER)
 	const session = cdp
 	let current = ''
 	const goto = page.goto.bind(page)

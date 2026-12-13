@@ -473,6 +473,13 @@ dashboards"); New dashboard, when offered, MUST then stand in the folded column'
   inside the menu
 - **AND** choosing Less MUST show the four favourites again
 
+#### Scenario: The full list marks the open dashboard
+
+- **GIVEN** a member without favourites who can open two dashboards, the second one open
+- **WHEN** they open More and choose More in the Dashboards column
+- **THEN** the open dashboard MUST be the marked row of the list
+- **AND** the page MUST have no dashboard select of its own
+
 #### Scenario: New dashboard from the full list
 
 - **GIVEN** personal dashboards are allowed and Pieter is under his quota

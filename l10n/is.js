@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Veldu opinn tengil án lykilorðs",
     "You have items awaiting acknowledgement" : "Þú átt atriði sem bíða staðfestingar",
     "The report could not be made. Try again." : "Ekki tókst að gera skýrsluna. Reyndu aftur.",
+    "The report could not be kept. Try again." : "Ekki tókst að vista skýrsluna. Reyndu aftur.",
     "Move and resize widget with the keyboard" : "Færa viðmótshlutann og breyta stærð hans með lyklaborðinu",
     "Activity reporting needs the Activity app." : "Virkniskýrslur þurfa forritið Virkni.",
     "Title, live mark and source inside the card" : "Titill, beinmerki og uppspretta inni í spjaldinu",

@@ -2624,6 +2624,7 @@
         "Choose a public link without a password": "Выберите публичную ссылку без пароля",
         "You have items awaiting acknowledgement": "У вас есть элементы, ожидающие подтверждения",
         "The report could not be made. Try again.": "Не удалось составить отчёт. Попробуйте ещё раз.",
+        "The report could not be kept. Try again.": "Не удалось сохранить отчёт. Попробуйте ещё раз.",
         "Move and resize widget with the keyboard": "Перемещать и менять размер виджета с клавиатуры",
         "Activity reporting needs the Activity app.": "Для отчётов об активности нужно приложение «Активность».",
         "Title, live mark and source inside the card": "Заголовок, отметка прямого эфира и источник внутри карточки",

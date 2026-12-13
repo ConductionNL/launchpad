@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Изберете јавна врска без лозинка",
     "You have items awaiting acknowledgement" : "Имате ставки што чекаат потврда",
     "The report could not be made. Try again." : "Извештајот не можеше да се направи. Обидете се повторно.",
+    "The report could not be kept. Try again." : "Извештајот не можеше да се зачува. Обидете се повторно.",
     "Move and resize widget with the keyboard" : "Премести го виџетот и смени му ја големината со тастатурата",
     "Activity reporting needs the Activity app." : "За извештаите за активност е потребна апликацијата Активност.",
     "Title, live mark and source inside the card" : "Наслов, ознака во живо и извор во картичката",

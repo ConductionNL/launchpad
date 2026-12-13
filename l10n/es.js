@@ -2606,6 +2606,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Elige un enlace público sin contraseña",
     "You have items awaiting acknowledgement" : "Tienes elementos pendientes de confirmación",
     "The report could not be made. Try again." : "No se pudo crear el informe. Inténtalo de nuevo.",
+    "The report could not be kept. Try again." : "No se pudo conservar el informe. Inténtalo de nuevo.",
     "Move and resize widget with the keyboard" : "Mover y cambiar el tamaño del widget con el teclado",
     "Activity reporting needs the Activity app." : "Los informes de actividad necesitan la aplicación Actividad.",
     "Title, live mark and source inside the card" : "Título, marca en directo y origen dentro de la tarjeta",

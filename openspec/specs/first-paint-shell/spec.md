@@ -203,16 +203,24 @@ mount as before (its empty state, REQ-SHELL-005). The shell SHALL never draw wid
 
 The performance suite SHALL measure on the reference stack, warm, before and after this change: first paint, first
 useful content (the header text and every first-screen frame with its title painted), total (the status line emptied,
-every first-screen widget loaded) and the Nextcloud floor (the bare Nextcloud Dashboard with no Conduction app enabled, on the same reference stack, warm, in the same run), and
+every first-screen widget loaded) and the Nextcloud floor (the workspace page itself with every script, style and translation bundle launchpad ships to the browser blocked, on the same reference stack, warm, in the same run), and
 the layout shift from first paint to total. The workspace SHALL show its first useful content within 300 ms, SHALL be
 complete within the Nextcloud floor plus 150 ms, and SHALL have a layout shift of 0 between the shell and the mounted
 page.
+
+The floor carries the same core Nextcloud scripts as the workspace page (core-main, core-common, the unsupported-browser
+check and its parser chunk, notifications, user_status), so floor and workspace differ only by launchpad's own browser
+work (Ruben, 13 Dec 2026). The bare Dashboard floor it replaces runs a different set of core work, so the budget could carry up to about
+250 ms of core script time on launchpad's side of the budget. The document response, launchpad's server-rendered shell
+included, is in both floor and workspace, so the budget judges launchpad's browser cost.
+The floor page is named in tests/performance/budget.json (`floor`) and blocked by
+tests/e2e/support/launchpadFreeFloor.ts.
 
 #### Scenario: The start page meets the speed rule
 @e2e exclude a timing budget on the reference stack, not a pass or fail in a shared CI runner; measured by tests/e2e/performance.spec.ts (budget entry `workspace-first-paint` in tests/performance/budget.json) in the nightly sweep, and before and after in the PR on the reference stack
 
 - **GIVEN** the reference stack, warm, with Mijn werkdag as the start page, and the floor measured in the same run on
-  the bare Nextcloud Dashboard with no Conduction app enabled
+  the workspace page with launchpad's own browser bundles blocked
 - **WHEN** the start page is opened ten times
 - **THEN** the median first useful content is at most 300 ms
 - **AND** the median total is at most the Nextcloud floor plus 150 ms, and the layout shift is 0

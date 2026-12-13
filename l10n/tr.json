@@ -2621,6 +2621,7 @@
         "Choose a public link without a password": "Parolasız bir herkese açık bağlantı seçin",
         "You have items awaiting acknowledgement": "Onay bekleyen öğeleriniz var",
         "The report could not be made. Try again.": "Rapor oluşturulamadı. Yeniden deneyin.",
+        "The report could not be kept. Try again.": "Rapor saklanamadı. Yeniden deneyin.",
         "Move and resize widget with the keyboard": "Widget'ı klavyeyle taşıyın ve boyutlandırın",
         "Activity reporting needs the Activity app.": "Etkinlik raporları için Etkinlik uygulaması gerekir.",
         "Title, live mark and source inside the card": "Kartın içinde başlık, canlı işareti ve kaynak",

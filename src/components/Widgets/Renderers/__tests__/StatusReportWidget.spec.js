@@ -136,6 +136,26 @@ describe('StatusReportWidget', () => {
 		expect(wrapper.find('[data-testid="status-report-kept"]').exists()).toBe(false)
 	})
 
+	it('says the report could not be kept, not made, when keeping fails (#3731)', async () => {
+		const wrapper = await prepared()
+		keepStatusReport.mockResolvedValue({ refused: true, status: 500 })
+
+		await wrapper.find('form').trigger('submit')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="status-report-refused"]').text()).toBe('The report could not be kept. Try again.')
+		expect(wrapper.find('[data-testid="status-report-kept"]').exists()).toBe(false)
+	})
+
+	it('says the report could not be made when preparing fails', async () => {
+		draftStatusReport.mockResolvedValue({ refused: true, status: 500 })
+		const wrapper = mount(StatusReportWidget, { props: { content: CONTENT } })
+		await wrapper.find('[data-testid="status-report-prepare"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="status-report-refused"]').text()).toBe('The report could not be made. Try again.')
+	})
+
 	it('says the settings are wrong when the draft is refused with 400', async () => {
 		draftStatusReport.mockResolvedValue({ refused: true, status: 400 })
 		const wrapper = mount(StatusReportWidget, { props: { content: CONTENT } })

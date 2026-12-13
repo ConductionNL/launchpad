@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Vælg et offentligt link uden adgangskode",
     "You have items awaiting acknowledgement" : "Du har elementer, der venter på bekræftelse",
     "The report could not be made. Try again." : "Rapporten kunne ikke laves. Prøv igen.",
+    "The report could not be kept. Try again." : "Rapporten kunne ikke gemmes. Prøv igen.",
     "Move and resize widget with the keyboard" : "Flyt og tilpas widgetten med tastaturet",
     "Activity reporting needs the Activity app." : "Aktivitetsrapporter kræver appen Aktivitet.",
     "Title, live mark and source inside the card" : "Titel, live-mærke og kilde inde i kortet",

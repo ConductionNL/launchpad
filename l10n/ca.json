@@ -2621,6 +2621,7 @@
         "Choose a public link without a password": "Tria un enllaç públic sense contrasenya",
         "You have items awaiting acknowledgement": "Tens elements pendents de confirmació",
         "The report could not be made. Try again.": "No s'ha pogut crear l'informe. Torna-ho a provar.",
+        "The report could not be kept. Try again.": "No s'ha pogut conservar l'informe. Torna-ho a provar.",
         "Move and resize widget with the keyboard": "Mou i canvia la mida del giny amb el teclat",
         "Activity reporting needs the Activity app.": "Els informes d'activitat necessiten l'aplicació Activitat.",
         "Title, live mark and source inside the card": "Títol, marca en directe i font dins de la targeta",

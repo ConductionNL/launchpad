@@ -19,7 +19,7 @@ import {
 	withQuery,
 } from '../objectListExtras.js'
 
-const nbsp = (text) => text.replace(/ /g, ' ')
+const nbsp = (text) => text.replace(/\u00a0/g, ' ')
 
 const pipeline = {
 	id: 'p-1',

@@ -5,11 +5,11 @@
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 
+import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { inject } from 'vue'
 import ObjectListHost from '../ObjectListHost.vue'
-import axios from '@nextcloud/axios'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path, params = {}) => `/index.php${path.replace(/\{(\w+)\}/g, (m, k) => params[k])}` }))
@@ -38,7 +38,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-const nbsp = (text) => text.replace(/ /g, ' ')
+const nbsp = (text) => text.replace(/\u00a0/g, ' ')
 
 const pipeline = {
 	id: 'p-1',

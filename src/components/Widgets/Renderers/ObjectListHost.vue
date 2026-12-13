@@ -9,8 +9,8 @@
 			class="object-list-host__list"
 			:content="listContent"
 			v-bind="$attrs"
-			@row-click="onRowClick"
-			@row-aux-click="onRowClick" />
+			@rowClick="onRowClick"
+			@rowAuxClick="onRowClick" />
 		<div
 			v-if="footerText !== ''"
 			class="object-list-host__foot"
@@ -30,8 +30,8 @@
 		v-else
 		:content="listContent"
 		v-bind="$attrs"
-		@row-click="onRowClick"
-		@row-aux-click="onRowClick" />
+		@rowClick="onRowClick"
+		@rowAuxClick="onRowClick" />
 </template>
 
 <script>
@@ -97,8 +97,6 @@ export default {
 
 	components: { CnObjectListWidget },
 
-	inheritAttrs: false,
-
 	inject: {
 		/** The formatters a parent provides, kept beside the host's own. */
 		parentFormatters: { from: 'cnFormatters', default: () => ({}) },
@@ -111,6 +109,8 @@ export default {
 			cnFormatters: { ...(this.parentFormatters || {}), [NEXT_STEP_FORMATTER]: this.formatNextStep },
 		}
 	},
+
+	inheritAttrs: false,
 
 	props: {
 		/** The placement's content blob, the library list's `content`. */
@@ -210,8 +210,10 @@ export default {
 			handler() {
 				this.readTotals()
 			},
+
 			immediate: true,
 		},
+
 		nextStepColumns() {
 			this.nextSteps = {}
 		},
@@ -352,7 +354,7 @@ export default {
 			if (config.date) {
 				params[`_order[${config.date}]`] = 'asc'
 			}
-			let picked = new Map()
+			let picked
 			try {
 				const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: config.register, schema: config.schema })
 				const response = await axios.get(url, { params })

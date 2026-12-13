@@ -104,7 +104,7 @@ test.describe('add-widget-modal close discipline', () => {
 		await gotoLaunchPad(page)
 	})
 
-	// @e2e add-widget-modal::cancel-closes-without-submit
+	// @e2e widgets::cancel-closes-without-submit
 	test('Cancel button closes the modal without placing a widget', async ({
 		page,
 	}) => {
@@ -130,7 +130,7 @@ test.describe('add-widget-modal close discipline', () => {
 		expect(submissions).toHaveLength(0)
 	})
 
-	// @e2e add-widget-modal::esc-closes-without-submit
+	// @e2e widgets::esc-key-closes-modal
 	test('Escape key closes the modal without placing a widget', async ({
 		page,
 	}) => {
@@ -186,7 +186,7 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		await gotoLaunchPad(page)
 	})
 
-	// @e2e add-widget-modal::edit-mode-no-stale-state-on-reopen
+	// @e2e widgets::open-in-edit-mode
 	test('right-click Edit reaches the content editor pre-filled with the placement content', async ({
 		page,
 	}) => {
@@ -261,7 +261,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await gotoLaunchPad(page)
 	})
 
-	// @e2e add-widget-modal::set-up-widget-window-create-and-edit
+	// @e2e widgets::open-in-create-mode
 	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select; edit opens Widget settings', async ({
 		page,
@@ -363,7 +363,7 @@ test.describe('add-widget picker layout', () => {
 		await expect(page.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: 10_000 })
 	})
 
-	// @e2e add-widget-modal::cards-align-in-an-even-grid
+	// @e2e widgets::cards-align-in-an-even-grid
 	test('every card in a row shares its top, width and height, and nothing scrolls sideways', async ({ page }) => {
 		const layout = await page.evaluate(() => {
 			const rows: Record<string, string[]> = {}
@@ -385,7 +385,7 @@ test.describe('add-widget picker layout', () => {
 		expect(layout.sideways).toEqual([])
 	})
 
-	// @e2e add-widget-modal::one-scroll-search-and-footer-visible
+	// @e2e widgets::one-scroll-keeps-the-search-and-the-footer-visible
 	test('only the dialog body scrolls; the search and the footer stay in view', async ({ page }) => {
 		const scrollers = await page.evaluate(() => Array.from(document.querySelectorAll('.cn-widget-picker, .cn-widget-picker *'))
 			// A miniature renders the real widget inside an inert frame: its inner
@@ -399,7 +399,7 @@ test.describe('add-widget picker layout', () => {
 		await expect(page.locator('[data-testid="cn-widget-picker-add"]')).toBeInViewport()
 	})
 
-	// @e2e add-widget-modal::hover-shows-full-description
+	// @e2e widgets::a-card-shows-its-full-description
 	// The kit's cards (CnWidgetPicker) show the whole description, unclipped, so
 	// there is nothing a hover or focus has to reveal.
 	test('every card shows its full description without hovering', async ({ page }) => {
@@ -409,7 +409,7 @@ test.describe('add-widget picker layout', () => {
 		expect(clipped).toEqual([])
 	})
 
-	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
+	// @e2e widgets::another-apps-card-draws-its-own-widget
 	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
 		const miniatures = page.locator('[data-testid="cn-widget-picker-section-apps"] [data-testid="cn-widget-miniature-nc"]')
 		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')

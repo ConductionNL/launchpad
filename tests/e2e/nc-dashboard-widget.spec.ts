@@ -90,7 +90,7 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 		await gotoLaunchPad(page)
 	})
 
-	// @e2e nc-dashboard-widget::native-render-when-bundle-present
+	// @e2e widgets::an-added-nextcloud-widget-settles-in-a-final-state
 	test('REQ-WDG-019: an added nc-widget renders its proxy cell', async ({
 		page,
 	}) => {
@@ -126,7 +126,7 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 			.toBe(true)
 	})
 
-	// @e2e nc-dashboard-widget::api-fallback-when-bundle-absent
+	// @e2e widgets::callback-never-registers-full-api-fallback
 	test('REQ-WDG-019: widget falls back to the API list when no native bundle registers', async ({
 		page,
 	}) => {

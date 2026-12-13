@@ -680,6 +680,12 @@ The renderer MUST attempt native-callback rendering (REQ-LWB-002 mountWidget) im
 - AND the API list MUST remain rendered as the final state
 - AND no further callback checks MUST occur
 
+#### Scenario: An added Nextcloud widget settles in a final state
+
+- GIVEN a user adds a placement of type `nc-widget` to a dashboard
+- WHEN the dashboard shows it
+- THEN its cell MUST end in one visible final state, the native mount or the API list, and MUST NOT stay loading
+
 ### Requirement: Display modes (REQ-WDG-020)
 
 The API list MUST render in one of two display modes:

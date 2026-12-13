@@ -77,7 +77,7 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-// @e2e first-paint-shell::the-shell-and-the-card-draw-the-same-shape
+// @e2e first-paint-shell::the-mounted-card-keeps-the-shells-shape
 test('the shell and the mounted card draw the same placeholder shape', async ({ page }) => {
 	await page.context().setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 

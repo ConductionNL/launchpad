@@ -81,6 +81,22 @@ SHALL NOT read anything the page does not already read.
 - **WHEN** he opens it
 - **THEN** the first paint has no frame for the payroll widget and none for the news widget
 
+#### Scenario: A view-only share draws only the widgets the viewer gets
+
+- **GIVEN** a dashboard shared view-only with Olga, holding an app tile, a widget a visibility rule hides from her and
+  Nextcloud widgets of which only some are in her catalogue
+- **WHEN** she opens it before the page's scripts run
+- **THEN** the shell has a block frame for the tile, no frame for the hidden widget, and a frame in its declared shape for
+  each Nextcloud widget in her catalogue and none for the others
+- **AND** once the scripts run the page takes over
+
+#### Scenario: A group template dashboard draws its frames
+
+- **GIVEN** a group template dashboard with an app tile and a Nextcloud widget
+- **WHEN** a member of the group opens it before the page's scripts run
+- **THEN** the shell has a block frame for the tile and a rows frame for the Nextcloud widget
+- **AND** once the scripts run the page takes over
+
 #### Scenario: The shell and the initial state name the same widgets
 
 - **GIVEN** any dashboard the workspace opens on
@@ -277,6 +293,12 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **GIVEN** a Nextcloud widget whose class returns `spinner` from `getPlaceholder()`
 - **WHEN** the catalogue is built
 - **THEN** its descriptor carries no placeholder and its frame shows rows
+
+#### Scenario: The mounted card keeps the shell's shape
+
+- **GIVEN** a dashboard with widgets that wait as rows, lines, a block and squares
+- **WHEN** it is opened once with the scripts held back and once normally
+- **THEN** every widget's frame in the shell and its card on the mounted page carry the same placeholder shape
 
 #### Scenario: The shell and the mounted page agree
 @e2e exclude a parity property of two resolvers; pinned by the shared fixture tests/fixtures/widget-placeholders.json in tests/Unit/Service/FirstPaintShellPlaceholderTest.php and src/utils/__tests__/widgetPlaceholder.fixture.spec.js

@@ -78,7 +78,7 @@ test.describe('personal settings dialog (REQ-PSET-001..003)', () => {
 		await admin?.dispose()
 	})
 
-	// @e2e personal-settings::dialog-sections-daily-and-show-again
+	// @e2e personal-settings::pieter-shows-verjaardagen-again
 	test('Pieter sets Daily and shows his hidden widget again from the dialog', async ({ browser }) => {
 		const session = await loginAs(browser, pieter!.username, pieter!.password)
 		try {

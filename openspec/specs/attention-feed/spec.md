@@ -98,7 +98,6 @@ The link into the app MUST be the declared path with the SAME filter as its quer
 - THEN no request MUST be sent for that source
 - AND the source MUST be shown as failed
 
-@e2e exclude Pinned by attentionFeed.spec.js "an unknown token fails the source and sends nothing".
 
 ### Requirement: REQ-ATT-004 Merging and ranking
 

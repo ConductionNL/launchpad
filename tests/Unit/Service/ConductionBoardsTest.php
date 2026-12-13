@@ -177,9 +177,9 @@ class ConductionBoardsTest extends TestCase {
 
 	/**
 	 * Board conduction/LpToday's "Mijn leads": the reader's open pipelinq leads, largest value first,
-	 * as amounts, and no totals the list cannot write as amounts.
+	 * as amounts, each with its next step, opening in pipelinq, closing with the open and weighted value.
 	 *
-	 * @spec openspec/changes/conduction-dashboard-seed/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
+	 * @spec openspec/changes/object-list-totals-next-step-links/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
 	 *
 	 * @return void
 	 */
@@ -192,7 +192,7 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertSame(expected: ['pipelinq', 'lead'], actual: [$content['register'], $content['schema']]);
 		$this->assertSame(expected: ['assignee' => '@me', 'status' => ['open']], actual: $content['filter']);
 		$this->assertSame(expected: ['field' => 'value', 'dir' => 'desc'], actual: $content['sort']);
-		$this->assertSame(expected: ['title', 'stage', 'value', 'expectedCloseDate'], actual: array_column(array: $content['columns'], column_key: 'key'));
+		$this->assertSame(expected: ['title', 'stage', 'value', 'nextStep'], actual: array_column(array: $content['columns'], column_key: 'key'));
 		$this->assertSame(expected: '{client.name}', actual: $content['columns'][0]['secondary']);
 		$this->assertSame(expected: ['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0], actual: $content['columns'][2]['format']);
 		$this->assertSame(expected: ['client'], actual: $content['extend']);
@@ -204,6 +204,90 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertSame(expected: 5, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
 		$this->assertSame(expected: 4, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
+
+	/**
+	 * "Mijn leads" closes with the figures computed from the data, not written in: the open value and the
+	 * value weighted by the probability of each lead's stage in its pipeline, as euro, the weighted rounded.
+	 *
+	 * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-the-footer-sum-can-be-weighted-through-a-relation-req-wdg-079
+	 *
+	 * @return void
+	 */
+	public function testMyLeadsClosesWithTheOpenAndWeightedValue(): void {
+		$content = self::myLeads();
+		$this->assertSame(
+			expected: [
+				'text'    => 'Open: {sum} · gewogen {weighted}',
+				'field'   => 'value',
+				'format'  => ['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0],
+				'roundTo' => 100,
+				'weight'  => ['relation' => 'pipeline', 'list' => 'stages', 'match' => ['name' => 'stage'], 'field' => 'probability', 'scale' => 100],
+			],
+			actual: $content['footerSum']
+		);
+		$this->assertStringNotContainsString(needle: '58', haystack: json_encode($content['footerSum']));
+
+		// The weight reads fields pipelinq's pipeline and its stages have.
+		$pipeline = self::data(path: '../tests/fixtures/registers/pipelinq-pipeline.json');
+		$this->assertContains(needle: 'stages', haystack: $pipeline['properties']);
+		$this->assertContains(needle: 'name', haystack: $pipeline['items']['stages']);
+		$this->assertContains(needle: 'probability', haystack: $pipeline['items']['stages']);
+	}//end testMyLeadsClosesWithTheOpenAndWeightedValue()
+
+	/**
+	 * "Mijn leads" shows each lead's next step (its earliest open task), opens a lead in pipelinq and links
+	 * "Pijplijn Uitbreidingen" to that one pipeline.
+	 *
+	 * @spec openspec/changes/object-list-totals-next-step-links/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
+	 *
+	 * @return void
+	 */
+	public function testMyLeadsShowsTheNextStepAndLinksToPipelinq(): void {
+		$content = self::myLeads();
+		$next    = $content['columns'][3];
+		$this->assertSame(expected: ['next-step', 'Volgende stap'], actual: [$next['type'], $next['label']]);
+		$this->assertSame(
+			expected: [
+				'register'     => 'pipelinq',
+				'schema'       => 'crmTask',
+				'relation'     => 'leadId',
+				'title'        => 'subject',
+				'date'         => 'deadline',
+				'dateFallback' => 'preferredTimeSlot',
+				'open'         => ['status' => ['open', 'in_progress']],
+			],
+			actual: $next['nextStep']
+		);
+		$this->assertSame(expected: ['app' => 'pipelinq', 'path' => '/leads/{id}'], actual: $content['rowLink']);
+		$this->assertSame(
+			expected: [
+				'label'     => 'Pijplijn Uitbreidingen',
+				'href'      => '/index.php/apps/pipelinq/pipeline',
+				'query'     => ['pipeline' => 'uitbreidingen-bij-klanten'],
+				'placement' => 'header',
+			],
+			actual: $content['headerLink']
+		);
+
+		$english = self::data(path: 'demo-seed/conduction-boards.en.json')['strings'];
+		$this->assertSame(expected: 'Open: {sum} · weighted {weighted}', actual: $english['Open: {sum} · gewogen {weighted}']);
+		$this->assertSame(expected: 'Next step', actual: $english['Volgende stap']);
+	}//end testMyLeadsShowsTheNextStepAndLinksToPipelinq()
+
+	/**
+	 * The content of the template's "Mijn leads".
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function myLeads(): array {
+		foreach (self::templateWidgets(templateId: 'conduction') as $widget) {
+			if (($widget['customTitle'] ?? '') === 'Mijn leads') {
+				return $widget['content'];
+			}
+		}
+
+		return [];
+	}//end myLeads()
 
 	/**
 	 * The Common Ground workspace names no operator or hosting partner.

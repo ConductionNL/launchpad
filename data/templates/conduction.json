@@ -483,9 +483,24 @@
 							"align": "end"
 						},
 						{
-							"key": "expectedCloseDate",
-							"label": "Verwacht",
-							"align": "end"
+							"key": "nextStep",
+							"label": "Volgende stap",
+							"type": "next-step",
+							"align": "end",
+							"nextStep": {
+								"register": "pipelinq",
+								"schema": "crmTask",
+								"relation": "leadId",
+								"title": "subject",
+								"date": "deadline",
+								"dateFallback": "preferredTimeSlot",
+								"open": {
+									"status": [
+										"open",
+										"in_progress"
+									]
+								}
+							}
 						}
 					],
 					"rowTitle": "plain",
@@ -497,14 +512,40 @@
 					"headerLink": {
 						"label": "Pijplijn Uitbreidingen",
 						"href": "/index.php/apps/pipelinq/pipeline",
+						"query": {
+							"pipeline": "uitbreidingen-bij-klanten"
+						},
 						"placement": "header"
+					},
+					"footerSum": {
+						"text": "Open: {sum} · gewogen {weighted}",
+						"field": "value",
+						"format": {
+							"style": "currency",
+							"currency": "EUR",
+							"decimals": 0
+						},
+						"roundTo": 100,
+						"weight": {
+							"relation": "pipeline",
+							"list": "stages",
+							"match": {
+								"name": "stage"
+							},
+							"field": "probability",
+							"scale": 100
+						}
 					},
 					"footerLinks": [
 						{
 							"label": "Alle leads",
 							"href": "/index.php/apps/pipelinq/leads"
 						}
-					]
+					],
+					"rowLink": {
+						"app": "pipelinq",
+						"path": "/leads/{id}"
+					}
 				},
 				"showTitle": 1,
 				"sortOrder": 7

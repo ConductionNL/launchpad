@@ -234,6 +234,7 @@ import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { placementShowsTitle } from '../utils/calendarCardContent.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
+import { withQuery } from '../utils/objectListExtras.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
@@ -767,6 +768,7 @@ export default {
 		 *
 		 * @return {{label: string, href: string, placement: string}|null}
 		 * @spec openspec/changes/archive/2026-12-04-header-link-placement/specs/widgets/spec.md#requirement-req-wdg-054-a-widgets-link-sits-where-its-placement-says
+		 * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-a-widgets-header-link-can-carry-query-parameters-req-wdg-078
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
@@ -806,9 +808,11 @@ export default {
 			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
 				? link.placement
 				: 'footer'
+			// headerLink.query: parameters appended to the href (REQ-WDG-078).
+			const href = withQuery(link.href, link.query)
 			// headerLink.lead: plain text before the link (nextcloud-vue CnWidgetWrapper).
 			const lead = readerText(link.lead)
-			return lead ? { label, href: link.href, placement, lead } : { label, href: link.href, placement }
+			return lead ? { label, href, placement, lead } : { label, href, placement }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */

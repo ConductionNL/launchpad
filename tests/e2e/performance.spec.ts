@@ -12,6 +12,10 @@
  * A timing budget for the reference stack and the nightly; the numbers are
  * attached to the test as JSON.
  *
+ * The Workspace floor is the Workspace page itself with launchpad's own
+ * bundles blocked (Ruben, 13 Dec 2026; support/launchpadFreeFloor.ts), so the
+ * budget measures what launchpad adds, not core Nextcloud's own scripts.
+ *
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
  */
 
@@ -27,8 +31,14 @@ import {
 	summarise,
 	summaryLine,
 } from './support/firstPaintBudget.ts'
+import { installLaunchpadFreeFloor } from './support/launchpadFreeFloor.ts'
 
 const budget = definePerformanceSpec(test)
+
+// Before definePerformanceSpec's own floor and page loads in every test of this file.
+test.beforeEach(async ({ page }) => {
+	await installLaunchpadFreeFloor(page)
+})
 
 /**
  * A positive integer from the environment.
@@ -55,7 +65,7 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 			await seedFirstVisitOverlaysSeen(page as unknown as Parameters<typeof seedFirstVisitOverlaysSeen>[0], budget.app).catch(() => {})
 			await page.addInitScript(FIRST_PAINT_RECORDER)
 
-			const floor = await measureFloor(page, { runs: 3, timeoutMs, cacheDir: testInfo.project.outputDir })
+			const floor = await measureFloor(page, { runs: 3, timeoutMs, cacheDir: testInfo.project.outputDir, floorPath: target.floor })
 			if (floor.failure || floor.medianMs === null) {
 				throw new Error(`The Nextcloud floor page (${floor.path}) ${floor.failure ?? 'was not measured'}; set PERF_FLOOR_PATH or PERF_FLOOR_MS.`)
 			}

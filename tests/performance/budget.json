@@ -1,7 +1,7 @@
 {
 	"app": "launchpad",
 	"pages": [
-		{ "name": "Workspace", "path": "/index.php/apps/launchpad/" },
+		{ "name": "Workspace", "path": "/index.php/apps/launchpad/", "floor": "/index.php/apps/launchpad/?perf-floor=without-launchpad-assets" },
 		{ "name": "Admin settings", "path": "/index.php/settings/admin/launchpad", "floor": "/index.php/settings/admin/sharing", "ready": "[data-testid=\"cn-admin-settings-tabs\"]" }
 	],
 	"firstPaint": [

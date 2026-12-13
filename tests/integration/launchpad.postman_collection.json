@@ -6548,7 +6548,16 @@
 									"// The collection pre-request clears the cookie jar before every non-admin request",
 									"// (cov-newman-d1, measured: no Cookie header goes out), so an anonymous call no longer",
 									"// rides an earlier admin session and must be refused.",
-									"pm.test('anonymous is refused (401)', () => pm.expect(pm.response.code).to.equal(401));"
+									"pm.test('anonymous is refused (401)', () => pm.expect(pm.response.code).to.equal(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.not.have.property('results');",
+									"});"
 								]
 							}
 						}

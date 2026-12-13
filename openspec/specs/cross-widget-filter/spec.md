@@ -209,13 +209,13 @@ When org-level telemetry is enabled, the system SHALL persist `filter_event` row
 
 - **GIVEN** telemetry is enabled and a user clicks a wijk on widget A
 - **WHEN** the click is processed
-- **THEN** a `filter_event` row SHALL be written with `eventType=apply`, the wijk clause delta, `widgetId=A`, and the user id, AND the URL/share event SHALL NOT be conflated with the click event (two separate rows)
+- **THEN** a `filter_event` row SHALL be written with `eventType=apply`, the wijk clause delta as dimension and operator without the picked value (see the `filter_event` data model), `widgetId=A`, and the user id, AND the URL/share event SHALL NOT be conflated with the click event (two separate rows)
 
 #### Scenario: Bookmark event on page load
 
 - **GIVEN** telemetry is enabled and an authenticated user opens a bookmarked URL
 - **WHEN** the page loads
-- **THEN** exactly one row SHALL be written with `eventType=bookmark` and the full clause set as the delta
+- **THEN** exactly one row SHALL be written with `eventType=bookmark` and the full clause set as the delta, each clause as dimension and operator without its value
 
 ---
 

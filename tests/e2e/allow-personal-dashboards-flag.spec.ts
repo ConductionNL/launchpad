@@ -6,10 +6,10 @@
  * (REQ-ASET-003 extended, REQ-ASET-015).
  *
  * Scenarios covered:
- *   @e2e allow-personal-dashboards-flag::sidebar-add-button-hidden-when-flag-off
- *   @e2e allow-personal-dashboards-flag::sidebar-add-button-visible-when-flag-on
- *   @e2e allow-personal-dashboards-flag::direct-create-post-returns-403
- *   @e2e allow-personal-dashboards-flag::direct-fork-post-returns-403
+ *   @e2e admin-settings::frontend-honours-the-flag
+ *   @e2e admin-settings::frontend-honours-the-flag
+ *   @e2e admin-settings::flag-off-blocks-personal-dashboard-creation
+ *   @e2e admin-settings::flag-off-blocks-fork
  *
  * @spec openspec/changes/allow-personal-dashboards-flag/tasks.md#task-3.4
  * @spec openspec/changes/allow-personal-dashboards-flag/tasks.md#task-3.5
@@ -154,7 +154,7 @@ test.describe('allow-personal-dashboards-flag — sidebar button visibility', ()
 		}
 	})
 
-	// @e2e allow-personal-dashboards-flag::sidebar-add-button-visible-when-flag-on
+	// @e2e admin-settings::frontend-honours-the-flag
 	test('Add-Dashboard button is visible in sidebar when allowUserDashboards is true', async ({
 		page,
 	}) => {

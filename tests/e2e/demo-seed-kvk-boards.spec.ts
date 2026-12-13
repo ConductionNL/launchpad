@@ -527,3 +527,28 @@ test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked
 		await context.close()
 	}
 })
+
+// @e2e widgets::recommended-files-on-a-board
+test('the KCC page asks the Recommendations widget\'s items once, on the v1 items API and never on v2', async ({ browser }) => {
+	const session = await loginAs(browser, 'esmee.vos', PASSWORD)
+	const { context, page } = session
+	try {
+		const asked: string[] = []
+		page.on('request', (req) => {
+			const url = req.url()
+			if (/\/apps\/dashboard\/api\/v\d+\/widget-items/.test(url) && /widgets(%5B%5D|\[\])=recommendations/.test(url)) {
+				asked.push(url)
+			}
+		})
+		await page.goto(APP)
+		const files = card(page, 'Recente bestanden')
+		await expect(files.getByText(/kcc-notitie-\d\.txt/).first()).toBeVisible({ timeout: 30_000 })
+		// Every other request of the first load has had its chance to go out.
+		await page.waitForLoadState('networkidle')
+		expect(asked, asked.join('\n')).toHaveLength(1)
+		expect(asked[0]).toContain('/apps/dashboard/api/v1/widget-items')
+		expect(asked.filter((url) => url.includes('/api/v2/'))).toEqual([])
+	} finally {
+		await context.close()
+	}
+})

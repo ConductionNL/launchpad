@@ -559,6 +559,10 @@ export default {
 }
 
 .today-first__date {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-family: var(--today-first-mono, ui-monospace, monospace);
 	margin: 0 0 8px;
 	font-size: 13px;
 	font-weight: 600;
@@ -709,6 +713,28 @@ export default {
 .today-first__state {
 	margin: 0;
 }
+/* A pointy-top hex bullet before the date eyebrow (in the accent) and the
+   light card's label (in the primary colour); solid, never rotated. */
+.today-first__date::before,
+.today-first--card-light .today-first__card-title::before {
+	content: '';
+	flex: none;
+	width: 9px;
+	height: 10px;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--today-first-action);
+}
+
+.today-first--card-light .today-first__card-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.today-first--card-light .today-first__card-title::before {
+	background: var(--color-primary-element);
+}
+
 /* The light card (REQ-TFW-007): main background and text, a hairline, the
    number in a pointy-top hex in its severity colour, the per-record line in
    a monospace face. The hero's ground and intro stay as they are. */

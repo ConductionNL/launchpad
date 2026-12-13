@@ -212,6 +212,12 @@ describe('TodayFirstWidget motion styles', () => {
 		expect(css).toMatch(/\.today-first__action \{[^}]*text-decoration: none !important/)
 	})
 
+	it('puts a solid pointy-top hex before the mono date eyebrow and the light card label', () => {
+		expect(css).toMatch(/\.today-first__date \{[^}]*font-family: var\(--today-first-mono/)
+		expect(css).toMatch(/\.today-first__date::before,\s*\.today-first--card-light \.today-first__card-title::before \{[^}]*clip-path: polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)[^}]*background: var\(--today-first-action\)/)
+		expect(css).toMatch(/\.today-first--card-light \.today-first__card-title::before \{\s*background: var\(--color-primary-element\)/)
+	})
+
 	it('lifts only the number on hover', () => {
 		expect(css).toMatch(/\.today-first__row:hover \.today-first__mark \{[^}]*translateY/)
 		expect(css).not.toMatch(/\.today-first__title[^{]*\{[^}]*transform/)

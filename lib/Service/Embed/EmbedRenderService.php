@@ -275,6 +275,7 @@ class EmbedRenderService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
 	 */
 	public function page(string $subjectType, string $subjectId, EmbedToken $token): TemplateResponse {
+		$logo     = $this->themeLogo(themeId: $token->tenantThemeId);
 		$response = new TemplateResponse(
 			appName: Application::APP_ID,
 			templateName: 'embed',
@@ -282,12 +283,16 @@ class EmbedRenderService {
 				'subjectType' => $subjectType,
 				'subjectId'   => $subjectId,
 				'themeCss'    => $this->themes->rootCss(themeId: $token->tenantThemeId),
+				'themeLogo'   => $logo,
 			],
 			renderAs: TemplateResponse::RENDER_AS_BASE
 		);
 
 		$csp = new ContentSecurityPolicy();
 		$csp->addAllowedImageDomain(domain: 'data:');
+		if ($logo !== null) {
+			$csp->addAllowedImageDomain(domain: $logo['origin']);
+		}
 		foreach ($token->hostOrigins as $origin) {
 			$csp->addAllowedFrameAncestorDomain(domain: (string)$origin);
 		}
@@ -303,6 +308,38 @@ class EmbedRenderService {
 
 		return $response;
 	}//end page()
+
+	/**
+	 * The theme's logo for the embed header (5.5): its https URL, the theme's
+	 * name as its text alternative and the URL's origin for the image CSP, or
+	 * null when the token has no theme or the theme no usable logo.
+	 *
+	 * @param string|null $themeId The token's theme.
+	 *
+	 * @return array{url: string, name: string, origin: string}|null
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#requirement-req-emb-005--per-tenant-theming-via-css-variables
+	 */
+	private function themeLogo(?string $themeId): ?array {
+		if ($themeId === null || $themeId === '') {
+			return null;
+		}
+
+		$theme = $this->themes->getTheme(id: $themeId);
+		$url   = ($theme?->logoUrl ?? '');
+		$host  = parse_url($url, PHP_URL_HOST);
+		if (str_starts_with($url, 'https://') === false || is_string($host) === false || $host === '') {
+			return null;
+		}
+
+		$port = parse_url($url, PHP_URL_PORT);
+
+		return [
+			'url'    => $url,
+			'name'   => $theme->name,
+			'origin' => 'https://'.$host.(is_int($port) === true ? ':'.$port : ''),
+		];
+	}//end themeLogo()
 
 	/**
 	 * What every embed payload carries: the scope the frontend honours, the

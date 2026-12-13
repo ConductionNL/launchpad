@@ -10,6 +10,7 @@
  * Gate-19 @e2e traceability:
  *   @e2e embedded-analytics::57-multiple-tokens-can-share-a-theme
  *   @e2e embedded-analytics::54-no-theme-uses-platform-default
+ *   @e2e embedded-analytics::55-theme-logo-displayed-in-embed-header
  *
  * @spec openspec/specs/embedded-analytics/spec.md
  */
@@ -45,6 +46,7 @@ test.setTimeout(150_000)
 let admin: APIRequestContext
 let dashboard: { id: number, uuid: string } | null = null
 let themeId: string | null = null
+let logoThemeId: string | null = null
 let server: Server
 let site = ''
 const issuedIds: string[] = []
@@ -136,8 +138,10 @@ test.afterAll(async () => {
 	for (const id of issuedIds) {
 		await admin.post(`${API}/embed-tokens/${id}/revoke`, { data: { reason: 'no_longer_needed' } })
 	}
-	if (themeId) {
-		await admin.delete(`${API}/tenant-themes/${themeId}?force=true`)
+	for (const id of [themeId, logoThemeId]) {
+		if (id) {
+			await admin.delete(`${API}/tenant-themes/${id}?force=true`)
+		}
 	}
 	if (dashboard) {
 		await admin.delete(`${API}/dashboard/${dashboard.id}`)
@@ -197,4 +201,54 @@ test('a token without a theme renders with the platform colours, without a theme
 	expect(painted.primary).not.toBe(BRAND['--c-primary'])
 	expect(painted.primary).not.toBe(NEW_PRIMARY)
 	expect(painted.background, 'not the tenant surface').not.toBe('rgb(253, 246, 227)')
+})
+
+// @e2e embedded-analytics::55-theme-logo-displayed-in-embed-header
+test('a theme with a logo heads the embed with it in a bare header; a token without one has no header', async ({ browser }) => {
+	const name = `Gemeente Zeist ${STAMP}`
+	const logoUrl = 'https://www.zeist.nl/logo.svg'
+	const theme = await admin.post(`${API}/tenant-themes`, { data: { name, cssVariables: BRAND, logoUrl } })
+	expect(theme.status(), await theme.text()).toBeLessThan(300)
+	logoThemeId = String((await theme.json()).id)
+
+	/**
+	 * Open the test site framing the dashboard and return the embed's frame.
+	 *
+	 * @param jwt the token.
+	 * @return the context (the caller closes it) and the frame.
+	 */
+	const frameOnSite = async (jwt: string) => {
+		const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		const page = await context.newPage()
+		const src = `${BASE_URL}${APP}/embed/dashboard/${dashboard?.uuid}?token=${encodeURIComponent(jwt)}`
+		await page.goto(`${site}/?src=${encodeURIComponent(src)}`)
+		const frame = page.frameLocator('#embed')
+		await expect(frame.locator('.public-share-view__widget', { hasText: TEXT_MARKER })).toBeVisible({ timeout: 30_000 })
+		return { context, frame }
+	}
+
+	const branded = await frameOnSite(await issueToken(logoThemeId))
+	try {
+		const header = branded.frame.locator('.embed-header')
+		await expect(header).toHaveCount(1)
+		const logo = header.locator('img.embed-logo')
+		await expect(logo).toHaveAttribute('src', logoUrl)
+		await expect(logo).toHaveAttribute('alt', name)
+		// Minimal: the logo and nothing else, so no chrome, navigation or user menu.
+		await expect(header.locator('*')).toHaveCount(1)
+		await expect(branded.frame.locator('nav, #header, .header-menu, #user-menu')).toHaveCount(0)
+		// The header heads the page, above the subject.
+		const order = await branded.frame.locator('#app-embed').evaluate((el) => Array.from(el.children).map((child) => child.className || child.id))
+		expect(order[0]).toBe('embed-header')
+	} finally {
+		await branded.context.close()
+	}
+
+	// The shared theme has no logo: its embed has no header.
+	const plain = await frameOnSite(await issueToken(themeId))
+	try {
+		await expect(plain.frame.locator('.embed-header')).toHaveCount(0)
+	} finally {
+		await plain.context.close()
+	}
 })

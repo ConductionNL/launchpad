@@ -467,3 +467,50 @@ test('Sanne lands on the registratie group page, not the KCC Dashboard or the de
 	}
 })
 
+
+// Four files Esmée changed, oldest first: the card shows the newest three.
+const RECENT_FILES = ['kcc-notitie-1.txt', 'kcc-notitie-2.txt', 'kcc-notitie-3.txt', 'kcc-notitie-4.txt']
+
+/**
+ * Put a file in a colleague's Files over WebDAV.
+ *
+ * @param page A page signed in as anyone (the request carries its own credentials).
+ * @param uid The colleague.
+ * @param name The file name.
+ */
+async function putFile(page: Page, uid: string, name: string): Promise<void> {
+	const auth = 'Basic ' + Buffer.from(`${uid}:${PASSWORD}`).toString('base64')
+	const res = await page.request.put(`/remote.php/dav/files/${uid}/${name}`, {
+		headers: { Authorization: auth, 'Content-Type': 'text/plain' },
+		data: `${name}\n`,
+	})
+	expect(res.status(), await res.text()).toBeLessThan(300)
+}
+
+// @e2e demo-data-showcases::three-recent-files
+// @e2e demo-data-showcases::recente-bestanden-on-the-kcc-page
+test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked rows, with no show-all link', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'esmee.vos')
+	try {
+		for (const name of RECENT_FILES) {
+			await putFile(page, 'esmee.vos', name)
+		}
+		await page.reload()
+		const files = card(page, 'Recente bestanden')
+		await expect(files).toBeVisible()
+		const rows = files.getByText(/kcc-notitie-\d\.txt/)
+		await expect(rows.first()).toBeVisible({ timeout: 20_000 })
+		// limit 3: four files exist, three rows are drawn.
+		await expect(rows).toHaveCount(3)
+		// showAll false: no "Show all" / "Alles weergeven" line under the rows;
+		// the only way on is the header link "Bestanden".
+		await expect(files.getByText(/^(Show all|Alles (weergeven|tonen)|Meer)/i)).toHaveCount(0)
+		await expect(files.getByRole('link', { name: 'Bestanden' })).toHaveAttribute('href', /\/apps\/files\/?$/)
+		// itemLayout marked: each row carries the mark in the card's mark colour.
+		const markColour = await files.evaluate((el) => getComputedStyle(el).getPropertyValue('--cn-nc-widget-item-mark-color').trim())
+		expect(markColour, 'the placement sets the mark colour').not.toBe('')
+		await expect(files.locator('[class*="mark"]').first()).toBeVisible()
+	} finally {
+		await context.close()
+	}
+})

@@ -194,4 +194,23 @@ describe('EmbedTokenForm', () => {
 		expect(wrapper.emitted('submit')).toEqual([[{ name: 'Zeist', description: '', rateLimitPolicy: { requestsPerMinute: 120, burstSize: 120 } }]])
 		expect(wrapper.find('[data-test="embed-token-submit"]').text()).toBe('Save')
 	})
+
+	it('previews the chosen theme: name, brand colours, logo and its CSS variables on request', async () => {
+		const zeist = { id: 'th-1', name: 'Gemeente Zeist', cssVariables: { '--c-primary': '#004f9f', '--c-surface': '#ffffff', '--c-text': '#1a1a1a' }, logoUrl: 'https://www.zeist.nl/logo.svg' }
+		const wrapper = mountForm({ themes: [zeist] })
+		expect(wrapper.find('[data-test="embed-token-theme-preview"]').exists()).toBe(false)
+
+		select(wrapper, 'embed-token-theme').vm.$emit('update:modelValue', { id: 'th-1', name: 'Gemeente Zeist' })
+		await wrapper.vm.$nextTick()
+
+		const preview = wrapper.find('[data-test="embed-token-theme-preview"]')
+		expect(preview.find('[data-test="embed-token-theme-preview-name"]').text()).toBe('Gemeente Zeist')
+		expect(preview.find('[data-test="embed-token-theme-swatch---c-primary"]').text()).toContain('#004f9f')
+		expect(preview.find('[data-test="embed-token-theme-swatch---c-surface"]').text()).toContain('#ffffff')
+		expect(preview.find('[data-test="embed-token-theme-swatch---c-text"]').text()).toContain('#1a1a1a')
+		expect(preview.find('[data-test="embed-token-theme-logo"]').attributes('src')).toBe('https://www.zeist.nl/logo.svg')
+		expect(preview.find('[data-test="embed-token-theme-css"]').exists()).toBe(false)
+		await preview.find('[data-test="embed-token-theme-css-toggle"]').trigger('click')
+		expect(wrapper.find('[data-test="embed-token-theme-css"]').text()).toBe('--c-primary: #004f9f;\n--c-surface: #ffffff;\n--c-text: #1a1a1a;')
+	})
 })

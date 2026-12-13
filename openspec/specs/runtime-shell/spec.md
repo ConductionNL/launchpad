@@ -456,7 +456,7 @@ initial state.
 
 More at the foot of the Dashboards column MUST replace the column's content, in place inside the menu, with every
 dashboard the person can open (board LpMoreAll), titled "All dashboards": the favourites first in starring order, then
-the others (own, shared, group), each with its star, empty or filled. The column MUST scroll inside the menu with nine
+the others (own, shared, group), each with its star, empty or filled, and the open one checked as in the folded column. The column MUST scroll inside the menu with nine
 rows visible while the menu keeps its size. Below the list, outside the scrolling area, MUST stand "New dashboard"
 (nl "Nieuw dashboard"), offered only when personal dashboards are allowed and the person's quota is not reached: it
 MUST create a personal dashboard named "My workspace" (`POST /api/dashboard`) and open it (Ruben, 27 Nov 2026; board
@@ -472,6 +472,13 @@ dashboards"); New dashboard, when offered, MUST then stand in the folded column'
 - **THEN** the column MUST be titled "All dashboards", list all twelve with the four favourites first, and scroll
   inside the menu
 - **AND** choosing Less MUST show the four favourites again
+
+#### Scenario: The open dashboard is marked in the full list
+
+- **GIVEN** Noor has starred nothing, can open two dashboards and is on the second
+- **WHEN** she opens More and chooses More in the Dashboards column
+- **THEN** both dashboards MUST be listed as radio items with exactly one checked: the open one
+- **AND** the page MUST NOT render a separate dashboard select control
 
 #### Scenario: New dashboard from the full list
 

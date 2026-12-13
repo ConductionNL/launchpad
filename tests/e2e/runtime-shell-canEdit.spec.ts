@@ -12,9 +12,9 @@
  * run against a live Nextcloud instance with the launchpad app enabled.
  *
  * Gate-19 @e2e traceability:
- *   @e2e runtime-shell::no-sidebar-toggle
- *   @e2e runtime-shell::all-dashboards-opens-the-switcher
- *   @e2e runtime-shell::no-active-dashboard-select-control
+ *   @e2e runtime-shell::the-header-carries-only-more
+ *   @e2e runtime-shell::expand-and-collapse
+ *   @e2e runtime-shell::the-open-dashboard-is-marked-in-the-full-list
  *   @e2e action-authorization::fresh-install-is-usable-by-non-admins
  *
  * @spec openspec/changes/runtime-shell/tasks.md#task-9
@@ -116,7 +116,7 @@ test.describe('REQ-SHELL-014: the dashboards are reached through More', () => {
 		await waitForShell(page)
 	})
 
-	// @e2e runtime-shell::no-sidebar-toggle
+	// @e2e runtime-shell::the-header-carries-only-more
 	test('the page has no sidebar toggle, and More is its one menu', async ({ page }) => {
 		await expect(page.locator(MORE_MENU)).toHaveCount(1)
 		await expect(page.locator(MORE_MENU)).toBeVisible()
@@ -124,7 +124,7 @@ test.describe('REQ-SHELL-014: the dashboards are reached through More', () => {
 		await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
 	})
 
-	// @e2e runtime-shell::more-unfolds-in-place
+	// @e2e runtime-shell::expand-and-collapse
 	test('More in the Dashboards column unfolds it in place, and Less folds it, without a sidebar', async ({ browser }) => {
 		// More shows only when the folded column leaves dashboards out (#3442):
 		// a member without favourites and two dashboards has one left out.
@@ -145,7 +145,7 @@ test.describe('REQ-SHELL-014: the dashboards are reached through More', () => {
 		}
 	})
 
-	// @e2e runtime-shell::no-active-dashboard-select-control
+	// @e2e runtime-shell::the-open-dashboard-is-marked-in-the-full-list
 	test('More marks the open dashboard and the page has no dashboard select', async ({ browser }) => {
 		// A fresh member without favourites: More's expanded list holds every
 		// dashboard they can open (REQ-SHELL-015). The second dashboard is the

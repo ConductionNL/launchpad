@@ -166,6 +166,12 @@ describe('TodayFirstWidget', () => {
 		expect(mesh.findAll('.today-first__mesh-solid')).toHaveLength(3)
 	})
 
+	it('draws the light card only when the content asks for it', async () => {
+		expect((await mountWith({ items: [] })).classes()).not.toContain('today-first--card-light')
+		expect((await mountWith({ items: [] }, { ...CONTENT, card: 'light' })).classes()).toContain('today-first--card-light')
+		expect((await mountWith({ items: [] }, { ...CONTENT, card: 'dark' })).classes()).not.toContain('today-first--card-light')
+	})
+
 	it('gives each row its place, so the rows enter one after the other', async () => {
 		const wrapper = await mountWith({ items: [row('a', 'First', 'info'), row('b', 'Second', 'info')] })
 		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
@@ -176,6 +182,15 @@ describe('TodayFirstWidget', () => {
 describe('TodayFirstWidget motion styles', () => {
 	const source = readFileSync(resolve(__dirname, '../TodayFirstWidget.vue'), 'utf8')
 	const css = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
+
+	it('keeps the hero text in its own colour, whatever a theme says of headings and links', () => {
+		expect(css).toMatch(/\.today-first__greeting,[^{]*\.today-first__action,[^{]*\.today-first__row,[^{]*\{\s*color: var\(--today-first-text\) !important;/)
+		expect(css).toMatch(/\.today-first__action--primary \{[^}]*color: var\(--today-first-action-text\) !important/)
+	})
+
+	it('draws the light card numbers as pointy-top hexes', () => {
+		expect(css).toMatch(/\.today-first--card-light \.today-first__mark \{[^}]*width: 28px;[^}]*height: 32px;[^}]*clip-path: polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)/)
+	})
 
 	it('drifts the solid hexes on the ambient token and leaves the outlines still', () => {
 		expect(css).toMatch(/\.today-first__mesh-solid \{[^}]*animation: today-first-drift var\(--lp-motion-ambient, 9s\) ease-in-out infinite/)

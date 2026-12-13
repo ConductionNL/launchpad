@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 3,
+	"templateVersion": 4,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -152,7 +152,8 @@
 							}
 						}
 					],
-					"mesh": true
+					"mesh": true,
+					"card": "light"
 				},
 				"showTitle": 0,
 				"sortOrder": 1

@@ -87,3 +87,22 @@ be `--lp-motion-*` custom properties a theme can set. Under `prefers-reduced-mot
 - AND hovering a row moves nothing
 
 @e2e exclude Motion is CSS; pinned by TodayFirstWidget.spec.js and checked in a browser with reduced motion emulated.
+
+### Requirement: REQ-TFW-007 The hero keeps its own text colour and can draw a light card
+Every text in the hero SHALL take its colour from the `--today-first-*` properties, never from a theme's heading or
+link rule. With `content.card` set to `light` the card SHALL be drawn on the main background in the main text colour,
+each row's number in a pointy-top hex in its severity colour. Without it the card keeps today's look.
+
+#### Scenario: A theme colours every heading
+- GIVEN a theme whose rule colours `h2`, `p` and `a` in page ink with an id selector
+- WHEN the reader opens a dashboard with a `today-first` hero
+- THEN the greeting, the date line, the summary and the secondary action are drawn in `--today-first-text`
+
+#### Scenario: The conduction template's light card
+- GIVEN the `conduction` template, whose hero has `card: "light"`
+- WHEN the card lists an urgent case and a meeting
+- THEN the card is white with dark text and a hairline
+- AND the case's number sits in a 28 by 32 px pointy-top hex in the error colour, the meeting's in the primary colour
+- AND the per-record line is set in a monospace face
+
+@e2e exclude Colours are CSS; pinned by TodayFirstWidget.spec.js and checked against the conduction/TodayFirst board.

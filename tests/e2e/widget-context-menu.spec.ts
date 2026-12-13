@@ -22,9 +22,9 @@
  * starting the dev stack.
  *
  * Gate-19 @e2e traceability:
- *   @e2e widget-context-menu::popover-clamped-at-right-viewport-edge
- *   @e2e widget-context-menu::popover-clamped-at-bottom-viewport-edge
- *   @e2e widget-context-menu::remove-persists-across-reload
+ *   @e2e widgets::popover-stays-within-viewport-on-right-edge
+ *   @e2e widgets::popover-stays-within-viewport-on-bottom-edge
+ *   @e2e widgets::remove-click-deletes-the-placement
  *   @e2e widget-context-menu::remove-is-readable
  */
 

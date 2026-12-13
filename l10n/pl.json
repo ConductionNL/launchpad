@@ -2624,6 +2624,7 @@
         "Choose a public link without a password": "Wybierz link publiczny bez hasła",
         "You have items awaiting acknowledgement": "Masz elementy oczekujące na potwierdzenie",
         "The report could not be made. Try again.": "Nie udało się utworzyć raportu. Spróbuj ponownie.",
+        "The report could not be kept. Try again.": "Nie udało się zachować raportu. Spróbuj ponownie.",
         "Move and resize widget with the keyboard": "Przesuń widżet i zmień jego rozmiar klawiaturą",
         "Activity reporting needs the Activity app.": "Raporty aktywności wymagają aplikacji Aktywność.",
         "Title, live mark and source inside the card": "Tytuł, znacznik na żywo i źródło na karcie",

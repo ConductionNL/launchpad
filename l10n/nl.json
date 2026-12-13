@@ -3311,6 +3311,7 @@
         "The report could not be made: check the register, the schema and the deadline in this widget's settings.": "Het rapport kon niet worden gemaakt: controleer het register, het schema en de deadline in de instellingen van deze widget.",
         "The items of this body of work cannot be read with your account.": "De items van dit werk kunnen met jouw account niet worden gelezen.",
         "The report could not be made. Try again.": "Het rapport kon niet worden gemaakt. Probeer het opnieuw.",
+        "The report could not be kept. Try again.": "Het rapport kon niet worden bewaard. Probeer het opnieuw.",
         "Reports on the items of one schema in one register: how many are open, closed and overdue, and a health rating. You can change the rating and the summary before keeping a report.": "Rapporteert over de items van één schema in één register: hoeveel er open, gesloten en te laat zijn, met een beoordeling. Je kunt de beoordeling en de samenvatting aanpassen voordat je een rapport bewaart.",
         "Name of the body of work": "Naam van het werk",
         "Deadline": "Deadline",

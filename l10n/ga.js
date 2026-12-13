@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Roghnaigh nasc poiblí gan phasfhocal",
     "You have items awaiting acknowledgement" : "Tá míreanna agat atá ag fanacht le deimhniú",
     "The report could not be made. Try again." : "Níorbh fhéidir an tuarascáil a dhéanamh. Bain triail eile as.",
+    "The report could not be kept. Try again." : "Níorbh fhéidir an tuarascáil a choinneáil. Bain triail eile as.",
     "Move and resize widget with the keyboard" : "Bog an ghiuirléid agus athraigh a méid leis an méarchlár",
     "Activity reporting needs the Activity app." : "Teastaíonn an aip Gníomhaíocht ó thuairisciú gníomhaíochta.",
     "Title, live mark and source inside the card" : "Teideal, marc beo agus foinse taobh istigh den chárta",

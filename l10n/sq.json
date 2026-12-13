@@ -2621,6 +2621,7 @@
         "Choose a public link without a password": "Zgjidh një lidhje publike pa fjalëkalim",
         "You have items awaiting acknowledgement": "Ke elemente që presin konfirmim",
         "The report could not be made. Try again.": "Raporti nuk u krijua dot. Provo përsëri.",
+        "The report could not be kept. Try again.": "Raporti nuk u ruajt dot. Provo përsëri.",
         "Move and resize widget with the keyboard": "Lëviz dhe ndrysho përmasat e widget-it me tastierë",
         "Activity reporting needs the Activity app.": "Raportimi i veprimtarisë ka nevojë për aplikacionin Veprimtaria.",
         "Title, live mark and source inside the card": "Titulli, shenja live dhe burimi brenda kartës",

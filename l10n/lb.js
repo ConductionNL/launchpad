@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Wiel en ëffentleche Link ouni Passwuert",
     "You have items awaiting acknowledgement" : "Du hues Elementer, déi op eng Bestätegung waarden",
     "The report could not be made. Try again." : "De Bericht konnt net gemaach ginn. Probéier nach eng Kéier.",
+    "The report could not be kept. Try again." : "De Bericht konnt net behale ginn. Probéier nach eng Kéier.",
     "Move and resize widget with the keyboard" : "Widget mat der Tastatur réckelen a gréisser oder méi kleng maachen",
     "Activity reporting needs the Activity app." : "Aktivitéitsberichter brauchen d'App Aktivitéit.",
     "Title, live mark and source inside the card" : "Titel, Live-Zeechen a Quell an der Kaart",

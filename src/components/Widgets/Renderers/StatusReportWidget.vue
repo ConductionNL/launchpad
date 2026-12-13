@@ -218,10 +218,11 @@ export default {
 		 * Why the server refused, in the reader's language.
 		 *
 		 * @param {number} status the HTTP status
+		 * @param {boolean} [keeping] true when keeping a report failed, not making one (#3731)
 		 * @return {string}
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
-		refusalText(status) {
+		refusalText(status, keeping = false) {
 			if (status === 503) {
 				return t('launchpad', 'Status reports need OpenRegister, which is not available.')
 			}
@@ -231,6 +232,9 @@ export default {
 			}
 			if (status === 403 || status === 404) {
 				return t('launchpad', 'The items of this body of work cannot be read with your account.')
+			}
+			if (keeping) {
+				return t('launchpad', 'The report could not be kept. Try again.')
 			}
 			return t('launchpad', 'The report could not be made. Try again.')
 		},
@@ -257,27 +261,28 @@ export default {
 			await this.run(async () => {
 				const answer = await keepStatusReport(this.subject, this.health, this.summary)
 				if (answer.refused) {
-					this.refusal = this.refusalText(answer.status)
+					this.refusal = this.refusalText(answer.status, true)
 					return
 				}
 				this.kept = answer.report
-			})
+			}, true)
 		},
 
 		/**
 		 * Run one request with the busy flag and the refusal cleared.
 		 *
 		 * @param {function(): Promise<void>} step the request
+		 * @param {boolean} [keeping] true for the Keep request
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
-		async run(step) {
+		async run(step, keeping = false) {
 			this.busy = true
 			this.refusal = ''
 			try {
 				await step()
 			} catch (error) {
 				logger.error('Status report request failed:', error)
-				this.refusal = this.refusalText(0)
+				this.refusal = this.refusalText(0, keeping)
 			} finally {
 				this.busy = false
 			}

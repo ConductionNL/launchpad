@@ -2608,6 +2608,7 @@ OC.L10N.register(
     "Choose a public link without a password" : "Виберіть публічне посилання без пароля",
     "You have items awaiting acknowledgement" : "У вас є елементи, що очікують підтвердження",
     "The report could not be made. Try again." : "Не вдалося скласти звіт. Спробуйте ще раз.",
+    "The report could not be kept. Try again." : "Не вдалося зберегти звіт. Спробуйте ще раз.",
     "Move and resize widget with the keyboard" : "Переміщати та змінювати розмір віджета з клавіатури",
     "Activity reporting needs the Activity app." : "Для звітів про активність потрібен застосунок «Активність».",
     "Title, live mark and source inside the card" : "Заголовок, позначка наживо та джерело всередині картки",

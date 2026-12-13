@@ -191,7 +191,7 @@ Administrators MUST be able to POST to an API endpoint to trigger purge with per
 - WHEN the administrator sends `POST /api/admin/cleanup/purge`
 - THEN the system MUST return HTTP 400 with an `error` message and a `validCategories` list
 
-#### Scenario: Non-admin user is denied access
+#### Scenario: Non-admin user is denied access (purge API Endpoint)
 
 - GIVEN a non-admin user
 - WHEN they send `POST /api/admin/cleanup/purge`

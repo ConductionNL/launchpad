@@ -299,7 +299,7 @@ tile's minimum width, as before.
 - **WHEN** the page renders
 - **THEN** the caption stands on one line and the tile is wider than its 128px minimum
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (figure lines can stay on one line)
 
 - **GIVEN** a title placement with figures and without `figureLinesOneLine`
 - **WHEN** the page renders
@@ -316,7 +316,7 @@ pixels at the start and end. Without it, or with a value outside that range, the
 - **WHEN** the page renders
 - **THEN** the greeting starts 16px from the placement's left edge
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (title's inline inset is configurable)
 
 - **GIVEN** a title placement without `inlineInset`
 - **WHEN** the page renders
@@ -366,7 +366,7 @@ bar.
 - **WHEN** the reader opens the page
 - **THEN** no "Meer" button shows in the greeting band, nor above or beside it
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (title can hide the page's controls)
 
 - **GIVEN** a title placement without `showControls`
 - **WHEN** the page renders
@@ -397,7 +397,7 @@ Without them the date line SHALL be the date alone.
 
 The `title` widget SHALL resolve each figure's `note` and its `dateLineContext` in the reader's language.
 
-#### Scenario: Both sides list the same texts
+#### Scenario: Both sides list the same texts (figure's second line shows in the reader's language)
 - **GIVEN** `lib/widget-text-paths.json` lists the `title` paths
 - **WHEN** the frontend registry is loaded
 - **THEN** the `title` entry declares the same translatable paths
@@ -430,7 +430,7 @@ controls at the top right. A placement without it SHALL lay out as before.
 - **WHEN** the page renders at 1440 wide
 - **THEN** the figures form a row under the sentence, starting at the text's left edge
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (figures can always stand under the text)
 
 - **GIVEN** a title placement with figures and no `figuresBelow`
 - **WHEN** the page renders

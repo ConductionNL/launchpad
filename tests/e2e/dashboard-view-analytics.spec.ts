@@ -925,6 +925,9 @@ test.describe.serial('admin view reports (REQ-ANLT-006..010)', () => {
 	})
 
 	// @e2e dashboard-view-analytics::non-admin-receives-403
+	// @e2e dashboard-view-analytics::non-admin-receives-403-per-dashboard-analytics-query
+	// @e2e dashboard-view-analytics::non-admin-receives-403-instance-summary-endpoint
+	// @e2e dashboard-view-analytics::non-admin-receives-403-csv-export-endpoint
 	test('an ordinary account is refused every admin view report with 403', async () => {
 		const uuid = ranked[0].dash.uuid
 		const paths = [
@@ -1165,7 +1168,7 @@ test.describe.serial('tile clicks (REQ-TANLT-001..005)', () => {
 		})
 	})
 
-	// @e2e dashboard-view-analytics::non-admin-receives-403
+	// @e2e dashboard-view-analytics::non-admin-receives-403-tile-analytics-query-endpoints
 	// @e2e dashboard-view-analytics::non-admin-cannot-export
 	test('an ordinary account is refused the tile reports and export with 403', async () => {
 		const dash = await newDashboard('Tile refusal')

@@ -258,7 +258,7 @@ test.describe('orphaned-data cleanup API', () => {
 	})
 
 	test('an ordinary signed-in user is refused the purge with Nextcloud\'s 403 and nothing is purged', async () => {
-		// @e2e orphaned-data-cleanup::non-admin-user-is-denied-access
+		// @e2e orphaned-data-cleanup::non-admin-user-is-denied-access-purge-api-endpoint
 		await forceEmptyCache()
 		const primed = await scan()
 		expect(primed.cached).toBe(false)

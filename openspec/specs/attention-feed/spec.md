@@ -288,7 +288,7 @@ source's `action.path` with `/apps/<appId>`. Without `content.sources` the widge
 - WHEN the widget loads
 - THEN that source's app is named as failed and the other sources still show
 
-#### Scenario: a widget without the option
+#### Scenario: a widget without the option (attention widget can carry its own sources)
 - GIVEN an attention widget without `content.sources`
 - WHEN it loads
 - THEN it counts the apps' declared sources only, as before
@@ -328,7 +328,7 @@ rows and no row filter. Without `layout: "rows"` the widget MUST draw as before.
 - THEN each row shows the mark, the title and reason, the app chip and the action button on one line
 - AND no filter field is drawn
 
-#### Scenario: a widget without the option
+#### Scenario: a widget without the option (attention widget can draw ruled rows with the app)
 - GIVEN an attention widget with `layout: "columns"`
 - WHEN it renders
 - THEN no severity mark span is drawn and the columns layout is unchanged

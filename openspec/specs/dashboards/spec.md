@@ -1402,7 +1402,7 @@ verifiable form per ADR-005's auth-attribute contract.
 
 `createGroup` is the exception (Ruben, 21 Nov 2026): an Editor may create a group dashboard for a group they belong to, so it carries `#[NoAdminRequired]` and checks `GroupDashboardCreation::allows()` before it reads the body.
 
-#### Scenario: Non-admin cannot create a group-shared dashboard
+#### Scenario: Non-admin cannot create a group-shared dashboard (group-shared dashboard CRUD is admin-only and declared as such)
 
 - **GIVEN** an authenticated user "bob" who is not an administrator and has
   no LaunchPad Admin or Editor role

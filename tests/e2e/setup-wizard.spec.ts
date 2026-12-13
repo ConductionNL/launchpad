@@ -631,7 +631,7 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 	test('Finish completes the wizard, and a non-admin cannot', async ({ page }) => {
 		// @e2e setup-wizard::finish-button-completes-wizard
 		// @e2e setup-wizard::endpoint-sets-complete-flag
-		// @e2e setup-wizard::non-admin-requests-receive-403
+		// @e2e setup-wizard::non-admin-requests-receive-403-mark-wizard-complete-via-api-endpoint
 
 		const probe = await provisionThrowawayUser('e2e-wizard-probe')
 		const probeApi = await contextFor(probe.username, probe.password)
@@ -769,6 +769,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 
 	test('a non-admin gets 403 from both wizard endpoints', async () => {
 		// @e2e setup-wizard::non-admin-requests-receive-403
+		// @e2e setup-wizard::non-admin-requests-receive-403-mark-wizard-complete-via-api-endpoint
 		const probe = await provisionThrowawayUser('e2e-wizard-probe')
 		const probeApi = await contextFor(probe.username, probe.password)
 		try {

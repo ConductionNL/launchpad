@@ -484,6 +484,12 @@ A Set up widget form opened from Add widget (REQ-WDG-010) is the exception for i
 - WHEN the user clicks its close button or presses `Escape`
 - THEN the form and Add widget MUST both be closed, nothing added
 
+#### Scenario: Cancel closes without submit
+
+- GIVEN the Add widget modal is open
+- WHEN the user clicks Cancel
+- THEN the modal MUST close and no widget MUST be placed
+
 #### Scenario: Backdrop click closes without submit
 
 - GIVEN the modal is open with valid form state
@@ -1079,6 +1085,29 @@ widget type on the first screen SHALL start loading. Widgets further down SHALL 
 - **THEN** the tiles render in the first pass, with their renderer requested as soon as the dashboard is known
 - **AND** the chart shows a loading state until it comes into view
 
+### Requirement: The picker lays its cards out evenly and scrolls once (REQ-WDG-062)
+
+The widget picker SHALL lay its cards out in an even grid: every card in a row SHALL share its top, width and height,
+and no part of the picker SHALL scroll sideways. Only the picker's body SHALL scroll, so the search field and the
+footer with Add stay in view. A card SHALL show its whole description, unclipped, so nothing waits for a hover.
+
+#### Scenario: Cards align in an even grid
+
+- **GIVEN** the picker is open at 1440px
+- **THEN** every card in a row has the same top, width and height
+- **AND** nothing in the picker scrolls sideways
+
+#### Scenario: One scroll keeps the search and the footer visible
+
+- **GIVEN** the picker is open
+- **WHEN** the user scrolls the picker to its end
+- **THEN** only the picker's body has scrolled, and the search field and Add are still in view
+
+#### Scenario: A card shows its full description
+
+- **GIVEN** the picker is open
+- **THEN** no card's description is clipped
+
 ### Requirement: A widget's miniature is the widget itself, scaled down (REQ-WDG-048)
 
 Every card in the picker SHALL show a miniature drawn by the widget type's own renderer with the type's sample
@@ -1095,6 +1124,11 @@ rows.
 - **THEN** the Weather card's miniature shows a scaled-down weather widget with a temperature and an icon, drawn by the
   weather widget's renderer
 - **AND** opening the picker sent no weather request
+
+#### Scenario: Another app's card draws its own widget
+
+- **GIVEN** the picker lists a widget from another Nextcloud app
+- **THEN** its miniature shows that widget's title and one placeholder in the shape the widget declares
 
 #### Scenario: Every type has sample content
 

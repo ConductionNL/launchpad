@@ -21,8 +21,8 @@
  * than the one OpenRegister accepts.
  *
  * Scenarios covered:
- *   @e2e boot::routes-do-not-500-without-open-register-inheritance
- *   @e2e manifest::owner-sees-their-own-dashboards
+ *   @e2e prometheus-metrics::the-health-and-metrics-routes-answer
+ *   @e2e manifest-routing::an-owners-new-dashboard-reaches-their-manifest
  *
  * @spec openspec/specs/runtime-shell/spec.md
  */

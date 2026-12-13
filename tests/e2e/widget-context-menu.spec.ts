@@ -25,7 +25,7 @@
  *   @e2e widgets::popover-stays-within-viewport-on-right-edge
  *   @e2e widgets::popover-stays-within-viewport-on-bottom-edge
  *   @e2e widgets::remove-click-deletes-the-placement
- *   @e2e widget-context-menu::remove-is-readable
+ *   @e2e widgets::remove-is-readable-against-the-menu
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

@@ -575,6 +575,11 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 - AND no API call MUST fire
 - AND no widget state MUST change
 
+#### Scenario: Remove is readable against the menu
+- GIVEN the context menu of a widget is open in edit mode
+- WHEN the Remove item is drawn
+- THEN its text MUST have a contrast of at least 4.5:1 against the menu's background
+
 ### Requirement: Auto-close on outside interaction (REQ-WDG-016)
 
 The popover MUST close when the user clicks anywhere outside its bounding box (including on another widget). Right-clicking a different widget while the popover is open MUST close the current popover and open a new one at the new cursor position. Closing on outside click MUST be wired via a single document-level listener that the grid composable manages on mount/unmount.

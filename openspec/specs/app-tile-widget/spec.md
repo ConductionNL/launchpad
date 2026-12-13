@@ -77,6 +77,20 @@ without payoff, with white text (REQ-DWB-007), and SHALL say so in one line.
 - **WHEN** he ticks Zaaksysteem, which shows 14 new items, and Agenda, and chooses Add widget
 - **THEN** two tiles are placed, Zaaksysteem with its count
 
+#### Scenario: Add one app from the catalogue
+
+- **GIVEN** the administrator approved Case system in the app catalogue for Pieter's group
+- **WHEN** Pieter chooses "App or link tile", "An app", ticks Case system and chooses Add widget
+- **THEN** one tile for Case system is placed in the draft, and Save stores it
+
+#### Scenario: Add three office tiles
+
+- **GIVEN** Pieter has the form open on "An app" and the list holds the Office rows Word, Excel, PowerPoint and Outlook web
+- **WHEN** he ticks Word, Excel and Outlook web
+- **THEN** the primary button reads "Add 3 tiles"
+- **AND WHEN** he chooses it and saves the dashboard
+- **THEN** three tiles, Word, Excel and Outlook web, are added and no PowerPoint tile
+
 #### Scenario: Add a link tile
 
 - **GIVEN** Pieter has the form open

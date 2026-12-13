@@ -708,6 +708,19 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** the widget saves and renders
 - **AND** a live tile with a URL on `app.powerbi.com` is refused at save time
 
+#### Scenario: The KCC API may be called, not embedded
+
+- **GIVEN** the list holds `kcc-api.zuiddrecht.nl` with purpose Fetch
+- **WHEN** an author configures a live tile on `https://kcc-api.zuiddrecht.nl/wachttijd`
+- **THEN** the tile fetches its value
+- **AND** an embedded page on that host is refused
+
+#### Scenario: Existing per-feature lists survive the upgrade
+
+- **GIVEN** before the upgrade `livetile_allowed_hosts` held `kcc-api.zuiddrecht.nl` and the embed list held `app.powerbi.com`, and the merge had not run
+- **WHEN** the app is upgraded
+- **THEN** the Allowed websites block lists `kcc-api.zuiddrecht.nl` with Fetch and `app.powerbi.com` with Embed
+
 #### Scenario: The list survives a switch of mode
 
 - **GIVEN** the list holds four hosts

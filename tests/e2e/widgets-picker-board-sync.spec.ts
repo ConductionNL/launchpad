@@ -300,7 +300,7 @@ test('choosing Data and charts shows only the data and chart widgets, and the ki
 	}
 })
 
-// @e2e widgets::place-an-app-tile
+// @e2e app-tile-widget::add-one-app-from-the-catalogue
 test('choosing Case system in the App or link tile form and Add widget places a tile for Case system', async ({
 	browser,
 }) => {

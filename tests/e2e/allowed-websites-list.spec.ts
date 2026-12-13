@@ -415,7 +415,7 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	expect(tiles, 'no live tile on the embed-only host').toHaveLength(0)
 })
 
-// @e2e admin-settings::existing-lists-survive-the-upgrade
+// @e2e admin-settings::existing-per-feature-lists-survive-the-upgrade
 test('the upgrade merges the per-feature lists into the allowed websites with their purpose', async ({
 	page,
 }) => {

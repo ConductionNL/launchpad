@@ -373,6 +373,12 @@ users MUST receive HTTP 403 on all mutation attempts.
 - WHEN sem sends `POST /api/role-layout-defaults` with any body
 - THEN the system MUST return HTTP 403
 
+#### Scenario: The admin page shows the role layout defaults
+
+- GIVEN a Nextcloud admin on LaunchPad's admin settings
+- WHEN they open the Roles & Permissions tab
+- THEN the role layout defaults section MUST be shown
+
 ---
 
 ### Requirement: REQ-RFP-009: Unconfigured installations retain full backwards-compatibility

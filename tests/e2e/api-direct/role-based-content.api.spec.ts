@@ -14,7 +14,6 @@
  *
  * Scenarios covered:
  *   @e2e role-feature-permissions::manager-only-card-is-hidden-for-employee-role-user
- *   @e2e role-based-content::widget-absent-from-dom-not-just-hidden
  *
  * @spec openspec/changes/role-based-content/tasks.md#task-10
  */
@@ -74,8 +73,6 @@ test('employee-role user: restricted widget absent from API response', async () 
 /**
  * Smoke: GET /api/role-feature-permissions is reachable by admin and
  * returns a JSON array.
- *
- * @e2e role-based-content::widget-absent-from-dom-not-just-hidden
  */
 test('GET /api/role-feature-permissions accessible by admin (smoke)', async () => {
 	const api = await pwRequest.newContext({

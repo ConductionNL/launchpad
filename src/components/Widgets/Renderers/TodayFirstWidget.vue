@@ -6,6 +6,8 @@
 <template>
 	<section
 		class="today-first"
+		:class="{ 'today-first--card-light': lightCard }"
+		:style="accentStyle"
 		:aria-labelledby="headingId"
 		data-testid="today-first-widget">
 		<svg
@@ -204,7 +206,7 @@ export default {
 		placement: { type: Object, default: null },
 		/**
 		 * Persisted content: `{showDate, dateLineWeek, summary, actions, firstTitle,
-		 * limit, sources, appSources, order, whenField, internalCalendars, mesh}`.
+		 * limit, sources, appSources, order, whenField, internalCalendars, mesh, card}`.
 		 */
 		content: OBJECT_PROP,
 		/** The moment the greeting and the date are written for; now when left out. */
@@ -238,6 +240,31 @@ export default {
 		 */
 		meshId() {
 			return `${this.headingId}-mesh`
+		},
+
+		/**
+		 * Whether the card is drawn light: on the main background, with hex numbers.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-007-the-hero-keeps-its-own-text-colour-and-can-draw-a-light-card
+		 */
+		/**
+		 * The primary action's own colour, from `content.accent` (a #rrggbb
+		 * hex): a house style whose primary action is not the ground's
+		 * opposite, such as orange on cobalt. The label turns white on it.
+		 *
+		 * @return {object} Custom properties for the hero, or none.
+		 */
+		accentStyle() {
+			const accent = this.content?.accent
+			if (typeof accent !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(accent)) {
+				return {}
+			}
+			return { '--today-first-action': accent, '--today-first-action-text': '#ffffff' }
+		},
+
+		lightCard() {
+			return this.content?.card === 'light'
 		},
 
 		/**
@@ -465,6 +492,7 @@ export default {
 
 .today-first__mesh-line {
 	fill: none;
+	animation: today-first-parallax calc(var(--lp-motion-ambient, 9s) * 2) ease-in-out infinite alternate;
 	stroke: var(--today-first-mesh-line);
 	stroke-width: 1.5;
 }
@@ -482,6 +510,17 @@ export default {
 
 .today-first__mesh-solid--third {
 	animation-delay: calc(var(--lp-motion-ambient, 9s) / -1.5);
+}
+
+/* The outlines sway a few px, slower than the solid hexes: calm, but alive. */
+@keyframes today-first-parallax {
+	from {
+		transform: translateX(0);
+	}
+
+	to {
+		transform: translateX(calc(-1 * var(--lp-motion-ambient-rise, 6px)));
+	}
 }
 
 @keyframes today-first-drift {
@@ -502,7 +541,28 @@ export default {
 	position: relative;
 }
 
+/* Every text in the hero takes its colour from the hero's own properties
+   (REQ-TFW-007). A theme's heading, paragraph or link rule often carries an
+   id selector (`#app-content h2`, `#content a`) and would paint page ink on
+   the hero's ground: the likely reason the greeting, date, summary, secondary
+   action and row titles read dark or invisible on the conduction set (pixel
+   round 1). `!important` is the only lever that
+   outranks an id from a scoped class; it is limited to colour. */
+.today-first__date,
+.today-first__greeting,
+.today-first__summary,
+.today-first__action,
+.today-first__card-title,
+.today-first__row,
+.today-first__state {
+	color: var(--today-first-text) !important;
+}
+
 .today-first__date {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-family: var(--today-first-mono, ui-monospace, monospace);
 	margin: 0 0 8px;
 	font-size: 13px;
 	font-weight: 600;
@@ -512,6 +572,7 @@ export default {
 
 .today-first__greeting {
 	margin: 0;
+	font-family: var(--today-first-display, Figtree, var(--font-face, sans-serif));
 	font-size: 32px;
 	font-weight: 700;
 	line-height: 1.2;
@@ -540,14 +601,15 @@ export default {
 	border-radius: var(--border-radius-element, 6px);
 	border: 1px solid var(--today-first-text);
 	font-weight: 600;
-	text-decoration: none;
+	/* A theme's link rule underlines anchors by id; the actions are buttons. */
+	text-decoration: none !important;
 	color: var(--today-first-text);
 }
 
 .today-first__action--primary {
 	background: var(--today-first-action);
 	border-color: var(--today-first-action);
-	color: var(--today-first-action-text);
+	color: var(--today-first-action-text) !important;
 }
 
 .today-first__action:focus-visible {
@@ -651,6 +713,87 @@ export default {
 .today-first__state {
 	margin: 0;
 }
+/* A pointy-top hex bullet before the date eyebrow (in the accent) and the
+   light card's label (in the primary colour); solid, never rotated. */
+.today-first__date::before,
+.today-first--card-light .today-first__card-title::before {
+	content: '';
+	flex: none;
+	width: 9px;
+	height: 10px;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--today-first-action);
+}
+
+.today-first--card-light .today-first__card-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.today-first--card-light .today-first__card-title::before {
+	background: var(--color-primary-element);
+}
+
+/* The light card (REQ-TFW-007): main background and text, a hairline, the
+   number in a pointy-top hex in its severity colour, the per-record line in
+   a monospace face. The hero's ground and intro stay as they are. */
+.today-first--card-light .today-first__card {
+	background: var(--color-main-background);
+	border: 1px solid var(--color-border);
+}
+
+.today-first--card-light .today-first__card-title,
+.today-first--card-light .today-first__row,
+.today-first--card-light .today-first__state {
+	color: var(--color-main-text) !important;
+}
+
+.today-first--card-light .today-first__card-title {
+	font-family: var(--today-first-mono, ui-monospace, monospace);
+	font-weight: 500;
+	color: var(--color-text-maxcontrast) !important;
+}
+
+.today-first--card-light .today-first__row {
+	grid-template-columns: 28px minmax(0, 1fr) auto;
+	background: transparent;
+	border-bottom: 1px solid var(--color-border);
+	border-radius: 0;
+}
+
+.today-first--card-light .today-first__item:last-child .today-first__row {
+	border-bottom: 0;
+}
+
+.today-first--card-light .today-first__row:hover {
+	background: var(--color-background-hover);
+}
+
+.today-first--card-light .today-first__mark {
+	width: 28px;
+	height: 32px;
+	border-radius: 0;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.today-first--card-light .today-first__item--error .today-first__mark {
+	background: var(--color-error);
+	color: var(--color-error-text, var(--color-primary-element-text));
+}
+
+.today-first--card-light .today-first__item--warning .today-first__mark {
+	background: var(--color-warning);
+	color: var(--color-warning-text, var(--color-main-text));
+}
+
+.today-first--card-light .today-first__meta {
+	font-family: var(--today-first-mono, ui-monospace, monospace);
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
+}
 
 .today-first__sr {
 	position: absolute;
@@ -674,6 +817,7 @@ export default {
 
 @media (prefers-reduced-motion: reduce) {
 	.today-first__mesh-solid,
+	.today-first__mesh-line,
 	.today-first__item {
 		animation: none;
 	}

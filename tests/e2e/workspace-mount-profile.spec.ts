@@ -57,6 +57,17 @@ test('workspace mount profile (diagnostic)', async ({ page }, testInfo) => {
 	}
 
 	const cdp = await page.context().newCDPSession(page)
+	// Who requests the lazily loaded core chunks (e.g. /dist/7883-7883.js at DOMContentLoaded): print each one's initiator stack.
+	await cdp.send('Network.enable')
+	cdp.on('Network.requestWillBeSent', (event: { request: { url: string }, initiator: { type: string, url?: string, lineNumber?: number, stack?: { callFrames: Array<{ functionName: string, url: string, lineNumber: number, columnNumber: number }>, parent?: unknown } } }) => {
+		const url = event.request.url
+		if (!/\/dist\/\d+-\d+\.js|\.chunk\.mjs|launchpad-\d+\.js/.test(url)) {
+			return
+		}
+		const frames = (event.initiator.stack?.callFrames ?? []).slice(0, 12)
+			.map((f) => `${f.functionName || '(anon)'}@${f.url.split('/').slice(-1)[0].split('?')[0]}:${f.lineNumber + 1}:${f.columnNumber + 1}`)
+		console.log(`PROFILE initiator ${url.split('?')[0].slice(-70)} <- ${event.initiator.type} ${(event.initiator.url ?? '').split('?')[0].slice(-60)} ${frames.join(' < ')}`)
+	})
 	await cdp.send('Profiler.enable')
 	await cdp.send('Profiler.setSamplingInterval', { interval: 250 })
 	await cdp.send('Profiler.start')

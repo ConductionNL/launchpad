@@ -24,7 +24,7 @@
  *     shell (Views.vue owns the only one).
  *
  * Gate-19 @e2e traceability:
- *   @e2e runtime-shell::no-sidebar-toggle
+ *   @e2e runtime-shell::no-route-renders-the-panel
  */
 
 import { expect, test } from '@playwright/test'

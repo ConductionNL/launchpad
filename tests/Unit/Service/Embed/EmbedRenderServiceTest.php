@@ -25,6 +25,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\TenantTheme;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
 use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
@@ -213,7 +214,7 @@ class EmbedRenderServiceTest extends TestCase {
 		$this->assertSame('embed', $response->getTemplateName());
 		$this->assertSame(TemplateResponse::RENDER_AS_BASE, $response->getRenderAs());
 		$this->assertSame(
-			['subjectType' => 'widget', 'subjectId' => '42', 'themeCss' => ':root{--c-primary:#004f9f;}'],
+			['subjectType' => 'widget', 'subjectId' => '42', 'themeCss' => ':root{--c-primary:#004f9f;}', 'themeLogo' => null],
 			$response->getParams()
 		);
 		$this->assertStringContainsString(
@@ -251,6 +252,40 @@ class EmbedRenderServiceTest extends TestCase {
 
 		$service->page(subjectType: 'widget', subjectId: '42', token: self::token());
 	}//end testThePageCarriesTheImageSites()
+
+	/**
+	 * A theme with a logo heads the page with it, named after the theme, and
+	 * the image CSP admits the logo's origin (embedded-analytics 5.5).
+	 *
+	 * @return void
+	 */
+	public function testAThemeLogoHeadsThePage(): void {
+		$this->themes->method('getTheme')->willReturnCallback(
+			static fn (string $id): ?TenantTheme => ($id === 'theme-zeist' ? new TenantTheme(
+				id: 'theme-zeist',
+				name: 'Gemeente Zeist',
+				cssVariables: [],
+				logoUrl: 'https://www.zeist.nl/logo.svg',
+				customCss: '',
+				createdBy: 'admin',
+				createdAt: '2026-05-01T00:00:00Z'
+			) : null)
+		);
+
+		$response = $this->service()->page(subjectType: 'widget', subjectId: '42', token: self::token());
+
+		$this->assertSame(
+			expected: ['url' => 'https://www.zeist.nl/logo.svg', 'name' => 'Gemeente Zeist', 'origin' => 'https://www.zeist.nl'],
+			actual: $response->getParams()['themeLogo']
+		);
+		$this->assertMatchesRegularExpression(
+			'/img-src [^;]*https:\/\/www\.zeist\.nl/',
+			$response->getContentSecurityPolicy()->buildPolicy()
+		);
+
+		$none = $this->service()->page(subjectType: 'widget', subjectId: '42', token: self::token(theme: null));
+		$this->assertNull($none->getParams()['themeLogo']);
+	}//end testAThemeLogoHeadsThePage()
 
 	private function service(): EmbedRenderService {
 		return new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService());

@@ -17,7 +17,7 @@
  * Gate traceability:
  *   @e2e nc-dashboard-widget::native-render-when-bundle-present
  *   @e2e nc-dashboard-widget::api-fallback-when-bundle-absent
- *   @e2e nc-dashboard-widget::empty-list-state
+ *   @e2e widgets::empty-list-state
  *
  * @spec openspec/changes/nc-dashboard-widget-proxy/tasks.md#task-8
  */
@@ -178,7 +178,7 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 		await expect(apiState.first()).toBeVisible({ timeout: 10_000 })
 	})
 
-	// @e2e nc-dashboard-widget::empty-list-state
+	// @e2e widgets::empty-list-state
 	test('REQ-WDG-021: empty-list state shows the translated string', async ({
 		page,
 	}) => {

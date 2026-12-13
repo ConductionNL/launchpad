@@ -13,9 +13,9 @@
  * the day the scenario names.
  *
  * Gate-19 @e2e traceability:
- *   @e2e title-date-line-parts::a-team-leads-date-line
- *   @e2e title-date-line-parts::nothing-asked
- *   @e2e title-date-line-parts::the-date-is-off
+ *   @e2e dashboard-title-widget::a-team-leads-date-line
+ *   @e2e dashboard-title-widget::nothing-asked
+ *   @e2e dashboard-title-widget::the-date-is-off
  *   @e2e title-date-line-parts::the-context-in-the-readers-language
  *   @e2e dashboard-title-widget::a-team-leads-date-line
  *   @e2e dashboard-title-widget::nothing-asked
@@ -128,9 +128,9 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e title-date-line-parts::a-team-leads-date-line
-// @e2e title-date-line-parts::nothing-asked
-// @e2e title-date-line-parts::the-date-is-off
+// @e2e dashboard-title-widget::a-team-leads-date-line
+// @e2e dashboard-title-widget::nothing-asked
+// @e2e dashboard-title-widget::the-date-is-off
 // The same three scenarios now live in the main spec (REQ-TTL-013):
 // @e2e dashboard-title-widget::a-team-leads-date-line
 // @e2e dashboard-title-widget::nothing-asked

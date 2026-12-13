@@ -9,7 +9,7 @@
  * Gate-19 @e2e traceability:
  *   @e2e add-widget-modal::cancel-closes-without-submit
  *   @e2e add-widget-modal::esc-closes-without-submit
- *   @e2e add-widget-modal::backdrop-click-closes-without-submit
+ *   @e2e widgets::backdrop-click-closes-without-submit
  *   @e2e add-widget-modal::edit-mode-no-stale-state-on-reopen
  *   @e2e add-widget-modal::set-up-widget-window-create-and-edit
  *   @e2e add-widget-modal::cards-align-in-an-even-grid
@@ -159,7 +159,7 @@ test.describe('add-widget-modal close discipline', () => {
 		expect(submissions).toHaveLength(0)
 	})
 
-	// @e2e add-widget-modal::backdrop-click-closes-without-submit
+	// @e2e widgets::backdrop-click-closes-without-submit
 	test('Clicking the backdrop closes the modal without placing a widget', async ({
 		page,
 	}) => {

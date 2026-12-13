@@ -138,7 +138,7 @@ test.afterAll(async () => {
 	await tearDownOwnDashboard(own)
 })
 
-// @e2e tiles::add-office-tiles
+// @e2e app-tile-widget::add-three-office-tiles
 test('ticking Word, Excel and Outlook web makes Save read "Add 3 tiles", and it adds three tiles to My workspace', async ({
 	browser,
 }) => {

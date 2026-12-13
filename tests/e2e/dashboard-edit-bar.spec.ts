@@ -94,7 +94,7 @@ async function gridColumns(page: Page): Promise<number> {
 }
 
 test('edit mode shows the edit bar with its controls and the draft pill', async ({ page }) => {
-	// @e2e dashboards::edit-mode-shows-the-edit-bar
+	// @e2e dashboards::edit-mode-shows-the-draft-bar
 	const bar = await openInEditMode(page)
 	await expect(bar).toHaveAttribute('role', 'toolbar')
 	await expect(bar).toContainText(seeded!.name)
@@ -132,7 +132,7 @@ test('at 1440 px the edit bar is one row, with More docked as a square button na
 })
 
 test('columns change the grid and are kept', async ({ page }) => {
-	// @e2e dashboards::columns-change-the-grid-and-are-kept
+	// @e2e dashboards::columns-change-the-draft
 	// At 1600 px no breakpoint narrows the grid, so GridStack runs the
 	// dashboard's own column count.
 	await page.setViewportSize({ width: 1600, height: 900 })
@@ -178,7 +178,7 @@ test('columns change the grid and are kept', async ({ page }) => {
 })
 
 test('Cancel without changes leaves edit mode at once', async ({ page }) => {
-	// @e2e dashboards::done-leaves-edit-mode
+	// @e2e dashboards::cancel-without-changes-leaves-at-once
 	const bar = await openInEditMode(page)
 	await bar.getByRole('button', { name: 'Cancel' }).click()
 	await expect(page.locator(BAR)).toHaveCount(0)

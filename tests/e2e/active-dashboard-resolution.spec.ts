@@ -7,7 +7,7 @@
  *
  * Covered scenarios:
  *   @e2e dashboards::empty-state-when-no-dashboards-exist-anywhere
- *   @e2e active-dashboard-resolution::switch-dashboard-posts-active-preference
+ *   @e2e dashboards::choosing-a-dashboard-in-more-activates-it
  *   @e2e dashboards::stale-preference-is-silently-cleared
  *
  * The three cases map 1:1 to the Playwright task listed in
@@ -137,7 +137,7 @@ test.describe('active-dashboard-resolution — empty state', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('active-dashboard-resolution — switchDashboard wires the POST', () => {
-	// @e2e active-dashboard-resolution::switch-dashboard-posts-active-preference
+	// @e2e dashboards::choosing-a-dashboard-in-more-activates-it
 	test('choosing a dashboard in More activates it server-side', async ({
 		page,
 	}) => {

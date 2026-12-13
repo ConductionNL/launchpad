@@ -1461,7 +1461,7 @@ test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition
 		return { a, b, playlist: (await res.json()) as Playlist }
 	}
 
-	// @e2e kiosk-playlist-transitions::the-next-dashboard-is-preloaded
+	// @e2e dashboard-kiosk-mode::the-next-dashboard-is-preloaded
 	test('B is mounted hidden before its turn and appears complete at the switch, with no loading state', async ({
 		browser,
 	}) => {

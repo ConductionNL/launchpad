@@ -12,7 +12,7 @@
  * tile API on a seeded dashboard, which the spec removes afterwards.
  *
  * Gate-19 @e2e traceability:
- *   @e2e tiles::add-office-tiles
+ *   @e2e app-tile-widget::add-three-office-tiles
  *
  * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004

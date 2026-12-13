@@ -208,6 +208,12 @@ an entry of the playlist; an unknown or revoked token answers 404 and counts aga
 throttle bucket, and a dashboard that is not an entry, or was deleted, answers the same 404 without a throttle
 attempt (Ruben, 21 Nov 2026).
 
+#### Scenario: The next dashboard is preloaded
+- GIVEN a playlist of dashboards A and B with the fade transition, showing A
+- WHEN about 5 seconds remain before B's turn
+- THEN the player MUST have mounted B hidden and inert beside A
+- AND at the switch B MUST appear complete, with no loading state, spinner or empty widget
+
 #### Scenario: Widget data refreshes without page reload
 - GIVEN a kiosk view displaying a dashboard with `refreshSeconds: 300`
 - WHEN 300 seconds elapse

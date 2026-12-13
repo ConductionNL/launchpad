@@ -9,8 +9,8 @@
  *
  * Scenarios covered:
  *   @e2e dashboards::admin-opens-the-group-dashboards-tab
- *   @e2e admin-group-management::create-modal-opens-with-form
- *   @e2e admin-group-management::manage-modal-opens-with-dashboard-list
+ *   @e2e dashboards::the-create-dialog-asks-for-a-name-first
+ *   @e2e dashboards::manage-lists-the-groups-dashboards
  *
  * @spec openspec/changes/admin-group-management/tasks.md#task-9
  */
@@ -52,7 +52,7 @@ test.describe('admin-group-management — Group dashboards tab', () => {
 		).toBeVisible()
 	})
 
-	test('@e2e admin-group-management::create-modal-opens-with-form opens the create modal from the default row', async ({
+	test('@e2e dashboards::the-create-dialog-asks-for-a-name-first opens the create modal from the default row', async ({
 		page,
 	}) => {
 		await page.goto(SETTINGS_URL)
@@ -81,7 +81,7 @@ test.describe('admin-group-management — Group dashboards tab', () => {
 		await expect(modal).toBeHidden()
 	})
 
-	test('@e2e admin-group-management::manage-modal-opens-with-dashboard-list opens the manage modal from the default row', async ({
+	test('@e2e dashboards::manage-lists-the-groups-dashboards opens the manage modal from the default row', async ({
 		page,
 	}) => {
 		await page.goto(SETTINGS_URL)

@@ -154,7 +154,7 @@ test('the date line names the date, who the page is for and the week; the date a
 	}
 })
 
-// @e2e title-date-line-parts::the-context-in-the-readers-language
+// @e2e dashboard-title-widget::the-context-part-in-the-readers-language
 test('the context part follows the reader\'s language, Dutch then English', async ({ browser }) => {
 	await setTitle({ heading: 'greeting', showDate: true, dateLineContext: CONTEXT, dateLineWeek: true })
 	const { context, page } = await loginAs(browser, reader.username, reader.password)

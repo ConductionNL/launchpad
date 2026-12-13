@@ -397,6 +397,12 @@ Without them the date line SHALL be the date alone.
 
 The `title` widget SHALL resolve each figure's `note` and its `dateLineContext` in the reader's language.
 
+#### Scenario: The context part in the reader's language
+- **GIVEN** a title with `heading` "greeting", `dateLineWeek` true and `dateLineContext` with a Dutch "team registratie Utrecht" and an English "registration team Utrecht"
+- **WHEN** a reader with language nl opens the page on Monday 30 November 2026, and again with language en and locale en_GB
+- **THEN** the line reads "maandag 30 november 2026 · team registratie Utrecht · week 49" the first time
+- **AND** "Monday, 30 November 2026 · registration team Utrecht · week 49" the second time
+
 #### Scenario: Both sides list the same texts (figure's second line shows in the reader's language)
 - **GIVEN** `lib/widget-text-paths.json` lists the `title` paths
 - **WHEN** the frontend registry is loaded

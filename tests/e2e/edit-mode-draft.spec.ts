@@ -169,7 +169,7 @@ test('choosing another dashboard with changes asks Save changes?, and Don\'t sav
 	expect((await stored()).gridColumns).toBe(before.gridColumns)
 })
 
-// @e2e dashboards::reload-warns-with-changes
+// @e2e dashboards::a-reload-with-changes-warns
 test('a reload with unsaved changes gets the browser\'s leave warning', async ({ page }) => {
 	await openInEditMode(page)
 	await page.locator('[data-testid="cn-page-edit-bar-columns-6"]').click()

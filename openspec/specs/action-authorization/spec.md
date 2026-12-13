@@ -116,6 +116,13 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - THEN the matrix MUST equal the seed file's actions
 - AND a non-admin user MUST be able to list their dashboards
 
+#### Scenario: An ordinary user may use dashboards but not the admin surfaces
+
+- GIVEN the seeded action matrix and a user in no admin group
+- WHEN that user calls the dashboard API
+- THEN they MUST be able to list and read their dashboards and create one
+- AND the admin surfaces MUST answer 403
+
 #### Scenario: An administrator's narrowing survives the upgrade
 - GIVEN an administrator set `dashboard.list` to `["admin", "medewerkers"]`
 - WHEN a later version runs `ApplyActionBaseline`

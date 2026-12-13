@@ -158,7 +158,7 @@ test('Add widget here puts a child into the container, the siblings stay put', a
 	expect([siblingAfter.gridX, siblingAfter.gridY]).toEqual([sibling.gridX, sibling.gridY])
 })
 
-// @e2e tabs-widget::add-a-widget-into-the-open-tab
+// @e2e tabs-widget::add-a-tile-to-one-tab
 test('Add widget here in the open tab writes into that tab only', async ({ page }) => {
 	await openInEditMode(page)
 	const tabs = page.getByTestId('tabs-widget').filter({ has: page.getByRole('tablist', { name: TABS }) })

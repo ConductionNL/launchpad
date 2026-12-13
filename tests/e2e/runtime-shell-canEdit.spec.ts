@@ -14,7 +14,7 @@
  * Gate-19 @e2e traceability:
  *   @e2e runtime-shell::no-route-renders-the-panel
  *   @e2e runtime-shell::the-full-list-marks-the-open-dashboard
- *   @e2e action-authorization::fresh-install-is-usable-by-non-admins
+ *   @e2e action-authorization::an-ordinary-user-may-use-dashboards-but-not-the-admin-surfaces
  *
  * @spec openspec/changes/runtime-shell/tasks.md#task-9
  * @spec openspec/changes/runtime-shell/tasks.md#task-10
@@ -311,7 +311,7 @@ test.describe('ADR-023: fresh install is usable by non-admins', () => {
 		})
 	}
 
-	// @e2e action-authorization::fresh-install-is-usable-by-non-admins
+	// @e2e action-authorization::an-ordinary-user-may-use-dashboards-but-not-the-admin-surfaces
 	test('an ordinary user may list and read dashboards, but not touch admin surfaces', async () => {
 		test.setTimeout(90_000)
 
@@ -358,8 +358,7 @@ test.describe('ADR-023: fresh install is usable by non-admins', () => {
 		}
 	})
 
-	// @e2e action-authorization::fresh-install-is-usable-by-non-admins
-	// @e2e action-authorization::fresh-install-is-usable-by-non-admins
+	// @e2e action-authorization::an-ordinary-user-may-use-dashboards-but-not-the-admin-surfaces
 	test('an ordinary user may create a dashboard (REQ-ASET-003)', async () => {
 		test.setTimeout(90_000)
 

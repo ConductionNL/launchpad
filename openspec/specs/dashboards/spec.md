@@ -261,6 +261,11 @@ Users MUST be able to set one of their dashboards as the active dashboard, ensur
 - THEN exactly one dashboard (id 8) MUST have `isActive: 1`
 - AND all other 4 dashboards MUST have `isActive: 0`
 
+#### Scenario: Choosing a dashboard in More activates it
+- GIVEN user "alice" has two personal dashboards and "Work" is active
+- WHEN she opens More and chooses "Personal"
+- THEN the page MUST send POST /api/dashboard/{id}/activate for "Personal"
+
 ### Requirement: Dashboard Name Validation (REQ-DASH-007)
 
 Dashboard names MUST be validated for length and content.
@@ -1319,6 +1324,19 @@ endpoints).
 - AND each row MUST show the count of group-shared dashboards already configured for that group
 - AND each row MUST expose a quick-action menu (View / Create / Manage)
 
+#### Scenario: The create dialog asks for a name first
+
+- GIVEN the user is an administrator on the Group dashboards tab
+- WHEN they choose Create on the `default` row
+- THEN the create dialog MUST open with its submit disabled until the name has two or more characters
+- AND Cancel MUST close it without a request
+
+#### Scenario: Manage lists the group's dashboards
+
+- GIVEN the user is an administrator on the Group dashboards tab
+- WHEN they choose Manage on the `default` row
+- THEN the manage dialog MUST open with the group's dashboards, or its empty state when there are none
+
 #### Scenario: Admin creates a group-shared dashboard
 
 - GIVEN the user is an administrator on the Group dashboards tab
@@ -1772,6 +1790,12 @@ REQ-EDIT-002 and then go on. A reload or closing the tab with changes MUST trigg
 - **THEN** "Save changes?" MUST open with Don't save, Keep editing and Save
 - **AND** Don't save MUST open the other dashboard with the move not stored
 
+#### Scenario: A reload with changes warns
+
+- **GIVEN** the owner changed the column count in edit mode, so the pill reads "Draft · 1 change"
+- **WHEN** they reload the page
+- **THEN** the browser's leave warning MUST be shown
+
 ### Requirement: Cancel discards the draft (REQ-EDIT-004)
 
 Cancel MUST leave edit mode without storing anything. With changes in the draft it MUST first ask "Discard changes?"
@@ -1783,6 +1807,12 @@ was stored before edit mode began.
 - **GIVEN** the owner removed a widget in edit mode
 - **WHEN** they choose Cancel and then Discard
 - **THEN** edit mode MUST end, the widget MUST be back in its cell, and no request to remove it MUST have been sent
+
+#### Scenario: Cancel without changes leaves at once
+
+- **GIVEN** the owner in edit mode with no changes
+- **WHEN** they choose Cancel
+- **THEN** edit mode MUST end at once, with no question asked
 
 ### Requirement: Exactly one version of a dashboard is published (REQ-PUB-001)
 

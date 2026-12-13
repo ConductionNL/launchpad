@@ -1110,6 +1110,35 @@ Deleting a dashboard with children MUST require an explicit `?cascade=true` quer
 - THEN the system MUST return HTTP 403 (ownership check fails)
 - AND alice's dashboards MUST NOT be deleted
 
+### Requirement: REQ-DASH-031 Publication-state schema
+
+The system MUST track dashboard publication state via three new database columns: `publication_status` (string enum), `publish_at` (nullable datetime), and `published_at` (nullable datetime). These columns enable the draft → published → scheduled workflow on top of the existing `oc_launchpad_dashboards` table without breaking pre-existing rows.
+
+#### Scenario: Schema addition and migration backfill
+
+- GIVEN a LaunchPad instance with existing dashboards before the publication-state migration
+- WHEN migration `Version001011Date20260502130000` is applied
+- THEN the schema MUST add three columns to `oc_launchpad_dashboards`:
+  - `publication_status VARCHAR(20) NOT NULL DEFAULT 'published'`
+  - `publish_at DATETIME NULL`
+  - `published_at DATETIME NULL`
+- AND all existing dashboard rows MUST acquire `publication_status = 'published'` automatically via the column default (no explicit UPDATE statement is needed — design D1)
+- AND a composite index `launchpad_dash_user_pub` on `(user_id, publication_status)` MUST be created
+- NOTE: New dashboards created after the migration default to `'draft'` via application logic in `DashboardFactory::create()`, NOT via the column default. The column default exists only to backfill pre-existing rows safely.
+
+#### Scenario: Timestamp formats
+
+- GIVEN a dashboard with `publishAt` or `publishedAt` set
+- WHEN the dashboard is serialized to JSON via `Dashboard::jsonSerialize()`
+- THEN both timestamps MUST be returned as `Y-m-d H:i:s` strings (the canonical storage format used elsewhere on the entity)
+- AND null timestamps MUST be present in the JSON envelope with the value `null`
+
+#### Scenario: Scheduled state requires publishAt
+
+- GIVEN a dashboard with `publicationStatus = 'scheduled'`
+- THEN `publishAt` MUST be a non-null timestamp strictly greater than `now()` at the moment of the schedule call
+- AND attempting to schedule a dashboard with a past or null `publishAt` MUST raise the canonical `InvalidArgumentException` mapped to HTTP 400
+
 ### Requirement: REQ-DASH-032 Publish action
 
 `POST /api/dashboards/{uuid}/publish` MUST make the dashboard's newest version its published version, stamping
@@ -1208,6 +1237,47 @@ correctness; `DashboardService::materialiseScheduledDashboards()` MAY flip the r
 - **WHEN** `DashboardService::materialiseScheduledDashboards()` runs
 - **THEN** each MUST get that version as its published version, stamped, and the method MUST return the count
 @e2e exclude every read materialises lazily, so no HTTP response shows whether the stored row flipped; pinned by PHPUnit on the service
+
+### Requirement: REQ-DASH-035 Migration backfill to published state
+
+The publication-state migration MUST preserve the visibility of every dashboard that existed before the change. Pre-existing rows MUST default to `published` so users continue to see what they saw immediately before the upgrade.
+
+#### Scenario: Existing dashboards default to published after migration
+
+- GIVEN a LaunchPad instance with N existing dashboards before the migration
+- WHEN `Version001011Date20260502130000::changeSchema()` runs
+- THEN the `publication_status` column MUST be added with `DEFAULT 'published'`
+- AND every existing row MUST acquire `'published'` via the column default — no explicit `UPDATE` statement is required (design D1)
+
+#### Scenario: New dashboards default to draft despite the column default
+
+- GIVEN the migration has run (column default is `'published'`)
+- WHEN any user creates a new dashboard via `POST /api/dashboard`
+- THEN the new dashboard MUST be persisted with `publicationStatus = 'draft'` because `DashboardFactory::create()` overrides the default before insertion
+- AND the dashboard MUST NOT appear in `GET /api/dashboards/visible` for any non-owner non-admin caller until explicitly published
+
+### Requirement: REQ-DASH-036 Draft visibility restrictions
+
+A dashboard in `draft` state MUST be visible only to its owner and to Nextcloud administrators. Draft dashboards MUST NOT appear in any visible-dashboard listing for any other user.
+
+#### Scenario: Draft dashboard hidden from other users
+
+- GIVEN user "alice" has a draft dashboard `D`
+- WHEN user "bob" calls `GET /api/dashboards/visible`
+- THEN `D` MUST NOT be present in the response
+
+#### Scenario: Draft dashboard visible to owner
+
+- GIVEN user "alice" has a draft dashboard `D`
+- WHEN alice calls `GET /api/dashboards/visible`
+- THEN `D` MUST be present in the response with `publicationStatus = 'draft'`
+
+#### Scenario: Admin can see draft dashboards of other users
+
+- GIVEN user "alice" has a draft dashboard `D`
+- AND "root" is a Nextcloud administrator
+- WHEN root calls `GET /api/dashboards/visible`
+- THEN `D` MUST be present in the response (admin-override visibility)
 
 ### Requirement: REQ-DASH-037 Frontend store mirrors publication state
 

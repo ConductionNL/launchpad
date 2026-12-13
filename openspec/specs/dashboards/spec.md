@@ -261,6 +261,11 @@ Users MUST be able to set one of their dashboards as the active dashboard, ensur
 - THEN exactly one dashboard (id 8) MUST have `isActive: 1`
 - AND all other 4 dashboards MUST have `isActive: 0`
 
+#### Scenario: Choosing a dashboard in More activates it
+- GIVEN user "alice" has two personal dashboards and "Work" is active
+- WHEN she opens More and chooses "Personal"
+- THEN the page MUST send POST /api/dashboard/{id}/activate for "Personal"
+
 ### Requirement: Dashboard Name Validation (REQ-DASH-007)
 
 Dashboard names MUST be validated for length and content.
@@ -1318,6 +1323,19 @@ endpoints).
 - THEN they MUST see one row per Nextcloud group + a `default` row at the top
 - AND each row MUST show the count of group-shared dashboards already configured for that group
 - AND each row MUST expose a quick-action menu (View / Create / Manage)
+
+#### Scenario: The create dialog asks for a name first
+
+- GIVEN the user is an administrator on the Group dashboards tab
+- WHEN they choose Create on the `default` row
+- THEN the create dialog MUST open with its submit disabled until the name has two or more characters
+- AND Cancel MUST close it without a request
+
+#### Scenario: Manage lists the group's dashboards
+
+- GIVEN the user is an administrator on the Group dashboards tab
+- WHEN they choose Manage on the `default` row
+- THEN the manage dialog MUST open with the group's dashboards, or its empty state when there are none
 
 #### Scenario: Admin creates a group-shared dashboard
 

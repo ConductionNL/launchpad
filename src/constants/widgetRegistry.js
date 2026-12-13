@@ -121,6 +121,7 @@ const TitleWidgetForm = lazyComponent(() => import('../components/Widgets/Render
 const TileHost = lazyComponent(() => import('../components/Widgets/Renderers/TileHost.vue'), 'TileHost')
 const VideoHost = lazyComponent(() => import('../components/Widgets/Renderers/VideoHost.vue'), 'VideoHost')
 const ImageHost = lazyComponent(() => import('../components/Widgets/Renderers/ImageHost.vue'), 'ImageHost')
+const ObjectListHost = lazyComponent(() => import('../components/Widgets/Renderers/ObjectListHost.vue'), 'ObjectListHost')
 const VideoWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/VideoWidgetForm.vue'), 'VideoWidgetForm')
 const WeatherWidget = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidget.vue'), 'WeatherWidget')
 const WeatherWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidgetForm.vue'), 'WeatherWidgetForm')
@@ -197,6 +198,9 @@ const RENDERER_OVERRIDES = {
 	video: VideoHost,
 	// REQ-ASET-023: an image the allowed websites refuse says why.
 	image: ImageHost,
+	// REQ-WDG-075..081: a footer sum, a next-step column and app row links
+	// around the library list; a placement without them renders as before.
+	'object-list': ObjectListHost,
 }
 
 /**
@@ -328,7 +332,10 @@ function addTranslatable(type, paths) {
 const DUE_LABEL_PATHS = ['todayLabel', 'overdueLabel.one', 'overdueLabel.other', 'upcomingLabel.one', 'upcomingLabel.other']
 	.map((path) => `columns[].widgetProps.due.${path}`)
 export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].secondary', 'columns[].valueWhen[].value', ...DUE_LABEL_PATHS]
-addTranslatable('object-list', ROW_LIST_HOST_TEXT_PATHS)
+// The object list's footer sum line and a next-step column's empty label
+// (ObjectListHost, REQ-WDG-075 and -081) are reader texts too.
+export const OBJECT_LIST_HOST_TEXT_PATHS = ['footerSum.text', 'columns[].nextStep.emptyLabel']
+addTranslatable('object-list', [...ROW_LIST_HOST_TEXT_PATHS, ...OBJECT_LIST_HOST_TEXT_PATHS])
 addTranslatable('table', ROW_LIST_HOST_TEXT_PATHS)
 
 // The people strip: its presence line ("{total} collega's, {present}

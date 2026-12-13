@@ -1171,6 +1171,13 @@
 		},
 		"fresh": true
 	},
+	"../../components/Widgets/Renderers/ObjectListHost.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
 	"../../components/Widgets/Renderers/PeriodFieldSelect.vue | register": {
 		"type": "String",
 		"required": false,

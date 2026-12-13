@@ -153,6 +153,28 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		})
 	})
 
+	// @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-a-widgets-header-link-can-carry-query-parameters-req-wdg-078
+	it('appends the link\'s query parameters to its href', () => {
+		const wrapper = mountWrapper({
+			id: 9,
+			widgetId: 'object-list',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'Pijplijn Uitbreidingen',
+					href: '/index.php/apps/pipelinq/pipeline',
+					query: { pipeline: 'uitbreidingen-bij-klanten' },
+					placement: 'header',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink).toEqual({
+			label: 'Pijplijn Uitbreidingen',
+			href: '/index.php/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten',
+			placement: 'header',
+		})
+	})
+
 	it('hands the link\'s lead text in the reader\'s language, and none when it is empty', () => {
 		const wrapper = mountWrapper({
 			id: 7,

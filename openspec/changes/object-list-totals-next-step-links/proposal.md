@@ -5,7 +5,7 @@ Board `conduction/LpToday` (ConductionNL/design-system `screens-src/conduction/L
 with four things the `conduction` template could not configure (gap list of `conduction-dashboard-seed`):
 
 1. a footer line "Open: € 58.700 · gewogen € 24.300", the open value and the value weighted by each lead's chance;
-2. a column with the next step per lead ("Offerte versturen · ma 15 dec"), the earliest open task of that lead;
+2. a column with the next step per lead ("Offerte versturen · ma 15 dec" on the board), the earliest open task of that lead;
 3. rows that open the lead in pipelinq, another app;
 4. the header link "Pijplijn Uitbreidingen" to one pipeline, which needs a query parameter
    (`/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten`; a parallel pipelinq lane reads `?pipeline=`).

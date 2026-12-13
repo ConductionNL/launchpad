@@ -636,8 +636,31 @@ class ShippedTemplateServiceTest extends TestCase {
 				if ($widget['widgetId'] === 'stat') {
 					$content = array_merge($content, (array)$content['source']);
 				} else {
-					$named = array_column($content['columns'], 'key');
+					// A next-step column (REQ-WDG-076) names no field of the
+					// list's schema: its fields are on the related schema.
+					foreach ($content['columns'] as $column) {
+						if (($column['type'] ?? '') === 'next-step') {
+							self::assertNextStepFieldsExist(column: $column, schemas: $schemas, enums: $enums);
+							continue;
+						}
+
+						$named[] = $column['key'];
+					}
+
 					$named[] = $content['sort']['field'];
+					// REQ-WDG-075: the footer sum's field and the row fields
+					// its weight matches on are fields of the list's schema.
+					if (isset($content['footerSum']) === true) {
+						$named[] = $content['footerSum']['field'];
+						$weight  = (array)($content['footerSum']['weight'] ?? []);
+						if (isset($weight['relation']) === true) {
+							$named[] = $weight['relation'];
+						}
+
+						foreach ((array)($weight['match'] ?? []) as $rowField) {
+							$named[] = $rowField;
+						}
+					}
 				}
 
 				$widget['customTitle'] = $title;
@@ -673,6 +696,34 @@ class ShippedTemplateServiceTest extends TestCase {
 		}
 
 		self::assertSame(13, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the two figures and three lists of Vandaag; the cases list of the Common Ground workspace');
+	}
+
+	/**
+	 * Every field a next-step column names exists on its related schema, and
+	 * every value its open filter names is one that schema knows.
+	 *
+	 * @param array<string, mixed>               $column  The column.
+	 * @param array<string, list<string>>        $schemas Field names per `register/schema`.
+	 * @param array<string, array<string, list>> $enums   Enum values per `register/schema`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-an-object-list-column-can-show-a-rows-next-step-req-wdg-076
+	 */
+	private static function assertNextStepFieldsExist(array $column, array $schemas, array $enums): void {
+		$step = $column['nextStep'];
+		$key  = $step['register'] . '/' . $step['schema'];
+		self::assertArrayHasKey($key, $schemas, 'no field list for ' . $key . ': add tests/fixtures/registers');
+		$open = (array)($step['open'] ?? []);
+		$fields = array_filter([$step['relation'], $step['title'] ?? null, $step['date'] ?? null, $step['dateFallback'] ?? null, ...array_keys($open)]);
+		foreach ($fields as $field) {
+			self::assertContains($field, $schemas[$key], 'the next step names a field ' . $key . ' does not have');
+		}
+		foreach ($open as $field => $values) {
+			foreach ((array)$values as $one) {
+				self::assertContains($one, $enums[$key][$field] ?? [$one], 'the next step reads ' . $field . ' on a value ' . $key . ' does not know');
+			}
+		}
 	}
 
 	/**

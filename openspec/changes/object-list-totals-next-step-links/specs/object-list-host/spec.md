@@ -41,9 +41,9 @@ A column with `type` `next-step` SHALL show, per row, the earliest open record o
 values. The list SHALL read the next steps of the rows it shows in one request per batch of rows.
 
 #### Scenario: The next step of a lead
-- GIVEN lead "Uitbreiding met Decidiq" with open task "Offerte Decidiq versturen" due Monday 15 December and a completed task due earlier
+- GIVEN lead "Uitbreiding met Decidiq" with open task "Offerte Decidiq versturen" due Tuesday 15 December 2026 and a completed task due earlier
 - WHEN the list shows the lead with a `next-step` column on `crmTask` by `leadId`
-- THEN its cell reads "Offerte Decidiq versturen · ma 15 dec"
+- THEN its cell reads "Offerte Decidiq versturen · di 15 dec"
 
 ### Requirement: A next step without a date (REQ-WDG-081)
 Records with a date SHALL come before records without one. A record without a date SHALL show its

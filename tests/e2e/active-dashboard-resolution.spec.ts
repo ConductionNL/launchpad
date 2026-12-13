@@ -6,9 +6,9 @@
  * (REQ-DASH-018) and the persist-active-preference endpoint (REQ-DASH-019).
  *
  * Covered scenarios:
- *   @e2e active-dashboard-resolution::empty-state-renders-for-fresh-user
+ *   @e2e dashboards::empty-state-when-no-dashboards-exist-anywhere
  *   @e2e active-dashboard-resolution::switch-dashboard-posts-active-preference
- *   @e2e active-dashboard-resolution::stale-preference-falls-through-silently
+ *   @e2e dashboards::stale-preference-is-silently-cleared
  *
  * The three cases map 1:1 to the Playwright task listed in
  * openspec/changes/active-dashboard-resolution/tasks.md#task-12.
@@ -89,7 +89,7 @@ test.afterAll(async () => {
 })
 
 test.describe('active-dashboard-resolution — empty state', () => {
-	// @e2e active-dashboard-resolution::empty-state-renders-for-fresh-user
+	// @e2e dashboards::empty-state-when-no-dashboards-exist-anywhere
 	test('empty state renders when GET /api/dashboard returns no active dashboard', async ({
 		browser,
 	}) => {
@@ -184,7 +184,7 @@ test.describe('active-dashboard-resolution — switchDashboard wires the POST', 
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('active-dashboard-resolution — stale preference', () => {
-	// @e2e active-dashboard-resolution::stale-preference-falls-through-silently
+	// @e2e dashboards::stale-preference-is-silently-cleared
 	test('a stale saved UUID is silently discarded — no error toast shown', async ({
 		page,
 	}) => {

@@ -8,7 +8,7 @@
  * Create and Manage modals.
  *
  * Scenarios covered:
- *   @e2e admin-group-management::tab-renders-one-row-per-group
+ *   @e2e dashboards::admin-opens-the-group-dashboards-tab
  *   @e2e admin-group-management::create-modal-opens-with-form
  *   @e2e admin-group-management::manage-modal-opens-with-dashboard-list
  *
@@ -36,7 +36,7 @@ test.describe('admin-group-management — Group dashboards tab', () => {
 			.setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 	})
 
-	test('@e2e admin-group-management::tab-renders-one-row-per-group renders the tab with the default sentinel', async ({
+	test('@e2e dashboards::admin-opens-the-group-dashboards-tab renders the tab with the default sentinel', async ({
 		page,
 	}) => {
 		await page.goto(SETTINGS_URL)

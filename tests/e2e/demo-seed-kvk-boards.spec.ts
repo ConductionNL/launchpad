@@ -467,3 +467,63 @@ test('Sanne lands on the registratie group page, not the KCC Dashboard or the de
 	}
 })
 
+
+// Four files Esmée changed, oldest first: the card shows the newest three.
+const RECENT_FILES = ['kcc-notitie-1.txt', 'kcc-notitie-2.txt', 'kcc-notitie-3.txt', 'kcc-notitie-4.txt']
+
+/**
+ * Put a file in a colleague's Files over WebDAV.
+ *
+ * @param page A page on the instance (its origin is used).
+ * @param uid The colleague.
+ * @param name The file name.
+ */
+async function putFile(page: Page, uid: string, name: string): Promise<void> {
+	// Outside the browser: the page's session would make WebDAV ask for a CSRF token.
+	const res = await fetch(`${new URL(page.url()).origin}/remote.php/dav/files/${uid}/${name}`, {
+		method: 'PUT',
+		headers: { Authorization: 'Basic ' + Buffer.from(`${uid}:${PASSWORD}`).toString('base64') },
+		body: `${name}\n`,
+	})
+	expect(res.status, await res.text()).toBeLessThan(300)
+}
+
+// @e2e demo-data-showcases::three-recent-files
+// @e2e demo-data-showcases::recente-bestanden-on-the-kcc-page
+test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked rows, with no show-all link', async ({ browser }) => {
+	const { context, page } = await openAs(browser, 'esmee.vos')
+	try {
+		for (const name of RECENT_FILES) {
+			await putFile(page, 'esmee.vos', name)
+		}
+		await page.reload()
+		const files = card(page, 'Recente bestanden')
+		await expect(files).toBeVisible()
+		const rows = files.getByText(/kcc-notitie-\d\.txt/)
+		await expect(rows.first()).toBeVisible({ timeout: 20_000 })
+		// limit 3: four files exist, three rows are drawn.
+		await expect(rows).toHaveCount(3)
+		// showAll false: no "Show all" / "Alles weergeven" line under the rows;
+		// the only way on is the header link "Bestanden".
+		await expect(files.getByText(/^(Show all|Alles (weergeven|tonen)|Meer)/i)).toHaveCount(0)
+		await expect(files.getByRole('link', { name: 'Bestanden' })).toHaveAttribute('href', /\/apps\/files\/?$/)
+		// itemLayout marked: every row leads with a mark drawn in the placement's mark colour.
+		const items = files.locator('a.cn-nc-widget-widget__item')
+		await expect(items).toHaveCount(3)
+		await expect(items.getByTestId('nc-widget-item-mark')).toHaveCount(3)
+		const wanted = await files.locator('.cn-widget-wrapper').evaluate((el) => {
+			const probe = document.createElement('span')
+			probe.style.backgroundColor = 'var(--cn-nc-widget-item-mark-color)'
+			el.appendChild(probe)
+			const colour = getComputedStyle(probe).backgroundColor
+			probe.remove()
+			return colour
+		})
+		expect(wanted, 'the placement sets a mark colour').not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)?$/)
+		for (const mark of await items.getByTestId('nc-widget-item-mark').all()) {
+			expect(await mark.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(wanted)
+		}
+	} finally {
+		await context.close()
+	}
+})

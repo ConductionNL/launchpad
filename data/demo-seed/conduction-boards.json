@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 5,
+	"seedVersion": 6,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -274,7 +274,7 @@
 					"content": {
 						"label": "Mijn zaken",
 						"caption": "in behandeling",
-						"layout": "horizontal",
+						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
@@ -292,8 +292,7 @@
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
 						"hideWhenUnavailable": false,
-						"fitRows": true,
-						"note": "1 met een termijn vandaag"
+						"fitRows": true
 					},
 					"showTitle": 0
 				},
@@ -306,7 +305,7 @@
 					"content": {
 						"label": "Klanttickets",
 						"caption": "open op jouw naam",
-						"layout": "horizontal",
+						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
@@ -339,16 +338,15 @@
 					"content": {
 						"label": "Upgrades gepland",
 						"caption": "release 2026.12, voor de kerst",
-						"layout": "horizontal",
+						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
-						"staticValue": "–",
-						"note": "van 31 klantomgevingen",
 						"link": "/index.php/apps/launchpad/",
 						"hideWhenUnavailable": false,
-						"fitRows": true
+						"fitRows": true,
+						"emptyText": "Nog niet gekoppeld"
 					},
 					"showTitle": 0
 				},
@@ -361,16 +359,15 @@
 					"content": {
 						"label": "Uptime klanten",
 						"caption": "laatste 30 dagen",
-						"layout": "horizontal",
+						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
-						"staticValue": "–",
-						"note": "31 omgevingen",
 						"link": "/index.php/apps/launchpad/",
 						"hideWhenUnavailable": false,
-						"fitRows": true
+						"fitRows": true,
+						"emptyText": "Nog niet gekoppeld"
 					},
 					"showTitle": 0
 				},

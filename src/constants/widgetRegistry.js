@@ -294,8 +294,10 @@ if (cnGetWidgetTypeEntry('chart')) {
 // The stat tile: the kit declares its label and caption as reader texts, but
 // the tile also draws a note line under the number (board LpStart's "Mijn
 // werk" tiles). That is a reader text too, so it resolves in the reader's
-// language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-export const STAT_HOST_TEXT_PATHS = ['note']
+// language (REQ-WTL-008); lib/widget-text-paths.json lists the same. So is the
+// empty text a tile without a source shows in place of a number ("Nog niet
+// gekoppeld", board conduction/LpToday).
+export const STAT_HOST_TEXT_PATHS = ['note', 'emptyText']
 if (cnGetWidgetTypeEntry('stat')) {
 	const base = cnGetWidgetTypeEntry('stat')
 	const declared = Array.isArray(base.translatable) ? base.translatable : []

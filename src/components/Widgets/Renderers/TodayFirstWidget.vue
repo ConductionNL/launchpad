@@ -617,9 +617,20 @@ export default {
    is set here, past the shared rule above, so a theme's link colour cannot
    leave the button empty-looking (pixel round 2). */
 .today-first__action--secondary {
-	background: transparent;
+	background: transparent !important;
 	border-color: var(--today-first-ghost-text, var(--today-first-text));
 	color: var(--today-first-ghost-text, var(--today-first-text)) !important;
+	-webkit-text-fill-color: currentcolor;
+}
+
+/* Pixel round 3: the label was there, but a theme's button or link rule
+   painted the box white under a white label, so it read as an empty white
+   box. The fill is held transparent past any id selector, as the colour is.
+   On hover the board darkens the ground (TodayFirst: #1b3a75 on cobalt),
+   the hero's card colour. */
+.today-first__action--secondary:hover,
+.today-first__action--secondary:focus-visible {
+	background: var(--today-first-card) !important;
 }
 
 .today-first__action:focus-visible {

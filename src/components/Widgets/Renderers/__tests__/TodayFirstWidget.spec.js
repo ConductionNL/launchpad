@@ -199,6 +199,19 @@ describe('TodayFirstWidget motion styles', () => {
 		expect(css).toMatch(/\.today-first__action--primary \{[^}]*color: var\(--today-first-action-text\) !important/)
 	})
 
+	it('keeps the secondary action a ghost button with its label, whatever a theme fills buttons with', () => {
+		// Pixel round 3: a theme painted the box white under the white label.
+		expect(css).toMatch(/\.today-first__action--secondary \{[^}]*background: transparent !important;[^}]*color: var\(--today-first-ghost-text, var\(--today-first-text\)\) !important;/)
+		expect(css).toMatch(/\.today-first__action--secondary:hover,\s*\.today-first__action--secondary:focus-visible \{[^}]*background: var\(--today-first-card\) !important;/)
+	})
+
+	it('names the secondary action by its label: "Mijn agenda" to the calendar', async () => {
+		const wrapper = await mountWith({ items: [] }, { ...CONTENT, actions: [{ label: 'Mijn agenda', href: '/apps/calendar/', variant: 'secondary' }] })
+		const action = wrapper.find('[data-testid="today-first-action-secondary"]')
+		expect(action.text()).toBe('Mijn agenda')
+		expect(action.attributes('href')).toContain('/apps/calendar/')
+	})
+
 	it('draws the light card numbers as pointy-top hexes', () => {
 		expect(css).toMatch(/\.today-first--card-light \.today-first__mark \{[^}]*width: 28px;[^}]*height: 32px;[^}]*clip-path: polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)/)
 	})

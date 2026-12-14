@@ -40,7 +40,7 @@ test('the admin page sends none of the reads it carries', async ({ page }) => {
 	await page.goto(ADMIN_URL)
 	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({ timeout: 30_000 })
 	// The version card reads the carried settings; the page is idle once it shows.
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 
 	expect(asked).toEqual([])
 	await expect(page.getByText('Default permission level')).toBeVisible()

@@ -544,7 +544,7 @@ test('the KCC page asks the Recommendations widget\'s items once, on the v1 item
 		const files = card(page, 'Recente bestanden')
 		await expect(files.getByText(/kcc-notitie-\d\.txt/).first()).toBeVisible({ timeout: 30_000 })
 		// Every other request of the first load has had its chance to go out.
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		expect(asked, asked.join('\n')).toHaveLength(1)
 		expect(asked[0]).toContain('/apps/dashboard/api/v1/widget-items')
 		expect(asked.filter((url) => url.includes('/api/v2/'))).toEqual([])

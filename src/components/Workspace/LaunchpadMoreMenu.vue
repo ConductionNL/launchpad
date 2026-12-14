@@ -210,6 +210,7 @@
 <script>
 import { t } from '@nextcloud/l10n'
 import { NcButton, NcPopover } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
@@ -219,8 +220,12 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import LaunchpadMoreMenuItem from './LaunchpadMoreMenuItem.vue'
-import MoreMenuFooter from './MoreMenuFooter.vue'
 import { tourIsShowing } from '../../utils/tourHold.js'
+
+// The footer (Powered by logos) shows only in the open menu: it loads in its
+// own chunk, prefetched once the workspace is idle, so the first open does not
+// wait for it (WSP2, launchpad-main split).
+const MoreMenuFooter = defineAsyncComponent(() => import(/* webpackPrefetch: true */ './MoreMenuFooter.vue'))
 
 let menuCounter = 0
 

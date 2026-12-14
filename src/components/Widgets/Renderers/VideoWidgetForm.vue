@@ -117,7 +117,10 @@ export default {
 				clearTimeout(this.parseTimer)
 				const url = String(content?.videoUrl || '').trim()
 				if (url !== '' && content?.sourceType !== 'nc-file') {
-					this.parseTimer = setTimeout(() => this.parse(url), PARSE_DELAY_MS)
+					this.parseTimer = setTimeout(
+						() => this.parse(url),
+						PARSE_DELAY_MS,
+					)
 				}
 			}
 			this.$emit('update:content', content)
@@ -134,10 +137,16 @@ export default {
 		async parse(url) {
 			let error = ''
 			try {
-				await axios.post(generateUrl('/apps/launchpad/api/widgets/video/parse'), { videoUrl: url })
+				await axios.post(
+					generateUrl('/apps/launchpad/api/widgets/video/parse'),
+					{ videoUrl: url },
+				)
 			} catch (failure) {
 				const data = failure?.response?.data
-				error = data && data.isValid === false && typeof data.error === 'string' ? parseErrorLabel(data.error) : ''
+				error =
+					data && data.isValid === false && typeof data.error === 'string'
+						? parseErrorLabel(data.error)
+						: ''
 			}
 			if (String(this.lastContent?.videoUrl || '').trim() !== url) {
 				return

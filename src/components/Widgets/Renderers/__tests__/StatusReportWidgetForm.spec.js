@@ -20,7 +20,8 @@ vi.mock('@nextcloud/vue', () => ({
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'type', 'helperText'],
 		emits: ['update:modelValue'],
-		template: '<input class="field-stub" :data-label="label" :value="modelValue">',
+		template:
+			'<input class="field-stub" :data-label="label" :value="modelValue">',
 	},
 	NcSelect: {
 		name: 'NcSelect',
@@ -52,29 +53,50 @@ describe('StatusReportWidgetForm', () => {
 
 	it('opens on the widget being edited, closed values joined with commas', () => {
 		const wrapper = mount(StatusReportWidgetForm, {
-			props: { editingWidget: { content: { register: 'dossiq', schema: 'case', closedValues: ['done', 'closed'] } } },
+			props: {
+				editingWidget: {
+					content: {
+						register: 'dossiq',
+						schema: 'case',
+						closedValues: ['done', 'closed'],
+					},
+				},
+			},
 		})
 
 		const source = wrapper.findComponent({ name: 'CnRegisterSchemaSelect' })
 		expect(source.props('register')).toBe('dossiq')
 		expect(source.props('schema')).toBe('case')
-		expect(wrapper.find('[data-testid="status-report-form-closedValues"]').element.value).toBe('done, closed')
+		expect(
+			wrapper.find('[data-testid="status-report-form-closedValues"]').element
+				.value,
+		).toBe('done, closed')
 		expect(wrapper.vm.validate()).toEqual([])
 	})
 
 	it('refuses to save without a register and a schema', () => {
 		const wrapper = mount(StatusReportWidgetForm)
 
-		expect(wrapper.vm.validate()).toEqual(['A status report needs the register and the schema of the body of work.'])
+		expect(wrapper.vm.validate()).toEqual([
+			'A status report needs the register and the schema of the body of work.',
+		])
 	})
 
 	it('emits the whole body of work on every change, closed values as a list', async () => {
-		const wrapper = mount(StatusReportWidgetForm, { props: { editingWidget: { content: { register: 'dossiq' } } } })
+		const wrapper = mount(StatusReportWidgetForm, {
+			props: { editingWidget: { content: { register: 'dossiq' } } },
+		})
 		const fields = wrapper.findAllComponents({ name: 'NcTextField' })
-		const byLabel = (label) => fields.find((field) => field.props('label') === label)
+		const byLabel = (label) =>
+			fields.find((field) => field.props('label') === label)
 
-		await wrapper.findComponent({ name: 'CnRegisterSchemaSelect' }).vm.$emit('update:schema', 'case')
-		await byLabel('Values that mean closed').vm.$emit('update:modelValue', 'done, ,closed')
+		await wrapper
+			.findComponent({ name: 'CnRegisterSchemaSelect' })
+			.vm.$emit('update:schema', 'case')
+		await byLabel('Values that mean closed').vm.$emit(
+			'update:modelValue',
+			'done, ,closed',
+		)
 
 		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({
 			title: '',
@@ -91,32 +113,59 @@ describe('StatusReportWidgetForm', () => {
 	it('offers the schema fields for the status property and its date fields for the due date', async () => {
 		fetchFieldNames.mockResolvedValue(['deadline', 'status', 'title'])
 		fetchDateFields.mockResolvedValue(['deadline'])
-		const wrapper = mount(StatusReportWidgetForm, { props: { editingWidget: { content: { register: 'dossiq', schema: 'case' } } } })
+		const wrapper = mount(StatusReportWidgetForm, {
+			props: {
+				editingWidget: { content: { register: 'dossiq', schema: 'case' } },
+			},
+		})
 		await flushPromises()
 
 		expect(fetchFieldNames).toHaveBeenCalledWith('dossiq', 'case')
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
-		const byLabel = (label) => selects.find((select) => select.props('inputLabel') === label)
-		expect(byLabel('Status property').props('options')).toEqual(['deadline', 'status', 'title'])
+		const byLabel = (label) =>
+			selects.find((select) => select.props('inputLabel') === label)
+		expect(byLabel('Status property').props('options')).toEqual([
+			'deadline',
+			'status',
+			'title',
+		])
 		expect(byLabel('Due date property').props('options')).toEqual(['deadline'])
 
 		await byLabel('Status property').vm.$emit('update:modelValue', 'status')
 		await byLabel('Due date property').vm.$emit('update:modelValue', null)
-		expect(wrapper.emitted('update:content').at(-1)[0]).toMatchObject({ statusProperty: 'status', dueProperty: '' })
+		expect(wrapper.emitted('update:content').at(-1)[0]).toMatchObject({
+			statusProperty: 'status',
+			dueProperty: '',
+		})
 	})
 
 	it('keeps a typed property when the schema has no records to read fields from', async () => {
-		const wrapper = mount(StatusReportWidgetForm, { props: { editingWidget: { content: { register: 'r', schema: 's', statusProperty: 'state' } } } })
+		const wrapper = mount(StatusReportWidgetForm, {
+			props: {
+				editingWidget: {
+					content: { register: 'r', schema: 's', statusProperty: 'state' },
+				},
+			},
+		})
 		await flushPromises()
 
 		expect(wrapper.findAllComponents({ name: 'NcSelect' })).toHaveLength(0)
-		expect(wrapper.find('[data-testid="status-report-form-statusProperty"]').element.value).toBe('state')
+		expect(
+			wrapper.find('[data-testid="status-report-form-statusProperty"]').element
+				.value,
+		).toBe('state')
 	})
 
 	it('reads the fields again when another schema is chosen', async () => {
-		const wrapper = mount(StatusReportWidgetForm, { props: { editingWidget: { content: { register: 'dossiq', schema: 'case' } } } })
+		const wrapper = mount(StatusReportWidgetForm, {
+			props: {
+				editingWidget: { content: { register: 'dossiq', schema: 'case' } },
+			},
+		})
 		await flushPromises()
-		await wrapper.findComponent({ name: 'CnRegisterSchemaSelect' }).vm.$emit('update:schema', 'task')
+		await wrapper
+			.findComponent({ name: 'CnRegisterSchemaSelect' })
+			.vm.$emit('update:schema', 'task')
 		await flushPromises()
 
 		expect(fetchFieldNames).toHaveBeenLastCalledWith('dossiq', 'task')

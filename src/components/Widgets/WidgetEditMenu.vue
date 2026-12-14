@@ -253,7 +253,15 @@ export default {
 		},
 	},
 
-	emits: ['edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'remove'],
+	emits: [
+		'edit',
+		'move',
+		'whoSees',
+		'readConfirmation',
+		'duplicate',
+		'embed',
+		'remove',
+	],
 
 	methods: {
 		t,

@@ -117,7 +117,8 @@ test.describe('runtime manifest boot', () => {
 		await expect(page.locator(CARRIED_MANIFEST)).toHaveCount(0)
 		await expect
 			.poll(() => manifestRequests.length, {
-				message: 'with no runtimeManifest key the page must request GET /apps/launchpad/api/manifest',
+				message:
+					'with no runtimeManifest key the page must request GET /apps/launchpad/api/manifest',
 				timeout: 15_000,
 			})
 			.toBeGreaterThan(0)

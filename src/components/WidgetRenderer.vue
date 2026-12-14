@@ -50,15 +50,20 @@
 				<template #empty-content>
 					<NcEmptyContent
 						class="widget-renderer__empty"
-						:description="emptyContentMessage || t('launchpad', 'No data yet.')">
+						:description="
+							emptyContentMessage || t('launchpad', 'No data yet.')
+						">
 						<template v-if="widget.iconUrl || widget.iconClass" #icon>
 							<img
 								v-if="widget.iconUrl"
 								:src="widget.iconUrl"
 								alt=""
 								class="widget-renderer__empty-icon"
-								data-testid="widget-renderer-empty-icon">
-							<span v-else :class="widget.iconClass" data-testid="widget-renderer-empty-icon" />
+								data-testid="widget-renderer-empty-icon" />
+							<span
+								v-else
+								:class="widget.iconClass"
+								data-testid="widget-renderer-empty-icon" />
 						</template>
 					</NcEmptyContent>
 				</template>
@@ -72,7 +77,12 @@
 			v-else-if="legacyUnavailable"
 			class="widget-renderer__unavailable"
 			:name="t('launchpad', 'Widget not available')"
-			:description="t('launchpad', 'An administrator has switched off the legacy widget bridge that this widget needs.')"
+			:description="
+				t(
+					'launchpad',
+					'An administrator has switched off the legacy widget bridge that this widget needs.',
+				)
+			"
 			data-testid="widget-renderer-legacy-unavailable">
 			<template #icon>
 				<AlertCircleOutline :size="48" />
@@ -205,7 +215,11 @@ export default {
 	 */
 	provide() {
 		return {
-			...buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content),
+			...buildWidgetDataProvide(
+				() => this.placement?.id,
+				() => this.placement?.content,
+			),
+
 			// #3755: the Notepad keys its note by this widget's dashboard, and
 			// an empty Notepad takes over the note all Notepads shared before
 			// (the injections are resolved before provide() runs).
@@ -231,7 +245,15 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild', 'childLayout', 'unavailable'],
+	emits: [
+		'editRequest',
+		'status',
+		'header',
+		'loaded',
+		'addChild',
+		'childLayout',
+		'unavailable',
+	],
 
 	data() {
 		return {
@@ -285,7 +307,10 @@ export default {
 			// In edit mode a container writes its children back from this
 			// content, so the period is left off there: a move must never
 			// store the period's date filter.
-			if (!period || (this.editMode && Array.isArray(this.readerContent?.placements))) {
+			if (
+				!period
+				|| (this.editMode && Array.isArray(this.readerContent?.placements))
+			) {
 				return content
 			}
 			return contentWithPeriod(content, period, new Date())
@@ -335,7 +360,9 @@ export default {
 		 * @return {boolean} true when the widget should render edge-to-edge.
 		 */
 		isFullBleed() {
-			return ['header', 'image', 'divider', 'section-heading'].includes(this.placement?.widgetId)
+			return ['header', 'image', 'divider', 'section-heading'].includes(
+				this.placement?.widgetId,
+			)
 		},
 
 		/**
@@ -347,7 +374,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		rendererProps() {
-			const props = buildRendererExtraProps(this.placement?.widgetId, this.placement)
+			const props = buildRendererExtraProps(
+				this.placement?.widgetId,
+				this.placement,
+			)
 			if (EDIT_FLAG_WIDGETS.includes(this.placement?.widgetId)) {
 				return { ...props, isAdmin: this.editMode, canEdit: this.editMode }
 			}
@@ -355,7 +385,10 @@ export default {
 			// layout, only in edit mode, so it is told when that is.
 			// REQ-CONT-010, REQ-TABS-006: a container and a tabs widget offer
 			// Add widget here only in edit mode.
-			if (this.placement?.widgetId === 'container' || this.placement?.widgetId === 'tabs') {
+			if (
+				this.placement?.widgetId === 'container'
+				|| this.placement?.widgetId === 'tabs'
+			) {
 				return { ...props, editMode: this.editMode, addable: this.editMode }
 			}
 			return props
@@ -399,7 +432,10 @@ export default {
 					textColor: this.placement.tileTextColor,
 					linkType: this.placement.tileLinkType,
 					linkValue: this.placement.tileLinkValue,
-					internalUrl: (this.placement.content && this.placement.content.internalUrl) || '',
+					internalUrl:
+						(this.placement.content
+							&& this.placement.content.internalUrl)
+						|| '',
 				}
 			}
 			// Referenced tile: resolve the Tile entity from the store by id.
@@ -514,7 +550,11 @@ export default {
 			// A renderer that emits `loaded` is waited for; any other counts
 			// as loaded once it has rendered its content, after its chunk
 			// when it loads on demand (REQ-FPS-004).
-			settleWhenRendered(this.registryEntry.renderer, this.settle, this.$nextTick)
+			settleWhenRendered(
+				this.registryEntry.renderer,
+				this.settle,
+				this.$nextTick,
+			)
 			return
 		}
 		if (this.widget || this.isTileWidget) {
@@ -576,7 +616,10 @@ export default {
 		 */
 		onWidgetData(data) {
 			if (this.placement?.id !== undefined && this.placement?.id !== null) {
-				useCalculatedFieldsStore().setWidgetData(String(this.placement.id), data)
+				useCalculatedFieldsStore().setWidgetData(
+					String(this.placement.id),
+					data,
+				)
 			}
 		},
 
@@ -666,10 +709,7 @@ export default {
 				// Explicitly sync local data from store after loading.
 				this.updateLocalWidgetItems()
 
-				if (
-					this.widget.reloadInterval
-					&& this.widget.reloadInterval > 0
-				) {
+				if (this.widget.reloadInterval && this.widget.reloadInterval > 0) {
 					this.setupAutoRefresh(this.widget.reloadInterval)
 				}
 			} catch (error) {
@@ -689,7 +729,10 @@ export default {
 		async initLegacyWidget() {
 			// #3781: with the bridge off the widget's script is not on the
 			// page; say so at once and count the card as settled.
-			if (!isLegacyWidgetBridgeOn() && !widgetBridge.hasWidgetCallback(this.widget.id)) {
+			if (
+				!isLegacyWidgetBridgeOn()
+				&& !widgetBridge.hasWidgetCallback(this.widget.id)
+			) {
 				this.legacyUnavailable = true
 				// The card leaves out the widget's own footer links, so the
 				// whole message fits (#3781 recheck: Teams' footer hid it).

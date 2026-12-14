@@ -40,7 +40,7 @@ export function sharedPickerCard(card) {
 	return {
 		...card,
 		type: card.key,
-		icon: icon.kind === 'type' ? (icon.name || '') : '',
+		icon: icon.kind === 'type' ? icon.name || '' : '',
 		iconUrl: icon.url || '',
 		launchpadMiniature: card.miniature || null,
 		miniature: card.miniature ? 'launchpad' : '',

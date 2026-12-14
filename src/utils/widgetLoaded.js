@@ -24,7 +24,11 @@ function emitsNamesLoaded(emits) {
 	if (Array.isArray(emits)) {
 		return emits.includes(LOADED_EVENT)
 	}
-	return emits !== null && typeof emits === 'object' && Object.hasOwn(emits, LOADED_EVENT)
+	return (
+		emits !== null
+		&& typeof emits === 'object'
+		&& Object.hasOwn(emits, LOADED_EVENT)
+	)
 }
 
 /**
@@ -39,14 +43,24 @@ function emitsNamesLoaded(emits) {
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
 export function rendererEmitsLoaded(component, depth = 0) {
-	const options = component?.options && !component?.emits && !component?.mixins ? component.options : component
-	if (!options || (typeof options !== 'object' && typeof options !== 'function') || depth > 8) {
+	const options =
+		component?.options && !component?.emits && !component?.mixins
+			? component.options
+			: component
+	if (
+		!options
+		|| (typeof options !== 'object' && typeof options !== 'function')
+		|| depth > 8
+	) {
 		return false
 	}
 	if (emitsNamesLoaded(options.emits)) {
 		return true
 	}
-	const bases = [...(Array.isArray(options.mixins) ? options.mixins : []), options.extends].filter(Boolean)
+	const bases = [
+		...(Array.isArray(options.mixins) ? options.mixins : []),
+		options.extends,
+	].filter(Boolean)
 	return bases.some((base) => rendererEmitsLoaded(base, depth + 1))
 }
 
@@ -92,11 +106,14 @@ export function settleWhenRendered(component, settle, nextTick) {
 		}
 		return Promise.resolve()
 	}
-	return Promise.resolve(lazy.load()).then((real) => {
-		if (!real) {
-			settle()
-		} else if (!rendererEmitsLoaded(real)) {
-			nextTick(settle)
-		}
-	}, () => settle())
+	return Promise.resolve(lazy.load()).then(
+		(real) => {
+			if (!real) {
+				settle()
+			} else if (!rendererEmitsLoaded(real)) {
+				nextTick(settle)
+			}
+		},
+		() => settle(),
+	)
 }

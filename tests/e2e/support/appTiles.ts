@@ -92,9 +92,14 @@ export async function storedContent(
 	const placement = (await readPlacements(api, dashboardId)).find(
 		(p) => Number(p.id) === placementId,
 	)
-	expect(placement, `placement ${placementId} is not on the dashboard`).toBeTruthy()
+	expect(
+		placement,
+		`placement ${placementId} is not on the dashboard`,
+	).toBeTruthy()
 	const content = placement!.content
-	return typeof content === 'string' ? JSON.parse(content || '{}') : (content ?? {})
+	return typeof content === 'string'
+		? JSON.parse(content || '{}')
+		: (content ?? {})
 }
 
 /**
@@ -117,7 +122,8 @@ export function tileOf(page: Page, placementId: number): Locator {
  */
 export async function rootToken(page: Page, token: string): Promise<string> {
 	return page.evaluate(
-		(name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
+		(name) =>
+			getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
 		token,
 	)
 }

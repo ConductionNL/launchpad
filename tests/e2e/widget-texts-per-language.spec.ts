@@ -31,16 +31,31 @@
  * @spec openspec/specs/widget-texts-per-language/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 import type { Principal } from './support/principals.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
-import { openDashboardSettings, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	openDashboardSettings,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { readPlacements } from './support/ownDashboard.ts'
-import { adminContext, API, assertActingAs, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	assertActingAs,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
 const RUN = Date.now()
@@ -69,9 +84,12 @@ test.use({ viewport: { width: 1600, height: 1000 } })
  * @return nothing.
  */
 async function setLanguage(username: string, language: string): Promise<void> {
-	const res = await admin.put(`/ocs/v2.php/cloud/users/${encodeURIComponent(username)}?format=json`, {
-		form: { key: 'language', value: language },
-	})
+	const res = await admin.put(
+		`/ocs/v2.php/cloud/users/${encodeURIComponent(username)}?format=json`,
+		{
+			form: { key: 'language', value: language },
+		},
+	)
 	expect(res.status(), `language=${language}: ${await res.text()}`).toBe(200)
 }
 
@@ -86,7 +104,9 @@ async function person(prefix: string): Promise<Principal> {
 	people.push(who)
 	await assertActingAs(who.api, who.username)
 	await setLanguage(who.username, 'en')
-	const seen = await who.api.put(`${API}/preferences/support-dialog-seen`, { data: { value: '1' } })
+	const seen = await who.api.put(`${API}/preferences/support-dialog-seen`, {
+		data: { value: '1' },
+	})
 	expect(seen.status(), await seen.text()).toBeLessThan(300)
 	return who
 }
@@ -102,21 +122,44 @@ async function person(prefix: string): Promise<Principal> {
  */
 async function bilingual(who: Principal, label: string): Promise<Dashboard> {
 	const name = `E2E Talen ${label} ${RUN}`
-	const res = await who.api.post(`${API}/dashboard`, { data: { name, description: `Dashboard ${label}` } })
+	const res = await who.api.post(`${API}/dashboard`, {
+		data: { name, description: `Dashboard ${label}` },
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const dash = (await res.json()).dashboard
 	const made = { id: Number(dash.id), uuid: String(dash.uuid), name }
-	expect((await who.api.post(`${API}/dashboard/${made.id}/activate`)).status()).toBeLessThan(300)
-	expect((await who.api.post(`${API}/dashboards/default`, { data: { uuid: made.uuid } })).status()).toBeLessThan(300)
+	expect(
+		(await who.api.post(`${API}/dashboard/${made.id}/activate`)).status(),
+	).toBeLessThan(300)
+	expect(
+		(
+			await who.api.post(`${API}/dashboards/default`, {
+				data: { uuid: made.uuid },
+			})
+		).status(),
+	).toBeLessThan(300)
 	const nl = await who.api.post(`${API}/dashboards/${made.uuid}/translations`, {
 		data: { languageCode: 'nl', name: `${name} NL` },
 	})
 	expect(nl.status(), await nl.text()).toBe(201)
-	const promoted = await who.api.post(`${API}/dashboards/${made.uuid}/translations/nl/set-primary`)
+	const promoted = await who.api.post(
+		`${API}/dashboards/${made.uuid}/translations/nl/set-primary`,
+	)
 	expect(promoted.status(), await promoted.text()).toBe(200)
-	const list = (await (await who.api.get(`${API}/dashboards/${made.uuid}/translations`)).json()).translations
-	expect(list.map((v: { languageCode: string }) => v.languageCode).sort()).toEqual(['en', 'nl'])
-	expect(Number(list.find((v: { languageCode: string }) => v.languageCode === 'nl').isPrimary)).toBe(1)
+	const list = (
+		await (
+			await who.api.get(`${API}/dashboards/${made.uuid}/translations`)
+		).json()
+	).translations
+	expect(list.map((v: { languageCode: string }) => v.languageCode).sort()).toEqual(
+		['en', 'nl'],
+	)
+	expect(
+		Number(
+			list.find((v: { languageCode: string }) => v.languageCode === 'nl')
+				.isPrimary,
+		),
+	).toBe(1)
 	await clearSeededWidgets(who.api, made.id)
 	return made
 }
@@ -130,9 +173,15 @@ async function bilingual(who: Principal, label: string): Promise<Dashboard> {
  * @param data the placement.
  * @return the placement id.
  */
-async function place(who: Principal, dashboardId: number, data: Record<string, unknown>): Promise<number> {
+async function place(
+	who: Principal,
+	dashboardId: number,
+	data: Record<string, unknown>,
+): Promise<number> {
 	const { customTitle, tileTitle, ...rest } = data
-	const res = await who.api.post(`${API}/dashboard/${dashboardId}/widgets`, { data: rest })
+	const res = await who.api.post(`${API}/dashboard/${dashboardId}/widgets`, {
+		data: rest,
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
 	const placement = body.placement ?? body.data?.placement ?? body.data ?? body
@@ -159,7 +208,10 @@ async function place(who: Principal, dashboardId: number, data: Record<string, u
  * @param dashboardId the dashboard.
  * @return the placements.
  */
-async function placements(who: Principal, dashboardId: number): Promise<Array<Record<string, any>>> {
+async function placements(
+	who: Principal,
+	dashboardId: number,
+): Promise<Array<Record<string, any>>> {
 	return readPlacements(who.api, dashboardId)
 }
 
@@ -172,7 +224,9 @@ async function placements(who: Principal, dashboardId: number): Promise<Array<Re
  * @return nothing.
  */
 async function publish(who: Principal, uuid: string): Promise<void> {
-	const saved = await who.api.post(`${API}/dashboards/${uuid}/versions`, { data: { note: 'e2e languages' } })
+	const saved = await who.api.post(`${API}/dashboards/${uuid}/versions`, {
+		data: { note: 'e2e languages' },
+	})
 	expect(saved.status(), await saved.text()).toBeLessThan(300)
 	const res = await who.api.post(`${API}/dashboards/${uuid}/publish`)
 	expect(res.status(), await res.text()).toBeLessThan(300)
@@ -185,7 +239,10 @@ async function publish(who: Principal, uuid: string): Promise<void> {
  * @param who the person.
  * @return the context and page.
  */
-async function signIn(browser: Browser, who: Principal): Promise<{ context: BrowserContext; page: Page }> {
+async function signIn(
+	browser: Browser,
+	who: Principal,
+): Promise<{ context: BrowserContext; page: Page }> {
 	const session = await loginAs(browser, who.username, who.password)
 	await session.context.addInitScript(() => {
 		try {
@@ -226,7 +283,9 @@ test.beforeAll(async () => {
 	const settings = await admin.get(`${API}/admin/settings`)
 	expect(settings.status(), await settings.text()).toBe(200)
 	allowBefore = (await settings.json()).allowUserDashboards === true
-	const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const enable = await admin.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(enable.status(), await enable.text()).toBe(200)
 })
 
@@ -238,32 +297,54 @@ test.afterAll(async () => {
 		await removePrincipal(admin, who)
 	}
 	if (allowBefore !== null) {
-		await admin.put(`${API}/admin/settings`, { data: { allowUserDash: allowBefore } })
+		await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: allowBefore },
+		})
 	}
 	await admin.dispose()
 })
 
-test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s language', () => {
-	test('Jan, reading in English, sees each English text and the Dutch one where English is missing; the first paint prints the same title', async ({ browser }) => {
+test.describe("REQ-WTL-003 the workspace and its first paint show the reader's language", () => {
+	test('Jan, reading in English, sees each English text and the Dutch one where English is missing; the first paint prints the same title', async ({
+		browser,
+	}) => {
 		// @e2e widget-texts-per-language::reader-in-english
 		// @e2e widget-texts-per-language::first-paint-matches-the-mounted-card
 		const jan = await person('e2e-wtl-jan')
 		const dash = await bilingual(jan, 'Jan')
 		const both = await place(jan, dash.id, {
-			widgetId: 'announcements', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4,
+			widgetId: 'announcements',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 4,
 			customTitle: { nl: 'Wachttijd KCC', en: 'KCC waiting time' },
 		})
 		const dutchOnly = await place(jan, dash.id, {
-			widgetId: 'announcements', gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 4,
+			widgetId: 'announcements',
+			gridX: 6,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 4,
 			customTitle: 'Alleen Nederlands',
 		})
 		const text = await place(jan, dash.id, {
-			widgetId: 'text', gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 2,
-			content: { text: { nl: 'Goedemorgen allemaal', en: 'Good morning all' }, contentMode: 'markdown' },
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 4,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: {
+				text: { nl: 'Goedemorgen allemaal', en: 'Good morning all' },
+				contentMode: 'markdown',
+			},
 		})
 		// The GIVEN as stored: the map comes back as sent.
 		const stored = await placements(jan, dash.id)
-		expect(stored.find((p) => Number(p.id) === both)?.customTitle).toEqual({ nl: 'Wachttijd KCC', en: 'KCC waiting time' })
+		expect(stored.find((p) => Number(p.id) === both)?.customTitle).toEqual({
+			nl: 'Wachttijd KCC',
+			en: 'KCC waiting time',
+		})
 
 		const { context, page } = await signIn(browser, jan)
 		try {
@@ -272,12 +353,16 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 			await expect(head(english)).toContainText('KCC waiting time')
 			await expect(head(english)).not.toContainText('Wachttijd')
 			// No English value: the Dutch (primary) one.
-			await expect(head(await card(page, dutchOnly))).toContainText('Alleen Nederlands')
+			await expect(head(await card(page, dutchOnly))).toContainText(
+				'Alleen Nederlands',
+			)
 			const body = await card(page, text)
 			await expect(body).toContainText('Good morning all')
 			await expect(body).not.toContainText('Goedemorgen')
 			// One field without English is no reason for the page-wide note.
-			await expect(page.locator('[data-testid="dashboard-language-fallback"]')).toHaveCount(0)
+			await expect(
+				page.locator('[data-testid="dashboard-language-fallback"]'),
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}
@@ -285,38 +370,63 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 		// The first paint, before any script: the server resolved the same title.
 		const shell = await signIn(browser, jan)
 		try {
-			await shell.page.route(/\/apps\/launchpad\/js\//, (route) => route.abort())
+			await shell.page.route(/\/apps\/launchpad\/js\//, (route) =>
+				route.abort(),
+			)
 			await shell.page.goto(`${APP}/`)
-			const frame = shell.page.locator(`#launchpad-first-paint [data-placement-id="${both}"]`)
+			const frame = shell.page.locator(
+				`#launchpad-first-paint [data-placement-id="${both}"]`,
+			)
 			await expect(frame).toHaveCount(1)
 			await expect(frame).toContainText('KCC waiting time')
 			await expect(frame).not.toContainText('Wachttijd')
-			await expect(shell.page.locator(`#launchpad-first-paint [data-placement-id="${dutchOnly}"]`)).toContainText('Alleen Nederlands')
+			await expect(
+				shell.page.locator(
+					`#launchpad-first-paint [data-placement-id="${dutchOnly}"]`,
+				),
+			).toContainText('Alleen Nederlands')
 		} finally {
 			await shell.context.close()
 		}
 	})
 
-	test('a label inside a container shows its English text, as the same label on the grid does', async ({ browser }) => {
+	test('a label inside a container shows its English text, as the same label on the grid does', async ({
+		browser,
+	}) => {
 		// @e2e widget-texts-per-language::a-card-inside-a-container
 		const jan = await person('e2e-wtl-jan-box')
 		const dash = await bilingual(jan, 'Container')
 		const containerTitle = { nl: `Bak ${RUN}`, en: `Box ${RUN}` }
 		await place(jan, dash.id, {
-			widgetId: 'container', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4,
+			widgetId: 'container',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 4,
 			content: {
 				title: containerTitle,
 				backgroundColor: 'transparent',
 				padding: 'medium',
-				placements: [{
-					type: 'label',
-					content: { text: { nl: 'Binnen de bak', en: 'Inside the box' } },
-					gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2,
-				}],
+				placements: [
+					{
+						type: 'label',
+						content: {
+							text: { nl: 'Binnen de bak', en: 'Inside the box' },
+						},
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 4,
+						gridHeight: 2,
+					},
+				],
 			},
 		})
 		const top = await place(jan, dash.id, {
-			widgetId: 'label', gridX: 6, gridY: 0, gridWidth: 4, gridHeight: 1,
+			widgetId: 'label',
+			gridX: 6,
+			gridY: 0,
+			gridWidth: 4,
+			gridHeight: 1,
 			content: { text: { nl: 'Op het raster', en: 'On the grid' } },
 		})
 
@@ -325,7 +435,9 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 			await page.goto(`${APP}/`)
 			await expect(await card(page, top)).toContainText('On the grid')
 			const box = page.locator('.container-widget').filter({
-				has: page.locator('.container-widget__title', { hasText: containerTitle.en }),
+				has: page.locator('.container-widget__title', {
+					hasText: containerTitle.en,
+				}),
 			})
 			await expect(box).toBeVisible({ timeout: 30_000 })
 			await expect(box).toContainText('Inside the box')
@@ -337,7 +449,9 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 		}
 	})
 
-	test('a tile titled only in its tileTitle column reads "Chatten" to a Dutch reader, on the grid and inside a container', async ({ browser }) => {
+	test('a tile titled only in its tileTitle column reads "Chatten" to a Dutch reader, on the grid and inside a container', async ({
+		browser,
+	}) => {
 		// @e2e widget-texts-per-language::a-launcher-tiles-own-title
 		const jan = await person('e2e-wtl-jan-tile')
 		const dash = await bilingual(jan, 'Tegel')
@@ -357,15 +471,25 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 		expect(created.status(), await created.text()).toBe(201)
 		const tile = Number((await created.json()).id)
 		// The tile's name lives in its column only, per language; the content has no title.
-		const stored = (await placements(jan, dash.id)).find((p) => Number(p.id) === tile)!
-		const content = { ...(typeof stored.content === 'string' ? JSON.parse(stored.content || '{}') : (stored.content ?? {})) }
+		const stored = (await placements(jan, dash.id)).find(
+			(p) => Number(p.id) === tile,
+		)!
+		const content = {
+			...(typeof stored.content === 'string'
+				? JSON.parse(stored.content || '{}')
+				: (stored.content ?? {})),
+		}
 		delete content.title
 		const named = await jan.api.put(`${API}/widgets/${tile}`, {
 			data: { tileTitle: { en: 'Chat', nl: 'Chatten' }, content },
 		})
 		expect(named.status(), await named.text()).toBe(200)
 		await place(jan, dash.id, {
-			widgetId: 'container', gridX: 4, gridY: 0, gridWidth: 6, gridHeight: 4,
+			widgetId: 'container',
+			gridX: 4,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 4,
 			content: {
 				title: `Tegels ${RUN}`,
 				sortBy: 'alphabetical',
@@ -375,13 +499,34 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 					{
 						type: 'tile',
 						tileTitle: { en: 'Zebra', nl: 'Aap' },
-						content: { icon: '✉️', iconType: 'emoji', backgroundColor: '#1f5f8b', textColor: '#ffffff', linkType: 'url', linkValue: 'https://example.org/mail' },
-						gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2,
+						content: {
+							icon: '✉️',
+							iconType: 'emoji',
+							backgroundColor: '#1f5f8b',
+							textColor: '#ffffff',
+							linkType: 'url',
+							linkValue: 'https://example.org/mail',
+						},
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 2,
+						gridHeight: 2,
 					},
 					{
 						type: 'tile',
-						content: { title: 'Mier', icon: '📅', iconType: 'emoji', backgroundColor: '#1f5f8b', textColor: '#ffffff', linkType: 'url', linkValue: 'https://example.org/agenda' },
-						gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2,
+						content: {
+							title: 'Mier',
+							icon: '📅',
+							iconType: 'emoji',
+							backgroundColor: '#1f5f8b',
+							textColor: '#ffffff',
+							linkType: 'url',
+							linkValue: 'https://example.org/agenda',
+						},
+						gridX: 2,
+						gridY: 0,
+						gridWidth: 2,
+						gridHeight: 2,
 					},
 				],
 			},
@@ -395,7 +540,9 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 			await expect(gridTile).toContainText('Chatten', { timeout: 60_000 })
 			await expect(gridTile).not.toContainText('{')
 			const box = page.locator('.container-widget').filter({
-				has: page.locator('.container-widget__title', { hasText: `Tegels ${RUN}` }),
+				has: page.locator('.container-widget__title', {
+					hasText: `Tegels ${RUN}`,
+				}),
 			})
 			await expect(box).toBeVisible()
 			await expect(box).toContainText('Aap')
@@ -412,56 +559,103 @@ test.describe('REQ-WTL-003 the workspace and its first paint show the reader\'s 
 })
 
 test.describe('REQ-WTL-003 the anonymous render paths are resolved on the server', () => {
-	test('a kiosk screen opened with ?lang=en shows the English texts and falls back per field to Dutch', async ({ browser }) => {
+	test('a kiosk screen opened with ?lang=en shows the English texts and falls back per field to Dutch', async ({
+		browser,
+	}) => {
 		// @e2e widget-texts-per-language::kiosk-screen-in-english
 		const sanne = await person('e2e-wtl-kiosk')
 		const dash = await bilingual(sanne, 'Kiosk')
 		await place(sanne, dash.id, {
-			widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2,
-			content: { text: { nl: `Welkom op het scherm ${RUN}`, en: `Welcome to the screen ${RUN}` }, contentMode: 'markdown' },
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: {
+				text: {
+					nl: `Welkom op het scherm ${RUN}`,
+					en: `Welcome to the screen ${RUN}`,
+				},
+				contentMode: 'markdown',
+			},
 		})
 		await place(sanne, dash.id, {
-			widgetId: 'text', gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 2,
-			content: { text: `Alleen in het Nederlands ${RUN}`, contentMode: 'markdown' },
+			widgetId: 'text',
+			gridX: 6,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: {
+				text: `Alleen in het Nederlands ${RUN}`,
+				contentMode: 'markdown',
+			},
 		})
 		await publish(sanne, dash.uuid)
 		const made = await admin.post(`${API}/kiosk/playlists`, {
-			data: { name: `E2E talen ${RUN}`, entries: [{ dashboardUuid: dash.uuid, dwellSeconds: 60 }], refreshSeconds: 300 },
+			data: {
+				name: `E2E talen ${RUN}`,
+				entries: [{ dashboardUuid: dash.uuid, dwellSeconds: 60 }],
+				refreshSeconds: 300,
+			},
 		})
 		expect(made.status(), await made.text()).toBe(201)
 		const playlist = await made.json()
 		playlists.push(Number(playlist.id))
 
-		const screen = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		const screen = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+		})
 		try {
 			const page = await screen.newPage()
 			await page.goto(`${APP}/kiosk/${playlist.token}?lang=en`)
 			const texts = page.locator(KIOSK_TEXT)
-			await expect(texts.filter({ hasText: `Welcome to the screen ${RUN}` })).toBeVisible({ timeout: 30_000 })
-			await expect(texts.filter({ hasText: `Alleen in het Nederlands ${RUN}` })).toBeVisible()
-			await expect(page.locator('[data-testid="kiosk-layer-current"]')).not.toContainText('Welkom op het scherm')
+			await expect(
+				texts.filter({ hasText: `Welcome to the screen ${RUN}` }),
+			).toBeVisible({ timeout: 30_000 })
+			await expect(
+				texts.filter({ hasText: `Alleen in het Nederlands ${RUN}` }),
+			).toBeVisible()
+			await expect(
+				page.locator('[data-testid="kiosk-layer-current"]'),
+			).not.toContainText('Welkom op het scherm')
 
 			// The same link without a language shows the primary.
 			await page.goto(`${APP}/kiosk/${playlist.token}`)
-			await expect(texts.filter({ hasText: `Welkom op het scherm ${RUN}` })).toBeVisible({ timeout: 30_000 })
-			await expect(page.locator('[data-testid="kiosk-layer-current"]')).not.toContainText('Welcome to the screen')
+			await expect(
+				texts.filter({ hasText: `Welkom op het scherm ${RUN}` }),
+			).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.locator('[data-testid="kiosk-layer-current"]'),
+			).not.toContainText('Welcome to the screen')
 		} finally {
 			await screen.close()
 		}
 	})
 
-	test('a public share opened by a German browser shows the Dutch texts, holds no English, and says it is in the primary language', async ({ browser }) => {
+	test('a public share opened by a German browser shows the Dutch texts, holds no English, and says it is in the primary language', async ({
+		browser,
+	}) => {
 		// @e2e widget-texts-per-language::public-share-in-german
 		const sanne = await person('e2e-wtl-share')
 		const dash = await bilingual(sanne, 'Deel')
 		await place(sanne, dash.id, {
-			widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2,
-			content: { text: { nl: `Openingstijden ${RUN}`, en: `Opening hours ${RUN}` }, contentMode: 'markdown' },
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: {
+				text: { nl: `Openingstijden ${RUN}`, en: `Opening hours ${RUN}` },
+				contentMode: 'markdown',
+			},
 		})
 		await publish(sanne, dash.uuid)
-		const created = await sanne.api.post(`${API}/dashboards/${dash.uuid}/public-share`, {
-			data: { expiresAt: '2099-12-31T23:59:59Z' },
-		})
+		const created = await sanne.api.post(
+			`${API}/dashboards/${dash.uuid}/public-share`,
+			{
+				data: { expiresAt: '2099-12-31T23:59:59Z' },
+			},
+		)
 		expect(created.status(), await created.text()).toBe(201)
 		const token = (await created.json()).token
 
@@ -472,25 +666,44 @@ test.describe('REQ-WTL-003 the anonymous render paths are resolved on the server
 		})
 		try {
 			const page = await visitor.newPage()
-			const data = page.waitForResponse((r) => r.url().includes(`/s/${token}/data`), { timeout: 60_000 })
+			const data = page.waitForResponse(
+				(r) => r.url().includes(`/s/${token}/data`),
+				{ timeout: 60_000 },
+			)
 			await page.goto(`${APP}/s/${token}`)
 			const payload = await (await data).text()
-			await expect(page.locator(PUBLIC_WIDGET_TEXT).filter({ hasText: `Openingstijden ${RUN}` })).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page
+					.locator(PUBLIC_WIDGET_TEXT)
+					.filter({ hasText: `Openingstijden ${RUN}` }),
+			).toBeVisible({ timeout: 30_000 })
 			// The payload is resolved on the server: the other language is not in it.
 			expect(payload).toContain(`Openingstijden ${RUN}`)
 			expect(payload).not.toContain('Opening hours')
 			// "Shown in the primary language", in the visitor's German (l10n/de.js).
-			await expect(page.locator('[data-testid="dashboard-language-fallback"]')).toHaveText('In der primären Sprache angezeigt')
+			await expect(
+				page.locator('[data-testid="dashboard-language-fallback"]'),
+			).toHaveText('In der primären Sprache angezeigt')
 		} finally {
 			await visitor.close()
 		}
 
 		// A share link that names English gets English, and no note.
-		const anon = await request.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+		const anon = await request.newContext({
+			baseURL: BASE_URL,
+			storageState: { cookies: [], origins: [] },
+		})
 		try {
-			const english = await (await anon.get(`${APP}/s/${token}/data?lang=en`)).json()
-			expect(JSON.stringify(english.placements)).toContain(`Opening hours ${RUN}`)
-			expect(english.languages).toMatchObject({ currentLanguage: 'en', isFallback: false })
+			const english = await (
+				await anon.get(`${APP}/s/${token}/data?lang=en`)
+			).json()
+			expect(JSON.stringify(english.placements)).toContain(
+				`Opening hours ${RUN}`,
+			)
+			expect(english.languages).toMatchObject({
+				currentLanguage: 'en',
+				isFallback: false,
+			})
 		} finally {
 			await anon.dispose()
 		}
@@ -498,15 +711,38 @@ test.describe('REQ-WTL-003 the anonymous render paths are resolved on the server
 })
 
 test.describe('REQ-WTL-006 the Languages tab shows how complete each language is', () => {
-	test('English reads "2 of 3 widget texts, 1 fall back to Dutch"; removing English takes its texts out of every widget', async ({ browser }) => {
+	test('English reads "2 of 3 widget texts, 1 fall back to Dutch"; removing English takes its texts out of every widget', async ({
+		browser,
+	}) => {
 		// @e2e widget-texts-per-language::completeness
 		// @e2e widget-texts-per-language::remove-a-language
 		const sanne = await person('e2e-wtl-tab')
 		const dash = await bilingual(sanne, 'Tab')
 		const ids = [
-			await place(sanne, dash.id, { widgetId: 'announcements', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 3, customTitle: { nl: 'Nieuws', en: 'News' } }),
-			await place(sanne, dash.id, { widgetId: 'announcements', gridX: 4, gridY: 0, gridWidth: 4, gridHeight: 3, customTitle: { nl: 'Agenda', en: 'Calendar' } }),
-			await place(sanne, dash.id, { widgetId: 'announcements', gridX: 8, gridY: 0, gridWidth: 4, gridHeight: 3, customTitle: 'Werkvoorraad' }),
+			await place(sanne, dash.id, {
+				widgetId: 'announcements',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 4,
+				gridHeight: 3,
+				customTitle: { nl: 'Nieuws', en: 'News' },
+			}),
+			await place(sanne, dash.id, {
+				widgetId: 'announcements',
+				gridX: 4,
+				gridY: 0,
+				gridWidth: 4,
+				gridHeight: 3,
+				customTitle: { nl: 'Agenda', en: 'Calendar' },
+			}),
+			await place(sanne, dash.id, {
+				widgetId: 'announcements',
+				gridX: 8,
+				gridY: 0,
+				gridWidth: 4,
+				gridHeight: 3,
+				customTitle: 'Werkvoorraad',
+			}),
 		]
 
 		const { context, page } = await signIn(browser, sanne)
@@ -518,17 +754,28 @@ test.describe('REQ-WTL-006 the Languages tab shows how complete each language is
 			const panel = page.locator('[data-test="config-panel-languages"]')
 			await expect(panel).toBeVisible()
 			const rows = panel.locator('[data-testid="language-row"]')
-			const row = (language: string) => rows.filter({
-				has: page.locator('.languages-tab__head strong', { hasText: new RegExp(`^${language}$`) }),
-			})
-			await expect(row('English').getByTestId('language-completeness')).toContainText('2 of 3 widget texts, 1 fall back to Dutch')
-			await expect(row('Dutch').getByTestId('language-completeness')).toContainText('All 3 widget texts filled')
+			const row = (language: string) =>
+				rows.filter({
+					has: page.locator('.languages-tab__head strong', {
+						hasText: new RegExp(`^${language}$`),
+					}),
+				})
+			await expect(
+				row('English').getByTestId('language-completeness'),
+			).toContainText('2 of 3 widget texts, 1 fall back to Dutch')
+			await expect(
+				row('Dutch').getByTestId('language-completeness'),
+			).toContainText('All 3 widget texts filled')
 
 			await row('English').getByTestId('language-delete').click()
 			const confirm = page.locator('[data-testid="language-remove-confirm"]')
 			await expect(confirm).toBeVisible()
 			await expect(confirm).toContainText('English')
-			const removed = page.waitForResponse((r) => r.url().includes(`/dashboards/${dash.uuid}/translations/en`) && r.request().method() === 'DELETE')
+			const removed = page.waitForResponse(
+				(r) =>
+					r.url().includes(`/dashboards/${dash.uuid}/translations/en`)
+					&& r.request().method() === 'DELETE',
+			)
 			await confirm.getByRole('button', { name: 'Remove language' }).click()
 			expect((await removed).status()).toBeLessThan(300)
 			await expect(rows).toHaveCount(1)
@@ -542,6 +789,8 @@ test.describe('REQ-WTL-006 the Languages tab shows how complete each language is
 			const title = after.find((p) => Number(p.id) === id)?.customTitle
 			expect(JSON.stringify(title), `placement ${id}`).not.toContain('"en"')
 		}
-		expect(after.find((p) => Number(p.id) === ids[0])?.customTitle).toEqual('Nieuws')
+		expect(after.find((p) => Number(p.id) === ids[0])?.customTitle).toEqual(
+			'Nieuws',
+		)
 	})
 })

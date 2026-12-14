@@ -21,16 +21,25 @@ const stubs = {
 		emits: ['closing', 'update:open'],
 		template: '<div><slot /><slot name="actions" /></div>',
 	},
-	NcButton: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		emits: ['click'],
+		template: '<button @click="$emit(\'click\')"><slot /></button>',
+	},
 }
 
 describe('confirm dialogs use the confirm width role', () => {
 	it.each([
 		['DiscardChangesDialog', DiscardChangesDialog, {}],
-		['DeleteDashboardDialog', DeleteDashboardDialog, { open: true, name: 'Team' }],
+		[
+			'DeleteDashboardDialog',
+			DeleteDashboardDialog,
+			{ open: true, name: 'Team' },
+		],
 		['RestoreVersionDialog', RestoreVersionDialog, { open: true }],
 	])('%s passes width="confirm"', (_name, component, props) => {
 		const wrapper = mount(component, { props, global: { stubs } })
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('width')).toBe('confirm')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('width')).toBe(
+			'confirm',
+		)
 	})
 })

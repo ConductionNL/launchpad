@@ -9,12 +9,29 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deserializeFilterState, serializeFilterState } from '../useDashboardFilter.js'
+import {
+	deserializeFilterState,
+	serializeFilterState,
+} from '../useDashboardFilter.js'
 import { useFilterBus } from '../useFilterBus.js'
 import { urlWithFilter, useFilterUrlSync } from '../useFilterUrlSync.js'
 
-const ZEIST = { dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355', source: 'widgetClick', sourceWidgetId: 'w-a', pinned: false }
-const OPEN = { dimension: 'status', operator: 'eq', value: 'open', source: 'widgetClick', sourceWidgetId: 'w-b', pinned: false }
+const ZEIST = {
+	dimension: 'gemeenteCode',
+	operator: 'eq',
+	value: 'GM0355',
+	source: 'widgetClick',
+	sourceWidgetId: 'w-a',
+	pinned: false,
+}
+const OPEN = {
+	dimension: 'status',
+	operator: 'eq',
+	value: 'open',
+	source: 'widgetClick',
+	sourceWidgetId: 'w-b',
+	pinned: false,
+}
 
 /**
  * A location and a history that write into each other, like the browser's.
@@ -26,7 +43,9 @@ function browserAt(href) {
 	const location = { href }
 	const history = {
 		state: { route: 'dashboard' },
-		replaceState: vi.fn((_state, _title, url) => { location.href = url }),
+		replaceState: vi.fn((_state, _title, url) => {
+			location.href = url
+		}),
 		pushState: vi.fn(),
 	}
 	return { location, history }
@@ -48,13 +67,20 @@ afterEach(() => vi.useRealTimers())
 
 describe('useFilterUrlSync', () => {
 	it('opens a bookmarked link with its clauses as urlBootstrap', () => {
-		const { location, history } = browserAt('https://cloud.example/apps/launchpad/?f=' + serializeFilterState([ZEIST]))
+		const { location, history } = browserAt(
+			'https://cloud.example/apps/launchpad/?f='
+				+ serializeFilterState([ZEIST]),
+		)
 		const bus = useFilterBus()
 
 		const sync = useFilterUrlSync({ bus, location, history })
 
 		expect(bus.clauses.value).toHaveLength(1)
-		expect(bus.clauses.value[0]).toMatchObject({ dimension: 'gemeenteCode', value: 'GM0355', source: 'urlBootstrap' })
+		expect(bus.clauses.value[0]).toMatchObject({
+			dimension: 'gemeenteCode',
+			value: 'GM0355',
+			source: 'urlBootstrap',
+		})
 		expect(sync.restored).toHaveLength(1)
 		// Reading the URL is not a change of it.
 		vi.runAllTimers()
@@ -63,7 +89,9 @@ describe('useFilterUrlSync', () => {
 
 	it('opens unfiltered on a malformed parameter and leaves the URL alone', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-		const { location, history } = browserAt('https://cloud.example/apps/launchpad/?f=%%%not-base64')
+		const { location, history } = browserAt(
+			'https://cloud.example/apps/launchpad/?f=%%%not-base64',
+		)
 		const bus = useFilterBus()
 
 		useFilterUrlSync({ bus, location, history })
@@ -74,7 +102,10 @@ describe('useFilterUrlSync', () => {
 	})
 
 	it('with hydrate off, ignores the URL filter and still writes', () => {
-		const { location, history } = browserAt('https://cloud.example/apps/launchpad/?f=' + serializeFilterState([ZEIST]))
+		const { location, history } = browserAt(
+			'https://cloud.example/apps/launchpad/?f='
+				+ serializeFilterState([ZEIST]),
+		)
 		const bus = useFilterBus()
 
 		useFilterUrlSync({ bus, location, history, hydrate: false })
@@ -82,11 +113,15 @@ describe('useFilterUrlSync', () => {
 
 		bus.publish(OPEN)
 		vi.runAllTimers()
-		expect(filterIn(location.href).map((clause) => clause.dimension)).toEqual(['status'])
+		expect(filterIn(location.href).map((clause) => clause.dimension)).toEqual([
+			'status',
+		])
 	})
 
 	it('writes a burst of clicks to the URL once, after the debounce', () => {
-		const { location, history } = browserAt('https://cloud.example/apps/launchpad/?tab=2')
+		const { location, history } = browserAt(
+			'https://cloud.example/apps/launchpad/?tab=2',
+		)
 		const bus = useFilterBus()
 		useFilterUrlSync({ bus, location, history, debounceMs: 500 })
 
@@ -100,11 +135,17 @@ describe('useFilterUrlSync', () => {
 		expect(history.pushState).not.toHaveBeenCalled()
 		expect(history.replaceState.mock.calls[0][0]).toEqual({ route: 'dashboard' })
 		expect(new URL(location.href).searchParams.get('tab')).toBe('2')
-		expect(filterIn(location.href).map((clause) => clause.dimension)).toEqual(['gemeenteCode', 'status'])
+		expect(filterIn(location.href).map((clause) => clause.dimension)).toEqual([
+			'gemeenteCode',
+			'status',
+		])
 	})
 
 	it('removes the parameter when the bus is reset', () => {
-		const { location, history } = browserAt('https://cloud.example/apps/launchpad/?f=' + serializeFilterState([ZEIST]))
+		const { location, history } = browserAt(
+			'https://cloud.example/apps/launchpad/?f='
+				+ serializeFilterState([ZEIST]),
+		)
 		const bus = useFilterBus()
 		useFilterUrlSync({ bus, location, history })
 
@@ -116,7 +157,9 @@ describe('useFilterUrlSync', () => {
 	})
 
 	it('writes a waiting change on stop and listens no longer', () => {
-		const { location, history } = browserAt('https://cloud.example/apps/launchpad/')
+		const { location, history } = browserAt(
+			'https://cloud.example/apps/launchpad/',
+		)
 		const bus = useFilterBus()
 		const sync = useFilterUrlSync({ bus, location, history })
 

@@ -15,10 +15,16 @@ import WidgetRenderer from '../WidgetRenderer.vue'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	NcDashboardWidget: { name: 'NcDashboardWidget', template: '<div />' },
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['description'], template: '<div class="empty">{{ description }}</div>' },
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['description'],
+		template: '<div class="empty">{{ description }}</div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 }))
-vi.mock('../../constants/widgetRegistry.js', () => ({ getWidgetTypeEntry: () => null }))
+vi.mock('../../constants/widgetRegistry.js', () => ({
+	getWidgetTypeEntry: () => null,
+}))
 vi.mock('../../services/widgetDataAdapters.js', () => ({
 	buildRendererExtraProps: () => ({}),
 	buildWidgetDataProvide: () => ({}),
@@ -26,8 +32,12 @@ vi.mock('../../services/widgetDataAdapters.js', () => ({
 vi.mock('../../services/widgetBridge.js', () => ({
 	widgetBridge: { hasWidgetCallback: () => true, mountWidget: vi.fn() },
 }))
-vi.mock('../TileWidget.vue', () => ({ default: { name: 'TileWidget', template: '<div />' } }))
-vi.mock('../Widgets/CalculatedFields/CalculatedValues.vue', () => ({ default: { name: 'CalculatedValues', template: '<div />' } }))
+vi.mock('../TileWidget.vue', () => ({
+	default: { name: 'TileWidget', template: '<div />' },
+}))
+vi.mock('../Widgets/CalculatedFields/CalculatedValues.vue', () => ({
+	default: { name: 'CalculatedValues', template: '<div />' },
+}))
 vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }))
@@ -40,7 +50,10 @@ beforeEach(() => {
 describe('WidgetRenderer with an uninstalled widget', () => {
 	it('shows "Widget not available" and no legacy mount point', () => {
 		const wrapper = mount(WidgetRenderer, {
-			props: { widget: null, placement: { id: 3, widgetId: 'uninstalled_widget', content: {} } },
+			props: {
+				widget: null,
+				placement: { id: 3, widgetId: 'uninstalled_widget', content: {} },
+			},
 			global: { mocks: { t: (_app, key) => key } },
 		})
 
@@ -50,7 +63,10 @@ describe('WidgetRenderer with an uninstalled widget', () => {
 
 	it('keeps the legacy mount point for an installed Nextcloud widget', () => {
 		const wrapper = mount(WidgetRenderer, {
-			props: { widget: { id: 'legacy', itemApiVersions: [] }, placement: { id: 4, widgetId: 'legacy', content: {} } },
+			props: {
+				widget: { id: 'legacy', itemApiVersions: [] },
+				placement: { id: 4, widgetId: 'legacy', content: {} },
+			},
 			global: { mocks: { t: (_app, key) => key } },
 		})
 

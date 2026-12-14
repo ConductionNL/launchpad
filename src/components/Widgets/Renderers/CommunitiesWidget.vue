@@ -26,7 +26,9 @@
 			class="communities-widget__state"
 			data-testid="communities-loading">
 			<CnWidgetPlaceholder shape="rows" :count="3" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading communities…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading communities…')
+			}}</span>
 		</div>
 
 		<p
@@ -48,7 +50,10 @@
 			data-testid="communities-empty">
 			{{
 				onlyPinned
-					? t('launchpad', 'Your organisation has not pinned a community you can see yet.')
+					? t(
+							'launchpad',
+							'Your organisation has not pinned a community you can see yet.',
+						)
 					: t('launchpad', 'There are no open communities to join yet.')
 			}}
 		</p>
@@ -60,14 +65,18 @@
 				class="communities-widget__item"
 				:data-testid="`community-${community.token}`">
 				<span class="communities-widget__text">
-					<strong class="communities-widget__name">{{ community.name }}</strong>
+					<strong class="communities-widget__name">{{
+						community.name
+					}}</strong>
 					<span
 						v-if="community.pinned"
 						class="communities-widget__pinned"
 						data-testid="community-pinned">
 						{{ t('launchpad', 'Pinned by your organisation') }}
 					</span>
-					<span v-if="community.description" class="communities-widget__description">
+					<span
+						v-if="community.description"
+						class="communities-widget__description">
 						{{ community.description }}
 					</span>
 					<span
@@ -95,7 +104,9 @@
 					v-else
 					variant="primary"
 					:disabled="joining === community.token"
-					:aria-label="t('launchpad', 'Join {name}', { name: community.name })"
+					:aria-label="
+						t('launchpad', 'Join {name}', { name: community.name })
+					"
 					data-testid="community-join"
 					@click="join(community)">
 					{{ t('launchpad', 'Join') }}
@@ -224,7 +235,9 @@ export default {
 	async created() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample communities.
-			this.communities = Array.isArray(this.content?.sampleCommunities) ? this.content.sampleCommunities : []
+			this.communities = Array.isArray(this.content?.sampleCommunities)
+				? this.content.sampleCommunities
+				: []
 			this.loading = false
 			return
 		}
@@ -269,13 +282,19 @@ export default {
 			try {
 				await joinCommunity(community.token)
 				this.communities = this.communities.map((entry) =>
-					entry.token === community.token ? { ...entry, joined: true } : entry,
+					entry.token === community.token
+						? { ...entry, joined: true }
+						: entry,
 				)
 			} catch (error) {
 				logger.error('Joining a Talk community failed', { error })
-				this.joinError = t('launchpad', 'You could not join {name}. Try again later.', {
-					name: community.name,
-				})
+				this.joinError = t(
+					'launchpad',
+					'You could not join {name}. Try again later.',
+					{
+						name: community.name,
+					},
+				)
 			} finally {
 				this.joining = ''
 			}

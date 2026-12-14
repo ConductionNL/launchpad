@@ -10,7 +10,15 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
-const linkUrl = (uuid) => generateUrl('/apps/launchpad/api/dashboards/{uuid}/screen-link', { uuid })
+/**
+ * The screen-link endpoint of a dashboard.
+ *
+ * @param {string} uuid The dashboard uuid.
+ * @return {string} The URL.
+ */
+function linkUrl(uuid) {
+	return generateUrl('/apps/launchpad/api/dashboards/{uuid}/screen-link', { uuid })
+}
 
 export const screenLinkApi = {
 	/**

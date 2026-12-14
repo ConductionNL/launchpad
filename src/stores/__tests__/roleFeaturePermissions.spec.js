@@ -67,29 +67,52 @@ describe('roleFeaturePermissions store', () => {
 	})
 
 	it('saves a permission, replacing the entry of the same group', async () => {
-		store.permissions = [{ id: 1, groupId: 'admin', features: [] }, { id: 2, groupId: 'staff' }]
-		axios.post.mockResolvedValueOnce({ data: { data: { id: 1, groupId: 'admin', features: ['x'] } } })
+		store.permissions = [
+			{ id: 1, groupId: 'admin', features: [] },
+			{ id: 2, groupId: 'staff' },
+		]
+		axios.post.mockResolvedValueOnce({
+			data: { data: { id: 1, groupId: 'admin', features: ['x'] } },
+		})
 		axios.post.mockResolvedValueOnce({ data: { id: 3, groupId: 'guests' } })
 
-		const saved = await store.savePermission({ groupId: 'admin', features: ['x'] })
+		const saved = await store.savePermission({
+			groupId: 'admin',
+			features: ['x'],
+		})
 		await store.savePermission({ groupId: 'guests' })
 
 		expect(saved).toEqual({ id: 1, groupId: 'admin', features: ['x'] })
-		expect(axios.post).toHaveBeenCalledWith(PERMS, { groupId: 'admin', features: ['x'] })
-		expect(store.permissions.map((p) => [p.id, p.groupId])).toEqual([[1, 'admin'], [2, 'staff'], [3, 'guests']])
+		expect(axios.post).toHaveBeenCalledWith(PERMS, {
+			groupId: 'admin',
+			features: ['x'],
+		})
+		expect(store.permissions.map((p) => [p.id, p.groupId])).toEqual([
+			[1, 'admin'],
+			[2, 'staff'],
+			[3, 'guests'],
+		])
 		expect(store.permissions[0].features).toEqual(['x'])
 		expect(store.saving).toBe(false)
 	})
 
 	it('saves a layout default keyed by group and widget', async () => {
 		store.layoutDefaults = [{ id: 'a', groupId: 'g', widgetId: 'w1', x: 0 }]
-		axios.post.mockResolvedValueOnce({ data: { id: 'a', groupId: 'g', widgetId: 'w1', x: 4 } })
-		axios.post.mockResolvedValueOnce({ data: { id: 'b', groupId: 'g', widgetId: 'w2' } })
+		axios.post.mockResolvedValueOnce({
+			data: { id: 'a', groupId: 'g', widgetId: 'w1', x: 4 },
+		})
+		axios.post.mockResolvedValueOnce({
+			data: { id: 'b', groupId: 'g', widgetId: 'w2' },
+		})
 
 		await store.saveLayoutDefault({ groupId: 'g', widgetId: 'w1', x: 4 })
 		await store.saveLayoutDefault({ groupId: 'g', widgetId: 'w2' })
 
-		expect(axios.post).toHaveBeenCalledWith(DEFAULTS, { groupId: 'g', widgetId: 'w1', x: 4 })
+		expect(axios.post).toHaveBeenCalledWith(DEFAULTS, {
+			groupId: 'g',
+			widgetId: 'w1',
+			x: 4,
+		})
 		expect(store.layoutDefaults).toEqual([
 			{ id: 'a', groupId: 'g', widgetId: 'w1', x: 4 },
 			{ id: 'b', groupId: 'g', widgetId: 'w2' },
@@ -113,10 +136,26 @@ describe('roleFeaturePermissions store', () => {
 		store.permissions = [{ id: 1 }]
 		store.layoutDefaults = [{ id: 'a' }]
 		const cases = [
-			[() => store.savePermission({}), axios.post, 'Failed to save permission'],
-			[() => store.deletePermission(1), axios.delete, 'Failed to delete permission'],
-			[() => store.saveLayoutDefault({}), axios.post, 'Failed to save layout default'],
-			[() => store.deleteLayoutDefault('a'), axios.delete, 'Failed to delete layout default'],
+			[
+				() => store.savePermission({}),
+				axios.post,
+				'Failed to save permission',
+			],
+			[
+				() => store.deletePermission(1),
+				axios.delete,
+				'Failed to delete permission',
+			],
+			[
+				() => store.saveLayoutDefault({}),
+				axios.post,
+				'Failed to save layout default',
+			],
+			[
+				() => store.deleteLayoutDefault('a'),
+				axios.delete,
+				'Failed to delete layout default',
+			],
 		]
 
 		for (const [call, method, message] of cases) {

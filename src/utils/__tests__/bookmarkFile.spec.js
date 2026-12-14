@@ -11,9 +11,17 @@
 import { readFileSync } from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { chosenBookmarks, MAX_BOOKMARKS, MAX_FILE_BYTES, parseBookmarks, readBookmarkFile } from '../bookmarkFile.js'
+import {
+	chosenBookmarks,
+	MAX_BOOKMARKS,
+	MAX_FILE_BYTES,
+	parseBookmarks,
+	readBookmarkFile,
+} from '../bookmarkFile.js'
 
-const fixture = (name) => readFileSync(path.join(__dirname, 'fixtures', name), 'utf8')
+function fixture(name) {
+	return readFileSync(path.join(__dirname, 'fixtures', name), 'utf8')
+}
 
 describe('parseBookmarks', () => {
 	it('reads a Firefox export: loose bookmarks, folders, nested folders flattened in', () => {
@@ -31,7 +39,10 @@ describe('parseBookmarks', () => {
 					{ title: 'Planning', url: 'https://plan.example.org/' },
 				],
 			},
-			{ name: 'Bookmarks Toolbar', bookmarks: [{ title: 'News', url: 'https://news.example.org/' }] },
+			{
+				name: 'Bookmarks Toolbar',
+				bookmarks: [{ title: 'News', url: 'https://news.example.org/' }],
+			},
 		])
 		expect(parsed.total).toBe(6)
 	})
@@ -39,8 +50,17 @@ describe('parseBookmarks', () => {
 	it('reads a Chrome export, keeping a file link for the server to skip and an empty folder', () => {
 		const parsed = parseBookmarks(fixture('bookmarks-chrome.html'))
 		expect(parsed.bookmarks).toEqual([])
-		expect(parsed.folders.map((f) => [f.name, f.bookmarks.map((b) => b.url)])).toEqual([
-			['Bookmarks bar', ['https://www.google.com/', 'http://bank.example.nl/', 'file:///C:/Users/pieter/notes.txt']],
+		expect(
+			parsed.folders.map((f) => [f.name, f.bookmarks.map((b) => b.url)]),
+		).toEqual([
+			[
+				'Bookmarks bar',
+				[
+					'https://www.google.com/',
+					'http://bank.example.nl/',
+					'file:///C:/Users/pieter/notes.txt',
+				],
+			],
 			['Other bookmarks', []],
 		])
 		expect(parsed.total).toBe(3)
@@ -53,31 +73,60 @@ describe('parseBookmarks', () => {
 				name: 'Favorites bar',
 				bookmarks: [
 					{ title: 'Bing', url: 'https://www.bing.com/' },
-					{ title: 'https://intranet.gemeente.nl/', url: 'https://intranet.gemeente.nl/' },
+					{
+						title: 'https://intranet.gemeente.nl/',
+						url: 'https://intranet.gemeente.nl/',
+					},
 				],
 			},
 		])
-		expect(parsed.bookmarks).toEqual([{ title: 'Outlook', url: 'https://outlook.office.com/' }])
+		expect(parsed.bookmarks).toEqual([
+			{ title: 'Outlook', url: 'https://outlook.office.com/' },
+		])
 	})
 
 	it('returns nothing for a file that is not a bookmarks file', () => {
-		expect(parseBookmarks('<html><body>hello</body></html>')).toEqual({ folders: [], bookmarks: [], total: 0 })
+		expect(parseBookmarks('<html><body>hello</body></html>')).toEqual({
+			folders: [],
+			bookmarks: [],
+			total: 0,
+		})
 		expect(parseBookmarks('')).toEqual({ folders: [], bookmarks: [], total: 0 })
 	})
 })
 
 describe('readBookmarkFile', () => {
-	const file = (text, size) => ({ size: size ?? text.length, text: async () => text })
+	const file = (text, size) => ({
+		size: size ?? text.length,
+		text: async () => text,
+	})
 
 	it('refuses a file over 5 MB before reading it', async () => {
-		const big = { size: MAX_FILE_BYTES + 1, text: () => { throw new Error('read') } }
-		await expect(readBookmarkFile(big)).rejects.toMatchObject({ code: 'too-large' })
+		const big = {
+			size: MAX_FILE_BYTES + 1,
+			text: () => {
+				throw new Error('read')
+			},
+		}
+		await expect(readBookmarkFile(big)).rejects.toMatchObject({
+			code: 'too-large',
+		})
 	})
 
 	it('refuses more than 2,000 bookmarks and accepts exactly 2,000', async () => {
-		const many = (n) => '<DL><p>' + Array.from({ length: n }, (_v, i) => `<DT><A HREF="https://e.org/${i}">${i}</A>`).join('') + '</DL>'
-		await expect(readBookmarkFile(file(many(MAX_BOOKMARKS + 1)))).rejects.toMatchObject({ code: 'too-many' })
-		await expect(readBookmarkFile(file(many(MAX_BOOKMARKS)))).resolves.toMatchObject({ total: MAX_BOOKMARKS })
+		const many = (n) =>
+			'<DL><p>'
+			+ Array.from(
+				{ length: n },
+				(_v, i) => `<DT><A HREF="https://e.org/${i}">${i}</A>`,
+			).join('')
+			+ '</DL>'
+		await expect(
+			readBookmarkFile(file(many(MAX_BOOKMARKS + 1))),
+		).rejects.toMatchObject({ code: 'too-many' })
+		await expect(
+			readBookmarkFile(file(many(MAX_BOOKMARKS))),
+		).resolves.toMatchObject({ total: MAX_BOOKMARKS })
 	})
 })
 

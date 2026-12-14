@@ -15,14 +15,18 @@
 			v-if="footerText !== ''"
 			class="object-list-host__foot"
 			data-testid="object-list-host-foot">
-			<span class="object-list-host__sum" data-testid="object-list-host-sum">{{ footerText }}</span>
+			<span class="object-list-host__sum" data-testid="object-list-host-sum">{{
+				footerText
+			}}</span>
 			<span v-if="footLinks.length > 0" class="object-list-host__links">
 				<a
 					v-for="link in footLinks"
 					:key="link.key"
 					class="object-list-host__link"
 					:href="link.href"
-					data-testid="object-list-host-link">{{ link.label }}</a>
+					data-testid="object-list-host-link"
+					>{{ link.label }}</a
+				>
 			</span>
 		</div>
 	</div>
@@ -36,7 +40,11 @@
 
 <script>
 import { CnObjectListWidget } from '@conduction/nextcloud-vue'
-import { dropOptionalUnresolved, hasUnresolvedTokens, resolveFilterTokens } from '@conduction/nextcloud-vue/src/utils/resolveFilterTokens.js'
+import {
+	dropOptionalUnresolved,
+	hasUnresolvedTokens,
+	resolveFilterTokens,
+} from '@conduction/nextcloud-vue/src/utils/resolveFilterTokens.js'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -106,7 +114,10 @@ export default {
 
 	provide() {
 		return {
-			cnFormatters: { ...(this.parentFormatters || {}), [NEXT_STEP_FORMATTER]: this.formatNextStep },
+			cnFormatters: {
+				...(this.parentFormatters || {}),
+				[NEXT_STEP_FORMATTER]: this.formatNextStep,
+			},
 		}
 	},
 
@@ -130,7 +141,12 @@ export default {
 		/** @return {object|null} The footer config, null without one. */
 		footerSum() {
 			const config = this.content?.footerSum
-			return config && typeof config === 'object' && typeof config.field === 'string' && config.field !== '' ? config : null
+			return config
+				&& typeof config === 'object'
+				&& typeof config.field === 'string'
+				&& config.field !== ''
+				? config
+				: null
 		},
 
 		/** @return {boolean} Whether the host draws its footer line. */
@@ -148,19 +164,38 @@ export default {
 			if (!this.hasFooter) {
 				return []
 			}
-			const links = Array.isArray(this.content?.footerLinks) ? this.content.footerLinks : []
-			const translate = typeof this.cnTranslate === 'function' ? this.cnTranslate : (key) => key
+			const links = Array.isArray(this.content?.footerLinks)
+				? this.content.footerLinks
+				: []
+			const translate =
+				typeof this.cnTranslate === 'function'
+					? this.cnTranslate
+					: (key) => key
 			return links
 				.map((link, index) => ({ link, index }))
 				.filter(({ link }) => this.isPlainLink(link))
-				.map(({ link, index }) => ({ key: `link-${index}`, label: translate(link.label), href: link.href }))
+				.map(({ link, index }) => ({
+					key: `link-${index}`,
+					label: translate(link.label),
+					href: link.href,
+				}))
 		},
 
 		/** @return {Array<object>} The next-step columns, by key. */
 		nextStepColumns() {
-			const columns = Array.isArray(this.content?.columns) ? this.content.columns : []
-			return columns.filter((column) => column && typeof column === 'object' && column.type === 'next-step'
-				&& column.nextStep && column.nextStep.register && column.nextStep.schema && column.nextStep.relation)
+			const columns = Array.isArray(this.content?.columns)
+				? this.content.columns
+				: []
+			return columns.filter(
+				(column) =>
+					column
+					&& typeof column === 'object'
+					&& column.type === 'next-step'
+					&& column.nextStep
+					&& column.nextStep.register
+					&& column.nextStep.schema
+					&& column.nextStep.relation,
+			)
 		},
 
 		/**
@@ -178,11 +213,17 @@ export default {
 						return column
 					}
 					const { type, nextStep, ...rest } = column
-					return { ...rest, formatter: NEXT_STEP_FORMATTER, formatterOptions: { column: column.key } }
+					return {
+						...rest,
+						formatter: NEXT_STEP_FORMATTER,
+						formatterOptions: { column: column.key },
+					}
 				})
 			}
 			if (this.hasFooter && Array.isArray(content.footerLinks)) {
-				out.footerLinks = content.footerLinks.filter((link) => !this.isPlainLink(link))
+				out.footerLinks = content.footerLinks.filter(
+					(link) => !this.isPlainLink(link),
+				)
 			}
 			return out
 		},
@@ -192,7 +233,12 @@ export default {
 			if (!this.footerSum || !this.totals) {
 				return ''
 			}
-			return footerLine(this.footerSum.text, this.totals, this.footerSum.format, readerDateLocale())
+			return footerLine(
+				this.footerSum.text,
+				this.totals,
+				this.footerSum.format,
+				readerDateLocale(),
+			)
 		},
 
 		/** @return {string} What the footer read depends on, to read it again when it changes. */
@@ -201,7 +247,14 @@ export default {
 				return ''
 			}
 			const { register, schema, filter } = this.content
-			return JSON.stringify([register, schema, filter, this.footerSum.field, this.footerSum.weight, this.footerSum.limit])
+			return JSON.stringify([
+				register,
+				schema,
+				filter,
+				this.footerSum.field,
+				this.footerSum.weight,
+				this.footerSum.limit,
+			])
 		},
 	},
 
@@ -237,9 +290,15 @@ export default {
 		 * @return {boolean}
 		 */
 		isPlainLink(link) {
-			return Boolean(link && typeof link.label === 'string' && link.label !== ''
-				&& typeof link.href === 'string' && link.href !== ''
-				&& !link.route && !link.group)
+			return Boolean(
+				link
+				&& typeof link.label === 'string'
+				&& link.label !== ''
+				&& typeof link.href === 'string'
+				&& link.href !== ''
+				&& !link.route
+				&& !link.group,
+			)
 		},
 
 		/**
@@ -256,11 +315,16 @@ export default {
 			if (!config || !register || !schema) {
 				return
 			}
-			const resolved = dropOptionalUnresolved(resolveFilterTokens(this.content.filter || {}, {}))
+			const resolved = dropOptionalUnresolved(
+				resolveFilterTokens(this.content.filter || {}, {}),
+			)
 			if (hasUnresolvedTokens(resolved)) {
 				return
 			}
-			const limit = Number.isInteger(config.limit) && config.limit > 0 ? config.limit : FOOTER_SUM_LIMIT
+			const limit =
+				Number.isInteger(config.limit) && config.limit > 0
+					? config.limit
+					: FOOTER_SUM_LIMIT
 			const params = { ...filterParams(resolved), _limit: limit, _page: 1 }
 			const relation = config.weight?.relation
 			if (typeof relation === 'string' && relation !== '') {
@@ -268,7 +332,10 @@ export default {
 			}
 			const key = this.footerKey
 			try {
-				const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register, schema })
+				const url = generateUrl(
+					'/apps/openregister/api/objects/{register}/{schema}',
+					{ register, schema },
+				)
 				const response = await axios.get(url, { params })
 				if (key !== this.footerKey) {
 					return
@@ -291,7 +358,9 @@ export default {
 		 * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-an-object-list-column-can-show-a-rows-next-step-req-wdg-076
 		 */
 		formatNextStep(value, row, property, options) {
-			const column = this.nextStepColumns.find((entry) => entry.key === options?.column)
+			const column = this.nextStepColumns.find(
+				(entry) => entry.key === options?.column,
+			)
 			const id = recordId(row)
 			if (!column || id === '') {
 				return ''
@@ -317,7 +386,9 @@ export default {
 		 * @return {void}
 		 */
 		askNextStep(columnKey, id) {
-			const pending = this.pendingSteps[columnKey] || (this.pendingSteps[columnKey] = new Set())
+			const pending =
+				this.pendingSteps[columnKey]
+				|| (this.pendingSteps[columnKey] = new Set())
 			pending.add(id)
 			if (this.stepTimer === null) {
 				this.stepTimer = setTimeout(() => this.readNextSteps(), 0)
@@ -333,7 +404,11 @@ export default {
 			this.stepTimer = null
 			const queued = this.pendingSteps
 			this.pendingSteps = {}
-			await Promise.all(Object.entries(queued).map(([columnKey, ids]) => this.readColumnSteps(columnKey, [...ids])))
+			await Promise.all(
+				Object.entries(queued).map(([columnKey, ids]) =>
+					this.readColumnSteps(columnKey, [...ids]),
+				),
+			)
 		},
 
 		/**
@@ -345,18 +420,28 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async readColumnSteps(columnKey, ids) {
-			const column = this.nextStepColumns.find((entry) => entry.key === columnKey)
+			const column = this.nextStepColumns.find(
+				(entry) => entry.key === columnKey,
+			)
 			if (!column || ids.length === 0) {
 				return
 			}
 			const config = column.nextStep
-			const params = { ...filterParams(config.open || {}), [config.relation]: ids, _limit: Math.min(200, Math.max(50, ids.length * 10)), _page: 1 }
+			const params = {
+				...filterParams(config.open || {}),
+				[config.relation]: ids,
+				_limit: Math.min(200, Math.max(50, ids.length * 10)),
+				_page: 1,
+			}
 			if (config.date) {
 				params[`_order[${config.date}]`] = 'asc'
 			}
 			let picked
 			try {
-				const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: config.register, schema: config.schema })
+				const url = generateUrl(
+					'/apps/openregister/api/objects/{register}/{schema}',
+					{ register: config.register, schema: config.schema },
+				)
 				const response = await axios.get(url, { params })
 				picked = pickNextSteps(response?.data?.results || [], config)
 			} catch {
@@ -380,7 +465,11 @@ export default {
 		 */
 		onRowClick(row, event) {
 			const rowLink = this.content?.rowLink
-			if (!rowLink || this.content.rowRoute || (row && row._readOnly === true)) {
+			if (
+				!rowLink
+				|| this.content.rowRoute
+				|| (row && row._readOnly === true)
+			) {
 				return
 			}
 			const path = rowLinkPath(rowLink, row)

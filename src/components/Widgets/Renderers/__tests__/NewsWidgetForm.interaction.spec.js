@@ -26,7 +26,9 @@ function lastEmitted(wrapper) {
 describe('NewsWidgetForm input handling', () => {
 	it('adds a feed row with the add button and removes the right one with its remove button', async () => {
 		const wrapper = mount(NewsWidgetForm, {
-			props: { value: { feedUrls: ['https://a.test/rss', 'https://b.test/rss'] } },
+			props: {
+				value: { feedUrls: ['https://a.test/rss', 'https://b.test/rss'] },
+			},
 		})
 		await wrapper.find('.news-widget-form__feed-add').trigger('click')
 		expect(lastEmitted(wrapper).feedUrls).toEqual([

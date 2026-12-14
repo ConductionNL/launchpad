@@ -28,7 +28,10 @@ describe('RecentWorkWidgetForm: initial number of items', () => {
 	})
 
 	it('takes the limit of the placement being edited over the initial value', () => {
-		const wrapper = mountForm({ editingWidget: { content: { limit: 9 } }, value: { limit: 3 } })
+		const wrapper = mountForm({
+			editingWidget: { content: { limit: 9 } },
+			value: { limit: 3 },
+		})
 		expect(wrapper.vm.limit).toBe(9)
 	})
 
@@ -42,7 +45,9 @@ describe('RecentWorkWidgetForm: initial number of items', () => {
 	})
 
 	it('shows the limit in the number field', () => {
-		const field = mountForm({ value: { limit: 7 } }).find('[data-testid="recent-work-form-limit"]')
+		const field = mountForm({ value: { limit: 7 } }).find(
+			'[data-testid="recent-work-form-limit"]',
+		)
 		expect(field.attributes('modelvalue')).toBe('7')
 	})
 })
@@ -77,7 +82,9 @@ describe('RecentWorkWidgetForm: typing a number', () => {
 
 	it('updates through the number field event', async () => {
 		const wrapper = mountForm()
-		await wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', '8')
+		await wrapper
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', '8')
 		expect(wrapper.emitted('update:content').at(-1)).toEqual([{ limit: 8 }])
 	})
 })

@@ -76,12 +76,40 @@ describe('kioskPlaylists store', () => {
 		store.playlists = [{ id: 7 }]
 		axios.post.mockResolvedValue({ data: { id: 8 } })
 		axios.put.mockResolvedValue({ data: { id: 7 } })
-		await store.createPlaylist({ name: 'L', entries: [], refreshSeconds: 300, transition: 'build' })
-		await store.updatePlaylist(7, { name: 'L', entries: [], refreshSeconds: 300, transition: 'instant' })
-		await store.updatePlaylist(7, { name: 'L', entries: [], refreshSeconds: 300 })
-		expect(axios.post.mock.calls.at(-1)[1]).toStrictEqual({ name: 'L', entries: [], refreshSeconds: 300, transition: 'build' })
-		expect(axios.put.mock.calls.at(-2)[1]).toStrictEqual({ name: 'L', entries: [], refreshSeconds: 300, transition: 'instant' })
-		expect(axios.put.mock.calls.at(-1)[1]).toStrictEqual({ name: 'L', entries: [], refreshSeconds: 300 })
+		await store.createPlaylist({
+			name: 'L',
+			entries: [],
+			refreshSeconds: 300,
+			transition: 'build',
+		})
+		await store.updatePlaylist(7, {
+			name: 'L',
+			entries: [],
+			refreshSeconds: 300,
+			transition: 'instant',
+		})
+		await store.updatePlaylist(7, {
+			name: 'L',
+			entries: [],
+			refreshSeconds: 300,
+		})
+		expect(axios.post.mock.calls.at(-1)[1]).toStrictEqual({
+			name: 'L',
+			entries: [],
+			refreshSeconds: 300,
+			transition: 'build',
+		})
+		expect(axios.put.mock.calls.at(-2)[1]).toStrictEqual({
+			name: 'L',
+			entries: [],
+			refreshSeconds: 300,
+			transition: 'instant',
+		})
+		expect(axios.put.mock.calls.at(-1)[1]).toStrictEqual({
+			name: 'L',
+			entries: [],
+			refreshSeconds: 300,
+		})
 	})
 
 	it('revokePlaylist removes it from local state', async () => {

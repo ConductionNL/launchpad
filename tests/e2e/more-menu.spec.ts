@@ -16,7 +16,12 @@
  * @spec openspec/specs/runtime-shell/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 import type { Principal } from './support/principals.ts'
 
@@ -58,7 +63,10 @@ test.beforeAll(async () => {
 	// member's own dashboard below needs.
 	seeded = await seedActiveDashboard(api, `E2E More menu ${Date.now()}`)
 	member = await createPrincipal(api, 'e2e-more-member')
-	memberDashboard = await ownActiveDashboard(member.api, `E2E More menu member ${Date.now()}`)
+	memberDashboard = await ownActiveDashboard(
+		member.api,
+		`E2E More menu member ${Date.now()}`,
+	)
 })
 
 test.afterAll(async () => {
@@ -79,7 +87,10 @@ test.afterAll(async () => {
  * @param name the dashboard name.
  * @return its id, uuid and name.
  */
-async function ownActiveDashboard(as: APIRequestContext, name: string): Promise<SeededDashboard> {
+async function ownActiveDashboard(
+	as: APIRequestContext,
+	name: string,
+): Promise<SeededDashboard> {
 	const created = await as.post(`${API}/dashboard`, { data: { name } })
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
@@ -88,7 +99,9 @@ async function ownActiveDashboard(as: APIRequestContext, name: string): Promise<
 	expect(id, `no dashboard id in ${JSON.stringify(body)}`).toBeTruthy()
 	const activate = await as.post(`${API}/dashboard/${id}/activate`)
 	expect(activate.status(), await activate.text()).toBeLessThan(300)
-	const preference = await as.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid } })
+	const preference = await as.post(`${API}/dashboards/default`, {
+		data: { uuid: dash.uuid },
+	})
 	expect(preference.status(), await preference.text()).toBeLessThan(300)
 	return { id, uuid: dash.uuid, name }
 }
@@ -99,9 +112,15 @@ async function ownActiveDashboard(as: APIRequestContext, name: string): Promise<
  * @param browser the browser.
  * @return the context and page; the caller closes the context.
  */
-async function memberSession(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+async function memberSession(
+	browser: Browser,
+): Promise<{ context: BrowserContext; page: Page }> {
 	expect(member, 'the member was not provisioned').not.toBeNull()
-	return loginAs(browser, (member as Principal).username, (member as Principal).password)
+	return loginAs(
+		browser,
+		(member as Principal).username,
+		(member as Principal).password,
+	)
 }
 
 /**
@@ -127,7 +146,9 @@ test('the header carries only More', async ({ browser }) => {
 		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 		// The member's start page is their own dashboard: one is open, so
 		// the header is the one with This dashboard behind More.
-		await expect(page.locator('[data-testid="launchpad-top-controls"]')).toHaveCount(1)
+		await expect(
+			page.locator('[data-testid="launchpad-top-controls"]'),
+		).toHaveCount(1)
 		const controls = page.locator('[data-testid="launchpad-top-controls"]')
 		await expect(controls.getByRole('button')).toHaveCount(1)
 		await expect(controls.getByRole('button')).toHaveText(/More/)
@@ -135,7 +156,9 @@ test('the header carries only More', async ({ browser }) => {
 		// Nowhere on the page, not only in the controls row: none of the
 		// header buttons the board removed may render as a button.
 		for (const gone of ['Startpagina aanpassen', 'Menu', 'Edit', 'Add widget']) {
-			await expect(page.getByRole('button', { name: gone, exact: true })).toHaveCount(0)
+			await expect(
+				page.getByRole('button', { name: gone, exact: true }),
+			).toHaveCount(0)
 		}
 		await expect(page.getByText('Startpagina aanpassen')).toHaveCount(0)
 	} finally {
@@ -153,20 +176,30 @@ test('Settings unfolds in place', async ({ browser }) => {
 		await expect(columns).toHaveCount(2)
 		// Settings sits in the right column only, under This dashboard's Delete
 		// (the member owns the open dashboard, so Delete is offered).
-		await expect(columns.nth(0).locator('[data-testid="launchpad-more-menu-settings"]')).toHaveCount(0)
-		await expect(columns.nth(1).locator('[data-testid="launchpad-more-menu-settings"]')).toHaveCount(1)
-		const deleteItem = columns.nth(1).locator('[data-testid="launchpad-more-menu-item-delete"]')
+		await expect(
+			columns.nth(0).locator('[data-testid="launchpad-more-menu-settings"]'),
+		).toHaveCount(0)
+		await expect(
+			columns.nth(1).locator('[data-testid="launchpad-more-menu-settings"]'),
+		).toHaveCount(1)
+		const deleteItem = columns
+			.nth(1)
+			.locator('[data-testid="launchpad-more-menu-item-delete"]')
 		await expect(deleteItem).toBeVisible()
 		const deleteBox = await deleteItem.boundingBox()
 		const toggleBox = await toggle.boundingBox()
 		expect(deleteBox, 'Delete has no box').not.toBeNull()
 		expect(toggleBox, 'Settings has no box').not.toBeNull()
-		expect((toggleBox as { y: number }).y).toBeGreaterThan((deleteBox as { y: number }).y)
+		expect((toggleBox as { y: number }).y).toBeGreaterThan(
+			(deleteBox as { y: number }).y,
+		)
 
 		// Folded when the menu opens.
 		await expect(toggle).toHaveAttribute('aria-haspopup', 'true')
 		await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-		const group = columns.nth(1).locator('[data-testid="launchpad-more-menu-group-settings"]')
+		const group = columns
+			.nth(1)
+			.locator('[data-testid="launchpad-more-menu-group-settings"]')
 		await expect(group).toBeHidden()
 
 		await toggle.click()
@@ -175,20 +208,30 @@ test('Settings unfolds in place', async ({ browser }) => {
 		// column, indented, and the menu stays open.
 		await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 		await expect(group).toBeVisible()
-		const personal = group.locator('[data-testid="launchpad-more-menu-item-personal-settings"]')
+		const personal = group.locator(
+			'[data-testid="launchpad-more-menu-item-personal-settings"]',
+		)
 		await expect(personal).toBeVisible()
 		// Admin settings is for administrators only.
-		await expect(group.locator('[data-testid="launchpad-more-menu-item-admin-settings-link"]')).toHaveCount(0)
+		await expect(
+			group.locator(
+				'[data-testid="launchpad-more-menu-item-admin-settings-link"]',
+			),
+		).toHaveCount(0)
 		const groupBox = await group.boundingBox()
 		const toggleAfter = await toggle.boundingBox()
 		expect(groupBox, 'the Settings group has no box').not.toBeNull()
 		expect(toggleAfter, 'Settings has no box').not.toBeNull()
 		expect((groupBox as { y: number }).y).toBeGreaterThanOrEqual(
-			(toggleAfter as { y: number; height: number }).y + (toggleAfter as { height: number }).height - 1,
+			(toggleAfter as { y: number; height: number }).y
+				+ (toggleAfter as { height: number }).height
+				- 1,
 		)
 		const personalBox = await personal.boundingBox()
 		expect(personalBox, 'Personal settings has no box').not.toBeNull()
-		expect((personalBox as { x: number }).x).toBeGreaterThan((toggleAfter as { x: number }).x)
+		expect((personalBox as { x: number }).x).toBeGreaterThan(
+			(toggleAfter as { x: number }).x,
+		)
 		await expect(panel).toBeVisible()
 	} finally {
 		await context.close()
@@ -200,9 +243,13 @@ test('the arrow keys follow the visual order, Settings last', async ({ page }) =
 	// The menu puts focus on its first item once it has opened.
 	await expect(panel.locator('[role^="menuitem"]:focus')).toHaveCount(1)
 	await page.keyboard.press('End')
-	await expect(page.locator('[data-testid="launchpad-more-menu-settings"]')).toBeFocused()
+	await expect(
+		page.locator('[data-testid="launchpad-more-menu-settings"]'),
+	).toBeFocused()
 	await page.keyboard.press('ArrowUp')
-	await expect(page.locator('[data-testid="launchpad-more-menu-item-delete"]')).toBeFocused()
+	await expect(
+		page.locator('[data-testid="launchpad-more-menu-item-delete"]'),
+	).toBeFocused()
 })
 
 // @e2e runtime-shell::this-dashboard-ends-in-delete
@@ -210,7 +257,9 @@ test('This dashboard ends in Delete', async ({ page }) => {
 	// The suite's admin owns the seeded dashboard, so every owner item
 	// (Share, Delete) is offered.
 	const panel = await openMore(page)
-	const group = panel.locator('[data-testid="launchpad-more-menu-group-this-dashboard"]')
+	const group = panel.locator(
+		'[data-testid="launchpad-more-menu-group-this-dashboard"]',
+	)
 	const labels = await group.getByRole('menuitem').allTextContents()
 	// Board LpMore labels the share item "Sharing".
 	expect(labels.map((label) => label.trim())).toEqual([
@@ -224,10 +273,16 @@ test('This dashboard ends in Delete', async ({ page }) => {
 		'Delete',
 	])
 	for (const gone of ['versions', 'config', 'schedule', 'unpublish', 'settings']) {
-		await expect(panel.locator(`[data-testid="launchpad-more-menu-item-${gone}"]`)).toHaveCount(0)
+		await expect(
+			panel.locator(`[data-testid="launchpad-more-menu-item-${gone}"]`),
+		).toHaveCount(0)
 	}
-	await expect(group.getByRole('menuitem', { name: /Versions|Settings/ })).toHaveCount(0)
-	await expect(group.locator('[data-testid="launchpad-more-menu-settings"]')).toHaveCount(0)
+	await expect(
+		group.getByRole('menuitem', { name: /Versions|Settings/ }),
+	).toHaveCount(0)
+	await expect(
+		group.locator('[data-testid="launchpad-more-menu-settings"]'),
+	).toHaveCount(0)
 })
 
 // @e2e runtime-shell::escape-returns-focus-to-more
@@ -250,47 +305,78 @@ test('Escape returns focus to More', async ({ browser }) => {
 })
 
 // As the member: the suite's admin on a shared instance owns many dashboards.
-test('a dashboard picked under Dashboards opens, and stays open after a reload', async ({ browser }) => {
+test('a dashboard picked under Dashboards opens, and stays open after a reload', async ({
+	browser,
+}) => {
 	const owner = (member as Principal).api
-	const other = await ownActiveDashboard(owner, `E2E More menu other ${Date.now()}`)
+	const other = await ownActiveDashboard(
+		owner,
+		`E2E More menu other ${Date.now()}`,
+	)
 	const { context, page } = await memberSession(browser)
 	try {
 		// The second dashboard is now the start dashboard; make the first one the start again.
-		const back = await owner.post(`${API}/dashboards/default`, { data: { uuid: memberDashboard?.uuid } })
+		const back = await owner.post(`${API}/dashboards/default`, {
+			data: { uuid: memberDashboard?.uuid },
+		})
 		expect(back.status(), await back.text()).toBeLessThan(300)
 
 		const panel = await openMore(page)
 		// Without favourites the folded column holds only the open dashboard:
 		// More turns it into every dashboard (REQ-SHELL-015).
-		await panel.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]').click()
-		const item = panel.locator(`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`)
+		await panel
+			.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
+			.click()
+		const item = panel.locator(
+			`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`,
+		)
 		await expect(item).toHaveText(new RegExp(other.name))
 		// The pick is stored in the background, and the address names the picked dashboard.
-		const stored = page.waitForResponse((res) => res.url().includes('/api/dashboards/active') && res.request().method() === 'POST')
+		const stored = page.waitForResponse(
+			(res) =>
+				res.url().includes('/api/dashboards/active')
+				&& res.request().method() === 'POST',
+		)
 		await item.click()
 		await expect(panel).toBeHidden()
 		await stored
 		// The boot address already names the start dashboard, so wait for the picked one's path.
 		const res = await owner.get(`${API}/dashboards/${other.uuid}/path`)
 		expect(res.status(), await res.text()).toBe(200)
-		const { path } = await res.json() as { path: string }
+		const { path } = (await res.json()) as { path: string }
 		expect(path).toBeTruthy()
 		await expect(page).toHaveURL((url) => url.pathname.endsWith(path))
 
 		await page.locator(TRIGGER).click()
-		await expect(page.locator(PANEL).locator(`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`)).toHaveAttribute('aria-checked', 'true')
+		await expect(
+			page
+				.locator(PANEL)
+				.locator(
+					`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`,
+				),
+		).toHaveAttribute('aria-checked', 'true')
 		await page.keyboard.press('Escape')
 
 		// A reload keeps the dashboard the address names (REQ-DASH-018: a link opens its dashboard).
 		await page.reload()
 		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 		await page.locator(TRIGGER).click()
-		await expect(page.locator(PANEL).locator(`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`)).toHaveAttribute('aria-checked', 'true')
+		await expect(
+			page
+				.locator(PANEL)
+				.locator(
+					`[data-testid="launchpad-more-menu-item-dashboard-${other.id}"]`,
+				),
+		).toHaveAttribute('aria-checked', 'true')
 		await page.keyboard.press('Escape')
 
 		// A fresh visit to /apps/launchpad/ opens the start dashboard, not the one picked last.
 		const fresh = await openMore(page)
-		await expect(fresh.locator(`[data-testid="launchpad-more-menu-item-dashboard-${memberDashboard?.id}"]`)).toHaveAttribute('aria-checked', 'true')
+		await expect(
+			fresh.locator(
+				`[data-testid="launchpad-more-menu-item-dashboard-${memberDashboard?.id}"]`,
+			),
+		).toHaveAttribute('aria-checked', 'true')
 	} finally {
 		await context.close()
 		await removeSeededDashboard(owner, other)

@@ -16,18 +16,33 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	CnWidgetWrapper: {
 		name: 'CnWidgetWrapper',
-		template: '<div><div class="title-meta"><slot name="title-meta" /></div><div class="actions"><slot name="actions" /></div><slot /></div>',
+		template:
+			'<div><div class="title-meta"><slot name="title-meta" /></div><div class="actions"><slot name="actions" /></div><slot /></div>',
 	},
 	CnWidgetEditCog: { name: 'CnWidgetEditCog', template: '<div />' },
 	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
-	NcActionButton: { name: 'NcActionButton', template: '<button><slot /></button>' },
+	NcActionButton: {
+		name: 'NcActionButton',
+		template: '<button><slot /></button>',
+	},
 }))
 
-const RendererStub = { name: 'WidgetRenderer', emits: ['status', 'header', 'editRequest'], template: '<div />' }
+const RendererStub = {
+	name: 'WidgetRenderer',
+	emits: ['status', 'header', 'editRequest'],
+	template: '<div />',
+}
 
 function mountWidget() {
 	return mount(WidgetWrapper, {
-		props: { placement: { id: 9, widgetId: 'object-list', isCompulsory: 0, content: { headerCount: true } } },
+		props: {
+			placement: {
+				id: 9,
+				widgetId: 'object-list',
+				isCompulsory: 0,
+				content: { headerCount: true },
+			},
+		},
 		global: {
 			stubs: { WidgetRenderer: RendererStub, AcknowledgementPrompt: true },
 			mocks: { t: (_a, s) => s },
@@ -37,19 +52,27 @@ function mountWidget() {
 
 describe('WidgetWrapper header count (REQ-WDG-059)', () => {
 	it('draws no count until the widget reports one', () => {
-		expect(mountWidget().find('[data-testid="widget-head-count"]').exists()).toBe(false)
+		expect(
+			mountWidget().find('[data-testid="widget-head-count"]').exists(),
+		).toBe(false)
 	})
 
 	it('shows the reported total after the title', async () => {
 		const wrapper = mountWidget()
-		wrapper.findComponent(RendererStub).vm.$emit('header', { count: 6, subtitle: '', note: '' })
+		wrapper
+			.findComponent(RendererStub)
+			.vm.$emit('header', { count: 6, subtitle: '', note: '' })
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('.title-meta [data-testid="widget-head-count"]').text()).toBe('6')
+		expect(
+			wrapper.find('.title-meta [data-testid="widget-head-count"]').text(),
+		).toBe('6')
 	})
 
 	it('shows a total of 0', async () => {
 		const wrapper = mountWidget()
-		wrapper.findComponent(RendererStub).vm.$emit('header', { count: 0, subtitle: '', note: '' })
+		wrapper
+			.findComponent(RendererStub)
+			.vm.$emit('header', { count: 0, subtitle: '', note: '' })
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('[data-testid="widget-head-count"]').text()).toBe('0')
 	})
@@ -61,14 +84,20 @@ describe('WidgetWrapper header count (REQ-WDG-059)', () => {
 		await wrapper.vm.$nextTick()
 		renderer.vm.$emit('header', { note: '3 open' })
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('[data-testid="widget-head-count"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="widget-head-note"]').text()).toBe('3 open')
+		expect(wrapper.find('[data-testid="widget-head-count"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="widget-head-note"]').text()).toBe(
+			'3 open',
+		)
 	})
 
 	it('ignores a count that is not a number', async () => {
 		const wrapper = mountWidget()
 		wrapper.findComponent(RendererStub).vm.$emit('header', { count: '6' })
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('[data-testid="widget-head-count"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="widget-head-count"]').exists()).toBe(
+			false,
+		)
 	})
 })

@@ -45,7 +45,7 @@ test.describe.configure({ mode: 'serial' })
 test.setTimeout(150_000)
 
 let admin: APIRequestContext
-let dashboard: { id: number, uuid: string } | null = null
+let dashboard: { id: number; uuid: string } | null = null
 let themeId: string | null = null
 let logoThemeId: string | null = null
 let server: Server
@@ -83,14 +83,21 @@ async function issueToken(tenantThemeId: string | null): Promise<string> {
  * @param jwt the token.
  * @return the :root primary and surface, and the widget's colours.
  */
-async function brandOnSite(browser: Browser, jwt: string): Promise<Record<string, string>> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+async function brandOnSite(
+	browser: Browser,
+	jwt: string,
+): Promise<Record<string, string>> {
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	try {
 		const page = await context.newPage()
 		const src = `${BASE_URL}${APP}/embed/dashboard/${dashboard?.uuid}?token=${encodeURIComponent(jwt)}`
 		await page.goto(`${site}/?src=${encodeURIComponent(src)}`)
 		const frame = page.frameLocator('#embed')
-		const widget = frame.locator('.public-share-view__widget', { hasText: TEXT_MARKER })
+		const widget = frame.locator('.public-share-view__widget', {
+			hasText: TEXT_MARKER,
+		})
 		await expect(widget).toBeVisible({ timeout: 30_000 })
 		const root = await frame.locator('html').evaluate((el) => {
 			const style = getComputedStyle(el)
@@ -113,31 +120,48 @@ test.beforeAll(async () => {
 	admin = await adminContext()
 	server = createServer((req, res) => {
 		const url = new URL(req.url ?? '/', 'http://127.0.0.1')
-		const src = (url.searchParams.get('src') ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+		const src = (url.searchParams.get('src') ?? '')
+			.replace(/&/g, '&amp;')
+			.replace(/"/g, '&quot;')
 		res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-		res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Site</title></head><body><iframe id="embed" title="Embedded dashboard" width="900" height="700" src="${src}"></iframe></body></html>`)
+		res.end(
+			`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Site</title></head><body><iframe id="embed" title="Embedded dashboard" width="900" height="700" src="${src}"></iframe></body></html>`,
+		)
 	})
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
 	site = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `Embed theme e2e ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `Embed theme e2e ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	dashboard = { id: Number(dash.id), uuid: String(dash.uuid) }
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2, content: { text: TEXT_MARKER } },
+		data: {
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: { text: TEXT_MARKER },
+		},
 	})
 	expect(widget.status(), await widget.text()).toBe(201)
 	await publishForRecipients(admin, dashboard.id)
 
-	const theme = await admin.post(`${API}/tenant-themes`, { data: { name: THEME_NAME, cssVariables: BRAND } })
+	const theme = await admin.post(`${API}/tenant-themes`, {
+		data: { name: THEME_NAME, cssVariables: BRAND },
+	})
 	expect(theme.status(), await theme.text()).toBeLessThan(300)
 	themeId = String((await theme.json()).id)
 })
 
 test.afterAll(async () => {
 	for (const id of issuedIds) {
-		await admin.post(`${API}/embed-tokens/${id}/revoke`, { data: { reason: 'no_longer_needed' } })
+		await admin.post(`${API}/embed-tokens/${id}/revoke`, {
+			data: { reason: 'no_longer_needed' },
+		})
 	}
 	for (const id of [themeId, logoThemeId]) {
 		if (id) {
@@ -154,11 +178,19 @@ test.afterAll(async () => {
 })
 
 // @e2e embedded-analytics::57-multiple-tokens-can-share-a-theme
-test('two tokens on one theme show the same brand, and an edit of the theme reaches both', async ({ page, browser }) => {
+test('two tokens on one theme show the same brand, and an edit of the theme reaches both', async ({
+	page,
+	browser,
+}) => {
 	const first = await issueToken(themeId)
 	const second = await issueToken(themeId)
 
-	const brand = { primary: BRAND['--c-primary'], surface: BRAND['--c-surface'], color: 'rgb(26, 26, 26)', background: 'rgb(253, 246, 227)' }
+	const brand = {
+		primary: BRAND['--c-primary'],
+		surface: BRAND['--c-surface'],
+		color: 'rgb(26, 26, 26)',
+		background: 'rgb(253, 246, 227)',
+	}
 	expect(await brandOnSite(browser, first)).toEqual(brand)
 	expect(await brandOnSite(browser, second)).toEqual(brand)
 
@@ -174,7 +206,11 @@ test('two tokens on one theme show the same brand, and an edit of the theme reac
 	await expect(form).toBeVisible()
 	const primary = form.getByLabel('Primary colour (--c-primary)')
 	await primary.fill(NEW_PRIMARY)
-	const saved = page.waitForResponse((res) => res.url().includes(`/tenant-themes/${themeId}`) && res.request().method() !== 'GET')
+	const saved = page.waitForResponse(
+		(res) =>
+			res.url().includes(`/tenant-themes/${themeId}`)
+			&& res.request().method() !== 'GET',
+	)
 	await form.locator('[data-test="tenant-theme-save"]').click()
 	expect((await saved).status()).toBeLessThan(300)
 	await expect(row).toContainText(NEW_PRIMARY)
@@ -183,17 +219,30 @@ test('two tokens on one theme show the same brand, and an edit of the theme reac
 	expect((await brandOnSite(browser, first)).primary).toBe(NEW_PRIMARY)
 	expect((await brandOnSite(browser, second)).primary).toBe(NEW_PRIMARY)
 	const themes = await admin.get(`${API}/tenant-themes`)
-	const ours = ((await themes.json()).results as Array<{ name: string }>).filter((theme) => theme.name === THEME_NAME)
+	const ours = ((await themes.json()).results as Array<{ name: string }>).filter(
+		(theme) => theme.name === THEME_NAME,
+	)
 	expect(ours, 'the theme stays one record').toHaveLength(1)
 })
 
 // @e2e embedded-analytics::54-no-theme-uses-platform-default
-test('a token without a theme renders with the platform colours, without a theme override', async ({ browser }) => {
+test('a token without a theme renders with the platform colours, without a theme override', async ({
+	browser,
+}) => {
 	const plain = await issueToken(null)
-	const anon = await request.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	const anon = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	try {
-		const html = await (await anon.get(`${APP}/embed/dashboard/${dashboard?.uuid}?token=${encodeURIComponent(plain)}`)).text()
-		expect(html, 'no tenant :root block is injected').not.toContain('--c-primary:')
+		const html = await (
+			await anon.get(
+				`${APP}/embed/dashboard/${dashboard?.uuid}?token=${encodeURIComponent(plain)}`,
+			)
+		).text()
+		expect(html, 'no tenant :root block is injected').not.toContain(
+			'--c-primary:',
+		)
 	} finally {
 		await anon.dispose()
 	}
@@ -201,14 +250,20 @@ test('a token without a theme renders with the platform colours, without a theme
 	const painted = await brandOnSite(browser, plain)
 	expect(painted.primary).not.toBe(BRAND['--c-primary'])
 	expect(painted.primary).not.toBe(NEW_PRIMARY)
-	expect(painted.background, 'not the tenant surface').not.toBe('rgb(253, 246, 227)')
+	expect(painted.background, 'not the tenant surface').not.toBe(
+		'rgb(253, 246, 227)',
+	)
 })
 
 // @e2e embedded-analytics::55-theme-logo-displayed-in-embed-header
-test('a theme with a logo heads the embed with it in a bare header; a token without one has no header', async ({ browser }) => {
+test('a theme with a logo heads the embed with it in a bare header; a token without one has no header', async ({
+	browser,
+}) => {
 	const name = `Gemeente Zeist ${STAMP}`
 	const logoUrl = 'https://www.zeist.nl/logo.svg'
-	const theme = await admin.post(`${API}/tenant-themes`, { data: { name, cssVariables: BRAND, logoUrl } })
+	const theme = await admin.post(`${API}/tenant-themes`, {
+		data: { name, cssVariables: BRAND, logoUrl },
+	})
 	expect(theme.status(), await theme.text()).toBeLessThan(300)
 	logoThemeId = String((await theme.json()).id)
 
@@ -219,12 +274,16 @@ test('a theme with a logo heads the embed with it in a bare header; a token with
 	 * @return the context (the caller closes it) and the frame.
 	 */
 	const frameOnSite = async (jwt: string) => {
-		const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		const context = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+		})
 		const page = await context.newPage()
 		const src = `${BASE_URL}${APP}/embed/dashboard/${dashboard?.uuid}?token=${encodeURIComponent(jwt)}`
 		await page.goto(`${site}/?src=${encodeURIComponent(src)}`)
 		const frame = page.frameLocator('#embed')
-		await expect(frame.locator('.public-share-view__widget', { hasText: TEXT_MARKER })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			frame.locator('.public-share-view__widget', { hasText: TEXT_MARKER }),
+		).toBeVisible({ timeout: 30_000 })
 		return { context, frame }
 	}
 
@@ -237,9 +296,15 @@ test('a theme with a logo heads the embed with it in a bare header; a token with
 		await expect(logo).toHaveAttribute('alt', name)
 		// Minimal: the logo and nothing else, so no chrome, navigation or user menu.
 		await expect(header.locator('*')).toHaveCount(1)
-		await expect(branded.frame.locator('nav, #header, .header-menu, #user-menu')).toHaveCount(0)
+		await expect(
+			branded.frame.locator('nav, #header, .header-menu, #user-menu'),
+		).toHaveCount(0)
 		// The header heads the page, above the subject.
-		const order = await branded.frame.locator('#app-embed').evaluate((el) => Array.from(el.children).map((child) => child.className || child.id))
+		const order = await branded.frame
+			.locator('#app-embed')
+			.evaluate((el) =>
+				Array.from(el.children).map((child) => child.className || child.id),
+			)
 		expect(order[0]).toBe('embed-header')
 	} finally {
 		await branded.context.close()
@@ -255,42 +320,73 @@ test('a theme with a logo heads the embed with it in a bare header; a token with
 })
 
 // @e2e embedded-analytics::56-theme-inheritance-in-admin-ui
-test('choosing a theme in the new-token form previews its name, colours, logo and CSS variables', async ({ page }) => {
+test('choosing a theme in the new-token form previews its name, colours, logo and CSS variables', async ({
+	page,
+}) => {
 	const name = `Gemeente Zeist preview ${STAMP}`
 	const logoUrl = 'https://www.zeist.nl/logo.svg'
-	const theme = await admin.post(`${API}/tenant-themes`, { data: { name, cssVariables: BRAND, logoUrl } })
+	const theme = await admin.post(`${API}/tenant-themes`, {
+		data: { name, cssVariables: BRAND, logoUrl },
+	})
 	expect(theme.status(), await theme.text()).toBeLessThan(300)
 	const previewThemeId = String((await theme.json()).id)
 	try {
-		const query = new URLSearchParams({ tab: 'embeds', embedType: 'dashboard', embedId: String(dashboard?.uuid), embedDashboard: String(dashboard?.id) })
+		const query = new URLSearchParams({
+			tab: 'embeds',
+			embedType: 'dashboard',
+			embedId: String(dashboard?.uuid),
+			embedDashboard: String(dashboard?.id),
+		})
 		await page.goto(`${SETTINGS_PAGE}?${query}#embeds`)
 		const form = page.locator('[data-test="embed-token-form"]')
 		await expect(form).toBeVisible({ timeout: 30_000 })
-		await expect(form.locator('[data-test="embed-token-theme-preview"]')).toHaveCount(0)
+		await expect(
+			form.locator('[data-test="embed-token-theme-preview"]'),
+		).toHaveCount(0)
 
 		await form.locator('[data-test="embed-token-theme"]').click()
-		await page.getByRole('option').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) }).click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) })
+			.click()
 
 		const preview = form.locator('[data-test="embed-token-theme-preview"]')
-		await expect(preview.locator('[data-test="embed-token-theme-preview-name"]')).toHaveText(name)
-		for (const [variable, label] of [['--c-primary', 'Primary colour'], ['--c-surface', 'Surface colour'], ['--c-text', 'Text colour']]) {
-			const swatch = preview.locator(`[data-test="embed-token-theme-swatch-${variable}"]`)
+		await expect(
+			preview.locator('[data-test="embed-token-theme-preview-name"]'),
+		).toHaveText(name)
+		for (const [variable, label] of [
+			['--c-primary', 'Primary colour'],
+			['--c-surface', 'Surface colour'],
+			['--c-text', 'Text colour'],
+		]) {
+			const swatch = preview.locator(
+				`[data-test="embed-token-theme-swatch-${variable}"]`,
+			)
 			await expect(swatch).toContainText(label)
 			await expect(swatch).toContainText(BRAND[variable as keyof typeof BRAND])
 			// The swatch paints the colour itself, not only its code.
-			const painted = await swatch.locator('span').first().evaluate((el) => getComputedStyle(el).backgroundColor)
+			const painted = await swatch
+				.locator('span')
+				.first()
+				.evaluate((el) => getComputedStyle(el).backgroundColor)
 			const hex = BRAND[variable as keyof typeof BRAND]
 			const rgb = `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`
 			expect(painted).toBe(rgb)
 		}
-		await expect(preview.locator('[data-test="embed-token-theme-logo"]')).toHaveAttribute('src', logoUrl)
+		await expect(
+			preview.locator('[data-test="embed-token-theme-logo"]'),
+		).toHaveAttribute('src', logoUrl)
 
 		const toggle = preview.getByRole('button', { name: 'CSS variables' })
 		await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 		await toggle.click()
 		await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-		await expect(preview.locator('[data-test="embed-token-theme-css"]')).toHaveText(
-			Object.entries(BRAND).map(([variable, value]) => `${variable}: ${value};`).join('\n'),
+		await expect(
+			preview.locator('[data-test="embed-token-theme-css"]'),
+		).toHaveText(
+			Object.entries(BRAND)
+				.map(([variable, value]) => `${variable}: ${value};`)
+				.join('\n'),
 		)
 	} finally {
 		await admin.delete(`${API}/tenant-themes/${previewThemeId}?force=true`)

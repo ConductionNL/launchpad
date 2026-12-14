@@ -18,7 +18,10 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
 import { installBundleOverride } from './support/bundleOverride.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU, openDashboardSettings } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
@@ -41,7 +44,9 @@ async function openDetails(page: Page): Promise<Locator> {
 	await page.setViewportSize({ width: 1280, height: 720 })
 	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
 	await expect(
-		page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`),
+		page.locator(
+			`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`,
+		),
 	).toBeVisible({ timeout: 30_000 })
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 	await openDashboardSettings(page)
@@ -62,19 +67,27 @@ test.afterAll(async () => {
 	}
 })
 
-test('the settings window has one scrolling element and the tabs stay in its head', async ({ page }) => {
+test('the settings window has one scrolling element and the tabs stay in its head', async ({
+	page,
+}) => {
 	const dialog = await openDetails(page)
 
 	// The strip is part of the sticky head, not of the scrolling body.
-	await expect(page.locator('[data-testid="cn-dialog-head"] [data-test="config-tabs"]')).toBeVisible()
+	await expect(
+		page.locator('[data-testid="cn-dialog-head"] [data-test="config-tabs"]'),
+	).toBeVisible()
 
 	const scrollers = await page.evaluate(() => {
 		const root = document.querySelector('.modal-container') ?? document.body
 		return [...root.querySelectorAll('*')]
 			.filter((el) => {
 				const style = getComputedStyle(el)
-				const scrollsY = /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1
-				const scrollsX = /(auto|scroll)/.test(style.overflowX) && el.scrollWidth > el.clientWidth + 1
+				const scrollsY =
+					/(auto|scroll)/.test(style.overflowY)
+					&& el.scrollHeight > el.clientHeight + 1
+				const scrollsX =
+					/(auto|scroll)/.test(style.overflowX)
+					&& el.scrollWidth > el.clientWidth + 1
 				return scrollsY || scrollsX
 			})
 			.map((el) => el.className.toString())
@@ -93,26 +106,41 @@ test('the settings window has one scrolling element and the tabs stay in its hea
 	// The head covers the top of the scroller: nothing scrolls by above the title.
 	const gap = await page.evaluate(() => {
 		const head = document.querySelector('.cn-dialog__head')
-		return head!.getBoundingClientRect().top - head!.parentElement!.getBoundingClientRect().top
+		return (
+			head!.getBoundingClientRect().top
+			- head!.parentElement!.getBoundingClientRect().top
+		)
 	})
 	expect(gap).toBeLessThanOrEqual(1)
 })
 
-test('the Details tab labels every field and stacks the switch hint under its label', async ({ page }) => {
+test('the Details tab labels every field and stacks the switch hint under its label', async ({
+	page,
+}) => {
 	await openDetails(page)
 	const panel = page.locator('[data-test="config-panel-general"]')
 
 	// The drill-down select shows its label, not covered by its input.
-	const label = panel.locator('[data-testid="dashboard-hierarchies-select"] .select__label, [data-testid="dashboard-hierarchies-select"] label').first()
+	const label = panel
+		.locator(
+			'[data-testid="dashboard-hierarchies-select"] .select__label, [data-testid="dashboard-hierarchies-select"] label',
+		)
+		.first()
 	await expect(label).toHaveText('Drill-down levels')
 	await label.scrollIntoViewIfNeeded()
 	await page.screenshot({ path: 'test-results/dashboard-settings-details.png' })
 	const box = await label.boundingBox()
 	expect(box).not.toBeNull()
-	const onTop = await page.evaluate(({ x, y }) => {
-		const el = document.elementFromPoint(x, y)
-		return el?.closest('.select__label, label')?.textContent?.trim() ?? el?.className?.toString()
-	}, { x: box!.x + 8, y: box!.y + box!.height / 2 })
+	const onTop = await page.evaluate(
+		({ x, y }) => {
+			const el = document.elementFromPoint(x, y)
+			return (
+				el?.closest('.select__label, label')?.textContent?.trim()
+				?? el?.className?.toString()
+			)
+		},
+		{ x: box!.x + 8, y: box!.y + box!.height / 2 },
+	)
 	expect(onTop).toBe('Drill-down levels')
 
 	// One hint style: the web address hint matches the parent hint. Since
@@ -121,12 +149,19 @@ test('the Details tab labels every field and stacks the switch hint under its la
 	// starts.
 	const slugHint = panel.getByTestId('dashboard-slug-hint')
 	const parentHint = panel.getByTestId('dashboard-parent-hint')
-	const fontOf = (el: Locator) => el.evaluate((node) => getComputedStyle(node).fontSize)
+	const fontOf = (el: Locator) =>
+		el.evaluate((node) => getComputedStyle(node).fontSize)
 	const leftOf = async (el: Locator) => (await el.boundingBox())!.x
-	const fieldOf = (el: Locator) => el.locator('xpath=ancestor::div[contains(@class, "dashboard-config__field")][1]')
+	const fieldOf = (el: Locator) =>
+		el.locator(
+			'xpath=ancestor::div[contains(@class, "dashboard-config__field")][1]',
+		)
 	expect(await fontOf(slugHint)).toBe(await fontOf(parentHint))
 	expect(await leftOf(slugHint)).toBeCloseTo(await leftOf(fieldOf(slugHint)), 0)
-	expect(await leftOf(parentHint)).toBeCloseTo(await leftOf(fieldOf(parentHint)), 0)
+	expect(await leftOf(parentHint)).toBeCloseTo(
+		await leftOf(fieldOf(parentHint)),
+		0,
+	)
 
 	// The switch's hint sits under its label.
 	const switchText = panel.locator('.dashboard-config__switch-text')

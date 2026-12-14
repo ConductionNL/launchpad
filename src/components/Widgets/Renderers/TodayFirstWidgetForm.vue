@@ -31,7 +31,10 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 const DEFAULT_LIMIT = 3
 const LIMIT_OPTIONS = [1, 2, 3, 4, 5]
@@ -66,7 +69,8 @@ export default {
 			base: { ...initial },
 			limitOptions: LIMIT_OPTIONS,
 			limit: LIMIT_OPTIONS.includes(limit) ? limit : DEFAULT_LIMIT,
-			firstTitle: typeof initial.firstTitle === 'string' ? initial.firstTitle : '',
+			firstTitle:
+				typeof initial.firstTitle === 'string' ? initial.firstTitle : '',
 		}
 	},
 
@@ -81,12 +85,18 @@ export default {
 		 */
 		update(change) {
 			if ('limit' in change) {
-				this.limit = LIMIT_OPTIONS.includes(change.limit) ? change.limit : DEFAULT_LIMIT
+				this.limit = LIMIT_OPTIONS.includes(change.limit)
+					? change.limit
+					: DEFAULT_LIMIT
 			}
 			if ('firstTitle' in change) {
 				this.firstTitle = String(change.firstTitle ?? '')
 			}
-			this.$emit('update:content', { ...this.base, limit: this.limit, firstTitle: this.firstTitle })
+			this.$emit('update:content', {
+				...this.base,
+				limit: this.limit,
+				firstTitle: this.firstTitle,
+			})
 		},
 
 		/**

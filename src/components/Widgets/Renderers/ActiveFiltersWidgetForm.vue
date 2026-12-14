@@ -26,7 +26,10 @@
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import { ACTIVE_FILTERS_LOOKS } from '../../Workspace/ActiveFiltersPanel.vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 /**
  * ActiveFiltersWidgetForm: the `active-filters` widget's one setting, its
@@ -53,7 +56,9 @@ export default {
 	data() {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
-			display: ACTIVE_FILTERS_LOOKS.includes(initial.display) ? initial.display : 'drilldown',
+			display: ACTIVE_FILTERS_LOOKS.includes(initial.display)
+				? initial.display
+				: 'drilldown',
 		}
 	},
 
@@ -101,7 +106,12 @@ export default {
 		emitUpdate() {
 			const base = { ...(this.editingWidget?.content || {}) }
 			delete base.display
-			this.$emit('update:content', this.display === 'drilldown' ? base : { ...base, display: this.display })
+			this.$emit(
+				'update:content',
+				this.display === 'drilldown'
+					? base
+					: { ...base, display: this.display },
+			)
 		},
 	},
 }

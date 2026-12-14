@@ -18,22 +18,39 @@ import WidgetWrapper from '../WidgetWrapper.vue'
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	CnWidgetWrapper: { name: 'CnWidgetWrapper', template: '<div><slot /></div>' },
-	NcActions: { name: 'NcActions', template: '<div class="actions"><slot /></div>' },
-	NcActionButton: { name: 'NcActionButton', props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcActions: {
+		name: 'NcActions',
+		template: '<div class="actions"><slot /></div>',
+	},
+	NcActionButton: {
+		name: 'NcActionButton',
+		props: ['disabled'],
+		emits: ['click'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 }))
 vi.mock('@nextcloud/vue', async (importOriginal) => ({
 	...(await importOriginal()),
-	NcActionLink: { name: 'NcActionLink', props: ['href'], template: '<a :href="href"><slot /></a>' },
+	NcActionLink: {
+		name: 'NcActionLink',
+		props: ['href'],
+		template: '<a :href="href"><slot /></a>',
+	},
 }))
 
-const href = '/index.php/apps/launchpad/admin/general?tab=embeds&embedType=widget&embedId=5&embedDashboard=7'
+const href =
+	'/index.php/apps/launchpad/admin/general?tab=embeds&embedType=widget&embedId=5&embedDashboard=7'
 const stubs = {
 	WidgetRenderer: true,
 	AcknowledgementPrompt: true,
 	EyeOff: true,
 }
 
-function mountWidget(props, placement = { id: 5, widgetId: 'text', isCompulsory: 0 }) {
+function mountWidget(
+	props,
+	placement = { id: 5, widgetId: 'text', isCompulsory: 0 },
+) {
 	return mount(WidgetWrapper, {
 		props: { placement, ...props },
 		global: { stubs, mocks: { t: (_a, s) => s } },
@@ -52,7 +69,9 @@ describe('WidgetWrapper embed entry (REQ-WDG-050)', () => {
 	it('leaves Hide for me alone in the view-mode menu', () => {
 		const wrapper = mountWidget({ embedHref: href, canHideForMe: true })
 		expect(wrapper.findAll('.actions')).toHaveLength(1)
-		expect(wrapper.find('[data-testid="widget-hide-for-me"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="widget-hide-for-me"]').exists()).toBe(
+			true,
+		)
 		expect(entry(wrapper).exists()).toBe(false)
 	})
 
@@ -60,33 +79,53 @@ describe('WidgetWrapper embed entry (REQ-WDG-050)', () => {
 		const wrapper = mountWidget({ embedHref: href, editMode: true })
 		const menu = wrapper.find('[data-testid="cn-widget-edit-cog"]')
 		expect(menu.exists()).toBe(true)
-		expect(menu.find('[data-testid="widget-create-embed-token"]').attributes('href')).toBe(href)
+		expect(
+			menu
+				.find('[data-testid="widget-create-embed-token"]')
+				.attributes('href'),
+		).toBe(href)
 		expect(entry(wrapper).text()).toBe('Create embed token')
-		expect(wrapper.find('[data-testid="cn-widget-edit-cog-edit"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="cn-widget-edit-cog-delete"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="cn-widget-edit-cog-edit"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper.find('[data-testid="cn-widget-edit-cog-delete"]').exists(),
+		).toBe(true)
 	})
 
 	it('is left out of the edit menu for someone who may not create embed tokens', () => {
 		const wrapper = mountWidget({ editMode: true })
-		expect(wrapper.find('[data-testid="cn-widget-edit-cog"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="cn-widget-edit-cog"]').exists()).toBe(
+			true,
+		)
 		expect(entry(wrapper).exists()).toBe(false)
 	})
 
 	it('is disabled for a widget that is not saved yet', () => {
-		const wrapper = mountWidget({ embedHref: href, editMode: true }, { widgetId: 'text', isCompulsory: 0 })
+		const wrapper = mountWidget(
+			{ embedHref: href, editMode: true },
+			{ widgetId: 'text', isCompulsory: 0 },
+		)
 		expect(entry(wrapper).exists()).toBe(true)
 		expect(entry(wrapper).attributes('href')).toBeUndefined()
 		expect(entry(wrapper).attributes('disabled')).toBeDefined()
 	})
 
 	it('is disabled for a widget the draft added', () => {
-		const wrapper = mountWidget({ embedHref: href, editMode: true }, { id: 'draft-3', widgetId: 'text', isCompulsory: 0 })
+		const wrapper = mountWidget(
+			{ embedHref: href, editMode: true },
+			{ id: 'draft-3', widgetId: 'text', isCompulsory: 0 },
+		)
 		expect(entry(wrapper).attributes('href')).toBeUndefined()
 		expect(entry(wrapper).attributes('disabled')).toBeDefined()
 	})
 
 	it('asks the host first while the draft has changes: it emits the link instead of following it', async () => {
-		const wrapper = mountWidget({ embedHref: href, editMode: true, embedAsksFirst: true })
+		const wrapper = mountWidget({
+			embedHref: href,
+			editMode: true,
+			embedAsksFirst: true,
+		})
 		expect(entry(wrapper).attributes('href')).toBeUndefined()
 		await entry(wrapper).trigger('click')
 		expect(wrapper.emitted('embed')).toEqual([[href]])

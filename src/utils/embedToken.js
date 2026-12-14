@@ -16,9 +16,15 @@ export const SCOPE_MODES = ['read', 'read-with-interactions']
 export const SCOPE_ACTIONS = ['interact', 'export', 'drillDown']
 
 /** The reasons an admin may revoke a token for (`re-issued` is set by a re-issue). */
-export const REVOKE_REASONS = ['compromised', 'no_longer_needed', 'host_decommissioned', 'other']
+export const REVOKE_REASONS = [
+	'compromised',
+	'no_longer_needed',
+	'host_decommissioned',
+	'other',
+]
 
-const ORIGIN_PATTERN = /^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::[0-9]{1,5})?$/i
+const ORIGIN_PATTERN =
+	/^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::[0-9]{1,5})?$/i
 
 /**
  * Normalise an origin the way the server does: trimmed, no trailing slash, lower case.
@@ -28,7 +34,10 @@ const ORIGIN_PATTERN = /^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function normaliseOrigin(origin) {
-	return String(origin ?? '').trim().replace(/\/+$/, '').toLowerCase()
+	return String(origin ?? '')
+		.trim()
+		.replace(/\/+$/, '')
+		.toLowerCase()
 }
 
 /**
@@ -55,8 +64,16 @@ export function originProblem(origin) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
  */
 export function cspPreview(origins) {
-	const valid = [...new Set((origins ?? []).filter((origin) => originProblem(origin) === '').map(normaliseOrigin))]
-	return valid.length === 0 ? "frame-ancestors 'none'" : `frame-ancestors ${valid.join(' ')}`
+	const valid = [
+		...new Set(
+			(origins ?? [])
+				.filter((origin) => originProblem(origin) === '')
+				.map(normaliseOrigin),
+		),
+	]
+	return valid.length === 0
+		? "frame-ancestors 'none'"
+		: `frame-ancestors ${valid.join(' ')}`
 }
 
 /**
@@ -102,7 +119,9 @@ export function parseFilterContext(text) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function formatFilterContext(context) {
-	return Object.entries(context ?? {}).map(([name, value]) => `${name}=${value}`).join('\n')
+	return Object.entries(context ?? {})
+		.map(([name, value]) => `${name}=${value}`)
+		.join('\n')
 }
 
 /**
@@ -113,7 +132,14 @@ export function formatFilterContext(context) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function splitList(text) {
-	return [...new Set(String(text ?? '').split(/[\n,]/).map((item) => item.trim()).filter((item) => item !== ''))]
+	return [
+		...new Set(
+			String(text ?? '')
+				.split(/[\n,]/)
+				.map((item) => item.trim())
+				.filter((item) => item !== ''),
+		),
+	]
 }
 
 /**
@@ -125,11 +151,18 @@ export function splitList(text) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function rateLimitPolicy(requestsPerMinute, burstSize) {
-	if (requestsPerMinute === '' || requestsPerMinute === null || requestsPerMinute === undefined) {
+	if (
+		requestsPerMinute === ''
+		|| requestsPerMinute === null
+		|| requestsPerMinute === undefined
+	) {
 		return null
 	}
 	const perMinute = Number(requestsPerMinute)
-	const burst = burstSize === '' || burstSize === null || burstSize === undefined ? perMinute : Number(burstSize)
+	const burst =
+		burstSize === '' || burstSize === null || burstSize === undefined
+			? perMinute
+			: Number(burstSize)
 	return { requestsPerMinute: perMinute, burstSize: burst }
 }
 
@@ -154,11 +187,19 @@ export function createPayload(form) {
 		scope: {
 			mode: form.mode,
 			allowedFilters: interactive ? splitList(form.allowedFilters) : [],
-			allowedActions: interactive ? SCOPE_ACTIONS.filter((action) => (form.allowedActions ?? []).includes(action)) : [],
+			allowedActions: interactive
+				? SCOPE_ACTIONS.filter((action) =>
+						(form.allowedActions ?? []).includes(action),
+					)
+				: [],
 		},
-		hostOrigins: (form.hostOrigins ?? []).map(normaliseOrigin).filter((origin) => origin !== ''),
+		hostOrigins: (form.hostOrigins ?? [])
+			.map(normaliseOrigin)
+			.filter((origin) => origin !== ''),
 		tenantThemeId: form.tenantThemeId || null,
-		tokenExpiresAt: form.tokenExpiresAt ? new Date(form.tokenExpiresAt).toISOString().replace(/\.\d{3}Z$/, 'Z') : null,
+		tokenExpiresAt: form.tokenExpiresAt
+			? new Date(form.tokenExpiresAt).toISOString().replace(/\.\d{3}Z$/, 'Z')
+			: null,
 		rateLimitPolicy: rateLimitPolicy(form.requestsPerMinute, form.burstSize),
 	}
 	return payload
@@ -201,7 +242,9 @@ export function formFromToken(token = null, defaults = {}) {
 		allowedFilters: (token?.scope?.allowedFilters ?? []).join(', '),
 		hostOrigins: [...(token?.hostOrigins ?? [])],
 		tenantThemeId: token?.tenantThemeId ?? null,
-		tokenExpiresAt: token?.tokenExpiresAt ? token.tokenExpiresAt.slice(0, 10) : '',
+		tokenExpiresAt: token?.tokenExpiresAt
+			? token.tokenExpiresAt.slice(0, 10)
+			: '',
 		requestsPerMinute: policy?.requestsPerMinute ?? '',
 		burstSize: policy?.burstSize ?? '',
 	}
@@ -218,7 +261,9 @@ export function formFromToken(token = null, defaults = {}) {
  */
 export function onlyRootRules(css) {
 	const withoutComments = String(css ?? '').replace(/\/\*[\s\S]*?\*\//g, '')
-	const selectors = [...withoutComments.matchAll(/([^{}]*)\{/g)].map((match) => match[1].trim())
+	const selectors = [...withoutComments.matchAll(/([^{}]*)\{/g)].map((match) =>
+		match[1].trim(),
+	)
 	return selectors.every((selector) => selector === ':root')
 }
 
@@ -238,7 +283,11 @@ export function embedDefaultsFrom(search) {
 		return {}
 	}
 	const dashboard = Number.parseInt(params.get('embedDashboard') ?? '', 10)
-	return { subjectType: type, subjectId: id, dashboardId: Number.isNaN(dashboard) ? null : dashboard }
+	return {
+		subjectType: type,
+		subjectId: id,
+		dashboardId: Number.isNaN(dashboard) ? null : dashboard,
+	}
 }
 
 /**

@@ -235,11 +235,14 @@ export async function checkSource(source, ctx) {
 			count: total,
 			attention: needsAttention(total, source.op, source.value),
 			reason: source.reason.replace(/\{value\}/g, String(total)),
-			recordReason: typeof source.recordReason === 'string' ? source.recordReason : '',
-			recordTitle: typeof source.recordTitle === 'string' ? source.recordTitle : '',
+			recordReason:
+				typeof source.recordReason === 'string' ? source.recordReason : '',
+			recordTitle:
+				typeof source.recordTitle === 'string' ? source.recordTitle : '',
 			whenField: typeof source.whenField === 'string' ? source.whenField : '',
 			whenPrecision: source.whenPrecision === 'day' ? 'day' : '',
-			recordPath: typeof source.recordPath === 'string' ? source.recordPath : '',
+			recordPath:
+				typeof source.recordPath === 'string' ? source.recordPath : '',
 			objects: Array.isArray(data?.results) ? data.results : [],
 			itemPath: source.action.path,
 			schema: source.source.schema,
@@ -293,34 +296,59 @@ async function checkCalendarSource(source, ctx, entry) {
  * @return {string} The line, or '' without a template or text.
  * @spec openspec/changes/archive/2026-12-04-attention-row-meta/specs/attention-feed/spec.md
  */
-export function recordLine(template, record, locale = (typeof document !== 'undefined' && document.documentElement.lang) || undefined) {
-	if (typeof template !== 'string' || template.trim() === '' || !record || typeof record !== 'object') {
+export function recordLine(
+	template,
+	record,
+	locale = (typeof document !== 'undefined' && document.documentElement.lang)
+		|| undefined,
+) {
+	if (
+		typeof template !== 'string'
+		|| template.trim() === ''
+		|| !record
+		|| typeof record !== 'object'
+	) {
 		return ''
 	}
 	let filled = false
-	const line = template.replace(/\{([A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
-		const value = path.split('.').reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), record)
-		if (value === undefined || value === null || value === '') {
-			return ''
-		}
-		if (format === 'longdate') {
-			const date = new Date(value)
-			if (Number.isNaN(date.getTime())) {
+	const line = template.replace(
+		/\{([A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g,
+		(whole, path, format) => {
+			const value = path
+				.split('.')
+				.reduce(
+					(at, key) =>
+						at && typeof at === 'object' ? at[key] : undefined,
+					record,
+				)
+			if (value === undefined || value === null || value === '') {
+				return ''
+			}
+			if (format === 'longdate') {
+				const date = new Date(value)
+				if (Number.isNaN(date.getTime())) {
+					return ''
+				}
+				filled = true
+				try {
+					return new Intl.DateTimeFormat(locale, {
+						day: 'numeric',
+						month: 'long',
+					}).format(date)
+				} catch {
+					return new Intl.DateTimeFormat(undefined, {
+						day: 'numeric',
+						month: 'long',
+					}).format(date)
+				}
+			}
+			if (typeof value === 'object') {
 				return ''
 			}
 			filled = true
-			try {
-				return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(date)
-			} catch {
-				return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' }).format(date)
-			}
-		}
-		if (typeof value === 'object') {
-			return ''
-		}
-		filled = true
-		return String(value)
-	})
+			return String(value)
+		},
+	)
 	return filled ? line.trim() : ''
 }
 
@@ -337,14 +365,28 @@ export function recordLine(template, record, locale = (typeof document !== 'unde
 function recordHref(entry, record, id) {
 	if (entry.recordPath) {
 		let complete = true
-		const path = entry.recordPath.replace(/\{([A-Za-z0-9_.]+)\}/g, (whole, field) => {
-			const value = field.split('.').reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), record)
-			if (value === undefined || value === null || value === '' || typeof value === 'object') {
-				complete = false
-				return ''
-			}
-			return encodeURIComponent(String(value))
-		})
+		const path = entry.recordPath.replace(
+			/\{([A-Za-z0-9_.]+)\}/g,
+			(whole, field) => {
+				const value = field
+					.split('.')
+					.reduce(
+						(at, key) =>
+							at && typeof at === 'object' ? at[key] : undefined,
+						record,
+					)
+				if (
+					value === undefined
+					|| value === null
+					|| value === ''
+					|| typeof value === 'object'
+				) {
+					complete = false
+					return ''
+				}
+				return encodeURIComponent(String(value))
+			},
+		)
 		if (complete) {
 			return path
 		}
@@ -368,7 +410,9 @@ function recordHref(entry, record, id) {
 export function expandToRecords(entries, label) {
 	const items = []
 	for (const entry of entries) {
-		const records = (entry.objects || []).filter((record) => record && (record.id || record.uuid))
+		const records = (entry.objects || []).filter(
+			(record) => record && (record.id || record.uuid),
+		)
 		if (records.length === 0) {
 			items.push(entry)
 			continue
@@ -380,7 +424,9 @@ export function expandToRecords(entries, label) {
 				key: `${entry.key}/${id}`,
 				id: `${entry.id}/${id}`,
 				// The source's title line ("{subject}") when it sets one.
-				title: recordLine(entry.recordTitle, record) || String(record.title || record.name || id),
+				title:
+					recordLine(entry.recordTitle, record)
+					|| String(record.title || record.name || id),
 				// The source's per-record line ("{identifier} · termijn
 				// {deadline|longdate}") when it sets one, else its title.
 				reason: recordLine(entry.recordReason, record) || entry.title,
@@ -412,7 +458,10 @@ const RECORD_PATH = /^(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?$/
  */
 function isFlat(value) {
 	const scalar = (entry) => ['string', 'number', 'boolean'].includes(typeof entry)
-	return scalar(value) || (Array.isArray(value) && value.length > 0 && value.every(scalar))
+	return (
+		scalar(value)
+		|| (Array.isArray(value) && value.length > 0 && value.every(scalar))
+	)
 }
 
 /**
@@ -437,7 +486,11 @@ export function widgetSource(raw) {
 	if (typeof item.id !== 'string' || !ITEM_ID.test(item.id)) {
 		throw new Error('"id" must be lower-case letters, digits and hyphens')
 	}
-	for (const [name, text] of [['title', item.title], ['reason', item.reason], ['action.label', item.action?.label]]) {
+	for (const [name, text] of [
+		['title', item.title],
+		['reason', item.reason],
+		['action.label', item.action?.label],
+	]) {
 		if (typeof text !== 'string' || text.trim() === '') {
 			throw new Error(`"${name}" must be a text`)
 		}
@@ -466,28 +519,45 @@ export function widgetSource(raw) {
 	}
 	for (const [key, entry] of Object.entries(filter)) {
 		if (!isFlat(entry)) {
-			throw new Error(`filter "${key}" must be a text, number, boolean or a list of those`)
+			throw new Error(
+				`filter "${key}" must be a text, number, boolean or a list of those`,
+			)
 		}
 	}
 	const path = item.action.path
 	if (typeof path !== 'string' || !APP_PATH.test(path) || path.includes('..')) {
-		throw new Error('"action.path" must be a path inside the app, such as "/cases"')
+		throw new Error(
+			'"action.path" must be a path inside the app, such as "/cases"',
+		)
 	}
 	return {
 		appId: item.appId,
-		appName: typeof item.appName === 'string' && item.appName.trim() !== '' ? item.appName : item.appId,
+		appName:
+			typeof item.appName === 'string' && item.appName.trim() !== ''
+				? item.appName
+				: item.appId,
 		id: item.id,
 		title: item.title,
 		reason: item.reason,
-		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
+		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== ''
+			? { recordReason: item.recordReason }
+			: {}),
 		// A row's own title from the record (REQ-ATT-RECORD-TITLE-001) and the
 		// date its "when" column reads (REQ-ATT-WHEN-SOURCE-001).
-		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
-		...(typeof item.whenField === 'string' && FIELD.test(item.whenField) ? { whenField: item.whenField } : {}),
+		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== ''
+			? { recordTitle: item.recordTitle }
+			: {}),
+		...(typeof item.whenField === 'string' && FIELD.test(item.whenField)
+			? { whenField: item.whenField }
+			: {}),
 		...(item.whenPrecision === 'day' ? { whenPrecision: 'day' } : {}),
 		// Where a record's row links to, inside the app (REQ-ATT-RECORD-PATH-001):
 		// "/clients/{customerId}" for a record without a page of its own.
-		...(typeof item.recordPath === 'string' && RECORD_PATH.test(item.recordPath) && !item.recordPath.includes('..') ? { recordPath: `/apps/${item.appId}${item.recordPath}` } : {}),
+		...(typeof item.recordPath === 'string'
+		&& RECORD_PATH.test(item.recordPath)
+		&& !item.recordPath.includes('..')
+			? { recordPath: `/apps/${item.appId}${item.recordPath}` }
+			: {}),
 		severity,
 		source: { register: source.register, schema: source.schema, filter },
 		op,
@@ -513,7 +583,11 @@ export function calendarSource(item) {
 	if (typeof item.id !== 'string' || !ITEM_ID.test(item.id)) {
 		throw new Error('"id" must be lower-case letters, digits and hyphens')
 	}
-	for (const [name, text] of [['title', item.title], ['reason', item.reason], ['action.label', item.action?.label]]) {
+	for (const [name, text] of [
+		['title', item.title],
+		['reason', item.reason],
+		['action.label', item.action?.label],
+	]) {
 		if (typeof text !== 'string' || text.trim() === '') {
 			throw new Error(`"${name}" must be a text`)
 		}
@@ -532,30 +606,54 @@ export function calendarSource(item) {
 	}
 	const from = item.from ?? '@now'
 	const to = item.to ?? '@today+1d'
-	for (const [name, token] of [['from', from], ['to', to]]) {
+	for (const [name, token] of [
+		['from', from],
+		['to', to],
+	]) {
 		if (typeof token !== 'string' || !WINDOW_TOKEN.test(token)) {
 			throw new Error(`"${name}" must be @now, @today or @today+Nd`)
 		}
 	}
-	if (item.titleContains !== undefined && (typeof item.titleContains !== 'string' || item.titleContains.trim() === '')) {
+	if (
+		item.titleContains !== undefined
+		&& (typeof item.titleContains !== 'string'
+			|| item.titleContains.trim() === '')
+	) {
 		throw new Error('"titleContains" must be a text')
 	}
 	const path = item.action.path ?? '/'
-	if (typeof path !== 'string' || (path !== '/' && (!APP_PATH.test(path) || path.includes('..')))) {
-		throw new Error('"action.path" must be a path inside the Calendar app, such as "/"')
+	if (
+		typeof path !== 'string'
+		|| (path !== '/' && (!APP_PATH.test(path) || path.includes('..')))
+	) {
+		throw new Error(
+			'"action.path" must be a path inside the Calendar app, such as "/"',
+		)
 	}
 	const href = `/apps/${CALENDAR_APP}${path === '/' ? '' : path}`
 	return {
 		kind: 'calendar',
 		appId: CALENDAR_APP,
-		appName: typeof item.appName === 'string' && item.appName.trim() !== '' ? item.appName : CALENDAR_APP,
+		appName:
+			typeof item.appName === 'string' && item.appName.trim() !== ''
+				? item.appName
+				: CALENDAR_APP,
 		id: item.id,
 		title: item.title,
 		reason: item.reason,
-		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
-		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
-		whenField: typeof item.whenField === 'string' && FIELD.test(item.whenField) ? item.whenField : 'start',
-		...(typeof item.titleContains === 'string' ? { titleContains: item.titleContains } : {}),
+		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== ''
+			? { recordReason: item.recordReason }
+			: {}),
+		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== ''
+			? { recordTitle: item.recordTitle }
+			: {}),
+		whenField:
+			typeof item.whenField === 'string' && FIELD.test(item.whenField)
+				? item.whenField
+				: 'start',
+		...(typeof item.titleContains === 'string'
+			? { titleContains: item.titleContains }
+			: {}),
 		recordPath: href,
 		severity,
 		op,
@@ -593,13 +691,19 @@ function windowBound(token, ctx) {
  * @throws {Error} When the placement is unknown or the endpoint fails.
  */
 async function calendarEvents(source, ctx) {
-	if (ctx.placementId === undefined || ctx.placementId === null || ctx.placementId === '') {
+	if (
+		ctx.placementId === undefined
+		|| ctx.placementId === null
+		|| ctx.placementId === ''
+	) {
 		throw new Error('a calendar source needs its placement')
 	}
 	const from = windowBound(source.from, ctx)
 	const to = windowBound(source.to, ctx)
 	const { data } = await axios.get(
-		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', { placementId: ctx.placementId }),
+		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
+			placementId: ctx.placementId,
+		}),
 		{ params: { from, to } },
 	)
 	const events = data?.events
@@ -607,12 +711,24 @@ async function calendarEvents(source, ctx) {
 		throw new Error('the answer has no events')
 	}
 	const opened = new Date(from).getTime()
-	const needle = typeof source.titleContains === 'string' ? source.titleContains.toLocaleLowerCase() : ''
+	const needle =
+		typeof source.titleContains === 'string'
+			? source.titleContains.toLocaleLowerCase()
+			: ''
 	return events
 		.filter((event) => event && typeof event === 'object')
-		.filter((event) => needle === '' || String(event.title || '').toLocaleLowerCase().includes(needle))
+		.filter(
+			(event) =>
+				needle === ''
+				|| String(event.title || '')
+					.toLocaleLowerCase()
+					.includes(needle),
+		)
 		.filter((event) => !(new Date(event.end || event.start).getTime() < opened))
-		.map((event, index) => ({ ...event, id: String(event.uid || `${event.start}/${index}`) }))
+		.map((event, index) => ({
+			...event,
+			id: String(event.uid || `${event.start}/${index}`),
+		}))
 }
 
 /**
@@ -629,7 +745,12 @@ export async function loadAttentionFeed(ctx = {}) {
 	const { data } = await axios.get(
 		generateUrl('/apps/launchpad/api/attention/sources'),
 	)
-	const context = { userId: data?.userId || '', now: ctx.now || new Date(), perSource: ctx.perSource || 1, placementId: ctx.placementId }
+	const context = {
+		userId: data?.userId || '',
+		now: ctx.now || new Date(),
+		perSource: ctx.perSource || 1,
+		placementId: ctx.placementId,
+	}
 	// `appSources: false` (REQ-ATT-WIDGET-ONLY-001): only the widget's own
 	// sources count; the apps' declarations are left out, not failed.
 	const withApps = ctx.appSources !== false
@@ -642,7 +763,11 @@ export async function loadAttentionFeed(ctx = {}) {
 			sources.push(widgetSource(raw))
 		} catch (error) {
 			const appId = typeof raw?.appId === 'string' ? raw.appId : ''
-			invalid.push({ appId, appName: raw?.appName || appId || 'launchpad', message: error.message })
+			invalid.push({
+				appId,
+				appName: raw?.appName || appId || 'launchpad',
+				message: error.message,
+			})
 		}
 	}
 
@@ -672,7 +797,8 @@ export async function loadAttentionFeed(ctx = {}) {
  */
 export function whenDate(item, fallback = '') {
 	const field = item?.whenField || fallback
-	const raw = typeof field === 'string' && field !== '' ? item?.record?.[field] : undefined
+	const raw =
+		typeof field === 'string' && field !== '' ? item?.record?.[field] : undefined
 	if (!raw) {
 		return null
 	}
@@ -690,7 +816,11 @@ export function whenDate(item, fallback = '') {
  */
 export function orderByWhen(items, fallback = '') {
 	return items
-		.map((item, index) => ({ item, index, at: whenDate(item, fallback)?.getTime() ?? Infinity }))
+		.map((item, index) => ({
+			item,
+			index,
+			at: whenDate(item, fallback)?.getTime() ?? Infinity,
+		}))
 		.sort((a, b) => a.at - b.at || a.index - b.index)
 		.map(({ item }) => item)
 }

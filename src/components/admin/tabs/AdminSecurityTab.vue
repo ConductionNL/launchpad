@@ -15,7 +15,12 @@
 		<TileLaunchSettings />
 		<CnSettingsSection
 			:name="t('launchpad', 'Embed tokens')"
-			:description="t('launchpad', 'Embed tokens let other websites show a dashboard or widget without a Nextcloud login. Each token names what it shows, which sites may frame it and what viewers may do.')"
+			:description="
+				t(
+					'launchpad',
+					'Embed tokens let other websites show a dashboard or widget without a Nextcloud login. Each token names what it shows, which sites may frame it and what viewers may do.',
+				)
+			"
 			data-admin-section="embeds">
 			<EmbedsTab />
 		</CnSettingsSection>

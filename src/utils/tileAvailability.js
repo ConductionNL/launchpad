@@ -23,12 +23,19 @@ import { clockTime } from './embedOutage.js'
 export function lastCheckLine(reading, now, t) {
 	const state = reading?.state
 	const at = new Date(reading?.checkedAt ?? '')
-	if (!['online', 'degraded', 'offline'].includes(state) || Number.isNaN(at.getTime())) {
+	if (
+		!['online', 'degraded', 'offline'].includes(state)
+		|| Number.isNaN(at.getTime())
+	) {
 		return t('launchpad', 'Not checked yet')
 	}
-	const when = at.toDateString() === now.toDateString()
-		? t('launchpad', 'today {time}', { time: clockTime(at) })
-		: t('launchpad', '{date} {time}', { date: at.toLocaleDateString(), time: clockTime(at) })
+	const when =
+		at.toDateString() === now.toDateString()
+			? t('launchpad', 'today {time}', { time: clockTime(at) })
+			: t('launchpad', '{date} {time}', {
+					date: at.toLocaleDateString(),
+					time: clockTime(at),
+				})
 	return state === 'offline'
 		? t('launchpad', 'Not reachable at the last check, {when}', { when })
 		: t('launchpad', 'Reachable at the last check, {when}', { when })

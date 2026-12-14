@@ -19,13 +19,20 @@ import KioskPlayerView from '../KioskPlayerView.vue'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 vi.mock('@nextcloud/l10n', () => {
-	const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`))
+	const translate = (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`))
 	return { translate, t: translate, getCanonicalLocale: () => 'en-US' }
 })
 
 const PLAYLIST_URL = '/index.php/apps/launchpad/kiosk/tok'
 
-const entry = (uuid, name) => ({ dwellSeconds: 30, dashboard: { uuid, name }, placements: [] })
+function entry(uuid, name) {
+	return {
+		dwellSeconds: 30,
+		dashboard: { uuid, name },
+		placements: [],
+	}
+}
 
 /**
  * Serve a playlist: the playlist read and each entry read.
@@ -35,10 +42,14 @@ const entry = (uuid, name) => ({ dwellSeconds: 30, dashboard: { uuid, name }, pl
 function serve(entries) {
 	axios.get.mockImplementation((url) => {
 		if (url === PLAYLIST_URL) {
-			return Promise.resolve({ data: { playlist: { refreshSeconds: 300 }, entries } })
+			return Promise.resolve({
+				data: { playlist: { refreshSeconds: 300 }, entries },
+			})
 		}
 		const uuid = url.split('/').pop()
-		return Promise.resolve({ data: entries.find((e) => e.dashboard.uuid === uuid) })
+		return Promise.resolve({
+			data: entries.find((e) => e.dashboard.uuid === uuid),
+		})
 	})
 }
 
@@ -47,14 +58,26 @@ function mountPlayer() {
 		props: { token: 'tok' },
 		global: {
 			stubs: {
-				PublicDashboardGrid: { props: { screen: Boolean }, template: '<div class="grid" :data-screen="String(screen)" />' },
-				DashboardPageHeader: { props: ['dashboard', 'source'], template: '<header class="page-header" :data-source="source"><h1>{{ dashboard.name }}</h1></header>' },
+				PublicDashboardGrid: {
+					props: { screen: Boolean },
+					template: '<div class="grid" :data-screen="String(screen)" />',
+				},
+				DashboardPageHeader: {
+					props: ['dashboard', 'source'],
+					template:
+						'<header class="page-header" :data-source="source"><h1>{{ dashboard.name }}</h1></header>',
+				},
 			},
 		},
 	})
 }
 
-const CANTEEN = [entry('a', 'Nieuws'), entry('b', 'Kantine'), entry('c', 'Agenda'), entry('d', 'Weer')]
+const CANTEEN = [
+	entry('a', 'Nieuws'),
+	entry('b', 'Kantine'),
+	entry('c', 'Agenda'),
+	entry('d', 'Weer'),
+]
 
 beforeEach(() => {
 	vi.useFakeTimers()
@@ -72,7 +95,9 @@ afterEach(() => {
  * @return {Array<boolean>}
  */
 function dots(wrapper) {
-	return wrapper.findAll('[data-testid="kiosk-dot"]').map((d) => d.classes().includes('kiosk-player__dot--current'))
+	return wrapper
+		.findAll('[data-testid="kiosk-dot"]')
+		.map((d) => d.classes().includes('kiosk-player__dot--current'))
 }
 
 describe('KioskPlayerView is the dashboard page (REQ-KIOSK-001)', () => {
@@ -89,12 +114,23 @@ describe('KioskPlayerView is the dashboard page (REQ-KIOSK-001)', () => {
 		wrapper.unmount()
 	})
 
-	it('takes the dashboard page\'s board look, container and kind label', async () => {
-		serve([{ ...entry('a', 'Mijn dashboard'), dashboard: { uuid: 'a', name: 'Mijn dashboard', type: 'user' } }, { ...entry('b', 'Kantine'), dashboard: { uuid: 'b', name: 'Kantine', type: 'group' } }])
+	it("takes the dashboard page's board look, container and kind label", async () => {
+		serve([
+			{
+				...entry('a', 'Mijn dashboard'),
+				dashboard: { uuid: 'a', name: 'Mijn dashboard', type: 'user' },
+			},
+			{
+				...entry('b', 'Kantine'),
+				dashboard: { uuid: 'b', name: 'Kantine', type: 'group' },
+			},
+		])
 		const wrapper = mountPlayer()
 		await flushPromises()
 		expect(wrapper.find('.kiosk-player').classes()).toContain('cn-look-board')
-		expect(wrapper.find('[data-testid="kiosk-dashboard"]').classes()).toContain('launchpad-container')
+		expect(wrapper.find('[data-testid="kiosk-dashboard"]').classes()).toContain(
+			'launchpad-container',
+		)
 		expect(wrapper.find('.page-header').attributes('data-source')).toBe('user')
 		await vi.advanceTimersByTimeAsync(30_000)
 		await flushPromises()
@@ -104,7 +140,14 @@ describe('KioskPlayerView is the dashboard page (REQ-KIOSK-001)', () => {
 	})
 
 	it('leaves the page header out when a greeting row on the page ground takes its place', async () => {
-		serve([{ ...entry('a', 'Vandaag'), placements: [{ id: 1, widgetId: 'header', content: { ground: true } }] }])
+		serve([
+			{
+				...entry('a', 'Vandaag'),
+				placements: [
+					{ id: 1, widgetId: 'header', content: { ground: true } },
+				],
+			},
+		])
 		const wrapper = mountPlayer()
 		await flushPromises()
 		expect(wrapper.find('.page-header').exists()).toBe(false)
@@ -156,7 +199,9 @@ describe('KioskPlayerView dots (REQ-KIOSKUI-003)', () => {
 		expect(live.text()).toBe('')
 
 		await vi.advanceTimersByTimeAsync(30_000)
-		expect(wrapper.find('[data-testid="kiosk-announcement"]').text()).toBe('Now showing Kantine')
+		expect(wrapper.find('[data-testid="kiosk-announcement"]').text()).toBe(
+			'Now showing Kantine',
+		)
 		wrapper.unmount()
 	})
 
@@ -175,11 +220,22 @@ describe('KioskPlayerView dots (REQ-KIOSKUI-003)', () => {
 			if (url === PLAYLIST_URL) {
 				reads += 1
 				return reads === 1
-					? Promise.resolve({ data: { playlist: { refreshSeconds: 30 }, entries: CANTEEN } })
-					: Promise.reject(Object.assign(new Error('net'), { response: { status: 502 } }))
+					? Promise.resolve({
+							data: {
+								playlist: { refreshSeconds: 30 },
+								entries: CANTEEN,
+							},
+						})
+					: Promise.reject(
+							Object.assign(new Error('net'), {
+								response: { status: 502 },
+							}),
+						)
 			}
 			const uuid = url.split('/').pop()
-			return Promise.resolve({ data: CANTEEN.find((e) => e.dashboard.uuid === uuid) })
+			return Promise.resolve({
+				data: CANTEEN.find((e) => e.dashboard.uuid === uuid),
+			})
 		})
 		const wrapper = mountPlayer()
 		await flushPromises()

@@ -17,7 +17,12 @@
  * that account and never as the admin whose session the config stores.
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
 
 import { expect } from '@playwright/test'
 import {
@@ -68,7 +73,9 @@ export async function apiAs(account?: Account): Promise<APIRequestContext> {
  * @param data the settings to change.
  * @return nothing.
  */
-export async function putAdminSettings(data: Record<string, unknown>): Promise<void> {
+export async function putAdminSettings(
+	data: Record<string, unknown>,
+): Promise<void> {
 	const admin = await apiAs()
 	try {
 		const res = await admin.put(`${API}/admin/settings`, { data })
@@ -84,7 +91,9 @@ export async function putAdminSettings(data: Record<string, unknown>): Promise<v
  * @param prefix the username prefix.
  * @return the account and its dashboard.
  */
-export async function provisionUserWithDashboard(prefix: string): Promise<SeededUser> {
+export async function provisionUserWithDashboard(
+	prefix: string,
+): Promise<SeededUser> {
 	await putAdminSettings({ allowUserDash: true })
 	const account = await provisionThrowawayUser(prefix)
 	const api = await apiAs(account)
@@ -132,7 +141,10 @@ export async function removeUser(account: Account | null): Promise<void> {
  */
 export function filterParam(clauses: Clause[]): string {
 	const compact = clauses.map((clause) => {
-		const short: Record<string, unknown> = { d: clause.dimension, o: clause.operator }
+		const short: Record<string, unknown> = {
+			d: clause.dimension,
+			o: clause.operator,
+		}
 		if (clause.operator !== 'notNull') {
 			short.v = clause.value
 		}
@@ -178,7 +190,11 @@ export async function openFiltered(
 	account: Account,
 	clauses: Clause[] = [],
 ): Promise<{ context: BrowserContext; page: Page }> {
-	const { context, page } = await loginAs(browser, account.username, account.password)
+	const { context, page } = await loginAs(
+		browser,
+		account.username,
+		account.password,
+	)
 	await gotoFiltered(page, clauses)
 	return { context, page }
 }
@@ -190,7 +206,10 @@ export async function openFiltered(
  * @param clauses the filter to open with.
  * @return nothing.
  */
-export async function gotoFiltered(page: Page, clauses: Clause[] = []): Promise<void> {
+export async function gotoFiltered(
+	page: Page,
+	clauses: Clause[] = [],
+): Promise<void> {
 	const query = clauses.length > 0 ? `?f=${filterParam(clauses)}` : ''
 	await page.goto(`/index.php/apps/launchpad${query}`)
 	await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({
@@ -216,5 +235,7 @@ export function currentFilterParam(page: Page): string | null {
  * @return the chip locator.
  */
 export function chip(page: Page, dimension: string) {
-	return page.locator(`[data-testid="active-filters"] [data-dimension="${dimension}"]`)
+	return page.locator(
+		`[data-testid="active-filters"] [data-dimension="${dimension}"]`,
+	)
 }

@@ -17,11 +17,27 @@ import { logger } from '../utils/logger.js'
 
 const baseUrl = generateUrl('/apps/launchpad')
 
-const tokenUrl = (id = '') => `${baseUrl}/api/embed-tokens${id === '' ? '' : `/${encodeURIComponent(id)}`}`
+/**
+ * The embed-token endpoint, or one token's URL when an id is given.
+ *
+ * @param {string} id The token id, empty for the collection.
+ * @return {string} The URL.
+ */
+function tokenUrl(id = '') {
+	return `${baseUrl}/api/embed-tokens${id === '' ? '' : `/${encodeURIComponent(id)}`}`
+}
 // The tenant-theme list read in flight, shared by concurrent callers.
 let themesRead = null
 
-const themeUrl = (id = '') => `${baseUrl}/api/tenant-themes${id === '' ? '' : `/${encodeURIComponent(id)}`}`
+/**
+ * The tenant-theme endpoint, or one theme's URL when an id is given.
+ *
+ * @param {string} id The theme id, empty for the collection.
+ * @return {string} The URL.
+ */
+function themeUrl(id = '') {
+	return `${baseUrl}/api/tenant-themes${id === '' ? '' : `/${encodeURIComponent(id)}`}`
+}
 
 /**
  * Whether an embed API failure is the 503 the embed endpoints answer when
@@ -48,7 +64,10 @@ export function needsOpenRegister(error) {
 export function embedLoadError(error) {
 	if (needsOpenRegister(error)) {
 		logger.debug('Embed tokens need OpenRegister:', error)
-		return t('launchpad', 'Embed tokens need OpenRegister, which is not available.')
+		return t(
+			'launchpad',
+			'Embed tokens need OpenRegister, which is not available.',
+		)
 	}
 	logger.error('Failed to load embed tokens:', error)
 	return t('launchpad', 'Embed tokens could not be loaded.')
@@ -74,7 +93,9 @@ export const embedApi = {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
 	 */
 	async setTelemetryEnabled(enabled) {
-		const { data } = await axios.put(`${baseUrl}/api/embed-settings/telemetry`, { enabled })
+		const { data } = await axios.put(`${baseUrl}/api/embed-settings/telemetry`, {
+			enabled,
+		})
 		return data?.enabled !== false
 	},
 
@@ -124,7 +145,10 @@ export const embedApi = {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-27
 	 */
 	async revokeToken(id, reason, notes = '') {
-		const { data } = await axios.post(`${tokenUrl(id)}/revoke`, { reason, notes: notes === '' ? null : notes })
+		const { data } = await axios.post(`${tokenUrl(id)}/revoke`, {
+			reason,
+			notes: notes === '' ? null : notes,
+		})
 		return data
 	},
 
@@ -175,8 +199,11 @@ export const embedApi = {
 		// Callers that ask while a read is in flight share it (the admin page
 		// mounts two theme lists at once); a call after it settled reads afresh.
 		if (themesRead === null) {
-			themesRead = axios.get(themeUrl())
-				.then(({ data }) => (Array.isArray(data?.results) ? data.results : []))
+			themesRead = axios
+				.get(themeUrl())
+				.then(({ data }) =>
+					Array.isArray(data?.results) ? data.results : [],
+				)
 				.finally(() => {
 					themesRead = null
 				})
@@ -218,7 +245,9 @@ export const embedApi = {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
 	 */
 	async deleteTheme(id, force = false) {
-		const { data } = await axios.delete(themeUrl(id), { params: force ? { force: true } : {} })
+		const { data } = await axios.delete(themeUrl(id), {
+			params: force ? { force: true } : {},
+		})
 		return data
 	},
 }

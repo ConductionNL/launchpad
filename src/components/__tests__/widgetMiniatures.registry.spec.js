@@ -17,7 +17,12 @@ import path from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const TYPES = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../lib/widget-types.json'), 'utf8')).types
+const TYPES = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../../lib/widget-types.json'),
+		'utf8',
+	),
+).types
 
 /**
  * The assistant's renderer chunk does not finish importing in this test
@@ -51,14 +56,19 @@ beforeEach(() => {
 	globalThis.n = (_app, one) => one
 	setActivePinia(createPinia())
 	requests = []
-	vi.spyOn(XMLHttpRequest.prototype, 'open').mockImplementation(function(method, url) {
-		requests.push(`${method} ${url}`)
-	})
+	vi.spyOn(XMLHttpRequest.prototype, 'open').mockImplementation(
+		function (method, url) {
+			requests.push(`${method} ${url}`)
+		},
+	)
 	vi.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(() => {})
-	vi.stubGlobal('fetch', vi.fn(async (url) => {
-		requests.push(`fetch ${url}`)
-		return { ok: true, json: async () => ({}), text: async () => '' }
-	}))
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async (url) => {
+			requests.push(`fetch ${url}`)
+			return { ok: true, json: async () => ({}), text: async () => '' }
+		}),
+	)
 	vi.stubGlobal('IntersectionObserver', undefined)
 })
 
@@ -69,13 +79,22 @@ afterEach(() => {
 
 describe('every widget type as a miniature', () => {
 	it('has sample content for every type', async () => {
-		const { getWidgetTypeEntry } = await import('../../constants/widgetRegistry.js')
+		const { getWidgetTypeEntry } =
+			await import('../../constants/widgetRegistry.js')
 		const { sampleContentOf } = await import('../../constants/widgetSamples.js')
-		const { NOT_PREVIEW_SAFE, SAMPLE_CONTENT } = await import('../../constants/widgetSamples.js')
-		const missing = TYPES.filter((type) => !SAMPLE_CONTENT[type] && !getWidgetTypeEntry(type)?.sampleContent)
+		const { NOT_PREVIEW_SAFE, SAMPLE_CONTENT } =
+			await import('../../constants/widgetSamples.js')
+		const missing = TYPES.filter(
+			(type) =>
+				!SAMPLE_CONTENT[type] && !getWidgetTypeEntry(type)?.sampleContent,
+		)
 		expect(missing).toEqual([])
 		// Until nextcloud-vue honours preview for them, these draw their icon.
-		expect(NOT_PREVIEW_SAFE.map((type) => sampleContentOf(type, getWidgetTypeEntry(type))).every((sample) => sample === null)).toBe(true)
+		expect(
+			NOT_PREVIEW_SAFE.map((type) =>
+				sampleContentOf(type, getWidgetTypeEntry(type)),
+			).every((sample) => sample === null),
+		).toBe(true)
 	})
 
 	it('has sample content for the content-only nextcloud-vue types the picker offers', async () => {
@@ -85,55 +104,107 @@ describe('every widget type as a miniature', () => {
 	})
 
 	it('gives the shared week strip and stacked bar static samples, the strip in the week of its sample day', async () => {
-		const { SAMPLE_PROPS, sampleContentOf } = await import('../../constants/widgetSamples.js')
+		const { SAMPLE_PROPS, sampleContentOf } =
+			await import('../../constants/widgetSamples.js')
 		const strip = sampleContentOf('week-strip')
 		const now = SAMPLE_PROPS['week-strip'].now
-		const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7))
+		const monday = Date.UTC(
+			now.getUTCFullYear(),
+			now.getUTCMonth(),
+			now.getUTCDate() - ((now.getUTCDay() + 6) % 7),
+		)
 		expect(strip.source).toBeUndefined()
 		expect(strip.items.map((item) => item.title)).toContain('Council meeting')
-		expect(strip.items.every((item) => Date.parse(item.date) >= monday && Date.parse(item.date) < monday + 5 * 86400000)).toBe(true)
-		expect(sampleContentOf('stacked-bar').segments.map((segment) => segment.label)).toEqual(['Open', 'In progress', 'Done'])
+		expect(
+			strip.items.every(
+				(item) =>
+					Date.parse(item.date) >= monday
+					&& Date.parse(item.date) < monday + 5 * 86400000,
+			),
+		).toBe(true)
+		expect(
+			sampleContentOf('stacked-bar').segments.map((segment) => segment.label),
+		).toEqual(['Open', 'In progress', 'Done'])
 	})
 
 	it('keeps the week strip sample in its sample week when the registry entry brings items dated around today', async () => {
-		const { SAMPLE_PROPS, sampleContentOf } = await import('../../constants/widgetSamples.js')
-		const entry = { sampleContent: { days: 5, items: [{ title: 'Team meeting', date: '2027-03-01' }] } }
+		const { SAMPLE_PROPS, sampleContentOf } =
+			await import('../../constants/widgetSamples.js')
+		const entry = {
+			sampleContent: {
+				days: 5,
+				items: [{ title: 'Team meeting', date: '2027-03-01' }],
+			},
+		}
 		const strip = sampleContentOf('week-strip', entry)
 		const now = SAMPLE_PROPS['week-strip'].now
-		const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7))
+		const monday = Date.UTC(
+			now.getUTCFullYear(),
+			now.getUTCMonth(),
+			now.getUTCDate() - ((now.getUTCDay() + 6) % 7),
+		)
 		expect(strip.items.map((item) => item.title)).toContain('Council meeting')
-		expect(strip.items.every((item) => Date.parse(item.date) >= monday && Date.parse(item.date) < monday + 5 * 86400000)).toBe(true)
-		expect(sampleContentOf('stacked-bar', { sampleContent: { segments: [] } }).segments).toEqual([])
+		expect(
+			strip.items.every(
+				(item) =>
+					Date.parse(item.date) >= monday
+					&& Date.parse(item.date) < monday + 5 * 86400000,
+			),
+		).toBe(true)
+		expect(
+			sampleContentOf('stacked-bar', { sampleContent: { segments: [] } })
+				.segments,
+		).toEqual([])
 	})
 
 	it('gives the shared calendar sample events inside the window it asks for, without a request', async () => {
 		const { SAMPLE_PROPS } = await import('../../constants/widgetSamples.js')
 		const from = '2027-03-08T00:00:00.000Z'
 		const to = '2027-03-15T00:00:00.000Z'
-		const { events, failures } = await SAMPLE_PROPS.calendar.dataSource.fetchEvents({ from, to })
+		const { events, failures } =
+			await SAMPLE_PROPS.calendar.dataSource.fetchEvents({ from, to })
 		expect(failures).toEqual([])
-		expect(events.map((event) => event.title)).toEqual(['Team meeting', 'Office hours', 'Council meeting'])
-		expect(events.every((event) => event.start >= from && event.start < to)).toBe(true)
+		expect(events.map((event) => event.title)).toEqual([
+			'Team meeting',
+			'Office hours',
+			'Council meeting',
+		])
+		expect(
+			events.every((event) => event.start >= from && event.start < to),
+		).toBe(true)
 		expect(requests).toEqual([])
 	})
 
-	it.each(TYPES.filter((type) => !DRAWN_ELSEWHERE.includes(type)))('draws %s from its sample with preview and sends no request', async (type) => {
-		const { getWidgetTypeEntry } = await import('../../constants/widgetRegistry.js')
-		const { miniatureProps } = await import('../../utils/widgetMiniatureProps.js')
-		const { CnWidgetMiniature } = await import('@conduction/nextcloud-vue')
-		const card = { icon: 'Widgets', launchpadMiniature: { type } }
-		const wrapper = mount(CnWidgetMiniature, { props: miniatureProps(card, getWidgetTypeEntry), attachTo: document.body })
-		const state = () => wrapper.find('.cn-widget-miniature').attributes('data-state')
-		// Some renderer chunks (the assistant) take seconds to import here.
-		await vi.waitFor(() => expect(state()).not.toBe('loading'), { timeout: 12000, interval: 50 })
-		await flushPromises()
-		await new Promise((resolve) => setTimeout(resolve, 20))
+	it.each(TYPES.filter((type) => !DRAWN_ELSEWHERE.includes(type)))(
+		'draws %s from its sample with preview and sends no request',
+		async (type) => {
+			const { getWidgetTypeEntry } =
+				await import('../../constants/widgetRegistry.js')
+			const { miniatureProps } =
+				await import('../../utils/widgetMiniatureProps.js')
+			const { CnWidgetMiniature } = await import('@conduction/nextcloud-vue')
+			const card = { icon: 'Widgets', launchpadMiniature: { type } }
+			const wrapper = mount(CnWidgetMiniature, {
+				props: miniatureProps(card, getWidgetTypeEntry),
+				attachTo: document.body,
+			})
+			const state = () =>
+				wrapper.find('.cn-widget-miniature').attributes('data-state')
+			// Some renderer chunks (the assistant) take seconds to import here.
+			await vi.waitFor(() => expect(state()).not.toBe('loading'), {
+				timeout: 12000,
+				interval: 50,
+			})
+			await flushPromises()
+			await new Promise((resolve) => setTimeout(resolve, 20))
 
-		expect(requests).toEqual([])
-		expect(state()).toBe(NOT_SAFE.includes(type) ? 'fallback' : 'ready')
-		if (SAMPLE_TEXT[type]) {
-			expect(wrapper.text()).toContain(SAMPLE_TEXT[type])
-		}
-		wrapper.unmount()
-	}, 20000)
+			expect(requests).toEqual([])
+			expect(state()).toBe(NOT_SAFE.includes(type) ? 'fallback' : 'ready')
+			if (SAMPLE_TEXT[type]) {
+				expect(wrapper.text()).toContain(SAMPLE_TEXT[type])
+			}
+			wrapper.unmount()
+		},
+		20000,
+	)
 })

@@ -63,7 +63,11 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { enterEditMode, MORE_MENU, openSettingsGroup } from './support/dashboardSwitcher.ts'
+import {
+	enterEditMode,
+	MORE_MENU,
+	openSettingsGroup,
+} from './support/dashboardSwitcher.ts'
 import {
 	ADMIN_TOUR_KEY,
 	quietFirstVisit,
@@ -257,15 +261,23 @@ async function gotoAndSettle(page: Page, url: string, key: string): Promise<void
 async function gotoWorkspaceAndSettle(page: Page, key: string): Promise<void> {
 	const reads: string[] = []
 	page.on('request', (req) => {
-		if (req.method() === 'GET' && req.url().includes(`/api/preferences/${key}`)) {
+		if (
+			req.method() === 'GET'
+			&& req.url().includes(`/api/preferences/${key}`)
+		) {
 			reads.push(req.url())
 		}
 	})
 	await page.goto(APP_URL)
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
-	await expect(page.locator('#initial-state-launchpad-walkthrough_preferences')).toHaveCount(1)
+	await expect(
+		page.locator('#initial-state-launchpad-walkthrough_preferences'),
+	).toHaveCount(1)
 	await page.waitForTimeout(1_500)
-	expect(reads, 'the Workspace read the tour preference instead of taking it from the page').toEqual([])
+	expect(
+		reads,
+		'the Workspace read the tour preference instead of taking it from the page',
+	).toEqual([])
 }
 
 /**
@@ -281,17 +293,31 @@ async function gotoWorkspaceAndSettle(page: Page, key: string): Promise<void> {
 async function gotoAdminAndSettle(page: Page, key: string): Promise<void> {
 	const reads: string[] = []
 	page.on('request', (req) => {
-		if (req.method() === 'GET' && req.url().includes(`/api/preferences/${key}`)) {
+		if (
+			req.method() === 'GET'
+			&& req.url().includes(`/api/preferences/${key}`)
+		) {
 			reads.push(req.url())
 		}
 	})
 	await page.goto(ADMIN_PAGE_URL)
-	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({ timeout: 30_000 })
-	const carried = await page.locator('#initial-state-launchpad-adminApiReads').getAttribute('value')
-	const paths = (JSON.parse(atob(carried ?? '')) as Array<{ path: string }>).map((read) => read.path)
-	expect(paths, 'the admin page did not carry the tour preference').toContain(`/api/preferences/${key}`)
+	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({
+		timeout: 30_000,
+	})
+	const carried = await page
+		.locator('#initial-state-launchpad-adminApiReads')
+		.getAttribute('value')
+	const paths = (JSON.parse(atob(carried ?? '')) as Array<{ path: string }>).map(
+		(read) => read.path,
+	)
+	expect(paths, 'the admin page did not carry the tour preference').toContain(
+		`/api/preferences/${key}`,
+	)
 	await page.waitForTimeout(1_500)
-	expect(reads, 'the admin page read the tour preference instead of taking it from the page').toEqual([])
+	expect(
+		reads,
+		'the admin page read the tour preference instead of taking it from the page',
+	).toEqual([])
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -308,14 +334,21 @@ test.describe('REQ-SHELL-001: a single mount point', () => {
 		const res = await page.request.get(APP_URL)
 		expect(res.status()).toBe(200)
 		const html = await res.text()
-		expect(html.match(/<div id="app-workspace" class="launchpad-workspace">/g) ?? []).toHaveLength(1)
+		expect(
+			html.match(/<div id="app-workspace" class="launchpad-workspace">/g)
+				?? [],
+		).toHaveLength(1)
 		// templates/index.php: the mount element is empty and sits in the
 		// wrapper; first-paint-skeleton D4 prints the server's shell beside it
 		// (`#launchpad-first-paint`, a sibling, never inside the mount point),
 		// so the wrapper holds the shell and then the mount point.
 		expect(html).toMatch(/<div id="workspace-vue"><\/div>\s*<\/div>/)
-		expect(html).toMatch(/<div id="app-workspace" class="launchpad-workspace">\s*<div id="(?:launchpad-first-paint|workspace-vue)"/)
-		expect(html.match(/id="launchpad-first-paint"/g)?.length ?? 0).toBeLessThanOrEqual(1)
+		expect(html).toMatch(
+			/<div id="app-workspace" class="launchpad-workspace">\s*<div id="(?:launchpad-first-paint|workspace-vue)"/,
+		)
+		expect(
+			html.match(/id="launchpad-first-paint"/g)?.length ?? 0,
+		).toBeLessThanOrEqual(1)
 		expect(html.match(/id="workspace-vue"/g) ?? []).toHaveLength(1)
 
 		// And in the live page: Vue mounted into that one element, which is
@@ -411,7 +444,9 @@ test.describe('REQ-SHELL-002: edit affordances gated by canEdit', () => {
 				.click()
 			const panel = page.locator('[data-testid="launchpad-more-menu-panel"]')
 			await expect(
-				panel.locator('[data-testid="launchpad-more-menu-read-only-notice"]'),
+				panel.locator(
+					'[data-testid="launchpad-more-menu-read-only-notice"]',
+				),
 			).toBeVisible()
 			await expect(
 				panel.locator('[data-testid="launchpad-more-menu-item-copy-link"]'),
@@ -456,12 +491,20 @@ test.describe('REQ-SHELL-002: edit affordances gated by canEdit', () => {
 		await expect(panel).toBeVisible()
 		for (const id of ['edit', 'add-widget']) {
 			await expect
-				.soft(panel.locator(`[data-testid="launchpad-more-menu-item-${id}"]`), `More entry ${id}`)
+				.soft(
+					panel.locator(`[data-testid="launchpad-more-menu-item-${id}"]`),
+					`More entry ${id}`,
+				)
 				.toBeVisible()
 		}
 		await openSettingsGroup(page)
 		await expect
-			.soft(panel.locator('[data-testid="launchpad-more-menu-item-Documentation"]'), 'Documentation under Settings')
+			.soft(
+				panel.locator(
+					'[data-testid="launchpad-more-menu-item-Documentation"]',
+				),
+				'Documentation under Settings',
+			)
 			.toBeVisible()
 		await page.keyboard.press('Escape')
 		await expect(panel).toBeHidden()
@@ -579,9 +622,17 @@ test.describe('REQ-SHELL-008: the support note is for administrators', () => {
  * @return nothing.
  */
 async function finishWorkspaceTour(page: Page): Promise<void> {
-	await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
-	const next = page.locator(TOUR_CARD).getByRole('button', { name: /next|finish/i })
-	for (let step = 0; step < MORE_STEPS.length && await page.locator(TOUR).count() > 0; step++) {
+	await page
+		.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
+		.click()
+	const next = page
+		.locator(TOUR_CARD)
+		.getByRole('button', { name: /next|finish/i })
+	for (
+		let step = 0;
+		step < MORE_STEPS.length && (await page.locator(TOUR).count()) > 0;
+		step++
+	) {
 		await next.click()
 	}
 	await expect(page.locator(TOUR)).toHaveCount(0)
@@ -598,16 +649,28 @@ async function finishWorkspaceTour(page: Page): Promise<void> {
 async function expectRingAround(page: Page, selector: string): Promise<void> {
 	const control = page.locator(selector).first()
 	await expect(control).toBeVisible()
-	await expect.poll(async () => {
-		const ring = await page.locator('.cn-walkthrough__ring').boundingBox()
-		const box = await control.boundingBox()
-		if (!ring || !box) {
-			return false
-		}
-		const x = box.x + box.width / 2
-		const y = box.y + box.height / 2
-		return x >= ring.x && x <= ring.x + ring.width && y >= ring.y && y <= ring.y + ring.height
-	}, { timeout: 10_000 }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				const ring = await page
+					.locator('.cn-walkthrough__ring')
+					.boundingBox()
+				const box = await control.boundingBox()
+				if (!ring || !box) {
+					return false
+				}
+				const x = box.x + box.width / 2
+				const y = box.y + box.height / 2
+				return (
+					x >= ring.x
+					&& x <= ring.x + ring.width
+					&& y >= ring.y
+					&& y <= ring.y + ring.height
+				)
+			},
+			{ timeout: 10_000 },
+		)
+		.toBe(true)
 }
 
 test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
@@ -662,7 +725,11 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			// Anchored to More, not centred: the card sits below the button
 			// and overlaps it horizontally.
 			await expect(card).not.toHaveClass(/cn-walkthrough__card--centered/)
-			const more = page.locator('[data-walkthrough-id="launchpad-more-menu"], [data-testid="launchpad-more-menu"]').first()
+			const more = page
+				.locator(
+					'[data-walkthrough-id="launchpad-more-menu"], [data-testid="launchpad-more-menu"]',
+				)
+				.first()
 			await expect(more).toBeVisible()
 			const cardBox = (await card.boundingBox())!
 			const moreBox = (await more.boundingBox())!
@@ -700,10 +767,15 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			const card = page.locator(TOUR_CARD)
 			const title = card.locator('.cn-walkthrough__title')
 			await expect(title).toHaveText(FIRST_STEP_TITLE, { timeout: 30_000 })
-			await expectRingAround(page, `${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
+			await expectRingAround(
+				page,
+				`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`,
+			)
 			// Step 1 waits for More to open: no Next yet.
 			await expect(card.getByRole('button', { name: /next/i })).toHaveCount(0)
-			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+			await page
+				.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
+				.click()
 
 			const panel = page.getByTestId('launchpad-more-menu-panel')
 			await expect(panel).toBeVisible()
@@ -711,7 +783,10 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			// control here; the list and every control present must be walked.
 			const steps: Array<[string, string]> = []
 			for (const [stepTitle, control] of MORE_STEPS) {
-				if (stepTitle === 'Switch dashboards' || await page.locator(control).count() > 0) {
+				if (
+					stepTitle === 'Switch dashboards'
+					|| (await page.locator(control).count()) > 0
+				) {
 					steps.push([stepTitle, control])
 				}
 			}
@@ -727,7 +802,9 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 
 			if (steps[steps.length - 1][0] === 'Edit a dashboard') {
 				await page.getByTestId('launchpad-more-menu-item-edit').click()
-				await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
+				await expect(page.locator('.launchpad-edit-mode')).toBeVisible({
+					timeout: 10_000,
+				})
 				await expect(page.locator(TOUR)).toHaveCount(0)
 				// Leave edit mode without saving anything.
 				await page.getByTestId('cn-page-edit-bar-cancel').click()
@@ -744,7 +821,11 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 		} finally {
 			await context.close()
 			await writePreference(admin, WORKSPACE_TOUR_KEY, saved.done ?? '')
-			await writePreference(admin, WORKSPACE_TOUR_PROGRESS_KEY, saved.progress ?? '')
+			await writePreference(
+				admin,
+				WORKSPACE_TOUR_PROGRESS_KEY,
+				saved.progress ?? '',
+			)
 		}
 	})
 
@@ -861,7 +942,9 @@ test.describe('REQ-SHELL-011: the admin page tour', () => {
 		const next = await sessionOf(browser, noor)
 		try {
 			await next.page.goto(APP_URL)
-			await expect(supportNote(next.page).first()).toBeVisible({ timeout: 30_000 })
+			await expect(supportNote(next.page).first()).toBeVisible({
+				timeout: 30_000,
+			})
 		} finally {
 			await next.context.close()
 		}

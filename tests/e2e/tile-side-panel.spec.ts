@@ -44,13 +44,29 @@ let viewer: Principal
  * @param linkValue The app id or the address.
  * @param gridX The column.
  */
-async function addPanelTile(dashboardId: number, title: string, linkType: string, linkValue: string, gridX: number): Promise<void> {
+async function addPanelTile(
+	dashboardId: number,
+	title: string,
+	linkType: string,
+	linkValue: string,
+	gridX: number,
+): Promise<void> {
 	const tile = await viewer.api.post(`${API}/dashboard/${dashboardId}/tile`, {
-		data: { title, linkType, linkValue, gridX, gridY: 0, gridWidth: 2, gridHeight: 2 },
+		data: {
+			title,
+			linkType,
+			linkValue,
+			gridX,
+			gridY: 0,
+			gridWidth: 2,
+			gridHeight: 2,
+		},
 	})
 	expect(tile.status(), await tile.text()).toBe(201)
 	const id = Number((await tile.json()).id)
-	const target = await viewer.api.put(`${API}/widgets/${id}`, { data: { content: { linkTarget: 'side-panel' } } })
+	const target = await viewer.api.put(`${API}/widgets/${id}`, {
+		data: { content: { linkTarget: 'side-panel' } },
+	})
 	expect(target.status(), await target.text()).toBeLessThan(300)
 }
 
@@ -60,7 +76,9 @@ async function addPanelTile(dashboardId: number, title: string, linkType: string
  * @param browser The browser.
  * @return The context and page.
  */
-async function openAsViewer(browser: Browser): Promise<{ context: BrowserContext, page: Page }> {
+async function openAsViewer(
+	browser: Browser,
+): Promise<{ context: BrowserContext; page: Page }> {
 	const session = await loginAs(browser, viewer.username, viewer.password)
 	await session.page.goto('/index.php/apps/launchpad/')
 	await expect(tileLink(session.page, FILES)).toBeVisible({ timeout: 30_000 })
@@ -90,16 +108,34 @@ test.beforeAll(async () => {
 	}
 	await assertActingAs(viewer.api, viewer.username)
 
-	const created = await viewer.api.post(`${API}/dashboard`, { data: { name: `E2E side panel ${STAMP}` } })
+	const created = await viewer.api.post(`${API}/dashboard`, {
+		data: { name: `E2E side panel ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dashboard = body.dashboard ?? body.data?.dashboard ?? body
-	expect((await viewer.api.post(`${API}/dashboard/${dashboard.id}/activate`)).status()).toBeLessThan(300)
-	expect((await viewer.api.post(`${API}/dashboards/default`, { data: { uuid: dashboard.uuid } })).status()).toBeLessThan(300)
+	expect(
+		(
+			await viewer.api.post(`${API}/dashboard/${dashboard.id}/activate`)
+		).status(),
+	).toBeLessThan(300)
+	expect(
+		(
+			await viewer.api.post(`${API}/dashboards/default`, {
+				data: { uuid: dashboard.uuid },
+			})
+		).status(),
+	).toBeLessThan(300)
 
 	await addPanelTile(Number(dashboard.id), FILES, 'app', 'files', 0)
 	await addPanelTile(Number(dashboard.id), ACTIVITY, 'app', 'activity', 2)
-	await addPanelTile(Number(dashboard.id), PORTAL, 'url', 'https://portal.example.com/', 4)
+	await addPanelTile(
+		Number(dashboard.id),
+		PORTAL,
+		'url',
+		'https://portal.example.com/',
+		4,
+	)
 })
 
 test.afterAll(async () => {
@@ -114,13 +150,17 @@ test.afterAll(async () => {
 })
 
 // @e2e tiles::files-opens-beside-the-tiles
-test('Files opens beside the tiles and Escape gives focus back to the tile', async ({ browser }) => {
+test('Files opens beside the tiles and Escape gives focus back to the tile', async ({
+	browser,
+}) => {
 	const { context, page } = await openAsViewer(browser)
 	try {
 		await tileLink(page, FILES).click()
 		const panel = page.locator('[data-test="tile-side-panel"]')
 		await expect(panel).toBeVisible({ timeout: 10_000 })
-		await expect(panel.locator('[data-test="tile-side-panel-frame"]')).toHaveAttribute('src', /\/apps\/files/)
+		await expect(
+			panel.locator('[data-test="tile-side-panel-frame"]'),
+		).toHaveAttribute('src', /\/apps\/files/)
 		await expect(panel.locator('.tile-side-panel__external')).toBeVisible()
 		await expect(tileLink(page, ACTIVITY)).toBeVisible()
 
@@ -137,11 +177,15 @@ test('opening a second panel tile replaces the panel', async ({ browser }) => {
 	const { context, page } = await openAsViewer(browser)
 	try {
 		await tileLink(page, FILES).click()
-		await expect(page.locator('[data-test="tile-side-panel"]')).toBeVisible({ timeout: 10_000 })
+		await expect(page.locator('[data-test="tile-side-panel"]')).toBeVisible({
+			timeout: 10_000,
+		})
 		await tileLink(page, ACTIVITY).click()
 		const panels = page.locator('[data-test="tile-side-panel"]')
 		await expect(panels).toHaveCount(1)
-		await expect(panels.locator('[data-test="tile-side-panel-frame"]')).toHaveAttribute('src', /\/apps\/activity/)
+		await expect(
+			panels.locator('[data-test="tile-side-panel-frame"]'),
+		).toHaveAttribute('src', /\/apps\/activity/)
 		await panels.locator('[data-test="tile-side-panel-close"]').click()
 		await expect(panels).toHaveCount(0)
 	} finally {
@@ -150,14 +194,22 @@ test('opening a second panel tile replaces the panel', async ({ browser }) => {
 })
 
 // @e2e tiles::outside-host-not-on-the-allow-list
-test('an outside host that is not allowed shows the fallback card, not an empty frame', async ({ browser }) => {
+test('an outside host that is not allowed shows the fallback card, not an empty frame', async ({
+	browser,
+}) => {
 	const { context, page } = await openAsViewer(browser)
 	try {
 		await tileLink(page, PORTAL).click()
 		const panel = page.locator('[data-test="tile-side-panel"]')
-		await expect(panel.locator('[data-test="tile-side-panel-fallback"]')).toBeVisible({ timeout: 15_000 })
-		await expect(panel.locator('[data-test="tile-side-panel-frame"]')).toHaveCount(0)
-		await expect(panel.locator('[data-test="tile-side-panel-fallback"] a')).toHaveAttribute('href', 'https://portal.example.com/')
+		await expect(
+			panel.locator('[data-test="tile-side-panel-fallback"]'),
+		).toBeVisible({ timeout: 15_000 })
+		await expect(
+			panel.locator('[data-test="tile-side-panel-frame"]'),
+		).toHaveCount(0)
+		await expect(
+			panel.locator('[data-test="tile-side-panel-fallback"] a'),
+		).toHaveAttribute('href', 'https://portal.example.com/')
 	} finally {
 		await context.close()
 	}

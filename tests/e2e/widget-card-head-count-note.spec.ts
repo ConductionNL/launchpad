@@ -48,13 +48,19 @@ test.use({ viewport: { width: 1600, height: 1000 } })
  * @return the placement id.
  */
 async function place(data: Record<string, unknown>): Promise<number> {
-	const res = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, { data })
+	const res = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, {
+		data,
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
-	const id = Number((body.placement ?? body.data?.placement ?? body.data ?? body).id)
+	const id = Number(
+		(body.placement ?? body.data?.placement ?? body.data ?? body).id,
+	)
 	expect(id, JSON.stringify(body)).toBeTruthy()
 	if (typeof data.customTitle === 'string') {
-		const titled = await admin.put(`${API}/widgets/${id}`, { data: { customTitle: data.customTitle } })
+		const titled = await admin.put(`${API}/widgets/${id}`, {
+			data: { customTitle: data.customTitle },
+		})
 		expect(titled.status(), await titled.text()).toBeLessThan(300)
 	}
 	return id
@@ -89,16 +95,29 @@ test.afterAll(async () => {
 
 // @e2e widgets::list-with-headercount
 // @e2e widgets::no-count-reported
-test('an object list with headerCount shows its number of records right after its title; a widget without a count shows none', async ({ page }) => {
+test('an object list with headerCount shows its number of records right after its title; a widget without a count shows none', async ({
+	page,
+}) => {
 	const list = await place({
 		widgetId: 'object-list',
-		gridX: 0, gridY: 1, gridWidth: 6, gridHeight: 6,
+		gridX: 0,
+		gridY: 1,
+		gridWidth: 6,
+		gridHeight: 6,
 		customTitle: 'Termijnen in gevaar',
-		content: { register: 'launchpad', schema: 'dashboard', columns: [{ key: 'title', label: 'Title' }], headerCount: true },
+		content: {
+			register: 'launchpad',
+			schema: 'dashboard',
+			columns: [{ key: 'title', label: 'Title' }],
+			headerCount: true,
+		},
 	})
 	const plain = await place({
 		widgetId: 'announcements',
-		gridX: 6, gridY: 1, gridWidth: 6, gridHeight: 6,
+		gridX: 6,
+		gridY: 1,
+		gridWidth: 6,
+		gridHeight: 6,
 		customTitle: 'Mededelingen',
 		content: {},
 	})
@@ -117,10 +136,15 @@ test('an object list with headerCount shows its number of records right after it
 	const tBox = (await title.boundingBox())!
 	const cBox = (await count.boundingBox())!
 	expect(cBox.x, 'right after the title').toBeGreaterThan(tBox.x + tBox.width - 1)
-	expect(cBox.x - (tBox.x + tBox.width), 'next to it, not at the far end').toBeLessThan(40)
+	expect(
+		cBox.x - (tBox.x + tBox.width),
+		'next to it, not at the far end',
+	).toBeLessThan(40)
 
 	const other = page.getByTestId(`widget-placement-${plain}`)
-	await expect(other.getByText('Mededelingen', { exact: true }).first()).toBeVisible()
+	await expect(
+		other.getByText('Mededelingen', { exact: true }).first(),
+	).toBeVisible()
 	await expect(other.getByTestId('widget-head-count')).toHaveCount(0)
 	await admin.delete(`${API}/widgets/${list}`)
 	await admin.delete(`${API}/widgets/${plain}`)
@@ -128,29 +152,45 @@ test('an object list with headerCount shows its number of records right after it
 
 // @e2e widgets::default
 // @e2e widgets::team-strip
-test('a header note renders at 13px by default, and a header link\'s lead shows as text before the link', async ({ page }) => {
+test("a header note renders at 13px by default, and a header link's lead shows as text before the link", async ({
+	page,
+}) => {
 	const id = await place({
 		widgetId: 'announcements',
-		gridX: 0, gridY: 1, gridWidth: 12, gridHeight: 4,
+		gridX: 0,
+		gridY: 1,
+		gridWidth: 12,
+		gridHeight: 4,
 		customTitle: 'Team',
 		content: {
-			headerNote: '11 collega\'s',
-			headerLink: { label: 'weekstart om 09:30 in kamer 3.08', href: '/index.php/apps/calendar/', placement: 'header', lead: 'Ruud Hofstede is teamleider · ' },
+			headerNote: "11 collega's",
+			headerLink: {
+				label: 'weekstart om 09:30 in kamer 3.08',
+				href: '/index.php/apps/calendar/',
+				placement: 'header',
+				lead: 'Ruud Hofstede is teamleider · ',
+			},
 		},
 	})
 	const card = await openCard(page, id)
 	const note = card.getByTestId('widget-head-note')
-	await expect(note).toHaveText('11 collega\'s')
+	await expect(note).toHaveText("11 collega's")
 	expect(await note.evaluate((el) => getComputedStyle(el).fontSize)).toBe('13px')
 
 	const link = card.getByRole('link', { name: 'weekstart om 09:30 in kamer 3.08' })
 	await expect(link).toBeVisible()
 	const lead = card.getByText('Ruud Hofstede is teamleider ·')
 	await expect(lead).toBeVisible()
-	expect(await lead.evaluate((el) => el.closest('a') === null), 'the lead is text, not part of the link').toBe(true)
+	expect(
+		await lead.evaluate((el) => el.closest('a') === null),
+		'the lead is text, not part of the link',
+	).toBe(true)
 	const lBox = (await lead.boundingBox())!
 	const kBox = (await link.boundingBox())!
 	expect(lBox.x + lBox.width, 'before the link').toBeLessThanOrEqual(kBox.x + 1)
-	expect(Math.abs((lBox.y + lBox.height / 2) - (kBox.y + kBox.height / 2)), 'on the link\'s line').toBeLessThan(8)
+	expect(
+		Math.abs(lBox.y + lBox.height / 2 - (kBox.y + kBox.height / 2)),
+		"on the link's line",
+	).toBeLessThan(8)
 	await admin.delete(`${API}/widgets/${id}`)
 })

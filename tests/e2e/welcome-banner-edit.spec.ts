@@ -20,7 +20,11 @@
 import { expect, test } from '@playwright/test'
 import { installBundleOverride } from './support/bundleOverride.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
-import { headerPlacements, headerSuite, openWorkspace } from './support/headerWidget.ts'
+import {
+	headerPlacements,
+	headerSuite,
+	openWorkspace,
+} from './support/headerWidget.ts'
 
 test.setTimeout(120_000)
 
@@ -35,11 +39,15 @@ const WELCOME = {
 	showWeek: true,
 }
 
-test('an edited banner title is saved and the placement is still a banner with its week line', async ({ page }) => {
+test('an edited banner title is saved and the placement is still a banner with its week line', async ({
+	page,
+}) => {
 	const id = await suite.place(WELCOME, 0, 2)
 	await installBundleOverride(page.context())
 	await openWorkspace(page)
-	await expect(page.locator(`[data-placement-id="${id}"] .launchpad-widget--banner`)).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator(`[data-placement-id="${id}"] .launchpad-widget--banner`),
+	).toBeVisible({ timeout: 30_000 })
 
 	await enterEditMode(page)
 	const cell = page.locator(`[data-placement-id="${id}"]`)
@@ -60,13 +68,26 @@ test('an edited banner title is saved and the placement is still a banner with i
 	await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 	expect(await saveEditDraft(page)).toBeLessThan(300)
 
-	await expect.poll(async () => {
-		const headers = await headerPlacements(suite.api(), suite.dashboard().id)
-		return headers.map((h) => (h.content as Record<string, unknown>)?.title)
-	}, { message: 'the edited title was not stored', timeout: 10_000 }).toContain('Welcome to the office')
+	await expect
+		.poll(
+			async () => {
+				const headers = await headerPlacements(
+					suite.api(),
+					suite.dashboard().id,
+				)
+				return headers.map(
+					(h) => (h.content as Record<string, unknown>)?.title,
+				)
+			},
+			{ message: 'the edited title was not stored', timeout: 10_000 },
+		)
+		.toContain('Welcome to the office')
 
-	const stored = (await headerPlacements(suite.api(), suite.dashboard().id))
-		.find((h) => (h.content as Record<string, unknown>)?.title === 'Welcome to the office')!
+	const stored = (await headerPlacements(suite.api(), suite.dashboard().id)).find(
+		(h) =>
+			(h.content as Record<string, unknown>)?.title
+			=== 'Welcome to the office',
+	)!
 	const content = stored.content as Record<string, unknown>
 	expect(content.banner, 'the edit keeps banner').toBe(true)
 	expect(content.showWeek, 'the edit keeps showWeek').toBe(true)
@@ -74,7 +95,16 @@ test('an edited banner title is saved and the placement is still a banner with i
 	expect(content.showDate).toBe(true)
 
 	await page.reload()
-	const banner = page.locator(`[data-placement-id="${stored.id}"] .launchpad-widget--banner`)
-	await expect(banner, 'the placement still renders as the welcome banner').toBeVisible({ timeout: 30_000 })
-	await expect(page.locator(`[data-placement-id="${stored.id}"] .cn-header-widget__subtitle`)).toContainText(/week \d+/)
+	const banner = page.locator(
+		`[data-placement-id="${stored.id}"] .launchpad-widget--banner`,
+	)
+	await expect(
+		banner,
+		'the placement still renders as the welcome banner',
+	).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator(
+			`[data-placement-id="${stored.id}"] .cn-header-widget__subtitle`,
+		),
+	).toContainText(/week \d+/)
 })

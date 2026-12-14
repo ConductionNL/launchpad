@@ -17,7 +17,9 @@ import appSource from '../../../App.vue?raw'
  * @return {string[]} The tag names.
  */
 function slotSections() {
-	const slot = appSource.match(/<template #user-settings-sections>([\s\S]*?)<\/template>/)
+	const slot = appSource.match(
+		/<template #user-settings-sections>([\s\S]*?)<\/template>/,
+	)
 	expect(slot).not.toBeNull()
 	return [...slot[1].matchAll(/<([A-Z][A-Za-z]+)\s*\/>/g)].map((match) => match[1])
 }
@@ -33,9 +35,17 @@ describe('settings dialog section order', () => {
 	})
 
 	it('lets the library draw credentials right after them, then the rest', () => {
-		const keys = appSource.match(/userSettingsSections\(\) \{\s*return (\[[^\]]*\])/)
+		const keys = appSource.match(
+			/userSettingsSections\(\) \{\s*return (\[[^\]]*\])/,
+		)
 		expect(keys).not.toBeNull()
-		expect(JSON.parse(keys[1].replace(/'/g, '"'))).toEqual(['app', 'credentials', 'notifications', 'walkthrough', 'integrations'])
+		expect(JSON.parse(keys[1].replace(/'/g, '"'))).toEqual([
+			'app',
+			'credentials',
+			'notifications',
+			'walkthrough',
+			'integrations',
+		])
 	})
 
 	it('registers no section in Nextcloud personal settings', () => {

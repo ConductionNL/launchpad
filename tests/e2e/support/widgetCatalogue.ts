@@ -20,7 +20,9 @@ import type { Page } from '@playwright/test'
  */
 export async function catalogueFromApi(page: Page): Promise<void> {
 	await page.route(
-		(url) => url.pathname.includes('/apps/launchpad') && !url.pathname.includes('/api/'),
+		(url) =>
+			url.pathname.includes('/apps/launchpad')
+			&& !url.pathname.includes('/api/'),
 		async (route) => {
 			if (route.request().resourceType() !== 'document') {
 				await route.fallback()

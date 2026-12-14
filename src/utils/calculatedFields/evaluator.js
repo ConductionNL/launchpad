@@ -35,7 +35,13 @@ export class EvaluationError extends Error {
 }
 
 const DAY = 86400
-const UNIT_SECONDS = { seconds: 1, minutes: 60, hours: 3600, days: DAY, weeks: 7 * DAY }
+const UNIT_SECONDS = {
+	seconds: 1,
+	minutes: 60,
+	hours: 3600,
+	days: DAY,
+	weeks: 7 * DAY,
+}
 
 /**
  * Read a dotted path from a value; through a list it reads every element, so
@@ -51,8 +57,13 @@ export function readPath(value, path) {
 	for (const part of String(path).split('.')) {
 		if (Array.isArray(current)) {
 			current = current.flatMap((item) => {
-				const next = item === null || typeof item !== 'object' ? null : item[part]
-				return next === undefined ? [null] : (Array.isArray(next) ? next : [next])
+				const next =
+					item === null || typeof item !== 'object' ? null : item[part]
+				return next === undefined
+					? [null]
+					: Array.isArray(next)
+						? next
+						: [next]
 			})
 		} else if (current !== null && typeof current === 'object') {
 			current = Object.hasOwn(current, part) ? current[part] : null
@@ -126,7 +137,12 @@ function finite(value) {
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-005-identical-results-between-evaluators
  */
 export function dateSeconds(value) {
-	const ms = typeof value === 'number' ? value : (typeof value === 'string' ? Date.parse(value) : NaN)
+	const ms =
+		typeof value === 'number'
+			? value
+			: typeof value === 'string'
+				? Date.parse(value)
+				: NaN
 	if (!Number.isFinite(ms)) {
 		throw new EvaluationError('invalid date')
 	}
@@ -181,7 +197,11 @@ function roundHalfAway(value, digits) {
  * @return {number[]} The numbers.
  */
 function numbersOf(args, what) {
-	return args.flatMap((arg) => (Array.isArray(arg) ? arg.filter((v) => v !== null) : [arg])).map((v) => num(v, what))
+	return args
+		.flatMap((arg) =>
+			Array.isArray(arg) ? arg.filter((v) => v !== null) : [arg],
+		)
+		.map((v) => num(v, what))
 }
 
 /**
@@ -197,7 +217,16 @@ function addMonths(seconds, months) {
 	const month = d.getUTCMonth() + Math.trunc(months)
 	const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
 	const day = Math.min(d.getUTCDate(), lastDay)
-	return Date.UTC(year, month, day, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()) / 1000
+	return (
+		Date.UTC(
+			year,
+			month,
+			day,
+			d.getUTCHours(),
+			d.getUTCMinutes(),
+			d.getUTCSeconds(),
+		) / 1000
+	)
 }
 
 /**
@@ -211,7 +240,9 @@ function monthsBetween(end, start) {
 	if (end < start) return -monthsBetween(start, end)
 	const a = new Date(end * 1000)
 	const b = new Date(start * 1000)
-	let months = (a.getUTCFullYear() - b.getUTCFullYear()) * 12 + (a.getUTCMonth() - b.getUTCMonth())
+	let months =
+		(a.getUTCFullYear() - b.getUTCFullYear()) * 12
+		+ (a.getUTCMonth() - b.getUTCMonth())
 	if (addMonths(start, months) > end) months -= 1
 	return months
 }
@@ -223,7 +254,11 @@ function monthsBetween(end, start) {
  * @return {string} The unit.
  */
 function unitOf(unit) {
-	if (!Object.hasOwn(UNIT_SECONDS, unit) && unit !== 'months' && unit !== 'years') {
+	if (
+		!Object.hasOwn(UNIT_SECONDS, unit)
+		&& unit !== 'months'
+		&& unit !== 'years'
+	) {
 		throw new EvaluationError(`unknown unit '${unit}'`)
 	}
 	return unit
@@ -240,7 +275,14 @@ const PATTERN_TOKENS = /yyyy|MM|dd|HH|mm|ss/g
  */
 function formatPattern(seconds, pattern) {
 	const iso = isoDate(seconds)
-	const parts = { yyyy: iso.slice(0, 4), MM: iso.slice(5, 7), dd: iso.slice(8, 10), HH: iso.slice(11, 13), mm: iso.slice(14, 16), ss: iso.slice(17, 19) }
+	const parts = {
+		yyyy: iso.slice(0, 4),
+		MM: iso.slice(5, 7),
+		dd: iso.slice(8, 10),
+		HH: iso.slice(11, 13),
+		mm: iso.slice(14, 16),
+		ss: iso.slice(17, 19),
+	}
 	return pattern.replace(PATTERN_TOKENS, (token) => parts[token])
 }
 
@@ -253,16 +295,24 @@ function formatPattern(seconds, pattern) {
  */
 function parsePattern(value, pattern) {
 	const order = []
-	const source = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(PATTERN_TOKENS, (token) => {
-		order.push(token)
-		return token === 'yyyy' ? '(\\d{4})' : '(\\d{2})'
-	})
+	const source = pattern
+		.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+		.replace(PATTERN_TOKENS, (token) => {
+			order.push(token)
+			return token === 'yyyy' ? '(\\d{4})' : '(\\d{2})'
+		})
 	const match = new RegExp(`^${source}$`).exec(value)
 	if (!match) throw new EvaluationError('invalid date')
 	const p = { yyyy: 1970, MM: 1, dd: 1, HH: 0, mm: 0, ss: 0 }
-	order.forEach((token, i) => { p[token] = Number(match[i + 1]) })
+	order.forEach((token, i) => {
+		p[token] = Number(match[i + 1])
+	})
 	const ms = Date.UTC(p.yyyy, p.MM - 1, p.dd, p.HH, p.mm, p.ss)
-	if (new Date(ms).getUTCDate() !== p.dd || new Date(ms).getUTCMonth() !== p.MM - 1) throw new EvaluationError('invalid date')
+	if (
+		new Date(ms).getUTCDate() !== p.dd
+		|| new Date(ms).getUTCMonth() !== p.MM - 1
+	)
+		throw new EvaluationError('invalid date')
 	return ms / 1000
 }
 
@@ -280,13 +330,24 @@ function formatDuration(seconds, pattern) {
 		mm: String(Math.floor((total % 3600) / 60)).padStart(2, '0'),
 		ss: String(total % 60).padStart(2, '0'),
 	}
-	return (seconds < 0 ? '-' : '') + pattern.replace(/hh|mm|ss/g, (token) => parts[token])
+	return (
+		(seconds < 0 ? '-' : '')
+		+ pattern.replace(/hh|mm|ss/g, (token) => parts[token])
+	)
 }
 
 /**
  * The functions that handle null arguments themselves.
  */
-const NULL_AWARE = new Set(['coalesce', 'ifNull', 'case', 'count', 'countIf', 'sumIf', 'avgIf'])
+const NULL_AWARE = new Set([
+	'coalesce',
+	'ifNull',
+	'case',
+	'count',
+	'countIf',
+	'sumIf',
+	'avgIf',
+])
 
 /**
  * Every built-in function on its evaluated arguments.
@@ -296,27 +357,46 @@ const IMPLEMENTATIONS = {
 	round: ([x, d = 0]) => roundHalfAway(num(x, 'round'), num(d, 'round')),
 	ceil: ([x]) => Math.ceil(num(x, 'ceil')),
 	floor: ([x]) => Math.floor(num(x, 'floor')),
-	min: (args) => { const n = numbersOf(args, 'min'); return n.length ? Math.min(...n) : null },
-	max: (args) => { const n = numbersOf(args, 'max'); return n.length ? Math.max(...n) : null },
+	min: (args) => {
+		const n = numbersOf(args, 'min')
+		return n.length ? Math.min(...n) : null
+	},
+	max: (args) => {
+		const n = numbersOf(args, 'max')
+		return n.length ? Math.max(...n) : null
+	},
 	pow: ([x, y]) => finite(num(x, 'pow') ** num(y, 'pow')),
 	sqrt: ([x]) => {
-		if (num(x, 'sqrt') < 0) throw new EvaluationError('square root of a negative number')
+		if (num(x, 'sqrt') < 0)
+			throw new EvaluationError('square root of a negative number')
 		return Math.sqrt(x)
 	},
 	log: ([x, base]) => {
-		if (num(x, 'log') <= 0) throw new EvaluationError('logarithm of a number that is not positive')
+		if (num(x, 'log') <= 0)
+			throw new EvaluationError('logarithm of a number that is not positive')
 		if (base === undefined) return Math.log(x)
-		if (num(base, 'log') <= 0 || base === 1) throw new EvaluationError('invalid logarithm base')
+		if (num(base, 'log') <= 0 || base === 1)
+			throw new EvaluationError('invalid logarithm base')
 		return Math.log(x) / Math.log(base)
 	},
 	sum: (args) => finite(numbersOf(args, 'sum').reduce((a, b) => a + b, 0)),
-	avg: (args) => { const n = numbersOf(args, 'avg'); return n.length ? finite(n.reduce((a, b) => a + b, 0) / n.length) : null },
-	count: ([items]) => (items === null ? 0 : list(items, 'count').filter((v) => v !== null).length),
-	countIf: ([items, value]) => (items === null ? 0 : list(items, 'countIf').filter((v) => v !== null && v === value).length),
-	sumIf: ([values, keys, value]) => matching(values, keys, value, 'sumIf').reduce((a, b) => a + b, 0),
+	avg: (args) => {
+		const n = numbersOf(args, 'avg')
+		return n.length ? finite(n.reduce((a, b) => a + b, 0) / n.length) : null
+	},
+	count: ([items]) =>
+		items === null ? 0 : list(items, 'count').filter((v) => v !== null).length,
+	countIf: ([items, value]) =>
+		items === null
+			? 0
+			: list(items, 'countIf').filter((v) => v !== null && v === value).length,
+	sumIf: ([values, keys, value]) =>
+		matching(values, keys, value, 'sumIf').reduce((a, b) => a + b, 0),
 	avgIf: ([values, keys, value]) => {
 		const picked = matching(values, keys, value, 'avgIf')
-		return picked.length ? finite(picked.reduce((a, b) => a + b, 0) / picked.length) : null
+		return picked.length
+			? finite(picked.reduce((a, b) => a + b, 0) / picked.length)
+			: null
 	},
 	now: (_, ctx) => isoDate(Math.floor(ctx.now / 1000)),
 	today: (_, ctx) => isoDate(Math.floor(ctx.now / 1000 / DAY) * DAY),
@@ -336,22 +416,36 @@ const IMPLEMENTATIONS = {
 		if (u === 'years') return isoDate(addMonths(s, n * 12))
 		return isoDate(s + n * UNIT_SECONDS[u])
 	},
-	formatDate: ([date, pattern]) => formatPattern(dateSeconds(date), str(pattern, 'formatDate')),
-	parseDate: ([value, pattern]) => isoDate(pattern === undefined ? dateSeconds(str(value, 'parseDate')) : parsePattern(str(value, 'parseDate'), str(pattern, 'parseDate'))),
+	formatDate: ([date, pattern]) =>
+		formatPattern(dateSeconds(date), str(pattern, 'formatDate')),
+	parseDate: ([value, pattern]) =>
+		isoDate(
+			pattern === undefined
+				? dateSeconds(str(value, 'parseDate'))
+				: parsePattern(str(value, 'parseDate'), str(pattern, 'parseDate')),
+		),
 	durationBetween: ([end, start]) => dateSeconds(end) - dateSeconds(start),
-	durationFormat: ([seconds, pattern = 'hh:mm:ss']) => formatDuration(num(seconds, 'durationFormat'), str(pattern, 'durationFormat')),
+	durationFormat: ([seconds, pattern = 'hh:mm:ss']) =>
+		formatDuration(
+			num(seconds, 'durationFormat'),
+			str(pattern, 'durationFormat'),
+		),
 	concat: (args) => args.map(text).join(''),
 	upper: ([s]) => str(s, 'upper').toUpperCase(),
 	lower: ([s]) => str(s, 'lower').toLowerCase(),
 	trim: ([s]) => str(s, 'trim').trim(),
 	contains: ([s, part]) => str(s, 'contains').includes(str(part, 'contains')),
-	startsWith: ([s, part]) => str(s, 'startsWith').startsWith(str(part, 'startsWith')),
+	startsWith: ([s, part]) =>
+		str(s, 'startsWith').startsWith(str(part, 'startsWith')),
 	endsWith: ([s, part]) => str(s, 'endsWith').endsWith(str(part, 'endsWith')),
 	replace: ([s, search, replacement]) => {
 		if (str(search, 'replace') === '') return str(s, 'replace')
 		return str(s, 'replace').split(search).join(str(replacement, 'replace'))
 	},
-	format: ([template, ...args]) => str(template, 'format').replace(/\{(\d+)\}/g, (whole, i) => (Number(i) < args.length ? text(args[Number(i)]) : whole)),
+	format: ([template, ...args]) =>
+		str(template, 'format').replace(/\{(\d+)\}/g, (whole, i) =>
+			Number(i) < args.length ? text(args[Number(i)]) : whole,
+		),
 	coalesce: (args) => args.find((v) => v !== null) ?? null,
 	ifNull: ([value, fallback]) => (value === null ? fallback : value),
 	case: (args) => {
@@ -363,7 +457,12 @@ const IMPLEMENTATIONS = {
 	toNumber: ([v]) => {
 		if (typeof v === 'number') return num(v, 'toNumber')
 		if (typeof v === 'boolean') return v ? 1 : 0
-		if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v.trim()))) return Number(v.trim())
+		if (
+			typeof v === 'string'
+			&& v.trim() !== ''
+			&& Number.isFinite(Number(v.trim()))
+		)
+			return Number(v.trim())
 		throw new EvaluationError('cannot convert to a number')
 	},
 	toString: ([v]) => text(v),
@@ -393,7 +492,8 @@ function matching(values, keys, value, what) {
 	const k = list(keys, what)
 	const picked = []
 	for (let i = 0; i < Math.min(v.length, k.length); i++) {
-		if (k[i] !== null && k[i] === value && v[i] !== null) picked.push(num(v[i], what))
+		if (k[i] !== null && k[i] === value && v[i] !== null)
+			picked.push(num(v[i], what))
 	}
 	return picked
 }
@@ -440,7 +540,9 @@ const BINARY_OPERATORS = {
 function applyBinary(op, a, b) {
 	if (Object.hasOwn(BINARY_OPERATORS, op)) return BINARY_OPERATORS[op](a, b)
 	if (typeof a !== typeof b || (typeof a !== 'number' && typeof a !== 'string')) {
-		throw new EvaluationError(`'${op}' needs two numbers, two strings or two dates`)
+		throw new EvaluationError(
+			`'${op}' needs two numbers, two strings or two dates`,
+		)
 	}
 	return { '<': a < b, '<=': a <= b, '>': a > b, '>=': a >= b }[op]
 }
@@ -453,7 +555,8 @@ function applyBinary(op, a, b) {
  * @return {boolean} The boolean.
  */
 function bool(value, what) {
-	if (typeof value !== 'boolean') throw new EvaluationError(`'${what}' needs a boolean`)
+	if (typeof value !== 'boolean')
+		throw new EvaluationError(`'${what}' needs a boolean`)
 	return value
 }
 
@@ -469,7 +572,8 @@ function fieldValue(node, env) {
 	if (node.source === 'self') return readPath(env.row, node.path)
 	const id = node.source.slice('widget:'.length)
 	const calculated = env.widgetCalculated[id]
-	if (calculated && Object.hasOwn(calculated, node.path)) return calculated[node.path]
+	if (calculated && Object.hasOwn(calculated, node.path))
+		return calculated[node.path]
 	return readPath(env.widgets[id] ?? null, node.path)
 }
 
@@ -538,7 +642,8 @@ function callValue(node, env) {
 const NODE_EVALUATORS = {
 	literal: (node) => node.value,
 	fieldRef: fieldValue,
-	calculatedRef: (node, env) => (Object.hasOwn(env.calculated, node.name) ? env.calculated[node.name] : null),
+	calculatedRef: (node, env) =>
+		Object.hasOwn(env.calculated, node.name) ? env.calculated[node.name] : null,
 	unary: unaryValue,
 	binary: binaryValue,
 	if: ifValue,
@@ -564,7 +669,8 @@ export function evaluate(ast, context = {}, options = {}) {
 		widgetCalculated: context.widgetCalculated ?? {},
 	}
 	env.run = (node) => {
-		if (!Object.hasOwn(NODE_EVALUATORS, node.type)) throw new EvaluationError(`unknown node '${node.type}'`)
+		if (!Object.hasOwn(NODE_EVALUATORS, node.type))
+			throw new EvaluationError(`unknown node '${node.type}'`)
 		return NODE_EVALUATORS[node.type](node, env)
 	}
 	return env.run(ast)
@@ -580,7 +686,11 @@ export function evaluate(ast, context = {}, options = {}) {
  */
 function inputValue(ref, context, options) {
 	try {
-		return evaluate({ type: 'fieldRef', source: ref.source, path: ref.path }, context, options)
+		return evaluate(
+			{ type: 'fieldRef', source: ref.source, path: ref.path },
+			context,
+			options,
+		)
 	} catch {
 		return null
 	}

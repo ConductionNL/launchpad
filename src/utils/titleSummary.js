@@ -26,7 +26,12 @@
  * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
  */
 export function summaryCounts(summary) {
-	if (!summary || typeof summary !== 'object' || typeof summary.text !== 'string' || summary.text === '') {
+	if (
+		!summary
+		|| typeof summary !== 'object'
+		|| typeof summary.text !== 'string'
+		|| summary.text === ''
+	) {
 		return []
 	}
 	const raw = summary.counts
@@ -34,22 +39,35 @@ export function summaryCounts(summary) {
 	if (Array.isArray(raw)) {
 		list = raw
 	} else if (raw && typeof raw === 'object') {
-		list = Object.entries(raw).map(([name, count]) => ({ ...(count && typeof count === 'object' ? count : {}), name }))
+		list = Object.entries(raw).map(([name, count]) => ({
+			...(count && typeof count === 'object' ? count : {}),
+			name,
+		}))
 	}
 	return list
-		.filter((c) => c && typeof c === 'object'
-			&& typeof c.name === 'string' && /^[A-Za-z0-9_]+$/.test(c.name)
-			&& (c.type === 'nc-widget'
-				? typeof c.widgetId === 'string' && c.widgetId !== ''
-				: typeof c.register === 'string' && c.register !== ''
-					&& typeof c.schema === 'string' && c.schema !== ''))
+		.filter(
+			(c) =>
+				c
+				&& typeof c === 'object'
+				&& typeof c.name === 'string'
+				&& /^[A-Za-z0-9_]+$/.test(c.name)
+				&& (c.type === 'nc-widget'
+					? typeof c.widgetId === 'string' && c.widgetId !== ''
+					: typeof c.register === 'string'
+						&& c.register !== ''
+						&& typeof c.schema === 'string'
+						&& c.schema !== ''),
+		)
 		.map((c) => ({
 			name: c.name,
 			type: c.type === 'nc-widget' ? 'nc-widget' : 'register',
 			register: c.type === 'nc-widget' ? '' : c.register,
 			schema: c.type === 'nc-widget' ? '' : c.schema,
 			widgetId: c.type === 'nc-widget' ? c.widgetId : '',
-			limit: c.type === 'nc-widget' && Number.isInteger(c.limit) && c.limit > 0 ? c.limit : 0,
+			limit:
+				c.type === 'nc-widget' && Number.isInteger(c.limit) && c.limit > 0
+					? c.limit
+					: 0,
 			filter: c.filter && typeof c.filter === 'object' ? c.filter : {},
 			one: typeof c.one === 'string' ? c.one : '',
 			other: typeof c.other === 'string' ? c.other : '',
@@ -65,8 +83,17 @@ export function summaryCounts(summary) {
  */
 export function countSource(count) {
 	return count.type === 'nc-widget'
-		? { type: 'nc-widget', widgetId: count.widgetId, ...(count.limit ? { limit: count.limit } : {}) }
-		: { type: 'register', register: count.register, schema: count.schema, filter: count.filter }
+		? {
+				type: 'nc-widget',
+				widgetId: count.widgetId,
+				...(count.limit ? { limit: count.limit } : {}),
+			}
+		: {
+				type: 'register',
+				register: count.register,
+				schema: count.schema,
+				filter: count.filter,
+			}
 }
 
 /**

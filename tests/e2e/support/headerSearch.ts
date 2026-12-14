@@ -42,7 +42,7 @@ export async function searchFromHeader(page: Page, term: string): Promise<Locato
 	const control = headerSearchControl(page)
 	await expect(control).toBeVisible({ timeout: 20_000 })
 	const field = page.locator('#header input.unified-search-input__input')
-	if (await field.count() > 0) {
+	if ((await field.count()) > 0) {
 		await field.first().fill(term)
 		const popover = page.locator('.unified-search-modal-root')
 		await expect(popover).toBeVisible({ timeout: 15_000 })
@@ -50,8 +50,13 @@ export async function searchFromHeader(page: Page, term: string): Promise<Locato
 	}
 
 	await control.click()
-	const dialog = page.locator('.unified-search-modal').or(page.getByRole('dialog', { name: /search/i })).first()
-	const everywhere = page.locator('#header').getByRole('button', { name: /search everywhere/i })
+	const dialog = page
+		.locator('.unified-search-modal')
+		.or(page.getByRole('dialog', { name: /search/i }))
+		.first()
+	const everywhere = page
+		.locator('#header')
+		.getByRole('button', { name: /search everywhere/i })
 	await expect(dialog.or(everywhere).first()).toBeVisible({ timeout: 15_000 })
 	if (await everywhere.isVisible()) {
 		// thematiq's field label lies over the button while the local search is open.

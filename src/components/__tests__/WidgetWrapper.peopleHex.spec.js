@@ -16,10 +16,18 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	CnWidgetWrapper: { name: 'CnWidgetWrapper', template: '<div><slot /></div>' },
 	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
-	NcActionButton: { name: 'NcActionButton', template: '<button><slot /></button>' },
+	NcActionButton: {
+		name: 'NcActionButton',
+		template: '<button><slot /></button>',
+	},
 }))
 
-const stubs = { WidgetRenderer: true, AcknowledgementPrompt: true, WidgetEditMenu: true, LockOutline: true }
+const stubs = {
+	WidgetRenderer: true,
+	AcknowledgementPrompt: true,
+	WidgetEditMenu: true,
+	LockOutline: true,
+}
 const HEX = 'launchpad-widget--people-hex'
 
 /**
@@ -37,15 +45,39 @@ function mountPlacement(placement) {
 
 describe('a people placement that draws hexagon initials', () => {
 	it('marks a people placement with avatarShape hex', () => {
-		expect(mountPlacement({ id: 1, widgetId: 'people', content: { layout: 'list', avatarShape: 'hex' } }).classes()).toContain(HEX)
+		expect(
+			mountPlacement({
+				id: 1,
+				widgetId: 'people',
+				content: { layout: 'list', avatarShape: 'hex' },
+			}).classes(),
+		).toContain(HEX)
 	})
 
 	it('keeps the round badge without the option, or with any other value', () => {
-		expect(mountPlacement({ id: 2, widgetId: 'people', content: { layout: 'list' } }).classes()).not.toContain(HEX)
-		expect(mountPlacement({ id: 3, widgetId: 'people', content: { avatarShape: 'square' } }).classes()).not.toContain(HEX)
+		expect(
+			mountPlacement({
+				id: 2,
+				widgetId: 'people',
+				content: { layout: 'list' },
+			}).classes(),
+		).not.toContain(HEX)
+		expect(
+			mountPlacement({
+				id: 3,
+				widgetId: 'people',
+				content: { avatarShape: 'square' },
+			}).classes(),
+		).not.toContain(HEX)
 	})
 
 	it('leaves other widgets alone', () => {
-		expect(mountPlacement({ id: 4, widgetId: 'text', content: { avatarShape: 'hex' } }).classes()).not.toContain(HEX)
+		expect(
+			mountPlacement({
+				id: 4,
+				widgetId: 'text',
+				content: { avatarShape: 'hex' },
+			}).classes(),
+		).not.toContain(HEX)
 	})
 })

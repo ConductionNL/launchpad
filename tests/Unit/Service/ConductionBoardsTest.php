@@ -204,8 +204,8 @@ class ConductionBoardsTest extends TestCase {
 
 		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[0]['content']['mesh']);
 		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[0]['content']['card']);
-		$this->assertSame(expected: 8, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 7, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 9, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 8, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
 
 	/**

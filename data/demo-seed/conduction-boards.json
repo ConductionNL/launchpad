@@ -155,8 +155,7 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 4,
-					"styleConfig": {},
+					"gridHeight": 5,
 					"content": {
 						"showDate": true,
 						"dateLineWeek": true,
@@ -269,10 +268,9 @@
 				{
 					"widgetId": "stat",
 					"gridX": 0,
-					"gridY": 4,
+					"gridY": 5,
 					"gridWidth": 3,
 					"gridHeight": 2,
-					"styleConfig": {},
 					"content": {
 						"label": "Mijn zaken",
 						"caption": "in behandeling",
@@ -302,10 +300,9 @@
 				{
 					"widgetId": "stat",
 					"gridX": 3,
-					"gridY": 4,
+					"gridY": 5,
 					"gridWidth": 3,
 					"gridHeight": 2,
-					"styleConfig": {},
 					"content": {
 						"label": "Klanttickets",
 						"caption": "open op jouw naam",
@@ -336,10 +333,9 @@
 				{
 					"widgetId": "stat",
 					"gridX": 6,
-					"gridY": 4,
+					"gridY": 5,
 					"gridWidth": 3,
 					"gridHeight": 2,
-					"styleConfig": {},
 					"content": {
 						"label": "Upgrades gepland",
 						"caption": "release 2026.12, voor de kerst",
@@ -359,10 +355,9 @@
 				{
 					"widgetId": "stat",
 					"gridX": 9,
-					"gridY": 4,
+					"gridY": 5,
 					"gridWidth": 3,
 					"gridHeight": 2,
-					"styleConfig": {},
 					"content": {
 						"label": "Uptime klanten",
 						"caption": "laatste 30 dagen",
@@ -382,10 +377,9 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 6,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
-					"styleConfig": {},
 					"customTitle": "Mijn taken",
 					"content": {
 						"register": "tasks",
@@ -449,10 +443,9 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 6,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
-					"styleConfig": {},
 					"customTitle": "Vandaag",
 					"content": {
 						"title": "Vandaag",
@@ -478,10 +471,9 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 6,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
-					"styleConfig": {},
 					"customTitle": "Klanttickets",
 					"content": {
 						"register": "pipelinq",
@@ -564,10 +556,9 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 13,
 					"gridWidth": 8,
 					"gridHeight": 5,
-					"styleConfig": {},
 					"customTitle": "Mijn leads",
 					"content": {
 						"register": "pipelinq",
@@ -679,10 +670,9 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 12,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 5,
-					"styleConfig": {},
 					"customTitle": "Team Dienstverlening",
 					"content": {
 						"layout": "list",
@@ -712,10 +702,9 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 17,
+					"gridY": 18,
 					"gridWidth": 12,
 					"gridHeight": 4,
-					"styleConfig": {},
 					"customTitle": "Van Conduction",
 					"content": {
 						"category": "",

@@ -23,7 +23,7 @@
 				"gridX": 0,
 				"gridY": 0,
 				"gridWidth": 12,
-				"gridHeight": 4,
+				"gridHeight": 5,
 				"isCompulsory": 1,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -142,7 +142,7 @@
 			{
 				"widgetId": "stat",
 				"gridX": 0,
-				"gridY": 4,
+				"gridY": 5,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -180,7 +180,7 @@
 			{
 				"widgetId": "stat",
 				"gridX": 3,
-				"gridY": 4,
+				"gridY": 5,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -219,7 +219,7 @@
 			{
 				"widgetId": "stat",
 				"gridX": 6,
-				"gridY": 4,
+				"gridY": 5,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -247,7 +247,7 @@
 			{
 				"widgetId": "stat",
 				"gridX": 9,
-				"gridY": 4,
+				"gridY": 5,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -275,7 +275,7 @@
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 6,
+				"gridY": 7,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -346,7 +346,7 @@
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 6,
+				"gridY": 7,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -379,7 +379,7 @@
 			{
 				"widgetId": "object-list",
 				"gridX": 8,
-				"gridY": 6,
+				"gridY": 7,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -469,7 +469,7 @@
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 12,
+				"gridY": 13,
 				"gridWidth": 8,
 				"gridHeight": 5,
 				"isCompulsory": 0,
@@ -588,7 +588,7 @@
 			{
 				"widgetId": "people",
 				"gridX": 8,
-				"gridY": 12,
+				"gridY": 13,
 				"gridWidth": 4,
 				"gridHeight": 5,
 				"isCompulsory": 0,
@@ -625,7 +625,7 @@
 			{
 				"widgetId": "announcements",
 				"gridX": 0,
-				"gridY": 17,
+				"gridY": 18,
 				"gridWidth": 12,
 				"gridHeight": 4,
 				"isCompulsory": 0,

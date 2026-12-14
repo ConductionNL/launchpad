@@ -2793,6 +2793,700 @@
      }
     }
    ]
+  },
+  {
+   "name": "catalogue settings",
+   "item": [
+    {
+     "name": "GET catalogue remembers the manager group",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.collectionVariables.set('orig_mgr', JSON.stringify(pm.response.json().managerGroup));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings stores an existing group",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": \"admin\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue reads the manager group back",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings refuses a group that does not exist",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": \"newman-no-such-group\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is There is no such group.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"There is no such group.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue still shows admin after the refusal",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": \"\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue after the non-admin call still shows admin",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings without a group clears it",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue shows no manager group",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings restores the original group",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": {{orig_mgr}}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "org-navigation (gone)",
+   "item": [
+    {
+     "name": "GET org-navigation answers 410 and names the dashboard",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 410\", function () {\n  pm.response.to.have.status(410);\n});",
+         "pm.test(\"error is The organisation menu is now a Menu widget on a dashboard.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The organisation menu is now a Menu widget on a dashboard.\");\n});",
+         "pm.test(\"names the dashboard fields\", function () {\n  var b=pm.response.json();\n  pm.expect(b).to.have.keys(['error','dashboardUuid','dashboardName','dashboardSlug']);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT org-navigation answers 410 whatever the body",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"items\": [{\"label\": \"x\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 410\", function () {\n  pm.response.to.have.status(410);\n});",
+         "pm.test(\"error is The organisation menu is now a Menu widget on a dashboard.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The organisation menu is now a Menu widget on a dashboard.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET org-navigation by a non-admin gets the same static 410",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 410\", function () {\n  pm.response.to.have.status(410);\n});",
+         "pm.test(\"error is The organisation menu is now a Menu widget on a dashboard.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The organisation menu is now a Menu widget on a dashboard.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT org-navigation by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"items\": []}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
   }
  ]
 }

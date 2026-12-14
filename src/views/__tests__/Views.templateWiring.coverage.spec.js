@@ -798,6 +798,20 @@ describe('Views — lifecycle', () => {
 		expect(wrapper.vm.shownPlacements.some(isTitlePlacement)).toBe(false)
 	}, 90000)
 
+	it('leaves a stored title out above the today-first hero, and moves the widgets up', async () => {
+		const { wrapper } = await mountViews({
+			widgetPlacements: [
+				{ id: 50, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, content: { subline: 'greeting' } },
+				{ id: 51, widgetId: 'today-first', gridX: 0, gridY: 2, gridWidth: 12, gridHeight: 5, content: {} },
+			],
+			attach: true,
+		})
+
+		expect(document.querySelector('.lp-title-widget')).toBeNull()
+		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
+		expect(wrapper.vm.shownPlacements.map((p) => [p.widgetId, p.gridY])).toEqual([['today-first', 0]])
+	}, 90000)
+
 	it('docks the controls once a greeting row appears after mount', async () => {
 		const { dashStore } = await mountViews({
 			widgetPlacements: [{ id: 41, widgetId: 'nc-calendar', content: {} }],

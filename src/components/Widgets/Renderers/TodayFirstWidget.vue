@@ -92,7 +92,7 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
+import { expandToRecords, loadAttentionFeed, orderByWhen, orderFirst, whenDate } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
 import { logger } from '../../../utils/logger.js'
 import { meshHexPath } from '../../../utils/meshHexes.js'
@@ -380,7 +380,11 @@ export default {
 					appSources: this.content?.appSources === true,
 				})
 				const items = expandToRecords(feed.items, () => t('launchpad', 'Open'))
-				this.items = this.content?.order === 'when' ? orderByWhen(items, this.content?.whenField) : items
+				if (this.content?.order === 'first') {
+					this.items = orderFirst(items, this.now ?? new Date())
+				} else {
+					this.items = this.content?.order === 'when' ? orderByWhen(items, this.content?.whenField) : items
+				}
 			} catch (error) {
 				logger.error('Failed to load the first things of today:', error)
 				this.loadFailed = true

@@ -696,7 +696,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(14, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the two figures and four lists of Vandaag; the cases list of the Common Ground workspace');
+		self::assertSame(16, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the four figures and four lists of Vandaag; the cases list of the Common Ground workspace');
 	}
 
 	/**

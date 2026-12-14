@@ -66,6 +66,16 @@
 		"van 31 klantomgevingen": "of 31 customer environments",
 		"Uptime klanten": "Customer uptime",
 		"laatste 30 dagen": "last 30 days",
-		"31 omgevingen": "31 environments"
+		"31 omgevingen": "31 environments",
+		"Mijn agenda": "My calendar",
+		"Omgevingen met storing": "Environments with trouble",
+		"Omgeving": "Environment",
+		"{environment.host}": "{environment.host}",
+		"Dienst": "Service",
+		"Storing": "Failure",
+		"Waarschuwing": "Warning",
+		"Sinds": "Since",
+		"Alle omgevingen werken": "All environments work",
+		"Alle omgevingen": "All environments"
 	}
 }

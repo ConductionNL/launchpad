@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 5,
+	"seedVersion": 6,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -378,6 +378,119 @@
 					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 7,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"customTitle": "Omgevingen met storing",
+					"content": {
+						"register": "stackiq",
+						"schema": "environmentCheck",
+						"filter": {
+							"state": [
+								"failed",
+								"warning"
+							],
+							"_order[checkedAt]": "desc"
+						},
+						"sort": {
+							"field": "state",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"extend": [
+							"environment"
+						],
+						"columns": [
+							{
+								"key": "environment",
+								"label": "Omgeving",
+								"firstOf": [
+									"environment.clientName",
+									"environment.name"
+								],
+								"secondary": "{environment.host}"
+							},
+							{
+								"key": "service",
+								"label": "Dienst",
+								"enum": [
+									"workplace",
+									"sign-in",
+									"mail",
+									"backup",
+									"test-environment",
+									"certificate"
+								],
+								"enumLabels": {
+									"workplace": "Werkplek",
+									"sign-in": "Inloggen",
+									"mail": "Mail",
+									"backup": "Back-up",
+									"test-environment": "Testomgeving",
+									"certificate": "Certificaat"
+								}
+							},
+							{
+								"key": "state",
+								"label": "Status",
+								"widget": "badge",
+								"colorMap": {
+									"failed": "error",
+									"warning": "warning"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "failed"
+										},
+										"value": "Storing"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "warning"
+										},
+										"value": "Waarschuwing"
+									}
+								]
+							},
+							{
+								"key": "failingSince",
+								"label": "Sinds",
+								"firstOf": [
+									"failingSince",
+									"checkedAt"
+								],
+								"format": "date-time",
+								"align": "end"
+							}
+						],
+						"rowTitle": "plain",
+						"hideHeader": true,
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"pager": false,
+						"sizeToContent": true,
+						"emptyText": "Alle omgevingen werken",
+						"headerLink": {
+							"label": "Alle omgevingen",
+							"href": "/index.php/apps/stackiq/omgevingen",
+							"placement": "header"
+						},
+						"rowLink": {
+							"app": "stackiq",
+							"path": "/omgevingen/{environment.id}"
+						}
+					},
+					"showTitle": 1
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mijn taken",
@@ -443,7 +556,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 7,
+					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Vandaag",
@@ -471,7 +584,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 7,
+					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Klanttickets",
@@ -556,7 +669,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 13,
+					"gridY": 17,
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"customTitle": "Mijn leads",
@@ -670,7 +783,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 13,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"customTitle": "Team Dienstverlening",
@@ -702,7 +815,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 22,
 					"gridWidth": 12,
 					"gridHeight": 4,
 					"customTitle": "Van Conduction",

@@ -161,6 +161,14 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertNull((new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7));
 	}
 
+	public function testADashboardOpeningWithTheTodayFirstHeroGetsNoTitle(): void {
+		$this->placements->method('findByDashboardId')->willReturn([self::placement(id: 1, widgetId: 'today-first', gridY: 0), self::placement(id: 2, widgetId: 'tile', gridY: 5)]);
+		$this->placements->expects($this->never())->method('update');
+		$this->placements->expects($this->never())->method('insert');
+
+		$this->assertNull((new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7));
+	}
+
 	public function testAnUnknownSublineFallsBackToGreeting(): void {
 		$this->assertSame('greeting', TitlePlacementService::content(subline: 'banner')['subline']);
 		$this->assertSame(

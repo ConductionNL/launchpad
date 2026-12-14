@@ -326,18 +326,22 @@ class EmbedRenderService {
 		}
 
 		$theme = $this->themes->getTheme(id: $themeId);
-		$url   = ($theme?->logoUrl ?? '');
+		$url   = ($theme->logoUrl ?? '');
 		$host  = parse_url($url, PHP_URL_HOST);
 		if (str_starts_with($url, 'https://') === false || is_string($host) === false || $host === '') {
 			return null;
 		}
 
-		$port = parse_url($url, PHP_URL_PORT);
+		$origin = 'https://'.$host;
+		$port   = parse_url($url, PHP_URL_PORT);
+		if (is_int($port) === true) {
+			$origin .= ':'.$port;
+		}
 
 		return [
 			'url'    => $url,
 			'name'   => $theme->name,
-			'origin' => 'https://'.$host.(is_int($port) === true ? ':'.$port : ''),
+			'origin' => $origin,
 		];
 	}//end themeLogo()
 

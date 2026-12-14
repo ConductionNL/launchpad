@@ -35,10 +35,10 @@ function sample(over: Partial<FirstPaintSample> = {}): FirstPaintSample {
 }
 
 describe('firstPaintEntries', () => {
-	it('reads the shipped budget: workspace-first-paint on the Workspace page, 300 ms, floor + 150, shift 0', () => {
+	it('reads the shipped budget: workspace-first-paint on the Workspace page, 300 ms, floor + 400 (dashboard host allowance, WSP4), shift 0', () => {
 		const file = path.resolve(__dirname, '../performance/budget.json')
 		const entries = firstPaintEntries(JSON.parse(fs.readFileSync(file, 'utf8')))
-		expect(entries).toEqual([ENTRY])
+		expect(entries).toEqual([{ ...ENTRY, floorAllowanceMs: 400 }])
 	})
 
 	it('is empty without a firstPaint list', () => {

@@ -40,6 +40,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Kernel\Contracts\ShippedTemplateServiceInterface;
+use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use ZipArchive;
@@ -275,8 +276,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			);
 		}
 
-		$dir = ($this->dataDirOverride ?? dirname(path: __DIR__, levels: 2) . '/data/templates');
-		$path = $dir . '/' . $templateId . '.json';
+		$path = $this->templateDir() . '/' . $templateId . '.json';
 
 		$decoded = null;
 		if (is_readable(filename: $path) === true) {
@@ -413,7 +413,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @throws RuntimeException When the archive cannot be built or the import skips it.
 	 */
 	private function importDefinition(array $definition, string $userId): array {
-		$zipPath = $this->buildArchive(dashboard: $definition['dashboard']);
+		$zipPath = $this->buildArchive(dashboard: $this->withLanguages(definition: $definition)['dashboard']);
 
 		try {
 			$result = $this->importService->import(
@@ -434,6 +434,85 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 
 		return $result['dashboards'][0];
 	}//end importDefinition()
+
+	/**
+	 * The directory the shipped definitions are read from.
+	 *
+	 * @return string The directory, without a trailing slash.
+	 */
+	private function templateDir(): string {
+		return ($this->dataDirOverride ?? dirname(path: __DIR__, levels: 2) . '/data/templates');
+	}//end templateDir()
+
+	/**
+	 * The definition with every translatable text of its widgets as a
+	 * language map of the languages shipped beside it, the way the demo seed
+	 * writes them: a reader then sees the texts in their own Nextcloud
+	 * language and the template's language where no translation exists.
+	 * Without this a template written in Dutch showed Dutch template texts
+	 * next to the widgets' own texts in the reader's language.
+	 *
+	 * @param array<string, mixed> $definition The shipped definition.
+	 *
+	 * @return array<string, mixed> The definition to import.
+	 *
+	 * @spec openspec/changes/template-texts-per-language/specs/admin-templates/spec.md#requirement-req-tmpl-030-a-shipped-template-installs-its-texts-in-every-language-it-ships
+	 */
+	public function withLanguages(array $definition): array {
+		$translations = $this->readTranslations(templateId: (string)($definition['templateId'] ?? ''));
+		if ($translations === [] || is_array($definition['dashboard']['widgets'] ?? null) === false) {
+			return $definition;
+		}
+
+		$languages = new DemoSeedLanguages(
+			source: WidgetTexts::baseLanguage(code: ($definition['language'] ?? 'en')),
+			translations: $translations
+		);
+		foreach ($definition['dashboard']['widgets'] as $index => $widget) {
+			if (is_array($widget) === true) {
+				$definition['dashboard']['widgets'][$index] = $languages->placement(payload: $widget, display: []);
+			}
+		}
+
+		return $definition;
+	}//end withLanguages()
+
+	/**
+	 * The translations shipped beside a template: `<id>.<language>.json`,
+	 * each a `language` and a `strings` map of every source text to its
+	 * translation.
+	 *
+	 * @param string $templateId The shipped template id.
+	 *
+	 * @return array<string, array<string, string>> Per language, each source text and its translation.
+	 */
+	private function readTranslations(string $templateId): array {
+		$translations = [];
+		if ($templateId === '') {
+			return $translations;
+		}
+
+		$files = glob(pattern: $this->templateDir() . '/' . $templateId . '.*.json');
+		if ($files === false) {
+			$files = [];
+		}
+
+		foreach ($files as $path) {
+			$decoded  = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+			$language = WidgetTexts::baseLanguage(code: ($decoded['language'] ?? ''));
+			if ($language === '' || is_array($decoded['strings'] ?? null) === false) {
+				continue;
+			}
+
+			$translations[$language] = array_filter(
+				array: $decoded['strings'],
+				callback: static fn (mixed $text, mixed $source): bool => is_string($text) === true && $text !== '' && is_string($source) === true,
+				mode: ARRAY_FILTER_USE_BOTH
+			);
+		}
+
+		return $translations;
+	}//end readTranslations()
 
 	/**
 	 * Write a one-dashboard `launchpad-export-v1` archive to a temp file.

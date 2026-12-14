@@ -5,9 +5,10 @@
 		{ "name": "Admin settings", "path": "/index.php/settings/admin/launchpad", "floor": "/index.php/settings/admin/sharing", "ready": "[data-testid=\"cn-admin-settings-tabs\"]" }
 	],
 	"firstPaint": [
-		{ "name": "workspace-first-paint", "page": "Workspace", "firstContentMs": 300, "floorAllowanceMs": 150, "layoutShift": 0 }
+		{ "name": "workspace-first-paint", "page": "Workspace", "firstContentMs": 300, "floorAllowanceMs": 400, "layoutShift": 0 }
 	],
 	"exceptions": [
+		{ "page": "Workspace", "budgetMs": 400, "expires": "2027-03-01", "reason": "ADR-124 allowance for a dashboard host's mount cost (Ruben, 14 Dec 2026, lane WSP4): with the page-side usable mark (nextcloud-vue 2.312.0-dev.129) the Workspace measures about +372 ms over its launchpad-free floor (launchpad eval+mount ~205 ms, GC ~80 ms, first-load reads ~85 ms; run 49157206825). Other pages keep the default 150 ms." },
 		{ "request": "first login of the weather-visibility user, app password", "budgetMs": 1700, "expires": "2027-03-01", "reason": "Newman setup only (launchpad-api-weather-visibility): the first login of the user created moments before; Nextcloud core verifies the password (a deliberate slow hash) and sets up the user's home folder. Measured up to 3.6 s on a clean NC34+PG16 php -S stack (10 Dec 2026). Not a launchpad route and not on any page." },
 		{ "request": "POST /ocs/v2.php/cloud/users", "budgetMs": 600, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core hashes the new test user's password; measured up to 565 ms. Not a launchpad route and not on any page. Measured up to 1.55 s on a clean NC34+PG16 php -S stack (10 Dec 2026)." },
 		{ "request": "DELETE /ocs/v2.php/core/apppassword", "budgetMs": 190, "expires": "2027-03-01", "reason": "Newman teardown only: Nextcloud core revokes the app password; measured up to 341 ms on a NC34+PG16 php -S stack (12 Dec 2026, launchpad-api-error-paths), not a launchpad route." },

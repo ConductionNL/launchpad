@@ -220,11 +220,15 @@ export async function checkSource(source, ctx) {
 		actionLabel: source.action.label,
 		href: generateUrl(actionPath(source)),
 	}
+	if (Number.isInteger(source.position)) {
+		entry.position = source.position
+	}
 	if (source.kind === 'calendar') {
 		return checkCalendarSource(source, ctx, entry)
 	}
 	try {
-		const { data } = await axios.get(generateUrl(countPath(source, ctx)))
+		const read = Number.isInteger(source.perSource) ? { ...ctx, perSource: Math.max(Number(ctx?.perSource) || 1, source.perSource) } : ctx
+		const { data } = await axios.get(generateUrl(countPath(source, read)))
 		const total = data?.total
 		if (typeof total !== 'number' || !Number.isFinite(total)) {
 			throw new Error('the answer has no numeric total')
@@ -239,6 +243,7 @@ export async function checkSource(source, ctx) {
 			recordTitle: typeof source.recordTitle === 'string' ? source.recordTitle : '',
 			whenField: typeof source.whenField === 'string' ? source.whenField : '',
 			whenPrecision: source.whenPrecision === 'day' ? 'day' : '',
+			dueField: typeof source.dueField === 'string' ? source.dueField : '',
 			recordPath: typeof source.recordPath === 'string' ? source.recordPath : '',
 			objects: Array.isArray(data?.results) ? data.results : [],
 			itemPath: source.action.path,
@@ -401,7 +406,9 @@ const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/
 // "/" is the app's own start page; any other path stays below it.
 const APP_PATH = /^(?:\/|(\/[A-Za-z0-9._~-]+)+\/?)$/
 const FIELD = /^[A-Za-z0-9_.]{1,128}$/
-const RECORD_PATH = /^(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?$/
+// "/" links every row to the app's start page (Tasks has no page per task id).
+const RECORD_PATH = /^(?:\/|(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?)$/
+const MAX_PER_SOURCE = 100
 
 /**
  * Whether a filter value is flat: a text, number or boolean, or a non-empty
@@ -485,6 +492,10 @@ export function widgetSource(raw) {
 		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
 		...(typeof item.whenField === 'string' && FIELD.test(item.whenField) ? { whenField: item.whenField } : {}),
 		...(item.whenPrecision === 'day' ? { whenPrecision: 'day' } : {}),
+		// The record's due date for `order: "first"` (overdue, due today, undated),
+		// and how many records the source reads so the pick sees past one page.
+		...(typeof item.dueField === 'string' && FIELD.test(item.dueField) ? { dueField: item.dueField } : {}),
+		...(Number.isInteger(item.perSource) && item.perSource >= 1 ? { perSource: Math.min(item.perSource, MAX_PER_SOURCE) } : {}),
 		// Where a record's row links to, inside the app (REQ-ATT-RECORD-PATH-001):
 		// "/clients/{customerId}" for a record without a page of its own.
 		...(typeof item.recordPath === 'string' && RECORD_PATH.test(item.recordPath) && !item.recordPath.includes('..') ? { recordPath: `/apps/${item.appId}${item.recordPath}` } : {}),
@@ -637,9 +648,11 @@ export async function loadAttentionFeed(ctx = {}) {
 	const invalid = withApps && Array.isArray(data?.invalid) ? [...data.invalid] : []
 	// The widget's own sources (content.sources): checked by the same rules,
 	// an invalid one named as failed like an invalid app declaration.
-	for (const raw of Array.isArray(ctx.sources) ? ctx.sources : []) {
+	const declared = Array.isArray(ctx.sources) ? ctx.sources : []
+	for (const [position, raw] of declared.entries()) {
 		try {
-			sources.push(widgetSource(raw))
+			// The declared order is the tier order of `order: "first"`.
+			sources.push({ ...widgetSource(raw), position })
 		} catch (error) {
 			const appId = typeof raw?.appId === 'string' ? raw.appId : ''
 			invalid.push({ appId, appName: raw?.appName || appId || 'launchpad', message: error.message })
@@ -693,4 +706,78 @@ export function orderByWhen(items, fallback = '') {
 		.map((item, index) => ({ item, index, at: whenDate(item, fallback)?.getTime() ?? Infinity }))
 		.sort((a, b) => a.at - b.at || a.index - b.index)
 		.map(({ item }) => item)
+}
+
+const UNDATED_TIER = 1000
+
+/**
+ * The local midnight of a date, `days` later.
+ *
+ * @param {Date} date The date.
+ * @param {number} days Days to add.
+ * @return {number} Milliseconds.
+ */
+function midnight(date, days) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days).getTime()
+}
+
+/**
+ * The moment a record was made, for "oldest first": `created`, else its
+ * `@self.created`, else none.
+ *
+ * @param {object} record The record.
+ * @return {number} Milliseconds, Infinity without one.
+ */
+function createdAt(record) {
+	const raw = record?.created ?? record?.['@self']?.created
+	const at = raw ? new Date(raw).getTime() : NaN
+	return Number.isNaN(at) ? Infinity : at
+}
+
+/**
+ * Where an item stands in the pick, or null when it does not belong today.
+ * A record of a source with a `dueField`: overdue (tier 0), due today (1),
+ * no due date (last, oldest first), due later (left out). Every other item:
+ * the tier of its source's declared position, after the due tiers.
+ *
+ * @param {object} item A feed item.
+ * @param {Date} now Now.
+ * @return {{tier: number, at: number, overdue: boolean}|null} Its place.
+ */
+function firstPlace(item, now) {
+	if (item?.dueField && item.record) {
+		const raw = item.record[item.dueField]
+		const due = raw ? new Date(raw) : null
+		if (!due || Number.isNaN(due.getTime())) {
+			return { tier: UNDATED_TIER, at: createdAt(item.record), overdue: false }
+		}
+		const at = due.getTime()
+		if (at < midnight(now, 0)) {
+			return { tier: 0, at, overdue: true }
+		}
+		return at < midnight(now, 1) ? { tier: 1, at, overdue: false } : null
+	}
+	const position = Number.isInteger(item?.position) ? item.position : UNDATED_TIER - 2
+	return { tier: 2 + position, at: whenDate(item)?.getTime() ?? Infinity, overdue: false }
+}
+
+/**
+ * The "Vandaag eerst" pick (`content.order: "first"`): overdue and due-today
+ * records first, then the other sources in the order the widget declares them
+ * (tickets waiting on you, today's agenda), earliest first within each; a
+ * record without a due date only fills what is left, oldest first. A record
+ * due on a later day is not for today and is left out. An overdue record is
+ * marked urgent.
+ *
+ * @param {Array<object>} items The expanded feed items.
+ * @param {Date} [now] Now.
+ * @return {Array<object>} A new, ordered list.
+ * @spec openspec/changes/today-first-pick/specs/today-first-widget/spec.md
+ */
+export function orderFirst(items, now = new Date()) {
+	return items
+		.map((item, index) => ({ item, index, place: firstPlace(item, now) }))
+		.filter(({ place }) => place !== null)
+		.sort((a, b) => a.place.tier - b.place.tier || a.place.at - b.place.at || a.index - b.index)
+		.map(({ item, place }) => (place.overdue ? { ...item, severity: 'error' } : item))
 }

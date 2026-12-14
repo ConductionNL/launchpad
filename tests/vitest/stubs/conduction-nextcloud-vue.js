@@ -494,6 +494,7 @@ export const dashboardWidgetRegistry = Object.fromEntries(
 export function registerDashboardWidget(type, entry) {
 	dashboardWidgetRegistry[type] = entry
 }
+export function registerBuiltinDashboardWidgets() {}
 export function listWidgetTypes() {
 	return Object.keys(dashboardWidgetRegistry).filter(
 		(t) => dashboardWidgetRegistry[t].form,
@@ -598,6 +599,7 @@ export default {
 	CnStatsBlockWidget,
 	CnStatsBlockWidgetForm,
 	dashboardWidgetRegistry,
+	registerBuiltinDashboardWidgets,
 	registerDashboardWidget,
 	listWidgetTypes,
 	getWidgetTypeEntry,

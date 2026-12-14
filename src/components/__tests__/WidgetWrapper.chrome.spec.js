@@ -42,16 +42,24 @@ describe('WidgetWrapper — header visibility', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'nc-widget', showTitle: true }).vm.showHeader).toBe(false)
 	})
 
-	it('leaves a titled menu\'s heading to the menu (LpMenuWidget); an untitled one keeps the card title', () => {
+	it('heads a titled menu with the card, with its title and Actions like other cards (#3498)', () => {
 		const menu = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: 'Organisatiemenu', style: 'tree' } })
-		expect(menu.vm.showHeader).toBe(false)
-		expect(menu.vm.rendersOwnHeader).toBe(true)
-		const copied = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Organisatiemenu', showTitle: true, content: { title: 'Organisatiemenu' } })
-		expect(copied.vm.showHeader).toBe(false)
-		const custom = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Intranetmenu', showTitle: true, content: { style: 'tree' } })
-		expect(custom.vm.showHeader).toBe(true)
+		expect(menu.vm.showHeader).toBe(true)
+		expect(menu.vm.rendersOwnHeader).toBe(false)
+		expect(menu.vm.widgetTitle).toBe('Organisatiemenu')
+		expect(menu.vm.showActionsMenu).toBe(true)
+		expect(menu.classes()).toContain('launchpad-widget--menu-titled')
+		expect(menu.classes()).not.toContain('launchpad-widget--menu-title-unseen')
+
+		const bar = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: 'Organisatiemenu', style: 'bar' } })
+		expect(bar.vm.showHeader).toBe(true)
+		expect(bar.classes()).toContain('launchpad-widget--menu-title-unseen')
+
+		const custom = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Intranetmenu', showTitle: true, content: { title: 'Organisatiemenu', style: 'tree' } })
+		expect(custom.vm.widgetTitle).toBe('Intranetmenu')
 		const untitled = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: ' ', style: 'tree' } })
 		expect(untitled.vm.showHeader).toBe(true)
+		expect(untitled.classes()).not.toContain('launchpad-widget--menu-titled')
 	})
 
 	it('shows a chromeless widget header only with a custom title', () => {

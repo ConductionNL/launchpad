@@ -287,6 +287,26 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(saveButton(wrapper).element.disabled).toBe(false)
 	})
 
+	it('says what is missing once an empty Name or Web address is left (#3486)', async () => {
+		const wrapper = mountEditor()
+		const name = () => wrapper.find('[data-testid="tile-editor-name"]')
+		const field = (label) => wrapper.findAllComponents({ name: 'NcTextField' }).find((f) => f.props('label') === label)
+		expect(name().attributes('aria-invalid')).toBeUndefined()
+		expect(name().attributes('helpertext')).toBe('')
+
+		await name().trigger('blur')
+		await field('Web address').trigger('blur')
+		expect(name().attributes('aria-invalid')).toBe('true')
+		expect(name().attributes('helpertext')).toBe('Give the tile a name.')
+		expect(field('Web address').attributes('aria-invalid')).toBe('true')
+		expect(field('Web address').vm.$attrs.helperText).toBe('Enter the web address the tile opens.')
+
+		wrapper.vm.form.linkValue = 'https://intranet.example.com'
+		await wrapper.vm.$nextTick()
+		expect(field('Web address').vm.$attrs.helperText).toBe('')
+		expect(field('Web address').attributes('aria-invalid')).toBeUndefined()
+	})
+
 	it('starts a new link tile on the theme primary colour, not an own hex (#3487)', () => {
 		const wrapper = mountEditor()
 		expect(wrapper.vm.form.colourToken).toBe('--sc-primary')

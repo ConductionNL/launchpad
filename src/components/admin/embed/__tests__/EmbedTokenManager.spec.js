@@ -27,6 +27,7 @@ const dashboards = vi.hoisted(() => ({ getVisibleDashboards: vi.fn() }))
 const toasts = vi.hoisted(() => ({ showSuccess: vi.fn() }))
 vi.mock('../../../../services/embedApi.js', async (importOriginal) => ({ ...(await importOriginal()), embedApi: embed }))
 vi.mock('../../../../services/api.js', () => ({ api: dashboards }))
+vi.mock('../../../../constants/widgetRegistry.js', () => ({}))
 vi.mock('@nextcloud/dialogs', () => toasts)
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`),

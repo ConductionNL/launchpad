@@ -16,6 +16,7 @@ import EmbedTokenForm from '../EmbedTokenForm.vue'
 
 const dashboardsApi = vi.hoisted(() => ({ getDashboardById: vi.fn() }))
 vi.mock('../../../../services/api.js', () => ({ api: dashboardsApi }))
+vi.mock('../../../../constants/widgetRegistry.js', () => ({}))
 vi.mock('@nextcloud/l10n', () => {
 	const t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`)
 	return { t, translate: t, translatePlural: (_app, one, many, n) => (n === 1 ? one : many), getLanguage: () => 'en', getLocale: () => 'en', isRTL: () => false }

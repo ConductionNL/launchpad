@@ -123,6 +123,16 @@ describe('WidgetBridge OCA.Dashboard exposure (CnNcWidgetWidget contract)', () =
 		expect('itemApiVersions' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
 	})
 
+	it('setWidgetMetadata passes on a widget\'s buttons, such as its "more" link', () => {
+		const more = { type: 'more', text: 'More favorites', link: '/apps/files/favorites' }
+		widgetBridge.setWidgetMetadata([
+			{ id: 'favorites', title: 'Favorite files', buttons: [more] },
+			{ id: 'notes', title: 'Notes' },
+		])
+		expect(window.OCA.Dashboard.getWidget('favorites').buttons).toEqual([more])
+		expect('buttons' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
+	})
+
 	it('setWidgetMetadata tolerates non-array input', () => {
 		expect(() => widgetBridge.setWidgetMetadata(null)).not.toThrow()
 	})
@@ -162,7 +172,7 @@ describe('WidgetBridge absent widgets (absent-widget-asks-no-items)', () => {
 
 	it('answers an id outside a complete catalogue as serving no items API', () => {
 		widgetBridge.setWidgetMetadata([{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] }], { complete: true })
-		expect(window.OCA.Dashboard.getWidget('mail-unread')).toEqual({ id: 'mail-unread', itemApiVersions: [] })
+		expect(window.OCA.Dashboard.getWidget('mail-unread')).toEqual({ id: 'mail-unread', itemApiVersions: [], registered: false })
 		expect(window.OCA.Dashboard.getWidget('recommendations')).toMatchObject({ id: 'recommendations', itemApiVersions: [1] })
 	})
 

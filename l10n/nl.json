@@ -2980,6 +2980,8 @@
         "Wildcards are not allowed; list each site.": "Jokertekens zijn niet toegestaan; noem elke site afzonderlijk.",
         "An origin is a scheme and a host, e.g. https://www.example.com, without a path.": "Een herkomst bestaat uit een schema en een host, bijv. https://www.example.com, zonder pad.",
         "Give the token a name.": "Geef het token een naam.",
+        "Give the tile a name.": "Geef de tegel een naam.",
+        "Enter the web address the tile opens.": "Vul het webadres in dat de tegel opent.",
         "Choose what to embed.": "Kies wat je wilt insluiten.",
         "Add at least one site that may embed it.": "Voeg minstens één site toe die het mag insluiten.",
         "Embed tokens": "Insluittokens",

@@ -41,7 +41,7 @@ class TileUpdaterTest extends TestCase {
 		$this->assertSame('New Tile', $placement->getTileTitle());
 		$this->assertSame('icon-link', $placement->getTileIcon());
 		$this->assertSame('class', $placement->getTileIconType());
-		$this->assertSame('#0082c9', $placement->getTileBackgroundColor());
+		$this->assertSame('', $placement->getTileBackgroundColor());
 		$this->assertSame('#ffffff', $placement->getTileTextColor());
 		$this->assertSame('app', $placement->getTileLinkType());
 		$this->assertSame('', $placement->getTileLinkValue());
@@ -86,7 +86,7 @@ class TileUpdaterTest extends TestCase {
 		$this->assertSame('Renamed', $placement->getTileTitle());
 		$this->assertSame('files', $placement->getTileLinkValue());
 		$this->assertSame('icon-link', $placement->getTileIcon());
-		$this->assertSame('#0082c9', $placement->getTileBackgroundColor());
+		$this->assertSame('', $placement->getTileBackgroundColor());
 		$this->assertSame('app', $placement->getTileLinkType());
 	}
 

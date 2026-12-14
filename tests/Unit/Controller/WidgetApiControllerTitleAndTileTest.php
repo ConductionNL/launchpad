@@ -206,6 +206,25 @@ class WidgetApiControllerTitleAndTileTest extends TestCase {
 	}//end testATilesContentReachesTheService()
 
 	/**
+	 * A link tile without a web address is refused with 400 and stored
+	 * nowhere (#3486); spaces alone are no address.
+	 *
+	 * @return void
+	 */
+	public function testALinkTileWithoutAnAddressIsRefused(): void {
+		$this->permissionService->method('canAddWidget')->willReturn(true);
+		$this->widgetService->expects($this->never())->method('addTileFromArray');
+
+		foreach (['', '   '] as $address) {
+			$this->params = ['title' => 'Wiki', 'linkType' => 'url', 'linkValue' => $address];
+			$response = $this->controller()->addTile(dashboardId: 3);
+
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+			$this->assertSame(expected: ['error' => 'A link tile needs a web address.'], actual: $response->getData());
+		}
+	}//end testALinkTileWithoutAnAddressIsRefused()
+
+	/**
 	 * A tile without a `content` object carries none.
 	 *
 	 * @return void

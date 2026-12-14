@@ -64,7 +64,7 @@ class TileUpdater {
 			$tileData['iconType'] ?? 'class'
 		);
 		$placement->setTileBackgroundColor(
-			$tileData['bgColor'] ?? '#0082c9'
+			$tileData['bgColor'] ?? ''
 		);
 		$placement->setTileTextColor(
 			$tileData['txtColor'] ?? '#ffffff'

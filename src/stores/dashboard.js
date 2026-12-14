@@ -437,7 +437,7 @@ const DRAFT_TILE_FIELDS = [
 	['tileTitle', ['title'], ''],
 	['tileIcon', ['icon'], ''],
 	['tileIconType', ['iconType'], 'class'],
-	['tileBackgroundColor', ['backgroundColor', 'bgColor'], '#0082c9'],
+	['tileBackgroundColor', ['backgroundColor', 'bgColor'], ''],
 	['tileTextColor', ['textColor', 'txtColor'], '#ffffff'],
 	['tileLinkType', ['linkType'], 'app'],
 	['tileLinkValue', ['linkValue', 'linkVal'], ''],

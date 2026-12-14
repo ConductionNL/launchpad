@@ -254,10 +254,10 @@ export default {
 			}
 			this.loading = true
 			this.error = ''
-			ensureWidgetCatalog()
 			const [tokens, detail] = await Promise.allSettled([
 				embedApi.listTokens(),
 				api.getDashboardById(this.dashboard.id),
+				ensureWidgetCatalog(),
 			])
 			if (tokens.status === 'fulfilled') {
 				this.allTokens = tokens.value

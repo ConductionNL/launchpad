@@ -72,6 +72,12 @@ describe('resolveWidgetTitle', () => {
 		).toBe('Our pipeline')
 	})
 
+	it('names a Menu by its own title, under the author’s override (#3498)', () => {
+		expect(resolveWidgetTitle({ widgetId: 'menu', content: { title: 'Organisatiemenu' } }, [])).toBe('Organisatiemenu')
+		expect(resolveWidgetTitle({ widgetId: 'menu', customTitle: 'Intranet', content: { title: 'Organisatiemenu' } }, [])).toBe('Intranet')
+		expect(resolveWidgetTitle({ widgetId: 'text', content: { title: 'Not a menu' } }, [])).not.toBe('Not a menu')
+	})
+
 	it('treats an empty customTitle as "not set" rather than blanking the header', () => {
 		expect(
 			resolveWidgetTitle(

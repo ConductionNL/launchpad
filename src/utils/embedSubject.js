@@ -29,20 +29,23 @@ export function widgetCatalog() {
 }
 
 /**
- * Load the widget catalog when the page has none yet (the admin settings
- * page), so widget names resolve there too.
+ * Load the widget catalog and the widget type registry when the page has
+ * none yet (the admin settings page), so widget names resolve there too:
+ * the registry names Launchpad's own types (#3863). Resolves once both are
+ * in; a caller sets the placements it names after that.
  *
  * @return {Promise<void>}
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export async function ensureWidgetCatalog() {
-	if (!getActivePinia()) {
-		return
+	const registry = import('../constants/widgetRegistry.js').catch(() => null)
+	if (getActivePinia()) {
+		const store = useWidgetStore()
+		if (store.availableWidgets.length === 0 && !store.loading) {
+			await store.loadAvailableWidgets()
+		}
 	}
-	const store = useWidgetStore()
-	if (store.availableWidgets.length === 0 && !store.loading) {
-		await store.loadAvailableWidgets()
-	}
+	await registry
 }
 
 /**

@@ -2644,6 +2644,8 @@
         "Wildcards are not allowed; list each site.": "Wildcards are not allowed; list each site.",
         "An origin is a scheme and a host, e.g. https://www.example.com, without a path.": "An origin is a scheme and a host, e.g. https://www.example.com, without a path.",
         "Give the token a name.": "Give the token a name.",
+        "Give the tile a name.": "Give the tile a name.",
+        "Enter the web address the tile opens.": "Enter the web address the tile opens.",
         "Choose what to embed.": "Choose what to embed.",
         "Add at least one site that may embed it.": "Add at least one site that may embed it.",
         "Embed tokens": "Embed tokens",

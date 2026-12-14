@@ -410,9 +410,10 @@ export default {
 		 */
 		async loadPlacements(dashboardId) {
 			this.loadingPlacements = true
-			ensureWidgetCatalog()
+			const names = ensureWidgetCatalog()
 			try {
 				const { data } = await api.getDashboardById(dashboardId)
+				await names
 				this.placements = Array.isArray(data?.placements) ? data.placements : []
 			} catch (error) {
 				this.placements = []

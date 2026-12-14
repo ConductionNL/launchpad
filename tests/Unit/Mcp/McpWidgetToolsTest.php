@@ -290,7 +290,7 @@ class McpWidgetToolsTest extends TestCase {
 			3,
 			[
 				'title' => 'Intranet', 'icon' => 'icon-link', 'iconType' => 'class',
-				'bgColor' => '#0082c9', 'txtColor' => '#ffffff',
+				'bgColor' => '', 'txtColor' => '#ffffff',
 				'linkType' => 'url', 'linkVal' => 'https://intra.example.nl', 'linkTarget' => null,
 				'gridX' => 2, 'gridY' => 0,
 			]

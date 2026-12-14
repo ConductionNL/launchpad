@@ -25,6 +25,8 @@
 			'launchpad-widget--banner': isBanner,
 			'launchpad-widget--banner-plain': isPlainBannerLook,
 			'launchpad-widget--ground': onGround,
+			'launchpad-widget--menu-titled': menuTitle !== '',
+			'launchpad-widget--menu-title-unseen': menuTitle !== '' && placement.content?.style !== 'tree',
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
 			'launchpad-widget--people-hex': drawsPeopleHex,
@@ -605,25 +607,31 @@ export default {
 		/**
 		 * Types whose renderer paints its own header/title, so the wrapper must
 		 * keep the card frame but suppress its own header to avoid a double
-		 * title. The NC Dashboard widget (CnNcWidgetWidget) is one case; a
-		 * menu with a title of its own is the other, as `LpMenuWidget` draws
-		 * it: that title is the tree's heading, and a bar or mega menu carries
-		 * it for screen readers only. An untitled menu keeps the card title.
+		 * title: the NC Dashboard widget (CnNcWidgetWidget). A Menu's own title
+		 * goes in the card header instead, see `menuTitle`.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
-		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
 		 * @return {boolean} true when the renderer owns the header.
 		 */
 		rendersOwnHeader() {
-			const widgetId = this.placement?.widgetId
-			if (widgetId === 'menu') {
-				const own = this.placement.content?.title
-				return typeof own === 'string' ? own.trim() !== '' : Boolean(own)
-			}
 			return (
-				widgetId === 'nc-widget'
+				this.placement?.widgetId === 'nc-widget'
 				&& this.placement?.content?.showHeader !== false
 			)
+		},
+
+		/**
+		 * A Menu's own title (`content.title`). The card heads the menu with
+		 * it, so the Menu has the same title place and Actions as other cards;
+		 * a bar or mega menu keeps it for screen readers only (#3498).
+		 *
+		 * @return {string} The title, or '' for another widget or an untitled menu.
+		 */
+		menuTitle() {
+			if (this.placement?.widgetId !== 'menu') {
+				return ''
+			}
+			return String(readerText(this.placement.content?.title) || '').trim()
 		},
 
 		/**
@@ -1038,14 +1046,55 @@ export default {
 	padding-inline-start: 42px;
 }
 
-.launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget) .launchpad-widget__grip {
+.launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget, .cn-dash-tile-widget) .launchpad-widget__grip {
 	top: 6px;
 	inset-inline-start: 6px;
 }
 
-/* A Menu that draws its own title: the title moves right of the grip (#3496). */
-.launchpad-widget--editing :deep(.cn-menu-widget__title) {
-	padding-inline-start: 32px;
+/* An app tile is a square in the middle of its placement: the grip and the
+   menu go to the square's own corners, not the placement's (#3496). */
+.launchpad-widget--editing:has(.cn-app-tile-widget) {
+	container-type: size;
+	--lp-app-tile-inset-x: calc((100cqw - min(100cqw, 100cqh)) / 2);
+	--lp-app-tile-inset-y: calc((100cqh - min(100cqw, 100cqh)) / 2);
+}
+
+.launchpad-widget--editing:has(.cn-app-tile-widget) .launchpad-widget__grip {
+	top: calc(var(--lp-app-tile-inset-y) + 6px);
+	inset-inline-start: calc(var(--lp-app-tile-inset-x) + 6px);
+}
+
+.launchpad-widget--editing:has(.cn-app-tile-widget) .launchpad-widget__cog {
+	top: calc(var(--lp-app-tile-inset-y) + 8px);
+	right: calc(var(--lp-app-tile-inset-x) + 8px);
+}
+
+/* A titled Menu is headed by the card (#3498): the menu's own heading would
+   say it twice. A bar or mega menu keeps the title for screen readers only,
+   as the menu drew it, and the Actions button stays. */
+.launchpad-widget--menu-titled :deep(.cn-menu-widget__title--card) {
+	display: none;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__header-left) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__header) {
+	justify-content: flex-end;
+}
+
+/* A Section heading draws its own title: it moves right of the grip (#3496). */
+.launchpad-widget--editing :deep(.lp-section-heading) {
+	padding-inline-start: 42px;
 }
 
 /* REQ-PERM-004: the compulsory lock sits left of the menu in edit mode. */

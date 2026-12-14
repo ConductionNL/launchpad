@@ -59,7 +59,12 @@
 									:modelValue="form.title"
 									:label="t('launchpad', 'Name')"
 									:placeholder="t('launchpad', 'Enter tile name')"
+									:required="form.linkType === 'url'"
+									:error="titleError !== ''"
+									:helperText="titleError"
+									:aria-invalid="titleError !== '' ? 'true' : null"
 									data-testid="tile-editor-name"
+									@blur="leftFields.title = true"
 									@update:modelValue="form.title = $event" />
 							</div>
 							<div class="form-row__item">
@@ -196,7 +201,13 @@
 									v-model="form.linkValue"
 									:label="t('launchpad', 'Web address')"
 									:placeholder="t('launchpad', 'https://example.com or /apps/files')"
-									type="text" />
+									:required="form.linkType === 'url'"
+									:error="linkValueError !== ''"
+									:helperText="linkValueError"
+									:aria-invalid="linkValueError !== '' ? 'true' : null"
+									data-testid="tile-editor-link-value"
+									type="text"
+									@blur="leftFields.linkValue = true" />
 							</div>
 							<div v-if="!inGroup" class="form-row__item">
 								<NcTextField
@@ -775,6 +786,8 @@ export default {
 			},
 
 			healthUrlError: '',
+			// #3486: the required fields the user has left, which may now say they are empty.
+			leftFields: { title: false, linkValue: false },
 			// REQ-APPTILE-004: the apps ticked in "Choose the app".
 			chosenApps: [],
 			// REQ-APPTILE-004: the brand whose defaults the form filled in.
@@ -816,6 +829,30 @@ export default {
 				return false
 			}
 			return readerText(this.form.title).trim() === '' || String(this.form.linkValue ?? '').trim() === ''
+		},
+
+		/**
+		 * What an empty Name says once the user has left it (#3486).
+		 *
+		 * @return {string} The message, or '' when there is none.
+		 */
+		titleError() {
+			if (this.form.linkType !== 'url' || !this.leftFields.title || readerText(this.form.title).trim() !== '') {
+				return ''
+			}
+			return t('launchpad', 'Give the tile a name.')
+		},
+
+		/**
+		 * What an empty Web address says once the user has left it (#3486).
+		 *
+		 * @return {string} The message, or '' when there is none.
+		 */
+		linkValueError() {
+			if (this.form.linkType !== 'url' || !this.leftFields.linkValue || String(this.form.linkValue ?? '').trim() !== '') {
+				return ''
+			}
+			return t('launchpad', 'Enter the web address the tile opens.')
 		},
 
 		/**

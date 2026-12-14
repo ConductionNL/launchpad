@@ -40,6 +40,12 @@ describe('widgetRegistry — consumes the communal catalog', () => {
 		}
 	})
 
+	it('gives Chart the form of Graph and Pie chart, with its period field (#3735)', async () => {
+		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		expect(getWidgetTypeEntry('chart').form).toBe(getWidgetTypeEntry('graph').form)
+		expect(getWidgetTypeEntry('pie-chart').form).toBe(getWidgetTypeEntry('graph').form)
+	})
+
 	it('listWidgetTypes() surfaces the addable communal types', async () => {
 		const { listWidgetTypes } = await import('../widgetRegistry.js')
 		const types = listWidgetTypes()

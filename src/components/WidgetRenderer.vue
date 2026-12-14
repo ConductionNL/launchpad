@@ -840,6 +840,37 @@ export default {
 	padding: 16px;
 }
 
+/* #3781: the message keeps to its card. It scrolls rather than being cut off,
+   and in a narrow card the icon and heading are smaller. */
+.widget-renderer__unavailable {
+	box-sizing: border-box;
+	height: 100%;
+	overflow-y: auto;
+	justify-content: safe center;
+	container-type: inline-size;
+}
+
+@container (max-width: 320px) {
+	.widget-renderer__unavailable :deep(.empty-content__icon) {
+		width: 32px;
+		height: 32px;
+		margin-bottom: 8px;
+	}
+
+	.widget-renderer__unavailable :deep(.empty-content__icon svg) {
+		width: 32px !important;
+		height: 32px !important;
+		max-width: 32px !important;
+		max-height: 32px !important;
+	}
+
+	.widget-renderer__unavailable :deep(.empty-content__name) {
+		margin-bottom: 4px;
+		font-size: 16px;
+		line-height: 1.3;
+	}
+}
+
 /* Full-bleed widgets (header banner, image, divider) paint edge-to-edge; a
    section heading starts on the grid's line, as the boards draw it. */
 .widget-renderer--flush {

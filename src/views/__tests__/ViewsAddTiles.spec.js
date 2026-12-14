@@ -113,8 +113,8 @@ describe('Views Add tiles', () => {
 		const look = { mode: 'link', textColour: 'black', colourToken: '--sc-accent' }
 		expect(calls).toEqual([
 			['widget', { type: 'tile', content: { mode: 'app', appId: 'grafana', colourToken: '--sc-accent', textColour: 'black', showCount: false, pinned: false } }],
-			['widget', { type: 'tile', content: { ...look, title: 'Word', icon: 'icon-link', iconType: 'class', backgroundColor: '#0082c9', textColor: '#ffffff', linkType: 'create', linkValue: 'doc' } }],
-			['widget', { type: 'tile', content: { mode: 'link', textColour: 'black', colourToken: '--sc-accent', title: 'Wiki', icon: 'icon-link', iconType: 'class', backgroundColor: '#0082c9', textColor: '#ffffff', linkType: 'url', linkValue: 'https://w.test' } }],
+			['widget', { type: 'tile', content: { ...look, title: 'Word', icon: 'icon-link', iconType: 'class', backgroundColor: '', textColor: '#ffffff', linkType: 'create', linkValue: 'doc' } }],
+			['widget', { type: 'tile', content: { mode: 'link', textColour: 'black', colourToken: '--sc-accent', title: 'Wiki', icon: 'icon-link', iconType: 'class', backgroundColor: '', textColor: '#ffffff', linkType: 'url', linkValue: 'https://w.test' } }],
 		])
 	})
 

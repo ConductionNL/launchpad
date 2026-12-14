@@ -270,8 +270,9 @@ export default {
 			if (!this.tokens.some((token) => token?.subject?.type === 'widget')) {
 				return
 			}
-			ensureWidgetCatalog()
+			const names = ensureWidgetCatalog()
 			const details = await Promise.allSettled(this.dashboards.map((dashboard) => api.getDashboardById(dashboard.id)))
+			await names
 			this.placements = details.flatMap((detail) => {
 				const placements = detail.status === 'fulfilled' ? detail.value?.data?.placements : null
 				return Array.isArray(placements) ? placements : []

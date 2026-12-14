@@ -19,6 +19,7 @@ const embed = vi.hoisted(() => ({ listTokens: vi.fn(), createToken: vi.fn(), rev
 const api = vi.hoisted(() => ({ getDashboardById: vi.fn() }))
 vi.mock('../../../../services/embedApi.js', async (importOriginal) => ({ ...(await importOriginal()), embedApi: embed }))
 vi.mock('../../../../services/api.js', () => ({ api }))
+vi.mock('../../../../constants/widgetRegistry.js', () => ({}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`),

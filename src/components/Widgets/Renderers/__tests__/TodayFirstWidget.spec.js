@@ -37,6 +37,7 @@ vi.mock('../../../../services/attentionFeed.js', async (importOriginal) => {
 		expandToRecords: (items) => items,
 		whenDate: actual.whenDate,
 		orderByWhen: actual.orderByWhen,
+		orderFirst: actual.orderFirst,
 	}
 })
 
@@ -183,6 +184,33 @@ describe('TodayFirstWidget', () => {
 				sources: CONTENT.sources,
 			}),
 		)
+	})
+
+	it('picks overdue and due-today tasks first, then the declared sources, under order "first"', async () => {
+		const task = (key, dueDate) => ({
+			...row(key, key, 'warning', { id: key, dueDate }),
+			dueField: 'dueDate',
+			position: 0,
+		})
+		const wrapper = await mountWith(
+			{
+				items: [
+					{
+						...row('ticket', 'Ticket', 'warning', { id: 't1' }),
+						position: 1,
+					},
+					task('later', '2026-12-20'),
+					task('today', '2026-12-12'),
+					task('overdue', '2026-12-10'),
+				],
+			},
+			{ ...CONTENT, order: 'first', limit: 3 },
+		)
+		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
+		expect(
+			items.map((entry) => entry.get('.today-first__title').text()),
+		).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket'])
+		expect(items[0].classes()).toContain('today-first__item--error')
 	})
 
 	it("shows a record row's reference when it has no time today", async () => {

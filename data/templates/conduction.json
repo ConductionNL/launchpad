@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 8,
+	"templateVersion": 10,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -16,7 +16,7 @@
 		"sortOrder": 0,
 		"publicationStatus": "published",
 		"templateCategory": "Werkplek",
-		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder je zaken en klanttickets, de klantomgevingen met een storing, taken, agenda, je open leads, het team en het laatste bericht. Je zaken zijn je klanttickets in pipelinq. Leest pipelinq, stackiq, Taken en Agenda.",
+		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder vier cijfers (je klanttickets, de open leads, de actieve omgevingen en de checks met een storing), de klantomgevingen met een storing, taken, agenda, je open leads, het team en het laatste bericht. Je zaken zijn je klanttickets in pipelinq. Een cijfer van een app die er niet is, valt weg. Leest pipelinq, stackiq, Taken en Agenda.",
 		"widgets": [
 			{
 				"widgetId": "today-first",
@@ -78,13 +78,43 @@
 					],
 					"firstTitle": "Vandaag eerst",
 					"limit": 3,
-					"order": "when",
+					"order": "first",
 					"whenField": "start",
 					"appSources": false,
 					"internalCalendars": [
 						"personal"
 					],
 					"sources": [
+						{
+							"appId": "tasks",
+							"appName": "Taken",
+							"id": "tasks-due",
+							"title": "Taak",
+							"reason": "{value} open taken",
+							"recordTitle": "{title}",
+							"recordReason": "termijn {dueDate|longdate}",
+							"severity": "warning",
+							"source": {
+								"register": "tasks",
+								"schema": "nc-task",
+								"filter": {
+									"status": [
+										"needs-action",
+										"in-process"
+									]
+								}
+							},
+							"op": "gt",
+							"value": 0,
+							"action": {
+								"label": "Taak openen",
+								"path": "/"
+							},
+							"recordPath": "/",
+							"dueField": "dueDate",
+							"whenField": "dueDate",
+							"perSource": 100
+						},
 						{
 							"appId": "pipelinq",
 							"appName": "Pipelinq",
@@ -151,43 +181,6 @@
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"label": "Mijn zaken",
-					"caption": "in behandeling",
-					"layout": "stacked",
-					"format": {
-						"style": "decimal",
-						"decimals": 0
-					},
-					"source": {
-						"register": "pipelinq",
-						"schema": "ticket",
-						"metric": "count",
-						"filter": {
-							"assignee": "@me",
-							"status": [
-								"in_progress"
-							]
-						}
-					},
-					"link": "/index.php/apps/pipelinq/tickets",
-					"hideWhenUnavailable": false,
-					"fitRows": true
-				},
-				"showTitle": 0,
-				"sortOrder": 1
-			},
-			{
-				"widgetId": "stat",
-				"gridX": 3,
-				"gridY": 5,
-				"gridWidth": 3,
-				"gridHeight": 2,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": null,
-				"customIcon": null,
-				"content": {
 					"label": "Klanttickets",
 					"caption": "open op jouw naam",
 					"layout": "stacked",
@@ -209,7 +202,43 @@
 						}
 					},
 					"link": "/index.php/apps/pipelinq/tickets",
-					"hideWhenUnavailable": false,
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 3,
+				"gridY": 5,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Leads",
+					"caption": "open in de pijplijn",
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"open"
+							]
+						}
+					},
+					"link": "/index.php/apps/pipelinq/leads",
+					"hideWhenUnavailable": true,
 					"fitRows": true
 				},
 				"showTitle": 0,
@@ -227,17 +256,26 @@
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"label": "Upgrades gepland",
-					"caption": "release 2026.12, voor de kerst",
+					"label": "Omgevingen",
+					"caption": "actief bij klanten",
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
 						"decimals": 0
 					},
-					"link": "/index.php/apps/launchpad/",
-					"hideWhenUnavailable": false,
-					"fitRows": true,
-					"emptyText": "Nog niet gekoppeld"
+					"source": {
+						"register": "stackiq",
+						"schema": "environment",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"active"
+							]
+						}
+					},
+					"link": "/index.php/apps/stackiq/omgevingen",
+					"hideWhenUnavailable": true,
+					"fitRows": true
 				},
 				"showTitle": 0,
 				"sortOrder": 3
@@ -254,17 +292,27 @@
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"label": "Uptime klanten",
-					"caption": "laatste 30 dagen",
+					"label": "Issues",
+					"caption": "checks met een storing",
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
 						"decimals": 0
 					},
-					"link": "/index.php/apps/launchpad/",
-					"hideWhenUnavailable": false,
-					"fitRows": true,
-					"emptyText": "Nog niet gekoppeld"
+					"source": {
+						"register": "stackiq",
+						"schema": "environmentCheck",
+						"metric": "count",
+						"filter": {
+							"state": [
+								"failed",
+								"warning"
+							]
+						}
+					},
+					"link": "/index.php/apps/stackiq/omgevingen",
+					"hideWhenUnavailable": true,
+					"fitRows": true
 				},
 				"showTitle": 0,
 				"sortOrder": 4

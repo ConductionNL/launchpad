@@ -136,6 +136,7 @@ import {
 	expandToRecords,
 	loadAttentionFeed,
 	orderByWhen,
+	orderFirst,
 	whenDate,
 } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
@@ -470,10 +471,14 @@ export default {
 				const items = expandToRecords(feed.items, () =>
 					t('launchpad', 'Open'),
 				)
-				this.items =
-					this.content?.order === 'when'
-						? orderByWhen(items, this.content?.whenField)
-						: items
+				if (this.content?.order === 'first') {
+					this.items = orderFirst(items, this.now ?? new Date())
+				} else {
+					this.items =
+						this.content?.order === 'when'
+							? orderByWhen(items, this.content?.whenField)
+							: items
+				}
 			} catch (error) {
 				logger.error('Failed to load the first things of today:', error)
 				this.loadFailed = true
@@ -693,9 +698,14 @@ export default {
 }
 
 .today-first__action--primary {
-	background: var(--today-first-action);
+	background: var(--today-first-action) !important;
 	border-color: var(--today-first-action);
 	color: var(--today-first-action-text) !important;
+	/* Cloud round 1: a theme's link rule (an id selector with !important)
+	   still won `color`, painting the label in the link colour on the
+	   accent: dark orange on orange. The fill colour is what the glyphs are
+	   painted with and no theme rule sets it, so it pins the label. */
+	-webkit-text-fill-color: var(--today-first-action-text);
 }
 
 /* The secondary action is a white ghost button on the hero's ground: a
@@ -706,7 +716,9 @@ export default {
 	background: transparent !important;
 	border-color: var(--today-first-ghost-text, var(--today-first-text));
 	color: var(--today-first-ghost-text, var(--today-first-text)) !important;
-	-webkit-text-fill-color: currentcolor;
+	/* Not currentcolor: when a theme's rule wins `color`, currentcolor
+	   follows it and the label took the ground's colour (cloud round 1). */
+	-webkit-text-fill-color: var(--today-first-ghost-text, var(--today-first-text));
 }
 
 /* Pixel round 3: the label was there, but a theme's button or link rule

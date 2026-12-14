@@ -160,7 +160,7 @@ class ConductionBoardsTest extends TestCase {
 
 	/**
 	 * Conduction staff's cases are their customer tickets in pipelinq: the hero's primary
-	 * action, the "Mijn zaken" figure and every list of the page read pipelinq, none dossiq.
+	 * action, the "Klanttickets" figure and every list of the page read pipelinq, none dossiq.
 	 *
 	 * @return void
 	 */
@@ -169,7 +169,7 @@ class ConductionBoardsTest extends TestCase {
 		$primary = array_values(array_filter($widgets[0]['content']['actions'], static fn (array $action): bool => $action['variant'] === 'primary'));
 		$this->assertSame(expected: ['Naar mijn zaken', '/apps/pipelinq/tickets'], actual: [$primary[0]['label'], $primary[0]['href']]);
 
-		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Mijn zaken'));
+		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Klanttickets'));
 		$this->assertCount(expectedCount: 1, haystack: $cases);
 		$this->assertSame(expected: ['pipelinq', 'ticket'], actual: [$cases[0]['content']['source']['register'], $cases[0]['content']['source']['schema']]);
 		$this->assertSame(expected: '/index.php/apps/pipelinq/tickets', actual: $cases[0]['content']['link']);
@@ -204,8 +204,8 @@ class ConductionBoardsTest extends TestCase {
 
 		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[0]['content']['mesh']);
 		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[0]['content']['card']);
-		$this->assertSame(expected: 8, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 7, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 10, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 9, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
 
 	/**
@@ -258,19 +258,22 @@ class ConductionBoardsTest extends TestCase {
 	}//end testEnvironmentsWithTroubleListTheFailingStackiqChecks()
 
 	/**
-	 * Board conduction/LpToday's KPI row: four tiles across the full width, none hidden for want
-	 * of a source (a tile without one shows its own value), none with an icon.
+	 * Board conduction/LpToday's KPI row for Conduction staff: four counted tiles across the full
+	 * width (Klanttickets, Leads, Omgevingen, Issues), none with an icon, each hidden where its
+	 * app is not installed (REQ-TMPL-022).
 	 *
 	 * @return void
 	 */
 	public function testTheKpiRowIsFourTilesAcrossTheWidth(): void {
 		$tiles = array_values(array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => $w['widgetId'] === 'stat'));
-		$this->assertSame(expected: ['Mijn zaken', 'Klanttickets', 'Upgrades gepland', 'Uptime klanten'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
+		$this->assertSame(expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
 		$this->assertSame(expected: [0, 3, 6, 9], actual: array_column(array: $tiles, column_key: 'gridX'));
 		foreach ($tiles as $tile) {
 			$this->assertSame(expected: 3, actual: $tile['gridWidth']);
-			$this->assertFalse(condition: $tile['content']['hideWhenUnavailable']);
+			$this->assertTrue(condition: $tile['content']['hideWhenUnavailable']);
 			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);
+			$this->assertArrayNotHasKey(key: 'staticValue', array: $tile['content']);
+			$this->assertSame(expected: 'count', actual: $tile['content']['source']['metric']);
 		}
 
 		// One caption line under the number (stacked), never a second note line that clips.
@@ -279,12 +282,24 @@ class ConductionBoardsTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'note', array: $tile['content']);
 		}
 
-		// A tile without a source makes up no figure: no staticValue (a text one renders as a dash), a calm empty text.
-		foreach ([$tiles[2], $tiles[3]] as $tile) {
-			$this->assertArrayNotHasKey(key: 'source', array: $tile['content']);
-			$this->assertArrayNotHasKey(key: 'staticValue', array: $tile['content']);
-			$this->assertSame(expected: 'Nog niet gekoppeld', actual: $tile['content']['emptyText']);
-		}
+		$sources = array_map(
+			static fn (array $tile): array => [
+				$tile['content']['source']['register'],
+				$tile['content']['source']['schema'],
+				$tile['content']['source']['filter'],
+			],
+			$tiles
+		);
+		$this->assertSame(
+			expected: [
+				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
+				['pipelinq', 'lead', ['status' => ['open']]],
+				['stackiq', 'environment', ['status' => ['active']]],
+				['stackiq', 'environmentCheck', ['state' => ['failed', 'warning']]],
+			],
+			actual: $sources
+		);
+		$this->assertSame(expected: '/index.php/apps/stackiq/omgevingen', actual: $tiles[3]['content']['link']);
 	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
 
 	/**

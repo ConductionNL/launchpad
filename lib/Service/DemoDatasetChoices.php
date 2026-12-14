@@ -32,6 +32,8 @@ use RuntimeException;
 /**
  * Lists and loads the seed and template choices of the dataset step.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) DemoSeedFolder::seedIds() is a pure static function.
+ *
  * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
  */
 class DemoDatasetChoices {
@@ -122,18 +124,6 @@ class DemoDatasetChoices {
 
 		return $choices;
 	}//end listChoices()
-
-	/**
-	 * Whether a choice id names a seed or a template this class loads.
-	 *
-	 * @param string $dataset The choice id.
-	 *
-	 * @return boolean True for a `seed:` or `template:` id.
-	 */
-	public static function handles(string $dataset): bool {
-		return str_starts_with($dataset, self::SEED_PREFIX) === true
-			|| str_starts_with($dataset, self::TEMPLATE_PREFIX) === true;
-	}//end handles()
 
 	/**
 	 * Load a seed or template choice.

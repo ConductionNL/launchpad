@@ -198,7 +198,9 @@ class DemoDataService implements DemoDataServiceInterface {
 	 */
 	#[\Override]
 	public function install(string $dataset = self::DEMO_DATASET): array {
-		if (DemoDatasetChoices::handles(dataset: $dataset) === true) {
+		if (str_starts_with($dataset, DemoDatasetChoices::SEED_PREFIX) === true
+			|| str_starts_with($dataset, DemoDatasetChoices::TEMPLATE_PREFIX) === true
+		) {
 			if ($this->choices === null) {
 				throw new RuntimeException('No dataset is called "' . $dataset . '".');
 			}

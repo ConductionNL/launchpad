@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 4,
+	"seedVersion": 5,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -151,25 +151,12 @@
 			],
 			"widgets": [
 				{
-					"widgetId": "title",
+					"widgetId": "today-first",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 1,
-					"content": {
-						"subline": "none",
-						"greeting": false,
-						"showDate": false,
-						"showWeek": false
-					},
-					"showTitle": 0
-				},
-				{
-					"widgetId": "today-first",
-					"gridX": 0,
-					"gridY": 1,
-					"gridWidth": 12,
 					"gridHeight": 4,
+					"styleConfig": {},
 					"content": {
 						"showDate": true,
 						"dateLineWeek": true,
@@ -282,13 +269,13 @@
 				{
 					"widgetId": "stat",
 					"gridX": 0,
-					"gridY": 5,
-					"gridWidth": 6,
+					"gridY": 4,
+					"gridWidth": 3,
 					"gridHeight": 2,
+					"styleConfig": {},
 					"content": {
 						"label": "Mijn zaken",
 						"caption": "in behandeling",
-						"icon": "BriefcaseOutline",
 						"layout": "horizontal",
 						"format": {
 							"style": "decimal",
@@ -306,21 +293,22 @@
 							}
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": true,
-						"fitRows": true
+						"hideWhenUnavailable": false,
+						"fitRows": true,
+						"note": "1 met een termijn vandaag"
 					},
 					"showTitle": 0
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 6,
-					"gridY": 5,
-					"gridWidth": 6,
+					"gridX": 3,
+					"gridY": 4,
+					"gridWidth": 3,
 					"gridHeight": 2,
+					"styleConfig": {},
 					"content": {
 						"label": "Klanttickets",
 						"caption": "open op jouw naam",
-						"icon": "TicketOutline",
 						"layout": "horizontal",
 						"format": {
 							"style": "decimal",
@@ -340,7 +328,53 @@
 							}
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": true,
+						"hideWhenUnavailable": false,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"styleConfig": {},
+					"content": {
+						"label": "Upgrades gepland",
+						"caption": "release 2026.12, voor de kerst",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"staticValue": "–",
+						"note": "van 31 klantomgevingen",
+						"link": "/index.php/apps/launchpad/",
+						"hideWhenUnavailable": false,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 9,
+					"gridY": 4,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"styleConfig": {},
+					"content": {
+						"label": "Uptime klanten",
+						"caption": "laatste 30 dagen",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"staticValue": "–",
+						"note": "31 omgevingen",
+						"link": "/index.php/apps/launchpad/",
+						"hideWhenUnavailable": false,
 						"fitRows": true
 					},
 					"showTitle": 0
@@ -348,9 +382,10 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 7,
+					"gridY": 6,
 					"gridWidth": 4,
 					"gridHeight": 6,
+					"styleConfig": {},
 					"customTitle": "Mijn taken",
 					"content": {
 						"register": "tasks",
@@ -414,9 +449,10 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 7,
+					"gridY": 6,
 					"gridWidth": 4,
 					"gridHeight": 6,
+					"styleConfig": {},
 					"customTitle": "Vandaag",
 					"content": {
 						"title": "Vandaag",
@@ -442,9 +478,10 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 7,
+					"gridY": 6,
 					"gridWidth": 4,
 					"gridHeight": 6,
+					"styleConfig": {},
 					"customTitle": "Klanttickets",
 					"content": {
 						"register": "pipelinq",
@@ -527,9 +564,10 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 13,
+					"gridY": 12,
 					"gridWidth": 8,
 					"gridHeight": 5,
+					"styleConfig": {},
 					"customTitle": "Mijn leads",
 					"content": {
 						"register": "pipelinq",
@@ -641,9 +679,10 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 13,
+					"gridY": 12,
 					"gridWidth": 4,
 					"gridHeight": 5,
+					"styleConfig": {},
 					"customTitle": "Team Dienstverlening",
 					"content": {
 						"layout": "list",
@@ -663,16 +702,20 @@
 							"status": true
 						},
 						"showActions": false,
-						"showSearch": false
+						"showSearch": false,
+						"listAvatar": "initials",
+						"avatarShape": "hex",
+						"profileLinks": false
 					},
 					"showTitle": 1
 				},
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 17,
 					"gridWidth": 12,
 					"gridHeight": 4,
+					"styleConfig": {},
 					"customTitle": "Van Conduction",
 					"content": {
 						"category": "",

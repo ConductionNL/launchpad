@@ -79,7 +79,9 @@ class ConductionBoardsTest extends TestCase {
 	}//end schemas()
 
 	/**
-	 * Both templates ship, in Dutch, and open with the title and then the hero.
+	 * Both templates ship, in Dutch. The Conduction template opens with the hero (board
+	 * conduction/LpToday has no page title row above it); the Common Ground one opens with
+	 * the title and then the hero.
 	 *
 	 * @return void
 	 */
@@ -90,9 +92,10 @@ class ConductionBoardsTest extends TestCase {
 			$definition = self::data(path: 'templates/'.$id.'.json');
 			$this->assertSame(expected: 'nl', actual: $definition['language']);
 			$widgets = $definition['dashboard']['widgets'];
-			$this->assertSame(expected: ['title', 'today-first'], actual: [$widgets[0]['widgetId'], $widgets[1]['widgetId']], message: $id);
-			$this->assertSame(expected: 1, actual: $widgets[1]['isCompulsory'], message: $id);
-			$this->assertSame(expected: 12, actual: $widgets[1]['gridWidth'], message: $id);
+			$hero = ($id === 'conduction') ? 0 : 1;
+			$this->assertSame(expected: ($id === 'conduction') ? ['today-first'] : ['title', 'today-first'], actual: array_slice(array_column(array: $widgets, column_key: 'widgetId'), 0, $hero + 1), message: $id);
+			$this->assertSame(expected: 1, actual: $widgets[$hero]['isCompulsory'], message: $id);
+			$this->assertSame(expected: 12, actual: $widgets[$hero]['gridWidth'], message: $id);
 		}
 	}//end testBothTemplatesShipAndOpenWithTheHero()
 
@@ -105,7 +108,7 @@ class ConductionBoardsTest extends TestCase {
 	public function testTheHeroReadsFieldsItsSchemasHave(): void {
 		$schemas = self::schemas();
 		foreach (['conduction', 'commonground-werkplek'] as $id) {
-			$hero = self::templateWidgets(templateId: $id)[1]['content'];
+			$hero = self::templateWidgets(templateId: $id)[($id === 'conduction') ? 0 : 1]['content'];
 			$this->assertSame(expected: ['primary', 'secondary'], actual: array_column(array: $hero['actions'], column_key: 'variant'), message: $id);
 			foreach ($hero['actions'] as $action) {
 				$this->assertMatchesRegularExpression(pattern: '#^/(?!/)#', string: $action['href']);
@@ -163,7 +166,7 @@ class ConductionBoardsTest extends TestCase {
 	 */
 	public function testTheConductionCasesAreThePipelinqTickets(): void {
 		$widgets = self::templateWidgets(templateId: 'conduction');
-		$primary = array_values(array_filter($widgets[1]['content']['actions'], static fn (array $action): bool => $action['variant'] === 'primary'));
+		$primary = array_values(array_filter($widgets[0]['content']['actions'], static fn (array $action): bool => $action['variant'] === 'primary'));
 		$this->assertSame(expected: ['Naar mijn zaken', '/apps/pipelinq/tickets'], actual: [$primary[0]['label'], $primary[0]['href']]);
 
 		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Mijn zaken'));
@@ -199,11 +202,31 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'summary', array: $content);
 		$this->assertSame(expected: '/index.php/apps/pipelinq/leads', actual: $content['footerLinks'][0]['href']);
 
-		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[1]['content']['mesh']);
-		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[1]['content']['card']);
-		$this->assertSame(expected: 5, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 4, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[0]['content']['mesh']);
+		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[0]['content']['card']);
+		$this->assertSame(expected: 6, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 5, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
+
+	/**
+	 * Board conduction/LpToday's KPI row: four tiles across the full width, none hidden for want
+	 * of a source (a tile without one shows its own value), none with an icon.
+	 *
+	 * @return void
+	 */
+	public function testTheKpiRowIsFourTilesAcrossTheWidth(): void {
+		$tiles = array_values(array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => $w['widgetId'] === 'stat'));
+		$this->assertSame(expected: ['Mijn zaken', 'Klanttickets', 'Upgrades gepland', 'Uptime klanten'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
+		$this->assertSame(expected: [0, 3, 6, 9], actual: array_column(array: $tiles, column_key: 'gridX'));
+		foreach ($tiles as $tile) {
+			$this->assertSame(expected: 3, actual: $tile['gridWidth']);
+			$this->assertFalse(condition: $tile['content']['hideWhenUnavailable']);
+			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);
+		}
+
+		$this->assertArrayHasKey(key: 'staticValue', array: $tiles[2]['content']);
+		$this->assertArrayHasKey(key: 'staticValue', array: $tiles[3]['content']);
+	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
 
 	/**
 	 * "Mijn leads" closes with the figures computed from the data, not written in: the open value and the

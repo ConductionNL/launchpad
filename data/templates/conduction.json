@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 5,
+	"templateVersion": 6,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -19,29 +19,9 @@
 		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder je zaken en klanttickets, taken, agenda, je open leads, het team en het laatste bericht. Je zaken zijn je klanttickets in pipelinq. Leest pipelinq, Taken en Agenda.",
 		"widgets": [
 			{
-				"widgetId": "title",
-				"gridX": 0,
-				"gridY": 0,
-				"gridWidth": 12,
-				"gridHeight": 1,
-				"isCompulsory": 1,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": null,
-				"customIcon": null,
-				"content": {
-					"subline": "none",
-					"greeting": false,
-					"showDate": false,
-					"showWeek": false
-				},
-				"showTitle": 0,
-				"sortOrder": 0
-			},
-			{
 				"widgetId": "today-first",
 				"gridX": 0,
-				"gridY": 1,
+				"gridY": 0,
 				"gridWidth": 12,
 				"gridHeight": 4,
 				"isCompulsory": 1,
@@ -157,13 +137,13 @@
 					"accent": "#c64e0b"
 				},
 				"showTitle": 0,
-				"sortOrder": 1
+				"sortOrder": 0
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 0,
-				"gridY": 5,
-				"gridWidth": 6,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -173,7 +153,6 @@
 				"content": {
 					"label": "Mijn zaken",
 					"caption": "in behandeling",
-					"icon": "BriefcaseOutline",
 					"layout": "horizontal",
 					"format": {
 						"style": "decimal",
@@ -191,17 +170,18 @@
 						}
 					},
 					"link": "/index.php/apps/pipelinq/tickets",
-					"hideWhenUnavailable": true,
-					"fitRows": true
+					"hideWhenUnavailable": false,
+					"fitRows": true,
+					"note": "1 met een termijn vandaag"
 				},
 				"showTitle": 0,
-				"sortOrder": 2
+				"sortOrder": 1
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 6,
-				"gridY": 5,
-				"gridWidth": 6,
+				"gridX": 3,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -211,7 +191,6 @@
 				"content": {
 					"label": "Klanttickets",
 					"caption": "open op jouw naam",
-					"icon": "TicketOutline",
 					"layout": "horizontal",
 					"format": {
 						"style": "decimal",
@@ -231,16 +210,72 @@
 						}
 					},
 					"link": "/index.php/apps/pipelinq/tickets",
-					"hideWhenUnavailable": true,
+					"hideWhenUnavailable": false,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 6,
+				"gridY": 4,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Upgrades gepland",
+					"caption": "release 2026.12, voor de kerst",
+					"layout": "horizontal",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"staticValue": "–",
+					"note": "van 31 klantomgevingen",
+					"link": "/index.php/apps/launchpad/",
+					"hideWhenUnavailable": false,
 					"fitRows": true
 				},
 				"showTitle": 0,
 				"sortOrder": 3
 			},
 			{
+				"widgetId": "stat",
+				"gridX": 9,
+				"gridY": 4,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Uptime klanten",
+					"caption": "laatste 30 dagen",
+					"layout": "horizontal",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"staticValue": "–",
+					"note": "31 omgevingen",
+					"link": "/index.php/apps/launchpad/",
+					"hideWhenUnavailable": false,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 4
+			},
+			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 7,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -306,12 +341,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 4
+				"sortOrder": 5
 			},
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 7,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -339,12 +374,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 5
+				"sortOrder": 6
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 8,
-				"gridY": 7,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -429,12 +464,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 6
+				"sortOrder": 7
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 13,
+				"gridY": 12,
 				"gridWidth": 8,
 				"gridHeight": 5,
 				"isCompulsory": 0,
@@ -548,12 +583,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 7
+				"sortOrder": 8
 			},
 			{
 				"widgetId": "people",
 				"gridX": 8,
-				"gridY": 13,
+				"gridY": 12,
 				"gridWidth": 4,
 				"gridHeight": 5,
 				"isCompulsory": 0,
@@ -579,15 +614,18 @@
 						"status": true
 					},
 					"showActions": false,
-					"showSearch": false
+					"showSearch": false,
+					"listAvatar": "initials",
+					"avatarShape": "hex",
+					"profileLinks": false
 				},
 				"showTitle": 1,
-				"sortOrder": 8
+				"sortOrder": 9
 			},
 			{
 				"widgetId": "announcements",
 				"gridX": 0,
-				"gridY": 18,
+				"gridY": 17,
 				"gridWidth": 12,
 				"gridHeight": 4,
 				"isCompulsory": 0,
@@ -611,7 +649,7 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 9
+				"sortOrder": 10
 			}
 		]
 	}

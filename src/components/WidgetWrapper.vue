@@ -27,6 +27,7 @@
 			'launchpad-widget--ground': onGround,
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
+			'launchpad-widget--people-hex': drawsPeopleHex,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -551,6 +552,17 @@ export default {
 		 */
 		drawsMenuGroupRows() {
 			return this.placement?.widgetId === 'menu' && this.placement?.content?.groupRows === true
+		},
+
+		/**
+		 * Whether a people list draws its initials in pointy-top hexagons and
+		 * its status as a chip (`content.avatarShape: 'hex'`, board
+		 * conduction/LpToday "Team"). Any other value keeps the round badge.
+		 *
+		 * @return {boolean}
+		 */
+		drawsPeopleHex() {
+			return this.placement?.widgetId === 'people' && this.placement?.content?.avatarShape === 'hex'
 		},
 
 		/**
@@ -1099,5 +1111,35 @@ export default {
 	.launchpad-widget__cog--reader {
 		transition: none;
 	}
+}
+
+/* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board
+   conduction/LpToday "Team"): the initials sit in a pointy-top hexagon, the
+   name and role read as plain text (no link underline) and the status is a
+   chip. Colours come from the library's own variables, so a set restyles them. */
+.launchpad-widget--people-hex :deep(.cn-people-widget__list-initials) {
+	width: var(--cn-people-list-initials-size, 36px);
+	height: calc(var(--cn-people-list-initials-size, 36px) * 1.1547);
+	border-radius: 0;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.launchpad-widget--people-hex :deep(.cn-people-widget__link),
+.launchpad-widget--people-hex :deep(.cn-people-widget__name),
+.launchpad-widget--people-hex :deep(.cn-people-widget__sub) {
+	text-decoration: none;
+}
+
+.launchpad-widget--people-hex :deep(.cn-people-widget__status) {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: var(--cn-people-status-chip-bg, var(--color-primary-element-light));
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
 }
 </style>

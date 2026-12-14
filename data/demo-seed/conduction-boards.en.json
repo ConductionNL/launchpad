@@ -60,13 +60,10 @@
 		"Nieuw": "New",
 		"In behandeling": "In progress",
 		"Wacht op klant": "Waiting for customer",
-		"1 met een termijn vandaag": "1 due today",
 		"Upgrades gepland": "Upgrades planned",
 		"release 2026.12, voor de kerst": "release 2026.12, before Christmas",
-		"van 31 klantomgevingen": "of 31 customer environments",
 		"Uptime klanten": "Customer uptime",
 		"laatste 30 dagen": "last 30 days",
-		"31 omgevingen": "31 environments",
 		"Mijn agenda": "My calendar",
 		"Omgevingen met storing": "Environments with trouble",
 		"Omgeving": "Environment",
@@ -76,6 +73,7 @@
 		"Waarschuwing": "Warning",
 		"Sinds": "Since",
 		"Alle omgevingen werken": "All environments work",
-		"Alle omgevingen": "All environments"
+		"Alle omgevingen": "All environments",
+		"Nog niet gekoppeld": "Not connected yet"
 	}
 }

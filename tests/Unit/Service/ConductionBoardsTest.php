@@ -204,8 +204,8 @@ class ConductionBoardsTest extends TestCase {
 
 		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[0]['content']['mesh']);
 		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[0]['content']['card']);
-		$this->assertSame(expected: 7, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 6, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 8, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 7, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
 
 	/**
@@ -273,8 +273,18 @@ class ConductionBoardsTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);
 		}
 
-		$this->assertArrayHasKey(key: 'staticValue', array: $tiles[2]['content']);
-		$this->assertArrayHasKey(key: 'staticValue', array: $tiles[3]['content']);
+		// One caption line under the number (stacked), never a second note line that clips.
+		foreach ($tiles as $tile) {
+			$this->assertSame(expected: 'stacked', actual: $tile['content']['layout']);
+			$this->assertArrayNotHasKey(key: 'note', array: $tile['content']);
+		}
+
+		// A tile without a source makes up no figure: no staticValue (a text one renders as a dash), a calm empty text.
+		foreach ([$tiles[2], $tiles[3]] as $tile) {
+			$this->assertArrayNotHasKey(key: 'source', array: $tile['content']);
+			$this->assertArrayNotHasKey(key: 'staticValue', array: $tile['content']);
+			$this->assertSame(expected: 'Nog niet gekoppeld', actual: $tile['content']['emptyText']);
+		}
 	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
 
 	/**

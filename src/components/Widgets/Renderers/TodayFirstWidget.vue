@@ -18,24 +18,7 @@
 			viewBox="0 0 720 300"
 			preserveAspectRatio="xMaxYMin slice"
 			data-testid="today-first-mesh">
-			<defs>
-				<pattern
-					:id="meshId"
-					x="20"
-					y="6"
-					width="55.43"
-					height="96"
-					patternUnits="userSpaceOnUse">
-					<g class="today-first__mesh-line">
-						<polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16" />
-						<polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16" />
-						<polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32" />
-						<polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80" />
-						<polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80" />
-					</g>
-				</pattern>
-			</defs>
-			<rect width="720" height="300" :fill="`url(#${meshId})`" />
+			<path class="today-first__mesh-line" :d="meshPath" data-testid="today-first-mesh-grid" />
 			<polygon class="today-first__mesh-solid" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" />
 			<polygon class="today-first__mesh-solid today-first__mesh-solid--second" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" />
 			<polygon class="today-first__mesh-solid today-first__mesh-solid--third" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" />
@@ -112,6 +95,7 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
 import { logger } from '../../../utils/logger.js'
+import { meshHexPath } from '../../../utils/meshHexes.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
 import { greetingHeading } from '../../../utils/titleWidget.js'
@@ -233,13 +217,14 @@ export default {
 		},
 
 		/**
-		 * The id of the mesh's pattern, one per placement.
+		 * The mesh grid as one path: full hexagons only, thinning out towards the
+		 * start edge by leaving hexagons out (seeded, so it never changes).
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-006-the-hero-moves-a-little-and-never-under-reduced-motion
 		 */
-		meshId() {
-			return `${this.headingId}-mesh`
+		meshPath() {
+			return meshHexPath({ width: 720, height: 300 })
 		},
 
 		/**

@@ -172,8 +172,8 @@ describe('TodayFirstWidget', () => {
 		expect((await mountWith({ items: [] })).find('[data-testid="today-first-mesh"]').exists()).toBe(false)
 		const mesh = (await mountWith({ items: [] }, { ...CONTENT, mesh: true })).get('[data-testid="today-first-mesh"]')
 		expect(mesh.attributes('aria-hidden')).toBe('true')
-		expect(mesh.get('pattern').attributes('id')).toBe('today-first-42-mesh')
-		expect(mesh.get('rect').attributes('fill')).toBe('url(#today-first-42-mesh)')
+		expect(mesh.find('pattern').exists()).toBe(false)
+		expect(mesh.get('[data-testid="today-first-mesh-grid"]').attributes('d')).toMatch(/^M[\d.,L-]+Z/)
 		expect(mesh.findAll('.today-first__mesh-solid')).toHaveLength(3)
 	})
 

@@ -163,6 +163,7 @@ describe('TodayFirstWidget', () => {
 		const accented = (await mountWith({ items: [] }, { ...CONTENT, accent: '#c64e0b' })).get('[data-testid="today-first-widget"]')
 		expect(accented.attributes('style')).toContain('--today-first-action: #c64e0b')
 		expect(accented.attributes('style')).toContain('--today-first-action-text: #ffffff')
+		expect(accented.attributes('style')).toContain('--today-first-ghost-text: #ffffff')
 		const odd = (await mountWith({ items: [] }, { ...CONTENT, accent: 'red; background: url(x)' })).get('[data-testid="today-first-widget"]')
 		expect(odd.attributes('style') ?? '').not.toContain('--today-first-action')
 	})

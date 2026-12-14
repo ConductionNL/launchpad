@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 4,
+	"seedVersion": 5,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -151,25 +151,11 @@
 			],
 			"widgets": [
 				{
-					"widgetId": "title",
+					"widgetId": "today-first",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 1,
-					"content": {
-						"subline": "none",
-						"greeting": false,
-						"showDate": false,
-						"showWeek": false
-					},
-					"showTitle": 0
-				},
-				{
-					"widgetId": "today-first",
-					"gridX": 0,
-					"gridY": 1,
-					"gridWidth": 12,
-					"gridHeight": 4,
+					"gridHeight": 5,
 					"content": {
 						"showDate": true,
 						"dateLineWeek": true,
@@ -283,12 +269,11 @@
 					"widgetId": "stat",
 					"gridX": 0,
 					"gridY": 5,
-					"gridWidth": 6,
+					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
 						"label": "Mijn zaken",
 						"caption": "in behandeling",
-						"icon": "BriefcaseOutline",
 						"layout": "horizontal",
 						"format": {
 							"style": "decimal",
@@ -306,21 +291,21 @@
 							}
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": true,
-						"fitRows": true
+						"hideWhenUnavailable": false,
+						"fitRows": true,
+						"note": "1 met een termijn vandaag"
 					},
 					"showTitle": 0
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 6,
+					"gridX": 3,
 					"gridY": 5,
-					"gridWidth": 6,
+					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
 						"label": "Klanttickets",
 						"caption": "open op jouw naam",
-						"icon": "TicketOutline",
 						"layout": "horizontal",
 						"format": {
 							"style": "decimal",
@@ -340,7 +325,51 @@
 							}
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": true,
+						"hideWhenUnavailable": false,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 6,
+					"gridY": 5,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"content": {
+						"label": "Upgrades gepland",
+						"caption": "release 2026.12, voor de kerst",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"staticValue": "–",
+						"note": "van 31 klantomgevingen",
+						"link": "/index.php/apps/launchpad/",
+						"hideWhenUnavailable": false,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 9,
+					"gridY": 5,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"content": {
+						"label": "Uptime klanten",
+						"caption": "laatste 30 dagen",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"staticValue": "–",
+						"note": "31 omgevingen",
+						"link": "/index.php/apps/launchpad/",
+						"hideWhenUnavailable": false,
 						"fitRows": true
 					},
 					"showTitle": 0
@@ -663,7 +692,10 @@
 							"status": true
 						},
 						"showActions": false,
-						"showSearch": false
+						"showSearch": false,
+						"listAvatar": "initials",
+						"avatarShape": "hex",
+						"profileLinks": false
 					},
 					"showTitle": 1
 				},

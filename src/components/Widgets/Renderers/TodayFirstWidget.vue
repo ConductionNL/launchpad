@@ -260,7 +260,7 @@ export default {
 			if (typeof accent !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(accent)) {
 				return {}
 			}
-			return { '--today-first-action': accent, '--today-first-action-text': '#ffffff' }
+			return { '--today-first-action': accent, '--today-first-action-text': '#ffffff', '--today-first-ghost-text': '#ffffff' }
 		},
 
 		lightCard() {
@@ -610,6 +610,16 @@ export default {
 	background: var(--today-first-action);
 	border-color: var(--today-first-action);
 	color: var(--today-first-action-text) !important;
+}
+
+/* The secondary action is a white ghost button on the hero's ground: a
+   transparent fill, a white edge and its label in white. The label colour
+   is set here, past the shared rule above, so a theme's link colour cannot
+   leave the button empty-looking (pixel round 2). */
+.today-first__action--secondary {
+	background: transparent;
+	border-color: var(--today-first-ghost-text, var(--today-first-text));
+	color: var(--today-first-ghost-text, var(--today-first-text)) !important;
 }
 
 .today-first__action:focus-visible {

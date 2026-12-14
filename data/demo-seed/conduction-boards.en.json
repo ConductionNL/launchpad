@@ -32,10 +32,14 @@
 		"Afspraak vandaag": "Meeting today",
 		"{value} afspraken vandaag": "{value} meetings today",
 		"Agenda openen": "Open calendar",
-		"Mijn zaken": "My cases",
-		"in behandeling": "in progress",
 		"Klanttickets": "Customer tickets",
 		"open op jouw naam": "open in your name",
+		"Leads": "Leads",
+		"open in de pijplijn": "open in the pipeline",
+		"Omgevingen": "Environments",
+		"actief bij klanten": "active at customers",
+		"Issues": "Issues",
+		"checks met een storing": "checks with trouble",
 		"Mijn taken": "My tasks",
 		"Taak": "Task",
 		"Wanneer": "When",
@@ -63,10 +67,6 @@
 		"Nieuw": "New",
 		"In behandeling": "In progress",
 		"Wacht op klant": "Waiting for customer",
-		"Upgrades gepland": "Upgrades planned",
-		"release 2026.12, voor de kerst": "release 2026.12, before Christmas",
-		"Uptime klanten": "Customer uptime",
-		"laatste 30 dagen": "last 30 days",
 		"Mijn agenda": "My calendar",
 		"Omgevingen met storing": "Environments with trouble",
 		"Omgeving": "Environment",
@@ -76,7 +76,6 @@
 		"Waarschuwing": "Warning",
 		"Sinds": "Since",
 		"Alle omgevingen werken": "All environments work",
-		"Alle omgevingen": "All environments",
-		"Nog niet gekoppeld": "Not connected yet"
+		"Alle omgevingen": "All environments"
 	}
 }

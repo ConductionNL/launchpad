@@ -400,16 +400,25 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function eventsInScope(array $matches, array $principals): array {
-		$calendars  = $this->calendarDisplay();
-		$principals = $this->principalsOrDefault(principals: $principals, calendars: $calendars);
-		$events     = [];
+		$calendars = $this->calendarDisplay();
+		$scope     = new CalendarScope();
+		$named     = $principals;
+		$principals = $scope->namedOrDefault(principals: $principals, calendars: $calendars);
+		if ($principals !== $named) {
+			$this->logger->info(
+				message: 'Calendar widget: none of the named calendars ({names}) exists for this account; showing its default calendar.',
+				context: ['names' => implode(separator: ', ', array: $named)]
+			);
+		}
+
+		$events = [];
 		foreach ($matches as $match) {
 			$matchArr = (array)$match;
 			$matchArr = array_merge(
 				($calendars[(string)($matchArr['calendar-key'] ?? '')] ?? []),
 				$matchArr
 			);
-			if ($this->isCalendarInScope(match: $matchArr, principals: $principals) === false) {
+			if ($scope->contains(match: $matchArr, principals: $principals) === false) {
 				// Caller restricted to a subset; skip out-of-scope calendars.
 				continue;
 			}
@@ -429,43 +438,6 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return $events;
 	}//end eventsInScope()
-
-	/**
-	 * The calendars a placement names, or the person's default calendar (the
-	 * first one Nextcloud lists) when none of the named ones exists for them.
-	 *
-	 * A template names `personal`, but an account whose calendars carry other
-	 * URIs (an imported, renamed or deleted default calendar) would otherwise
-	 * see an empty widget. While any named calendar exists the scope is kept
-	 * exactly. The fallback is logged; when the person's calendars cannot be
-	 * read the names are kept as given.
-	 *
-	 * @param string[]                    $principals The calendar keys, URIs or names the placement names.
-	 * @param array<string, array<string, mixed>> $calendars  The person's calendars by key (calendarDisplay()).
-	 *
-	 * @return string[] The calendar keys, URIs or names to keep.
-	 *
-	 * @spec openspec/changes/conduction-cloud-r1-calendar/specs/calendar-widget/spec.md
-	 */
-	private function principalsOrDefault(array $principals, array $calendars): array {
-		if ($principals === [] || $calendars === []) {
-			return $principals;
-		}
-
-		foreach ($calendars as $key => $calendar) {
-			$identifiers = [(string)$key, $calendar['calendar-uri'], $calendar['calendar-name']];
-			if (array_intersect($identifiers, $principals) !== []) {
-				return $principals;
-			}
-		}
-
-		$default = (string)array_key_first($calendars);
-		$this->logger->info(
-			message: 'Calendar widget: none of the named calendars ({names}) exists for this account; showing its default calendar {default}.',
-			context: ['names' => implode(separator: ', ', array: $principals), 'default' => $calendars[$default]['calendar-uri']]
-		);
-		return [$default];
-	}//end principalsOrDefault()
 
 	/**
 	 * One search match per event instance.
@@ -526,35 +498,6 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return $display;
 	}//end calendarDisplay()
-
-	/**
-	 * Whether the match's calendar (by key, URI such as `personal`, or name)
-	 * is among the principals; all are when none are given.
-	 *
-	 * @param array<string, mixed> $match      One search match, with its calendar's URI and name when known.
-	 * @param string[]             $principals Calendar keys, URIs or names to keep.
-	 *
-	 * @return bool
-	 */
-	private function isCalendarInScope(array $match, array $principals): bool {
-		if ($principals === []) {
-			return true;
-		}
-
-		$identifiers = [
-			(string)($match['calendar-key'] ?? ''),
-			(string)($match['calendar-uri'] ?? $match['calendarUri'] ?? ''),
-			(string)($match['calendar-name'] ?? $match['calendarName'] ?? ''),
-		];
-
-		foreach ($identifiers as $identifier) {
-			if ($identifier !== '' && in_array(needle: $identifier, haystack: $principals, strict: true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isCalendarInScope()
 
 	/**
 	 * Fetch events from a list of external ICS URLs.

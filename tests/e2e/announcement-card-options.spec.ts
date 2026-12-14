@@ -15,7 +15,7 @@
  * @e2e openspec/specs/announcements/spec.md
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import {
@@ -160,7 +160,7 @@ async function placeFor(name: string, content: Record<string, unknown>, cssVars?
  * @param run what to check on the page.
  */
 async function asReader(
-	browser: import('@playwright/test').Browser,
+	browser: Browser,
 	display: string,
 	run: (page: Page) => Promise<void>,
 ): Promise<void> {

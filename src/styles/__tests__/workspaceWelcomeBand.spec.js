@@ -12,11 +12,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { foldSource } from '../../../tests/vitest/support/foldSource.js'
 
-const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(
-	/\/\*[\s\S]*?\*\//g,
-	'',
-)
+const css = foldSource(
+	readFileSync(resolve(__dirname, '../workspace.css'), 'utf8'),
+).replace(/\/\*[\s\S]*?\*\//g, '')
 const SELECTOR = /\.launchpad-widget--banner \.cn-header-widget\s*\{/
 const RELATIVE = '@supports (color: rgb(from red r g b))'
 const supported = css.slice(css.indexOf(RELATIVE))

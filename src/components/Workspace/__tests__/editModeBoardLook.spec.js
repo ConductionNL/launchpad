@@ -13,10 +13,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { foldSource } from '../../../../tests/vitest/support/foldSource.js'
 
-const workspaceCss = readFileSync(
-	join(__dirname, '../../../styles/workspace.css'),
-	'utf8',
+const workspaceCss = foldSource(
+	readFileSync(join(__dirname, '../../../styles/workspace.css'), 'utf8'),
 )
 
 /**

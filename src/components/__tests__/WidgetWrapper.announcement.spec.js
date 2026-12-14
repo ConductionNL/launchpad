@@ -12,6 +12,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import WidgetWrapper from '../WidgetWrapper.vue'
+import { foldSource } from '../../../tests/vitest/support/foldSource.js'
 
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -103,9 +104,8 @@ describe('the announcement frame in the board look', () => {
 	it('draws the 4px primary bar, the 24px/20px inset and the 17px title', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { join } = await import('node:path')
-		const css = readFileSync(
-			join(__dirname, '../../styles/workspace.css'),
-			'utf8',
+		const css = foldSource(
+			readFileSync(join(__dirname, '../../styles/workspace.css'), 'utf8'),
 		)
 		expect(css).toMatch(
 			/launchpad-widget--announcement \.cn-widget-wrapper--nc-dashboard \{\s*box-shadow: inset 4px 0 0 var\(--color-primary-element\);/,
@@ -127,9 +127,8 @@ describe('the announcement frame in the board look', () => {
 	it('keeps 11px under the flat title and sets the body at 14px on 21px, as LpToday draws', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { join } = await import('node:path')
-		const css = readFileSync(
-			join(__dirname, '../../styles/workspace.css'),
-			'utf8',
+		const css = foldSource(
+			readFileSync(join(__dirname, '../../styles/workspace.css'), 'utf8'),
 		)
 		expect(css).toMatch(
 			/launchpad-widget--announcement-flat \.announcement-card__title \{\s*margin: 8px 0;/,

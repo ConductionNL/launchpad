@@ -39,7 +39,9 @@ describe('settings dialog section order', () => {
 			/userSettingsSections\(\) \{\s*return (\[[^\]]*\])/,
 		)
 		expect(keys).not.toBeNull()
-		expect(JSON.parse(keys[1].replace(/'/g, '"'))).toEqual([
+		expect(
+			JSON.parse(keys[1].replace(/'/g, '"').replace(/,\s*\]$/, ']')),
+		).toEqual([
 			'app',
 			'credentials',
 			'notifications',

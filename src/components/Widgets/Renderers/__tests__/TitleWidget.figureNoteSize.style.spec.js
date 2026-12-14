@@ -12,8 +12,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { foldSource } from '../../../../../tests/vitest/support/foldSource.js'
 
-const sfc = readFileSync(resolve(__dirname, '../TitleWidget.vue'), 'utf8')
+const sfc = foldSource(
+	readFileSync(resolve(__dirname, '../TitleWidget.vue'), 'utf8'),
+)
 const style = (sfc.match(/<style[^>]*>([\s\S]*?)<\/style>/g) ?? [])
 	.join('\n')
 	.replace(/\/\*[\s\S]*?\*\//g, '')

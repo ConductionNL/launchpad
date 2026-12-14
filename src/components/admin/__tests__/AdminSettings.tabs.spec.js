@@ -11,6 +11,7 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
+import { foldSource } from '../../../../tests/vitest/support/foldSource.js'
 import manifest from '../../../manifest.json'
 import {
 	adminTourManifest,
@@ -54,7 +55,9 @@ function context(activeTab) {
 	return ctx
 }
 
-const source = readFileSync(join(__dirname, '../AdminSettings.vue'), 'utf8')
+const source = foldSource(
+	readFileSync(join(__dirname, '../AdminSettings.vue'), 'utf8'),
+)
 
 describe('AdminSettings tabs', () => {
 	const tabs = AdminSettings.computed.beheerTabs.call({ t })
@@ -248,7 +251,7 @@ describe('AdminSettings tabs', () => {
 		)
 		expect(hint).not.toBeNull()
 		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
-		expect(source).toMatch(/\n\t\t\tcompact\n/)
+		expect(source).toMatch(/:showFeatures="false" compact :sectionColumns/)
 		const ctx = {
 			adminTour: { walkthrough: {} },
 			activeTab: 'kiosk',

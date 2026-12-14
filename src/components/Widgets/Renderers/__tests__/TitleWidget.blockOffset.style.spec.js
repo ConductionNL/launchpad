@@ -14,10 +14,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { foldSource } from '../../../../../tests/vitest/support/foldSource.js'
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const workspace = strip(
-	readFileSync(resolve(__dirname, '../../../../styles/workspace.css'), 'utf8'),
+	foldSource(
+		readFileSync(resolve(__dirname, '../../../../styles/workspace.css'), 'utf8'),
+	),
 )
 const blocks = (css) => css.match(/[^{}]*\{[^}]*\}/g) ?? []
 

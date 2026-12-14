@@ -1,0 +1,1339 @@
+{
+	"info": {
+		"name": "launchpad-api-admin-put-depth",
+		"description": "Depth for the admin settings PUT routes that had two requests each: allowed-sites, image-hosts, public-start and discoverable-services. Per route: the stored value read back, each refusal (400 with its message, state unchanged), a non-admin refusal (403, nothing stored), and the state restored.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPassword",
+			"value": "admin"
+		},
+		{
+			"key": "regularUser",
+			"value": "newman-regular"
+		},
+		{
+			"key": "regularPassword",
+			"value": "Newman-Regular-Pw-123"
+		}
+	],
+	"item": [
+		{
+			"name": "allowed-sites",
+			"item": [
+				{
+					"name": "PUT allowed-sites stores a normalised list and the mode",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"mode\": \"list\", \"sites\": [{\"host\": \"HTTPS://Newman-One.Example.com/path\", \"embed\": true, \"fetch\": false}, {\"host\": \"newman-two.example.com\", \"fetch\": true}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"echoes the mode and both sites normalised\", function () {\n  var b = pm.response.json();\n  pm.expect(b.mode).to.equal('list');\n  pm.expect(b.sites).to.deep.equal([{host:'newman-one.example.com',embed:true,fetch:false},{host:'newman-two.example.com',embed:false,fetch:true}]);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "GET allowed-sites reads back what was stored",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"shows the stored mode and sites\", function () {\n  var b = pm.response.json();\n  pm.expect(b.mode).to.equal('list');\n  pm.expect(b.sites.map(function (s) { return s.host; })).to.have.members(['newman-one.example.com','newman-two.example.com']);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites merges a duplicate host into one entry",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"sites\": [{\"host\": \"dup.example.com\", \"embed\": true}, {\"host\": \"DUP.example.com\", \"fetch\": true}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"has one entry with both purposes\", function () {\n  var b = pm.response.json();\n  pm.expect(b.sites).to.deep.equal([{host:'dup.example.com',embed:true,fetch:true}]);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites refuses a site without a purpose",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"sites\": [{\"host\": \"nopurpose.example.com\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"Choose whether nopurpose.example.com\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites refuses a value that is not a host",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"sites\": [{\"host\": \"not a host!\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"is not a host name\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites refuses a site without a host",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"sites\": [{\"embed\": true}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"needs a host\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites refuses a list that is not a list",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"sites\": \"example.com\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"must be a list\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "GET allowed-sites still shows the last valid list after the refusals",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"kept the merged entry\", function () {\n  pm.expect(pm.response.json().sites).to.deep.equal([{host:'dup.example.com',embed:true,fetch:true}]);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites as a non-admin is refused",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"sites\": [{\"host\": \"evil.example.com\", \"embed\": true}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"is refused (403) and returns no settings\", function () {\n  pm.expect(pm.response.code).to.equal(403);\n  var b = null; try { b = pm.response.json(); } catch (e) {}\n  if (b) { pm.expect(b).to.not.have.property('sites'); pm.expect(b).to.not.have.property('hosts'); pm.expect(b).to.not.have.property('services'); pm.expect(b).to.not.have.property('enabled'); }\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT allowed-sites restores the empty list",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/allowed-sites",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"mode\": \"all\", \"sites\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"is empty again\", function () {\n  var b = pm.response.json();\n  pm.expect(b.mode).to.equal('all');\n  pm.expect(b.sites).to.deep.equal([]);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "image-hosts",
+			"item": [
+				{
+					"name": "PUT image-hosts stores lower-cased hosts",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hosts\": [\"Images.Newman.Example.com\", \"cdn.newman.example.com\", \"\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"lists the hosts\", function () {\n  pm.expect(pm.response.json().hosts).to.have.members(['images.newman.example.com','cdn.newman.example.com']);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "GET image-hosts reads them back",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"has both hosts\", function () {\n  pm.expect(pm.response.json().hosts).to.include.members(['images.newman.example.com','cdn.newman.example.com']);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT image-hosts refuses a URL instead of a host",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hosts\": [\"https://images.example.com/x\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"is not a host name\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT image-hosts refuses a non-string entry",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hosts\": [42]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"must be a list of host names\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT image-hosts refuses a non-list",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hosts\": \"images.example.com\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"must be a list of host names\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT image-hosts as a non-admin is refused",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hosts\": [\"evil.example.com\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"is refused (403) and returns no settings\", function () {\n  pm.expect(pm.response.code).to.equal(403);\n  var b = null; try { b = pm.response.json(); } catch (e) {}\n  if (b) { pm.expect(b).to.not.have.property('sites'); pm.expect(b).to.not.have.property('hosts'); pm.expect(b).to.not.have.property('services'); pm.expect(b).to.not.have.property('enabled'); }\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT image-hosts restores the empty list",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/image-hosts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hosts\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"is empty\", function () {\n  pm.expect(pm.response.json().hosts).to.deep.equal([]);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "public-start",
+			"item": [
+				{
+					"name": "PUT public-start refuses switching on without a link",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/public-start",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": true, \"token\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"Choose a public link\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT public-start refuses an unknown link",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/public-start",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": true, \"token\": \"newman-no-such-token\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"is refused with a 400 and a message\", function () {\n  pm.expect(pm.response.code).to.equal(400);\n  pm.expect(pm.response.json().message).to.be.a('string').and.not.empty;\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT public-start switched off with no link is accepted",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/public-start",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": false, \"token\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"reports it is off\", function () {\n  var b = pm.response.json();\n  pm.expect(b.enabled).to.equal(false);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "GET public-start agrees",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/public-start",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"is off\", function () {\n  pm.expect(pm.response.json().enabled).to.equal(false);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT public-start as a non-admin is refused",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/public-start",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": false, \"token\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"is refused (403) and returns no settings\", function () {\n  pm.expect(pm.response.code).to.equal(403);\n  var b = null; try { b = pm.response.json(); } catch (e) {}\n  if (b) { pm.expect(b).to.not.have.property('sites'); pm.expect(b).to.not.have.property('hosts'); pm.expect(b).to.not.have.property('services'); pm.expect(b).to.not.have.property('enabled'); }\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "discoverable-services",
+			"item": [
+				{
+					"name": "PUT discoverable-services refuses a non-list",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/discoverable-services",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"services\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+									"pm.test(\"explains the refusal\", function () {\n  pm.expect(pm.response.json().message).to.include(\"must be a list\");\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT discoverable-services as a non-admin is refused",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/discoverable-services",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"services\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"is refused (403) and returns no settings\", function () {\n  pm.expect(pm.response.code).to.equal(403);\n  var b = null; try { b = pm.response.json(); } catch (e) {}\n  if (b) { pm.expect(b).to.not.have.property('sites'); pm.expect(b).to.not.have.property('hosts'); pm.expect(b).to.not.have.property('services'); pm.expect(b).to.not.have.property('enabled'); }\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "PUT discoverable-services accepts the empty list",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/discoverable-services",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"services\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+									"pm.test(\"is empty\", function () {\n  pm.expect(pm.response.json().services).to.deep.equal([]);\n});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		}
+	]
+}

@@ -958,7 +958,11 @@ function viewerPlacementsOf(vm) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
  */
 function isGroundHeader(placement) {
-	return placement?.widgetId === 'header' && placement?.content?.ground === true
+	// The today-first hero is the greeting of the page (board LpToday): it
+	// opens the page, so no title row (the injected title widget or the page
+	// header) goes above it. More stays in the floating top-right controls.
+	return placement?.widgetId === 'today-first'
+		|| (placement?.widgetId === 'header' && placement?.content?.ground === true)
 }
 
 /**

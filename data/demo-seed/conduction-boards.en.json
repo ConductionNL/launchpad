@@ -64,6 +64,16 @@
 		"release 2026.12, voor de kerst": "release 2026.12, before Christmas",
 		"Uptime klanten": "Customer uptime",
 		"laatste 30 dagen": "last 30 days",
+		"Mijn agenda": "My calendar",
+		"Omgevingen met storing": "Environments with trouble",
+		"Omgeving": "Environment",
+		"{environment.host}": "{environment.host}",
+		"Dienst": "Service",
+		"Storing": "Failure",
+		"Waarschuwing": "Warning",
+		"Sinds": "Since",
+		"Alle omgevingen werken": "All environments work",
+		"Alle omgevingen": "All environments",
 		"Nog niet gekoppeld": "Not connected yet"
 	}
 }

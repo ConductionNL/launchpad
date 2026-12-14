@@ -57,11 +57,7 @@
 <script>
 import { CnAppRoot } from '@conduction/nextcloud-vue'
 import { translate as ncTranslate } from '@nextcloud/l10n'
-import { computed } from 'vue'
-import AnalyticsOptOutSettings from './views/settings/AnalyticsOptOutSettings.vue'
-import DigestSettings from './views/settings/DigestSettings.vue'
-import HiddenWidgetsSettings from './views/settings/HiddenWidgetsSettings.vue'
-import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
 import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
@@ -70,6 +66,13 @@ import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
 import { readerLanguage } from './utils/readerLanguage.js'
 import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
+
+// The app's sections of the user settings dialog render only once that dialog
+// opens, so they load then instead of with the workspace (WSP2, launchpad-main split).
+const AnalyticsOptOutSettings = defineAsyncComponent(() => import('./views/settings/AnalyticsOptOutSettings.vue'))
+const DigestSettings = defineAsyncComponent(() => import('./views/settings/DigestSettings.vue'))
+const HiddenWidgetsSettings = defineAsyncComponent(() => import('./views/settings/HiddenWidgetsSettings.vue'))
+const ProfileFieldsSettings = defineAsyncComponent(() => import('./views/settings/ProfileFieldsSettings.vue'))
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own

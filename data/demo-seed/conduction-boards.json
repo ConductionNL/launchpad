@@ -212,7 +212,7 @@
 								"variant": "primary"
 							},
 							{
-								"label": "Agenda",
+								"label": "Mijn agenda",
 								"href": "/apps/calendar/",
 								"variant": "secondary"
 							}
@@ -273,7 +273,9 @@
 								}
 							}
 						],
-						"mesh": true
+						"mesh": true,
+						"card": "light",
+						"accent": "#c64e0b"
 					},
 					"showTitle": 0
 				},

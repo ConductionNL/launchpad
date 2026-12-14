@@ -157,6 +157,16 @@ describe('TodayFirstWidget', () => {
 		expect(wrapper.get('[data-testid="today-first-card"]').text()).toContain('First today')
 	})
 
+	it('paints the primary action in the content accent with a white label, and ignores a non-hex accent', async () => {
+		const plain = (await mountWith({ items: [] })).get('[data-testid="today-first-widget"]')
+		expect(plain.attributes('style') ?? '').not.toContain('--today-first-action')
+		const accented = (await mountWith({ items: [] }, { ...CONTENT, accent: '#c64e0b' })).get('[data-testid="today-first-widget"]')
+		expect(accented.attributes('style')).toContain('--today-first-action: #c64e0b')
+		expect(accented.attributes('style')).toContain('--today-first-action-text: #ffffff')
+		const odd = (await mountWith({ items: [] }, { ...CONTENT, accent: 'red; background: url(x)' })).get('[data-testid="today-first-widget"]')
+		expect(odd.attributes('style') ?? '').not.toContain('--today-first-action')
+	})
+
 	it('draws the mesh only when the content asks for it, hidden from assistive technology', async () => {
 		expect((await mountWith({ items: [] })).find('[data-testid="today-first-mesh"]').exists()).toBe(false)
 		const mesh = (await mountWith({ items: [] }, { ...CONTENT, mesh: true })).get('[data-testid="today-first-mesh"]')
@@ -164,6 +174,12 @@ describe('TodayFirstWidget', () => {
 		expect(mesh.get('pattern').attributes('id')).toBe('today-first-42-mesh')
 		expect(mesh.get('rect').attributes('fill')).toBe('url(#today-first-42-mesh)')
 		expect(mesh.findAll('.today-first__mesh-solid')).toHaveLength(3)
+	})
+
+	it('draws the light card only when the content asks for it', async () => {
+		expect((await mountWith({ items: [] })).classes()).not.toContain('today-first--card-light')
+		expect((await mountWith({ items: [] }, { ...CONTENT, card: 'light' })).classes()).toContain('today-first--card-light')
+		expect((await mountWith({ items: [] }, { ...CONTENT, card: 'dark' })).classes()).not.toContain('today-first--card-light')
 	})
 
 	it('gives each row its place, so the rows enter one after the other', async () => {
@@ -177,9 +193,29 @@ describe('TodayFirstWidget motion styles', () => {
 	const source = readFileSync(resolve(__dirname, '../TodayFirstWidget.vue'), 'utf8')
 	const css = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
 
-	it('drifts the solid hexes on the ambient token and leaves the outlines still', () => {
+	it('keeps the hero text in its own colour, whatever a theme says of headings and links', () => {
+		expect(css).toMatch(/\.today-first__greeting,[^{]*\.today-first__action,[^{]*\.today-first__row,[^{]*\{\s*color: var\(--today-first-text\) !important;/)
+		expect(css).toMatch(/\.today-first__action--primary \{[^}]*color: var\(--today-first-action-text\) !important/)
+	})
+
+	it('draws the light card numbers as pointy-top hexes', () => {
+		expect(css).toMatch(/\.today-first--card-light \.today-first__mark \{[^}]*width: 28px;[^}]*height: 32px;[^}]*clip-path: polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)/)
+	})
+
+	it('drifts the solid hexes on the ambient token', () => {
 		expect(css).toMatch(/\.today-first__mesh-solid \{[^}]*animation: today-first-drift var\(--lp-motion-ambient, 9s\) ease-in-out infinite/)
-		expect(css).not.toMatch(/\.today-first__mesh-line \{[^}]*animation/)
+	})
+
+	it('sways the mesh outlines slower than the solid hexes, and never underlines an action', () => {
+		expect(css).toMatch(/\.today-first__mesh-line \{[^}]*animation: today-first-parallax calc\(var\(--lp-motion-ambient, 9s\) \* 2\)/)
+		expect(css).toMatch(/@keyframes today-first-parallax/)
+		expect(css).toMatch(/\.today-first__action \{[^}]*text-decoration: none !important/)
+	})
+
+	it('puts a solid pointy-top hex before the mono date eyebrow and the light card label', () => {
+		expect(css).toMatch(/\.today-first__date \{[^}]*font-family: var\(--today-first-mono/)
+		expect(css).toMatch(/\.today-first__date::before,\s*\.today-first--card-light \.today-first__card-title::before \{[^}]*clip-path: polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)[^}]*background: var\(--today-first-action\)/)
+		expect(css).toMatch(/\.today-first--card-light \.today-first__card-title::before \{\s*background: var\(--color-primary-element\)/)
 	})
 
 	it('lifts only the number on hover', () => {
@@ -189,7 +225,7 @@ describe('TodayFirstWidget motion styles', () => {
 
 	it('stops all of it under reduced motion', () => {
 		const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
-		expect(reduced).toMatch(/\.today-first__mesh-solid,\s*\.today-first__item \{\s*animation: none/)
+		expect(reduced).toMatch(/\.today-first__mesh-solid,\s*\.today-first__mesh-line,\s*\.today-first__item \{\s*animation: none/)
 		expect(reduced).toMatch(/transition: none/)
 		expect(reduced).toMatch(/transform: none/)
 	})

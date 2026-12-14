@@ -1913,7 +1913,6 @@ MUST read the placement table directly.
 - **WHEN** a group member lists dashboards and opens its link
 - **THEN** it MUST not be listed and the link MUST answer 404, while Sanne and administrators open it with the draft bar
 
-@e2e exclude pinned by PHPUnit per reader route in PlacementReaderTest
 
 ### Requirement: Publishing can be scheduled on the draft (REQ-PUB-004)
 

@@ -466,7 +466,6 @@ The announcements widget's full display MUST hide its toolbar (category filter a
 sets `showFilter: false`, and MUST show it when the key is absent or true. The cards keep their read row.
 
 #### Scenario: A placement fixed on one category
-@e2e exclude Unit: vitest src/components/Announcements/__tests__/announcements.spec.js
 - GIVEN an announcements placement with `category: "Announcement"`, `limit: 1` and `showFilter: false`
 - WHEN a reader opens the dashboard
 - THEN the placement shows one announcement card with its read row
@@ -477,7 +476,6 @@ A demo seed announcement MAY carry `requiresConfirmation: 1` and `confirmBeforeD
 requirement and a deadline n whole days after loading. Without them the announcement asks for no confirmation.
 
 #### Scenario: The zuiddrecht Today page after loading the demo
-@e2e exclude Unit: phpunit tests/Unit/Service/DemoSeedIntegrityTest.php
 - GIVEN an administrator ran `occ launchpad:demo:load`
 - WHEN Pieter opens Today
 - THEN the top right shows the Woo announcement as a card with Read, the x, its deadline and Open
@@ -550,7 +548,6 @@ the seeded Woo announcement, framed as an announcement (REQ-ACK-012), without it
 acknowledgement; the announcement's own read confirmation (REQ-ANN-007) SHALL be the card's read row.
 
 #### Scenario: The intranet after loading the demo
-@e2e exclude Unit: phpunit tests/Unit/Service/DemoSeedServiceTest.php
 - **GIVEN** an administrator loaded the zuiddrecht seed
 - **WHEN** a member of the employees group opens "Zuiddrecht intranet"
 - **THEN** the 8-column card at the top left shows the Woo announcement with its read row

@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 4,
+	"templateVersion": 5,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -91,7 +91,7 @@
 							"variant": "primary"
 						},
 						{
-							"label": "Agenda",
+							"label": "Mijn agenda",
 							"href": "/apps/calendar/",
 							"variant": "secondary"
 						}
@@ -152,7 +152,9 @@
 							}
 						}
 					],
-					"mesh": true
+					"mesh": true,
+					"card": "light",
+					"accent": "#c64e0b"
 				},
 				"showTitle": 0,
 				"sortOrder": 1

@@ -6,7 +6,7 @@
  * over indented links (REQ-MENU-015, board LpToday): the wrapper marks it
  * launchpad-widget--menu-group-rows. Without the option nothing changes.
  *
- * @spec openspec/changes/menu-group-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links-req-menu-015
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-015-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links
  */
 
 import { mount } from '@vue/test-utils'

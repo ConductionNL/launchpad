@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 8,
+	"seedVersion": 9,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -302,37 +302,6 @@
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
-						"label": "Mijn zaken",
-						"caption": "in behandeling",
-						"layout": "stacked",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "pipelinq",
-							"schema": "ticket",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"status": [
-									"in_progress"
-								]
-							}
-						},
-						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": false,
-						"fitRows": true
-					},
-					"showTitle": 0
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 3,
-					"gridY": 5,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"content": {
 						"label": "Klanttickets",
 						"caption": "open op jouw naam",
 						"layout": "stacked",
@@ -354,7 +323,37 @@
 							}
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": false,
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 3,
+					"gridY": 5,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"content": {
+						"label": "Leads",
+						"caption": "open in de pijplijn",
+						"layout": "stacked",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "pipelinq",
+							"schema": "lead",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"open"
+								]
+							}
+						},
+						"link": "/index.php/apps/pipelinq/leads",
+						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
 					"showTitle": 0
@@ -366,17 +365,26 @@
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
-						"label": "Upgrades gepland",
-						"caption": "release 2026.12, voor de kerst",
+						"label": "Omgevingen",
+						"caption": "actief bij klanten",
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
-						"link": "/index.php/apps/launchpad/",
-						"hideWhenUnavailable": false,
-						"fitRows": true,
-						"emptyText": "Nog niet gekoppeld"
+						"source": {
+							"register": "stackiq",
+							"schema": "environment",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"active"
+								]
+							}
+						},
+						"link": "/index.php/apps/stackiq/omgevingen",
+						"hideWhenUnavailable": true,
+						"fitRows": true
 					},
 					"showTitle": 0
 				},
@@ -387,17 +395,27 @@
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
-						"label": "Uptime klanten",
-						"caption": "laatste 30 dagen",
+						"label": "Issues",
+						"caption": "checks met een storing",
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
-						"link": "/index.php/apps/launchpad/",
-						"hideWhenUnavailable": false,
-						"fitRows": true,
-						"emptyText": "Nog niet gekoppeld"
+						"source": {
+							"register": "stackiq",
+							"schema": "environmentCheck",
+							"metric": "count",
+							"filter": {
+								"state": [
+									"failed",
+									"warning"
+								]
+							}
+						},
+						"link": "/index.php/apps/stackiq/omgevingen",
+						"hideWhenUnavailable": true,
+						"fitRows": true
 					},
 					"showTitle": 0
 				},

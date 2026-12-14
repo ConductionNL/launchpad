@@ -90,8 +90,7 @@
 				<article
 					class="announcements-widget__card"
 					:class="{ 'announcements-widget__card--preview': preview }"
-					data-test="announcement-tile"
-					@click="preview || open(item.uuid)">
+					data-test="announcement-tile">
 					<span v-if="cardMedia" class="announcements-widget__card-media">
 						<span
 							v-if="item.category && !categoryInMeta"

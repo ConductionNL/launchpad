@@ -8,9 +8,9 @@
  * field. Shipped design: ImageWidgetForm.vue (REQ-IMG-020), two sources.
  *
  * Gate-19 @e2e traceability:
- *   image-widget::url-form-fields-shown-only-for-url-source
- *   image-widget::file-picker-button-visible-for-files-source
- *   image-widget::upload-form-fields-shown-only-for-upload-source
+ *   @e2e image-widget::url-form-fields-shown-only-for-url-source
+ *   @e2e image-widget::file-picker-button-visible-for-files-source
+ *   @e2e image-widget::upload-form-fields-shown-only-for-upload-source
  *
  * @spec openspec/specs/image-widget/spec.md
  */

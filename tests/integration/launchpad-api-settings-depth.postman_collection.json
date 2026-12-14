@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "launchpad-api-settings-depth",
-  "description": "Depth for admin settings routes that had two requests each: search-shortcuts (normalisation, every refusal, the 30 limit, non-admin, clear), sharing-policy and leaver-handover (stored and read back through /api/admin/settings, refusals, non-admin, original restored).",
+  "description": "Depth for admin settings routes that had two requests each: activity-reporting policy, action-matrix and search-shortcuts (normalisation, every refusal, the 30 limit, non-admin, clear), sharing-policy and leaver-handover (stored and read back through /api/admin/settings, refusals, non-admin, original restored).",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "variable": [
@@ -1785,6 +1785,1005 @@
         "exec": [
          "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
          "pm.test(\"matches the remembered values\", function () {\n  var o=JSON.parse(pm.collectionVariables.get('orig_sharing')), b=pm.response.json();\n  pm.expect(b.sharingAllowed).to.equal(o.sharingAllowed);\n  pm.expect(b.publicLinksAllowed).to.equal(o.publicLinksAllowed);\n  pm.expect(b.screenLinksAllowed).to.equal(o.screenLinksAllowed);\n  pm.expect(b.leaverHandover).to.deep.equal(JSON.parse(pm.collectionVariables.get('orig_leaver')));\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "activity-reporting",
+   "item": [
+    {
+     "name": "GET activity-reporting remembers the current policy",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.collectionVariables.set('orig_policy', JSON.stringify(pm.response.json()));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting turns on with a trimmed purpose",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"  Team capacity planning \"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is true\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(true);\n});",
+         "pm.test(\"purpose is \\\"Team capacity planning\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"Team capacity planning\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET activity-reporting reads it back",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is true\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(true);\n});",
+         "pm.test(\"purpose is \\\"Team capacity planning\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"Team capacity planning\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting without a purpose keeps the stored one",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"purpose is \\\"Team capacity planning\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"Team capacity planning\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting refuses on with an empty purpose",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is Activity reporting can only be turned on with a purpose.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"Activity reporting can only be turned on with a purpose.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting refuses a purpose of 501 characters",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is The purpose is longer than 500 characters.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The purpose is longer than 500 characters.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting accepts a purpose of exactly 500 characters",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"keeps 500 characters\", function () {\n  pm.expect(pm.response.json().purpose.length).to.equal(500);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting switched off keeps the purpose",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": false, \"purpose\": \"kept for later\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is false\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(false);\n});",
+         "pm.test(\"purpose is \\\"kept for later\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"kept for later\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET activity-reporting shows off and the kept purpose",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is false\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(false);\n});",
+         "pm.test(\"purpose is \\\"kept for later\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"kept for later\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"evil\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET activity-reporting after the refusals is unchanged",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is false\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(false);\n});",
+         "pm.test(\"purpose is \\\"kept for later\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"kept for later\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting restores the original policy",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{{orig_policy}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "action-matrix",
+   "item": [
+    {
+     "name": "GET action-matrix remembers the matrix",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"has matrix, actions and groups\", function () {\n  var b=pm.response.json();\n  pm.expect(b.matrix).to.be.an('object');\n  pm.expect(b.actions).to.be.an('array');\n  pm.expect(b.groups).to.include('admin');\n});",
+         "pm.collectionVariables.set('orig_matrix', JSON.stringify(pm.response.json().matrix));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT action-matrix normalises entries",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"matrix\": {\"newman.a\": [\"g1\", \"\", \"g1\", 5, \"g2\"], \"newman.b\": \"notalist\", \"\": [\"g\"], \"newman.c\": []}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"drops duplicates, blanks, non-strings and non-list entries\", function () {\n  var m=pm.response.json().matrix;\n  pm.expect(m).to.deep.equal({'newman.a':['g1','g2'],'':['g'],'newman.c':[]});\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix shows the stored matrix and its action keys",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"lists the new keys among the actions\", function () {\n  var b=pm.response.json();\n  pm.expect(b.matrix['newman.a']).to.deep.equal(['g1','g2']);\n  pm.expect(b.matrix['newman.c']).to.deep.equal([]);\n  pm.expect(b.matrix).to.not.have.property('newman.b');\n  pm.expect(b.actions).to.include.members(['newman.a','newman.c']);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT action-matrix by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"matrix\": {\"newman.evil\": [\"@all\"]}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix after the refusal has no evil key",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"nothing stored\", function () {\n  pm.expect(pm.response.json().matrix).to.not.have.property('newman.evil');\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix by a non-admin is refused",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT action-matrix restores the original matrix",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"matrix\": {{orig_matrix}}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix is back at the original",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"equals the remembered matrix\", function () {\n  pm.expect(pm.response.json().matrix).to.deep.equal(JSON.parse(pm.collectionVariables.get('orig_matrix')));\n});"
         ]
        }
       }

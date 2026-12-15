@@ -40,6 +40,16 @@ function entriesOf(list) {
 }
 
 /**
+ * A value when it is an object (not null), else an empty object.
+ *
+ * @param {unknown} value The value.
+ * @return {object}
+ */
+function objectOr(value) {
+	return value && typeof value === 'object' ? value : {}
+}
+
+/**
  * The bus declarations of a placement's content.
  *
  * @param {object|null} content The placement's content.
@@ -47,9 +57,8 @@ function entriesOf(list) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-8
  */
 export function busDeclarationsOf(content) {
-	const source = content && typeof content === 'object' ? content : {}
-	const props =
-		source.props && typeof source.props === 'object' ? source.props : {}
+	const source = objectOr(content)
+	const props = objectOr(source.props)
 	return {
 		publishes: entriesOf(source.publishes ?? props.publishes),
 		consumes: entriesOf(source.consumes ?? props.consumes),
@@ -130,11 +139,10 @@ export function withBusFilter(dataSource, busFilter) {
 	) {
 		return dataSource
 	}
-	const declared =
-		dataSource.filter && typeof dataSource.filter === 'object'
-			? dataSource.filter
-			: {}
-	return { ...dataSource, filter: { ...declared, ...busFilter } }
+	return {
+		...dataSource,
+		filter: { ...objectOr(dataSource.filter), ...busFilter },
+	}
 }
 
 /**
@@ -150,21 +158,11 @@ export function withBusFilter(dataSource, busFilter) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-7
  */
 export function publishedClauses(publishes, selection, widgetId) {
-	if (
-		!selection
-		|| selection.value === undefined
-		|| selection.value === null
-		|| selection.value === ''
-	) {
+	if (!hasPickedValue(selection)) {
 		return []
 	}
 	return entriesOf(publishes)
-		.filter(
-			(entry) =>
-				typeof entry.fromField !== 'string'
-				|| entry.fromField === ''
-				|| entry.fromField === selection.field,
-		)
+		.filter((entry) => publishesFrom(entry, selection.field))
 		.map((entry) => ({
 			dimension: entry.dimension,
 			operator: 'eq',
@@ -172,6 +170,33 @@ export function publishedClauses(publishes, selection, widgetId) {
 			source: 'widgetClick',
 			sourceWidgetId: widgetId,
 		}))
+}
+
+/**
+ * Whether a pick carries a value.
+ *
+ * @param {{value: unknown}|null} selection The pick.
+ * @return {boolean}
+ */
+function hasPickedValue(selection) {
+	const value = selection?.value
+	return value !== undefined && value !== null && value !== ''
+}
+
+/**
+ * Whether a published dimension publishes a pick on `field`: a declaration
+ * without `fromField` publishes from any field.
+ *
+ * @param {object} entry The published dimension.
+ * @param {string|undefined} field The picked field.
+ * @return {boolean}
+ */
+function publishesFrom(entry, field) {
+	return (
+		typeof entry.fromField !== 'string'
+		|| entry.fromField === ''
+		|| entry.fromField === field
+	)
 }
 
 /**
@@ -215,6 +240,28 @@ export function filterBusOf(injected) {
 }
 
 /**
+ * Record a settled refetch as a `launchpad:filter-refetch` performance measure.
+ *
+ * @param {number} start When the refetch started, in ms.
+ * @param {number} duration How long it took, in ms.
+ * @param {object} detail The widget and the filter.
+ * @return {void}
+ */
+function measureRefetch(start, duration, detail) {
+	if (
+		typeof performance === 'undefined'
+		|| typeof performance.measure !== 'function'
+	) {
+		return
+	}
+	try {
+		performance.measure('launchpad:filter-refetch', { start, duration, detail })
+	} catch {
+		// a clock that is not performance.now() cannot place the measure
+	}
+}
+
+/**
  * Times a widget's refetch after a filter change: `start()` when the bus
  * changes the widget's filter, `settle()` when its new data arrives. A
  * settle more than {@link SLOW_REFETCH_MS} after the start logs a warning
@@ -241,20 +288,7 @@ export function refetchClock({ widgetId, warn, now = () => performance.now() }) 
 			const { at, filter } = pending
 			pending = null
 			const elapsed = Math.round(now() - at)
-			if (
-				typeof performance !== 'undefined'
-				&& typeof performance.measure === 'function'
-			) {
-				try {
-					performance.measure('launchpad:filter-refetch', {
-						start: at,
-						duration: elapsed,
-						detail: { widget: widgetId(), filter },
-					})
-				} catch {
-					// a clock that is not performance.now() cannot place the measure
-				}
-			}
+			measureRefetch(at, elapsed, { widget: widgetId(), filter })
 			if (elapsed > SLOW_REFETCH_MS) {
 				warn(
 					`[launchpad] widget ${widgetId()} took ${elapsed} ms to show its data after a filter change (over ${SLOW_REFETCH_MS} ms): ${JSON.stringify(filter)}`,
@@ -263,6 +297,33 @@ export function refetchClock({ widgetId, warn, now = () => performance.now() }) 
 			return elapsed
 		},
 	}
+}
+
+/**
+ * The distinct dimensions a placement's content consumes.
+ *
+ * @param {object} content The content.
+ * @return {Set<string>}
+ */
+function consumedDimensions(content) {
+	return new Set(
+		busDeclarationsOf(content).consumes.map((entry) => entry.dimension),
+	)
+}
+
+/**
+ * The placement lists inside a well or tabs widget.
+ *
+ * @param {object} content The content.
+ * @return {Array<unknown>}
+ */
+function innerPlacementLists(content) {
+	const tabs = Array.isArray(content.tabs) ? content.tabs : []
+	return [
+		content.placements,
+		content.children,
+		...tabs.map((tab) => tab?.placements),
+	]
 }
 
 /**
@@ -283,22 +344,12 @@ export function consumersPerDimension(placements) {
 			return
 		}
 		for (const placement of list) {
-			const content =
-				placement
-				&& typeof placement.content === 'object'
-				&& placement.content !== null
-					? placement.content
-					: {}
-			const dimensions = new Set(
-				busDeclarationsOf(content).consumes.map((entry) => entry.dimension),
-			)
-			for (const dimension of dimensions) {
+			const content = objectOr(placement?.content)
+			for (const dimension of consumedDimensions(content)) {
 				counts[dimension] = (counts[dimension] ?? 0) + 1
 			}
-			visit(content.placements, depth + 1)
-			visit(content.children, depth + 1)
-			for (const tab of Array.isArray(content.tabs) ? content.tabs : []) {
-				visit(tab?.placements, depth + 1)
+			for (const inner of innerPlacementLists(content)) {
+				visit(inner, depth + 1)
 			}
 		}
 	}

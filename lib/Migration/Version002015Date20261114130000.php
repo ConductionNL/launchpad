@@ -110,7 +110,7 @@ class Version002015Date20261114130000 extends SimpleMigrationStep {
 		$table->addColumn('created_at', Types::DATETIME, ['notnull' => false]);
 		$table->addColumn('updated_at', Types::DATETIME, ['notnull' => false]);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_cat_apps_pk');
 		$table->addUniqueIndex(['uuid'], 'launchpad_cat_uuid');
 	}//end createCatalogueApps()
 
@@ -144,7 +144,7 @@ class Version002015Date20261114130000 extends SimpleMigrationStep {
 		$table->addColumn('created_at', Types::DATETIME, ['notnull' => false]);
 		$table->addColumn('decided_at', Types::DATETIME, ['notnull' => false]);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_app_req_pk');
 		$table->addUniqueIndex(['uuid'], 'launchpad_areq_uuid');
 		$table->addIndex(['requested_by', 'status'], 'launchpad_areq_user_status');
 		$table->addIndex(['status'], 'launchpad_areq_status');

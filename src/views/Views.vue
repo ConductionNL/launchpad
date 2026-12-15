@@ -336,6 +336,7 @@
 						     a chosen tile into view and clicking its link — and as
 						     the e2e suite's selector. -->
 						<div
+							:ref="(el) => rememberCard(el, item)"
 							class="launchpad-grid-item"
 							:class="{
 								'launchpad-grid-item--dimmed': isTileDimmed(item),
@@ -2850,6 +2851,11 @@ export default {
 
 	/** @spec openspec/specs/dashboards/spec.md */
 	async created() {
+		// Card element -> placement id, filled by the cards' function refs.
+		// A WeakMap outside data(): not reactive, and an unmounted card's
+		// entry goes with its element.
+		this.cardPlacementIds = new WeakMap()
+
 		// Bind the host onto the grid composable so its onEdit / onRemove
 		// callbacks can delegate to component methods. The composable was
 		// instantiated in `setup()` which has no access to `this`.
@@ -3989,6 +3995,23 @@ export default {
 		},
 
 		/**
+		 * Remember which placement a rendered card shows, so the edit grid's
+		 * cell handler can find it without reading the id back out of the
+		 * DOM (hydra gate-10, ADR-004). Called by the card's function ref;
+		 * Vue passes null on unmount, which needs nothing (WeakMap).
+		 *
+		 * @param {HTMLElement|null} el the card element
+		 * @param {object} item the placement the card renders
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		rememberCard(el, item) {
+			if (el && this.cardPlacementIds) {
+				this.cardPlacementIds.set(el, String(item?.id))
+			}
+		},
+
+		/**
 		 * The keyboard's way into the widget menu in edit mode (REQ-WDG-015).
 		 * Enter or Space on a focused card makes the grid dispatch a
 		 * `contextmenu` from the first element of the card's content, which in
@@ -4013,11 +4036,11 @@ export default {
 			}
 			const card = target
 				.closest('.grid-stack-item')
-				?.querySelector('.launchpad-grid-item[data-placement-id]')
-			if (!card) {
+				?.querySelector('.launchpad-grid-item')
+			if (!card || !this.cardPlacementIds?.has(card)) {
 				return
 			}
-			const id = card.getAttribute('data-placement-id')
+			const id = this.cardPlacementIds.get(card)
 			const placement = (this.shownPlacements || []).find(
 				(p) => String(p?.id) === id,
 			)

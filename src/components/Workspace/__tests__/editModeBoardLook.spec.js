@@ -13,11 +13,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { foldSource } from '../../../../tests/vitest/support/foldSource.js'
 
-const workspaceCss = foldSource(
-	readFileSync(join(__dirname, '../../../styles/workspace.css'), 'utf8'),
+const workspaceCss = readFileSync(
+	join(__dirname, '../../../styles/workspace.css'),
+	'utf8',
 )
+	.replace(/\s+/g, ' ')
+	.replace(/\( /g, '(')
+	.replace(/ \)/g, ')')
 
 /**
  * The declarations of the first rule whose selector ends with `selectorTail`.

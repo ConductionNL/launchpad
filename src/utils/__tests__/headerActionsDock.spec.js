@@ -11,6 +11,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
 	HEADER_ACTIONS_CLASS,
+	HERO_DOCK_CLASS,
 	PAGE_HEADER_DOCK_CLASS,
 	resolveHeaderActionsTarget,
 	TITLE_WIDGET_DOCK_CLASS,
@@ -65,6 +66,27 @@ describe('resolveHeaderActionsTarget', () => {
 		)
 		expect(resolveHeaderActionsTarget(el, false)).toBe(
 			el.querySelector('.' + TITLE_WIDGET_DOCK_CLASS),
+		)
+	})
+
+	it('docks into the today-first hero at its top right, not into the page title row (LpToday)', () => {
+		const el = container(
+			`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><section class="today-first"><div class="${HERO_DOCK_CLASS}"></div></section>`,
+		)
+		expect(resolveHeaderActionsTarget(el, false)).toBe(
+			el.querySelector('.' + HERO_DOCK_CLASS),
+		)
+	})
+
+	it('prefers the title widget over the hero, and leaves the hero while editing', () => {
+		const el = container(
+			`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><div class="${TITLE_WIDGET_DOCK_CLASS}"></div><section class="today-first"><div class="${HERO_DOCK_CLASS}"></div></section>`,
+		)
+		expect(resolveHeaderActionsTarget(el, false)).toBe(
+			el.querySelector('.' + TITLE_WIDGET_DOCK_CLASS),
+		)
+		expect(resolveHeaderActionsTarget(el, true)).toBe(
+			el.querySelector('.' + PAGE_HEADER_DOCK_CLASS),
 		)
 	})
 

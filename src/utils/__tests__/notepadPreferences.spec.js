@@ -8,16 +8,18 @@
  * @spec openspec/specs/widgets/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { foldSource } from '../../../tests/vitest/support/foldSource.js'
 import { buildRendererExtraProps } from '../../services/widgetDataAdapters.js'
+import { squash } from '../../test-helpers/squash.js'
 import {
 	LEGACY_NOTEPAD_KEY,
 	resetNotepadClaim,
 	withLegacyNotepad,
 } from '../notepadPreferences.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 /**
  * A preference group over a plain object.
@@ -53,11 +55,9 @@ describe('the Notepad keys its note by its own placement (#3755)', () => {
 	})
 
 	it('is given its dashboard id and the wrapped preferences by WidgetRenderer', () => {
-		const source = foldSource(
-			readFileSync(
-				join(__dirname, '../../components/WidgetRenderer.vue'),
-				'utf8',
-			),
+		const source = readFileSync(
+			join(__dirname, '../../components/WidgetRenderer.vue'),
+			'utf8',
 		)
 		expect(source).toContain(
 			'cnDashboardPageId: () => this.placement?.dashboardId || null',

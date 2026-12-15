@@ -11,9 +11,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { foldSource } from '../../../tests/vitest/support/foldSource.js'
 
-const css = foldSource(readFileSync(resolve(__dirname, '../workspace.css'), 'utf8'))
+const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(
+	/\s+/g,
+	' ',
+)
 
 describe('workspace.css and the links widget', () => {
 	it('targets the links widget only inside the board look', () => {

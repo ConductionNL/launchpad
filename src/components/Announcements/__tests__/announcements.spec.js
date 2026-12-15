@@ -542,7 +542,12 @@ describe('AnnouncementsWidget cards display', () => {
 		await flushPromises()
 		expect(wrapper.vm.cardColumns).toBe(3)
 
-		await wrapper.findAll('[data-test="announcement-tile"]')[1].trigger('click')
+		// The title is the card's one control; its ::after spans the card,
+		// so in a browser a click anywhere on the card lands on it.
+		await wrapper
+			.findAll('[data-test="announcement-tile"]')[1]
+			.find('.announcements-widget__card-title')
+			.trigger('click')
 		await flushPromises()
 		expect(
 			wrapper.findComponent(AnnouncementModal).props('announcement').uuid,

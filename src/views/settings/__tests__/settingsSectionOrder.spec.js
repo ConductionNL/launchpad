@@ -40,7 +40,7 @@ describe('settings dialog section order', () => {
 		)
 		expect(keys).not.toBeNull()
 		expect(
-			JSON.parse(keys[1].replace(/'/g, '"').replace(/,\s*\]$/, ']')),
+			JSON.parse(keys[1].replace(/'/g, '"').replace(/,\s*\]/, ']')),
 		).toEqual([
 			'app',
 			'credentials',

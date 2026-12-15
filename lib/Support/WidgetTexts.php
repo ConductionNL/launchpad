@@ -421,6 +421,17 @@ final class WidgetTexts {
 	}//end baseLanguage()
 
 	/**
+	 * The base language of a code, for callers that hold an instance.
+	 *
+	 * @param mixed $code A language code.
+	 *
+	 * @return string The lower-case base code, or ''.
+	 */
+	public function languageOf(mixed $code): string {
+		return self::baseLanguage(code: $code);
+	}//end languageOf()
+
+	/**
 	 * Whether a value is a language map: a non-empty associative array whose
 	 * keys are language codes and whose values are strings.
 	 *

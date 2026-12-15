@@ -281,7 +281,9 @@ if (cnGetWidgetTypeEntry('tile')) {
 // refusal and series name; team lead start, REQ-TLS-001). They are reader
 // texts, so they are translatable like the communal ones and resolve in the
 // reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-export const CHART_HOST_TEXT_PATHS = ['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name']
+// Board conduction/LpCommercial adds the series names of a bucketed chart, the
+// weighted bar's label, the target lines' labels and the empty state's link.
+export const CHART_HOST_TEXT_PATHS = ['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name', 'dataSource.bucket.name', 'dataSource.bucket.sources[].name', 'barListWeighted.label', 'referenceLines[].label', 'emptyAction.label']
 if (cnGetWidgetTypeEntry('chart')) {
 	const base = cnGetWidgetTypeEntry('chart')
 	const declared = Array.isArray(base.translatable) ? base.translatable : []
@@ -345,6 +347,14 @@ addTranslatable('table', ROW_LIST_HOST_TEXT_PATHS)
 // (REQ-WTL-008); lib/widget-text-paths.json lists the same.
 export const PEOPLE_HOST_TEXT_PATHS = ['presenceSummaryText', 'headerLink.label', 'headerLink.lead']
 addTranslatable('people', PEOPLE_HOST_TEXT_PATHS)
+
+// The meter's segment names and the object table's column heads, empty text
+// and empty-state link (board conduction/LpCommercial) are reader texts too;
+// lib/widget-text-paths.json lists the same.
+export const GAUGE_HOST_TEXT_PATHS = ['segments[].label']
+export const OBJECT_TABLE_HOST_TEXT_PATHS = ['columns[].label', 'emptyText', 'emptyAction.label']
+addTranslatable('gauge', GAUGE_HOST_TEXT_PATHS)
+addTranslatable('object-table', OBJECT_TABLE_HOST_TEXT_PATHS)
 
 // The shared bundle (beta.155) exports CnNcWidgetWidget but its self-
 // registration side-effect is absent from the published dist, so

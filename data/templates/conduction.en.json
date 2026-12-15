@@ -33,7 +33,6 @@
 		"Omgevingen": "Environments",
 		"actief bij klanten": "active at customers",
 		"Issues": "Issues",
-		"checks met een storing": "checks with trouble",
 		"Alle omgevingen": "All environments",
 		"Alle omgevingen werken": "All environments work",
 		"Omgeving": "Environment",
@@ -43,7 +42,6 @@
 		"{environment.host}": "{environment.host}",
 		"Storing": "Failure",
 		"Waarschuwing": "Warning",
-		"Omgevingen met storing": "Environments with trouble",
 		"Alle taken": "All tasks",
 		"Wanneer": "When",
 		"{description}": "{description}",
@@ -66,9 +64,10 @@
 		"Volgende stap": "Next step",
 		"{client.name}": "{client.name}",
 		"Open: {sum} · gewogen {weighted}": "Open: {sum} · weighted {weighted}",
-		"Mijn leads": "My leads",
 		"Team Dienstverlening": "Services team",
 		"Alle berichten": "All messages",
-		"Van Conduction": "From Conduction"
+		"Van Conduction": "From Conduction",
+		"open issues": "open issues",
+		"Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets en je team.": "Your working day at Conduction on one screen: what comes first, your tasks, your calendar, customer tickets and your team."
 	}
 }

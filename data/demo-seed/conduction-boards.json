@@ -136,7 +136,7 @@
 			"board": "conduction/LpToday",
 			"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121202a1",
 			"name": "Vandaag",
-			"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets, je leads en je team.",
+			"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets en je team.",
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "conduction-dienstverlening",
@@ -396,24 +396,23 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Issues",
-						"caption": "checks met een storing",
+						"caption": "open issues",
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
 						"source": {
-							"register": "stackiq",
-							"schema": "environmentCheck",
+							"register": "dossiq",
+							"schema": "case",
 							"metric": "count",
 							"filter": {
-								"state": [
-									"failed",
-									"warning"
-								]
+								"caseTypeIdentifier": "conduction-issue",
+								"isFinalStatus": false,
+								"isDraft": false
 							}
 						},
-						"link": "/index.php/apps/stackiq/omgevingen",
+						"link": "/index.php/apps/dossiq",
 						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
@@ -423,119 +422,6 @@
 					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 7,
-					"gridWidth": 12,
-					"gridHeight": 4,
-					"customTitle": "Omgevingen met storing",
-					"content": {
-						"register": "stackiq",
-						"schema": "environmentCheck",
-						"filter": {
-							"state": [
-								"failed",
-								"warning"
-							],
-							"_order[checkedAt]": "desc"
-						},
-						"sort": {
-							"field": "state",
-							"dir": "asc"
-						},
-						"limit": 6,
-						"allowCreate": false,
-						"extend": [
-							"environment"
-						],
-						"columns": [
-							{
-								"key": "environment",
-								"label": "Omgeving",
-								"firstOf": [
-									"environment.clientName",
-									"environment.name"
-								],
-								"secondary": "{environment.host}"
-							},
-							{
-								"key": "service",
-								"label": "Dienst",
-								"enum": [
-									"workplace",
-									"sign-in",
-									"mail",
-									"backup",
-									"test-environment",
-									"certificate"
-								],
-								"enumLabels": {
-									"workplace": "Werkplek",
-									"sign-in": "Inloggen",
-									"mail": "Mail",
-									"backup": "Back-up",
-									"test-environment": "Testomgeving",
-									"certificate": "Certificaat"
-								}
-							},
-							{
-								"key": "state",
-								"label": "Status",
-								"widget": "badge",
-								"colorMap": {
-									"failed": "error",
-									"warning": "warning"
-								},
-								"valueWhen": [
-									{
-										"when": {
-											"field": "state",
-											"op": "eq",
-											"value": "failed"
-										},
-										"value": "Storing"
-									},
-									{
-										"when": {
-											"field": "state",
-											"op": "eq",
-											"value": "warning"
-										},
-										"value": "Waarschuwing"
-									}
-								]
-							},
-							{
-								"key": "failingSince",
-								"label": "Sinds",
-								"firstOf": [
-									"failingSince",
-									"checkedAt"
-								],
-								"format": "date-time",
-								"align": "end"
-							}
-						],
-						"rowTitle": "plain",
-						"hideHeader": true,
-						"hideWhenUnavailable": true,
-						"showActions": false,
-						"pager": false,
-						"sizeToContent": true,
-						"emptyText": "Alle omgevingen werken",
-						"headerLink": {
-							"label": "Alle omgevingen",
-							"href": "/index.php/apps/stackiq/omgevingen",
-							"placement": "header"
-						},
-						"rowLink": {
-							"app": "stackiq",
-							"path": "/omgevingen/{environment.id}"
-						}
-					},
-					"showTitle": 1
-				},
-				{
-					"widgetId": "object-list",
-					"gridX": 0,
-					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mijn taken",
@@ -601,7 +487,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 11,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Vandaag",
@@ -629,7 +515,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 11,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Klanttickets",
@@ -712,124 +598,10 @@
 					"showTitle": 1
 				},
 				{
-					"widgetId": "object-list",
-					"gridX": 0,
-					"gridY": 17,
-					"gridWidth": 8,
-					"gridHeight": 5,
-					"customTitle": "Mijn leads",
-					"content": {
-						"register": "pipelinq",
-						"schema": "lead",
-						"filter": {
-							"assignee": "@me",
-							"status": [
-								"open"
-							]
-						},
-						"sort": {
-							"field": "value",
-							"dir": "desc"
-						},
-						"limit": 4,
-						"allowCreate": false,
-						"extend": [
-							"client"
-						],
-						"columns": [
-							{
-								"key": "title",
-								"label": "Lead",
-								"secondary": "{client.name}"
-							},
-							{
-								"key": "stage",
-								"label": "Fase",
-								"widget": "badge",
-								"align": "end"
-							},
-							{
-								"key": "value",
-								"label": "Waarde",
-								"format": {
-									"style": "currency",
-									"currency": "EUR",
-									"decimals": 0
-								},
-								"align": "end"
-							},
-							{
-								"key": "nextStep",
-								"label": "Volgende stap",
-								"type": "next-step",
-								"align": "end",
-								"nextStep": {
-									"register": "pipelinq",
-									"schema": "crmTask",
-									"relation": "leadId",
-									"title": "subject",
-									"date": "deadline",
-									"dateFallback": "preferredTimeSlot",
-									"open": {
-										"status": [
-											"open",
-											"in_progress"
-										]
-									}
-								}
-							}
-						],
-						"rowTitle": "plain",
-						"hideHeader": true,
-						"hideWhenUnavailable": true,
-						"showActions": false,
-						"pager": false,
-						"sizeToContent": true,
-						"headerLink": {
-							"label": "Pijplijn Uitbreidingen",
-							"href": "/index.php/apps/pipelinq/pipeline",
-							"query": {
-								"pipeline": "uitbreidingen-bij-klanten"
-							},
-							"placement": "header"
-						},
-						"footerSum": {
-							"text": "Open: {sum} · gewogen {weighted}",
-							"field": "value",
-							"format": {
-								"style": "currency",
-								"currency": "EUR",
-								"decimals": 0
-							},
-							"roundTo": 100,
-							"weight": {
-								"relation": "pipeline",
-								"list": "stages",
-								"match": {
-									"name": "stage"
-								},
-								"field": "probability",
-								"scale": 100
-							}
-						},
-						"footerLinks": [
-							{
-								"label": "Alle leads",
-								"href": "/index.php/apps/pipelinq/leads"
-							}
-						],
-						"rowLink": {
-							"app": "pipelinq",
-							"path": "/leads/{id}"
-						}
-					},
-					"showTitle": 1
-				},
-				{
 					"widgetId": "people",
-					"gridX": 8,
-					"gridY": 17,
-					"gridWidth": 4,
+					"gridX": 0,
+					"gridY": 13,
+					"gridWidth": 12,
 					"gridHeight": 5,
 					"customTitle": "Team Dienstverlening",
 					"content": {
@@ -860,7 +632,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 22,
+					"gridY": 18,
 					"gridWidth": 12,
 					"gridHeight": 4,
 					"customTitle": "Van Conduction",

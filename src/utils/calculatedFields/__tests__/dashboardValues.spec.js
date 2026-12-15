@@ -32,7 +32,7 @@ function widget(id, fields) {
 }
 
 describe('evaluateDashboard', () => {
-	it('evaluates each widget\'s fields on its own source data', () => {
+	it("evaluates each widget's fields on its own source data", () => {
 		const result = evaluateDashboard(
 			[widget('sales', { margin: '(revenue - cost) / revenue * 100' })],
 			{ sales: { revenue: 150000, cost: 90000 } },
@@ -42,9 +42,14 @@ describe('evaluateDashboard', () => {
 		expect(result.errors).toEqual({ sales: {} })
 	})
 
-	it('resolves a cross-widget reference to the other widget\'s current data', () => {
+	it("resolves a cross-widget reference to the other widget's current data", () => {
 		const result = evaluateDashboard(
-			[widget('a', { vsTarget: 'widget:target.target_revenue / revenue * 100' }), { id: 'target' }],
+			[
+				widget('a', {
+					vsTarget: 'widget:target.target_revenue / revenue * 100',
+				}),
+				{ id: 'target' },
+			],
 			{ a: { revenue: 150000 }, target: { target_revenue: 120000 } },
 		)
 
@@ -56,7 +61,9 @@ describe('evaluateDashboard', () => {
 			widget('a', { doubled: 'widget:b.net * 2' }),
 			widget('b', { net: 'revenue - refunds' }),
 		]
-		const result = evaluateDashboard(widgets, { b: { revenue: 100, refunds: 30 } })
+		const result = evaluateDashboard(widgets, {
+			b: { revenue: 100, refunds: 30 },
+		})
 
 		expect(result.values.b.net).toBe(70)
 		expect(result.values.a.doubled).toBe(140)
@@ -72,10 +79,19 @@ describe('evaluateDashboard', () => {
 	})
 
 	it('re-evaluates with the new data after a filter changed the source data', () => {
-		const widgets = [widget('a', { share: 'part / widget:b.whole * 100' }), { id: 'b' }]
+		const widgets = [
+			widget('a', { share: 'part / widget:b.whole * 100' }),
+			{ id: 'b' },
+		]
 
-		const before = evaluateDashboard(widgets, { a: { part: 25 }, b: { whole: 100 } })
-		const after = evaluateDashboard(widgets, { a: { part: 25 }, b: { whole: 50 } })
+		const before = evaluateDashboard(widgets, {
+			a: { part: 25 },
+			b: { whole: 100 },
+		})
+		const after = evaluateDashboard(widgets, {
+			a: { part: 25 },
+			b: { whole: 50 },
+		})
 
 		expect(before.values.a.share).toBe(25)
 		expect(after.values.a.share).toBe(50)
@@ -83,12 +99,18 @@ describe('evaluateDashboard', () => {
 
 	it('reports a failing field inline with its expression and keeps the others', () => {
 		const result = evaluateDashboard(
-			[widget('w', { ratio: 'a / b', sum: 'a + b' }), widget('v', { one: '1 + 1' })],
+			[
+				widget('w', { ratio: 'a / b', sum: 'a + b' }),
+				widget('v', { one: '1 + 1' }),
+			],
 			{ w: { a: 1, b: 0 } },
 		)
 
 		expect(result.values.w.ratio).toBeNull()
-		expect(result.errors.w.ratio).toMatchObject({ expression: 'a / b', inputs: { a: 1, b: 0 } })
+		expect(result.errors.w.ratio).toMatchObject({
+			expression: 'a / b',
+			inputs: { a: 1, b: 0 },
+		})
 		expect(typeof result.errors.w.ratio.error).toBe('string')
 		expect(result.values.w.sum).toBe(1)
 		expect(result.values.v.one).toBe(2)
@@ -97,7 +119,10 @@ describe('evaluateDashboard', () => {
 
 	it('propagates null to a reader of a failed field', () => {
 		const result = evaluateDashboard(
-			[widget('w', { ratio: 'a / b' }), widget('v', { scaled: 'widget:w.ratio * 10' })],
+			[
+				widget('w', { ratio: 'a / b' }),
+				widget('v', { scaled: 'widget:w.ratio * 10' }),
+			],
 			{ w: { a: 1, b: 0 } },
 		)
 
@@ -124,7 +149,14 @@ describe('evaluateDashboard', () => {
 
 	it('skips fields without a compiled expression and widgets without fields', () => {
 		const result = evaluateDashboard(
-			[{ id: 'w', calculatedFields: [{ name: 'draft', expression: 'a +' }] }, { id: 7 }, null],
+			[
+				{
+					id: 'w',
+					calculatedFields: [{ name: 'draft', expression: 'a +' }],
+				},
+				{ id: 7 },
+				null,
+			],
 			{},
 		)
 
@@ -132,7 +164,11 @@ describe('evaluateDashboard', () => {
 	})
 
 	it('evaluates against a fixed clock when one is given', () => {
-		const result = evaluateDashboard([widget('w', { day: 'today()' })], {}, { now: Date.UTC(2026, 4, 22, 15, 0, 0) })
+		const result = evaluateDashboard(
+			[widget('w', { day: 'today()' })],
+			{},
+			{ now: Date.UTC(2026, 4, 22, 15, 0, 0) },
+		)
 
 		expect(result.values.w.day).toBe('2026-05-22T00:00:00Z')
 	})

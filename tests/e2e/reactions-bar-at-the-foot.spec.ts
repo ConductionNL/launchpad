@@ -87,7 +87,9 @@ test.afterAll(async () => {
 	if (admin) {
 		await removeSeededDashboard(admin, dashboard).catch(() => undefined)
 		if (enabledBefore === null) {
-			await admin.delete(`${APPCONFIG}/${KEY_ENABLED}?format=json`).catch(() => undefined)
+			await admin
+				.delete(`${APPCONFIG}/${KEY_ENABLED}?format=json`)
+				.catch(() => undefined)
 		} else {
 			await writeToggle(enabledBefore).catch(() => undefined)
 		}
@@ -102,7 +104,10 @@ test('on Zuiddrecht intranet the reactions bar sits at the foot, and a reaction 
 	const before = await summary()
 	expect(before.enabled).toBe(true)
 	const emoji = before.allowed.find((e) => (before.counts[e] ?? 0) === 0)
-	expect(emoji, `an allowed emoji nobody used yet in ${JSON.stringify(before)}`).toBeTruthy()
+	expect(
+		emoji,
+		`an allowed emoji nobody used yet in ${JSON.stringify(before)}`,
+	).toBeTruthy()
 
 	// Since #2190 (REQ-INIT-011) the page carries the opening dashboard's
 	// reactions read in its initial state and the bar mounts from it without
@@ -127,7 +132,9 @@ test('on Zuiddrecht intranet the reactions bar sits at the foot, and a reaction 
 			return false
 		}
 		const bytes = Uint8Array.from(atob(input.value), (c) => c.charCodeAt(0))
-		const reads = JSON.parse(new TextDecoder().decode(bytes)) as Array<{ path: string }>
+		const reads = JSON.parse(new TextDecoder().decode(bytes)) as Array<{
+			path: string
+		}>
 		return (reads ?? []).some((entry) => entry.path === wanted)
 	}, path)
 	if (!carried) {
@@ -139,9 +146,15 @@ test('on Zuiddrecht intranet the reactions bar sits at the foot, and a reaction 
 
 	// The question first, the reactions, then the last change.
 	const parts = bar.locator(':scope > *')
-	await expect(parts.first()).toHaveAttribute('data-testid', 'dashboard-reactions-question')
+	await expect(parts.first()).toHaveAttribute(
+		'data-testid',
+		'dashboard-reactions-question',
+	)
 	await expect(parts.first()).toHaveText('What do you think of this dashboard?')
-	await expect(parts.last()).toHaveAttribute('data-testid', 'dashboard-reactions-last-change')
+	await expect(parts.last()).toHaveAttribute(
+		'data-testid',
+		'dashboard-reactions-last-change',
+	)
 	await expect(parts.last()).toHaveText(/^Last updated (by .+, )?.+/)
 
 	// At the foot: under the last widget and the page title, over the full width.
@@ -154,7 +167,9 @@ test('on Zuiddrecht intranet the reactions bar sits at the foot, and a reaction 
 			els.map((el) => el.getBoundingClientRect().bottom + window.scrollY),
 		)),
 	)
-	const barTop = await bar.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+	const barTop = await bar.evaluate(
+		(el) => el.getBoundingClientRect().top + window.scrollY,
+	)
 	expect(barTop).toBeGreaterThanOrEqual(lowestWidget - 1)
 	const grid = (await items.first().locator('xpath=..').boundingBox())!
 	expect(barBox.width).toBeGreaterThanOrEqual(grid.width * 0.9)

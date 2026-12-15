@@ -14,7 +14,8 @@ import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`),
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
@@ -22,9 +23,23 @@ vi.mock('../../../services/api.js', () => ({
 	api: { getAnalyticsRetention: vi.fn(), updateAnalyticsRetention: vi.fn() },
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
-	NcButton: { name: 'NcButton', emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
-	NcTextField: { name: 'NcTextField', props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name'],
+		template: '<section :data-name="name" v-bind="$attrs"><slot /></section>',
+	},
+	NcButton: {
+		name: 'NcButton',
+		emits: ['click'],
+		template: '<button @click="$emit(\'click\')"><slot /></button>',
+	},
+	NcTextField: {
+		name: 'NcTextField',
+		props: ['modelValue', 'label'],
+		emits: ['update:modelValue'],
+		template:
+			'<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+	},
 }))
 
 async function mountCard() {
@@ -35,8 +50,12 @@ async function mountCard() {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	api.getAnalyticsRetention.mockResolvedValue({ data: { days: 90, min: 30, max: 3650 } })
-	api.updateAnalyticsRetention.mockResolvedValue({ data: { days: 30, min: 30, max: 3650 } })
+	api.getAnalyticsRetention.mockResolvedValue({
+		data: { days: 90, min: 30, max: 3650 },
+	})
+	api.updateAnalyticsRetention.mockResolvedValue({
+		data: { days: 30, min: 30, max: 3650 },
+	})
 })
 
 describe('AnalyticsRetentionSettings', () => {
@@ -49,7 +68,9 @@ describe('AnalyticsRetentionSettings', () => {
 	it('stores the entered window and shows what the server keeps', async () => {
 		const wrapper = await mountCard()
 		await wrapper.find('input').setValue('10')
-		await wrapper.find('[data-testid="admin-analytics-retention-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-analytics-retention-save"]')
+			.trigger('click')
 		await flushPromises()
 
 		expect(api.updateAnalyticsRetention).toHaveBeenCalledWith(10)
@@ -71,8 +92,14 @@ describe('AnalyticsRetentionSettings', () => {
 		const wrapper = await mountCard()
 		expect(wrapper.vm.loading).toBe(false)
 		await wrapper.vm.save()
-		expect(logger.error).toHaveBeenCalledWith('Failed to load the analytics retention', expect.any(Error))
-		expect(logger.error).toHaveBeenCalledWith('Failed to save the analytics retention', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load the analytics retention',
+			expect.any(Error),
+		)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save the analytics retention',
+			expect.any(Error),
+		)
 		expect(wrapper.vm.saving).toBe(false)
 	})
 

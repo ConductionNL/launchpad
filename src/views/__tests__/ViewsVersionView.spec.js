@@ -22,11 +22,18 @@ vi.mock('../../services/api.js', () => ({
 		publishDashboard: vi.fn(),
 	},
 }))
-vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn(), showInfo: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showInfo: vi.fn(),
+}))
 
 let Views
 
-const SNAPSHOT = JSON.stringify({ dashboard: { name: 'Intranet' }, placements: [{ id: 7, widgetId: 'notes', isVisible: 1 }] })
+const SNAPSHOT = JSON.stringify({
+	dashboard: { name: 'Intranet' },
+	placements: [{ id: 7, widgetId: 'notes', isVisible: 1 }],
+})
 
 /**
  * @param {object} fields Host fields over an owner on dashboard `d`.
@@ -34,7 +41,14 @@ const SNAPSHOT = JSON.stringify({ dashboard: { name: 'Intranet' }, placements: [
  */
 function makeHost(fields = {}) {
 	const host = {
-		activeDashboard: { id: 1, uuid: 'd', publishedVersion: { versionNumber: 14, createdAt: '2026-10-02 14:40:00' } },
+		activeDashboard: {
+			id: 1,
+			uuid: 'd',
+			publishedVersion: {
+				versionNumber: 14,
+				createdAt: '2026-10-02 14:40:00',
+			},
+		},
 		permissionLevel: 'full',
 		viewedVersion: null,
 		restorePrompt: false,
@@ -52,8 +66,14 @@ function makeHost(fields = {}) {
 			host[name] = fn.bind(host)
 		}
 	}
-	for (const name of ['canEdit', 'viewedVersionLabel', 'publishedVersionOfActive']) {
-		Object.defineProperty(host, name, { get: () => Views.computed[name].call(host) })
+	for (const name of [
+		'canEdit',
+		'viewedVersionLabel',
+		'publishedVersionOfActive',
+	]) {
+		Object.defineProperty(host, name, {
+			get: () => Views.computed[name].call(host),
+		})
 	}
 	return host
 }
@@ -62,8 +82,25 @@ beforeEach(async () => {
 	setActivePinia(createPinia())
 	vi.clearAllMocks()
 	window.history.replaceState(null, '', '/apps/launchpad/intranet')
-	api.fetchVersion.mockResolvedValue({ data: { version: { versionNumber: 12, createdAt: '2026-09-28 07:05:00', createdBy: 'femke' }, snapshot: SNAPSHOT } })
-	api.listVersions.mockResolvedValue({ data: { versions: [{ versionNumber: 15 }, { versionNumber: 14 }, { versionNumber: 12 }] } })
+	api.fetchVersion.mockResolvedValue({
+		data: {
+			version: {
+				versionNumber: 12,
+				createdAt: '2026-09-28 07:05:00',
+				createdBy: 'femke',
+			},
+			snapshot: SNAPSHOT,
+		},
+	})
+	api.listVersions.mockResolvedValue({
+		data: {
+			versions: [
+				{ versionNumber: 15 },
+				{ versionNumber: 14 },
+				{ versionNumber: 12 },
+			],
+		},
+	})
 	Views = (await import('../Views.vue')).default
 })
 
@@ -73,7 +110,9 @@ describe('Views: viewing an older version', () => {
 		await host.viewVersion(12)
 
 		expect(api.fetchVersion).toHaveBeenCalledWith('d', 12)
-		expect(host.viewedVersion.placements).toEqual([{ id: 7, widgetId: 'notes', isVisible: 1 }])
+		expect(host.viewedVersion.placements).toEqual([
+			{ id: 7, widgetId: 'notes', isVisible: 1 },
+		])
 		expect(host.viewedVersion.newest).toBe(15)
 		expect(host.isConfigModalOpen).toBe(false)
 		expect(host.canEdit).toBe(false)
@@ -94,7 +133,9 @@ describe('Views: viewing an older version', () => {
 	})
 
 	it('REQ-VERSUI-006: a refused version (403, 404) keeps the current version and says so', async () => {
-		api.fetchVersion.mockRejectedValue(Object.assign(new Error('forbidden'), { response: { status: 403 } }))
+		api.fetchVersion.mockRejectedValue(
+			Object.assign(new Error('forbidden'), { response: { status: 403 } }),
+		)
 		const host = makeHost()
 		await host.viewVersion(12)
 
@@ -104,7 +145,11 @@ describe('Views: viewing an older version', () => {
 	})
 
 	it('REQ-VERSUI-006: leaving edit mode is asked first, and staying keeps the page as it is', async () => {
-		const host = makeHost({ isEditMode: true, confirmLeaveDraft: vi.fn().mockResolvedValue(false), leaveEditMode: vi.fn() })
+		const host = makeHost({
+			isEditMode: true,
+			confirmLeaveDraft: vi.fn().mockResolvedValue(false),
+			leaveEditMode: vi.fn(),
+		})
 		await host.viewVersion(12)
 		expect(api.fetchVersion).not.toHaveBeenCalled()
 		expect(host.viewedVersion).toBeNull()
@@ -121,7 +166,9 @@ describe('Views: viewing an older version', () => {
 		expect(api.publishDashboard).not.toHaveBeenCalled()
 		expect(host.viewedVersion).toBeNull()
 		expect(host.restorePrompt).toBe(false)
-		expect(showSuccess).toHaveBeenCalledWith('Version 12 restored as a draft. Publish the draft to show it to colleagues.')
+		expect(showSuccess).toHaveBeenCalledWith(
+			'Version 12 restored as a draft. Publish the draft to show it to colleagues.',
+		)
 		expect(host.switchDashboard).toHaveBeenCalledWith(1)
 	})
 
@@ -139,7 +186,9 @@ describe('Views: viewing an older version', () => {
 
 describe('Views: the draft bar', () => {
 	it('REQ-PUB-007: Publish now publishes the active dashboard once', async () => {
-		api.publishDashboard.mockResolvedValue({ data: { dashboard: { uuid: 'd', hasDraft: false } } })
+		api.publishDashboard.mockResolvedValue({
+			data: { dashboard: { uuid: 'd', hasDraft: false } },
+		})
 		const host = makeHost({ publishingDraft: false })
 		await Promise.all([host.onDraftPublish(), host.onDraftPublish()])
 		expect(api.publishDashboard).toHaveBeenCalledTimes(1)
@@ -156,7 +205,11 @@ describe('Views: the draft bar', () => {
 
 	it('REQ-PUB-007: Save and publish asks the save to publish as well', async () => {
 		const saveDraft = vi.fn().mockResolvedValue({ saved: true })
-		const host = makeHost({ savingDraft: false, saveDraft, leaveEditMode: vi.fn() })
+		const host = makeHost({
+			savingDraft: false,
+			saveDraft,
+			leaveEditMode: vi.fn(),
+		})
 		await host.onSaveEdit({ publish: true })
 		expect(saveDraft).toHaveBeenCalledWith({ publish: true })
 		await host.onSaveEdit()

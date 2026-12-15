@@ -46,17 +46,32 @@ function queryOf({ user, from, to }) {
  */
 export async function loadActivityReport(request) {
 	try {
-		const { data } = await axios.get(generateUrl(REPORT_URL), { params: queryOf(request) })
+		const { data } = await axios.get(generateUrl(REPORT_URL), {
+			params: queryOf(request),
+		})
 		return {
 			refused: false,
 			subject: String(data?.subject ?? ''),
 			self: data?.self === true,
 			from: String(data?.from ?? ''),
 			to: String(data?.to ?? ''),
-			purpose: typeof data?.purpose === 'string' && data.purpose !== '' ? data.purpose : null,
+			purpose:
+				typeof data?.purpose === 'string' && data.purpose !== ''
+					? data.purpose
+					: null,
 			available: data?.available === true,
-			counts: data?.counts && typeof data.counts === 'object' && !Array.isArray(data.counts) ? data.counts : {},
-			days: data?.days && typeof data.days === 'object' && !Array.isArray(data.days) ? data.days : {},
+			counts:
+				data?.counts
+				&& typeof data.counts === 'object'
+				&& !Array.isArray(data.counts)
+					? data.counts
+					: {},
+			days:
+				data?.days
+				&& typeof data.days === 'object'
+				&& !Array.isArray(data.days)
+					? data.days
+					: {},
 			total: Number(data?.total) || 0,
 		}
 	} catch (error) {

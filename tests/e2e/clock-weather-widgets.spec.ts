@@ -263,9 +263,7 @@ async function openAddCustomWidget(page: Page, type = 'clock') {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-	await page
-		.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
-		.click()
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -365,15 +363,28 @@ test.describe('clock widget', () => {
 		await gotoLaunchPad(page)
 		// The type is picked in the widget picker (REQ-WDG-010); the window
 		// that opens names it and offers no type select.
-		await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
-		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+		await page
+			.locator(MORE_MENU)
+			.locator('[data-testid="launchpad-more-menu-trigger"]')
+			.click()
+		await page
+			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
+			.click()
 		const picker = page.getByRole('dialog', { name: /^add widget$/i })
-		await expect(picker.locator('[data-testid="widget-picker-type-clock"]')).toHaveCount(1)
-		await expect(picker.locator('[data-testid="widget-picker-type-weather"]')).toHaveCount(1)
-		await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-clock"]'))
+		await expect(
+			picker.locator('[data-testid="widget-picker-type-clock"]'),
+		).toHaveCount(1)
+		await expect(
+			picker.locator('[data-testid="widget-picker-type-weather"]'),
+		).toHaveCount(1)
+		await chooseAndAdd(
+			picker.locator('[data-testid="widget-picker-type-clock"]'),
+		)
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 		await expect(dialog.getByLabel('Timezone', { exact: true })).toBeVisible()
 		expect(
 			requested.filter((u) => /clock/i.test(new URL(u).pathname)),
@@ -957,7 +968,10 @@ test.describe('weather widget', () => {
 	}) => {
 		const failed: string[] = []
 		page.on('response', (r) => {
-			if (r.url().includes('/apps/launchpad/api/weather/') && r.status() >= 400) {
+			if (
+				r.url().includes('/apps/launchpad/api/weather/')
+				&& r.status() >= 400
+			) {
 				failed.push(`${r.status()} ${r.url()}`)
 			}
 		})
@@ -977,7 +991,9 @@ test.describe('weather widget', () => {
 			await expect(tile.locator('.weather-widget__state--empty')).toBeVisible({
 				timeout: 30_000,
 			})
-			await expect(tile.locator('.weather-widget__state--error')).toHaveCount(0)
+			await expect(tile.locator('.weather-widget__state--error')).toHaveCount(
+				0,
+			)
 			expect(failed, 'no weather request failed in the console').toEqual([])
 		} finally {
 			await writeConfig(PROVIDER_URL_KEY, providerUrl)

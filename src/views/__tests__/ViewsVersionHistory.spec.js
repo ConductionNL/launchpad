@@ -45,22 +45,42 @@ beforeEach(async () => {
 
 describe('Views Versions tab gate', () => {
 	it('REQ-VERSUI-001: the owner and an administrator get the Versions tab, without asking the server first', () => {
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: true }).canManagePublication).toBe(true)
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, true).canManagePublication).toBe(true)
+		expect(
+			makeHost({ id: 1, uuid: 'u-1', isOwner: true }).canManagePublication,
+		).toBe(true)
+		expect(
+			makeHost({ id: 1, uuid: 'u-1', isOwner: false }, true)
+				.canManagePublication,
+		).toBe(true)
 		expect(api.listVersions).not.toHaveBeenCalled()
 	})
 
 	it('REQ-VERSUI-001: a colleague who does not own it, or a dashboard without a uuid, gets no tab', () => {
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }).canManagePublication).toBe(false)
+		expect(
+			makeHost({ id: 1, uuid: 'u-1', isOwner: false }).canManagePublication,
+		).toBe(false)
 		expect(makeHost({ id: 1, isOwner: true }).canManagePublication).toBe(false)
 	})
 
 	it('REQ-VERSUI-001: a colleague who may change the dashboard gets the Versions tab, a plain reader does not', () => {
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'full').canViewVersions).toBe(true)
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'add_only').canViewVersions).toBe(true)
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'view_only').canViewVersions).toBe(false)
-		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: true }).canViewVersions).toBe(true)
-		expect(makeHost({ id: 1, isOwner: false }, false, 'full').canViewVersions).toBe(false)
+		expect(
+			makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'full')
+				.canViewVersions,
+		).toBe(true)
+		expect(
+			makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'add_only')
+				.canViewVersions,
+		).toBe(true)
+		expect(
+			makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'view_only')
+				.canViewVersions,
+		).toBe(false)
+		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: true }).canViewVersions).toBe(
+			true,
+		)
+		expect(
+			makeHost({ id: 1, isOwner: false }, false, 'full').canViewVersions,
+		).toBe(false)
 	})
 
 	it('REQ-VERSUI-003: a restore reloads the dashboard from the server', async () => {

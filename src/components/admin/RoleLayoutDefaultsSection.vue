@@ -3,7 +3,12 @@
 	<div class="launchpad-admin__section">
 		<h2>{{ t('launchpad', 'Starting layout per role') }}</h2>
 		<p class="launchpad-admin__hint">
-			{{ t('launchpad', 'New dashboards of someone with this role start with this layout.') }}
+			{{
+				t(
+					'launchpad',
+					'New dashboards of someone with this role start with this layout.',
+				)
+			}}
 		</p>
 
 		<div v-if="store.error" class="launchpad-admin__error" role="alert">
@@ -32,18 +37,26 @@
 				data-testid="admin-layout-role">
 				<div class="launchpad-admin__layout-role-line">
 					<span class="launchpad-admin__layout-role-meta">
-						<span class="launchpad-admin__layout-role-name">{{ role.groupId }}</span>
-						<span class="launchpad-admin__layout-role-summary">{{ layoutSummary(role) }}</span>
+						<span class="launchpad-admin__layout-role-name">{{
+							role.groupId
+						}}</span>
+						<span class="launchpad-admin__layout-role-summary">{{
+							layoutSummary(role)
+						}}</span>
 					</span>
 					<NcButton
 						variant="secondary"
-						:aria-expanded="expandedRole === role.groupId ? 'true' : 'false'"
+						:aria-expanded="
+							expandedRole === role.groupId ? 'true' : 'false'
+						"
 						data-testid="admin-layout-role-edit"
 						@click="toggleRole(role.groupId)">
 						{{ t('launchpad', 'Edit') }}
 					</NcButton>
 				</div>
-				<div v-if="expandedRole === role.groupId" class="launchpad-admin__role-list">
+				<div
+					v-if="expandedRole === role.groupId"
+					class="launchpad-admin__role-list">
 					<div
 						v-for="row in role.rows"
 						:key="row.id"
@@ -91,7 +104,9 @@
 						</div>
 					</div>
 					<div>
-						<NcButton variant="tertiary" @click="openCreate(role.groupId)">
+						<NcButton
+							variant="tertiary"
+							@click="openCreate(role.groupId)">
 							<template #icon>
 								<Plus :size="20" />
 							</template>
@@ -196,7 +211,10 @@ export default {
 				}
 				byGroup.get(key).push(row)
 			}
-			return [...byGroup.entries()].map(([groupId, rows]) => ({ groupId, rows }))
+			return [...byGroup.entries()].map(([groupId, rows]) => ({
+				groupId,
+				rows,
+			}))
 		},
 
 		/**
@@ -263,7 +281,12 @@ export default {
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-008-admin-crud-for-role-layout-defaults
 		 */
 		layoutSummary(role) {
-			return n('launchpad', 'Custom layout · %n widget', 'Custom layout · %n widgets', role.rows.length)
+			return n(
+				'launchpad',
+				'Custom layout · %n widget',
+				'Custom layout · %n widgets',
+				role.rows.length,
+			)
 		},
 
 		/**

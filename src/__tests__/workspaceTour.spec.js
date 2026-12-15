@@ -12,10 +12,19 @@ import nl from '../../l10n/nl.json'
 import manifest from '../manifest.json'
 
 describe('the Workspace tour in src/manifest.json', () => {
-	const tour = manifest.walkthrough.tours.find((candidate) => candidate.id === 'launchpad:getting-started')
+	const tour = manifest.walkthrough.tours.find(
+		(candidate) => candidate.id === 'launchpad:getting-started',
+	)
 
 	it('walks open More, switch, star, create and edit, in that order, then points at Flows', () => {
-		expect(tour.steps.map((step) => step.id)).toEqual(['open-more', 'switch', 'favourite', 'create', 'edit', 'see-flows'])
+		expect(tour.steps.map((step) => step.id)).toEqual([
+			'open-more',
+			'switch',
+			'favourite',
+			'create',
+			'edit',
+			'see-flows',
+		])
 	})
 
 	it('anchors every step on the real control, never the centre of the page', () => {
@@ -62,11 +71,15 @@ describe('the Workspace tour in src/manifest.json', () => {
 
 	it('is version 3, so a person who finished the old tour sees this one once', () => {
 		expect(manifest.walkthrough.version).toBe(3)
-		expect(manifest.walkthrough.completionConfigKey).toBe('walkthrough_completed_version')
+		expect(manifest.walkthrough.completionConfigKey).toBe(
+			'walkthrough_completed_version',
+		)
 	})
 
 	it('has a Dutch line for every title, body and task', () => {
-		const strings = tour.steps.flatMap((step) => [step.title, step.body, step.task].filter(Boolean))
+		const strings = tour.steps.flatMap((step) =>
+			[step.title, step.body, step.task].filter(Boolean),
+		)
 		strings.forEach((text) => expect(nl.translations[text], text).toBeTruthy())
 	})
 

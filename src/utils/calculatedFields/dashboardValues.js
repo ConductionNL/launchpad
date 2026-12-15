@@ -29,7 +29,9 @@ import { CalculatedFieldError } from './parser.js'
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-003-client-side-evaluator-reactive-to-filter-changes
  */
 export function compiledFieldsOf(widget) {
-	return (widget?.calculatedFields || []).filter((field) => field && field.name && field.compiledExpression)
+	return (widget?.calculatedFields || []).filter(
+		(field) => field && field.name && field.compiledExpression,
+	)
 }
 
 /**
@@ -55,7 +57,10 @@ function splitNode(node) {
 function widgetsById(widgets) {
 	const byId = new Map()
 	for (const widget of (widgets || []).filter(hasId)) {
-		byId.set(String(widget.id), { id: String(widget.id), calculatedFields: compiledFieldsOf(widget) })
+		byId.set(String(widget.id), {
+			id: String(widget.id),
+			calculatedFields: compiledFieldsOf(widget),
+		})
 	}
 	return byId
 }
@@ -103,7 +108,11 @@ function markCycle(result, byId, error) {
 	for (const id of cycleWidgets(error, byId)) {
 		for (const field of byId.get(String(id))?.calculatedFields || []) {
 			result.values[id][field.name] = null
-			result.errors[id][field.name] = { error: error.message, expression: field.expression ?? '', inputs: {} }
+			result.errors[id][field.name] = {
+				error: error.message,
+				expression: field.expression ?? '',
+				inputs: {},
+			}
 		}
 	}
 }
@@ -155,16 +164,22 @@ function evaluationOrder(byId, result) {
  */
 function evaluateNode(node, byId, data, result, options) {
 	const { widgetId, name } = splitNode(node)
-	const field = byId.get(widgetId)?.calculatedFields.find((candidate) => candidate.name === name)
+	const field = byId
+		.get(widgetId)
+		?.calculatedFields.find((candidate) => candidate.name === name)
 	if (!field) {
 		return
 	}
-	const outcome = evaluateField(field, {
-		row: data[widgetId] ?? {},
-		calculated: result.values[widgetId],
-		widgets: data,
-		widgetCalculated: result.values,
-	}, options)
+	const outcome = evaluateField(
+		field,
+		{
+			row: data[widgetId] ?? {},
+			calculated: result.values[widgetId],
+			widgets: data,
+			widgetCalculated: result.values,
+		},
+		options,
+	)
 	const failed = Object.hasOwn(outcome, 'error')
 	result.values[widgetId][name] = failed ? null : outcome.value
 	if (failed) {
@@ -206,7 +221,9 @@ export function dependentWidgets(widgets, changedId) {
 	const seen = new Set([String(changedId)])
 	const queue = [String(changedId)]
 	while (queue.length > 0) {
-		const fresh = [...(readers.get(queue.shift()) || [])].filter((reader) => !seen.has(reader))
+		const fresh = [...(readers.get(queue.shift()) || [])].filter(
+			(reader) => !seen.has(reader),
+		)
 		fresh.forEach((reader) => {
 			seen.add(reader)
 			queue.push(reader)
@@ -225,7 +242,9 @@ export function dependentWidgets(widgets, changedId) {
 function readersOf(widgets) {
 	const readers = new Map()
 	for (const widget of widgetsById(widgets).values()) {
-		const targets = widget.calculatedFields.flatMap((field) => [...referencedWidgets(field.compiledExpression)])
+		const targets = widget.calculatedFields.flatMap((field) => [
+			...referencedWidgets(field.compiledExpression),
+		])
 		targets.forEach((target) => addReader(readers, target, widget.id))
 	}
 	return readers
@@ -274,6 +293,9 @@ function referencedWidgets(node, found = new Set()) {
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-006-cross-widget-references-with-cycle-detection
  */
 function widgetRefOf(node) {
-	const named = node.type === 'fieldRef' && typeof node.source === 'string' && node.source.startsWith('widget:')
+	const named =
+		node.type === 'fieldRef'
+		&& typeof node.source === 'string'
+		&& node.source.startsWith('widget:')
 	return named ? node.source.slice('widget:'.length) : null
 }

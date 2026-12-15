@@ -4,16 +4,28 @@
 -->
 
 <template>
-	<article class="announcement-feature" :class="{ 'announcement-feature--small': small }" data-test="announcement-feature">
+	<article
+		class="announcement-feature"
+		:class="{ 'announcement-feature--small': small }"
+		data-test="announcement-feature">
 		<div class="announcement-feature__head">
-			<span v-if="announcement.category" class="announcement-feature__chip announcement-feature__chip--category">{{ categoryName }}</span>
+			<span
+				v-if="announcement.category"
+				class="announcement-feature__chip announcement-feature__chip--category"
+				>{{ categoryName }}</span
+			>
 			<span
 				v-if="announcement.requiresConfirmation && !small"
 				class="announcement-feature__chip announcement-feature__chip--required"
 				data-test="announcement-feature-required">
 				<Lock :size="13" />{{ t('launchpad', 'Required') }}
 			</span>
-			<span v-if="meta" class="announcement-feature__meta" data-test="announcement-feature-meta">{{ meta }}</span>
+			<span
+				v-if="meta"
+				class="announcement-feature__meta"
+				data-test="announcement-feature-meta"
+				>{{ meta }}</span
+			>
 		</div>
 		<h3 class="announcement-feature__title">
 			{{ announcement.title }}
@@ -31,7 +43,11 @@
 				<template #icon>
 					<Check :size="16" />
 				</template>
-				{{ confirmed || small ? t('launchpad', 'Read') : t('launchpad', 'I have read this') }}
+				{{
+					confirmed || small
+						? t('launchpad', 'Read')
+						: t('launchpad', 'I have read this')
+				}}
 			</NcButton>
 			<NcButton
 				variant="secondary"
@@ -44,7 +60,12 @@
 					<Close :size="18" />
 				</template>
 			</NcButton>
-			<span v-if="note" class="announcement-feature__note" data-test="announcement-feature-note">{{ note }}</span>
+			<span
+				v-if="note"
+				class="announcement-feature__note"
+				data-test="announcement-feature-note"
+				>{{ note }}</span
+			>
 			<span class="announcement-feature__spacer" />
 			<NcButton
 				variant="tertiary"
@@ -54,7 +75,11 @@
 				<template v-if="!small" #icon>
 					<OpenInNew :size="16" />
 				</template>
-				{{ small ? t('launchpad', 'Open') : t('launchpad', 'Open announcement') }}
+				{{
+					small
+						? t('launchpad', 'Open')
+						: t('launchpad', 'Open announcement')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="manageUrl"
@@ -99,7 +124,12 @@ export function featureNote(deadline, receipt, asksConfirmation = false) {
 	const confirmed = Number(receipt?.confirmed)
 	const audience = Number(receipt?.audience)
 	if (Number.isInteger(confirmed) && Number.isInteger(audience) && audience > 0) {
-		parts.push(t('launchpad', '{confirmed} of {audience} colleagues confirmed', { confirmed, audience }))
+		parts.push(
+			t('launchpad', '{confirmed} of {audience} colleagues confirmed', {
+				confirmed,
+				audience,
+			}),
+		)
 	}
 	if (asksConfirmation) {
 		parts.push(t('launchpad', 'check and x both count as read'))
@@ -158,15 +188,24 @@ export default {
 
 		/** @return {string} "Team informatie · today 08:30". */
 		meta() {
-			return [this.announcement.authorName, this.dayLabel].filter(Boolean).join(' · ')
+			return [this.announcement.authorName, this.dayLabel]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/** @return {string} The deadline and, for a manager, the confirmed count. */
 		note() {
 			const deadline = this.announcement.requiresConfirmation
-				? confirmBeforeLabel(this.announcement.confirmBefore, readerDateLocale())
+				? confirmBeforeLabel(
+						this.announcement.confirmBefore,
+						readerDateLocale(),
+					)
 				: ''
-			return featureNote(deadline, this.receipt, Boolean(this.announcement.requiresConfirmation) && !this.small)
+			return featureNote(
+				deadline,
+				this.receipt,
+				Boolean(this.announcement.requiresConfirmation) && !this.small,
+			)
 		},
 	},
 

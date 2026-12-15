@@ -25,9 +25,10 @@ const probes = new Map()
 
 /**
  * The widget types that read one register and schema and can hide when it
- * is not here: a list, and a number (the app tiles of Mijn werkdag v4).
+ * is not here: a list, and a number (the app tiles of Mijn werkdag v4), and
+ * the chart, meter and table of board conduction/LpCommercial.
  */
-const HIDEABLE_TYPES = ['object-list', 'stat']
+const HIDEABLE_TYPES = ['object-list', 'stat', 'chart', 'gauge', 'object-table']
 
 /**
  * The key a placement's source is remembered under.
@@ -37,10 +38,10 @@ const HIDEABLE_TYPES = ['object-list', 'stat']
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
  */
 export function sourceKey(content) {
-	// An object-list names its source at the top of its content; a stat
-	// widget names it under `source`.
-	const from =
-		content && !content.register && content.source ? content.source : content
+	// An object-list names its source at the top of its content; a stat,
+	// gauge or object-table names it under `source`, a chart under
+	// `dataSource`, and a gauge that sums segments under its first segment.
+	const from = sourceOf(content)
 	const register = from && from.register
 	const schema = from && from.schema
 	if (!register || !schema) {
@@ -50,10 +51,30 @@ export function sourceKey(content) {
 }
 
 /**
+ * The part of a widget's content that names its register and schema.
+ *
+ * @param {object} content The widget's content.
+ * @return {object|null} The object carrying `register` and `schema`.
+ */
+function sourceOf(content) {
+	if (!content || content.register) {
+		return content || null
+	}
+	if (content.source && typeof content.source === 'object') {
+		return content.source
+	}
+	if (content.dataSource && typeof content.dataSource === 'object') {
+		return content.dataSource
+	}
+	const first = Array.isArray(content.segments) ? content.segments[0] : null
+	return first && first.source ? first.source : content
+}
+
+/**
  * Whether a placement asks to be hidden when its source is not here.
  *
  * @param {object} placement A widget placement.
- * @return {boolean} True for an object-list or a stat with `hideWhenUnavailable`.
+ * @return {boolean} True for an object-list, stat, chart, gauge or object-table with `hideWhenUnavailable`.
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
  */
 export function hidesWhenUnavailable(placement) {
@@ -109,8 +130,14 @@ export function probeFirstLoadSources(firstLoad) {
 	if (!Array.isArray(placements)) {
 		return 0
 	}
-	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
-	const asked = [...keys].filter((key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key))
+	const keys = new Set(
+		placements
+			.filter(hidesWhenUnavailable)
+			.map((placement) => sourceKey(placement.content)),
+	)
+	const asked = [...keys].filter(
+		(key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key),
+	)
 	for (const key of asked) {
 		const [register, schema] = key.split('/')
 		isSourceAvailable(register, schema, true)

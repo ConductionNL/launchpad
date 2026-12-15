@@ -21,7 +21,8 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
-	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	n: (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: {
@@ -44,7 +45,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 	NcSelect: { name: 'NcSelect', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<div />' },
-	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue'], template: '<div />' },
+	NcCheckboxRadioSwitch: {
+		name: 'NcCheckboxRadioSwitch',
+		props: ['modelValue'],
+		template: '<div />',
+	},
 }))
 
 const lobby = {
@@ -96,7 +101,9 @@ describe('KioskTab', () => {
 		// Board LpAdminKiosk: a short label in the cell, the full link in its tooltip.
 		const link = rows[0].find('.kiosk-tab__link')
 		expect(link.text()).toBe('launchpad/kiosk/abc1…')
-		expect(link.attributes('title')).toContain('/index.php/apps/launchpad/kiosk/abc123')
+		expect(link.attributes('title')).toContain(
+			'/index.php/apps/launchpad/kiosk/abc123',
+		)
 		expect(
 			wrapper
 				.findComponent({ name: 'KioskPlaylistDialog' })
@@ -110,16 +117,26 @@ describe('KioskTab', () => {
 		await flushPromises()
 		const cells = wrapper.find('[data-testid="kiosk-row"]').findAll('td')
 		expect(cells).toHaveLength(6)
-		cells.forEach((cell) => expect(cell.classes()).not.toContain('kiosk-tab__actions'))
-		expect(cells[4].find('.kiosk-tab__link-cell [data-testid="kiosk-copy"]').exists()).toBe(true)
-		expect(cells[5].find('.kiosk-tab__actions [data-testid="kiosk-edit"]').exists()).toBe(true)
+		cells.forEach((cell) =>
+			expect(cell.classes()).not.toContain('kiosk-tab__actions'),
+		)
+		expect(
+			cells[4]
+				.find('.kiosk-tab__link-cell [data-testid="kiosk-copy"]')
+				.exists(),
+		).toBe(true)
+		expect(
+			cells[5].find('.kiosk-tab__actions [data-testid="kiosk-edit"]').exists(),
+		).toBe(true)
 	})
 
 	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
 	it('REQ-KIOSK-008: a short token is shown whole, a long one cut after four characters', () => {
 		const wrapper = mountTab()
 		expect(wrapper.vm.shortLinkFor({ token: 'ab' })).toBe('launchpad/kiosk/ab')
-		expect(wrapper.vm.shortLinkFor({ token: 'k7Qxyz' })).toBe('launchpad/kiosk/k7Qx…')
+		expect(wrapper.vm.shortLinkFor({ token: 'k7Qxyz' })).toBe(
+			'launchpad/kiosk/k7Qx…',
+		)
 	})
 
 	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
@@ -127,25 +144,43 @@ describe('KioskTab', () => {
 		axios.get.mockImplementation((url) =>
 			Promise.resolve({
 				data: url.includes('/api/kiosk/playlists')
-					? [{
-						...lobby,
-						transition: 'build',
-						refreshSeconds: 600,
-						entries: [
-							{ dashboardUuid: 'v', dwellSeconds: 30, title: 'Vandaag' },
-							{ dashboardUuid: 'gone', dwellSeconds: 30, title: null },
-							{ dashboardUuid: 'n', dwellSeconds: 30, title: 'Nieuws' },
-						],
-					}]
+					? [
+							{
+								...lobby,
+								transition: 'build',
+								refreshSeconds: 600,
+								entries: [
+									{
+										dashboardUuid: 'v',
+										dwellSeconds: 30,
+										title: 'Vandaag',
+									},
+									{
+										dashboardUuid: 'gone',
+										dwellSeconds: 30,
+										title: null,
+									},
+									{
+										dashboardUuid: 'n',
+										dwellSeconds: 30,
+										title: 'Nieuws',
+									},
+								],
+							},
+						]
 					: [{ uuid: 'n', name: 'Nieuws' }],
 			}),
 		)
 		const wrapper = mountTab()
 		await flushPromises()
 		const row = wrapper.find('[data-testid="kiosk-row"]')
-		expect(row.find('[data-testid="kiosk-row-dashboards"]').text()).toBe('Vandaag · Deleted dashboard · Nieuws')
+		expect(row.find('[data-testid="kiosk-row-dashboards"]').text()).toBe(
+			'Vandaag · Deleted dashboard · Nieuws',
+		)
 		expect(row.find('[data-testid="kiosk-row-transition"]').text()).toBe('Build')
-		expect(row.find('[data-testid="kiosk-row-refresh"]').text()).toBe('Every 10 minutes')
+		expect(row.find('[data-testid="kiosk-row-refresh"]').text()).toBe(
+			'Every 10 minutes',
+		)
 		expect(row.text()).not.toContain('gone')
 	})
 
@@ -154,8 +189,12 @@ describe('KioskTab', () => {
 		await flushPromises()
 		const row = wrapper.find('[data-testid="kiosk-row"]')
 		expect(row.find('[data-testid="kiosk-row-transition"]').text()).toBe('Fade')
-		expect(row.find('[data-testid="kiosk-row-refresh"]').text()).toBe('Every 5 minutes')
-		expect(wrapper.find('[data-testid="kiosk-screen-links-empty"]').exists()).toBe(true)
+		expect(row.find('[data-testid="kiosk-row-refresh"]').text()).toBe(
+			'Every 5 minutes',
+		)
+		expect(
+			wrapper.find('[data-testid="kiosk-screen-links-empty"]').exists(),
+		).toBe(true)
 	})
 
 	it('REQ-KIOSKUI-001: saving a new playlist posts it', async () => {

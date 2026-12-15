@@ -56,7 +56,11 @@ describe('LiveTileWidgetForm display and mapping', () => {
 	it('choosing List starts one title field and stores display, mapping and limit', async () => {
 		const wrapper = await mountForm()
 		wrapper.vm.onDisplayChange('list')
-		expect(lastEmitted(wrapper)).toMatchObject({ display: 'list', limit: 10, mapping: [{ label: '', path: '', role: 'title' }] })
+		expect(lastEmitted(wrapper)).toMatchObject({
+			display: 'list',
+			limit: 10,
+			mapping: [{ label: '', path: '', role: 'title' }],
+		})
 		expect(wrapper.vm.validate()).toEqual(['Every field needs a path'])
 
 		wrapper.vm.updateMapping(0, 'path', 'briefDescription')
@@ -82,7 +86,9 @@ describe('LiveTileWidgetForm display and mapping', () => {
 			wrapper.vm.addMapping()
 		}
 		expect(wrapper.vm.mapping).toHaveLength(6)
-		wrapper.vm.mapping.forEach((_, index) => wrapper.vm.updateMapping(index, 'path', 'f' + index))
+		wrapper.vm.mapping.forEach((_, index) =>
+			wrapper.vm.updateMapping(index, 'path', 'f' + index),
+		)
 		wrapper.vm.onLimitChange('51')
 		expect(wrapper.vm.validate()).toEqual(['The number of rows is from 1 to 50'])
 		wrapper.vm.removeMapping(0)
@@ -96,7 +102,11 @@ describe('LiveTileWidgetForm display and mapping', () => {
 	})
 
 	it('the SharePoint preset fills a latest-documents list for the author to confirm', async () => {
-		const wrapper = await mountForm({ sourceMode: 'connector', sourceId: 'intranet-docs', valueExpr: '' })
+		const wrapper = await mountForm({
+			sourceMode: 'connector',
+			sourceId: 'intranet-docs',
+			valueExpr: '',
+		})
 		wrapper.vm.onDisplayChange('list')
 		wrapper.vm.applyPreset({ value: 'sharepoint' })
 		expect(lastEmitted(wrapper)).toMatchObject({
@@ -107,8 +117,16 @@ describe('LiveTileWidgetForm display and mapping', () => {
 			mapping: [
 				{ label: 'Document', path: 'name', role: 'title' },
 				{ label: 'Open', path: 'webUrl', role: 'link' },
-				{ label: 'Last modified', path: 'lastModifiedDateTime', role: 'date' },
-				{ label: 'Modified by', path: 'lastModifiedBy.user.displayName', role: 'field' },
+				{
+					label: 'Last modified',
+					path: 'lastModifiedDateTime',
+					role: 'date',
+				},
+				{
+					label: 'Modified by',
+					path: 'lastModifiedBy.user.displayName',
+					role: 'field',
+				},
 			],
 		})
 	})
@@ -116,13 +134,29 @@ describe('LiveTileWidgetForm display and mapping', () => {
 	it('the Confluence preset reads the results array', async () => {
 		const wrapper = await mountForm()
 		wrapper.vm.applyPreset('confluence')
-		expect(lastEmitted(wrapper)).toMatchObject({ valueExpr: '$.results', mapping: [{ path: 'title' }, { path: '_links.webui' }, { path: 'version.when' }, { path: 'version.by.displayName' }] })
+		expect(lastEmitted(wrapper)).toMatchObject({
+			valueExpr: '$.results',
+			mapping: [
+				{ path: 'title' },
+				{ path: '_links.webui' },
+				{ path: 'version.when' },
+				{ path: 'version.by.displayName' },
+			],
+		})
 	})
 
 	it('reopens a saved list tile with its mapping', async () => {
-		const wrapper = await mountForm({ url: 'https://a.test/x', valueExpr: '$.items', display: 'table', limit: 3, mapping: [{ label: 'Naam', path: 'name', role: 'title' }] })
+		const wrapper = await mountForm({
+			url: 'https://a.test/x',
+			valueExpr: '$.items',
+			display: 'table',
+			limit: 3,
+			mapping: [{ label: 'Naam', path: 'name', role: 'title' }],
+		})
 		expect(wrapper.vm.display).toBe('table')
 		expect(wrapper.vm.limit).toBe(3)
-		expect(wrapper.vm.mapping).toEqual([{ label: 'Naam', path: 'name', role: 'title' }])
+		expect(wrapper.vm.mapping).toEqual([
+			{ label: 'Naam', path: 'name', role: 'title' },
+		])
 	})
 })

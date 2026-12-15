@@ -25,7 +25,7 @@ describe('readerDateLocale', () => {
 		reader.locale = 'nl-NL'
 	})
 
-	it('writes an English reader\'s date in English on a server whose locale is Dutch', () => {
+	it("writes an English reader's date in English on a server whose locale is Dutch", () => {
 		const tag = readerDateLocale()
 
 		expect(tag).toBe('en-NL')
@@ -35,14 +35,19 @@ describe('readerDateLocale', () => {
 		expect(line).not.toContain('zaterdag')
 	})
 
-	it('keeps the locale when it speaks the reader\'s language', () => {
+	it("keeps the locale when it speaks the reader's language", () => {
 		expect(dateLocale('nl', 'nl-NL')).toBe('nl-NL')
 		expect(dateLocale('en', 'en_GB')).toBe('en-GB')
 	})
 
 	it('takes the region from the locale, also when the language names one', () => {
 		expect(dateLocale('en_US', 'nl-NL')).toBe('en-NL')
-		expect(new Date(2026, 10, 25, 21, 12).toLocaleTimeString(dateLocale('en_US', 'nl-NL'), { hour: '2-digit', minute: '2-digit' })).toBe('21:12')
+		expect(
+			new Date(2026, 10, 25, 21, 12).toLocaleTimeString(
+				dateLocale('en_US', 'nl-NL'),
+				{ hour: '2-digit', minute: '2-digit' },
+			),
+		).toBe('21:12')
 	})
 
 	it('falls back to the language without a region, and to the locale without a language', () => {
@@ -51,7 +56,7 @@ describe('readerDateLocale', () => {
 		expect(dateLocale('', '')).toBeUndefined()
 	})
 
-	it('reads nothing when Nextcloud\'s language and locale cannot be read', () => {
+	it("reads nothing when Nextcloud's language and locale cannot be read", () => {
 		reader.language = ''
 		reader.locale = ''
 

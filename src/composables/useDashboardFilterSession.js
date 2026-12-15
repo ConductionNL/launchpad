@@ -28,7 +28,9 @@ import { useFilterUrlSync } from './useFilterUrlSync.js'
  */
 export function hierarchiesOf(dashboard) {
 	const declared = dashboard?.hierarchies
-	return Array.isArray(declared) ? declared.filter((entry) => entry && Array.isArray(entry.levels)) : []
+	return Array.isArray(declared)
+		? declared.filter((entry) => entry && Array.isArray(entry.levels))
+		: []
 }
 
 /**
@@ -70,7 +72,13 @@ export function levelLabels(hierarchies) {
  * @return {{bus: object, clauses: import('vue').ShallowRef<Array<object>>, labels: {[key: string]: string}, remove: (dimension: string) => boolean, reset: () => boolean, popTo: (dimension: string) => boolean, stop: () => void}}
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-003-url-encoding-makes-filtered-views-bookmarkable
  */
-export function useDashboardFilterSession({ dashboard, readUrl, location = window.location, history = window.history, telemetry = null }) {
+export function useDashboardFilterSession({
+	dashboard,
+	readUrl,
+	location = window.location,
+	history = window.history,
+	telemetry = null,
+}) {
 	const hierarchies = hierarchiesOf(dashboard)
 	const bus = useFilterBus({ hierarchies, telemetry })
 	const sync = useFilterUrlSync({ bus, location, history, hydrate: readUrl })

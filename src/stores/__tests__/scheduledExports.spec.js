@@ -37,7 +37,10 @@ describe('scheduledExports store', () => {
 		const store = useExportsStore()
 		const seen = []
 
-		const run = await store.runExportNow('e1', { onProgress: (r) => seen.push(r.status), interval: 0 })
+		const run = await store.runExportNow('e1', {
+			onProgress: (r) => seen.push(r.status),
+			interval: 0,
+		})
 
 		expect(axios.post).toHaveBeenCalledWith(`${BASE}/e1/run`)
 		expect(axios.get).toHaveBeenCalledWith(`${BASE}/e1/runs/r1`)
@@ -58,7 +61,9 @@ describe('scheduledExports store', () => {
 		expect(run.status).toBe('running')
 
 		axios.post.mockRejectedValueOnce(new Error('404'))
-		await expect(store.runExportNow('e2', { interval: 0 })).rejects.toThrow('404')
+		await expect(store.runExportNow('e2', { interval: 0 })).rejects.toThrow(
+			'404',
+		)
 		expect(store.running).toEqual({})
 	})
 
@@ -68,12 +73,17 @@ describe('scheduledExports store', () => {
 
 		const result = await useExportsStore().previewExport('e1', 'gm', 'pdf')
 
-		expect(axios.post).toHaveBeenCalledWith(`${BASE}/e1/preview`, null, { params: { recipientId: 'gm', format: 'pdf' }, responseType: 'blob' })
+		expect(axios.post).toHaveBeenCalledWith(`${BASE}/e1/preview`, null, {
+			params: { recipientId: 'gm', format: 'pdf' },
+			responseType: 'blob',
+		})
 		expect(result).toBe(blob)
 	})
 
 	it('creates with POST, updates with PATCH and deletes, keeping the list in step', async () => {
-		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 'e1', name: 'A' }] } })
+		axios.get.mockResolvedValueOnce({
+			data: { results: [{ id: 'e1', name: 'A' }] },
+		})
 		axios.post.mockResolvedValueOnce({ data: { id: 'e2', name: 'B' } })
 		axios.patch.mockResolvedValueOnce({ data: { id: 'e1', name: 'A2' } })
 		axios.delete.mockResolvedValueOnce({})
@@ -86,13 +96,23 @@ describe('scheduledExports store', () => {
 
 		expect(axios.get).toHaveBeenCalledWith(BASE, { params: { limit: 200 } })
 		expect(axios.post).toHaveBeenCalledWith(BASE, { name: 'B' })
-		expect(axios.patch).toHaveBeenCalledWith(`${BASE}/e1`, { id: 'e1', name: 'A2' })
+		expect(axios.patch).toHaveBeenCalledWith(`${BASE}/e1`, {
+			id: 'e1',
+			name: 'A2',
+		})
 		expect(axios.delete).toHaveBeenCalledWith(`${BASE}/e2`)
 		expect(store.exports).toEqual([{ id: 'e1', name: 'A2' }])
 	})
 
 	it('loads runs and replaces a retried run', async () => {
-		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 'r1', status: 'partial' }, { id: 'r0', status: 'success' }] } })
+		axios.get.mockResolvedValueOnce({
+			data: {
+				results: [
+					{ id: 'r1', status: 'partial' },
+					{ id: 'r0', status: 'success' },
+				],
+			},
+		})
 		axios.post.mockResolvedValueOnce({ data: { id: 'r1', status: 'running' } })
 		const store = useExportsStore()
 
@@ -101,13 +121,29 @@ describe('scheduledExports store', () => {
 
 		expect(axios.post).toHaveBeenCalledWith(`${BASE}/e1/runs/r1/retry`)
 		expect(retried.status).toBe('running')
-		expect(store.runsByExport.e1.map((r) => r.status)).toEqual(['running', 'success'])
+		expect(store.runsByExport.e1.map((r) => r.status)).toEqual([
+			'running',
+			'success',
+		])
 	})
 
 	it('reads one run and replaces the listed row with it', async () => {
 		axios.get
-			.mockResolvedValueOnce({ data: { results: [{ id: 'r1', status: 'running' }, { id: 'r0', status: 'success' }] } })
-			.mockResolvedValueOnce({ data: { id: 'r1', status: 'partial', deliveries: [{ status: 'failed-permanent' }] } })
+			.mockResolvedValueOnce({
+				data: {
+					results: [
+						{ id: 'r1', status: 'running' },
+						{ id: 'r0', status: 'success' },
+					],
+				},
+			})
+			.mockResolvedValueOnce({
+				data: {
+					id: 'r1',
+					status: 'partial',
+					deliveries: [{ status: 'failed-permanent' }],
+				},
+			})
 		const store = useExportsStore()
 
 		await store.fetchRuns('e1')
@@ -115,6 +151,9 @@ describe('scheduledExports store', () => {
 
 		expect(axios.get).toHaveBeenLastCalledWith(`${BASE}/e1/runs/r1`)
 		expect(run.deliveries).toHaveLength(1)
-		expect(store.runsByExport.e1.map((r) => r.status)).toEqual(['partial', 'success'])
+		expect(store.runsByExport.e1.map((r) => r.status)).toEqual([
+			'partial',
+			'success',
+		])
 	})
 })

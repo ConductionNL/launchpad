@@ -9,7 +9,13 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { HEADER_ACTIONS_CLASS, PAGE_HEADER_DOCK_CLASS, resolveHeaderActionsTarget, TITLE_WIDGET_DOCK_CLASS } from '../headerActionsDock.js'
+import {
+	HEADER_ACTIONS_CLASS,
+	HERO_DOCK_CLASS,
+	PAGE_HEADER_DOCK_CLASS,
+	resolveHeaderActionsTarget,
+	TITLE_WIDGET_DOCK_CLASS,
+} from '../headerActionsDock.js'
 
 /**
  * @param {string} html Inner HTML of the container.
@@ -23,7 +29,8 @@ function container(html) {
 	return el
 }
 
-const GROUND = '<div class="cn-header-widget cn-header-widget--plain cn-header-widget--ground"><div class="cn-header-widget__content"><h2>Goedemiddag</h2><a class="cn-header-widget__cta">Startpagina aanpassen</a></div></div>'
+const GROUND =
+	'<div class="cn-header-widget cn-header-widget--plain cn-header-widget--ground"><div class="cn-header-widget__content"><h2>Goedemiddag</h2><a class="cn-header-widget__cta">Startpagina aanpassen</a></div></div>'
 
 describe('resolveHeaderActionsTarget', () => {
 	beforeEach(() => {
@@ -35,7 +42,9 @@ describe('resolveHeaderActionsTarget', () => {
 	})
 
 	it('floats on a dashboard without a greeting on the page ground', () => {
-		const el = container('<div class="cn-header-widget"><div class="cn-header-widget__content"></div></div>')
+		const el = container(
+			'<div class="cn-header-widget"><div class="cn-header-widget__content"></div></div>',
+		)
 		expect(resolveHeaderActionsTarget(el, false)).toBeNull()
 		expect(el.querySelector('.' + HEADER_ACTIONS_CLASS)).toBeNull()
 	})
@@ -52,12 +61,39 @@ describe('resolveHeaderActionsTarget', () => {
 	})
 
 	it('docks into the title widget at its top right, not into a page row (REQ-TTL-007)', () => {
-		const el = container(`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><div class="lp-title-widget"><h1>Vandaag</h1><div class="${TITLE_WIDGET_DOCK_CLASS}"></div></div>`)
-		expect(resolveHeaderActionsTarget(el, false)).toBe(el.querySelector('.' + TITLE_WIDGET_DOCK_CLASS))
+		const el = container(
+			`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><div class="lp-title-widget"><h1>Vandaag</h1><div class="${TITLE_WIDGET_DOCK_CLASS}"></div></div>`,
+		)
+		expect(resolveHeaderActionsTarget(el, false)).toBe(
+			el.querySelector('.' + TITLE_WIDGET_DOCK_CLASS),
+		)
+	})
+
+	it('docks into the today-first hero at its top right, not into the page title row (LpToday)', () => {
+		const el = container(
+			`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><section class="today-first"><div class="${HERO_DOCK_CLASS}"></div></section>`,
+		)
+		expect(resolveHeaderActionsTarget(el, false)).toBe(
+			el.querySelector('.' + HERO_DOCK_CLASS),
+		)
+	})
+
+	it('prefers the title widget over the hero, and leaves the hero while editing', () => {
+		const el = container(
+			`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><div class="${TITLE_WIDGET_DOCK_CLASS}"></div><section class="today-first"><div class="${HERO_DOCK_CLASS}"></div></section>`,
+		)
+		expect(resolveHeaderActionsTarget(el, false)).toBe(
+			el.querySelector('.' + TITLE_WIDGET_DOCK_CLASS),
+		)
+		expect(resolveHeaderActionsTarget(el, true)).toBe(
+			el.querySelector('.' + PAGE_HEADER_DOCK_CLASS),
+		)
 	})
 
 	it('leaves the title widget while editing', () => {
-		const el = container(`<div class="lp-title-widget"><div class="${TITLE_WIDGET_DOCK_CLASS}"></div></div>`)
+		const el = container(
+			`<div class="lp-title-widget"><div class="${TITLE_WIDGET_DOCK_CLASS}"></div></div>`,
+		)
 		expect(resolveHeaderActionsTarget(el, true)).toBeNull()
 	})
 
@@ -74,11 +110,17 @@ describe('resolveHeaderActionsTarget', () => {
 		el.innerHTML = GROUND
 		const second = resolveHeaderActionsTarget(el, false)
 		expect(second).not.toBe(first)
-		expect(second.parentElement).toBe(el.querySelector('.cn-header-widget--ground'))
+		expect(second.parentElement).toBe(
+			el.querySelector('.cn-header-widget--ground'),
+		)
 	})
 
 	it('docks into the page title row on a dashboard without a greeting row', () => {
-		const el = container('<header class="launchpad-page-header"><div class="' + PAGE_HEADER_DOCK_CLASS + '"></div></header>')
+		const el = container(
+			'<header class="launchpad-page-header"><div class="'
+				+ PAGE_HEADER_DOCK_CLASS
+				+ '"></div></header>',
+		)
 		const slot = el.querySelector('.' + PAGE_HEADER_DOCK_CLASS)
 		expect(resolveHeaderActionsTarget(el, false)).toBe(slot)
 		expect(resolveHeaderActionsTarget(el, true)).toBe(slot)

@@ -101,17 +101,37 @@ export const useExportsStore = defineStore('scheduledExports', {
 		 * @return {Promise<object>} The last run-row seen.
 		 * @spec openspec/changes/scheduled-exports/tasks.md#task-17
 		 */
-		async runExportNow(exportId, { onProgress = () => {}, interval = POLL_INTERVAL_MS, maxPolls = MAX_POLLS } = {}) {
+		async runExportNow(
+			exportId,
+			{
+				onProgress = () => {},
+				interval = POLL_INTERVAL_MS,
+				maxPolls = MAX_POLLS,
+			} = {},
+		) {
 			this.running = { ...this.running, [exportId]: true }
 			try {
 				let { data: run } = await axios.post(`${baseUrl}/${exportId}/run`)
 				onProgress(run)
-				for (let poll = 0; run.status === 'running' && poll < maxPolls; poll++) {
+				for (
+					let poll = 0;
+					run.status === 'running' && poll < maxPolls;
+					poll++
+				) {
 					await wait(interval)
-					run = (await axios.get(`${baseUrl}/${exportId}/runs/${run.id}`)).data
+					run = (await axios.get(`${baseUrl}/${exportId}/runs/${run.id}`))
+						.data
 					onProgress(run)
 				}
-				this.runsByExport = { ...this.runsByExport, [exportId]: [run, ...(this.runsByExport[exportId] ?? []).filter((r) => r.id !== run.id)] }
+				this.runsByExport = {
+					...this.runsByExport,
+					[exportId]: [
+						run,
+						...(this.runsByExport[exportId] ?? []).filter(
+							(r) => r.id !== run.id,
+						),
+					],
+				}
 				return run
 			} finally {
 				const rest = { ...this.running }
@@ -130,10 +150,14 @@ export const useExportsStore = defineStore('scheduledExports', {
 		 * @spec openspec/changes/scheduled-exports/tasks.md#task-18
 		 */
 		async previewExport(exportId, recipientId, format) {
-			const { data } = await axios.post(`${baseUrl}/${exportId}/preview`, null, {
-				params: { recipientId: recipientId ?? '', format },
-				responseType: 'blob',
-			})
+			const { data } = await axios.post(
+				`${baseUrl}/${exportId}/preview`,
+				null,
+				{
+					params: { recipientId: recipientId ?? '', format },
+					responseType: 'blob',
+				},
+			)
 			return data
 		},
 
@@ -145,8 +169,13 @@ export const useExportsStore = defineStore('scheduledExports', {
 		 * @spec openspec/changes/scheduled-exports/tasks.md#task-14
 		 */
 		async fetchRuns(exportId) {
-			const { data } = await axios.get(`${baseUrl}/${exportId}/runs`, { params: { limit: 200 } })
-			this.runsByExport = { ...this.runsByExport, [exportId]: data.results ?? [] }
+			const { data } = await axios.get(`${baseUrl}/${exportId}/runs`, {
+				params: { limit: 200 },
+			})
+			this.runsByExport = {
+				...this.runsByExport,
+				[exportId]: data.results ?? [],
+			}
 			return this.runsByExport[exportId]
 		},
 
@@ -161,7 +190,10 @@ export const useExportsStore = defineStore('scheduledExports', {
 		async fetchRun(exportId, runId) {
 			const { data } = await axios.get(`${baseUrl}/${exportId}/runs/${runId}`)
 			const runs = this.runsByExport[exportId] ?? []
-			this.runsByExport = { ...this.runsByExport, [exportId]: runs.map((r) => (r.id === runId ? data : r)) }
+			this.runsByExport = {
+				...this.runsByExport,
+				[exportId]: runs.map((r) => (r.id === runId ? data : r)),
+			}
 			return data
 		},
 
@@ -174,9 +206,14 @@ export const useExportsStore = defineStore('scheduledExports', {
 		 * @spec openspec/changes/scheduled-exports/tasks.md#task-15
 		 */
 		async retryRun(exportId, runId) {
-			const { data } = await axios.post(`${baseUrl}/${exportId}/runs/${runId}/retry`)
+			const { data } = await axios.post(
+				`${baseUrl}/${exportId}/runs/${runId}/retry`,
+			)
 			const runs = this.runsByExport[exportId] ?? []
-			this.runsByExport = { ...this.runsByExport, [exportId]: runs.map((r) => (r.id === runId ? data : r)) }
+			this.runsByExport = {
+				...this.runsByExport,
+				[exportId]: runs.map((r) => (r.id === runId ? data : r)),
+			}
 			return data
 		},
 	},

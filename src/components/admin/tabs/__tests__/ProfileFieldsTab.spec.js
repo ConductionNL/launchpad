@@ -22,7 +22,8 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 	generateUrl: (path) => path,
 }))
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`),
 }))
 
 const URL = '/apps/launchpad/api/profile-fields/definitions'
@@ -30,36 +31,49 @@ const URL = '/apps/launchpad/api/profile-fields/definitions'
 const FieldInput = {
 	props: ['modelValue', 'label'],
 	emits: ['update:modelValue'],
-	template: '<input :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+	template:
+		'<input :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
 }
 const SelectStub = {
 	props: ['modelValue', 'options', 'inputLabel'],
 	emits: ['update:modelValue'],
-	template: '<select :data-label="inputLabel" :value="modelValue && modelValue.id" @change="$emit(\'update:modelValue\', options.find((o) => o.id === $event.target.value))"><option v-for="o in options" :key="o.id" :value="o.id">{{ o.label }}</option></select>',
+	template:
+		'<select :data-label="inputLabel" :value="modelValue && modelValue.id" @change="$emit(\'update:modelValue\', options.find((o) => o.id === $event.target.value))"><option v-for="o in options" :key="o.id" :value="o.id">{{ o.label }}</option></select>',
 }
 const CheckStub = {
 	props: ['modelValue'],
 	emits: ['update:modelValue'],
-	template: '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
+	template:
+		'<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
 }
 const DialogStub = {
 	name: 'CnDialog',
 	props: ['name', 'kicker', 'primaryLabel', 'primaryDisabled', 'error'],
 	emits: ['primary', 'close', 'closing'],
-	template: '<div class="dialog-stub" :data-name="name"><slot /><button class="dialog-save" :disabled="primaryDisabled" @click="$emit(\'primary\')">{{ primaryLabel }}</button><button class="dialog-cancel" @click="$emit(\'close\')">Cancel</button></div>',
+	template:
+		'<div class="dialog-stub" :data-name="name"><slot /><button class="dialog-save" :disabled="primaryDisabled" @click="$emit(\'primary\')">{{ primaryLabel }}</button><button class="dialog-cancel" @click="$emit(\'close\')">Cancel</button></div>',
 }
 const ConfirmStub = {
 	name: 'CnConfirmDialog',
 	props: ['dialogTitle', 'message', 'confirmLabel'],
 	emits: ['confirm', 'close'],
-	template: '<div class="confirm-stub"><p>{{ message }}</p><button class="confirm-yes" @click="$emit(\'confirm\')">{{ confirmLabel }}</button><button class="confirm-no" @click="$emit(\'close\')">No</button></div>',
+	template:
+		'<div class="confirm-stub"><p>{{ message }}</p><button class="confirm-yes" @click="$emit(\'confirm\')">{{ confirmLabel }}</button><button class="confirm-no" @click="$emit(\'close\')">No</button></div>',
 }
 
 const stubs = {
-	CnSettingsSection: { props: ['name', 'description'], template: '<section :data-name="name"><slot /></section>' },
+	CnSettingsSection: {
+		props: ['name', 'description'],
+		template: '<section :data-name="name"><slot /></section>',
+	},
 	CnDialog: DialogStub,
 	CnConfirmDialog: ConfirmStub,
-	NcButton: { props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcTextField: FieldInput,
 	NcSelect: SelectStub,
 	NcCheckboxRadioSwitch: CheckStub,
@@ -95,14 +109,25 @@ const button = (wrapper, testid) => wrapper.find(`[data-testid="${testid}"]`)
 beforeEach(() => {
 	axios.get.mockReset()
 	axios.put.mockReset()
-	axios.put.mockImplementation((_url, body) => Promise.resolve({ data: { fields: body.fields } }))
+	axios.put.mockImplementation((_url, body) =>
+		Promise.resolve({ data: { fields: body.fields } }),
+	)
 })
 
 describe('ProfileFieldsTab table', () => {
 	it('shows each field as a row with what fills it, who sees it and how the widget uses it', async () => {
 		const wrapper = await mountTab([
 			field({ label: 'Expertise', key: 'expertise', type: 'tags' }),
-			field({ label: 'Cost centre', key: 'cost_centre', source: 'ldap', ldapAttribute: 'departmentNumber', visibility: 'groups', searchable: false, shownInWidget: false, department: true }),
+			field({
+				label: 'Cost centre',
+				key: 'cost_centre',
+				source: 'ldap',
+				ldapAttribute: 'departmentNumber',
+				visibility: 'groups',
+				searchable: false,
+				shownInWidget: false,
+				department: true,
+			}),
 		])
 		expect(axios.get).toHaveBeenCalledWith(URL)
 		const rows = wrapper.findAll('[data-testid="profile-field-row"]')
@@ -119,14 +144,18 @@ describe('ProfileFieldsTab table', () => {
 		axios.get.mockResolvedValue({ data: {} })
 		const wrapper = mount(ProfileFieldsTab, { global: { stubs } })
 		await flushPromises()
-		expect(wrapper.find('[data-testid="profile-fields-empty"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="profile-fields-empty"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('says so when the definitions cannot be loaded and still offers the add form', async () => {
 		axios.get.mockRejectedValue(new Error('down'))
 		const wrapper = mount(ProfileFieldsTab, { global: { stubs } })
 		await flushPromises()
-		expect(wrapper.find('[role="alert"]').text()).toBe('The profile fields could not be loaded.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'The profile fields could not be loaded.',
+		)
 		expect(addForm(wrapper).exists()).toBe(true)
 	})
 })
@@ -134,15 +163,28 @@ describe('ProfileFieldsTab table', () => {
 describe('ProfileFieldsTab add form', () => {
 	it('fills the key from the label, keeps Add disabled until complete, then stores the list at once', async () => {
 		const wrapper = await mountTab([field()])
-		expect(button(wrapper, 'profile-field-add').attributes('disabled')).toBeDefined()
+		expect(
+			button(wrapper, 'profile-field-add').attributes('disabled'),
+		).toBeDefined()
 
-		await addForm(wrapper).find('input[data-label="Label"]').setValue('Werkdagen Één')
-		expect(addForm(wrapper).find('input[data-label="Key"]').element.value).toBe('werkdagen_een')
+		await addForm(wrapper)
+			.find('input[data-label="Label"]')
+			.setValue('Werkdagen Één')
+		expect(addForm(wrapper).find('input[data-label="Key"]').element.value).toBe(
+			'werkdagen_een',
+		)
 		await button(wrapper, 'profile-field-add').trigger('click')
 		await flushPromises()
 
-		expect(axios.put).toHaveBeenCalledWith(URL, { fields: [field(), field({ label: 'Werkdagen Één', key: 'werkdagen_een' })] })
-		expect(addForm(wrapper).find('input[data-label="Label"]').element.value).toBe('')
+		expect(axios.put).toHaveBeenCalledWith(URL, {
+			fields: [
+				field(),
+				field({ label: 'Werkdagen Één', key: 'werkdagen_een' }),
+			],
+		})
+		expect(
+			addForm(wrapper).find('input[data-label="Label"]').element.value,
+		).toBe('')
 		expect(wrapper.findAll('[data-testid="profile-field-row"]')).toHaveLength(2)
 	})
 
@@ -154,39 +196,66 @@ describe('ProfileFieldsTab add form', () => {
 		expect(form.find('input[data-label="Key"]').element.value).toBe('room')
 
 		await form.find('select[data-label="Filled by"]').setValue('ldap')
-		expect(button(wrapper, 'profile-field-add').attributes('disabled')).toBeDefined()
-		await addForm(wrapper).find('input[data-label="LDAP attribute"]').setValue('roomNumber')
-		await addForm(wrapper).find('select[data-label="Visible to"]').setValue('groups')
+		expect(
+			button(wrapper, 'profile-field-add').attributes('disabled'),
+		).toBeDefined()
+		await addForm(wrapper)
+			.find('input[data-label="LDAP attribute"]')
+			.setValue('roomNumber')
+		await addForm(wrapper)
+			.find('select[data-label="Visible to"]')
+			.setValue('groups')
 		await addForm(wrapper).find('select[data-label="Type"]').setValue('tags')
 		await button(wrapper, 'profile-field-add').trigger('click')
 		await flushPromises()
 
-		expect(sent()).toEqual([field({ label: 'Office room', key: 'room', source: 'ldap', ldapAttribute: 'roomNumber', visibility: 'groups', type: 'tags' })])
+		expect(sent()).toEqual([
+			field({
+				label: 'Office room',
+				key: 'room',
+				source: 'ldap',
+				ldapAttribute: 'roomNumber',
+				visibility: 'groups',
+				type: 'tags',
+			}),
+		])
 	})
 
 	it('offers the start-date mark only on a date field and drops it when the type changes', async () => {
 		const wrapper = await mountTab()
-		expect(addForm(wrapper).find('[data-testid="profile-field-start-date"]').exists()).toBe(false)
+		expect(
+			addForm(wrapper)
+				.find('[data-testid="profile-field-start-date"]')
+				.exists(),
+		).toBe(false)
 		await addForm(wrapper).find('select[data-label="Type"]').setValue('date')
-		await addForm(wrapper).find('[data-testid="profile-field-start-date"] input').setValue(true)
+		await addForm(wrapper)
+			.find('[data-testid="profile-field-start-date"] input')
+			.setValue(true)
 		expect(wrapper.vm.newField.startDate).toBe(true)
 		await addForm(wrapper).find('select[data-label="Type"]').setValue('text')
 		expect(wrapper.vm.newField.startDate).toBe(false)
 	})
 
 	it('hides the add form at ten fields and adds nothing past ten when called directly', async () => {
-		const ten = Array.from({ length: 10 }, (_, i) => field({ key: `f${i}`, label: `F${i}` }))
+		const ten = Array.from({ length: 10 }, (_, i) =>
+			field({ key: `f${i}`, label: `F${i}` }),
+		)
 		const wrapper = await mountTab(ten)
 		expect(addForm(wrapper)).toBeUndefined()
-		expect(wrapper.find('[data-testid="profile-fields-full"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="profile-fields-full"]').exists()).toBe(
+			true,
+		)
 		wrapper.vm.newField = field({ key: 'eleven', label: 'Eleven' })
 		await wrapper.vm.add()
 		expect(axios.put).not.toHaveBeenCalled()
 	})
 
-	it('shows the server\'s error, or a generic one, and keeps the typed field', async () => {
+	it("shows the server's error, or a generic one, and keeps the typed field", async () => {
 		const wrapper = await mountTab()
-		axios.put.mockRejectedValueOnce({ response: { data: { error: 'Key already used' } } })
+		axios.put.mockRejectedValueOnce({
+			response: { data: { error: 'Key already used' } },
+		})
 		await addForm(wrapper).find('input[data-label="Label"]').setValue('Office')
 		await button(wrapper, 'profile-field-add').trigger('click')
 		await flushPromises()
@@ -196,14 +265,21 @@ describe('ProfileFieldsTab add form', () => {
 		axios.put.mockRejectedValueOnce(new Error('x'))
 		await button(wrapper, 'profile-field-add').trigger('click')
 		await flushPromises()
-		expect(wrapper.find('[role="alert"]').text()).toBe('The profile fields could not be saved.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'The profile fields could not be saved.',
+		)
 	})
 })
 
 describe('ProfileFieldsTab edit and remove', () => {
 	it('opens the row in the dialog shell with its values, and Save stores the changed row', async () => {
-		const wrapper = await mountTab([field(), field({ key: 'room', label: 'Room' })])
-		await wrapper.findAll('[data-testid="profile-field-edit"]')[1].trigger('click')
+		const wrapper = await mountTab([
+			field(),
+			field({ key: 'room', label: 'Room' }),
+		])
+		await wrapper
+			.findAll('[data-testid="profile-field-edit"]')[1]
+			.trigger('click')
 		const dialog = wrapper.findComponent(DialogStub)
 		expect(dialog.props('name')).toBe('Edit profile field')
 		expect(dialog.props('kicker')).toBe('Profile fields')
@@ -214,17 +290,28 @@ describe('ProfileFieldsTab edit and remove', () => {
 		await dialog.find('.dialog-save').trigger('click')
 		await flushPromises()
 
-		expect(sent()).toEqual([field(), field({ key: 'room', label: 'Meeting room' })])
+		expect(sent()).toEqual([
+			field(),
+			field({ key: 'room', label: 'Meeting room' }),
+		])
 		expect(wrapper.findComponent(DialogStub).exists()).toBe(false)
 	})
 
 	it('Cancel leaves the row as it was and stores nothing', async () => {
 		const wrapper = await mountTab([field()])
 		await button(wrapper, 'profile-field-edit').trigger('click')
-		await wrapper.findComponent(DialogStub).find('input[data-label="Label"]').setValue('Changed')
-		await wrapper.findComponent(DialogStub).find('.dialog-cancel').trigger('click')
+		await wrapper
+			.findComponent(DialogStub)
+			.find('input[data-label="Label"]')
+			.setValue('Changed')
+		await wrapper
+			.findComponent(DialogStub)
+			.find('.dialog-cancel')
+			.trigger('click')
 		expect(axios.put).not.toHaveBeenCalled()
-		expect(wrapper.find('[data-testid="profile-field-row"]').text()).toContain('Office')
+		expect(wrapper.find('[data-testid="profile-field-row"]').text()).toContain(
+			'Office',
+		)
 	})
 
 	it('keeps the dialog open with the message when the save fails', async () => {
@@ -242,10 +329,16 @@ describe('ProfileFieldsTab edit and remove', () => {
 			field({ key: 'b', label: 'B', type: 'date', startDate: true }),
 			field({ key: 'c', label: 'C', type: 'date' }),
 		])
-		await wrapper.findAll('[data-testid="profile-field-edit"]')[2].trigger('click')
+		await wrapper
+			.findAll('[data-testid="profile-field-edit"]')[2]
+			.trigger('click')
 		const dialog = wrapper.findComponent(DialogStub)
-		await dialog.find('[data-testid="profile-field-department"] input').setValue(true)
-		await dialog.find('[data-testid="profile-field-start-date"] input').setValue(true)
+		await dialog
+			.find('[data-testid="profile-field-department"] input')
+			.setValue(true)
+		await dialog
+			.find('[data-testid="profile-field-start-date"] input')
+			.setValue(true)
 		await dialog.find('.dialog-save').trigger('click')
 		await flushPromises()
 
@@ -257,13 +350,22 @@ describe('ProfileFieldsTab edit and remove', () => {
 	})
 
 	it('asks before removing, removes the asked-for row, and No keeps it', async () => {
-		const wrapper = await mountTab([field(), field({ key: 'room', label: 'Room' })])
-		await wrapper.findAll('[data-testid="profile-field-remove"]')[1].trigger('click')
-		expect(wrapper.find('.confirm-stub').text()).toContain('Remove the profile field "Room"?')
+		const wrapper = await mountTab([
+			field(),
+			field({ key: 'room', label: 'Room' }),
+		])
+		await wrapper
+			.findAll('[data-testid="profile-field-remove"]')[1]
+			.trigger('click')
+		expect(wrapper.find('.confirm-stub').text()).toContain(
+			'Remove the profile field "Room"?',
+		)
 		await wrapper.find('.confirm-no').trigger('click')
 		expect(axios.put).not.toHaveBeenCalled()
 
-		await wrapper.findAll('[data-testid="profile-field-remove"]')[1].trigger('click')
+		await wrapper
+			.findAll('[data-testid="profile-field-remove"]')[1]
+			.trigger('click')
 		await wrapper.find('.confirm-yes').trigger('click')
 		await flushPromises()
 		expect(sent()).toEqual([field()])
@@ -283,7 +385,14 @@ describe('ProfileFieldsTab edit and remove', () => {
 describe('placeField', () => {
 	it('appends at the end and replaces in place', () => {
 		const list = [field({ key: 'a' }), field({ key: 'b' })]
-		expect(placeField(list, 2, field({ key: 'c' })).map((f) => f.key)).toEqual(['a', 'b', 'c'])
-		expect(placeField(list, 0, field({ key: 'z' })).map((f) => f.key)).toEqual(['z', 'b'])
+		expect(placeField(list, 2, field({ key: 'c' })).map((f) => f.key)).toEqual([
+			'a',
+			'b',
+			'c',
+		])
+		expect(placeField(list, 0, field({ key: 'z' })).map((f) => f.key)).toEqual([
+			'z',
+			'b',
+		])
 	})
 })

@@ -234,7 +234,11 @@ async function answer(name, answer) {
 	api.activateDashboard.mockResolvedValue({ data: {} })
 	api.setActiveDashboardPreference.mockResolvedValue({ data: {} })
 	api.getDashboardById.mockImplementation(async (id) => ({
-		data: { dashboard: { id, uuid: 'b', name: 'Copy' }, isOwner: true, placements: [{ id: 7 }] },
+		data: {
+			dashboard: { id, uuid: 'b', name: 'Copy' },
+			isOwner: true,
+			placements: [{ id: 7 }],
+		},
 	}))
 	if ('error' in answer) {
 		api[name].mockRejectedValue(answer.error)

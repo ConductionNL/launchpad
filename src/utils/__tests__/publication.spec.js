@@ -8,7 +8,12 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { publicationState, versionDay, versionMoment, versionState } from '../publication.js'
+import {
+	publicationState,
+	versionDay,
+	versionMoment,
+	versionState,
+} from '../publication.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'en-GB',
@@ -21,7 +26,9 @@ describe('versionDay and versionMoment', () => {
 	it('words today as today and another day by weekday, day and month', () => {
 		expect(versionDay('2026-10-05 08:12:00', now)).toBe('today')
 		expect(versionDay('2026-10-02 14:40:00', now)).toBe('Friday 2 October')
-		expect(versionMoment('2026-10-02 14:40:00', now)).toMatch(/^Friday 2 October, \d\d:40$/)
+		expect(versionMoment('2026-10-02 14:40:00', now)).toMatch(
+			/^Friday 2 October, \d\d:40$/,
+		)
 		expect(versionMoment('2026-10-05 08:12:00', now)).toMatch(/^today, \d\d:12$/)
 	})
 
@@ -44,50 +51,89 @@ describe('publicationState', () => {
 		expect(state.published.versionNumber).toBe(4)
 		expect(state.draft.versionNumber).toBe(5)
 		expect(state.scheduled.publishAt).toBe('2099-01-01 08:00:00')
-		expect(state).toMatchObject({ hasDraft: true, canPublish: true, hasReaders: true, legacy: false })
+		expect(state).toMatchObject({
+			hasDraft: true,
+			canPublish: true,
+			hasReaders: true,
+			legacy: false,
+		})
 	})
 
 	it('a scheduled version without a moment and a draft flag without a draft count as none', () => {
-		const state = publicationState({ publishedVersion: null, draftVersion: null, scheduledVersion: { versionNumber: 2 }, hasDraft: true })
+		const state = publicationState({
+			publishedVersion: null,
+			draftVersion: null,
+			scheduledVersion: { versionNumber: 2 },
+			hasDraft: true,
+		})
 		expect(state.scheduled).toBeNull()
 		expect(state.hasDraft).toBe(false)
 	})
 
 	it('maps the old status-only shape: published, draft and scheduled', () => {
-		const published = publicationState({ publicationStatus: 'published', publishedAt: '2026-10-02 15:00:00', userId: 'femke' })
+		const published = publicationState({
+			publicationStatus: 'published',
+			publishedAt: '2026-10-02 15:00:00',
+			userId: 'femke',
+		})
 		expect(published.legacy).toBe(true)
 		expect(published.published.publishedAt).toBe('2026-10-02 15:00:00')
 		expect(published.hasDraft).toBe(false)
 
-		expect(publicationState({ publicationStatus: null }).published).not.toBeNull()
+		expect(
+			publicationState({ publicationStatus: null }).published,
+		).not.toBeNull()
 
-		const draft = publicationState({ publicationStatus: 'draft', updatedAt: '2026-10-05 08:00:00' })
+		const draft = publicationState({
+			publicationStatus: 'draft',
+			updatedAt: '2026-10-05 08:00:00',
+		})
 		expect(draft.published).toBeNull()
 		expect(draft.hasDraft).toBe(true)
 		expect(draft.canPublish).toBe(false)
 
-		const scheduled = publicationState({ publicationStatus: 'scheduled', publishAt: '2099-01-01 08:00:00' })
+		const scheduled = publicationState({
+			publicationStatus: 'scheduled',
+			publishAt: '2099-01-01 08:00:00',
+		})
 		expect(scheduled.scheduled.publishAt).toBe('2099-01-01 08:00:00')
 	})
 })
 
 describe('versionState', () => {
-	const fields = { publishedVersion: { versionNumber: 14 }, scheduledVersion: null }
+	const fields = {
+		publishedVersion: { versionNumber: 14 },
+		scheduledVersion: null,
+	}
 
 	it('takes the server state when it sends one', () => {
-		expect(versionState({ versionNumber: 3, state: 'published' }, fields, 15)).toBe('published')
+		expect(
+			versionState({ versionNumber: 3, state: 'published' }, fields, 15),
+		).toBe('published')
 	})
 
 	it('derives published, draft, scheduled and history from the dashboard', () => {
 		expect(versionState({ versionNumber: 14 }, fields, 15)).toBe('published')
 		expect(versionState({ versionNumber: 15 }, fields, 15)).toBe('draft')
 		expect(versionState({ versionNumber: 13 }, fields, 15)).toBe('history')
-		const scheduled = { ...fields, scheduledVersion: { versionNumber: 15, publishAt: '2099-01-01 08:00:00' } }
+		const scheduled = {
+			...fields,
+			scheduledVersion: {
+				versionNumber: 15,
+				publishAt: '2099-01-01 08:00:00',
+			},
+		}
 		expect(versionState({ versionNumber: 15 }, scheduled, 15)).toBe('scheduled')
 	})
 
 	it('marks nothing as draft for a server without versions', () => {
-		expect(versionState({ versionNumber: 15 }, { publicationStatus: 'published' }, 15)).toBe('history')
+		expect(
+			versionState(
+				{ versionNumber: 15 },
+				{ publicationStatus: 'published' },
+				15,
+			),
+		).toBe('history')
 		expect(versionState({ versionNumber: 15 }, null, 15)).toBe('history')
 	})
 })

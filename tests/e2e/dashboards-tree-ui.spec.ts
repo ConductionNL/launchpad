@@ -44,7 +44,11 @@ import {
 	readDashboard,
 	removeTree,
 } from './support/dashboardHierarchy.ts'
-import { MORE_MENU, openDashboardSettings, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import {
+	MORE_MENU,
+	openDashboardSettings,
+	openDashboardSwitcher,
+} from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
 	API,
@@ -178,7 +182,9 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 			}
 
 			// Listed right under HR, in order.
-			const names = (await page.locator(`${ROW} ${LABEL}`).allTextContents()).map((n) => n.trim())
+			const names = (
+				await page.locator(`${ROW} ${LABEL}`).allTextContents()
+			).map((n) => n.trim())
 			const at = names.indexOf(HR)
 			expect(names.slice(at, at + 3)).toEqual([
 				HR,
@@ -213,13 +219,18 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 				}
 				await openDashboardSwitcher(page)
 				const expander = row(page, HR).getByTestId(`tree-expand-${hr.uuid}`)
-				if (await expander.getAttribute('aria-expanded') !== 'true') {
+				if ((await expander.getAttribute('aria-expanded')) !== 'true') {
 					await expander.click()
 				}
 				await expect(row(page, 'Vacation rules')).toBeVisible()
-				const names = (await page.locator(`${ROW} ${LABEL}`).allTextContents()).map((n) => n.trim())
+				const names = (
+					await page.locator(`${ROW} ${LABEL}`).allTextContents()
+				).map((n) => n.trim())
 				const at = names.indexOf(HR)
-				expect(names.slice(at + 1, at + 3), `load ${load}`).toEqual(['Onboarding', 'Vacation rules'])
+				expect(names.slice(at + 1, at + 3), `load ${load}`).toEqual([
+					'Onboarding',
+					'Vacation rules',
+				])
 			}
 		} finally {
 			await context.close()
@@ -227,13 +238,13 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 	})
 
 	// @e2e dashboards::no-parents
-	test('without any parent the full list in More is flat', async ({
-		browser,
-	}) => {
+	test('without any parent the full list in More is flat', async ({ browser }) => {
 		const { context, page } = await openAs(browser, pieter!, pieterA)
 		try {
 			await openDashboardSwitcher(page)
-			const sidebar = page.locator('[data-testid="launchpad-more-menu-dashboard-list"]')
+			const sidebar = page.locator(
+				'[data-testid="launchpad-more-menu-dashboard-list"]',
+			)
 			await expect(row(page, pieterA.name)).toBeVisible()
 			await expect(row(page, pieterB.name)).toBeVisible()
 

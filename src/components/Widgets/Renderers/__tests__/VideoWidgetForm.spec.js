@@ -37,7 +37,9 @@ vi.mock('@conduction/nextcloud-vue', () => ({
  */
 async function typed(content) {
 	const wrapper = mount(VideoWidgetForm)
-	wrapper.findComponent({ name: 'CnVideoWidgetForm' }).vm.$emit('update:content', content)
+	wrapper
+		.findComponent({ name: 'CnVideoWidgetForm' })
+		.vm.$emit('update:content', content)
 	vi.advanceTimersByTime(300)
 	await flushPromises()
 	return wrapper
@@ -53,20 +55,43 @@ afterEach(() => {
 })
 
 describe('VideoWidgetForm', () => {
-	it('shows the endpoint\'s error for an invalid URL, and validate returns it', async () => {
-		axios.post.mockRejectedValue({ response: { status: 400, data: { isValid: false, error: 'Invalid URL format' } } })
-		const wrapper = await typed({ sourceType: null, videoUrl: 'not a valid URL' })
+	it("shows the endpoint's error for an invalid URL, and validate returns it", async () => {
+		axios.post.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { isValid: false, error: 'Invalid URL format' },
+			},
+		})
+		const wrapper = await typed({
+			sourceType: null,
+			videoUrl: 'not a valid URL',
+		})
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/launchpad/api/widgets/video/parse', { videoUrl: 'not a valid URL' })
-		expect(wrapper.findComponent({ name: 'CnVideoWidgetForm' }).props('urlError')).toBe('Invalid URL format')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/widgets/video/parse',
+			{ videoUrl: 'not a valid URL' },
+		)
+		expect(
+			wrapper.findComponent({ name: 'CnVideoWidgetForm' }).props('urlError'),
+		).toBe('Invalid URL format')
 		expect(wrapper.vm.validate()).toEqual(['Invalid URL format'])
 		expect(wrapper.emitted('update:content')).toHaveLength(2)
 	})
 
 	it('clears the error for a URL the endpoint accepts', async () => {
-		axios.post.mockResolvedValue({ data: { isValid: true, canonicalUrl: 'https://www.youtube.com/embed/ABC123' } })
-		const wrapper = await typed({ sourceType: 'youtube', videoUrl: 'https://www.youtube.com/embed/ABC123' })
-		expect(wrapper.findComponent({ name: 'CnVideoWidgetForm' }).props('urlError')).toBe('')
+		axios.post.mockResolvedValue({
+			data: {
+				isValid: true,
+				canonicalUrl: 'https://www.youtube.com/embed/ABC123',
+			},
+		})
+		const wrapper = await typed({
+			sourceType: 'youtube',
+			videoUrl: 'https://www.youtube.com/embed/ABC123',
+		})
+		expect(
+			wrapper.findComponent({ name: 'CnVideoWidgetForm' }).props('urlError'),
+		).toBe('')
 	})
 
 	it('does not parse a Nextcloud file source or an empty URL', async () => {
@@ -77,17 +102,29 @@ describe('VideoWidgetForm', () => {
 
 	it('ignores the answer for a URL that is no longer in the field', async () => {
 		let answer
-		axios.post.mockImplementation(() => new Promise((resolve, reject) => {
-			answer = reject
-		}))
+		axios.post.mockImplementation(
+			() =>
+				new Promise((resolve, reject) => {
+					answer = reject
+				}),
+		)
 		const wrapper = await typed({ sourceType: null, videoUrl: 'old' })
-		wrapper.findComponent({ name: 'CnVideoWidgetForm' }).vm.$emit('update:content', { sourceType: 'youtube', videoUrl: 'https://youtu.be/ABC123' })
-		answer({ response: { data: { isValid: false, error: 'Invalid URL format' } } })
+		wrapper
+			.findComponent({ name: 'CnVideoWidgetForm' })
+			.vm.$emit('update:content', {
+				sourceType: 'youtube',
+				videoUrl: 'https://youtu.be/ABC123',
+			})
+		answer({
+			response: { data: { isValid: false, error: 'Invalid URL format' } },
+		})
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'CnVideoWidgetForm' }).props('urlError')).toBe('')
+		expect(
+			wrapper.findComponent({ name: 'CnVideoWidgetForm' }).props('urlError'),
+		).toBe('')
 	})
 
-	it('hands the shared form\'s content to the dialog', () => {
+	it("hands the shared form's content to the dialog", () => {
 		const wrapper = mount(VideoWidgetForm)
 		expect(wrapper.vm.assembledContent).toEqual({ videoUrl: 'x' })
 	})

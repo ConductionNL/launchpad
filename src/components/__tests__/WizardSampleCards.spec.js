@@ -25,16 +25,49 @@ const ncButtonStub = {
 	name: 'NcButton',
 	props: ['disabled'],
 	emits: ['click'],
-	template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	template:
+		'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 
-function rows () {
-  return [
-	{ id: 'zuiddrecht-intranet', name: 'Municipal intranet', description: 'News', wizardSample: true, dashboardCount: 1, widgetCount: 6, isInstalled: true },
-	{ id: 'zuiddrecht-kcc', name: 'KCC', description: 'The queue', wizardSample: true, dashboardCount: 4, widgetCount: 31, isInstalled: false },
-	{ id: 'zuiddrecht-management', name: 'Management', description: 'Figures', wizardSample: true, dashboardCount: 1, widgetCount: 11, isInstalled: false },
-	{ id: 'de-bron', name: 'De Bron', description: '', wizardSample: false, dashboardCount: 1, widgetCount: 4, isInstalled: false },
-]
+function rows() {
+	return [
+		{
+			id: 'zuiddrecht-intranet',
+			name: 'Municipal intranet',
+			description: 'News',
+			wizardSample: true,
+			dashboardCount: 1,
+			widgetCount: 6,
+			isInstalled: true,
+		},
+		{
+			id: 'zuiddrecht-kcc',
+			name: 'KCC',
+			description: 'The queue',
+			wizardSample: true,
+			dashboardCount: 4,
+			widgetCount: 31,
+			isInstalled: false,
+		},
+		{
+			id: 'zuiddrecht-management',
+			name: 'Management',
+			description: 'Figures',
+			wizardSample: true,
+			dashboardCount: 1,
+			widgetCount: 11,
+			isInstalled: false,
+		},
+		{
+			id: 'de-bron',
+			name: 'De Bron',
+			description: '',
+			wizardSample: false,
+			dashboardCount: 1,
+			widgetCount: 4,
+			isInstalled: false,
+		},
+	]
 }
 
 async function flush() {
@@ -43,12 +76,16 @@ async function flush() {
 }
 
 function mountCards() {
-	return mount(WizardSampleCards, { global: { stubs: { NcButton: ncButtonStub } } })
+	return mount(WizardSampleCards, {
+		global: { stubs: { NcButton: ncButtonStub } },
+	})
 }
 
 beforeEach(() => {
 	api.listDemoShowcases.mockReset().mockResolvedValue({ data: rows() })
-	api.installDemoShowcase.mockReset().mockResolvedValue({ data: { installedDashboardUuid: 'u-1' } })
+	api.installDemoShowcase
+		.mockReset()
+		.mockResolvedValue({ data: { installedDashboardUuid: 'u-1' } })
 })
 
 describe('WizardSampleCards', () => {
@@ -64,8 +101,12 @@ describe('WizardSampleCards', () => {
 		])
 		expect(cards[1].text()).toContain('KCC')
 		expect(cards[1].text()).toContain('The queue')
-		expect(cards[1].find('[data-test="wizard-sample-count"]').text()).toBe('4 dashboards · 31 widgets')
-		expect(cards[0].find('[data-test="wizard-sample-count"]').text()).toBe('1 dashboard · 6 widgets')
+		expect(cards[1].find('[data-test="wizard-sample-count"]').text()).toBe(
+			'4 dashboards · 31 widgets',
+		)
+		expect(cards[0].find('[data-test="wizard-sample-count"]').text()).toBe(
+			'1 dashboard · 6 widgets',
+		)
 		expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
 	})
 
@@ -75,8 +116,12 @@ describe('WizardSampleCards', () => {
 
 		const [intranet, kcc] = wrapper.findAll('li')
 		expect(intranet.classes()).toContain('wizard-samples__card--loaded')
-		expect(intranet.find('[data-test="wizard-sample-loaded"]').exists()).toBe(true)
-		expect(intranet.find('[data-test="wizard-sample-load"]').exists()).toBe(false)
+		expect(intranet.find('[data-test="wizard-sample-loaded"]').exists()).toBe(
+			true,
+		)
+		expect(intranet.find('[data-test="wizard-sample-load"]').exists()).toBe(
+			false,
+		)
 		expect(kcc.find('[data-test="wizard-sample-load"]').exists()).toBe(true)
 	})
 
@@ -84,7 +129,11 @@ describe('WizardSampleCards', () => {
 		const wrapper = mountCards()
 		await flush()
 
-		await wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]').trigger('click')
+		await wrapper
+			.find(
+				'[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]',
+			)
+			.trigger('click')
 		await flush()
 
 		expect(api.installDemoShowcase).toHaveBeenCalledOnce()
@@ -96,11 +145,17 @@ describe('WizardSampleCards', () => {
 
 	it('refuses a second press while the sample installs', async () => {
 		let resolve
-		api.installDemoShowcase.mockReturnValue(new Promise((done) => { resolve = done }))
+		api.installDemoShowcase.mockReturnValue(
+			new Promise((done) => {
+				resolve = done
+			}),
+		)
 		const wrapper = mountCards()
 		await flush()
 
-		const button = wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]')
+		const button = wrapper.find(
+			'[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]',
+		)
 		await button.trigger('click')
 		await flush()
 		expect(button.attributes('disabled')).toBeDefined()
@@ -109,7 +164,13 @@ describe('WizardSampleCards', () => {
 
 		resolve({ data: {} })
 		await flush()
-		expect(wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-loaded"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find(
+					'[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-loaded"]',
+				)
+				.exists(),
+		).toBe(true)
 	})
 
 	it('a failed load keeps Load and shows the error on its own card only', async () => {
@@ -117,15 +178,25 @@ describe('WizardSampleCards', () => {
 		const wrapper = mountCards()
 		await flush()
 
-		await wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]').trigger('click')
+		await wrapper
+			.find(
+				'[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]',
+			)
+			.trigger('click')
 		await flush()
 
 		const kcc = wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"]')
 		expect(kcc.find('[data-test="wizard-sample-load"]').exists()).toBe(true)
 		expect(kcc.find('[data-test="wizard-sample-error"]').exists()).toBe(true)
-		const management = wrapper.find('[data-test="wizard-sample-zuiddrecht-management"]')
-		expect(management.find('[data-test="wizard-sample-error"]').exists()).toBe(false)
-		expect(management.find('[data-test="wizard-sample-load"]').exists()).toBe(true)
+		const management = wrapper.find(
+			'[data-test="wizard-sample-zuiddrecht-management"]',
+		)
+		expect(management.find('[data-test="wizard-sample-error"]').exists()).toBe(
+			false,
+		)
+		expect(management.find('[data-test="wizard-sample-load"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('says so when the list cannot be loaded', async () => {
@@ -133,21 +204,33 @@ describe('WizardSampleCards', () => {
 		const wrapper = mountCards()
 		await flush()
 
-		expect(wrapper.find('[data-test="wizard-samples-load-error"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-test="wizard-samples-load-error"]').exists(),
+		).toBe(true)
 		expect(wrapper.findAll('li')).toHaveLength(0)
 	})
 
 	it('#3459: shows a loading line while the list is read, and names each Load button', async () => {
 		let resolve
-		api.listDemoShowcases.mockReturnValueOnce(new Promise((r) => { resolve = r }))
+		api.listDemoShowcases.mockReturnValueOnce(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
 		const wrapper = mountCards()
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('[data-test="wizard-samples-loading"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="wizard-samples-loading"]').exists()).toBe(
+			true,
+		)
 
 		resolve({ data: rows() })
 		await flush()
-		expect(wrapper.find('[data-test="wizard-samples-loading"]').exists()).toBe(false)
-		const load = wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]')
+		expect(wrapper.find('[data-test="wizard-samples-loading"]').exists()).toBe(
+			false,
+		)
+		const load = wrapper.find(
+			'[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]',
+		)
 		// The test's t() leaves {name} as is; the label is set per card.
 		expect(load.attributes('aria-label')).toMatch(/^Load (KCC|\{name\})$/)
 	})
@@ -155,7 +238,11 @@ describe('WizardSampleCards', () => {
 	it('#3460: tells the wizard which sample was installed', async () => {
 		const wrapper = mountCards()
 		await flush()
-		await wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]').trigger('click')
+		await wrapper
+			.find(
+				'[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]',
+			)
+			.trigger('click')
 		await flush()
 		expect(wrapper.emitted('installed')).toEqual([['zuiddrecht-kcc']])
 	})

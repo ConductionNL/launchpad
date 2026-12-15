@@ -27,7 +27,11 @@ import type { APIRequestContext } from '@playwright/test'
 import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
-import { readSettings, restoreSettings, writeSettings } from './support/adminSettings.ts'
+import {
+	readSettings,
+	restoreSettings,
+	writeSettings,
+} from './support/adminSettings.ts'
 import { emptyLevelDashboard, placementIds } from './support/emptyLevelDashboard.ts'
 import {
 	adminContext,
@@ -63,7 +67,13 @@ test('no template and no own level: the owner gets the admin default add_only', 
 	const { id, locked } = await emptyLevelDashboard(admin, alice!)
 	const addText = (y: number) =>
 		alice!.api.post(`${API}/dashboard/${id}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: y, gridWidth: 2, gridHeight: 2 },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: y,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
 		})
 	try {
 		await writeSettings(admin, { defaultPermLevel: 'add_only' })
@@ -79,7 +89,9 @@ test('no template and no own level: the owner gets the admin default add_only', 
 		expect(await placementIds(alice!, id)).toContain(locked)
 
 		const added = await addText(8)
-		expect(added.status(), `add_only allows an add: ${await added.text()}`).toBe(201)
+		expect(added.status(), `add_only allows an add: ${await added.text()}`).toBe(
+			201,
+		)
 
 		// Control: the level follows the admin default when it moves.
 		await writeSettings(admin, { defaultPermLevel: 'view_only' })

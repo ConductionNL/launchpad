@@ -47,7 +47,11 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { readSettings, restoreSettings, writeSettings } from './support/adminSettings.ts'
+import {
+	readSettings,
+	restoreSettings,
+	writeSettings,
+} from './support/adminSettings.ts'
 import { enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
 import {
 	addToGroup,
@@ -89,13 +93,23 @@ let member: Principal | null = null
  * @return a locator for the marker.
  */
 function indicatorIn(cell: Locator): Locator {
-	return cell
-		.locator('[data-testid="widget-compulsory-indicator"]')
-		.or(cell.getByText(/^\s*(required|compulsory|locked|verplicht|vergrendeld)\s*$/i))
-		.or(cell.getByTitle(/\b(lock(ed)?|required|compulsory|verplicht)\b/i))
-		.or(cell.getByRole('img', { name: /\b(lock(ed)?|required|compulsory|verplicht)\b/i }))
-		// The title widget says "Fixed" instead of the lock (REQ-TTL-003).
-		.or(cell.locator('[data-testid="widget-fixed-pill"]'))
+	return (
+		cell
+			.locator('[data-testid="widget-compulsory-indicator"]')
+			.or(
+				cell.getByText(
+					/^\s*(required|compulsory|locked|verplicht|vergrendeld)\s*$/i,
+				),
+			)
+			.or(cell.getByTitle(/\b(lock(ed)?|required|compulsory|verplicht)\b/i))
+			.or(
+				cell.getByRole('img', {
+					name: /\b(lock(ed)?|required|compulsory|verplicht)\b/i,
+				}),
+			)
+			// The title widget says "Fixed" instead of the lock (REQ-TTL-003).
+			.or(cell.locator('[data-testid="widget-fixed-pill"]'))
+	)
 }
 
 /**
@@ -140,7 +154,9 @@ test.afterAll(async () => {
 		return
 	}
 	if (template !== null) {
-		await admin.delete(`${API}/admin/templates/${template}`).catch(() => undefined)
+		await admin
+			.delete(`${API}/admin/templates/${template}`)
+			.catch(() => undefined)
 	}
 	await removePrincipal(admin, member)
 	await removeGroup(admin, group)
@@ -166,17 +182,25 @@ test('in edit mode a compulsory widget carries a lock or Required marker, and in
 	// (REQ-TMPL-022), so only placements that render are probed.
 	const rendered = copy.placements.filter(
 		(p) =>
-			!(['object-list', 'stat'].includes(p.widgetId)
-				&& p.content?.hideWhenUnavailable === true),
+			!(
+				['object-list', 'stat'].includes(p.widgetId)
+				&& p.content?.hideWhenUnavailable === true
+			),
 	)
 	const locked = rendered.filter((p) => Number(p.isCompulsory) === 1)
 	const loose = rendered.find(
 		(p) => Number(p.isCompulsory) === 0 && !p.widgetId.startsWith('tile'),
 	)
-	expect(locked.length, 'the copy must carry compulsory widgets').toBeGreaterThan(0)
+	expect(locked.length, 'the copy must carry compulsory widgets').toBeGreaterThan(
+		0,
+	)
 	expect(loose, 'a non-compulsory widget for the control').toBeTruthy()
 
-	const { context, page } = await loginAs(browser, member!.username, member!.password)
+	const { context, page } = await loginAs(
+		browser,
+		member!.username,
+		member!.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad/')
 		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 60_000 })

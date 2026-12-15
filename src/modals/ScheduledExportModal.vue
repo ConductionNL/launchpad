@@ -20,9 +20,7 @@
 		data-testid="export-editor"
 		@closing="$emit('close')"
 		@update:open="onOpenChange">
-		<form
-			class="export-editor"
-			@submit.prevent="save">
+		<form class="export-editor" @submit.prevent="save">
 			<NcNoteCard
 				v-if="error"
 				type="error"
@@ -342,7 +340,10 @@
 			</section>
 		</form>
 		<template #actions>
-			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('close')">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton

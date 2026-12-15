@@ -18,7 +18,13 @@ import { readerText } from './readerLanguage.js'
 export const TILE_USE_KEY = 'launchpad.tileUse'
 
 /** The sort modes a container offers; `manual` keeps the author's layout. */
-export const SORT_MODES = Object.freeze(['manual', 'alphabetical', 'most-used', 'last-used', 'random'])
+export const SORT_MODES = Object.freeze([
+	'manual',
+	'alphabetical',
+	'most-used',
+	'last-used',
+	'random',
+])
 
 /** The modes that read the viewer's usage, and offer "Forget my usage". */
 export const USAGE_MODES = Object.freeze(['most-used', 'last-used'])
@@ -64,7 +70,9 @@ export function readTileUse() {
 	try {
 		const raw = storage()?.getItem(TILE_USE_KEY)
 		const parsed = raw ? JSON.parse(raw) : {}
-		return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+		return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+			? parsed
+			: {}
 	} catch {
 		return {}
 	}
@@ -158,7 +166,12 @@ export function textOf(value) {
  */
 export function childTitle(child) {
 	// REQ-WTL-003: a title may arrive as a language map; sort by the reader's text.
-	const candidates = [child?.content?.title, child?.content?.label, child?.tileTitle, child?.title].map(textOf)
+	const candidates = [
+		child?.content?.title,
+		child?.content?.label,
+		child?.tileTitle,
+		child?.title,
+	].map(textOf)
 	const found = candidates.find((value) => value.trim() !== '')
 	return found ? found.trim() : ''
 }
@@ -197,18 +210,32 @@ export function sortChildren(children, mode, { use = {}, locale } = {}) {
 
 	if (mode === 'random') {
 		// Draw in the stored order, so a child's rank does not depend on how the sort compares.
-		indexed.forEach((entry) => loadRank(childUseKey(entry.child) || `#${entry.index}`))
+		indexed.forEach((entry) =>
+			loadRank(childUseKey(entry.child) || `#${entry.index}`),
+		)
 	}
 
-	const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
-	const byTitle = (a, b) => collator.compare(childTitle(a.child), childTitle(b.child)) || a.index - b.index
+	const collator = new Intl.Collator(locale, {
+		sensitivity: 'base',
+		numeric: true,
+	})
+	const byTitle = (a, b) =>
+		collator.compare(childTitle(a.child), childTitle(b.child))
+		|| a.index - b.index
 	const usage = (entry) => use[childUseKey(entry.child)] ?? {}
 
 	const compare = {
 		alphabetical: byTitle,
-		'most-used': (a, b) => (Number(usage(b).count) || 0) - (Number(usage(a).count) || 0) || byTitle(a, b),
-		'last-used': (a, b) => (Number(usage(b).lastUsedAt) || 0) - (Number(usage(a).lastUsedAt) || 0) || byTitle(a, b),
-		random: (a, b) => loadRank(childUseKey(a.child) || `#${a.index}`) - loadRank(childUseKey(b.child) || `#${b.index}`) || a.index - b.index,
+		'most-used': (a, b) =>
+			(Number(usage(b).count) || 0) - (Number(usage(a).count) || 0)
+			|| byTitle(a, b),
+		'last-used': (a, b) =>
+			(Number(usage(b).lastUsedAt) || 0) - (Number(usage(a).lastUsedAt) || 0)
+			|| byTitle(a, b),
+		random: (a, b) =>
+			loadRank(childUseKey(a.child) || `#${a.index}`)
+				- loadRank(childUseKey(b.child) || `#${b.index}`)
+			|| a.index - b.index,
 	}[mode]
 
 	return indexed.sort(compare).map((entry) => entry.child)

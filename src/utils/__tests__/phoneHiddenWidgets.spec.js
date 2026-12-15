@@ -11,7 +11,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k])),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k])),
 }))
 
 import {
@@ -43,18 +44,44 @@ describe('isPhoneWidth', () => {
 
 describe('phoneHiddenPlacements', () => {
 	it('keeps the placements whose type is not ready for a phone', () => {
-		const entries = { assistant: { mobileReady: false }, tile: { mobileReady: true } }
-		const placements = [{ id: 1, widgetId: 'assistant' }, { id: 2, widgetId: 'tile' }, { id: 3, widgetId: 'other' }]
-		expect(phoneHiddenPlacements(placements, (type) => entries[type] ?? null).map((p) => p.id)).toEqual([1])
+		const entries = {
+			assistant: { mobileReady: false },
+			tile: { mobileReady: true },
+		}
+		const placements = [
+			{ id: 1, widgetId: 'assistant' },
+			{ id: 2, widgetId: 'tile' },
+			{ id: 3, widgetId: 'other' },
+		]
+		expect(
+			phoneHiddenPlacements(placements, (type) => entries[type] ?? null).map(
+				(p) => p.id,
+			),
+		).toEqual([1])
 		expect(phoneHiddenPlacements(null, () => null)).toEqual([])
 	})
 })
 
 describe('hiddenWidgetTitle', () => {
 	it('prefers the own title, then the content title, the type name and the type', () => {
-		expect(hiddenWidgetTitle({ customTitle: 'Snel beginnen (Word)', widgetId: 'tile' }, { displayName: 'Tile' })).toBe('Snel beginnen (Word)')
-		expect(hiddenWidgetTitle({ content: { title: 'Nieuws' }, widgetId: 'news' }, { displayName: 'News' })).toBe('Nieuws')
-		expect(hiddenWidgetTitle({ customTitle: ' ', widgetId: 'assistant' }, { displayName: 'Assistent' })).toBe('Assistent')
+		expect(
+			hiddenWidgetTitle(
+				{ customTitle: 'Snel beginnen (Word)', widgetId: 'tile' },
+				{ displayName: 'Tile' },
+			),
+		).toBe('Snel beginnen (Word)')
+		expect(
+			hiddenWidgetTitle(
+				{ content: { title: 'Nieuws' }, widgetId: 'news' },
+				{ displayName: 'News' },
+			),
+		).toBe('Nieuws')
+		expect(
+			hiddenWidgetTitle(
+				{ customTitle: ' ', widgetId: 'assistant' },
+				{ displayName: 'Assistent' },
+			),
+		).toBe('Assistent')
 		expect(hiddenWidgetTitle({ widgetId: 'assistant' }, null)).toBe('assistant')
 		expect(hiddenWidgetTitle({}, null)).toBe('')
 	})
@@ -80,17 +107,21 @@ describe('phoneHiddenSentence', () => {
 	})
 
 	it('counts and names two hidden widgets', () => {
-		expect(phoneHiddenSentence(['Snel beginnen (Word)', 'Assistent']))
-			.toBe('2 widgets do not work on a phone and are hidden: Snel beginnen (Word) and Assistent.')
+		expect(phoneHiddenSentence(['Snel beginnen (Word)', 'Assistent'])).toBe(
+			'2 widgets do not work on a phone and are hidden: Snel beginnen (Word) and Assistent.',
+		)
 	})
 
 	it('says one widget in the singular', () => {
-		expect(phoneHiddenSentence(['Assistent'])).toBe('One widget does not work on a phone and is hidden: Assistent.')
+		expect(phoneHiddenSentence(['Assistent'])).toBe(
+			'One widget does not work on a phone and is hidden: Assistent.',
+		)
 	})
 
 	it('counts all five but names three', () => {
-		expect(phoneHiddenSentence(['A', 'B', 'C', 'D', 'E']))
-			.toBe('5 widgets do not work on a phone and are hidden: A, B, C and 2 more.')
+		expect(phoneHiddenSentence(['A', 'B', 'C', 'D', 'E'])).toBe(
+			'5 widgets do not work on a phone and are hidden: A, B, C and 2 more.',
+		)
 	})
 
 	it('offers no desktop layout', () => {

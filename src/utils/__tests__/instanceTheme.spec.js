@@ -19,7 +19,9 @@ describe('instanceThemeName', () => {
 
 	it('reads the active thematiq theme when thematiq sets one', () => {
 		capabilities.mockReturnValue({
-			nldesign: { tokenSet: { id: 'zuiddrecht', name: 'Huisstijl Zuiddrecht' } },
+			nldesign: {
+				tokenSet: { id: 'zuiddrecht', name: 'Huisstijl Zuiddrecht' },
+			},
 			theming: { name: 'Nextcloud' },
 		})
 		expect(instanceThemeName()).toBe('Huisstijl Zuiddrecht')
@@ -31,7 +33,10 @@ describe('instanceThemeName', () => {
 	})
 
 	it('falls back to theming when thematiq publishes an empty name', () => {
-		capabilities.mockReturnValue({ nldesign: { tokenSet: { name: ' ' } }, theming: { name: 'Nextcloud' } })
+		capabilities.mockReturnValue({
+			nldesign: { tokenSet: { name: ' ' } },
+			theming: { name: 'Nextcloud' },
+		})
 		expect(instanceThemeName()).toBe('Nextcloud')
 	})
 

@@ -42,7 +42,6 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Kernel\Contracts\ShippedTemplateServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
-use ZipArchive;
 
 /**
  * List and install the templates shipped in `data/templates`.
@@ -83,12 +82,16 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @param AdminTemplateService    $templateService Sets the groups and the default flag.
 	 * @param ShippedTemplateStore    $store The dashboard mapper and app config.
 	 * @param ShippedTemplatePlatform $platform The widget manager and group manager.
+	 * @param ShippedTemplateArchive  $archive The writer of the import archive.
+	 * @param ShippedTemplateTexts    $texts The reader of the shipped translations.
 	 */
 	public function __construct(
 		private readonly ImportService $importService,
 		private readonly AdminTemplateService $templateService,
 		private readonly ShippedTemplateStore $store,
 		private readonly ShippedTemplatePlatform $platform,
+		private readonly ShippedTemplateArchive $archive=new ShippedTemplateArchive(),
+		private readonly ShippedTemplateTexts $texts=new ShippedTemplateTexts(),
 	) {
 	}//end __construct()
 
@@ -275,8 +278,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			);
 		}
 
-		$dir = ($this->dataDirOverride ?? dirname(path: __DIR__, levels: 2) . '/data/templates');
-		$path = $dir . '/' . $templateId . '.json';
+		$path = $this->templateDir() . '/' . $templateId . '.json';
 
 		$decoded = null;
 		if (is_readable(filename: $path) === true) {
@@ -388,16 +390,31 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			}
 
 			// A list names its register at the top of its content, a number
-			// (the app tiles of Mijn werkdag 4) under `source`.
+			// (the app tiles of Mijn werkdag 4), a meter and an object table
+			// under `source`.
 			$content = (array)($widget['content'] ?? []);
 			if (($widget['widgetId'] ?? '') === 'object-list') {
 				$registers[] = (string)($content['register'] ?? '');
 			}
 
-			if (($widget['widgetId'] ?? '') === 'stat') {
+			if (in_array(needle: ($widget['widgetId'] ?? ''), haystack: ['stat', 'object-table', 'gauge'], strict: true) === true) {
 				$registers[] = (string)(((array)($content['source'] ?? []))['register'] ?? '');
 			}
-		}
+
+			// The commercial board's meter sums segments, each with its own
+			// source; its chart reads a `dataSource` and further bucket sources.
+			foreach ((array)($content['segments'] ?? []) as $segment) {
+				$registers[] = (string)(((array)(((array)$segment)['source'] ?? []))['register'] ?? '');
+			}
+
+			if (($widget['widgetId'] ?? '') === 'chart') {
+				$dataSource  = (array)($content['dataSource'] ?? []);
+				$registers[] = (string)($dataSource['register'] ?? '');
+				foreach ((array)(((array)($dataSource['bucket'] ?? []))['sources'] ?? []) as $extra) {
+					$registers[] = (string)(((array)$extra)['register'] ?? '');
+				}
+			}
+		}//end foreach
 
 		return array_values(array: array_unique(array: array_filter($registers)));
 	}//end findRegisters()
@@ -413,7 +430,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @throws RuntimeException When the archive cannot be built or the import skips it.
 	 */
 	private function importDefinition(array $definition, string $userId): array {
-		$zipPath = $this->buildArchive(dashboard: $definition['dashboard']);
+		$zipPath = $this->archive->write(dashboard: $this->withLanguages(definition: $definition)['dashboard']);
 
 		try {
 			$result = $this->importService->import(
@@ -436,35 +453,25 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	}//end importDefinition()
 
 	/**
-	 * Write a one-dashboard `launchpad-export-v1` archive to a temp file.
+	 * The directory the shipped definitions are read from.
 	 *
-	 * @param array<string, mixed> $dashboard The dashboard payload.
-	 *
-	 * @return string Path of the archive.
-	 *
-	 * @throws RuntimeException When the archive cannot be written.
+	 * @return string The directory, without a trailing slash.
 	 */
-	private function buildArchive(array $dashboard): string {
-		$zipPath = tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-template-');
-		$zip = new ZipArchive();
-		if ($zipPath === false || $zip->open(filename: $zipPath, flags: ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException(message: 'Could not write the template archive.');
-		}
+	private function templateDir(): string {
+		return ($this->dataDirOverride ?? dirname(path: __DIR__, levels: 2) . '/data/templates');
+	}//end templateDir()
 
-		$flags = (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		$zip->addFromString(
-			name: 'manifest.json',
-			content: (string)json_encode(
-				value: ['schemaVersion' => 1, 'scope' => 'dashboard', 'dashboardCount' => 1],
-				flags: $flags
-			)
-		);
-		$zip->addFromString(
-			name: 'dashboards/' . $dashboard['uuid'] . '.json',
-			content: (string)json_encode(value: $dashboard, flags: $flags)
-		);
-		$zip->close();
-
-		return $zipPath;
-	}//end buildArchive()
+	/**
+	 * The definition with every translatable text of its widgets as a
+	 * language map of the languages shipped beside it.
+	 *
+	 * @param array<string, mixed> $definition The shipped definition.
+	 *
+	 * @return array<string, mixed> The definition to import.
+	 *
+	 * @spec openspec/changes/template-texts-per-language/specs/admin-templates/spec.md#requirement-req-tmpl-030-a-shipped-template-installs-its-texts-in-every-language-it-ships
+	 */
+	public function withLanguages(array $definition): array {
+		return $this->texts->withLanguages(definition: $definition, dir: $this->templateDir());
+	}//end withLanguages()
 }//end class

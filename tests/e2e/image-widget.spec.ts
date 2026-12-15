@@ -75,11 +75,23 @@ test.afterAll(async () => {
 
 /** The image placements on the seeded dashboard whose url is an uploaded file, not a web address. */
 async function uploadedImagePlacements(): Promise<Array<Record<string, unknown>>> {
-	const stored = await api.get(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`)
+	const stored = await api.get(
+		`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`,
+	)
 	expect(stored.status(), await stored.text()).toBe(200)
 	const body = await stored.json()
-	return ((body.placements ?? body.data?.placements ?? []) as Array<Record<string, unknown>>)
-		.filter((placement) => placement.widgetId === 'image' && !String((placement.content as Record<string, unknown> | undefined)?.url ?? '').startsWith('http'))
+	return (
+		(body.placements ?? body.data?.placements ?? []) as Array<
+			Record<string, unknown>
+		>
+	).filter(
+		(placement) =>
+			placement.widgetId === 'image'
+			&& !String(
+				(placement.content as Record<string, unknown> | undefined)?.url
+					?? '',
+			).startsWith('http'),
+	)
 }
 
 /** Open the "Set up widget" window on the active dashboard with "Image" picked in the widget picker. */
@@ -101,7 +113,9 @@ async function addUrlImage(page: Page, link: string) {
 	// requires a text for who does not see it.
 	await dialog.getByText('Web address', { exact: true }).click()
 	await dialog.getByLabel(/image url/i).fill(LOGO)
-	await dialog.getByLabel(/text for who does not see the image/i).fill('Nextcloud logo')
+	await dialog
+		.getByLabel(/text for who does not see the image/i)
+		.fill('Nextcloud logo')
 	if (link !== '') {
 		await dialog.getByLabel(/link \(optional\)/i).fill(link)
 	}
@@ -139,13 +153,17 @@ test.describe('image widget', () => {
 		await dialog
 			.getByTestId('image-file-input')
 			.setInputFiles(path.join(__dirname, 'fixtures', 'tiny.png'))
-		await dialog.getByLabel(/text for who does not see the image/i).fill('A tiny image')
+		await dialog
+			.getByLabel(/text for who does not see the image/i)
+			.fill('A tiny image')
 
 		// Before save the preview is a local object-URL (nothing uploaded yet);
 		// assert the preview renders so "upload → preview" is still covered.
-		await expect(dialog.getByTestId('image-chosen').locator('img')).toBeAttached({
-			timeout: 15_000,
-		})
+		await expect(dialog.getByTestId('image-chosen').locator('img')).toBeAttached(
+			{
+				timeout: 15_000,
+			},
+		)
 
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
@@ -205,12 +223,20 @@ test.describe('image widget', () => {
 		await expect(preview).toBeAttached({ timeout: 10_000 })
 		await expect(preview).toHaveAttribute('src', LOGO, { timeout: 10_000 })
 		await expect
-			.poll(() => preview.evaluate((img) => (img as HTMLImageElement).naturalWidth), { timeout: 10_000 })
+			.poll(
+				() =>
+					preview.evaluate(
+						(img) => (img as HTMLImageElement).naturalWidth,
+					),
+				{ timeout: 10_000 },
+			)
 			.toBeGreaterThan(0)
 
 		// A typed URL with its required alternative text is enough to save:
 		// the counterpart of the empty-URL validation above.
-		await dialog.getByLabel(/text for who does not see the image/i).fill('Nextcloud logo')
+		await dialog
+			.getByLabel(/text for who does not see the image/i)
+			.fill('Nextcloud logo')
 		await expect(dialog.getByRole('button', { name: /^save$/i })).toBeEnabled({
 			timeout: 5_000,
 		})
@@ -262,16 +288,22 @@ test.describe('image widget', () => {
 
 		// The upload test above stores an uploaded image on the same seeded
 		// dashboard, so only placements that appear after this Add count.
-		const before = new Set((await uploadedImagePlacements()).map((placement) => placement.id))
+		const before = new Set(
+			(await uploadedImagePlacements()).map((placement) => placement.id),
+		)
 
 		const dialog = await openImageForm(page)
 		await dialog
 			.getByTestId('image-file-input')
 			.setInputFiles(path.join(__dirname, 'fixtures', 'tiny.png'))
-		await dialog.getByLabel(/text for who does not see the image/i).fill('A tiny image')
-		await expect(dialog.getByTestId('image-chosen').locator('img')).toBeAttached({
-			timeout: 15_000,
-		})
+		await dialog
+			.getByLabel(/text for who does not see the image/i)
+			.fill('A tiny image')
+		await expect(dialog.getByTestId('image-chosen').locator('img')).toBeAttached(
+			{
+				timeout: 15_000,
+			},
+		)
 
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
@@ -293,7 +325,9 @@ test.describe('image widget', () => {
 		//    with an empty URL rather than persisting a broken placement.
 		await expect(dialog).toBeVisible()
 		expect(
-			(await uploadedImagePlacements()).filter((placement) => !before.has(placement.id)),
+			(await uploadedImagePlacements()).filter(
+				(placement) => !before.has(placement.id),
+			),
 			'no image placement with an uploaded file was stored',
 		).toHaveLength(0)
 	})

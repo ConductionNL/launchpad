@@ -69,7 +69,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 		 */
 		message() {
-			const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(this.url) ? this.url : `https://${this.url}`
+			const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(this.url)
+				? this.url
+				: `https://${this.url}`
 			return blockedMessage(blockedReason(this.reason), url, this.purpose)
 		},
 	},

@@ -52,7 +52,7 @@ export interface FirstPaintResult {
 	totalMs: number | null
 	layoutShift: number | null
 	floorMs: number
-	limits: { firstContentMs: number, totalMs: number, layoutShift: number }
+	limits: { firstContentMs: number; totalMs: number; layoutShift: number }
 	samples: FirstPaintSample[]
 }
 
@@ -115,7 +115,10 @@ export const FIRST_PAINT_RECORDER = `(() => {
  * @return The entries; an empty list when the budget declares none.
  * @throws {Error} When an entry is malformed or names a page that is not in `pages`.
  */
-export function firstPaintEntries(budget: { pages?: Array<{ name: string }>, firstPaint?: unknown }): FirstPaintEntry[] {
+export function firstPaintEntries(budget: {
+	pages?: Array<{ name: string }>
+	firstPaint?: unknown
+}): FirstPaintEntry[] {
 	if (budget.firstPaint === undefined) {
 		return []
 	}
@@ -132,9 +135,19 @@ export function firstPaintEntries(budget: { pages?: Array<{ name: string }>, fir
 		if (typeof entry.page !== 'string' || !pages.has(entry.page)) {
 			throw new Error(`${where} ("${entry.name}") must name a page in "pages"`)
 		}
-		for (const key of ['firstContentMs', 'floorAllowanceMs', 'layoutShift'] as const) {
-			if (typeof entry[key] !== 'number' || !Number.isFinite(entry[key]) || (entry[key] as number) < 0) {
-				throw new Error(`${where} ("${entry.name}") needs a non-negative number "${key}"`)
+		for (const key of [
+			'firstContentMs',
+			'floorAllowanceMs',
+			'layoutShift',
+		] as const) {
+			if (
+				typeof entry[key] !== 'number'
+				|| !Number.isFinite(entry[key])
+				|| (entry[key] as number) < 0
+			) {
+				throw new Error(
+					`${where} ("${entry.name}") needs a non-negative number "${key}"`,
+				)
 			}
 		}
 		return entry as FirstPaintEntry
@@ -148,7 +161,9 @@ export function firstPaintEntries(budget: { pages?: Array<{ name: string }>, fir
  * @return The median, or null for an empty list.
  */
 export function medianOf(values: Array<number | null>): number | null {
-	const known = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b)
+	const known = values
+		.filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+		.sort((a, b) => a - b)
 	if (known.length === 0) {
 		return null
 	}
@@ -168,7 +183,13 @@ export function medianOf(values: Array<number | null>): number | null {
  * @param samples One sample per load.
  * @return The result.
  */
-export function summarise(entry: FirstPaintEntry, path: string, floorMs: number, factor: number, samples: FirstPaintSample[]): FirstPaintResult {
+export function summarise(
+	entry: FirstPaintEntry,
+	path: string,
+	floorMs: number,
+	factor: number,
+	samples: FirstPaintSample[],
+): FirstPaintResult {
 	const round = (v: number | null) => (v === null ? null : Math.round(v))
 	const shift = medianOf(samples.map((s) => s.layoutShift))
 	return {
@@ -198,16 +219,27 @@ export function summarise(entry: FirstPaintEntry, path: string, floorMs: number,
 export function failures(result: FirstPaintResult): string[] {
 	const out: string[] = []
 	if (result.firstContentMs === null) {
-		out.push('first useful content was never painted (no shell frames and no grid frame)')
+		out.push(
+			'first useful content was never painted (no shell frames and no grid frame)',
+		)
 	} else if (result.firstContentMs > result.limits.firstContentMs) {
-		out.push(`first useful content ${result.firstContentMs} ms > ${result.limits.firstContentMs} ms`)
+		out.push(
+			`first useful content ${result.firstContentMs} ms > ${result.limits.firstContentMs} ms`,
+		)
 	}
 	if (result.totalMs === null) {
-		out.push('the page never became usable (a request or a loading indicator stayed up)')
+		out.push(
+			'the page never became usable (a request or a loading indicator stayed up)',
+		)
 	} else if (result.totalMs > result.limits.totalMs) {
-		out.push(`total ${result.totalMs} ms > floor ${result.floorMs} + allowance = ${result.limits.totalMs} ms`)
+		out.push(
+			`total ${result.totalMs} ms > floor ${result.floorMs} + allowance = ${result.limits.totalMs} ms`,
+		)
 	}
-	if (result.layoutShift !== null && result.layoutShift > result.limits.layoutShift) {
+	if (
+		result.layoutShift !== null
+		&& result.layoutShift > result.limits.layoutShift
+	) {
 		out.push(`layout shift ${result.layoutShift} > ${result.limits.layoutShift}`)
 	}
 	return out
@@ -221,8 +253,10 @@ export function failures(result: FirstPaintResult): string[] {
  */
 export function summaryLine(result: FirstPaintResult): string {
 	const ms = (v: number | null) => (v === null ? 'n/a' : `${v} ms`)
-	return `${result.name} (${result.path}, median of ${result.runs}): first paint ${ms(result.firstPaintMs)}; `
+	return (
+		`${result.name} (${result.path}, median of ${result.runs}): first paint ${ms(result.firstPaintMs)}; `
 		+ `first useful content ${ms(result.firstContentMs)} (limit ${result.limits.firstContentMs} ms); `
 		+ `total ${ms(result.totalMs)} (floor ${result.floorMs} ms, limit ${result.limits.totalMs} ms); `
 		+ `layout shift ${result.layoutShift ?? 'n/a'} (limit ${result.limits.layoutShift})`
+	)
 }

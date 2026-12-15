@@ -10,7 +10,14 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { handOver, handOverOffTheWorkspace, holdMountWhileShellShows, MOUNT_ID, SHELL_ID, workspacePageIds } from '../firstPaintHandover.js'
+import {
+	handOver,
+	handOverOffTheWorkspace,
+	holdMountWhileShellShows,
+	MOUNT_ID,
+	SHELL_ID,
+	workspacePageIds,
+} from '../firstPaintHandover.js'
 
 /**
  * A page with the mount point and, when asked, the shell beside it.
@@ -27,11 +34,16 @@ beforeEach(() => {
 })
 
 /** The mount point held out of sight and out of the accessibility tree. */
-const hidden = (mount) => mount.style.opacity === '0' && mount.getAttribute('aria-hidden') === 'true'
+function hidden(mount) {
+	return (
+		mount.style.opacity === '0' && mount.getAttribute('aria-hidden') === 'true'
+	)
+}
 
 /** The mount point shown, with nothing of the hold left on it. */
-const shown = (mount) => mount.style.opacity === '' && !mount.hasAttribute('aria-hidden')
-
+function shown(mount) {
+	return mount.style.opacity === '' && !mount.hasAttribute('aria-hidden')
+}
 
 describe('firstPaintHandover', () => {
 	it('hides the mount point while the shell shows, then swaps in one frame', () => {
@@ -77,7 +89,10 @@ describe('firstPaintHandover', () => {
 		holdMountWhileShellShows()
 		const mount = document.getElementById(MOUNT_ID)
 		mount.innerHTML = '<button id="inside">Open</button>'
-		document.body.insertAdjacentHTML('afterbegin', '<a id="outside" href="#">Menu</a>')
+		document.body.insertAdjacentHTML(
+			'afterbegin',
+			'<a id="outside" href="#">Menu</a>',
+		)
 		document.getElementById('inside').focus()
 		document.getElementById('outside').focus()
 
@@ -105,22 +120,38 @@ describe('firstPaintHandover', () => {
 })
 
 describe('handOverOffTheWorkspace', () => {
-	const manifest = { pages: [
-		{ id: 'Workspace', route: '/', component: 'WorkspaceApp' },
-		{ id: 'dashboard-detail', route: '/dashboards/:id', component: 'WorkspaceApp' },
-		{ id: 'Store', route: '/store', type: 'store' },
-	] }
+	const manifest = {
+		pages: [
+			{ id: 'Workspace', route: '/', component: 'WorkspaceApp' },
+			{
+				id: 'dashboard-detail',
+				route: '/dashboards/:id',
+				component: 'WorkspaceApp',
+			},
+			{ id: 'Store', route: '/store', type: 'store' },
+		],
+	}
 	const now = (fn) => fn()
 
 	it('names the dashboard view pages', () => {
-		expect([...workspacePageIds(manifest)]).toEqual(['Workspace', 'dashboard-detail'])
+		expect([...workspacePageIds(manifest)]).toEqual([
+			'Workspace',
+			'dashboard-detail',
+		])
 		expect(workspacePageIds(undefined).size).toBe(0)
 	})
 
 	it('removes the shell at once on a page without the grid', () => {
 		page(true)
 		holdMountWhileShellShows()
-		expect(handOverOffTheWorkspace({ name: 'Store' }, workspacePageIds(manifest), document, now)).toBe(true)
+		expect(
+			handOverOffTheWorkspace(
+				{ name: 'Store' },
+				workspacePageIds(manifest),
+				document,
+				now,
+			),
+		).toBe(true)
 		expect(document.getElementById(SHELL_ID)).toBeNull()
 		expect(shown(document.getElementById(MOUNT_ID))).toBe(true)
 	})
@@ -128,14 +159,28 @@ describe('handOverOffTheWorkspace', () => {
 	it('leaves the shell to the grid on the dashboard view', () => {
 		page(true)
 		holdMountWhileShellShows()
-		expect(handOverOffTheWorkspace({ name: 'Workspace' }, workspacePageIds(manifest), document, now)).toBe(false)
+		expect(
+			handOverOffTheWorkspace(
+				{ name: 'Workspace' },
+				workspacePageIds(manifest),
+				document,
+				now,
+			),
+		).toBe(false)
 		expect(document.getElementById(SHELL_ID)).not.toBeNull()
 		expect(hidden(document.getElementById(MOUNT_ID))).toBe(true)
 	})
 
 	it('does nothing without a shell', () => {
 		page(false)
-		expect(handOverOffTheWorkspace({ name: 'Store' }, workspacePageIds(manifest), document, now)).toBe(false)
+		expect(
+			handOverOffTheWorkspace(
+				{ name: 'Store' },
+				workspacePageIds(manifest),
+				document,
+				now,
+			),
+		).toBe(false)
 	})
 })
 
@@ -166,7 +211,9 @@ describe('whenShellPaintReported', () => {
 			}
 
 			report(elements) {
-				this.callback({ getEntries: () => elements.map((element) => ({ element })) })
+				this.callback({
+					getEntries: () => elements.map((element) => ({ element })),
+				})
 			}
 		}
 		return Observer
@@ -179,9 +226,16 @@ describe('whenShellPaintReported', () => {
 		const Observer = lcpObserver()
 		const timers = []
 		const done = vi.fn()
-		whenShellPaintReported(shell, done, { Observer, setTimer: (fn, ms) => timers.push([fn, ms]), clearTimer: vi.fn() })
+		whenShellPaintReported(shell, done, {
+			Observer,
+			setTimer: (fn, ms) => timers.push([fn, ms]),
+			clearTimer: vi.fn(),
+		})
 		const [observer] = Observer.instances
-		expect(observer.options).toEqual({ type: 'largest-contentful-paint', buffered: true })
+		expect(observer.options).toEqual({
+			type: 'largest-contentful-paint',
+			buffered: true,
+		})
 		expect(timers[0][1]).toBe(500)
 
 		observer.report([document.body, null])
@@ -199,7 +253,11 @@ describe('whenShellPaintReported', () => {
 		const Observer = lcpObserver()
 		const timers = []
 		const done = vi.fn()
-		whenShellPaintReported(document.getElementById(SHELL_ID), done, { Observer, setTimer: (fn, ms) => timers.push([fn, ms]), clearTimer: vi.fn() })
+		whenShellPaintReported(document.getElementById(SHELL_ID), done, {
+			Observer,
+			setTimer: (fn, ms) => timers.push([fn, ms]),
+			clearTimer: vi.fn(),
+		})
 		timers[0][0]()
 		expect(done).toHaveBeenCalledTimes(1)
 		expect(Observer.instances[0].disconnected).toBe(true)
@@ -209,9 +267,15 @@ describe('whenShellPaintReported', () => {
 		const { whenShellPaintReported } = await import('../firstPaintHandover.js')
 		page(true)
 		const done = vi.fn()
-		whenShellPaintReported(document.getElementById(SHELL_ID), done, { Observer: class { static supportedEntryTypes = ['mark'] } })
+		whenShellPaintReported(document.getElementById(SHELL_ID), done, {
+			Observer: class {
+				static supportedEntryTypes = ['mark']
+			},
+		})
 		expect(done).toHaveBeenCalledTimes(1)
-		whenShellPaintReported(document.getElementById(SHELL_ID), done, { Observer: undefined })
+		whenShellPaintReported(document.getElementById(SHELL_ID), done, {
+			Observer: undefined,
+		})
 		expect(done).toHaveBeenCalledTimes(2)
 	})
 
@@ -220,7 +284,15 @@ describe('whenShellPaintReported', () => {
 		holdMountWhileShellShows()
 		const frames = []
 		let report
-		expect(handOver(document, (callback) => frames.push(callback), (shell, done) => { report = done })).toBe(true)
+		expect(
+			handOver(
+				document,
+				(callback) => frames.push(callback),
+				(shell, done) => {
+					report = done
+				},
+			),
+		).toBe(true)
 		expect(frames).toHaveLength(0)
 		report()
 		expect(frames).toHaveLength(1)

@@ -38,7 +38,8 @@ const stubs = {
 	},
 	NcEmptyContent: {
 		props: ['name'],
-		template: '<div class="nc-empty-content">{{ name }}<slot name="icon" /></div>',
+		template:
+			'<div class="nc-empty-content">{{ name }}<slot name="icon" /></div>',
 	},
 	NcLoadingIcon: { template: '<span />' },
 	AccountMultipleIcon: { template: '<span class="icon-account-multiple" />' },
@@ -62,7 +63,9 @@ const DASHBOARDS = {
 }
 
 async function mountTab() {
-	const wrapper = mount(GroupDashboardsTab, { global: { stubs, mocks: { t: (_a, s) => s } } })
+	const wrapper = mount(GroupDashboardsTab, {
+		global: { stubs, mocks: { t: (_a, s) => s } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -70,16 +73,24 @@ async function mountTab() {
 beforeEach(() => {
 	setActivePinia(createPinia())
 	vi.clearAllMocks()
-	api.getAdminGroups.mockResolvedValue({ data: { allKnown: [{ id: 'staff', displayName: 'Staff' }] } })
-	api.listGroupDashboards.mockImplementation(async (groupId) => ({ data: DASHBOARDS[groupId] ?? [] }))
+	api.getAdminGroups.mockResolvedValue({
+		data: { allKnown: [{ id: 'staff', displayName: 'Staff' }] },
+	})
+	api.listGroupDashboards.mockImplementation(async (groupId) => ({
+		data: DASHBOARDS[groupId] ?? [],
+	}))
 })
 
 describe('GroupDashboardsTab modals', () => {
 	it('refreshes the group count after a create and closes the modal', async () => {
 		const wrapper = await mountTab()
-		expect(wrapper.find('[data-test="group-dashboards-count-staff"]').text()).toBe('2')
+		expect(
+			wrapper.find('[data-test="group-dashboards-count-staff"]').text(),
+		).toBe('2')
 
-		await wrapper.find('[data-test="group-dashboards-create-staff"]').trigger('click')
+		await wrapper
+			.find('[data-test="group-dashboards-create-staff"]')
+			.trigger('click')
 		const modal = wrapper.findComponent({ name: 'CreateGroupDashboardModal' })
 		expect(modal.props('group')).toEqual({ id: 'staff', displayName: 'Staff' })
 
@@ -88,17 +99,23 @@ describe('GroupDashboardsTab modals', () => {
 		await flushPromises()
 
 		expect(api.listGroupDashboards).toHaveBeenLastCalledWith('staff')
-		expect(wrapper.find('[data-test="group-dashboards-count-staff"]').text()).toBe('3')
+		expect(
+			wrapper.find('[data-test="group-dashboards-count-staff"]').text(),
+		).toBe('3')
 		expect(wrapper.find('[data-test="create-modal"]').exists()).toBe(false)
 		DASHBOARDS.staff = [{ uuid: 's1' }, { uuid: 's2' }]
 	})
 
 	it('closes the create modal without refreshing', async () => {
 		const wrapper = await mountTab()
-		await wrapper.find('[data-test="group-dashboards-create-staff"]').trigger('click')
+		await wrapper
+			.find('[data-test="group-dashboards-create-staff"]')
+			.trigger('click')
 		const calls = api.listGroupDashboards.mock.calls.length
 
-		wrapper.findComponent({ name: 'CreateGroupDashboardModal' }).vm.$emit('close')
+		wrapper
+			.findComponent({ name: 'CreateGroupDashboardModal' })
+			.vm.$emit('close')
 		await flushPromises()
 
 		expect(wrapper.find('[data-test="create-modal"]').exists()).toBe(false)
@@ -107,10 +124,18 @@ describe('GroupDashboardsTab modals', () => {
 
 	it('closes the manage modal', async () => {
 		const wrapper = await mountTab()
-		await wrapper.find('[data-test="group-dashboards-manage-default"]').trigger('click')
-		expect(wrapper.findComponent({ name: 'ManageGroupDashboardsModal' }).props('group').id).toBe('default')
+		await wrapper
+			.find('[data-test="group-dashboards-manage-default"]')
+			.trigger('click')
+		expect(
+			wrapper
+				.findComponent({ name: 'ManageGroupDashboardsModal' })
+				.props('group').id,
+		).toBe('default')
 
-		wrapper.findComponent({ name: 'ManageGroupDashboardsModal' }).vm.$emit('close')
+		wrapper
+			.findComponent({ name: 'ManageGroupDashboardsModal' })
+			.vm.$emit('close')
 		await flushPromises()
 
 		expect(wrapper.find('[data-test="manage-modal"]').exists()).toBe(false)
@@ -136,8 +161,12 @@ describe('GroupDashboardsTab states', () => {
 		})
 		const wrapper = await mountTab()
 
-		expect(wrapper.find('[data-test="group-dashboards-count-default"]').text()).toBe('1')
-		expect(wrapper.find('[data-test="group-dashboards-count-staff"]').text()).toBe('0')
+		expect(
+			wrapper.find('[data-test="group-dashboards-count-default"]').text(),
+		).toBe('1')
+		expect(
+			wrapper.find('[data-test="group-dashboards-count-staff"]').text(),
+		).toBe('0')
 	})
 
 	it('shows the empty state when there are no groups', async () => {
@@ -149,6 +178,8 @@ describe('GroupDashboardsTab states', () => {
 		const empty = wrapper.find('.nc-empty-content')
 		expect(empty.text()).toContain('No groups configured')
 		expect(empty.find('.icon-account-multiple').exists()).toBe(true)
-		expect(wrapper.find('[data-test="group-dashboards-list"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="group-dashboards-list"]').exists()).toBe(
+			false,
+		)
 	})
 })

@@ -20,13 +20,26 @@ import type { Placement } from './support/widgetPlacements.ts'
 
 import { expect, test } from '@playwright/test'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
-import { adminApi, gridItem, LP_API, openWorkspace, Seeds } from './support/widgetPlacements.ts'
+import {
+	adminApi,
+	gridItem,
+	LP_API,
+	openWorkspace,
+	Seeds,
+} from './support/widgetPlacements.ts'
 
 const OR_API = '/index.php/apps/openregister/api'
 const STAMP = Date.now().toString(36)
 const REGISTER = `meldingen-${STAMP}`
 const SCHEMA = `melding-${STAMP}`
-const PROVINCES: Record<string, number> = { 'Noord-Holland': 14, 'Zuid-Holland': 12, Utrecht: 8, Gelderland: 6, Groningen: 3, Zeeland: 2 }
+const PROVINCES: Record<string, number> = {
+	'Noord-Holland': 14,
+	'Zuid-Holland': 12,
+	Utrecht: 8,
+	Gelderland: 6,
+	Groningen: 3,
+	Zeeland: 2,
+}
 const ROW = '[data-testid="cn-chart-widget-bar-row"]'
 
 let api: APIRequestContext
@@ -43,16 +56,27 @@ test.beforeAll(async () => {
 	seeds = new Seeds(api)
 
 	const schema = await api.post(`${OR_API}/schemas`, {
-		data: { title: 'Melding', slug: SCHEMA, properties: { provincie: { type: 'string' }, status: { type: 'string' } } },
+		data: {
+			title: 'Melding',
+			slug: SCHEMA,
+			properties: {
+				provincie: { type: 'string' },
+				status: { type: 'string' },
+			},
+		},
 	})
 	expect(schema.status(), await schema.text()).toBeLessThan(300)
 	schemaId = Number((await schema.json()).id)
-	const register = await api.post(`${OR_API}/registers`, { data: { title: 'Meldingen', slug: REGISTER, schemas: [schemaId] } })
+	const register = await api.post(`${OR_API}/registers`, {
+		data: { title: 'Meldingen', slug: REGISTER, schemas: [schemaId] },
+	})
 	expect(register.status(), await register.text()).toBeLessThan(300)
 	registerId = Number((await register.json()).id)
 	for (const [provincie, count] of Object.entries(PROVINCES)) {
 		for (let i = 0; i < count; i++) {
-			const made = await api.post(`${OR_API}/objects/${REGISTER}/${SCHEMA}`, { data: { provincie, status: 'Nieuw' } })
+			const made = await api.post(`${OR_API}/objects/${REGISTER}/${SCHEMA}`, {
+				data: { provincie, status: 'Nieuw' },
+			})
 			expect(made.status(), await made.text()).toBeLessThan(300)
 		}
 	}
@@ -70,11 +94,17 @@ test.beforeAll(async () => {
 			barListFilter: true,
 			barListTotal: 'Totaal {total} meldingen',
 			footnote: 'Klik op een provincie.',
-			dataSource: { register: REGISTER, schema: SCHEMA, groupBy: { field: 'provincie', sort: 'desc', limit: 4 } },
+			dataSource: {
+				register: REGISTER,
+				schema: SCHEMA,
+				groupBy: { field: 'provincie', sort: 'desc', limit: 4 },
+			},
 			publishes: [{ dimension: 'provincie', fromField: 'provincie' }],
 		},
 	})
-	const titled = await api.put(`${LP_API}/widgets/${chart.id}`, { data: { customTitle: 'Provincies' } })
+	const titled = await api.put(`${LP_API}/widgets/${chart.id}`, {
+		data: { customTitle: 'Provincies' },
+	})
 	expect(titled.status(), await titled.text()).toBeLessThan(300)
 })
 
@@ -88,7 +118,9 @@ test.afterAll(async () => {
 	await seeds?.cleanup()
 })
 
-test('the filter list draws the board: total over every group, 32px rows, 150px labels, 18px bars, ruled caption', async ({ page }) => {
+test('the filter list draws the board: total over every group, 32px rows, 150px labels, 18px bars, ruled caption', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await openWorkspace(page, chart.id)
 	const cell = gridItem(page, chart.id)
@@ -103,15 +135,35 @@ test('the filter list draws the board: total over every group, 32px rows, 150px 
 
 	const line = cell.locator('.cn-chart-widget__bar-line').first()
 	expect(Math.round((await line.boundingBox())!.height), 'row height').toBe(32)
-	expect(Math.round((await cell.locator('.cn-chart-widget__bar-label').first().boundingBox())!.width), 'label width').toBe(150)
-	expect(Math.round((await cell.locator('.cn-chart-widget__bar-track').first().boundingBox())!.height), 'bar height').toBe(18)
+	expect(
+		Math.round(
+			(await cell
+				.locator('.cn-chart-widget__bar-label')
+				.first()
+				.boundingBox())!.width,
+		),
+		'label width',
+	).toBe(150)
+	expect(
+		Math.round(
+			(await cell
+				.locator('.cn-chart-widget__bar-track')
+				.first()
+				.boundingBox())!.height,
+		),
+		'bar height',
+	).toBe(18)
 
 	const caption = cell.locator('.cn-chart-widget__footnote--ruled')
 	await expect(caption).toHaveText('Klik op een provincie.')
-	expect(await caption.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px')
+	expect(await caption.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe(
+		'1px',
+	)
 	// The caption stands at the card's foot, under the rows.
 	const lastRow = (await rows.last().boundingBox())!
-	expect((await caption.boundingBox())!.y).toBeGreaterThanOrEqual(lastRow.y + lastRow.height)
+	expect((await caption.boundingBox())!.y).toBeGreaterThanOrEqual(
+		lastRow.y + lastRow.height,
+	)
 })
 
 test('the chosen row is bold with a darker bar and no ring', async ({ page }) => {
@@ -121,12 +173,21 @@ test('the chosen row is bold with a darker bar and no ring', async ({ page }) =>
 	await expect(cell.locator(ROW).first()).toBeVisible({ timeout: 60_000 })
 
 	const first = cell.locator('.cn-chart-widget__bar-line').first()
-	const before = await first.locator('.cn-chart-widget__bar-fill').evaluate((el) => getComputedStyle(el).backgroundColor)
+	const before = await first
+		.locator('.cn-chart-widget__bar-fill')
+		.evaluate((el) => getComputedStyle(el).backgroundColor)
 	await first.click()
-	await expect(first).toHaveClass(/cn-chart-widget__bar-line--selected/, { timeout: 15_000 })
-	const style = await first.evaluate((el) => ({ weight: getComputedStyle(el).fontWeight, shadow: getComputedStyle(el).boxShadow }))
+	await expect(first).toHaveClass(/cn-chart-widget__bar-line--selected/, {
+		timeout: 15_000,
+	})
+	const style = await first.evaluate((el) => ({
+		weight: getComputedStyle(el).fontWeight,
+		shadow: getComputedStyle(el).boxShadow,
+	}))
 	expect(style.weight).toBe('700')
 	expect(style.shadow).toBe('none')
-	const after = await first.locator('.cn-chart-widget__bar-fill').evaluate((el) => getComputedStyle(el).backgroundColor)
+	const after = await first
+		.locator('.cn-chart-widget__bar-fill')
+		.evaluate((el) => getComputedStyle(el).backgroundColor)
 	expect(after, 'darker bar').not.toBe(before)
 })

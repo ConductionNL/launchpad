@@ -21,9 +21,18 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/archive/2026-11-24-public-live-widgets/specs/dashboard-public-share/spec.md#requirement-live-widgets-on-a-public-link-and-a-kiosk-screen-req-pshr-011
  */
 function tokenReader(route, token, headers) {
-	const base = generateUrl('/apps/launchpad') + '/' + route + '/' + encodeURIComponent(token) + '/placements/'
+	const base =
+		generateUrl('/apps/launchpad')
+		+ '/'
+		+ route
+		+ '/'
+		+ encodeURIComponent(token)
+		+ '/placements/'
 	return async (placementId) => {
-		const response = await axios.get(base + encodeURIComponent(String(placementId)), { headers })
+		const response = await axios.get(
+			base + encodeURIComponent(String(placementId)),
+			{ headers },
+		)
 		return response?.data || {}
 	}
 }

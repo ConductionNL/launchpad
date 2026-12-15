@@ -35,7 +35,11 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcButton,
+	NcLoadingIcon,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import { api } from '../../services/api.js'

@@ -27,7 +27,11 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
-import { openOwnDashboard, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
+import {
+	openOwnDashboard,
+	setUpOwnDashboard,
+	tearDownOwnDashboard,
+} from './support/ownDashboard.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -126,18 +130,27 @@ test.describe('allow-personal-dashboards-flag — sidebar button visibility', ()
 		browser,
 		page,
 	}) => {
-		const own = await setUpOwnDashboard('e2e-allowflag', `E2E AllowFlag own ${Date.now()}`)
+		const own = await setUpOwnDashboard(
+			'e2e-allowflag',
+			`E2E AllowFlag own ${Date.now()}`,
+		)
 		try {
 			await setAllowUserDashboards(api, false)
 
 			// A fresh login, so the server pushes the flag in the initial state.
-			const { context, page: userPage } = await openOwnDashboard(browser, own, 0)
+			const { context, page: userPage } = await openOwnDashboard(
+				browser,
+				own,
+				0,
+			)
 			try {
 				await openSidebar(userPage)
 				// New dashboard at the foot of More's full list (REQ-SHELL-015).
 				// The button MUST be absent from the DOM (v-if removes it entirely).
 				await expect(
-					userPage.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
+					userPage.locator(
+						'[data-testid="launchpad-more-menu-item-new-dashboard"]',
+					),
 				).toHaveCount(0)
 			} finally {
 				await context.close()
@@ -147,7 +160,9 @@ test.describe('allow-personal-dashboards-flag — sidebar button visibility', ()
 			await waitForShell(page)
 			await openSidebar(page)
 			await expect(
-				page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
+				page.locator(
+					'[data-testid="launchpad-more-menu-item-new-dashboard"]',
+				),
 			).toBeVisible({ timeout: 8_000 })
 		} finally {
 			await tearDownOwnDashboard(own)
@@ -165,7 +180,9 @@ test.describe('allow-personal-dashboards-flag — sidebar button visibility', ()
 
 		await openSidebar(page)
 		// New dashboard at the foot of More's full list (REQ-SHELL-015).
-		const addBtn = page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')
+		const addBtn = page.locator(
+			'[data-testid="launchpad-more-menu-item-new-dashboard"]',
+		)
 
 		await expect(addBtn).toBeVisible({ timeout: 8_000 })
 	})

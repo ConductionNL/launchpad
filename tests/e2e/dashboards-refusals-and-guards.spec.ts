@@ -67,7 +67,9 @@ const RUN = Date.now()
 const SETTINGS = '/index.php/settings/admin/launchpad'
 
 let admin: APIRequestContext
-let settingsBefore: Awaited<ReturnType<typeof allowPersonalDashboardsFreely>> | null = null
+let settingsBefore: Awaited<
+	ReturnType<typeof allowPersonalDashboardsFreely>
+> | null = null
 const principals: Principal[] = []
 const groups: string[] = []
 
@@ -308,7 +310,9 @@ test.describe('REQ-DASH-014 / REQ-DASH-015 the last dashboard of a group', () =>
 		const tab = adminTab(page, 'group-dashboards')
 		await expect(tab).toBeVisible({ timeout: 30_000 })
 		await tab.click()
-		await expect(page.locator('[data-test="group-dashboards-list"]')).toBeVisible({
+		await expect(
+			page.locator('[data-test="group-dashboards-list"]'),
+		).toBeVisible({
 			timeout: 20_000,
 		})
 		await page.locator(`[data-test="group-dashboards-manage-${gid}"]`).click()

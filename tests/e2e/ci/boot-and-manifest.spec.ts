@@ -121,14 +121,23 @@ test.describe('launchpad boots and serves a populated manifest', () => {
 		// dashboard written straight into OpenRegister reaches it within that
 		// minute (manifest-cached-per-user). Ask until it is there.
 		let routes: Array<string | undefined> = []
-		await expect.poll(async () => {
-			const manifest = await api.get('/index.php/apps/launchpad/api/manifest')
-			expect(manifest.status()).toBe(200)
-			const body = await manifest.json()
-			expect(body).toHaveProperty('pages')
-			routes = (body.pages as Array<{ route?: string }>).map((p) => p.route)
-			return routes.includes(`/${slug}`)
-		}, { timeout: 75_000, intervals: [1_000, 5_000] }).toBe(true)
+		await expect
+			.poll(
+				async () => {
+					const manifest = await api.get(
+						'/index.php/apps/launchpad/api/manifest',
+					)
+					expect(manifest.status()).toBe(200)
+					const body = await manifest.json()
+					expect(body).toHaveProperty('pages')
+					routes = (body.pages as Array<{ route?: string }>).map(
+						(p) => p.route,
+					)
+					return routes.includes(`/${slug}`)
+				},
+				{ timeout: 75_000, intervals: [1_000, 5_000] },
+			)
+			.toBe(true)
 		expect(
 			routes,
 			'the owner must see their own dashboard — an empty manifest here is the `owner` vs `@self` filter bug',

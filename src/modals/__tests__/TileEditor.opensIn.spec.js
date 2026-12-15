@@ -14,25 +14,40 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TileEditor from '../TileEditor.vue'
 import { validateIframeUrl } from '../../services/iframeClient.js'
 
-vi.mock('../../services/healthPingClient.js', () => ({ validateHealthPingConfig: vi.fn() }))
+vi.mock('../../services/healthPingClient.js', () => ({
+	validateHealthPingConfig: vi.fn(),
+}))
 vi.mock('../../services/iframeClient.js', () => ({ validateIframeUrl: vi.fn() }))
 
 const stubs = {
-	CnDialog: { name: 'CnDialog', props: ['open', 'name', 'kicker', 'size'], emits: ['closing', 'update:open'], template: '<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name', 'kicker', 'size'],
+		emits: ['closing', 'update:open'],
+		template:
+			'<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
+	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input class="text-field" :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input class="text-field" :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	NcColorPicker: { name: 'NcColorPicker', template: '<div><slot /></div>' },
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'value', 'disabled', 'type'],
 		emits: ['update:modelValue'],
-		template: '<label class="radio" :data-value="value" :data-disabled="disabled ? \'yes\' : \'no\'" @click="$emit(\'update:modelValue\', value)"><slot /></label>',
+		template:
+			'<label class="radio" :data-value="value" :data-disabled="disabled ? \'yes\' : \'no\'" @click="$emit(\'update:modelValue\', value)"><slot /></label>',
 	},
-	NcButton: { name: 'NcButton', emits: ['click'], template: '<button class="button" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		emits: ['click'],
+		template:
+			'<button class="button" @click="$emit(\'click\')"><slot /></button>',
+	},
 	CnIconBrowser: { name: 'CnIconBrowser', template: '<div />' },
 }
 
@@ -54,7 +69,9 @@ function mountEditor(tile = null) {
  * @return {object} The radio.
  */
 function radio(wrapper, value) {
-	return wrapper.find(`[data-test="tile-editor-opens-in"] .choice-cards__card[data-value="${value}"]`)
+	return wrapper.find(
+		`[data-test="tile-editor-opens-in"] .choice-cards__card[data-value="${value}"]`,
+	)
 }
 
 /**
@@ -74,15 +91,32 @@ describe('TileEditor opens in', () => {
 	})
 
 	it('offers the three targets as cards, none chosen follows the dashboard, and saves the chosen one', async () => {
-		const wrapper = mountEditor({ id: 1, title: 'Files', linkType: 'app', linkValue: 'files' })
+		const wrapper = mountEditor({
+			id: 1,
+			title: 'Files',
+			linkType: 'app',
+			linkValue: 'files',
+		})
 
-		expect(wrapper.find('[data-test="tile-editor-opens-in"] [role="radiogroup"]').exists()).toBe(true)
-		expect(wrapper.findAll('[data-test="tile-editor-opens-in"] .choice-cards__card').map((r) => r.attributes('data-value')))
-			.toEqual(['same-tab', 'new-tab', 'side-panel'])
-		expect(wrapper.findAll('[data-test="tile-editor-opens-in"] .choice-cards__title').map((r) => r.text()))
-			.toEqual(['Same tab', 'New tab', 'In Launchpad, next to the tiles'])
+		expect(
+			wrapper
+				.find('[data-test="tile-editor-opens-in"] [role="radiogroup"]')
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.findAll('[data-test="tile-editor-opens-in"] .choice-cards__card')
+				.map((r) => r.attributes('data-value')),
+		).toEqual(['same-tab', 'new-tab', 'side-panel'])
+		expect(
+			wrapper
+				.findAll('[data-test="tile-editor-opens-in"] .choice-cards__title')
+				.map((r) => r.text()),
+		).toEqual(['Same tab', 'New tab', 'In Launchpad, next to the tiles'])
 		expect(wrapper.vm.form.linkTarget).toBe('')
-		expect(wrapper.find('[data-test="tile-editor-opens-in-default"]').text()).toContain('as the dashboard decides')
+		expect(
+			wrapper.find('[data-test="tile-editor-opens-in-default"]').text(),
+		).toContain('as the dashboard decides')
 
 		await radio(wrapper, 'side-panel').find('input').setValue(true)
 		wrapper.vm.saveTile()
@@ -91,43 +125,88 @@ describe('TileEditor opens in', () => {
 		expect(validateIframeUrl).not.toHaveBeenCalled()
 	})
 
-	it('goes back to the dashboard\'s choice from the button under the cards', async () => {
-		const wrapper = mountEditor({ id: 5, title: 'T', linkType: 'url', linkValue: '', linkTarget: 'new-tab' })
+	it("goes back to the dashboard's choice from the button under the cards", async () => {
+		const wrapper = mountEditor({
+			id: 5,
+			title: 'T',
+			linkType: 'url',
+			linkValue: '',
+			linkTarget: 'new-tab',
+		})
 		expect(radio(wrapper, 'new-tab').find('input').element.checked).toBe(true)
 
-		await wrapper.find('[data-test="tile-editor-follow-dashboard"]').trigger('click')
+		await wrapper
+			.find('[data-test="tile-editor-follow-dashboard"]')
+			.trigger('click')
 
 		expect(wrapper.vm.form.linkTarget).toBe('')
-		expect(wrapper.findAll('[data-test="tile-editor-opens-in"] input').some((i) => i.element.checked)).toBe(false)
+		expect(
+			wrapper
+				.findAll('[data-test="tile-editor-opens-in"] input')
+				.some((i) => i.element.checked),
+		).toBe(false)
 	})
 
 	it('seeds the choice from the tile', () => {
-		expect(mountEditor({ id: 2, title: 'T', linkType: 'url', linkValue: '', linkTarget: 'new-tab' }).vm.form.linkTarget).toBe('new-tab')
+		expect(
+			mountEditor({
+				id: 2,
+				title: 'T',
+				linkType: 'url',
+				linkValue: '',
+				linkTarget: 'new-tab',
+			}).vm.form.linkTarget,
+		).toBe('new-tab')
 		expect(mountEditor(null).vm.form.linkTarget).toBe('')
 	})
 
 	it('greys out the panel with a reason for an outside host not on the allow-list, and drops that choice', async () => {
-		validateIframeUrl.mockResolvedValue({ valid: false, errors: ['host_not_allowed'] })
-		const wrapper = mountEditor({ id: 3, title: 'Ext', linkType: 'url', linkValue: '', linkTarget: 'side-panel' })
+		validateIframeUrl.mockResolvedValue({
+			valid: false,
+			errors: ['host_not_allowed'],
+		})
+		const wrapper = mountEditor({
+			id: 3,
+			title: 'Ext',
+			linkType: 'url',
+			linkValue: '',
+			linkTarget: 'side-panel',
+		})
 
-		await wrapper.find('input.text-field[data-label="Web address"]').setValue('https://blocked.example/page')
+		await wrapper
+			.find('input.text-field[data-label="Web address"]')
+			.setValue('https://blocked.example/page')
 		await flushPromises()
 
-		expect(validateIframeUrl).toHaveBeenCalledWith({ url: 'https://blocked.example/page' })
+		expect(validateIframeUrl).toHaveBeenCalledWith({
+			url: 'https://blocked.example/page',
+		})
 		expect(disabled(wrapper, 'side-panel')).toBe(true)
-		expect(wrapper.find('[data-test="tile-editor-panel-refusal"]').text()).toContain('cannot open in the panel')
+		expect(
+			wrapper.find('[data-test="tile-editor-panel-refusal"]').text(),
+		).toContain('cannot open in the panel')
 		expect(wrapper.vm.form.linkTarget).toBe('')
 	})
 
 	it('keeps the panel for an allowed outside host', async () => {
 		validateIframeUrl.mockResolvedValue({ valid: true, errors: [] })
-		const wrapper = mountEditor({ id: 4, title: 'Ok', linkType: 'url', linkValue: '', linkTarget: 'side-panel' })
+		const wrapper = mountEditor({
+			id: 4,
+			title: 'Ok',
+			linkType: 'url',
+			linkValue: '',
+			linkTarget: 'side-panel',
+		})
 
-		await wrapper.find('input.text-field[data-label="Web address"]').setValue('https://ok.example')
+		await wrapper
+			.find('input.text-field[data-label="Web address"]')
+			.setValue('https://ok.example')
 		await flushPromises()
 
 		expect(disabled(wrapper, 'side-panel')).toBe(false)
-		expect(wrapper.find('[data-test="tile-editor-panel-refusal"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-test="tile-editor-panel-refusal"]').exists(),
+		).toBe(false)
 		expect(wrapper.vm.form.linkTarget).toBe('side-panel')
 	})
 })

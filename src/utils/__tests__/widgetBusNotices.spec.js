@@ -12,27 +12,44 @@ import { describe, expect, it, vi } from 'vitest'
 import { busNotices } from '../widgetBusNotices.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (...args) => args[1].replace(/\{(\w+)\}/g, (_m, key) => (args[2] || {})[key]),
+	translate: (...args) =>
+		args[1].replace(/\{(\w+)\}/g, (_m, key) => (args[2] || {})[key]),
 }))
 
-const HIERARCHIES = [{ id: 'nl', levels: [{ dimension: 'gemeenteCode' }, { dimension: 'wijkCode' }] }]
+const HIERARCHIES = [
+	{ id: 'nl', levels: [{ dimension: 'gemeenteCode' }, { dimension: 'wijkCode' }] },
+]
 
 describe('busNotices', () => {
 	it('warns about a consumed dimension no hierarchy publishes', () => {
-		expect(busNotices({ consumes: ['buurtCode'] }, HIERARCHIES)).toEqual([{
-			id: 'consumes-unknown-dimension:buurtCode',
-			type: 'warning',
-			text: 'This widget consumes buurtCode, but no hierarchy on this dashboard publishes it. It shows its data unfiltered.',
-		}])
+		expect(busNotices({ consumes: ['buurtCode'] }, HIERARCHIES)).toEqual([
+			{
+				id: 'consumes-unknown-dimension:buurtCode',
+				type: 'warning',
+				text: 'This widget consumes buurtCode, but no hierarchy on this dashboard publishes it. It shows its data unfiltered.',
+			},
+		])
 	})
 
 	it('says nothing for a widget that fits or declares nothing', () => {
-		expect(busNotices({ consumes: ['wijkCode'], publishes: [{ dimension: 'gemeenteCode', fromField: 'gemeente' }] }, HIERARCHIES)).toEqual([])
+		expect(
+			busNotices(
+				{
+					consumes: ['wijkCode'],
+					publishes: [
+						{ dimension: 'gemeenteCode', fromField: 'gemeente' },
+					],
+				},
+				HIERARCHIES,
+			),
+		).toEqual([])
 		expect(busNotices({ dataSource: {} }, HIERARCHIES)).toEqual([])
 		expect(busNotices(null, [])).toEqual([])
 	})
 
 	it('reads declarations under props too, and treats a dashboard without hierarchies as having none', () => {
-		expect(busNotices({ props: { consumes: ['gemeenteCode'] } }, undefined)).toHaveLength(1)
+		expect(
+			busNotices({ props: { consumes: ['gemeenteCode'] } }, undefined),
+		).toHaveLength(1)
 	})
 })

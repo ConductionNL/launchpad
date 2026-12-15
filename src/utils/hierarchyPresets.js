@@ -26,12 +26,31 @@ function presetTable() {
 		{
 			id: NL_ADMINISTRATIVE,
 			name: t('launchpad', 'Dutch administrative areas'),
-			description: t('launchpad', 'Province, municipality, district and neighbourhood'),
+			description: t(
+				'launchpad',
+				'Province, municipality, district and neighbourhood',
+			),
 			levels: [
-				{ dimension: 'provincieCode', label: 'Province', displayLabel: t('launchpad', 'Province') },
-				{ dimension: 'gemeenteCode', label: 'Municipality', displayLabel: t('launchpad', 'Municipality') },
-				{ dimension: 'wijkCode', label: 'District', displayLabel: t('launchpad', 'District') },
-				{ dimension: 'buurtCode', label: 'Neighbourhood', displayLabel: t('launchpad', 'Neighbourhood') },
+				{
+					dimension: 'provincieCode',
+					label: 'Province',
+					displayLabel: t('launchpad', 'Province'),
+				},
+				{
+					dimension: 'gemeenteCode',
+					label: 'Municipality',
+					displayLabel: t('launchpad', 'Municipality'),
+				},
+				{
+					dimension: 'wijkCode',
+					label: 'District',
+					displayLabel: t('launchpad', 'District'),
+				},
+				{
+					dimension: 'buurtCode',
+					label: 'Neighbourhood',
+					displayLabel: t('launchpad', 'Neighbourhood'),
+				},
 			],
 		},
 	]
@@ -53,7 +72,8 @@ export function hierarchyPresets() {
 			levels: preset.levels.map((level, index) => ({
 				dimension: level.dimension,
 				label: level.label,
-				parentDimension: index === 0 ? null : preset.levels[index - 1].dimension,
+				parentDimension:
+					index === 0 ? null : preset.levels[index - 1].dimension,
 			})),
 		},
 	}))
@@ -71,5 +91,7 @@ export function presetLevelLabels(id) {
 	if (!preset) {
 		return null
 	}
-	return Object.fromEntries(preset.levels.map((level) => [level.dimension, level.displayLabel]))
+	return Object.fromEntries(
+		preset.levels.map((level) => [level.dimension, level.displayLabel]),
+	)
 }

@@ -119,13 +119,22 @@ describe('ConditionalVisibilityEditor — exclude rows', () => {
 	it('saving an exclude row PUTs it and merges the server copy', async () => {
 		api.getWidgetRules.mockResolvedValue({ data: { rules: [excludeRule] } })
 		api.updateRule.mockResolvedValue({
-			data: { data: { id: 7, ruleType: 'group', ruleConfig: { groups: ['sales'] }, isInclude: false } },
+			data: {
+				data: {
+					id: 7,
+					ruleType: 'group',
+					ruleConfig: { groups: ['sales'] },
+					isInclude: false,
+				},
+			},
 		})
 		const wrapper = mountEditor()
 		await settle(wrapper)
 		await openEditors(wrapper)
 
-		await wrapper.find('[data-test="exclude-section"] .save-btn').trigger('click')
+		await wrapper
+			.find('[data-test="exclude-section"] .save-btn')
+			.trigger('click')
 		await settle(wrapper)
 
 		expect(api.updateRule).toHaveBeenCalledWith(7, {
@@ -146,7 +155,9 @@ describe('ConditionalVisibilityEditor — loading shapes', () => {
 
 		expect(api.getWidgetRules).toHaveBeenCalledWith(10)
 		expect(wrapper.vm.rules).toEqual([{ ...excludeRule, _localKey: undefined }])
-		expect(wrapper.find('[data-test="visibility-empty-state"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="visibility-empty-state"]').exists()).toBe(
+			false,
+		)
 	})
 })
 
@@ -158,13 +169,17 @@ describe('ConditionalVisibilityEditor — add rule button', () => {
 
 		const addBtn = wrapper.findAll('button').find((b) => b.text() === 'Add rule')
 		expect(addBtn.find('.icon-plus').exists()).toBe(true)
-		expect(wrapper.find('[data-test="visibility-empty-state"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="visibility-empty-state"]').exists()).toBe(
+			true,
+		)
 
 		await addBtn.trigger('click')
 
 		const row = wrapper.find('[data-test="include-section"] .rule-row-stub')
 		expect(row.attributes('data-is-new')).toBe('true')
-		expect(wrapper.find('[data-test="visibility-empty-state"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="visibility-empty-state"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('#3859: while a new rule is being made there is one Add rule, and its card has no Edit or Delete', async () => {
@@ -177,7 +192,8 @@ describe('ConditionalVisibilityEditor — add rule button', () => {
 		expect(wrapper.find('[data-test="add-rule"]').exists()).toBe(false)
 		expect(wrapper.find('[data-test="rule-card-edit"]').exists()).toBe(false)
 		expect(wrapper.find('[data-test="rule-card-delete"]').exists()).toBe(false)
-		expect(wrapper.find('[data-test="include-section"] .rule-row-stub').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-test="include-section"] .rule-row-stub').exists(),
+		).toBe(true)
 	})
 })
-

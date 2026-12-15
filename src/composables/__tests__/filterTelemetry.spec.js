@@ -23,20 +23,52 @@ const NOW = () => new Date('2026-11-15T12:00:00.000Z')
  */
 function recorder(enabled = true) {
 	const post = vi.fn(() => Promise.resolve({}))
-	const telemetry = createFilterTelemetry({ enabled: () => enabled, dashboardId: 'd-1', userId: 'alice', post, now: NOW })
+	const telemetry = createFilterTelemetry({
+		enabled: () => enabled,
+		dashboardId: 'd-1',
+		userId: 'alice',
+		post,
+		now: NOW,
+	})
 	return { telemetry, post }
 }
 
 describe('filterDelta', () => {
 	it('keeps dimension, operator, source, source widget and pinned, and drops the value', () => {
-		expect(filterDelta([
-			{ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355', source: 'widgetClick', sourceWidgetId: 'w-1', pinned: false },
-			{ dimension: 'period.month', value: '2026-11', source: 'urlBootstrap', sourceWidgetId: null, pinned: true },
-			{ dimension: '', value: 'x' },
-			null,
-		])).toEqual([
-			{ dimension: 'gemeenteCode', operator: 'eq', source: 'widgetClick', sourceWidgetId: 'w-1', pinned: false },
-			{ dimension: 'period.month', operator: 'eq', source: 'urlBootstrap', pinned: true },
+		expect(
+			filterDelta([
+				{
+					dimension: 'gemeenteCode',
+					operator: 'eq',
+					value: 'GM0355',
+					source: 'widgetClick',
+					sourceWidgetId: 'w-1',
+					pinned: false,
+				},
+				{
+					dimension: 'period.month',
+					value: '2026-11',
+					source: 'urlBootstrap',
+					sourceWidgetId: null,
+					pinned: true,
+				},
+				{ dimension: '', value: 'x' },
+				null,
+			]),
+		).toEqual([
+			{
+				dimension: 'gemeenteCode',
+				operator: 'eq',
+				source: 'widgetClick',
+				sourceWidgetId: 'w-1',
+				pinned: false,
+			},
+			{
+				dimension: 'period.month',
+				operator: 'eq',
+				source: 'urlBootstrap',
+				pinned: true,
+			},
 		])
 	})
 })
@@ -45,13 +77,33 @@ describe('createFilterTelemetry', () => {
 	it('writes a row without values when telemetry is on', async () => {
 		const { telemetry, post } = recorder()
 
-		const row = await telemetry.record('apply', [{ dimension: 'wijkCode', operator: 'eq', value: 'WK1', source: 'widgetClick', sourceWidgetId: 'w-2' }], 'w-2')
+		const row = await telemetry.record(
+			'apply',
+			[
+				{
+					dimension: 'wijkCode',
+					operator: 'eq',
+					value: 'WK1',
+					source: 'widgetClick',
+					sourceWidgetId: 'w-2',
+				},
+			],
+			'w-2',
+		)
 
 		const expected = {
 			dashboardId: 'd-1',
 			userId: 'alice',
 			eventType: 'apply',
-			filterDelta: [{ dimension: 'wijkCode', operator: 'eq', source: 'widgetClick', sourceWidgetId: 'w-2', pinned: false }],
+			filterDelta: [
+				{
+					dimension: 'wijkCode',
+					operator: 'eq',
+					source: 'widgetClick',
+					sourceWidgetId: 'w-2',
+					pinned: false,
+				},
+			],
 			timestamp: '2026-11-15T12:00:00.000Z',
 			widgetId: 'w-2',
 		}
@@ -67,9 +119,19 @@ describe('createFilterTelemetry', () => {
 		expect(off.post).not.toHaveBeenCalled()
 
 		const post = vi.fn()
-		const anonymous = createFilterTelemetry({ enabled: () => true, dashboardId: 'd-1', userId: '', post })
+		const anonymous = createFilterTelemetry({
+			enabled: () => true,
+			dashboardId: 'd-1',
+			userId: '',
+			post,
+		})
 		expect(await anonymous.record('apply', clause)).toBeNull()
-		const noDashboard = createFilterTelemetry({ enabled: () => true, dashboardId: '', userId: 'alice', post })
+		const noDashboard = createFilterTelemetry({
+			enabled: () => true,
+			dashboardId: '',
+			userId: 'alice',
+			post,
+		})
 		expect(await noDashboard.record('apply', clause)).toBeNull()
 
 		const on = recorder()
@@ -82,7 +144,13 @@ describe('createFilterTelemetry', () => {
 	it('asks whether telemetry is on at every record, so switching it on only affects later changes', async () => {
 		let enabled = false
 		const post = vi.fn(() => Promise.resolve())
-		const telemetry = createFilterTelemetry({ enabled: () => enabled, dashboardId: 'd-1', userId: 'alice', post, now: NOW })
+		const telemetry = createFilterTelemetry({
+			enabled: () => enabled,
+			dashboardId: 'd-1',
+			userId: 'alice',
+			post,
+			now: NOW,
+		})
 
 		await telemetry.record('apply', [{ dimension: 'a' }])
 		enabled = true
@@ -94,9 +162,17 @@ describe('createFilterTelemetry', () => {
 
 	it('drops a failed write instead of failing the filter change', async () => {
 		const post = vi.fn(() => Promise.reject(new Error('offline')))
-		const telemetry = createFilterTelemetry({ enabled: () => true, dashboardId: 'd-1', userId: 'alice', post, now: NOW })
+		const telemetry = createFilterTelemetry({
+			enabled: () => true,
+			dashboardId: 'd-1',
+			userId: 'alice',
+			post,
+			now: NOW,
+		})
 
-		await expect(telemetry.record('apply', [{ dimension: 'a' }])).resolves.toBeNull()
+		await expect(
+			telemetry.record('apply', [{ dimension: 'a' }]),
+		).resolves.toBeNull()
 	})
 })
 
@@ -113,11 +189,29 @@ describe('the filter bus with telemetry', () => {
 		const record = vi.fn()
 		const bus = useFilterBus({ telemetry: { record } })
 
-		bus.publish({ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355', source: 'widgetClick', sourceWidgetId: 'w-1' })
-		expect(record).toHaveBeenLastCalledWith('apply', [expect.objectContaining({ dimension: 'gemeenteCode' })], 'w-1')
+		bus.publish({
+			dimension: 'gemeenteCode',
+			operator: 'eq',
+			value: 'GM0355',
+			source: 'widgetClick',
+			sourceWidgetId: 'w-1',
+		})
+		expect(record).toHaveBeenLastCalledWith(
+			'apply',
+			[expect.objectContaining({ dimension: 'gemeenteCode' })],
+			'w-1',
+		)
 
-		bus.hydrate([{ dimension: 'year', operator: 'eq', value: 2026, pinned: true }], 'savedView')
-		bus.publish({ dimension: 'status', operator: 'eq', value: 'open', source: 'userExplicit' })
+		bus.hydrate(
+			[{ dimension: 'year', operator: 'eq', value: 2026, pinned: true }],
+			'savedView',
+		)
+		bus.publish({
+			dimension: 'status',
+			operator: 'eq',
+			value: 'open',
+			source: 'userExplicit',
+		})
 		record.mockClear()
 
 		expect(bus.reset()).toBe(true)
@@ -135,7 +229,9 @@ describe('the filter bus with telemetry', () => {
 		const record = vi.fn()
 		const bus = useFilterBus({ canAccess: () => false, telemetry: { record } })
 
-		expect(bus.publish({ dimension: 'a', operator: 'eq', value: 1 }).accepted).toBe(false)
+		expect(
+			bus.publish({ dimension: 'a', operator: 'eq', value: 1 }).accepted,
+		).toBe(false)
 		expect(record).not.toHaveBeenCalled()
 	})
 
@@ -143,15 +239,23 @@ describe('the filter bus with telemetry', () => {
 		const record = vi.fn()
 		const bus = useFilterBus({ telemetry: { record } })
 
-		bus.hydrate([{ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355' }], 'urlBootstrap')
+		bus.hydrate(
+			[{ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355' }],
+			'urlBootstrap',
+		)
 		expect(record).not.toHaveBeenCalled()
 		vi.runAllTimers()
 		expect(record).toHaveBeenCalledTimes(1)
 		expect(record.mock.calls[0][0]).toBe('bookmark')
-		expect(record.mock.calls[0][1].map((clause) => clause.dimension)).toEqual(['gemeenteCode'])
+		expect(record.mock.calls[0][1].map((clause) => clause.dimension)).toEqual([
+			'gemeenteCode',
+		])
 
 		record.mockClear()
-		bus.hydrate([{ dimension: 'wijkCode', operator: 'eq', value: 'WK1' }], 'savedView')
+		bus.hydrate(
+			[{ dimension: 'wijkCode', operator: 'eq', value: 'WK1' }],
+			'savedView',
+		)
 		bus.hydrate([], 'urlBootstrap')
 		vi.runAllTimers()
 		expect(record).not.toHaveBeenCalled()

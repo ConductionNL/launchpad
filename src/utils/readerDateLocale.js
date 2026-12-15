@@ -74,7 +74,10 @@ export function dateLocale(language, locale) {
  * @spec openspec/changes/archive/2026-12-04-title-date-line-parts/specs/dashboard-title-widget/spec.md
  */
 export function readerDateLocale() {
-	return dateLocale(safely(() => getLanguage()), safely(() => getCanonicalLocale()))
+	return dateLocale(
+		safely(() => getLanguage()),
+		safely(() => getCanonicalLocale()),
+	)
 }
 
 /**

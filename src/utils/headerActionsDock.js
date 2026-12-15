@@ -21,13 +21,21 @@ export const PAGE_HEADER_DOCK_CLASS = 'launchpad-page-header__dock'
 /** Class of the actions slot in the title widget (TitleWidget). */
 export const TITLE_WIDGET_DOCK_CLASS = 'launchpad-title-widget-dock'
 
+/**
+ * Class of the actions slot at the top right of the today-first hero
+ * (TodayFirstWidget, board conduction/LpToday): a dashboard that opens with
+ * the hero draws no page title row, so More sits on the hero's ground.
+ */
+export const HERO_DOCK_CLASS = 'launchpad-hero-dock'
+
 /** The greeting row the controls dock into. */
 const GROUND_HEADER_SELECTOR = '.cn-header-widget--ground'
 
 /**
  * Find (or create) the element that holds the controls: the title widget's
  * own slot at its top right when the dashboard has one (board
- * LpTitleWidget), else an element inside the greeting row. While editing
+ * LpTitleWidget), else the today-first hero's slot at its top right (board
+ * conduction/LpToday), else an element inside the greeting row. While editing
  * (the title or row is then a draggable grid item), or without either, the
  * controls go into the page title row when the page has one, and float
  * otherwise (null).
@@ -47,6 +55,7 @@ export function resolveHeaderActionsTarget(container, isEditMode) {
 	const title = isEditMode
 		? null
 		: container.querySelector('.' + TITLE_WIDGET_DOCK_CLASS)
+			|| container.querySelector('.' + HERO_DOCK_CLASS)
 	const header = title ? null : container.querySelector(GROUND_HEADER_SELECTOR)
 	for (const stale of container.querySelectorAll('.' + HEADER_ACTIONS_CLASS)) {
 		if (isEditMode || stale.parentElement !== header) {

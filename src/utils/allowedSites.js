@@ -120,14 +120,7 @@ const LEGACY_REASONS = Object.freeze({
  * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function blockedReason(refusal) {
-	const codes =
-		typeof refusal === 'string'
-			? [refusal]
-			: [
-					refusal?.reason,
-					...(Array.isArray(refusal?.errors) ? refusal.errors : []),
-				]
-	for (const code of codes) {
+	for (const code of refusalCodes(refusal)) {
 		if (BLOCKED_REASONS.includes(code)) {
 			return code
 		}
@@ -136,6 +129,22 @@ export function blockedReason(refusal) {
 		}
 	}
 	return ''
+}
+
+/**
+ * The codes a refusal names: the code itself, or its reason and errors.
+ *
+ * @param {{reason?: string, errors?: string[]}|string|null|undefined} refusal The refusal.
+ * @return {Array<unknown>}
+ */
+function refusalCodes(refusal) {
+	if (typeof refusal === 'string') {
+		return [refusal]
+	}
+	return [
+		refusal?.reason,
+		...(Array.isArray(refusal?.errors) ? refusal.errors : []),
+	]
 }
 
 /**
@@ -153,6 +162,34 @@ function hostOf(url) {
 }
 
 /**
+ * The sentence per blocked reason, given the refused host and the purpose.
+ */
+const BLOCKED_SENTENCES = Object.freeze({
+	'blocked-none': () =>
+		t('launchpad', 'Your organisation allows no websites in widgets'),
+	'blocked-list': (host, purpose) =>
+		purpose === 'fetch'
+			? t(
+					'launchpad',
+					'{host} is not on the list of allowed websites for fetching',
+					{ host },
+				)
+			: t(
+					'launchpad',
+					'{host} is not on the list of allowed websites for embedding',
+					{ host },
+				),
+	'blocked-private': (host) =>
+		t(
+			'launchpad',
+			'{host} is a private or local address, which Launchpad never fetches',
+			{
+				host,
+			},
+		),
+})
+
+/**
  * The sentence a widget shows in place of its content when its website is
  * refused, and the line that says where an administrator changes it. Every
  * widget that embeds or fetches shows these same texts (REQ-ASET-023).
@@ -164,41 +201,11 @@ function hostOf(url) {
  * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function blockedMessage(reason, url, purpose = 'embed') {
-	const host = hostOf(url)
-	let sentence
-	switch (reason) {
-		case 'blocked-none':
-			sentence = t(
-				'launchpad',
-				'Your organisation allows no websites in widgets',
-			)
-			break
-		case 'blocked-list':
-			sentence =
-				purpose === 'fetch'
-					? t(
-							'launchpad',
-							'{host} is not on the list of allowed websites for fetching',
-							{ host },
-						)
-					: t(
-							'launchpad',
-							'{host} is not on the list of allowed websites for embedding',
-							{ host },
-						)
-			break
-		case 'blocked-private':
-			sentence = t(
-				'launchpad',
-				'{host} is a private or local address, which Launchpad never fetches',
-				{ host },
-			)
-			break
-		default:
-			return null
+	if (!Object.hasOwn(BLOCKED_SENTENCES, reason)) {
+		return null
 	}
 	return {
-		sentence,
+		sentence: BLOCKED_SENTENCES[reason](hostOf(url), purpose),
 		line: t('launchpad', 'An administrator changes this under Security'),
 	}
 }
@@ -215,18 +222,38 @@ export function blockedMessage(reason, url, purpose = 'embed') {
  * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
  */
 export function imageBlockedReason(url, sites, origin = window.location.origin) {
-	if (!sites || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
+	const parsed = sites ? httpUrl(url) : null
+	if (!parsed || parsed.origin === origin) {
 		return ''
 	}
-	let parsed
+	return siteRefusal(parsed, sites)
+}
+
+/**
+ * A URL when it is an http(s) address, else null.
+ *
+ * @param {unknown} url The text.
+ * @return {URL|null}
+ */
+function httpUrl(url) {
+	if (typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
+		return null
+	}
 	try {
-		parsed = new URL(url.trim())
+		return new URL(url.trim())
 	} catch {
-		return ''
+		return null
 	}
-	if (parsed.origin === origin) {
-		return ''
-	}
+}
+
+/**
+ * Why the allowed sites refuse a foreign image URL, '' when they allow it.
+ *
+ * @param {URL} parsed The URL.
+ * @param {{mode: string, hosts: string[]}} sites What image widgets may load from.
+ * @return {''|'blocked-none'|'blocked-list'}
+ */
+function siteRefusal(parsed, sites) {
 	if (sites.mode === 'none') {
 		return 'blocked-none'
 	}

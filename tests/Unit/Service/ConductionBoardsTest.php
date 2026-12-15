@@ -227,9 +227,15 @@ class ConductionBoardsTest extends TestCase {
 			$this->assertSame(expected: 'count', actual: $tile['content']['source']['metric']);
 		}
 
-		// One caption line under the number (stacked), never a second note line that clips.
-		foreach ($tiles as $tile) {
-			$this->assertSame(expected: 'stacked', actual: $tile['content']['layout']);
+		// One caption line under the number (stacked), never a second note line that clips. Omgevingen
+		// is the exception: its red fault count stands AFTER the green number, beside it (round 6 (c)).
+		foreach ($tiles as $index => $tile) {
+			if ($index === 2) {
+				$this->assertArrayNotHasKey(key: 'layout', array: $tile['content']);
+			} else {
+				$this->assertSame(expected: 'stacked', actual: $tile['content']['layout']);
+			}
+
 			$this->assertArrayNotHasKey(key: 'note', array: $tile['content']);
 		}
 
@@ -250,8 +256,9 @@ class ConductionBoardsTest extends TestCase {
 			],
 			actual: $sources
 		);
-		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue".
-		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
+		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue"; the card
+		// opens dossiq's case list with the same filter (its index page reads filters from the query).
+		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
 
 		// Omgevingen: the active environments as a green number, then the environments with a
 		// fault (latest check warning or failed) as a red count in the caption; none, no caption.

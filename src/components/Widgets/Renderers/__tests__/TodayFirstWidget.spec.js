@@ -98,6 +98,13 @@ describe('TodayFirstWidget', () => {
 		expect(wrapper.get('[data-testid="today-first-date"]').text()).toContain('12 December')
 	})
 
+	it('offers the page\'s More menu a slot at the hero\'s top right (board conduction/LpToday)', async () => {
+		const wrapper = await mountWith({ items: [] })
+		const dock = wrapper.get('[data-testid="today-first-controls"]')
+		expect(dock.classes()).toContain('launchpad-hero-dock')
+		expect(dock.element.parentElement).toBe(wrapper.get('[data-testid="today-first-widget"]').element)
+	})
+
 	it('says one sentence of live counts, read from a register and from a dashboard widget', async () => {
 		const wrapper = await mountWith({ items: [] })
 		expect(wrapper.get('[data-testid="today-first-summary"]').text()).toBe('You have 1 open task and 12 unread mails.')

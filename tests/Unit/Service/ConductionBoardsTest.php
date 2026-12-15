@@ -153,7 +153,7 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['Omgevingen met storing', 'Mijn taken', 'Vandaag', 'Klanttickets', 'Mijn leads', 'Team Dienstverlening', 'Van Conduction'],
+			expected: ['Mijn taken', 'Vandaag', 'Klanttickets', 'Team Dienstverlening', 'Van Conduction'],
 			actual: array_values($titles)
 		);
 	}//end testTheConductionPageFakesNoFigures()
@@ -174,88 +174,39 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertSame(expected: ['pipelinq', 'ticket'], actual: [$cases[0]['content']['source']['register'], $cases[0]['content']['source']['schema']]);
 		$this->assertSame(expected: '/index.php/apps/pipelinq/tickets', actual: $cases[0]['content']['link']);
 
-		$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/conduction.json');
-		$this->assertStringNotContainsString(needle: 'dossiq', haystack: $raw);
+		// The Issues figure is the only reader of dossiq (Conduction's own work issues), never as "my cases".
+		$dossiq = array_values(
+			array_filter($widgets, static fn (array $w): bool => str_contains((string) json_encode($w), '"dossiq"'))
+		);
+		$this->assertSame(expected: ['Issues'], actual: array_column(array_column(array: $dossiq, column_key: 'content'), 'label'));
 	}//end testTheConductionCasesAreThePipelinqTickets()
 
 	/**
-	 * Board conduction/LpToday's "Mijn leads": the reader's open pipelinq leads, largest value first,
-	 * as amounts, each with its next step, opening in pipelinq, closing with the open and weighted value.
-	 *
-	 * @spec openspec/changes/object-list-totals-next-step-links/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
+	 * Every KPI card opens its own dashboard, and the main dashboard does not repeat that dashboard's
+	 * widgets: no leads list (the Commercial dashboard) and no environments list (the Omgevingen dashboard),
+	 * in the template and in the seed alike.
 	 *
 	 * @return void
 	 */
-	public function testMyLeadsListsTheOpenPipelinqLeads(): void {
-		$leads = array_values(
-			array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Mijn leads')
+	public function testTheMainDashboardRepeatsNoKpiDashboard(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
 		);
-		$this->assertCount(expectedCount: 1, haystack: $leads);
-		$content = $leads[0]['content'];
-		$this->assertSame(expected: ['pipelinq', 'lead'], actual: [$content['register'], $content['schema']]);
-		$this->assertSame(expected: ['assignee' => '@me', 'status' => ['open']], actual: $content['filter']);
-		$this->assertSame(expected: ['field' => 'value', 'dir' => 'desc'], actual: $content['sort']);
-		$this->assertSame(expected: ['title', 'stage', 'value', 'nextStep'], actual: array_column(array: $content['columns'], column_key: 'key'));
-		$this->assertSame(expected: '{client.name}', actual: $content['columns'][0]['secondary']);
-		$this->assertSame(expected: ['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0], actual: $content['columns'][2]['format']);
-		$this->assertSame(expected: ['client'], actual: $content['extend']);
-		$this->assertArrayNotHasKey(key: 'summary', array: $content);
-		$this->assertSame(expected: '/index.php/apps/pipelinq/leads', actual: $content['footerLinks'][0]['href']);
+		$this->assertCount(expectedCount: 1, haystack: $seed);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			foreach ($widgets as $widget) {
+				if ($widget['widgetId'] === 'stat') {
+					continue;
+				}
 
-		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[0]['content']['mesh']);
-		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[0]['content']['card']);
-		$this->assertSame(expected: 11, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 9, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
-	}//end testMyLeadsListsTheOpenPipelinqLeads()
-
-	/**
-	 * Board conduction/LpToday's "Omgevingen met storing": the client environments whose current
-	 * stackiq check is failed or warning, failed first, each with its client, host, service, state
-	 * and since, right under the key figures, hidden where stackiq is not installed.
-	 *
-	 * @return void
-	 */
-	public function testEnvironmentsWithTroubleListTheFailingStackiqChecks(): void {
-		$widgets = self::templateWidgets(templateId: 'conduction');
-		$lists   = array_values(array_filter($widgets, static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Omgevingen met storing'));
-		$this->assertCount(expectedCount: 1, haystack: $lists);
-		$widget  = $lists[0];
-		$content = $widget['content'];
-
-		$this->assertSame(expected: ['stackiq', 'environmentCheck'], actual: [$content['register'], $content['schema']]);
-		$this->assertSame(expected: ['failed', 'warning'], actual: $content['filter']['state']);
-		$this->assertSame(expected: ['field' => 'state', 'dir' => 'asc'], actual: $content['sort'], message: 'failed sorts before warning');
-		$this->assertSame(expected: 'desc', actual: $content['filter']['_order[checkedAt]']);
-		$this->assertSame(expected: ['environment'], actual: $content['extend']);
-		$keys = array_column(array: $content['columns'], column_key: 'key');
-		$this->assertSame(expected: ['environment', 'service', 'state', 'failingSince'], actual: $keys);
-		$this->assertSame(expected: ['environment.clientName', 'environment.name'], actual: $content['columns'][0]['firstOf']);
-		$this->assertSame(expected: '{environment.host}', actual: $content['columns'][0]['secondary']);
-		$this->assertSame(expected: 'badge', actual: $content['columns'][2]['widget']);
-		$this->assertSame(expected: ['failed' => 'error', 'warning' => 'warning'], actual: $content['columns'][2]['colorMap']);
-		$this->assertSame(expected: 'Alle omgevingen werken', actual: $content['emptyText']);
-		$this->assertTrue(condition: $content['hideWhenUnavailable']);
-		$this->assertSame(expected: ['app' => 'stackiq', 'path' => '/omgevingen/{environment.id}'], actual: $content['rowLink']);
-		$this->assertSame(expected: 'Alle omgevingen', actual: $content['headerLink']['label']);
-
-		// Placed high: right under the four key figures, across the full width.
-		$this->assertSame(expected: [0, 7, 12], actual: [$widget['gridX'], $widget['gridY'], $widget['gridWidth']]);
-		$titles = array_column(array: $widgets, column_key: 'customTitle');
-		$this->assertSame(expected: 'Omgevingen met storing', actual: $titles[5]);
-
-		// Every field it names is a field of stackiq's schemas.
-		$check = self::data(path: '../tests/fixtures/registers/stackiq-environmentCheck.json');
-		$env   = self::data(path: '../tests/fixtures/registers/stackiq-environment.json');
-		foreach (['environment', 'service', 'state', 'failingSince', 'checkedAt'] as $field) {
-			$this->assertContains(needle: $field, haystack: $check['properties']);
+				$source = ($widget['content']['register'] ?? '').'/'.($widget['content']['schema'] ?? '');
+				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'stackiq/environment', 'stackiq/environmentCheck'], message: $where);
+			}
 		}
 
-		foreach (['clientName', 'name', 'host'] as $field) {
-			$this->assertContains(needle: $field, haystack: $env['properties']);
-		}
-
-		$this->assertSame(expected: $check['enums']['service'], actual: $content['columns'][1]['enum']);
-	}//end testEnvironmentsWithTroubleListTheFailingStackiqChecks()
+		$this->assertSame(expected: 13, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 11, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
 	 * Board conduction/LpToday's KPI row for Conduction staff: four counted tiles across the full
@@ -295,96 +246,24 @@ class ConductionBoardsTest extends TestCase {
 				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
 				['pipelinq', 'lead', ['status' => ['open']]],
 				['stackiq', 'environment', ['status' => ['active']]],
-				['stackiq', 'environmentCheck', ['state' => ['failed', 'warning']]],
+				['dossiq', 'case', ['caseTypeIdentifier' => 'conduction-issue', 'isFinalStatus' => false, 'isDraft' => false]],
 			],
 			actual: $sources
 		);
-		$this->assertSame(expected: '/index.php/apps/stackiq/omgevingen', actual: $tiles[3]['content']['link']);
+		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue".
+		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
+
+		// Omgevingen: the active environments as a green number, then the environments with a
+		// fault (latest check warning or failed) as a red count in the caption; none, no caption.
+		$omgevingen = $tiles[2]['content'];
+		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
+		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
+		$this->assertSame(
+			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['state' => ['failed', 'warning']]],
+			actual: $omgevingen['captionSource']
+		);
+		$this->assertSame(expected: [['op' => 'gt', 'value' => 0, 'variant' => 'error']], actual: $omgevingen['captionVariantWhen']);
 	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
-
-	/**
-	 * "Mijn leads" closes with the figures computed from the data, not written in: the open value and the
-	 * value weighted by the probability of each lead's stage in its pipeline, as euro, the weighted rounded.
-	 *
-	 * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-the-footer-sum-can-be-weighted-through-a-relation-req-wdg-079
-	 *
-	 * @return void
-	 */
-	public function testMyLeadsClosesWithTheOpenAndWeightedValue(): void {
-		$content = self::myLeads();
-		$this->assertSame(
-			expected: [
-				'text'    => 'Open: {sum} · gewogen {weighted}',
-				'field'   => 'value',
-				'format'  => ['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0],
-				'roundTo' => 100,
-				'weight'  => ['relation' => 'pipeline', 'list' => 'stages', 'match' => ['name' => 'stage'], 'field' => 'probability', 'scale' => 100],
-			],
-			actual: $content['footerSum']
-		);
-		$this->assertStringNotContainsString(needle: '58', haystack: json_encode($content['footerSum']));
-
-		// The weight reads fields pipelinq's pipeline and its stages have.
-		$pipeline = self::data(path: '../tests/fixtures/registers/pipelinq-pipeline.json');
-		$this->assertContains(needle: 'stages', haystack: $pipeline['properties']);
-		$this->assertContains(needle: 'name', haystack: $pipeline['items']['stages']);
-		$this->assertContains(needle: 'probability', haystack: $pipeline['items']['stages']);
-	}//end testMyLeadsClosesWithTheOpenAndWeightedValue()
-
-	/**
-	 * "Mijn leads" shows each lead's next step (its earliest open task), opens a lead in pipelinq and links
-	 * "Pijplijn Uitbreidingen" to that one pipeline.
-	 *
-	 * @spec openspec/changes/object-list-totals-next-step-links/specs/admin-templates/spec.md#requirement-req-tmpl-026-mijn-leads-lists-the-readers-open-leads
-	 *
-	 * @return void
-	 */
-	public function testMyLeadsShowsTheNextStepAndLinksToPipelinq(): void {
-		$content = self::myLeads();
-		$next    = $content['columns'][3];
-		$this->assertSame(expected: ['next-step', 'Volgende stap'], actual: [$next['type'], $next['label']]);
-		$this->assertSame(
-			expected: [
-				'register'     => 'pipelinq',
-				'schema'       => 'crmTask',
-				'relation'     => 'leadId',
-				'title'        => 'subject',
-				'date'         => 'deadline',
-				'dateFallback' => 'preferredTimeSlot',
-				'open'         => ['status' => ['open', 'in_progress']],
-			],
-			actual: $next['nextStep']
-		);
-		$this->assertSame(expected: ['app' => 'pipelinq', 'path' => '/leads/{id}'], actual: $content['rowLink']);
-		$this->assertSame(
-			expected: [
-				'label'     => 'Pijplijn Uitbreidingen',
-				'href'      => '/index.php/apps/pipelinq/pipeline',
-				'query'     => ['pipeline' => 'uitbreidingen-bij-klanten'],
-				'placement' => 'header',
-			],
-			actual: $content['headerLink']
-		);
-
-		$english = self::data(path: 'demo-seed/conduction-boards.en.json')['strings'];
-		$this->assertSame(expected: 'Open: {sum} · weighted {weighted}', actual: $english['Open: {sum} · gewogen {weighted}']);
-		$this->assertSame(expected: 'Next step', actual: $english['Volgende stap']);
-	}//end testMyLeadsShowsTheNextStepAndLinksToPipelinq()
-
-	/**
-	 * The content of the template's "Mijn leads".
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function myLeads(): array {
-		foreach (self::templateWidgets(templateId: 'conduction') as $widget) {
-			if (($widget['customTitle'] ?? '') === 'Mijn leads') {
-				return $widget['content'];
-			}
-		}
-
-		return [];
-	}//end myLeads()
 
 	/**
 	 * The Common Ground workspace names no operator or hosting partner.

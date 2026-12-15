@@ -1,0 +1,415 @@
+{
+	"_comment": [
+		"Start pages of the officeeu demo of workspace-demo as launchpad data: Office EU hosts Nextcloud for small businesses and single users, and these are the start pages of two of its customers. Board canon: design-system screens-src/officeeu/LpWorkspace, recast from Office EU's own staff to its customers.",
+		"Uses the accounts and groups workspace-demo's officeeu seed makes (\"accounts\": \"existing\"): run that first, then occ launchpad:demo:load --seed officeeu-boards. The seed checks they exist and never creates or changes them.",
+		"Each customer gets a group dashboard: Thuis for the household Peeters (a single user and her partner), Vandaag bij Lindt for Architectenbureau Lindt. Every member starts on it (defaultFor).",
+		"The New tiles open Files, where New makes a document that opens in Euro-Office. Storage use has no widget yet, so the board's storage meter is left out.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "officeeu-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "peeters",
+			"name": "Huishouden Peeters"
+		},
+		{
+			"id": "lindt",
+			"name": "Architectenbureau Lindt"
+		}
+	],
+	"users": [
+		{
+			"id": "anouk.peeters",
+			"displayName": "Anouk Peeters",
+			"email": "anouk.peeters@officeeu.demo.example",
+			"groups": [
+				"peeters"
+			]
+		},
+		{
+			"id": "joris.peeters",
+			"displayName": "Joris Peeters",
+			"email": "joris.peeters@officeeu.demo.example",
+			"groups": [
+				"peeters"
+			]
+		},
+		{
+			"id": "youssef.achahbar",
+			"displayName": "Youssef Achahbar",
+			"email": "youssef.achahbar@officeeu.demo.example",
+			"groups": [
+				"lindt"
+			]
+		},
+		{
+			"id": "lena.bakker",
+			"displayName": "Lena Bakker",
+			"email": "lena.bakker@officeeu.demo.example",
+			"groups": [
+				"lindt"
+			]
+		},
+		{
+			"id": "sanne.devries",
+			"displayName": "Sanne de Vries",
+			"email": "sanne.devries@officeeu.demo.example",
+			"groups": [
+				"lindt"
+			]
+		},
+		{
+			"id": "milan.kovac",
+			"displayName": "Milan Kovač",
+			"email": "milan.kovac@officeeu.demo.example",
+			"groups": [
+				"lindt"
+			]
+		},
+		{
+			"id": "eva.horvath",
+			"displayName": "Eva Horváth",
+			"email": "eva.horvath@officeeu.demo.example",
+			"groups": [
+				"lindt"
+			]
+		}
+	],
+	"announcements": [],
+	"dashboards": [
+		{
+			"key": "thuis",
+			"board": "officeeu/LpWorkspace",
+			"uuid": "7c2e9a41-5d0b-4f3e-a8c6-1e9d4b2f0a01",
+			"name": "Thuis",
+			"description": "Startpagina van het huishouden Peeters",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "peeters",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"anouk.peeters",
+				"joris.peeters"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"showControls": false,
+						"subline": "none",
+						"dateLineContext": "Utrecht",
+						"figures": []
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Snel aan de slag",
+						"description": "Maak iets nieuws of ga naar je bestanden",
+						"showRule": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Nieuw",
+					"content": {
+						"sections": [
+							{
+								"title": "Nieuw",
+								"links": [
+									{
+										"label": "Nieuw document",
+										"description": "Kies Nieuw in Bestanden, het opent in Euro-Office",
+										"url": "/index.php/apps/files/",
+										"icon": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+									},
+									{
+										"label": "Nieuwe spreadsheet",
+										"description": "Kies Nieuw in Bestanden, het opent in Euro-Office",
+										"url": "/index.php/apps/files/",
+										"icon": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+									},
+									{
+										"label": "Nieuwe presentatie",
+										"description": "Kies Nieuw in Bestanden, het opent in Euro-Office",
+										"url": "/index.php/apps/files/",
+										"icon": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+									}
+								]
+							}
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Je bestanden",
+					"content": {
+						"sections": [
+							{
+								"title": "Je bestanden",
+								"links": [
+									{
+										"label": "Alle bestanden",
+										"description": "Je mappen en documenten",
+										"url": "/index.php/apps/files/",
+										"icon": "FolderOutline"
+									},
+									{
+										"label": "Gedeeld met mij",
+										"description": "Wat anderen met je delen",
+										"url": "/index.php/apps/files/sharingin",
+										"icon": "AccountMultipleOutline"
+									},
+									{
+										"label": "Favorieten",
+										"description": "Mappen en bestanden met een ster",
+										"url": "/index.php/apps/files/favorites",
+										"icon": "StarOutline"
+									}
+								]
+							}
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Verder waar je was",
+					"content": {
+						"limit": 6
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 14,
+						"agendaLayout": "list",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		},
+		{
+			"key": "lindt",
+			"board": "officeeu/LpWorkspace",
+			"uuid": "7c2e9a41-5d0b-4f3e-a8c6-1e9d4b2f0a02",
+			"name": "Vandaag bij Lindt",
+			"description": "Startpagina van Architectenbureau Lindt",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "lindt",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"youssef.achahbar",
+				"lena.bakker",
+				"sanne.devries",
+				"milan.kovac",
+				"eva.horvath"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"showControls": false,
+						"subline": "none",
+						"dateLineContext": "Architectenbureau Lindt",
+						"figures": []
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Snel aan de slag",
+						"description": "Maak iets nieuws of ga naar de projectmappen",
+						"showRule": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Nieuw",
+					"content": {
+						"sections": [
+							{
+								"title": "Nieuw",
+								"links": [
+									{
+										"label": "Nieuw document",
+										"description": "Kies Nieuw in Bestanden, het opent in Euro-Office",
+										"url": "/index.php/apps/files/",
+										"icon": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+									},
+									{
+										"label": "Nieuwe spreadsheet",
+										"description": "Kies Nieuw in Bestanden, het opent in Euro-Office",
+										"url": "/index.php/apps/files/",
+										"icon": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+									},
+									{
+										"label": "Nieuwe presentatie",
+										"description": "Kies Nieuw in Bestanden, het opent in Euro-Office",
+										"url": "/index.php/apps/files/",
+										"icon": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+									}
+								]
+							}
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Je bestanden",
+					"content": {
+						"sections": [
+							{
+								"title": "Je bestanden",
+								"links": [
+									{
+										"label": "Alle bestanden",
+										"description": "Je mappen en documenten",
+										"url": "/index.php/apps/files/",
+										"icon": "FolderOutline"
+									},
+									{
+										"label": "Gedeeld met mij",
+										"description": "Wat anderen met je delen",
+										"url": "/index.php/apps/files/sharingin",
+										"icon": "AccountMultipleOutline"
+									},
+									{
+										"label": "Favorieten",
+										"description": "Mappen en bestanden met een ster",
+										"url": "/index.php/apps/files/favorites",
+										"icon": "StarOutline"
+									}
+								]
+							}
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Verder waar je was",
+					"content": {
+						"limit": 6
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 14,
+						"agendaLayout": "list",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		}
+	]
+}

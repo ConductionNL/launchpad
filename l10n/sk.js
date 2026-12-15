@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Stav tohto doručenia.",
     "When the delivery arrived." : "Kedy doručenie dorazilo.",
     "The message ID the receiving service returned." : "ID správy, ktoré vrátila prijímajúca služba.",
-    "Ties together the log lines of this run." : "Prepája riadky protokolu tohto behu."
+    "Ties together the log lines of this run." : "Prepája riadky protokolu tohto behu.",
+    "Days of the week" : "Dni v týždni",
+    "Last day of the month" : "Posledný deň v mesiaci",
+    "Keep files for (days)" : "Uchovávať súbory (dni)",
+    "Keep run records for (days)" : "Uchovávať záznamy behov (dni)",
+    "A name to recognise this export by." : "Názov, podľa ktorého tento export spoznáte.",
+    "Whether a whole dashboard or one widget is exported." : "Či sa exportuje celý panel, alebo jeden widget.",
+    "The dashboard or widget that is exported." : "Panel alebo widget, ktorý sa exportuje.",
+    "Off pauses the schedule without deleting the export." : "Vypnuté pozastaví plán bez odstránenia exportu.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Ako často export beží: týždenne, mesačne, denne alebo podľa výrazu cron.",
+    "For a weekly export, the days it runs on." : "Pri týždennom exporte dni, kedy beží.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Pri mesačnom exporte deň, kedy beží; kratší mesiac použije svoj posledný deň.",
+    "For a monthly export, run on the last day of every month." : "Pri mesačnom exporte bežať posledný deň každého mesiaca.",
+    "The time the export runs, as HH:MM." : "Čas, kedy export beží, vo formáte HH:MM.",
+    "For a cron export, the five-field cron expression." : "Pri exporte cron výraz cron s piatimi poľami.",
+    "The file formats the export is rendered as." : "Formáty súborov, v ktorých sa export vytvorí.",
+    "Who receives the export, and how." : "Kto export dostáva a ako.",
+    "How long rendered files and run records are kept." : "Ako dlho sa uchovávajú vytvorené súbory a záznamy behov.",
+    "When the export runs next." : "Kedy export pobeží nabudúce.",
+    "When the export last ran." : "Kedy export bežal naposledy.",
+    "How the last run went." : "Ako prebehol posledný beh."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

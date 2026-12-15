@@ -3712,6 +3712,26 @@
         "The state of this delivery.": "Selle tarne olek.",
         "When the delivery arrived.": "Millal tarne kohale jõudis.",
         "The message ID the receiving service returned.": "Vastuvõtva teenuse tagastatud sõnumi ID.",
-        "Ties together the log lines of this run.": "Seob selle käivituse logiread omavahel."
+        "Ties together the log lines of this run.": "Seob selle käivituse logiread omavahel.",
+        "Days of the week": "Nädalapäevad",
+        "Last day of the month": "Kuu viimane päev",
+        "Keep files for (days)": "Failide säilitamine (päevades)",
+        "Keep run records for (days)": "Käivituskirjete säilitamine (päevades)",
+        "A name to recognise this export by.": "Nimi, mille järgi seda eksporti ära tunda.",
+        "Whether a whole dashboard or one widget is exported.": "Kas eksporditakse terve töölaud või üks vidin.",
+        "The dashboard or widget that is exported.": "Töölaud või vidin, mida eksporditakse.",
+        "Off pauses the schedule without deleting the export.": "Väljas peatab ajakava ilma eksporti kustutamata.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Kui tihti eksport käivitub: iganädalaselt, igakuiselt, iga päev või cron-avaldise järgi.",
+        "For a weekly export, the days it runs on.": "Iganädalase ekspordi puhul päevad, mil see käivitub.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "Igakuise ekspordi puhul päev, mil see käivitub; lühem kuu kasutab oma viimast päeva.",
+        "For a monthly export, run on the last day of every month.": "Igakuise ekspordi puhul käivitu iga kuu viimasel päeval.",
+        "The time the export runs, as HH:MM.": "Kellaaeg, mil eksport käivitub, kujul HH:MM.",
+        "For a cron export, the five-field cron expression.": "Cron-ekspordi puhul viieväljaline cron-avaldis.",
+        "The file formats the export is rendered as.": "Failivormingud, milles eksport luuakse.",
+        "Who receives the export, and how.": "Kes ekspordi saab ja kuidas.",
+        "How long rendered files and run records are kept.": "Kui kaua loodud faile ja käivituskirjeid säilitatakse.",
+        "When the export runs next.": "Millal eksport järgmisena käivitub.",
+        "When the export last ran.": "Millal eksport viimati käivitus.",
+        "How the last run went.": "Kuidas viimane käivitus läks."
     }
 }

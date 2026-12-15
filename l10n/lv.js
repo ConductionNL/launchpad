@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Šīs piegādes stāvoklis.",
     "When the delivery arrived." : "Kad piegāde pienāca.",
     "The message ID the receiving service returned." : "Ziņojuma ID, ko atgrieza saņēmējs pakalpojums.",
-    "Ties together the log lines of this run." : "Sasaista šīs izpildes žurnāla rindas."
+    "Ties together the log lines of this run." : "Sasaista šīs izpildes žurnāla rindas.",
+    "Days of the week" : "Nedēļas dienas",
+    "Last day of the month" : "Mēneša pēdējā diena",
+    "Keep files for (days)" : "Glabāt failus (dienās)",
+    "Keep run records for (days)" : "Glabāt izpildes ierakstus (dienās)",
+    "A name to recognise this export by." : "Nosaukums, pēc kura atpazīt šo eksportu.",
+    "Whether a whole dashboard or one widget is exported." : "Vai tiek eksportēts viss informācijas panelis vai viens logrīks.",
+    "The dashboard or widget that is exported." : "Informācijas panelis vai logrīks, kas tiek eksportēts.",
+    "Off pauses the schedule without deleting the export." : "Izslēgts aptur grafiku, neizdzēšot eksportu.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Cik bieži eksports tiek izpildīts: katru nedēļu, katru mēnesi, katru dienu vai pēc cron izteiksmes.",
+    "For a weekly export, the days it runs on." : "Iknedēļas eksportam – dienas, kurās tas tiek izpildīts.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Ikmēneša eksportam – diena, kurā tas tiek izpildīts; īsāks mēnesis izmanto savu pēdējo dienu.",
+    "For a monthly export, run on the last day of every month." : "Ikmēneša eksportam – izpildīt katra mēneša pēdējā dienā.",
+    "The time the export runs, as HH:MM." : "Laiks, kad eksports tiek izpildīts, formātā HH:MM.",
+    "For a cron export, the five-field cron expression." : "Cron eksportam – piecu lauku cron izteiksme.",
+    "The file formats the export is rendered as." : "Failu formāti, kādos tiek izveidots eksports.",
+    "Who receives the export, and how." : "Kas saņem eksportu un kā.",
+    "How long rendered files and run records are kept." : "Cik ilgi tiek glabāti izveidotie faili un izpildes ieraksti.",
+    "When the export runs next." : "Kad eksports tiks izpildīts nākamreiz.",
+    "When the export last ran." : "Kad eksports pēdējo reizi tika izpildīts.",
+    "How the last run went." : "Kā noritēja pēdējā izpilde."
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

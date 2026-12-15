@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Starea acestei livrări.",
     "When the delivery arrived." : "Când a ajuns livrarea.",
     "The message ID the receiving service returned." : "ID-ul mesajului returnat de serviciul destinatar.",
-    "Ties together the log lines of this run." : "Leagă între ele liniile de jurnal ale acestei rulări."
+    "Ties together the log lines of this run." : "Leagă între ele liniile de jurnal ale acestei rulări.",
+    "Days of the week" : "Zilele săptămânii",
+    "Last day of the month" : "Ultima zi a lunii",
+    "Keep files for (days)" : "Păstrează fișierele (zile)",
+    "Keep run records for (days)" : "Păstrează înregistrările rulărilor (zile)",
+    "A name to recognise this export by." : "Un nume după care recunoști acest export.",
+    "Whether a whole dashboard or one widget is exported." : "Dacă se exportă un tablou de bord întreg sau un singur widget.",
+    "The dashboard or widget that is exported." : "Tabloul de bord sau widgetul care se exportă.",
+    "Off pauses the schedule without deleting the export." : "Dezactivat suspendă programarea fără a șterge exportul.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Cât de des rulează exportul: săptămânal, lunar, zilnic sau după o expresie cron.",
+    "For a weekly export, the days it runs on." : "Pentru un export săptămânal, zilele în care rulează.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Pentru un export lunar, ziua în care rulează; o lună mai scurtă folosește ultima ei zi.",
+    "For a monthly export, run on the last day of every month." : "Pentru un export lunar, rulează în ultima zi a fiecărei luni.",
+    "The time the export runs, as HH:MM." : "Ora la care rulează exportul, ca HH:MM.",
+    "For a cron export, the five-field cron expression." : "Pentru un export cron, expresia cron cu cinci câmpuri.",
+    "The file formats the export is rendered as." : "Formatele de fișier în care este generat exportul.",
+    "Who receives the export, and how." : "Cine primește exportul și cum.",
+    "How long rendered files and run records are kept." : "Cât timp sunt păstrate fișierele generate și înregistrările rulărilor.",
+    "When the export runs next." : "Când rulează exportul data viitoare.",
+    "When the export last ran." : "Când a rulat exportul ultima dată.",
+    "How the last run went." : "Cum a decurs ultima rulare."
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

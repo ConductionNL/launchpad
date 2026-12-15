@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Status for denne levering.",
     "When the delivery arrived." : "Hvornår leveringen nåede frem.",
     "The message ID the receiving service returned." : "Det besked-ID, den modtagende tjeneste returnerede.",
-    "Ties together the log lines of this run." : "Binder denne kørsels loglinjer sammen."
+    "Ties together the log lines of this run." : "Binder denne kørsels loglinjer sammen.",
+    "Days of the week" : "Ugedage",
+    "Last day of the month" : "Sidste dag i måneden",
+    "Keep files for (days)" : "Behold filer (dage)",
+    "Keep run records for (days)" : "Behold kørselsposter (dage)",
+    "A name to recognise this export by." : "Et navn, du kan kende denne eksport på.",
+    "Whether a whole dashboard or one widget is exported." : "Om et helt dashboard eller én widget eksporteres.",
+    "The dashboard or widget that is exported." : "Det dashboard eller den widget, der eksporteres.",
+    "Off pauses the schedule without deleting the export." : "Fra sætter tidsplanen på pause uden at slette eksporten.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Hvor ofte eksporten kører: ugentligt, månedligt, dagligt eller efter et cron-udtryk.",
+    "For a weekly export, the days it runs on." : "For en ugentlig eksport: de dage, den kører.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "For en månedlig eksport: den dag, den kører; en kortere måned bruger sin sidste dag.",
+    "For a monthly export, run on the last day of every month." : "For en månedlig eksport: kør på den sidste dag i hver måned.",
+    "The time the export runs, as HH:MM." : "Det tidspunkt, eksporten kører, som TT:MM.",
+    "For a cron export, the five-field cron expression." : "For en cron-eksport: cron-udtrykket med fem felter.",
+    "The file formats the export is rendered as." : "De filformater, eksporten dannes i.",
+    "Who receives the export, and how." : "Hvem der modtager eksporten, og hvordan.",
+    "How long rendered files and run records are kept." : "Hvor længe dannede filer og kørselsposter gemmes.",
+    "When the export runs next." : "Hvornår eksporten kører næste gang.",
+    "When the export last ran." : "Hvornår eksporten sidst kørte.",
+    "How the last run went." : "Hvordan den seneste kørsel gik."
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3895,7 +3895,27 @@ OC.L10N.register(
     "The state of this delivery." : "De status van deze bezorging.",
     "When the delivery arrived." : "Wanneer de bezorging aankwam.",
     "The message ID the receiving service returned." : "Het bericht-ID dat de ontvangende dienst teruggaf.",
-    "Ties together the log lines of this run." : "Verbindt de logregels van deze run met elkaar."
+    "Ties together the log lines of this run." : "Verbindt de logregels van deze run met elkaar.",
+    "Days of the week" : "Dagen van de week",
+    "Last day of the month" : "Laatste dag van de maand",
+    "Keep files for (days)" : "Bestanden bewaren (dagen)",
+    "Keep run records for (days)" : "Runrecords bewaren (dagen)",
+    "A name to recognise this export by." : "Een naam waaraan je deze export herkent.",
+    "Whether a whole dashboard or one widget is exported." : "Of een heel dashboard of één widget wordt geëxporteerd.",
+    "The dashboard or widget that is exported." : "Het dashboard of de widget die wordt geëxporteerd.",
+    "Off pauses the schedule without deleting the export." : "Uit pauzeert het schema zonder de export te verwijderen.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Hoe vaak de export draait: wekelijks, maandelijks, dagelijks of volgens een cron-expressie.",
+    "For a weekly export, the days it runs on." : "Bij een wekelijkse export: de dagen waarop die draait.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Bij een maandelijkse export: de dag waarop die draait; een kortere maand gebruikt haar laatste dag.",
+    "For a monthly export, run on the last day of every month." : "Bij een maandelijkse export: draai op de laatste dag van elke maand.",
+    "The time the export runs, as HH:MM." : "Het tijdstip waarop de export draait, als UU:MM.",
+    "For a cron export, the five-field cron expression." : "Bij een cron-export: de cron-expressie met vijf velden.",
+    "The file formats the export is rendered as." : "De bestandsformaten waarin de export wordt gemaakt.",
+    "Who receives the export, and how." : "Wie de export ontvangt, en hoe.",
+    "How long rendered files and run records are kept." : "Hoe lang gemaakte bestanden en runrecords worden bewaard.",
+    "When the export runs next." : "Wanneer de export de volgende keer draait.",
+    "When the export last ran." : "Wanneer de export voor het laatst draaide.",
+    "How the last run went." : "Hoe de laatste run verliep."
 },
 "nplurals=2; plural=(n != 1);"
 );

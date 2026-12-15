@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Состојбата на оваа испорака.",
     "When the delivery arrived." : "Кога пристигна испораката.",
     "The message ID the receiving service returned." : "ИД на пораката што го врати услугата примач.",
-    "Ties together the log lines of this run." : "Ги поврзува редовите од дневникот на ова извршување."
+    "Ties together the log lines of this run." : "Ги поврзува редовите од дневникот на ова извршување.",
+    "Days of the week" : "Денови во неделата",
+    "Last day of the month" : "Последен ден од месецот",
+    "Keep files for (days)" : "Чувај датотеки (денови)",
+    "Keep run records for (days)" : "Чувај записи за извршувања (денови)",
+    "A name to recognise this export by." : "Име по кое го препознавате овој извоз.",
+    "Whether a whole dashboard or one widget is exported." : "Дали се извезува цела контролна табла или еден виџет.",
+    "The dashboard or widget that is exported." : "Контролната табла или виџетот што се извезува.",
+    "Off pauses the schedule without deleting the export." : "Исклучено го паузира распоредот без да го избрише извозот.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Колку често се извршува извозот: неделно, месечно, дневно или според cron израз.",
+    "For a weekly export, the days it runs on." : "За неделен извоз, деновите во кои се извршува.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "За месечен извоз, денот во кој се извршува; пократок месец го користи својот последен ден.",
+    "For a monthly export, run on the last day of every month." : "За месечен извоз, изврши го последниот ден од секој месец.",
+    "The time the export runs, as HH:MM." : "Времето кога се извршува извозот, како ЧЧ:ММ.",
+    "For a cron export, the five-field cron expression." : "За cron извоз, cron изразот со пет полиња.",
+    "The file formats the export is rendered as." : "Форматите на датотеки во кои се создава извозот.",
+    "Who receives the export, and how." : "Кој го прима извозот и како.",
+    "How long rendered files and run records are kept." : "Колку долго се чуваат создадените датотеки и записите за извршувања.",
+    "When the export runs next." : "Кога извозот ќе се изврши следниот пат.",
+    "When the export last ran." : "Кога извозот последен пат се изврши.",
+    "How the last run went." : "Како помина последното извршување."
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

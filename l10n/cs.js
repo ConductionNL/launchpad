@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Stav tohoto doručení.",
     "When the delivery arrived." : "Kdy doručení dorazilo.",
     "The message ID the receiving service returned." : "ID zprávy, které vrátila přijímající služba.",
-    "Ties together the log lines of this run." : "Propojuje řádky protokolu tohoto běhu."
+    "Ties together the log lines of this run." : "Propojuje řádky protokolu tohoto běhu.",
+    "Days of the week" : "Dny v týdnu",
+    "Last day of the month" : "Poslední den v měsíci",
+    "Keep files for (days)" : "Uchovávat soubory (dny)",
+    "Keep run records for (days)" : "Uchovávat záznamy běhů (dny)",
+    "A name to recognise this export by." : "Název, podle kterého tento export poznáte.",
+    "Whether a whole dashboard or one widget is exported." : "Zda se exportuje celá nástěnka, nebo jeden widget.",
+    "The dashboard or widget that is exported." : "Nástěnka nebo widget, které se exportují.",
+    "Off pauses the schedule without deleting the export." : "Vypnuto pozastaví plán, aniž by export smazalo.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Jak často export běží: týdně, měsíčně, denně nebo podle výrazu cron.",
+    "For a weekly export, the days it runs on." : "U týdenního exportu dny, kdy běží.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "U měsíčního exportu den, kdy běží; kratší měsíc použije svůj poslední den.",
+    "For a monthly export, run on the last day of every month." : "U měsíčního exportu běžet poslední den každého měsíce.",
+    "The time the export runs, as HH:MM." : "Čas, kdy export běží, ve formátu HH:MM.",
+    "For a cron export, the five-field cron expression." : "U exportu cron výraz cron s pěti poli.",
+    "The file formats the export is rendered as." : "Formáty souborů, ve kterých se export vytvoří.",
+    "Who receives the export, and how." : "Kdo export dostává a jak.",
+    "How long rendered files and run records are kept." : "Jak dlouho se uchovávají vytvořené soubory a záznamy běhů.",
+    "When the export runs next." : "Kdy export poběží příště.",
+    "When the export last ran." : "Kdy export běžel naposledy.",
+    "How the last run went." : "Jak proběhl poslední běh."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

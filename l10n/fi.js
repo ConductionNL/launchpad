@@ -3704,7 +3704,27 @@ OC.L10N.register(
     "The state of this delivery." : "Tämän toimituksen tila.",
     "When the delivery arrived." : "Milloin toimitus saapui.",
     "The message ID the receiving service returned." : "Vastaanottavan palvelun palauttama viestitunniste.",
-    "Ties together the log lines of this run." : "Yhdistää tämän ajon lokirivit toisiinsa."
+    "Ties together the log lines of this run." : "Yhdistää tämän ajon lokirivit toisiinsa.",
+    "Days of the week" : "Viikonpäivät",
+    "Last day of the month" : "Kuukauden viimeinen päivä",
+    "Keep files for (days)" : "Säilytä tiedostot (päivää)",
+    "Keep run records for (days)" : "Säilytä ajotiedot (päivää)",
+    "A name to recognise this export by." : "Nimi, josta tunnistat tämän viennin.",
+    "Whether a whole dashboard or one widget is exported." : "Viedäänkö koko koontinäyttö vai yksi pienoisohjelma.",
+    "The dashboard or widget that is exported." : "Koontinäyttö tai pienoisohjelma, joka viedään.",
+    "Off pauses the schedule without deleting the export." : "Pois keskeyttää aikataulun poistamatta vientiä.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Kuinka usein vienti ajetaan: viikoittain, kuukausittain, päivittäin tai cron-lausekkeen mukaan.",
+    "For a weekly export, the days it runs on." : "Viikoittaisessa viennissä päivät, joina se ajetaan.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Kuukausittaisessa viennissä päivä, jona se ajetaan; lyhyempi kuukausi käyttää viimeistä päiväänsä.",
+    "For a monthly export, run on the last day of every month." : "Kuukausittaisessa viennissä aja jokaisen kuukauden viimeisenä päivänä.",
+    "The time the export runs, as HH:MM." : "Kellonaika, jolloin vienti ajetaan, muodossa HH:MM.",
+    "For a cron export, the five-field cron expression." : "Cron-viennissä viisikenttäinen cron-lauseke.",
+    "The file formats the export is rendered as." : "Tiedostomuodot, joina vienti luodaan.",
+    "Who receives the export, and how." : "Kuka viennin saa ja miten.",
+    "How long rendered files and run records are kept." : "Kuinka kauan luotuja tiedostoja ja ajotietoja säilytetään.",
+    "When the export runs next." : "Milloin vienti ajetaan seuraavaksi.",
+    "When the export last ran." : "Milloin vienti ajettiin viimeksi.",
+    "How the last run went." : "Miten viimeisin ajo onnistui."
 },
 "nplurals=2; plural=(n != 1);"
 );

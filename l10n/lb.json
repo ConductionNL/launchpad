@@ -3712,6 +3712,26 @@
         "The state of this delivery.": "De Status vun dëser Zoustellung.",
         "When the delivery arrived.": "Wéini d'Zoustellung ukomm ass.",
         "The message ID the receiving service returned.": "D'Message-ID, déi den empfaangende Service zréckginn huet.",
-        "Ties together the log lines of this run.": "Verbënnt d'Logzeilen vun dësem Laf matenee."
+        "Ties together the log lines of this run.": "Verbënnt d'Logzeilen vun dësem Laf matenee.",
+        "Days of the week": "Deeg vun der Woch",
+        "Last day of the month": "Leschten Dag vum Mount",
+        "Keep files for (days)": "Fichieren halen (Deeg)",
+        "Keep run records for (days)": "Lafprotokoller halen (Deeg)",
+        "A name to recognise this export by.": "En Numm, un deem Dir dësen Export erkennt.",
+        "Whether a whole dashboard or one widget is exported.": "Ob e ganzt Dashboard oder ee Widget exportéiert gëtt.",
+        "The dashboard or widget that is exported.": "D'Dashboard oder de Widget, deen exportéiert gëtt.",
+        "Off pauses the schedule without deleting the export.": "Aus paus den Zäitplang, ouni den Export ze läschen.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Wéi dacks den Export leeft: wöchentlech, monatlech, all Dag oder no engem Cron-Ausdrock.",
+        "For a weekly export, the days it runs on.": "Bei engem wöchentlechen Export d'Deeg, un deenen e leeft.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "Bei engem monatlechen Export den Dag, un deem e leeft; e méi kuerze Mount hëlt säi leschten Dag.",
+        "For a monthly export, run on the last day of every month.": "Bei engem monatlechen Export um leschten Dag vun all Mount lafen.",
+        "The time the export runs, as HH:MM.": "D'Zäit, wou den Export leeft, als HH:MM.",
+        "For a cron export, the five-field cron expression.": "Bei engem Cron-Export de Cron-Ausdrock mat fënnef Felder.",
+        "The file formats the export is rendered as.": "D'Dateiformater, an deenen den Export erstallt gëtt.",
+        "Who receives the export, and how.": "Wien den Export kritt, a wéi.",
+        "How long rendered files and run records are kept.": "Wéi laang erstallte Fichieren a Lafprotokoller gehale ginn.",
+        "When the export runs next.": "Wéini den Export déi nächst Kéier leeft.",
+        "When the export last ran.": "Wéini den Export fir d'lescht gelaf ass.",
+        "How the last run went.": "Wéi de leschte Laf gelaf ass."
     }
 }

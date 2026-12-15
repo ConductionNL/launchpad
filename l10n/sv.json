@@ -3712,6 +3712,26 @@
         "The state of this delivery.": "Status för den här leveransen.",
         "When the delivery arrived.": "När leveransen kom fram.",
         "The message ID the receiving service returned.": "Meddelande-ID:t som den mottagande tjänsten returnerade.",
-        "Ties together the log lines of this run.": "Knyter ihop den här körningens loggrader."
+        "Ties together the log lines of this run.": "Knyter ihop den här körningens loggrader.",
+        "Days of the week": "Veckodagar",
+        "Last day of the month": "Sista dagen i månaden",
+        "Keep files for (days)": "Behåll filer (dagar)",
+        "Keep run records for (days)": "Behåll körningsposter (dagar)",
+        "A name to recognise this export by.": "Ett namn att känna igen den här exporten på.",
+        "Whether a whole dashboard or one widget is exported.": "Om en hel instrumentpanel eller en widget exporteras.",
+        "The dashboard or widget that is exported.": "Instrumentpanelen eller widgeten som exporteras.",
+        "Off pauses the schedule without deleting the export.": "Av pausar schemat utan att ta bort exporten.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Hur ofta exporten körs: varje vecka, varje månad, varje dag eller enligt ett cron-uttryck.",
+        "For a weekly export, the days it runs on.": "För en veckoexport: dagarna den körs.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "För en månadsexport: dagen den körs; en kortare månad använder sin sista dag.",
+        "For a monthly export, run on the last day of every month.": "För en månadsexport: kör den sista dagen i varje månad.",
+        "The time the export runs, as HH:MM.": "Tiden då exporten körs, som TT:MM.",
+        "For a cron export, the five-field cron expression.": "För en cron-export: cron-uttrycket med fem fält.",
+        "The file formats the export is rendered as.": "Filformaten som exporten skapas i.",
+        "Who receives the export, and how.": "Vem som tar emot exporten, och hur.",
+        "How long rendered files and run records are kept.": "Hur länge skapade filer och körningsposter sparas.",
+        "When the export runs next.": "När exporten körs nästa gång.",
+        "When the export last ran.": "När exporten senast kördes.",
+        "How the last run went.": "Hur den senaste körningen gick."
     }
 }

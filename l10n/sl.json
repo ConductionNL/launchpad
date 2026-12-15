@@ -3718,6 +3718,26 @@
         "The state of this delivery.": "Stanje te dostave.",
         "When the delivery arrived.": "Kdaj je dostava prispela.",
         "The message ID the receiving service returned.": "ID sporočila, ki ga je vrnila prejemna storitev.",
-        "Ties together the log lines of this run.": "Povezuje vrstice dnevnika tega zagona."
+        "Ties together the log lines of this run.": "Povezuje vrstice dnevnika tega zagona.",
+        "Days of the week": "Dnevi v tednu",
+        "Last day of the month": "Zadnji dan v mesecu",
+        "Keep files for (days)": "Hrani datoteke (dni)",
+        "Keep run records for (days)": "Hrani zapise zagonov (dni)",
+        "A name to recognise this export by.": "Ime, po katerem prepoznate ta izvoz.",
+        "Whether a whole dashboard or one widget is exported.": "Ali se izvozi cela nadzorna plošča ali en gradnik.",
+        "The dashboard or widget that is exported.": "Nadzorna plošča ali gradnik, ki se izvozi.",
+        "Off pauses the schedule without deleting the export.": "Izklopljeno začasno ustavi urnik, ne da bi izbrisalo izvoz.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Kako pogosto se izvoz zažene: tedensko, mesečno, dnevno ali po izrazu cron.",
+        "For a weekly export, the days it runs on.": "Pri tedenskem izvozu dnevi, ko se zažene.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "Pri mesečnem izvozu dan, ko se zažene; krajši mesec uporabi svoj zadnji dan.",
+        "For a monthly export, run on the last day of every month.": "Pri mesečnem izvozu zaženi zadnji dan vsakega meseca.",
+        "The time the export runs, as HH:MM.": "Čas, ko se izvoz zažene, v obliki UU:MM.",
+        "For a cron export, the five-field cron expression.": "Pri izvozu cron izraz cron s petimi polji.",
+        "The file formats the export is rendered as.": "Oblike datotek, v katerih se izdela izvoz.",
+        "Who receives the export, and how.": "Kdo prejme izvoz in kako.",
+        "How long rendered files and run records are kept.": "Kako dolgo se hranijo izdelane datoteke in zapisi zagonov.",
+        "When the export runs next.": "Kdaj se izvoz naslednjič zažene.",
+        "When the export last ran.": "Kdaj se je izvoz nazadnje zagnal.",
+        "How the last run went.": "Kako je potekal zadnji zagon."
     }
 }

@@ -70,6 +70,32 @@ function isTitleNode(node) {
 }
 
 /**
+ * The lowest heading above a cell at (x, y) whose span covers its column.
+ *
+ * @param {Array<object>} headings The heading nodes.
+ * @param {number} x The cell's column.
+ * @param {number} y The cell's row.
+ * @return {object|undefined} The heading.
+ */
+function headingAbove(headings, x, y) {
+	return headings
+		.filter((h) => (h.y ?? 0) < y && coversColumn(h, x))
+		.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
+}
+
+/**
+ * Whether a node's span covers column `x`.
+ *
+ * @param {object} node The node.
+ * @param {number} x The column.
+ * @return {boolean}
+ */
+function coversColumn(node, x) {
+	const left = node.x ?? 0
+	return x >= left && x < left + (node.w ?? 1)
+}
+
+/**
  * Reading order on a narrow grid. The title widget comes first wherever it
  * stands on the wide grid (REQ-TTL-006); every other widget is read top to
  * bottom, left to right, except that a tile belongs to the nearest heading
@@ -92,20 +118,10 @@ export function readingOrder(nodes, fromColumns, rowSplit = 1) {
 		}
 		const y = node.y ?? 0
 		const x = node.x ?? 0
-		if (isCell(node, fromColumns)) {
-			const owner = headings
-				.filter(
-					(h) =>
-						(h.y ?? 0) < y
-						&& x >= (h.x ?? 0)
-						&& x < (h.x ?? 0) + (h.w ?? 1),
-				)
-				.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
-			if (owner) {
-				return [owner.y ?? 0, owner.x ?? 0, y, x]
-			}
-		}
-		return [y, x, -1, -1]
+		const owner = isCell(node, fromColumns)
+			? headingAbove(headings, x, y)
+			: undefined
+		return owner ? [owner.y ?? 0, owner.x ?? 0, y, x] : [y, x, -1, -1]
 	}
 	const compare = (a, b) => {
 		const at = a.findIndex((value, i) => value !== b[i])

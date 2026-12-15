@@ -46,15 +46,33 @@ const CONTENT = {
 	title: 'Menu',
 	style: 'tree',
 	items: [
-		{ id: 'pub', label: PUBLIC_ITEM, url: '/apps/files', groupVisibility: null, children: [] },
+		{
+			id: 'pub',
+			label: PUBLIC_ITEM,
+			url: '/apps/files',
+			groupVisibility: null,
+			children: [],
+		},
 		{
 			id: 'werk',
 			label: `Werkinstructies ${RUN}`,
 			url: '',
 			groupVisibility: [KCC, TEAM_INFO],
 			children: [
-				{ id: 'kcc', label: KCC_ITEM, url: '/apps/files', groupVisibility: [KCC], children: [] },
-				{ id: 'woo', label: TEAM_ITEM, url: '/apps/files', groupVisibility: [TEAM_INFO], children: [] },
+				{
+					id: 'kcc',
+					label: KCC_ITEM,
+					url: '/apps/files',
+					groupVisibility: [KCC],
+					children: [],
+				},
+				{
+					id: 'woo',
+					label: TEAM_ITEM,
+					url: '/apps/files',
+					groupVisibility: [TEAM_INFO],
+					children: [],
+				},
 			],
 		},
 	],
@@ -73,7 +91,9 @@ test.beforeAll(async () => {
 	await createGroup(admin, TEAM_INFO)
 	sanne = await createPrincipal(admin, 'e2e-sanne')
 	await addToGroup(admin, sanne.username, KCC)
-	const seeded = await seedMenuDashboard(admin, `E2E Menu groups ${RUN}`, { content: CONTENT })
+	const seeded = await seedMenuDashboard(admin, `E2E Menu groups ${RUN}`, {
+		content: CONTENT,
+	})
 	dashboard = { id: seeded.id, uuid: seeded.uuid }
 	dashboards.push(seeded.id)
 	await shareWith(admin, seeded.id, sanne.username, 'view_only')
@@ -102,15 +122,22 @@ test('a reader in KCC gets Klantcontact, and Woo-verzoeken is not in the respons
 })
 
 test('a screen gets only the items for everyone', async () => {
-	const created = await admin.post(`${API}/dashboards/${dashboard!.uuid}/screen-link`)
+	const created = await admin.post(
+		`${API}/dashboards/${dashboard!.uuid}/screen-link`,
+	)
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const link = JSON.stringify(await created.json())
 	const token = link.split('/kiosk/')[1]?.split(/["?#\\]/)[0] ?? ''
 	expect(token, link).not.toBe('')
 
-	const anon = await request.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	const anon = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	try {
-		const res = await anon.get(`${APP}/kiosk/${token}`, { headers: { Accept: 'application/json' } })
+		const res = await anon.get(`${APP}/kiosk/${token}`, {
+			headers: { Accept: 'application/json' },
+		})
 		expect(res.status()).toBe(200)
 		const body = await res.text()
 		expect(body).toContain(PUBLIC_ITEM)

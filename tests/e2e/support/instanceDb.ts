@@ -69,9 +69,7 @@ echo PHP_EOL . '${MARKER}' . json_encode($out) . PHP_EOL;
 `
 
 	const result = await onInstanceWithInput(script, 'php')
-	const line = result.stdout
-		.split('\n')
-		.find((l) => l.startsWith(MARKER))
+	const line = result.stdout.split('\n').find((l) => l.startsWith(MARKER))
 	if (result.code !== 0 || line === undefined) {
 		throw new Error(`PHP on the instance failed\n${describeRun(result)}`)
 	}
@@ -111,7 +109,11 @@ export interface TableShape {
 	/** Indexes by lower-case name. */
 	indexes: Record<string, IndexShape>
 	/** Foreign keys, as the local columns and the referenced table. */
-	foreignKeys: Array<{ columns: string[]; foreignTable: string; foreignColumns: string[] }>
+	foreignKeys: Array<{
+		columns: string[]
+		foreignTable: string
+		foreignColumns: string[]
+	}>
 }
 
 /**
@@ -270,7 +272,9 @@ export async function deleteRows(
 	where: Record<string, string | number>,
 ): Promise<number> {
 	if (Object.keys(where).length === 0) {
-		throw new Error(`deleteRows(${table}) without a condition would empty the table`)
+		throw new Error(
+			`deleteRows(${table}) without a condition would empty the table`,
+		)
 	}
 	return instancePhp<number>(
 		`

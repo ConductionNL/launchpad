@@ -179,7 +179,9 @@ async function createShare(
 }> {
 	// REQ-SHARE-015: every new public link has an expiry date; a far one
 	// stands in where the test is not about expiry.
-	const res = await api.post(shareUrl(uuid), { data: { expiresAt: FAR_EXPIRY, ...payload } })
+	const res = await api.post(shareUrl(uuid), {
+		data: { expiresAt: FAR_EXPIRY, ...payload },
+	})
 	expect(res.status(), await res.text()).toBe(201)
 	return await res.json()
 }
@@ -347,7 +349,6 @@ test.describe('public share creation options', () => {
 		const futureOk = await anon.get(dataUrl(valid.token))
 		expect(futureOk.status(), await futureOk.text()).toBe(200)
 
-
 		await admin.dispose()
 		await anon.dispose()
 	})
@@ -501,7 +502,9 @@ test.describe('owner-only management endpoints', () => {
 		const ownerList = await admin.get(sharesUrl(uuid))
 		expect(ownerList.status(), 'control: the owner CAN list').toBe(200)
 
-		const create = await grantee.post(shareUrl(uuid), { data: { expiresAt: FAR_EXPIRY } })
+		const create = await grantee.post(shareUrl(uuid), {
+			data: { expiresAt: FAR_EXPIRY },
+		})
 		expect(create.status(), await create.text()).toBe(403)
 
 		const list = await grantee.get(sharesUrl(uuid))

@@ -30,7 +30,10 @@ export function normaliseTabs(tabs) {
 		.filter((tab) => tab !== null && typeof tab === 'object')
 		.map((tab, index) => ({
 			...tab,
-			id: typeof tab.id === 'string' && tab.id !== '' ? tab.id : `tab-${index + 1}`,
+			id:
+				typeof tab.id === 'string' && tab.id !== ''
+					? tab.id
+					: `tab-${index + 1}`,
 			title: asWidgetText(tab.title),
 			placements: Array.isArray(tab.placements) ? tab.placements : [],
 		}))

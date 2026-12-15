@@ -87,8 +87,16 @@ function feedUrl(name: string): string {
  */
 function expectSummary(body: unknown): Summary {
 	const summary = body as Summary
-	for (const key of ['processedCount', 'successCount', 'failureCount', 'durationMs'] as const) {
-		expect(Number.isInteger(summary[key]), `${key} in ${JSON.stringify(body)}`).toBe(true)
+	for (const key of [
+		'processedCount',
+		'successCount',
+		'failureCount',
+		'durationMs',
+	] as const) {
+		expect(
+			Number.isInteger(summary[key]),
+			`${key} in ${JSON.stringify(body)}`,
+		).toBe(true)
 	}
 	expect(summary.durationMs).toBeGreaterThanOrEqual(0)
 	expect(summary.successCount + summary.failureCount).toBe(summary.processedCount)
@@ -131,7 +139,10 @@ async function baselineSweep(): Promise<Summary> {
  * @param styleConfig the style config to store.
  * @return the placement id.
  */
-async function placeWidget(widgetId: string, styleConfig: Record<string, unknown>): Promise<number> {
+async function placeWidget(
+	widgetId: string,
+	styleConfig: Record<string, unknown>,
+): Promise<number> {
 	const created = await admin.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: { widgetId, gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 4 },
 	})
@@ -159,7 +170,9 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 		if (created.status() === 403) {
 			// Personal dashboards are off on this instance; turn them on for
 			// the run and put the flag back afterwards.
-			const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+			const enable = await admin.put(`${API}/admin/settings`, {
+				data: { allowUserDash: true },
+			})
 			expect(enable.status(), await enable.text()).toBeLessThan(300)
 			restoreUserDash = true
 			created = await admin.post(`${API}/dashboard`, { data: { name } })
@@ -168,7 +181,10 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
 		dashboardId = Number(dash.id)
-		expect(dashboardId, `no dashboard id in ${JSON.stringify(body)}`).toBeTruthy()
+		expect(
+			dashboardId,
+			`no dashboard id in ${JSON.stringify(body)}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -179,7 +195,9 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 			await admin.delete(`${API}/dashboard/${dashboardId}`)
 		}
 		if (restoreUserDash) {
-			await admin.put(`${API}/admin/settings`, { data: { allowUserDash: false } })
+			await admin.put(`${API}/admin/settings`, {
+				data: { allowUserDash: false },
+			})
 		}
 		await admin.dispose()
 	})
@@ -190,16 +208,21 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		expect(Object.keys(body).sort()).toEqual(
-			['durationMs', 'failureCount', 'processedCount', 'successCount'],
-		)
+		expect(Object.keys(body).sort()).toEqual([
+			'durationMs',
+			'failureCount',
+			'processedCount',
+			'successCount',
+		])
 		expectSummary(body)
 	})
 
 	// @e2e background-job-feed-refresh::single-url-refresh-triggered-by-admin
 	test('a feedUrl query parameter refreshes exactly that one feed', async () => {
 		const only = feedUrl('single')
-		const res = await admin.post(`${REFRESH}?feedUrl=${encodeURIComponent(only)}`)
+		const res = await admin.post(
+			`${REFRESH}?feedUrl=${encodeURIComponent(only)}`,
+		)
 
 		expect(res.status(), await res.text()).toBe(200)
 		const summary = expectSummary(await res.json())
@@ -232,7 +255,9 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 
 	// @e2e background-job-feed-refresh::invalid-feedurl-scheme-rejected
 	test('an ftp:// feedUrl is refused with 400 naming HTTP/HTTPS, before any fetch', async () => {
-		const res = await admin.post(`${REFRESH}?feedUrl=${encodeURIComponent('ftp://bad.com/rss')}`)
+		const res = await admin.post(
+			`${REFRESH}?feedUrl=${encodeURIComponent('ftp://bad.com/rss')}`,
+		)
 
 		expect(res.status(), await res.text()).toBe(400)
 		const body = await res.json()
@@ -266,7 +291,9 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 	test('a full refresh over 30 active feeds reports durationMs and counts that add up', async () => {
 		const before = await baselineSweep()
 
-		const urls = Array.from({ length: 30 }, (_, i) => feedUrl(`timing-${String(i).padStart(2, '0')}`))
+		const urls = Array.from({ length: 30 }, (_, i) =>
+			feedUrl(`timing-${String(i).padStart(2, '0')}`),
+		)
 		await placeWidget('launchpad_news', { feedUrls: urls })
 
 		const summary = await sweep()
@@ -275,7 +302,9 @@ test.describe('background-job-feed-refresh: admin refresh-now', () => {
 		// processedCount is the number of feeds attempted: everything that was
 		// there before plus the 30 just placed.
 		expect(summary.processedCount).toBe(before.processedCount + 30)
-		expect(summary.successCount + summary.failureCount).toBe(summary.processedCount)
+		expect(summary.successCount + summary.failureCount).toBe(
+			summary.processedCount,
+		)
 		// The 30 loopback feeds are refused by the SSRF guard, so each one is
 		// a recorded failure rather than a silently dropped feed.
 		expect(summary.failureCount).toBeGreaterThanOrEqual(30)

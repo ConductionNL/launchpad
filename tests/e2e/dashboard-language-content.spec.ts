@@ -452,9 +452,12 @@ test.describe('REQ-DASH-040 create translation variant', () => {
 	test('POST creates nl with its own name and no widget tree; a tree in the body is refused with 410', async () => {
 		// @e2e dashboard-language-content::create-a-new-translation-variant
 		const dash = await newDashboard('Create')
-		const withTree = await owner!.api.post(`${API}/dashboards/${dash.uuid}/translations`, {
-			data: { languageCode: 'nl', widgetTreeJson: tree('refused') },
-		})
+		const withTree = await owner!.api.post(
+			`${API}/dashboards/${dash.uuid}/translations`,
+			{
+				data: { languageCode: 'nl', widgetTreeJson: tree('refused') },
+			},
+		)
 		expect(withTree.status(), await withTree.text()).toBe(410)
 		expect(byCode(await variants(dash.uuid), 'nl')).toBeUndefined()
 

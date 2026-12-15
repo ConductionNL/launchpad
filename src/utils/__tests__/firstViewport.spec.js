@@ -8,13 +8,20 @@
  * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 import { describe, expect, it, vi } from 'vitest'
-import { GRID_ROW_PITCH, inFirstViewport, preloadFirstLoadRenderers, preloadFirstViewportRenderers } from '../firstViewport.js'
+import {
+	GRID_ROW_PITCH,
+	inFirstViewport,
+	preloadFirstLoadRenderers,
+	preloadFirstViewportRenderers,
+} from '../firstViewport.js'
 
 describe('inFirstViewport', () => {
 	it('is true for a placement whose top row starts on the first screen', () => {
 		expect(inFirstViewport({ gridY: 0 }, 1000)).toBe(true)
 		expect(inFirstViewport({ gridY: 14 }, 1000)).toBe(true)
-		expect(inFirstViewport({ gridY: Math.ceil(1000 / GRID_ROW_PITCH) }, 1000)).toBe(false)
+		expect(
+			inFirstViewport({ gridY: Math.ceil(1000 / GRID_ROW_PITCH) }, 1000),
+		).toBe(false)
 	})
 
 	it('is false without a row', () => {
@@ -39,14 +46,18 @@ describe('preloadFirstViewportRenderers', () => {
 			chart: { renderer: { __cnLazy: { load: below } } },
 			plain: { renderer: {} },
 		}
-		const started = preloadFirstViewportRenderers([
-			{ widgetId: 'tile', gridY: 0 },
-			{ widgetId: 'tile', gridY: 2 },
-			{ widgetId: 'files', gridY: 3 },
-			{ widgetId: 'plain', gridY: 0 },
-			{ widgetId: 'unknown', gridY: 0 },
-			{ widgetId: 'chart', gridY: 40 },
-		], (type) => entries[type] || null, 1000)
+		const started = preloadFirstViewportRenderers(
+			[
+				{ widgetId: 'tile', gridY: 0 },
+				{ widgetId: 'tile', gridY: 2 },
+				{ widgetId: 'files', gridY: 3 },
+				{ widgetId: 'plain', gridY: 0 },
+				{ widgetId: 'unknown', gridY: 0 },
+				{ widgetId: 'chart', gridY: 40 },
+			],
+			(type) => entries[type] || null,
+			1000,
+		)
 		expect(started).toBe(2)
 		expect(tile).toHaveBeenCalledTimes(1)
 		expect(files).toHaveBeenCalledTimes(1)
@@ -62,14 +73,31 @@ describe('preloadFirstLoadRenderers', () => {
 	it('starts the first-screen renderers of the dashboard the page carries', () => {
 		const title = vi.fn()
 		const entries = { title: { renderer: { __cnLazy: { load: title } } } }
-		const firstLoad = { visible: [], active: { placements: [{ widgetId: 'title', gridY: 0 }] } }
-		expect(preloadFirstLoadRenderers(firstLoad, (type) => entries[type] || null, 1000)).toBe(1)
+		const firstLoad = {
+			visible: [],
+			active: { placements: [{ widgetId: 'title', gridY: 0 }] },
+		}
+		expect(
+			preloadFirstLoadRenderers(
+				firstLoad,
+				(type) => entries[type] || null,
+				1000,
+			),
+		).toBe(1)
 		expect(title).toHaveBeenCalledTimes(1)
 	})
 
 	it('starts nothing without a carried dashboard', () => {
 		expect(preloadFirstLoadRenderers(null, () => null, 1000)).toBe(0)
-		expect(preloadFirstLoadRenderers({ visible: [], active: null }, () => null, 1000)).toBe(0)
-		expect(preloadFirstLoadRenderers({ visible: [], active: {} }, () => null, 1000)).toBe(0)
+		expect(
+			preloadFirstLoadRenderers(
+				{ visible: [], active: null },
+				() => null,
+				1000,
+			),
+		).toBe(0)
+		expect(
+			preloadFirstLoadRenderers({ visible: [], active: {} }, () => null, 1000),
+		).toBe(0)
 	})
 })

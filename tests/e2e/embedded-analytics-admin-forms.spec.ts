@@ -41,12 +41,12 @@ interface TokenRecord {
 	id: string
 	name: string
 	revokedAt?: string | null
-	scope?: { mode: string, allowedActions?: string[], allowedFilters?: string[] }
-	rateLimitPolicy?: { requestsPerMinute: number, burstSize: number } | null
+	scope?: { mode: string; allowedActions?: string[]; allowedFilters?: string[] }
+	rateLimitPolicy?: { requestsPerMinute: number; burstSize: number } | null
 }
 
 let admin: APIRequestContext
-let dashboard: { id: number, uuid: string, name: string } | null = null
+let dashboard: { id: number; uuid: string; name: string } | null = null
 const issuedIds: string[] = []
 const themeIds: string[] = []
 
@@ -68,7 +68,10 @@ async function listTokens(): Promise<TokenRecord[]> {
  * @param extra extra fields for the request body.
  * @return the token's id.
  */
-async function issueToken(name: string, extra: Record<string, unknown> = {}): Promise<string> {
+async function issueToken(
+	name: string,
+	extra: Record<string, unknown> = {},
+): Promise<string> {
 	const res = await admin.post(`${API}/embed-tokens`, {
 		data: {
 			name,
@@ -92,9 +95,14 @@ async function issueToken(name: string, extra: Record<string, unknown> = {}): Pr
  * @param query extra query parameters.
  * @return nothing.
  */
-async function openEmbeds(page: Page, query: Record<string, string> = {}): Promise<void> {
+async function openEmbeds(
+	page: Page,
+	query: Record<string, string> = {},
+): Promise<void> {
 	await page.goto('about:blank')
-	await page.goto(`${SETTINGS_PAGE}?${new URLSearchParams({ tab: 'embeds', ...query })}#embeds`)
+	await page.goto(
+		`${SETTINGS_PAGE}?${new URLSearchParams({ tab: 'embeds', ...query })}#embeds`,
+	)
 }
 
 /**
@@ -139,7 +147,9 @@ async function openTokenDetail(page: Page, name: string): Promise<Locator> {
  * @return the definition.
  */
 function fact(detail: Locator, term: string): Locator {
-	return detail.locator('dt', { hasText: new RegExp(`^\\s*${term}\\s*$`) }).locator('xpath=following-sibling::dd[1]')
+	return detail
+		.locator('dt', { hasText: new RegExp(`^\\s*${term}\\s*$`) })
+		.locator('xpath=following-sibling::dd[1]')
 }
 
 test.beforeAll(async () => {
@@ -150,7 +160,14 @@ test.beforeAll(async () => {
 	const dash = (await created.json()).dashboard
 	dashboard = { id: Number(dash.id), uuid: String(dash.uuid), name }
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2, content: { text: `Embed forms ${STAMP}` } },
+		data: {
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: { text: `Embed forms ${STAMP}` },
+		},
 	})
 	expect(widget.status(), await widget.text()).toBe(201)
 	await publishForRecipients(admin, dashboard.id)
@@ -158,7 +175,9 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	for (const id of issuedIds) {
-		await admin.post(`${API}/embed-tokens/${id}/revoke`, { data: { reason: 'no_longer_needed' } })
+		await admin.post(`${API}/embed-tokens/${id}/revoke`, {
+			data: { reason: 'no_longer_needed' },
+		})
 	}
 	for (const id of themeIds) {
 		await admin.delete(`${API}/tenant-themes/${id}?force=true`)
@@ -171,7 +190,9 @@ test.afterAll(async () => {
 
 // @e2e embedded-analytics::13-token-creation-rejects-malformed-hostorigins
 // @e2e embedded-analytics::34-wildcard-hostorigins-rejected-at-token-creation
-test('the token form refuses a malformed site and a wildcard, and creates no token without a valid site', async ({ page }) => {
+test('the token form refuses a malformed site and a wildcard, and creates no token without a valid site', async ({
+	page,
+}) => {
 	const name = `e2e bad origins ${STAMP}`
 	const form = await openNewTokenForm(page)
 	await form.getByLabel('Name', { exact: true }).fill(name)
@@ -182,37 +203,58 @@ test('the token form refuses a malformed site and a wildcard, and creates no tok
 	// 1.3: an origin without a scheme is refused with the reason, and not listed.
 	await origin.fill('invalid-origin-missing-scheme')
 	await add.click()
-	await expect(form.getByText('An origin is a scheme and a host, e.g. https://www.example.com, without a path.')).toBeVisible()
+	await expect(
+		form.getByText(
+			'An origin is a scheme and a host, e.g. https://www.example.com, without a path.',
+		),
+	).toBeVisible()
 	await expect(origins).toHaveCount(0)
 
 	// A path is not an origin either.
 	await origin.fill('https://www.example.com/dashboards')
 	await add.click()
-	await expect(form.getByText('An origin is a scheme and a host, e.g. https://www.example.com, without a path.')).toBeVisible()
+	await expect(
+		form.getByText(
+			'An origin is a scheme and a host, e.g. https://www.example.com, without a path.',
+		),
+	).toBeVisible()
 	await expect(origins).toHaveCount(0)
 
 	// 3.4: a wildcard is refused with its own reason.
 	await origin.fill('*')
 	await add.click()
-	await expect(form.getByText('Wildcards are not allowed; list each site.')).toBeVisible()
+	await expect(
+		form.getByText('Wildcards are not allowed; list each site.'),
+	).toBeVisible()
 	await expect(origins).toHaveCount(0)
 
 	// Without a valid site the form does not submit, and no token exists.
 	await form.getByRole('button', { name: 'Create token' }).click()
-	await expect(form.getByText('Add at least one site that may embed it.')).toBeVisible()
+	await expect(
+		form.getByText('Add at least one site that may embed it.'),
+	).toBeVisible()
 	await expect(page.locator('[data-test="embed-token-jwt"]')).toHaveCount(0)
-	expect((await listTokens()).some((token) => token.name === name), 'no token was created').toBe(false)
+	expect(
+		(await listTokens()).some((token) => token.name === name),
+		'no token was created',
+	).toBe(false)
 
 	// A valid origin clears the message and joins the list.
 	await origin.fill('https://www.example.com')
 	await add.click()
 	await expect(origins).toHaveCount(1)
-	await expect(origins.first().locator('code')).toHaveText('https://www.example.com')
-	await expect(form.getByText('Wildcards are not allowed; list each site.')).toHaveCount(0)
+	await expect(origins.first().locator('code')).toHaveText(
+		'https://www.example.com',
+	)
+	await expect(
+		form.getByText('Wildcards are not allowed; list each site.'),
+	).toHaveCount(0)
 })
 
 // @e2e embedded-analytics::48-scope-metadata-visible-in-token-detail-view
-test('a read-with-interactions token offers its actions in the form and shows its scope in the detail view', async ({ page }) => {
+test('a read-with-interactions token offers its actions in the form and shows its scope in the detail view', async ({
+	page,
+}) => {
 	const name = `e2e scope ${STAMP}`
 	const form = await openNewTokenForm(page)
 	await form.getByLabel('Name', { exact: true }).fill(name)
@@ -223,19 +265,27 @@ test('a read-with-interactions token offers its actions in the form and shows it
 		await expect(form.getByRole('checkbox', { name: label })).toHaveCount(0)
 	}
 	await form.getByText('Read with interactions', { exact: true }).click()
-	await expect(form.getByRole('radio', { name: 'Read with interactions' })).toBeChecked()
+	await expect(
+		form.getByRole('radio', { name: 'Read with interactions' }),
+	).toBeChecked()
 	// One checkbox per available action.
-	await expect(form.getByRole('checkbox', { name: 'Change filters' })).toBeVisible()
+	await expect(
+		form.getByRole('checkbox', { name: 'Change filters' }),
+	).toBeVisible()
 	await expect(form.getByRole('checkbox', { name: 'Drill down' })).toBeVisible()
 	await expect(form.getByRole('checkbox', { name: 'Export data' })).toBeVisible()
 	await form.getByText('Export data', { exact: true }).click()
 	await expect(form.getByRole('checkbox', { name: 'Export data' })).toBeChecked()
-	await form.getByLabel('Filters viewers may change, comma-separated').fill('status, periode')
+	await form
+		.getByLabel('Filters viewers may change, comma-separated')
+		.fill('status, periode')
 
 	await form.getByLabel('Origin, e.g. https://www.example.com').fill(SITE)
 	await form.getByRole('button', { name: 'Add', exact: true }).click()
 	await form.getByRole('button', { name: 'Create token' }).click()
-	await expect(page.locator('[data-test="embed-token-jwt"]')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('[data-test="embed-token-jwt"]')).toBeVisible({
+		timeout: 30_000,
+	})
 
 	const record = (await listTokens()).find((token) => token.name === name)
 	expect(record, 'the token is saved').toBeTruthy()
@@ -256,18 +306,29 @@ test('a read-with-interactions token offers its actions in the form and shows it
 })
 
 // @e2e embedded-analytics::99-token-state-visibility
-test('the token table shows each token with its state and the actions that fit it', async ({ page }) => {
+test('the token table shows each token with its state and the actions that fit it', async ({
+	page,
+}) => {
 	const activeName = `e2e state active ${STAMP}`
 	const revokedName = `e2e state revoked ${STAMP}`
 	const activeId = await issueToken(activeName)
 	const revokedId = await issueToken(revokedName)
-	const revoked = await admin.post(`${API}/embed-tokens/${revokedId}/revoke`, { data: { reason: 'no_longer_needed' } })
+	const revoked = await admin.post(`${API}/embed-tokens/${revokedId}/revoke`, {
+		data: { reason: 'no_longer_needed' },
+	})
 	expect(revoked.status(), await revoked.text()).toBeLessThan(300)
 
 	await openEmbeds(page)
 	const table = page.locator('[data-test="embed-token-table"]')
 	await expect(table).toBeVisible({ timeout: 30_000 })
-	await expect(table.locator('thead th')).toHaveText(['Name', 'Shows', 'Website', 'Expires', 'Status', 'Actions'])
+	await expect(table.locator('thead th')).toHaveText([
+		'Name',
+		'Shows',
+		'Website',
+		'Expires',
+		'Status',
+		'Actions',
+	])
 
 	const active = table.locator(`[data-test="embed-token-row-${activeId}"]`)
 	const activeCells = active.locator('td')
@@ -276,33 +337,53 @@ test('the token table shows each token with its state and the actions that fit i
 	await expect(activeCells.nth(2)).toHaveText('intranet.example.org')
 	await expect(activeCells.nth(3)).toHaveText('Never')
 	await expect(activeCells.nth(4)).toHaveText('Active')
-	await expect(active.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
-	await expect(active.getByRole('button', { name: 'Revoke', exact: true })).toBeVisible()
-	await expect(active.getByRole('button', { name: 'Restore', exact: true })).toHaveCount(0)
+	await expect(
+		active.getByRole('button', { name: 'Edit', exact: true }),
+	).toBeVisible()
+	await expect(
+		active.getByRole('button', { name: 'Revoke', exact: true }),
+	).toBeVisible()
+	await expect(
+		active.getByRole('button', { name: 'Restore', exact: true }),
+	).toHaveCount(0)
 
 	// A revoked token says so and offers only Restore (soft revoke).
 	const gone = table.locator(`[data-test="embed-token-row-${revokedId}"]`)
 	await expect(gone.locator('td').nth(0)).toHaveText(revokedName)
 	await expect(gone.locator('td').nth(4)).toHaveText('Revoked')
-	await expect(gone.getByRole('button', { name: 'Restore', exact: true })).toBeVisible()
-	await expect(gone.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0)
-	await expect(gone.getByRole('button', { name: 'Revoke', exact: true })).toHaveCount(0)
+	await expect(
+		gone.getByRole('button', { name: 'Restore', exact: true }),
+	).toBeVisible()
+	await expect(
+		gone.getByRole('button', { name: 'Edit', exact: true }),
+	).toHaveCount(0)
+	await expect(
+		gone.getByRole('button', { name: 'Revoke', exact: true }),
+	).toHaveCount(0)
 
 	// Its detail view names when it was revoked, and the active one has no such line.
-	await gone.getByRole('button', { name: `Open ${revokedName}`, exact: true }).click()
+	await gone
+		.getByRole('button', { name: `Open ${revokedName}`, exact: true })
+		.click()
 	const detail = page.locator('[data-test="embed-token-detail"]')
 	await expect(fact(detail, 'Status')).toHaveText('Revoked')
 	await expect(fact(detail, 'Revoked')).toContainText(/\d{4}-\d{2}-\d{2}/)
 	await expect(fact(detail, 'Created')).toContainText(/\d{4}-\d{2}-\d{2}/)
 	const activeDetail = await openTokenDetail(page, activeName)
 	await expect(fact(activeDetail, 'Status')).toHaveText('Active')
-	await expect(activeDetail.locator('dt', { hasText: /^\s*Revoked\s*$/ })).toHaveCount(0)
+	await expect(
+		activeDetail.locator('dt', { hasText: /^\s*Revoked\s*$/ }),
+	).toHaveCount(0)
 })
 
 // @e2e embedded-analytics::77-rate-limit-policy-updateable-after-token-creation
-test('an admin changes a token\'s rate limit after it was issued, and the form shows the new limit', async ({ page }) => {
+test("an admin changes a token's rate limit after it was issued, and the form shows the new limit", async ({
+	page,
+}) => {
 	const name = `e2e rate limit ${STAMP}`
-	const id = await issueToken(name, { rateLimitPolicy: { requestsPerMinute: 60, burstSize: 10 } })
+	const id = await issueToken(name, {
+		rateLimitPolicy: { requestsPerMinute: 60, burstSize: 10 },
+	})
 
 	const detail = await openTokenDetail(page, name)
 	await detail.getByRole('button', { name: 'Edit', exact: true }).click()
@@ -314,23 +395,40 @@ test('an admin changes a token\'s rate limit after it was issued, and the form s
 	await expect(burst).toHaveValue('10')
 	await rpm.fill('120')
 	await burst.fill('15')
-	const saved = page.waitForResponse((res) => res.url().includes(`/embed-tokens/${id}`) && res.request().method() === 'PUT')
+	const saved = page.waitForResponse(
+		(res) =>
+			res.url().includes(`/embed-tokens/${id}`)
+			&& res.request().method() === 'PUT',
+	)
 	await form.getByRole('button', { name: 'Save', exact: true }).click()
 	expect((await saved).status()).toBe(200)
 
-	const record = (await listTokens()).find((token) => token.id === id || String(token.id) === id)
-	expect(record?.rateLimitPolicy).toEqual({ requestsPerMinute: 120, burstSize: 15 })
+	const record = (await listTokens()).find(
+		(token) => token.id === id || String(token.id) === id,
+	)
+	expect(record?.rateLimitPolicy).toEqual({
+		requestsPerMinute: 120,
+		burstSize: 15,
+	})
 
 	// A fresh load shows the new limit in the form.
 	const again = await openTokenDetail(page, name)
 	await again.getByRole('button', { name: 'Edit', exact: true }).click()
-	await expect(page.locator('[data-test="embed-token-form"]').getByLabel('Requests per minute')).toHaveValue('120')
-	await expect(page.locator('[data-test="embed-token-form"]').getByLabel('Burst size')).toHaveValue('15')
+	await expect(
+		page
+			.locator('[data-test="embed-token-form"]')
+			.getByLabel('Requests per minute'),
+	).toHaveValue('120')
+	await expect(
+		page.locator('[data-test="embed-token-form"]').getByLabel('Burst size'),
+	).toHaveValue('15')
 })
 
 // @e2e embedded-analytics::53-custom-css-with-non-root-selector-rejected
 // @e2e embedded-analytics::52-custom-css-restricted-to-root-only
-test('the theme form refuses CSS outside :root and saves :root rules', async ({ page }) => {
+test('the theme form refuses CSS outside :root and saves :root rules', async ({
+	page,
+}) => {
 	const name = `e2e css theme ${STAMP}`
 	await openEmbeds(page)
 	await page.locator('[data-test="tenant-theme-new"]').click()
@@ -342,18 +440,28 @@ test('the theme form refuses CSS outside :root and saves :root rules', async ({ 
 
 	// 5.3: a selector outside :root is named as a problem and cannot be saved.
 	await css.fill('.widget-title { color: red; }')
-	await expect(form.getByText('Custom CSS may only set :root rules.')).toBeVisible()
+	await expect(
+		form.getByText('Custom CSS may only set :root rules.'),
+	).toBeVisible()
 	await expect(save).toBeDisabled()
 	// Mixing a :root rule with another selector is refused too.
 	await css.fill(':root { --spacing: 8px; } .widget-title { color: red; }')
-	await expect(form.getByText('Custom CSS may only set :root rules.')).toBeVisible()
+	await expect(
+		form.getByText('Custom CSS may only set :root rules.'),
+	).toBeVisible()
 	await expect(save).toBeDisabled()
 
 	// 5.2: :root rules only are accepted and saved.
 	await css.fill(':root { --spacing: 8px; }')
-	await expect(form.getByText('Custom CSS may only set :root rules.')).toHaveCount(0)
+	await expect(form.getByText('Custom CSS may only set :root rules.')).toHaveCount(
+		0,
+	)
 	await expect(save).toBeEnabled()
-	const saved = page.waitForResponse((res) => res.url().includes('/tenant-themes') && res.request().method() === 'POST')
+	const saved = page.waitForResponse(
+		(res) =>
+			res.url().includes('/tenant-themes')
+			&& res.request().method() === 'POST',
+	)
 	await save.click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBe(201)
@@ -363,10 +471,16 @@ test('the theme form refuses CSS outside :root and saves :root rules', async ({ 
 	const themes = await admin.get(`${API}/tenant-themes`)
 	expect(themes.status()).toBe(200)
 	const body = await themes.json()
-	const list = (body.results ?? body) as Array<{ id: string, name: string, customCss?: string }>
+	const list = (body.results ?? body) as Array<{
+		id: string
+		name: string
+		customCss?: string
+	}>
 	const theme = list.find((item) => item.name === name)
 	expect(theme, 'the theme is saved').toBeTruthy()
 	themeIds.push(String(theme?.id))
 	expect(theme?.customCss).toBe(':root { --spacing: 8px; }')
-	await expect(page.locator(`[data-test="tenant-theme-row-${theme?.id}"]`)).toContainText(name)
+	await expect(
+		page.locator(`[data-test="tenant-theme-row-${theme?.id}"]`),
+	).toContainText(name)
 })

@@ -195,7 +195,9 @@ test.describe('REQ-WDG-005 rules are evaluated when the dashboard renders', () =
 			const stored = (await readPlacements(alice.api, dashboard.id)).find(
 				(p) => Number(p.id) === id,
 			)
-			expect(Number(stored?.isVisible), `placement ${id} is isVisible 1`).toBe(1)
+			expect(Number(stored?.isVisible), `placement ${id} is isVisible 1`).toBe(
+				1,
+			)
 		}
 		// The server's own evaluation, per placement.
 		expect((await readRules(alice.api, matching)).isVisible).toBe(true)
@@ -217,12 +219,19 @@ test.describe('REQ-WDG-005 rules are evaluated when the dashboard renders', () =
 		try {
 			await page.goto('/index.php/apps/launchpad')
 			await expect(
-				page.locator('.launchpad-grid-item').filter({ hasText: matchingTitle }).first(),
+				page
+					.locator('.launchpad-grid-item')
+					.filter({ hasText: matchingTitle })
+					.first(),
 			).toBeVisible({ timeout: 30_000 })
 			await expect(
-				page.locator('.launchpad-grid-item').filter({ hasText: failingTitle }),
+				page
+					.locator('.launchpad-grid-item')
+					.filter({ hasText: failingTitle }),
 			).toHaveCount(0)
-			await expect(page.locator(`[data-placement-id="${failing}"]`)).toHaveCount(0)
+			await expect(
+				page.locator(`[data-placement-id="${failing}"]`),
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

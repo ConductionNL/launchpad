@@ -24,18 +24,27 @@ beforeAll(async () => {
 	Views = (await import('../Views.vue')).default
 })
 
-const hrefFor = (host, placement) => Views.methods.placementEmbedHref.call(host, placement)
+function hrefFor(host, placement) {
+	return Views.methods.placementEmbedHref.call(host, placement)
+}
 const dashboard = { id: 7, uuid: 'dash-uuid' }
 
 describe('Views placementEmbedHref', () => {
 	it('links an administrator to a widget token for the placement', () => {
-		expect(hrefFor({ isAdmin: true, activeDashboard: dashboard }, { id: 5 }))
-			.toBe('/index.php/settings/admin/launchpad?tab=embeds&embedType=widget&embedId=5&embedDashboard=7#embeds')
+		expect(
+			hrefFor({ isAdmin: true, activeDashboard: dashboard }, { id: 5 }),
+		).toBe(
+			'/index.php/settings/admin/launchpad?tab=embeds&embedType=widget&embedId=5&embedDashboard=7#embeds',
+		)
 	})
 
 	it('gives nothing to a non-administrator or without a saved dashboard and placement', () => {
-		expect(hrefFor({ isAdmin: false, activeDashboard: dashboard }, { id: 5 })).toBe('')
-		expect(hrefFor({ isAdmin: null, activeDashboard: dashboard }, { id: 5 })).toBe('')
+		expect(
+			hrefFor({ isAdmin: false, activeDashboard: dashboard }, { id: 5 }),
+		).toBe('')
+		expect(
+			hrefFor({ isAdmin: null, activeDashboard: dashboard }, { id: 5 }),
+		).toBe('')
 		expect(hrefFor({ isAdmin: true, activeDashboard: null }, { id: 5 })).toBe('')
 		expect(hrefFor({ isAdmin: true, activeDashboard: dashboard }, {})).toBe('')
 	})

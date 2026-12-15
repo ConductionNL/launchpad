@@ -85,7 +85,10 @@ const stubs = {
 		template: '<button><slot name="icon" /><slot /></button>',
 	},
 	MenuIcon: { name: 'MenuIcon', template: '<i class="stub-menu-icon" />' },
-	ShareVariant: { name: 'ShareVariant', template: '<i class="stub-share-icon" />' },
+	ShareVariant: {
+		name: 'ShareVariant',
+		template: '<i class="stub-share-icon" />',
+	},
 	ViewDashboard: { template: '<i />' },
 	NcLoadingIcon: { template: '<i />' },
 	NcEmptyContent: {
@@ -102,12 +105,22 @@ const stubs = {
 		template: '<div class="stub-confirm" />',
 	}),
 	CnPageEditBar: passthrough('CnPageEditBar', {
-		props: { pageName: String, toolbarLabel: String, columns: Number, showSettings: Boolean, settingsLabel: String, changeCount: Number, saving: Boolean },
+		props: {
+			pageName: String,
+			toolbarLabel: String,
+			columns: Number,
+			showSettings: Boolean,
+			settingsLabel: String,
+			changeCount: Number,
+			saving: Boolean,
+		},
 	}),
 	AcknowledgementReportModal: passthrough('AcknowledgementReportModal', {
 		props: { open: Boolean, announcementKey: String },
 	}),
-	DashboardReactions: passthrough('DashboardReactions', { template: '<div class="stub-reactions" />' }),
+	DashboardReactions: passthrough('DashboardReactions', {
+		template: '<div class="stub-reactions" />',
+	}),
 	DashboardLanguageHeading: passthrough('DashboardLanguageHeading'),
 	DashboardBreadcrumb: passthrough('DashboardBreadcrumb'),
 	EditLockBanner: passthrough('EditLockBanner', { props: { status: String } }),
@@ -138,7 +151,10 @@ const stubs = {
 	CnAddWidgetModal: passthrough('CnAddWidgetModal', {
 		props: { show: Boolean, editingWidget: Object },
 		// Mirrors CnNcDashboardWidgetForm, which reads the injected catalog.
-		inject: { widgets: { default: null }, cnOffersPeriodField: { default: false } },
+		inject: {
+			widgets: { default: null },
+			cnOffersPeriodField: { default: false },
+		},
 		template:
 			'<ul class="stub-add-widget"><li v-for="w in widgets || []" :key="w.id">{{ w.id }}</li></ul>',
 	}),
@@ -163,7 +179,13 @@ const stubs = {
 		props: { open: Boolean, placement: Object },
 	}),
 	VisibilityRulesModal: passthrough('VisibilityRulesModal', {
-		props: { open: Boolean, placementId: [Number, String], widgetTitle: String, dashboardName: String, ruleMatch: String },
+		props: {
+			open: Boolean,
+			placementId: [Number, String],
+			widgetTitle: String,
+			dashboardName: String,
+			ruleMatch: String,
+		},
 	}),
 }
 
@@ -282,16 +304,24 @@ afterEach(() => {
  * @return {object} The wrapper stub.
  */
 function widgetWrapperOf(wrapper, id) {
-	return wrapper.findAllComponents({ name: 'WidgetWrapper' }).find((stub) => stub.props('placement')?.id === id)
+	return wrapper
+		.findAllComponents({ name: 'WidgetWrapper' })
+		.find((stub) => stub.props('placement')?.id === id)
 }
 
 describe('Views — the Meer menu wiring', () => {
-	it('has no Dashboards panel any more, and the Meer menu\'s Download prints the dashboard (review items 4, 8)', async () => {
+	it("has no Dashboards panel any more, and the Meer menu's Download prints the dashboard (review items 4, 8)", async () => {
 		const { wrapper } = await mountViews()
-		expect(wrapper.findComponent({ name: 'DashboardSwitcherSidebar' }).exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'SidebarBackdrop' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'DashboardSwitcherSidebar' }).exists(),
+		).toBe(false)
+		expect(wrapper.findComponent({ name: 'SidebarBackdrop' }).exists()).toBe(
+			false,
+		)
 		const print = vi.spyOn(window, 'print').mockImplementation(() => {})
-		await wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('download')
+		await wrapper
+			.findComponent({ name: 'DashboardMoreMenu' })
+			.vm.$emit('download')
 		expect(print).toHaveBeenCalledTimes(1)
 		print.mockRestore()
 	}, 90000)
@@ -311,8 +341,12 @@ describe('Views — the Meer menu wiring', () => {
 
 		cog.vm.$emit('toggleEdit')
 		await flushPromises()
-		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/presence`)
-		expect(wrapper.find('.launchpad-container').classes()).toContain('launchpad-edit-mode')
+		expect(axios.post).toHaveBeenCalledWith(
+			`${BASE}/api/dashboards/u-7/presence`,
+		)
+		expect(wrapper.find('.launchpad-container').classes()).toContain(
+			'launchpad-edit-mode',
+		)
 
 		wrapper.findComponent({ name: 'CnPageEditBar' }).vm.$emit('openSettings')
 		await flushPromises()
@@ -322,7 +356,9 @@ describe('Views — the Meer menu wiring', () => {
 	}, 90000)
 
 	it('the Meer menu\'s "Add widget" opens the widget picker with the server apps and the catalogue', async () => {
-		const discovered = [{ appId: 'files', name: 'Files', href: '/apps/files', icon: '' }]
+		const discovered = [
+			{ appId: 'files', name: 'Files', href: '/apps/files', icon: '' },
+		]
 		const catalogue = [{ uuid: 'c-1', name: 'Mail', icon: '', iconType: 'url' }]
 		routeAxios({
 			get: (url) => {
@@ -342,12 +378,16 @@ describe('Views — the Meer menu wiring', () => {
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('addWidget')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/presence`)
+		expect(axios.post).toHaveBeenCalledWith(
+			`${BASE}/api/dashboards/u-7/presence`,
+		)
 		expect(picker().vm.$attrs.open).toBe(true)
 		expect(picker().vm.$attrs.discoveredApps).toEqual(discovered)
 		expect(picker().vm.$attrs.catalogueApps).toEqual(catalogue)
 		// The add-widget form mounts when it first opens (REQ-SHELL-022).
-		expect(wrapper.findComponent({ name: 'CnAddWidgetModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnAddWidgetModal' }).exists()).toBe(
+			false,
+		)
 	}, 90000)
 
 	it('a Launchpad type picked in the picker opens the custom widget form on it, with no second menu entry', async () => {
@@ -356,7 +396,9 @@ describe('Views — the Meer menu wiring', () => {
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('addWidget')
 		await flushPromises()
 
-		expect(picker().vm.$attrs.customTypes).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'text' })]))
+		expect(picker().vm.$attrs.customTypes).toEqual(
+			expect.arrayContaining([expect.objectContaining({ type: 'text' })]),
+		)
 		picker().vm.$emit('addCustom', 'text')
 		await flushPromises()
 
@@ -371,7 +413,10 @@ describe('Views — the Meer menu wiring', () => {
 	it('offers the widget forms a date field for the dashboard period (REQ-DPD-002)', async () => {
 		const { wrapper } = await mountViews()
 		await wrapper.setData({ isCustomWidgetModalOpen: true })
-		expect(wrapper.findComponent({ name: 'CnAddWidgetModal' }).vm.cnOffersPeriodField).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'CnAddWidgetModal' }).vm
+				.cnOffersPeriodField,
+		).toBe(true)
 	}, 90000)
 
 	it('the Meer menu\'s "Set as default" toggles the pinned default dashboard over HTTP', async () => {
@@ -380,16 +425,25 @@ describe('Views — the Meer menu wiring', () => {
 
 		cog.vm.$emit('setDefault')
 		await flushPromises()
-		expect(axios.post).toHaveBeenCalledWith(
-			`${BASE}/api/dashboards/default`,
-			{ uuid: 'u-7' },
-		)
+		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/default`, {
+			uuid: 'u-7',
+		})
 		expect(wrapper.vm.defaultDashboardUuid).toBe('u-7')
 	}, 90000)
 
 	it('REQ-SCH-011 and REQ-SCHEDUI-001: the settings get the Publication and Exports tabs with this dashboard and its widgets', async () => {
 		const { wrapper } = await mountViews({
-			widgetPlacements: [{ id: 41, widgetId: 'launchpad_text', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2, customTitle: 'KPI' }],
+			widgetPlacements: [
+				{
+					id: 41,
+					widgetId: 'launchpad_text',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 4,
+					gridHeight: 2,
+					customTitle: 'KPI',
+				},
+			],
 		})
 		const menu = wrapper.findComponent({ name: 'DashboardMoreMenu' })
 		expect(menu.vm.$attrs.canScheduleExports).toBeUndefined()
@@ -409,34 +463,60 @@ describe('Views — the Meer menu wiring', () => {
 		const menu = wrapper.findComponent({ name: 'DashboardMoreMenu' })
 		expect(menu.vm.$attrs.canViewHistory).toBeUndefined()
 		await wrapper.setData({ isConfigModalOpen: true })
-		expect(wrapper.findComponent({ name: 'DashboardConfigModal' }).vm.$attrs.canViewVersions).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'DashboardConfigModal' }).vm.$attrs
+				.canViewVersions,
+		).toBe(true)
 	}, 90000)
 
 	it('the Meer menu\'s "Copy link" puts the dashboard\'s own address on the clipboard', async () => {
 		const writeText = vi.fn().mockResolvedValue()
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const { wrapper } = await mountViews()
-		axios.get.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/path') ? { path: '/home' } : {} }))
-		await wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('copyLink')
+		axios.get.mockImplementation((url) =>
+			Promise.resolve({
+				data: url.endsWith('/path') ? { path: '/home' } : {},
+			}),
+		)
+		await wrapper
+			.findComponent({ name: 'DashboardMoreMenu' })
+			.vm.$emit('copyLink')
 		await flushPromises()
-		expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^https?:\/\/[^/]+.*\/home$/))
+		expect(writeText).toHaveBeenCalledWith(
+			expect.stringMatching(/^https?:\/\/[^/]+.*\/home$/),
+		)
 	}, 90000)
 
 	it('the Meer menu\'s "Copy link" falls back to the id address, and says so when copying fails', async () => {
 		const writeText = vi.fn().mockRejectedValue(new Error('denied'))
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const { wrapper } = await mountViews()
 		axios.get.mockImplementation(() => Promise.resolve({ data: {} }))
-		await wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('copyLink')
+		await wrapper
+			.findComponent({ name: 'DashboardMoreMenu' })
+			.vm.$emit('copyLink')
 		await flushPromises()
-		expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/dashboards\/\d+$/))
+		expect(writeText).toHaveBeenCalledWith(
+			expect.stringMatching(/\/dashboards\/\d+$/),
+		)
 	}, 90000)
 
 	it('the Meer menu\'s "Duplicate" forks the open dashboard', async () => {
 		const { wrapper } = await mountViews()
-		await wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('duplicate')
+		await wrapper
+			.findComponent({ name: 'DashboardMoreMenu' })
+			.vm.$emit('duplicate')
 		await flushPromises()
-		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/fork`, expect.anything())
+		expect(axios.post).toHaveBeenCalledWith(
+			`${BASE}/api/dashboards/u-7/fork`,
+			expect.anything(),
+		)
 	}, 90000)
 
 	// @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
@@ -491,23 +571,41 @@ describe('Views — read receipts and the colleagues editing', () => {
 	it('the dashboard offers no read receipts; they are read on the Announcements tab (REQ-ACK-008)', async () => {
 		const { wrapper } = await mountViews({
 			widgetPlacements: [
-				{ id: 1, widgetId: 'text', requiresAcknowledgement: 1, announcementKey: 'ann-a' },
+				{
+					id: 1,
+					widgetId: 'text',
+					requiresAcknowledgement: 1,
+					announcementKey: 'ann-a',
+				},
 			],
 		})
-		expect(wrapper.findComponent({ name: 'AcknowledgementReportModal' }).exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'DashboardMoreMenu' }).props()).not.toHaveProperty('canViewReadReceipts')
+		expect(
+			wrapper.findComponent({ name: 'AcknowledgementReportModal' }).exists(),
+		).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'DashboardMoreMenu' }).props(),
+		).not.toHaveProperty('canViewReadReceipts')
 	}, 90000)
 
 	it('in edit mode the colleagues editing are shown, in view mode not', async () => {
-		const marieke = { displayName: 'Marieke Jansen', since: '2026-11-14T10:42:00+01:00' }
+		const marieke = {
+			displayName: 'Marieke Jansen',
+			since: '2026-11-14T10:42:00+01:00',
+		}
 		const { wrapper } = await mountViews()
-		expect(wrapper.findComponent({ name: 'CoEditorsBanner' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CoEditorsBanner' }).exists()).toBe(
+			false,
+		)
 
-		axios.post.mockImplementation(() => Promise.resolve({ data: { editors: [marieke] } }))
+		axios.post.mockImplementation(() =>
+			Promise.resolve({ data: { editors: [marieke] } }),
+		)
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'CoEditorsBanner' }).props('editors')).toEqual([marieke])
+		expect(
+			wrapper.findComponent({ name: 'CoEditorsBanner' }).props('editors'),
+		).toEqual([marieke])
 	}, 90000)
 })
 
@@ -523,8 +621,10 @@ describe('Views — grid items', () => {
 	}
 	const widget = { id: 12, widgetId: 'nc-calendar', content: {} }
 
-	it('a tile\'s edit opens the tile editor with its data; its remove deletes the placement', async () => {
-		const { wrapper, dashStore } = await mountViews({ widgetPlacements: [tile, widget] })
+	it("a tile's edit opens the tile editor with its data; its remove deletes the placement", async () => {
+		const { wrapper, dashStore } = await mountViews({
+			widgetPlacements: [tile, widget],
+		})
 		const tileStub = wrapper.findComponent({ name: 'TileWidget' })
 		expect(tileStub.props('placementId')).toBe(11)
 
@@ -542,20 +642,35 @@ describe('Views — grid items', () => {
 
 		// The edit opened edit mode: the tile is drawn again, inside the page editor (REQ-EDIT-010).
 		expect(wrapper.vm.isEditMode).toBe(true)
-		const tileInEditor = wrapper.findComponent({ name: 'CnPageEditor' }).findComponent({ name: 'TileWidget' })
+		const tileInEditor = wrapper
+			.findComponent({ name: 'CnPageEditor' })
+			.findComponent({ name: 'TileWidget' })
 		expect(tileInEditor.props('placementId')).toBe(11)
 		await tileInEditor.vm.$emit('remove')
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).not.toHaveBeenCalled()
-		expect(wrapper.vm.removalPrompt).toMatchObject({ kind: 'tile', name: 'Mail' })
+		expect(wrapper.vm.removalPrompt).toMatchObject({
+			kind: 'tile',
+			name: 'Mail',
+		})
 		wrapper.vm.removalPrompt.resolve(true)
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(11)
 	}, 90000)
 
-	it('a widget\'s remove, style and edit reach the store and the style editor', async () => {
-		const title = { id: 10, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, content: {} }
-		const { wrapper, dashStore } = await mountViews({ widgetPlacements: [title, tile, widget] })
+	it("a widget's remove, style and edit reach the store and the style editor", async () => {
+		const title = {
+			id: 10,
+			widgetId: 'title',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 12,
+			gridHeight: 2,
+			content: {},
+		}
+		const { wrapper, dashStore } = await mountViews({
+			widgetPlacements: [title, tile, widget],
+		})
 		const wrapperStub = widgetWrapperOf(wrapper, widget.id)
 		expect(wrapperStub.props('placement')).toEqual(widget)
 
@@ -566,7 +681,9 @@ describe('Views — grid items', () => {
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(12)
 
-		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists(),
+		).toBe(false)
 		await wrapperStub.vm.$emit('style')
 		let editor = wrapper.findComponent({ name: 'CnWidgetSettingsModal' })
 		expect(editor.props('open')).toBe(true)
@@ -574,7 +691,9 @@ describe('Views — grid items', () => {
 
 		await editor.vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists(),
+		).toBe(false)
 
 		// A stock Nextcloud widget has no registry form, so "edit" also
 		// lands on the style editor.
@@ -616,7 +735,9 @@ describe('Views — right-click context menu', () => {
 	 */
 	async function openMenu() {
 		const mounted = await mountViews({ widgetPlacements: [placement] })
-		mounted.wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
+		mounted.wrapper
+			.findComponent({ name: 'DashboardMoreMenu' })
+			.vm.$emit('toggleEdit')
 		await flushPromises()
 		await mounted.wrapper
 			.find('.launchpad-grid-item[data-placement-id="21"]')
@@ -626,12 +747,16 @@ describe('Views — right-click context menu', () => {
 
 	it('opens at the cursor only in edit mode', async () => {
 		const { wrapper } = await mountViews({ widgetPlacements: [placement] })
-		await wrapper.find('.launchpad-grid-item').trigger('contextmenu', { clientX: 40, clientY: 50 })
+		await wrapper
+			.find('.launchpad-grid-item')
+			.trigger('contextmenu', { clientX: 40, clientY: 50 })
 		expect(wrapper.find('.stub-ctx').exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
 		await flushPromises()
-		await wrapper.find('.launchpad-grid-item').trigger('contextmenu', { clientX: 40, clientY: 50 })
+		await wrapper
+			.find('.launchpad-grid-item')
+			.trigger('contextmenu', { clientX: 40, clientY: 50 })
 		const menu = wrapper.findComponent({ name: 'WidgetContextMenu' })
 		expect(menu.props('left')).toBe(40)
 		expect(menu.props('top')).toBe(50)
@@ -642,7 +767,9 @@ describe('Views — right-click context menu', () => {
 		await wrapper.findComponent({ name: 'WidgetContextMenu' }).vm.$emit('edit')
 
 		expect(wrapper.find('.stub-ctx').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).props('widget')).toEqual(placement)
+		expect(
+			wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).props('widget'),
+		).toEqual(placement)
 	}, 90000)
 
 	it('"Move" opens the keyboard move panel for the widget', async () => {
@@ -668,7 +795,9 @@ describe('Views — right-click context menu', () => {
 
 	it('"Visibility rules" opens the rules editor for the placement', async () => {
 		const { wrapper } = await openMenu()
-		await wrapper.findComponent({ name: 'WidgetContextMenu' }).vm.$emit('visibilityRules')
+		await wrapper
+			.findComponent({ name: 'WidgetContextMenu' })
+			.vm.$emit('visibilityRules')
 
 		const modal = wrapper.findComponent({ name: 'VisibilityRulesModal' })
 		expect(modal.props('open')).toBe(true)
@@ -702,7 +831,9 @@ describe('Views — lifecycle', () => {
 		expect(dashStore.loadDashboards).toHaveBeenCalledTimes(1)
 		expect(dashStore.fetchPendingAcknowledgements).toHaveBeenCalledTimes(1)
 		expect(axios.get).toHaveBeenCalledWith(`${BASE}/api/dashboards/default`)
-		expect(axios.get).toHaveBeenCalledWith(`${BASE}/api/dashboards/9/personal-layer`)
+		expect(axios.get).toHaveBeenCalledWith(
+			`${BASE}/api/dashboards/9/personal-layer`,
+		)
 		// The boot view-event waits for the page to settle; leaving sends it.
 		expect(wrapper.vm.defaultDashboardUuid).toBe('u-default')
 		expect(dashStore.recordViewEvent).not.toHaveBeenCalled()
@@ -716,9 +847,10 @@ describe('Views — lifecycle', () => {
 		const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
 		const failure = new Error('down')
 		routeAxios({
-			get: (url) => (url === `${BASE}/api/dashboards/default`
-				? Promise.reject(failure)
-				: Promise.resolve({ data: {} })),
+			get: (url) =>
+				url === `${BASE}/api/dashboards/default`
+					? Promise.reject(failure)
+					: Promise.resolve({ data: {} }),
 		})
 
 		await mountViews()
@@ -735,8 +867,12 @@ describe('Views — lifecycle', () => {
 		window.history.replaceState(null, '', '/apps/launchpad?edit=1')
 		await mountViews()
 
-		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/presence`)
-		expect(wrapper.find('.launchpad-container').classes()).toContain('launchpad-edit-mode')
+		expect(axios.post).toHaveBeenCalledWith(
+			`${BASE}/api/dashboards/u-7/presence`,
+		)
+		expect(wrapper.find('.launchpad-container').classes()).toContain(
+			'launchpad-edit-mode',
+		)
 	}, 90000)
 
 	it('`?edit=1` is ignored for a view-only reader', async () => {
@@ -744,15 +880,18 @@ describe('Views — lifecycle', () => {
 		await mountViews({ permissionLevel: 'view_only' })
 
 		expect(axios.post).not.toHaveBeenCalled()
-		expect(wrapper.find('.launchpad-container').classes()).not.toContain('launchpad-edit-mode')
+		expect(wrapper.find('.launchpad-container').classes()).not.toContain(
+			'launchpad-edit-mode',
+		)
 	}, 90000)
 
 	it('switching to another dashboard records a view and pushes its address', async () => {
 		const { dashStore } = await mountViews()
 		routeAxios({
-			get: (url) => (url === `${BASE}/api/dashboards/u-8/path`
-				? Promise.resolve({ data: { path: 'team/hr' } })
-				: Promise.resolve({ data: {} })),
+			get: (url) =>
+				url === `${BASE}/api/dashboards/u-8/path`
+					? Promise.resolve({ data: { path: 'team/hr' } })
+					: Promise.resolve({ data: {} }),
 		})
 		const push = vi.spyOn(window.history, 'pushState')
 
@@ -770,17 +909,24 @@ describe('Views — lifecycle', () => {
 
 	it('docks the controls into a greeting row, floats them in edit mode and docks again after', async () => {
 		await mountViews({
-			widgetPlacements: [{ id: 31, widgetId: 'header', ground: true, content: {} }],
+			widgetPlacements: [
+				{ id: 31, widgetId: 'header', ground: true, content: {} },
+			],
 			attach: true,
 		})
-		const controls = () => document.querySelector('[data-testid="launchpad-top-controls"]')
+		const controls = () =>
+			document.querySelector('[data-testid="launchpad-top-controls"]')
 
-		expect(controls().classList.contains('launchpad-floating-controls--docked')).toBe(true)
+		expect(
+			controls().classList.contains('launchpad-floating-controls--docked'),
+		).toBe(true)
 		expect(controls().closest('.cn-header-widget--ground')).not.toBeNull()
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
 		await flushPromises()
-		expect(controls().classList.contains('launchpad-floating-controls--docked')).toBe(false)
+		expect(
+			controls().classList.contains('launchpad-floating-controls--docked'),
+		).toBe(false)
 		expect(controls().closest('.cn-header-widget--ground')).toBeNull()
 	}, 90000)
 
@@ -790,30 +936,57 @@ describe('Views — lifecycle', () => {
 			attach: true,
 		})
 
-		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
+		expect(
+			document.querySelector('[data-testid="dashboard-page-header"]'),
+		).toBeNull()
 		expect(document.querySelector('.lp-title-widget')).toBeNull()
-		expect(document.querySelector('[data-testid="launchpad-top-controls"]')).not.toBeNull()
+		expect(
+			document.querySelector('[data-testid="launchpad-top-controls"]'),
+		).not.toBeNull()
 		// The hero opens the page: no title placement is injected above it.
 		expect(wrapper.vm.hasGroundHeader).toBe(true)
 		expect(wrapper.vm.shownPlacements.some(isTitlePlacement)).toBe(false)
 		// A dashboard with language variants resolves a translation; its
 		// heading must still draw no name or description above the hero
 		// (round 4 render: 'Vandaag' + description sat above it).
-		expect(wrapper.findComponent({ name: 'DashboardLanguageHeading' }).vm.$attrs.titleInGrid).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'DashboardLanguageHeading' }).vm.$attrs
+				.titleInGrid,
+		).toBe(true)
 	}, 90000)
 
 	it('leaves a stored title out above the today-first hero, and moves the widgets up', async () => {
 		const { wrapper } = await mountViews({
 			widgetPlacements: [
-				{ id: 50, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, content: { subline: 'greeting' } },
-				{ id: 51, widgetId: 'today-first', gridX: 0, gridY: 2, gridWidth: 12, gridHeight: 5, content: {} },
+				{
+					id: 50,
+					widgetId: 'title',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 12,
+					gridHeight: 2,
+					content: { subline: 'greeting' },
+				},
+				{
+					id: 51,
+					widgetId: 'today-first',
+					gridX: 0,
+					gridY: 2,
+					gridWidth: 12,
+					gridHeight: 5,
+					content: {},
+				},
 			],
 			attach: true,
 		})
 
 		expect(document.querySelector('.lp-title-widget')).toBeNull()
-		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
-		expect(wrapper.vm.shownPlacements.map((p) => [p.widgetId, p.gridY])).toEqual([['today-first', 0]])
+		expect(
+			document.querySelector('[data-testid="dashboard-page-header"]'),
+		).toBeNull()
+		expect(wrapper.vm.shownPlacements.map((p) => [p.widgetId, p.gridY])).toEqual(
+			[['today-first', 0]],
+		)
 	}, 90000)
 
 	it('docks the controls once a greeting row appears after mount', async () => {
@@ -821,10 +994,13 @@ describe('Views — lifecycle', () => {
 			widgetPlacements: [{ id: 41, widgetId: 'nc-calendar', content: {} }],
 			attach: true,
 		})
-		const controls = () => document.querySelector('[data-testid="launchpad-top-controls"]')
+		const controls = () =>
+			document.querySelector('[data-testid="launchpad-top-controls"]')
 		// With the title widget (here the one shown in memory) there is no
 		// page title row above the grid (REQ-TTL-007).
-		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
+		expect(
+			document.querySelector('[data-testid="dashboard-page-header"]'),
+		).toBeNull()
 		expect(controls()).not.toBeNull()
 
 		dashStore.widgetPlacements = [
@@ -850,7 +1026,10 @@ describe('Views — lifecycle', () => {
 		wrapper = null
 		await flushPromises()
 
-		expect(axios.delete).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/presence`, undefined)
+		expect(axios.delete).toHaveBeenCalledWith(
+			`${BASE}/api/dashboards/u-7/presence`,
+			undefined,
+		)
 		expect(removed).toHaveBeenCalledWith('popstate', popHandler)
 		removed.mockRestore()
 	}, 90000)
@@ -859,16 +1038,26 @@ describe('Views — lifecycle', () => {
 		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
 		try {
 			await mountViews()
-			wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
+			wrapper
+				.findComponent({ name: 'DashboardMoreMenu' })
+				.vm.$emit('toggleEdit')
 			await flushPromises()
-			expect(wrapper.find('.launchpad-container').classes()).toContain('launchpad-edit-mode')
+			expect(wrapper.find('.launchpad-container').classes()).toContain(
+				'launchpad-edit-mode',
+			)
 
-			axios.post.mockImplementation(() => Promise.reject({ response: { status: 403 } }))
+			axios.post.mockImplementation(() =>
+				Promise.reject({ response: { status: 403 } }),
+			)
 			vi.advanceTimersByTime(30 * 1000)
 			await flushPromises()
 
-			expect(wrapper.findComponent({ name: 'EditLockBanner' }).props('status')).toBe('forbidden')
-			expect(wrapper.find('.launchpad-container').classes()).not.toContain('launchpad-edit-mode')
+			expect(
+				wrapper.findComponent({ name: 'EditLockBanner' }).props('status'),
+			).toBe('forbidden')
+			expect(wrapper.find('.launchpad-container').classes()).not.toContain(
+				'launchpad-edit-mode',
+			)
 		} finally {
 			vi.useRealTimers()
 		}
@@ -885,18 +1074,28 @@ describe('Views — states without a full dashboard', () => {
 	}, 90000)
 
 	it('offers no versions and no duplicate for a dashboard without a uuid', async () => {
-		await mountViews({ activeDashboard: { id: 5, name: 'Legacy', isOwner: true } })
+		await mountViews({
+			activeDashboard: { id: 5, name: 'Legacy', isOwner: true },
+		})
 
 		await wrapper.setData({ isConfigModalOpen: true })
-		expect(wrapper.findComponent({ name: 'DashboardConfigModal' }).vm.$attrs.canViewVersions).toBe(false)
-		expect(wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$attrs.canDuplicate).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'DashboardConfigModal' }).vm.$attrs
+				.canViewVersions,
+		).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$attrs
+				.canDuplicate,
+		).toBe(false)
 	}, 90000)
 
 	it('hands the Nextcloud widget catalog from the widget store to the add-widget form', async () => {
 		await mountViews({ availableWidgets: [{ id: 'calendar' }, { id: 'mail' }] })
 		await wrapper.setData({ isCustomWidgetModalOpen: true })
 
-		expect(wrapper.findAll('.stub-add-widget li').map((li) => li.text())).toEqual(['calendar', 'mail'])
+		expect(
+			wrapper.findAll('.stub-add-widget li').map((li) => li.text()),
+		).toEqual(['calendar', 'mail'])
 	}, 90000)
 })
 
@@ -906,12 +1105,23 @@ describe('Views — the reactions bar at the foot', () => {
 	 */
 	it('renders the reactions bar after the grid, under the last widget', async () => {
 		const { wrapper } = await mountViews({
-			widgetPlacements: [{ id: 1, widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2 }],
+			widgetPlacements: [
+				{
+					id: 1,
+					widgetId: 'text',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 4,
+					gridHeight: 2,
+				},
+			],
 		})
 		const grid = wrapper.find('.stub-grid').element
 		const bar = wrapper.find('.stub-reactions').element
 		expect(grid).toBeTruthy()
 		expect(bar).toBeTruthy()
-		expect(grid.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(
+			grid.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy()
 	}, 90000)
 })

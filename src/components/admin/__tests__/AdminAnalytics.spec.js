@@ -13,7 +13,10 @@ import AdminAnalytics from '../AdminAnalytics.vue'
 import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
 
-vi.mock('@nextcloud/l10n', () => ({ t: (_app, key) => key, translate: (_app, key) => key }))
+vi.mock('@nextcloud/l10n', () => ({
+	t: (_app, key) => key,
+	translate: (_app, key) => key,
+}))
 vi.mock('../../../services/api.js', () => ({
 	api: {
 		getAnalyticsInstanceSummary: vi.fn(),
@@ -29,7 +32,11 @@ const RadioStub = {
 	emits: ['update:modelValue'],
 	template: '<label class="radio-stub"><slot /></label>',
 }
-const TileClickReportStub = { name: 'TileClickReport', props: ['period'], template: '<div class="tile-report-stub" />' }
+const TileClickReportStub = {
+	name: 'TileClickReport',
+	props: ['period'],
+	template: '<div class="tile-report-stub" />',
+}
 
 const SUMMARY = { totalViewCount: 120, totalUniqueViewers: 30, dashboardCount: 4 }
 const TOP = [
@@ -38,7 +45,14 @@ const TOP = [
 ]
 
 function mountAnalytics() {
-	return mount(AdminAnalytics, { global: { stubs: { TileClickReport: TileClickReportStub, NcCheckboxRadioSwitch: RadioStub } } })
+	return mount(AdminAnalytics, {
+		global: {
+			stubs: {
+				TileClickReport: TileClickReportStub,
+				NcCheckboxRadioSwitch: RadioStub,
+			},
+		},
+	})
 }
 
 beforeEach(() => {
@@ -61,10 +75,21 @@ describe('AdminAnalytics', () => {
 
 		expect(api.getAnalyticsInstanceSummary).toHaveBeenCalledWith('30d')
 		expect(api.getAnalyticsTopDashboards).toHaveBeenCalledWith('30d', 10)
-		expect(wrapper.findAll('.launchpad-analytics__metric-value').map((v) => v.text())).toEqual(['120', '30', '4'])
-		const rows = wrapper.findAll('tbody tr').map((r) => r.findAll('td').map((c) => c.text()))
-		expect(rows).toEqual([['Sales', '80', '20'], ['u2', '40', '10']])
-		expect(wrapper.findComponent(TileClickReportStub).props('period')).toBe('30d')
+		expect(
+			wrapper
+				.findAll('.launchpad-analytics__metric-value')
+				.map((v) => v.text()),
+		).toEqual(['120', '30', '4'])
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((r) => r.findAll('td').map((c) => c.text()))
+		expect(rows).toEqual([
+			['Sales', '80', '20'],
+			['u2', '40', '10'],
+		])
+		expect(wrapper.findComponent(TileClickReportStub).props('period')).toBe(
+			'30d',
+		)
 	})
 
 	it('reloads for a new period and passes it to the tile report', async () => {
@@ -88,9 +113,15 @@ describe('AdminAnalytics', () => {
 		const wrapper = mountAnalytics()
 		await flushPromises()
 
-		expect(wrapper.findAll('.launchpad-analytics__metric-value').map((v) => v.text())).toEqual(['0', '0', '0'])
+		expect(
+			wrapper
+				.findAll('.launchpad-analytics__metric-value')
+				.map((v) => v.text()),
+		).toEqual(['0', '0', '0'])
 		expect(wrapper.find('table').exists()).toBe(false)
-		expect(wrapper.text()).toContain('No view events recorded yet for this period.')
+		expect(wrapper.text()).toContain(
+			'No view events recorded yet for this period.',
+		)
 	})
 
 	it('shows an error when either request fails', async () => {
@@ -98,8 +129,13 @@ describe('AdminAnalytics', () => {
 		const wrapper = mountAnalytics()
 		await flushPromises()
 
-		expect(wrapper.find('.launchpad-analytics__error').text()).toBe('Failed to load analytics data. Please try again.')
-		expect(logger.error).toHaveBeenCalledWith('Failed to load analytics:', expect.any(Error))
+		expect(wrapper.find('.launchpad-analytics__error').text()).toBe(
+			'Failed to load analytics data. Please try again.',
+		)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load analytics:',
+			expect.any(Error),
+		)
 	})
 
 	it('downloads the CSV export named after today', async () => {
@@ -109,9 +145,14 @@ describe('AdminAnalytics', () => {
 		URL.createObjectURL = vi.fn(() => 'blob:csv')
 		URL.revokeObjectURL = vi.fn()
 		const clicks = []
-		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() {
-			clicks.push({ href: this.getAttribute('href'), download: this.download })
-		})
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+			function () {
+				clicks.push({
+					href: this.getAttribute('href'),
+					download: this.download,
+				})
+			},
+		)
 		const wrapper = mountAnalytics()
 		await flushPromises()
 
@@ -120,7 +161,9 @@ describe('AdminAnalytics', () => {
 
 		expect(api.getAnalyticsCsvExport).toHaveBeenCalledWith('30d')
 		expect(URL.createObjectURL.mock.calls[0][0]).toBeInstanceOf(Blob)
-		expect(clicks).toEqual([{ href: 'blob:csv', download: 'dashboard-analytics-2026-03-11.csv' }])
+		expect(clicks).toEqual([
+			{ href: 'blob:csv', download: 'dashboard-analytics-2026-03-11.csv' },
+		])
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:csv')
 		expect(wrapper.vm.exporting).toBe(false)
 	})
@@ -133,7 +176,12 @@ describe('AdminAnalytics', () => {
 		await wrapper.find('.launchpad-analytics__button').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('.launchpad-analytics__error').text()).toBe('Failed to export analytics CSV. Please try again.')
-		expect(logger.error).toHaveBeenCalledWith('Failed to export analytics CSV:', expect.any(Error))
+		expect(wrapper.find('.launchpad-analytics__error').text()).toBe(
+			'Failed to export analytics CSV. Please try again.',
+		)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to export analytics CSV:',
+			expect.any(Error),
+		)
 	})
 })

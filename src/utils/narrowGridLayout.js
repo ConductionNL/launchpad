@@ -63,8 +63,10 @@ function isHeading(node, rowSplit = 1) {
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-on-a-narrow-screen-the-title-comes-first-req-ttl-006
  */
 function isTitleNode(node) {
-	return node.widgetId === TITLE_WIDGET_ID
+	return (
+		node.widgetId === TITLE_WIDGET_ID
 		|| Boolean(node.el?.querySelector?.(`[data-widget-id="${TITLE_WIDGET_ID}"]`))
+	)
 }
 
 /**
@@ -81,7 +83,9 @@ function isTitleNode(node) {
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
 export function readingOrder(nodes, fromColumns, rowSplit = 1) {
-	const headings = nodes.filter((node) => isHeading(node, rowSplit) && !isCell(node, fromColumns))
+	const headings = nodes.filter(
+		(node) => isHeading(node, rowSplit) && !isCell(node, fromColumns),
+	)
 	const keyOf = (node) => {
 		if (isTitleNode(node)) {
 			return [-1, -1, -1, -1]
@@ -90,7 +94,12 @@ export function readingOrder(nodes, fromColumns, rowSplit = 1) {
 		const x = node.x ?? 0
 		if (isCell(node, fromColumns)) {
 			const owner = headings
-				.filter((h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1))
+				.filter(
+					(h) =>
+						(h.y ?? 0) < y
+						&& x >= (h.x ?? 0)
+						&& x < (h.x ?? 0) + (h.w ?? 1),
+				)
 				.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
 			if (owner) {
 				return [owner.y ?? 0, owner.x ?? 0, y, x]
@@ -162,7 +171,9 @@ function ownerHeading(node, headings) {
 	const y = node.y ?? 0
 	const x = node.x ?? 0
 	return headings
-		.filter((h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1))
+		.filter(
+			(h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1),
+		)
 		.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
 }
 
@@ -190,7 +201,9 @@ export function shareRow(row, column, fromColumns) {
 	const left = Math.min(Math.round(row[0].x * ratio), column - 1)
 	const end = row.at(-1).x + row.at(-1).w
 	const budget = Math.min(Math.round(end * ratio), column) - left
-	const widths = row.map((cell) => Math.max(Math.floor(cell.w * ratio), cell.min ?? 1, 1))
+	const widths = row.map((cell) =>
+		Math.max(Math.floor(cell.w * ratio), cell.min ?? 1, 1),
+	)
 	let rest = budget - widths.reduce((sum, w) => sum + w, 0)
 	if (rest < 0) {
 		return null
@@ -200,17 +213,25 @@ export function shareRow(row, column, fromColumns) {
 		const key = `${cell.w}/${cell.min ?? 1}`
 		groups.set(key, [...(groups.get(key) || []), i])
 	})
-	const byFraction = (indexes) => [...indexes].sort((a, b) => ((row[b].w * ratio) % 1) - ((row[a].w * ratio) % 1))
-	const single = byFraction([...groups.values()].filter((group) => group.length === 1).flat())
+	const byFraction = (indexes) =>
+		[...indexes].sort(
+			(a, b) => ((row[b].w * ratio) % 1) - ((row[a].w * ratio) % 1),
+		)
+	const single = byFraction(
+		[...groups.values()].filter((group) => group.length === 1).flat(),
+	)
 	for (let i = 0; rest > 0 && single.length > 0; i = (i + 1) % single.length) {
 		widths[single[i]] += 1
 		rest -= 1
 	}
-	const shared = [...groups.values()].filter((group) => group.length > 1)
+	const shared = [...groups.values()]
+		.filter((group) => group.length > 1)
 		.sort((a, b) => ((row[b[0]].w * ratio) % 1) - ((row[a[0]].w * ratio) % 1))
 	for (const group of shared) {
 		if (group.length <= rest) {
-			group.forEach((i) => { widths[i] += 1 })
+			group.forEach((i) => {
+				widths[i] += 1
+			})
 			rest -= group.length
 		}
 	}
@@ -247,11 +268,19 @@ function sharedRows(from, owned, column, fromColumns) {
 	const shares = new Map()
 	for (const indexes of rows.values()) {
 		const sorted = [...indexes].sort((a, b) => from[a].x - from[b].x)
-		const touching = sorted.every((i, k) => k === 0 || from[sorted[k - 1]].x + from[sorted[k - 1]].w === from[i].x)
+		const touching = sorted.every(
+			(i, k) =>
+				k === 0
+				|| from[sorted[k - 1]].x + from[sorted[k - 1]].w === from[i].x,
+		)
 		if (sorted.length < 2 || !touching) {
 			continue
 		}
-		const shared = shareRow(sorted.map((i) => from[i]), column, fromColumns)
+		const shared = shareRow(
+			sorted.map((i) => from[i]),
+			column,
+			fromColumns,
+		)
 		shared?.forEach((cell, k) => shares.set(sorted[k], cell))
 	}
 	return shares
@@ -281,7 +310,13 @@ function sharedRows(from, owned, column, fromColumns) {
  */
 export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
 	const ratio = column / fromColumns
-	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1, min: node.minW ?? 1 }))
+	const from = nodes.map((node) => ({
+		x: node.x ?? 0,
+		y: node.y ?? 0,
+		w: node.w ?? 1,
+		h: node.h ?? 1,
+		min: node.minW ?? 1,
+	}))
 	const headings = nodes
 		.map((node, i) => ({ node, ...from[i] }))
 		.filter((entry) => isHeading(entry, rowSplit) && !isCell(entry, fromColumns))
@@ -292,7 +327,9 @@ export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
 			skyline[c] = Math.max(skyline[c], node.y + node.h)
 		}
 	}
-	const owners = nodes.map((node, i) => (isCell(from[i], fromColumns) ? ownerHeading(from[i], headings) : undefined))
+	const owners = nodes.map((node, i) =>
+		isCell(from[i], fromColumns) ? ownerHeading(from[i], headings) : undefined,
+	)
 	const shares = sharedRows(from, owners.map(Boolean), column, fromColumns)
 	const flows = new Map()
 	const placed = []
@@ -312,13 +349,20 @@ export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
 		const was = from[i]
 		const owner = owners[i]
 		if (owner) {
-			const span = { x: owner.node.x, w: owner.node.w, top: owner.node.y + owner.node.h }
+			const span = {
+				x: owner.node.x,
+				w: owner.node.w,
+				top: owner.node.y + owner.node.h,
+			}
 			let flow = flows.get(owner.node)
 			if (!flow) {
 				flow = { x: span.x, y: span.top, rowHeight: 0, row: was.y }
 				flows.set(owner.node, flow)
 			}
-			if (flow.x > span.x && (was.y !== flow.row || flow.x + 1 > span.x + span.w)) {
+			if (
+				flow.x > span.x
+				&& (was.y !== flow.row || flow.x + 1 > span.x + span.w)
+			) {
 				flow.y += flow.rowHeight
 				flow.x = span.x
 				flow.rowHeight = 0
@@ -335,8 +379,12 @@ export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
 		}
 
 		const share = shares.get(i)
-		const left = share ? share.x : Math.min(Math.round(was.x * ratio), column - 1)
-		const right = share ? share.x + share.w : Math.min(Math.round((was.x + was.w) * ratio), column)
+		const left = share
+			? share.x
+			: Math.min(Math.round(was.x * ratio), column - 1)
+		const right = share
+			? share.x + share.w
+			: Math.min(Math.round((was.x + was.w) * ratio), column)
 		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
 		const want = Math.min(left, column - w)
 		const floor = floorOf(was)
@@ -369,7 +417,13 @@ export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
  * @return {void}
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
-export function dashboardColumnLayout(column, oldColumn, newNodes, nodes, rowSplit = 1) {
+export function dashboardColumnLayout(
+	column,
+	oldColumn,
+	newNodes,
+	nodes,
+	rowSplit = 1,
+) {
 	if (column <= NARROW_COLUMNS && oldColumn > column) {
 		const ordered = readingOrder(nodes, oldColumn, rowSplit)
 		flowNarrow(ordered, column, oldColumn)
@@ -421,9 +475,19 @@ export function dashboardGridColumnOpts(columns = 12, rowSplit = 1) {
 		}
 	}
 	return {
-		...getDashboardColumnOpts(breakpoints, rowSplit === 1
-			? dashboardColumnLayout
-			: (column, oldColumn, newNodes, nodes) => dashboardColumnLayout(column, oldColumn, newNodes, nodes, rowSplit)),
+		...getDashboardColumnOpts(
+			breakpoints,
+			rowSplit === 1
+				? dashboardColumnLayout
+				: (column, oldColumn, newNodes, nodes) =>
+						dashboardColumnLayout(
+							column,
+							oldColumn,
+							newNodes,
+							nodes,
+							rowSplit,
+						),
+		),
 		columnMax: max,
 	}
 }

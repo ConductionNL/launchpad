@@ -83,10 +83,12 @@
 			<NcCheckboxRadioSwitch v-model="form.isDefault">
 				{{ t('launchpad', 'Set as default template') }}
 			</NcCheckboxRadioSwitch>
-
 		</div>
 		<template #actions>
-			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('close')">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton variant="primary" @click="saveTemplate">
@@ -241,7 +243,10 @@ export default {
 			}
 			try {
 				const { data } = await api.getAdminGroups()
-				this.availableGroups = [...(data?.active || []), ...(data?.inactive || [])]
+				this.availableGroups = [
+					...(data?.active || []),
+					...(data?.inactive || []),
+				]
 			} catch (error) {
 				logger.error('Failed to load groups:', error)
 			}

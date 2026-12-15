@@ -51,7 +51,9 @@ export function inFirstViewport(placement, viewportHeight) {
  * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 function firstScreenTypes(placements, viewportHeight) {
-	const onScreen = (placements || []).filter((p) => typeof p?.widgetId === 'string' && inFirstViewport(p, viewportHeight))
+	const onScreen = (placements || []).filter(
+		(p) => typeof p?.widgetId === 'string' && inFirstViewport(p, viewportHeight),
+	)
 	return [...new Set(onScreen.map((p) => p.widgetId))]
 }
 
@@ -76,8 +78,14 @@ function rendererLoad(entry) {
  * @return {number} How many renderer loads were started (or were already done).
  * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
-export function preloadFirstViewportRenderers(placements, resolveEntry, viewportHeight) {
-	const loads = firstScreenTypes(placements, viewportHeight).map((type) => rendererLoad(resolveEntry(type))).filter(Boolean)
+export function preloadFirstViewportRenderers(
+	placements,
+	resolveEntry,
+	viewportHeight,
+) {
+	const loads = firstScreenTypes(placements, viewportHeight)
+		.map((type) => rendererLoad(resolveEntry(type)))
+		.filter(Boolean)
 	loads.forEach((load) => load())
 	return loads.length
 }

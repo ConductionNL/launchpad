@@ -47,6 +47,12 @@ export function orApi(rest: string, options: { exact?: boolean } = {}): RegExp {
  * @param options see {@link orApi}.
  * @return true when it matches.
  */
-export function isOrApi(url: URL | string, rest: string, options: { exact?: boolean } = {}): boolean {
-	return orApi(rest, options).test(typeof url === 'string' ? url : url.pathname + url.search)
+export function isOrApi(
+	url: URL | string,
+	rest: string,
+	options: { exact?: boolean } = {},
+): boolean {
+	return orApi(rest, options).test(
+		typeof url === 'string' ? url : url.pathname + url.search,
+	)
 }

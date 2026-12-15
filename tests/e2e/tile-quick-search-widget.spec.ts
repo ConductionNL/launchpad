@@ -51,7 +51,13 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { closeSidebar } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
-import { addAndSaveDraft, addWidgetFromMore, enterEditMode, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	addWidgetFromMore,
+	enterEditMode,
+	saveEditDraft,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -513,7 +519,9 @@ function interceptedByLaunchpad(
 	keys: Array<{ key: string; prevented: boolean }>,
 	coreTookCtrlK: boolean,
 ): Array<{ key: string; prevented: boolean }> {
-	return keys.filter((k) => k.prevented && !(coreTookCtrlK && k.key.toLowerCase() === 'k'))
+	return keys.filter(
+		(k) => k.prevented && !(coreTookCtrlK && k.key.toLowerCase() === 'k'),
+	)
 }
 
 /**
@@ -553,11 +561,11 @@ async function assertShortcutsInert(page: Page): Promise<void> {
 	).toHaveLength(0)
 	expect(
 		focusins,
-		'no element outside Nextcloud\'s own top bar search may receive focus as a result of / or Ctrl+K',
+		"no element outside Nextcloud's own top bar search may receive focus as a result of / or Ctrl+K",
 	).toBe(0)
 	expect(
 		[activeBefore, 'core-search'],
-		'focus must still be where it was, or in Nextcloud\'s own top bar search',
+		"focus must still be where it was, or in Nextcloud's own top bar search",
 	).toContain(await focusAfterShortcuts(page))
 }
 
@@ -731,11 +739,11 @@ test.describe('tile quick-search — no search widget placed', () => {
 		).toHaveLength(0)
 		expect(
 			focusins,
-			'THEN no element outside Nextcloud\'s own top bar search receives focus as a result of / or Ctrl+K',
+			"THEN no element outside Nextcloud's own top bar search receives focus as a result of / or Ctrl+K",
 		).toBe(0)
 		expect(
 			[activeBefore, 'core-search'],
-			'and focus is where it was, or in Nextcloud\'s own top bar search',
+			"and focus is where it was, or in Nextcloud's own top bar search",
 		).toContain(await focusAfterShortcuts(page))
 	})
 })
@@ -1010,7 +1018,9 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 			// the first personal row, which need not be this one).
 			await switchToDashboard(page, MAIN_NAME)
 			await addWidgetFromMore(page)
-			await chooseAndAdd(page.locator('[data-testid="widget-picker-type-search"]'))
+			await chooseAndAdd(
+				page.locator('[data-testid="widget-picker-type-search"]'),
+			)
 			const dialog = page.getByRole('dialog', { name: /set up widget/i })
 			await expect(dialog).toBeVisible({ timeout: 10_000 })
 
@@ -1159,14 +1169,19 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 				`"${bad}" must show the validation error`,
 			).toBeVisible()
 			await save.click()
-			await expect(dialog, `"${bad}" must not be saveable: the form stays open`).toBeVisible()
+			await expect(
+				dialog,
+				`"${bad}" must not be saveable: the form stays open`,
+			).toBeVisible()
 		}
 
 		// CONTROL: a valid template clears the error and enables Save.
 		await field.fill(WIDGET_TEMPLATE)
 		// The form's inline error clears; the window's error list only refreshes
 		// on the next Save.
-		await expect(dialog.locator('.search-widget-form').getByText(error)).toHaveCount(0)
+		await expect(
+			dialog.locator('.search-widget-form').getByText(error),
+		).toHaveCount(0)
 		await expect(save).toBeEnabled()
 
 		expect(writes, 'nothing may have been saved').toHaveLength(0)
@@ -1470,7 +1485,9 @@ test.describe('search shortcuts (REQ-SPX-001..003)', () => {
 		// REQ-ADM-032: the search shortcuts are a card of Algemeen; the old
 		// tab address opens that card.
 		await page.goto(`${ADMIN_PAGE}#search-shortcuts`)
-		await expect(page).toHaveURL(/\/settings\/admin\/launchpad#search-shortcuts$/)
+		await expect(page).toHaveURL(
+			/\/settings\/admin\/launchpad#search-shortcuts$/,
+		)
 		const tab = page.locator('[data-testid="search-shortcuts-tab"]')
 		await expect(tab).toBeVisible({ timeout: 15_000 })
 		await expect(tab.getByText('Loading…')).toHaveCount(0, { timeout: 15_000 })

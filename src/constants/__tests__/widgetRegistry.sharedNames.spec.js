@@ -13,13 +13,18 @@ import { describe, expect, it, vi } from 'vitest'
 describe('widgetRegistry — shared registry names are localised', () => {
 	it('writes the translated displayName into the shared entry of every offered type', async () => {
 		vi.resetModules()
-		globalThis.t = (_app, key) => (key === 'Live-data tile' ? 'Live gegevens' : key)
-		const { listWidgetTypes, widgetRegistry } = await import('../widgetRegistry.js')
-		const shared = (await import('@conduction/nextcloud-vue')).dashboardWidgetRegistry
+		globalThis.t = (_app, key) =>
+			key === 'Live-data tile' ? 'Live gegevens' : key
+		const { listWidgetTypes, widgetRegistry } =
+			await import('../widgetRegistry.js')
+		const shared = (await import('@conduction/nextcloud-vue'))
+			.dashboardWidgetRegistry
 		expect(shared.livetile.displayName).toBe('Live gegevens')
 		expect(widgetRegistry.livetile.displayName).toBe('Live gegevens')
 		for (const type of listWidgetTypes()) {
-			expect(shared[type].displayName, type).toBe(widgetRegistry[type].displayName)
+			expect(shared[type].displayName, type).toBe(
+				widgetRegistry[type].displayName,
+			)
 		}
 	})
 })

@@ -71,7 +71,10 @@ export function isStandalone(win) {
 		return true
 	}
 	try {
-		return typeof win.matchMedia === 'function' && win.matchMedia('(display-mode: standalone)').matches === true
+		return (
+			typeof win.matchMedia === 'function'
+			&& win.matchMedia('(display-mode: standalone)').matches === true
+		)
 	} catch {
 		return false
 	}
@@ -125,11 +128,25 @@ export function writeNotNowAt(storage, now) {
  * @return {boolean} True when the banner shows.
  * @spec openspec/changes/archive/2026-11-24-phone-install-banner/specs/platform-baseline/spec.md#requirement-a-phone-offers-to-put-launchpad-on-the-home-screen-req-plb-009
  */
-export function shouldShowInstallBanner({ width, standalone, kiosk, isPublic, notNowAt, now }) {
-	if (!(Number(width) < PHONE_MAX_WIDTH) || standalone === true || kiosk === true || isPublic === true) {
+export function shouldShowInstallBanner({
+	width,
+	standalone,
+	kiosk,
+	isPublic,
+	notNowAt,
+	now,
+}) {
+	if (
+		!(Number(width) < PHONE_MAX_WIDTH)
+		|| standalone === true
+		|| kiosk === true
+		|| isPublic === true
+	) {
 		return false
 	}
-	return notNowAt === null || notNowAt === undefined || now - notNowAt >= NOT_NOW_MS
+	return (
+		notNowAt === null || notNowAt === undefined || now - notNowAt >= NOT_NOW_MS
+	)
 }
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {

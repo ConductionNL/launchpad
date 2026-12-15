@@ -34,9 +34,14 @@ const RESTRICTION_NAME = 'Default (e2e restriction)'
  * The `default` rule LaunchPad ships (`SeedRolePermissions`): the two
  * Nextcloud dashboard widgets plus every type in `lib/widget-types.json`.
  */
-function shippedDefaultRule(): Partial<RoleFeaturePermissionRow> & { groupId: string } {
+function shippedDefaultRule(): Partial<RoleFeaturePermissionRow> & {
+	groupId: string
+} {
 	const types = JSON.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../../lib/widget-types.json'), 'utf8'),
+		fs.readFileSync(
+			path.resolve(__dirname, '../../../lib/widget-types.json'),
+			'utf8',
+		),
 	).types as string[]
 	return {
 		groupId: 'default',
@@ -73,12 +78,16 @@ async function adminApi(): Promise<APIRequestContext> {
  *
  * @return a function that restores the previous `default` row.
  */
-export async function ensureDefaultWidgetRestriction(): Promise<() => Promise<void>> {
+export async function ensureDefaultWidgetRestriction(): Promise<
+	() => Promise<void>
+> {
 	const api = await adminApi()
 	let prior: RoleFeaturePermissionRow | null = null
 	try {
-		prior = (await listRoleFeaturePermissions(api))
-			.find((row) => row.groupId === 'default') ?? null
+		prior =
+			(await listRoleFeaturePermissions(api)).find(
+				(row) => row.groupId === 'default',
+			) ?? null
 		await saveRoleFeaturePermission(api, {
 			groupId: 'default',
 			name: RESTRICTION_NAME,
@@ -99,8 +108,9 @@ export async function ensureDefaultWidgetRestriction(): Promise<() => Promise<vo
 				await restoreRoleFeaturePermissions(restoreApi, [prior])
 				return
 			}
-			const current = (await listRoleFeaturePermissions(restoreApi))
-				.find((row) => row.groupId === 'default')
+			const current = (await listRoleFeaturePermissions(restoreApi)).find(
+				(row) => row.groupId === 'default',
+			)
 			if (current !== undefined) {
 				await deleteRoleFeaturePermission(restoreApi, current.id)
 			}
@@ -121,8 +131,9 @@ export async function ensureDefaultWidgetRestriction(): Promise<() => Promise<vo
 export async function healLeftoverWidgetRestriction(): Promise<boolean> {
 	const api = await adminApi()
 	try {
-		const current = (await listRoleFeaturePermissions(api))
-			.find((row) => row.groupId === 'default')
+		const current = (await listRoleFeaturePermissions(api)).find(
+			(row) => row.groupId === 'default',
+		)
 		if (current === undefined || current.name !== RESTRICTION_NAME) {
 			return false
 		}

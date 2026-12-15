@@ -57,10 +57,12 @@ describe('startSwitchReads', () => {
 	it('starts only the reactions of an own dashboard', () => {
 		startSwitchReads({ id: 3, uuid: 'u-3', source: 'user', isOwner: true })
 
-		expect(startEarlyRead.mock.calls.map(([url]) => url)).toEqual([`${BASE}/u-3/reactions`])
+		expect(startEarlyRead.mock.calls.map(([url]) => url)).toEqual([
+			`${BASE}/u-3/reactions`,
+		])
 	})
 
-	it('starts nothing for an unknown target or one without a uuid, but still drops the last switch\'s reads', () => {
+	it("starts nothing for an unknown target or one without a uuid, but still drops the last switch's reads", () => {
 		startSwitchReads(undefined)
 		startSwitchReads({ id: 4, source: 'user' })
 
@@ -74,14 +76,25 @@ describe('switchDashboard', () => {
 		const store = useDashboardStore()
 		store.dashboards = [{ id: 7, uuid: 'u-7', source: 'group', isOwner: false }]
 		let answer
-		api.getDashboardById.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		api.getDashboardById.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		api.setActiveDashboardPreference.mockResolvedValue({})
 
 		const switching = store.switchDashboard(7)
 		expect(startEarlyRead).toHaveBeenCalledTimes(2)
 		expect(api.activateDashboard).not.toHaveBeenCalled()
 
-		answer({ data: { dashboard: { id: 7, uuid: 'u-7' }, placements: [], isOwner: false, permissionLevel: 'view' } })
+		answer({
+			data: {
+				dashboard: { id: 7, uuid: 'u-7' },
+				placements: [],
+				isOwner: false,
+				permissionLevel: 'view',
+			},
+		})
 		await switching
 		expect(store.activeDashboard.uuid).toBe('u-7')
 	})

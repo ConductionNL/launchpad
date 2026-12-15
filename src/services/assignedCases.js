@@ -94,7 +94,12 @@ export function countsPerStatus(cases) {
 	const counts = new Map()
 	for (const { status } of cases) {
 		if (status.label !== '') {
-			const entry = counts.get(status.key) || { key: status.key, label: status.label, variant: status.variant, count: 0 }
+			const entry = counts.get(status.key) || {
+				key: status.key,
+				label: status.label,
+				variant: status.variant,
+				count: 0,
+			}
 			entry.count++
 			counts.set(status.key, entry)
 		}
@@ -113,16 +118,29 @@ export function countsPerStatus(cases) {
  */
 export async function loadAssignedCases({ register, schema, userId }) {
 	try {
-		const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register, schema })
+		const url = generateUrl(
+			'/apps/openregister/api/objects/{register}/{schema}',
+			{ register, schema },
+		)
 		const { data } = await axios.get(url, {
-			params: { assignee: userId, '_order[deadline]': 'asc', '_extend[]': 'status', _limit: READ_LIMIT },
+			params: {
+				assignee: userId,
+				'_order[deadline]': 'asc',
+				'_extend[]': 'status',
+				_limit: READ_LIMIT,
+			},
 		})
 		const records = Array.isArray(data?.results) ? data.results : []
 		const cases = records
 			.filter((record) => record && record.isFinalStatus !== true)
 			.map(caseItem)
 			.filter((entry) => entry.id !== '' && entry.title !== '')
-		return { state: 'ok', cases, counts: countsPerStatus(cases), total: cases.length }
+		return {
+			state: 'ok',
+			cases,
+			counts: countsPerStatus(cases),
+			total: cases.length,
+		}
 	} catch {
 		return { state: 'error', cases: [], counts: [], total: 0 }
 	}

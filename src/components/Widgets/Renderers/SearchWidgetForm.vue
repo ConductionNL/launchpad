@@ -49,7 +49,11 @@
 </template>
 
 <script>
-import { CnTranslatableTextField, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	CnTranslatableTextField,
+	NcSelect,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { asWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import {
@@ -146,7 +150,11 @@ export default {
 			initial.fallbackTarget ?? DEFAULT_CONTENT.fallbackTarget
 		const mode = modeOf(fallbackTarget)
 		return {
-			placeholder: asWidgetText(initial.placeholder, DEFAULT_CONTENT.placeholder),
+			placeholder: asWidgetText(
+				initial.placeholder,
+				DEFAULT_CONTENT.placeholder,
+			),
+
 			fallbackMode: mode,
 			// Only populated for the web-search mode; kept in its own field so
 			// switching modes and back does not lose what the author typed.

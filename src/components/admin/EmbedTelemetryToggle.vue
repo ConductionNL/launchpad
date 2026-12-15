@@ -17,10 +17,18 @@
 			{{ t('launchpad', 'Collect embed usage telemetry') }}
 		</NcCheckboxRadioSwitch>
 		<p class="embed-telemetry-toggle__hint">
-			{{ t('launchpad', 'Counts views and interactions of embedded widgets and dashboards per token, without IP addresses or visitor identifiers. When off, no usage is recorded.') }}
+			{{
+				t(
+					'launchpad',
+					'Counts views and interactions of embedded widgets and dashboards per token, without IP addresses or visitor identifiers. When off, no usage is recorded.',
+				)
+			}}
 		</p>
 		<!-- REQ-ADM-037 / REQ-ASET-008: the switch is held until the card's Save. -->
-		<AdminCardSave testid="admin-embed-telemetry-save" :disabled="loading || saving" @save="save" />
+		<AdminCardSave
+			testid="admin-embed-telemetry-save"
+			:disabled="loading || saving"
+			@save="save" />
 	</CnSettingsSection>
 </template>
 

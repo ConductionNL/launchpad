@@ -7,13 +7,32 @@
 	<section
 		v-if="clauses.length > 0 || card"
 		class="active-filters"
-		:class="{ 'active-filters--card': card, 'active-filters--management': isManagement }"
-		:aria-label="isManagement ? t('launchpad', 'Filter') : t('launchpad', 'Active filters')"
+		:class="{
+			'active-filters--card': card,
+			'active-filters--management': isManagement,
+		}"
+		:aria-label="
+			isManagement
+				? t('launchpad', 'Filter')
+				: t('launchpad', 'Active filters')
+		"
 		:data-look="isManagement ? 'management' : 'drilldown'"
 		data-testid="active-filters">
-		<span class="active-filters__heading">{{ isManagement ? t('launchpad', 'Filter') : t('launchpad', 'Active filters') }}</span>
-		<span v-if="clauses.length === 0" class="active-filters__empty" data-testid="active-filters-empty">
-			{{ t('launchpad', 'None yet: choose a bar or a slice to filter this dashboard.') }}
+		<span class="active-filters__heading">{{
+			isManagement
+				? t('launchpad', 'Filter')
+				: t('launchpad', 'Active filters')
+		}}</span>
+		<span
+			v-if="clauses.length === 0"
+			class="active-filters__empty"
+			data-testid="active-filters-empty">
+			{{
+				t(
+					'launchpad',
+					'None yet: choose a bar or a slice to filter this dashboard.',
+				)
+			}}
 		</span>
 		<ul v-else class="active-filters__list">
 			<li
@@ -33,12 +52,18 @@
 				<span
 					v-if="sourceName(clause)"
 					class="active-filters__source"
-					data-testid="active-filter-source">({{ sourceName(clause) }})</span>
+					data-testid="active-filter-source"
+					>({{ sourceName(clause) }})</span
+				>
 				<button
 					v-if="!clause.pinned"
 					type="button"
 					class="active-filters__remove"
-					:aria-label="t('launchpad', 'Remove filter: {label}', { label: labelOf(clause) })"
+					:aria-label="
+						t('launchpad', 'Remove filter: {label}', {
+							label: labelOf(clause),
+						})
+					"
 					data-testid="active-filter-remove"
 					@click="$emit('remove', clause.dimension)">
 					<Close :size="16" />
@@ -49,7 +74,9 @@
 		<span
 			v-if="isManagement && sourceLine"
 			class="active-filters__source-line"
-			data-testid="active-filters-source-line">{{ sourceLine }}</span>
+			data-testid="active-filters-source-line"
+			>{{ sourceLine }}</span
+		>
 		<!-- The drill-down path, in the card beside the chips (LpDemoDrilldown). -->
 		<slot v-if="!isManagement" />
 		<NcButton
@@ -61,7 +88,11 @@
 			<template v-if="!card" #icon>
 				<FilterRemove :size="20" />
 			</template>
-			{{ isManagement ? t('launchpad', 'Clear all') : t('launchpad', 'Reset filters') }}
+			{{
+				isManagement
+					? t('launchpad', 'Clear all')
+					: t('launchpad', 'Reset filters')
+			}}
 		</NcButton>
 		<!-- Management look: the address carries the filter, so it can be shared. -->
 		<span
@@ -69,7 +100,13 @@
 			class="active-filters__address"
 			data-testid="active-filters-address">
 			<LinkVariant :size="14" class="active-filters__address-icon" />
-			<span class="active-filters__address-text" :title="address">{{ t('launchpad', '{address} · shareable, the filter is in the address', { address }) }}</span>
+			<span class="active-filters__address-text" :title="address">{{
+				t(
+					'launchpad',
+					'{address} · shareable, the filter is in the address',
+					{ address },
+				)
+			}}</span>
 		</span>
 	</section>
 </template>
@@ -81,7 +118,12 @@ import Close from 'vue-material-design-icons/Close.vue'
 import FilterRemove from 'vue-material-design-icons/FilterRemove.vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
-import { FLAG_PROP, LIST_PROP, OBJECT_PROP, TEXT_PROP } from '../../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	LIST_PROP,
+	OBJECT_PROP,
+	TEXT_PROP,
+} from '../../constants/propDefinitions.js'
 
 /** The looks of the active-filters card (REQ-CWF-007): LpDemoDrilldown's, and LpManagement's. */
 export const ACTIVE_FILTERS_LOOKS = Object.freeze(['drilldown', 'management'])
@@ -157,13 +199,30 @@ export default {
 		 */
 		sourceLine() {
 			const parts = []
-			const fromWidget = [...this.clauses].reverse().map((clause) => this.sourceName(clause)).find((name) => name !== '')
+			const fromWidget = [...this.clauses]
+				.reverse()
+				.map((clause) => this.sourceName(clause))
+				.find((name) => name !== '')
 			if (fromWidget) {
-				parts.push(t('launchpad', 'Chosen in {widget}', { widget: fromWidget }))
+				parts.push(
+					t('launchpad', 'Chosen in {widget}', { widget: fromWidget }),
+				)
 			}
-			const following = Math.max(0, ...this.clauses.map((clause) => Number(this.followers[clause.dimension]) || 0))
+			const following = Math.max(
+				0,
+				...this.clauses.map(
+					(clause) => Number(this.followers[clause.dimension]) || 0,
+				),
+			)
 			if (following > 0) {
-				parts.push(n('launchpad', '%n widget follows the filter', '%n widgets follow the filter', following))
+				parts.push(
+					n(
+						'launchpad',
+						'%n widget follows the filter',
+						'%n widgets follow the filter',
+						following,
+					),
+				)
 			}
 			return parts.join(' · ')
 		},
@@ -190,11 +249,18 @@ export default {
 		 */
 		valueOf(clause) {
 			const names = this.valueNames[clause.dimension] || {}
-			const name = (value) => (typeof names[String(value)] === 'string' ? names[String(value)] : String(value))
+			const name = (value) =>
+				typeof names[String(value)] === 'string'
+					? names[String(value)]
+					: String(value)
 			if (Array.isArray(clause.value)) {
-				return clause.value.map(name).join(clause.operator === 'between' ? ' – ' : ', ')
+				return clause.value
+					.map(name)
+					.join(clause.operator === 'between' ? ' – ' : ', ')
 			}
-			return clause.value === undefined || clause.value === null ? '' : name(clause.value)
+			return clause.value === undefined || clause.value === null
+				? ''
+				: name(clause.value)
 		},
 
 		/**
@@ -358,7 +424,10 @@ export default {
 	gap: 8px;
 	min-width: 0;
 	color: var(--color-text-maxcontrast);
-	font: 400 13px ui-monospace, Menlo, monospace;
+	font:
+		400 13px ui-monospace,
+		Menlo,
+		monospace;
 }
 
 /* One line as the board draws it; the whole address is in the tooltip. */

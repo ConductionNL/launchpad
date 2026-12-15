@@ -22,9 +22,23 @@ export const MAX_ENTRY_STEP = 11
  */
 export function entranceSteps(placements) {
 	const entering = (Array.isArray(placements) ? placements : [])
-		.filter((placement) => placement && placement.id !== undefined && placement.id !== null
-			&& !STILL_ON_ENTRY.includes(placement.widgetId))
+		.filter(
+			(placement) =>
+				placement
+				&& placement.id !== undefined
+				&& placement.id !== null
+				&& !STILL_ON_ENTRY.includes(placement.widgetId),
+		)
 		.slice()
-		.sort((a, b) => (Number(a.gridY) || 0) - (Number(b.gridY) || 0) || (Number(a.gridX) || 0) - (Number(b.gridX) || 0))
-	return new Map(entering.map((placement, index) => [String(placement.id), Math.min(index, MAX_ENTRY_STEP)]))
+		.sort(
+			(a, b) =>
+				(Number(a.gridY) || 0) - (Number(b.gridY) || 0)
+				|| (Number(a.gridX) || 0) - (Number(b.gridX) || 0),
+		)
+	return new Map(
+		entering.map((placement, index) => [
+			String(placement.id),
+			Math.min(index, MAX_ENTRY_STEP),
+		]),
+	)
 }

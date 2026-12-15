@@ -35,7 +35,10 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import type { NewsPlacement } from './support/newsWidget.ts'
 
 import { expect, test } from '@playwright/test'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
 import {
 	adminApi,
@@ -72,7 +75,9 @@ let fieldId: number | null = null
  * @return the placement.
  */
 async function place(content: Record<string, unknown>): Promise<NewsPlacement> {
-	const placement = await seedNewsPlacement(api, dashboard!.id, content, { y: placements.length * 6 })
+	const placement = await seedNewsPlacement(api, dashboard!.id, content, {
+		y: placements.length * 6,
+	})
 	placements.push(placement)
 	return placement
 }
@@ -124,7 +129,9 @@ test('the items endpoint refuses a limit above 50 or below 1 with 400, and defau
 })
 
 // @e2e news-widget::missing-or-empty-feed-list
-test('a placement with no feeds answers 200 with no items and renders the empty state', async ({ page }) => {
+test('a placement with no feeds answers 200 with no items and renders the empty state', async ({
+	page,
+}) => {
 	const placement = await place({ feedUrls: [] })
 
 	const res = await fetchItems(api, placement, 10)
@@ -140,7 +147,9 @@ test('a placement with no feeds answers 200 with no items and renders the empty 
 })
 
 // @e2e news-widget::empty-state-when-no-feeds-configured
-test('the no-feeds empty state carries the message and an icon', async ({ page }) => {
+test('the no-feeds empty state carries the message and an icon', async ({
+	page,
+}) => {
 	const placement = await place({ feedUrls: [] })
 
 	await gotoDashboard(page)
@@ -153,7 +162,9 @@ test('the no-feeds empty state carries the message and an icon', async ({ page }
 })
 
 // @e2e news-widget::empty-state-when-no-items-found
-test('feeds configured but every item filtered out shows the no-articles empty state and no failure badge', async ({ page }) => {
+test('feeds configured but every item filtered out shows the no-articles empty state and no failure badge', async ({
+	page,
+}) => {
 	// "all are filtered": a metadata filter that does not match yields no items
 	// and, because it short-circuits before any fetch, no failed feeds either.
 	const key = await metadataField()
@@ -169,13 +180,17 @@ test('feeds configured but every item filtered out shows the no-articles empty s
 
 	await gotoDashboard(page)
 	const widget = newsWidget(page, placement)
-	await expect(widget.locator(EMPTY)).toContainText(NO_ARTICLES, { timeout: 20_000 })
+	await expect(widget.locator(EMPTY)).toContainText(NO_ARTICLES, {
+		timeout: 20_000,
+	})
 	await expect(widget.locator(EMPTY)).not.toContainText(NO_FEEDS_HINT)
 	await expect(widget.locator('.news-widget__badge')).toHaveCount(0)
 })
 
 // @e2e news-widget::all-feeds-fail
-test('when every feed fails the endpoint answers 200 with no items and the widget shows the empty state plus "All N feeds failed"', async ({ page }) => {
+test('when every feed fails the endpoint answers 200 with no items and the widget shows the empty state plus "All N feeds failed"', async ({
+	page,
+}) => {
 	const urls = [failingFeed('one'), failingFeed('two'), failingFeed('three')]
 	const placement = await place({ feedUrls: urls })
 
@@ -187,7 +202,9 @@ test('when every feed fails the endpoint answers 200 with no items and the widge
 
 	await gotoDashboard(page)
 	const widget = newsWidget(page, placement)
-	await expect(widget.locator(EMPTY)).toContainText(ALL_FAILED, { timeout: 30_000 })
+	await expect(widget.locator(EMPTY)).toContainText(ALL_FAILED, {
+		timeout: 30_000,
+	})
 	await expect(widget.locator(EMPTY)).toContainText(/All 3 feeds failed/i)
 })
 
@@ -268,7 +285,9 @@ test('a filter on a metadata field the dashboard has no value for fails and retu
 })
 
 // @e2e news-widget::loading-state
-test('while items load the widget shows a loading state and the page stays usable', async ({ page }) => {
+test('while items load the widget shows a loading state and the page stays usable', async ({
+	page,
+}) => {
 	const placement = await place({ feedUrls: [] })
 
 	// Hold the REAL request back until the assertions below are done, then let
@@ -287,15 +306,24 @@ test('while items load the widget shows a loading state and the page stays usabl
 
 	await gotoDashboard(page)
 	const widget = newsWidget(page, placement)
-	await expect(widget.locator('.news-widget__state--loading')).toBeVisible({ timeout: 20_000 })
+	await expect(widget.locator('.news-widget__state--loading')).toBeVisible({
+		timeout: 20_000,
+	})
 
 	// Not blocking: the More menu opens while the fetch is still in flight.
-	await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
-	await expect(page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')).toBeVisible()
+	await page
+		.locator(MORE_MENU)
+		.locator('[data-testid="launchpad-more-menu-trigger"]')
+		.click()
+	await expect(
+		page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]'),
+	).toBeVisible()
 	await expect(widget.locator('.news-widget__state--loading')).toBeVisible()
 	await page.keyboard.press('Escape')
 
 	release()
-	await expect(widget.locator('.news-widget__state--loading')).toHaveCount(0, { timeout: 20_000 })
+	await expect(widget.locator('.news-widget__state--loading')).toHaveCount(0, {
+		timeout: 20_000,
+	})
 	await expect(widget.locator(EMPTY)).toBeVisible()
 })

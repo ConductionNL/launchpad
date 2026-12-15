@@ -14,7 +14,10 @@ import type { APIRequestContext } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { openTileAppChooser, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { adminContext, API } from './support/principals.ts'
 
@@ -25,7 +28,10 @@ test.setTimeout(120_000)
 
 test.beforeAll(async () => {
 	admin = await adminContext()
-	dashboard = await seedActiveDashboard(admin, `First free spot ${Date.now().toString(36)}`)
+	dashboard = await seedActiveDashboard(
+		admin,
+		`First free spot ${Date.now().toString(36)}`,
+	)
 })
 
 test.afterAll(async () => {
@@ -38,17 +44,31 @@ test.afterAll(async () => {
  *
  * @return the placements.
  */
-async function placements(): Promise<Array<{ id: number, gridX: number, gridY: number, gridWidth: number, gridHeight: number }>> {
+async function placements(): Promise<
+	Array<{
+		id: number
+		gridX: number
+		gridY: number
+		gridWidth: number
+		gridHeight: number
+	}>
+> {
 	const res = await admin.get(`${API}/dashboard/${dashboard!.id}`)
 	expect(res.status()).toBe(200)
 	const body = await res.json()
 	return body.placements ?? body.dashboard?.placements ?? []
 }
 
-test('#3489: three app tiles from "An app" each take the next free spot', async ({ page }) => {
+test('#3489: three app tiles from "An app" each take the next free spot', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator(
+			`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`,
+		),
+	).toBeVisible({ timeout: 30_000 })
 	const before = await placements()
 
 	const chooser = await openTileAppChooser(page)
@@ -63,14 +83,23 @@ test('#3489: three app tiles from "An app" each take the next free spot', async 
 
 	const after = await placements()
 	const known = new Set(before.map((p) => p.id))
-	const tiles = after.filter((p) => !known.has(p.id)).sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
+	const tiles = after
+		.filter((p) => !known.has(p.id))
+		.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
 	expect(tiles).toHaveLength(3)
 	// Side by side in one row: same y, each starting where the one before ends.
 	expect(new Set(tiles.map((t) => t.gridY)).size, JSON.stringify(tiles)).toBe(1)
-	expect(tiles[1].gridX, JSON.stringify(tiles)).toBe(tiles[0].gridX + tiles[0].gridWidth)
-	expect(tiles[2].gridX, JSON.stringify(tiles)).toBe(tiles[1].gridX + tiles[1].gridWidth)
+	expect(tiles[1].gridX, JSON.stringify(tiles)).toBe(
+		tiles[0].gridX + tiles[0].gridWidth,
+	)
+	expect(tiles[2].gridX, JSON.stringify(tiles)).toBe(
+		tiles[1].gridX + tiles[1].gridWidth,
+	)
 	// Nothing that was there moved.
 	for (const old of before) {
-		expect(after.find((p) => p.id === old.id)).toMatchObject({ gridX: old.gridX, gridY: old.gridY })
+		expect(after.find((p) => p.id === old.id)).toMatchObject({
+			gridX: old.gridX,
+			gridY: old.gridY,
+		})
 	}
 })

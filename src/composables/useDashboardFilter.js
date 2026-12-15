@@ -43,7 +43,13 @@ export const OPERATORS = ['eq', 'in', 'between', 'gte', 'lte', 'contains', 'notN
  *
  * @type {string[]}
  */
-export const SOURCES = ['userExplicit', 'widgetClick', 'urlBootstrap', 'savedView', 'parentScope']
+export const SOURCES = [
+	'userExplicit',
+	'widgetClick',
+	'urlBootstrap',
+	'savedView',
+	'parentScope',
+]
 
 /**
  * Base64url-encode a UTF-8 string, without padding.
@@ -118,7 +124,9 @@ function isPlainObject(short) {
  * @return {boolean}
  */
 function hasDimensionAndOperator(short) {
-	return typeof short.d === 'string' && short.d !== '' && OPERATORS.includes(short.o)
+	return (
+		typeof short.d === 'string' && short.d !== '' && OPERATORS.includes(short.o)
+	)
 }
 
 /**
@@ -128,7 +136,10 @@ function hasDimensionAndOperator(short) {
  * @return {boolean}
  */
 function hasValueAndSource(short) {
-	return (short.o === 'notNull' || 'v' in short) && (short.s === undefined || SOURCES.includes(short.s))
+	return (
+		(short.o === 'notNull' || 'v' in short)
+		&& (short.s === undefined || SOURCES.includes(short.s))
+	)
 }
 
 /**
@@ -138,7 +149,11 @@ function hasValueAndSource(short) {
  * @return {boolean}
  */
 function isWellFormed(short) {
-	return isPlainObject(short) && hasDimensionAndOperator(short) && hasValueAndSource(short)
+	return (
+		isPlainObject(short)
+		&& hasDimensionAndOperator(short)
+		&& hasValueAndSource(short)
+	)
 }
 
 /**
@@ -182,7 +197,9 @@ function expand(short) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-003-url-encoding-makes-filtered-views-bookmarkable
  */
 export function serializeFilterState(clauses) {
-	const list = (Array.isArray(clauses) ? clauses : []).filter((clause) => clause && typeof clause.dimension === 'string')
+	const list = (Array.isArray(clauses) ? clauses : []).filter(
+		(clause) => clause && typeof clause.dimension === 'string',
+	)
 	if (list.length === 0) {
 		return ''
 	}
@@ -224,7 +241,10 @@ export function deserializeFilterState(param) {
 	try {
 		return { clauses: parseClauses(param), error: null }
 	} catch (error) {
-		logger.warn('[launchpad] the filter in the URL could not be read; the dashboard opens unfiltered:', error.message)
+		logger.warn(
+			'[launchpad] the filter in the URL could not be read; the dashboard opens unfiltered:',
+			error.message,
+		)
 		return { clauses: [], error: 'malformed' }
 	}
 }

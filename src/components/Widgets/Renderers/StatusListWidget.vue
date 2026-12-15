@@ -16,21 +16,27 @@
 				data-testid="status-list-row">
 				<span class="lp-status-list__text">
 					<span class="lp-status-list__label">{{ row.label }}</span>
-					<span v-if="row.note" class="lp-status-list__note">{{ row.note }}</span>
+					<span v-if="row.note" class="lp-status-list__note">{{
+						row.note
+					}}</span>
 				</span>
 				<span
 					v-if="row.value"
 					class="lp-status-list__pill"
 					:class="`lp-status-list__pill--${row.tone}`"
 					:data-tone="row.tone"
-					data-testid="status-list-pill">{{ row.value }}</span>
+					data-testid="status-list-pill"
+					>{{ row.value }}</span
+				>
 			</li>
 		</ul>
 		<a
 			v-if="link"
 			class="lp-status-list__link"
 			:href="link.href"
-			data-testid="status-list-link">{{ link.label }}</a>
+			data-testid="status-list-link"
+			>{{ link.label }}</a
+		>
 	</div>
 </template>
 
@@ -50,7 +56,10 @@ export const STATUS_TONES = ['ok', 'warn', 'bad', 'neutral']
  * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-001-a-status-list-shows-rows-with-a-coloured-value
  */
 export function statusRows(rows) {
-	const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '')
+	const text = (value) =>
+		typeof value === 'string' || typeof value === 'number'
+			? String(value).trim()
+			: ''
 	return (Array.isArray(rows) ? rows : [])
 		.filter((row) => row && typeof row === 'object' && text(row.label) !== '')
 		.map((row) => ({

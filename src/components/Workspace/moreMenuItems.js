@@ -41,7 +41,11 @@ import { adminPageUrl } from '../../utils/adminPage.js'
 const SECTIONS = ['main', 'footer', 'settings']
 
 /** The items of the Settings group, in the board's order. */
-const SETTINGS_ITEMS = ['personal-settings', 'admin-settings-link', 'announcements-link']
+const SETTINGS_ITEMS = [
+	'personal-settings',
+	'admin-settings-link',
+	'announcements-link',
+]
 
 /**
  * The order of the app's own destinations, as the boards list them. An
@@ -329,10 +333,17 @@ export function effectiveDefaultUuid(pinned, groupDashboards = []) {
 	if (pinned) {
 		return pinned
 	}
-	const primary = groupDashboards.filter((d) => d.source !== 'default' && d.source !== 'shared')
+	const primary = groupDashboards.filter(
+		(d) => d.source !== 'default' && d.source !== 'shared',
+	)
 	const fallback = groupDashboards.filter((d) => d.source === 'default')
 	const flagged = (list) => list.find((d) => Number(d?.isDefault) === 1)
-	const found = [flagged(primary), flagged(fallback), primary[0], fallback[0]].find((d) => Boolean(d?.uuid))
+	const found = [
+		flagged(primary),
+		flagged(fallback),
+		primary[0],
+		fallback[0],
+	].find((d) => Boolean(d?.uuid))
 	return found?.uuid ?? ''
 }
 
@@ -343,12 +354,12 @@ export function effectiveDefaultUuid(pinned, groupDashboards = []) {
  * @return {{label: string, title: string, ariaLabel: string}} The pill.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-15
  */
-function DEFAULT_PILL () {
-  return {
-	label: t('launchpad', 'Default'),
-	title: t('launchpad', 'Opens automatically'),
-	ariaLabel: t('launchpad', 'Default dashboard'),
-}
+function DEFAULT_PILL() {
+	return {
+		label: t('launchpad', 'Default'),
+		title: t('launchpad', 'Opens automatically'),
+		ariaLabel: t('launchpad', 'Default dashboard'),
+	}
 }
 
 /** What {@link dashboardItems} assumes for an option it is not given. */
@@ -396,10 +407,21 @@ const DASHBOARD_ITEM_DEFAULTS = {
  */
 export function dashboardItems(options) {
 	const o = { ...DASHBOARD_ITEM_DEFAULTS, ...options }
-	const all = dashboardRows(o.userDashboards, o.groupDashboards, o.sharedDashboards)
+	const all = dashboardRows(
+		o.userDashboards,
+		o.groupDashboards,
+		o.sharedDashboards,
+	)
 	const { rows, starred, showHint, hidden } = columnRows(all, o)
 	const defaultUuid = effectiveDefaultUuid(o.defaultUuid, o.groupDashboards)
-	const context = { activeId: o.activeId, defaultUuid, starred, onSwitch: o.onSwitch, onToggleFavourite: o.onToggleFavourite, onToggleTree: o.onToggleTree }
+	const context = {
+		activeId: o.activeId,
+		defaultUuid,
+		starred,
+		onSwitch: o.onSwitch,
+		onToggleFavourite: o.onToggleFavourite,
+		onToggleTree: o.onToggleTree,
+	}
 	return [
 		...rows.map((row) => dashboardRowItem(row, context)),
 		...hintItems(showHint),
@@ -419,7 +441,9 @@ export function dashboardItems(options) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
  */
 function treeRows(rows, open) {
-	const byUuid = new Map(rows.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]))
+	const byUuid = new Map(
+		rows.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]),
+	)
 	const children = new Map()
 	const roots = []
 	for (const row of rows) {
@@ -463,7 +487,11 @@ function treeFields(row, onToggleTree) {
 	}
 	const fields = { depth: row.depth }
 	if (row.hasChildren) {
-		fields.tree = { uuid: row.d.uuid, open: row.open, onToggle: () => onToggleTree(row.d.uuid) }
+		fields.tree = {
+			uuid: row.d.uuid,
+			open: row.open,
+			onToggle: () => onToggleTree(row.d.uuid),
+		}
 	}
 	return fields
 }
@@ -480,7 +508,13 @@ function hintItems(show) {
 	if (!show) {
 		return []
 	}
-	return [{ id: 'favourites-hint', hint: true, label: t('launchpad', 'Star a dashboard to keep it here') }]
+	return [
+		{
+			id: 'favourites-hint',
+			hint: true,
+			label: t('launchpad', 'Star a dashboard to keep it here'),
+		},
+	]
 }
 
 /**
@@ -499,15 +533,27 @@ function hintItems(show) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
  */
 function columnRows(all, { favourites, expanded, activeId, openTrees = [] }) {
-	const byUuid = new Map(all.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]))
+	const byUuid = new Map(
+		all.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]),
+	)
 	const favouriteRows = favourites.map((uuid) => byUuid.get(uuid)).filter(Boolean)
 	const starred = new Set(favouriteRows.map(({ d }) => d.uuid))
 	if (expanded) {
 		const others = all.filter(({ d }) => !starred.has(d.uuid))
-		return { rows: [...favouriteRows, ...treeRows(others, new Set(openTrees))], starred, showHint: false, hidden: all.length }
+		return {
+			rows: [...favouriteRows, ...treeRows(others, new Set(openTrees))],
+			starred,
+			showHint: false,
+			hidden: all.length,
+		}
 	}
 	if (favouriteRows.length > 0) {
-		return { rows: favouriteRows, starred, showHint: false, hidden: all.length - favouriteRows.length }
+		return {
+			rows: favouriteRows,
+			starred,
+			showHint: false,
+			hidden: all.length - favouriteRows.length,
+		}
 	}
 	const open = all.filter(({ d }) => d.id === activeId)
 	return { rows: open, starred, showHint: true, hidden: all.length - open.length }
@@ -528,7 +574,10 @@ function columnRows(all, { favourites, expanded, activeId, openTrees = [] }) {
  * @return {object} The item.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-4
  */
-function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onToggleFavourite, onToggleTree }) {
+function dashboardRowItem(
+	row,
+	{ activeId, defaultUuid, starred, onSwitch, onToggleFavourite, onToggleTree },
+) {
 	const { d, source } = row
 	const isDefault = Boolean(d.uuid) && d.uuid === defaultUuid
 	const item = {
@@ -564,7 +613,9 @@ function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
 	// #3442: with nothing hidden, unfolding would only add New dashboard, so it stands here at once.
 	const nothingHidden = !expanded && hidden <= 0
 	const foot = expanded || nothingHidden ? newDashboardItems(onNewDashboard) : []
-	return nothingHidden ? foot : [...foot, moreToggle(hidden, expanded, onToggleExpanded)]
+	return nothingHidden
+		? foot
+		: [...foot, moreToggle(hidden, expanded, onToggleExpanded)]
 }
 
 /**
@@ -578,12 +629,14 @@ function newDashboardItems(onNewDashboard) {
 	if (typeof onNewDashboard !== 'function') {
 		return []
 	}
-	return [{
-		id: 'new-dashboard',
-		label: t('launchpad', 'New dashboard'),
-		icon: markRaw(Plus),
-		onClick: () => onNewDashboard(),
-	}]
+	return [
+		{
+			id: 'new-dashboard',
+			label: t('launchpad', 'New dashboard'),
+			icon: markRaw(Plus),
+			onClick: () => onNewDashboard(),
+		},
+	]
 }
 
 /**
@@ -601,7 +654,12 @@ function moreToggle(hidden, expanded, onToggleExpanded) {
 		label: expanded ? t('launchpad', 'Less') : t('launchpad', 'More'),
 		meta: expanded
 			? t('launchpad', 'favourites only')
-			: n('launchpad', '%n more dashboard', '%n more dashboards', Math.max(hidden, 0)),
+			: n(
+					'launchpad',
+					'%n more dashboard',
+					'%n more dashboards',
+					Math.max(hidden, 0),
+				),
 		// Board LpMore draws the folded More with a chevron down, LpMoreAll Less with a chevron up.
 		icon: markRaw(expanded ? ChevronUp : ChevronDown),
 		keepOpen: true,
@@ -619,7 +677,9 @@ function moreToggle(hidden, expanded, onToggleExpanded) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-4
  */
 export function toggleFavourite(favourites, uuid) {
-	const list = Array.isArray(favourites) ? favourites.filter((u) => typeof u === 'string' && u !== '') : []
+	const list = Array.isArray(favourites)
+		? favourites.filter((u) => typeof u === 'string' && u !== '')
+		: []
 	if (typeof uuid !== 'string' || uuid === '') {
 		return list
 	}
@@ -640,7 +700,9 @@ export function parseFavourites(stored) {
 	}
 	try {
 		const value = JSON.parse(stored)
-		return Array.isArray(value) ? value.filter((u) => typeof u === 'string' && u !== '') : []
+		return Array.isArray(value)
+			? value.filter((u) => typeof u === 'string' && u !== '')
+			: []
 	} catch {
 		return []
 	}
@@ -661,15 +723,17 @@ function dashboardRows(userDashboards, groupDashboards, sharedDashboards) {
 	const seen = new Set()
 	return [
 		...userDashboards.map((d) => ({ d, source: 'user' })),
-		...groupDashboards.map((d) => ({ d, source: shared.has(d?.id) ? 'shared' : 'group' })),
-	]
-		.filter(({ d }) => {
-			const known = d && d.id !== undefined && d.id !== null && !seen.has(d.id)
-			if (known) {
-				seen.add(d.id)
-			}
-			return known
-		})
+		...groupDashboards.map((d) => ({
+			d,
+			source: shared.has(d?.id) ? 'shared' : 'group',
+		})),
+	].filter(({ d }) => {
+		const known = d && d.id !== undefined && d.id !== null && !seen.has(d.id)
+		if (known) {
+			seen.add(d.id)
+		}
+		return known
+	})
 }
 
 /**
@@ -684,7 +748,9 @@ export function destinationItem(item) {
 	return {
 		id: item.id,
 		label: item.label,
-		icon: DESTINATION_ICONS[item.id] ? markRaw(DESTINATION_ICONS[item.id]) : undefined,
+		icon: DESTINATION_ICONS[item.id]
+			? markRaw(DESTINATION_ICONS[item.id])
+			: undefined,
 		href: item.href,
 		target: item.href && item.external ? '_blank' : undefined,
 		to: item.to,
@@ -703,7 +769,9 @@ export function destinationItem(item) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
  */
 export function settingsMenuItems(sections) {
-	return [...settingsItems(sections), ...launchpadItems(sections)].map(destinationItem)
+	return [...settingsItems(sections), ...launchpadItems(sections)].map(
+		destinationItem,
+	)
 }
 
 /**
@@ -732,7 +800,11 @@ export function dashboardActionItems(options) {
 	// actions that leave it as it is.
 	const readOnly = options.canEdit !== true
 	return actionRows(options)
-		.filter((row) => row.offered === true && (!readOnly || READ_ONLY_ACTIONS.includes(row.id)))
+		.filter(
+			(row) =>
+				row.offered === true
+				&& (!readOnly || READ_ONLY_ACTIONS.includes(row.id)),
+		)
 		.map(({ id, label, icon, event, destructive }) => ({
 			id,
 			label,
@@ -757,7 +829,12 @@ export function dashboardActionItems(options) {
  * @return {'screen'|'shared'|'pinned'|'group'|null} The reason, or null.
  * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
-export function readOnlyReason({ canEdit, source, permissionLevel, screenView = false }) {
+export function readOnlyReason({
+	canEdit,
+	source,
+	permissionLevel,
+	screenView = false,
+}) {
 	if (canEdit === true) {
 		return null
 	}
@@ -790,22 +867,25 @@ export function readOnlyReason({ canEdit, source, permissionLevel, screenView = 
 export function readOnlyNotice(reason, { canDuplicate = false } = {}) {
 	let why
 	switch (reason) {
-	case 'screen':
-		why = t('launchpad', 'It is open in screen view.')
-		break
-	case 'shared':
-		why = t('launchpad', 'It was shared with you to view.')
-		break
-	case 'pinned':
-		why = t('launchpad', 'Your administrator provides it for everyone.')
-		break
-	case 'group':
-		why = t('launchpad', 'Only the group\'s managers can change it.')
-		break
-	default:
-		return ''
+		case 'screen':
+			why = t('launchpad', 'It is open in screen view.')
+			break
+		case 'shared':
+			why = t('launchpad', 'It was shared with you to view.')
+			break
+		case 'pinned':
+			why = t('launchpad', 'Your administrator provides it for everyone.')
+			break
+		case 'group':
+			why = t('launchpad', "Only the group's managers can change it.")
+			break
+		default:
+			return ''
 	}
-	const parts = [t('launchpad', 'You don\'t have permission to change this dashboard.'), why]
+	const parts = [
+		t('launchpad', "You don't have permission to change this dashboard."),
+		why,
+	]
 	if (canDuplicate === true && reason !== 'screen') {
 		parts.push(t('launchpad', 'Make a copy to create your own version.'))
 	}
@@ -823,14 +903,65 @@ function actionRows(options) {
 	const editing = options.isEditMode === true
 	const isDefault = options.isDefault === true
 	return [
-		{ offered: options.canEdit, id: 'edit', label: editing ? t('launchpad', 'Save dashboard') : t('launchpad', 'Edit'), icon: editing ? ContentSave : Pencil, event: 'toggleEdit' },
-		{ offered: options.canEdit, id: 'add-widget', label: t('launchpad', 'Add widget'), icon: Plus, event: 'addWidget' },
-		{ offered: options.canShare, id: 'share', label: t('launchpad', 'Sharing'), icon: ShareVariant, event: 'share' },
-		{ offered: true, id: 'copy-link', label: t('launchpad', 'Copy link to this dashboard'), icon: LinkVariant, event: 'copyLink' },
-		{ offered: options.canDuplicate, id: 'duplicate', label: t('launchpad', 'Duplicate as new dashboard'), icon: ContentCopy, event: 'duplicate' },
+		{
+			offered: options.canEdit,
+			id: 'edit',
+			label: editing
+				? t('launchpad', 'Save dashboard')
+				: t('launchpad', 'Edit'),
+			icon: editing ? ContentSave : Pencil,
+			event: 'toggleEdit',
+		},
+		{
+			offered: options.canEdit,
+			id: 'add-widget',
+			label: t('launchpad', 'Add widget'),
+			icon: Plus,
+			event: 'addWidget',
+		},
+		{
+			offered: options.canShare,
+			id: 'share',
+			label: t('launchpad', 'Sharing'),
+			icon: ShareVariant,
+			event: 'share',
+		},
+		{
+			offered: true,
+			id: 'copy-link',
+			label: t('launchpad', 'Copy link to this dashboard'),
+			icon: LinkVariant,
+			event: 'copyLink',
+		},
+		{
+			offered: options.canDuplicate,
+			id: 'duplicate',
+			label: t('launchpad', 'Duplicate as new dashboard'),
+			icon: ContentCopy,
+			event: 'duplicate',
+		},
 		// REQ-DPD-003: Download sits between Duplicate and Set as default (board LpMore).
-		{ offered: options.canDownload !== false, id: 'download', label: t('launchpad', 'Download'), icon: Download, event: 'download' },
-		{ offered: true, id: 'set-default', label: t('launchpad', 'Set as default'), icon: isDefault ? StarCheck : Star, event: 'setDefault' },
-		{ offered: options.isOwner, id: 'delete', label: t('launchpad', 'Delete'), icon: TrashCanOutline, event: 'delete', destructive: true },
+		{
+			offered: options.canDownload !== false,
+			id: 'download',
+			label: t('launchpad', 'Download'),
+			icon: Download,
+			event: 'download',
+		},
+		{
+			offered: true,
+			id: 'set-default',
+			label: t('launchpad', 'Set as default'),
+			icon: isDefault ? StarCheck : Star,
+			event: 'setDefault',
+		},
+		{
+			offered: options.isOwner,
+			id: 'delete',
+			label: t('launchpad', 'Delete'),
+			icon: TrashCanOutline,
+			event: 'delete',
+			destructive: true,
+		},
 	]
 }

@@ -495,10 +495,10 @@ test.describe('REQ-DASH-014 group-scoped endpoints', () => {
 		expect(after.state.activeDashboardId).toBe(d1.uuid)
 		expect(after.state.dashboardSource).toBe('group')
 		// The opened dashboard's placements travel in the first-load envelope (REQ-INIT-002).
-		const firstLoad = after.state.dashboardFirstLoad as { active: { placements: Array<Record<string, unknown>> } }
-		const served = firstLoad.active.placements.find(
-			(p) => p.id === placement.id,
-		)
+		const firstLoad = after.state.dashboardFirstLoad as {
+			active: { placements: Array<Record<string, unknown>> }
+		}
+		const served = firstLoad.active.placements.find((p) => p.id === placement.id)
 		expect(
 			served,
 			"the member is not served the admin's placement row",

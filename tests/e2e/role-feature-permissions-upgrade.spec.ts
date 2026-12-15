@@ -69,7 +69,13 @@ const OWN_TYPES: string[] = JSON.parse(
 const OLD_DEFAULT_ALLOWED = ['activity', 'recommendations']
 
 /** The `hrm` rule older versions seeded (`SeedRolePermissions::SHIPPED_GROUP_RULES['hrm']`). */
-const OLD_HRM_ALLOWED = ['activity', 'recommendations', 'notes', 'calendar', 'user_status']
+const OLD_HRM_ALLOWED = [
+	'activity',
+	'recommendations',
+	'notes',
+	'calendar',
+	'user_status',
+]
 const OLD_HRM_DENIED = ['system_monitor']
 
 const HRM = 'hrm'
@@ -84,8 +90,12 @@ function sorted(ids: string[]): string[] {
 }
 
 /** The rows for a group id, as the admin reads them now. */
-async function ruleFor(groupId: string): Promise<RoleFeaturePermissionRow | undefined> {
-	return (await listRoleFeaturePermissions(admin)).find((row) => row.groupId === groupId)
+async function ruleFor(
+	groupId: string,
+): Promise<RoleFeaturePermissionRow | undefined> {
+	return (await listRoleFeaturePermissions(admin)).find(
+		(row) => row.groupId === groupId,
+	)
 }
 
 /**
@@ -101,7 +111,10 @@ async function upgrade(): Promise<void> {
  * Put the snapshot of one group's rule back: restore it when there was one,
  * delete what is there when there was none. Never throws: it runs in cleanup.
  */
-async function putBack(groupId: string, prior: RoleFeaturePermissionRow | undefined): Promise<void> {
+async function putBack(
+	groupId: string,
+	prior: RoleFeaturePermissionRow | undefined,
+): Promise<void> {
 	try {
 		if (prior !== undefined) {
 			await restoreRoleFeaturePermissions(admin, [prior])
@@ -132,7 +145,9 @@ async function groupExists(groupId: string): Promise<boolean> {
  *
  * @return the dashboard id and the `text` placement id.
  */
-async function dashboardWithText(name: string): Promise<{ id: number; placementId: number }> {
+async function dashboardWithText(
+	name: string,
+): Promise<{ id: number; placementId: number }> {
 	const seeded = await seedDashboardWithWidget(admin, name)
 	dashboards.push(seeded.id)
 	await publishForRecipients(admin, seeded.id)
@@ -140,7 +155,11 @@ async function dashboardWithText(name: string): Promise<{ id: number; placementI
 }
 
 /** Whether the viewer is served the placement as visible on that dashboard (REQ-RFP-001). */
-async function servedVisible(viewer: APIRequestContext, dashboardId: number, placementId: number): Promise<boolean> {
+async function servedVisible(
+	viewer: APIRequestContext,
+	dashboardId: number,
+	placementId: number,
+): Promise<boolean> {
 	const res = await viewer.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const placement = ((await res.json()).placements ?? []).find(
@@ -166,7 +185,10 @@ async function viewer(prefix: string): Promise<Principal> {
 test.beforeAll(async () => {
 	admin = await adminContext()
 	await assertActingAs(admin, process.env.NC_ADMIN_USER ?? 'admin')
-	expect(OWN_TYPES, 'lib/widget-types.json lists LaunchPad widget types').toContain('text')
+	expect(
+		OWN_TYPES,
+		'lib/widget-types.json lists LaunchPad widget types',
+	).toContain('text')
 })
 
 test.afterAll(async () => {
@@ -200,7 +222,9 @@ test('an upgrade widens the old shipped default rule to every LaunchPad widget t
 			allowedWidgets: OLD_DEFAULT_ALLOWED,
 			deniedWidgets: [],
 		})
-		expect(sorted((await ruleFor('default'))!.allowedWidgets)).toEqual(sorted(OLD_DEFAULT_ALLOWED))
+		expect(sorted((await ruleFor('default'))!.allowedWidgets)).toEqual(
+			sorted(OLD_DEFAULT_ALLOWED),
+		)
 		expect(
 			await servedVisible(sem.api, dash.id, dash.placementId),
 			'under the old default rule a text placement is hidden from a user in no group',
@@ -255,14 +279,21 @@ test('an upgrade widens the old shipped hrm rule, keeps its denial, and keeps an
 		}
 		expect(await groupExists(HRM)).toBe(true)
 		// The allow-list only reads groups in group_order; hrm goes first.
-		await writeGroupOrder(admin, [HRM, ...originalGroupOrder.filter((g) => g !== HRM)])
+		await writeGroupOrder(admin, [
+			HRM,
+			...originalGroupOrder.filter((g) => g !== HRM),
+		])
 
 		// GIVEN: fatima is only in hrm and opens a group dashboard with a text widget.
 		const fatima = await viewer('e2e-rfp-up-fatima')
 		await addToGroup(admin, fatima.username, HRM)
 		const dash = await dashboardWithText(`RFP upgrade hrm ${Date.now()}`)
 		const grant = await admin.post(`${API}/dashboard/${dash.id}/shares`, {
-			data: { shareType: 'group', shareWith: HRM, permissionLevel: 'view_only' },
+			data: {
+				shareType: 'group',
+				shareWith: HRM,
+				permissionLevel: 'view_only',
+			},
 		})
 		expect(grant.status(), await grant.text()).toBeLessThan(300)
 

@@ -368,7 +368,9 @@ test('one drag saves every placement, each matched by id with its new x, y, w an
 // @e2e grid-layout::multiple-rapid-changes
 // REQ-EDIT-001/002: quick repositionings go into the draft, each counted, and
 // the one Save stores the last position of every widget.
-test('three quick repositionings are counted in the draft and stored by one Save', async ({ browser }) => {
+test('three quick repositionings are counted in the draft and stored by one Save', async ({
+	browser,
+}) => {
 	const ids = await seed([
 		{ x: 0, y: 0, w: 2, h: 2 },
 		{ x: 2, y: 0, w: 2, h: 2 },
@@ -430,10 +432,9 @@ test('two tabs each save their own move, and each Save keeps the other one', asy
 		const second = await context.newPage()
 		await second.setViewportSize({ width: 1600, height: 1000 })
 		await second.goto('/index.php/apps/launchpad/')
-		await expect(second.locator(WIDGET_ITEMS)).toHaveCount(
-			2,
-			{ timeout: 30_000 },
-		)
+		await expect(second.locator(WIDGET_ITEMS)).toHaveCount(2, {
+			timeout: 30_000,
+		})
 		await enterEditMode(second)
 
 		const firstSave = nextLayoutSave(first, own!.id)
@@ -531,7 +532,11 @@ test('a widget cannot be resized below two columns by two rows', async ({
 		// GridStack reads gs-min-w / gs-min-h into the item's node and then
 		// drops the attributes, so the node is where the minimum lives.
 		const minimum = await item(page, shrinking).evaluate((el) => {
-			const node = (el as HTMLElement & { gridstackNode?: { minW?: number, minH?: number } }).gridstackNode
+			const node = (
+				el as HTMLElement & {
+					gridstackNode?: { minW?: number; minH?: number }
+				}
+			).gridstackNode
 			return { minW: node?.minW, minH: node?.minH }
 		})
 		expect(minimum).toEqual({ minW: 2, minH: 2 })

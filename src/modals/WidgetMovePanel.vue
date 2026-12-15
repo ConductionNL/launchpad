@@ -116,7 +116,11 @@
 			</div>
 		</div>
 		<template #actions>
-			<NcButton variant="secondary" data-cn-dialog-cancel data-test="move-cancel" @click="onCancel">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				data-test="move-cancel"
+				@click="onCancel">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton variant="primary" data-test="move-save" @click="onSave">

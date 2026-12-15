@@ -15,8 +15,20 @@ import {
 } from '../composables/useGridManager.js'
 import { api } from '../services/api.js'
 import { dropEarlyReads, startEarlyRead } from '../utils/carriedApiReads.js'
-import { convertPlacementsToColumns, layoutSnapshot, restoreLayout } from '../utils/columnConversion.js'
-import { clonePlacements, DRAFT_FIELDS, draftChanges, draftRequestBody, draftRulesCount, newDraftId, withDraftRules } from '../utils/editDraft.js'
+import {
+	convertPlacementsToColumns,
+	layoutSnapshot,
+	restoreLayout,
+} from '../utils/columnConversion.js'
+import {
+	clonePlacements,
+	DRAFT_FIELDS,
+	draftChanges,
+	draftRequestBody,
+	draftRulesCount,
+	newDraftId,
+	withDraftRules,
+} from '../utils/editDraft.js'
 import { takeBootRead, takeDashboardFirstLoad } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
 import { setPrimaryLanguage } from '../utils/readerLanguage.js'
@@ -147,7 +159,10 @@ function resolutionRules(state) {
 function firstDashboardResponses() {
 	const firstLoad = takeDashboardFirstLoad()
 	if (firstLoad !== null) {
-		return Promise.resolve([{ data: firstLoad.visible }, { data: firstLoad.active }])
+		return Promise.resolve([
+			{ data: firstLoad.visible },
+			{ data: firstLoad.active },
+		])
 	}
 	return Promise.all([fetchVisibleDashboards(), fetchActiveDashboard()])
 }
@@ -250,8 +265,13 @@ function activeDashboardOf(data) {
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
  */
 function dashboardLanguagesOf(data) {
-	const primary = typeof data?.languages?.primaryLanguage === 'string' ? data.languages.primaryLanguage : ''
-	const available = Array.isArray(data?.languages?.availableLanguages) ? data.languages.availableLanguages : []
+	const primary =
+		typeof data?.languages?.primaryLanguage === 'string'
+			? data.languages.primaryLanguage
+			: ''
+	const available = Array.isArray(data?.languages?.availableLanguages)
+		? data.languages.availableLanguages
+		: []
 	setPrimaryLanguage(primary)
 	return { primary, available }
 }
@@ -357,7 +377,9 @@ function newPlacement(position, context) {
 		}
 		// REQ-WDG-051: a widget dropped or placed on taken cells makes room;
 		// the widgets in the way move down, as when a widget is moved.
-		const room = { true: pushedBy, all: shiftedDownBy }[String(position.makeRoom)]
+		const room = { true: pushedBy, all: shiftedDownBy }[
+			String(position.makeRoom)
+		]
 		return { ...spot, pushed: room ? room(spot, store.widgetPlacements) : [] }
 	}
 	return placeNewWidget(
@@ -404,11 +426,21 @@ function widgetRequestBody(widgetId, placement) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
  */
 export function lowestEdge(placements) {
-	return (placements ?? []).reduce((max, p) => Math.max(max, (Number(p.gridY) || 0) + (Number(p.gridHeight) || 0)), 0)
+	return (placements ?? []).reduce(
+		(max, p) =>
+			Math.max(max, (Number(p.gridY) || 0) + (Number(p.gridHeight) || 0)),
+		0,
+	)
 }
 
 /** The fields a duplicate leaves behind: where it sits, and calculated fields. */
-const DUPLICATE_SKIPPED = new Set(['gridX', 'gridY', 'gridWidth', 'gridHeight', 'calculatedFields'])
+const DUPLICATE_SKIPPED = new Set([
+	'gridX',
+	'gridY',
+	'gridWidth',
+	'gridHeight',
+	'calculatedFields',
+])
 
 /**
  * REQ-WDG-050: the fields a duplicate takes from its original: every draft
@@ -422,7 +454,11 @@ const DUPLICATE_SKIPPED = new Set(['gridX', 'gridY', 'gridWidth', 'gridHeight', 
 export function duplicateFields(original) {
 	const fields = {}
 	for (const field of DRAFT_FIELDS) {
-		if (!DUPLICATE_SKIPPED.has(field) && original?.[field] !== undefined && original[field] !== null) {
+		if (
+			!DUPLICATE_SKIPPED.has(field)
+			&& original?.[field] !== undefined
+			&& original[field] !== null
+		) {
 			fields[field] = JSON.parse(JSON.stringify(original[field]))
 		}
 	}
@@ -454,7 +490,9 @@ const DRAFT_TILE_FIELDS = [
 function draftTileFields(tileData) {
 	const fields = { tileType: 'custom' }
 	for (const [field, keys, fallback] of DRAFT_TILE_FIELDS) {
-		const key = keys.find((name) => tileData[name] !== undefined && tileData[name] !== null)
+		const key = keys.find(
+			(name) => tileData[name] !== undefined && tileData[name] !== null,
+		)
 		fields[field] = key === undefined ? fallback : tileData[key]
 	}
 	if (tileData.content && typeof tileData.content === 'object') {
@@ -477,7 +515,13 @@ function draftSaveFailure(error) {
 	const data = error?.response?.data ?? {}
 	logger.error('Failed to save the draft:', error)
 	if (status === 409 && Array.isArray(data.placements)) {
-		showError(t('launchpad', 'A colleague changed {count} of these widgets first. Nothing was saved.', { count: data.placements.length }))
+		showError(
+			t(
+				'launchpad',
+				'A colleague changed {count} of these widgets first. Nothing was saved.',
+				{ count: data.placements.length },
+			),
+		)
 		return { saved: false, status, conflicts: data.placements }
 	}
 	showError(data.message || t('launchpad', 'The changes could not be saved.'))
@@ -526,7 +570,14 @@ function publicationFields(dashboard) {
 		unpublishAt: dashboard.unpublishAt ?? null,
 	}
 	// publication-is-a-version: the version pointers, when the server sends them.
-	for (const key of ['publishedVersion', 'draftVersion', 'scheduledVersion', 'hasDraft', 'canPublish', 'hasReaders']) {
+	for (const key of [
+		'publishedVersion',
+		'draftVersion',
+		'scheduledVersion',
+		'hasDraft',
+		'canPublish',
+		'hasReaders',
+	]) {
 		if (key in dashboard) {
 			fields[key] = dashboard[key]
 		}
@@ -637,10 +688,14 @@ export function startSwitchReads(target) {
 	}
 	const base = generateUrl('/apps/launchpad')
 	if (typeof target.uuid === 'string' && target.uuid !== '') {
-		startEarlyRead(`${base}/api/dashboards/${encodeURIComponent(target.uuid)}/reactions`)
+		startEarlyRead(
+			`${base}/api/dashboards/${encodeURIComponent(target.uuid)}/reactions`,
+		)
 	}
 	if (target.isOwner === false && target.id !== undefined && target.id !== null) {
-		startEarlyRead(`${base}/api/dashboards/${encodeURIComponent(target.id)}/personal-layer`)
+		startEarlyRead(
+			`${base}/api/dashboards/${encodeURIComponent(target.id)}/personal-layer`,
+		)
 	}
 }
 
@@ -732,10 +787,21 @@ export const useDashboardStore = defineStore('dashboard', {
 			const from = Number(state.draft.columns) || 12
 			// A column count counts once: the widgets the conversion moved (#3856) are
 			// compared with the stored layout converted to that count, not with the stored one.
-			const stored = Number(columns) === from
-				? state.draft
-				: { ...state.draft, placements: convertPlacementsToColumns(state.draft.placements, from, Number(columns)) }
-			return draftChanges(stored, { placements: state.widgetPlacements, columns })
+			const stored =
+				Number(columns) === from
+					? state.draft
+					: {
+							...state.draft,
+							placements: convertPlacementsToColumns(
+								state.draft.placements,
+								from,
+								Number(columns),
+							),
+						}
+			return draftChanges(stored, {
+				placements: state.widgetPlacements,
+				columns,
+			})
 		},
 
 		/**
@@ -748,7 +814,10 @@ export const useDashboardStore = defineStore('dashboard', {
 			if (this.draft === null) {
 				return 0
 			}
-			return (this.draftDiff?.count ?? 0) + draftRulesCount(this.draft, this.widgetPlacements)
+			return (
+				(this.draftDiff?.count ?? 0)
+				+ draftRulesCount(this.draft, this.widgetPlacements)
+			)
 		},
 
 		/**
@@ -997,7 +1066,8 @@ export const useDashboardStore = defineStore('dashboard', {
 				// blanks the dashboard list.
 				// The list and the active dashboard do not depend on each
 				// other, so they are asked for together: one round trip, not two.
-				const [visibleResponse, activeResponse] = await firstDashboardResponses()
+				const [visibleResponse, activeResponse] =
+					await firstDashboardResponses()
 				const payload = visibleResponse.data
 				const quota = quotaOf(payload)
 				if (quota !== null) {
@@ -1018,9 +1088,15 @@ export const useDashboardStore = defineStore('dashboard', {
 				this.loadedOnce = true
 			}
 
-			const requested = dashboardIdForAddress(this.dashboards, this.requestedDashboardId)
+			const requested = dashboardIdForAddress(
+				this.dashboards,
+				this.requestedDashboardId,
+			)
 			this.requestedDashboardId = null
-			if (requested !== null && String(this.activeDashboardId) !== String(requested)) {
+			if (
+				requested !== null
+				&& String(this.activeDashboardId) !== String(requested)
+			) {
 				await this.switchDashboard(requested)
 			}
 		},
@@ -1053,13 +1129,21 @@ export const useDashboardStore = defineStore('dashboard', {
 			}
 			try {
 				const response = await api.getDashboardById(dashboardId)
-				if (String(this.activeDashboard?.id) === String(dashboardId) && response.data?.dashboard) {
+				if (
+					String(this.activeDashboard?.id) === String(dashboardId)
+					&& response.data?.dashboard
+				) {
 					// An open draft owns the column count until the edit bar saves
 					// it: keep the draft's choice over the stored one (#3478).
-					const draftColumns = String(this.draft?.dashboardId) === String(dashboardId)
-						? { gridColumns: this.activeDashboard.gridColumns }
-						: {}
-					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard, ...draftColumns }
+					const draftColumns =
+						String(this.draft?.dashboardId) === String(dashboardId)
+							? { gridColumns: this.activeDashboard.gridColumns }
+							: {}
+					this.activeDashboard = {
+						...this.activeDashboard,
+						...response.data.dashboard,
+						...draftColumns,
+					}
 				}
 			} catch (error) {
 				logger.error('Failed to refresh the saved dashboard:', error)
@@ -1185,10 +1269,15 @@ export const useDashboardStore = defineStore('dashboard', {
 			try {
 				const response = await api.getDashboardById(id)
 				const hidden = new Map(
-					(response.data.placements || []).map((p) => [p.id, p.hiddenForViewers === true]),
+					(response.data.placements || []).map((p) => [
+						p.id,
+						p.hiddenForViewers === true,
+					]),
 				)
 				this.widgetPlacements = this.widgetPlacements.map((p) =>
-					hidden.has(p.id) ? { ...p, hiddenForViewers: hidden.get(p.id) } : p,
+					hidden.has(p.id)
+						? { ...p, hiddenForViewers: hidden.get(p.id) }
+						: p,
 				)
 			} catch (error) {
 				logger.error('Failed to refresh widget visibility:', error)
@@ -1389,9 +1478,16 @@ export const useDashboardStore = defineStore('dashboard', {
 				// The creator owns it with full rights; without this the
 				// previous (shared, view-only) dashboard's permission level
 				// and its draft stayed on the new one (#3482).
-				this.activeDashboard = { ...response.data.dashboard, isOwner: true, sharedBy: null }
+				this.activeDashboard = {
+					...response.data.dashboard,
+					isOwner: true,
+					sharedBy: null,
+				}
 				this.permissionLevel = 'full'
-				if (this.draft !== null && this.draft.dashboardId !== response.data.dashboard.id) {
+				if (
+					this.draft !== null
+					&& this.draft.dashboardId !== response.data.dashboard.id
+				) {
 					this.draft = null
 				}
 				// Backend seeds a default widget bundle on every new
@@ -1468,7 +1564,11 @@ export const useDashboardStore = defineStore('dashboard', {
 		 */
 		beginDraft() {
 			const active = this.activeDashboard
-			if (!active || active.source === SOURCE_GROUP || active.source === SOURCE_DEFAULT) {
+			if (
+				!active
+				|| active.source === SOURCE_GROUP
+				|| active.source === SOURCE_DEFAULT
+			) {
 				this.draft = null
 				return false
 			}
@@ -1494,7 +1594,13 @@ export const useDashboardStore = defineStore('dashboard', {
 			if (this.draft === null) {
 				return
 			}
-			this.draft = { ...this.draft, rules: { ...(this.draft.rules ?? {}), [String(placementId)]: JSON.parse(JSON.stringify(rules ?? [])) } }
+			this.draft = {
+				...this.draft,
+				rules: {
+					...(this.draft.rules ?? {}),
+					[String(placementId)]: JSON.parse(JSON.stringify(rules ?? [])),
+				},
+			}
 		},
 
 		/**
@@ -1510,7 +1616,10 @@ export const useDashboardStore = defineStore('dashboard', {
 			}
 			if (this.activeDashboard?.id === this.draft.dashboardId) {
 				this.widgetPlacements = clonePlacements(this.draft.placements)
-				this.activeDashboard = { ...this.activeDashboard, gridColumns: this.draft.columns }
+				this.activeDashboard = {
+					...this.activeDashboard,
+					gridColumns: this.draft.columns,
+				}
 			}
 			this.draft = null
 		},
@@ -1537,7 +1646,10 @@ export const useDashboardStore = defineStore('dashboard', {
 				}
 				return { saved: true, status: null, conflicts: [] }
 			}
-			const current = { placements: this.widgetPlacements, columns: this.activeDashboard?.gridColumns ?? draft.columns }
+			const current = {
+				placements: this.widgetPlacements,
+				columns: this.activeDashboard?.gridColumns ?? draft.columns,
+			}
 			const body = withDraftRules(draftRequestBody(draft, current), draft)
 			if (publish) {
 				body.publish = true
@@ -1545,7 +1657,10 @@ export const useDashboardStore = defineStore('dashboard', {
 			this.saving = true
 			try {
 				const response = await api.updateDashboard(draft.dashboardId, body)
-				this.takeSavedDraft(draft, response.data?.data ?? response.data ?? {})
+				this.takeSavedDraft(
+					draft,
+					response.data?.data ?? response.data ?? {},
+				)
 			} catch (error) {
 				return draftSaveFailure(error)
 			} finally {
@@ -1598,9 +1713,11 @@ export const useDashboardStore = defineStore('dashboard', {
 			this.widgetPlacements.push(placement)
 			if (Array.isArray(pushed) && pushed.length > 0) {
 				const pushIndex = new Map(pushed.map((p) => [String(p.id), p.gridY]))
-				this.widgetPlacements = this.widgetPlacements.map((p) => (
-					pushIndex.has(String(p.id)) ? { ...p, gridY: pushIndex.get(String(p.id)) } : p
-				))
+				this.widgetPlacements = this.widgetPlacements.map((p) =>
+					pushIndex.has(String(p.id))
+						? { ...p, gridY: pushIndex.get(String(p.id)) }
+						: p,
+				)
 			}
 			return placement
 		},
@@ -1618,14 +1735,19 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		async duplicatePlacement(placementId) {
-			const original = this.widgetPlacements.find((p) => String(p.id) === String(placementId))
+			const original = this.widgetPlacements.find(
+				(p) => String(p.id) === String(placementId),
+			)
 			// REQ-TTL-003: the title widget is never doubled.
 			if (!original || isTitlePlacement(original)) {
 				return null
 			}
 			// REQ-WDG-050: the copy goes below the other widgets, not into a hole.
 			const spot = appendNewWidget(
-				{ w: Number(original.gridWidth) || 4, h: Number(original.gridHeight) || 4 },
+				{
+					w: Number(original.gridWidth) || 4,
+					h: Number(original.gridHeight) || 4,
+				},
 				this.widgetPlacements,
 			)
 			const fields = duplicateFields(original)
@@ -1652,7 +1774,8 @@ export const useDashboardStore = defineStore('dashboard', {
 				})
 				let copy = response.data
 				if (Object.keys(rest).length > 0 && copy?.id !== undefined) {
-					copy = (await api.updateWidgetPlacement(copy.id, rest)).data ?? copy
+					copy =
+						(await api.updateWidgetPlacement(copy.id, rest)).data ?? copy
 				}
 				this.widgetPlacements.push(copy)
 				return copy
@@ -1706,17 +1829,16 @@ export const useDashboardStore = defineStore('dashboard', {
 			// REQ-DASH-013 — route the PUT to the correct endpoint
 			// based on the active dashboard's source.
 			const active = this.activeDashboard
-			const save = () => (
+			const save = () =>
 				active
 				&& (active.source === SOURCE_GROUP
 					|| active.source === SOURCE_DEFAULT)
 					? api.updateGroupDashboard(active.groupId, active.uuid, {
-						placements: placementsData,
-					})
+							placements: placementsData,
+						})
 					: api.updateDashboard(active.id, {
-						placements: placementsData,
-					})
-			)
+							placements: placementsData,
+						})
 
 			// A failed save is reported once and retried automatically, up
 			// to three times; a newer layout replaces the retries of an older
@@ -1725,15 +1847,24 @@ export const useDashboardStore = defineStore('dashboard', {
 				for (let attempt = 0; ; attempt++) {
 					try {
 						await save()
-						logger.debug('[DashboardStore] Successfully saved placements')
+						logger.debug(
+							'[DashboardStore] Successfully saved placements',
+						)
 						return
 					} catch (error) {
 						logger.error('Failed to save placements:', error)
 						if (attempt === 0) {
-							showError(t('launchpad', 'The layout could not be saved. Trying again.'))
+							showError(
+								t(
+									'launchpad',
+									'The layout could not be saved. Trying again.',
+								),
+							)
 						}
 						if (attempt >= LAYOUT_SAVE_RETRY_DELAYS_MS.length) {
-							showError(t('launchpad', 'The layout could not be saved.'))
+							showError(
+								t('launchpad', 'The layout could not be saved.'),
+							)
 							return
 						}
 					}
@@ -1767,7 +1898,10 @@ export const useDashboardStore = defineStore('dashboard', {
 			const previous = active.gridColumns
 			const from = Number(previous) || 12
 			const apply = (value) => {
-				this.activeDashboard = { ...this.activeDashboard, gridColumns: value }
+				this.activeDashboard = {
+					...this.activeDashboard,
+					gridColumns: value,
+				}
 				this.dashboards = this.dashboards.map((d) =>
 					d.id === active.id ? { ...d, gridColumns: value } : d,
 				)
@@ -1776,7 +1910,10 @@ export const useDashboardStore = defineStore('dashboard', {
 			// widget wider than the grid); a count visited before in this
 			// edit gets its own layout back, as GridStack keeps it.
 			const placementsBefore = this.widgetPlacements
-			const layouts = { ...(this.draft?.layouts ?? {}), [from]: layoutSnapshot(placementsBefore) }
+			const layouts = {
+				...(this.draft?.layouts ?? {}),
+				[from]: layoutSnapshot(placementsBefore),
+			}
 			const snapshot = this.draft?.layouts?.[columns]
 			const converted = snapshot
 				? restoreLayout(placementsBefore, snapshot, from, columns)
@@ -1789,7 +1926,10 @@ export const useDashboardStore = defineStore('dashboard', {
 				return true
 			}
 			try {
-				if (active.source === SOURCE_GROUP || active.source === SOURCE_DEFAULT) {
+				if (
+					active.source === SOURCE_GROUP
+					|| active.source === SOURCE_DEFAULT
+				) {
 					await api.updateGroupDashboard(active.groupId, active.uuid, {
 						gridColumns: columns,
 					})
@@ -1803,7 +1943,9 @@ export const useDashboardStore = defineStore('dashboard', {
 				logger.error('Failed to save the grid columns:', error)
 				this.widgetPlacements = placementsBefore
 				apply(previous)
-				showError(t('launchpad', 'The number of columns could not be saved.'))
+				showError(
+					t('launchpad', 'The number of columns could not be saved.'),
+				)
 				return false
 			}
 		},
@@ -1830,14 +1972,23 @@ export const useDashboardStore = defineStore('dashboard', {
 		 */
 		async addWidgetToDashboard(widgetId, position = null) {
 			try {
-				const type = typeof widgetId === 'object' && widgetId !== null ? widgetId.type : widgetId
+				const type =
+					typeof widgetId === 'object' && widgetId !== null
+						? widgetId.type
+						: widgetId
 				const placement = newPlacement(position, {
-					size: defaultSizeFor(type, this.activeDashboard?.gridColumns || undefined),
+					size: defaultSizeFor(
+						type,
+						this.activeDashboard?.gridColumns || undefined,
+					),
 					store: this,
 				})
 				// REQ-EDIT-001: in a draft the widget joins the draft only.
 				if (this.draft !== null) {
-					return this.addDraftPlacement(widgetRequestBody(widgetId, placement), placement.pushed)
+					return this.addDraftPlacement(
+						widgetRequestBody(widgetId, placement),
+						placement.pushed,
+					)
 				}
 				const response = await api.addWidget(
 					this.activeDashboard.id,
@@ -1873,14 +2024,29 @@ export const useDashboardStore = defineStore('dashboard', {
 			// REQ-EDIT-001: in a draft the server only lays the import out
 			// below the draft's lowest edge; the draft adds it, Save stores it.
 			const inDraft = this.draft !== null
-			const body = inDraft ? { ...chosen, draft: true, bottom: lowestEdge(this.widgetPlacements) } : chosen
+			const body = inDraft
+				? {
+						...chosen,
+						draft: true,
+						bottom: lowestEdge(this.widgetPlacements),
+					}
+				: chosen
 			const response = await api.importBookmarks(this.activeDashboard.id, body)
-			const answered = Array.isArray(response.data?.placements) ? response.data.placements : []
-			const placements = inDraft ? answered.map((placement) => this.addDraftPlacement(placement)) : answered
+			const answered = Array.isArray(response.data?.placements)
+				? response.data.placements
+				: []
+			const placements = inDraft
+				? answered.map((placement) => this.addDraftPlacement(placement))
+				: answered
 			if (!inDraft) {
 				this.widgetPlacements.push(...placements)
 			}
-			return { placements, skipped: Array.isArray(response.data?.skipped) ? response.data.skipped : [] }
+			return {
+				placements,
+				skipped: Array.isArray(response.data?.skipped)
+					? response.data.skipped
+					: [],
+			}
 		},
 
 		/**
@@ -1905,14 +2071,17 @@ export const useDashboardStore = defineStore('dashboard', {
 				// REQ-EDIT-001: in a draft the tile joins the draft only, with the
 				// tile fields a stored tile carries; Save creates it as a tile.
 				if (this.draft !== null) {
-					return this.addDraftPlacement({
-						widgetId: 'tile',
-						...draftTileFields(tileData),
-						gridX: placement.x,
-						gridY: placement.y,
-						gridWidth: placement.w,
-						gridHeight: placement.h,
-					}, placement.pushed)
+					return this.addDraftPlacement(
+						{
+							widgetId: 'tile',
+							...draftTileFields(tileData),
+							gridX: placement.x,
+							gridY: placement.y,
+							gridWidth: placement.w,
+							gridHeight: placement.h,
+						},
+						placement.pushed,
+					)
 				}
 				const response = await api.addTile(this.activeDashboard.id, {
 					...tileData,
@@ -2008,7 +2177,9 @@ export const useDashboardStore = defineStore('dashboard', {
 
 			// REQ-EDIT-001: in a draft the widget leaves the draft only.
 			if (this.draft !== null) {
-				this.widgetPlacements = this.widgetPlacements.filter((p) => p.id !== placementId)
+				this.widgetPlacements = this.widgetPlacements.filter(
+					(p) => p.id !== placementId,
+				)
 				return
 			}
 
@@ -2152,9 +2323,14 @@ export const useDashboardStore = defineStore('dashboard', {
 			)
 			// REQ-EDIT-001: in a draft a configured widget changes the draft only.
 			if (this.draft !== null) {
-				const at = this.widgetPlacements.findIndex((p) => p.id === placementId)
+				const at = this.widgetPlacements.findIndex(
+					(p) => p.id === placementId,
+				)
 				if (at !== -1) {
-					this.widgetPlacements.splice(at, 1, { ...this.widgetPlacements[at], ...updates })
+					this.widgetPlacements.splice(at, 1, {
+						...this.widgetPlacements[at],
+						...updates,
+					})
 				}
 				return
 			}

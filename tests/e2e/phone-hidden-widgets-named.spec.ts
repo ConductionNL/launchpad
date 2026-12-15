@@ -48,7 +48,10 @@ test.setTimeout(120_000)
  * @param data the widget fields.
  * @return the created placement.
  */
-async function titled(title: string, data: Record<string, unknown>): Promise<Placement> {
+async function titled(
+	title: string,
+	data: Record<string, unknown>,
+): Promise<Placement> {
 	const placement = await seeds.widget(dashboard, data)
 	const res = await seeds.api.put(`${LP_API}/widgets/${placement.id}`, {
 		data: { customTitle: title },
@@ -105,7 +108,9 @@ test('at 390 px the notice names the widgets that are not phone-ready, with "Whi
 	const notice = page.getByTestId('phone-hidden-notice')
 	await expect(notice).toBeVisible()
 	const sentence = notice.getByTestId('phone-hidden-sentence')
-	await expect(sentence).toContainText('2 widgets do not work on a phone and are hidden:')
+	await expect(sentence).toContainText(
+		'2 widgets do not work on a phone and are hidden:',
+	)
 	await expect(sentence).toContainText(QUICK_START)
 	await expect(sentence).toContainText(ASSISTANT)
 

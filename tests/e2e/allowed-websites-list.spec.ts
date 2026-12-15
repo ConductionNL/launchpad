@@ -39,7 +39,11 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addAndSaveDraft, addWidgetFromMore, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	addWidgetFromMore,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { describeRun, runOcc } from './support/occ.ts'
 import { adminContext, API } from './support/principals.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
@@ -106,7 +110,11 @@ async function placements(): Promise<Array<Record<string, any>>> {
  * @param purpose the purpose label: Embed, Fetch or Embed and fetch.
  * @return the Allowed websites block.
  */
-async function addSiteInUi(page: Page, typed: string, purpose: string): Promise<Locator> {
+async function addSiteInUi(
+	page: Page,
+	typed: string,
+	purpose: string,
+): Promise<Locator> {
 	await page.goto(SETTINGS_PAGE)
 	await adminTab(page, 'security').click()
 	const block = page.getByTestId('admin-allowed-sites')
@@ -158,9 +166,10 @@ async function readAppValue(key: string): Promise<string | null> {
  * @param value the value, or null to unset it.
  */
 async function writeAppValue(key: string, value: string | null): Promise<void> {
-	const result = value === null
-		? await runOcc('config:app:delete', 'launchpad', key)
-		: await runOcc('config:app:set', 'launchpad', key, `--value=${value}`)
+	const result =
+		value === null
+			? await runOcc('config:app:delete', 'launchpad', key)
+			: await runOcc('config:app:set', 'launchpad', key, `--value=${value}`)
 	expect(result.code, describeRun(result)).toBe(0)
 	expect(await readAppValue(key), `${key} after the write`).toBe(value)
 }
@@ -195,7 +204,9 @@ test.beforeAll(async () => {
 	previousMode = (await (await admin.get(SITES)).json()).mode ?? 'all'
 	// The list and its Add form show only in "Only this list" mode; a new
 	// install starts on "Allow all" (REQ-ASET-022).
-	const listMode = await admin.put(SITES, { data: { sites: previousSites, mode: 'list' } })
+	const listMode = await admin.put(SITES, {
+		data: { sites: previousSites, mode: 'list' },
+	})
 	expect(listMode.status(), await listMode.text()).toBe(200)
 	dashboard = await seedActiveDashboard(admin, `E2E Toegestane websites ${STAMP}`)
 })
@@ -248,16 +259,16 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 	// After a reload the block lists it with its purpose.
 	await page.reload()
 	await adminTab(page, 'security').click()
-	const row = page
-		.getByTestId('admin-allowed-site')
-		.filter({ hasText: KCC_HOST })
+	const row = page.getByTestId('admin-allowed-site').filter({ hasText: KCC_HOST })
 	await expect(row).toBeVisible({ timeout: 30_000 })
 	await expect(row.locator('.vs__selected')).toHaveText('Fetch')
 
 	// A live tile on that host passes the save-time check and is saved.
 	await gotoLaunchPad(page)
 	const tile = await openWidgetForm(page, 'livetile', '.live-tile-widget-form')
-	await tile.form.getByLabel('Path in the response', { exact: true }).fill('$.wachttijd')
+	await tile.form
+		.getByLabel('Path in the response', { exact: true })
+		.fill('$.wachttijd')
 	const url = tile.form.getByLabel('URL', { exact: true })
 	await url.fill(KCC_URL)
 	const checked = page.waitForResponse((r) =>
@@ -266,7 +277,9 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 	await url.press('Tab')
 	const verdict = await (await checked).json()
 	expect(verdict.valid, JSON.stringify(verdict)).toBe(true)
-	await expect(tile.form.getByText('This host is not on the allow-list.')).toHaveCount(0)
+	await expect(
+		tile.form.getByText('This host is not on the allow-list.'),
+	).toHaveCount(0)
 	// Save in the window keeps it in the edit-mode draft; the edit bar stores it (REQ-EDIT-002).
 	await addAndSaveDraft(page, tile.dialog)
 	await closeSidebar(page)
@@ -274,9 +287,9 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 	const read = await admin.get(`${API}/dashboard/${dashboard!.id}`)
 	expect(read.status(), await read.text()).toBe(200)
 	const body = await read.json()
-	const placements = (body.placements ?? body.dashboard?.placements ?? []) as Array<
-		Record<string, any>
-	>
+	const placements = (body.placements
+		?? body.dashboard?.placements
+		?? []) as Array<Record<string, any>>
 	const tiles = placements.filter((p) => p.widgetId === 'livetile')
 	expect(tiles, JSON.stringify(placements)).toHaveLength(1)
 	expect(tiles[0].content).toMatchObject({ sourceMode: 'url', url: KCC_URL })
@@ -298,7 +311,9 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 		`${KCC_HOST} is not on the list of allowed websites for embedding. An administrator changes this under Security.`,
 		{ timeout: 10_000 },
 	)
-	await expect(frame.dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
+	await expect(
+		frame.dialog.getByRole('button', { name: /^save$/i }),
+	).toBeDisabled()
 	await frame.dialog.getByRole('button', { name: /^cancel$/i }).click()
 	await expect(frame.dialog).not.toBeVisible({ timeout: 10_000 })
 })
@@ -313,7 +328,10 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	const stored = (await readSites()).find((site) => site.host === POWERBI_HOST)
 	expect(stored).toEqual({ host: POWERBI_HOST, embed: true, fetch: false })
 	await expect(
-		block.getByTestId('admin-allowed-site').filter({ hasText: POWERBI_HOST }).locator('.vs__selected'),
+		block
+			.getByTestId('admin-allowed-site')
+			.filter({ hasText: POWERBI_HOST })
+			.locator('.vs__selected'),
 	).toHaveText('Embed')
 
 	// The server accepts an embedded page on the host…
@@ -330,7 +348,9 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 		.split(';')
 		.map((part) => part.trim())
 		.find((part) => part.toLowerCase().startsWith('frame-src '))
-	expect(frameSrc ?? '', 'frame-src of the workspace').toContain(`https://${POWERBI_HOST}`)
+	expect(frameSrc ?? '', 'frame-src of the workspace').toContain(
+		`https://${POWERBI_HOST}`,
+	)
 
 	// The author places the embedded page through the Add Widget form: it saves.
 	await gotoLaunchPad(page)
@@ -377,7 +397,9 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	await expect(iframe).toBeVisible({ timeout: 30_000 })
 	await expect(iframe).toHaveAttribute('src', POWERBI_URL)
 	await expect(
-		page.frameLocator(`[data-placement-id="${embeds[0].id}"] iframe`).getByText(`Report ${STAMP}`),
+		page
+			.frameLocator(`[data-placement-id="${embeds[0].id}"] iframe`)
+			.getByText(`Report ${STAMP}`),
 	).toBeVisible({ timeout: 30_000 })
 	await page.unroute(FRAMABLE_ROUTE)
 	await page.unroute(`https://${POWERBI_HOST}/**`)
@@ -385,7 +407,9 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	// A live tile on the same host is refused at save time: by the server…
 	const tileUrl = `https://${POWERBI_HOST}/api/value`
 	const refused = await admin.post(`${API}/livetile/validate-source`, {
-		data: { config: { sourceMode: 'url', url: tileUrl, valueExpression: '$.value' } },
+		data: {
+			config: { sourceMode: 'url', url: tileUrl, valueExpression: '$.value' },
+		},
 	})
 	expect(refused.status(), await refused.text()).toBe(200)
 	const refusal = await refused.json()
@@ -394,7 +418,9 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 
 	// …and in the Add Widget form, which says why; nothing is stored.
 	const tile = await openWidgetForm(page, 'livetile', '.live-tile-widget-form')
-	await tile.form.getByLabel('Path in the response', { exact: true }).fill('$.value')
+	await tile.form
+		.getByLabel('Path in the response', { exact: true })
+		.fill('$.value')
 	const url = tile.form.getByLabel('URL', { exact: true })
 	await url.fill(tileUrl)
 	const checked = page.waitForResponse((r) =>
@@ -403,14 +429,20 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	await url.press('Tab')
 	const verdict = await (await checked).json()
 	expect(verdict.valid, JSON.stringify(verdict)).toBe(false)
-	await expect(tile.form.getByText(`${POWERBI_HOST} is not on the list of allowed websites for fetching. An administrator changes this under Security.`)).toBeVisible({
+	await expect(
+		tile.form.getByText(
+			`${POWERBI_HOST} is not on the list of allowed websites for fetching. An administrator changes this under Security.`,
+		),
+	).toBeVisible({
 		timeout: 10_000,
 	})
 	await tile.dialog.getByRole('button', { name: /^cancel$/i }).click()
 	await expect(tile.dialog).not.toBeVisible({ timeout: 10_000 })
 
 	const tiles = (await placements()).filter(
-		(p) => p.widgetId === 'livetile' && String(p.content?.url ?? '').includes(POWERBI_HOST),
+		(p) =>
+			p.widgetId === 'livetile'
+			&& String(p.content?.url ?? '').includes(POWERBI_HOST),
 	)
 	expect(tiles, 'no live tile on the embed-only host').toHaveLength(0)
 })
@@ -440,8 +472,14 @@ test('the upgrade merges the per-feature lists into the allowed websites with th
 	try {
 		// Before the upgrade: the hosts are on the legacy lists only, and the
 		// merge has not run.
-		await writeAppValue(LEGACY_LIVETILE_KEY, legacyWith(LEGACY_LIVETILE_KEY, UPGRADE_KCC_HOST))
-		await writeAppValue(LEGACY_EMBED_KEY, legacyWith(LEGACY_EMBED_KEY, UPGRADE_POWERBI_HOST))
+		await writeAppValue(
+			LEGACY_LIVETILE_KEY,
+			legacyWith(LEGACY_LIVETILE_KEY, UPGRADE_KCC_HOST),
+		)
+		await writeAppValue(
+			LEGACY_EMBED_KEY,
+			legacyWith(LEGACY_EMBED_KEY, UPGRADE_POWERBI_HOST),
+		)
 		await writeAppValue(MERGED_FLAG_KEY, null)
 		const notYet = (await readSites()).map((site) => site.host)
 		expect(notYet).not.toContain(UPGRADE_KCC_HOST)
@@ -450,7 +488,10 @@ test('the upgrade merges the per-feature lists into the allowed websites with th
 		// The upgrade: Nextcloud runs the app's post-migration repair steps.
 		const repair = await runOcc('maintenance:repair')
 		expect(repair.code, describeRun(repair)).toBe(0)
-		expect(await readAppValue(MERGED_FLAG_KEY), 'the merge marked itself done').toBe('1')
+		expect(
+			await readAppValue(MERGED_FLAG_KEY),
+			'the merge marked itself done',
+		).toBe('1')
 
 		// The stored list carries both hosts with the purpose they had.
 		const sites = await readSites()
@@ -470,7 +511,9 @@ test('the upgrade merges the per-feature lists into the allowed websites with th
 		await adminTab(page, 'security').click()
 		const block = page.getByTestId('admin-allowed-sites')
 		await expect(block).toBeVisible({ timeout: 30_000 })
-		const kccRow = block.getByTestId('admin-allowed-site').filter({ hasText: UPGRADE_KCC_HOST })
+		const kccRow = block
+			.getByTestId('admin-allowed-site')
+			.filter({ hasText: UPGRADE_KCC_HOST })
 		await expect(kccRow).toBeVisible({ timeout: 30_000 })
 		await expect(kccRow.locator('.vs__selected')).toHaveText('Fetch')
 		const powerBiRow = block

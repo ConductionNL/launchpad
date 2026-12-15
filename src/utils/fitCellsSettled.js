@@ -35,11 +35,17 @@ export function cellSettled(cell, rowPx) {
 		return true
 	}
 	// Its widget is still a LazyMount box, or still loading: the content's height comes later.
-	if (cell.querySelector('.launchpad-lazy-mount[data-mounted="false"], [aria-busy="true"]')) {
+	if (
+		cell.querySelector(
+			'.launchpad-lazy-mount[data-mounted="false"], [aria-busy="true"]',
+		)
+	) {
 		return false
 	}
 	const padding = cell.clientHeight - content.clientHeight
-	const wanted = Math.ceil((padding + child.getBoundingClientRect().height) / rowPx - 1e-6) * rowPx
+	const wanted =
+		Math.ceil((padding + child.getBoundingClientRect().height) / rowPx - 1e-6)
+		* rowPx
 	return Math.abs(cell.getBoundingClientRect().height - wanted) < 1
 }
 
@@ -57,17 +63,26 @@ export function cellSettled(cell, rowPx) {
  * @return {void}
  * @spec openspec/changes/archive/2026-12-12-first-paint-phone-notices-in-title/specs/first-paint-shell/spec.md
  */
-export function whenFitCellsSettle(root, done, {
-	frame = globalThis.requestAnimationFrame?.bind(globalThis) || ((fn) => setTimeout(fn, 16)),
-	now = () => Date.now(),
-} = {}) {
-	const fitCells = () => [...root.querySelectorAll('.grid-stack-item[gs-size-to-content]')]
+export function whenFitCellsSettle(
+	root,
+	done,
+	{
+		frame = globalThis.requestAnimationFrame?.bind(globalThis)
+			|| ((fn) => setTimeout(fn, 16)),
+		now = () => Date.now(),
+	} = {},
+) {
+	const fitCells = () => [
+		...root.querySelectorAll('.grid-stack-item[gs-size-to-content]'),
+	]
 	if (!(root instanceof HTMLElement) || fitCells().length === 0) {
 		done()
 		return
 	}
 	const grid = root.querySelector('.grid-stack') || root
-	const rowPx = parseFloat(getComputedStyle(grid).getPropertyValue('--gs-cell-height'))
+	const rowPx = parseFloat(
+		getComputedStyle(grid).getPropertyValue('--gs-cell-height'),
+	)
 	const started = now()
 	const check = () => {
 		// A grid rebuilt in the meantime hands over from its own mount.
@@ -75,7 +90,10 @@ export function whenFitCellsSettle(root, done, {
 			return
 		}
 		// The cells are read again each frame: the grid may render them anew.
-		if (now() - started >= SETTLE_CAP_MS || fitCells().every((cell) => cellSettled(cell, rowPx))) {
+		if (
+			now() - started >= SETTLE_CAP_MS
+			|| fitCells().every((cell) => cellSettled(cell, rowPx))
+		) {
 			done()
 			return
 		}

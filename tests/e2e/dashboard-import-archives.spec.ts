@@ -62,7 +62,9 @@ async function openOperationsTab(page: Page): Promise<void> {
 		timeout: 60_000,
 	})
 	await adminTab(page, 'controls').click({ timeout: 30_000 })
-	await expect(page.locator('.launchpad-export-import [data-test="file-drop-zone-choose"]')).toBeVisible({
+	await expect(
+		page.locator('.launchpad-export-import [data-test="file-drop-zone-choose"]'),
+	).toBeVisible({
 		timeout: 20_000,
 	})
 }

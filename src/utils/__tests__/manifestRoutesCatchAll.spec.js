@@ -29,7 +29,10 @@ const manifest = {
  * @return {object} the router.
  */
 function routerFor(m) {
-	return createRouter({ history: createMemoryHistory(), routes: routesFromManifest(m, component) })
+	return createRouter({
+		history: createMemoryHistory(),
+		routes: routesFromManifest(m, component),
+	})
 }
 
 describe('routesFromManifest catch-all', () => {
@@ -51,7 +54,10 @@ describe('routesFromManifest catch-all', () => {
 	})
 
 	it('redirects to / when the manifest has no start page', async () => {
-		const routes = routesFromManifest({ pages: [{ id: 'Store', route: '/store' }] }, component)
+		const routes = routesFromManifest(
+			{ pages: [{ id: 'Store', route: '/store' }] },
+			component,
+		)
 
 		expect(routes.at(-1)).toEqual({ path: '/:pathMatch(.*)*', redirect: '/' })
 	})

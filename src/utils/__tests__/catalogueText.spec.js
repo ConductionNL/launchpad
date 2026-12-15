@@ -31,14 +31,21 @@ describe('catalogueText', () => {
 	})
 
 	it('keeps every text as written with headerTextAsWritten', () => {
-		expect(catalogueText('First thing today', { headerTextAsWritten: true })).toBe('First thing today')
+		expect(
+			catalogueText('First thing today', { headerTextAsWritten: true }),
+		).toBe('First thing today')
 	})
 })
 
 describe('SectionHeadingWidget in the reader language', () => {
 	it('draws the seeded heading and its line in Dutch', () => {
 		const wrapper = mount(SectionHeadingWidget, {
-			props: { content: { title: 'At work today', description: 'Calendar and where you left off' } },
+			props: {
+				content: {
+					title: 'At work today',
+					description: 'Calendar and where you left off',
+				},
+			},
 		})
 		expect(wrapper.find('h2').text()).toBe('Vandaag aan het werk')
 		expect(wrapper.find('p').text()).toBe('Agenda en waar je gebleven was')

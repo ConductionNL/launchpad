@@ -57,8 +57,14 @@ const widgets: number[] = []
  * @param body what to do with the open page.
  * @return whatever `body` returns.
  */
-async function asMember<T2>(browser: Browser, who: Principal, body: (page: Page) => Promise<T2>): Promise<T2> {
-	const pref = await who.api.post(`${API}/dashboards/default`, { data: { uuid: team!.uuid } })
+async function asMember<T2>(
+	browser: Browser,
+	who: Principal,
+	body: (page: Page) => Promise<T2>,
+): Promise<T2> {
+	const pref = await who.api.post(`${API}/dashboards/default`, {
+		data: { uuid: team!.uuid },
+	})
 	expect(pref.status(), await pref.text()).toBeLessThan(300)
 	const { context, page } = await loginAs(browser, who.username, who.password)
 	try {
@@ -68,7 +74,9 @@ async function asMember<T2>(browser: Browser, who: Principal, body: (page: Page)
 			team!.uuid,
 			{ timeout: 30_000 },
 		)
-		await expect(page.getByTestId(`widget-placement-${widgets[3]}`)).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId(`widget-placement-${widgets[3]}`)).toBeVisible(
+			{ timeout: 30_000 },
+		)
 		return await body(page)
 	} finally {
 		await context.close()
@@ -86,12 +94,12 @@ async function position(page: Page, id: number): Promise<{ x: number; y: number 
 	const item = page.locator(`.grid-stack-item[gs-id="${id}"]`)
 	await expect(item).toHaveCount(1)
 	return {
-		x: Number(await item.getAttribute('gs-x') ?? 0),
-		y: Number(await item.getAttribute('gs-y') ?? 0),
+		x: Number((await item.getAttribute('gs-x')) ?? 0),
+		y: Number((await item.getAttribute('gs-y')) ?? 0),
 	}
 }
 
-test.describe('team dashboard: a member\'s own arrangement (REQ-DWMS-001)', () => {
+test.describe("team dashboard: a member's own arrangement (REQ-DWMS-001)", () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(150_000)
 
@@ -123,7 +131,13 @@ test.describe('team dashboard: a member\'s own arrangement (REQ-DWMS-001)', () =
 			widgets.push(Number((await res.json()).id))
 		}
 		await publication(olga.api, team.uuid, 'publish')
-		const shared = await postShare(olga.api, team.id, 'group', group, 'view_only')
+		const shared = await postShare(
+			olga.api,
+			team.id,
+			'group',
+			group,
+			'view_only',
+		)
 		expect(shared.status(), await shared.text()).toBeLessThan(300)
 	})
 
@@ -138,16 +152,27 @@ test.describe('team dashboard: a member\'s own arrangement (REQ-DWMS-001)', () =
 	})
 
 	// @e2e dashboards-and-who-may-see-them::a-handler-rearranges-the-team-dashboard-for-themselves
-	test('Pieter sees his own arrangement; Sanne still sees the one Olga composed', async ({ browser }) => {
+	test('Pieter sees his own arrangement; Sanne still sees the one Olga composed', async ({
+		browser,
+	}) => {
 		const [a, b, c, d] = widgets
 		const original = await asMember(browser, sanne!, async (page) => ({
 			a: await position(page, a),
 			b: await position(page, b),
 		}))
 
-		const put = await pieter!.api.put(`${API}/dashboards/${team!.id}/personal-layer`, {
-			data: { hidden: [c], overrides: { [a]: { gridX: 8, gridY: 20 }, [b]: { gridX: 2, gridY: 30 } } },
-		})
+		const put = await pieter!.api.put(
+			`${API}/dashboards/${team!.id}/personal-layer`,
+			{
+				data: {
+					hidden: [c],
+					overrides: {
+						[a]: { gridX: 8, gridY: 20 },
+						[b]: { gridX: 2, gridY: 30 },
+					},
+				},
+			},
+		)
 		expect(put.status(), await put.text()).toBe(200)
 
 		await asMember(browser, pieter!, async (page) => {

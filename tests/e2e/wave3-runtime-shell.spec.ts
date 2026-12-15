@@ -28,7 +28,11 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { dashboardRow, MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import {
+	dashboardRow,
+	MORE_MENU,
+	openDashboardSwitcher,
+} from './support/dashboardSwitcher.ts'
 
 test.describe('wave3 runtime-shell + More menu UX', () => {
 	test.beforeEach(async ({ page }) => {
@@ -90,17 +94,27 @@ test.describe('wave3 runtime-shell + More menu UX', () => {
 		const headers = { 'OCS-APIREQUEST': 'true' }
 		const stamp = Date.now()
 		const create = async (name: string) => {
-			const res = await api.post('/index.php/apps/launchpad/api/dashboard', { headers, data: { name } })
+			const res = await api.post('/index.php/apps/launchpad/api/dashboard', {
+				headers,
+				data: { name },
+			})
 			expect(res.status(), await res.text()).toBeLessThan(300)
-			return (await res.json()).dashboard as { id: number, uuid: string, name: string }
+			return (await res.json()).dashboard as {
+				id: number
+				uuid: string
+				name: string
+			}
 		}
 		const open = await create(`Wave3 open ${stamp}`)
 		const target = await create(`Wave3 target ${stamp}`)
 		try {
-			const active = await api.post('/index.php/apps/launchpad/api/dashboards/default', {
-				headers,
-				data: { uuid: open.uuid },
-			})
+			const active = await api.post(
+				'/index.php/apps/launchpad/api/dashboards/default',
+				{
+					headers,
+					data: { uuid: open.uuid },
+				},
+			)
 			expect(active.status(), await active.text()).toBeLessThan(300)
 			await page.goto('/index.php/apps/launchpad')
 			await openDashboardSwitcher(page)
@@ -110,7 +124,9 @@ test.describe('wave3 runtime-shell + More menu UX', () => {
 			const activateRequest = page.waitForRequest(
 				(req) =>
 					req.method() === 'POST'
-					&& new RegExp(`/api/dashboard/${target.id}/activate(?:\\?|$)`).test(req.url()),
+					&& new RegExp(
+						`/api/dashboard/${target.id}/activate(?:\\?|$)`,
+					).test(req.url()),
 				{ timeout: 8_000 },
 			)
 			const row = dashboardRow(page, target.name)
@@ -121,8 +137,13 @@ test.describe('wave3 runtime-shell + More menu UX', () => {
 			const res = await req.response()
 			expect(res?.status()).toBe(200)
 		} finally {
-			await api.delete(`/index.php/apps/launchpad/api/dashboard/${open.id}`, { headers })
-			await api.delete(`/index.php/apps/launchpad/api/dashboard/${target.id}`, { headers })
+			await api.delete(`/index.php/apps/launchpad/api/dashboard/${open.id}`, {
+				headers,
+			})
+			await api.delete(
+				`/index.php/apps/launchpad/api/dashboard/${target.id}`,
+				{ headers },
+			)
 		}
 	})
 

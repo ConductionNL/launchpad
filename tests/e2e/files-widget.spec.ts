@@ -37,7 +37,10 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import {
 	addAndReadBack,
 	ADMIN,
@@ -63,7 +66,9 @@ const RUN = Date.now()
 const ROOT = `E2E-FW-config-${RUN}`
 const PNG = fs.readFileSync(path.join(__dirname, 'fixtures', 'tiny.png'))
 /** 64x64: Nextcloud makes no preview of a 1x1 image, so the thumbnail test needs a larger one. */
-const PREVIEWABLE_PNG = fs.readFileSync(path.join(__dirname, 'fixtures', 'preview.png'))
+const PREVIEWABLE_PNG = fs.readFileSync(
+	path.join(__dirname, 'fixtures', 'preview.png'),
+)
 
 let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -107,7 +112,9 @@ async function addThroughDialog(
 }
 
 // @e2e files-widget::widget-appears-in-picker
-test('the picker offers a Files widget by its title, and it can be placed', async ({ page }) => {
+test('the picker offers a Files widget by its title, and it can be placed', async ({
+	page,
+}) => {
 	const picker = await openWidgetPicker(page)
 	const card = picker.getByTestId('widget-picker-type-files')
 	await expect(card).toHaveCount(1)
@@ -122,17 +129,30 @@ test('the picker offers a Files widget by its title, and it can be placed', asyn
 	const placement = await addAndReadBack(page, dialog, admin, dashboard!.id)
 	placements.push(Number(placement.id))
 	expect(placement.widgetId).toBe('files')
-	await expect(filesWidget(page, Number(placement.id))).toBeVisible({ timeout: 15_000 })
+	await expect(filesWidget(page, Number(placement.id))).toBeVisible({
+		timeout: 15_000,
+	})
 })
 
 // @e2e files-widget::widget-registration-survives-app-reload
-test('the Files widget is still offered after a reload and in a context with a cold cache', async ({ browser, page }) => {
+test('the Files widget is still offered after a reload and in a context with a cold cache', async ({
+	browser,
+	page,
+}) => {
 	let picker = await openWidgetPicker(page)
-	await expect(picker.getByTestId('widget-picker-type-files').locator('.cn-widget-picker__card-name')).toHaveText('Files')
+	await expect(
+		picker
+			.getByTestId('widget-picker-type-files')
+			.locator('.cn-widget-picker__card-name'),
+	).toHaveText('Files')
 
 	await page.reload()
 	picker = await openWidgetPicker(page)
-	await expect(picker.getByTestId('widget-picker-type-files').locator('.cn-widget-picker__card-name')).toHaveText('Files')
+	await expect(
+		picker
+			.getByTestId('widget-picker-type-files')
+			.locator('.cn-widget-picker__card-name'),
+	).toHaveText('Files')
 
 	// A new browser context has an empty HTTP cache: the bundle and the
 	// registry are loaded from scratch.
@@ -140,16 +160,24 @@ test('the Files widget is still offered after a reload and in a context with a c
 	try {
 		const coldPage = await cold.newPage()
 		const coldPicker = await openWidgetPicker(coldPage)
-		await expect(coldPicker.getByTestId('widget-picker-type-files').locator('.cn-widget-picker__card-name')).toHaveText('Files')
+		await expect(
+			coldPicker
+				.getByTestId('widget-picker-type-files')
+				.locator('.cn-widget-picker__card-name'),
+		).toHaveText('Files')
 		const coldDialog = await openAddWidgetDialog(coldPage, 'files')
-		await expect(coldDialog.getByRole('button', { name: /^browse/i })).toBeVisible()
+		await expect(
+			coldDialog.getByRole('button', { name: /^browse/i }),
+		).toBeVisible()
 	} finally {
 		await cold.close()
 	}
 })
 
 // @e2e files-widget::config-for-folder-path
-test('picking a folder in the dialog stores it by its persistent file id', async ({ page }) => {
+test('picking a folder in the dialog stores it by its persistent file id', async ({
+	page,
+}) => {
 	const picked = `${ROOT}/Picked`
 	await mkdirs(admin, ADMIN.user, picked)
 	await putFile(admin, ADMIN.user, `${picked}/inside-picked.txt`, 'picked')
@@ -159,11 +187,17 @@ test('picking a folder in the dialog stores it by its persistent file id', async
 		await dialog.getByRole('button', { name: /^browse/i }).click()
 		const picker = page.getByRole('dialog', { name: /choose a folder/i })
 		await expect(picker).toBeVisible({ timeout: 15_000 })
-		await picker.locator(`[data-testid="file-list-row"][data-filename="${ROOT}"]`).click()
-		await picker.locator('[data-testid="file-list-row"][data-filename="Picked"]').click()
+		await picker
+			.locator(`[data-testid="file-list-row"][data-filename="${ROOT}"]`)
+			.click()
+		await picker
+			.locator('[data-testid="file-list-row"][data-filename="Picked"]')
+			.click()
 		await picker.getByRole('button', { name: /^choose/i }).click()
 		await expect(picker).toBeHidden({ timeout: 10_000 })
-		await expect(dialog.locator('.cn-files-widget-form__folder-path')).toHaveText(`/${picked}`)
+		await expect(
+			dialog.locator('.cn-files-widget-form__folder-path'),
+		).toHaveText(`/${picked}`)
 	})
 
 	// fileId is the preferred reference, and it survives renames.
@@ -171,27 +205,40 @@ test('picking a folder in the dialog stores it by its persistent file id', async
 
 	// The configured folder is what the widget shows.
 	await openOnWidget(page, Number(placement.id))
-	expect(await rowNames(filesWidget(page, Number(placement.id)))).toEqual(['inside-picked.txt'])
+	expect(await rowNames(filesWidget(page, Number(placement.id)))).toEqual([
+		'inside-picked.txt',
+	])
 
 	// At least one of folderPath / fileId (the spec's data model). The form
 	// keeps the path beside the id to show it; when both are stored they name
 	// the same folder, and fileId is the one the widget resolves.
 	const content = placement.content
-	expect(content.fileId ?? content.folderPath, JSON.stringify(content)).toBeTruthy()
+	expect(
+		content.fileId ?? content.folderPath,
+		JSON.stringify(content),
+	).toBeTruthy()
 	if (content.folderPath) {
-		expect(content.folderPath, 'the path names the picked folder').toBe(`/${picked}`)
+		expect(content.folderPath, 'the path names the picked folder').toBe(
+			`/${picked}`,
+		)
 	}
 })
 
 // @e2e files-widget::config-for-view-mode
-test('the view mode is stored as list, grid or tree and defaults to list', async ({ page }) => {
+test('the view mode is stored as list, grid or tree and defaults to list', async ({
+	page,
+}) => {
 	await mkdirs(admin, ADMIN.user, `${ROOT}/views`)
 	await putFile(admin, ADMIN.user, `${ROOT}/views/a.txt`, 'a')
 
 	const untouched = await addThroughDialog(page)
 	expect(untouched.content.viewMode).toBe('list')
 
-	for (const [label, value] of [['Grid', 'grid'], ['Tree', 'tree'], ['List', 'list']]) {
+	for (const [label, value] of [
+		['Grid', 'grid'],
+		['Tree', 'tree'],
+		['List', 'list'],
+	]) {
 		const stored = await addThroughDialog(page, async (dialog) => {
 			await chooseSelectOption(page, dialog, 'View mode', label)
 		})
@@ -199,7 +246,9 @@ test('the view mode is stored as list, grid or tree and defaults to list', async
 	}
 
 	// A placement whose content carries no viewMode renders as a list.
-	const bare = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${ROOT}/views` })
+	const bare = await seedFilesPlacement(admin, dashboard!.id, {
+		folderPath: `/${ROOT}/views`,
+	})
 	placements.push(bare)
 	await openOnWidget(page, bare)
 	const list = filesWidget(page, bare).locator('.cn-files-widget__list')
@@ -208,7 +257,9 @@ test('the view mode is stored as list, grid or tree and defaults to list', async
 })
 
 // @e2e files-widget::config-for-thumbnails
-test('thumbnails default to on, can be switched off, and are not drawn in tree mode', async ({ page }) => {
+test('thumbnails default to on, can be switched off, and are not drawn in tree mode', async ({
+	page,
+}) => {
 	const folder = `${ROOT}/thumbs`
 	await mkdirs(admin, ADMIN.user, folder)
 	await putFile(admin, ADMIN.user, `${folder}/picture.png`, PREVIEWABLE_PNG)
@@ -220,16 +271,39 @@ test('thumbnails default to on, can be switched off, and are not drawn in tree m
 	})
 	expect(off.content.showThumbnails).toBe(false)
 
-	const thumb = (id: number) => filesWidget(page, id).locator('img.cn-files-widget__row-thumb')
-	const byDefault = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${folder}` }, 12)
-	const switchedOff = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${folder}`, showThumbnails: false }, 20)
-	const grid = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${folder}`, viewMode: 'grid', showThumbnails: true }, 28)
-	const tree = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${folder}`, viewMode: 'tree', showThumbnails: true }, 36)
+	const thumb = (id: number) =>
+		filesWidget(page, id).locator('img.cn-files-widget__row-thumb')
+	const byDefault = await seedFilesPlacement(
+		admin,
+		dashboard!.id,
+		{ folderPath: `/${folder}` },
+		12,
+	)
+	const switchedOff = await seedFilesPlacement(
+		admin,
+		dashboard!.id,
+		{ folderPath: `/${folder}`, showThumbnails: false },
+		20,
+	)
+	const grid = await seedFilesPlacement(
+		admin,
+		dashboard!.id,
+		{ folderPath: `/${folder}`, viewMode: 'grid', showThumbnails: true },
+		28,
+	)
+	const tree = await seedFilesPlacement(
+		admin,
+		dashboard!.id,
+		{ folderPath: `/${folder}`, viewMode: 'tree', showThumbnails: true },
+		36,
+	)
 	placements.push(byDefault, switchedOff, grid, tree)
 
 	await openOnWidget(page, byDefault)
 	for (const id of [switchedOff, grid, tree]) {
-		await expect(filesWidget(page, id).locator('.cn-files-widget__row')).toHaveCount(1, { timeout: 20_000 })
+		await expect(
+			filesWidget(page, id).locator('.cn-files-widget__row'),
+		).toHaveCount(1, { timeout: 20_000 })
 	}
 	await expect(thumb(byDefault)).toHaveAttribute('src', /preview/)
 	await expect(thumb(grid)).toHaveAttribute('src', /preview/)
@@ -239,7 +313,9 @@ test('thumbnails default to on, can be switched off, and are not drawn in tree m
 })
 
 // @e2e files-widget::config-for-mime-type-filter
-test('the MIME filter is stored as an array, and empty or absent filters nothing', async ({ page }) => {
+test('the MIME filter is stored as an array, and empty or absent filters nothing', async ({
+	page,
+}) => {
 	const folder = `${ROOT}/mime`
 	await mkdirs(admin, ADMIN.user, folder)
 	await putFile(admin, ADMIN.user, `${folder}/image.png`, PNG)
@@ -250,27 +326,55 @@ test('the MIME filter is stored as an array, and empty or absent filters nothing
 	expect(untouched.content.mimeTypeFilter).toEqual([])
 
 	const filtered = await addThroughDialog(page, async (dialog) => {
-		await dialog.getByLabel('MIME type filter (comma separated)').fill('image/*, application/pdf, text/plain')
+		await dialog
+			.getByLabel('MIME type filter (comma separated)')
+			.fill('image/*, application/pdf, text/plain')
 	})
-	expect(filtered.content.mimeTypeFilter).toEqual(['image/*', 'application/pdf', 'text/plain'])
+	expect(filtered.content.mimeTypeFilter).toEqual([
+		'image/*',
+		'application/pdf',
+		'text/plain',
+	])
 
-	const empty = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${folder}`, mimeTypeFilter: [] }, 12)
-	const absent = await seedFilesPlacement(admin, dashboard!.id, { folderPath: `/${folder}` }, 20)
+	const empty = await seedFilesPlacement(
+		admin,
+		dashboard!.id,
+		{ folderPath: `/${folder}`, mimeTypeFilter: [] },
+		12,
+	)
+	const absent = await seedFilesPlacement(
+		admin,
+		dashboard!.id,
+		{ folderPath: `/${folder}` },
+		20,
+	)
 	placements.push(empty, absent)
 	await openOnWidget(page, empty)
-	await expect(filesWidget(page, absent).locator('.cn-files-widget__row')).toHaveCount(3, { timeout: 20_000 })
+	await expect(
+		filesWidget(page, absent).locator('.cn-files-widget__row'),
+	).toHaveCount(3, { timeout: 20_000 })
 	for (const id of [empty, absent]) {
-		expect((await rowNames(filesWidget(page, id))).sort()).toEqual(['document.pdf', 'image.png', 'notes.txt'])
+		expect((await rowNames(filesWidget(page, id))).sort()).toEqual([
+			'document.pdf',
+			'image.png',
+			'notes.txt',
+		])
 	}
 })
 
 // @e2e files-widget::config-for-sorting
-test('the sort field and direction are stored, defaulting to name ascending', async ({ page }) => {
+test('the sort field and direction are stored, defaulting to name ascending', async ({
+	page,
+}) => {
 	const untouched = await addThroughDialog(page)
 	expect(untouched.content.sortBy).toBe('name')
 	expect(untouched.content.sortDescending).toBe(false)
 
-	for (const [label, value] of [['Modified', 'modified'], ['Size', 'size'], ['Type', 'type']]) {
+	for (const [label, value] of [
+		['Modified', 'modified'],
+		['Size', 'size'],
+		['Type', 'type'],
+	]) {
 		const stored = await addThroughDialog(page, async (dialog) => {
 			await chooseSelectOption(page, dialog, 'Sort by', label)
 			await dialog.getByLabel('Sort descending').check()
@@ -281,13 +385,17 @@ test('the sort field and direction are stored, defaulting to name ascending', as
 })
 
 // @e2e files-widget::config-is-json-serializable
-test('a stored configuration comes back as a clean object, whitespace and non-ASCII included', async ({ page }) => {
+test('a stored configuration comes back as a clean object, whitespace and non-ASCII included', async ({
+	page,
+}) => {
 	const unicode = `${ROOT}/Ünïcødé – map`
 	await mkdirs(admin, ADMIN.user, unicode)
 	await putFile(admin, ADMIN.user, `${unicode}/café.txt`, 'koffie')
 
 	const typed = await addThroughDialog(page, async (dialog) => {
-		await dialog.getByLabel('MIME type filter (comma separated)').fill('   image/* ,   text/plain   ,')
+		await dialog
+			.getByLabel('MIME type filter (comma separated)')
+			.fill('   image/* ,   text/plain   ,')
 	})
 	const seeded = await seedFilesPlacement(admin, dashboard!.id, {
 		folderPath: `/${unicode}`,
@@ -342,7 +450,5 @@ test('the Files entry in the picker shows an icon', async ({ page }) => {
 	const card = picker.getByTestId('widget-picker-type-files')
 	await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Files')
 	// The registry entry declares `Folder`; the picker card has to draw it.
-	await expect(
-		card.locator('svg, img, [class*="icon"]').first(),
-	).toBeVisible()
+	await expect(card.locator('svg, img, [class*="icon"]').first()).toBeVisible()
 })

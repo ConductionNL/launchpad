@@ -118,7 +118,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		activeTab() {
-			return this.tabs[Math.min(this.activeIndex, this.tabs.length - 1)] ?? null
+			return (
+				this.tabs[Math.min(this.activeIndex, this.tabs.length - 1)] ?? null
+			)
 		},
 
 		/**
@@ -144,7 +146,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		panelPlacement() {
-			return { uuid: `${this.placement?.id ?? this.uid}-${this.activeTab?.id ?? ''}` }
+			return {
+				uuid: `${this.placement?.id ?? this.uid}-${this.activeTab?.id ?? ''}`,
+			}
 		},
 
 		/**
@@ -166,7 +170,7 @@ export default {
 		 * @param {number} count The number of tabs.
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
-		'tabs.length': function(count) {
+		'tabs.length': function (count) {
 			if (this.activeIndex >= count) {
 				this.activeIndex = Math.max(0, count - 1)
 			}
@@ -220,7 +224,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		tabTitle(tab, index) {
-			return tab.title.trim() !== '' ? tab.title : t('launchpad', 'Tab {number}', { number: index + 1 })
+			return tab.title.trim() !== ''
+				? tab.title
+				: t('launchpad', 'Tab {number}', { number: index + 1 })
 		},
 
 		/**
@@ -268,9 +274,16 @@ export default {
 		 */
 		onPanelContent(panel) {
 			const index = this.tabs.indexOf(this.activeTab)
-			const tabs = this.tabs.map((tab, i) => (i === index
-				? { ...tab, placements: Array.isArray(panel?.placements) ? panel.placements : tab.placements }
-				: tab))
+			const tabs = this.tabs.map((tab, i) =>
+				i === index
+					? {
+							...tab,
+							placements: Array.isArray(panel?.placements)
+								? panel.placements
+								: tab.placements,
+						}
+					: tab,
+			)
 			this.$emit('update:content', { ...this.content, tabs })
 		},
 	},

@@ -126,7 +126,10 @@ const KIOSK_PAGE = /\/apps\/launchpad\/kiosk\/[A-Za-z0-9]+$/
  * @param {string} dir The bundle directory.
  * @return {Promise<void>}
  */
-async function installKioskStylesheetOverride(context: BrowserContext, dir: string): Promise<void> {
+async function installKioskStylesheetOverride(
+	context: BrowserContext,
+	dir: string,
+): Promise<void> {
 	const css = path.join(path.dirname(dir), 'css', 'nextcloud-vue.css')
 	if (!fs.existsSync(css)) {
 		return
@@ -141,10 +144,22 @@ async function installKioskStylesheetOverride(context: BrowserContext, dir: stri
 		const linked = html.includes('launchpad/css/nextcloud-vue.css')
 		await route.fulfill({
 			response,
-			body: linked ? html : html.replace('</head>', '<link rel="stylesheet" href="/custom_apps/launchpad/css/nextcloud-vue.css?bundle-override"></head>'),
+			body: linked
+				? html
+				: html.replace(
+						'</head>',
+						'<link rel="stylesheet" href="/custom_apps/launchpad/css/nextcloud-vue.css?bundle-override"></head>',
+					),
 		})
 	})
-	await context.route('**/custom_apps/launchpad/css/nextcloud-vue.css*', async (route) => {
-		await route.fulfill({ status: 200, contentType: CONTENT_TYPES['.css'], body: fs.readFileSync(css) })
-	})
+	await context.route(
+		'**/custom_apps/launchpad/css/nextcloud-vue.css*',
+		async (route) => {
+			await route.fulfill({
+				status: 200,
+				contentType: CONTENT_TYPES['.css'],
+				body: fs.readFileSync(css),
+			})
+		},
+	)
 }

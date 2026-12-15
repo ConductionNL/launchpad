@@ -44,9 +44,15 @@ let team: { id: number; uuid: string; placementId: number } | null = null
  * @return nothing.
  */
 async function openPersonalSettings(page: Page): Promise<void> {
-	await page.locator('[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]').click()
+	await page
+		.locator(
+			'[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]',
+		)
+		.click()
 	await page.locator('[data-testid="launchpad-more-menu-settings"]').click()
-	await page.locator('[data-testid="launchpad-more-menu-item-personal-settings"]').click()
+	await page
+		.locator('[data-testid="launchpad-more-menu-item-personal-settings"]')
+		.click()
 }
 
 test.describe('personal settings dialog (REQ-PSET-001..003)', () => {
@@ -63,14 +69,19 @@ test.describe('personal settings dialog (REQ-PSET-001..003)', () => {
 		await publication(olga.api, team.uuid, 'publish')
 		await shareWith(olga.api, team.id, pieter.username, 'view_only')
 
-		const hidden = await pieter.api.put(`${API}/dashboards/${team.id}/personal-layer`, {
-			data: { hidden: [team.placementId], overrides: {} },
-		})
+		const hidden = await pieter.api.put(
+			`${API}/dashboards/${team.id}/personal-layer`,
+			{
+				data: { hidden: [team.placementId], overrides: {} },
+			},
+		)
 		expect(hidden.status(), await hidden.text()).toBe(200)
 	})
 
 	test.afterAll(async () => {
-		await pieter?.api.put(`${API}/summary-mail/me`, { data: { frequency: 'off' } })
+		await pieter?.api.put(`${API}/summary-mail/me`, {
+			data: { frequency: 'off' },
+		})
 		await removeTree(olga?.api as APIRequestContext, team?.id)
 		await removePrincipal(admin, olga)
 		await removePrincipal(admin, pieter)
@@ -79,7 +90,9 @@ test.describe('personal settings dialog (REQ-PSET-001..003)', () => {
 	})
 
 	// @e2e personal-settings::pieter-shows-verjaardagen-again
-	test('Pieter sets Daily and shows his hidden widget again from the dialog', async ({ browser }) => {
+	test('Pieter sets Daily and shows his hidden widget again from the dialog', async ({
+		browser,
+	}) => {
 		const session = await loginAs(browser, pieter!.username, pieter!.password)
 		try {
 			const page = session.page
@@ -96,13 +109,19 @@ test.describe('personal settings dialog (REQ-PSET-001..003)', () => {
 			expect(summaryBox!.y).toBeLessThan(hiddenBox!.y)
 
 			// Daily is stored at once. The choices stay disabled until the stored choice has loaded.
-			await expect(page.getByRole('radio', { name: /^Daily/ })).toBeEnabled({ timeout: 15_000 })
+			await expect(page.getByRole('radio', { name: /^Daily/ })).toBeEnabled({
+				timeout: 15_000,
+			})
 			const saved = page.waitForResponse(
-				(res) => res.request().method() === 'PUT' && res.url().endsWith('/api/summary-mail/me'),
+				(res) =>
+					res.request().method() === 'PUT'
+					&& res.url().endsWith('/api/summary-mail/me'),
 			)
 			// The test id sits on NcCheckboxRadioSwitch's visually hidden input; click its visible label.
 			const daily = page.getByTestId('launchpad-summary-mail-daily')
-			await page.locator(`#${await daily.getAttribute('aria-labelledby')}`).click()
+			await page
+				.locator(`#${await daily.getAttribute('aria-labelledby')}`)
+				.click()
 			expect((await saved).status()).toBe(200)
 			const stored = await pieter!.api.get(`${API}/summary-mail/me`)
 			expect((await stored.json()).frequency).toBe('daily')
@@ -112,14 +131,21 @@ test.describe('personal settings dialog (REQ-PSET-001..003)', () => {
 			await expect(row).toHaveCount(1)
 			await expect(row).toContainText(`Intranet Zuiddrecht ${T}`)
 			const shown = page.waitForResponse(
-				(res) => res.request().method() === 'DELETE'
-					&& res.url().endsWith(`/api/personal-layer/hidden/${team!.placementId}`),
+				(res) =>
+					res.request().method() === 'DELETE'
+					&& res
+						.url()
+						.endsWith(`/api/personal-layer/hidden/${team!.placementId}`),
 			)
 			await row.getByTestId('launchpad-hidden-widget-show').click()
 			expect((await shown).status()).toBe(200)
-			await expect(page.getByTestId('launchpad-hidden-widgets-none')).toBeVisible()
+			await expect(
+				page.getByTestId('launchpad-hidden-widgets-none'),
+			).toBeVisible()
 
-			const layer = await pieter!.api.get(`${API}/dashboards/${team!.id}/personal-layer`)
+			const layer = await pieter!.api.get(
+				`${API}/dashboards/${team!.id}/personal-layer`,
+			)
 			expect((await layer.json()).hidden ?? []).toEqual([])
 		} finally {
 			await session.context.close()

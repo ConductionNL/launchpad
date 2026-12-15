@@ -35,7 +35,13 @@ import {
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
 } from './support/ownDashboard.ts'
-import { adminContext, API, createPrincipal, removePrincipal, shareWith } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+	shareWith,
+} from './support/principals.ts'
 
 const DRAFT_BAR = '[data-testid="draft-bar"]'
 const VERSIONS_TAB = '[data-test="config-tab-versions"]'
@@ -59,8 +65,18 @@ test.setTimeout(150_000)
 
 test.beforeEach(async () => {
 	own = await setUpOwnDashboard('e2e-pub-upgrade', `Intranet ${Date.now()}`)
-	first = await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 2 }, 'Nieuws')
-	second = await seedTextWidget(own.owner.api, own.id, { x: 4, y: 0, w: 4, h: 2 }, 'Agenda')
+	first = await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 0, w: 4, h: 2 },
+		'Nieuws',
+	)
+	second = await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 4, y: 0, w: 4, h: 2 },
+		'Agenda',
+	)
 	const admin = await adminContext()
 	try {
 		reader = await createPrincipal(admin, 'e2e-pub-upgrade-jan')
@@ -107,8 +123,12 @@ async function versions(api: APIRequestContext): Promise<VersionRow[]> {
  * @param dropVersions Whether to delete its version rows.
  * @return What the dashboard row holds afterwards.
  */
-async function asBeforeTheUpgrade(status: 'draft' | 'published', dropVersions: boolean): Promise<{ versions: number }> {
-	return instancePhp<{ versions: number }>(`
+async function asBeforeTheUpgrade(
+	status: 'draft' | 'published',
+	dropVersions: boolean,
+): Promise<{ versions: number }> {
+	return instancePhp<{ versions: number }>(
+		`
 $uuid = $in['uuid'];
 if ($in['drop']) {
 	$q = $db->getQueryBuilder();
@@ -125,7 +145,9 @@ $q->update('launchpad_dashboards')
 $q = $db->getQueryBuilder();
 $q->select($q->func()->count('*', 'n'))->from('launchpad_dash_versions')->where($q->expr()->eq('dashboard_uuid', $q->createNamedParameter($uuid)));
 $out = ['versions' => (int)$q->executeQuery()->fetchOne()];
-`, { uuid: own!.uuid, status, drop: dropVersions })
+`,
+		{ uuid: own!.uuid, status, drop: dropVersions },
+	)
 }
 
 /**
@@ -165,22 +187,38 @@ async function openVersionHistory(page: Page) {
  * @return Text per placement id with its column, sorted.
  */
 async function readerSees(browser: Browser): Promise<string[]> {
-	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
+	const { context, page } = await loginAs(
+		browser,
+		reader!.username,
+		reader!.password,
+	)
 	try {
 		await page.setViewportSize({ width: 1600, height: 1000 })
-		await page.goto(`/index.php/apps/launchpad/dashboards/${own!.uuid}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`/index.php/apps/launchpad/dashboards/${own!.uuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		for (const id of [first, second]) {
-			await expect(page.locator(`.grid-stack-item[gs-id="${id}"]`)).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.locator(`.grid-stack-item[gs-id="${id}"]`),
+			).toBeVisible({ timeout: 30_000 })
 		}
 		const rects = await renderedRects(page)
 		const seen: string[] = []
 		for (const id of [first, second]) {
 			// The widget's own text, without the chrome's "Text" / "Actions" labels.
-			const lines = (await page.locator(`.grid-stack-item[gs-id="${id}"]`).innerText()).split('\n').map((l) => l.trim()).filter(Boolean)
+			const lines = (
+				await page.locator(`.grid-stack-item[gs-id="${id}"]`).innerText()
+			)
+				.split('\n')
+				.map((l) => l.trim())
+				.filter(Boolean)
 			const text = lines[lines.length - 1]
 			seen.push(`${text}@${rects.get(id)?.x},${rects.get(id)?.y}`)
 		}
-		await expect(page.locator(DRAFT_BAR), 'a reader never gets the draft bar').toHaveCount(0)
+		await expect(
+			page.locator(DRAFT_BAR),
+			'a reader never gets the draft bar',
+		).toHaveCount(0)
 		return seen
 	} finally {
 		await context.close()
@@ -188,9 +226,14 @@ async function readerSees(browser: Browser): Promise<string[]> {
 }
 
 // @e2e dashboards::a-dashboard-that-never-had-a-version
-test('a draft dashboard without versions gets one version "Saved at upgrade", nothing published, and its owner sees the draft bar', async ({ browser }) => {
+test('a draft dashboard without versions gets one version "Saved at upgrade", nothing published, and its owner sees the draft bar', async ({
+	browser,
+}) => {
 	const before = await asBeforeTheUpgrade('draft', true)
-	expect(before.versions, 'CONTROL: the dashboard has no version rows before the upgrade').toBe(0)
+	expect(
+		before.versions,
+		'CONTROL: the dashboard has no version rows before the upgrade',
+	).toBe(0)
 	expect(await versions(own!.owner.api)).toEqual([])
 
 	expect(await runTheUpgradeStep(), 'the step marks itself done').toBe('1')
@@ -198,12 +241,18 @@ test('a draft dashboard without versions gets one version "Saved at upgrade", no
 	const rows = await versions(own!.owner.api)
 	expect(rows).toHaveLength(1)
 	expect(rows[0].note).toBe(NOTE)
-	expect(rows.filter((v) => v.state === 'published'), 'no published version').toHaveLength(0)
+	expect(
+		rows.filter((v) => v.state === 'published'),
+		'no published version',
+	).toHaveLength(0)
 
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		await expect(page.locator(DRAFT_BAR)).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator(DRAFT_BAR)).toHaveAttribute('data-situation', 'publisher')
+		await expect(page.locator(DRAFT_BAR)).toHaveAttribute(
+			'data-situation',
+			'publisher',
+		)
 		await expect(page.getByTestId('draft-bar-publish')).toHaveText(/Publish now/)
 
 		const dialog = await openVersionHistory(page)
@@ -215,14 +264,25 @@ test('a draft dashboard without versions gets one version "Saved at upgrade", no
 })
 
 // @e2e dashboards::a-published-dashboard-after-the-upgrade
-test('a published dashboard with three versions gets its newest version published and the reader sees what he saw before', async ({ browser }) => {
+test('a published dashboard with three versions gets its newest version published and the reader sees what he saw before', async ({
+	browser,
+}) => {
 	for (const note of ['Eerste', 'Tweede', 'Derde']) {
-		const res = await own!.owner.api.post(`${API}/dashboards/${own!.uuid}/versions`, { data: { note } })
+		const res = await own!.owner.api.post(
+			`${API}/dashboards/${own!.uuid}/versions`,
+			{ data: { note } },
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
 	const made = await asBeforeTheUpgrade('published', false)
-	expect(made.versions, 'CONTROL: three or more versions before the upgrade').toBeGreaterThanOrEqual(3)
-	expect((await versions(own!.owner.api)).filter((v) => v.state === 'published'), 'CONTROL: no published pointer yet').toHaveLength(0)
+	expect(
+		made.versions,
+		'CONTROL: three or more versions before the upgrade',
+	).toBeGreaterThanOrEqual(3)
+	expect(
+		(await versions(own!.owner.api)).filter((v) => v.state === 'published'),
+		'CONTROL: no published pointer yet',
+	).toHaveLength(0)
 
 	const sawBefore = await readerSees(browser)
 	expect(sawBefore).toEqual([`Nieuws@0,0`, `Agenda@4,0`])
@@ -231,15 +291,25 @@ test('a published dashboard with three versions gets its newest version publishe
 
 	const rows = await versions(own!.owner.api)
 	expect(rows.length).toBe(made.versions + 1)
-	expect(rows[0].state, 'the newest version is the published version').toBe('published')
+	expect(rows[0].state, 'the newest version is the published version').toBe(
+		'published',
+	)
 	expect(rows.filter((v) => v.state === 'published')).toHaveLength(1)
 
-	expect(await readerSees(browser), 'the reader sees exactly what he saw before').toEqual(sawBefore)
+	expect(
+		await readerSees(browser),
+		'the reader sees exactly what he saw before',
+	).toEqual(sawBefore)
 
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
-		await expect(page.locator(`.grid-stack-item[gs-id="${second}"]`)).toBeVisible()
-		await expect(page.locator(DRAFT_BAR), 'the newest version is published: no bar').toHaveCount(0)
+		await expect(
+			page.locator(`.grid-stack-item[gs-id="${second}"]`),
+		).toBeVisible()
+		await expect(
+			page.locator(DRAFT_BAR),
+			'the newest version is published: no bar',
+		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}

@@ -367,6 +367,7 @@
 					"content": {
 						"label": "Omgevingen",
 						"caption": "{count} met een storing",
+						"captionFigure": true,
 						"captionSource": {
 							"register": "stackiq",
 							"schema": "environmentCheck",

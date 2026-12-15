@@ -12,10 +12,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(
-	/\/\*[\s\S]*?\*\//g,
-	'',
-)
+const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8')
+	.replace(/\/\*[\s\S]*?\*\//g, '')
+	.replace(/\s+/g, ' ')
 const blocks = css.match(/[^{}]*\{[^}]*\}/g) ?? []
 
 describe('workspace.css and a widget on the page ground', () => {

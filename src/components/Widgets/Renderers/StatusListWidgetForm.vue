@@ -71,10 +71,7 @@
 				:modelValue="linkHref"
 				:label="t('launchpad', 'Link address')"
 				data-testid="status-list-form-link-href"
-				@update:modelValue="
-					linkHref = String($event)
-					emitContent()
-				" />
+				@update:modelValue="((linkHref = String($event)), emitContent())" />
 		</fieldset>
 	</div>
 </template>

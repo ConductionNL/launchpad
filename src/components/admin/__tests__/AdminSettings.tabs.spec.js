@@ -7,16 +7,19 @@
  * group-shared dashboards and the default-app note are cards of Algemeen.
  */
 
-import { readFileSync } from 'fs'
+import { readFileSync as readRaw } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
 import manifest from '../../../manifest.json'
+import { squash } from '../../../test-helpers/squash.js'
 import {
 	adminTourManifest,
 	persistAdminTourPaused,
 	restartAdminTour,
 } from '../../../utils/adminWalkthrough.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -248,7 +251,7 @@ describe('AdminSettings tabs', () => {
 		)
 		expect(hint).not.toBeNull()
 		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
-		expect(source).toMatch(/\n\t\t\tcompact\n/)
+		expect(source).toMatch(/\scompact\s/)
 		const ctx = {
 			adminTour: { walkthrough: {} },
 			activeTab: 'kiosk',

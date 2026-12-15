@@ -306,14 +306,29 @@ test.describe('personal settings: sections and hidden widgets (REQ-PSET-001, REQ
 				// each with the component that draws it (launchpad's own in src/views/settings/, mounted by App.vue).
 				const order: Array<[string, string, string]> = [
 					['launchpad-summary-mail', 'Summary by email', 'DigestSettings'],
-					['launchpad-analytics-opt-out', 'Usage figures', 'AnalyticsOptOutSettings'],
-					['launchpad-hidden-widgets', 'Hidden widgets', 'HiddenWidgetsSettings'],
-					['launchpad-profile-fields', 'My profile', 'ProfileFieldsSettings'],
+					[
+						'launchpad-analytics-opt-out',
+						'Usage figures',
+						'AnalyticsOptOutSettings',
+					],
+					[
+						'launchpad-hidden-widgets',
+						'Hidden widgets',
+						'HiddenWidgetsSettings',
+					],
+					[
+						'launchpad-profile-fields',
+						'My profile',
+						'ProfileFieldsSettings',
+					],
 					['credentials', 'Credentials', 'CnAppRoot (nextcloud-vue)'],
 				]
 				for (const [id, name, drawnBy] of order) {
 					const section = dialog.locator(`section#settings-section_${id}`)
-					await expect(section, `${name} (${drawnBy}) is in the dialog`).toHaveCount(1)
+					await expect(
+						section,
+						`${name} (${drawnBy}) is in the dialog`,
+					).toHaveCount(1)
 					await expect(section.locator('h3').first()).toHaveText(name)
 				}
 				const inOrder = await dialog.evaluate(

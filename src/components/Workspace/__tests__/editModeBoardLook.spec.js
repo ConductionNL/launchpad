@@ -18,6 +18,9 @@ const workspaceCss = readFileSync(
 	join(__dirname, '../../../styles/workspace.css'),
 	'utf8',
 )
+	.replace(/\s+/g, ' ')
+	.replace(/\( /g, '(')
+	.replace(/ \)/g, ')')
 
 /**
  * The declarations of the first rule whose selector ends with `selectorTail`.

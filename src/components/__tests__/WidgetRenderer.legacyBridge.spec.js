@@ -9,9 +9,12 @@
  * @spec openspec/specs/widgets/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { squash } from '../../test-helpers/squash.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 const bridge = vi.hoisted(() => ({ on: true, callback: false }))
 vi.mock('../../utils/loadInitialState.js', () => ({

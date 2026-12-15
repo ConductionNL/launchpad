@@ -8,9 +8,12 @@
  * @spec openspec/specs/widgets/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { squash } from '../../test-helpers/squash.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 const source = readFileSync(join(__dirname, '../WidgetRenderer.vue'), 'utf8')
 const template = source.slice(

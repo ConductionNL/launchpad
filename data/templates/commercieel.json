@@ -1,0 +1,604 @@
+{
+	"templateId": "commercieel",
+	"templateVersion": 1,
+	"language": "nl",
+	"dashboard": {
+		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121500c1",
+		"name": "Commercieel",
+		"description": "Omzet, leads en prognose van Conduction in één scherm, uit pipelinq en shillinq.",
+		"icon": null,
+		"type": "admin_template",
+		"userId": null,
+		"gridColumns": 12,
+		"permissionLevel": "add_only",
+		"targetGroups": [
+			"conduction-medewerkers"
+		],
+		"slug": null,
+		"sortOrder": 0,
+		"publicationStatus": "published",
+		"templateCategory": "Werkplek",
+		"templateDescription": "Het commerciële dashboard van Conduction (board conduction/LpCommercial). Vier kengetallen: omzet deze maand tegenover vorige maand, openstaande facturen met het deel dat te laat is, de pijplijnwaarde en wat in de periode is gewonnen. Daaronder de prognose tegenover het doel, de omzet per maand met vorig jaar, de pijplijn per fase met de gewogen waarde, de facturen die te laat zijn, de grootste open leads en wat is gewonnen of verloren. De periodeknop boven de pagina stuurt Gewonnen en de tabel Gewonnen en verloren. Een widget van een app die er niet is, valt weg. Leest pipelinq en shillinq. Voor de groep conduction-medewerkers, niet de standaardpagina.",
+		"widgets": [
+			{
+				"widgetId": "title",
+				"gridX": 0,
+				"gridY": 0,
+				"gridWidth": 12,
+				"gridHeight": 3,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"subline": "description",
+					"greeting": false,
+					"showDate": true,
+					"showWeek": false,
+					"summary": {
+						"text": "Je pijplijn telt {open} en {late}.",
+						"counts": [
+							{
+								"name": "open",
+								"register": "pipelinq",
+								"schema": "lead",
+								"filter": {
+									"status": [
+										"open"
+									]
+								},
+								"one": "{n} open lead",
+								"other": "{n} open leads"
+							},
+							{
+								"name": "late",
+								"register": "shillinq",
+								"schema": "ARInvoice",
+								"filter": {
+									"lifecycleState": [
+										"issued",
+										"overdue"
+									],
+									"dueDate[lt]": "@today"
+								},
+								"one": "{n} factuur die te laat is",
+								"other": "{n} facturen die te laat zijn"
+							}
+						]
+					}
+				},
+				"showTitle": 0,
+				"sortOrder": 0
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Omzet deze maand",
+					"caption": "gefactureerd, zonder btw",
+					"layout": "stacked",
+					"format": {
+						"style": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"source": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"metric": "sum",
+						"field": "netAmount",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"paid",
+								"overdue"
+							]
+						}
+					},
+					"comparePrevious": {
+						"field": "invoiceDate",
+						"unit": "month"
+					},
+					"goodDirection": "up",
+					"link": "/index.php/apps/shillinq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 3,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Openstaande facturen",
+					"caption": "{count} te laat",
+					"layout": "stacked",
+					"format": {
+						"style": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"variant": "success",
+					"source": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"metric": "sum",
+						"field": "amountDue",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"overdue"
+							]
+						}
+					},
+					"captionSource": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"metric": "count",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"overdue"
+							],
+							"dueDate[lt]": "@today"
+						}
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
+					"link": "/index.php/apps/shillinq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 6,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Pijplijnwaarde",
+					"caption": "{count} open leads",
+					"layout": "stacked",
+					"format": {
+						"style": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"source": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "sum",
+						"field": "value",
+						"filter": {
+							"status": [
+								"open"
+							]
+						}
+					},
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"open"
+							]
+						}
+					},
+					"link": "/index.php/apps/pipelinq/leads",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 3
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 9,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Gewonnen",
+					"caption": "waarde van de gewonnen leads in de periode",
+					"layout": "stacked",
+					"format": {
+						"style": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"source": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "sum",
+						"field": "value",
+						"filter": {
+							"status": [
+								"won"
+							]
+						},
+						"periodField": "stageEnteredAt"
+					},
+					"link": "/index.php/apps/pipelinq/leads",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 4
+			},
+			{
+				"widgetId": "gauge",
+				"gridX": 0,
+				"gridY": 5,
+				"gridWidth": 4,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Prognose",
+				"customIcon": null,
+				"content": {
+					"label": "Prognose tegenover doel",
+					"format": {
+						"style": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"segments": [
+						{
+							"label": "Gefactureerd",
+							"source": {
+								"register": "shillinq",
+								"schema": "ARInvoice",
+								"metric": "sum",
+								"field": "netAmount",
+								"filter": {
+									"lifecycleState": [
+										"issued",
+										"paid",
+										"overdue"
+									]
+								}
+							}
+						},
+						{
+							"label": "Open pijplijn",
+							"source": {
+								"register": "pipelinq",
+								"schema": "lead",
+								"metric": "sum",
+								"field": "value",
+								"filter": {
+									"status": [
+										"open"
+									]
+								}
+							}
+						}
+					],
+					"target": {
+						"kind": "aggregate",
+						"register": "pipelinq",
+						"schema": "salesQuota",
+						"metric": "sum",
+						"field": "quota_amount"
+					},
+					"targetMark": true,
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 5
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 4,
+				"gridY": 5,
+				"gridWidth": 8,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Omzet per maand",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar",
+					"dataSource": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"paid",
+								"overdue"
+							]
+						},
+						"bucket": {
+							"field": "invoiceDate",
+							"interval": "month",
+							"metric": "sum",
+							"metricField": "netAmount",
+							"name": "Gefactureerd",
+							"sources": [
+								{
+									"name": "Betaald",
+									"schema": "Payment",
+									"field": "paymentDate",
+									"metricField": "amount",
+									"filter": {}
+								}
+							],
+							"compare": "previous-year"
+						}
+					},
+					"footnote": "Gefactureerd per factuurdatum en betaald per betaaldatum, de afgelopen twaalf maanden. De stippellijn is vorig jaar.",
+					"emptyAction": {
+						"label": "Naar de facturen",
+						"route": "/index.php/apps/shillinq/"
+					},
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 6
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 0,
+				"gridY": 10,
+				"gridWidth": 6,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Pijplijn per fase",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar-list",
+					"dataSource": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"filter": {
+							"status": [
+								"open"
+							]
+						},
+						"groupBy": {
+							"field": "stage",
+							"metric": "sum",
+							"metricField": "value",
+							"sort": "desc",
+							"limit": 8
+						}
+					},
+					"valueFormat": {
+						"name": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"barListWeighted": {
+						"factors": {
+							"Aanvraag ontvangen": 10,
+							"Intake": 30,
+							"Offerte": 50,
+							"Akkoord en inrichting": 90
+						},
+						"label": "gewogen {value}"
+					},
+					"footnote": "Open waarde per fase. De donkere balk is gewogen met de kans van de fase.",
+					"emptyAction": {
+						"label": "Naar de leads",
+						"route": "/index.php/apps/pipelinq/leads"
+					},
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 7
+			},
+			{
+				"widgetId": "object-table",
+				"gridX": 6,
+				"gridY": 10,
+				"gridWidth": 6,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Facturen te laat",
+				"customIcon": null,
+				"content": {
+					"source": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"overdue"
+							],
+							"dueDate[lt]": "@today"
+						},
+						"order": {
+							"dueDate": "asc"
+						},
+						"limit": 5
+					},
+					"columns": [
+						{
+							"key": "invoiceNumber",
+							"label": "Factuur"
+						},
+						{
+							"key": "grossAmount",
+							"label": "Bedrag"
+						},
+						{
+							"key": "dueDate",
+							"label": "Vervaldatum"
+						},
+						{
+							"key": "daysLate",
+							"label": "Dagen te laat",
+							"daysSince": "dueDate"
+						}
+					],
+					"emptyText": "Geen facturen te laat.",
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 8
+			},
+			{
+				"widgetId": "object-table",
+				"gridX": 0,
+				"gridY": 15,
+				"gridWidth": 6,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Grootste open leads",
+				"customIcon": null,
+				"content": {
+					"source": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"filter": {
+							"status": [
+								"open"
+							]
+						},
+						"order": {
+							"value": "desc"
+						},
+						"limit": 6,
+						"extend": [
+							"client"
+						]
+					},
+					"columns": [
+						{
+							"key": "title",
+							"label": "Lead"
+						},
+						{
+							"key": "client.name",
+							"label": "Klant"
+						},
+						{
+							"key": "stage",
+							"label": "Fase"
+						},
+						{
+							"key": "value",
+							"label": "Waarde"
+						},
+						{
+							"key": "expectedCloseDate",
+							"label": "Verwacht"
+						}
+					],
+					"emptyText": "Geen open leads.",
+					"emptyAction": {
+						"label": "Naar de leads",
+						"route": "/index.php/apps/pipelinq/leads"
+					},
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 9
+			},
+			{
+				"widgetId": "object-table",
+				"gridX": 6,
+				"gridY": 15,
+				"gridWidth": 6,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Gewonnen en verloren",
+				"customIcon": null,
+				"content": {
+					"source": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"filter": {
+							"status": [
+								"won",
+								"lost"
+							]
+						},
+						"order": {
+							"stageEnteredAt": "desc"
+						},
+						"limit": 4,
+						"extend": [
+							"client"
+						],
+						"periodField": "stageEnteredAt"
+					},
+					"columns": [
+						{
+							"key": "title",
+							"label": "Lead"
+						},
+						{
+							"key": "client.name",
+							"label": "Klant"
+						},
+						{
+							"key": "status",
+							"label": "Uitkomst"
+						},
+						{
+							"key": "value",
+							"label": "Waarde"
+						},
+						{
+							"key": "stageEnteredAt",
+							"label": "Gesloten"
+						}
+					],
+					"emptyText": "In deze periode is niets gewonnen of verloren.",
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 10
+			}
+		]
+	}
+}

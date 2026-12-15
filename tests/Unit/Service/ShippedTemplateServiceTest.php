@@ -541,7 +541,7 @@ class ShippedTemplateServiceTest extends TestCase {
 
 		$listing = $service->listTemplates();
 
-		self::assertCount(4, $listing);
+		self::assertCount(5, $listing);
 		self::assertSame('mijn-werkdag', $listing[0]['id']);
 		self::assertSame('Mijn werkdag', $listing[0]['name']);
 		self::assertSame('nl', $listing[0]['language']);
@@ -561,6 +561,10 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame([], $listing[2]['missingWidgets']);
 		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
 		self::assertSame(['dossiq'], $listing[3]['registers']);
+		// Board conduction/LpCommercial: the commercial dashboard, from configuration only.
+		self::assertSame(['commercieel', 'Commercieel'], [$listing[4]['id'], $listing[4]['name']]);
+		self::assertSame(['pipelinq', 'shillinq'], $listing[4]['registers']);
+		self::assertSame([], $listing[4]['missingWidgets']);
 	}
 
 	/**
@@ -696,7 +700,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(14, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the four figures and two lists of Vandaag (tasks, tickets); the cases list of the Common Ground workspace');
+		self::assertSame(18, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the four figures and two lists of Vandaag (tasks, tickets); the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads)');
 	}
 
 	/**
@@ -840,6 +844,42 @@ class ShippedTemplateServiceTest extends TestCase {
 
 		$titled = array_values(array_filter($definition['dashboard']['widgets'], static fn (array $w): bool => is_array($w['customTitle'] ?? null)));
 		self::assertNotSame([], $titled, 'the column titles become maps too');
+	}
+
+	/**
+	 * The commercial dashboard targets the Conduction staff group, is not a
+	 * default page, hides every widget whose app is missing and installs its
+	 * texts in Dutch and English (board conduction/LpCommercial).
+	 */
+	public function testTheCommercialTemplateIsConfigurationOverTheGenericWidgets(): void {
+		$service    = $this->makeService($this->makeInstance());
+		$definition = $service->readDefinition(templateId: 'commercieel');
+		$dashboard  = $definition['dashboard'];
+
+		self::assertSame(['conduction-medewerkers'], $dashboard['targetGroups']);
+		self::assertArrayNotHasKey('isDefault', $dashboard);
+		$types = array_count_values(array_map(static fn (array $w): string => $w['widgetId'], $dashboard['widgets']));
+		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 2, 'object-table' => 3], $types);
+		foreach ($dashboard['widgets'] as $widget) {
+			if ($widget['widgetId'] !== 'title') {
+				self::assertTrue($widget['content']['hideWhenUnavailable'], $widget['widgetId'] . ' hides when its app is missing');
+			}
+		}
+
+		$english = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/data/templates/commercieel.en.json'), true);
+		$widgets = $service->withLanguages(definition: $definition)['dashboard']['widgets'];
+		self::assertSame(['nl' => 'Je pijplijn telt {open} en {late}.', 'en' => 'Your pipeline holds {open} and {late}.'], $widgets[0]['content']['summary']['text']);
+		self::assertSame(['nl' => 'Omzet per maand', 'en' => 'Revenue per month'], $widgets[6]['customTitle']);
+		self::assertSame('Paid', $widgets[6]['content']['dataSource']['bucket']['sources'][0]['name']['en']);
+		self::assertSame('Open pipeline', $widgets[5]['content']['segments'][1]['label']['en']);
+		self::assertSame('Days overdue', $widgets[8]['content']['columns'][3]['label']['en']);
+		self::assertSame('dueDate', $widgets[8]['content']['columns'][3]['daysSince'], 'a computed column stays as written');
+
+		// Every Dutch text of the English file is used, and none is left without English.
+		$used = json_encode($definition, JSON_UNESCAPED_UNICODE);
+		foreach (array_keys($english['strings']) as $dutch) {
+			self::assertStringContainsString(json_encode($dutch, JSON_UNESCAPED_UNICODE), $used, $dutch);
+		}
 	}
 
 	/**

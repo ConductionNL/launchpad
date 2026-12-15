@@ -329,13 +329,16 @@ export default {
 		 * Full-bleed widget types paint their own edge-to-edge surface (banner
 		 * image/colour, divider rule) and must not be inset by the renderer's
 		 * default 16px padding — otherwise a header banner leaves a gap inside
-		 * its cell. Other widgets keep the padding for breathing room.
+		 * its cell. The today-first hero is one too: it paints its own ground
+		 * and radius, and the 16px left it 16px inside the cards below it on
+		 * each side (TodayFirst board: the hero spans the same gutters as the
+		 * KPI row). Other widgets keep the padding for breathing room.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
 		 * @return {boolean} true when the widget should render edge-to-edge.
 		 */
 		isFullBleed() {
-			return ['header', 'image', 'divider', 'section-heading'].includes(this.placement?.widgetId)
+			return ['header', 'image', 'divider', 'section-heading', 'today-first'].includes(this.placement?.widgetId)
 		},
 
 		/**

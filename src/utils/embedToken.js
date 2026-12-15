@@ -151,19 +151,22 @@ export function splitList(text) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function rateLimitPolicy(requestsPerMinute, burstSize) {
-	if (
-		requestsPerMinute === ''
-		|| requestsPerMinute === null
-		|| requestsPerMinute === undefined
-	) {
+	if (isUnset(requestsPerMinute)) {
 		return null
 	}
 	const perMinute = Number(requestsPerMinute)
-	const burst =
-		burstSize === '' || burstSize === null || burstSize === undefined
-			? perMinute
-			: Number(burstSize)
+	const burst = isUnset(burstSize) ? perMinute : Number(burstSize)
 	return { requestsPerMinute: perMinute, burstSize: burst }
+}
+
+/**
+ * Whether a form value is left at its default: '', null or undefined.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isUnset(value) {
+	return value === '' || value === null || value === undefined
 }
 
 /**
@@ -174,25 +177,10 @@ export function rateLimitPolicy(requestsPerMinute, burstSize) {
  * @spec openspec/changes/embedded-analytics/tasks.md#task-18
  */
 export function createPayload(form) {
-	const filterContext = parseFilterContext(form.filterContext)
-	const interactive = form.mode === 'read-with-interactions'
-	const payload = {
-		name: String(form.name ?? '').trim(),
-		description: String(form.description ?? '').trim(),
-		subject: {
-			type: form.subjectType,
-			id: String(form.subjectId ?? ''),
-			...(Object.keys(filterContext).length > 0 ? { filterContext } : {}),
-		},
-		scope: {
-			mode: form.mode,
-			allowedFilters: interactive ? splitList(form.allowedFilters) : [],
-			allowedActions: interactive
-				? SCOPE_ACTIONS.filter((action) =>
-						(form.allowedActions ?? []).includes(action),
-					)
-				: [],
-		},
+	return {
+		...updatePayload(form),
+		subject: subjectPayload(form),
+		scope: scopePayload(form),
 		hostOrigins: (form.hostOrigins ?? [])
 			.map(normaliseOrigin)
 			.filter((origin) => origin !== ''),
@@ -200,9 +188,41 @@ export function createPayload(form) {
 		tokenExpiresAt: form.tokenExpiresAt
 			? new Date(form.tokenExpiresAt).toISOString().replace(/\.\d{3}Z$/, 'Z')
 			: null,
-		rateLimitPolicy: rateLimitPolicy(form.requestsPerMinute, form.burstSize),
 	}
-	return payload
+}
+
+/**
+ * The subject of a create payload, its filter context only when it has one.
+ *
+ * @param {object} form The form state.
+ * @return {object}
+ */
+function subjectPayload(form) {
+	const filterContext = parseFilterContext(form.filterContext)
+	return {
+		type: form.subjectType,
+		id: String(form.subjectId ?? ''),
+		...(Object.keys(filterContext).length > 0 ? { filterContext } : {}),
+	}
+}
+
+/**
+ * The scope of a create payload: filters and actions only in the
+ * read-with-interactions mode.
+ *
+ * @param {object} form The form state.
+ * @return {object}
+ */
+function scopePayload(form) {
+	if (form.mode !== 'read-with-interactions') {
+		return { mode: form.mode, allowedFilters: [], allowedActions: [] }
+	}
+	const chosen = form.allowedActions ?? []
+	return {
+		mode: form.mode,
+		allowedFilters: splitList(form.allowedFilters),
+		allowedActions: SCOPE_ACTIONS.filter((action) => chosen.includes(action)),
+	}
 }
 
 /**
@@ -229,22 +249,61 @@ export function updatePayload(form) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function formFromToken(token = null, defaults = {}) {
-	const policy = token?.rateLimitPolicy ?? null
+	const stored = token ?? {}
 	return {
-		name: token?.name ?? '',
-		description: token?.description ?? '',
-		subjectType: token?.subject?.type ?? defaults.subjectType ?? 'dashboard',
-		subjectId: token?.subject?.id ?? defaults.subjectId ?? '',
-		dashboardId: defaults.dashboardId ?? null,
-		filterContext: formatFilterContext(token?.subject?.filterContext),
-		mode: token?.scope?.mode ?? 'read',
-		allowedActions: [...(token?.scope?.allowedActions ?? [])],
-		allowedFilters: (token?.scope?.allowedFilters ?? []).join(', '),
-		hostOrigins: [...(token?.hostOrigins ?? [])],
-		tenantThemeId: token?.tenantThemeId ?? null,
-		tokenExpiresAt: token?.tokenExpiresAt
-			? token.tokenExpiresAt.slice(0, 10)
+		name: stored.name ?? '',
+		description: stored.description ?? '',
+		...subjectForm(stored.subject, defaults),
+		...scopeForm(stored.scope),
+		hostOrigins: [...(stored.hostOrigins ?? [])],
+		tenantThemeId: stored.tenantThemeId ?? null,
+		tokenExpiresAt: stored.tokenExpiresAt
+			? stored.tokenExpiresAt.slice(0, 10)
 			: '',
+		...policyForm(stored.rateLimitPolicy),
+	}
+}
+
+/**
+ * The subject fields of the form: the stored subject, else the defaults.
+ *
+ * @param {object|undefined} subject The stored subject.
+ * @param {object} defaults {subjectType, subjectId, dashboardId} for a new token.
+ * @return {object}
+ */
+function subjectForm(subject, defaults) {
+	const stored = subject ?? {}
+	return {
+		subjectType: stored.type ?? defaults.subjectType ?? 'dashboard',
+		subjectId: stored.id ?? defaults.subjectId ?? '',
+		dashboardId: defaults.dashboardId ?? null,
+		filterContext: formatFilterContext(stored.filterContext),
+	}
+}
+
+/**
+ * The scope fields of the form.
+ *
+ * @param {object|undefined} scope The stored scope.
+ * @return {object}
+ */
+function scopeForm(scope) {
+	const stored = scope ?? {}
+	return {
+		mode: stored.mode ?? 'read',
+		allowedActions: [...(stored.allowedActions ?? [])],
+		allowedFilters: (stored.allowedFilters ?? []).join(', '),
+	}
+}
+
+/**
+ * The rate-limit fields of the form, '' for the organisation default.
+ *
+ * @param {object|null|undefined} policy The stored policy.
+ * @return {object}
+ */
+function policyForm(policy) {
+	return {
 		requestsPerMinute: policy?.requestsPerMinute ?? '',
 		burstSize: policy?.burstSize ?? '',
 	}

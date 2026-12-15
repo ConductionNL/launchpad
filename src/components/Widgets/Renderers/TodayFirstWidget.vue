@@ -98,11 +98,11 @@ import { generateUrl } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { expandToRecords, loadAttentionFeed, orderByWhen, orderFirst, whenDate } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
+import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { logger } from '../../../utils/logger.js'
 import { meshHexPath } from '../../../utils/meshHexes.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
-import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { greetingHeading } from '../../../utils/titleWidget.js'
 
 const DEFAULT_LIMIT = 3

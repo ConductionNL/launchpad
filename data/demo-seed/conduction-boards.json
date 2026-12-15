@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 10,
+	"seedVersion": 11,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -366,7 +366,26 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Omgevingen",
-						"caption": "actief bij klanten",
+						"caption": "{count} met een storing",
+						"captionSource": {
+							"register": "stackiq",
+							"schema": "environmentCheck",
+							"metric": "count",
+							"filter": {
+								"state": [
+									"failed",
+									"warning"
+								]
+							}
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
+						"variant": "success",
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",

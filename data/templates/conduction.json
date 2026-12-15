@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 12,
+	"templateVersion": 13,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -257,7 +257,26 @@
 				"customIcon": null,
 				"content": {
 					"label": "Omgevingen",
-					"caption": "actief bij klanten",
+					"caption": "{count} met een storing",
+					"captionSource": {
+						"register": "stackiq",
+						"schema": "environmentCheck",
+						"metric": "count",
+						"filter": {
+							"state": [
+								"failed",
+								"warning"
+							]
+						}
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
+					"variant": "success",
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",

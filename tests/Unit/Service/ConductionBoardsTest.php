@@ -204,8 +204,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 12, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 10, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 13, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 11, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
@@ -252,6 +252,17 @@ class ConductionBoardsTest extends TestCase {
 		);
 		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue".
 		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
+
+		// Omgevingen: the active environments as a green number, then the environments with a
+		// fault (latest check warning or failed) as a red count in the caption; none, no caption.
+		$omgevingen = $tiles[2]['content'];
+		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
+		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
+		$this->assertSame(
+			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['state' => ['failed', 'warning']]],
+			actual: $omgevingen['captionSource']
+		);
+		$this->assertSame(expected: [['op' => 'gt', 'value' => 0, 'variant' => 'error']], actual: $omgevingen['captionVariantWhen']);
 	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
 
 	/**

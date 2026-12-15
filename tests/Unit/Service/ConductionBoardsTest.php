@@ -261,10 +261,12 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
 
 		// Omgevingen: the active environments as a green number, then the environments with a
-		// fault (latest check warning or failed) as a red count in the caption; none, no caption.
+		// fault (latest check warning or failed) as a red figure after the count; none, no figure.
 		$omgevingen = $tiles[2]['content'];
 		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
 		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
+		// The fault count stands as a smaller red figure after the green one (nextcloud-vue captionFigure).
+		$this->assertTrue(condition: $omgevingen['captionFigure']);
 		$this->assertSame(
 			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['state' => ['failed', 'warning']]],
 			actual: $omgevingen['captionSource']

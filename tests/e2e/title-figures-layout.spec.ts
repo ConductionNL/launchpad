@@ -134,6 +134,7 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-title-widget::figures-under-a-short-sentence
+// @e2e dashboard-title-widget::default-unchanged-figures-can-always-stand-under-the-text
 test('with figuresBelow five figures form a row under a short sentence, from the text\'s left edge', async ({ page }) => {
 	const five = ['zaken', 'termijnen', 'over tijd', 'vragen', 'afspraken'].map(figure)
 	const below = await render(page, { heading: 'greeting', greeting: true, subline: 'none', figures: five, figuresBelow: true })
@@ -163,6 +164,7 @@ test('with figuresWrap four figures wrap under a sentence too wide to sit beside
 })
 
 // @e2e dashboard-title-widget::one-line
+// @e2e dashboard-title-widget::default-unchanged-figure-lines-can-stay-on-one-line
 test('figureLinesOneLine keeps "werkdagen doorlooptijd" on one line in a tile wider than 128px', async ({ page }) => {
 	// A fixed value: a figure whose source cannot be read draws no caption.
 	const oneFigure = { caption: 'werkdagen doorlooptijd', staticValue: 12, format: { style: 'decimal', decimals: 0 } }

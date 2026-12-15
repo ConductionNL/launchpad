@@ -22,6 +22,7 @@ const baseUrl = generateUrl('/apps/launchpad')
  *
  * @param {string} id The token id, empty for the collection.
  * @return {string} The URL.
+ * @spec openspec/changes/embedded-analytics/tasks.md#task-15
  */
 function tokenUrl(id = '') {
 	return `${baseUrl}/api/embed-tokens${id === '' ? '' : `/${encodeURIComponent(id)}`}`
@@ -34,6 +35,7 @@ let themesRead = null
  *
  * @param {string} id The theme id, empty for the collection.
  * @return {string} The URL.
+ * @spec openspec/specs/embedded-analytics/spec.md
  */
 function themeUrl(id = '') {
 	return `${baseUrl}/api/tenant-themes${id === '' ? '' : `/${encodeURIComponent(id)}`}`

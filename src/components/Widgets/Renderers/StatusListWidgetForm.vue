@@ -178,6 +178,7 @@ export default {
 		 *
 		 * @param {string} value The typed link text.
 		 * @return {void}
+		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
 		 */
 		onLinkLabel(value) {
 			this.linkLabel = value
@@ -189,6 +190,7 @@ export default {
 		 *
 		 * @param {string} value The typed link address.
 		 * @return {void}
+		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
 		 */
 		onLinkHref(value) {
 			this.linkHref = String(value)

@@ -2984,6 +2984,7 @@ export default {
 		 * Close the bookmark import dialog and forget the file it was opened with.
 		 *
 		 * @return {void}
+		 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md
 		 */
 		closeBookmarkImport() {
 			this.isBookmarkImportOpen = false

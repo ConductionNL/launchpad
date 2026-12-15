@@ -83,6 +83,10 @@
 				</li>
 			</ol>
 		</div>
+		<!-- The page's More menu docks here (headerActionsDock.js), at the
+		     hero's top right on its ground, as board conduction/LpToday draws;
+		     floating, it hung over the hero's edge and the card's corner. -->
+		<div :class="dockClass" class="today-first__controls" data-testid="today-first-controls" />
 	</section>
 </template>
 
@@ -94,6 +98,7 @@ import { generateUrl } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { expandToRecords, loadAttentionFeed, orderByWhen, orderFirst, whenDate } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
+import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { logger } from '../../../utils/logger.js'
 import { meshHexPath } from '../../../utils/meshHexes.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
@@ -203,6 +208,7 @@ export default {
 			loadFailed: false,
 			items: [],
 			summaryValues: null,
+			dockClass: HERO_DOCK_CLASS,
 		}
 	},
 
@@ -835,6 +841,41 @@ export default {
 	.today-first__mesh {
 		height: 120px;
 	}
+}
+
+/* The page's More menu, docked at the hero's top right (board
+   conduction/LpToday): on the hero's ground in its own text colour, above the
+   mesh and clear of the card. The hero gains top room only while it holds it. */
+.today-first__controls {
+	position: absolute;
+	top: 8px;
+	inset-inline-end: 12px;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--today-first-text);
+}
+
+.today-first__controls:empty {
+	display: none;
+}
+
+.today-first:has(.today-first__controls:not(:empty)) {
+	padding-top: 56px;
+}
+
+.today-first__controls :deep(.button-vue),
+.today-first__controls :deep(.launchpad-status-slot) {
+	color: var(--today-first-text) !important;
+}
+
+.today-first__controls :deep(.button-vue:not(:hover):not(:focus-visible)) {
+	background-color: transparent !important;
+}
+
+.today-first__controls :deep(.button-vue:hover) {
+	background-color: var(--today-first-card) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

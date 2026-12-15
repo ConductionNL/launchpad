@@ -91,7 +91,7 @@ describe('TenantThemeManager', () => {
 	})
 
 	it('edits a theme through the update call and shows a server refusal', async () => {
-		embed.updateTheme.mockRejectedValue({ response: { data: { message: 'Primary colour contrast is 2.1:1; at least 4.5:1 is required.' } } })
+		embed.updateTheme.mockRejectedValue({ response: { data: { message: 'Primary color contrast is 2.1:1; at least 4.5:1 is required.' } } })
 		const wrapper = mountManager()
 		await flushPromises()
 
@@ -101,7 +101,7 @@ describe('TenantThemeManager', () => {
 		await flushPromises()
 
 		expect(embed.updateTheme).toHaveBeenCalledWith('th-1', expect.objectContaining({ name: 'Zeist', logoUrl: 'https://www.zeist.nl/logo.svg' }))
-		expect(wrapper.find('[data-test="tenant-theme-error"]').text()).toBe('Primary colour contrast is 2.1:1; at least 4.5:1 is required.')
+		expect(wrapper.find('[data-test="tenant-theme-error"]').text()).toBe('Primary color contrast is 2.1:1; at least 4.5:1 is required.')
 		expect(wrapper.find('form').exists()).toBe(true)
 	})
 

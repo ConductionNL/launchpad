@@ -53,7 +53,7 @@ class DashboardLookTest extends TestCase {
 	public function testColoursAreNormalised(): void {
 		$this->assertSame('#1f5c3a', DashboardLook::normaliseHex(colour: ' #1F5C3A ', field: 'x'));
 		$this->assertSame('#aabbcc', DashboardLook::normaliseHex(colour: '#abc', field: 'x'));
-		$this->expectExceptionMessage('The accent must be a colour like #1f5c3a.');
+		$this->expectExceptionMessage('The accent must be a color like #1f5c3a.');
 		DashboardLook::normaliseHex(colour: 'rgb(0,0,0)', field: 'The accent');
 	}
 

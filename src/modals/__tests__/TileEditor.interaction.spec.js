@@ -191,7 +191,7 @@ describe('TileEditor theme colours (REQ-ICT-004)', () => {
 		const own = wrapper.find('[data-testid="tile-editor-tile-own"]')
 		expect(own.find('[data-test="tile-editor-swatch-own"]').exists()).toBe(true)
 		expect(own.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(true)
-		expect(own.find('input.text-field[data-label="Own tile colour"]').exists()).toBe(true)
+		expect(own.find('input.text-field[data-label="Own tile color"]').exists()).toBe(true)
 	})
 
 	it('seeds a stored token and ignores one that is not a token', async () => {

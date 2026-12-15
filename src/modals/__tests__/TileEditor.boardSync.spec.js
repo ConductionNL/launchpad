@@ -118,8 +118,8 @@ describe('TileEditor as LpEditTile draws it', () => {
 			'tile-editor__health-ping',
 			// The Appearance panel, to the right of the fields.
 			'data-testid="tile-editor-appearance"',
-			'Tile colour',
-			'Text colour',
+			'Tile color',
+			'Text color',
 			'data-testid="tile-editor-contrast"',
 			'Delete tile',
 		].map((needle) => html.indexOf(needle))

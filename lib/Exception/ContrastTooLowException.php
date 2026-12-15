@@ -49,7 +49,7 @@ class ContrastTooLowException extends InvalidArgumentException {
 	public function __construct(float $ratio) {
 		$this->ratio = round($ratio, 1);
 		parent::__construct(
-			message: sprintf('Buttons in this colour are hard to see (contrast %s to 1, needs 3 to 1)', number_format($this->ratio, 1, '.', ''))
+			message: sprintf('Buttons in this color are hard to see (contrast %s to 1, needs 3 to 1)', number_format($this->ratio, 1, '.', ''))
 		);
 	}//end __construct()
 

@@ -162,7 +162,7 @@ describe('TileEditor as the App or link tile form', () => {
 		await wrapper.find('[data-testid="tile-editor-text-own-radio"]').trigger('change')
 		const own = wrapper.find('[data-testid="tile-editor-text-own"]')
 		expect(own.find('[data-testid="tile-editor-text-picker"]').exists()).toBe(true)
-		expect(own.find('.text-field[data-label="Own text colour"]').exists()).toBe(true)
+		expect(own.find('.text-field[data-label="Own text color"]').exists()).toBe(true)
 		expect(wrapper.vm.form.textColour).toBe('#ffffff')
 
 		await own.find('[data-testid="tile-editor-text-picker"]').setValue('#3669a5')
@@ -172,9 +172,9 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(line.text()).toContain('below WCAG AA (4.5:1)')
 		expect(line.attributes('role')).toBe('alert')
 
-		await own.find('.text-field[data-label="Own text colour"] input').setValue('#ffff')
+		await own.find('.text-field[data-label="Own text color"] input').setValue('#ffff')
 		expect(wrapper.vm.form.textColour).toBe('#3669a5')
-		await own.find('.text-field[data-label="Own text colour"] input').setValue('#FFFFFF')
+		await own.find('.text-field[data-label="Own text color"] input').setValue('#FFFFFF')
 		expect(wrapper.vm.form.textColour).toBe('#FFFFFF')
 		expect(wrapper.find('[data-testid="tile-editor-contrast"]').text()).toContain('meets WCAG AA (4.5:1)')
 		expect(wrapper.find('[data-testid="tile-editor-text-picker"]').element.value).toBe('#ffffff')
@@ -190,7 +190,7 @@ describe('TileEditor as the App or link tile form', () => {
 		const wrapper = mountEditor({ id: 7, title: 'Eigen', textColour: '#ff8800' })
 		expect(wrapper.find('[data-testid="tile-editor-text-own-radio"]').element.checked).toBe(true)
 		expect(wrapper.find('[data-testid="tile-editor-text-white"]').element.checked).toBe(false)
-		expect(wrapper.find('.text-field[data-label="Own text colour"] input').element.value).toBe('#ff8800')
+		expect(wrapper.find('.text-field[data-label="Own text color"] input').element.value).toBe('#ff8800')
 	})
 
 	it('has one preview only, in Appearance, with the chosen icon', () => {
@@ -206,7 +206,7 @@ describe('TileEditor as the App or link tile form', () => {
 		await wrapper.find('[data-testid="tile-editor-text-black"]').trigger('change')
 
 		const line = wrapper.find('[data-testid="tile-editor-contrast"]')
-		expect(line.text()).toContain('below WCAG AA (4.5:1). Choose white or a lighter tile colour.')
+		expect(line.text()).toContain('below WCAG AA (4.5:1). Choose white or a lighter tile color.')
 		expect(line.attributes('role')).toBe('alert')
 		expect(line.find('svg, .material-design-icon').exists()).toBe(true)
 		expect(saveButton(wrapper).element.disabled).toBe(false)
@@ -224,7 +224,7 @@ describe('TileEditor as the App or link tile form', () => {
 		await wrapper.find('.text-field[data-label="Web address"] input').setValue('https://nextcloud.com')
 
 		expect(wrapper.vm.form).toMatchObject({ icon: '/apps/launchpad/img/nextcloud-white.svg', iconType: 'url', backgroundColor: '#0082C9', colourToken: '', textColour: 'white' })
-		expect(wrapper.find('[data-testid="tile-editor-brand"]').text()).toBe('The Nextcloud tile shows its white logo, without payoff, on the brand colour.')
+		expect(wrapper.find('[data-testid="tile-editor-brand"]').text()).toBe('The Nextcloud tile shows its white logo, without payoff, on the brand color.')
 
 		await wrapper.find('.text-field[data-label="Web address"] input').setValue('https://intranet.test')
 		expect(wrapper.find('[data-testid="tile-editor-brand"]').exists()).toBe(false)

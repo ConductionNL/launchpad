@@ -353,9 +353,9 @@ export default {
 			}
 			const variables = theme.cssVariables && typeof theme.cssVariables === 'object' ? theme.cssVariables : {}
 			const labels = {
-				'--c-primary': t('launchpad', 'Primary colour'),
-				'--c-surface': t('launchpad', 'Surface colour'),
-				'--c-text': t('launchpad', 'Text colour'),
+				'--c-primary': t('launchpad', 'Primary color'),
+				'--c-surface': t('launchpad', 'Surface color'),
+				'--c-text': t('launchpad', 'Text color'),
 			}
 			return {
 				name: theme.name,

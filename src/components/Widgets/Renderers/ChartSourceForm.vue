@@ -49,7 +49,7 @@
 					@update:modelValue="setSlice(index, { value: Number($event) })" />
 				<NcTextField
 					:modelValue="row.colour"
-					:label="t('launchpad', 'Colour (optional)')"
+					:label="t('launchpad', 'Color (optional)')"
 					placeholder="#3669a5"
 					@update:modelValue="setSlice(index, { colour: String($event) })" />
 				<NcButton variant="tertiary" :aria-label="t('launchpad', 'Remove this value')" @click="removeSlice(index)">

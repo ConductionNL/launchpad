@@ -57,7 +57,7 @@ describe('Views dashboard look', () => {
 	it('names the measured ratio when the server refuses a pale accent', () => {
 		const error = { response: { data: { error: 'contrast_too_low', ratio: 1.1, message: 'x' } } }
 
-		expect(Views.methods.treeSaveMessage.call({}, error)).toBe('Buttons in this colour are hard to see (contrast 1.1 to 1, needs 3 to 1)')
+		expect(Views.methods.treeSaveMessage.call({}, error)).toBe('Buttons in this color are hard to see (contrast 1.1 to 1, needs 3 to 1)')
 	})
 
 	it('puts the active dashboard\'s administrator CSS on the page as text, and takes it off again (REQ-THM-003)', () => {

@@ -5402,7 +5402,7 @@ export default {
 			if (error?.response?.data?.error === 'contrast_too_low') {
 				return t(
 					'launchpad',
-					'Buttons in this colour are hard to see (contrast {ratio} to 1, needs 3 to 1)',
+					'Buttons in this color are hard to see (contrast {ratio} to 1, needs 3 to 1)',
 					{ ratio: Number(error.response.data.ratio).toFixed(1) },
 				)
 			}

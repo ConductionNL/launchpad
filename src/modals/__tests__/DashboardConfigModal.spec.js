@@ -252,7 +252,7 @@ describe('DashboardConfigModal tab split', () => {
 		const wrapper = mountModal()
 		const look = wrapper.find('[data-test="config-look"]')
 		expect(look.find('.dashboard-config__look-title').text()).toBe('Own look')
-		expect(look.text()).toContain('Only this dashboard gets these colours. The header and the navigation follow the theme.')
+		expect(look.text()).toContain('Only this dashboard gets these colors. The header and the navigation follow the theme.')
 		const grid = look.find('.dashboard-config__look-grid')
 		const fields = grid.findAll('.dashboard-config__look-field')
 		// Accent, background and the background image, side by side.
@@ -277,7 +277,7 @@ describe('DashboardConfigModal tab split', () => {
 		await wrapper.vm.$nextTick()
 		const ok = wrapper.find('[data-testid="look-contrast-ok"]')
 		expect(ok.exists()).toBe(true)
-		expect(ok.text()).toContain('Contrast of the accent colour on the background')
+		expect(ok.text()).toContain('Contrast of the accent color on the background')
 		expect(ok.text()).toContain('At least 3 to 1.')
 		wrapper.vm.look.accent = '#f0f0f0'
 		await wrapper.vm.$nextTick()

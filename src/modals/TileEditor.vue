@@ -307,7 +307,7 @@
 										</p>
 									</template>
 									<p class="tile-editor__hint-small" data-testid="tile-icon-colour-note">
-										{{ t('launchpad', 'An SVG icon is drawn in the text colour; an uploaded colour image is shown as it is.') }}
+										{{ t('launchpad', 'An SVG icon is drawn in the text color; an uploaded color image is shown as it is.') }}
 									</p>
 								</div>
 							</div>
@@ -432,7 +432,7 @@
 							</p>
 						</div>
 						<div class="tile-editor__field">
-							<span :id="colourLabelId" class="tile-editor__label">{{ t('launchpad', 'Tile colour') }}</span>
+							<span :id="colourLabelId" class="tile-editor__label">{{ t('launchpad', 'Tile color') }}</span>
 							<!-- REQ-ICT-004 (board LpEditTile): eight theme colours,
 							     each previewing the white icon; "Own colour" keeps the
 							     colour pickers for a hex colour. -->
@@ -468,20 +468,20 @@
 											:checked="form.colourToken === ''"
 											data-test="tile-editor-swatch-own"
 											@change="form.colourToken = ''">
-										{{ t('launchpad', 'Own colour') }}
+										{{ t('launchpad', 'Own color') }}
 									</label>
 									<template v-if="form.colourToken === ''">
 										<input
 											type="color"
 											class="tile-editor__picker"
 											:value="pickerValue(form.backgroundColor)"
-											:aria-label="t('launchpad', 'Tile colour')"
+											:aria-label="t('launchpad', 'Tile color')"
 											data-testid="tile-editor-tile-picker"
 											@input="form.backgroundColor = $event.target.value">
 										<NcTextField
 											class="tile-editor__own-field"
 											:modelValue="form.backgroundColor"
-											:label="t('launchpad', 'Own tile colour')"
+											:label="t('launchpad', 'Own tile color')"
 											placeholder="#3669a5"
 											data-testid="tile-editor-tile-hex"
 											@update:modelValue="form.backgroundColor = $event" />
@@ -492,7 +492,7 @@
 
 						<!-- REQ-APPTILE-005: the text colour, with its contrast on the tile colour. -->
 						<div class="tile-editor__field">
-							<span :id="textColourLabelId" class="tile-editor__label">{{ t('launchpad', 'Text colour') }}</span>
+							<span :id="textColourLabelId" class="tile-editor__label">{{ t('launchpad', 'Text color') }}</span>
 							<div
 								class="tile-editor__swatches"
 								role="radiogroup"
@@ -530,20 +530,20 @@
 											:checked="textIsOwn"
 											data-testid="tile-editor-text-own-radio"
 											@change="chooseOwnTextColour">
-										{{ t('launchpad', 'Own colour') }}
+										{{ t('launchpad', 'Own color') }}
 									</label>
 									<template v-if="textIsOwn">
 										<input
 											type="color"
 											class="tile-editor__picker"
 											:value="pickerValue(ownTextColour)"
-											:aria-label="t('launchpad', 'Text colour')"
+											:aria-label="t('launchpad', 'Text color')"
 											data-testid="tile-editor-text-picker"
 											@input="setOwnTextColour($event.target.value)">
 										<NcTextField
 											class="tile-editor__own-field"
 											:modelValue="ownTextColour"
-											:label="t('launchpad', 'Own text colour')"
+											:label="t('launchpad', 'Own text color')"
 											placeholder="#ffffff"
 											data-testid="tile-editor-text-hex"
 											@update:modelValue="setOwnTextColour" />
@@ -587,7 +587,7 @@
 							</NcCheckboxRadioSwitch>
 						</fieldset>
 						<p class="tile-editor__hint-small tile-editor__brand-note">
-							{{ t('launchpad', 'The organisation\'s standard tiles (Conduction, Nextcloud, sendent) show the brand\'s white logo on its colour, without payoff.') }}
+							{{ t('launchpad', 'The organisation\'s standard tiles (Conduction, Nextcloud, sendent) show the brand\'s white logo on its color, without payoff.') }}
 						</p>
 					</aside>
 				</div>
@@ -980,14 +980,14 @@ export default {
 				text: this.colourName(this.form.textColour),
 				tile: this.form.colourToken || this.isAppMode
 					? this.colourName(this.form.colourToken || '--sc-primary').toLowerCase()
-					: t('launchpad', 'the own colour'),
+					: t('launchpad', 'the own color'),
 
 				ratio: this.contrast.ratio === null ? '?' : this.contrast.ratio.toFixed(1),
 			}
 			if (this.contrast.passes) {
 				return t('launchpad', '{text} on {tile}: contrast {ratio}:1, meets WCAG AA (4.5:1)', vars)
 			}
-			return t('launchpad', '{text} on {tile}: contrast {ratio}:1, below WCAG AA (4.5:1). Choose white or a lighter tile colour.', vars)
+			return t('launchpad', '{text} on {tile}: contrast {ratio}:1, below WCAG AA (4.5:1). Choose white or a lighter tile color.', vars)
 		},
 
 		/**
@@ -998,7 +998,7 @@ export default {
 			if (this.brand === '' || this.isAppMode) {
 				return ''
 			}
-			return t('launchpad', 'The {brand} tile shows its white logo, without payoff, on the brand colour.', { brand: this.brand })
+			return t('launchpad', 'The {brand} tile shows its white logo, without payoff, on the brand color.', { brand: this.brand })
 		},
 
 		/**
@@ -1062,7 +1062,7 @@ export default {
 		 */
 		previewLine() {
 			if (this.isAppMode) {
-				return t('launchpad', 'The app\'s icon in the text colour on the tile colour, with its count of new items.')
+				return t('launchpad', 'The app\'s icon in the text color on the tile color, with its count of new items.')
 			}
 			return t('launchpad', 'A link has no count. Its title and icon are on the tile as you choose below.')
 		},

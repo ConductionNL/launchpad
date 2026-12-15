@@ -123,7 +123,7 @@ test('Details shows the instance theme read-only, with no theme choice and no la
 	await expect(theme).toHaveValue(themeName)
 	await expect(theme).not.toBeEditable()
 	await expect(display.getByTestId('display-theme-hint')).toHaveText(
-		'The theme is the same for every dashboard. Set this dashboard\'s own colours under Own look.',
+		'The theme is the same for every dashboard. Set this dashboard\'s own colors under Own look.',
 	)
 
 	// Typing into it changes nothing.

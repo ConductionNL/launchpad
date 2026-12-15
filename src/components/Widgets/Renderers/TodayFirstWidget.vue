@@ -454,6 +454,11 @@ export default {
 	--today-first-action-text: var(--color-primary-element);
 	--today-first-mesh-line: var(--today-first-card);
 	--today-first-mesh-solid: var(--today-first-card);
+	/* Digits on the red and orange severity hexes. Nextcloud's
+	   --color-error-text and --color-warning-text are text colours for the
+	   page ground (dark red, dark brown), not for text on those colours, so
+	   they painted the digit dark on its hex. The board draws white. */
+	--today-first-severity-text: #ffffff;
 	position: relative;
 	overflow: hidden;
 	display: grid;
@@ -709,12 +714,12 @@ export default {
 
 .today-first__item--error .today-first__mark {
 	background: var(--color-error);
-	color: var(--color-error-text, var(--color-primary-element-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first__item--warning .today-first__mark {
 	background: var(--color-warning);
-	color: var(--color-warning-text, var(--color-main-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first__title {
@@ -798,12 +803,12 @@ export default {
 
 .today-first--card-light .today-first__item--error .today-first__mark {
 	background: var(--color-error);
-	color: var(--color-error-text, var(--color-primary-element-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first--card-light .today-first__item--warning .today-first__mark {
 	background: var(--color-warning);
-	color: var(--color-warning-text, var(--color-main-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first--card-light .today-first__meta {

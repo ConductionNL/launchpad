@@ -370,18 +370,8 @@ async function checkCalendarSource(source, ctx, entry) {
  * @return {string} The line, or '' without a template or text.
  * @spec openspec/changes/archive/2026-12-04-attention-row-meta/specs/attention-feed/spec.md
  */
-export function recordLine(
-	template,
-	record,
-	locale = (typeof document !== 'undefined' && document.documentElement.lang)
-		|| undefined,
-) {
-	if (
-		typeof template !== 'string'
-		|| template.trim() === ''
-		|| !record
-		|| typeof record !== 'object'
-	) {
+export function recordLine(template, record, locale = pageLocale()) {
+	if (!isText(template) || !record || typeof record !== 'object') {
 		return ''
 	}
 	let filled = false
@@ -394,6 +384,18 @@ export function recordLine(
 		},
 	)
 	return filled ? line.trim() : ''
+}
+
+/**
+ * The page's language, or undefined outside a page.
+ *
+ * @return {string|undefined} The language.
+ */
+function pageLocale() {
+	return (
+		(typeof document !== 'undefined' && document.documentElement.lang)
+		|| undefined
+	)
 }
 
 /**
@@ -885,13 +887,7 @@ function windowBound(token, ctx) {
  * @throws {Error} When the placement is unknown or the endpoint fails.
  */
 async function calendarEvents(source, ctx) {
-	if (
-		ctx.placementId === undefined
-		|| ctx.placementId === null
-		|| ctx.placementId === ''
-	) {
-		throw new Error('a calendar source needs its placement')
-	}
+	refuse(isBlank(ctx.placementId), 'a calendar source needs its placement')
 	const from = windowBound(source.from, ctx)
 	const to = windowBound(source.to, ctx)
 	const { data } = await axios.get(
@@ -901,28 +897,84 @@ async function calendarEvents(source, ctx) {
 		{ params: { from, to } },
 	)
 	const events = data?.events
-	if (!Array.isArray(events)) {
-		throw new Error('the answer has no events')
-	}
+	refuse(!Array.isArray(events), 'the answer has no events')
 	const opened = new Date(from).getTime()
-	const needle =
-		typeof source.titleContains === 'string'
-			? source.titleContains.toLocaleLowerCase()
-			: ''
+	const needle = textOr(source.titleContains).toLocaleLowerCase()
 	return events
 		.filter((event) => event && typeof event === 'object')
-		.filter(
-			(event) =>
-				needle === ''
-				|| String(event.title || '')
-					.toLocaleLowerCase()
-					.includes(needle),
-		)
+		.filter((event) => titleHas(event, needle))
 		.filter((event) => !(new Date(event.end || event.start).getTime() < opened))
 		.map((event, index) => ({
 			...event,
 			id: String(event.uid || `${event.start}/${index}`),
 		}))
+}
+
+/**
+ * Whether an event's title holds a lower-case text; any title holds ''.
+ *
+ * @param {object} event The event.
+ * @param {string} needle The text, lower case.
+ * @return {boolean} True when it holds it.
+ */
+function titleHas(event, needle) {
+	return (
+		needle === ''
+		|| String(event.title || '')
+			.toLocaleLowerCase()
+			.includes(needle)
+	)
+}
+
+/**
+ * A copy of a list, or an empty one.
+ *
+ * @param {unknown} value The list.
+ * @return {Array} The copy.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? [...value] : []
+}
+
+/**
+ * Who asks and when, for every source of one feed.
+ *
+ * @param {object} data The sources endpoint's answer.
+ * @param {object} ctx The caller's context.
+ * @return {object} The context.
+ */
+function feedContext(data, ctx) {
+	return {
+		userId: data?.userId || '',
+		now: ctx.now || new Date(),
+		perSource: ctx.perSource || 1,
+		placementId: ctx.placementId,
+	}
+}
+
+/**
+ * The widget's own sources (content.sources), checked by the same rules: a
+ * valid one joins `sources` at its declared position (the tier order of
+ * `order: "first"`), an invalid one is named in `invalid` like an invalid app
+ * declaration.
+ *
+ * @param {unknown} declared The declared sources.
+ * @param {Array<object>} sources The sources to count, added to.
+ * @param {Array<object>} invalid The invalid declarations, added to.
+ */
+function addDeclaredSources(declared, sources, invalid) {
+	for (const [position, raw] of listOf(declared).entries()) {
+		try {
+			sources.push({ ...widgetSource(raw), position })
+		} catch (error) {
+			const appId = textOr(raw?.appId)
+			invalid.push({
+				appId,
+				appName: raw?.appName || appId || 'launchpad',
+				message: error.message,
+			})
+		}
+	}
 }
 
 /**
@@ -939,33 +991,13 @@ export async function loadAttentionFeed(ctx = {}) {
 	const { data } = await axios.get(
 		generateUrl('/apps/launchpad/api/attention/sources'),
 	)
-	const context = {
-		userId: data?.userId || '',
-		now: ctx.now || new Date(),
-		perSource: ctx.perSource || 1,
-		placementId: ctx.placementId,
-	}
+	const context = feedContext(data, ctx)
 	// `appSources: false` (REQ-ATT-WIDGET-ONLY-001): only the widget's own
 	// sources count; the apps' declarations are left out, not failed.
 	const withApps = ctx.appSources !== false
-	const sources = withApps && Array.isArray(data?.sources) ? [...data.sources] : []
-	const invalid = withApps && Array.isArray(data?.invalid) ? [...data.invalid] : []
-	// The widget's own sources (content.sources): checked by the same rules,
-	// an invalid one named as failed like an invalid app declaration.
-	const declared = Array.isArray(ctx.sources) ? ctx.sources : []
-	for (const [position, raw] of declared.entries()) {
-		try {
-			// The declared order is the tier order of `order: "first"`.
-			sources.push({ ...widgetSource(raw), position })
-		} catch (error) {
-			const appId = typeof raw?.appId === 'string' ? raw.appId : ''
-			invalid.push({
-				appId,
-				appName: raw?.appName || appId || 'launchpad',
-				message: error.message,
-			})
-		}
-	}
+	const sources = withApps ? listOf(data?.sources) : []
+	const invalid = withApps ? listOf(data?.invalid) : []
+	addDeclaredSources(ctx.sources, sources, invalid)
 
 	const entries = await Promise.all(
 		sources.map((source) => checkSource(source, context)),

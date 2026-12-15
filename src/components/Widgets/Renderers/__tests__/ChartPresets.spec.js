@@ -18,7 +18,7 @@ import ChartSourceChoice from '../ChartSourceChoice.vue'
 import ChartSourceForm, { kindOf } from '../ChartSourceForm.vue'
 import { getDefaultContent, getWidgetTypeEntry } from '../../../../constants/widgetRegistry.js'
 
-const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'endpointSource', 'valueFormat', 'barMax', 'barNorm', 'barListAvatars', 'widgetId', 'selectable'], template: '<div />' }
+const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'endpointSource', 'valueFormat', 'barMax', 'barNorm', 'barListAvatars', 'barListWeighted', 'referenceLines', 'emptyAction', 'widgetId', 'selectable'], template: '<div />' }
 const CnChartWidgetForm = {
 	name: 'CnChartWidgetForm',
 	props: ['value'],
@@ -136,6 +136,18 @@ describe('ChartSourceForm', () => {
 		expect(chart.props('endpointSource')).toEqual(endpointSource)
 		expect(chart.props('valueFormat')).toEqual({ name: 'number', decimals: 1 })
 		expect(chart.props('barNorm')).toEqual({ value: 5 })
+	})
+
+	it('hands the commercial options (weighted bar, target lines, empty action) through', () => {
+		const barListWeighted = { factorsPath: 'stages', label: 'gewogen {value}' }
+		const referenceLines = [{ label: 'Doel', values: { '2026-11': 40000, '2026-12': 45000 } }]
+		const emptyAction = { label: 'Nieuwe lead', route: '/apps/pipelinq/leads' }
+		const chart = chartOf({ chartKind: 'bar-list', barListWeighted, referenceLines, emptyAction })
+		expect(chart.props('barListWeighted')).toEqual(barListWeighted)
+		expect(chart.props('referenceLines')).toEqual(referenceLines)
+		expect(chart.props('emptyAction')).toEqual(emptyAction)
+		const bare = chartOf({ chartKind: 'bar-list' })
+		expect([bare.props('barListWeighted'), bare.props('referenceLines'), bare.props('emptyAction')]).toEqual([undefined, undefined, undefined])
 	})
 
 	it('hands content.barListAvatars through to the bar list', () => {

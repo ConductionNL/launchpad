@@ -61,6 +61,12 @@ const CHART_PROP_KEYS = [
 	'barNorm',
 	// An initials avatar before each bar-list row (nextcloud-vue barListAvatars).
 	'barListAvatars',
+	// Board conduction/LpCommercial: a weighted second bar per bar-list row,
+	// target lines (one value, or one per category) and a link under the
+	// empty state (nextcloud-vue barListWeighted, referenceLines, emptyAction).
+	'barListWeighted',
+	'referenceLines',
+	'emptyAction',
 ]
 
 /**

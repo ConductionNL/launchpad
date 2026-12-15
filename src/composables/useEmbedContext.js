@@ -39,6 +39,72 @@ export function subjectOf(pathname) {
 	}
 }
 
+const READ_ONLY_SCOPE = { mode: 'read', allowedActions: [], allowedFilters: [] }
+
+/**
+ * One query parameter of the iframe's address, '' when absent.
+ *
+ * @param {Window} win The iframe's window.
+ * @param {string} name The parameter.
+ * @return {string}
+ */
+function queryParam(win, name) {
+	return new URLSearchParams(win.location.search).get(name) || ''
+}
+
+/**
+ * The token's host origins, lower case and without a trailing slash.
+ *
+ * @param {object} claims The token's claims.
+ * @return {Array<string>}
+ */
+function hostOriginsOf(claims) {
+	const origins = Array.isArray(claims.hostOrigins) ? claims.hostOrigins : []
+	return origins.map((origin) => String(origin).replace(/\/+$/, '').toLowerCase())
+}
+
+/**
+ * The error a failed subject load shows: the server's own, else a generic one.
+ *
+ * @param {unknown} failure What the load rejected with.
+ * @return {object}
+ */
+function loadFailure(failure) {
+	return failure?.response?.data?.error
+		? failure.response.data
+		: { error: 'unavailable', message: 'The embed could not be loaded.' }
+}
+
+/**
+ * Whether a message comes from the window that framed this one.
+ *
+ * @param {MessageEvent} event The message.
+ * @param {Window} win The iframe's window.
+ * @return {boolean}
+ */
+function isFromParent(event, win) {
+	return (
+		event?.source === win.parent
+		&& win.parent !== win
+		&& typeof event?.data?.type === 'string'
+	)
+}
+
+/**
+ * The size the iframe answers a resize request with.
+ *
+ * @param {Window} win The iframe's window.
+ * @param {object} data The request.
+ * @return {{width: number, height: number}}
+ */
+function resizedSize(win, data) {
+	const root = win.document.documentElement
+	return {
+		width: Math.round(Number(data.width) || root.scrollWidth || 0),
+		height: Math.round(root.scrollHeight || Number(data.height) || 0),
+	}
+}
+
 /**
  * The embed context of this page.
  *
@@ -50,8 +116,8 @@ export function subjectOf(pathname) {
  */
 export function useEmbedContext({ win, load }) {
 	const subject = subjectOf(win.location.pathname)
-	const token = ref(new URLSearchParams(win.location.search).get('token') || '')
-	const viewport = new URLSearchParams(win.location.search).get('viewport') || ''
+	const token = ref(queryParam(win, 'token'))
+	const viewport = queryParam(win, 'viewport')
 	const parentOrigin = ref('')
 	const payload = ref(null)
 	const error = ref(null)
@@ -59,20 +125,8 @@ export function useEmbedContext({ win, load }) {
 	let loaded = null
 
 	const claims = computed(() => decodeClaims(token.value))
-	const hostOrigins = computed(() =>
-		(Array.isArray(claims.value.hostOrigins)
-			? claims.value.hostOrigins
-			: []
-		).map((origin) => String(origin).replace(/\/+$/, '').toLowerCase()),
-	)
-	const scope = computed(
-		() =>
-			payload.value?.scope || {
-				mode: 'read',
-				allowedActions: [],
-				allowedFilters: [],
-			},
-	)
+	const hostOrigins = computed(() => hostOriginsOf(claims.value))
+	const scope = computed(() => payload.value?.scope || READ_ONLY_SCOPE)
 	const themeCss = computed(() => payload.value?.themeCss || '')
 	const filters = computed(() => payload.value?.filters || {})
 	const placements = computed(() =>
@@ -111,12 +165,7 @@ export function useEmbedContext({ win, load }) {
 				error.value = null
 			})
 			.catch((failure) => {
-				error.value = failure?.response?.data?.error
-					? failure.response.data
-					: {
-							error: 'unavailable',
-							message: 'The embed could not be loaded.',
-						}
+				error.value = loadFailure(failure)
 			})
 			.finally(() => {
 				loading.value = false
@@ -143,20 +192,12 @@ export function useEmbedContext({ win, load }) {
 	}
 
 	/**
-	 * Answer the SDK: the init handshake and resize requests.
+	 * Take the token an init message brings when the address had none.
 	 *
-	 * @param {MessageEvent} event The message.
-	 * @return {Promise<void>}
+	 * @param {object} data The message.
+	 * @return {void}
 	 */
-	const onMessage = async (event) => {
-		const data = event?.data
-		if (
-			event?.source !== win.parent
-			|| win.parent === win
-			|| typeof data?.type !== 'string'
-		) {
-			return
-		}
+	const adoptInitToken = (data) => {
 		if (
 			data.type === MESSAGES.init
 			&& !token.value
@@ -164,6 +205,39 @@ export function useEmbedContext({ win, load }) {
 		) {
 			token.value = data.token
 		}
+	}
+
+	/**
+	 * Answer the init handshake: ready once the subject loaded, else its error.
+	 *
+	 * @param {string} origin The host's origin.
+	 * @param {object} data The message.
+	 * @return {Promise<void>}
+	 */
+	const answerInit = async (origin, data) => {
+		await fetchSubject()
+		if (error.value) {
+			post(win.parent, origin, MESSAGES.error, {
+				nonce: data.nonce,
+				...error.value,
+			})
+		} else {
+			post(win.parent, origin, MESSAGES.ready, { nonce: data.nonce })
+		}
+	}
+
+	/**
+	 * Answer the SDK: the init handshake and resize requests.
+	 *
+	 * @param {MessageEvent} event The message.
+	 * @return {Promise<void>}
+	 */
+	const onMessage = async (event) => {
+		if (!isFromParent(event, win)) {
+			return
+		}
+		const data = event.data
+		adoptInitToken(data)
 		const origin = String(event.origin || '').toLowerCase()
 		if (!hostOrigins.value.includes(origin)) {
 			// Not one of the token's pages: no answer at all, so nothing leaks.
@@ -172,21 +246,11 @@ export function useEmbedContext({ win, load }) {
 		parentOrigin.value = origin
 
 		if (data.type === MESSAGES.init) {
-			await fetchSubject()
-			if (error.value) {
-				post(win.parent, origin, MESSAGES.error, {
-					nonce: data.nonce,
-					...error.value,
-				})
-			} else {
-				post(win.parent, origin, MESSAGES.ready, { nonce: data.nonce })
-			}
+			await answerInit(origin, data)
 		} else if (data.type === MESSAGES.resize) {
-			const root = win.document.documentElement
 			post(win.parent, origin, MESSAGES.resized, {
 				nonce: data.nonce,
-				width: Math.round(Number(data.width) || root.scrollWidth || 0),
-				height: Math.round(root.scrollHeight || Number(data.height) || 0),
+				...resizedSize(win, data),
 			})
 		}
 	}

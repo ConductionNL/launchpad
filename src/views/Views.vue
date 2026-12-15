@@ -258,9 +258,12 @@
 				:period="dashboardPeriod"
 				:versionLabel="viewedVersionLabel"
 				@update:period="onPeriodChange" />
+			<!-- A greeting on the page ground (the today-first hero) is the
+			     title row, so the language heading draws no name or
+			     description above it, only the fallback note. -->
 			<DashboardLanguageHeading
 				:dashboard="activeDashboard"
-				:titleInGrid="hasTitleWidget"
+				:titleInGrid="hasTitleWidget || hasGroundHeader"
 				@resolved="dashboardTranslation = $event" />
 			<DashboardBreadcrumb
 				:dashboard="activeDashboard"

@@ -174,11 +174,20 @@ describe('WidgetRenderer dispatch computeds', () => {
 		expect(computed.registryEntry.call({ placement: null })).toBeNull()
 	})
 
-	it('renders only header, image, divider and section heading edge-to-edge', () => {
-		for (const widgetId of ['header', 'image', 'divider', 'section-heading']) {
+	it('renders only header, image, divider, section heading and the today-first hero edge-to-edge', () => {
+		for (const widgetId of [
+			'header',
+			'image',
+			'divider',
+			'section-heading',
+			'today-first',
+		]) {
 			expect(computed.isFullBleed.call({ placement: { widgetId } })).toBe(true)
 		}
 		expect(computed.isFullBleed.call({ placement: { widgetId: 'label' } })).toBe(
+			false,
+		)
+		expect(computed.isFullBleed.call({ placement: { widgetId: 'stat' } })).toBe(
 			false,
 		)
 		expect(computed.isFullBleed.call({ placement: null })).toBe(false)

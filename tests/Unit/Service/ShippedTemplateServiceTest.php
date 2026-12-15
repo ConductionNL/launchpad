@@ -820,4 +820,35 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertCount(0, $instance['dashboards']);
 		self::assertArrayNotHasKey('shipped_template_mijn-werkdag', $this->config);
 	}
+
+	/**
+	 * A template written in Dutch installs its texts as language maps of the
+	 * languages shipped beside it, so an English reader sees the hero and the
+	 * widgets in English and a Dutch reader in Dutch.
+	 */
+	public function testTheConductionTemplateInstallsItsTextsInEveryShippedLanguage(): void {
+		$service    = $this->makeService($this->makeInstance());
+		$definition = $service->withLanguages(definition: $service->readDefinition(templateId: 'conduction'));
+		$hero       = $definition['dashboard']['widgets'][0]['content'];
+
+		self::assertSame(['nl' => 'Je hebt {tasks} en {tickets}.', 'en' => 'You have {tasks} and {tickets}.'], $hero['summary']['text']);
+		self::assertSame('nl', array_key_first($hero['actions'][0]['label']));
+		self::assertArrayHasKey('en', $hero['actions'][0]['label']);
+		self::assertArrayHasKey('en', $hero['summary']['counts'][0]['other']);
+		self::assertSame('/apps/pipelinq/tickets', $hero['actions'][0]['href'], 'a link stays as written');
+		self::assertSame(['needs-action', 'in-process'], $hero['summary']['counts'][0]['filter']['status'], 'a filter stays as written');
+
+		$titled = array_values(array_filter($definition['dashboard']['widgets'], static fn (array $w): bool => is_array($w['customTitle'] ?? null)));
+		self::assertNotSame([], $titled, 'the column titles become maps too');
+	}
+
+	/**
+	 * A template that ships no translation installs exactly as written.
+	 */
+	public function testATemplateWithoutTranslationsInstallsAsWritten(): void {
+		$service    = $this->makeService($this->makeInstance());
+		$definition = $service->readDefinition(templateId: 'mijn-werkdag');
+
+		self::assertSame($definition, $service->withLanguages(definition: $definition));
+	}
 }

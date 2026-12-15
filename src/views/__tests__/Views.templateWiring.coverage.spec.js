@@ -946,6 +946,13 @@ describe('Views — lifecycle', () => {
 		// The hero opens the page: no title placement is injected above it.
 		expect(wrapper.vm.hasGroundHeader).toBe(true)
 		expect(wrapper.vm.shownPlacements.some(isTitlePlacement)).toBe(false)
+		// A dashboard with language variants resolves a translation; its
+		// heading must still draw no name or description above the hero
+		// (round 4 render: 'Vandaag' + description sat above it).
+		expect(
+			wrapper.findComponent({ name: 'DashboardLanguageHeading' }).vm.$attrs
+				.titleInGrid,
+		).toBe(true)
 	}, 90000)
 
 	it('leaves a stored title out above the today-first hero, and moves the widgets up', async () => {

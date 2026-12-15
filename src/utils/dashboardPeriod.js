@@ -171,67 +171,110 @@ export function contentWithPeriod(content, period, now) {
 		return content
 	}
 	let next = content
-	if (ownPeriodField(content.source) !== '') {
-		next = {
-			...next,
-			source: withPeriod(
-				content.source,
-				ownPeriodField(content.source),
-				period,
-				now,
-			),
-		}
+	next = withDatedKey(next, 'source', content.source, period, now)
+	next = withDatedKey(next, 'dataSource', content.dataSource, period, now)
+	next = withDatedProps(next, content, period, now)
+	next = withDatedOwnFilter(next, content, period, now)
+	return withDatedChildren(next, content, period, now)
+}
+
+/**
+ * `next` with `key` set to the dated source, or `next` itself when the
+ * source names no period field.
+ *
+ * @param {object} next The content so far.
+ * @param {string} key The key the source sits under.
+ * @param {object|undefined} source The source.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The content.
+ */
+function withDatedKey(next, key, source, period, now) {
+	const field = ownPeriodField(source)
+	return field === ''
+		? next
+		: { ...next, [key]: withPeriod(source, field, period, now) }
+}
+
+/**
+ * `next` with `props.dataSource` dated, when that names a period field.
+ *
+ * @param {object} next The content so far.
+ * @param {object} content The original content.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The content.
+ */
+function withDatedProps(next, content, period, now) {
+	const source = content.props?.dataSource
+	const field = ownPeriodField(source)
+	if (field === '') {
+		return next
 	}
-	if (ownPeriodField(content.dataSource) !== '') {
-		next = {
-			...next,
-			dataSource: withPeriod(
-				content.dataSource,
-				ownPeriodField(content.dataSource),
-				period,
-				now,
-			),
-		}
+	return {
+		...next,
+		props: {
+			...content.props,
+			dataSource: withPeriod(source, field, period, now),
+		},
 	}
-	if (ownPeriodField(content.props?.dataSource) !== '') {
-		next = {
-			...next,
-			props: {
-				...content.props,
-				dataSource: withPeriod(
-					content.props.dataSource,
-					ownPeriodField(content.props.dataSource),
-					period,
-					now,
-				),
-			},
-		}
-	}
-	if (typeof content.register === 'string' && ownPeriodField(content) !== '') {
-		next = {
-			...next,
-			filter: withPeriod(content, ownPeriodField(content), period, now).filter,
-		}
-	}
+}
+
+/**
+ * `next` with its own filter dated, for content that is a register source.
+ *
+ * @param {object} next The content so far.
+ * @param {object} content The original content.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The content.
+ */
+function withDatedOwnFilter(next, content, period, now) {
+	const field = typeof content.register === 'string' ? ownPeriodField(content) : ''
+	return field === ''
+		? next
+		: { ...next, filter: withPeriod(content, field, period, now).filter }
+}
+
+/**
+ * `next` with the widgets a container holds dated, when one names a period field.
+ *
+ * @param {object} next The content so far.
+ * @param {object} content The original content.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The content.
+ */
+function withDatedChildren(next, content, period, now) {
 	if (
-		childPlacementsOf(content).some(
+		!childPlacementsOf(content).some(
 			(child) => periodFieldOf(child.content) !== '',
 		)
 	) {
-		next = {
-			...next,
-			placements: content.placements.map((child) => {
-				const dated =
-					child && typeof child === 'object'
-						? contentWithPeriod(child.content, period, now)
-						: child?.content
-				return dated === child?.content
-					? child
-					: { ...child, content: dated }
-			}),
-		}
+		return next
 	}
-	return next
+	return {
+		...next,
+		placements: content.placements.map((child) =>
+			datedChild(child, period, now),
+		),
+	}
+}
+
+/**
+ * A child placement with its content dated; the child itself when nothing changed.
+ *
+ * @param {object} child The child placement.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The child.
+ */
+function datedChild(child, period, now) {
+	const dated =
+		child && typeof child === 'object'
+			? contentWithPeriod(child.content, period, now)
+			: child?.content
+	return dated === child?.content ? child : { ...child, content: dated }
 }
 
 /**
@@ -246,6 +289,18 @@ export function namesPeriod(placements) {
 	return (Array.isArray(placements) ? placements : []).some(
 		(placement) => periodFieldOf(placement?.content) !== '',
 	)
+}
+
+/**
+ * The filter a data source declares, or an empty one.
+ *
+ * @param {object} dataSource The data source.
+ * @return {object}
+ */
+function declaredFilter(dataSource) {
+	return dataSource.filter && typeof dataSource.filter === 'object'
+		? dataSource.filter
+		: {}
 }
 
 /**
@@ -264,14 +319,10 @@ export function withPeriod(dataSource, field, period, now) {
 	if (!dataSource || typeof dataSource !== 'object' || field === '') {
 		return dataSource
 	}
-	const declared =
-		dataSource.filter && typeof dataSource.filter === 'object'
-			? dataSource.filter
-			: {}
 	return {
 		...dataSource,
 		filter: {
-			...declared,
+			...declaredFilter(dataSource),
 			[`${field}[gte]`]: isoDay(periodStart(period, now)),
 			[`${field}[lte]`]: now.toISOString(),
 		},

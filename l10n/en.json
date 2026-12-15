@@ -3645,6 +3645,17 @@
         "View tiles": "View tiles",
         "View uploaded resources": "View uploaded resources",
         "View usage statistics of a dashboard": "View usage statistics of a dashboard",
-        "Work out the address of a dashboard": "Work out the address of a dashboard"
+        "Work out the address of a dashboard": "Work out the address of a dashboard",
+        "Maximum attempts": "Maximum attempts",
+        "Initial backoff (seconds)": "Initial backoff (seconds)",
+        "Maximum backoff (seconds)": "Maximum backoff (seconds)",
+        "Jitter": "Jitter",
+        "How often a delivery is tried before it counts as failed.": "How often a delivery is tried before it counts as failed.",
+        "The wait before the first retry; each next retry waits longer.": "The wait before the first retry; each next retry waits longer.",
+        "The longest wait between two retries.": "The longest wait between two retries.",
+        "Varies each wait a little, so retries do not all fire at once.": "Varies each wait a little, so retries do not all fire at once.",
+        "The file type the export is rendered as.": "The file type the export is rendered as.",
+        "Off pauses delivery to this recipient without removing it.": "Off pauses delivery to this recipient without removing it.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP."
     }
 }

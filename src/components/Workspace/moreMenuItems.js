@@ -145,25 +145,35 @@ export function isExternal(href) {
  * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
  */
 export function resolveMenuItem(item, openUserSettings) {
-	const label = t('launchpad', String(item.label ?? item.id ?? ''))
+	const target = menuTarget(item, openUserSettings)
+	if (!target) {
+		return null
+	}
+	return {
+		id: item.id,
+		label: t('launchpad', String(item.label ?? item.id ?? '')),
+		...target,
+	}
+}
+
+/**
+ * Where a manifest menu entry goes: the personal settings, a link or a route.
+ *
+ * @param {object} item The manifest menu entry.
+ * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
+ * @return {object|null} The target fields, or null without a destination.
+ */
+function menuTarget(item, openUserSettings) {
 	if (item.action === 'user-settings') {
-		if (typeof openUserSettings !== 'function') {
-			return null
-		}
-		return { id: item.id, label, onClick: openUserSettings }
+		return typeof openUserSettings === 'function'
+			? { onClick: openUserSettings }
+			: null
 	}
 	if (item.href) {
-		return {
-			id: item.id,
-			label,
-			href: item.href,
-			external: isExternal(item.href),
-		}
+		return { href: item.href, external: isExternal(item.href) }
 	}
 	if (item.route) {
 		return {
-			id: item.id,
-			label,
 			to: item.query
 				? { name: item.route, query: item.query }
 				: { name: item.route },
@@ -188,15 +198,25 @@ export function resolveMenuItem(item, openUserSettings) {
 export function startPageSections(chrome, openUserSettings) {
 	const bySection = Object.fromEntries(SECTIONS.map((s) => [s, []]))
 	for (const entry of chrome.entries) {
-		const section = entry.section ?? 'main'
-		if (!(section in bySection)) {
-			continue
-		}
 		const item = resolveMenuItem(entry, openUserSettings)
-		if (item) {
-			bySection[section].push(item)
-		}
+		bySection[entry.section ?? 'main']?.push(...(item ? [item] : []))
 	}
+	bySection.settings = [
+		...settingsLinks(chrome, openUserSettings),
+		...bySection.settings,
+	]
+	return bySection
+}
+
+/**
+ * The links the settings section opens with: the personal settings and, for
+ * an administrator or announcement manager, the admin pages.
+ *
+ * @param {{ isAdmin: boolean, canManageAnnouncements?: boolean, includePersonalSettings: boolean }} chrome The chrome decision.
+ * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
+ * @return {object[]} The links.
+ */
+function settingsLinks(chrome, openUserSettings) {
 	const settings = []
 	if (chrome.includePersonalSettings && typeof openUserSettings === 'function') {
 		settings.push({
@@ -224,8 +244,7 @@ export function startPageSections(chrome, openUserSettings) {
 			external: false,
 		})
 	}
-	bySection.settings = [...settings, ...bySection.settings]
-	return bySection
+	return settings
 }
 
 /**
@@ -814,6 +833,9 @@ export function dashboardActionItems(options) {
 		}))
 }
 
+/** The read-only reason a dashboard's source gives by itself. */
+const SOURCE_REASONS = Object.freeze({ default: 'pinned', group: 'group' })
+
 /**
  * Why the person cannot change the open dashboard (REQ-SHELL-021), from
  * what the page already holds, in the spec's precedence: the screen view,
@@ -841,17 +863,19 @@ export function readOnlyReason({
 	if (screenView === true) {
 		return 'screen'
 	}
-	if (source === 'shared' && (permissionLevel ?? 'view_only') === 'view_only') {
-		return 'shared'
+	if (source === 'shared') {
+		return (permissionLevel ?? 'view_only') === 'view_only' ? 'shared' : null
 	}
-	if (source === 'default') {
-		return 'pinned'
-	}
-	if (source === 'group') {
-		return 'group'
-	}
-	return null
+	return SOURCE_REASONS[source] ?? null
 }
+
+/** Why a dashboard is read-only, per reason. */
+const READ_ONLY_WHY = Object.freeze({
+	screen: () => t('launchpad', 'It is open in screen view.'),
+	shared: () => t('launchpad', 'It was shared with you to view.'),
+	pinned: () => t('launchpad', 'Your administrator provides it for everyone.'),
+	group: () => t('launchpad', "Only the group's managers can change it."),
+})
 
 /**
  * The notice text for a read-only reason (board LpMoreReadOnly): it leads
@@ -865,23 +889,10 @@ export function readOnlyReason({
  * @spec openspec/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
 export function readOnlyNotice(reason, { canDuplicate = false } = {}) {
-	let why
-	switch (reason) {
-		case 'screen':
-			why = t('launchpad', 'It is open in screen view.')
-			break
-		case 'shared':
-			why = t('launchpad', 'It was shared with you to view.')
-			break
-		case 'pinned':
-			why = t('launchpad', 'Your administrator provides it for everyone.')
-			break
-		case 'group':
-			why = t('launchpad', "Only the group's managers can change it.")
-			break
-		default:
-			return ''
+	if (!Object.hasOwn(READ_ONLY_WHY, reason ?? '')) {
+		return ''
 	}
+	const why = READ_ONLY_WHY[reason]()
 	const parts = [
 		t('launchpad', "You don't have permission to change this dashboard."),
 		why,

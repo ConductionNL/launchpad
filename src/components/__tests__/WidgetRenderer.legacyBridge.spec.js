@@ -9,10 +9,12 @@
  * @spec openspec/specs/widgets/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { foldSource } from '../../../tests/vitest/support/foldSource.js'
+import { squash } from '../../test-helpers/squash.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 const bridge = vi.hoisted(() => ({ on: true, callback: false }))
 vi.mock('../../utils/loadInitialState.js', () => ({
@@ -97,9 +99,7 @@ describe('WidgetRenderer: older-type widget and the legacy widget bridge (#3781)
 	})
 
 	it('draws the unavailable state before the mount container', () => {
-		const source = foldSource(
-			readFileSync(join(__dirname, '../WidgetRenderer.vue'), 'utf8'),
-		)
+		const source = readFileSync(join(__dirname, '../WidgetRenderer.vue'), 'utf8')
 		const unavailable = source.indexOf('v-else-if="legacyUnavailable"')
 		expect(unavailable).toBeGreaterThan(-1)
 		expect(unavailable).toBeLessThan(

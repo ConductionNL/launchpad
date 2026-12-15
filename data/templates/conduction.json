@@ -258,6 +258,7 @@
 				"content": {
 					"label": "Omgevingen",
 					"caption": "{count} met een storing",
+					"captionFigure": true,
 					"captionSource": {
 						"register": "stackiq",
 						"schema": "environmentCheck",
@@ -277,7 +278,6 @@
 						}
 					],
 					"variant": "success",
-					"layout": "stacked",
 					"format": {
 						"style": "decimal",
 						"decimals": 0
@@ -328,7 +328,7 @@
 							"isDraft": false
 						}
 					},
-					"link": "/index.php/apps/dossiq",
+					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
 					"hideWhenUnavailable": true,
 					"fitRows": true
 				},

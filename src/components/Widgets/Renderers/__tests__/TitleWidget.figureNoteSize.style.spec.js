@@ -9,14 +9,14 @@
  * @spec openspec/changes/archive/2026-12-04-title-figure-note-size/specs/dashboard-title-widget/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { foldSource } from '../../../../../tests/vitest/support/foldSource.js'
+import { squash } from '../../../../test-helpers/squash.js'
 
-const sfc = foldSource(
-	readFileSync(resolve(__dirname, '../TitleWidget.vue'), 'utf8'),
-)
+const readFileSync = (...args) => squash(readRaw(...args))
+
+const sfc = readFileSync(resolve(__dirname, '../TitleWidget.vue'), 'utf8')
 const style = (sfc.match(/<style[^>]*>([\s\S]*?)<\/style>/g) ?? [])
 	.join('\n')
 	.replace(/\/\*[\s\S]*?\*\//g, '')

@@ -49,6 +49,11 @@ describe('sourceKey', () => {
 		).toBe('a/b')
 	})
 
+	it('reads a chart under `dataSource` and a summing gauge under its first segment', () => {
+		expect(sourceKey({ chartKind: 'bar', dataSource: { register: 'shillinq', schema: 'ARInvoice' } })).toBe('shillinq/ARInvoice')
+		expect(sourceKey({ segments: [{ source: { register: 'shillinq', schema: 'ARInvoice' } }, { source: { register: 'pipelinq', schema: 'lead' } }] })).toBe('shillinq/ARInvoice')
+	})
+
 	it('is empty when either half or the content is missing', () => {
 		expect(sourceKey({ register: 'a' })).toBe('')
 		expect(sourceKey({ source: { schema: 'b' } })).toBe('')
@@ -71,6 +76,12 @@ describe('hidesWhenUnavailable', () => {
 				},
 			}),
 		).toBe(true)
+	})
+
+	it('is true for a chart, gauge or object-table that asks to hide and names a source', () => {
+		expect(hidesWhenUnavailable({ widgetId: 'chart', content: { dataSource: { register: 'r', schema: 's' }, hideWhenUnavailable: true } })).toBe(true)
+		expect(hidesWhenUnavailable({ widgetId: 'gauge', content: { source: { register: 'r', schema: 's' }, hideWhenUnavailable: true } })).toBe(true)
+		expect(hidesWhenUnavailable({ widgetId: 'object-table', content: { source: { register: 'r', schema: 's' }, hideWhenUnavailable: true } })).toBe(true)
 	})
 
 	it('is false for another widget type', () => {

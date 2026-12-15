@@ -123,6 +123,13 @@
 				</li>
 			</ol>
 		</div>
+		<!-- The page's More menu docks here (headerActionsDock.js), at the
+		     hero's top right on its ground, as board conduction/LpToday draws;
+		     floating, it hung over the hero's edge and the card's corner. -->
+		<div
+			:class="dockClass"
+			class="today-first__controls"
+			data-testid="today-first-controls" />
 	</section>
 </template>
 
@@ -140,6 +147,7 @@ import {
 	whenDate,
 } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
+import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { logger } from '../../../utils/logger.js'
 import { meshHexPath } from '../../../utils/meshHexes.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
@@ -266,6 +274,7 @@ export default {
 			loadFailed: false,
 			items: [],
 			summaryValues: null,
+			dockClass: HERO_DOCK_CLASS,
 		}
 	},
 
@@ -555,6 +564,11 @@ export default {
 	--today-first-action-text: var(--color-primary-element);
 	--today-first-mesh-line: var(--today-first-card);
 	--today-first-mesh-solid: var(--today-first-card);
+	/* Digits on the red and orange severity hexes. Nextcloud's
+	   --color-error-text and --color-warning-text are text colours for the
+	   page ground (dark red, dark brown), not for text on those colours, so
+	   they painted the digit dark on its hex. The board draws white. */
+	--today-first-severity-text: #ffffff;
 	position: relative;
 	overflow: hidden;
 	display: grid;
@@ -815,12 +829,12 @@ export default {
 
 .today-first__item--error .today-first__mark {
 	background: var(--color-error);
-	color: var(--color-error-text, var(--color-primary-element-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first__item--warning .today-first__mark {
 	background: var(--color-warning);
-	color: var(--color-warning-text, var(--color-main-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first__title {
@@ -904,12 +918,12 @@ export default {
 
 .today-first--card-light .today-first__item--error .today-first__mark {
 	background: var(--color-error);
-	color: var(--color-error-text, var(--color-primary-element-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first--card-light .today-first__item--warning .today-first__mark {
 	background: var(--color-warning);
-	color: var(--color-warning-text, var(--color-main-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first--card-light .today-first__meta {
@@ -936,6 +950,41 @@ export default {
 	.today-first__mesh {
 		height: 120px;
 	}
+}
+
+/* The page's More menu, docked at the hero's top right (board
+   conduction/LpToday): on the hero's ground in its own text colour, above the
+   mesh and clear of the card. The hero gains top room only while it holds it. */
+.today-first__controls {
+	position: absolute;
+	top: 8px;
+	inset-inline-end: 12px;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--today-first-text);
+}
+
+.today-first__controls:empty {
+	display: none;
+}
+
+.today-first:has(.today-first__controls:not(:empty)) {
+	padding-top: 56px;
+}
+
+.today-first__controls :deep(.button-vue),
+.today-first__controls :deep(.launchpad-status-slot) {
+	color: var(--today-first-text) !important;
+}
+
+.today-first__controls :deep(.button-vue:not(:hover):not(:focus-visible)) {
+	background-color: transparent !important;
+}
+
+.today-first__controls :deep(.button-vue:hover) {
+	background-color: var(--today-first-card) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

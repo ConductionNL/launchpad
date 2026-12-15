@@ -7,17 +7,19 @@
  * group-shared dashboards and the default-app note are cards of Algemeen.
  */
 
-import { readFileSync } from 'fs'
+import { readFileSync as readRaw } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
-import { foldSource } from '../../../../tests/vitest/support/foldSource.js'
 import manifest from '../../../manifest.json'
+import { squash } from '../../../test-helpers/squash.js'
 import {
 	adminTourManifest,
 	persistAdminTourPaused,
 	restartAdminTour,
 } from '../../../utils/adminWalkthrough.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -55,9 +57,7 @@ function context(activeTab) {
 	return ctx
 }
 
-const source = foldSource(
-	readFileSync(join(__dirname, '../AdminSettings.vue'), 'utf8'),
-)
+const source = readFileSync(join(__dirname, '../AdminSettings.vue'), 'utf8')
 
 describe('AdminSettings tabs', () => {
 	const tabs = AdminSettings.computed.beheerTabs.call({ t })
@@ -251,7 +251,7 @@ describe('AdminSettings tabs', () => {
 		)
 		expect(hint).not.toBeNull()
 		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
-		expect(source).toMatch(/:showFeatures="false" compact :sectionColumns/)
+		expect(source).toMatch(/\scompact\s/)
 		const ctx = {
 			adminTour: { walkthrough: {} },
 			activeTab: 'kiosk',

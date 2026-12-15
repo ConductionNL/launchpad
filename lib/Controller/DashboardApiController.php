@@ -254,6 +254,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/rest-api-reference/spec.md
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-21
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @no-admin-idor-exempt the service call getDashboardForUser is scoped to the session user ($this->context->userId) and answers 403/404 for a dashboard the caller may not see.
 	 */
 	#[NoAdminRequired]
 	public function show(int $id): JSONResponse {
@@ -1359,6 +1360,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @no-admin-idor-exempt canViewDashboard is checked for the session user ($this->context->userId) after path resolution and a refusal answers 404.
 	 */
 	#[NoAdminRequired]
 	public function byPath(string $path = ''): JSONResponse {
@@ -2276,6 +2278,7 @@ class DashboardApiController extends Controller {
 	 * @return JSONResponse The updated dashboard payload.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @no-admin-idor-exempt DashboardService::schedule is passed the session user ($this->context->userId) and refuses a caller who is neither owner nor admin.
 	 */
 	#[NoAdminRequired]
 	public function schedule(

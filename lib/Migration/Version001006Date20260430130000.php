@@ -135,7 +135,7 @@ class Version001006Date20260430130000 extends SimpleMigrationStep {
 			]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_dash_shares_pk');
 		$table->addIndex(
 			['dashboard_id'],
 			'launchpad_shares_dashboard'

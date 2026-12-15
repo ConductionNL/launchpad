@@ -98,7 +98,7 @@ class DashboardLockTableBuilder {
 			['notnull' => true]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_dash_locks_pk');
 		$table->addUniqueIndex(
 			['dashboard_uuid'],
 			'launchpad_lock_dash_unique'

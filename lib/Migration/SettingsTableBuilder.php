@@ -97,7 +97,7 @@ class SettingsTableBuilder {
 	 * @return void
 	 */
 	private static function addIndexes($table): void {
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_admin_set_pk');
 		$table->addUniqueIndex(
 			['setting_key'],
 			'launchpad_setting_key'

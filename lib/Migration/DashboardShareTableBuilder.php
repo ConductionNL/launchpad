@@ -95,7 +95,7 @@ class DashboardShareTableBuilder {
 			['notnull' => false]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_dash_shares_pk');
 		$table->addIndex(
 			['dashboard_id'],
 			'launchpad_share_dash_idx'

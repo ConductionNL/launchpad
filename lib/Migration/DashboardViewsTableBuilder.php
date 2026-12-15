@@ -128,7 +128,7 @@ class DashboardViewsTableBuilder {
 	 * @return void
 	 */
 	private static function addIndexes($table): void {
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_dash_views_pk');
 		$table->addUniqueIndex(
 			['dashboard_uuid', 'view_bucket'],
 			'launchpad_anlt_uniq'

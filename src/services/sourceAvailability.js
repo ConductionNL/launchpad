@@ -109,8 +109,14 @@ export function probeFirstLoadSources(firstLoad) {
 	if (!Array.isArray(placements)) {
 		return 0
 	}
-	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
-	const asked = [...keys].filter((key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key))
+	const keys = new Set(
+		placements
+			.filter(hidesWhenUnavailable)
+			.map((placement) => sourceKey(placement.content)),
+	)
+	const asked = [...keys].filter(
+		(key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key),
+	)
 	for (const key of asked) {
 		const [register, schema] = key.split('/')
 		isSourceAvailable(register, schema, true)

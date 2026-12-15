@@ -224,7 +224,9 @@ test('REQ-SAW-001: the widget picker offers Spend analytics and its window mount
 	// The picker lists Spend analytics as a Launchpad type; picking it opens
 	// the "Set up widget" window on that type, without a type select (REQ-WDG-010).
 	await openAddWidgetModal(page, 'spend-analytics')
-	const dialog = page.getByRole('dialog', { name: /^Set up widget: Spend analytics$/ })
+	const dialog = page.getByRole('dialog', {
+		name: /^Set up widget: Spend analytics$/,
+	})
 	await expect(dialog, 'the window names the picked type').toBeVisible()
 	await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 
@@ -423,9 +425,13 @@ test('REQ-SAW-005: with financeq not installed the widget shows its empty state 
 				.getByText(NEIGHBOUR_TEXT),
 		).toBeVisible()
 		await openSidebar(page)
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-panel"]'),
+		).toBeVisible()
 		await closeSidebar(page)
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-panel"]'),
+		).toBeHidden()
 	} finally {
 		await unplace(id)
 	}

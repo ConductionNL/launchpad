@@ -7,14 +7,23 @@
  * tested without mounting it.
  */
 
-import { isLanguageMap, resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import {
+	isLanguageMap,
+	resolveWidgetText,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 
 /** The refresh choices the form offers, in seconds. */
 export const REFRESH_CHOICES = Object.freeze([300, 900, 1800, 3600])
 
 /** The theme colours a live tile can take; '' is the default. */
-export const COLOUR_TOKENS = Object.freeze(['', 'primary', 'success', 'warning', 'error'])
+export const COLOUR_TOKENS = Object.freeze([
+	'',
+	'primary',
+	'success',
+	'warning',
+	'error',
+])
 
 /**
  * The stored suffix for a unit: a word gets a space in front so "12 minutes"
@@ -26,7 +35,12 @@ export const COLOUR_TOKENS = Object.freeze(['', 'primary', 'success', 'warning',
  */
 export function unitToSuffix(unit) {
 	if (isLanguageMap(unit)) {
-		return Object.fromEntries(Object.entries(unit).map(([language, text]) => [language, unitToSuffix(text)]))
+		return Object.fromEntries(
+			Object.entries(unit).map(([language, text]) => [
+				language,
+				unitToSuffix(text),
+			]),
+		)
 	}
 	const trimmed = String(unit ?? '').trim()
 	if (trimmed === '') {
@@ -44,7 +58,12 @@ export function unitToSuffix(unit) {
  */
 export function suffixToUnit(suffix) {
 	if (isLanguageMap(suffix)) {
-		return Object.fromEntries(Object.entries(suffix).map(([language, text]) => [language, suffixToUnit(text)]))
+		return Object.fromEntries(
+			Object.entries(suffix).map(([language, text]) => [
+				language,
+				suffixToUnit(text),
+			]),
+		)
 	}
 	return String(suffix ?? '').trim()
 }

@@ -25,9 +25,16 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 	// The user settings dialog's library sections (src/views/settings/UserSettings.vue).
 	CnCredentials: { name: 'CnCredentials', template: '<div />' },
-	CnNotificationPreferences: { name: 'CnNotificationPreferences', template: '<div />' },
+	CnNotificationPreferences: {
+		name: 'CnNotificationPreferences',
+		template: '<div />',
+	},
 }))
-vi.mock('../services/iconCatalogue.js', () => ({ ICON_CATALOGUE: [], LAZY_ICON_CATALOGUE: [], loadIconCatalogue: () => Promise.resolve([]) }))
+vi.mock('../services/iconCatalogue.js', () => ({
+	ICON_CATALOGUE: [],
+	LAZY_ICON_CATALOGUE: [],
+	loadIconCatalogue: () => Promise.resolve([]),
+}))
 
 import App, { panelEntriesFor } from '../App.vue'
 import {
@@ -132,19 +139,29 @@ describe('Route no loss: every panel destination stays reachable', () => {
 	it.each([
 		['a member', ['user'], false],
 		['an administrator', ['user', 'admin'], true],
-	])('puts every entry under More\'s Settings for %s, but the two offered elsewhere', (_who, permissions, isAdmin) => {
-		const entries = panelEntriesFor(manifest, permissions)
-		const chrome = { railSuppressed: true, entries, isAdmin, includePersonalSettings: true }
-		const ids = settingsMenuItems(startPageSections(chrome, () => {})).map((item) => item.id)
-		// The Dashboards group stands in for the dashboards entry, and the
-		// admin settings link for the admin settings route.
-		const elsewhere = ['dashboards', 'admin-settings']
-		for (const entry of entries.filter((e) => !elsewhere.includes(e.id))) {
-			expect(ids, `${entry.id} is not under Settings`).toContain(entry.id)
-		}
-		expect(ids.includes('admin-settings-link')).toBe(isAdmin)
-		expect(ids[0]).toBe('personal-settings')
-	})
+	])(
+		"puts every entry under More's Settings for %s, but the two offered elsewhere",
+		(_who, permissions, isAdmin) => {
+			const entries = panelEntriesFor(manifest, permissions)
+			const chrome = {
+				railSuppressed: true,
+				entries,
+				isAdmin,
+				includePersonalSettings: true,
+			}
+			const ids = settingsMenuItems(startPageSections(chrome, () => {})).map(
+				(item) => item.id,
+			)
+			// The Dashboards group stands in for the dashboards entry, and the
+			// admin settings link for the admin settings route.
+			const elsewhere = ['dashboards', 'admin-settings']
+			for (const entry of entries.filter((e) => !elsewhere.includes(e.id))) {
+				expect(ids, `${entry.id} is not under Settings`).toContain(entry.id)
+			}
+			expect(ids.includes('admin-settings-link')).toBe(isAdmin)
+			expect(ids[0]).toBe('personal-settings')
+		},
+	)
 
 	it('hides the admin entries from a member, as the panel does', () => {
 		const ids = panelEntriesFor(manifest, ['user']).map((e) => e.id)
@@ -158,33 +175,44 @@ describe('Route no loss: every panel destination stays reachable', () => {
 
 	it('keeps Dashboards the only main entry, with Documentation first in the footer', () => {
 		const entries = panelEntriesFor(manifest, ['user', 'admin'])
-		const of = (section) => entries.filter((e) => (e.section ?? 'main') === section).map((e) => e.id)
+		const of = (section) =>
+			entries.filter((e) => (e.section ?? 'main') === section).map((e) => e.id)
 		expect(of('main')).toEqual(['dashboards'])
 		expect(of('footer')[0]).toBe('Documentation')
 		expect(of('footer')).toContain('FeaturesRoadmapMenu')
 	})
 
-	it('puts Marketplace, Templates, Reports and Flows in the Settings foldout, in the More menu\'s order', () => {
+	it("puts Marketplace, Templates, Reports and Flows in the Settings foldout, in the More menu's order", () => {
 		const entries = panelEntriesFor(manifest, ['user', 'admin'])
 		const settings = entries
 			.filter((e) => e.section === 'settings')
 			.map((e) => e.id)
-		expect(settings.slice(0, 4)).toEqual(['StoreMenu', 'admin-templates', 'ReportsMenu', 'FlowsMenu'])
+		expect(settings.slice(0, 4)).toEqual([
+			'StoreMenu',
+			'admin-templates',
+			'ReportsMenu',
+			'FlowsMenu',
+		])
 		// REQ-SHELL-020: Marketplace left the footer for the foldout.
-		expect(entries.filter((e) => e.section === 'footer').map((e) => e.id)).not.toContain('StoreMenu')
+		expect(
+			entries.filter((e) => e.section === 'footer').map((e) => e.id),
+		).not.toContain('StoreMenu')
 	})
 
 	it.each([
 		['DashboardsReport', '/reports/dashboards', 'Reports'],
 		['ReportLibrary', '/reports/library', 'Reports'],
 		['FlowDetail', '/flows/:id', 'Flows'],
-	])('places the %s page below its menu entry\'s route, so CnAppNav marks that entry', (pageId, path, parentId) => {
-		const page = manifest.pages.find((p) => p.id === pageId)
-		const parent = manifest.pages.find((p) => p.id === parentId)
-		expect(page.route).toBe(path)
-		expect(page.route.startsWith(parent.route + '/')).toBe(true)
-		expect(manifest.menu.some((e) => e.route === parentId)).toBe(true)
-	})
+	])(
+		"places the %s page below its menu entry's route, so CnAppNav marks that entry",
+		(pageId, path, parentId) => {
+			const page = manifest.pages.find((p) => p.id === pageId)
+			const parent = manifest.pages.find((p) => p.id === parentId)
+			expect(page.route).toBe(path)
+			expect(page.route.startsWith(parent.route + '/')).toBe(true)
+			expect(manifest.menu.some((e) => e.route === parentId)).toBe(true)
+		},
+	)
 
 	it('opens a scheme-prefixed link in a new tab and an app path in the same one', () => {
 		expect(isExternal('https://launchpad.conduction.nl')).toBe(true)

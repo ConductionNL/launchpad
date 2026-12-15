@@ -181,7 +181,9 @@ export default {
 		 * @spec openspec/specs/launchpad-ai-dashboard-assistant/spec.md
 		 */
 		lastAnswer() {
-			const answers = this.chat.state.messages.filter((m) => m.role === 'assistant')
+			const answers = this.chat.state.messages.filter(
+				(m) => m.role === 'assistant',
+			)
 			return this.chat.state.isStreaming
 				? this.chat.state.currentText
 				: (answers[answers.length - 1]?.content ?? '')

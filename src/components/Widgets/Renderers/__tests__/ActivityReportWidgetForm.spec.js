@@ -26,15 +26,27 @@ describe('ActivityReportWidgetForm', () => {
 	it('starts at thirty days, with a labelled select', () => {
 		const selects = mount(ActivityReportWidgetForm).findAll('.select-stub')
 
-		expect(selects.map((s) => s.attributes('data-label'))).toEqual(['Days shown at first'])
+		expect(selects.map((s) => s.attributes('data-label'))).toEqual([
+			'Days shown at first',
+		])
 		expect(selects.map((s) => s.attributes('data-value'))).toEqual(['30'])
 	})
 
 	it('opens on the widget being edited, and replaces a value it does not offer', () => {
-		expect(mount(ActivityReportWidgetForm, { props: { editingWidget: { content: { days: 90 } } } })
-			.find('.select-stub').attributes('data-value')).toBe('90')
-		expect(mount(ActivityReportWidgetForm, { props: { editingWidget: { content: { days: 12 } } } })
-			.find('.select-stub').attributes('data-value')).toBe('30')
+		expect(
+			mount(ActivityReportWidgetForm, {
+				props: { editingWidget: { content: { days: 90 } } },
+			})
+				.find('.select-stub')
+				.attributes('data-value'),
+		).toBe('90')
+		expect(
+			mount(ActivityReportWidgetForm, {
+				props: { editingWidget: { content: { days: 12 } } },
+			})
+				.find('.select-stub')
+				.attributes('data-value'),
+		).toBe('30')
 	})
 
 	it('emits the chosen period, falling back for one it does not offer', async () => {
@@ -44,7 +56,10 @@ describe('ActivityReportWidgetForm', () => {
 		await select.vm.$emit('update:modelValue', 365)
 		await select.vm.$emit('update:modelValue', 999)
 
-		expect(wrapper.emitted('update:content')).toEqual([[{ days: 365 }], [{ days: 30 }]])
+		expect(wrapper.emitted('update:content')).toEqual([
+			[{ days: 365 }],
+			[{ days: 30 }],
+		])
 		expect(wrapper.vm.validate()).toEqual([])
 	})
 })

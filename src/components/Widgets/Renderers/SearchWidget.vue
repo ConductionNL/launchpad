@@ -14,19 +14,29 @@
 			data-testid="search-widget-web"
 			@submit.prevent="searchWeb">
 			<span class="search-widget__row">
-				<label :for="inputId" class="hidden-visually">{{ t('launchpad', 'Internet search') }}</label>
+				<label :for="inputId" class="hidden-visually">{{
+					t('launchpad', 'Internet search')
+				}}</label>
 				<input
 					:id="inputId"
 					v-model="webQuery"
 					type="search"
 					class="search-widget__input"
-					:placeholder="content.placeholder || t('launchpad', 'Search the internet')">
-				<span class="search-widget__engine" data-testid="search-widget-engine">{{ engine.name }}</span>
+					:placeholder="
+						content.placeholder || t('launchpad', 'Search the internet')
+					" />
+				<span
+					class="search-widget__engine"
+					data-testid="search-widget-engine"
+					>{{ engine.name }}</span
+				>
 				<button type="submit" class="search-widget__submit">
 					{{ t('launchpad', 'Search') }}
 				</button>
 			</span>
-			<span class="search-widget__note">{{ t('launchpad', 'Opens the results in a new tab') }}</span>
+			<span class="search-widget__note">{{
+				t('launchpad', 'Opens the results in a new tab')
+			}}</span>
 		</form>
 		<RuntimeShellSearch
 			v-else
@@ -151,7 +161,11 @@ export default {
 		 */
 		engine() {
 			const engine = this.content?.engine
-			if (engine && typeof engine.url === 'string' && engine.url.includes('{q}')) {
+			if (
+				engine
+				&& typeof engine.url === 'string'
+				&& engine.url.includes('{q}')
+			) {
 				return { name: String(engine.name || ''), url: engine.url }
 			}
 			return { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' }
@@ -217,7 +231,11 @@ export default {
 			if (query === '') {
 				return
 			}
-			window.open(this.engine.url.replace('{q}', encodeURIComponent(query)), '_blank', 'noopener,noreferrer')
+			window.open(
+				this.engine.url.replace('{q}', encodeURIComponent(query)),
+				'_blank',
+				'noopener,noreferrer',
+			)
 		},
 
 		/**

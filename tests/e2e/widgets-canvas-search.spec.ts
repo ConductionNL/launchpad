@@ -27,7 +27,11 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { MORE_MENU, openDashboardSwitcher, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	MORE_MENU,
+	openDashboardSwitcher,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 import { catalogueFromApi } from './support/widgetCatalogue.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 import {
@@ -172,13 +176,18 @@ function widgetTitles(picker: Locator): Locator {
  * @param page the page, with the picker open.
  * @return the form's app search and app list.
  */
-async function openAppChooser(page: Page): Promise<{ search: Locator; chooser: Locator }> {
+async function openAppChooser(
+	page: Page,
+): Promise<{ search: Locator; chooser: Locator }> {
 	// A click on App or link tile opens its form inside the window (REQ-WDG-072).
 	await page.locator('[data-testid="widget-picker-type-tile"]').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
-	return { search: chooser.getByRole('textbox', { name: 'Search apps', exact: true }), chooser }
+	return {
+		search: chooser.getByRole('textbox', { name: 'Search apps', exact: true }),
+		chooser,
+	}
 }
 
 test.beforeAll(async () => {
@@ -276,9 +285,12 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 
 		// A click chooses the card; "Add widget" places it (widget-picker-board-sync).
 		await chooseAndAdd(
-			picker.locator('[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card', {
-				hasText: String(extra.title),
-			}),
+			picker.locator(
+				'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card',
+				{
+					hasText: String(extra.title),
+				},
+			),
 		)
 		// It lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -321,7 +333,9 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await picker.locator('.cn-widget-picker__search input').fill('')
 		const { search, chooser } = await openAppChooser(page)
 		await search.fill('cal')
-		await expect(chooser.getByText('Calendar', { exact: true }).first()).toBeVisible()
+		await expect(
+			chooser.getByText('Calendar', { exact: true }).first(),
+		).toBeVisible()
 		await expect(chooser.getByText('Files', { exact: true })).toHaveCount(0)
 	})
 
@@ -350,8 +364,12 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await apps.search.fill('cal')
 		await expect(apps.chooser.getByText('Files', { exact: true })).toHaveCount(0)
 		await apps.search.fill('')
-		await expect(apps.chooser.getByText('Calendar', { exact: true }).first()).toBeVisible()
-		await expect(apps.chooser.getByText('Files', { exact: true }).first()).toBeVisible()
+		await expect(
+			apps.chooser.getByText('Calendar', { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			apps.chooser.getByText('Files', { exact: true }).first(),
+		).toBeVisible()
 	})
 
 	// @e2e widgets::nothing-matches

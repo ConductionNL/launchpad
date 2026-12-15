@@ -29,7 +29,7 @@ const API = `${APP}/api`
 const HEADERS = { 'OCS-APIREQUEST': 'true' }
 const REGION = '[data-testid="launchpad-dashboard-region"]'
 
-type Dashboard = { id: number, uuid: string, slug: string }
+type Dashboard = { id: number; uuid: string; slug: string }
 
 /**
  * Create a personal dashboard as the page's user.
@@ -39,7 +39,10 @@ type Dashboard = { id: number, uuid: string, slug: string }
  * @return its id, uuid and slug.
  */
 async function create(api: APIRequestContext, name: string): Promise<Dashboard> {
-	const res = await api.post(`${API}/dashboard`, { headers: HEADERS, data: { name } })
+	const res = await api.post(`${API}/dashboard`, {
+		headers: HEADERS,
+		data: { name },
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	return (await res.json()).dashboard as Dashboard
 }
@@ -73,7 +76,9 @@ test.describe.serial('a dashboard address by uuid (REQ-ROUTE-003)', () => {
 	test.afterEach(async ({ page }) => {
 		for (const dash of [linked, other]) {
 			if (dash) {
-				await page.request.delete(`${API}/dashboard/${dash.id}`, { headers: HEADERS })
+				await page.request.delete(`${API}/dashboard/${dash.id}`, {
+					headers: HEADERS,
+				})
 			}
 		}
 	})
@@ -81,20 +86,32 @@ test.describe.serial('a dashboard address by uuid (REQ-ROUTE-003)', () => {
 	test('/dashboards/<uuid> opens that dashboard', async ({ page }) => {
 		await open(page, `${APP}/dashboards/${linked.uuid}`)
 		// The shell writes the opened dashboard's own address back.
-		await expect(page).toHaveURL(new RegExp(`/${linked.slug}(\\?|$)`), { timeout: 15_000 })
-		await expect(page.locator(`${REGION}[data-dashboard-uuid="${linked.uuid}"]`)).toBeVisible({
+		await expect(page).toHaveURL(new RegExp(`/${linked.slug}(\\?|$)`), {
 			timeout: 15_000,
 		})
-		await expect(page.locator(`${REGION}[data-dashboard-uuid="${other.uuid}"]`)).toHaveCount(0)
+		await expect(
+			page.locator(`${REGION}[data-dashboard-uuid="${linked.uuid}"]`),
+		).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(
+			page.locator(`${REGION}[data-dashboard-uuid="${other.uuid}"]`),
+		).toHaveCount(0)
 	})
 
-	test('an address that names no dashboard keeps the resolved one', async ({ page }) => {
+	test('an address that names no dashboard keeps the resolved one', async ({
+		page,
+	}) => {
 		await open(page, `${APP}/dashboards/does-not-exist-${Date.now()}`)
 		// The store's own resolver picks the start dashboard; the bad link
 		// neither empties the page nor opens some other dashboard.
-		await expect(page.locator(`${REGION}[data-dashboard-uuid="${other.uuid}"]`)).toBeVisible({
+		await expect(
+			page.locator(`${REGION}[data-dashboard-uuid="${other.uuid}"]`),
+		).toBeVisible({
 			timeout: 15_000,
 		})
-		await expect(page.locator(`${REGION}[data-dashboard-uuid="${linked.uuid}"]`)).toHaveCount(0)
+		await expect(
+			page.locator(`${REGION}[data-dashboard-uuid="${linked.uuid}"]`),
+		).toHaveCount(0)
 	})
 })

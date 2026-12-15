@@ -30,13 +30,20 @@ vi.mock('../../../services/api.js', () => ({
 		setGroupDashboardDefault: vi.fn(),
 	},
 }))
-vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
+vi.mock('../../../utils/logger.js', () => ({
+	logger: { error: vi.fn(), warn: vi.fn() },
+}))
 
-const t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`)
+function t(_app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`)
+}
 
 const GROUP_ROWS = {
 	default: [{ uuid: 'd1', isDefault: 1 }],
-	staff: [{ uuid: 's1', isDefault: 1 }, { uuid: 's2', isDefault: 0 }],
+	staff: [
+		{ uuid: 's1', isDefault: 1 },
+		{ uuid: 's2', isDefault: 0 },
+	],
 }
 
 /** The admin shell, rendering General's panel, where General's cards live (D8). */
@@ -59,9 +66,13 @@ async function mountSettings(provide = { configuredGroups: ['staff'] }) {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	api.getAdminSettings.mockResolvedValue({ data: { defaultPermissionLevel: 'full', maxDashboardsPerUser: 5 } })
+	api.getAdminSettings.mockResolvedValue({
+		data: { defaultPermissionLevel: 'full', maxDashboardsPerUser: 5 },
+	})
 	api.updateAdminSettings.mockResolvedValue({})
-	api.listGroupDashboards.mockImplementation(async (groupId) => ({ data: GROUP_ROWS[groupId] ?? [] }))
+	api.listGroupDashboards.mockImplementation(async (groupId) => ({
+		data: GROUP_ROWS[groupId] ?? [],
+	}))
 	api.getSetupWizardState.mockResolvedValue({ data: { completed: false } })
 	api.setGroupDashboardDefault.mockResolvedValue({})
 })
@@ -80,7 +91,9 @@ describe('AdminSettings: general settings', () => {
 	})
 
 	it('falls back to add only, reads a wrapped payload, and keeps defaults on failure', async () => {
-		api.getAdminSettings.mockResolvedValueOnce({ data: { data: { defaultPermissionLevel: 'odd', defaultGridColumns: 8 } } })
+		api.getAdminSettings.mockResolvedValueOnce({
+			data: { data: { defaultPermissionLevel: 'odd', defaultGridColumns: 8 } },
+		})
 		const wrapped = await mountSettings()
 		expect(wrapped.vm.settings.defaultPermissionLevel.id).toBe('add_only')
 		expect(wrapped.vm.settings.defaultGridColumns).toBe(8)
@@ -89,7 +102,10 @@ describe('AdminSettings: general settings', () => {
 		const failed = await mountSettings()
 		expect(failed.vm.settings.defaultGridColumns).toBe(12)
 		expect(failed.vm.loading).toBe(false)
-		expect(logger.error).toHaveBeenCalledWith('Failed to load admin data:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load admin data:',
+			expect.any(Error),
+		)
 	})
 
 	it('saves every setting under the API keys with clamped quotas', async () => {
@@ -117,8 +133,12 @@ describe('AdminSettings: general settings', () => {
 		wrapper.vm.updateSetting('filterTelemetryEnabled', true)
 		await flushPromises()
 
-		expect(api.updateAdminSettings).toHaveBeenLastCalledWith(expect.objectContaining({ filterTelemetryEnabled: true }))
-		expect(wrapper.find('[data-testid="admin-filter-telemetry-enabled"]').exists()).toBe(true)
+		expect(api.updateAdminSettings).toHaveBeenLastCalledWith(
+			expect.objectContaining({ filterTelemetryEnabled: true }),
+		)
+		expect(
+			wrapper.find('[data-testid="admin-filter-telemetry-enabled"]').exists(),
+		).toBe(true)
 	})
 
 	it('saves the default app switch as a boolean, on unless switched off (REQ-PSP-003)', async () => {
@@ -127,8 +147,12 @@ describe('AdminSettings: general settings', () => {
 		wrapper.vm.updateSetting('defaultAppEnabled', false)
 		await flushPromises()
 
-		expect(api.updateAdminSettings).toHaveBeenLastCalledWith(expect.objectContaining({ defaultAppEnabled: false }))
-		expect(wrapper.find('[data-testid="admin-default-app-enabled"]').exists()).toBe(true)
+		expect(api.updateAdminSettings).toHaveBeenLastCalledWith(
+			expect.objectContaining({ defaultAppEnabled: false }),
+		)
+		expect(
+			wrapper.find('[data-testid="admin-default-app-enabled"]').exists(),
+		).toBe(true)
 	})
 
 	it.each([
@@ -159,7 +183,10 @@ describe('AdminSettings: general settings', () => {
 		api.updateAdminSettings.mockRejectedValue(new Error('x'))
 		const wrapper = await mountSettings()
 		await wrapper.vm.saveSettings()
-		expect(logger.error).toHaveBeenCalledWith('Failed to save settings:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save settings:',
+			expect.any(Error),
+		)
 	})
 })
 
@@ -169,13 +196,20 @@ describe('AdminSettings: group dashboards', () => {
 		[{ configuredGroups: ['staff'] }, ['default', 'staff']],
 		[{ configuredGroups: ['staff', 'default'] }, ['staff', 'default']],
 		[{ configuredGroups: 'nope' }, ['default']],
-	])('loads the dashboards of the admin groups for %j', async (provide, groups) => {
-		const wrapper = await mountSettings(provide)
+	])(
+		'loads the dashboards of the admin groups for %j',
+		async (provide, groups) => {
+			const wrapper = await mountSettings(provide)
 
-		expect(api.listGroupDashboards.mock.calls.map((c) => c[0])).toEqual(groups)
-		expect(Object.keys(wrapper.vm.groupSharedDashboards).sort()).toEqual([...groups].sort())
-		expect(wrapper.vm.loadingGroupDashboards).toBe(false)
-	})
+			expect(api.listGroupDashboards.mock.calls.map((c) => c[0])).toEqual(
+				groups,
+			)
+			expect(Object.keys(wrapper.vm.groupSharedDashboards).sort()).toEqual(
+				[...groups].sort(),
+			)
+			expect(wrapper.vm.loadingGroupDashboards).toBe(false)
+		},
+	)
 
 	it('treats a failed or malformed group list as empty', async () => {
 		api.listGroupDashboards.mockImplementation(async (groupId) => {
@@ -187,7 +221,10 @@ describe('AdminSettings: group dashboards', () => {
 		const wrapper = await mountSettings()
 
 		expect(wrapper.vm.groupSharedDashboards).toEqual({ default: [], staff: [] })
-		expect(logger.warn).toHaveBeenCalledWith('Failed to load group dashboards for staff:', expect.any(Error))
+		expect(logger.warn).toHaveBeenCalledWith(
+			'Failed to load group dashboards for staff:',
+			expect.any(Error),
+		)
 	})
 
 	it('sets a group default optimistically', async () => {
@@ -213,7 +250,10 @@ describe('AdminSettings: group dashboards', () => {
 		await pending
 
 		expect(wrapper.vm.groupSharedDashboards.staff).toEqual(GROUP_ROWS.staff)
-		expect(logger.error).toHaveBeenCalledWith('Failed to set the group default dashboard', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to set the group default dashboard',
+			expect.any(Error),
+		)
 		expect(wrapper.vm.settingGroupDefault).toBeNull()
 	})
 
@@ -233,7 +273,10 @@ describe('AdminSettings: setup wizard', () => {
 
 		api.getSetupWizardState.mockRejectedValueOnce(new Error('x'))
 		expect((await mountSettings()).vm.wizardState).toBeNull()
-		expect(logger.warn).toHaveBeenCalledWith('Failed to load setup wizard state:', expect.any(Error))
+		expect(logger.warn).toHaveBeenCalledWith(
+			'Failed to load setup wizard state:',
+			expect.any(Error),
+		)
 	})
 
 	it('opens and closes, and reloads everything once completed', async () => {
@@ -271,7 +314,9 @@ describe('AdminSettings: title and breadcrumbs', () => {
 		const wrapper = await mountSettings()
 
 		wrapper.vm.onTabChange('roles-permissions')
-		expect(wrapper.vm.pageTitle).toBe('Launchpad administration: roles and permissions')
+		expect(wrapper.vm.pageTitle).toBe(
+			'Launchpad administration: roles and permissions',
+		)
 		expect(wrapper.vm.breadcrumbs[2]).toEqual({ label: 'Roles and permissions' })
 		expect(wrapper.vm.breadcrumbNote).toBe('')
 
@@ -287,11 +332,17 @@ describe('AdminSettings: title and breadcrumbs', () => {
 			return t(app, text, vars)
 		}
 		const wrapper = shallowMount(AdminSettings, {
-			global: { provide: { configuredGroups: ['staff'] }, mocks: { t: spy }, stubs },
+			global: {
+				provide: { configuredGroups: ['staff'] },
+				mocks: { t: spy },
+				stubs,
+			},
 		})
 		await flushPromises()
 		void wrapper.vm.pageTitle
-		const title = calls.find((call) => call.text === 'Launchpad administration: {tab}')
+		const title = calls.find(
+			(call) => call.text === 'Launchpad administration: {tab}',
+		)
 		expect(title.options).toEqual({ escape: false })
 	})
 })
@@ -299,10 +350,16 @@ describe('AdminSettings: title and breadcrumbs', () => {
 describe('AdminSettings: first reads', () => {
 	it('asks for the settings, the group dashboards and the wizard state together, not one after another', async () => {
 		let release
-		const pending = new Promise((resolve) => { release = resolve })
+		const pending = new Promise((resolve) => {
+			release = resolve
+		})
 		api.getAdminSettings.mockReturnValueOnce(pending.then(() => ({ data: {} })))
 		const wrapper = shallowMount(AdminSettings, {
-			global: { provide: { configuredGroups: ['staff'] }, mocks: { t }, stubs },
+			global: {
+				provide: { configuredGroups: ['staff'] },
+				mocks: { t },
+				stubs,
+			},
 		})
 		await Promise.resolve()
 
@@ -337,10 +394,16 @@ describe('AdminSettings: General cards below the fold', () => {
 	it('mounts them at once when the page opens on a named section', async () => {
 		const wrapper = shallowMount(AdminSettings, {
 			props: { section: 'embeds' },
-			global: { provide: { configuredGroups: ['staff'] }, mocks: { t }, stubs },
+			global: {
+				provide: { configuredGroups: ['staff'] },
+				mocks: { t },
+				stubs,
+			},
 		})
 		await flushPromises()
 		expect(lazyHosts(wrapper)).toHaveLength(DEFERRED.length)
-		expect(lazyHosts(wrapper).every((host) => host.props('eager') === true)).toBe(true)
+		expect(
+			lazyHosts(wrapper).every((host) => host.props('eager') === true),
+		).toBe(true)
 	})
 })

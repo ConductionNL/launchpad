@@ -29,7 +29,12 @@
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-010-format-options-applied-at-render-time
  */
 
-const NUMBER_KEYS = ['style', 'minimumFractionDigits', 'maximumFractionDigits', 'currency']
+const NUMBER_KEYS = [
+	'style',
+	'minimumFractionDigits',
+	'maximumFractionDigits',
+	'currency',
+]
 const DATE_KEYS = ['dateStyle', 'timeStyle', 'timeZone']
 const UNITS = ['d', 'h', 'm', 's']
 const UNIT_SECONDS = { d: 86400, h: 3600, m: 60, s: 1 }
@@ -45,7 +50,11 @@ const UNIT_SECONDS = { d: 86400, h: 3600, m: 60, s: 1 }
 function pick(options, keys) {
 	const picked = {}
 	for (const key of keys) {
-		if (options[key] !== undefined && options[key] !== null && options[key] !== '') {
+		if (
+			options[key] !== undefined
+			&& options[key] !== null
+			&& options[key] !== ''
+		) {
 			picked[key] = options[key]
 		}
 	}
@@ -96,7 +105,10 @@ export function formatDate(value, options = {}, locale = undefined) {
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
-	return new Intl.DateTimeFormat(localeOf(options, locale), dateIntl(options)).format(date)
+	return new Intl.DateTimeFormat(
+		localeOf(options, locale),
+		dateIntl(options),
+	).format(date)
 }
 
 /**
@@ -141,7 +153,9 @@ export function formatDuration(seconds, options = {}) {
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-010-format-options-applied-at-render-time
  */
 function durationPattern(options) {
-	return typeof options.pattern === 'string' && options.pattern !== '' ? options.pattern : 'h:mm:ss'
+	return typeof options.pattern === 'string' && options.pattern !== ''
+		? options.pattern
+		: 'h:mm:ss'
 }
 
 /**
@@ -155,7 +169,9 @@ function durationPattern(options) {
 function durationAmounts(total, parts) {
 	const amounts = {}
 	let rest = total
-	for (const unit of UNITS.filter((candidate) => parts.some((part) => part.unit === candidate))) {
+	for (const unit of UNITS.filter((candidate) =>
+		parts.some((part) => part.unit === candidate),
+	)) {
 		amounts[unit] = Math.floor(rest / UNIT_SECONDS[unit])
 		rest -= amounts[unit] * UNIT_SECONDS[unit]
 	}
@@ -230,9 +246,17 @@ function readPart(pattern, at) {
  */
 const FORMATTERS = [
 	{ applies: (value) => value === null || value === undefined, format: () => '' },
-	{ applies: (value, field) => typeof value === 'number' && field.returnType === 'duration', format: (value, options) => formatDuration(value, options) },
+	{
+		applies: (value, field) =>
+			typeof value === 'number' && field.returnType === 'duration',
+		format: (value, options) => formatDuration(value, options),
+	},
 	{ applies: (value) => typeof value === 'number', format: formatNumber },
-	{ applies: (value, field) => typeof value === 'string' && field.returnType === 'date', format: formatDate },
+	{
+		applies: (value, field) =>
+			typeof value === 'string' && field.returnType === 'date',
+		format: formatDate,
+	},
 ]
 
 /**
@@ -248,5 +272,7 @@ const FORMATTERS = [
  */
 export function formatCalculatedValue(value, field = {}, locale) {
 	const formatter = FORMATTERS.find((candidate) => candidate.applies(value, field))
-	return formatter ? formatter.format(value, field.formatOptions || {}, locale) : String(value)
+	return formatter
+		? formatter.format(value, field.formatOptions || {}, locale)
+		: String(value)
 }

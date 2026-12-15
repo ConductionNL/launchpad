@@ -54,7 +54,12 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { enterEditMode, MORE_MENU, openDashboardSettings, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	enterEditMode,
+	MORE_MENU,
+	openDashboardSettings,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 import { quietFirstVisit } from './support/firstVisit.ts'
 import {
 	adminContext,
@@ -249,7 +254,13 @@ test.describe('REQ-VERSUI-001 who sees "Version history"', () => {
 					await expect(cells.nth(2)).toHaveText(`week ${n}`)
 				}
 				// The newest carries the Draft or Published badge (REQ-VERSUI-001).
-				await expect(rows.first().locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
+				await expect(
+					rows
+						.first()
+						.locator(
+							'[data-testid="version-draft"], [data-testid="version-published"]',
+						),
+				).toHaveCount(1)
 			} finally {
 				await context.close()
 			}
@@ -310,11 +321,15 @@ test.describe('REQ-VERSUI-001 who sees "Version history"', () => {
 				// He is on a dashboard he may only view: no Edit, so no edit
 				// bar and no way to the settings ...
 				await expect(
-					pieterPage.locator('[data-testid="launchpad-more-menu-item-edit"]'),
+					pieterPage.locator(
+						'[data-testid="launchpad-more-menu-item-edit"]',
+					),
 				).toHaveCount(0)
 				// ... and More itself never offers Versions.
 				await expect(
-					pieterPage.locator('[data-testid="launchpad-more-menu-item-versions"]'),
+					pieterPage.locator(
+						'[data-testid="launchpad-more-menu-item-versions"]',
+					),
 				).toHaveCount(0)
 			} finally {
 				await context.close()
@@ -362,7 +377,13 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		await expect(rows.first().locator('td').nth(2)).toHaveText(
 			'before the reorganisation',
 		)
-		await expect(rows.first().locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
+		await expect(
+			rows
+				.first()
+				.locator(
+					'[data-testid="version-draft"], [data-testid="version-published"]',
+				),
+		).toHaveCount(1)
 
 		// The server holds it too.
 		const list = await admin.get(`${API}/dashboards/${dash.uuid}/versions`)
@@ -403,13 +424,18 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		expect(fridayDate).not.toBe('')
 		await fridayRow.click()
 		// Board LpVersions: Restore this version is in the dialog's footer.
-		await page.getByRole('dialog').locator('[data-testid="version-restore"]').click()
+		await page
+			.getByRole('dialog')
+			.locator('[data-testid="version-restore"]')
+			.click()
 
 		// The confirmation names the version's date.
 		const confirm = page.getByRole('dialog', { name: 'Restore this version?' })
 		await expect(confirm).toBeVisible()
 		// A version from today reads "today, 10:12"; it names its number too.
-		await expect(confirm.getByTestId('restore-version-message')).toContainText(/today, .*\(version 1, /)
+		await expect(confirm.getByTestId('restore-version-message')).toContainText(
+			/today, .*\(version 1, /,
+		)
 		const restored = page.waitForResponse(
 			(r) =>
 				r.request().method() === 'POST'
@@ -425,14 +451,22 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		// no pre-restore copy is written (REQ-VERS-005) and Monday stays as 2.
 		const top = dialog.locator(ROW).first()
 		await expect(top.locator('td').nth(2)).toHaveText('Restored version 1')
-		await expect(top.locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
+		await expect(
+			top.locator(
+				'[data-testid="version-draft"], [data-testid="version-published"]',
+			),
+		).toHaveCount(1)
 
 		const textsOf = async (n: number): Promise<string[]> => {
-			const res = await admin.get(`${API}/dashboards/${dash!.uuid}/versions/${n}`)
+			const res = await admin.get(
+				`${API}/dashboards/${dash!.uuid}/versions/${n}`,
+			)
 			expect(res.status()).toBe(200)
 			// Every version also holds the title widget (REQ-TTL-002); the texts are the rest.
-			return JSON.parse((await res.json()).snapshot).placements
-				.filter((p: { widgetId: string }) => p.widgetId !== 'title')
+			return JSON.parse((await res.json()).snapshot)
+				.placements.filter(
+					(p: { widgetId: string }) => p.widgetId !== 'title',
+				)
 				.map((p: { content: { text: string } }) => p.content.text)
 		}
 		expect(await textsOf(3)).toEqual(['Friday layout'])
@@ -462,7 +496,10 @@ test.describe('REQ-VERSUI-004 each automatic version says what changed', () => {
 				`/ocs/v1.php/cloud/users/${encodeURIComponent(pieter.username)}`,
 				{ form: { key: 'displayname', value: 'Pieter Jansen' } },
 			)
-			expect(named.ok(), `set the display name -> ${named.status()}`).toBeTruthy()
+			expect(
+				named.ok(),
+				`set the display name -> ${named.status()}`,
+			).toBeTruthy()
 			await quietFirstVisit(pieter.api)
 			const enable = await admin.put(`${API}/admin/settings`, {
 				data: { allowUserDash: true },
@@ -470,9 +507,16 @@ test.describe('REQ-VERSUI-004 each automatic version says what changed', () => {
 			expect(enable.status(), await enable.text()).toBe(200)
 
 			// GIVEN: Intranet Zuiddrecht with the widget Nieuws.
-			dash = await createActiveDashboard(pieter.api, `${STAMP} Intranet Zuiddrecht`)
+			dash = await createActiveDashboard(
+				pieter.api,
+				`${STAMP} Intranet Zuiddrecht`,
+			)
 			await clearSeededWidgets(pieter.api, dash.id)
-			const nieuws = await addTextWidget(pieter.api, dash.id, 'Nieuws van deze week')
+			const nieuws = await addTextWidget(
+				pieter.api,
+				dash.id,
+				'Nieuws van deze week',
+			)
 			const titled = await pieter.api.put(`${API}/widgets/${nieuws}`, {
 				data: { customTitle: 'Nieuws' },
 			})
@@ -495,8 +539,13 @@ test.describe('REQ-VERSUI-004 each automatic version says what changed', () => {
 				await expect(item).toBeVisible({ timeout: 20_000 })
 				await item.focus()
 				await page.keyboard.press('Enter')
-				await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible()
-				await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
+				await expect(
+					page.locator('[data-testid="widget-context-menu"]'),
+				).toBeVisible()
+				await page
+					.locator('[data-testid="ctx-move"]')
+					.getByRole('menuitem')
+					.focus()
 				await page.keyboard.press('Enter')
 				const panel = page.locator('[data-test="widget-move-panel"]')
 				await expect(panel).toBeVisible()
@@ -507,23 +556,38 @@ test.describe('REQ-VERSUI-004 each automatic version says what changed', () => {
 				// REQ-EDIT-002: the move is in the draft until Save.
 				expect(await saveEditDraft(page)).toBe(200)
 				const after = await pieter.api.get(`${API}/dashboard/${dash.id}`)
-				const moved = ((await after.json()).placements as Array<{ id: number; gridX: number }>)
-					.find((p) => p.id === nieuws)
+				const moved = (
+					(await after.json()).placements as Array<{
+						id: number
+						gridX: number
+					}>
+				).find((p) => p.id === nieuws)
 				expect(moved?.gridX, 'the move is stored').toBeGreaterThan(0)
 
 				// THEN (REQ-VERS-010/011): the Save made its version at once, after
 				// the state before it, and the version says what changed.
-				const list = await pieter.api.get(`${API}/dashboards/${dash.uuid}/versions`)
+				const list = await pieter.api.get(
+					`${API}/dashboards/${dash.uuid}/versions`,
+				)
 				expect(list.status(), await list.text()).toBe(200)
-				expect(((await list.json()).versions as Array<{ note: string | null }>).map((v) => v.note))
-					.toContain('Widget Nieuws moved')
+				expect(
+					(
+						(await list.json()).versions as Array<{
+							note: string | null
+						}>
+					).map((v) => v.note),
+				).toContain('Widget Nieuws moved')
 
 				await page.goto('/index.php/apps/launchpad/')
 				const dialog = await openVersionHistory(page)
-				const row = dialog.locator(ROW).filter({ hasText: 'Widget Nieuws moved' })
+				const row = dialog
+					.locator(ROW)
+					.filter({ hasText: 'Widget Nieuws moved' })
 				await expect(row).toHaveCount(1)
 				await expect(row.locator('td').nth(1)).toHaveText('Pieter Jansen')
-				await expect(row.locator('td').nth(2)).toHaveText('Widget Nieuws moved')
+				await expect(row.locator('td').nth(2)).toHaveText(
+					'Widget Nieuws moved',
+				)
 			} finally {
 				await context.close()
 			}

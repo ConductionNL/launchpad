@@ -62,8 +62,12 @@ test.describe('tile widget type (REQ-WDG-022)', () => {
 		await expect(mode).toBeVisible({ timeout: 10_000 })
 		await expect(mode.getByText('An app', { exact: true })).toBeVisible()
 		await mode.getByText('A link', { exact: true }).click()
-		await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible()
-		await expect(page.getByRole('textbox', { name: 'Web address', exact: true })).toBeVisible()
+		await expect(
+			page.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('textbox', { name: 'Web address', exact: true }),
+		).toBeVisible()
 	})
 
 	// @e2e widgets::tile-renders-with-content-from-placement

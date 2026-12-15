@@ -73,19 +73,35 @@ test.describe('REQ-DEMO-012 the KCC sample in the Demo data tab', () => {
 	})
 
 	// @e2e demo-data-showcases::the-kcc-sample-is-a-showcase-like-the-others
-	test('the KCC row carries its name and description in en and nl, and installs and removes like the others', async ({ page }) => {
+	test('the KCC row carries its name and description in en and nl, and installs and removes like the others', async ({
+		page,
+	}) => {
 		const before = await adminLang()
 		try {
-			expect((await runOcc('user:setting', 'admin', 'core', 'lang', 'en')).code).toBe(0)
+			expect(
+				(await runOcc('user:setting', 'admin', 'core', 'lang', 'en')).code,
+			).toBe(0)
 			let row = await kccRow(page)
-			await expect(row.locator('.launchpad-demo-showcases__title')).toHaveText('KCC')
-			await expect(row.locator('.launchpad-demo-showcases__desc')).toContainText('Queue, live waiting time and knowledge base links.')
-			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText('Not installed')
+			await expect(row.locator('.launchpad-demo-showcases__title')).toHaveText(
+				'KCC',
+			)
+			await expect(
+				row.locator('.launchpad-demo-showcases__desc'),
+			).toContainText('Queue, live waiting time and knowledge base links.')
+			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText(
+				'Not installed',
+			)
 
-			expect((await runOcc('user:setting', 'admin', 'core', 'lang', 'nl')).code).toBe(0)
+			expect(
+				(await runOcc('user:setting', 'admin', 'core', 'lang', 'nl')).code,
+			).toBe(0)
 			row = await kccRow(page)
-			await expect(row.locator('.launchpad-demo-showcases__title')).toHaveText('KCC')
-			await expect(row.locator('.launchpad-demo-showcases__desc')).toContainText('Wachtrij, live wachttijd en kennisbank-links.')
+			await expect(row.locator('.launchpad-demo-showcases__title')).toHaveText(
+				'KCC',
+			)
+			await expect(
+				row.locator('.launchpad-demo-showcases__desc'),
+			).toContainText('Wachtrij, live wachttijd en kennisbank-links.')
 		} finally {
 			if (before === '') {
 				await runOcc('user:setting', 'admin', 'core', 'lang', '--delete')
@@ -96,23 +112,40 @@ test.describe('REQ-DEMO-012 the KCC sample in the Demo data tab', () => {
 
 		const row = await kccRow(page)
 		await row.locator(`[data-test="showcase-install-${ID}"]`).click()
-		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText('Installed', { timeout: 60_000 })
+		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText(
+			'Installed',
+			{ timeout: 60_000 },
+		)
 		await expect(row.locator(`[data-test="showcase-view-${ID}"]`)).toBeVisible()
 
 		await row.locator(`[data-test="showcase-uninstall-${ID}"]`).click()
-		const dialog = page.getByRole('dialog', { name: 'Remove showcase dashboard' })
+		const dialog = page.getByRole('dialog', {
+			name: 'Remove showcase dashboard',
+		})
 		await expect(dialog).toBeVisible()
 		await dialog.getByRole('button', { name: 'Remove', exact: true }).click()
-		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText('Not installed', { timeout: 60_000 })
-		await expect(row.locator(`[data-test="showcase-install-${ID}"]`)).toBeVisible()
+		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText(
+			'Not installed',
+			{ timeout: 60_000 },
+		)
+		await expect(
+			row.locator(`[data-test="showcase-install-${ID}"]`),
+		).toBeVisible()
 	})
 
 	// @e2e demo-data-showcases::the-kcc-sample-installs
-	test('installing KCC makes a dashboard with the queue, the waiting time and the knowledge base links', async ({ page }) => {
+	test('installing KCC makes a dashboard with the queue, the waiting time and the knowledge base links', async ({
+		page,
+	}) => {
 		const row = await kccRow(page)
-		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText('Not installed')
+		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText(
+			'Not installed',
+		)
 		await row.locator(`[data-test="showcase-install-${ID}"]`).click()
-		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText('Installed', { timeout: 60_000 })
+		await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveText(
+			'Installed',
+			{ timeout: 60_000 },
+		)
 
 		await row.locator(`[data-test="showcase-view-${ID}"]`).click()
 		await page.waitForURL(/\/apps\/launchpad\//, { timeout: 30_000 })
@@ -120,10 +153,18 @@ test.describe('REQ-DEMO-012 the KCC sample in the Demo data tab', () => {
 		// tiles read a queue source this instance has not got, so only their
 		// presence is the showcase's to prove; the knowledge base carries its links.
 		for (const title of ['In de wachtrij', 'Wachttijd', 'Kennisbank']) {
-			await expect(page.getByRole('group', { name: `Widget: ${title}`, exact: true }), `the KCC dashboard has "${title}"`).toHaveCount(1, { timeout: 60_000 })
+			await expect(
+				page.getByRole('group', { name: `Widget: ${title}`, exact: true }),
+				`the KCC dashboard has "${title}"`,
+			).toHaveCount(1, { timeout: 60_000 })
 		}
-		const kennisbank = page.getByRole('group', { name: 'Widget: Kennisbank', exact: true })
-		await expect(kennisbank.getByText('Paspoort en identiteitskaart')).toBeVisible()
+		const kennisbank = page.getByRole('group', {
+			name: 'Widget: Kennisbank',
+			exact: true,
+		})
+		await expect(
+			kennisbank.getByText('Paspoort en identiteitskaart'),
+		).toBeVisible()
 		await expect(kennisbank.getByText('Terugbelverzoek')).toBeVisible()
 	})
 })

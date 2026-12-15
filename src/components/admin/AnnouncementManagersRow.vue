@@ -4,29 +4,61 @@
 -->
 
 <template>
-	<div class="launchpad-admin__section announcement-managers" data-testid="admin-announcement-managers">
+	<div
+		class="launchpad-admin__section announcement-managers"
+		data-testid="admin-announcement-managers">
 		<h2 class="announcement-managers__label">
 			{{ t('launchpad', 'Manage announcements') }}
 		</h2>
 		<p class="launchpad-admin__hint">
-			{{ t('launchpad', 'Administrators and the groups below manage announcements. Who may is set in Nextcloud\'s Administration privileges.') }}
+			{{
+				t(
+					'launchpad',
+					"Administrators and the groups below manage announcements. Who may is set in Nextcloud's Administration privileges.",
+				)
+			}}
 		</p>
 		<p v-if="loading" class="launchpad-admin__hint">
 			{{ t('launchpad', 'Loading…') }}
 		</p>
-		<p v-else-if="!available" class="launchpad-admin__hint" data-testid="announcement-managers-unavailable">
-			{{ t('launchpad', 'The groups cannot be read here; see Administration privileges.') }}
+		<p
+			v-else-if="!available"
+			class="launchpad-admin__hint"
+			data-testid="announcement-managers-unavailable">
+			{{
+				t(
+					'launchpad',
+					'The groups cannot be read here; see Administration privileges.',
+				)
+			}}
 		</p>
-		<ul v-else-if="groups.length > 0" class="announcement-managers__groups" data-testid="announcement-managers-groups">
-			<li v-for="group in groups" :key="group.id" class="announcement-managers__group">
+		<ul
+			v-else-if="groups.length > 0"
+			class="announcement-managers__groups"
+			data-testid="announcement-managers-groups">
+			<li
+				v-for="group in groups"
+				:key="group.id"
+				class="announcement-managers__group">
 				{{ group.displayName }}
 			</li>
 		</ul>
-		<p v-else class="launchpad-admin__hint" data-testid="announcement-managers-none">
-			{{ t('launchpad', 'No group yet: only administrators manage announcements.') }}
+		<p
+			v-else
+			class="launchpad-admin__hint"
+			data-testid="announcement-managers-none">
+			{{
+				t(
+					'launchpad',
+					'No group yet: only administrators manage announcements.',
+				)
+			}}
 		</p>
 		<div class="announcement-managers__actions">
-			<NcButton variant="secondary" :href="privilegesUrl" data-testid="announcement-managers-link">
+			<NcButton
+				variant="secondary"
+				:href="privilegesUrl"
+				data-testid="announcement-managers-link">
 				{{ t('launchpad', 'Open Administration privileges') }}
 			</NcButton>
 		</div>

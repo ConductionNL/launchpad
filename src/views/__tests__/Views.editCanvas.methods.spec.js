@@ -12,7 +12,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toEditPage } from '../../services/editCanvas.js'
 
-vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn(), showInfo: vi.fn(), showLoading: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showInfo: vi.fn(),
+	showLoading: vi.fn(),
+}))
 
 let Views
 
@@ -20,8 +25,26 @@ beforeEach(async () => {
 	Views = (await import('../Views.vue')).default
 })
 
-const tile = { id: 1, widgetId: 'tile', tileType: 'custom', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { title: 'Mail' }, isCompulsory: 1 }
-const text = { id: 2, widgetId: 'text', gridX: 2, gridY: 0, gridWidth: 4, gridHeight: 2, content: { text: 'Hi' } }
+const tile = {
+	id: 1,
+	widgetId: 'tile',
+	tileType: 'custom',
+	gridX: 0,
+	gridY: 0,
+	gridWidth: 2,
+	gridHeight: 2,
+	content: { title: 'Mail' },
+	isCompulsory: 1,
+}
+const text = {
+	id: 2,
+	widgetId: 'text',
+	gridX: 2,
+	gridY: 0,
+	gridWidth: 4,
+	gridHeight: 2,
+	content: { text: 'Hi' },
+}
 
 /**
  * @param {object} extra Fields of the fake component.
@@ -50,14 +73,21 @@ function host(extra = {}) {
 }
 
 describe('Views edit mode on CnPageEditor', () => {
-	it('binds the read view as the plain grid, with launchpad\'s look', () => {
+	it("binds the read view as the plain grid, with launchpad's look", () => {
 		const vm = host({ isEditMode: false })
 		const bindings = Views.computed.gridBindings.call(vm)
-		expect(bindings).toMatchObject({ layout: [tile, text], editable: false, columns: 12, cellHeight: 68, margin: 8, float: true })
+		expect(bindings).toMatchObject({
+			layout: [tile, text],
+			editable: false,
+			columns: 12,
+			cellHeight: 68,
+			margin: 8,
+			float: true,
+		})
 		expect(Views.computed.gridListeners.call(vm)).toEqual({})
 	})
 
-	it('binds edit mode as the embedded editor with launchpad\'s bar, menu and add flows', () => {
+	it("binds edit mode as the embedded editor with launchpad's bar, menu and add flows", () => {
 		const vm = host()
 		const bindings = Views.computed.gridBindings.call(vm)
 		expect(bindings).toMatchObject({
@@ -70,10 +100,18 @@ describe('Views edit mode on CnPageEditor', () => {
 			includeRegistry: false,
 			cellHeight: 68,
 			pageName: 'Team',
-			gridProps: { margin: 8, float: true, cellHeightCssVar: '--launchpad-cell-height' },
+			gridProps: {
+				margin: 8,
+				float: true,
+				cellHeightCssVar: '--launchpad-cell-height',
+			},
 		})
 		expect(bindings.page.widgets.map((w) => w.type)).toEqual(['tile', 'text'])
-		expect(Views.computed.gridListeners.call(vm)).toEqual({ change: vm.onEditPageChange, history: vm.onEditHistory, contextmenu: vm.onEditCellContextMenu })
+		expect(Views.computed.gridListeners.call(vm)).toEqual({
+			change: vm.onEditPageChange,
+			history: vm.onEditHistory,
+			contextmenu: vm.onEditCellContextMenu,
+		})
 	})
 
 	it('lets the editor remove only what launchpad lets go (a compulsory tile stays)', () => {
@@ -86,7 +124,9 @@ describe('Views edit mode on CnPageEditor', () => {
 	it('draws the placement behind an editor cell, and the cell itself in the read view', () => {
 		const cell = toEditPage([tile, text]).widgets[1]
 		expect(Views.methods.placementOf.call(host(), cell)).toBe(text)
-		expect(Views.methods.placementOf.call(host({ isEditMode: false }), text)).toBe(text)
+		expect(
+			Views.methods.placementOf.call(host({ isEditMode: false }), text),
+		).toBe(text)
 	})
 
 	it('a move lands in the draft as geometry only', () => {
@@ -94,7 +134,10 @@ describe('Views edit mode on CnPageEditor', () => {
 		const page = toEditPage([tile, text])
 		page.widgets[1].gridY = 3
 		Views.methods.onEditPageChange.call(vm, page)
-		expect(vm.updatePlacements).toHaveBeenCalledWith([tile, { ...text, gridY: 3 }])
+		expect(vm.updatePlacements).toHaveBeenCalledWith([
+			tile,
+			{ ...text, gridY: 3 },
+		])
 	})
 
 	it('writes nothing for a page that changes nothing, or outside edit mode', () => {
@@ -113,7 +156,11 @@ describe('Views edit mode on CnPageEditor', () => {
 		const vm = { $refs: { dashboardGrid: editor }, editHistory: null }
 		Views.methods.editUndo.call(vm)
 		Views.methods.editRedo.call(vm)
-		Views.methods.onEditHistory.call(vm, { canUndo: true, canRedo: false, changes: 1 })
+		Views.methods.onEditHistory.call(vm, {
+			canUndo: true,
+			canRedo: false,
+			changes: 1,
+		})
 		expect(editor.undo).toHaveBeenCalledOnce()
 		expect(editor.redo).toHaveBeenCalledOnce()
 		expect(vm.editHistory).toEqual({ canUndo: true, canRedo: false, changes: 1 })

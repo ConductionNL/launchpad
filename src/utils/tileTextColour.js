@@ -46,7 +46,12 @@ export function isOwnTextColour(value) {
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
  */
 export function isTextColour(value) {
-	return value === 'white' || value === 'black' || isColourToken(value) || isOwnTextColour(value)
+	return (
+		value === 'white'
+		|| value === 'black'
+		|| isColourToken(value)
+		|| isOwnTextColour(value)
+	)
 }
 
 /**
@@ -57,7 +62,9 @@ export function isTextColour(value) {
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
  */
 export function tileTextColour(content) {
-	return isTextColour(content?.textColour) ? content.textColour : DEFAULT_TEXT_COLOUR
+	return isTextColour(content?.textColour)
+		? content.textColour
+		: DEFAULT_TEXT_COLOUR
 }
 
 /**
@@ -90,15 +97,29 @@ export function textColourValue(textColour) {
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
  */
 export function parseColour(value) {
-	const text = String(value || '').trim().toLowerCase()
+	const text = String(value || '')
+		.trim()
+		.toLowerCase()
 	const hex = text.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/)
 	if (hex) {
-		const digits = hex[1].length === 3 ? hex[1].split('').map((d) => d + d).join('') : hex[1]
-		return [0, 2, 4].map((offset) => parseInt(digits.slice(offset, offset + 2), 16))
+		const digits =
+			hex[1].length === 3
+				? hex[1]
+						.split('')
+						.map((d) => d + d)
+						.join('')
+				: hex[1]
+		return [0, 2, 4].map((offset) =>
+			parseInt(digits.slice(offset, offset + 2), 16),
+		)
 	}
-	const rgb = text.match(/^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/)
+	const rgb = text.match(
+		/^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/,
+	)
 	if (rgb) {
-		return [rgb[1], rgb[2], rgb[3]].map((channel) => Math.min(255, Math.round(Number(channel))))
+		return [rgb[1], rgb[2], rgb[3]].map((channel) =>
+			Math.min(255, Math.round(Number(channel))),
+		)
 	}
 	return null
 }
@@ -168,7 +189,9 @@ export function resolveColour(name, element = null) {
  * @return {string}
  */
 function themeValue(name, element) {
-	const root = element || (typeof document !== 'undefined' ? document.documentElement : null)
+	const root =
+		element
+		|| (typeof document !== 'undefined' ? document.documentElement : null)
 	if (!root || typeof getComputedStyle !== 'function') {
 		return ''
 	}

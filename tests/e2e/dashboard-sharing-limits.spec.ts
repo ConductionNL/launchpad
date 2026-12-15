@@ -29,7 +29,10 @@ import type { OwnDashboard, SharingSettings } from './support/shareApi.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { openDashboardSettings, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	openDashboardSettings,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import {
 	addToGroup,
 	adminContext,

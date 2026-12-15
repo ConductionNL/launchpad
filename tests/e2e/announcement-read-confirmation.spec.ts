@@ -23,7 +23,12 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const STAMP = Date.now().toString(36)
 const DAY_MS = 24 * 3600 * 1000
@@ -43,7 +48,7 @@ test.setTimeout(120_000)
  * @param hour the hour of the day.
  * @return the values.
  */
-function dayAhead(days: number, hour = 8): { date: string, local: string } {
+function dayAhead(days: number, hour = 8): { date: string; local: string } {
 	const at = new Date(Date.now() + days * DAY_MS)
 	const pad = (n: number) => String(n).padStart(2, '0')
 	const date = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`
@@ -74,7 +79,14 @@ test.beforeAll(async () => {
 	dashboard = await seedActiveDashboard(admin, `E2E Leesbevestiging ${STAMP}`)
 	await clearSeededWidgets(admin, dashboard.id)
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'announcements', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 6, content: {} },
+		data: {
+			widgetId: 'announcements',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 6,
+			content: {},
+		},
 	})
 	expect(widget.status(), await widget.text()).toBeLessThan(300)
 	reader = await createPrincipal(admin, 'e2e-ann-reader')
@@ -93,31 +105,59 @@ test.afterAll(async () => {
 
 // @e2e announcements::write-a-news-item
 // @e2e announcements::confirm-before-friday
-test('the author writes and schedules an announcement with a read confirmation', async ({ page }) => {
+test('the author writes and schedules an announcement with a read confirmation', async ({
+	page,
+}) => {
 	const editor = await openEditor(page)
 	const title = `Nieuwe werkwijze ${STAMP}`
 	const sent: string[] = []
 	page.on('request', (req) => {
-		if (req.url().includes('/api/announcements') && ['POST', 'PUT'].includes(req.method())) {
+		if (
+			req.url().includes('/api/announcements')
+			&& ['POST', 'PUT'].includes(req.method())
+		) {
 			sent.push(req.url())
 		}
 	})
-	await editor.locator('input[data-test="editor-title"], [data-test="editor-title"] input').first().fill(title)
+	await editor
+		.locator('input[data-test="editor-title"], [data-test="editor-title"] input')
+		.first()
+		.fill(title)
 	// Write a news item: the preview shows the title at once, without saving.
-	await expect(editor.locator('[data-test="editor-preview-pane"] [data-test="announcement-card"] h4')).toHaveText(title)
+	await expect(
+		editor.locator(
+			'[data-test="editor-preview-pane"] [data-test="announcement-card"] h4',
+		),
+	).toHaveText(title)
 	expect(sent).toEqual([])
 	await editor.locator('[data-test="editor-publish-at"]').fill(dayAhead(2).local)
-	await editor.locator('[data-test="editor-expires-at"]').fill(dayAhead(14, 17).local)
+	await editor
+		.locator('[data-test="editor-expires-at"]')
+		.fill(dayAhead(14, 17).local)
 	// The switch's label overlays its input, so a plain click is intercepted.
-	await editor.locator('[data-test="editor-requires-confirmation"]').check({ force: true })
-	await editor.locator('[data-test="editor-confirm-before"]').fill(dayAhead(5).date)
+	await editor
+		.locator('[data-test="editor-requires-confirmation"]')
+		.check({ force: true })
+	await editor
+		.locator('[data-test="editor-confirm-before"]')
+		.fill(dayAhead(5).date)
 
 	const preview = editor.locator('[data-test="editor-preview-pane"]')
-	await expect(preview.locator('[data-test="announcement-confirm-read"]')).toHaveAttribute('aria-label', 'Mark as read')
-	await expect(preview.locator('[data-test="announcement-confirm-before"]')).toContainText('Confirm before')
-	await expect(editor.locator('[data-test="editor-publish"]')).toHaveText('Schedule')
+	await expect(
+		preview.locator('[data-test="announcement-confirm-read"]'),
+	).toHaveAttribute('aria-label', 'Mark as read')
+	await expect(
+		preview.locator('[data-test="announcement-confirm-before"]'),
+	).toContainText('Confirm before')
+	await expect(editor.locator('[data-test="editor-publish"]')).toHaveText(
+		'Schedule',
+	)
 
-	const created = page.waitForResponse((res) => res.url().endsWith('/api/announcements') && res.request().method() === 'POST')
+	const created = page.waitForResponse(
+		(res) =>
+			res.url().endsWith('/api/announcements')
+			&& res.request().method() === 'POST',
+	)
 	await editor.locator('[data-test="editor-publish"]').click()
 	const response = await created
 	expect(response.status(), await response.text()).toBe(201)
@@ -158,6 +198,11 @@ test('a reader confirms "I have read this" once, and the author reads who confir
 	expect(refused.status()).toBe(403)
 	const report = await admin.get(`${API}/announcements/${uuid}/receipts`)
 	expect(report.status(), await report.text()).toBe(200)
-	const rows = (await report.json()).rows as Array<{ userId: string, status: string }>
-	expect(rows.find((row) => row.userId === reader!.username)?.status).toBe('acknowledged')
+	const rows = (await report.json()).rows as Array<{
+		userId: string
+		status: string
+	}>
+	expect(rows.find((row) => row.userId === reader!.username)?.status).toBe(
+		'acknowledged',
+	)
 })

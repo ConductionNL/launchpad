@@ -25,7 +25,8 @@ const NcButton = {
 	name: 'NcButton',
 	props: ['disabled', 'variant'],
 	emits: ['click'],
-	template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	template:
+		'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 
 /**
@@ -35,7 +36,9 @@ const NcButton = {
  * @return {Promise<object>} The wrapper.
  */
 async function mountTab(pinned) {
-	getAdminSettings.mockResolvedValue({ data: { data: { pinnedCommunities: pinned } } })
+	getAdminSettings.mockResolvedValue({
+		data: { data: { pinnedCommunities: pinned } },
+	})
 	const wrapper = mount(CommunitiesTab, { global: { stubs: { NcButton } } })
 	await flushPromises()
 	return wrapper
@@ -57,17 +60,28 @@ describe('CommunitiesTab', () => {
 		updateAdminSettings.mockResolvedValue({ data: { status: 'ok' } })
 		const wrapper = await mountTab([])
 
-		await wrapper.find('textarea').setValue(' vraagict \n\nduurzaam42\nvraagict\n')
+		await wrapper
+			.find('textarea')
+			.setValue(' vraagict \n\nduurzaam42\nvraagict\n')
 		await wrapper.find('[data-testid="communities-save"]').trigger('click')
 		await flushPromises()
 
-		expect(updateAdminSettings).toHaveBeenCalledWith({ pinnedCommunities: ['vraagict', 'duurzaam42'] })
-		expect(wrapper.find('[role="status"]').text()).toBe('Pinned communities saved.')
+		expect(updateAdminSettings).toHaveBeenCalledWith({
+			pinnedCommunities: ['vraagict', 'duurzaam42'],
+		})
+		expect(wrapper.find('[role="status"]').text()).toBe(
+			'Pinned communities saved.',
+		)
 	})
 
 	it('shows the server refusal on the field', async () => {
 		updateAdminSettings.mockRejectedValue({
-			response: { status: 400, data: { error: "Invalid value for pinnedCommunities: 'Vraag' is not a Talk conversation token (4 to 30 lowercase letters and digits)." } },
+			response: {
+				status: 400,
+				data: {
+					error: "Invalid value for pinnedCommunities: 'Vraag' is not a Talk conversation token (4 to 30 lowercase letters and digits).",
+				},
+			},
 		})
 		const wrapper = await mountTab([])
 
@@ -75,18 +89,24 @@ describe('CommunitiesTab', () => {
 		await wrapper.find('[data-testid="communities-save"]').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[role="status"]').text()).toContain("'Vraag' is not a Talk conversation token")
+		expect(wrapper.find('[role="status"]').text()).toContain(
+			"'Vraag' is not a Talk conversation token",
+		)
 		expect(wrapper.find('textarea').attributes('aria-invalid')).toBe('true')
 	})
 
 	it('refuses more than twenty before asking the server', async () => {
 		const wrapper = await mountTab([])
 
-		await wrapper.find('textarea').setValue(Array.from({ length: 21 }, (_v, i) => `room${i}`).join('\n'))
+		await wrapper
+			.find('textarea')
+			.setValue(Array.from({ length: 21 }, (_v, i) => `room${i}`).join('\n'))
 		await wrapper.find('[data-testid="communities-save"]').trigger('click')
 
 		expect(updateAdminSettings).not.toHaveBeenCalled()
-		expect(wrapper.find('[role="status"]').text()).toBe('At most 20 conversations can be pinned.')
+		expect(wrapper.find('[role="status"]').text()).toBe(
+			'At most 20 conversations can be pinned.',
+		)
 	})
 
 	it('reads tokens split by lines, spaces or commas', () => {

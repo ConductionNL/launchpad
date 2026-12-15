@@ -41,14 +41,19 @@
 					type="button"
 					role="radio"
 					class="conditional-visibility-editor__mode"
-					:class="{ 'conditional-visibility-editor__mode--active': matchMode === mode.id }"
+					:class="{
+						'conditional-visibility-editor__mode--active':
+							matchMode === mode.id,
+					}"
 					:aria-checked="matchMode === mode.id ? 'true' : 'false'"
 					:tabindex="matchMode === mode.id ? 0 : -1"
 					:disabled="savingMatch"
 					:data-test="'rule-match-' + mode.id"
 					@click="setMatchMode(mode.id)"
 					@keydown="onModeKeydown">
-					<span class="conditional-visibility-editor__mode-dot" aria-hidden="true" />
+					<span
+						class="conditional-visibility-editor__mode-dot"
+						aria-hidden="true" />
 					{{ mode.label }}
 				</button>
 			</div>
@@ -77,7 +82,9 @@
 						:key="rowKey(row)"
 						class="conditional-visibility-editor__card"
 						:data-test="'visibility-rule-row-' + section.id">
-						<div class="conditional-visibility-editor__card-head" data-test="visibility-rule-card">
+						<div
+							class="conditional-visibility-editor__card-head"
+							data-test="visibility-rule-card">
 							<span
 								:id="'rule-kind-' + rowKey(row)"
 								class="conditional-visibility-editor__kind"
@@ -91,19 +98,27 @@
 								<span
 									v-for="name in groupNamesOf(row)"
 									:key="name"
-									class="conditional-visibility-editor__chip">{{ name }}</span>
+									class="conditional-visibility-editor__chip"
+									>{{ name }}</span
+								>
 							</span>
 							<span
 								v-else
 								class="conditional-visibility-editor__value"
-								data-test="rule-card-value">{{ valueOf(row) }}</span>
+								data-test="rule-card-value"
+								>{{ valueOf(row) }}</span
+							>
 							<!-- #3859: a rule not yet added has no Edit and Delete of
 							     its own; its editor's Discard takes it away. -->
-							<span v-if="!isUnsaved(row)" class="conditional-visibility-editor__card-actions">
+							<span
+								v-if="!isUnsaved(row)"
+								class="conditional-visibility-editor__card-actions">
 								<NcButton
 									variant="tertiary"
 									:aria-describedby="'rule-kind-' + rowKey(row)"
-									:aria-expanded="isEditing(row) ? 'true' : 'false'"
+									:aria-expanded="
+										isEditing(row) ? 'true' : 'false'
+									"
 									data-test="rule-card-edit"
 									@click="toggleEdit(row)">
 									{{ t('launchpad', 'Edit') }}
@@ -150,7 +165,12 @@
 				data-test="visibility-preview">
 				<h3>{{ t('launchpad', 'View as') }}</h3>
 				<p class="conditional-visibility-editor__preview-intro">
-					{{ t('launchpad', 'Check for one person whether the rules do what you mean, before you save.') }}
+					{{
+						t(
+							'launchpad',
+							'Check for one person whether the rules do what you mean, before you save.',
+						)
+					}}
 				</p>
 				<div class="conditional-visibility-editor__preview-fields">
 					<div class="conditional-visibility-editor__preview-field">
@@ -227,14 +247,22 @@
 						:key="'inc-' + rowKey(rule)"
 						class="conditional-visibility-editor__preview-reason"
 						data-test="preview-matched-include">
-						{{ t('launchpad', 'Matched include rule: {summary}', { summary: valueOf(rule) }) }}
+						{{
+							t('launchpad', 'Matched include rule: {summary}', {
+								summary: valueOf(rule),
+							})
+						}}
 					</p>
 					<p
 						v-for="rule in matchedExcludeRules"
 						:key="'exc-' + rowKey(rule)"
 						class="conditional-visibility-editor__preview-reason"
 						data-test="preview-matched-exclude">
-						{{ t('launchpad', 'Matched exclude rule: {summary}', { summary: valueOf(rule) }) }}
+						{{
+							t('launchpad', 'Matched exclude rule: {summary}', {
+								summary: valueOf(rule),
+							})
+						}}
 					</p>
 				</div>
 			</section>
@@ -255,7 +283,10 @@ import Eye from 'vue-material-design-icons/Eye.vue'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import VisibilityRuleRow from './VisibilityRuleRow.vue'
-import { previewRuleId, useVisibilityPreview } from '../../composables/useVisibilityPreview.js'
+import {
+	previewRuleId,
+	useVisibilityPreview,
+} from '../../composables/useVisibilityPreview.js'
 import { LIST_PROP } from '../../constants/propDefinitions.js'
 import { api } from '../../services/api.js'
 import { toGroupOptions } from '../../utils/groupOptions.js'
@@ -437,12 +468,17 @@ export default {
 			return [
 				{
 					id: 'include',
-					heading: this.matchMode === 'all'
-						? t('launchpad', 'Show when ALL of these match')
-						: t('launchpad', 'Show when ANY of these match'),
+					heading:
+						this.matchMode === 'all'
+							? t('launchpad', 'Show when ALL of these match')
+							: t('launchpad', 'Show when ANY of these match'),
 					rules: this.includeRules,
 				},
-				{ id: 'exclude', heading: t('launchpad', 'Hide when ANY of these match'), rules: this.excludeRules },
+				{
+					id: 'exclude',
+					heading: t('launchpad', 'Hide when ANY of these match'),
+					rules: this.excludeRules,
+				},
 			].filter((section) => section.rules.length > 0)
 		},
 
@@ -453,7 +489,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		groupNames() {
-			return Object.fromEntries(toGroupOptions(this.availableGroups).map((group) => [group.id, group.displayName]))
+			return Object.fromEntries(
+				toGroupOptions(this.availableGroups).map((group) => [
+					group.id,
+					group.displayName,
+				]),
+			)
 		},
 
 		/**
@@ -491,7 +532,10 @@ export default {
 			}
 			return visibilitySentence({
 				...this.previewSubject,
-				rules: this.rules.map((rule) => ({ ...rule, id: previewRuleId(rule) })),
+				rules: this.rules.map((rule) => ({
+					...rule,
+					id: previewRuleId(rule),
+				})),
 				result: this.preview.state.result,
 				groupNames: this.groupNames,
 			})
@@ -590,7 +634,11 @@ export default {
 			this.preview.reset()
 			// REQ-EDIT-001: rules this draft changed come from the draft.
 			if (Array.isArray(this.draft?.rules)) {
-				this.rules = this.draft.rules.map((rule) => ({ ...rule, _localKey: rule.id ? undefined : this.nextLocalId--, _inDraft: true }))
+				this.rules = this.draft.rules.map((rule) => ({
+					...rule,
+					_localKey: rule.id ? undefined : this.nextLocalId--,
+					_inDraft: true,
+				}))
 				this.loading = false
 				return
 			}
@@ -703,7 +751,12 @@ export default {
 		draftRules() {
 			return this.rules
 				.filter((rule) => rule.id || rule._inDraft)
-				.map(({ id, ruleType, ruleConfig, isInclude }) => ({ id: id ?? null, ruleType, ruleConfig, isInclude }))
+				.map(({ id, ruleType, ruleConfig, isInclude }) => ({
+					id: id ?? null,
+					ruleType,
+					ruleConfig,
+					isInclude,
+				}))
 		},
 
 		/**
@@ -734,10 +787,7 @@ export default {
 		 * @param {object} payload Rule fields to write.
 		 */
 		async createDraftRule(row, payload) {
-			const { data } = await api.addWidgetRule(
-				this.placementId,
-				payload,
-			)
+			const { data } = await api.addWidgetRule(this.placementId, payload)
 			const created = unwrapData(data)
 			const index = this.rules.indexOf(row)
 			if (index !== -1 && created && created.id) {
@@ -805,10 +855,15 @@ export default {
 			}
 			this.savingMatch = true
 			try {
-				await api.updateWidgetPlacement(this.placementId, { ruleMatch: mode })
+				await api.updateWidgetPlacement(this.placementId, {
+					ruleMatch: mode,
+				})
 				this.$emit('ruleMatchChanged', mode)
 			} catch (error) {
-				logger.error('Failed to save how the visibility rules combine:', error)
+				logger.error(
+					'Failed to save how the visibility rules combine:',
+					error,
+				)
 				this.matchMode = previous
 			} finally {
 				this.savingMatch = false
@@ -823,14 +878,20 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		async onModeKeydown(event) {
-			if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+			if (
+				!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(
+					event.key,
+				)
+			) {
 				return
 			}
 			event.preventDefault()
 			const other = this.matchMode === 'all' ? 'any' : 'all'
 			await this.setMatchMode(other)
 			await this.$nextTick()
-			this.$el.querySelector(`[data-test="rule-match-${this.matchMode}"]`)?.focus()
+			this.$el
+				.querySelector(`[data-test="rule-match-${this.matchMode}"]`)
+				?.focus()
 		},
 
 		/**
@@ -919,7 +980,13 @@ export default {
 				const { data } = await api.searchSharees(trimmed)
 				if (seq === this.personSearchSeq) {
 					const self = currentPerson()
-					this.personOptions = [...(self ? [self] : []), ...(data?.users || []).map((u) => ({ id: u.id, displayName: u.displayName || u.id }))]
+					this.personOptions = [
+						...(self ? [self] : []),
+						...(data?.users || []).map((u) => ({
+							id: u.id,
+							displayName: u.displayName || u.id,
+						})),
+					]
 				}
 			} catch (error) {
 				logger.error('Person search failed:', error)
@@ -938,7 +1005,9 @@ export default {
 		 */
 		async runPreview() {
 			const person = this.previewPerson
-			const moment = this.previewDatetime ? new Date(this.previewDatetime) : new Date()
+			const moment = this.previewDatetime
+				? new Date(this.previewDatetime)
+				: new Date()
 			try {
 				await this.preview.runPreview(this.rules, {
 					userId: person?.id || null,
@@ -964,7 +1033,6 @@ export default {
 	flex-direction: column;
 	gap: 16px;
 }
-
 
 .conditional-visibility-editor__loading {
 	display: flex;
@@ -1031,7 +1099,8 @@ export default {
 	border-radius: 50%;
 }
 
-.conditional-visibility-editor__mode--active .conditional-visibility-editor__mode-dot {
+.conditional-visibility-editor__mode--active
+	.conditional-visibility-editor__mode-dot {
 	border: 4px solid var(--color-primary-element);
 }
 
@@ -1147,5 +1216,4 @@ export default {
 	gap: 8px;
 	margin: 0 0 4px;
 }
-
 </style>

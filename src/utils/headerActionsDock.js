@@ -44,7 +44,9 @@ export function resolveHeaderActionsTarget(container, isEditMode) {
 	if (!container) {
 		return null
 	}
-	const title = isEditMode ? null : container.querySelector('.' + TITLE_WIDGET_DOCK_CLASS)
+	const title = isEditMode
+		? null
+		: container.querySelector('.' + TITLE_WIDGET_DOCK_CLASS)
 	const header = title ? null : container.querySelector(GROUND_HEADER_SELECTOR)
 	for (const stale of container.querySelectorAll('.' + HEADER_ACTIONS_CLASS)) {
 		if (isEditMode || stale.parentElement !== header) {

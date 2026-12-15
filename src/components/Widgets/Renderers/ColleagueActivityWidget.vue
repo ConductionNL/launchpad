@@ -10,7 +10,9 @@
 			class="colleague-activity__state"
 			data-testid="colleague-activity-loading">
 			<CnWidgetPlaceholder shape="rows" :count="3" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading recent activity…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading recent activity…')
+			}}</span>
 		</div>
 
 		<p
@@ -18,7 +20,12 @@
 			class="colleague-activity__state"
 			role="alert"
 			data-testid="colleague-activity-error">
-			{{ t('launchpad', 'Recent activity could not be loaded. Reload the page to try again.') }}
+			{{
+				t(
+					'launchpad',
+					'Recent activity could not be loaded. Reload the page to try again.',
+				)
+			}}
 		</p>
 
 		<p
@@ -29,7 +36,9 @@
 		</p>
 
 		<template v-else>
-			<p class="colleague-activity__summary" data-testid="colleague-activity-total">
+			<p
+				class="colleague-activity__summary"
+				data-testid="colleague-activity-total">
 				{{ summary }}
 			</p>
 			<WidgetRowFilter v-if="entries.length > 0" v-model="rowFilter" />
@@ -42,14 +51,18 @@
 					:key="entry.id"
 					class="colleague-activity__item"
 					:data-testid="`colleague-activity-entry-${entry.id}`">
-					<span class="colleague-activity__actor">{{ entry.actorDisplayName }}</span>
+					<span class="colleague-activity__actor">{{
+						entry.actorDisplayName
+					}}</span>
 					<a
 						v-if="entry.link"
 						class="colleague-activity__what"
 						:href="entry.link">
 						{{ describe(entry) }}
 					</a>
-					<span v-else class="colleague-activity__what">{{ describe(entry) }}</span>
+					<span v-else class="colleague-activity__what">{{
+						describe(entry)
+					}}</span>
 					<time
 						class="colleague-activity__when"
 						:datetime="isoTime(entry.timestamp)">
@@ -61,7 +74,12 @@
 				v-else-if="entries.length === 0"
 				class="colleague-activity__state"
 				data-testid="colleague-activity-empty">
-				{{ t('launchpad', 'No recent activity by colleagues that you can see.') }}
+				{{
+					t(
+						'launchpad',
+						'No recent activity by colleagues that you can see.',
+					)
+				}}
 			</p>
 		</template>
 	</div>
@@ -148,7 +166,11 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-6.1 */
 		filteredEntries() {
-			return filterRows(this.entries, this.rowFilter, ['actorDisplayName', 'title', 'type'])
+			return filterRows(this.entries, this.rowFilter, [
+				'actorDisplayName',
+				'title',
+				'type',
+			])
 		},
 
 		/**
@@ -175,7 +197,10 @@ export default {
 	async created() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample state.
-			Object.assign(this.$data, { loading: false, ...(this.content?.sampleData || {}) })
+			Object.assign(this.$data, {
+				loading: false,
+				...(this.content?.sampleData || {}),
+			})
 			return
 		}
 		await this.load()
@@ -188,7 +213,10 @@ export default {
 			this.loading = true
 			this.loadFailed = false
 			try {
-				const result = await loadColleagueActivity({ limit: this.limit, days: this.periodDays })
+				const result = await loadColleagueActivity({
+					limit: this.limit,
+					days: this.periodDays,
+				})
 				this.available = result.available
 				this.entries = result.entries
 				this.total = result.total

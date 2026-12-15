@@ -257,9 +257,13 @@ test.describe('the Set up widget window', () => {
 		page,
 	}) => {
 		// Picked in the picker, the window names the type and has no select.
-		const dialog = page.getByRole('dialog', { name: /^Set up widget: .*container/i })
+		const dialog = page.getByRole('dialog', {
+			name: /^Set up widget: .*container/i,
+		})
 		await expect(dialog).toBeVisible()
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 		await expect(dialog.getByLabel(/widget type/i)).toHaveCount(0)
 
 		const form = dialog
@@ -305,7 +309,9 @@ test.describe('the Set up widget window', () => {
 		// Nothing to manage children with. The colour picker's own "Remove
 		// color" button clears the background and is not about children.
 		await expect(
-			form.getByRole('button', { name: /child|widget|add|remove(?! colou?r)/i }),
+			form.getByRole('button', {
+				name: /child|widget|add|remove(?! colou?r)/i,
+			}),
 		).toHaveCount(0)
 		await expect(form.getByRole('list')).toHaveCount(0)
 		await expect(form.getByRole('table')).toHaveCount(0)

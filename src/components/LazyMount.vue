@@ -45,7 +45,8 @@ export const LazyMountSupport = {
 	 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
 	 */
 	observer() {
-		return typeof window !== 'undefined' && typeof window.IntersectionObserver === 'function'
+		return typeof window !== 'undefined'
+			&& typeof window.IntersectionObserver === 'function'
 			? window.IntersectionObserver
 			: null
 	},
@@ -85,7 +86,6 @@ export const LazyMountSupport = {
  */
 export default {
 	name: 'LazyMount',
-
 
 	props: {
 		eager: FLAG_PROP,
@@ -139,9 +139,15 @@ export default {
 			return
 		}
 		const Observer = LazyMountSupport.observer()
-		this.observer = new Observer(this.onIntersect, { rootMargin: this.rootMargin })
+		this.observer = new Observer(this.onIntersect, {
+			rootMargin: this.rootMargin,
+		})
 		this.observer.observe(this.$el)
-		this.cancelIdle = LazyMountSupport.whenSettled(() => this.reveal(), SETTLE_DELAY_MS, IDLE_TIMEOUT_MS)
+		this.cancelIdle = LazyMountSupport.whenSettled(
+			() => this.reveal(),
+			SETTLE_DELAY_MS,
+			IDLE_TIMEOUT_MS,
+		)
 		this.onBeforePrint = () => this.reveal()
 		window.addEventListener('beforeprint', this.onBeforePrint)
 	},
@@ -203,7 +209,6 @@ export default {
 		},
 	},
 }
-
 </script>
 
 <style scoped>

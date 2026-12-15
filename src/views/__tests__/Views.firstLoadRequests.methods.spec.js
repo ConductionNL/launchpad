@@ -79,10 +79,13 @@ describe('Views boot view-event', () => {
 		vi.stubGlobal('requestIdleCallback', undefined)
 		const host = makeHost()
 
-		Views.watch['activeDashboard.uuid'].handler.call(Object.assign(host, {
-			openFilterSession: vi.fn(),
-			pushUrlForActiveDashboard: vi.fn(),
-		}), 'd1')
+		Views.watch['activeDashboard.uuid'].handler.call(
+			Object.assign(host, {
+				openFilterSession: vi.fn(),
+				pushUrlForActiveDashboard: vi.fn(),
+			}),
+			'd1',
+		)
 		expect(host.recordViewEvent).not.toHaveBeenCalled()
 
 		vi.advanceTimersByTime(SETTLE_DELAY_MS)
@@ -110,7 +113,11 @@ describe('Views boot view-event', () => {
 
 	it('a switch after the boot is recorded at once', () => {
 		const settle = vi.spyOn(LazyMountSupport, 'whenSettled')
-		const host = makeHost({ historyBooted: true, openFilterSession: vi.fn(), pushUrlForActiveDashboard: vi.fn() })
+		const host = makeHost({
+			historyBooted: true,
+			openFilterSession: vi.fn(),
+			pushUrlForActiveDashboard: vi.fn(),
+		})
 
 		Views.watch['activeDashboard.uuid'].handler.call(host, 'd2')
 
@@ -126,7 +133,11 @@ describe('Views first loads', () => {
 		vi.spyOn(dashboardStore, 'loadDashboards').mockResolvedValue()
 		vi.spyOn(dashboardStore, 'fetchPendingAcknowledgements').mockResolvedValue()
 		vi.spyOn(useWidgetStore(), 'loadAvailableWidgets').mockResolvedValue()
-		vi.spyOn(useTileStore(), 'loadTiles').mockReturnValue(new Promise((resolve) => { finishTiles = resolve }))
+		vi.spyOn(useTileStore(), 'loadTiles').mockReturnValue(
+			new Promise((resolve) => {
+				finishTiles = resolve
+			}),
+		)
 		api.getDefaultDashboardPreference.mockResolvedValue({ data: { uuid: 'd9' } })
 		const host = makeHost({
 			openDeepLinkedDashboard: vi.fn(),

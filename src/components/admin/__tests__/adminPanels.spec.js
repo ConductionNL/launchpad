@@ -18,11 +18,13 @@ import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => {
-	const fill = (text, vars = {}) => text.replace(/{(\w+)}/g, (_m, k) => String(vars[k] ?? `{${k}}`))
+	const fill = (text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (_m, k) => String(vars[k] ?? `{${k}}`))
 	return {
 		...(await importOriginal()),
 		t: (_app, key, vars) => fill(key, vars),
-		n: (_app, one, many, count, vars) => fill(count === 1 ? one : many, vars).replace('%n', String(count)),
+		n: (_app, one, many, count, vars) =>
+			fill(count === 1 ? one : many, vars).replace('%n', String(count)),
 	}
 })
 vi.mock('../../../services/api.js', () => ({
@@ -41,7 +43,8 @@ vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 const ButtonStub = {
 	props: ['disabled'],
 	emits: ['click'],
-	template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	template:
+		'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 const SwitchStub = {
 	name: 'NcCheckboxRadioSwitch',
@@ -63,8 +66,19 @@ const TagsStub = {
 }
 
 const stubs = {
-	AdminCardSave: { name: 'AdminCardSave', props: ['testid', 'disabled'], emits: ['save'], template: '<button class="card-save" :disabled="disabled" @click="$emit(\'save\')" />' },
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name', 'description'], template: '<section :data-name="name" v-bind="$attrs"><p class="description-stub">{{ description }}</p><slot name="actions" /><slot /></section>' },
+	AdminCardSave: {
+		name: 'AdminCardSave',
+		props: ['testid', 'disabled'],
+		emits: ['save'],
+		template:
+			'<button class="card-save" :disabled="disabled" @click="$emit(\'save\')" />',
+	},
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name', 'description'],
+		template:
+			'<section :data-name="name" v-bind="$attrs"><p class="description-stub">{{ description }}</p><slot name="actions" /><slot /></section>',
+	},
 	NcButton: ButtonStub,
 	NcLoadingIcon: { template: '<span class="loading-stub" />' },
 	ContentCopy: true,
@@ -73,7 +87,9 @@ const stubs = {
 	NcSelectTags: TagsStub,
 }
 
-const mountWith = (component, props = {}) => mount(component, { props, global: { stubs } })
+function mountWith(component, props = {}) {
+	return mount(component, { props, global: { stubs } })
+}
 
 beforeEach(() => {
 	vi.clearAllMocks()
@@ -85,16 +101,25 @@ afterEach(() => {
 })
 
 describe('HealthPanel', () => {
-	const figure = (wrapper, key) => wrapper.find(`[data-test="health-${key}"] dd`).text()
+	const figure = (wrapper, key) =>
+		wrapper.find(`[data-test="health-${key}"] dd`).text()
 
 	it('shows the four figures of the board after checking', async () => {
 		api.getAdminHealth.mockResolvedValue({
-			data: { checkedAt: 1764412800, database: true, lastCron: 1764412800, feeds: { total: 6, failing: 1 }, storageBytes: 412 * 1024 * 1024 },
+			data: {
+				checkedAt: 1764412800,
+				database: true,
+				lastCron: 1764412800,
+				feeds: { total: 6, failing: 1 },
+				storageBytes: 412 * 1024 * 1024,
+			},
 		})
 		const wrapper = mountWith(HealthPanel)
 		expect(wrapper.find('.description-stub').text()).toBe('Checking…')
 		await flushPromises()
-		expect(wrapper.find('.description-stub').text()).toMatch(/^Checked today at .+\.$/)
+		expect(wrapper.find('.description-stub').text()).toMatch(
+			/^Checked today at .+\.$/,
+		)
 		expect(figure(wrapper, 'database')).toBe('in order')
 		expect(figure(wrapper, 'jobs')).toMatch(/^last run /)
 		expect(figure(wrapper, 'feeds')).toBe('1 of 6 does not answer')
@@ -104,7 +129,13 @@ describe('HealthPanel', () => {
 
 	it('says when the database cannot be reached and no job has run', async () => {
 		api.getAdminHealth.mockResolvedValue({
-			data: { checkedAt: 1764412800, database: false, lastCron: null, feeds: { total: 2, failing: 0 }, storageBytes: 0 },
+			data: {
+				checkedAt: 1764412800,
+				database: false,
+				lastCron: null,
+				feeds: { total: 2, failing: 0 },
+				storageBytes: 0,
+			},
 		})
 		const wrapper = mountWith(HealthPanel)
 		await flushPromises()
@@ -117,9 +148,19 @@ describe('HealthPanel', () => {
 		api.getAdminHealth.mockRejectedValueOnce(new Error('503'))
 		const wrapper = mountWith(HealthPanel)
 		await flushPromises()
-		expect(wrapper.find('.description-stub').text()).toBe('The health check did not answer.')
+		expect(wrapper.find('.description-stub').text()).toBe(
+			'The health check did not answer.',
+		)
 		expect(figure(wrapper, 'database')).toBe('unknown')
-		api.getAdminHealth.mockResolvedValue({ data: { checkedAt: 1, database: true, lastCron: 1, feeds: { total: 0, failing: 0 }, storageBytes: 10 } })
+		api.getAdminHealth.mockResolvedValue({
+			data: {
+				checkedAt: 1,
+				database: true,
+				lastCron: 1,
+				feeds: { total: 0, failing: 0 },
+				storageBytes: 10,
+			},
+		})
 		await wrapper.find('[data-test="health-recheck"]').trigger('click')
 		await flushPromises()
 		expect(api.getAdminHealth).toHaveBeenCalledTimes(2)
@@ -133,7 +174,9 @@ describe('PrometheusMetricsPanel', () => {
 		const wrapper = mountWith(PrometheusMetricsPanel)
 		expect(wrapper.find('.loading-stub').exists()).toBe(true)
 		await flushPromises()
-		expect(wrapper.find('[data-test="metrics-body"]').text()).toBe('launchpad_up 1')
+		expect(wrapper.find('[data-test="metrics-body"]').text()).toBe(
+			'launchpad_up 1',
+		)
 		expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
 	})
 
@@ -155,7 +198,10 @@ describe('PrometheusMetricsPanel', () => {
 	it('copies the body and shows "Copied" for two seconds', async () => {
 		vi.useFakeTimers()
 		const writeText = vi.fn().mockResolvedValue()
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		api.getMetrics.mockResolvedValue({ data: 'm 1' })
 		const wrapper = mountWith(PrometheusMetricsPanel)
 		await flushPromises()
@@ -186,7 +232,10 @@ describe('PrometheusMetricsPanel', () => {
 		await wrapper.vm.copy()
 		expect(wrapper.vm.copied).toBe(false)
 
-		Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: undefined,
+			configurable: true,
+		})
 		await wrapper.vm.copy()
 		expect(wrapper.vm.copied).toBe(false)
 	})
@@ -203,7 +252,10 @@ describe('LegacyWidgetBridgeToggle', () => {
 		expect(wrapper.findComponent(SwitchStub).props('disabled')).toBe(true)
 		await flushPromises()
 
-		expect(wrapper.findComponent(SwitchStub).props()).toEqual({ modelValue: enabled, disabled: false })
+		expect(wrapper.findComponent(SwitchStub).props()).toEqual({
+			modelValue: enabled,
+			disabled: false,
+		})
 	})
 
 	it('stays enabled and logs when loading fails', async () => {
@@ -211,7 +263,10 @@ describe('LegacyWidgetBridgeToggle', () => {
 		const wrapper = mountWith(LegacyWidgetBridgeToggle)
 		await flushPromises()
 		expect(wrapper.vm.enabled).toBe(true)
-		expect(logger.error).toHaveBeenCalledWith('Failed to load bridge setting:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load bridge setting:',
+			expect.any(Error),
+		)
 	})
 
 	it('holds a toggle until Save, then stores it; a failed save keeps the choice (REQ-ADM-037)', async () => {
@@ -226,35 +281,58 @@ describe('LegacyWidgetBridgeToggle', () => {
 
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
-		expect(api.updateAdminSettings).toHaveBeenCalledWith({ legacyWidgetBridgeEnabled: false })
+		expect(api.updateAdminSettings).toHaveBeenCalledWith({
+			legacyWidgetBridgeEnabled: false,
+		})
 
 		api.updateAdminSettings.mockRejectedValue(new Error('x'))
 		wrapper.findComponent(SwitchStub).vm.$emit('update:modelValue', true)
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 		expect(wrapper.vm.enabled).toBe(true)
-		expect(logger.error).toHaveBeenCalledWith('Failed to save bridge setting:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save bridge setting:',
+			expect.any(Error),
+		)
 	})
 })
 
 describe('DashboardSharingPolicy', () => {
 	it('loads the stored level and forced groups', async () => {
 		api.getAdminSettings.mockResolvedValue({
-			data: { defaultSharePermissionLevel: 'full', forcedShareGroups: ['staff'] },
+			data: {
+				defaultSharePermissionLevel: 'full',
+				forcedShareGroups: ['staff'],
+			},
 		})
-		const wrapper = mountWith(DashboardSharingPolicy, { groups: ['staff', 'ops'] })
+		const wrapper = mountWith(DashboardSharingPolicy, {
+			groups: ['staff', 'ops'],
+		})
 		await flushPromises()
 
-		expect(wrapper.findComponent(SelectStub).props('modelValue')).toEqual({ id: 'full', label: 'Full customization' })
-		expect(wrapper.findComponent(TagsStub).props()).toEqual({ modelValue: ['staff'], options: ['staff', 'ops'] })
+		expect(wrapper.findComponent(SelectStub).props('modelValue')).toEqual({
+			id: 'full',
+			label: 'Full customization',
+		})
+		expect(wrapper.findComponent(TagsStub).props()).toEqual({
+			modelValue: ['staff'],
+			options: ['staff', 'ops'],
+		})
 	})
 
 	it('defaults to add only and no groups for missing or unknown values', async () => {
-		api.getAdminSettings.mockResolvedValue({ data: { data: { defaultSharePermissionLevel: 'odd', forcedShareGroups: 'x' } } })
+		api.getAdminSettings.mockResolvedValue({
+			data: {
+				data: { defaultSharePermissionLevel: 'odd', forcedShareGroups: 'x' },
+			},
+		})
 		const wrapper = mountWith(DashboardSharingPolicy)
 		await flushPromises()
 
-		expect(wrapper.vm.defaultPermission).toEqual({ id: 'add_only', label: 'Add only' })
+		expect(wrapper.vm.defaultPermission).toEqual({
+			id: 'add_only',
+			label: 'Add only',
+		})
 		expect(wrapper.vm.forcedGroups).toEqual([])
 	})
 
@@ -263,15 +341,20 @@ describe('DashboardSharingPolicy', () => {
 		const wrapper = mountWith(DashboardSharingPolicy)
 		await flushPromises()
 		expect(wrapper.vm.defaultPermission.id).toBe('add_only')
-		expect(logger.error).toHaveBeenCalledWith('Failed to load sharing policy:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load sharing policy:',
+			expect.any(Error),
+		)
 	})
 
-	it('holds the changes until the card\'s Save, then stores the card (REQ-ADM-037)', async () => {
+	it("holds the changes until the card's Save, then stores the card (REQ-ADM-037)", async () => {
 		api.getAdminSettings.mockResolvedValue({ data: {} })
 		const wrapper = mountWith(DashboardSharingPolicy, { groups: ['a', 'b'] })
 		await flushPromises()
 
-		wrapper.findComponent(SelectStub).vm.$emit('update:modelValue', { id: 'view_only', label: 'View only' })
+		wrapper
+			.findComponent(SelectStub)
+			.vm.$emit('update:modelValue', { id: 'view_only', label: 'View only' })
 		wrapper.findComponent(TagsStub).vm.$emit('update:modelValue', ['b'])
 		await flushPromises()
 		expect(api.updateAdminSettings).not.toHaveBeenCalled()
@@ -279,9 +362,19 @@ describe('DashboardSharingPolicy', () => {
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 		expect(api.updateAdminSettings.mock.calls).toEqual([
-			[{ defaultSharePermissionLevel: 'view_only', forcedShareGroups: ['b'], sharingAllowedGroups: [], sharingRecipientScope: 'everyone' }],
+			[
+				{
+					defaultSharePermissionLevel: 'view_only',
+					forcedShareGroups: ['b'],
+					sharingAllowedGroups: [],
+					sharingRecipientScope: 'everyone',
+				},
+			],
 		])
-		expect(api.updateSharingPolicy).toHaveBeenCalledWith({ sharingAllowed: 'everyone', publicLinksAllowed: true })
+		expect(api.updateSharingPolicy).toHaveBeenCalledWith({
+			sharingAllowed: 'everyone',
+			publicLinksAllowed: true,
+		})
 	})
 
 	it('logs a failed save', async () => {
@@ -291,16 +384,24 @@ describe('DashboardSharingPolicy', () => {
 		await flushPromises()
 
 		await wrapper.vm.save()
-		expect(logger.error).toHaveBeenCalledWith('Failed to save the sharing policy:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save the sharing policy:',
+			expect.any(Error),
+		)
 	})
 })
 
 describe('DashboardSharingPolicy sharing limits (REQ-SHARE-014)', () => {
 	it('loads the allowed groups and the recipient scope', async () => {
 		api.getAdminSettings.mockResolvedValue({
-			data: { sharingAllowedGroups: ['communicatie'], sharingRecipientScope: 'shared-groups' },
+			data: {
+				sharingAllowedGroups: ['communicatie'],
+				sharingRecipientScope: 'shared-groups',
+			},
 		})
-		const wrapper = mountWith(DashboardSharingPolicy, { groups: ['communicatie', 'staff'] })
+		const wrapper = mountWith(DashboardSharingPolicy, {
+			groups: ['communicatie', 'staff'],
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.allowedGroups).toEqual(['communicatie'])
@@ -308,7 +409,9 @@ describe('DashboardSharingPolicy sharing limits (REQ-SHARE-014)', () => {
 	})
 
 	it('reads missing or unknown values as everyone may share with anyone', async () => {
-		api.getAdminSettings.mockResolvedValue({ data: { sharingAllowedGroups: 'x', sharingRecipientScope: 'odd' } })
+		api.getAdminSettings.mockResolvedValue({
+			data: { sharingAllowedGroups: 'x', sharingRecipientScope: 'odd' },
+		})
 		const wrapper = mountWith(DashboardSharingPolicy)
 		await flushPromises()
 
@@ -316,4 +419,3 @@ describe('DashboardSharingPolicy sharing limits (REQ-SHARE-014)', () => {
 		expect(wrapper.vm.recipientScope).toBe('everyone')
 	})
 })
-

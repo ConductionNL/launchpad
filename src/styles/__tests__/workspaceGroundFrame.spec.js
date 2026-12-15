@@ -12,11 +12,19 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(
+	/\/\*[\s\S]*?\*\//g,
+	'',
+)
 const blocks = css.match(/[^{}]*\{[^}]*\}/g) ?? []
 
 describe('workspace.css and a widget on the page ground', () => {
-	const frame = blocks.find((block) => block.includes('.launchpad-widget--ground') && block.includes('.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard') && block.includes('border-radius'))
+	const frame = blocks.find(
+		(block) =>
+			block.includes('.launchpad-widget--ground')
+			&& block.includes('.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard')
+			&& block.includes('border-radius'),
+	)
 
 	it('draws no border, corner radius or background outside edit mode', () => {
 		expect(frame).toBeDefined()
@@ -31,7 +39,11 @@ describe('workspace.css and a widget on the page ground', () => {
 	})
 
 	it('outranks the board look card rule', () => {
-		const card = blocks.find((block) => /^\s*\.cn-look-board \.launchpad-container \.cn-widget-wrapper\.cn-widget-wrapper--nc-dashboard\s*\{/.test(block))
+		const card = blocks.find((block) =>
+			/^\s*\.cn-look-board \.launchpad-container \.cn-widget-wrapper\.cn-widget-wrapper--nc-dashboard\s*\{/.test(
+				block,
+			),
+		)
 		expect(card).toBeDefined()
 		expect(css.indexOf(frame)).toBeGreaterThan(css.indexOf(card))
 	})

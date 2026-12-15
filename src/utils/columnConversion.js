@@ -37,7 +37,10 @@ function num(value, fallback) {
  * @return {Array<object>}
  */
 function readingOrder(placements) {
-	return [...placements].sort((a, b) => (num(a.gridY, 0) - num(b.gridY, 0)) || (num(a.gridX, 0) - num(b.gridX, 0)))
+	return [...placements].sort(
+		(a, b) =>
+			num(a.gridY, 0) - num(b.gridY, 0) || num(a.gridX, 0) - num(b.gridX, 0),
+	)
 }
 
 /**
@@ -50,16 +53,27 @@ function readingOrder(placements) {
  */
 function moveScale(placements, from, to) {
 	const ratio = to / from
-	const scaled = new Map(placements.map((p) => {
-		const w = Math.min(to, Math.max(1, Math.round(num(p.gridWidth, 1) * ratio)))
-		const x = Math.min(to - w, Math.max(0, Math.round(num(p.gridX, 0) * ratio)))
-		return [p, { ...p, gridX: x, gridWidth: w }]
-	}))
+	const scaled = new Map(
+		placements.map((p) => {
+			const w = Math.min(
+				to,
+				Math.max(1, Math.round(num(p.gridWidth, 1) * ratio)),
+			)
+			const x = Math.min(
+				to - w,
+				Math.max(0, Math.round(num(p.gridX, 0) * ratio)),
+			)
+			return [p, { ...p, gridX: x, gridWidth: w }]
+		}),
+	)
 	// Rounding an odd width can make two neighbours meet; the later one in
 	// reading order moves down until it is clear, keeping its column.
 	const settled = []
-	const overlaps = (a, b) => a.gridX < b.gridX + b.gridWidth && b.gridX < a.gridX + a.gridWidth
-		&& num(a.gridY, 0) < num(b.gridY, 0) + num(b.gridHeight, 1) && num(b.gridY, 0) < num(a.gridY, 0) + num(a.gridHeight, 1)
+	const overlaps = (a, b) =>
+		a.gridX < b.gridX + b.gridWidth
+		&& b.gridX < a.gridX + a.gridWidth
+		&& num(a.gridY, 0) < num(b.gridY, 0) + num(b.gridHeight, 1)
+		&& num(b.gridY, 0) < num(a.gridY, 0) + num(a.gridHeight, 1)
 	for (const p of readingOrder(placements)) {
 		const item = scaled.get(p)
 		while (settled.some((other) => overlaps(item, other))) {
@@ -150,7 +164,12 @@ export function convertPlacementsToColumns(placements, from, to) {
 export function layoutSnapshot(placements) {
 	const snapshot = {}
 	for (const p of Array.isArray(placements) ? placements : []) {
-		snapshot[String(p.id)] = { gridX: p.gridX, gridY: p.gridY, gridWidth: p.gridWidth, gridHeight: p.gridHeight }
+		snapshot[String(p.id)] = {
+			gridX: p.gridX,
+			gridY: p.gridY,
+			gridWidth: p.gridWidth,
+			gridHeight: p.gridHeight,
+		}
 	}
 	return snapshot
 }
@@ -171,12 +190,24 @@ export function restoreLayout(placements, snapshot, from, to) {
 	const list = Array.isArray(placements) ? placements : []
 	const known = list.filter((p) => snapshot[String(p.id)])
 	const added = list.filter((p) => !snapshot[String(p.id)])
-	const restored = new Map(known.map((p) => [p, { ...p, ...snapshot[String(p.id)] }]))
+	const restored = new Map(
+		known.map((p) => [p, { ...p, ...snapshot[String(p.id)] }]),
+	)
 	if (added.length > 0) {
-		const bottom = Math.max(0, ...[...restored.values()].map((p) => num(p.gridY, 0) + num(p.gridHeight, 1)))
+		const bottom = Math.max(
+			0,
+			...[...restored.values()].map(
+				(p) => num(p.gridY, 0) + num(p.gridHeight, 1),
+			),
+		)
 		const moved = convertPlacementsToColumns(added, from, to)
 		const top = Math.min(...moved.map((p) => num(p.gridY, 0)))
-		added.forEach((p, i) => restored.set(p, { ...moved[i], gridY: bottom + num(moved[i].gridY, 0) - top }))
+		added.forEach((p, i) =>
+			restored.set(p, {
+				...moved[i],
+				gridY: bottom + num(moved[i].gridY, 0) - top,
+			}),
+		)
 	}
 	return list.map((p) => restored.get(p))
 }

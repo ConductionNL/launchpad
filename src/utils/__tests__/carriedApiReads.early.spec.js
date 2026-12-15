@@ -10,9 +10,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../loadInitialState.js', () => ({ readWorkspaceApiReads: () => [] }))
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), interceptors: { request: { use: vi.fn() } } } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn(), interceptors: { request: { use: vi.fn() } } },
+}))
 
-const { EARLY_TTL_MS, answerCarried, dropEarlyReads, resetCarriedReads, startEarlyRead, takeEarlyRead } = await import('../carriedApiReads.js')
+const {
+	EARLY_TTL_MS,
+	answerCarried,
+	dropEarlyReads,
+	resetCarriedReads,
+	startEarlyRead,
+	takeEarlyRead,
+} = await import('../carriedApiReads.js')
 
 const URL = '/index.php/apps/launchpad/api/dashboards/u-1/reactions'
 
@@ -49,7 +58,11 @@ describe('carriedApiReads early reads', () => {
 	})
 
 	it('answers the first matching GET from the early read, once', async () => {
-		startEarlyRead(URL, {}, clientAnswering(Promise.resolve({ data: { '🎉': 2 }, status: 200 })))
+		startEarlyRead(
+			URL,
+			{},
+			clientAnswering(Promise.resolve({ data: { '🎉': 2 }, status: 200 })),
+		)
 
 		const config = answerCarried({ method: 'get', url: URL })
 		expect(typeof config.adapter).toBe('function')
@@ -66,7 +79,7 @@ describe('carriedApiReads early reads', () => {
 		expect(takeEarlyRead(URL + '?a=1')).not.toBeNull()
 	})
 
-	it('answers a matching GET with the early read\'s failure', async () => {
+	it("answers a matching GET with the early read's failure", async () => {
 		const failure = new Error('403')
 		startEarlyRead(URL, {}, clientAnswering(Promise.reject(failure)))
 
@@ -90,13 +103,25 @@ describe('carriedApiReads early reads', () => {
 	})
 
 	it('starts nothing when the client cannot send, so the GET goes out later', () => {
-		startEarlyRead(URL, {}, { get: () => { throw new Error('offline') } })
+		startEarlyRead(
+			URL,
+			{},
+			{
+				get: () => {
+					throw new Error('offline')
+				},
+			},
+		)
 		expect(takeEarlyRead(URL)).toBeNull()
 	})
 
 	it('leaves other methods and URLs outside the app alone', () => {
 		const client = clientAnswering(Promise.resolve({ data: {} }))
-		startEarlyRead('/ocs/v2.php/apps/notifications/api/v2/notifications', {}, client)
+		startEarlyRead(
+			'/ocs/v2.php/apps/notifications/api/v2/notifications',
+			{},
+			client,
+		)
 		expect(client.get).not.toHaveBeenCalled()
 
 		startEarlyRead(URL, {}, client)

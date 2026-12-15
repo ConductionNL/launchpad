@@ -233,9 +233,7 @@ test.afterAll(async () => {
 
 test.describe('global footer shown (REQ-FTR-001, REQ-FTR-002, REQ-FTR-004)', () => {
 	// @e2e footer-customization::admin-enables-footer
-	test('enabling the footer shows it on the next page load', async ({
-		page,
-	}) => {
+	test('enabling the footer shows it on the next page load', async ({ page }) => {
 		const marker = `E2E enabled ${RUN}`
 		await resetFooter(admin, {
 			footerEnabled: false,
@@ -319,9 +317,7 @@ test.describe('global footer shown (REQ-FTR-001, REQ-FTR-002, REQ-FTR-004)', () 
 	})
 
 	// @e2e footer-customization::external-links-get-rel-attribute
-	test('a rendered external link carries rel and target', async ({
-		page,
-	}) => {
+	test('a rendered external link carries rel and target', async ({ page }) => {
 		await resetFooter(admin, {
 			footerEnabled: true,
 			footerHtml: "<a href='https://example.com'>Link</a>",
@@ -363,7 +359,10 @@ test.describe('structured footer rendering (REQ-FTR-003, REQ-FTR-004)', () => {
 		).split(' ')
 		expect(tracks).toHaveLength(3)
 		const widths = tracks.map((track) => parseFloat(track))
-		expect(Math.max(...widths) - Math.min(...widths), 'three equal columns').toBeLessThan(1)
+		expect(
+			Math.max(...widths) - Math.min(...widths),
+			'three equal columns',
+		).toBeLessThan(1)
 		const gap = await config.evaluate((el) => {
 			const rem = parseFloat(
 				getComputedStyle(document.documentElement).fontSize,
@@ -461,9 +460,7 @@ test.describe('structured footer rendering (REQ-FTR-003, REQ-FTR-004)', () => {
 	})
 
 	// @e2e footer-customization::links-array-in-structured-config
-	test('each configured link renders as an anchor in a list', async ({
-		page,
-	}) => {
+	test('each configured link renders as an anchor in a list', async ({ page }) => {
 		const links = [
 			{ label: 'Privacy', url: 'https://example.com/privacy' },
 			{ label: 'Contact', url: 'https://example.com/contact' },
@@ -479,9 +476,7 @@ test.describe('structured footer rendering (REQ-FTR-003, REQ-FTR-004)', () => {
 
 test.describe('per-dashboard footer rendering (REQ-FTR-006)', () => {
 	// @e2e footer-customization::dashboard-with-inherit-mode-default
-	test('an inherit dashboard renders the global footer', async ({
-		page,
-	}) => {
+	test('an inherit dashboard renders the global footer', async ({ page }) => {
 		await resetFooter(admin, {
 			footerEnabled: true,
 			footerHtml: '<p>E2E inherited</p>',
@@ -786,9 +781,7 @@ test.describe('theme colours (REQ-FTR-009)', () => {
 	 */
 
 	// @e2e footer-customization::footer-inherits-theme-colors
-	test('with no overrides the footer uses the theme colours', async ({
-		page,
-	}) => {
+	test('with no overrides the footer uses the theme colours', async ({ page }) => {
 		await resetFooter(admin, {
 			footerEnabled: true,
 			footerHtml: '<p>Themed</p>',
@@ -800,11 +793,7 @@ test.describe('theme colours (REQ-FTR-009)', () => {
 			return { background: s.backgroundColor, colour: s.color }
 		})
 		expect(computed.background).toBe(
-			await themeColour(
-				page,
-				'background-color',
-				'--color-main-background',
-			),
+			await themeColour(page, 'background-color', '--color-main-background'),
 		)
 		expect(computed.colour).toBe(
 			await themeColour(page, 'color', '--color-main-text'),
@@ -812,9 +801,7 @@ test.describe('theme colours (REQ-FTR-009)', () => {
 	})
 
 	// @e2e footer-customization::admin-overrides-footer-colors
-	test('admin colour overrides replace the theme colours', async ({
-		page,
-	}) => {
+	test('admin colour overrides replace the theme colours', async ({ page }) => {
 		await resetFooter(admin, {
 			footerEnabled: true,
 			footerHtml: '<p>Overridden</p>',
@@ -825,11 +812,7 @@ test.describe('theme colours (REQ-FTR-009)', () => {
 		await expect(footer).toHaveCSS('background-color', 'rgb(26, 26, 26)')
 		await expect(footer).toHaveCSS('color', 'rgb(255, 255, 255)')
 		expect('rgb(26, 26, 26)').not.toBe(
-			await themeColour(
-				page,
-				'background-color',
-				'--color-main-background',
-			),
+			await themeColour(page, 'background-color', '--color-main-background'),
 		)
 	})
 

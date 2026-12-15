@@ -25,40 +25,78 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
 	generateUrl: (path) => `/index.php${path}`,
 }))
-vi.mock('../../components/admin/AdminSettings.vue', () => ({ default: { name: 'AdminSettings', render: () => null } }))
+vi.mock('../../components/admin/AdminSettings.vue', () => ({
+	default: { name: 'AdminSettings', render: () => null },
+}))
 
 const { default: AdminRoot } = await import('../AdminRoot.vue')
 
 describe('admin page address', () => {
-	it('lists the tabs in the boards\' order, Announcements second and Security after Sharing', () => {
+	it("lists the tabs in the boards' order, Announcements second and Security after Sharing", () => {
 		expect(ADMIN_TABS).toHaveLength(13)
-		expect(ADMIN_TABS.indexOf('security')).toBe(ADMIN_TABS.indexOf('sharing') + 1)
+		expect(ADMIN_TABS.indexOf('security')).toBe(
+			ADMIN_TABS.indexOf('sharing') + 1,
+		)
 		expect(ADMIN_TABS).not.toContain('org-navigation')
-		expect(ADMIN_TABS.slice(0, 3)).toEqual(['general', 'announcements', 'templates'])
+		expect(ADMIN_TABS.slice(0, 3)).toEqual([
+			'general',
+			'announcements',
+			'templates',
+		])
 		for (const host of Object.values(FOLDED_ADMIN_TABS)) {
 			expect(ADMIN_TABS).toContain(host)
 		}
 	})
 
 	it('reads the tab and section from the fragment', () => {
-		expect(parseAdminFragment('#sharing')).toEqual({ tab: 'sharing', section: '' })
-		expect(parseAdminFragment('#embeds')).toEqual({ tab: 'security', section: 'embeds' })
-		expect(parseAdminFragment('#app-catalogue')).toEqual({ tab: 'security', section: 'app-catalogue' })
+		expect(parseAdminFragment('#sharing')).toEqual({
+			tab: 'sharing',
+			section: '',
+		})
+		expect(parseAdminFragment('#embeds')).toEqual({
+			tab: 'security',
+			section: 'embeds',
+		})
+		expect(parseAdminFragment('#app-catalogue')).toEqual({
+			tab: 'security',
+			section: 'app-catalogue',
+		})
 		// menu-widget task 6: the former Organisation menu tab opens General.
-		expect(parseAdminFragment('#org-navigation')).toEqual({ tab: 'general', section: 'org-navigation' })
-		expect(parseAdminFragment('#operations')).toEqual({ tab: 'controls', section: '' })
-		expect(parseAdminFragment('#versioning-audit')).toEqual({ tab: 'versions-analytics', section: '' })
-		expect(parseAdminFragment('#announcements/abc/receipts')).toEqual({ tab: 'announcements', section: '' })
+		expect(parseAdminFragment('#org-navigation')).toEqual({
+			tab: 'general',
+			section: 'org-navigation',
+		})
+		expect(parseAdminFragment('#operations')).toEqual({
+			tab: 'controls',
+			section: '',
+		})
+		expect(parseAdminFragment('#versioning-audit')).toEqual({
+			tab: 'versions-analytics',
+			section: '',
+		})
+		expect(parseAdminFragment('#announcements/abc/receipts')).toEqual({
+			tab: 'announcements',
+			section: '',
+		})
 		expect(parseAdminFragment('')).toEqual({ tab: 'general', section: '' })
-		expect(parseAdminFragment('#constructor')).toEqual({ tab: 'general', section: '' })
+		expect(parseAdminFragment('#constructor')).toEqual({
+			tab: 'general',
+			section: '',
+		})
 		expect(adminTab('toString')).toBe('general')
 	})
 
 	it('links to the settings page with the tab in the fragment and a query before it', () => {
 		expect(adminPageUrl()).toBe('/index.php/settings/admin/launchpad#general')
-		expect(adminPageUrl('templates')).toBe('/index.php/settings/admin/launchpad#templates')
-		expect(adminPageUrl('embeds', 'embedType=widget&embedId=5')).toBe('/index.php/settings/admin/launchpad?embedType=widget&embedId=5#embeds')
-		expect(adminPageUrl('nonsense')).toBe('/index.php/settings/admin/launchpad#general')
+		expect(adminPageUrl('templates')).toBe(
+			'/index.php/settings/admin/launchpad#templates',
+		)
+		expect(adminPageUrl('embeds', 'embedType=widget&embedId=5')).toBe(
+			'/index.php/settings/admin/launchpad?embedType=widget&embedId=5#embeds',
+		)
+		expect(adminPageUrl('nonsense')).toBe(
+			'/index.php/settings/admin/launchpad#general',
+		)
 	})
 
 	it('keeps the held tabs in the page order, every tab when none is sent', () => {
@@ -80,7 +118,7 @@ describe('AdminRoot', () => {
 		return c
 	}
 
-	it('opens the fragment\'s tab, and a folded tab at its section', () => {
+	it("opens the fragment's tab, and a folded tab at its section", () => {
 		expect(ctx('#sharing').currentTab).toBe('sharing')
 		const embeds = ctx('#embeds')
 		expect(embeds.currentTab).toBe('security')
@@ -88,7 +126,9 @@ describe('AdminRoot', () => {
 	})
 
 	it('hands the tab pill counts from the initial state to the page, none by default', () => {
-		expect(AdminRoot.inject.adminTabCounts).toMatchObject({ from: 'adminTabCounts' })
+		expect(AdminRoot.inject.adminTabCounts).toMatchObject({
+			from: 'adminTabCounts',
+		})
 		expect(AdminRoot.inject.adminTabCounts.default()).toEqual({})
 	})
 
@@ -103,8 +143,12 @@ describe('AdminRoot', () => {
 		expect(ADMIN_TABS).toContain('controls')
 		expect(ADMIN_TABS).not.toContain('operations')
 		expect(renamedAdminFragment('#operations')).toBe('#controls')
-		expect(renamedAdminFragment('versioning-audit/section-x')).toBe('#versions-analytics/section-x')
-		expect(renamedAdminFragment('#sharing/section-dashboard-registry')).toBe('#sharing/section-dashboard-registry')
+		expect(renamedAdminFragment('versioning-audit/section-x')).toBe(
+			'#versions-analytics/section-x',
+		)
+		expect(renamedAdminFragment('#sharing/section-dashboard-registry')).toBe(
+			'#sharing/section-dashboard-registry',
+		)
 		expect(renamedAdminFragment('')).toBe('')
 	})
 
@@ -123,7 +167,11 @@ describe('AdminRoot', () => {
 		const c = {}
 		AdminRoot.methods.renameFragment.call(c)
 		expect(c.hash).toBe('#controls')
-		expect(replaceState).toHaveBeenCalledWith(globalThis.history.state, '', '#controls')
+		expect(replaceState).toHaveBeenCalledWith(
+			globalThis.history.state,
+			'',
+			'#controls',
+		)
 		replaceState.mockClear()
 		globalThis.location.hash = '#sharing'
 		AdminRoot.methods.renameFragment.call(c)

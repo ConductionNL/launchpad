@@ -34,12 +34,20 @@ function mountTab() {
 			name: 'CnSettingsSection',
 			props: ['name'],
 			render() {
-				return h('div', { 'data-section': this.name }, this.$slots.default?.())
+				return h(
+					'div',
+					{ 'data-section': this.name },
+					this.$slots.default?.(),
+				)
 			},
 		},
 	}
 	for (const name of CARDS) {
-		stubs[name] = { name, props: ['groups'], render: () => h('div', { 'data-card': name }) }
+		stubs[name] = {
+			name,
+			props: ['groups'],
+			render: () => h('div', { 'data-card': name }),
+		}
 	}
 	return mount(AdminSecurityTab, {
 		global: { provide: { allGroups: ['admin', 'ict'] }, stubs },
@@ -47,15 +55,33 @@ function mountTab() {
 }
 
 describe('AdminSecurityTab', () => {
-	it('mounts the cards in the board\'s order', () => {
+	it("mounts the cards in the board's order", () => {
 		const wrapper = mountTab()
-		expect(wrapper.findAll('[data-card]').map((card) => card.attributes('data-card'))).toEqual(CARDS)
+		expect(
+			wrapper
+				.findAll('[data-card]')
+				.map((card) => card.attributes('data-card')),
+		).toEqual(CARDS)
 	})
 
 	it('holds the embeds and app catalogue sections an old address opens', () => {
 		const wrapper = mountTab()
-		expect(wrapper.find('[data-admin-section="embeds"][data-section="Embed tokens"] [data-card="EmbedsTab"]').exists()).toBe(true)
-		expect(wrapper.find('[data-admin-section="app-catalogue"][data-card="AppCatalogueTab"]').exists()).toBe(true)
-		expect(wrapper.findComponent({ name: 'AppCatalogueTab' }).props('groups')).toEqual(['admin', 'ict'])
+		expect(
+			wrapper
+				.find(
+					'[data-admin-section="embeds"][data-section="Embed tokens"] [data-card="EmbedsTab"]',
+				)
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find(
+					'[data-admin-section="app-catalogue"][data-card="AppCatalogueTab"]',
+				)
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'AppCatalogueTab' }).props('groups'),
+		).toEqual(['admin', 'ict'])
 	})
 })

@@ -57,7 +57,9 @@ describe('Views grid settle marker', () => {
 
 	it('is an attribute on the dashboard region, so lifting it restyles only the grid items', () => {
 		expect(source).toContain(':data-settling="gridSettled ? null : \'\'"')
-		expect(source).toMatch(/\.launchpad-container\[data-settling\] :deep\(\.grid-stack-item\) \{\s*transition: none !important;/)
+		expect(source).toMatch(
+			/\.launchpad-container\[data-settling\] :deep\(\.grid-stack-item\) \{\s*transition: none !important;/,
+		)
 		expect(source).not.toContain('launchpad-container--settling')
 	})
 })

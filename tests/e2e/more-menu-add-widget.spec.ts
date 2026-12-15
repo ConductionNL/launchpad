@@ -17,7 +17,10 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
 
 const ADMIN = {
@@ -72,7 +75,9 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('"Add widget" in the More menu opens the picker without an office pack, and the catalogue in the tile form', async ({ page }) => {
+test('"Add widget" in the More menu opens the picker without an office pack, and the catalogue in the tile form', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/')
 	await page.locator(`${MORE_MENU} button`).first().click()
 	await page.getByText('Add widget', { exact: true }).first().click()
@@ -84,8 +89,12 @@ test('"Add widget" in the More menu opens the picker without an office pack, and
 	// form (board LpAddTile). REQ-OFT-001 (#2580, review item 34): no
 	// Office kind and no "Office tiles" card either; an office tile is an App or
 	// link tile.
-	await expect(picker.locator('[data-testid="widget-picker-office-pack"]')).toHaveCount(0)
-	await expect(picker.locator('[data-testid="cn-widget-picker-section-tiles"]')).toHaveCount(0)
+	await expect(
+		picker.locator('[data-testid="widget-picker-office-pack"]'),
+	).toHaveCount(0)
+	await expect(
+		picker.locator('[data-testid="cn-widget-picker-section-tiles"]'),
+	).toHaveCount(0)
 
 	// App or link tile opens its form inside the window on a click
 	// (REQ-WDG-072, "The tile form opens inside the window").
@@ -93,6 +102,8 @@ test('"Add widget" in the More menu opens the picker without an office pack, and
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
-	await chooser.getByRole('textbox', { name: 'Search apps', exact: true }).fill(STAMP)
+	await chooser
+		.getByRole('textbox', { name: 'Search apps', exact: true })
+		.fill(STAMP)
 	await expect(chooser.getByText(ENTRY, { exact: true }).first()).toBeVisible()
 })

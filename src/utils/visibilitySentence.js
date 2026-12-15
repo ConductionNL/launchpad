@@ -62,7 +62,9 @@ export function ruleKindLabel(rule) {
  * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
  */
 export function ruleGroupNames(rule, groupNames = {}) {
-	const groups = Array.isArray(rule?.ruleConfig?.groups) ? rule.ruleConfig.groups : []
+	const groups = Array.isArray(rule?.ruleConfig?.groups)
+		? rule.ruleConfig.groups
+		: []
 	return groups.map((id) => groupNames[id] || id)
 }
 
@@ -75,7 +77,9 @@ export function ruleGroupNames(rule, groupNames = {}) {
  * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
  */
 export function dayRanges(days) {
-	const indexes = WEEK.map((day, index) => (days.includes(day) ? index : -1)).filter((index) => index !== -1)
+	const indexes = WEEK.map((day, index) =>
+		days.includes(day) ? index : -1,
+	).filter((index) => index !== -1)
 	const runs = []
 	for (const index of indexes) {
 		const run = runs[runs.length - 1]
@@ -99,7 +103,9 @@ function runLabel(from, to) {
 	if (to - from >= 2) {
 		return `${dayLabel(WEEK[from])}–${dayLabel(WEEK[to])}`
 	}
-	return WEEK.slice(from, to + 1).map(dayLabel).join(', ')
+	return WEEK.slice(from, to + 1)
+		.map(dayLabel)
+		.join(', ')
 }
 
 /**
@@ -114,9 +120,18 @@ export function ruleValue(rule) {
 	const config = rule?.ruleConfig || {}
 	const values = {
 		group: () => ruleGroupNames(rule).join(', '),
-		time: () => [dayRanges(config.days || []), `${config.startTime || '00:00'}–${config.endTime || '23:59'}`].filter(Boolean).join(' '),
+		time: () =>
+			[
+				dayRanges(config.days || []),
+				`${config.startTime || '00:00'}–${config.endTime || '23:59'}`,
+			]
+				.filter(Boolean)
+				.join(' '),
 		date: () => `${config.startDate || '…'} – ${config.endDate || '…'}`,
-		attribute: () => [config.attribute, operatorLabel(config.operator), config.value].filter(Boolean).join(' '),
+		attribute: () =>
+			[config.attribute, operatorLabel(config.operator), config.value]
+				.filter(Boolean)
+				.join(' '),
 	}
 	const value = values[rule?.ruleType]
 	return value ? value() : ''
@@ -152,8 +167,16 @@ export function formatMoment(moment, locale = 'en') {
 	if (Number.isNaN(date.getTime())) {
 		return ''
 	}
-	const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
-	const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)
+	const day = new Intl.DateTimeFormat(locale, {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	}).format(date)
+	const time = new Intl.DateTimeFormat(locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+	}).format(date)
 	return `${day.replace(/,/g, '')} ${time}`
 }
 
@@ -172,8 +195,12 @@ export function joinList(items, orList = false) {
 	const list = items.slice(0, -1).join(', ')
 	const last = items[items.length - 1]
 	return orList
-		? t('launchpad', '{list} or {last}', { list, last }, undefined, { escape: false })
-		: t('launchpad', '{list} and {last}', { list, last }, undefined, { escape: false })
+		? t('launchpad', '{list} or {last}', { list, last }, undefined, {
+				escape: false,
+			})
+		: t('launchpad', '{list} and {last}', { list, last }, undefined, {
+				escape: false,
+			})
 }
 
 /**
@@ -193,10 +220,42 @@ export function ruleReason({ rule, matched }, who) {
 		field: rule?.ruleConfig?.attribute || '',
 	}
 	const texts = {
-		group: matched ? t('launchpad', '{name} is in {groups}', vars, undefined, { escape: false }) : t('launchpad', '{name} is not in {groups}', vars, undefined, { escape: false }),
-		time: matched ? t('launchpad', '{moment} is within the times', vars, undefined, { escape: false }) : t('launchpad', '{moment} is outside the times', vars, undefined, { escape: false }),
-		date: matched ? t('launchpad', '{moment} is within the period', vars, undefined, { escape: false }) : t('launchpad', '{moment} is outside the period', vars, undefined, { escape: false }),
-		attribute: matched ? t('launchpad', 'the profile field {field} of {name} matches', vars, undefined, { escape: false }) : t('launchpad', 'the profile field {field} of {name} does not match', vars, undefined, { escape: false }),
+		group: matched
+			? t('launchpad', '{name} is in {groups}', vars, undefined, {
+					escape: false,
+				})
+			: t('launchpad', '{name} is not in {groups}', vars, undefined, {
+					escape: false,
+				}),
+		time: matched
+			? t('launchpad', '{moment} is within the times', vars, undefined, {
+					escape: false,
+				})
+			: t('launchpad', '{moment} is outside the times', vars, undefined, {
+					escape: false,
+				}),
+		date: matched
+			? t('launchpad', '{moment} is within the period', vars, undefined, {
+					escape: false,
+				})
+			: t('launchpad', '{moment} is outside the period', vars, undefined, {
+					escape: false,
+				}),
+		attribute: matched
+			? t(
+					'launchpad',
+					'the profile field {field} of {name} matches',
+					vars,
+					undefined,
+					{ escape: false },
+				)
+			: t(
+					'launchpad',
+					'the profile field {field} of {name} does not match',
+					vars,
+					undefined,
+					{ escape: false },
+				),
 	}
 	return texts[rule?.ruleType] || ''
 }
@@ -214,12 +273,16 @@ export function ruleReason({ rule, matched }, who) {
 export function decidingRules(rules, result) {
 	const included = new Set(result.matchedIncludeRuleIds || [])
 	const excluded = new Set(result.matchedExcludeRuleIds || [])
-	const hiding = rules.filter((rule) => rule.isInclude === false && excluded.has(rule.id))
+	const hiding = rules.filter(
+		(rule) => rule.isInclude === false && excluded.has(rule.id),
+	)
 	if (hiding.length > 0) {
 		return hiding.map((rule) => ({ rule, matched: true }))
 	}
 	const include = rules.filter((rule) => rule.isInclude !== false)
-	const deciding = include.filter((rule) => included.has(rule.id) === result.visible)
+	const deciding = include.filter(
+		(rule) => included.has(rule.id) === result.visible,
+	)
 	return deciding.map((rule) => ({ rule, matched: result.visible }))
 }
 
@@ -237,18 +300,46 @@ export function decidingRules(rules, result) {
  * @return {string} The sentence, empty without a result or a reason.
  * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
  */
-export function visibilitySentence({ name, moment, rules, result, groupNames = {} }) {
+export function visibilitySentence({
+	name,
+	moment,
+	rules,
+	result,
+	groupNames = {},
+}) {
 	if (!result) {
 		return ''
 	}
 	const who = { name, moment, groupNames }
-	const reasons = joinList(decidingRules(rules || [], result).map((deciding) => ruleReason(deciding, who)))
+	const reasons = joinList(
+		decidingRules(rules || [], result).map((deciding) =>
+			ruleReason(deciding, who),
+		),
+	)
 	if (reasons === '') {
 		return result.visible
-			? t('launchpad', '{name} sees this widget: no rule limits who sees it.', { name }, undefined, { escape: false })
+			? t(
+					'launchpad',
+					'{name} sees this widget: no rule limits who sees it.',
+					{ name },
+					undefined,
+					{ escape: false },
+				)
 			: ''
 	}
 	return result.visible
-		? t('launchpad', '{name} sees this widget, because {reasons}.', { name, reasons }, undefined, { escape: false })
-		: t('launchpad', '{name} does not see this widget, because {reasons}.', { name, reasons }, undefined, { escape: false })
+		? t(
+				'launchpad',
+				'{name} sees this widget, because {reasons}.',
+				{ name, reasons },
+				undefined,
+				{ escape: false },
+			)
+		: t(
+				'launchpad',
+				'{name} does not see this widget, because {reasons}.',
+				{ name, reasons },
+				undefined,
+				{ escape: false },
+			)
 }

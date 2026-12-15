@@ -7,7 +7,12 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { catalogueNames, disambiguate, loadWidgetCatalogueNames, nameFromId } from '../widgetCatalogueNames.js'
+import {
+	catalogueNames,
+	disambiguate,
+	loadWidgetCatalogueNames,
+	nameFromId,
+} from '../widgetCatalogueNames.js'
 
 vi.mock('../../constants/widgetRegistry.js', () => ({
 	listWidgetTypes: () => ['text', 'news'],
@@ -20,9 +25,17 @@ describe('catalogueNames', () => {
 	it('puts the registry types first and adds the Nextcloud widgets once each', () => {
 		const registry = {
 			listWidgetTypes: () => ['text', 'news'],
-			getWidgetTypeEntry: (type) => (type === 'text' ? { displayName: 'Text' } : {}),
+			getWidgetTypeEntry: (type) =>
+				type === 'text' ? { displayName: 'Text' } : {},
 		}
-		expect(catalogueNames(registry, [{ id: 'news', title: 'NC news' }, { id: 'activity', title: 'Activity' }, { id: 'bare' }, null])).toEqual([
+		expect(
+			catalogueNames(registry, [
+				{ id: 'news', title: 'NC news' },
+				{ id: 'activity', title: 'Activity' },
+				{ id: 'bare' },
+				null,
+			]),
+		).toEqual([
 			{ id: 'text', name: 'Text' },
 			{ id: 'news', name: 'News' },
 			{ id: 'activity', name: 'Activity' },
@@ -37,7 +50,9 @@ describe('catalogueNames', () => {
 
 describe('loadWidgetCatalogueNames', () => {
 	it('reads both sources', async () => {
-		getAvailableWidgets.mockResolvedValue({ data: [{ id: 'activity', title: 'Activity' }] })
+		getAvailableWidgets.mockResolvedValue({
+			data: [{ id: 'activity', title: 'Activity' }],
+		})
 		expect(await loadWidgetCatalogueNames()).toEqual([
 			{ id: 'text', name: 'Text' },
 			{ id: 'news', name: 'News' },
@@ -59,7 +74,13 @@ describe('nameFromId and disambiguate', () => {
 	})
 
 	it('adds the id to names that repeat', () => {
-		expect(disambiguate([{ id: 'news', name: 'News' }, { id: 'nc-news', name: 'News' }, { id: 'text', name: 'Text' }])).toEqual([
+		expect(
+			disambiguate([
+				{ id: 'news', name: 'News' },
+				{ id: 'nc-news', name: 'News' },
+				{ id: 'text', name: 'Text' },
+			]),
+		).toEqual([
 			{ id: 'news', name: 'News (news)' },
 			{ id: 'nc-news', name: 'News (nc-news)' },
 			{ id: 'text', name: 'Text' },

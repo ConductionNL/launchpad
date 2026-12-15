@@ -32,30 +32,52 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'placeholder'],
 		emits: ['update:modelValue', 'blur'],
-		template: '<input :value="modelValue" :placeholder="placeholder" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')">',
+		template:
+			'<input :value="modelValue" :placeholder="placeholder" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')">',
 	},
 	NcSelect: {
 		name: 'NcSelect',
 		props: ['modelValue', 'options', 'inputLabel'],
 		emits: ['update:modelValue'],
-		template: '<select :aria-label="inputLabel" @change="$emit(\'update:modelValue\', options[$event.target.selectedIndex])"><option v-for="o in options" :key="o.code">{{ o.name }}</option></select>',
+		template:
+			'<select :aria-label="inputLabel" @change="$emit(\'update:modelValue\', options[$event.target.selectedIndex])"><option v-for="o in options" :key="o.code">{{ o.name }}</option></select>',
 	},
 	CnConfirmDialog: {
 		name: 'CnConfirmDialog',
 		props: ['dialogTitle', 'message', 'confirmLabel', 'variant'],
 		emits: ['confirm', 'close'],
-		template: '<div class="confirm"><p>{{ message }}</p><button class="confirm-yes" @click="$emit(\'confirm\')">{{ confirmLabel }}</button></div>',
+		template:
+			'<div class="confirm"><p>{{ message }}</p><button class="confirm-yes" @click="$emit(\'confirm\')">{{ confirmLabel }}</button></div>',
 	},
 }))
 
-const nl = { id: 1, dashboardUuid: 'intra', languageCode: 'nl', name: 'Intranet', description: 'Nieuws', isPrimary: 1, textsFilled: 14, textsTotal: 14 }
-const en = { id: 2, dashboardUuid: 'intra', languageCode: 'en', name: '', description: '', isPrimary: 0, textsFilled: 9, textsTotal: 14 }
+const nl = {
+	id: 1,
+	dashboardUuid: 'intra',
+	languageCode: 'nl',
+	name: 'Intranet',
+	description: 'Nieuws',
+	isPrimary: 1,
+	textsFilled: 14,
+	textsTotal: 14,
+}
+const en = {
+	id: 2,
+	dashboardUuid: 'intra',
+	languageCode: 'en',
+	name: '',
+	description: '',
+	isPrimary: 0,
+	textsFilled: 9,
+	textsTotal: 14,
+}
 
 /**
  * A refused request carrying an error code.
@@ -86,7 +108,9 @@ beforeEach(() => {
 describe('LanguagesTab', () => {
 	it('REQ-WTL-006: says how complete each language is', async () => {
 		const wrapper = await loaded()
-		const lines = wrapper.findAll('[data-testid="language-completeness"]').map((line) => line.text())
+		const lines = wrapper
+			.findAll('[data-testid="language-completeness"]')
+			.map((line) => line.text())
 
 		expect(lines[0]).toBe('All 14 widget texts filled')
 		expect(lines[1]).toBe('9 of 14 widget texts, 5 fall back to Dutch')
@@ -108,7 +132,9 @@ describe('LanguagesTab', () => {
 		await wrapper.find('[data-testid="language-add"]').trigger('click')
 		await flushPromises()
 
-		expect(api.createTranslation).toHaveBeenCalledWith('intra', { languageCode: 'de' })
+		expect(api.createTranslation).toHaveBeenCalledWith('intra', {
+			languageCode: 'de',
+		})
 	})
 
 	it('saves a name when the field is left, and only when it changed', async () => {
@@ -122,7 +148,10 @@ describe('LanguagesTab', () => {
 		await enName.setValue('Intranet EN')
 		await enName.trigger('blur')
 		await flushPromises()
-		expect(api.updateTranslation).toHaveBeenCalledWith('intra', 'en', { name: 'Intranet EN', description: '' })
+		expect(api.updateTranslation).toHaveBeenCalledWith('intra', 'en', {
+			name: 'Intranet EN',
+			description: '',
+		})
 	})
 
 	it('REQ-WTL-006: removes a language only after the confirmation', async () => {
@@ -132,7 +161,9 @@ describe('LanguagesTab', () => {
 		expect(wrapper.findAll('[data-testid="language-delete"]')).toHaveLength(1)
 		await wrapper.find('[data-testid="language-delete"]').trigger('click')
 		expect(api.deleteTranslation).not.toHaveBeenCalled()
-		expect(wrapper.find('.confirm').text()).toContain('every English widget text')
+		expect(wrapper.find('.confirm').text()).toContain(
+			'every English widget text',
+		)
 
 		await wrapper.find('.confirm-yes').trigger('click')
 		await flushPromises()
@@ -152,7 +183,9 @@ describe('LanguagesTab', () => {
 		api.listTranslations.mockRejectedValue(new Error('down'))
 		const wrapper = await loaded()
 
-		expect(wrapper.find('[data-testid="languages-error"]').text()).toBe('The language versions could not be loaded.')
+		expect(wrapper.find('[data-testid="languages-error"]').text()).toBe(
+			'The language versions could not be loaded.',
+		)
 		expect(wrapper.findAll('[data-testid="language-row"]')).toHaveLength(0)
 	})
 
@@ -164,6 +197,8 @@ describe('LanguagesTab', () => {
 		await wrapper.find('[data-testid="language-add"]').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="languages-error"]').text()).toBe('This dashboard already has that language.')
+		expect(wrapper.find('[data-testid="languages-error"]').text()).toBe(
+			'This dashboard already has that language.',
+		)
 	})
 })

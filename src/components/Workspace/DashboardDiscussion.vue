@@ -17,7 +17,9 @@
 			register="launchpad"
 			schema="dashboard"
 			:objectId="dashboard.uuid"
-			:emptyLabel="t('launchpad', 'No conversation linked to this dashboard yet')" />
+			:emptyLabel="
+				t('launchpad', 'No conversation linked to this dashboard yet')
+			" />
 	</section>
 </template>
 
@@ -26,7 +28,11 @@ import { CnIntegrationTab } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NULLABLE_OBJECT_PROP } from '../../constants/propDefinitions.js'
 import { api } from '../../services/api.js'
-import { conversationEnabled, discussionAvailable, isCollaborative } from '../../utils/dashboardDiscussion.js'
+import {
+	conversationEnabled,
+	discussionAvailable,
+	isCollaborative,
+} from '../../utils/dashboardDiscussion.js'
 
 /**
  * The Talk discussion of a shared or group dashboard
@@ -79,9 +85,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/dashboard-talk-leaf/spec.md#requirement-the-conversation-is-switched-on-from-the-sharing-tab-req-leaf-006
 		 */
 		shown() {
-			return discussionAvailable()
+			return (
+				discussionAvailable()
 				&& conversationEnabled(this.dashboard)
-				&& isCollaborative({ dashboard: this.dashboard, sharedWithMe: this.sharedWithMe, ownShares: this.ownShares })
+				&& isCollaborative({
+					dashboard: this.dashboard,
+					sharedWithMe: this.sharedWithMe,
+					ownShares: this.ownShares,
+				})
+			)
 		},
 
 		/**
@@ -92,7 +104,12 @@ export default {
 		 */
 		ownsPersonal() {
 			const dashboard = this.dashboard
-			return Boolean(dashboard?.id) && dashboard.type === 'user' && this.currentUserId !== '' && dashboard.userId === this.currentUserId
+			return (
+				Boolean(dashboard?.id)
+				&& dashboard.type === 'user'
+				&& this.currentUserId !== ''
+				&& dashboard.userId === this.currentUserId
+			)
 		},
 	},
 
@@ -129,7 +146,9 @@ export default {
 			try {
 				const response = await api.listShares(id)
 				if (this.dashboard?.id === id) {
-					this.ownShares = Array.isArray(response?.data) ? response.data : []
+					this.ownShares = Array.isArray(response?.data)
+						? response.data
+						: []
 				}
 			} catch {
 				this.ownShares = []

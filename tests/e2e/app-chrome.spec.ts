@@ -123,7 +123,11 @@ test.describe('app chrome (ADR-114)', () => {
 		expect(
 			footer.map((e: any) => `${e.label}:${e.section}`),
 			'Documentation and Features & roadmap in the footer, Marketplace in the settings foldout; Reports sits there too',
-		).toEqual(['Documentation:footer', 'Marketplace:settings', 'Features & roadmap:footer'])
+		).toEqual([
+			'Documentation:footer',
+			'Marketplace:settings',
+			'Features & roadmap:footer',
+		])
 
 		// A GLYPH ON EVERY ONE. An icon name that is not registered renders no
 		// glyph — not a fallback, not a console error; this app shipped one.
@@ -158,7 +162,10 @@ test.describe('app chrome (ADR-114)', () => {
 			),
 		)
 		const footer = (manifest.menu ?? [])
-			.filter((e: any) => (e.section === 'footer' || e.id === 'StoreMenu') && e.route)
+			.filter(
+				(e: any) =>
+					(e.section === 'footer' || e.id === 'StoreMenu') && e.route,
+			)
 			.sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
 		const pages = new Map(
 			(manifest.pages ?? []).map((p: any) => [p.id, p.route]),
@@ -209,7 +216,11 @@ test.describe('app chrome (ADR-114)', () => {
 		// report — the workspace being ABSENT is the change working. The
 		// chrome on a page other than the dashboard canvas is the standard app
 		// navigation with Reports active (runtime-shell REQ-SHELL-020).
-		await expect(page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-entry-ReportsMenu"]')).toBeVisible({
+		await expect(
+			page.locator(
+				'[data-testid="cn-nav"] [data-testid="cn-nav-entry-ReportsMenu"]',
+			),
+		).toBeVisible({
 			timeout: 30_000,
 		})
 		await expect(
@@ -238,7 +249,11 @@ test.describe('app chrome (ADR-114)', () => {
 		// registry configured it renders the app's own items and makes NO
 		// network call, so this must pass on a plain instance. The page
 		// renders the standard app navigation (runtime-shell REQ-SHELL-020).
-		await expect(page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-entry-StoreMenu"]')).toBeVisible({
+		await expect(
+			page.locator(
+				'[data-testid="cn-nav"] [data-testid="cn-nav-entry-StoreMenu"]',
+			),
+		).toBeVisible({
 			timeout: 30_000,
 		})
 	})
@@ -250,12 +265,18 @@ test.describe('app chrome (ADR-114)', () => {
 		// (REQ-ADM-030): `/admin/settings` opens it on General and
 		// `/admin/templates` on Templates, where they used to redirect to
 		// Nextcloud's admin settings.
-		for (const [path, tab] of [['/admin/settings', 'general'], ['/admin/templates', 'templates']]) {
+		for (const [path, tab] of [
+			['/admin/settings', 'general'],
+			['/admin/templates', 'templates'],
+		]) {
 			await page.goto(`${APP_BASE}${path}`, {
 				waitUntil: 'domcontentloaded',
 			})
 			await expect(
-				page.getByRole('heading', { level: 1, name: `Launchpad administration: ${tab}` }),
+				page.getByRole('heading', {
+					level: 1,
+					name: `Launchpad administration: ${tab}`,
+				}),
 				`${path} opens the administration on ${tab}`,
 			).toBeVisible({ timeout: 60_000 })
 		}
@@ -294,17 +315,27 @@ test.describe('app chrome (ADR-114)', () => {
 		const api = page.request
 		const headers = { 'OCS-APIREQUEST': 'true' }
 		const create = async (name: string) => {
-			const res = await api.post('/index.php/apps/launchpad/api/dashboard', { headers, data: { name } })
+			const res = await api.post('/index.php/apps/launchpad/api/dashboard', {
+				headers,
+				data: { name },
+			})
 			expect(res.status(), await res.text()).toBeLessThan(300)
-			return (await res.json()).dashboard as { id: number, uuid: string, slug: string }
+			return (await res.json()).dashboard as {
+				id: number
+				uuid: string
+				slug: string
+			}
 		}
 		const linked = await create(`Linked ${stamp}`)
 		const other = await create(`Other ${stamp}`)
 		try {
-			const active = await api.post('/index.php/apps/launchpad/api/dashboards/default', {
-				headers,
-				data: { uuid: other.uuid },
-			})
+			const active = await api.post(
+				'/index.php/apps/launchpad/api/dashboards/default',
+				{
+					headers,
+					data: { uuid: other.uuid },
+				},
+			)
 			expect(active.status(), await active.text()).toBeLessThan(300)
 
 			await page.goto(`${APP_BASE}/dashboards/${linked.id}`, {
@@ -317,13 +348,22 @@ test.describe('app chrome (ADR-114)', () => {
 			// address, not the start dashboard, decides what is open
 			// (REQ-DASH-018: a link opens its dashboard). `GET /api/dashboard`
 			// answers the start dashboard since start-page-stays-vandaag.
-			await expect(page).toHaveURL(new RegExp(`/${linked.slug}(\\?|$)`), { timeout: 15_000 })
+			await expect(page).toHaveURL(new RegExp(`/${linked.slug}(\\?|$)`), {
+				timeout: 15_000,
+			})
 			await expect(
-				page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${linked.uuid}"]`),
+				page.locator(
+					`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${linked.uuid}"]`,
+				),
 			).toBeVisible({ timeout: 15_000 })
 		} finally {
-			await api.delete(`/index.php/apps/launchpad/api/dashboard/${linked.id}`, { headers })
-			await api.delete(`/index.php/apps/launchpad/api/dashboard/${other.id}`, { headers })
+			await api.delete(
+				`/index.php/apps/launchpad/api/dashboard/${linked.id}`,
+				{ headers },
+			)
+			await api.delete(`/index.php/apps/launchpad/api/dashboard/${other.id}`, {
+				headers,
+			})
 		}
 	})
 

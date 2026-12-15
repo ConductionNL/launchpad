@@ -15,13 +15,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const network = vi.hoisted(() => ({ office: false }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDashboardIcon: { name: 'CnDashboardIcon', props: ['name', 'size'], template: '<i />' },
+	CnDashboardIcon: {
+		name: 'CnDashboardIcon',
+		props: ['name', 'size'],
+		template: '<i />',
+	},
 }))
-vi.mock('../Widgets/WidgetEditMenu.vue', () => ({ default: { name: 'WidgetEditMenu', template: '<div />' } }))
+vi.mock('../Widgets/WidgetEditMenu.vue', () => ({
+	default: { name: 'WidgetEditMenu', template: '<div />' },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/nc' + path }))
-vi.mock('../../composables/useTileClickTracking.js', () => ({ useTileClickTracking: () => ({ recordTileClick: vi.fn() }) }))
-vi.mock('../HealthPingBadge.vue', () => ({ default: { name: 'HealthPingBadge', template: '<span />' } }))
-vi.mock('../../utils/loadInitialState.js', () => ({ isOnOfficeNetwork: () => network.office }))
+vi.mock('../../composables/useTileClickTracking.js', () => ({
+	useTileClickTracking: () => ({ recordTileClick: vi.fn() }),
+}))
+vi.mock('../HealthPingBadge.vue', () => ({
+	default: { name: 'HealthPingBadge', template: '<span />' },
+}))
+vi.mock('../../utils/loadInitialState.js', () => ({
+	isOnOfficeNetwork: () => network.office,
+}))
 
 const { default: TileWidget } = await import('../TileWidget.vue')
 
@@ -34,7 +46,15 @@ let nextId = 1000
  * @return {string}
  */
 function hrefOf(fields) {
-	const tile = { id: nextId++, title: 'Zaaksysteem', linkType: 'url', linkValue: 'https://zaken.gemeente.nl', iconType: 'emoji', icon: '📋', ...fields }
+	const tile = {
+		id: nextId++,
+		title: 'Zaaksysteem',
+		linkType: 'url',
+		linkValue: 'https://zaken.gemeente.nl',
+		iconType: 'emoji',
+		icon: '📋',
+		...fields,
+	}
 	return mount(TileWidget, { props: { tile } }).find('a').attributes('href')
 }
 
@@ -45,11 +65,15 @@ describe('TileWidget office-network address', () => {
 
 	it('opens the internal address at the office', () => {
 		network.office = true
-		expect(hrefOf({ internalUrl: 'http://zaken.intern' })).toBe('http://zaken.intern')
+		expect(hrefOf({ internalUrl: 'http://zaken.intern' })).toBe(
+			'http://zaken.intern',
+		)
 	})
 
 	it('opens the main address at home', () => {
-		expect(hrefOf({ internalUrl: 'http://zaken.intern' })).toBe('https://zaken.gemeente.nl')
+		expect(hrefOf({ internalUrl: 'http://zaken.intern' })).toBe(
+			'https://zaken.gemeente.nl',
+		)
 	})
 
 	it('opens the main address at the office when the tile has no internal address', () => {
@@ -60,8 +84,20 @@ describe('TileWidget office-network address', () => {
 
 	it('routes an internal path through generateUrl, even for an app tile', () => {
 		network.office = true
-		expect(hrefOf({ linkType: 'app', linkValue: 'deck', internalUrl: '/apps/files' })).toBe('/nc/apps/files')
+		expect(
+			hrefOf({
+				linkType: 'app',
+				linkValue: 'deck',
+				internalUrl: '/apps/files',
+			}),
+		).toBe('/nc/apps/files')
 		network.office = false
-		expect(hrefOf({ linkType: 'app', linkValue: 'deck', internalUrl: '/apps/files' })).toBe('/nc/apps/deck')
+		expect(
+			hrefOf({
+				linkType: 'app',
+				linkValue: 'deck',
+				internalUrl: '/apps/files',
+			}),
+		).toBe('/nc/apps/deck')
 	})
 })

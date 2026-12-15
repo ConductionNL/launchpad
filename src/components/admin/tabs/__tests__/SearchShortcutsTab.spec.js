@@ -111,10 +111,11 @@ describe('SearchShortcutsTab', () => {
 		await settle()
 		const save = wrapper.findComponent({ name: 'AdminCardSave' })
 		expect(save.exists()).toBe(true)
-		expect(wrapper.find('.search-shortcuts-tab__actions').text()).not.toContain('Save')
+		expect(wrapper.find('.search-shortcuts-tab__actions').text()).not.toContain(
+			'Save',
+		)
 		save.vm.$emit('save')
 		await settle()
 		expect(axios.put).toHaveBeenCalledTimes(1)
 	})
 })
-

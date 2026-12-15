@@ -124,7 +124,9 @@ describe('LazyMount', () => {
 		expect(wrapper.find('.content').exists()).toBe(false)
 
 		vi.advanceTimersByTime(1)
-		expect(idle).toHaveBeenCalledWith(expect.any(Function), { timeout: IDLE_TIMEOUT_MS })
+		expect(idle).toHaveBeenCalledWith(expect.any(Function), {
+			timeout: IDLE_TIMEOUT_MS,
+		})
 		vi.advanceTimersByTime(1)
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('.content').exists()).toBe(true)
@@ -178,7 +180,9 @@ describe('WidgetWrapper mounts its content through LazyMount', () => {
 				editMode,
 			},
 			mocks: { t: (_app, key) => key },
-			global: { stubs: { CnWidgetWrapper: { template: '<div><slot /></div>' } } },
+			global: {
+				stubs: { CnWidgetWrapper: { template: '<div><slot /></div>' } },
+			},
 		})
 	}
 
@@ -202,20 +206,35 @@ describe('WidgetWrapper mounts its content through LazyMount', () => {
 	 */
 	function mountOpenCard(CardStub, id) {
 		return shallowMount(WidgetWrapper, {
-			propsData: { placement: { id, widgetId: 'no-such-widget-type', showTitle: true }, widget: { title: 'Widget' }, editMode: false },
+			propsData: {
+				placement: { id, widgetId: 'no-such-widget-type', showTitle: true },
+				widget: { title: 'Widget' },
+				editMode: false,
+			},
 			mocks: { t: (_app, key) => key },
 			global: {
 				stubs: {
 					CnWidgetWrapper: CardStub,
-					LazyMount: { name: 'LazyMount', props: ['eager'], template: '<div><slot /></div>' },
-					WidgetErrorBoundary: { name: 'WidgetErrorBoundary', template: '<div><slot /></div>' },
+					LazyMount: {
+						name: 'LazyMount',
+						props: ['eager'],
+						template: '<div><slot /></div>',
+					},
+					WidgetErrorBoundary: {
+						name: 'WidgetErrorBoundary',
+						template: '<div><slot /></div>',
+					},
 				},
 			},
 		})
 	}
 
-	it('waits in the placement\'s placeholder until the renderer has loaded (REQ-FPS-004)', async () => {
-		const CardStub = { name: 'CnWidgetWrapper', props: ['loading', 'placeholder'], template: '<div><slot /></div>' }
+	it("waits in the placement's placeholder until the renderer has loaded (REQ-FPS-004)", async () => {
+		const CardStub = {
+			name: 'CnWidgetWrapper',
+			props: ['loading', 'placeholder'],
+			template: '<div><slot /></div>',
+		}
 		const wrapper = mountOpenCard(CardStub, 1)
 		const card = wrapper.findComponent(CardStub)
 		expect(card.props('loading')).toBe(true)
@@ -232,7 +251,11 @@ describe('WidgetWrapper mounts its content through LazyMount', () => {
 	})
 
 	it('stops waiting when the widget fails to show (an error counts as loaded)', async () => {
-		const CardStub = { name: 'CnWidgetWrapper', props: ['loading', 'placeholder'], template: '<div><slot /></div>' }
+		const CardStub = {
+			name: 'CnWidgetWrapper',
+			props: ['loading', 'placeholder'],
+			template: '<div><slot /></div>',
+		}
 		const wrapper = mountOpenCard(CardStub, 2)
 		wrapper.findComponent({ name: 'WidgetErrorBoundary' }).vm.$emit('failed')
 		await wrapper.vm.$nextTick()
@@ -241,15 +264,23 @@ describe('WidgetWrapper mounts its content through LazyMount', () => {
 
 	it('draws the shape the registry declares for the type', () => {
 		const wrapper = shallowMount(WidgetWrapper, {
-			propsData: { placement: { id: 2, widgetId: 'chart', showTitle: true }, widget: null, editMode: false },
+			propsData: {
+				placement: { id: 2, widgetId: 'chart', showTitle: true },
+				widget: null,
+				editMode: false,
+			},
 			mocks: { t: (_app, key) => key },
-			global: { stubs: { CnWidgetWrapper: { template: '<div><slot /></div>' } } },
+			global: {
+				stubs: { CnWidgetWrapper: { template: '<div><slot /></div>' } },
+			},
 		})
 		expect(wrapper.vm.placeholder).toEqual({ shape: 'block' })
 	})
 
 	it('knows the headless export render by ?export=1', () => {
-		expect(isExportRender({ search: '?export=1&subject=dashboard&id=4' })).toBe(true)
+		expect(isExportRender({ search: '?export=1&subject=dashboard&id=4' })).toBe(
+			true,
+		)
 		expect(isExportRender({ search: '?export=0' })).toBe(false)
 		expect(isExportRender({ search: '' })).toBe(false)
 		expect(isExportRender(null)).toBe(false)
@@ -262,6 +293,8 @@ describe('LazyMount rootMargin', () => {
 		vi.spyOn(LazyMountSupport, 'whenSettled').mockReturnValue(() => {})
 		mountLazy()
 		mountLazy({ rootMargin: '0px' })
-		expect(FakeObserver.instances.map((observer) => observer.options.rootMargin)).toEqual([ROOT_MARGIN, '0px'])
+		expect(
+			FakeObserver.instances.map((observer) => observer.options.rootMargin),
+		).toEqual([ROOT_MARGIN, '0px'])
 	})
 })

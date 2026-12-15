@@ -46,9 +46,17 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	clearSeededWidgets,
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { adminContext } from './support/principals.ts'
-import { readAllowUserDashboards, restoreAllowUserDashboards, seedPlacement } from './support/widgets.ts'
+import {
+	readAllowUserDashboards,
+	restoreAllowUserDashboards,
+	seedPlacement,
+} from './support/widgets.ts'
 
 const OR = '/index.php/apps/openregister/api'
 const STAMP = Date.now().toString(36)
@@ -139,8 +147,13 @@ function appointments(extra: Record<string, unknown> = {}): Record<string, unkno
  * @param body the record.
  * @return nothing.
  */
-async function createRecord(key: string, body: Record<string, unknown>): Promise<void> {
-	const res = await admin.post(`${OR}/objects/${REGISTER}/${SCHEMA}`, { data: body })
+async function createRecord(
+	key: string,
+	body: Record<string, unknown>,
+): Promise<void> {
+	const res = await admin.post(`${OR}/objects/${REGISTER}/${SCHEMA}`, {
+		data: body,
+	})
 	const text = await res.text()
 	expect(res.status(), `create ${key}: ${text}`).toBeLessThan(300)
 	ids[key] = String(JSON.parse(text).id)
@@ -158,9 +171,14 @@ async function openWidget(page: Page, key: string): Promise<Locator> {
 	if (!page.url().includes('/apps/launchpad')) {
 		await page.goto('/index.php/apps/launchpad/')
 	}
-	const widget = page.locator(`.launchpad-grid-item[data-placement-id="${placementIds[key]}"] [data-testid="attention-widget"]`)
+	const widget = page.locator(
+		`.launchpad-grid-item[data-placement-id="${placementIds[key]}"] [data-testid="attention-widget"]`,
+	)
 	await expect(widget).toBeVisible({ timeout: 30_000 })
-	await expect(widget.locator('[data-testid="attention-loading"]')).toHaveCount(0, { timeout: 30_000 })
+	await expect(widget.locator('[data-testid="attention-loading"]')).toHaveCount(
+		0,
+		{ timeout: 30_000 },
+	)
 	return widget
 }
 
@@ -169,86 +187,193 @@ test.beforeAll(async () => {
 	admin = await adminContext()
 	allowBefore = await readAllowUserDashboards(admin)
 
-	const register = await admin.post(`${OR}/registers`, { data: { title: `E2E attention ${STAMP}`, slug: REGISTER } })
+	const register = await admin.post(`${OR}/registers`, {
+		data: { title: `E2E attention ${STAMP}`, slug: REGISTER },
+	})
 	expect(register.status(), await register.text()).toBeLessThan(300)
 	registerId = Number((await register.json()).id)
 	const props = Object.fromEntries(
-		['title', 'location', 'subject', 'identifier', 'customerId', 'group', 'assignee'].map((name) => [name, { type: 'string' }]),
+		[
+			'title',
+			'location',
+			'subject',
+			'identifier',
+			'customerId',
+			'group',
+			'assignee',
+		].map((name) => [name, { type: 'string' }]),
 	)
 	const schema = await admin.post(`${OR}/schemas`, {
-		data: { title: `Afspraak ${STAMP}`, slug: SCHEMA, properties: { ...props, deadline: { type: 'string', format: 'date-time' } } },
+		data: {
+			title: `Afspraak ${STAMP}`,
+			slug: SCHEMA,
+			properties: {
+				...props,
+				deadline: { type: 'string', format: 'date-time' },
+			},
+		},
 	})
 	expect(schema.status(), await schema.text()).toBeLessThan(300)
 	schemaId = Number((await schema.json()).id)
 	const linked = await admin.put(`${OR}/registers/${registerId}`, {
-		data: { title: `E2E attention ${STAMP}`, slug: REGISTER, schemas: [schemaId] },
+		data: {
+			title: `E2E attention ${STAMP}`,
+			slug: REGISTER,
+			schemas: [schemaId],
+		},
 	})
 	expect(linked.status(), await linked.text()).toBeLessThan(300)
 
 	// Created latest first, so the when order is not the order they were made in.
-	await createRecord('undated', { title: 'Terugbelverzoek zonder datum', group: 'g1' })
+	await createRecord('undated', {
+		title: 'Terugbelverzoek zonder datum',
+		group: 'g1',
+	})
 	await createRecord('later', {
-		title: 'Later', location: 'Balie 1', subject: 'Uittreksel', identifier: 'HR-2026-0412', customerId: 'c2', group: 'g1', deadline: localIso(LATER),
+		title: 'Later',
+		location: 'Balie 1',
+		subject: 'Uittreksel',
+		identifier: 'HR-2026-0412',
+		customerId: 'c2',
+		group: 'g1',
+		deadline: localIso(LATER),
 	})
 	await createRecord('eleven', {
-		title: 'Elf uur', location: 'Balie 2', subject: 'Inschrijving eenmanszaak', identifier: 'HR-2026-0380', customerId: 'c1', group: 'g1', deadline: localIso(todayAt(11)),
+		title: 'Elf uur',
+		location: 'Balie 2',
+		subject: 'Inschrijving eenmanszaak',
+		identifier: 'HR-2026-0380',
+		customerId: 'c1',
+		group: 'g1',
+		deadline: localIso(todayAt(11)),
 	})
-	await createRecord('callback', { title: 'Terugbellen mevrouw De Vries', group: 'g2', deadline: localIso(todayAt(17)) })
-	await createRecord('mine', { title: 'Bezwaar WOZ Havenpark', group: 'g3', assignee: 'admin', deadline: localIso(inDays(3)) })
-	await createRecord('mine-later', { title: 'Vergunning later', group: 'g3', assignee: 'admin', deadline: localIso(inDays(10)) })
-	await createRecord('theirs', { title: 'Zaak van een ander', group: 'g3', assignee: 'someone-else', deadline: localIso(inDays(3)) })
+	await createRecord('callback', {
+		title: 'Terugbellen mevrouw De Vries',
+		group: 'g2',
+		deadline: localIso(todayAt(17)),
+	})
+	await createRecord('mine', {
+		title: 'Bezwaar WOZ Havenpark',
+		group: 'g3',
+		assignee: 'admin',
+		deadline: localIso(inDays(3)),
+	})
+	await createRecord('mine-later', {
+		title: 'Vergunning later',
+		group: 'g3',
+		assignee: 'admin',
+		deadline: localIso(inDays(10)),
+	})
+	await createRecord('theirs', {
+		title: 'Zaak van een ander',
+		group: 'g3',
+		assignee: 'someone-else',
+		deadline: localIso(inDays(3)),
+	})
 
 	dashboard = await seedActiveDashboard(admin, `Attention sources ${STAMP}`)
 	await clearSeededWidgets(admin, dashboard.id)
-	const place = async (key: string, gridY: number, content: Record<string, unknown>) => {
-		placementIds[key] = (await seedPlacement(admin, dashboard!.id, {
-			widgetId: 'attention', gridX: 0, gridY, gridWidth: 12, gridHeight: 4, content: { title: key, ...content },
-		})).id
+	const place = async (
+		key: string,
+		gridY: number,
+		content: Record<string, unknown>,
+	) => {
+		placementIds[key] = (
+			await seedPlacement(admin, dashboard!.id, {
+				widgetId: 'attention',
+				gridX: 0,
+				gridY,
+				gridWidth: 12,
+				gridHeight: 4,
+				content: { title: key, ...content },
+			})
+		).id
 	}
-	await place('list', 0, { layout: 'list', itemCards: true, limit: 5, appSources: false, whenField: 'deadline', order: 'when', sources: [appointments()] })
+	await place('list', 0, {
+		layout: 'list',
+		itemCards: true,
+		limit: 5,
+		appSources: false,
+		whenField: 'deadline',
+		order: 'when',
+		sources: [appointments()],
+	})
 	await place('centred', 4, {
 		layout: 'list',
 		itemCards: true,
 		limit: 5,
 		appSources: false,
 		rowAlign: 'center',
-		sources: [appointments({
-			id: 'e2e-terugbellen',
-			title: 'Terugbellen vandaag',
-			source: { register: REGISTER, schema: SCHEMA, filter: { group: 'g2' } },
-			recordTitle: '{title}',
-			recordReason: '',
-			whenField: 'deadline',
-			whenPrecision: 'day',
-		})],
+		sources: [
+			appointments({
+				id: 'e2e-terugbellen',
+				title: 'Terugbellen vandaag',
+				source: {
+					register: REGISTER,
+					schema: SCHEMA,
+					filter: { group: 'g2' },
+				},
+				recordTitle: '{title}',
+				recordReason: '',
+				whenField: 'deadline',
+				whenPrecision: 'day',
+			}),
+		],
 	})
-	await place('rows', 8, { layout: 'rows', itemCards: true, limit: 2, appSources: false, sources: [appointments()] })
-	await place('columns', 12, { layout: 'columns', itemCards: true, limit: 3, appSources: false, sources: [appointments()] })
+	await place('rows', 8, {
+		layout: 'rows',
+		itemCards: true,
+		limit: 2,
+		appSources: false,
+		sources: [appointments()],
+	})
+	await place('columns', 12, {
+		layout: 'columns',
+		itemCards: true,
+		limit: 3,
+		appSources: false,
+		sources: [appointments()],
+	})
 	await place('broken', 16, {
 		layout: 'list',
 		itemCards: true,
 		limit: 5,
 		appSources: false,
-		sources: [appointments(), appointments({ appId: 'kapot', appName: 'Kapot', id: 'luid', severity: 'loud' })],
+		sources: [
+			appointments(),
+			appointments({
+				appId: 'kapot',
+				appName: 'Kapot',
+				id: 'luid',
+				severity: 'loud',
+			}),
+		],
 	})
 	await place('mine', 20, {
 		layout: 'list',
 		itemCards: true,
 		limit: 5,
 		appSources: false,
-		sources: [{
-			appId: 'dossiq',
-			appName: 'Zaken',
-			id: 'cases-due-this-week',
-			title: 'Zaken met een termijn deze week',
-			reason: '{value} zaken',
-			action: { label: 'Zaak openen', path: '/cases' },
-			source: {
-				register: REGISTER,
-				schema: SCHEMA,
-				filter: { group: 'g3', assignee: '@me', 'deadline[gte]': '@today+1d', 'deadline[lte]': '@today+7d' },
+		sources: [
+			{
+				appId: 'dossiq',
+				appName: 'Zaken',
+				id: 'cases-due-this-week',
+				title: 'Zaken met een termijn deze week',
+				reason: '{value} zaken',
+				action: { label: 'Zaak openen', path: '/cases' },
+				source: {
+					register: REGISTER,
+					schema: SCHEMA,
+					filter: {
+						group: 'g3',
+						assignee: '@me',
+						'deadline[gte]': '@today+1d',
+						'deadline[lte]': '@today+7d',
+					},
+				},
 			},
-		}],
+		],
 	})
 	await place('plain', 24, { layout: 'list', itemCards: true, limit: 5 })
 })
@@ -276,39 +401,67 @@ test.afterAll(async () => {
 // @e2e attention-feed::nothing-to-fill
 // @e2e attention-feed::appointment-links-to-its-client
 // @e2e attention-feed::option-left-out
-test('a list of its own source: rows in time order, named, lined and linked from each record', async ({ page }) => {
+test('a list of its own source: rows in time order, named, lined and linked from each record', async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'list')
 	const rows = widget.locator('.attention-widget__item')
 	await expect(rows).toHaveCount(3)
 	// Only the widget's own source counts; no app is named as failed.
 	await expect(widget.locator('[data-testid="attention-failed"]')).toHaveCount(0)
 	for (const key of ['eleven', 'later', 'undated']) {
-		await expect(widget.locator(`[data-testid="attention-item-openregister-e2e-afspraken/${ids[key]}"]`)).toHaveCount(1)
+		await expect(
+			widget.locator(
+				`[data-testid="attention-item-openregister-e2e-afspraken/${ids[key]}"]`,
+			),
+		).toHaveCount(1)
 	}
 
 	// Time order: today 11:00, then the 3rd, then the row without a date.
 	const when = rows.locator('[data-testid="attention-when"]')
 	await expect(when.nth(0)).toHaveText('11:00')
-	const laterLabel = LATER.toLocaleDateString('en', { day: 'numeric', month: 'short' }).replace('.', '')
+	const laterLabel = LATER.toLocaleDateString('en', {
+		day: 'numeric',
+		month: 'short',
+	}).replace('.', '')
 	await expect(when.nth(1)).toHaveText(laterLabel)
 	await expect(when.nth(2)).toHaveText('')
 
 	// The row named by place and subject, its line from the record.
 	const eleven = rows.nth(0)
-	await expect(eleven.locator('.attention-widget__title')).toContainText('Afspraak Balie 2: Inschrijving eenmanszaak')
-	const elevenDay = todayAt(11).toLocaleDateString('en', { day: 'numeric', month: 'long' })
-	await expect(eleven.locator('.attention-widget__reason')).toHaveText(`HR-2026-0380 · termijn ${elevenDay}`)
-	await expect(rows.nth(1).locator('.attention-widget__title')).toContainText('Afspraak Balie 1: Uittreksel')
+	await expect(eleven.locator('.attention-widget__title')).toContainText(
+		'Afspraak Balie 2: Inschrijving eenmanszaak',
+	)
+	const elevenDay = todayAt(11).toLocaleDateString('en', {
+		day: 'numeric',
+		month: 'long',
+	})
+	await expect(eleven.locator('.attention-widget__reason')).toHaveText(
+		`HR-2026-0380 · termijn ${elevenDay}`,
+	)
+	await expect(rows.nth(1).locator('.attention-widget__title')).toContainText(
+		'Afspraak Balie 1: Uittreksel',
+	)
 
 	// A record that fills no token keeps its title, and its line is the source's title.
 	const undated = rows.nth(2)
-	await expect(undated.locator('.attention-widget__title')).toContainText('Terugbelverzoek zonder datum')
-	await expect(undated.locator('.attention-widget__reason')).toHaveText(SOURCE_TITLE)
+	await expect(undated.locator('.attention-widget__title')).toContainText(
+		'Terugbelverzoek zonder datum',
+	)
+	await expect(undated.locator('.attention-widget__reason')).toHaveText(
+		SOURCE_TITLE,
+	)
 
 	// The whole row is the link: to the client when the record names one,
 	// else to the record under the source's action path.
-	await expect(eleven.locator('a.attention-widget__row')).toHaveAttribute('href', /\/apps\/openregister\/clients\/c1$/)
-	await expect(rows.nth(1).locator('a.attention-widget__row')).toHaveAttribute('href', /\/apps\/openregister\/clients\/c2$/)
+	await expect(eleven.locator('a.attention-widget__row')).toHaveAttribute(
+		'href',
+		/\/apps\/openregister\/clients\/c1$/,
+	)
+	await expect(rows.nth(1).locator('a.attention-widget__row')).toHaveAttribute(
+		'href',
+		/\/apps\/openregister\/clients\/c2$/,
+	)
 	await expect(undated.locator('a.attention-widget__row')).toHaveAttribute(
 		'href',
 		new RegExp(`/apps/openregister/afspraken/${ids.undated}$`),
@@ -327,13 +480,19 @@ test('a list of its own source: rows in time order, named, lined and linked from
 
 // @e2e attention-feed::a-callback-due-today-at-1700
 // @e2e attention-feed::centred-rows
-test('a callback due today at 17:00 reads "today", in a row whose time sits in the middle', async ({ page }) => {
+test('a callback due today at 17:00 reads "today", in a row whose time sits in the middle', async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'centred')
 	const rows = widget.locator('.attention-widget__item')
 	await expect(rows).toHaveCount(1)
 	const row = rows.first()
-	await expect(row.locator('.attention-widget__title')).toContainText('Terugbellen mevrouw De Vries')
-	await expect(row.locator('.attention-widget__reason')).toHaveText('Terugbellen vandaag')
+	await expect(row.locator('.attention-widget__title')).toContainText(
+		'Terugbellen mevrouw De Vries',
+	)
+	await expect(row.locator('.attention-widget__reason')).toHaveText(
+		'Terugbellen vandaag',
+	)
 	// whenPrecision "day": today, not 17:00.
 	await expect(row.locator('[data-testid="attention-when"]')).toHaveText('today')
 
@@ -344,13 +503,23 @@ test('a callback due today at 17:00 reads "today", in a row whose time sits in t
 	const title = await row.locator('.attention-widget__title').boundingBox()
 	const reason = await row.locator('.attention-widget__reason').boundingBox()
 	expect(text && time && title && reason, 'the row is laid out').toBeTruthy()
-	expect(reason!.y, 'the reason is under the title').toBeGreaterThanOrEqual(title!.y + title!.height - 1)
-	expect(Math.abs((time!.y + time!.height / 2) - (text!.y + text!.height / 2)), 'the time is centred on the text').toBeLessThan(3)
-	expect(time!.x + time!.width, 'the time is left of the title').toBeLessThanOrEqual(title!.x + 1)
+	expect(reason!.y, 'the reason is under the title').toBeGreaterThanOrEqual(
+		title!.y + title!.height - 1,
+	)
+	expect(
+		Math.abs(time!.y + time!.height / 2 - (text!.y + text!.height / 2)),
+		'the time is centred on the text',
+	).toBeLessThan(3)
+	expect(
+		time!.x + time!.width,
+		'the time is left of the title',
+	).toBeLessThanOrEqual(title!.x + 1)
 })
 
 // @e2e attention-feed::today-first-on-the-start-page
-test('rows layout: the mark, the text, the app chip and the action on one line, and no filter field', async ({ page }) => {
+test('rows layout: the mark, the text, the app chip and the action on one line, and no filter field', async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'rows')
 	await expect(widget).toHaveClass(/attention-widget--rows/)
 	const rows = widget.locator('.attention-widget__item')
@@ -363,13 +532,17 @@ test('rows layout: the mark, the text, the app chip and the action on one line, 
 		const action = await row.locator('.attention-widget__action').boundingBox()
 		expect(mark && text && app && action, 'every part is drawn').toBeTruthy()
 		await expect(row.locator('.attention-widget__app')).toHaveText('Afspraken')
-		await expect(row.locator('.attention-widget__action')).toHaveText('Afspraak openen')
+		await expect(row.locator('.attention-widget__action')).toHaveText(
+			'Afspraak openen',
+		)
 		// In that order, left to right, on one line.
 		expect(mark!.x + mark!.width).toBeLessThanOrEqual(text!.x + 1)
 		expect(text!.x + text!.width).toBeLessThanOrEqual(app!.x + 1)
 		expect(app!.x + app!.width).toBeLessThanOrEqual(action!.x + 1)
 		for (const box of [mark!, app!, action!]) {
-			expect(box.y, 'starts within the text\'s line band').toBeLessThan(text!.y + text!.height)
+			expect(box.y, "starts within the text's line band").toBeLessThan(
+				text!.y + text!.height,
+			)
 			expect(box.y + box.height).toBeGreaterThan(text!.y)
 		}
 	}
@@ -377,7 +550,9 @@ test('rows layout: the mark, the text, the app chip and the action on one line, 
 })
 
 // @e2e attention-feed::a-widget-without-the-option
-test('columns layout: each item keeps its app chip and action button, and draws no mark or row link', async ({ page }) => {
+test('columns layout: each item keeps its app chip and action button, and draws no mark or row link', async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'columns')
 	await expect(widget).toHaveClass(/attention-widget--columns/)
 	const items = widget.locator('.attention-widget__item')
@@ -386,30 +561,48 @@ test('columns layout: each item keeps its app chip and action button, and draws 
 	await expect(widget.locator('a.attention-widget__row')).toHaveCount(0)
 	await expect(widget.locator('[data-testid="attention-when"]')).toHaveCount(0)
 	for (let i = 0; i < 3; i++) {
-		await expect(items.nth(i).locator('.attention-widget__app')).toHaveText('Afspraken')
-		await expect(items.nth(i).locator('.attention-widget__action')).toHaveText('Afspraak openen')
+		await expect(items.nth(i).locator('.attention-widget__app')).toHaveText(
+			'Afspraken',
+		)
+		await expect(items.nth(i).locator('.attention-widget__action')).toHaveText(
+			'Afspraak openen',
+		)
 	}
 })
 
 // @e2e attention-feed::an-invalid-widget-source
-test('a widget source with severity "loud" is named as failed and the good source still shows', async ({ page }) => {
+test('a widget source with severity "loud" is named as failed and the good source still shows', async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'broken')
-	await expect(widget.locator('[data-testid="attention-failed"]')).toHaveText('Could not check: Kapot')
+	await expect(widget.locator('[data-testid="attention-failed"]')).toHaveText(
+		'Could not check: Kapot',
+	)
 	await expect(widget.locator('.attention-widget__item')).toHaveCount(3)
 	for (const key of ['eleven', 'later', 'undated']) {
-		await expect(widget.locator(`[data-testid="attention-item-openregister-e2e-afspraken/${ids[key]}"]`)).toHaveCount(1)
+		await expect(
+			widget.locator(
+				`[data-testid="attention-item-openregister-e2e-afspraken/${ids[key]}"]`,
+			),
+		).toHaveCount(1)
 	}
 	await expect(widget.locator('[data-testid="attention-clear"]')).toHaveCount(0)
 })
 
 // @e2e attention-feed::a-case-due-in-three-days
-test('the reader\'s one case due in three days is the only row, linking into the case\'s app', async ({ page }) => {
+test("the reader's one case due in three days is the only row, linking into the case's app", async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'mine')
 	const rows = widget.locator('.attention-widget__item')
 	// Not the case due in ten days, not someone else's case.
 	await expect(rows).toHaveCount(1)
-	await expect(rows.first().locator('.attention-widget__title')).toContainText('Bezwaar WOZ Havenpark')
-	await expect(rows.first().locator('.attention-widget__reason')).toHaveText('Zaken met een termijn deze week')
+	await expect(rows.first().locator('.attention-widget__title')).toContainText(
+		'Bezwaar WOZ Havenpark',
+	)
+	await expect(rows.first().locator('.attention-widget__reason')).toHaveText(
+		'Zaken met een termijn deze week',
+	)
 	await expect(rows.first().locator('a.attention-widget__row')).toHaveAttribute(
 		'href',
 		new RegExp(`/apps/dossiq/cases/${ids.mine}$`),
@@ -417,17 +610,23 @@ test('the reader\'s one case due in three days is the only row, linking into the
 })
 
 // @e2e attention-feed::a-widget-without-the-option
-test('a widget without its own sources counts the apps\' declared sources only', async ({ page }) => {
+test("a widget without its own sources counts the apps' declared sources only", async ({
+	page,
+}) => {
 	const widget = await openWidget(page, 'plain')
 	// The run's records are not the apps' declared sources: none of them shows.
 	for (const key of Object.keys(ids)) {
 		await expect(widget.locator(`[data-testid$="/${ids[key]}"]`)).toHaveCount(0)
 	}
-	const declared = await admin.get('/index.php/apps/launchpad/api/attention/sources')
+	const declared = await admin.get(
+		'/index.php/apps/launchpad/api/attention/sources',
+	)
 	expect(declared.status(), await declared.text()).toBe(200)
 	const sources = ((await declared.json()).sources ?? []) as unknown[]
 	if (sources.length === 0) {
-		await expect(widget.locator('[data-testid="attention-none"]')).toHaveText('None of your apps reports attention items yet.')
+		await expect(widget.locator('[data-testid="attention-none"]')).toHaveText(
+			'None of your apps reports attention items yet.',
+		)
 	} else {
 		await expect(widget.locator('[data-testid="attention-none"]')).toHaveCount(0)
 	}

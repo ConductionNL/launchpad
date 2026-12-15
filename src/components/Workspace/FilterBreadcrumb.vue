@@ -16,7 +16,9 @@
 			:aria-label="t('launchpad', 'Drill-down path')"
 			:data-hierarchy="trail.id"
 			data-testid="filter-breadcrumb">
-			<span v-if="inline" class="filter-breadcrumb__name">{{ t('launchpad', 'Hierarchy {name}:', { name: trail.id }) }}</span>
+			<span v-if="inline" class="filter-breadcrumb__name">{{
+				t('launchpad', 'Hierarchy {name}:', { name: trail.id })
+			}}</span>
 			<ol class="filter-breadcrumb__list">
 				<li
 					v-for="(step, index) in trail.steps"
@@ -27,12 +29,18 @@
 						v-if="index === trail.steps.length - 1"
 						class="filter-breadcrumb__current"
 						aria-current="location"
-						data-testid="filter-breadcrumb-step">{{ crumbText(step) }}</span>
+						data-testid="filter-breadcrumb-step"
+						>{{ crumbText(step) }}</span
+					>
 					<button
 						v-else
 						type="button"
 						class="filter-breadcrumb__link"
-						:aria-label="t('launchpad', 'Back to {step}', { step: crumbText(step) })"
+						:aria-label="
+							t('launchpad', 'Back to {step}', {
+								step: crumbText(step),
+							})
+						"
 						data-testid="filter-breadcrumb-step"
 						@click="$emit('pop', step.dimension)">
 						{{ crumbText(step) }}
@@ -40,7 +48,9 @@
 					<span
 						v-if="index < trail.steps.length - 1"
 						class="filter-breadcrumb__separator"
-						aria-hidden="true">{{ inline ? '›' : '>' }}</span>
+						aria-hidden="true"
+						>{{ inline ? '›' : '>' }}</span
+					>
 				</li>
 			</ol>
 		</nav>
@@ -50,7 +60,11 @@
 <script>
 import { t } from '@nextcloud/l10n'
 import { breadcrumbPath } from '../../composables/useFilterBus.js'
-import { FLAG_PROP, LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	LIST_PROP,
+	OBJECT_PROP,
+} from '../../constants/propDefinitions.js'
 
 /**
  * FilterBreadcrumb: the drill-down path of each of the dashboard's
@@ -90,7 +104,14 @@ export default {
 		trails() {
 			return this.hierarchies
 				.filter((hierarchy) => hierarchy && typeof hierarchy.id === 'string')
-				.map((hierarchy) => ({ id: hierarchy.id, steps: breadcrumbPath(this.hierarchies, this.clauses, hierarchy.id) }))
+				.map((hierarchy) => ({
+					id: hierarchy.id,
+					steps: breadcrumbPath(
+						this.hierarchies,
+						this.clauses,
+						hierarchy.id,
+					),
+				}))
 				.filter((trail) => trail.steps.length > 0)
 		},
 	},
@@ -107,8 +128,13 @@ export default {
 		 */
 		crumbText(step) {
 			const names = this.valueNames[step.dimension] || {}
-			const name = (value) => (typeof names[String(value)] === 'string' ? names[String(value)] : String(value ?? ''))
-			const value = Array.isArray(step.value) ? step.value.map(name).join(', ') : name(step.value)
+			const name = (value) =>
+				typeof names[String(value)] === 'string'
+					? names[String(value)]
+					: String(value ?? '')
+			const value = Array.isArray(step.value)
+				? step.value.map(name).join(', ')
+				: name(step.value)
 			if (this.inline) {
 				return value
 			}

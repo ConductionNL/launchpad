@@ -27,13 +27,27 @@
 				<div :class="dockClass" />
 			</div>
 		</div>
-		<p v-if="versionLabel" class="launchpad-page-header__meta" data-testid="dashboard-page-header-version">
-			<span v-if="metaDescription" class="launchpad-page-header__description">{{ metaDescription }}</span>
+		<p
+			v-if="versionLabel"
+			class="launchpad-page-header__meta"
+			data-testid="dashboard-page-header-version">
+			<span
+				v-if="metaDescription"
+				class="launchpad-page-header__description"
+				>{{ metaDescription }}</span
+			>
 			<span class="launchpad-page-header__version">{{ versionLabel }}</span>
-			<span class="launchpad-page-header__rest">{{ t('launchpad', 'read-only') }}</span>
+			<span class="launchpad-page-header__rest">{{
+				t('launchpad', 'read-only')
+			}}</span>
 		</p>
-		<p v-else-if="!titleInGrid && (kindLabel || metaLine)" class="launchpad-page-header__meta">
-			<span v-if="kindLabel" class="launchpad-page-header__kind" data-testid="dashboard-page-header-kind">
+		<p
+			v-else-if="!titleInGrid && (kindLabel || metaLine)"
+			class="launchpad-page-header__meta">
+			<span
+				v-if="kindLabel"
+				class="launchpad-page-header__kind"
+				data-testid="dashboard-page-header-kind">
 				<component :is="kindIcon" :size="18" />
 				{{ kindLabel }}
 			</span>
@@ -41,11 +55,19 @@
 			     first-paint shell prints, so taking the page over paints no
 			     larger text than the shell did (its paint stays the first
 			     useful content). Rights and last change follow in a second one. -->
-			<span v-if="metaDescription" class="launchpad-page-header__description">{{ metaDescription }}</span>
+			<span
+				v-if="metaDescription"
+				class="launchpad-page-header__description"
+				>{{ metaDescription }}</span
+			>
 			<span
 				v-if="metaRest"
 				class="launchpad-page-header__rest"
-				:class="{ 'launchpad-page-header__rest--joined': metaDescription !== '' }">{{ metaDescription !== '' ? ' · ' + metaRest : metaRest }}</span>
+				:class="{
+					'launchpad-page-header__rest--joined': metaDescription !== '',
+				}"
+				>{{ metaDescription !== '' ? ' · ' + metaRest : metaRest }}</span
+			>
 		</p>
 	</header>
 </template>
@@ -58,7 +80,11 @@ import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import DashboardPeriodControl from './DashboardPeriodControl.vue'
 import { PAGE_HEADER_DOCK_CLASS } from '../../utils/headerActionsDock.js'
 import { readerDateLocale } from '../../utils/readerDateLocale.js'
-import { dashboardKindText, lastChangedText, rightsText } from '../../utils/titleWidget.js'
+import {
+	dashboardKindText,
+	lastChangedText,
+	rightsText,
+} from '../../utils/titleWidget.js'
 
 export { lastChangedText, rightsText }
 
@@ -170,7 +196,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
 		 */
 		metaLine() {
-			return [this.metaDescription, this.metaRest].filter((part) => part !== '').join(' · ')
+			return [this.metaDescription, this.metaRest]
+				.filter((part) => part !== '')
+				.join(' · ')
 		},
 
 		/**
@@ -192,8 +220,14 @@ export default {
 		metaRest() {
 			return [
 				rightsText(this.permissionLevel, this.dashboard),
-				lastChangedText(this.dashboard.updatedAt, new Date(), readerDateLocale()),
-			].filter((part) => part !== '').join(' · ')
+				lastChangedText(
+					this.dashboard.updatedAt,
+					new Date(),
+					readerDateLocale(),
+				),
+			]
+				.filter((part) => part !== '')
+				.join(' · ')
 		},
 	},
 

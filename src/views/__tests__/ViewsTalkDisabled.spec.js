@@ -27,7 +27,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 vi.hoisted(() => {
 	const builtin = globalThis.process?.getBuiltinModule
 	if (typeof builtin === 'function') {
-		globalThis.process.getBuiltinModule = (id) => (id === 'node:events' || id === 'events' ? undefined : builtin(id))
+		globalThis.process.getBuiltinModule = (id) =>
+			id === 'node:events' || id === 'events' ? undefined : builtin(id)
 	}
 })
 
@@ -101,7 +102,10 @@ const stubs = {
 		template: '<button><slot name="icon" /><slot /></button>',
 	},
 	MenuIcon: { name: 'MenuIcon', template: '<i class="stub-menu-icon" />' },
-	ShareVariant: { name: 'ShareVariant', template: '<i class="stub-share-icon" />' },
+	ShareVariant: {
+		name: 'ShareVariant',
+		template: '<i class="stub-share-icon" />',
+	},
 	ViewDashboard: { template: '<i />' },
 	NcLoadingIcon: { template: '<i />' },
 	NcEmptyContent: {
@@ -283,8 +287,22 @@ afterEach(() => {
 	document.body.innerHTML = ''
 })
 
-const groupDashboard = { id: 7, uuid: 'g-7', name: 'Team', type: 'group_shared', isOwner: false }
-const placement = { id: 11, widgetId: 'tile', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: {} }
+const groupDashboard = {
+	id: 7,
+	uuid: 'g-7',
+	name: 'Team',
+	type: 'group_shared',
+	isOwner: false,
+}
+const placement = {
+	id: 11,
+	widgetId: 'tile',
+	gridX: 0,
+	gridY: 0,
+	gridWidth: 2,
+	gridHeight: 2,
+	content: {},
+}
 
 /**
  * Mount the page on a group dashboard with these apps installed, recording console errors.
@@ -295,7 +313,10 @@ const placement = { id: 11, widgetId: 'tile', gridX: 0, gridY: 0, gridWidth: 2, 
 async function mountWithApps(appswebroots) {
 	window.OC = { ...(window.OC || {}), currentUser: 'alice', appswebroots }
 	const errors = vi.spyOn(console, 'error')
-	const mounted = await mountViews({ activeDashboard: groupDashboard, widgetPlacements: [placement] })
+	const mounted = await mountViews({
+		activeDashboard: groupDashboard,
+		widgetPlacements: [placement],
+	})
 	await flushPromises()
 	return { wrapper: mounted.wrapper, errors }
 }
@@ -313,17 +334,39 @@ afterEach(() => {
 
 describe('Views — a collaborative dashboard with Talk disabled', () => {
 	it('renders the dashboard and its widgets, with no discussion and no error', async () => {
-		const { wrapper, errors } = await mountWithApps({ openregister: '/apps/openregister' })
+		const { wrapper, errors } = await mountWithApps({
+			openregister: '/apps/openregister',
+		})
 
-		expect(wrapper.find('[data-testid="launchpad-dashboard-region"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="launchpad-dashboard-region"]').attributes('data-dashboard-uuid')).toBe('g-7')
+		expect(
+			wrapper.find('[data-testid="launchpad-dashboard-region"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find('[data-testid="launchpad-dashboard-region"]')
+				.attributes('data-dashboard-uuid'),
+		).toBe('g-7')
 		// The page adds the title widget a dashboard without one opens with (REQ-TTL-002).
-		expect(wrapper.findComponent({ name: 'CnDashboardGrid' }).props('layout').map((p) => p.widgetId === 'title' ? 'title' : p.id)).toEqual(['title', 11])
-		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(false)
+		expect(
+			wrapper
+				.findComponent({ name: 'CnDashboardGrid' })
+				.props('layout')
+				.map((p) => (p.widgetId === 'title' ? 'title' : p.id)),
+		).toEqual(['title', 11])
+		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('.stub-talk-leaf').exists()).toBe(false)
 
-		const requested = [...axios.get.mock.calls, ...axios.post.mock.calls].map(([url]) => String(url))
-		expect(requested.filter((url) => url.includes('integrations/talk') || url.includes('/shares'))).toEqual([])
+		const requested = [...axios.get.mock.calls, ...axios.post.mock.calls].map(
+			([url]) => String(url),
+		)
+		expect(
+			requested.filter(
+				(url) =>
+					url.includes('integrations/talk') || url.includes('/shares'),
+			),
+		).toEqual([])
 		expect(errors).not.toHaveBeenCalled()
 		expect(showError).not.toHaveBeenCalled()
 	}, 90000)
@@ -331,16 +374,28 @@ describe('Views — a collaborative dashboard with Talk disabled', () => {
 	it('renders nothing of the discussion without OpenRegister either', async () => {
 		const { wrapper, errors } = await mountWithApps({ spreed: '/apps/spreed' })
 
-		expect(wrapper.find('[data-testid="launchpad-dashboard-region"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="launchpad-dashboard-region"]').exists(),
+		).toBe(true)
+		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(
+			false,
+		)
 		expect(errors).not.toHaveBeenCalled()
 		expect(showError).not.toHaveBeenCalled()
 	}, 90000)
 
 	it('shows the discussion on the same dashboard once Talk is installed', async () => {
-		const { wrapper } = await mountWithApps({ openregister: '/apps/openregister', spreed: '/apps/spreed' })
+		const { wrapper } = await mountWithApps({
+			openregister: '/apps/openregister',
+			spreed: '/apps/spreed',
+		})
 
-		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(true)
-		expect(wrapper.findComponent({ name: 'CnIntegrationTab' }).props()).toEqual({ integrationId: 'talk', objectId: 'g-7' })
+		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.findComponent({ name: 'CnIntegrationTab' }).props()).toEqual({
+			integrationId: 'talk',
+			objectId: 'g-7',
+		})
 	}, 90000)
 })

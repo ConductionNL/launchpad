@@ -38,7 +38,7 @@ const NAME = `Managementinformatie ${Date.now().toString(36)}`
 
 let admin: APIRequestContext
 let reader: Principal | null = null
-let dashboard: { id: number, uuid: string, slug: string } | null = null
+let dashboard: { id: number; uuid: string; slug: string } | null = null
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
@@ -72,7 +72,11 @@ test.beforeAll(async () => {
 	const read = await admin.get(`${API}/dashboard/${seeded.id}`)
 	expect(read.status(), await read.text()).toBe(200)
 	const body = await read.json()
-	dashboard = { id: seeded.id, uuid: seeded.uuid, slug: String((body.dashboard ?? body).slug ?? seeded.uuid) }
+	dashboard = {
+		id: seeded.id,
+		uuid: seeded.uuid,
+		slug: String((body.dashboard ?? body).slug ?? seeded.uuid),
+	}
 })
 
 test.afterAll(async () => {
@@ -83,34 +87,62 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('a view-only reader downloads the dashboard from More, and nothing is sent to the server', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
+test('a view-only reader downloads the dashboard from More, and nothing is sent to the server', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		reader!.username,
+		reader!.password,
+	)
 	try {
 		await recordPrints(page)
 		const downloads: string[] = []
 		page.on('request', (request) => {
-			if (/\/download(\?|$)/.test(new URL(request.url()).pathname + new URL(request.url()).search)) {
+			if (
+				/\/download(\?|$)/.test(
+					new URL(request.url()).pathname + new URL(request.url()).search,
+				)
+			) {
 				downloads.push(request.url())
 			}
 		})
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		await expect(page.locator('h1:not(.hidden-visually)')).toHaveText(NAME, { timeout: 30_000 })
-		await expect(page.getByTestId('title-widget-subline')).toContainText('view only')
+		await expect(page.locator('h1:not(.hidden-visually)')).toHaveText(NAME, {
+			timeout: 30_000,
+		})
+		await expect(page.getByTestId('title-widget-subline')).toContainText(
+			'view only',
+		)
 
 		await downloadFromMore(page)
 
-		await expect.poll(() => page.evaluate(() => (window as unknown as { __prints: string[] }).__prints))
+		await expect
+			.poll(() =>
+				page.evaluate(
+					() => (window as unknown as { __prints: string[] }).__prints,
+				),
+			)
 			.toEqual([NAME])
 		// The page title is back once the dialog is closed.
 		await expect.poll(() => page.title()).not.toBe(NAME)
-		expect(downloads, 'the PDF is made in the browser; no download request').toEqual([])
+		expect(
+			downloads,
+			'the PDF is made in the browser; no download request',
+		).toEqual([])
 	} finally {
 		await context.close()
 	}
 })
 
-test('the printed page leaves out the top bar and the More menu', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
+test('the printed page leaves out the top bar and the More menu', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		reader!.username,
+		reader!.password,
+	)
 	try {
 		await page.goto(`${APP}/${dashboard!.slug}`)
 		const header = page.getByTestId('title-widget-actions')
@@ -127,10 +159,16 @@ test('the printed page leaves out the top bar and the More menu', async ({ brows
 })
 
 test('the kiosk view does not offer Download', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
+	const { context, page } = await loginAs(
+		browser,
+		reader!.username,
+		reader!.password,
+	)
 	try {
 		await page.goto(`${APP}/${dashboard!.slug}?kiosk=1`)
-		await expect(page.locator('#launchpad-app.launchpad-app--kiosk')).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.locator('#launchpad-app.launchpad-app--kiosk'),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByTestId('dashboard-download')).toHaveCount(0)
 		await expect(page.getByTestId('launchpad-more-menu')).toHaveCount(0)
 	} finally {

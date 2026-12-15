@@ -21,14 +21,18 @@
 			@update:modelValue="onSortBy" />
 
 		<!-- REQ-CONT-009: the well fills itself with each viewer's apps. No board draws this yet. -->
-		<fieldset class="container-widget-form__apps" data-testid="container-app-list">
+		<fieldset
+			class="container-widget-form__apps"
+			data-testid="container-app-list">
 			<legend>{{ t('launchpad', 'Apps from the app menu') }}</legend>
 			<NcCheckboxRadioSwitch
 				type="switch"
 				:modelValue="appList !== null"
 				data-testid="container-app-list-on"
 				@update:modelValue="onAppListOn">
-				{{ t('launchpad', 'Show each viewer the apps of their own app menu') }}
+				{{
+					t('launchpad', 'Show each viewer the apps of their own app menu')
+				}}
 			</NcCheckboxRadioSwitch>
 			<template v-if="appList">
 				<NcSelect
@@ -50,13 +54,26 @@
 					data-testid="container-app-list-exclude"
 					@update:modelValue="setAppList('exclude', $event)" />
 				<label class="container-widget-form__limit">
-					{{ t('launchpad', 'Most used apps after the pinned ones (0 shows all)') }}
+					{{
+						t(
+							'launchpad',
+							'Most used apps after the pinned ones (0 shows all)',
+						)
+					}}
 					<input
 						type="number"
 						min="0"
 						:value="appList.mostUsedLimit"
 						data-testid="container-app-list-limit"
-						@input="setAppList('mostUsedLimit', Math.max(0, Math.floor(Number($event.target.value) || 0)))">
+						@input="
+							setAppList(
+								'mostUsedLimit',
+								Math.max(
+									0,
+									Math.floor(Number($event.target.value) || 0),
+								),
+							)
+						" />
 				</label>
 				<NcCheckboxRadioSwitch
 					:modelValue="appList.showFilter"
@@ -73,7 +90,10 @@
 import { CnContainerWidgetForm } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 import { normaliseSortMode } from '../../../utils/tileSort.js'
 import { normaliseAppList, viewerAppMenu } from '../../../utils/wellAppList.js'
 
@@ -97,7 +117,13 @@ export default {
 	props: {
 		editingWidget: NULLABLE_OBJECT_PROP,
 
-		value: objectProp({ placements: [], backgroundColor: 'transparent', padding: 'medium', title: '', sortBy: 'manual' }),
+		value: objectProp({
+			placements: [],
+			backgroundColor: 'transparent',
+			padding: 'medium',
+			title: '',
+			sortBy: 'manual',
+		}),
 	},
 
 	emits: ['update:content'],
@@ -124,8 +150,14 @@ export default {
 			const options = (viewerAppMenu() ?? [])
 				.filter((app) => app.id !== 'launchpad')
 				.map((app) => ({ value: app.id, label: app.label }))
-			const known = new Set(['launchpad', ...options.map((option) => option.value)])
-			for (const id of [...(this.appList?.pinned ?? []), ...(this.appList?.exclude ?? [])]) {
+			const known = new Set([
+				'launchpad',
+				...options.map((option) => option.value),
+			])
+			for (const id of [
+				...(this.appList?.pinned ?? []),
+				...(this.appList?.exclude ?? []),
+			]) {
 				if (!known.has(id)) {
 					known.add(id)
 					options.push({ value: id, label: id })
@@ -197,7 +229,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-3
 		 */
 		onAppListOn(on) {
-			this.appList = on === true ? normaliseAppList({ exclude: ['launchpad'] }) : null
+			this.appList =
+				on === true ? normaliseAppList({ exclude: ['launchpad'] }) : null
 			this.emit()
 		},
 

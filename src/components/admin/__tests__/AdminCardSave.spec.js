@@ -11,7 +11,13 @@ import AdminCardSave from '../AdminCardSave.vue'
 
 vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	NcButton: { name: 'NcButton', props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled'],
+		emits: ['click'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 }))
 
 describe('AdminCardSave', () => {

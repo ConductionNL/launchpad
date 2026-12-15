@@ -23,7 +23,9 @@ export const INSTANCE_BACKGROUND = '#ffffff'
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-each-dashboard-can-have-its-own-look-req-thm-001
  */
 export function normaliseHex(colour) {
-	let value = String(colour ?? '').trim().toLowerCase()
+	let value = String(colour ?? '')
+		.trim()
+		.toLowerCase()
 	const short = value.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/)
 	if (short) {
 		value = `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`
@@ -44,11 +46,19 @@ export function cssColourToHex(value) {
 	if (hex !== null) {
 		return hex
 	}
-	const rgb = String(value ?? '').trim().match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i)
+	const rgb = String(value ?? '')
+		.trim()
+		.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i)
 	if (!rgb) {
 		return null
 	}
-	return '#' + rgb.slice(1, 4).map((part) => Math.min(255, Number(part)).toString(16).padStart(2, '0')).join('')
+	return (
+		'#'
+		+ rgb
+			.slice(1, 4)
+			.map((part) => Math.min(255, Number(part)).toString(16).padStart(2, '0'))
+			.join('')
+	)
 }
 
 /**
@@ -63,7 +73,11 @@ export function cssColourToHex(value) {
  * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
  */
 export function themeColourHex(property, fallback, element = null) {
-	return cssColourToHex(themeProperty(property, element ?? globalThis.document?.documentElement)) ?? fallback
+	return (
+		cssColourToHex(
+			themeProperty(property, element ?? globalThis.document?.documentElement),
+		) ?? fallback
+	)
 }
 
 /**
@@ -82,15 +96,23 @@ export function pageGroundHex(fallback, doc = null) {
 	const page = doc ?? globalThis.document
 	const region = page?.getElementById?.('app-content-vue')
 	if (region) {
-		const painted = String(globalThis.getComputedStyle(region).backgroundColor ?? '').trim()
-		const transparent = painted === '' || painted === 'transparent'
+		const painted = String(
+			globalThis.getComputedStyle(region).backgroundColor ?? '',
+		).trim()
+		const transparent =
+			painted === ''
+			|| painted === 'transparent'
 			|| /^rgba\([^)]*,\s*0(\.0+)?\s*\)$/i.test(painted)
 		const hex = transparent ? null : cssColourToHex(painted)
 		if (hex !== null) {
 			return hex
 		}
 	}
-	return themeColourHex('--color-background-hover', fallback, page?.documentElement ?? null)
+	return themeColourHex(
+		'--color-background-hover',
+		fallback,
+		page?.documentElement ?? null,
+	)
 }
 
 /**
@@ -142,7 +164,9 @@ export function contrast(first, second) {
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
  */
 export function textColorFor(background) {
-	return contrast('#000000', background) >= contrast('#ffffff', background) ? '#000000' : '#ffffff'
+	return contrast('#000000', background) >= contrast('#ffffff', background)
+		? '#000000'
+		: '#ffffff'
 }
 
 /**
@@ -157,8 +181,14 @@ export function accentCheck(accent, background) {
 	if (!accent) {
 		return { ratio: null, readable: true }
 	}
-	const ratio = Math.round(contrast(accent, background || INSTANCE_BACKGROUND) * 10) / 10
-	return { ratio, readable: contrast(accent, background || INSTANCE_BACKGROUND) >= MIN_ACCENT_CONTRAST }
+	const ratio =
+		Math.round(contrast(accent, background || INSTANCE_BACKGROUND) * 10) / 10
+	return {
+		ratio,
+		readable:
+			contrast(accent, background || INSTANCE_BACKGROUND)
+			>= MIN_ACCENT_CONTRAST,
+	}
 }
 
 /**
@@ -191,7 +221,10 @@ function accentStyle(accent) {
 	if (!accent) {
 		return {}
 	}
-	return { '--color-primary-element': accent, '--color-primary-element-text': textColorFor(accent) }
+	return {
+		'--color-primary-element': accent,
+		'--color-primary-element-text': textColorFor(accent),
+	}
 }
 
 /**
@@ -208,7 +241,12 @@ function backgroundColorStyle(background) {
 		return {}
 	}
 	const text = textColorFor(background)
-	return { 'background-color': background, '--launchpad-look-background': background, color: text, '--color-main-text': text }
+	return {
+		'background-color': background,
+		'--launchpad-look-background': background,
+		color: text,
+		'--color-main-text': text,
+	}
 }
 
 /**
@@ -219,7 +257,10 @@ function backgroundColorStyle(background) {
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-each-dashboard-can-have-its-own-look-req-thm-001
  */
 function backgroundImageStyle(resource) {
-	if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpe?g|gif|webp|svg)$/i.test(resource) || resource.includes('..')) {
+	if (
+		!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpe?g|gif|webp|svg)$/i.test(resource)
+		|| resource.includes('..')
+	) {
 		return {}
 	}
 	return {

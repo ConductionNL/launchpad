@@ -18,13 +18,20 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnWidgetEditCog: { name: 'CnWidgetEditCog', template: '<div />' },
 	CnDashboardIcon: { name: 'CnDashboardIcon', template: '<i />' },
 }))
-vi.mock('../../components/Widgets/WidgetEditMenu.vue', () => ({ default: { name: 'WidgetEditMenu', template: '<div />' } }))
+vi.mock('../../components/Widgets/WidgetEditMenu.vue', () => ({
+	default: { name: 'WidgetEditMenu', template: '<div />' },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/nc' + path }))
-vi.mock('../useTileClickTracking.js', () => ({ useTileClickTracking: () => ({ recordTileClick: vi.fn() }) }))
-vi.mock('../../components/HealthPingBadge.vue', () => ({ default: { name: 'HealthPingBadge', template: '<span />' } }))
+vi.mock('../useTileClickTracking.js', () => ({
+	useTileClickTracking: () => ({ recordTileClick: vi.fn() }),
+}))
+vi.mock('../../components/HealthPingBadge.vue', () => ({
+	default: { name: 'HealthPingBadge', template: '<span />' },
+}))
 
 const { default: TileWidget } = await import('../../components/TileWidget.vue')
-const { activateSearchResult, GRID_CONTAINER_ID } = await import('../useTileSearchHost.js')
+const { activateSearchResult, GRID_CONTAINER_ID } =
+	await import('../useTileSearchHost.js')
 const { useTilePanelStore } = await import('../../stores/tilePanel.js')
 
 /**
@@ -40,7 +47,17 @@ function mountGridTile(id, props) {
 	document.body.appendChild(host)
 
 	return mount(
-		{ render: () => h('div', { class: 'launchpad-grid-item', 'data-placement-id': String(id) }, [h(TileWidget, props)]) },
+		{
+			render: () =>
+				h(
+					'div',
+					{
+						class: 'launchpad-grid-item',
+						'data-placement-id': String(id),
+					},
+					[h(TileWidget, props)],
+				),
+		},
 		{ attachTo: host },
 	)
 }
@@ -55,7 +72,10 @@ describe('quick search on a side-panel tile', () => {
 	})
 
 	it('opens the tile in the panel', () => {
-		mountGridTile(7, { tile: { id: 7, title: 'Files', linkType: 'app', linkValue: 'files' }, linkTarget: 'side-panel' })
+		mountGridTile(7, {
+			tile: { id: 7, title: 'Files', linkType: 'app', linkValue: 'files' },
+			linkTarget: 'side-panel',
+		})
 
 		expect(activateSearchResult({ id: 7, placement: { id: 7 } })).toBe(true)
 
@@ -66,7 +86,10 @@ describe('quick search on a side-panel tile', () => {
 	})
 
 	it('leaves the panel closed for a tile that opens in a tab', () => {
-		mountGridTile(8, { tile: { id: 8, title: 'Deck', linkType: 'app', linkValue: 'deck' }, defaultLinkTarget: 'new-tab' })
+		mountGridTile(8, {
+			tile: { id: 8, title: 'Deck', linkType: 'app', linkValue: 'deck' },
+			defaultLinkTarget: 'new-tab',
+		})
 		const link = document.querySelector('[data-placement-id="8"] a')
 		link.addEventListener('click', (event) => event.preventDefault())
 

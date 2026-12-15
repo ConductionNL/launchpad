@@ -12,7 +12,7 @@
 		:placeholder="t('launchpad', 'Filter these results')"
 		data-testid="widget-row-filter"
 		@input="$emit('update:modelValue', $event.target.value)"
-		@keydown.esc="$emit('update:modelValue', '')">
+		@keydown.esc="$emit('update:modelValue', '')" />
 </template>
 
 <script>

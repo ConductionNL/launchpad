@@ -13,7 +13,9 @@ import { blockedMessage, blockedReason } from '../allowedSites.js'
 describe('blocked website texts', () => {
 	it('reads the reason from `reason`, from `errors`, or from an older code', () => {
 		expect(blockedReason({ reason: 'blocked-private' })).toBe('blocked-private')
-		expect(blockedReason({ errors: ['invalid_url', 'host_not_allowed'] })).toBe('blocked-list')
+		expect(blockedReason({ errors: ['invalid_url', 'host_not_allowed'] })).toBe(
+			'blocked-list',
+		)
 		expect(blockedReason('sites_none')).toBe('blocked-none')
 		expect(blockedReason({ reason: 'private_address' })).toBe('blocked-private')
 		expect(blockedReason({ errors: ['invalid_url'] })).toBe('')
@@ -21,16 +23,33 @@ describe('blocked website texts', () => {
 	})
 
 	it('names the host and the purpose, and says where an administrator changes it', () => {
-		expect(blockedMessage('blocked-none', 'https://app.powerbi.com/view')).toEqual({
+		expect(
+			blockedMessage('blocked-none', 'https://app.powerbi.com/view'),
+		).toEqual({
 			sentence: 'Your organisation allows no websites in widgets',
 			line: 'An administrator changes this under Security',
 		})
-		expect(blockedMessage('blocked-list', 'https://status.example.net/board').sentence)
-			.toBe('status.example.net is not on the list of allowed websites for embedding')
-		expect(blockedMessage('blocked-list', 'https://kcc-api.zuiddrecht.nl/wachttijd', 'fetch').sentence)
-			.toBe('kcc-api.zuiddrecht.nl is not on the list of allowed websites for fetching')
-		expect(blockedMessage('blocked-private', 'http://169.254.169.254/latest').sentence)
-			.toBe('169.254.169.254 is a private or local address, which Launchpad never fetches')
+		expect(
+			blockedMessage('blocked-list', 'https://status.example.net/board')
+				.sentence,
+		).toBe(
+			'status.example.net is not on the list of allowed websites for embedding',
+		)
+		expect(
+			blockedMessage(
+				'blocked-list',
+				'https://kcc-api.zuiddrecht.nl/wachttijd',
+				'fetch',
+			).sentence,
+		).toBe(
+			'kcc-api.zuiddrecht.nl is not on the list of allowed websites for fetching',
+		)
+		expect(
+			blockedMessage('blocked-private', 'http://169.254.169.254/latest')
+				.sentence,
+		).toBe(
+			'169.254.169.254 is a private or local address, which Launchpad never fetches',
+		)
 		expect(blockedMessage('unreachable', 'https://x.example')).toBeNull()
 	})
 })

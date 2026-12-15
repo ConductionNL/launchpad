@@ -12,7 +12,8 @@ import { describe, expect, it, vi } from 'vitest'
 import FilterBreadcrumb from '../FilterBreadcrumb.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_match, key) => vars[key] ?? `{${key}}`),
+	t: (_app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (_match, key) => vars[key] ?? `{${key}}`),
 }))
 
 const NL = {
@@ -24,7 +25,11 @@ const NL = {
 		{ dimension: 'buurtCode', label: 'Neighbourhood' },
 	],
 }
-const LABELS = { provincieCode: 'Provincie', gemeenteCode: 'Gemeente', wijkCode: 'Wijk' }
+const LABELS = {
+	provincieCode: 'Provincie',
+	gemeenteCode: 'Gemeente',
+	wijkCode: 'Wijk',
+}
 
 /**
  * A clause.
@@ -35,10 +40,22 @@ const LABELS = { provincieCode: 'Provincie', gemeenteCode: 'Gemeente', wijkCode:
  * @return {object}
  */
 function clause(dimension, value, source = 'parentScope') {
-	return { dimension, operator: 'eq', value, source, sourceWidgetId: null, pinned: false }
+	return {
+		dimension,
+		operator: 'eq',
+		value,
+		source,
+		sourceWidgetId: null,
+		pinned: false,
+	}
 }
 
-const DRILLED = [clause('wijkCode', 'WK035501', 'widgetClick'), clause('status', 'open', 'widgetClick'), clause('gemeenteCode', 'GM0355'), clause('provincieCode', 'PV26')]
+const DRILLED = [
+	clause('wijkCode', 'WK035501', 'widgetClick'),
+	clause('status', 'open', 'widgetClick'),
+	clause('gemeenteCode', 'GM0355'),
+	clause('provincieCode', 'PV26'),
+]
 
 /**
  * Mount the breadcrumb.
@@ -52,10 +69,14 @@ function mountCrumbs(clauses, labels = LABELS) {
 }
 
 describe('FilterBreadcrumb', () => {
-	it('shows the path broadest first in the reader\'s labels, the deepest level as the current one', () => {
+	it("shows the path broadest first in the reader's labels, the deepest level as the current one", () => {
 		const w = mountCrumbs(DRILLED)
 		const steps = w.findAll('[data-testid="filter-breadcrumb-step"]')
-		expect(steps.map((step) => step.text())).toEqual(['Provincie PV26', 'Gemeente GM0355', 'Wijk WK035501'])
+		expect(steps.map((step) => step.text())).toEqual([
+			'Provincie PV26',
+			'Gemeente GM0355',
+			'Wijk WK035501',
+		])
 		expect(steps[2].element.tagName).toBe('SPAN')
 		expect(steps[2].attributes('aria-current')).toBe('location')
 		expect(steps[0].element.tagName).toBe('BUTTON')
@@ -66,14 +87,24 @@ describe('FilterBreadcrumb', () => {
 
 	it('goes back up to a level when its step is chosen', async () => {
 		const w = mountCrumbs(DRILLED)
-		await w.findAll('button[data-testid="filter-breadcrumb-step"]')[0].trigger('click')
-		await w.findAll('button[data-testid="filter-breadcrumb-step"]')[1].trigger('click')
+		await w
+			.findAll('button[data-testid="filter-breadcrumb-step"]')[0]
+			.trigger('click')
+		await w
+			.findAll('button[data-testid="filter-breadcrumb-step"]')[1]
+			.trigger('click')
 		expect(w.emitted('pop')).toEqual([['provincieCode'], ['gemeenteCode']])
 	})
 
 	it('falls back to the stored level label, and renders nothing without an active level', () => {
-		expect(mountCrumbs([clause('provincieCode', 'PV26', 'widgetClick')], {}).text()).toBe('Province PV26')
-		expect(mountCrumbs([clause('status', 'open')]).find('[data-testid="filter-breadcrumbs"]').exists()).toBe(false)
+		expect(
+			mountCrumbs([clause('provincieCode', 'PV26', 'widgetClick')], {}).text(),
+		).toBe('Province PV26')
+		expect(
+			mountCrumbs([clause('status', 'open')])
+				.find('[data-testid="filter-breadcrumbs"]')
+				.exists(),
+		).toBe(false)
 		expect(mountCrumbs([]).html()).not.toContain('filter-breadcrumb')
 	})
 
@@ -81,14 +112,26 @@ describe('FilterBreadcrumb', () => {
 		const wrapper = mount(FilterBreadcrumb, {
 			props: {
 				hierarchies: [NL],
-				clauses: [clause('provincieCode', 'PV26', 'widgetClick'), clause('gemeenteCode', 'GM0355', 'widgetClick')],
+				clauses: [
+					clause('provincieCode', 'PV26', 'widgetClick'),
+					clause('gemeenteCode', 'GM0355', 'widgetClick'),
+				],
 				labels: LABELS,
-				valueNames: { provincieCode: { PV26: 'Utrecht' }, gemeenteCode: { GM0355: 'Zeist' } },
+				valueNames: {
+					provincieCode: { PV26: 'Utrecht' },
+					gemeenteCode: { GM0355: 'Zeist' },
+				},
 				inline: true,
 			},
 		})
-		expect(wrapper.find('.filter-breadcrumb__name').text()).toBe('Hierarchy nl-administrative:')
-		expect(wrapper.findAll('[data-testid="filter-breadcrumb-step"]').map((step) => step.text())).toEqual(['Utrecht', 'Zeist'])
+		expect(wrapper.find('.filter-breadcrumb__name').text()).toBe(
+			'Hierarchy nl-administrative:',
+		)
+		expect(
+			wrapper
+				.findAll('[data-testid="filter-breadcrumb-step"]')
+				.map((step) => step.text()),
+		).toEqual(['Utrecht', 'Zeist'])
 		expect(wrapper.find('.filter-breadcrumb__separator').text()).toBe('›')
 	})
 })

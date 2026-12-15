@@ -30,20 +30,33 @@ test.describe('analytics retention (REQ-ANLT-009, board LpAdminAnalytics)', () =
 		await request.put(RETENTION, { headers: HEADERS, data: { days: before } })
 	})
 
-	test('a value under the minimum is stored as 30 and the card shows it', async ({ page, request }) => {
+	test('a value under the minimum is stored as 30 and the card shows it', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
 		await adminTab(page, 'versions-analytics').click()
 		const card = page.getByTestId('admin-analytics-retention')
 		await expect(card).toBeVisible({ timeout: 15_000 })
 
-		const field = card.locator('input[data-testid="admin-analytics-retention-days"], [data-testid="admin-analytics-retention-days"] input').first()
+		const field = card
+			.locator(
+				'input[data-testid="admin-analytics-retention-days"], [data-testid="admin-analytics-retention-days"] input',
+			)
+			.first()
 		await field.fill('10')
-		const put = page.waitForResponse((res) => res.url().includes('/api/admin/analytics/retention') && res.request().method() === 'PUT')
+		const put = page.waitForResponse(
+			(res) =>
+				res.url().includes('/api/admin/analytics/retention')
+				&& res.request().method() === 'PUT',
+		)
 		await card.getByTestId('admin-analytics-retention-save').click()
 		expect((await put).status()).toBe(200)
 		await expect(field).toHaveValue('30')
 
-		const stored = await (await request.get(RETENTION, { headers: HEADERS })).json()
+		const stored = await (
+			await request.get(RETENTION, { headers: HEADERS })
+		).json()
 		expect(stored.days ?? stored.data?.days).toBe(30)
 	})
 })

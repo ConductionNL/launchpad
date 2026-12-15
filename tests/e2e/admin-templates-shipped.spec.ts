@@ -194,7 +194,6 @@ async function openTemplatesPage(page: Page): Promise<void> {
 }
 
 test.describe('adding a shipped template (REQ-TMPL-018)', () => {
-
 	// @e2e admin-templates::installing-twice-adds-one-template
 	test('a second install without force adds nothing and names the same template', async () => {
 		const first = await install(true)
@@ -307,7 +306,10 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 		await addToGroup(admin, pieter.username, group)
 		const copy = await activeDashboard(pieter.api)
 		expect(copy.dashboard.basedOnTemplate).toBe(installed.id)
-		const own = await addTitledTextWidget(pieter.api, copy.dashboard.id, OWN, { x: 0, y: 20 })
+		const own = await addTitledTextWidget(pieter.api, copy.dashboard.id, OWN, {
+			x: 0,
+			y: 20,
+		})
 		expect(own).toEqual({ created: 201, titled: 200 })
 	})
 

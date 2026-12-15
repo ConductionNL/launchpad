@@ -8,7 +8,12 @@
 	     wizard sample, each with Load or, once installed, a Loaded pill. -->
 	<div class="wizard-samples" data-test="wizard-samples">
 		<p class="wizard-samples__intro">
-			{{ t('launchpad', 'Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.') }}
+			{{
+				t(
+					'launchpad',
+					'Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.',
+				)
+			}}
 		</p>
 		<p
 			v-if="loading"
@@ -18,7 +23,11 @@
 			<NcLoadingIcon :size="20" />
 			{{ t('launchpad', 'Loading samples…') }}
 		</p>
-		<p v-if="loadError" class="wizard-samples__error" role="alert" data-test="wizard-samples-load-error">
+		<p
+			v-if="loadError"
+			class="wizard-samples__error"
+			role="alert"
+			data-test="wizard-samples-load-error">
 			{{ loadError }}
 		</p>
 		<ul class="wizard-samples__grid">
@@ -48,13 +57,19 @@
 					variant="secondary"
 					:disabled="busy[sample.id] === true"
 					:aria-busy="busy[sample.id] === true ? 'true' : 'false'"
-					:aria-label="t('launchpad', 'Load {name}', { name: sample.name })"
+					:aria-label="
+						t('launchpad', 'Load {name}', { name: sample.name })
+					"
 					data-test="wizard-sample-load"
 					@click="load(sample)">
 					<template #icon>
 						<Download :size="16" />
 					</template>
-					{{ busy[sample.id] === true ? t('launchpad', 'Loading…') : t('launchpad', 'Load') }}
+					{{
+						busy[sample.id] === true
+							? t('launchpad', 'Loading…')
+							: t('launchpad', 'Load')
+					}}
 				</NcButton>
 				<p
 					v-if="errors[sample.id]"
@@ -113,7 +128,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
 		 */
 		samples() {
-			return this.showcases.filter((showcase) => showcase.wizardSample === true)
+			return this.showcases.filter(
+				(showcase) => showcase.wizardSample === true,
+			)
 		},
 	},
 
@@ -150,8 +167,18 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
 		 */
 		countLine(sample) {
-			const dashboards = n('launchpad', '%n dashboard', '%n dashboards', sample.dashboardCount ?? 0)
-			const widgets = n('launchpad', '%n widget', '%n widgets', sample.widgetCount ?? 0)
+			const dashboards = n(
+				'launchpad',
+				'%n dashboard',
+				'%n dashboards',
+				sample.dashboardCount ?? 0,
+			)
+			const widgets = n(
+				'launchpad',
+				'%n widget',
+				'%n widgets',
+				sample.widgetCount ?? 0,
+			)
 			return `${dashboards} · ${widgets}`
 		},
 
@@ -171,15 +198,25 @@ export default {
 			this.errors = { ...this.errors, [sample.id]: '' }
 			try {
 				const { data } = await api.installDemoShowcase(sample.id)
-				this.showcases = this.showcases.map((showcase) => (showcase.id === sample.id
-					? { ...showcase, isInstalled: true, installedDashboardUuid: data?.installedDashboardUuid ?? null }
-					: showcase))
+				this.showcases = this.showcases.map((showcase) =>
+					showcase.id === sample.id
+						? {
+								...showcase,
+								isInstalled: true,
+								installedDashboardUuid:
+									data?.installedDashboardUuid ?? null,
+							}
+						: showcase,
+				)
 				this.$emit('installed', sample.id)
 			} catch (error) {
 				logger.error('Sample install failed', error)
 				this.errors = {
 					...this.errors,
-					[sample.id]: t('launchpad', 'This sample could not be loaded. Try again.'),
+					[sample.id]: t(
+						'launchpad',
+						'This sample could not be loaded. Try again.',
+					),
 				}
 			} finally {
 				this.busy = { ...this.busy, [sample.id]: false }
@@ -259,7 +296,11 @@ export default {
 	align-items: center;
 	padding: 3px 10px;
 	border-radius: 12px;
-	background: color-mix(in srgb, var(--color-success) 20%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-success) 20%,
+		var(--color-main-background)
+	);
 	color: var(--color-success-text, var(--color-success));
 	font-size: 13px;
 	font-weight: 600;

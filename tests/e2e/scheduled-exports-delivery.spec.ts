@@ -98,7 +98,12 @@ const FIXTURE_HOST = process.env.LIVE_TILE_FIXTURE_HOST || '127.0.0.1'
 
 const ROWS = [
 	{ gemeenteCode: 'GM0355', gemeente: 'Utrecht', zaak: 'Bezwaar WOZ', aantal: 30 },
-	{ gemeenteCode: 'GM0344', gemeente: 'Amersfoort', zaak: 'Bezwaar omgevingsvergunning', aantal: 4 },
+	{
+		gemeenteCode: 'GM0344',
+		gemeente: 'Amersfoort',
+		zaak: 'Bezwaar omgevingsvergunning',
+		aantal: 4,
+	},
 ]
 
 const HOUR = 3600
@@ -148,9 +153,14 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 	let base = ''
 
 	test.beforeAll(async () => {
-		const local = (await occ('config:system:get', 'allow_local_remote_servers').catch(() => '')).trim()
+		const local = (
+			await occ('config:system:get', 'allow_local_remote_servers').catch(
+				() => '',
+			)
+		).trim()
 		if (local !== 'true') {
-			skipReason = 'Nextcloud refuses local addresses (allow_local_remote_servers is off), so it cannot reach the webhook fixture on this runner'
+			skipReason =
+				'Nextcloud refuses local addresses (allow_local_remote_servers is off), so it cannot reach the webhook fixture on this runner'
 			return
 		}
 
@@ -158,43 +168,78 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 		const key = join(certDir, 'hook.key')
 		const crt = join(certDir, 'hook.crt')
 		try {
-			execFileSync('openssl', [
-				'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
-				'-keyout', key, '-out', crt,
-				'-subj', `/CN=${FIXTURE_HOST}`,
-				'-addext', `subjectAltName=${isIP(FIXTURE_HOST) ? 'IP' : 'DNS'}:${FIXTURE_HOST}`,
-			], { stdio: 'ignore' })
+			execFileSync(
+				'openssl',
+				[
+					'req',
+					'-x509',
+					'-newkey',
+					'rsa:2048',
+					'-nodes',
+					'-days',
+					'2',
+					'-keyout',
+					key,
+					'-out',
+					crt,
+					'-subj',
+					`/CN=${FIXTURE_HOST}`,
+					'-addext',
+					`subjectAltName=${isIP(FIXTURE_HOST) ? 'IP' : 'DNS'}:${FIXTURE_HOST}`,
+				],
+				{ stdio: 'ignore' },
+			)
 		} catch {
-			skipReason = 'openssl is not available on the test runner, so no certificate can be made for the https webhook fixture'
+			skipReason =
+				'openssl is not available on the test runner, so no certificate can be made for the https webhook fixture'
 			return
 		}
 
-		server = createServer({ key: readFileSync(key), cert: readFileSync(crt) }, (req, res) => {
-			const chunks: Buffer[] = []
-			req.on('data', (chunk: Buffer) => chunks.push(chunk))
-			req.on('end', () => {
-				received.push({ path: req.url ?? '', headers: req.headers, body: Buffer.concat(chunks) })
-				if (req.method === 'POST' && req.url === '/hook') {
-					res.writeHead(200, { 'Content-Type': 'application/json', 'X-Request-Id': `lp-e2e-${received.length}` })
-					res.end('{"ok":true}')
-					return
-				}
-				res.writeHead(404, { 'Content-Type': 'text/plain' })
-				res.end('not here')
-			})
-		})
-		await new Promise<void>((resolve) => server!.listen(0, '0.0.0.0', () => resolve()))
+		server = createServer(
+			{ key: readFileSync(key), cert: readFileSync(crt) },
+			(req, res) => {
+				const chunks: Buffer[] = []
+				req.on('data', (chunk: Buffer) => chunks.push(chunk))
+				req.on('end', () => {
+					received.push({
+						path: req.url ?? '',
+						headers: req.headers,
+						body: Buffer.concat(chunks),
+					})
+					if (req.method === 'POST' && req.url === '/hook') {
+						res.writeHead(200, {
+							'Content-Type': 'application/json',
+							'X-Request-Id': `lp-e2e-${received.length}`,
+						})
+						res.end('{"ok":true}')
+						return
+					}
+					res.writeHead(404, { 'Content-Type': 'text/plain' })
+					res.end('not here')
+				})
+			},
+		)
+		await new Promise<void>((resolve) =>
+			server!.listen(0, '0.0.0.0', () => resolve()),
+		)
 		const address = server.address()
-		const port = typeof address === 'object' && address !== null ? address.port : 0
+		const port =
+			typeof address === 'object' && address !== null ? address.port : 0
 		base = `https://${FIXTURE_HOST}:${port}`
 
-		await inContainer(['sh', '-c', `cat > /tmp/${certName}`], readFileSync(crt, 'utf8'))
+		await inContainer(
+			['sh', '-c', `cat > /tmp/${certName}`],
+			readFileSync(crt, 'utf8'),
+		)
 		await occ('security:certificates:import', `/tmp/${certName}`)
 		certImported = true
 
 		hostsBefore = await readAppValue('export_allowed_hosts')
 		const hosts: string[] = hostsBefore === null ? [] : JSON.parse(hostsBefore)
-		await writeAppValue('export_allowed_hosts', JSON.stringify([...hosts, FIXTURE_HOST]))
+		await writeAppValue(
+			'export_allowed_hosts',
+			JSON.stringify([...hosts, FIXTURE_HOST]),
+		)
 		hostsChanged = true
 
 		own = await setUpOwnDashboard('e2e-schedhook', `Webhook-export ${STAMP}`)
@@ -209,10 +254,16 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 		if (exportId !== null) {
 			const admin = await adminContext()
 			try {
-				const res = await admin.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
-				const notices = res.ok() ? (await res.json()).ocs?.data ?? [] : []
-				for (const notice of notices.filter((n: any) => n.object_id === exportId)) {
-					await admin.delete(`/ocs/v2.php/apps/notifications/api/v2/notifications/${notice.notification_id}`)
+				const res = await admin.get(
+					'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+				)
+				const notices = res.ok() ? ((await res.json()).ocs?.data ?? []) : []
+				for (const notice of notices.filter(
+					(n: any) => n.object_id === exportId,
+				)) {
+					await admin.delete(
+						`/ocs/v2.php/apps/notifications/api/v2/notifications/${notice.notification_id}`,
+					)
 				}
 			} finally {
 				await admin.dispose()
@@ -233,7 +284,9 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 		}
 	})
 
-	test('@e2e scheduled-exports::webhook-retry-with-exponential-backoff @e2e scheduled-exports::dead-letter-after-max-retries-exhausted @e2e scheduled-exports::webhook-payload-is-signed a bad webhook fails, is retried from the run detail and delivered once its address is right', async ({ browser }) => {
+	test('@e2e scheduled-exports::webhook-retry-with-exponential-backoff @e2e scheduled-exports::dead-letter-after-max-retries-exhausted @e2e scheduled-exports::webhook-payload-is-signed a bad webhook fails, is retried from the run detail and delivered once its address is right', async ({
+		browser,
+	}) => {
 		test.skip(skipReason !== null, skipReason ?? '')
 		test.setTimeout(5 * 60_000)
 		const owner = own!.owner
@@ -247,12 +300,22 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 			runTimezone: 'UTC',
 			recurrence: WEEKLY,
 			renderTargets: [{ format: 'csv', filenamePattern: 'bezwaren.{ext}' }],
-			recipients: [{
-				id: 'hook',
-				channel: 'webhook',
-				channelConfig: { url: `${base}/wrong-hook`, signingSecret: secret },
-				retryPolicy: { maxAttempts: 2, initialBackoffSeconds: HOUR, maxBackoffSeconds: HOUR, jitter: false },
-			}],
+			recipients: [
+				{
+					id: 'hook',
+					channel: 'webhook',
+					channelConfig: {
+						url: `${base}/wrong-hook`,
+						signingSecret: secret,
+					},
+					retryPolicy: {
+						maxAttempts: 2,
+						initialBackoffSeconds: HOUR,
+						maxBackoffSeconds: HOUR,
+						jitter: false,
+					},
+				},
+			],
 		})
 		exportId = String(created.id)
 
@@ -265,9 +328,14 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 		expect(delivery.error).toBe('HTTP 404')
 		const wait = secondsBetween(run.startedAt, delivery.nextAttemptAt)
 		// Both stamps have whole-second resolution and are taken a moment apart, so one second of slack.
-		expect(wait, 'the first retry waits initialBackoffSeconds').toBeGreaterThanOrEqual(HOUR - 1)
+		expect(
+			wait,
+			'the first retry waits initialBackoffSeconds',
+		).toBeGreaterThanOrEqual(HOUR - 1)
 		expect(wait).toBeLessThan(HOUR + 120)
-		expect(run.status, 'a run with a retry pending is still running').toBe('running')
+		expect(run.status, 'a run with a retry pending is still running').toBe(
+			'running',
+		)
 		expect(received.map((r) => r.path)).toEqual(['/wrong-hook'])
 
 		// The hour passes: the runner spends the last attempt, the delivery fails for good.
@@ -283,16 +351,27 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 
 		const admin = await adminContext()
 		try {
-			const res = await admin.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+			const res = await admin.get(
+				'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+			)
 			expect(res.status(), await res.text()).toBe(200)
-			const notices = ((await res.json()).ocs?.data ?? []).filter((n: any) => n.object_id === exportId)
-			expect(notices.length, 'the administrators are told the delivery failed for good').toBeGreaterThan(0)
+			const notices = ((await res.json()).ocs?.data ?? []).filter(
+				(n: any) => n.object_id === exportId,
+			)
+			expect(
+				notices.length,
+				'the administrators are told the delivery failed for good',
+			).toBeGreaterThan(0)
 		} finally {
 			await admin.dispose()
 		}
 
 		// The owner retries from the run detail: attempted at once, failed, scheduled again.
-		const { context, page } = await loginAs(browser, owner.username, owner.password)
+		const { context, page } = await loginAs(
+			browser,
+			owner.username,
+			owner.password,
+		)
 		try {
 			await page.goto('/index.php/apps/launchpad')
 			await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
@@ -301,7 +380,9 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 			await page.getByRole('button', { name: `Actions for ${name}` }).click()
 			await page.getByRole('menuitem', { name: 'View runs' }).click()
 			const history = page.getByTestId('export-run-history')
-			await expect(history.getByTestId('export-run-open')).toHaveCount(1, { timeout: 15_000 })
+			await expect(history.getByTestId('export-run-open')).toHaveCount(1, {
+				timeout: 15_000,
+			})
 			await history.getByTestId('export-run-open').click()
 			const detail = page.getByTestId('run-detail')
 			const row = detail.getByTestId('run-detail-delivery')
@@ -309,8 +390,10 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 			await expect(row).toContainText('Failed for good')
 			await expect(row).toContainText('HTTP 404')
 
-			const retried = page.waitForResponse((res) =>
-				res.url().endsWith(`/runs/${run.id}/retry`) && res.request().method() === 'POST',
+			const retried = page.waitForResponse(
+				(res) =>
+					res.url().endsWith(`/runs/${run.id}/retry`)
+					&& res.request().method() === 'POST',
 			)
 			const clickedAt = Date.now()
 			await detail.getByTestId('run-detail-retry').click()
@@ -319,24 +402,42 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 			const afterRetry = await retryRes.json()
 			delivery = afterRetry.deliveries[0]
 			expect(delivery.status, JSON.stringify(delivery)).toBe('retrying')
-			expect(delivery.attemptCount, 'a manual retry starts a fresh round of attempts').toBe(1)
-			expect(Date.parse(delivery.nextAttemptAt), 'the next attempt is scheduled an hour on').toBeGreaterThan(clickedAt + (HOUR - 120) * 1000)
+			expect(
+				delivery.attemptCount,
+				'a manual retry starts a fresh round of attempts',
+			).toBe(1)
+			expect(
+				Date.parse(delivery.nextAttemptAt),
+				'the next attempt is scheduled an hour on',
+			).toBeGreaterThan(clickedAt + (HOUR - 120) * 1000)
 			await expect(row).toContainText('Waiting for a retry')
 			await expect(detail.getByTestId('run-detail-retry')).toBeHidden()
 		} finally {
 			await context.close()
 		}
-		expect(received.map((r) => r.path)).toEqual(['/wrong-hook', '/wrong-hook', '/wrong-hook'])
+		expect(received.map((r) => r.path)).toEqual([
+			'/wrong-hook',
+			'/wrong-hook',
+			'/wrong-hook',
+		])
 
 		// The address is corrected; the stored secret is kept by sending back its placeholder.
 		const stored = await readExport(api, exportId)
-		expect(stored.recipients[0].channelConfig.signingSecret, 'the secret is redacted on read').toBe('********')
+		expect(
+			stored.recipients[0].channelConfig.signingSecret,
+			'the secret is redacted on read',
+		).toBe('********')
 		const patched = await api.patch(`${EXPORTS}/${exportId}`, {
 			data: {
-				recipients: [{
-					...stored.recipients[0],
-					channelConfig: { ...stored.recipients[0].channelConfig, url: `${base}/hook` },
-				}],
+				recipients: [
+					{
+						...stored.recipients[0],
+						channelConfig: {
+							...stored.recipients[0].channelConfig,
+							url: `${base}/hook`,
+						},
+					},
+				],
 			},
 		})
 		expect(patched.status(), await patched.text()).toBe(200)
@@ -352,11 +453,18 @@ test.describe('scheduled exports: failed webhook and retry (task 29)', () => {
 		expect(run.status).toBe('success')
 
 		const hits = received.filter((r) => r.path === '/hook')
-		expect(hits, 'the corrected address got exactly one delivery').toHaveLength(1)
-		expect(delivery.providerMessageId, 'the receiver request id is recorded').toBe(`lp-e2e-${received.length}`)
+		expect(hits, 'the corrected address got exactly one delivery').toHaveLength(
+			1,
+		)
+		expect(
+			delivery.providerMessageId,
+			'the receiver request id is recorded',
+		).toBe(`lp-e2e-${received.length}`)
 		const signature = String(hits[0].headers['x-launchpad-signature'] ?? '')
 		const expected = `sha256=${createHmac('sha256', secret).update(hits[0].body).digest('hex')}`
-		expect(signature, 'the payload is signed with the recipient secret').toBe(expected)
+		expect(signature, 'the payload is signed with the recipient secret').toBe(
+			expected,
+		)
 		expect(hits[0].body.toString()).toContain('Utrecht')
 	})
 })
@@ -387,11 +495,20 @@ test.describe('scheduled exports: retention (task 30)', () => {
 			runTimezone: 'UTC',
 			recurrence: WEEKLY,
 			renderTargets: [{ format: 'csv' }],
-			recipients: [{ id: 'archief', channel: 'nextcloudFiles', channelConfig: { targetPath: '/Archief' } }],
+			recipients: [
+				{
+					id: 'archief',
+					channel: 'nextcloudFiles',
+					channelConfig: { targetPath: '/Archief' },
+				},
+			],
 			retention: { keepArtefactsForDays: 14, keepAuditForDays: 365 },
 		})
 		exportId = String(created.id)
-		expect(created.retention).toEqual({ keepArtefactsForDays: 14, keepAuditForDays: 365 })
+		expect(created.retention).toEqual({
+			keepArtefactsForDays: 14,
+			keepAuditForDays: 365,
+		})
 
 		// Fire twice now; both runs store their file.
 		const runs = []
@@ -400,9 +517,14 @@ test.describe('scheduled exports: retention (task 30)', () => {
 			const run = await readRun(api, exportId, fired.id)
 			expect(run.status, JSON.stringify(run.deliveries)).toBe('success')
 			expect(run.renderArtefacts).toHaveLength(1)
-			expect(run.renderArtefacts[0].storagePath, 'the run records where its file is').toBeTruthy()
-			const file = await api.get(davFromStoragePath(run.renderArtefacts[0].storagePath))
-			expect(file.status(), 'the file is in the owner\'s Files').toBe(200)
+			expect(
+				run.renderArtefacts[0].storagePath,
+				'the run records where its file is',
+			).toBeTruthy()
+			const file = await api.get(
+				davFromStoragePath(run.renderArtefacts[0].storagePath),
+			)
+			expect(file.status(), "the file is in the owner's Files").toBe(200)
 			runs.push(run)
 		}
 		const [old, young] = runs
@@ -419,18 +541,29 @@ test.describe('scheduled exports: retention (task 30)', () => {
 		expect(purged.startedAt).toBe(oldStart)
 		expect(purged.status).toBe(old.status)
 		expect(purged.renderArtefacts).toHaveLength(1)
-		expect(purged.renderArtefacts[0].storagePath ?? null, 'the path of a purged file is nulled').toBeNull()
+		expect(
+			purged.renderArtefacts[0].storagePath ?? null,
+			'the path of a purged file is nulled',
+		).toBeNull()
 		expect(purged.renderArtefacts[0].sha256).toBe(old.renderArtefacts[0].sha256)
-		expect(purged.renderArtefacts[0].sizeBytes).toBe(old.renderArtefacts[0].sizeBytes)
+		expect(purged.renderArtefacts[0].sizeBytes).toBe(
+			old.renderArtefacts[0].sizeBytes,
+		)
 		expect(purged.renderArtefacts[0].format).toBe('csv')
 		expect(purged.deliveries).toEqual(old.deliveries)
-		const gone = await api.get(davFromStoragePath(old.renderArtefacts[0].storagePath))
+		const gone = await api.get(
+			davFromStoragePath(old.renderArtefacts[0].storagePath),
+		)
 		expect(gone.status(), 'the expired file is deleted from Files').toBe(404)
 
 		// The 13-day-old run is within the period and keeps everything.
 		const kept = await readRun(api, exportId, young.id)
-		expect(kept.renderArtefacts[0].storagePath).toBe(young.renderArtefacts[0].storagePath)
-		const still = await api.get(davFromStoragePath(young.renderArtefacts[0].storagePath))
+		expect(kept.renderArtefacts[0].storagePath).toBe(
+			young.renderArtefacts[0].storagePath,
+		)
+		const still = await api.get(
+			davFromStoragePath(young.renderArtefacts[0].storagePath),
+		)
 		expect(still.status(), 'a file inside the period stays').toBe(200)
 	})
 })

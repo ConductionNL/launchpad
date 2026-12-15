@@ -26,10 +26,27 @@ describe('rendererEmitsLoaded', () => {
 	})
 	it('follows mixins and extends, where the library renderers declare it (widgetLoaded mixin)', () => {
 		const widgetLoaded = { emits: ['loaded'] }
-		expect(rendererEmitsLoaded({ name: 'CnStatWidget', mixins: [widgetLoaded, { emits: ['link'] }] })).toBe(true)
-		expect(rendererEmitsLoaded({ name: 'Deep', mixins: [{ mixins: [widgetLoaded] }] })).toBe(true)
-		expect(rendererEmitsLoaded({ name: 'Child', extends: { mixins: [widgetLoaded] } })).toBe(true)
-		expect(rendererEmitsLoaded({ name: 'Plain', mixins: [{ emits: ['data'] }] })).toBe(false)
+		expect(
+			rendererEmitsLoaded({
+				name: 'CnStatWidget',
+				mixins: [widgetLoaded, { emits: ['link'] }],
+			}),
+		).toBe(true)
+		expect(
+			rendererEmitsLoaded({
+				name: 'Deep',
+				mixins: [{ mixins: [widgetLoaded] }],
+			}),
+		).toBe(true)
+		expect(
+			rendererEmitsLoaded({
+				name: 'Child',
+				extends: { mixins: [widgetLoaded] },
+			}),
+		).toBe(true)
+		expect(
+			rendererEmitsLoaded({ name: 'Plain', mixins: [{ emits: ['data'] }] }),
+		).toBe(false)
 	})
 
 	it('stops on a mixin cycle', () => {
@@ -91,8 +108,16 @@ describe('settleWhenRendered (REQ-FPS-004)', () => {
 
 	it('waits for a lazy renderer that declares loaded, already there or not', async () => {
 		const settle = vi.fn()
-		await settleWhenRendered(lazyRenderer({ emits: ['loaded'] }).component, settle, now)
-		await settleWhenRendered(lazyRenderer({ emits: ['loaded'] }, true).component, settle, now)
+		await settleWhenRendered(
+			lazyRenderer({ emits: ['loaded'] }).component,
+			settle,
+			now,
+		)
+		await settleWhenRendered(
+			lazyRenderer({ emits: ['loaded'] }, true).component,
+			settle,
+			now,
+		)
 		expect(settle).not.toHaveBeenCalled()
 	})
 
@@ -102,7 +127,12 @@ describe('settleWhenRendered (REQ-FPS-004)', () => {
 		expect(settle).toHaveBeenCalledTimes(1)
 
 		const rejected = vi.fn()
-		const component = { __cnLazy: { resolved: { value: null }, load: () => Promise.reject(new Error('404')) } }
+		const component = {
+			__cnLazy: {
+				resolved: { value: null },
+				load: () => Promise.reject(new Error('404')),
+			},
+		}
 		await settleWhenRendered(component, rejected, now)
 		expect(rejected).toHaveBeenCalledTimes(1)
 	})

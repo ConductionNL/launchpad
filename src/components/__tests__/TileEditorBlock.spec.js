@@ -31,7 +31,11 @@ describe('TileEditorBlock', () => {
 		const footer = document.createElement('div')
 		footer.id = 'host-footer'
 		document.body.appendChild(footer)
-		const wrapper = mount(TileEditorBlock, { props: { actionsTo: '#host-footer' }, slots, attachTo: document.body })
+		const wrapper = mount(TileEditorBlock, {
+			props: { actionsTo: '#host-footer' },
+			slots,
+			attachTo: document.body,
+		})
 		await flushPromises()
 		expect(wrapper.find('.form').exists()).toBe(true)
 		expect(footer.querySelector('.actions')).not.toBeNull()

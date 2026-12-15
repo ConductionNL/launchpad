@@ -170,31 +170,57 @@ describe('SearchWidget — internet search form (LpWorkspace)', () => {
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 		const wrapper = mountWidget({ content: { layout: 'web' } })
 		expect(wrapper.find('[data-testid="search-widget-web"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="search-widget-engine"]').text()).toBe('DuckDuckGo')
+		expect(wrapper.find('[data-testid="search-widget-engine"]').text()).toBe(
+			'DuckDuckGo',
+		)
 		expect(wrapper.findComponent(RuntimeShellSearch).exists()).toBe(false)
 
 		await wrapper.find('input[type="search"]').setValue('omgevingswet')
 		await wrapper.find('form').trigger('submit')
-		expect(open).toHaveBeenCalledWith('https://duckduckgo.com/?q=omgevingswet', '_blank', 'noopener,noreferrer')
+		expect(open).toHaveBeenCalledWith(
+			'https://duckduckgo.com/?q=omgevingswet',
+			'_blank',
+			'noopener,noreferrer',
+		)
 		open.mockRestore()
 	})
 
 	it('uses the configured engine, with the words encoded into its {q} slot', async () => {
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 		const wrapper = mountWidget({
-			content: { layout: 'web', engine: { name: 'Startpage', url: 'https://www.startpage.com/do/search?query={q}' } },
+			content: {
+				layout: 'web',
+				engine: {
+					name: 'Startpage',
+					url: 'https://www.startpage.com/do/search?query={q}',
+				},
+			},
 		})
-		expect(wrapper.find('[data-testid="search-widget-engine"]').text()).toBe('Startpage')
+		expect(wrapper.find('[data-testid="search-widget-engine"]').text()).toBe(
+			'Startpage',
+		)
 
 		await wrapper.find('input[type="search"]').setValue('  bouw & wonen ')
 		await wrapper.find('form').trigger('submit')
-		expect(open).toHaveBeenCalledWith('https://www.startpage.com/do/search?query=bouw%20%26%20wonen', '_blank', 'noopener,noreferrer')
+		expect(open).toHaveBeenCalledWith(
+			'https://www.startpage.com/do/search?query=bouw%20%26%20wonen',
+			'_blank',
+			'noopener,noreferrer',
+		)
 		open.mockRestore()
 	})
 
 	it('falls back to DuckDuckGo for an engine url without a {q} slot', () => {
-		const wrapper = mountWidget({ content: { layout: 'web', engine: { name: 'Broken', url: 'https://example.org/search' } } })
-		expect(wrapper.vm.engine).toEqual({ name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' })
+		const wrapper = mountWidget({
+			content: {
+				layout: 'web',
+				engine: { name: 'Broken', url: 'https://example.org/search' },
+			},
+		})
+		expect(wrapper.vm.engine).toEqual({
+			name: 'DuckDuckGo',
+			url: 'https://duckduckgo.com/?q={q}',
+		})
 	})
 
 	it('opens nothing for blank words', async () => {
@@ -212,16 +238,32 @@ describe('SearchWidget — internet search form (LpWorkspace)', () => {
 		const wrapper = mountWidget({ content: { layout: 'web' } })
 		await wrapper.find('input[type="search"]').setValue('omgevingswet termijnen')
 		await wrapper.find('form').trigger('submit')
-		expect(open).toHaveBeenCalledWith('https://duckduckgo.com/?q=omgevingswet%20termijnen', '_blank', 'noopener,noreferrer')
+		expect(open).toHaveBeenCalledWith(
+			'https://duckduckgo.com/?q=omgevingswet%20termijnen',
+			'_blank',
+			'noopener,noreferrer',
+		)
 		open.mockRestore()
 	})
 
 	it('names DuckDuckGo on screen for an engine url without a {q} slot', () => {
-		const wrapper = mountWidget({ content: { layout: 'web', engine: { name: 'Intranet', url: 'https://intranet.example.nl/search' } } })
-		expect(wrapper.find('[data-testid="search-widget-engine"]').text()).toBe('DuckDuckGo')
+		const wrapper = mountWidget({
+			content: {
+				layout: 'web',
+				engine: {
+					name: 'Intranet',
+					url: 'https://intranet.example.nl/search',
+				},
+			},
+		})
+		expect(wrapper.find('[data-testid="search-widget-engine"]').text()).toBe(
+			'DuckDuckGo',
+		)
 	})
 
 	it('keeps the tile search without the web layout', () => {
-		expect(mountWidget().find('[data-testid="search-widget-web"]').exists()).toBe(false)
+		expect(
+			mountWidget().find('[data-testid="search-widget-web"]').exists(),
+		).toBe(false)
 	})
 })

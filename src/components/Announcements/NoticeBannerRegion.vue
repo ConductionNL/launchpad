@@ -61,9 +61,11 @@ export default {
 				if (!Number.isNaN(ends) && ends <= this.now) {
 					return false
 				}
-				return !this.confirmed.includes(notice.uuid)
+				return (
+					!this.confirmed.includes(notice.uuid)
 					&& !this.closed.includes(notice.uuid)
 					&& !this.dismissed.includes(notice.uuid)
+				)
 			})
 		},
 	},
@@ -96,7 +98,9 @@ export default {
 			})
 			try {
 				const data = await announcementsApi.list()
-				const all = Array.isArray(data.announcements) ? data.announcements : []
+				const all = Array.isArray(data.announcements)
+					? data.announcements
+					: []
 				this.notices = all.filter((item) => item.kind === 'notice')
 			} catch (error) {
 				logger.error('Failed to load notices:', error)
@@ -123,7 +127,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		markSeen() {
-			const uuids = this.visible.map((notice) => notice.uuid).filter((uuid) => !this.seen.includes(uuid))
+			const uuids = this.visible
+				.map((notice) => notice.uuid)
+				.filter((uuid) => !this.seen.includes(uuid))
 			if (uuids.length === 0) {
 				return
 			}

@@ -8,14 +8,14 @@
  * @spec openspec/specs/widgets/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { foldSource } from '../../../tests/vitest/support/foldSource.js'
+import { squash } from '../../test-helpers/squash.js'
 
-const source = foldSource(
-	readFileSync(join(__dirname, '../WidgetRenderer.vue'), 'utf8'),
-)
+const readFileSync = (...args) => squash(readRaw(...args))
+
+const source = readFileSync(join(__dirname, '../WidgetRenderer.vue'), 'utf8')
 const template = source.slice(
 	source.indexOf('<template #empty-content>'),
 	source.indexOf('</NcDashboardWidget>'),

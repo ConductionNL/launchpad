@@ -48,6 +48,9 @@ const CnChartWidget = {
 		'barMax',
 		'barNorm',
 		'barListAvatars',
+		'barListWeighted',
+		'referenceLines',
+		'emptyAction',
 		'widgetId',
 		'selectable',
 	],
@@ -171,14 +174,16 @@ describe('ChartSourceForm', () => {
 			props: { value: getDefaultContent('pie-chart') },
 			global: { stubs },
 		})
-		wrapper.getComponent(CnChartWidgetForm).vm.$emit('update:content', {
-			chartKind: 'donut',
-			dataSource: {
-				register: 'dossiq',
-				schema: 'case',
-				groupBy: { field: 'status' },
-			},
-		})
+		wrapper
+			.getComponent(CnChartWidgetForm)
+			.vm.$emit('update:content', {
+				chartKind: 'donut',
+				dataSource: {
+					register: 'dossiq',
+					schema: 'case',
+					groupBy: { field: 'status' },
+				},
+			})
 		expect(wrapper.emitted('update:content').at(-1)[0]).toMatchObject({
 			source: 'register',
 			chartKind: 'donut',
@@ -296,6 +301,29 @@ describe('ChartSourceForm', () => {
 		expect(chart.props('endpointSource')).toEqual(endpointSource)
 		expect(chart.props('valueFormat')).toEqual({ name: 'number', decimals: 1 })
 		expect(chart.props('barNorm')).toEqual({ value: 5 })
+	})
+
+	it('hands the commercial options (weighted bar, target lines, empty action) through', () => {
+		const barListWeighted = { factorsPath: 'stages', label: 'gewogen {value}' }
+		const referenceLines = [
+			{ label: 'Doel', values: { '2026-11': 40000, '2026-12': 45000 } },
+		]
+		const emptyAction = { label: 'Nieuwe lead', route: '/apps/pipelinq/leads' }
+		const chart = chartOf({
+			chartKind: 'bar-list',
+			barListWeighted,
+			referenceLines,
+			emptyAction,
+		})
+		expect(chart.props('barListWeighted')).toEqual(barListWeighted)
+		expect(chart.props('referenceLines')).toEqual(referenceLines)
+		expect(chart.props('emptyAction')).toEqual(emptyAction)
+		const bare = chartOf({ chartKind: 'bar-list' })
+		expect([
+			bare.props('barListWeighted'),
+			bare.props('referenceLines'),
+			bare.props('emptyAction'),
+		]).toEqual([undefined, undefined, undefined])
 	})
 
 	it('hands content.barListAvatars through to the bar list', () => {

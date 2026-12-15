@@ -11,16 +11,16 @@
  * @spec openspec/changes/archive/2026-12-04-title-block-offset-applies/specs/dashboard-title-widget/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { foldSource } from '../../../../../tests/vitest/support/foldSource.js'
+import { squash } from '../../../../test-helpers/squash.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const workspace = strip(
-	foldSource(
-		readFileSync(resolve(__dirname, '../../../../styles/workspace.css'), 'utf8'),
-	),
+	readFileSync(resolve(__dirname, '../../../../styles/workspace.css'), 'utf8'),
 )
 const blocks = (css) => css.match(/[^{}]*\{[^}]*\}/g) ?? []
 

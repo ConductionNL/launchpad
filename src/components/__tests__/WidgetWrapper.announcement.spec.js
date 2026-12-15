@@ -12,7 +12,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import WidgetWrapper from '../WidgetWrapper.vue'
-import { foldSource } from '../../../tests/vitest/support/foldSource.js'
+import { squash } from '../../test-helpers/squash.js'
 
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -104,7 +104,7 @@ describe('the announcement frame in the board look', () => {
 	it('draws the 4px primary bar, the 24px/20px inset and the 17px title', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { join } = await import('node:path')
-		const css = foldSource(
+		const css = squash(
 			readFileSync(join(__dirname, '../../styles/workspace.css'), 'utf8'),
 		)
 		expect(css).toMatch(
@@ -127,7 +127,7 @@ describe('the announcement frame in the board look', () => {
 	it('keeps 11px under the flat title and sets the body at 14px on 21px, as LpToday draws', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { join } = await import('node:path')
-		const css = foldSource(
+		const css = squash(
 			readFileSync(join(__dirname, '../../styles/workspace.css'), 'utf8'),
 		)
 		expect(css).toMatch(

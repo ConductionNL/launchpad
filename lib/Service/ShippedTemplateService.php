@@ -84,6 +84,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @param ShippedTemplatePlatform $platform The widget manager and group manager.
 	 * @param ShippedTemplateArchive  $archive The writer of the import archive.
 	 * @param ShippedTemplateTexts    $texts The reader of the shipped translations.
+	 * @param ShippedTemplateRegisters $registers Names the registers the widgets read.
 	 */
 	public function __construct(
 		private readonly ImportService $importService,
@@ -92,6 +93,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 		private readonly ShippedTemplatePlatform $platform,
 		private readonly ShippedTemplateArchive $archive=new ShippedTemplateArchive(),
 		private readonly ShippedTemplateTexts $texts=new ShippedTemplateTexts(),
+		private readonly ShippedTemplateRegisters $registers=new ShippedTemplateRegisters(),
 	) {
 	}//end __construct()
 
@@ -145,7 +147,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 				// REQ-TMPL-020: a newer version ships than the one installed.
 				'updateAvailable' => $installedUuid !== '' && $installedVersion < (int)$definition['templateVersion'],
 				'missingWidgets' => $this->findMissingWidgets(widgets: $dashboard['widgets']),
-				'registers' => $this->findRegisters(widgets: $dashboard['widgets']),
+				'registers' => $this->registers->find(widgets: $dashboard['widgets']),
 			];
 		}//end foreach
 
@@ -235,7 +237,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			'targetGroups' => $template->getTargetGroupsArray(),
 			'isDefault' => $template->getIsDefault() === 1,
 			'missingWidgets' => $this->findMissingWidgets(widgets: $definition['dashboard']['widgets']),
-			'registers' => $this->findRegisters(widgets: $definition['dashboard']['widgets']),
+			'registers' => $this->registers->find(widgets: $definition['dashboard']['widgets']),
 		];
 	}//end install()
 
@@ -368,56 +370,6 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 
 		return $missing;
 	}//end findMissingWidgets()
-
-	/**
-	 * The registers the template's lists read, in the order they first
-	 * appear. LaunchPad does not know which of them are on this instance:
-	 * a list that asked to be hidden when its register is not here hides
-	 * itself on the page (REQ-TMPL-022). The administrator reads the
-	 * names and knows which apps the template expects.
-	 *
-	 * @param array<int, mixed> $widgets The definition's widgets.
-	 *
-	 * @return array<int, string> Register slugs, each once.
-	 *
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
-	 */
-	private function findRegisters(array $widgets): array {
-		$registers = [];
-		foreach ($widgets as $widget) {
-			if (is_array($widget) === false) {
-				continue;
-			}
-
-			// A list names its register at the top of its content, a number
-			// (the app tiles of Mijn werkdag 4), a meter and an object table
-			// under `source`.
-			$content = (array)($widget['content'] ?? []);
-			if (($widget['widgetId'] ?? '') === 'object-list') {
-				$registers[] = (string)($content['register'] ?? '');
-			}
-
-			if (in_array(needle: ($widget['widgetId'] ?? ''), haystack: ['stat', 'object-table', 'gauge'], strict: true) === true) {
-				$registers[] = (string)(((array)($content['source'] ?? []))['register'] ?? '');
-			}
-
-			// The commercial board's meter sums segments, each with its own
-			// source; its chart reads a `dataSource` and further bucket sources.
-			foreach ((array)($content['segments'] ?? []) as $segment) {
-				$registers[] = (string)(((array)(((array)$segment)['source'] ?? []))['register'] ?? '');
-			}
-
-			if (($widget['widgetId'] ?? '') === 'chart') {
-				$dataSource  = (array)($content['dataSource'] ?? []);
-				$registers[] = (string)($dataSource['register'] ?? '');
-				foreach ((array)(((array)($dataSource['bucket'] ?? []))['sources'] ?? []) as $extra) {
-					$registers[] = (string)(((array)$extra)['register'] ?? '');
-				}
-			}
-		}//end foreach
-
-		return array_values(array: array_unique(array: array_filter($registers)));
-	}//end findRegisters()
 
 	/**
 	 * Wrap the definition in an export archive and import it.

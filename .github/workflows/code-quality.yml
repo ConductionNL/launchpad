@@ -151,7 +151,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    if: (github.event_name != 'pull_request')
+    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: launchpad

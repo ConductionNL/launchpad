@@ -557,7 +557,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
 		// REQ-TMPL-024, REQ-TMPL-025: the Conduction start and the Common Ground workspace.
 		self::assertSame(['conduction', 'Vandaag'], [$listing[2]['id'], $listing[2]['name']]);
-		self::assertSame(['pipelinq', 'tasks'], $listing[2]['registers']);
+		self::assertSame(['pipelinq', 'stackiq', 'tasks'], $listing[2]['registers']);
 		self::assertSame([], $listing[2]['missingWidgets']);
 		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
 		self::assertSame(['dossiq'], $listing[3]['registers']);
@@ -667,8 +667,9 @@ class ShippedTemplateServiceTest extends TestCase {
 				$key = $content['register'] . '/' . $content['schema'];
 				self::assertArrayHasKey($key, $schemas, 'no field list for ' . $key . ': add tests/fixtures/registers');
 				foreach (array_keys($content['filter']) as $filterKey) {
-					// `deadline[lt]` names the field `deadline`.
-					$named[] = preg_replace('/\[.*$/', '', (string)$filterKey);
+					// `deadline[lt]` and `_order[deadline]` both name `deadline`.
+					$ordered = preg_replace('/^_order\[(.*)\]$/', '$1', (string)$filterKey);
+					$named[] = preg_replace('/\[.*$/', '', $ordered);
 				}
 				foreach ($named as $field) {
 					self::assertContains($field, $schemas[$key], $widget['customTitle'] . ' names a field ' . $key . ' does not have');
@@ -695,7 +696,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(13, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the two figures and three lists of Vandaag; the cases list of the Common Ground workspace');
+		self::assertSame(16, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the four figures and four lists of Vandaag; the cases list of the Common Ground workspace');
 	}
 
 	/**
@@ -818,5 +819,36 @@ class ShippedTemplateServiceTest extends TestCase {
 
 		self::assertCount(0, $instance['dashboards']);
 		self::assertArrayNotHasKey('shipped_template_mijn-werkdag', $this->config);
+	}
+
+	/**
+	 * A template written in Dutch installs its texts as language maps of the
+	 * languages shipped beside it, so an English reader sees the hero and the
+	 * widgets in English and a Dutch reader in Dutch.
+	 */
+	public function testTheConductionTemplateInstallsItsTextsInEveryShippedLanguage(): void {
+		$service    = $this->makeService($this->makeInstance());
+		$definition = $service->withLanguages(definition: $service->readDefinition(templateId: 'conduction'));
+		$hero       = $definition['dashboard']['widgets'][0]['content'];
+
+		self::assertSame(['nl' => 'Je hebt {tasks} en {tickets}.', 'en' => 'You have {tasks} and {tickets}.'], $hero['summary']['text']);
+		self::assertSame('nl', array_key_first($hero['actions'][0]['label']));
+		self::assertArrayHasKey('en', $hero['actions'][0]['label']);
+		self::assertArrayHasKey('en', $hero['summary']['counts'][0]['other']);
+		self::assertSame('/apps/pipelinq/tickets', $hero['actions'][0]['href'], 'a link stays as written');
+		self::assertSame(['needs-action', 'in-process'], $hero['summary']['counts'][0]['filter']['status'], 'a filter stays as written');
+
+		$titled = array_values(array_filter($definition['dashboard']['widgets'], static fn (array $w): bool => is_array($w['customTitle'] ?? null)));
+		self::assertNotSame([], $titled, 'the column titles become maps too');
+	}
+
+	/**
+	 * A template that ships no translation installs exactly as written.
+	 */
+	public function testATemplateWithoutTranslationsInstallsAsWritten(): void {
+		$service    = $this->makeService($this->makeInstance());
+		$definition = $service->readDefinition(templateId: 'mijn-werkdag');
+
+		self::assertSame($definition, $service->withLanguages(definition: $definition));
 	}
 }

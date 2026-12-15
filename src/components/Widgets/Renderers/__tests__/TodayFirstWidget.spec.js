@@ -37,6 +37,7 @@ vi.mock('../../../../services/attentionFeed.js', async (importOriginal) => {
 		expandToRecords: (items) => items,
 		whenDate: actual.whenDate,
 		orderByWhen: actual.orderByWhen,
+		orderFirst: actual.orderFirst,
 	}
 })
 
@@ -135,6 +136,21 @@ describe('TodayFirstWidget', () => {
 		expect(loadAttentionFeed).toHaveBeenCalledWith(expect.objectContaining({ perSource: 2, placementId: 42, appSources: false, sources: CONTENT.sources }))
 	})
 
+	it('picks overdue and due-today tasks first, then the declared sources, under order "first"', async () => {
+		const task = (key, dueDate) => ({ ...row(key, key, 'warning', { id: key, dueDate }), dueField: 'dueDate', position: 0 })
+		const wrapper = await mountWith({
+			items: [
+				{ ...row('ticket', 'Ticket', 'warning', { id: 't1' }), position: 1 },
+				task('later', '2026-12-20'),
+				task('today', '2026-12-12'),
+				task('overdue', '2026-12-10'),
+			],
+		}, { ...CONTENT, order: 'first', limit: 3 })
+		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
+		expect(items.map((entry) => entry.get('.today-first__title').text())).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket'])
+		expect(items[0].classes()).toContain('today-first__item--error')
+	})
+
 	it('shows a record row\'s reference when it has no time today', async () => {
 		const wrapper = await mountWith({ items: [row('case', 'Woo request parking', 'error', { id: 'c1' }, 'Z-2026-0412')] })
 		expect(wrapper.get('[data-testid="today-first-meta"]').text()).toBe('Z-2026-0412')
@@ -172,8 +188,8 @@ describe('TodayFirstWidget', () => {
 		expect((await mountWith({ items: [] })).find('[data-testid="today-first-mesh"]').exists()).toBe(false)
 		const mesh = (await mountWith({ items: [] }, { ...CONTENT, mesh: true })).get('[data-testid="today-first-mesh"]')
 		expect(mesh.attributes('aria-hidden')).toBe('true')
-		expect(mesh.get('pattern').attributes('id')).toBe('today-first-42-mesh')
-		expect(mesh.get('rect').attributes('fill')).toBe('url(#today-first-42-mesh)')
+		expect(mesh.find('pattern').exists()).toBe(false)
+		expect(mesh.get('[data-testid="today-first-mesh-grid"]').attributes('d')).toMatch(/^M[\d.,L-]+Z/)
 		expect(mesh.findAll('.today-first__mesh-solid')).toHaveLength(3)
 	})
 
@@ -197,6 +213,19 @@ describe('TodayFirstWidget motion styles', () => {
 	it('keeps the hero text in its own colour, whatever a theme says of headings and links', () => {
 		expect(css).toMatch(/\.today-first__greeting,[^{]*\.today-first__action,[^{]*\.today-first__row,[^{]*\{\s*color: var\(--today-first-text\) !important;/)
 		expect(css).toMatch(/\.today-first__action--primary \{[^}]*color: var\(--today-first-action-text\) !important/)
+	})
+
+	it('keeps the secondary action a ghost button with its label, whatever a theme fills buttons with', () => {
+		// Pixel round 3: a theme painted the box white under the white label.
+		expect(css).toMatch(/\.today-first__action--secondary \{[^}]*background: transparent !important;[^}]*color: var\(--today-first-ghost-text, var\(--today-first-text\)\) !important;/)
+		expect(css).toMatch(/\.today-first__action--secondary:hover,\s*\.today-first__action--secondary:focus-visible \{[^}]*background: var\(--today-first-card\) !important;/)
+	})
+
+	it('names the secondary action by its label: "Mijn agenda" to the calendar', async () => {
+		const wrapper = await mountWith({ items: [] }, { ...CONTENT, actions: [{ label: 'Mijn agenda', href: '/apps/calendar/', variant: 'secondary' }] })
+		const action = wrapper.find('[data-testid="today-first-action-secondary"]')
+		expect(action.text()).toBe('Mijn agenda')
+		expect(action.attributes('href')).toContain('/apps/calendar/')
 	})
 
 	it('draws the light card numbers as pointy-top hexes', () => {

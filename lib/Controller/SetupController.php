@@ -273,7 +273,7 @@ class SetupController extends Controller {
 	 */
 	private function installDataset(string $picked): JSONResponse {
 		try {
-			$imported = $this->demoDataService->install();
+			$imported = $this->demoDataService->install(dataset: $picked);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Setup install-demo-data failed: ' . $e->getMessage(),
@@ -290,12 +290,19 @@ class SetupController extends Controller {
 		$this->appConfig->setValueString(Application::APP_ID, self::DATASET_KEY, $picked);
 		$this->appConfig->setValueString(Application::APP_ID, self::DEMO_DECIDED_KEY, 'installed');
 
-		return new JSONResponse(
-			data: [
-				'success' => true,
-				'message' => 'Imported ' . $imported['objects'] . ' demo object(s).',
-			]
-		);
+		$data = [
+			'success' => true,
+			'message' => ($imported['message'] ?? ('Imported ' . $imported['objects'] . ' demo object(s).')),
+		];
+
+		// 🔴 SHOWN ONCE. A demo seed creates accounts with a generated password
+		// that is stored nowhere; this response is the only place it appears.
+		$passwords = ($imported['passwords'] ?? []);
+		if ($passwords !== []) {
+			$data['passwords'] = $passwords;
+		}
+
+		return new JSONResponse(data: $data);
 	}//end installDataset()
 
 	/**

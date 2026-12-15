@@ -236,9 +236,12 @@
 				:period="dashboardPeriod"
 				:versionLabel="viewedVersionLabel"
 				@update:period="onPeriodChange" />
+			<!-- A greeting on the page ground (the today-first hero) is the
+			     title row, so the language heading draws no name or
+			     description above it, only the fallback note. -->
 			<DashboardLanguageHeading
 				:dashboard="activeDashboard"
-				:titleInGrid="hasTitleWidget"
+				:titleInGrid="hasTitleWidget || hasGroundHeader"
 				@resolved="dashboardTranslation = $event" />
 			<DashboardBreadcrumb
 				:dashboard="activeDashboard"
@@ -958,7 +961,11 @@ function viewerPlacementsOf(vm) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
  */
 function isGroundHeader(placement) {
-	return placement?.widgetId === 'header' && placement?.content?.ground === true
+	// The today-first hero is the greeting of the page (board LpToday): it
+	// opens the page, so no title row (the injected title widget or the page
+	// header) goes above it. More stays in the floating top-right controls.
+	return placement?.widgetId === 'today-first'
+		|| (placement?.widgetId === 'header' && placement?.content?.ground === true)
 }
 
 /**
@@ -973,10 +980,38 @@ function isGroundHeader(placement) {
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
  */
 function withViewerTitle(vm, placements) {
-	if (!vm.activeDashboard || vm.isEditMode || placements.some(isGroundHeader)) {
+	if (!vm.activeDashboard || vm.isEditMode) {
+		return placements
+	}
+	if (placements.some((placement) => placement?.widgetId === 'today-first')) {
+		return withoutTitleAboveHero(placements)
+	}
+	if (placements.some(isGroundHeader)) {
 		return placements
 	}
 	return withTitlePlacement(placements, vm.activeDashboard.gridColumns)
+}
+
+/**
+ * The placements without a stored title widget, for a dashboard that opens
+ * with the today-first hero: the hero is the page's title row, so a title an
+ * install or seed stored before it (two rows above the hero) is left out of
+ * the read view, and every widget below it moves up by its rows.
+ *
+ * @param {Array<object>} placements The viewer's placements.
+ * @return {Array<object>}
+ * @spec openspec/changes/today-first-no-title-row/specs/today-first-widget/spec.md
+ */
+function withoutTitleAboveHero(placements) {
+	const title = placements.find(isTitlePlacement)
+	if (!title) {
+		return placements
+	}
+	const top = Number(title.gridY) || 0
+	const rows = Number(title.gridHeight) || 0
+	return placements
+		.filter((placement) => placement !== title)
+		.map((placement) => (Number(placement.gridY) >= top + rows ? { ...placement, gridY: Number(placement.gridY) - rows } : placement))
 }
 
 export default {

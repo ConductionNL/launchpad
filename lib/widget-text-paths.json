@@ -147,7 +147,8 @@
 		"stat": [
 			"label",
 			"caption",
-			"note"
+			"note",
+			"emptyText"
 		],
 		"stats-block": [],
 		"status-report": [],

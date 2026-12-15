@@ -13,6 +13,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isTitlePlacement } from '../../utils/titleWidget.js'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => {
 	const actual = await importOriginal()
@@ -781,6 +782,38 @@ describe('Views — lifecycle', () => {
 		await flushPromises()
 		expect(controls().classList.contains('launchpad-floating-controls--docked')).toBe(false)
 		expect(controls().closest('.cn-header-widget--ground')).toBeNull()
+	}, 90000)
+
+	it('puts no title row above the today-first hero', async () => {
+		await mountViews({
+			widgetPlacements: [{ id: 51, widgetId: 'today-first', content: {} }],
+			attach: true,
+		})
+
+		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
+		expect(document.querySelector('.lp-title-widget')).toBeNull()
+		expect(document.querySelector('[data-testid="launchpad-top-controls"]')).not.toBeNull()
+		// The hero opens the page: no title placement is injected above it.
+		expect(wrapper.vm.hasGroundHeader).toBe(true)
+		expect(wrapper.vm.shownPlacements.some(isTitlePlacement)).toBe(false)
+		// A dashboard with language variants resolves a translation; its
+		// heading must still draw no name or description above the hero
+		// (round 4 render: 'Vandaag' + description sat above it).
+		expect(wrapper.findComponent({ name: 'DashboardLanguageHeading' }).vm.$attrs.titleInGrid).toBe(true)
+	}, 90000)
+
+	it('leaves a stored title out above the today-first hero, and moves the widgets up', async () => {
+		const { wrapper } = await mountViews({
+			widgetPlacements: [
+				{ id: 50, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, content: { subline: 'greeting' } },
+				{ id: 51, widgetId: 'today-first', gridX: 0, gridY: 2, gridWidth: 12, gridHeight: 5, content: {} },
+			],
+			attach: true,
+		})
+
+		expect(document.querySelector('.lp-title-widget')).toBeNull()
+		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
+		expect(wrapper.vm.shownPlacements.map((p) => [p.widgetId, p.gridY])).toEqual([['today-first', 0]])
 	}, 90000)
 
 	it('docks the controls once a greeting row appears after mount', async () => {

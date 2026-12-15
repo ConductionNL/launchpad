@@ -19,8 +19,8 @@
  */
 
 import type { Page, Request } from '@playwright/test'
-import type { Principal } from './support/principals.ts'
 import type { OwnDashboard } from './support/ownDashboard.ts'
+import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { enterEditMode } from './support/dashboardSwitcher.ts'

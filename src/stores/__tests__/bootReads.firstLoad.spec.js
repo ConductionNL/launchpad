@@ -24,6 +24,7 @@ vi.mock('../../services/api.js', () => ({
 vi.mock('../../utils/loadInitialState.js', () => ({
 	takeBootRead: vi.fn(),
 	takeDashboardFirstLoad: vi.fn(() => null),
+	readWorkspaceApiReads: vi.fn(() => []),
 }))
 vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },

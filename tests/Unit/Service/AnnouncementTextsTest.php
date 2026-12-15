@@ -32,6 +32,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Migration\Version002028Date20261201080000;
 use OCA\LaunchPad\Notification\Notifier;
 use OCA\LaunchPad\Service\AnnouncementInput;
+use OCA\LaunchPad\Support\AnnouncementCategoryTexts;
 use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
@@ -203,11 +204,11 @@ class AnnouncementTextsTest extends TestCase {
 
 		$title = ['en' => 'New work instruction 2.3', 'nl' => 'Nieuwe werkinstructie 2.3'];
 		(new AnnouncementInput())->apply(announcement: $announcement, input: ['title' => $title]);
-		self::assertSame(expected: 'Trade register', actual: AnnouncementTexts::categoryLabel(announcement: $announcement, language: 'en'));
+		self::assertSame(expected: 'Trade register', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $announcement, language: 'en'));
 		self::assertSame(expected: 'New work instruction 2.3', actual: AnnouncementTexts::forReader(announcement: $announcement, language: 'en')['title']);
 
 		(new AnnouncementInput())->apply(announcement: $announcement, input: ['category' => 'Registratie']);
-		self::assertSame(expected: 'Registratie', actual: AnnouncementTexts::categoryLabel(announcement: $announcement, language: 'en'));
+		self::assertSame(expected: 'Registratie', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $announcement, language: 'en'));
 
 		AnnouncementTexts::writeCategoryNames(announcement: $announcement, names: ['nl' => 'Registratie']);
 		self::assertSame(expected: ['title'], actual: array_keys((array)json_decode((string)$announcement->getTextTranslations(), true)));

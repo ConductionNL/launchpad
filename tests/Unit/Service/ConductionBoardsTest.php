@@ -153,14 +153,14 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['Mijn taken', 'Vandaag', 'Klanttickets', 'Mijn leads', 'Team Dienstverlening', 'Van Conduction'],
+			expected: ['Omgevingen met storing', 'Mijn taken', 'Vandaag', 'Klanttickets', 'Mijn leads', 'Team Dienstverlening', 'Van Conduction'],
 			actual: array_values($titles)
 		);
 	}//end testTheConductionPageFakesNoFigures()
 
 	/**
 	 * Conduction staff's cases are their customer tickets in pipelinq: the hero's primary
-	 * action, the "Mijn zaken" figure and every list of the page read pipelinq, none dossiq.
+	 * action, the "Klanttickets" figure and every list of the page read pipelinq, none dossiq.
 	 *
 	 * @return void
 	 */
@@ -169,7 +169,7 @@ class ConductionBoardsTest extends TestCase {
 		$primary = array_values(array_filter($widgets[0]['content']['actions'], static fn (array $action): bool => $action['variant'] === 'primary'));
 		$this->assertSame(expected: ['Naar mijn zaken', '/apps/pipelinq/tickets'], actual: [$primary[0]['label'], $primary[0]['href']]);
 
-		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Mijn zaken'));
+		$cases = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Klanttickets'));
 		$this->assertCount(expectedCount: 1, haystack: $cases);
 		$this->assertSame(expected: ['pipelinq', 'ticket'], actual: [$cases[0]['content']['source']['register'], $cases[0]['content']['source']['schema']]);
 		$this->assertSame(expected: '/index.php/apps/pipelinq/tickets', actual: $cases[0]['content']['link']);
@@ -204,28 +204,102 @@ class ConductionBoardsTest extends TestCase {
 
 		$this->assertTrue(condition: self::templateWidgets(templateId: 'conduction')[0]['content']['mesh']);
 		$this->assertSame(expected: 'light', actual: self::templateWidgets(templateId: 'conduction')[0]['content']['card']);
-		$this->assertSame(expected: 6, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 5, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 11, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 9, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testMyLeadsListsTheOpenPipelinqLeads()
 
 	/**
-	 * Board conduction/LpToday's KPI row: four tiles across the full width, none hidden for want
-	 * of a source (a tile without one shows its own value), none with an icon.
+	 * Board conduction/LpToday's "Omgevingen met storing": the client environments whose current
+	 * stackiq check is failed or warning, failed first, each with its client, host, service, state
+	 * and since, right under the key figures, hidden where stackiq is not installed.
+	 *
+	 * @return void
+	 */
+	public function testEnvironmentsWithTroubleListTheFailingStackiqChecks(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$lists   = array_values(array_filter($widgets, static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Omgevingen met storing'));
+		$this->assertCount(expectedCount: 1, haystack: $lists);
+		$widget  = $lists[0];
+		$content = $widget['content'];
+
+		$this->assertSame(expected: ['stackiq', 'environmentCheck'], actual: [$content['register'], $content['schema']]);
+		$this->assertSame(expected: ['failed', 'warning'], actual: $content['filter']['state']);
+		$this->assertSame(expected: ['field' => 'state', 'dir' => 'asc'], actual: $content['sort'], message: 'failed sorts before warning');
+		$this->assertSame(expected: 'desc', actual: $content['filter']['_order[checkedAt]']);
+		$this->assertSame(expected: ['environment'], actual: $content['extend']);
+		$keys = array_column(array: $content['columns'], column_key: 'key');
+		$this->assertSame(expected: ['environment', 'service', 'state', 'failingSince'], actual: $keys);
+		$this->assertSame(expected: ['environment.clientName', 'environment.name'], actual: $content['columns'][0]['firstOf']);
+		$this->assertSame(expected: '{environment.host}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 'badge', actual: $content['columns'][2]['widget']);
+		$this->assertSame(expected: ['failed' => 'error', 'warning' => 'warning'], actual: $content['columns'][2]['colorMap']);
+		$this->assertSame(expected: 'Alle omgevingen werken', actual: $content['emptyText']);
+		$this->assertTrue(condition: $content['hideWhenUnavailable']);
+		$this->assertSame(expected: ['app' => 'stackiq', 'path' => '/omgevingen/{environment.id}'], actual: $content['rowLink']);
+		$this->assertSame(expected: 'Alle omgevingen', actual: $content['headerLink']['label']);
+
+		// Placed high: right under the four key figures, across the full width.
+		$this->assertSame(expected: [0, 7, 12], actual: [$widget['gridX'], $widget['gridY'], $widget['gridWidth']]);
+		$titles = array_column(array: $widgets, column_key: 'customTitle');
+		$this->assertSame(expected: 'Omgevingen met storing', actual: $titles[5]);
+
+		// Every field it names is a field of stackiq's schemas.
+		$check = self::data(path: '../tests/fixtures/registers/stackiq-environmentCheck.json');
+		$env   = self::data(path: '../tests/fixtures/registers/stackiq-environment.json');
+		foreach (['environment', 'service', 'state', 'failingSince', 'checkedAt'] as $field) {
+			$this->assertContains(needle: $field, haystack: $check['properties']);
+		}
+
+		foreach (['clientName', 'name', 'host'] as $field) {
+			$this->assertContains(needle: $field, haystack: $env['properties']);
+		}
+
+		$this->assertSame(expected: $check['enums']['service'], actual: $content['columns'][1]['enum']);
+	}//end testEnvironmentsWithTroubleListTheFailingStackiqChecks()
+
+	/**
+	 * Board conduction/LpToday's KPI row for Conduction staff: four counted tiles across the full
+	 * width (Klanttickets, Leads, Omgevingen, Issues), none with an icon, each hidden where its
+	 * app is not installed (REQ-TMPL-022).
 	 *
 	 * @return void
 	 */
 	public function testTheKpiRowIsFourTilesAcrossTheWidth(): void {
 		$tiles = array_values(array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => $w['widgetId'] === 'stat'));
-		$this->assertSame(expected: ['Mijn zaken', 'Klanttickets', 'Upgrades gepland', 'Uptime klanten'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
+		$this->assertSame(expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
 		$this->assertSame(expected: [0, 3, 6, 9], actual: array_column(array: $tiles, column_key: 'gridX'));
 		foreach ($tiles as $tile) {
 			$this->assertSame(expected: 3, actual: $tile['gridWidth']);
-			$this->assertFalse(condition: $tile['content']['hideWhenUnavailable']);
+			$this->assertTrue(condition: $tile['content']['hideWhenUnavailable']);
 			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);
+			$this->assertArrayNotHasKey(key: 'staticValue', array: $tile['content']);
+			$this->assertSame(expected: 'count', actual: $tile['content']['source']['metric']);
 		}
 
-		$this->assertArrayHasKey(key: 'staticValue', array: $tiles[2]['content']);
-		$this->assertArrayHasKey(key: 'staticValue', array: $tiles[3]['content']);
+		// One caption line under the number (stacked), never a second note line that clips.
+		foreach ($tiles as $tile) {
+			$this->assertSame(expected: 'stacked', actual: $tile['content']['layout']);
+			$this->assertArrayNotHasKey(key: 'note', array: $tile['content']);
+		}
+
+		$sources = array_map(
+			static fn (array $tile): array => [
+				$tile['content']['source']['register'],
+				$tile['content']['source']['schema'],
+				$tile['content']['source']['filter'],
+			],
+			$tiles
+		);
+		$this->assertSame(
+			expected: [
+				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
+				['pipelinq', 'lead', ['status' => ['open']]],
+				['stackiq', 'environment', ['status' => ['active']]],
+				['stackiq', 'environmentCheck', ['state' => ['failed', 'warning']]],
+			],
+			actual: $sources
+		);
+		$this->assertSame(expected: '/index.php/apps/stackiq/omgevingen', actual: $tiles[3]['content']['link']);
 	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
 
 	/**

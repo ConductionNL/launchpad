@@ -230,20 +230,37 @@ export async function fetchVendorCommitments({ period, vendorIds = [] }) {
 		return { available: true, empty: true, topVendors: [] }
 	}
 
+	return { available: true, empty: false, topVendors: topVendorsOf(rows) }
+}
+
+/**
+ * The committed amount per vendor, largest first.
+ *
+ * @param {Array<object>} rows The procest cases.
+ * @return {Array<{vendor: string, committed: number}>}
+ */
+function topVendorsOf(rows) {
 	const vendorMap = new Map()
 	for (const row of rows) {
-		const vendor =
-			typeof row.vendor === 'string' && row.vendor ? row.vendor : 'unknown'
+		const vendor = vendorName(row.vendor)
 		vendorMap.set(
 			vendor,
 			(vendorMap.get(vendor) || 0) + (Number(row.totalCommitted) || 0),
 		)
 	}
-	const topVendors = [...vendorMap.entries()]
+	return [...vendorMap.entries()]
 		.map(([vendor, committed]) => ({ vendor, committed }))
 		.sort((a, b) => b.committed - a.committed)
+}
 
-	return { available: true, empty: false, topVendors }
+/**
+ * A row's vendor name, `unknown` without one.
+ *
+ * @param {unknown} vendor The vendor field.
+ * @return {string}
+ */
+function vendorName(vendor) {
+	return typeof vendor === 'string' && vendor ? vendor : 'unknown'
 }
 
 /**
@@ -308,29 +325,48 @@ export async function fetchSpendNarrative({ summary, timeoutMs = 5000 }) {
 			},
 			{ timeout: timeoutMs },
 		)
-		const narrative = response?.data?.narrative ?? response?.data?.message ?? ''
-		return { available: true, narrative: String(narrative) }
+		return { available: true, narrative: narrativeOf(response?.data) }
 	} catch (err) {
-		const status = err?.response?.status
-		if (status === 404) {
-			return {
-				available: false,
-				reason: 'openconnector local-llm source is not configured',
-				code: 'not_installed',
-			}
-		}
-		if (err?.code === 'ECONNABORTED') {
-			return {
-				available: false,
-				reason: 'The LLM source did not respond in time',
-				code: 'timeout',
-			}
-		}
+		return narrativeUnavailable(err)
+	}
+}
+
+/**
+ * The narrative text of an inference answer, '' without one.
+ *
+ * @param {object|undefined} data The answer.
+ * @return {string}
+ */
+function narrativeOf(data) {
+	return String(data?.narrative ?? data?.message ?? '')
+}
+
+/**
+ * The unavailable envelope of a failed inference call: not installed (404),
+ * timed out, or a network error.
+ *
+ * @param {unknown} err What the call rejected with.
+ * @return {{available: false, reason: string, code: string}}
+ */
+function narrativeUnavailable(err) {
+	if (err?.response?.status === 404) {
 		return {
 			available: false,
-			reason: err?.message || 'Inference failed',
-			code: 'network_error',
+			reason: 'openconnector local-llm source is not configured',
+			code: 'not_installed',
 		}
+	}
+	if (err?.code === 'ECONNABORTED') {
+		return {
+			available: false,
+			reason: 'The LLM source did not respond in time',
+			code: 'timeout',
+		}
+	}
+	return {
+		available: false,
+		reason: err?.message || 'Inference failed',
+		code: 'network_error',
 	}
 }
 

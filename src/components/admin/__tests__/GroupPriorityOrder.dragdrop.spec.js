@@ -53,7 +53,9 @@ async function mountOrder(payload = GROUPS) {
  * @return {object} the fake drag event.
  */
 function drag(vm, id, column, index) {
-	const event = { dataTransfer: { setData: vi.fn(), effectAllowed: '', dropEffect: '' } }
+	const event = {
+		dataTransfer: { setData: vi.fn(), effectAllowed: '', dropEffect: '' },
+	}
 	vm.onDragStart(event, id, column, index)
 	return event
 }
@@ -76,7 +78,11 @@ describe('GroupPriorityOrder drag and drop', () => {
 
 		expect(event.dataTransfer.effectAllowed).toBe('move')
 		expect(event.dataTransfer.setData).toHaveBeenCalledWith('text/plain', 'a')
-		expect(wrapper.vm.dragState).toEqual({ id: 'a', fromColumn: 'active', fromIndex: 0 })
+		expect(wrapper.vm.dragState).toEqual({
+			id: 'a',
+			fromColumn: 'active',
+			fromIndex: 0,
+		})
 
 		const over = { dataTransfer: {} }
 		wrapper.vm.onDragOver(over, 'active')
@@ -127,11 +133,14 @@ describe('GroupPriorityOrder drag and drop', () => {
 		expect(wrapper.vm.inactive).toEqual(['x'])
 	})
 
-	it.each([[-1], [3], [null]])('appends at the end for drop index %s', async (index) => {
-		const wrapper = await mountOrder()
-		wrapper.vm.moveBetweenColumns('x', 'inactive', 'active', index)
-		expect(wrapper.vm.active).toEqual(['a', 'b', 'c', 'x'])
-	})
+	it.each([[-1], [3], [null]])(
+		'appends at the end for drop index %s',
+		async (index) => {
+			const wrapper = await mountOrder()
+			wrapper.vm.moveBetweenColumns('x', 'inactive', 'active', index)
+			expect(wrapper.vm.active).toEqual(['a', 'b', 'c', 'x'])
+		},
+	)
 
 	it('drops on the inactive column sorted by display name', async () => {
 		const wrapper = await mountOrder({ ...GROUPS, inactive: ['x', 'z', 'q'] })
@@ -158,17 +167,25 @@ describe('GroupPriorityOrder drag and drop', () => {
 })
 
 describe('GroupPriorityOrder rendered list', () => {
-	const ButtonStub = { emits: ['click'], template: '<button class="move-stub" @click="$emit(\'click\')"><slot /></button>' }
+	const ButtonStub = {
+		emits: ['click'],
+		template:
+			'<button class="move-stub" @click="$emit(\'click\')"><slot /></button>',
+	}
 
 	async function mountRendered() {
 		api.getAdminGroups.mockResolvedValue({ data: GROUPS })
-		const wrapper = mount(GroupPriorityOrder, { global: { stubs: { NcButton: ButtonStub } } })
+		const wrapper = mount(GroupPriorityOrder, {
+			global: { stubs: { NcButton: ButtonStub } },
+		})
 		await flushPromises()
 		return wrapper
 	}
 
-	const items = (wrapper, column) => wrapper.findAll(`.group-priority__list--${column} .group-priority__item`)
-	const labels = (wrapper, column) => items(wrapper, column).map((li) => li.find('.group-priority__label').text())
+	const items = (wrapper, column) =>
+		wrapper.findAll(`.group-priority__list--${column} .group-priority__item`)
+	const labels = (wrapper, column) =>
+		items(wrapper, column).map((li) => li.find('.group-priority__label').text())
 
 	it('reorders the active column by dragging one item onto another', async () => {
 		const wrapper = await mountRendered()
@@ -197,7 +214,10 @@ describe('GroupPriorityOrder rendered list', () => {
 		expect(wrapper.vm.inactive).toEqual(['a', 'z'])
 
 		await items(wrapper, 'inactive')[1].find('.move-stub').trigger('click')
-		await items(wrapper, 'active')[0].findAll('.move-stub').at(-1).trigger('click')
+		await items(wrapper, 'active')[0]
+			.findAll('.move-stub')
+			.at(-1)
+			.trigger('click')
 		expect(wrapper.vm.active).toEqual(['c', 'x', 'z'])
 	})
 })
@@ -227,7 +247,10 @@ describe('GroupPriorityOrder saving', () => {
 		await wrapper.vm.persist()
 
 		expect(showError).toHaveBeenCalledWith('Failed to save group order.')
-		expect(logger.error).toHaveBeenCalledWith('Failed to save group order:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save group order:',
+			expect.any(Error),
+		)
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
@@ -241,14 +264,21 @@ describe('GroupPriorityOrder saving', () => {
 
 	it('reports a failed load and treats missing lists as empty', async () => {
 		api.getAdminGroups.mockRejectedValueOnce(new Error('x'))
-		const failed = mount(GroupPriorityOrder, { props: { initialActive: ['seed'] }, global: { stubs: { NcButton: true, NcTextField: true } } })
+		const failed = mount(GroupPriorityOrder, {
+			props: { initialActive: ['seed'] },
+			global: { stubs: { NcButton: true, NcTextField: true } },
+		})
 		await flushPromises()
 		expect(showError).toHaveBeenCalledWith('Failed to load group list.')
 		expect(failed.vm.active).toEqual(['seed'])
 		expect(failed.vm.loading).toBe(false)
 
 		const empty = await mountOrder({ active: 'a' })
-		expect([empty.vm.active, empty.vm.inactive, empty.vm.allKnown]).toEqual([[], [], []])
+		expect([empty.vm.active, empty.vm.inactive, empty.vm.allKnown]).toEqual([
+			[],
+			[],
+			[],
+		])
 		expect(empty.vm.displayName('ghost')).toBe('ghost')
 		expect(empty.vm.isStale('ghost')).toBe(true)
 	})

@@ -14,11 +14,15 @@ describe('the workspace router history', () => {
 	const source = readFileSync(resolve(__dirname, '..', 'main.js'), 'utf8')
 
 	it('imports createLeanWebHistory from the library', () => {
-		expect(source).toMatch(/import\s*\{[^}]*\bcreateLeanWebHistory\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/)
+		expect(source).toMatch(
+			/import\s*\{[^}]*\bcreateLeanWebHistory\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
+		)
 	})
 
 	it('builds the router history with it', () => {
-		expect(source).toMatch(/history:\s*createLeanWebHistory\(createWebHistory,\s*routerBase\(\)\)/)
+		expect(source).toMatch(
+			/history:\s*createLeanWebHistory\(createWebHistory,\s*routerBase\(\)\)/,
+		)
 		expect(source).not.toMatch(/history:\s*createWebHistory\(/)
 	})
 })

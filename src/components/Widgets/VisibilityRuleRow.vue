@@ -255,10 +255,7 @@ function timeRuleConfig(ruleConfig) {
 		startTime: ruleConfig.startTime,
 		endTime: ruleConfig.endTime,
 	}
-	if (
-		Array.isArray(ruleConfig.days)
-		&& ruleConfig.days.length > 0
-	) {
+	if (Array.isArray(ruleConfig.days) && ruleConfig.days.length > 0) {
 		config.days = [...ruleConfig.days]
 	}
 	return config
@@ -363,7 +360,10 @@ export default {
 		 * @spec openspec/specs/conditional-visibility-editor/spec.md
 		 */
 		groupOptions() {
-			return toGroupOptions(this.availableGroups, this.local.ruleConfig?.groups)
+			return toGroupOptions(
+				this.availableGroups,
+				this.local.ruleConfig?.groups,
+			)
 		},
 
 		/** @spec openspec/specs/conditional-visibility-editor/spec.md */
@@ -525,7 +525,10 @@ export default {
 			if (!startDate && !endDate) {
 				return false
 			}
-			return this.isBlankOrValidDate(startDate) && this.isBlankOrValidDate(endDate)
+			return (
+				this.isBlankOrValidDate(startDate)
+				&& this.isBlankOrValidDate(endDate)
+			)
 		},
 
 		/**

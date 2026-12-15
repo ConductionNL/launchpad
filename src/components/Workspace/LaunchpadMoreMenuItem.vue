@@ -16,7 +16,9 @@
 			'lp-more-menu__item--destructive': item.destructive === true,
 		}"
 		:role="item.checked === undefined ? 'menuitem' : 'menuitemradio'"
-		:aria-checked="item.checked === undefined ? undefined : String(item.checked === true)"
+		:aria-checked="
+			item.checked === undefined ? undefined : String(item.checked === true)
+		"
 		tabindex="-1"
 		:data-testid="`launchpad-more-menu-item-${item.id}`">
 		<span class="lp-more-menu__icon" aria-hidden="true">
@@ -29,7 +31,9 @@
 			class="lp-more-menu__pill"
 			:title="item.pill.title"
 			:aria-label="item.pill.ariaLabel"
-			data-testid="launchpad-more-menu-default-pill">{{ item.pill.label }}</span>
+			data-testid="launchpad-more-menu-default-pill"
+			>{{ item.pill.label }}</span
+		>
 	</component>
 </template>
 
@@ -70,9 +74,15 @@ export default {
 		attributes() {
 			if (this.tag === 'a') {
 				const target = this.item.target || undefined
-				return { href: this.item.href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined }
+				return {
+					href: this.item.href,
+					target,
+					rel: target === '_blank' ? 'noopener noreferrer' : undefined,
+				}
 			}
-			return this.tag === 'router-link' ? { to: this.item.to } : { type: 'button' }
+			return this.tag === 'router-link'
+				? { to: this.item.to }
+				: { type: 'button' }
 		},
 	},
 }
@@ -88,7 +98,12 @@ export default {
 	height: 20px;
 	margin-inline-start: 6px;
 	padding: 0 8px;
-	border: 1px solid color-mix(in srgb, var(--color-primary-element, #3669a5) 35%, var(--color-main-background, #ffffff));
+	border: 1px solid
+		color-mix(
+			in srgb,
+			var(--color-primary-element, #3669a5) 35%,
+			var(--color-main-background, #ffffff)
+		);
 	border-radius: 10px;
 	background: var(--color-main-background, #ffffff);
 	color: var(--color-primary-element-light-text, #234a78);

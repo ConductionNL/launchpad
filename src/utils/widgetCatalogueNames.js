@@ -58,7 +58,10 @@ function registryNames(registry) {
 	if (!registry) {
 		return []
 	}
-	return registry.listWidgetTypes().map((type) => ({ id: type, name: registry.getWidgetTypeEntry(type)?.displayName || nameFromId(type) }))
+	return registry.listWidgetTypes().map((type) => ({
+		id: type,
+		name: registry.getWidgetTypeEntry(type)?.displayName || nameFromId(type),
+	}))
 }
 
 /**
@@ -70,7 +73,10 @@ function registryNames(registry) {
 function ncWidgetNames(ncWidgets) {
 	return (Array.isArray(ncWidgets) ? ncWidgets : [])
 		.filter((widget) => widget && widget.id)
-		.map((widget) => ({ id: widget.id, name: widget.title || nameFromId(widget.id) }))
+		.map((widget) => ({
+			id: widget.id,
+			name: widget.title || nameFromId(widget.id),
+		}))
 }
 
 /**
@@ -82,7 +88,9 @@ function ncWidgetNames(ncWidgets) {
  * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-001-feature-presence-visibility-by-role
  */
 export function nameFromId(id) {
-	const words = String(id).replace(/[-_.]+/g, ' ').trim()
+	const words = String(id)
+		.replace(/[-_.]+/g, ' ')
+		.trim()
 	return words === '' ? String(id) : words.charAt(0).toUpperCase() + words.slice(1)
 }
 
@@ -99,5 +107,9 @@ export function disambiguate(widgets) {
 	for (const widget of widgets) {
 		counts.set(widget.name, (counts.get(widget.name) ?? 0) + 1)
 	}
-	return widgets.map((widget) => (counts.get(widget.name) > 1 ? { ...widget, name: `${widget.name} (${widget.id})` } : widget))
+	return widgets.map((widget) =>
+		counts.get(widget.name) > 1
+			? { ...widget, name: `${widget.name} (${widget.id})` }
+			: widget,
+	)
 }

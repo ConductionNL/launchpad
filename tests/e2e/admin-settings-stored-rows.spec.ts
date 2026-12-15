@@ -123,10 +123,16 @@ test('with no setting stored, GET answers the thirteen documented defaults', asy
 	expect(changed.defaultPermissionLevel).toBe('view_only')
 
 	const snapshot = await settingRows()
-	expect(snapshot.length, 'the instance must hold settings rows to remove').toBeGreaterThan(0)
+	expect(
+		snapshot.length,
+		'the instance must hold settings rows to remove',
+	).toBeGreaterThan(0)
 	try {
 		await dropSettingRows()
-		expect(await settingRows(), 'the table must be empty, as on a fresh install').toEqual([])
+		expect(
+			await settingRows(),
+			'the table must be empty, as on a fresh install',
+		).toEqual([])
 
 		const res = await admin.get(SETTINGS)
 		expect(res.status(), await res.text()).toBe(200)
@@ -139,7 +145,10 @@ test('with no setting stored, GET answers the thirteen documented defaults', asy
 	} finally {
 		await putBackSettingRows(snapshot)
 	}
-	expect((await readSettings(admin)).defaultGridColumns, 'the rows must be back').toBe(8)
+	expect(
+		(await readSettings(admin)).defaultGridColumns,
+		'the rows must be back',
+	).toBe(8)
 })
 
 // @e2e admin-settings::the-retired-content-storage-key-is-not-returned
@@ -157,7 +166,10 @@ test('a content_storage row left by the retired wizard is neither returned nor t
 		expect(settings).not.toHaveProperty('launchpad.content_storage')
 		expect(settings).not.toHaveProperty('contentStorage')
 		expect(settings).not.toHaveProperty('content_storage')
-		expect(text, 'the stored value must not surface under any key').not.toContain('openregister')
+		expect(
+			text,
+			'the stored value must not surface under any key',
+		).not.toContain('openregister')
 
 		// Stays unread: the GET neither removed nor rewrote the row.
 		const after = await settingRows('content_storage')
@@ -221,7 +233,13 @@ test('with the default level never stored, an empty-level dashboard is add_only'
 		expect(await placementIds(alice!, id)).toContain(locked)
 
 		const add = await alice!.api.post(`${API}/dashboard/${id}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: 8, gridWidth: 2, gridHeight: 2 },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 8,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
 		})
 		expect(add.status(), await add.text()).toBe(201)
 
@@ -251,7 +269,10 @@ test('a group_order row that is not JSON reads as no active groups, without an e
 		expect(res.status(), await res.text()).toBe(200)
 		const groups = await res.json()
 		expect(groups.active).toEqual([])
-		expect(groups.inactive, 'with nothing active, admin is listed as inactive').toContain('admin')
+		expect(
+			groups.inactive,
+			'with nothing active, admin is listed as inactive',
+		).toContain('admin')
 	} finally {
 		await putBackSettingRows(snapshot, 'group_order')
 	}

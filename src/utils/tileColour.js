@@ -48,7 +48,9 @@ export function tileBackground(tile, content) {
 	const token = content?.colourToken
 	if (isColourToken(token)) {
 		const known = TILE_COLOUR_TOKENS.find((entry) => entry.token === token)
-		return known ? `var(${token}, ${known.fallback})` : `var(${token}, ${PRIMARY})`
+		return known
+			? `var(${token}, ${known.fallback})`
+			: `var(${token}, ${PRIMARY})`
 	}
 	if (typeof tile?.backgroundColor === 'string' && tile.backgroundColor !== '') {
 		return tile.backgroundColor

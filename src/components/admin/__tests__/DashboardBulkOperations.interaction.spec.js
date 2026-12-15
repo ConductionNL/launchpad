@@ -65,7 +65,10 @@ describe('DashboardBulkOperations interaction', () => {
 
 	it('reads the { items, quota } envelope /api/dashboards/visible answers, and an envelope without items', async () => {
 		api.getVisibleDashboards.mockResolvedValueOnce({
-			data: { items: [{ uuid: 'z', name: 'Zed' }], quota: { maxDashboards: 0 } },
+			data: {
+				items: [{ uuid: 'z', name: 'Zed' }],
+				quota: { maxDashboards: 0 },
+			},
 		})
 		const wrapper = await mountWidget()
 		expect(wrapper.vm.dashboards).toEqual([{ uuid: 'z', name: 'Zed' }])
@@ -130,34 +133,55 @@ describe('DashboardBulkOperations interaction', () => {
 		await wrapper.setData({ selectedUuids: ['a'] })
 		expect(run.attributes('disabled')).toBeDefined()
 
-		await wrapper.find('[data-test="bulk-ops-action-select"]').setValue('reindex')
+		await wrapper
+			.find('[data-test="bulk-ops-action-select"]')
+			.setValue('reindex')
 		expect(run.attributes('disabled')).toBeUndefined()
 	})
 
 	it.each([
-		['delete', 'Delete dashboards?', 'About to delete {n} dashboards. This cannot be undone.'],
+		[
+			'delete',
+			'Delete dashboards?',
+			'About to delete {n} dashboards. This cannot be undone.',
+		],
 		['move', 'Move dashboards?', 'About to re-parent {n} dashboards.'],
-		['status', 'Set publication status?', 'About to update the publication status of {n} dashboards.'],
-		['reindex', 'Reindex dashboards for search?', 'About to reindex {n} dashboards for unified search.'],
-	])('Apply opens the %s confirmation and clears earlier results', async (action, title, message) => {
-		const wrapper = await mountWidget()
-		await wrapper.setData({
-			selectedUuids: ['a', 'b'],
-			selectedAction: action,
-			errorMessage: 'old',
-			resultSummary: { dryRun: true, changed: 1, skipped: 0, errors: [] },
-		})
+		[
+			'status',
+			'Set publication status?',
+			'About to update the publication status of {n} dashboards.',
+		],
+		[
+			'reindex',
+			'Reindex dashboards for search?',
+			'About to reindex {n} dashboards for unified search.',
+		],
+	])(
+		'Apply opens the %s confirmation and clears earlier results',
+		async (action, title, message) => {
+			const wrapper = await mountWidget()
+			await wrapper.setData({
+				selectedUuids: ['a', 'b'],
+				selectedAction: action,
+				errorMessage: 'old',
+				resultSummary: { dryRun: true, changed: 1, skipped: 0, errors: [] },
+			})
 
-		await wrapper.find('[data-test="bulk-ops-run"]').trigger('click')
+			await wrapper.find('[data-test="bulk-ops-run"]').trigger('click')
 
-		expect(wrapper.vm.modal).toEqual({ action, title, message })
-		expect(wrapper.vm.errorMessage).toBe('')
-		expect(wrapper.vm.resultSummary).toBeNull()
-		const modal = wrapper.find('[data-test="bulk-ops-modal"]')
-		expect(modal.find('h4').text()).toBe(title)
-		expect(modal.find('[data-test="bulk-ops-parent-uuid"]').exists()).toBe(action === 'move')
-		expect(modal.find('[data-test="bulk-ops-status-select"]').exists()).toBe(action === 'status')
-	})
+			expect(wrapper.vm.modal).toEqual({ action, title, message })
+			expect(wrapper.vm.errorMessage).toBe('')
+			expect(wrapper.vm.resultSummary).toBeNull()
+			const modal = wrapper.find('[data-test="bulk-ops-modal"]')
+			expect(modal.find('h4').text()).toBe(title)
+			expect(modal.find('[data-test="bulk-ops-parent-uuid"]').exists()).toBe(
+				action === 'move',
+			)
+			expect(modal.find('[data-test="bulk-ops-status-select"]').exists()).toBe(
+				action === 'status',
+			)
+		},
+	)
 
 	it('shows the publish date field only for a scheduled status', async () => {
 		const wrapper = await mountWidget()
@@ -165,9 +189,13 @@ describe('DashboardBulkOperations interaction', () => {
 			selectedUuids: ['a'],
 			modal: { action: 'status', title: 'T', message: 'M' },
 		})
-		expect(wrapper.find('[data-test="bulk-ops-publish-at"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="bulk-ops-publish-at"]').exists()).toBe(
+			false,
+		)
 
-		await wrapper.find('[data-test="bulk-ops-status-select"]').setValue('scheduled')
+		await wrapper
+			.find('[data-test="bulk-ops-status-select"]')
+			.setValue('scheduled')
 
 		expect(wrapper.find('[data-test="bulk-ops-publish-at"]').exists()).toBe(true)
 	})
@@ -198,7 +226,9 @@ describe('DashboardBulkOperations interaction', () => {
 			selectedUuids: ['a', 'b'],
 			modal: { action: 'move', title: 'T', message: 'M' },
 		})
-		await wrapper.find('[data-test="bulk-ops-parent-uuid"]').setValue('  parent-1  ')
+		await wrapper
+			.find('[data-test="bulk-ops-parent-uuid"]')
+			.setValue('  parent-1  ')
 		await wrapper.find('[data-test="bulk-ops-dryrun"]').setValue(true)
 
 		await wrapper.find('[data-test="bulk-ops-confirm"]').trigger('click')
@@ -230,7 +260,9 @@ describe('DashboardBulkOperations interaction', () => {
 		await settle()
 
 		const result = wrapper.find('[data-test="bulk-ops-result"]')
-		expect(result.find('p').text()).toBe('Changed {count} dashboards. Skipped {skipped}.')
+		expect(result.find('p').text()).toBe(
+			'Changed {count} dashboards. Skipped {skipped}.',
+		)
 		expect(result.findAll('li').map((li) => li.text())).toEqual(['b: locked'])
 		expect(wrapper.vm.resultSummary).toEqual({
 			dryRun: false,

@@ -19,7 +19,10 @@ const reader = vi.hoisted(() => ({ language: 'en', canonical: 'en-US', words: {}
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (_app, text, vars = {}) =>
-		(reader.words[text] ?? text).replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+		(reader.words[text] ?? text).replace(
+			/\{(\w+)\}/g,
+			(_m, k) => vars[k] ?? `{${k}}`,
+		),
 	translatePlural: (_app, one, many, count) =>
 		(count === 1 ? one : many).replace('%n', String(count)),
 	getCanonicalLocale: () => reader.canonical,
@@ -27,10 +30,15 @@ vi.mock('@nextcloud/l10n', () => ({
 	getLocale: () => reader.canonical.replace('-', '_'),
 }))
 vi.mock('@nextcloud/auth', () => ({
-	getCurrentUser: () => ({ uid: 'pieter', displayName: 'Pieter Jansen', isAdmin: false }),
+	getCurrentUser: () => ({
+		uid: 'pieter',
+		displayName: 'Pieter Jansen',
+		isAdmin: false,
+	}),
 }))
 
-const { default: CnHeaderWidget } = await import('@conduction/nextcloud-vue/src/components/CnHeaderWidget/CnHeaderWidget.vue')
+const { default: CnHeaderWidget } =
+	await import('@conduction/nextcloud-vue/src/components/CnHeaderWidget/CnHeaderWidget.vue')
 
 beforeEach(() => {
 	vi.useFakeTimers()
@@ -49,9 +57,17 @@ describe('Start page greeting against the first-paint fixture', () => {
 			// The reader's local time; the shell reads the same moment in their zone.
 			vi.setSystemTime(new Date(testCase.at))
 			const wrapper = mount(CnHeaderWidget, {
-				props: { content: { title: 'Vandaag', greetingLine: true, ...fixture.content } },
+				props: {
+					content: {
+						title: 'Vandaag',
+						greetingLine: true,
+						...fixture.content,
+					},
+				},
 			})
-			expect(wrapper.find('.cn-header-widget__line').text()).toBe(testCase.line)
+			expect(wrapper.find('.cn-header-widget__line').text()).toBe(
+				testCase.line,
+			)
 		})
 	}
 })

@@ -12,10 +12,18 @@
 		:name="t('launchpad', 'Services to discover')"
 		data-testid="admin-discoverable-services">
 		<p class="discoverable-services__hint">
-			{{ t('launchpad', 'Add tiles lists these services when they answer. Launchpad only asks the addresses on this list.') }}
+			{{
+				t(
+					'launchpad',
+					'Add tiles lists these services when they answer. Launchpad only asks the addresses on this list.',
+				)
+			}}
 		</p>
 
-		<ul v-if="rows.length > 0" class="discoverable-services__list" data-testid="admin-discoverable-services-list">
+		<ul
+			v-if="rows.length > 0"
+			class="discoverable-services__list"
+			data-testid="admin-discoverable-services-list">
 			<li
 				v-for="row in rows"
 				:key="row.url"
@@ -32,7 +40,10 @@
 				</NcButton>
 			</li>
 		</ul>
-		<p v-else-if="loaded" class="discoverable-services__hint" data-testid="admin-discoverable-services-empty">
+		<p
+			v-else-if="loaded"
+			class="discoverable-services__hint"
+			data-testid="admin-discoverable-services-empty">
 			{{ t('launchpad', 'No services on this list yet.') }}
 		</p>
 
@@ -143,7 +154,10 @@ export default {
 		 */
 		add() {
 			const service = { name: this.newName.trim(), url: this.newUrl.trim() }
-			this.rows = [...this.rows.filter((row) => row.url !== service.url), service]
+			this.rows = [
+				...this.rows.filter((row) => row.url !== service.url),
+				service,
+			]
 			this.newName = ''
 			this.newUrl = ''
 		},
@@ -167,12 +181,16 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await api.updateDiscoverableServices(this.rows.map((row) => ({ name: row.name, url: row.url })))
+				const { data } = await api.updateDiscoverableServices(
+					this.rows.map((row) => ({ name: row.name, url: row.url })),
+				)
 				this.rows = Array.isArray(data?.services) ? data.services : []
 				showSuccess(t('launchpad', 'Services to discover saved.'))
 			} catch (error) {
 				logger.error('Failed to save the services to discover:', error)
-				this.error = error?.response?.data?.message || t('launchpad', 'The services to discover could not be saved.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The services to discover could not be saved.')
 			} finally {
 				this.saving = false
 			}

@@ -27,14 +27,32 @@
  * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { setLanguage } from './support/orWidget.ts'
-import { openOwnDashboard, placedWidgetCount, readPlacements, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
-import { addToGroup, adminContext, API, createGroup, removeGroup } from './support/principals.ts'
+import {
+	openOwnDashboard,
+	placedWidgetCount,
+	readPlacements,
+	setUpOwnDashboard,
+	tearDownOwnDashboard,
+} from './support/ownDashboard.ts'
+import {
+	addToGroup,
+	adminContext,
+	API,
+	createGroup,
+	removeGroup,
+} from './support/principals.ts'
 
 const STAMP = `${Date.now()}`
 const DASHBOARD = `My workspace ${STAMP}`
@@ -55,13 +73,22 @@ test.setTimeout(120_000)
  * @param proposal The proposal to answer, or null.
  * @return The bodies the picker sent to the proposal endpoint.
  */
-async function fakeAssistant(page: Page, available: boolean, proposal: Record<string, unknown> | null): Promise<Array<Record<string, any>>> {
+async function fakeAssistant(
+	page: Page,
+	available: boolean,
+	proposal: Record<string, unknown> | null,
+): Promise<Array<Record<string, any>>> {
 	const sent: Array<Record<string, any>> = []
-	await page.route('**/apps/launchpad/api/widget-picker/assistant', (route) => route.fulfill({ json: { available } }))
-	await page.route('**/apps/launchpad/api/widget-picker/proposal', async (route) => {
-		sent.push(route.request().postDataJSON())
-		await route.fulfill({ json: { proposal } })
-	})
+	await page.route('**/apps/launchpad/api/widget-picker/assistant', (route) =>
+		route.fulfill({ json: { available } }),
+	)
+	await page.route(
+		'**/apps/launchpad/api/widget-picker/proposal',
+		async (route) => {
+			sent.push(route.request().postDataJSON())
+			await route.fulfill({ json: { proposal } })
+		},
+	)
 	return sent
 }
 
@@ -78,12 +105,21 @@ async function openPicker(
 	browser: Browser,
 	available: boolean,
 	proposal: Record<string, unknown> | null,
-): Promise<{ context: BrowserContext; page: Page; picker: Locator; sent: Array<Record<string, any>> }> {
+): Promise<{
+	context: BrowserContext
+	page: Page
+	picker: Locator
+	sent: Array<Record<string, any>>
+}> {
 	const count = await placedWidgetCount(own.owner.api, own.id)
 	const { context, page } = await openOwnDashboard(browser, own, count)
 	const sent = await fakeAssistant(page, available, proposal)
 	await enterEditMode(page)
-	await page.locator('.launchpad-edit-mode').getByRole('button', { name: 'Add widget', exact: true }).first().click()
+	await page
+		.locator('.launchpad-edit-mode')
+		.getByRole('button', { name: 'Add widget', exact: true })
+		.first()
+		.click()
 	const picker = page.getByRole('dialog').filter({ hasText: 'Add widget' }).last()
 	await expect(picker).toBeVisible({ timeout: 10_000 })
 	return { context, page, picker, sent }
@@ -119,10 +155,18 @@ test.afterAll(async () => {
 	}
 })
 
-test('the assistant endpoints answer signed-in users only, and a proposal needs an assistant', async ({ baseURL }) => {
-	const anonymous = await playwrightRequest.newContext({ baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { 'OCS-APIREQUEST': 'true' } })
+test('the assistant endpoints answer signed-in users only, and a proposal needs an assistant', async ({
+	baseURL,
+}) => {
+	const anonymous = await playwrightRequest.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: { 'OCS-APIREQUEST': 'true' },
+	})
 	try {
-		expect((await anonymous.get(`${API}/widget-picker/assistant`)).status()).toBe(401)
+		expect(
+			(await anonymous.get(`${API}/widget-picker/assistant`)).status(),
+		).toBe(401)
 	} finally {
 		await anonymous.dispose()
 	}
@@ -132,14 +176,28 @@ test('the assistant endpoints answer signed-in users only, and a proposal needs 
 	const { available } = await availability.json()
 	expect(typeof available).toBe('boolean')
 
-	expect((await own.owner.api.post(`${API}/widget-picker/proposal`, { data: { need: '  ', cards: [] } })).status()).toBe(400)
+	expect(
+		(
+			await own.owner.api.post(`${API}/widget-picker/proposal`, {
+				data: { need: '  ', cards: [] },
+			})
+		).status(),
+	).toBe(400)
 	if (available === false) {
-		expect((await own.owner.api.post(`${API}/widget-picker/proposal`, { data: { need: 'notes', cards: [] } })).status()).toBe(503)
+		expect(
+			(
+				await own.owner.api.post(`${API}/widget-picker/proposal`, {
+					data: { need: 'notes', cards: [] },
+				})
+			).status(),
+		).toBe(503)
 	}
 })
 
 // @e2e widgets::no-assistant
-test('without an assistant the picker shows no assistant line', async ({ browser }) => {
+test('without an assistant the picker shows no assistant line', async ({
+	browser,
+}) => {
 	const { context, picker } = await openPicker(browser, false, null)
 	try {
 		await expect(picker.getByLabel('Search widgets')).toBeVisible()
@@ -150,10 +208,18 @@ test('without an assistant the picker shows no assistant line', async ({ browser
 })
 
 // @e2e widgets::ask-the-assistant
-test('asking the assistant proposes Case system and Place it like this opens the tile form with it ticked, which places a one-cell tile', async ({ browser }) => {
-	const before = new Set((await readPlacements(own.owner.api, own.id)).map((p) => Number(p.id)))
+test('asking the assistant proposes Case system and Place it like this opens the tile form with it ticked, which places a one-cell tile', async ({
+	browser,
+}) => {
+	const before = new Set(
+		(await readPlacements(own.owner.api, own.id)).map((p) => Number(p.id)),
+	)
 	const key = `catalogue:${catalogueUuid}`
-	const { context, page, picker, sent } = await openPicker(browser, true, { key, name: CASE_SYSTEM, reason: 'You handle cases there.' })
+	const { context, page, picker, sent } = await openPicker(browser, true, {
+		key,
+		name: CASE_SYSTEM,
+		reason: 'You handle cases there.',
+	})
 	try {
 		const line = picker.getByTestId('widget-picker-assistant')
 		await expect(line).toBeVisible()
@@ -162,7 +228,9 @@ test('asking the assistant proposes Case system and Place it like this opens the
 		const searchBox = await picker.getByLabel('Search widgets').boundingBox()
 		expect(lineBox!.y).toBeLessThan(searchBox!.y)
 
-		await line.getByLabel('Describe what you need').fill('where I handle my cases')
+		await line
+			.getByLabel('Describe what you need')
+			.fill('where I handle my cases')
 		await line.getByRole('button', { name: 'Ask', exact: true }).click()
 
 		const proposal = picker.getByTestId('widget-picker-assistant-proposal')
@@ -177,34 +245,64 @@ test('asking the assistant proposes Case system and Place it like this opens the
 		// the App or link tile form on "An app" with Case system ticked.
 		const form = picker.getByTestId('widget-picker-tile-form')
 		await expect(form).toBeVisible()
-		await expect(form.locator('[data-testid="tile-mode"] input[value="app"]')).toBeChecked()
+		await expect(
+			form.locator('[data-testid="tile-mode"] input[value="app"]'),
+		).toBeChecked()
 		const tickedBox = '[data-testid^="tile-app-tick-"]:checked'
 		await expect(form.locator(tickedBox)).toHaveCount(1)
-		await expect(form.getByTestId('tile-app-row-catalogue').filter({ has: page.locator(tickedBox) })).toContainText(CASE_SYSTEM)
+		await expect(
+			form
+				.getByTestId('tile-app-row-catalogue')
+				.filter({ has: page.locator(tickedBox) }),
+		).toContainText(CASE_SYSTEM)
 		await picker.getByTestId('tile-editor-save').click()
 		await expect(picker).toBeHidden({ timeout: 15_000 })
 		// The tile joins the edit-mode draft; the edit bar's Save places it.
 		expect(await saveEditDraft(page)).toBeLessThan(300)
-		await expect.poll(async () => (await readPlacements(own.owner.api, own.id)).length, { timeout: 15_000 })
+		await expect
+			.poll(async () => (await readPlacements(own.owner.api, own.id)).length, {
+				timeout: 15_000,
+			})
 			.toBe(before.size + 1)
-		const placed = (await readPlacements(own.owner.api, own.id)).find((p) => !before.has(Number(p.id)))!
-		expect(String(placed.tileTitle ?? placed.customTitle ?? placed.content?.title ?? '')).toBe(CASE_SYSTEM)
+		const placed = (await readPlacements(own.owner.api, own.id)).find(
+			(p) => !before.has(Number(p.id)),
+		)!
+		expect(
+			String(
+				placed.tileTitle
+					?? placed.customTitle
+					?? placed.content?.title
+					?? '',
+			),
+		).toBe(CASE_SYSTEM)
 		// A new tile starts as one cell of two columns by two rows (app-tile-widget spec).
-		expect([Number(placed.gridWidth), Number(placed.gridHeight)], 'the tile is not one cell').toEqual([2, 2])
+		expect(
+			[Number(placed.gridWidth), Number(placed.gridHeight)],
+			'the tile is not one cell',
+		).toEqual([2, 2])
 	} finally {
 		await context.close()
 	}
 })
 
-test('an answer that names no offered card says so and places nothing', async ({ browser }) => {
+test('an answer that names no offered card says so and places nothing', async ({
+	browser,
+}) => {
 	const before = (await readPlacements(own.owner.api, own.id)).length
-	const { context, picker } = await openPicker(browser, true, { key: 'widget:not-offered', reason: 'x' })
+	const { context, picker } = await openPicker(browser, true, {
+		key: 'widget:not-offered',
+		reason: 'x',
+	})
 	try {
 		const line = picker.getByTestId('widget-picker-assistant')
 		await line.getByLabel('Describe what you need').fill('something else')
 		await line.getByRole('button', { name: 'Ask', exact: true }).click()
-		await expect(picker.getByTestId('widget-picker-assistant-message')).toHaveText('No widget fits; choose one below')
-		await expect(picker.getByTestId('widget-picker-assistant-proposal')).toHaveCount(0)
+		await expect(
+			picker.getByTestId('widget-picker-assistant-message'),
+		).toHaveText('No widget fits; choose one below')
+		await expect(
+			picker.getByTestId('widget-picker-assistant-proposal'),
+		).toHaveCount(0)
 		expect((await readPlacements(own.owner.api, own.id)).length).toBe(before)
 	} finally {
 		await context.close()

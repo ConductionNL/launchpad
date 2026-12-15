@@ -419,19 +419,36 @@ describe('loadAttentionFeed', () => {
 		})
 	})
 
-	it('leaves the apps\' own sources out with appSources false (REQ-ATT-WIDGET-ONLY-001)', async () => {
+	it("leaves the apps' own sources out with appSources false (REQ-ATT-WIDGET-ONLY-001)", async () => {
 		answerCounts({
-			__sources: { userId: 'pieter', sources: [dossiq], invalid: [{ appId: 'learniq', appName: 'Learniq', message: 'x' }] },
+			__sources: {
+				userId: 'pieter',
+				sources: [dossiq],
+				invalid: [{ appId: 'learniq', appName: 'Learniq', message: 'x' }],
+			},
 			pipelinq: { total: 5 },
 		})
-		const own = { ...pipelinq, appId: 'pipelinq', id: 'tickets-today', title: 'Vandaag', reason: '{value}', action: { label: 'Open', path: '/tickets' } }
+		const own = {
+			...pipelinq,
+			appId: 'pipelinq',
+			id: 'tickets-today',
+			title: 'Vandaag',
+			reason: '{value}',
+			action: { label: 'Open', path: '/tickets' },
+		}
 
-		const feed = await loadAttentionFeed({ now: ctx.now, sources: [own], appSources: false })
+		const feed = await loadAttentionFeed({
+			now: ctx.now,
+			sources: [own],
+			appSources: false,
+		})
 
 		expect(feed.items.map((item) => item.id)).toEqual(['tickets-today'])
 		expect(feed.failedApps).toEqual([])
 		expect(feed.sourceCount).toBe(1)
-		expect(get.mock.calls.some(([url]) => url.includes('/objects/dossiq/'))).toBe(false)
+		expect(
+			get.mock.calls.some(([url]) => url.includes('/objects/dossiq/')),
+		).toBe(false)
 	})
 
 	it('rejects when the sources endpoint itself fails', async () => {
@@ -442,27 +459,94 @@ describe('loadAttentionFeed', () => {
 })
 
 describe('expandToRecords (LpToday one card per record)', () => {
-	const entry = { key: 'dossiq/late', id: 'late', appId: 'dossiq', appName: 'dossiq', title: 'Cases past their deadline', severity: 'error', count: 2, itemPath: '/apps/dossiq/cases', schema: 'case' }
+	const entry = {
+		key: 'dossiq/late',
+		id: 'late',
+		appId: 'dossiq',
+		appName: 'dossiq',
+		title: 'Cases past their deadline',
+		severity: 'error',
+		count: 2,
+		itemPath: '/apps/dossiq/cases',
+		schema: 'case',
+	}
 
 	it('makes one item per listed record, named by it, with the source title as reason and a link to it', () => {
-		const items = expandToRecords([{ ...entry, objects: [{ id: 'a1', title: 'Parking permit Stationsstraat 3' }, { id: 'b2', title: 'Parking permit Kerkstraat 12' }] }], (schema) => `Open ${schema}`)
-		expect(items.map((i) => [i.title, i.reason, i.actionLabel, i.href])).toEqual([
-			['Parking permit Stationsstraat 3', 'Cases past their deadline', 'Open case', '/index.php/apps/dossiq/cases/a1'],
-			['Parking permit Kerkstraat 12', 'Cases past their deadline', 'Open case', '/index.php/apps/dossiq/cases/b2'],
-		])
+		const items = expandToRecords(
+			[
+				{
+					...entry,
+					objects: [
+						{ id: 'a1', title: 'Parking permit Stationsstraat 3' },
+						{ id: 'b2', title: 'Parking permit Kerkstraat 12' },
+					],
+				},
+			],
+			(schema) => `Open ${schema}`,
+		)
+		expect(items.map((i) => [i.title, i.reason, i.actionLabel, i.href])).toEqual(
+			[
+				[
+					'Parking permit Stationsstraat 3',
+					'Cases past their deadline',
+					'Open case',
+					'/index.php/apps/dossiq/cases/a1',
+				],
+				[
+					'Parking permit Kerkstraat 12',
+					'Cases past their deadline',
+					'Open case',
+					'/index.php/apps/dossiq/cases/b2',
+				],
+			],
+		)
 		expect(new Set(items.map((i) => i.key)).size).toBe(2)
 	})
 
-	it('names each card\'s action by the source when the source names one (REQ-ATT-007)', () => {
-		const items = expandToRecords([{ ...entry, actionLabel: 'Zaak openen', objects: [{ id: 'a1', title: 'A' }, { id: 'b2', title: 'B' }] }], (schema) => `Open ${schema}`)
-		expect(items.map((i) => i.actionLabel)).toEqual(['Zaak openen', 'Zaak openen'])
+	it("names each card's action by the source when the source names one (REQ-ATT-007)", () => {
+		const items = expandToRecords(
+			[
+				{
+					...entry,
+					actionLabel: 'Zaak openen',
+					objects: [
+						{ id: 'a1', title: 'A' },
+						{ id: 'b2', title: 'B' },
+					],
+				},
+			],
+			(schema) => `Open ${schema}`,
+		)
+		expect(items.map((i) => i.actionLabel)).toEqual([
+			'Zaak openen',
+			'Zaak openen',
+		])
 	})
 
 	it('keeps a source that listed no records as one item', () => {
-		expect(expandToRecords([{ ...entry, objects: [] }], () => 'Open')).toEqual([{ ...entry, objects: [] }])
+		expect(expandToRecords([{ ...entry, objects: [] }], () => 'Open')).toEqual([
+			{ ...entry, objects: [] },
+		])
 	})
-	it('writes each card\'s reason from the source\'s recordReason when it sets one (REQ-ATT-RECORD-REASON-001)', () => {
-		const items = expandToRecords([{ ...entry, recordReason: '{identifier} · due {deadline|longdate}', objects: [{ id: 'a1', title: 'A', identifier: 'HR-1', deadline: '2026-12-03T12:00:00' }, { id: 'b2', title: 'B' }] }], () => 'Open')
+	it("writes each card's reason from the source's recordReason when it sets one (REQ-ATT-RECORD-REASON-001)", () => {
+		const items = expandToRecords(
+			[
+				{
+					...entry,
+					recordReason: '{identifier} · due {deadline|longdate}',
+					objects: [
+						{
+							id: 'a1',
+							title: 'A',
+							identifier: 'HR-1',
+							deadline: '2026-12-03T12:00:00',
+						},
+						{ id: 'b2', title: 'B' },
+					],
+				},
+			],
+			() => 'Open',
+		)
 		expect(items[0].reason).toMatch(/^HR-1 · due (3 December|December 3)$/)
 		// A record that fills none of the tokens keeps the source's title.
 		expect(items[1].reason).toBe('Cases past their deadline')
@@ -471,13 +555,32 @@ describe('expandToRecords (LpToday one card per record)', () => {
 
 describe('recordLine (REQ-ATT-RECORD-REASON-001)', () => {
 	it('is carried by a widget source only when it is set', () => {
-		const base = { appId: 'dossiq', id: 'due', title: 'Due', reason: '{value} due', source: { register: 'dossiq', schema: 'case' }, action: { label: 'Open', path: '/cases' } }
-		expect(widgetSource({ ...base, recordReason: '{identifier}' }).recordReason).toBe('{identifier}')
+		const base = {
+			appId: 'dossiq',
+			id: 'due',
+			title: 'Due',
+			reason: '{value} due',
+			source: { register: 'dossiq', schema: 'case' },
+			action: { label: 'Open', path: '/cases' },
+		}
+		expect(
+			widgetSource({ ...base, recordReason: '{identifier}' }).recordReason,
+		).toBe('{identifier}')
 		expect(widgetSource(base)).not.toHaveProperty('recordReason')
 	})
 
 	it('fills fields, nested fields and long dates', () => {
-		expect(recordLine('{identifier} · {step.name} · {deadline|longdate}', { identifier: 'HR-7', step: { name: 'Check' }, deadline: '2026-12-03T10:00:00' }, 'nl-NL')).toBe('HR-7 · Check · 3 december')
+		expect(
+			recordLine(
+				'{identifier} · {step.name} · {deadline|longdate}',
+				{
+					identifier: 'HR-7',
+					step: { name: 'Check' },
+					deadline: '2026-12-03T10:00:00',
+				},
+				'nl-NL',
+			),
+		).toBe('HR-7 · Check · 3 december')
 	})
 
 	it('reads as none without a template or with an empty result', () => {
@@ -511,7 +614,11 @@ describe('widget sources (content.sources)', () => {
 		source: {
 			register: 'dossiq',
 			schema: 'case',
-			filter: { assignee: '@me', 'deadline[gte]': '@today+1d', 'deadline[lt]': '@today+8d' },
+			filter: {
+				assignee: '@me',
+				'deadline[gte]': '@today+1d',
+				'deadline[lt]': '@today+8d',
+			},
 		},
 		action: { label: 'Zaak openen', path: '/cases' },
 	}
@@ -529,22 +636,53 @@ describe('widget sources (content.sources)', () => {
 			value: 0,
 			action: { label: 'Zaak openen', path: '/apps/dossiq/cases' },
 		})
-		expect(widgetSource({ ...dueThisWeek, appName: undefined }).appName).toBe('dossiq')
+		expect(widgetSource({ ...dueThisWeek, appName: undefined }).appName).toBe(
+			'dossiq',
+		)
 	})
 
 	it('accepts "/" as the action path: the app\'s own start page', () => {
-		expect(widgetSource({ ...dueThisWeek, appId: 'tasks', action: { label: 'Taak openen', path: '/' } }).action.path).toBe('/apps/tasks/')
-		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '' } })).toThrow('action.path')
-		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '//' } })).toThrow('action.path')
+		expect(
+			widgetSource({
+				...dueThisWeek,
+				appId: 'tasks',
+				action: { label: 'Taak openen', path: '/' },
+			}).action.path,
+		).toBe('/apps/tasks/')
+		expect(() =>
+			widgetSource({ ...dueThisWeek, action: { label: 'x', path: '' } }),
+		).toThrow('action.path')
+		expect(() =>
+			widgetSource({ ...dueThisWeek, action: { label: 'x', path: '//' } }),
+		).toThrow('action.path')
 	})
 
 	it('refuses a widget source that breaks a declaration rule', () => {
-		expect(() => widgetSource({ ...dueThisWeek, appId: '../x' })).toThrow('appId')
-		expect(() => widgetSource({ ...dueThisWeek, severity: 'loud' })).toThrow('severity')
+		expect(() => widgetSource({ ...dueThisWeek, appId: '../x' })).toThrow(
+			'appId',
+		)
+		expect(() => widgetSource({ ...dueThisWeek, severity: 'loud' })).toThrow(
+			'severity',
+		)
 		expect(() => widgetSource({ ...dueThisWeek, op: 'like' })).toThrow('op')
-		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '//evil.example' } })).toThrow('action.path')
-		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '/a/../b' } })).toThrow('action.path')
-		expect(() => widgetSource({ ...dueThisWeek, source: { ...dueThisWeek.source, filter: { deadline: { lt: 1 } } } })).toThrow('filter')
+		expect(() =>
+			widgetSource({
+				...dueThisWeek,
+				action: { label: 'x', path: '//evil.example' },
+			}),
+		).toThrow('action.path')
+		expect(() =>
+			widgetSource({
+				...dueThisWeek,
+				action: { label: 'x', path: '/a/../b' },
+			}),
+		).toThrow('action.path')
+		expect(() =>
+			widgetSource({
+				...dueThisWeek,
+				source: { ...dueThisWeek.source, filter: { deadline: { lt: 1 } } },
+			}),
+		).toThrow('filter')
 		expect(() => widgetSource({ ...dueThisWeek, title: ' ' })).toThrow('title')
 		expect(() => widgetSource(null)).toThrow('appId')
 	})
@@ -552,22 +690,43 @@ describe('widget sources (content.sources)', () => {
 	it('counts the widget sources after those of the apps, and names an invalid one as failed', async () => {
 		answerCounts({
 			__sources: { userId: 'pieter', sources: [pipelinq], invalid: [] },
-			dossiq: { total: 2, results: [{ id: 'a1', title: 'Bestuurswissel' }, { id: 'b2', title: 'Inschrijving' }] },
+			dossiq: {
+				total: 2,
+				results: [
+					{ id: 'a1', title: 'Bestuurswissel' },
+					{ id: 'b2', title: 'Inschrijving' },
+				],
+			},
 			pipelinq: { total: 5 },
 		})
 
 		const feed = await loadAttentionFeed({
 			now: ctx.now,
 			perSource: 4,
-			sources: [dueThisWeek, { ...dueThisWeek, appId: 'learniq', appName: 'Learniq', severity: 'loud' }],
+			sources: [
+				dueThisWeek,
+				{
+					...dueThisWeek,
+					appId: 'learniq',
+					appName: 'Learniq',
+					severity: 'loud',
+				},
+			],
 		})
 
-		expect(feed.items.map((item) => item.key)).toEqual(['pipelinq/' + pipelinq.id, 'dossiq/cases-due-this-week'])
-		expect(feed.items[1].href).toBe('/index.php/apps/dossiq/cases?assignee=@me&deadline[gte]=@today%2B1d&deadline[lt]=@today%2B8d')
+		expect(feed.items.map((item) => item.key)).toEqual([
+			'pipelinq/' + pipelinq.id,
+			'dossiq/cases-due-this-week',
+		])
+		expect(feed.items[1].href).toBe(
+			'/index.php/apps/dossiq/cases?assignee=@me&deadline[gte]=@today%2B1d&deadline[lt]=@today%2B8d',
+		)
 		expect(feed.items[1].objects).toHaveLength(2)
 		expect(feed.failedApps).toEqual(['Learniq'])
 		expect(feed.sourceCount).toBe(3)
-		const call = get.mock.calls.map(([url]) => url).find((url) => url.includes('/objects/dossiq/'))
+		const call = get.mock.calls
+			.map(([url]) => url)
+			.find((url) => url.includes('/objects/dossiq/'))
 		expect(call).toContain('assignee=pieter')
 		expect(call).toContain('deadline[gte]=2026-10-06')
 		expect(call).toContain('_limit=4')
@@ -576,7 +735,9 @@ describe('widget sources (content.sources)', () => {
 	it('changes nothing without widget sources', async () => {
 		answerCounts({ __sources: { userId: 'pieter', sources: [], invalid: [] } })
 
-		expect(await loadAttentionFeed({ now: ctx.now, sources: undefined })).toEqual({ items: [], failedApps: [], sourceCount: 0 })
+		expect(
+			await loadAttentionFeed({ now: ctx.now, sources: undefined }),
+		).toEqual({ items: [], failedApps: [], sourceCount: 0 })
 	})
 })
 
@@ -586,46 +747,121 @@ describe('record titles and when fields (REQ-ATT-RECORD-TITLE-001, REQ-ATT-WHEN-
 		id: 'appointments-today',
 		title: 'Afspraken vandaag',
 		reason: '{value} afspraken',
-		source: { register: 'pipelinq', schema: 'appointmentBooking', filter: { assignee: '@me' } },
+		source: {
+			register: 'pipelinq',
+			schema: 'appointmentBooking',
+			filter: { assignee: '@me' },
+		},
 		action: { label: 'Afspraak openen', path: '/appointments' },
 	}
 
 	it('keeps recordTitle, a field-shaped whenField and whenPrecision day, and drops anything else', () => {
-		const source = widgetSource({ ...base, recordTitle: '{subject}', whenField: 'startAt', whenPrecision: 'day' })
-		expect(source).toMatchObject({ recordTitle: '{subject}', whenField: 'startAt', whenPrecision: 'day' })
-		const loose = widgetSource({ ...base, recordTitle: ' ', whenField: 'a b', whenPrecision: 'hour' })
+		const source = widgetSource({
+			...base,
+			recordTitle: '{subject}',
+			whenField: 'startAt',
+			whenPrecision: 'day',
+		})
+		expect(source).toMatchObject({
+			recordTitle: '{subject}',
+			whenField: 'startAt',
+			whenPrecision: 'day',
+		})
+		const loose = widgetSource({
+			...base,
+			recordTitle: ' ',
+			whenField: 'a b',
+			whenPrecision: 'hour',
+		})
 		expect(loose).not.toHaveProperty('recordTitle')
 		expect(loose).not.toHaveProperty('whenField')
 		expect(loose).not.toHaveProperty('whenPrecision')
 	})
 
-	it('names a record by the source\'s recordTitle, else by its title', () => {
-		const entry = { key: 'pipelinq/a', id: 'a', appId: 'pipelinq', appName: 'Pipelinq', title: 'Afspraken', severity: 'info', itemPath: '/apps/pipelinq/appointments', schema: 'appointmentBooking', recordTitle: 'Afspraak {location}: {subject}', whenField: 'startAt' }
-		const [titled, plain] = expandToRecords([{ ...entry, objects: [{ id: 'r1', location: 'balie 2', subject: 'inschrijving' }] }, { ...entry, recordTitle: '', objects: [{ id: 'r2', title: 'Eigen titel' }] }], () => 'Open')
+	it("names a record by the source's recordTitle, else by its title", () => {
+		const entry = {
+			key: 'pipelinq/a',
+			id: 'a',
+			appId: 'pipelinq',
+			appName: 'Pipelinq',
+			title: 'Afspraken',
+			severity: 'info',
+			itemPath: '/apps/pipelinq/appointments',
+			schema: 'appointmentBooking',
+			recordTitle: 'Afspraak {location}: {subject}',
+			whenField: 'startAt',
+		}
+		const [titled, plain] = expandToRecords(
+			[
+				{
+					...entry,
+					objects: [
+						{ id: 'r1', location: 'balie 2', subject: 'inschrijving' },
+					],
+				},
+				{
+					...entry,
+					recordTitle: '',
+					objects: [{ id: 'r2', title: 'Eigen titel' }],
+				},
+			],
+			() => 'Open',
+		)
 		expect(titled.title).toBe('Afspraak balie 2: inschrijving')
 		expect(titled.whenField).toBe('startAt')
 		expect(plain.title).toBe('Eigen titel')
 	})
 
-	it('links a record by the source\'s recordPath inside the app, else by the action path and id (REQ-ATT-RECORD-PATH-001)', () => {
-		expect(widgetSource({ ...base, recordPath: '/clients/{customerId}' }).recordPath).toBe('/apps/pipelinq/clients/{customerId}')
-		expect(widgetSource({ ...base, recordPath: '//evil.example/{x}' })).not.toHaveProperty('recordPath')
-		expect(widgetSource({ ...base, recordPath: '/a/../{x}' })).not.toHaveProperty('recordPath')
-		const entry = { key: 'pipelinq/a', id: 'a', appId: 'pipelinq', appName: 'Pipelinq', title: 'Afspraken', severity: 'info', itemPath: '/apps/pipelinq/appointments', schema: 'appointmentBooking', recordPath: '/apps/pipelinq/clients/{customerId}' }
-		const [linked, missing] = expandToRecords([{ ...entry, objects: [{ id: 'r1', customerId: 'c 1' }, { id: 'r2' }] }], () => 'Open')
+	it("links a record by the source's recordPath inside the app, else by the action path and id (REQ-ATT-RECORD-PATH-001)", () => {
+		expect(
+			widgetSource({ ...base, recordPath: '/clients/{customerId}' })
+				.recordPath,
+		).toBe('/apps/pipelinq/clients/{customerId}')
+		expect(
+			widgetSource({ ...base, recordPath: '//evil.example/{x}' }),
+		).not.toHaveProperty('recordPath')
+		expect(
+			widgetSource({ ...base, recordPath: '/a/../{x}' }),
+		).not.toHaveProperty('recordPath')
+		const entry = {
+			key: 'pipelinq/a',
+			id: 'a',
+			appId: 'pipelinq',
+			appName: 'Pipelinq',
+			title: 'Afspraken',
+			severity: 'info',
+			itemPath: '/apps/pipelinq/appointments',
+			schema: 'appointmentBooking',
+			recordPath: '/apps/pipelinq/clients/{customerId}',
+		}
+		const [linked, missing] = expandToRecords(
+			[{ ...entry, objects: [{ id: 'r1', customerId: 'c 1' }, { id: 'r2' }] }],
+			() => 'Open',
+		)
 		expect(linked.href).toBe('/index.php/apps/pipelinq/clients/c%201')
 		expect(missing.href).toBe('/index.php/apps/pipelinq/appointments/r2')
 	})
 
-	it('orders items by their own or the widget\'s when date, undated last in their ranked order', () => {
+	it("orders items by their own or the widget's when date, undated last in their ranked order", () => {
 		const items = [
 			{ id: 'u1' },
 			{ id: 'late', record: { deadline: '2026-12-03' } },
-			{ id: 'early', whenField: 'startAt', record: { startAt: '2026-12-01T11:00:00' } },
+			{
+				id: 'early',
+				whenField: 'startAt',
+				record: { startAt: '2026-12-01T11:00:00' },
+			},
 			{ id: 'u2', record: {} },
 		]
-		expect(orderByWhen(items, 'deadline').map((item) => item.id)).toEqual(['early', 'late', 'u1', 'u2'])
-		expect(whenDate({ record: { deadline: 'not a date' } }, 'deadline')).toBeNull()
+		expect(orderByWhen(items, 'deadline').map((item) => item.id)).toEqual([
+			'early',
+			'late',
+			'u1',
+			'u2',
+		])
+		expect(
+			whenDate({ record: { deadline: 'not a date' } }, 'deadline'),
+		).toBeNull()
 	})
 })
 
@@ -644,9 +880,25 @@ describe('calendar sources (REQ-ATT-CALENDAR-001)', () => {
 	// Monday 5 October 2026, 08:30 local time.
 	const morning = new Date(2026, 9, 5, 8, 30, 0)
 	const events = [
-		{ uid: 'early', title: 'Werkinstructie vorige week', start: '2026-10-05T07:00:00', end: '2026-10-05T07:30:00' },
-		{ uid: 'weekstart', title: 'Weekstart team registratie', start: '2026-10-05T09:30:00', end: '2026-10-05T10:00:00' },
-		{ uid: 'ubo', title: 'Werkinstructie UBO-opgave 2.3', start: '2026-10-05T15:30:00', end: '2026-10-05T16:00:00', description: 'geldt vanaf 1 december' },
+		{
+			uid: 'early',
+			title: 'Werkinstructie vorige week',
+			start: '2026-10-05T07:00:00',
+			end: '2026-10-05T07:30:00',
+		},
+		{
+			uid: 'weekstart',
+			title: 'Weekstart team registratie',
+			start: '2026-10-05T09:30:00',
+			end: '2026-10-05T10:00:00',
+		},
+		{
+			uid: 'ubo',
+			title: 'Werkinstructie UBO-opgave 2.3',
+			start: '2026-10-05T15:30:00',
+			end: '2026-10-05T16:00:00',
+			description: 'geldt vanaf 1 december',
+		},
 	]
 
 	/**
@@ -657,10 +909,14 @@ describe('calendar sources (REQ-ATT-CALENDAR-001)', () => {
 	function answerCalendar(calendar) {
 		get.mockImplementation((url) => {
 			if (url.endsWith('/api/attention/sources')) {
-				return Promise.resolve({ data: { userId: 'sanne', sources: [], invalid: [] } })
+				return Promise.resolve({
+					data: { userId: 'sanne', sources: [], invalid: [] },
+				})
 			}
 			if (url.includes('/api/widgets/calendar/')) {
-				return calendar instanceof Error ? Promise.reject(calendar) : Promise.resolve({ data: calendar })
+				return calendar instanceof Error
+					? Promise.reject(calendar)
+					: Promise.resolve({ data: calendar })
 			}
 			return Promise.reject(new Error(`unexpected ${url}`))
 		})
@@ -679,15 +935,30 @@ describe('calendar sources (REQ-ATT-CALENDAR-001)', () => {
 			action: { label: 'Agenda openen', path: '/apps/calendar' },
 		})
 		expect(actionPath(source)).toBe('/apps/calendar')
-		expect(() => widgetSource({ ...session, from: '2026-10-05' })).toThrow('from')
-		expect(() => widgetSource({ ...session, titleContains: ' ' })).toThrow('titleContains')
-		expect(() => widgetSource({ ...session, action: { label: 'x', path: '//evil.example' } })).toThrow('action.path')
+		expect(() => widgetSource({ ...session, from: '2026-10-05' })).toThrow(
+			'from',
+		)
+		expect(() => widgetSource({ ...session, titleContains: ' ' })).toThrow(
+			'titleContains',
+		)
+		expect(() =>
+			widgetSource({
+				...session,
+				action: { label: 'x', path: '//evil.example' },
+			}),
+		).toThrow('action.path')
 	})
 
 	it('lists the events still to come whose title matches, read through the placement', async () => {
 		answerCalendar({ events })
 
-		const feed = await loadAttentionFeed({ now: morning, perSource: 4, appSources: false, sources: [session], placementId: 42 })
+		const feed = await loadAttentionFeed({
+			now: morning,
+			perSource: 4,
+			appSources: false,
+			sources: [session],
+			placementId: 42,
+		})
 		const items = expandToRecords(feed.items, () => 'Open')
 
 		expect(feed.failedApps).toEqual([])
@@ -699,7 +970,9 @@ describe('calendar sources (REQ-ATT-CALENDAR-001)', () => {
 			whenField: 'start',
 		})
 		expect(whenDate(items[0])?.getHours()).toBe(15)
-		const [url, options] = get.mock.calls.find(([called]) => called.includes('/api/widgets/calendar/'))
+		const [url, options] = get.mock.calls.find(([called]) =>
+			called.includes('/api/widgets/calendar/'),
+		)
 		expect(url).toContain('/api/widgets/calendar/')
 		expect(options.params.from).toBe(morning.toISOString())
 		expect(options.params.to).toBe(new Date(2026, 9, 6).toISOString())
@@ -707,12 +980,21 @@ describe('calendar sources (REQ-ATT-CALENDAR-001)', () => {
 
 	it('fails the source, never a zero, when the calendar cannot be read or the placement is unknown', async () => {
 		answerCalendar(new Error('500'))
-		let feed = await loadAttentionFeed({ now: morning, appSources: false, sources: [session], placementId: 42 })
+		let feed = await loadAttentionFeed({
+			now: morning,
+			appSources: false,
+			sources: [session],
+			placementId: 42,
+		})
 		expect(feed.items).toEqual([])
 		expect(feed.failedApps).toEqual(['Agenda'])
 
 		answerCalendar({ events })
-		feed = await loadAttentionFeed({ now: morning, appSources: false, sources: [session] })
+		feed = await loadAttentionFeed({
+			now: morning,
+			appSources: false,
+			sources: [session],
+		})
 		expect(feed.failedApps).toEqual(['Agenda'])
 	})
 })

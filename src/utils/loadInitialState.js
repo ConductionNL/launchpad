@@ -205,7 +205,9 @@ export function loadInitialState(page) {
  */
 export function readFavouriteDashboards() {
 	const value = readKey('favouriteDashboards', [])
-	return Array.isArray(value) ? value.filter((uuid) => typeof uuid === 'string' && uuid !== '') : []
+	return Array.isArray(value)
+		? value.filter((uuid) => typeof uuid === 'string' && uuid !== '')
+		: []
 }
 
 /**
@@ -262,7 +264,11 @@ export function takeDashboardFirstLoad() {
 	}
 	dashboardFirstLoadTaken = true
 	const firstLoad = readKey('dashboardFirstLoad', null)
-	if (firstLoad === null || typeof firstLoad !== 'object' || !('visible' in firstLoad)) {
+	if (
+		firstLoad === null
+		|| typeof firstLoad !== 'object'
+		|| !('visible' in firstLoad)
+	) {
 		return null
 	}
 	return { visible: firstLoad.visible, active: firstLoad.active ?? null }

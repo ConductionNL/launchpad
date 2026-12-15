@@ -279,19 +279,27 @@ export async function publishForRecipients(
 ): Promise<void> {
 	const read = await api.get(`${API}/dashboard/${dashboardId}`)
 	if (read.status() !== 200) {
-		throw new Error(`could not read ${dashboardId}: ${read.status()} ${await read.text()}`)
+		throw new Error(
+			`could not read ${dashboardId}: ${read.status()} ${await read.text()}`,
+		)
 	}
 	const body = await read.json()
 	const uuid = String((body.dashboard ?? body).uuid)
 	// Publishing takes the newest saved version (publication-is-a-version):
 	// save the working copy first, so recipients read what was placed.
-	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, { data: { note: 'e2e' } })
+	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, {
+		data: { note: 'e2e' },
+	})
 	if (saved.status() >= 300) {
-		throw new Error(`could not save a version of ${uuid}: ${saved.status()} ${await saved.text()}`)
+		throw new Error(
+			`could not save a version of ${uuid}: ${saved.status()} ${await saved.text()}`,
+		)
 	}
 	const res = await api.post(`${API}/dashboards/${uuid}/publish`)
 	if (res.status() !== 200) {
-		throw new Error(`could not publish ${uuid}: ${res.status()} ${await res.text()}`)
+		throw new Error(
+			`could not publish ${uuid}: ${res.status()} ${await res.text()}`,
+		)
 	}
 }
 

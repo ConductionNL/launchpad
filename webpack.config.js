@@ -112,11 +112,17 @@ webpackConfig.module.rules.push({
 // wherever a static `import { mdiX } from '@mdi/js'` puts it: the entry bundle,
 // with all 7,000 icons. Dynamic imports get a module of their own instead, so
 // the static imports stay tree-shaken and the full set stays in its own chunk.
-webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(/^@mdi\/js$/, (resource) => {
-	if ((resource.dependencies || []).some((dependency) => dependency.type === 'import()')) {
-		resource.request = '@mdi/js/mdi.js?on-demand'
-	}
-}))
+webpackConfig.plugins.push(
+	new webpack.NormalModuleReplacementPlugin(/^@mdi\/js$/, (resource) => {
+		if (
+			(resource.dependencies || []).some(
+				(dependency) => dependency.type === 'import()',
+			)
+		) {
+			resource.request = '@mdi/js/mdi.js?on-demand'
+		}
+	}),
+)
 
 // Stylesheets are injected by style-loader as strings in the JavaScript. With
 // the production `source-map` devtool, css-loader also embeds each sheet's own
@@ -127,9 +133,11 @@ for (const rule of webpackConfig.module.rules) {
 	if (!Array.isArray(rule.use)) {
 		continue
 	}
-	rule.use = rule.use.map((loader) => (loader === 'css-loader'
-		? { loader: 'css-loader', options: { sourceMap: false } }
-		: loader))
+	rule.use = rule.use.map((loader) =>
+		loader === 'css-loader'
+			? { loader: 'css-loader', options: { sourceMap: false } }
+			: loader,
+	)
 }
 
 // Each entry's stylesheets go to css/launchpad-<entry>.css, which the page
@@ -141,17 +149,21 @@ for (const rule of webpackConfig.module.rules) {
 	if (!Array.isArray(rule.use)) {
 		continue
 	}
-	rule.use = rule.use.map((loader) => ((loader === 'style-loader' || loader?.loader === 'style-loader')
-		? MiniCssExtractPlugin.loader
-		: loader))
+	rule.use = rule.use.map((loader) =>
+		loader === 'style-loader' || loader?.loader === 'style-loader'
+			? MiniCssExtractPlugin.loader
+			: loader,
+	)
 }
-webpackConfig.plugins.push(new MiniCssExtractPlugin({
-	filename: '../css/launchpad-[name].css',
-	chunkFilename: 'launchpad-[name].css?v=[contenthash]',
-	// The order warnings are between independent, scoped component sheets
-	// (@nextcloud/vue's) that a lazy chunk shares with another one.
-	ignoreOrder: true,
-}))
+webpackConfig.plugins.push(
+	new MiniCssExtractPlugin({
+		filename: '../css/launchpad-[name].css',
+		chunkFilename: 'launchpad-[name].css?v=[contenthash]',
+		// The order warnings are between independent, scoped component sheets
+		// (@nextcloud/vue's) that a lazy chunk shares with another one.
+		ignoreOrder: true,
+	}),
+)
 
 // launchpad's own toasts load `@nextcloud/dialogs` on first use
 // (src/utils/lazyToasts.js): the package and its translations of every language
@@ -166,14 +178,22 @@ webpackConfig.module.rules.push({
 		not: [/[\\/]src[\\/]utils[\\/]lazyToasts\.js$/, /[\\/]ImageWidgetForm\.vue/],
 	},
 	resolve: {
-		alias: { '@nextcloud/dialogs$': path.resolve(__dirname, 'src/utils/lazyToasts.js') },
+		alias: {
+			'@nextcloud/dialogs$': path.resolve(
+				__dirname,
+				'src/utils/lazyToasts.js',
+			),
+		},
 	},
 })
 
 // Short numeric chunk ids in production: with `named` ids the runtime's chunk
 // table carried every chunk's full module path (~60 KB of launchpad-main.js).
 if (process.env.NODE_ENV !== 'development') {
-	webpackConfig.optimization = { ...webpackConfig.optimization, chunkIds: 'deterministic' }
+	webpackConfig.optimization = {
+		...webpackConfig.optimization,
+		chunkIds: 'deterministic',
+	}
 }
 
 // splitpanes' drag rule makes every element a `:has()` subject; the loader
@@ -189,17 +209,19 @@ webpackConfig.module.rules.push({
 // inserting it as text: a linked sheet stays parsed between page loads. The
 // file is what '@conduction/nextcloud-vue/css/index.css' @imports.
 class LibraryStylesheetCopy {
-
 	apply(compiler) {
 		compiler.hooks.afterEmit.tap('LibraryStylesheetCopy', () => {
 			const entry = require.resolve('@conduction/nextcloud-vue/css/index.css')
-			const imported = /@import\s+['"]([^'"]+)['"]/.exec(fs.readFileSync(entry, 'utf8'))
-			const source = imported ? path.resolve(path.dirname(entry), imported[1]) : entry
+			const imported = /@import\s+['"]([^'"]+)['"]/.exec(
+				fs.readFileSync(entry, 'utf8'),
+			)
+			const source = imported
+				? path.resolve(path.dirname(entry), imported[1])
+				: entry
 			fs.mkdirSync(path.join(__dirname, 'css'), { recursive: true })
 			fs.copyFileSync(source, path.join(__dirname, 'css', 'nextcloud-vue.css'))
 		})
 	}
-
 }
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
 
@@ -211,6 +233,8 @@ module.exports = webpackConfig
 // fast, because the largest chunks dominate the minify time anyway.
 for (const minimizer of webpackConfig.optimization?.minimizer || []) {
 	if (minimizer && minimizer.options) {
-		minimizer.options.parallel = Number(process.env.LAUNCHPAD_MINIFY_WORKERS || 2)
+		minimizer.options.parallel = Number(
+			process.env.LAUNCHPAD_MINIFY_WORKERS || 2,
+		)
 	}
 }

@@ -10,17 +10,27 @@
 		     filter, the people with status and when, a note, and Download
 		     and Send reminder at the bottom. -->
 		<div class="announcement-receipts__back">
-			<button type="button" class="announcement-receipts__link" data-testid="announcement-receipts-back" @click="$emit('back')">
+			<button
+				type="button"
+				class="announcement-receipts__link"
+				data-testid="announcement-receipts-back"
+				@click="$emit('back')">
 				{{ t('launchpad', 'Back to the announcement') }}
 			</button>
 		</div>
 
-		<dl class="announcement-receipts__figures" data-testid="announcement-receipts-counts">
+		<dl
+			class="announcement-receipts__figures"
+			data-testid="announcement-receipts-counts">
 			<div class="announcement-receipts__figure">
 				<dt>{{ t('launchpad', 'Confirmed') }}</dt>
 				<dd>
-					<span data-testid="receipts-confirmed">{{ confirmedCount }}</span>
-					{{ t('launchpad', 'of {audience}', { audience: audienceCount }) }}
+					<span data-testid="receipts-confirmed">{{
+						confirmedCount
+					}}</span>
+					{{
+						t('launchpad', 'of {audience}', { audience: audienceCount })
+					}}
 				</dd>
 			</div>
 			<div class="announcement-receipts__figure">
@@ -55,7 +65,9 @@
 			</div>
 		</dl>
 
-		<fieldset class="announcement-receipts__filters" data-testid="receipts-filters">
+		<fieldset
+			class="announcement-receipts__filters"
+			data-testid="receipts-filters">
 			<legend>{{ t('launchpad', 'Show') }}</legend>
 			<label
 				v-for="option in filterOptions"
@@ -66,7 +78,7 @@
 					v-model="filter"
 					type="radio"
 					name="announcement-receipts-filter"
-					:value="option.id">
+					:value="option.id" />
 				<span>{{ option.label }}</span>
 			</label>
 		</fieldset>
@@ -79,7 +91,10 @@
 							{{ t('launchpad', 'Employee') }}
 						</th>
 						<th scope="col">
-							{{ report.departmentLabel || t('launchpad', 'Department') }}
+							{{
+								report.departmentLabel
+								|| t('launchpad', 'Department')
+							}}
 						</th>
 						<th scope="col">
 							{{ t('launchpad', 'Status') }}
@@ -90,13 +105,17 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="row in shownRows" :key="row.userId" data-testid="receipts-row">
+					<tr
+						v-for="row in shownRows"
+						:key="row.userId"
+						data-testid="receipts-row">
 						<td class="announcement-receipts__name">
 							{{ row.displayName || row.userId }}
 						</td>
 						<td>{{ row.department || '—' }}</td>
 						<td>
-							<span :class="`announcement-receipts__pill announcement-receipts__pill--${toneOf(row)}`">
+							<span
+								:class="`announcement-receipts__pill announcement-receipts__pill--${toneOf(row)}`">
 								{{ statusText(row) }}
 							</span>
 						</td>
@@ -107,14 +126,27 @@
 		</div>
 
 		<p class="announcement-receipts__note" data-testid="receipts-shown">
-			{{ t('launchpad', '{shown} of {total} shown. Download gives the whole list as a spreadsheet, with the date and time of each confirmation and whether it was with the check or the x.', { shown: shownRows.length, total: filteredTotal }) }}
+			{{
+				t(
+					'launchpad',
+					'{shown} of {total} shown. Download gives the whole list as a spreadsheet, with the date and time of each confirmation and whether it was with the check or the x.',
+					{ shown: shownRows.length, total: filteredTotal },
+				)
+			}}
 		</p>
-		<p v-if="message" class="announcement-receipts__message" role="status" data-testid="receipts-message">
+		<p
+			v-if="message"
+			class="announcement-receipts__message"
+			role="status"
+			data-testid="receipts-message">
 			{{ message }}
 		</p>
 
 		<div class="announcement-receipts__tools">
-			<NcButton variant="secondary" data-testid="receipts-download" @click="download">
+			<NcButton
+				variant="secondary"
+				data-testid="receipts-download"
+				@click="download">
 				{{ t('launchpad', 'Download') }}
 			</NcButton>
 			<NcButton
@@ -122,7 +154,14 @@
 				:disabled="!canRemind || reminding"
 				data-testid="receipts-remind"
 				@click="remind">
-				{{ n('launchpad', 'Send a reminder to %n person', 'Send a reminder to %n people', notConfirmedCount) }}
+				{{
+					n(
+						'launchpad',
+						'Send a reminder to %n person',
+						'Send a reminder to %n people',
+						notConfirmedCount,
+					)
+				}}
 			</NcButton>
 		</div>
 	</div>
@@ -160,16 +199,16 @@ export function filterReceipts(rows, filter) {
 	return rows.filter((row) => {
 		const status = receiptStatus(row)
 		switch (filter) {
-		case 'confirmed':
-			return status === 'check' || status === 'x'
-		case 'seen':
-			return status !== 'not-seen'
-		case 'not-confirmed':
-			return status === 'seen' || status === 'not-seen'
-		case 'not-seen':
-			return status === 'not-seen'
-		default:
-			return true
+			case 'confirmed':
+				return status === 'check' || status === 'x'
+			case 'seen':
+				return status !== 'not-seen'
+			case 'not-confirmed':
+				return status === 'seen' || status === 'not-seen'
+			case 'not-seen':
+				return status === 'not-seen'
+			default:
+				return true
 		}
 	})
 }
@@ -190,18 +229,26 @@ export function receiptsCsv(rows) {
 		}
 		return `"${text.replace(/"/g, '""')}"`
 	}
-	const lines = [['name', 'user', 'status', 'confirmed_via', 'seen_at', 'confirmed_at'].map(cell).join(',')]
+	const lines = [
+		['name', 'user', 'status', 'confirmed_via', 'seen_at', 'confirmed_at']
+			.map(cell)
+			.join(','),
+	]
 	for (const row of rows) {
 		const status = receiptStatus(row)
 		const confirmed = status === 'check' || status === 'x'
-		lines.push([
-			row.displayName || row.userId,
-			row.userId,
-			confirmed ? 'confirmed' : (status === 'seen' ? 'seen' : 'not seen'),
-			confirmed ? status : '',
-			row.seenAt ?? '',
-			row.confirmedAt ?? row.acknowledgedAt ?? '',
-		].map(cell).join(','))
+		lines.push(
+			[
+				row.displayName || row.userId,
+				row.userId,
+				confirmed ? 'confirmed' : status === 'seen' ? 'seen' : 'not seen',
+				confirmed ? status : '',
+				row.seenAt ?? '',
+				row.confirmedAt ?? row.acknowledgedAt ?? '',
+			]
+				.map(cell)
+				.join(','),
+		)
 	}
 	return lines.join('\r\n') + '\r\n'
 }
@@ -253,7 +300,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		audienceCount() {
-			return this.report.audienceCount ?? (Array.isArray(this.report.rows) ? this.report.rows.length : 0)
+			return (
+				this.report.audienceCount
+				?? (Array.isArray(this.report.rows) ? this.report.rows.length : 0)
+			)
 		},
 
 		/**
@@ -269,7 +319,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		notConfirmedCount() {
-			return this.report.notConfirmedCount ?? Math.max(0, this.audienceCount - this.confirmedCount)
+			return (
+				this.report.notConfirmedCount
+				?? Math.max(0, this.audienceCount - this.confirmedCount)
+			)
 		},
 
 		/**
@@ -281,7 +334,10 @@ export default {
 				{ id: 'all', label: this.t('launchpad', 'Everyone') },
 				{ id: 'confirmed', label: this.t('launchpad', 'Confirmed') },
 				{ id: 'seen', label: this.t('launchpad', 'Seen') },
-				{ id: 'not-confirmed', label: this.t('launchpad', 'Not confirmed yet') },
+				{
+					id: 'not-confirmed',
+					label: this.t('launchpad', 'Not confirmed yet'),
+				},
 				{ id: 'not-seen', label: this.t('launchpad', 'Not seen yet') },
 			]
 		},
@@ -291,7 +347,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		shownRows() {
-			return filterReceipts(Array.isArray(this.report.rows) ? this.report.rows : [], this.filter)
+			return filterReceipts(
+				Array.isArray(this.report.rows) ? this.report.rows : [],
+				this.filter,
+			)
 		},
 
 		/**
@@ -307,7 +366,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		canRemind() {
-			return this.report.canRemind !== false && !this.reminded && this.announcement.status === 'published'
+			return (
+				this.report.canRemind !== false
+				&& !this.reminded
+				&& this.announcement.status === 'published'
+			)
 		},
 	},
 
@@ -332,14 +395,14 @@ export default {
 		 */
 		statusText(row) {
 			switch (receiptStatus(row)) {
-			case 'check':
-				return this.t('launchpad', 'Confirmed with the check')
-			case 'x':
-				return this.t('launchpad', 'Confirmed with the x')
-			case 'seen':
-				return this.t('launchpad', 'Seen, not confirmed yet')
-			default:
-				return this.t('launchpad', 'Not seen yet')
+				case 'check':
+					return this.t('launchpad', 'Confirmed with the check')
+				case 'x':
+					return this.t('launchpad', 'Confirmed with the x')
+				case 'seen':
+					return this.t('launchpad', 'Seen, not confirmed yet')
+				default:
+					return this.t('launchpad', 'Not seen yet')
 			}
 		},
 
@@ -352,11 +415,16 @@ export default {
 			const status = receiptStatus(row)
 			const options = { day: 'numeric', month: 'short' }
 			if (status === 'check' || status === 'x') {
-				const date = receiptDate(row.confirmedAt || row.acknowledgedAt, options)
+				const date = receiptDate(
+					row.confirmedAt || row.acknowledgedAt,
+					options,
+				)
 				return date ? this.t('launchpad', 'confirmed {date}', { date }) : ''
 			}
 			const date = receiptDate(row.seenAt, options)
-			return status === 'seen' && date ? this.t('launchpad', 'seen {date}', { date }) : ''
+			return status === 'seen' && date
+				? this.t('launchpad', 'seen {date}', { date })
+				: ''
 		},
 
 		/**
@@ -366,7 +434,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		download() {
-			const blob = new Blob([receiptsCsv(Array.isArray(this.report.rows) ? this.report.rows : [])], { type: 'text/csv;charset=utf-8' })
+			const blob = new Blob(
+				[
+					receiptsCsv(
+						Array.isArray(this.report.rows) ? this.report.rows : [],
+					),
+				],
+				{ type: 'text/csv;charset=utf-8' },
+			)
 			const url = URL.createObjectURL(blob)
 			const link = document.createElement('a')
 			link.href = url
@@ -389,10 +464,17 @@ export default {
 			try {
 				const result = await announcementsApi.remind(this.announcement.uuid)
 				this.reminded = true
-				this.message = this.n('launchpad', 'Reminder sent to %n person', 'Reminder sent to %n people', result.sent ?? 0)
+				this.message = this.n(
+					'launchpad',
+					'Reminder sent to %n person',
+					'Reminder sent to %n people',
+					result.sent ?? 0,
+				)
 			} catch (error) {
 				logger.error('Sending the reminder failed:', error)
-				this.message = error?.response?.data?.message || this.t('launchpad', 'The reminder could not be sent.')
+				this.message =
+					error?.response?.data?.message
+					|| this.t('launchpad', 'The reminder could not be sent.')
 			} finally {
 				this.reminding = false
 			}

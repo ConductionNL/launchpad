@@ -67,7 +67,7 @@ describe('Views: the keyboard opens the widget menu in edit mode', () => {
 		expect(h.onWidgetRightClick).toHaveBeenCalledWith(event, nieuws)
 	})
 
-	it('leaves a right-click on the card itself to the card\'s own listener', () => {
+	it("leaves a right-click on the card itself to the card's own listener", () => {
 		const h = host([{ id: 5 }])
 		const { inner, card } = gridItem(5)
 		Views.methods.onEditCellContextMenu.call(h, { target: inner })
@@ -92,9 +92,18 @@ describe('Views: the keyboard opens the widget menu in edit mode', () => {
 		expect(h.onWidgetRightClick).not.toHaveBeenCalled()
 	})
 
-	it('is the editor\'s contextmenu listener in edit mode only', () => {
-		const vm = { isEditMode: true, onEditPageChange: vi.fn(), onEditHistory: vi.fn(), onEditCellContextMenu: vi.fn() }
-		expect(Views.computed.gridListeners.call(vm).contextmenu).toBe(vm.onEditCellContextMenu)
-		expect(Views.computed.gridListeners.call({ ...vm, isEditMode: false })).toEqual({})
+	it("is the editor's contextmenu listener in edit mode only", () => {
+		const vm = {
+			isEditMode: true,
+			onEditPageChange: vi.fn(),
+			onEditHistory: vi.fn(),
+			onEditCellContextMenu: vi.fn(),
+		}
+		expect(Views.computed.gridListeners.call(vm).contextmenu).toBe(
+			vm.onEditCellContextMenu,
+		)
+		expect(
+			Views.computed.gridListeners.call({ ...vm, isEditMode: false }),
+		).toEqual({})
 	})
 })

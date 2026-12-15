@@ -126,26 +126,48 @@ describe('DashboardReactions at the foot (reactions-bar-at-the-foot)', () => {
 		const at = new Date()
 		at.setHours(8, 30, 0, 0)
 		axios.get.mockResolvedValueOnce({
-			data: { counts: { '👍': 2 }, mine: [], enabled: true, allowed, lastChange: { name: 'Communicatie', at: at.toISOString() } },
+			data: {
+				counts: { '👍': 2 },
+				mine: [],
+				enabled: true,
+				allowed,
+				lastChange: { name: 'Communicatie', at: at.toISOString() },
+			},
 		})
-		const wrapper = mount(DashboardReactions, { props: { dashboardUuid: 'team' } })
+		const wrapper = mount(DashboardReactions, {
+			props: { dashboardUuid: 'team' },
+		})
 		await flushPromises()
 
 		const bar = wrapper.find('[data-testid="dashboard-reactions"]')
 		const parts = bar.element.children
-		expect(parts[0].textContent.trim()).toBe('What do you think of this dashboard?')
+		expect(parts[0].textContent.trim()).toBe(
+			'What do you think of this dashboard?',
+		)
 		expect(parts[1].querySelector('[data-testid="reaction-👍"]')).toBeTruthy()
-		expect(parts[2].getAttribute('data-testid')).toBe('dashboard-reactions-last-change')
-		expect(parts[2].textContent.trim()).toMatch(/^Last updated by Communicatie, today 08[:.]30$/)
+		expect(parts[2].getAttribute('data-testid')).toBe(
+			'dashboard-reactions-last-change',
+		)
+		expect(parts[2].textContent.trim()).toMatch(
+			/^Last updated by Communicatie, today 08[:.]30$/,
+		)
 	})
 
 	it('leaves the last-change line out when the change is unknown', async () => {
-		axios.get.mockResolvedValueOnce({ data: { counts: {}, mine: [], enabled: true, allowed, lastChange: null } })
-		const wrapper = mount(DashboardReactions, { props: { dashboardUuid: 'team' } })
+		axios.get.mockResolvedValueOnce({
+			data: { counts: {}, mine: [], enabled: true, allowed, lastChange: null },
+		})
+		const wrapper = mount(DashboardReactions, {
+			props: { dashboardUuid: 'team' },
+		})
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="dashboard-reactions-question"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="dashboard-reactions-last-change"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="dashboard-reactions-question"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper.find('[data-testid="dashboard-reactions-last-change"]').exists(),
+		).toBe(false)
 	})
 })
 
@@ -153,39 +175,77 @@ describe('lastChangeText', () => {
 	const now = new Date(2026, 10, 24, 12, 0, 0)
 
 	it('names who changed it today and at what time', () => {
-		expect(lastChangeText({ name: 'Communicatie', at: new Date(2026, 10, 24, 8, 30).toISOString() }, now, 'nl-NL'))
-			.toMatch(/^Last updated by Communicatie, today 08[:.]30$/)
+		expect(
+			lastChangeText(
+				{
+					name: 'Communicatie',
+					at: new Date(2026, 10, 24, 8, 30).toISOString(),
+				},
+				now,
+				'nl-NL',
+			),
+		).toMatch(/^Last updated by Communicatie, today 08[:.]30$/)
 	})
 
 	it('gives the weekday within the last week, the date before that', () => {
-		const weekday = new Date(2026, 10, 22, 9, 0).toLocaleDateString('nl-NL', { weekday: 'long' })
-		expect(lastChangeText({ name: 'Pieter', at: new Date(2026, 10, 22, 9, 0).toISOString() }, now, 'nl-NL'))
-			.toBe(`Last updated by Pieter, ${weekday}`)
-		const date = new Date(2026, 9, 1, 9, 0).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })
-		expect(lastChangeText({ name: 'Pieter', at: new Date(2026, 9, 1, 9, 0).toISOString() }, now, 'nl-NL'))
-			.toBe(`Last updated by Pieter, ${date}`)
+		const weekday = new Date(2026, 10, 22, 9, 0).toLocaleDateString('nl-NL', {
+			weekday: 'long',
+		})
+		expect(
+			lastChangeText(
+				{ name: 'Pieter', at: new Date(2026, 10, 22, 9, 0).toISOString() },
+				now,
+				'nl-NL',
+			),
+		).toBe(`Last updated by Pieter, ${weekday}`)
+		const date = new Date(2026, 9, 1, 9, 0).toLocaleDateString('nl-NL', {
+			day: 'numeric',
+			month: 'long',
+		})
+		expect(
+			lastChangeText(
+				{ name: 'Pieter', at: new Date(2026, 9, 1, 9, 0).toISOString() },
+				now,
+				'nl-NL',
+			),
+		).toBe(`Last updated by Pieter, ${date}`)
 	})
 
 	it('leaves the name out when it is unknown, and the line without a usable time', () => {
-		expect(lastChangeText({ name: ' ', at: new Date(2026, 10, 24, 8, 30).toISOString() }, now, 'nl-NL'))
-			.toMatch(/^Last updated today 08[:.]30$/)
+		expect(
+			lastChangeText(
+				{ name: ' ', at: new Date(2026, 10, 24, 8, 30).toISOString() },
+				now,
+				'nl-NL',
+			),
+		).toMatch(/^Last updated today 08[:.]30$/)
 		expect(lastChangeText({ name: 'Pieter', at: null }, now, 'nl-NL')).toBe('')
 		expect(lastChangeText(null, now, 'nl-NL')).toBe('')
 	})
 })
 
 describe('DashboardReactions look (boards LpIntranet, LpDemoGemeenteDuin)', () => {
-	const style = readFileSync(resolve(__dirname, '../DashboardReactions.vue'), 'utf8')
+	const style = readFileSync(
+		resolve(__dirname, '../DashboardReactions.vue'),
+		'utf8',
+	)
 		.split('<style scoped>')[1]
 		.replace(/\/\*[\s\S]*?\*\//g, '')
-	const rule = (selector) => style.match(new RegExp(`(^|\\n)${selector.replace(/[.-]/g, '\\$&')} \\{([^}]*)\\}`))?.[2] ?? ''
+	const rule = (selector) =>
+		style.match(
+			new RegExp(`(^|\\n)${selector.replace(/[.-]/g, '\\$&')} \\{([^}]*)\\}`),
+		)?.[2] ?? ''
 
 	it('draws the bar, the question and the chips as the boards do', () => {
 		expect(rule('.dashboard-reactions')).toMatch(/padding:\s*14px 18px;/)
-		expect(rule('.dashboard-reactions__question')).toMatch(/font-size:\s*14px;[\s\S]*font-weight:\s*600;/)
+		expect(rule('.dashboard-reactions__question')).toMatch(
+			/font-size:\s*14px;[\s\S]*font-weight:\s*600;/,
+		)
 		expect(rule('.dashboard-reactions__chip')).toMatch(/height:\s*34px;/)
 		expect(rule('.dashboard-reactions__chip')).toMatch(/padding:\s*0 12px;/)
 		expect(rule('.dashboard-reactions__chip')).toMatch(/border-radius:\s*17px;/)
-		expect(rule('.dashboard-reactions .dashboard-reactions__chip')).toMatch(/margin:\s*0;/)
+		expect(rule('.dashboard-reactions .dashboard-reactions__chip')).toMatch(
+			/margin:\s*0;/,
+		)
 	})
 })

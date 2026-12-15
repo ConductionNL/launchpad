@@ -31,7 +31,11 @@
 				:options="options"
 				:filterable="false"
 				:loading="searching"
-				:inputLabel="manager ? t('launchpad', 'Otherwise') : t('launchpad', 'A person')"
+				:inputLabel="
+					manager
+						? t('launchpad', 'Otherwise')
+						: t('launchpad', 'A person')
+				"
 				:placeholder="t('launchpad', 'Search for a person')"
 				label="displayName"
 				trackBy="id"
@@ -53,7 +57,11 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcCheckboxRadioSwitch, NcSelect } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
@@ -93,7 +101,8 @@ export default {
 			const { data } = await api.getAdminSettings()
 			const handover = (data?.data ?? data ?? {}).leaverHandover ?? {}
 			this.manager = handover.manager === true
-			const uid = typeof handover.fallbackUid === 'string' ? handover.fallbackUid : ''
+			const uid =
+				typeof handover.fallbackUid === 'string' ? handover.fallbackUid : ''
 			this.fallback = uid === '' ? null : { id: uid, displayName: uid }
 		} catch (error) {
 			logger.error('Failed to load the leaver handover:', error)
@@ -124,7 +133,10 @@ export default {
 					return
 				}
 				const users = (data?.data ?? data ?? {}).users ?? []
-				this.options = users.map((user) => ({ id: user.id, displayName: user.displayName || user.id }))
+				this.options = users.map((user) => ({
+					id: user.id,
+					displayName: user.displayName || user.id,
+				}))
 			} catch (error) {
 				logger.error('People search failed:', error)
 				this.options = []
@@ -167,7 +179,10 @@ export default {
 		 */
 		async save() {
 			try {
-				await api.updateLeaverHandover({ manager: this.manager, fallbackUid: this.fallback?.id ?? '' })
+				await api.updateLeaverHandover({
+					manager: this.manager,
+					fallbackUid: this.fallback?.id ?? '',
+				})
 			} catch (error) {
 				logger.error('Failed to save the leaver handover:', error)
 			}

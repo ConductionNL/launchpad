@@ -22,7 +22,10 @@ function widget(id, fields) {
 	const names = Object.keys(fields)
 	return {
 		id,
-		calculatedFields: names.map((name) => ({ name, compiledExpression: parse(fields[name], { calculatedNames: names }) })),
+		calculatedFields: names.map((name) => ({
+			name,
+			compiledExpression: parse(fields[name], { calculatedNames: names }),
+		})),
 	}
 }
 
@@ -44,20 +47,35 @@ function cycle(widgets) {
 
 describe('assertAcyclic', () => {
 	it('rejects a self-reference', () => {
-		expect(cycle([widget('A', { x: 'widget:self.x + 1' })])).toMatchObject({ error: 'cycleDetected', cycle: ['A.x', 'A.x'], widgets: ['A'] })
+		expect(cycle([widget('A', { x: 'widget:self.x + 1' })])).toMatchObject({
+			error: 'cycleDetected',
+			cycle: ['A.x', 'A.x'],
+			widgets: ['A'],
+		})
 	})
 
 	it('rejects mutual and longer cycles inside a widget', () => {
-		expect(cycle([widget('A', { x: 'y * 2', y: 'x / 2' })]).cycle).toEqual(['A.x', 'A.y', 'A.x'])
-		expect(cycle([widget('A', { p: 'q', q: 'r', r: 'p + 1', s: 'revenue' })]).cycle).toEqual(['A.p', 'A.q', 'A.r', 'A.p'])
+		expect(cycle([widget('A', { x: 'y * 2', y: 'x / 2' })]).cycle).toEqual([
+			'A.x',
+			'A.y',
+			'A.x',
+		])
+		expect(
+			cycle([widget('A', { p: 'q', q: 'r', r: 'p + 1', s: 'revenue' })]).cycle,
+		).toEqual(['A.p', 'A.q', 'A.r', 'A.p'])
 	})
 
 	it('rejects two widgets that read each other, naming both', () => {
-		const detail = cycle([widget('A', { a: 'widget:B.x' }), widget('B', { b: 'widget:A.y' })])
+		const detail = cycle([
+			widget('A', { a: 'widget:B.x' }),
+			widget('B', { b: 'widget:A.y' }),
+		])
 
 		expect(detail.error).toBe('cycleDetected')
 		expect(detail.widgets).toEqual(['A', 'B'])
-		expect(detail.message).toBe('Calculated fields depend on each other in a cycle: A -> B -> A')
+		expect(detail.message).toBe(
+			'Calculated fields depend on each other in a cycle: A -> B -> A',
+		)
 	})
 
 	it('accepts an acyclic graph and orders dependencies first', () => {
@@ -68,6 +86,8 @@ describe('assertAcyclic', () => {
 
 		expect(order).toEqual(['B.total', 'A.share', 'A.pct'])
 		expect(assertAcyclic([])).toEqual([])
-		expect(assertAcyclic([widget('C', { z: 'widget:unknown.v' })])).toEqual(['C.z'])
+		expect(assertAcyclic([widget('C', { z: 'widget:unknown.v' })])).toEqual([
+			'C.z',
+		])
 	})
 })

@@ -35,13 +35,17 @@ vi.mock('../../stores/publicShares.js', () => ({
 
 vi.mock('@nextcloud/vue', async () => {
 	const { defineComponent: define, h: render } = await import('vue')
-	const named = (name, tag) => define({
-		name,
-		inheritAttrs: true,
-		render() {
-			return render(tag, { class: `${name}-stub` }, [this.$slots.default?.(), this.$slots.icon?.()])
-		},
-	})
+	const named = (name, tag) =>
+		define({
+			name,
+			inheritAttrs: true,
+			render() {
+				return render(tag, { class: `${name}-stub` }, [
+					this.$slots.default?.(),
+					this.$slots.icon?.(),
+				])
+			},
+		})
 	return {
 		NcModal: named('NcModal', 'div'),
 		NcButton: named('NcButton', 'button'),
@@ -96,8 +100,20 @@ async function mountModal(props = {}) {
 	return wrapper
 }
 
-const BASE = { id: 3, uuid: 'uuid-3', name: 'M', description: '', slug: 'm', parentUuid: '', isOwner: true, permissionLevel: 'full' }
-const OWN = { id: 'own-taxonomy', levels: [{ dimension: 'regio', label: 'Regio', parentDimension: null }] }
+const BASE = {
+	id: 3,
+	uuid: 'uuid-3',
+	name: 'M',
+	description: '',
+	slug: 'm',
+	parentUuid: '',
+	isOwner: true,
+	permissionLevel: 'full',
+}
+const OWN = {
+	id: 'own-taxonomy',
+	levels: [{ dimension: 'regio', label: 'Regio', parentDimension: null }],
+}
 
 describe('DashboardConfigModal drill-down levels', () => {
 	beforeEach(() => {
@@ -110,33 +126,66 @@ describe('DashboardConfigModal drill-down levels', () => {
 	})
 
 	it('offers the presets and keeps a stored hierarchy that is no preset, seeded from the dashboard', async () => {
-		const wrapper = await mountModal({ dashboard: { ...BASE, hierarchies: [OWN] } })
+		const wrapper = await mountModal({
+			dashboard: { ...BASE, hierarchies: [OWN] },
+		})
 
-		expect(wrapper.vm.hierarchyChoices.map((choice) => choice.id)).toEqual(['nl-administrative', 'own-taxonomy'])
-		expect(wrapper.vm.form.hierarchies.map((choice) => choice.id)).toEqual(['own-taxonomy'])
-		expect(wrapper.find('[data-testid="dashboard-hierarchies-select"]').exists()).toBe(true)
+		expect(wrapper.vm.hierarchyChoices.map((choice) => choice.id)).toEqual([
+			'nl-administrative',
+			'own-taxonomy',
+		])
+		expect(wrapper.vm.form.hierarchies.map((choice) => choice.id)).toEqual([
+			'own-taxonomy',
+		])
+		expect(
+			wrapper.find('[data-testid="dashboard-hierarchies-select"]').exists(),
+		).toBe(true)
 		expect((await mountModal()).vm.form.hierarchies).toEqual([])
 	})
 
 	it('sends the hierarchies only when the choice changed, an empty choice clearing them', async () => {
-		const unchanged = await mountModal({ dashboard: { ...BASE, hierarchies: [OWN] } })
+		const unchanged = await mountModal({
+			dashboard: { ...BASE, hierarchies: [OWN] },
+		})
 		await unchanged.vm.onSave()
 		expect(unchanged.emitted('save')[0][0]).not.toHaveProperty('hierarchies')
 
 		const picked = await mountModal()
-		picked.vm.form.hierarchies = picked.vm.hierarchyChoices.filter((choice) => choice.id === 'nl-administrative')
+		picked.vm.form.hierarchies = picked.vm.hierarchyChoices.filter(
+			(choice) => choice.id === 'nl-administrative',
+		)
 		await picked.vm.onSave()
-		expect(picked.emitted('save')[0][0].hierarchies).toEqual([{
-			id: 'nl-administrative',
-			levels: [
-				{ dimension: 'provincieCode', label: 'Province', parentDimension: null },
-				{ dimension: 'gemeenteCode', label: 'Municipality', parentDimension: 'provincieCode' },
-				{ dimension: 'wijkCode', label: 'District', parentDimension: 'gemeenteCode' },
-				{ dimension: 'buurtCode', label: 'Neighbourhood', parentDimension: 'wijkCode' },
-			],
-		}])
+		expect(picked.emitted('save')[0][0].hierarchies).toEqual([
+			{
+				id: 'nl-administrative',
+				levels: [
+					{
+						dimension: 'provincieCode',
+						label: 'Province',
+						parentDimension: null,
+					},
+					{
+						dimension: 'gemeenteCode',
+						label: 'Municipality',
+						parentDimension: 'provincieCode',
+					},
+					{
+						dimension: 'wijkCode',
+						label: 'District',
+						parentDimension: 'gemeenteCode',
+					},
+					{
+						dimension: 'buurtCode',
+						label: 'Neighbourhood',
+						parentDimension: 'wijkCode',
+					},
+				],
+			},
+		])
 
-		const cleared = await mountModal({ dashboard: { ...BASE, hierarchies: [OWN] } })
+		const cleared = await mountModal({
+			dashboard: { ...BASE, hierarchies: [OWN] },
+		})
 		cleared.vm.form.hierarchies = []
 		await cleared.vm.onSave()
 		expect(cleared.emitted('save')[0][0].hierarchies).toEqual([])

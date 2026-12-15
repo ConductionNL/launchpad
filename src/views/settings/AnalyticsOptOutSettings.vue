@@ -16,7 +16,12 @@
 		id="launchpad-analytics-opt-out"
 		:name="t('launchpad', 'Usage figures')">
 		<p class="analytics-opt-out__lead">
-			{{ t('launchpad', 'Administrators only see counts per dashboard, never your name.') }}
+			{{
+				t(
+					'launchpad',
+					'Administrators only see counts per dashboard, never your name.',
+				)
+			}}
 		</p>
 		<NcCheckboxRadioSwitch
 			type="switch"
@@ -26,8 +31,17 @@
 			@update:modelValue="onToggle">
 			{{ t('launchpad', 'Count my visits') }}
 			<template #description>
-				<span class="analytics-opt-out__hint" data-testid="launchpad-count-my-visits-state">
-					{{ counted ? t('launchpad', 'On: your dashboard visits and tile clicks are counted.') : t('launchpad', 'Off: you are not counted.') }}
+				<span
+					class="analytics-opt-out__hint"
+					data-testid="launchpad-count-my-visits-state">
+					{{
+						counted
+							? t(
+									'launchpad',
+									'On: your dashboard visits and tile clicks are counted.',
+								)
+							: t('launchpad', 'Off: you are not counted.')
+					}}
 				</span>
 			</template>
 		</NcCheckboxRadioSwitch>

@@ -26,7 +26,11 @@ export function placeholderRegistryEntry(type) {
 	if (type.startsWith('tile-')) {
 		type = 'tile'
 	}
-	const declared = Object.hasOwn(registry, type) ? registry[type] : (Object.hasOwn(kinds.kinds, type) ? kinds.kinds[type] : undefined)
+	const declared = Object.hasOwn(registry, type)
+		? registry[type]
+		: Object.hasOwn(kinds.kinds, type)
+			? kinds.kinds[type]
+			: undefined
 	return declared === undefined ? undefined : { placeholder: declared }
 }
 
@@ -44,7 +48,9 @@ export function placeholderRegistryEntry(type) {
  */
 export function contentPlaceholder(type, content) {
 	const bag = content && typeof content === 'object' ? content : {}
-	const rule = contentRules(type).find((candidate) => contentRuleMatches(candidate, bag))
+	const rule = contentRules(type).find((candidate) =>
+		contentRuleMatches(candidate, bag),
+	)
 	return rule === undefined ? null : rule.shape
 }
 
@@ -57,7 +63,10 @@ export function contentPlaceholder(type, content) {
  */
 function contentRules(type) {
 	const byContent = kinds.byContent ?? {}
-	const rules = typeof type === 'string' && Object.hasOwn(byContent, type) ? byContent[type] : []
+	const rules =
+		typeof type === 'string' && Object.hasOwn(byContent, type)
+			? byContent[type]
+			: []
 	return Array.isArray(rules) ? rules : []
 }
 
@@ -122,12 +131,23 @@ function isFilled(value) {
  * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
 export function placementPlaceholder(placement, catalogueWidget) {
-	const byContent = contentPlaceholder(placementType(placement?.widgetId), placement?.content)
+	const byContent = contentPlaceholder(
+		placementType(placement?.widgetId),
+		placement?.content,
+	)
 	// A shape the installed library does not know is skipped, so the type's own declaration decides.
-	const known = byContent !== null && resolveWidgetPlaceholder({ placeholder: byContent }).shape === byContent
+	const known =
+		byContent !== null
+		&& resolveWidgetPlaceholder({ placeholder: byContent }).shape === byContent
 	const count = loadingCount(placement?.content)
-	const entry = known ? { placeholder: count ? { shape: byContent, count } : byContent } : placeholderRegistryEntry(placement?.widgetId)
-	return resolveWidgetPlaceholder(placement ?? {}, entry, catalogueWidget ?? undefined)
+	const entry = known
+		? { placeholder: count ? { shape: byContent, count } : byContent }
+		: placeholderRegistryEntry(placement?.widgetId)
+	return resolveWidgetPlaceholder(
+		placement ?? {},
+		entry,
+		catalogueWidget ?? undefined,
+	)
 }
 
 /**
@@ -139,7 +159,9 @@ export function placementPlaceholder(placement, catalogueWidget) {
  * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function placementType(widgetId) {
-	return typeof widgetId === 'string' && widgetId.startsWith('tile-') ? 'tile' : widgetId
+	return typeof widgetId === 'string' && widgetId.startsWith('tile-')
+		? 'tile'
+		: widgetId
 }
 
 /**

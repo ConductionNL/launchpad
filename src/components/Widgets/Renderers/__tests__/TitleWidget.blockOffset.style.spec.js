@@ -11,18 +11,29 @@
  * @spec openspec/changes/archive/2026-12-04-title-block-offset-applies/specs/dashboard-title-widget/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { squash } from '../../../../test-helpers/squash.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
-const workspace = strip(readFileSync(resolve(__dirname, '../../../../styles/workspace.css'), 'utf8'))
+const workspace = strip(
+	readFileSync(resolve(__dirname, '../../../../styles/workspace.css'), 'utf8'),
+)
 const blocks = (css) => css.match(/[^{}]*\{[^}]*\}/g) ?? []
 
 describe('TitleWidget block offset outside edit mode', () => {
 	it('keeps the block paddings in the view-mode padding reset', () => {
-		const rule = blocks(workspace).find((block) => /:not\(\.launchpad-widget--editing\)\s*\.lp-title-widget\s*\{/.test(block))
+		const rule = blocks(workspace).find((block) =>
+			/:not\(\.launchpad-widget--editing\)\s*\.lp-title-widget\s*\{/.test(
+				block,
+			),
+		)
 		expect(rule).toBeDefined()
-		expect(rule).toMatch(/padding:\s*var\(--lp-title-block-start-padding,\s*0\)\s.*\svar\(--lp-title-block-end-padding,\s*0\);/)
+		expect(rule).toMatch(
+			/padding:\s*var\(--lp-title-block-start-padding,\s*0\)\s.*\svar\(--lp-title-block-end-padding,\s*0\);/,
+		)
 	})
 })

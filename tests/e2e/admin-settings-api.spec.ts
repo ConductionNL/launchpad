@@ -202,15 +202,21 @@ test('GET answers exactly the documented keys, flat', async () => {
 	// added since by other capabilities, which AdminSettingsService::getSettings()
 	// answers and AdminSettingsServiceTest pins
 	// (testGetSettingsReturnsExactlyTheDocumentedKeysAtTheirDefaults).
-	expect(Object.keys(settings).sort()).toEqual([...DOCUMENTED_KEYS, ...LATER_KEYS].sort())
+	expect(Object.keys(settings).sort()).toEqual(
+		[...DOCUMENTED_KEYS, ...LATER_KEYS].sort(),
+	)
 })
 
 // @e2e admin-settings::the-retired-start-page-key-is-not-returned
 test('the retired startPageWithoutNavigation is neither stored nor returned', async () => {
-	const res = await admin.put(SETTINGS, { data: { startPageWithoutNavigation: true } })
+	const res = await admin.put(SETTINGS, {
+		data: { startPageWithoutNavigation: true },
+	})
 	expect(res.status()).toBe(200)
 
-	expect(await readSettings(admin)).not.toHaveProperty('startPageWithoutNavigation')
+	expect(await readSettings(admin)).not.toHaveProperty(
+		'startPageWithoutNavigation',
+	)
 })
 
 // @e2e admin-settings::update-a-single-boolean-setting

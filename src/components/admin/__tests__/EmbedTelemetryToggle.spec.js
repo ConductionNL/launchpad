@@ -27,12 +27,24 @@ const SwitchStub = {
 	template: '<label class="switch-stub"><slot /></label>',
 }
 
-const SaveStub = { name: 'AdminCardSave', props: ['testid', 'disabled'], emits: ['save'], template: '<button class="card-save" :disabled="disabled" @click="$emit(\'save\')" />' }
+const SaveStub = {
+	name: 'AdminCardSave',
+	props: ['testid', 'disabled'],
+	emits: ['save'],
+	template:
+		'<button class="card-save" :disabled="disabled" @click="$emit(\'save\')" />',
+}
 
-function mountToggle () {
-  return mount(EmbedTelemetryToggle, {
-	global: { stubs: { NcCheckboxRadioSwitch: SwitchStub, AdminCardSave: SaveStub, CnSettingsSection: { template: '<section><slot /></section>' } } },
-})
+function mountToggle() {
+	return mount(EmbedTelemetryToggle, {
+		global: {
+			stubs: {
+				NcCheckboxRadioSwitch: SwitchStub,
+				AdminCardSave: SaveStub,
+				CnSettingsSection: { template: '<section><slot /></section>' },
+			},
+		},
+	})
 }
 
 describe('EmbedTelemetryToggle', () => {
@@ -50,8 +62,13 @@ describe('EmbedTelemetryToggle', () => {
 		expect(wrapper.findComponent(SwitchStub).props('disabled')).toBe(true)
 		await flushPromises()
 
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/embed-settings/telemetry')
-		expect(wrapper.findComponent(SwitchStub).props()).toEqual({ modelValue: enabled, disabled: false })
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/embed-settings/telemetry',
+		)
+		expect(wrapper.findComponent(SwitchStub).props()).toEqual({
+			modelValue: enabled,
+			disabled: false,
+		})
 		expect(wrapper.text()).toContain('Collect embed usage telemetry')
 	})
 
@@ -68,7 +85,10 @@ describe('EmbedTelemetryToggle', () => {
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 
-		expect(http.put).toHaveBeenCalledWith('/index.php/apps/launchpad/api/embed-settings/telemetry', { enabled: false })
+		expect(http.put).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/embed-settings/telemetry',
+			{ enabled: false },
+		)
 		expect(wrapper.findComponent(SwitchStub).props('modelValue')).toBe(false)
 	})
 
@@ -77,7 +97,10 @@ describe('EmbedTelemetryToggle', () => {
 		const wrapper = mountToggle()
 		await flushPromises()
 		expect(wrapper.vm.enabled).toBe(true)
-		expect(logger.error).toHaveBeenCalledWith('Failed to load embed telemetry setting:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load embed telemetry setting:',
+			expect.any(Error),
+		)
 
 		http.put.mockRejectedValue(new Error('forbidden'))
 		wrapper.findComponent(SwitchStub).vm.$emit('update:modelValue', false)
@@ -85,6 +108,9 @@ describe('EmbedTelemetryToggle', () => {
 		await flushPromises()
 
 		expect(wrapper.vm.enabled).toBe(false)
-		expect(logger.error).toHaveBeenCalledWith('Failed to save embed telemetry setting:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save embed telemetry setting:',
+			expect.any(Error),
+		)
 	})
 })

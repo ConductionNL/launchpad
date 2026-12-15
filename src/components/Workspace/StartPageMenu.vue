@@ -129,7 +129,9 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 */
 		settings() {
-			return settingsMenuItems(startPageSections(this.chrome, this.cnOpenUserSettings))
+			return settingsMenuItems(
+				startPageSections(this.chrome, this.cnOpenUserSettings),
+			)
 		},
 	},
 
@@ -155,7 +157,10 @@ export default {
 				const res = await api.getDefaultDashboardPreference()
 				this.defaultUuid = res?.data?.uuid ?? ''
 			} catch (error) {
-				logger.warn('[StartPageMenu] could not read the default dashboard:', error)
+				logger.warn(
+					'[StartPageMenu] could not read the default dashboard:',
+					error,
+				)
 			}
 		},
 
@@ -167,7 +172,10 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 */
 		openDashboard(id) {
-			this.$router?.push({ name: 'dashboard-detail', params: { id: String(id) } })
+			this.$router?.push({
+				name: 'dashboard-detail',
+				params: { id: String(id) },
+			})
 		},
 	},
 }

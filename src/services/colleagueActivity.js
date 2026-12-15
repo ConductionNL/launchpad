@@ -19,9 +19,12 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-5.1
  */
 export async function loadColleagueActivity({ limit, days }) {
-	const { data } = await axios.get(generateUrl('/apps/launchpad/api/colleague-activity'), {
-		params: { limit, days },
-	})
+	const { data } = await axios.get(
+		generateUrl('/apps/launchpad/api/colleague-activity'),
+		{
+			params: { limit, days },
+		},
+	)
 	return {
 		available: data?.available === true,
 		days: Number(data?.days) || days,

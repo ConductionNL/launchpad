@@ -15,17 +15,21 @@
 	<CnDialog
 		v-model:open="isOpen"
 		:name="t('launchpad', 'Import bookmarks')"
-		:subtitle="t('launchpad', 'Choose the bookmarks file your browser exported, then tick what to add.')"
+		:subtitle="
+			t(
+				'launchpad',
+				'Choose the bookmarks file your browser exported, then tick what to add.',
+			)
+		"
 		size="normal"
 		data-testid="bookmark-import">
 		<div class="bookmark-import">
-
 			<input
 				type="file"
 				accept=".html,.htm,text/html"
 				:aria-label="t('launchpad', 'Import bookmarks')"
 				data-testid="bookmark-import-file"
-				@change="onFile($event.target.files && $event.target.files[0])">
+				@change="onFile($event.target.files && $event.target.files[0])" />
 
 			<p
 				v-if="error"
@@ -35,7 +39,9 @@
 				{{ error }}
 			</p>
 
-			<fieldset v-if="parsed && parsed.folders.length > 0" class="bookmark-import__group">
+			<fieldset
+				v-if="parsed && parsed.folders.length > 0"
+				class="bookmark-import__group">
 				<legend>{{ t('launchpad', 'Folders') }}</legend>
 				<label
 					v-for="(folder, index) in parsed.folders"
@@ -46,12 +52,16 @@
 						:checked="folderIndexes.has(index)"
 						:disabled="folder.bookmarks.length === 0"
 						data-testid="bookmark-import-folder"
-						@change="toggle(folderIndexes, index, $event.target.checked)">
+						@change="
+							toggle(folderIndexes, index, $event.target.checked)
+						" />
 					{{ folder.name }} ({{ folder.bookmarks.length }})
 				</label>
 			</fieldset>
 
-			<fieldset v-if="parsed && parsed.bookmarks.length > 0" class="bookmark-import__group">
+			<fieldset
+				v-if="parsed && parsed.bookmarks.length > 0"
+				class="bookmark-import__group">
 				<legend>{{ t('launchpad', 'Loose bookmarks') }}</legend>
 				<label
 					v-for="(bookmark, index) in parsed.bookmarks"
@@ -61,7 +71,9 @@
 						type="checkbox"
 						:checked="bookmarkIndexes.has(index)"
 						data-testid="bookmark-import-bookmark"
-						@change="toggle(bookmarkIndexes, index, $event.target.checked)">
+						@change="
+							toggle(bookmarkIndexes, index, $event.target.checked)
+						" />
 					{{ bookmark.title }}
 				</label>
 			</fieldset>
@@ -71,9 +83,14 @@
 				class="bookmark-import__note"
 				role="status"
 				data-testid="bookmark-import-skipped">
-				{{ t('launchpad', '{count} skipped: only web addresses can become tiles', { count: skipped.length }) }}
+				{{
+					t(
+						'launchpad',
+						'{count} skipped: only web addresses can become tiles',
+						{ count: skipped.length },
+					)
+				}}
 			</p>
-
 		</div>
 		<template #actions>
 			<NcButton variant="secondary" data-cn-dialog-cancel @click="close">
@@ -175,7 +192,11 @@ export default {
 		 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md#requirement-users-can-import-a-browser-bookmarks-file-as-tiles-req-bmi-001
 		 */
 		canImport() {
-			return !this.busy && this.parsed !== null && (this.folderIndexes.size + this.bookmarkIndexes.size) > 0
+			return (
+				!this.busy
+				&& this.parsed !== null
+				&& this.folderIndexes.size + this.bookmarkIndexes.size > 0
+			)
 		},
 	},
 
@@ -220,7 +241,11 @@ export default {
 					return
 				}
 				this.parsed = parsed
-				this.folderIndexes = new Set(parsed.folders.map((_f, i) => i).filter((i) => parsed.folders[i].bookmarks.length > 0))
+				this.folderIndexes = new Set(
+					parsed.folders
+						.map((_f, i) => i)
+						.filter((i) => parsed.folders[i].bookmarks.length > 0),
+				)
 				this.bookmarkIndexes = new Set(parsed.bookmarks.map((_b, i) => i))
 			} catch (e) {
 				this.error = this.refusal(e)
@@ -236,10 +261,16 @@ export default {
 		 */
 		refusal(e) {
 			if (e && e.code === 'too-large') {
-				return t('launchpad', 'This file is larger than 5 MB. Export one folder at a time.')
+				return t(
+					'launchpad',
+					'This file is larger than 5 MB. Export one folder at a time.',
+				)
 			}
 			if (e && e.code === 'too-many') {
-				return t('launchpad', 'This file has more than 2,000 bookmarks. Export one folder at a time.')
+				return t(
+					'launchpad',
+					'This file has more than 2,000 bookmarks. Export one folder at a time.',
+				)
 			}
 			return t('launchpad', 'This file holds no bookmarks.')
 		},
@@ -280,7 +311,13 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const result = await this.importBookmarks(chosenBookmarks(this.parsed, this.folderIndexes, this.bookmarkIndexes))
+				const result = await this.importBookmarks(
+					chosenBookmarks(
+						this.parsed,
+						this.folderIndexes,
+						this.bookmarkIndexes,
+					),
+				)
 				this.skipped = Array.isArray(result?.skipped) ? result.skipped : []
 				this.$emit('imported', result)
 				if (this.skipped.length === 0) {
@@ -290,10 +327,21 @@ export default {
 				}
 			} catch (e) {
 				const body = e?.response?.data
-				if (e?.response?.status === 409 && Number.isFinite(body?.limit) && Number.isFinite(body?.current)) {
-					this.error = t('launchpad', 'This dashboard can take {count} more. Choose fewer folders or bookmarks.', { count: Math.max(0, body.limit - body.current) })
+				if (
+					e?.response?.status === 409
+					&& Number.isFinite(body?.limit)
+					&& Number.isFinite(body?.current)
+				) {
+					this.error = t(
+						'launchpad',
+						'This dashboard can take {count} more. Choose fewer folders or bookmarks.',
+						{ count: Math.max(0, body.limit - body.current) },
+					)
 				} else {
-					this.error = t('launchpad', 'The bookmarks could not be imported.')
+					this.error = t(
+						'launchpad',
+						'The bookmarks could not be imported.',
+					)
 				}
 			} finally {
 				this.busy = false

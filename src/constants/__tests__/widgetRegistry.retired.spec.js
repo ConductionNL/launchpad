@@ -9,7 +9,11 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { getWidgetTypeEntry, listWidgetTypes, RETIRED_TYPES } from '../widgetRegistry.js'
+import {
+	getWidgetTypeEntry,
+	listWidgetTypes,
+	RETIRED_TYPES,
+} from '../widgetRegistry.js'
 
 describe('the Markdown widget is retired (#3777)', () => {
 	it('is not offered in Add widget, while Text is', () => {

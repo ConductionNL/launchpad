@@ -23,7 +23,11 @@ export function versionDay(value, now = new Date()) {
 	if (parsed.toDateString() === now.toDateString()) {
 		return t('launchpad', 'today')
 	}
-	return parsed.toLocaleDateString(readerDateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
+	return parsed.toLocaleDateString(readerDateLocale(), {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	})
 }
 
 /**
@@ -39,7 +43,10 @@ export function versionMoment(value, now = new Date()) {
 	if (parsed === null) {
 		return ''
 	}
-	const time = parsed.toLocaleTimeString(readerDateLocale(), { hour: '2-digit', minute: '2-digit' })
+	const time = parsed.toLocaleTimeString(readerDateLocale(), {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
 	return `${versionDay(value, now)}, ${time}`
 }
 
@@ -55,11 +62,21 @@ export function versionMoment(value, now = new Date()) {
 function legacyState(dashboard) {
 	const status = dashboard.publicationStatus || 'published'
 	const at = dashboard.publishedAt ?? dashboard.updatedAt ?? null
-	const working = { versionNumber: null, createdAt: dashboard.updatedAt ?? at, createdBy: dashboard.userId ?? '' }
+	const working = {
+		versionNumber: null,
+		createdAt: dashboard.updatedAt ?? at,
+		createdBy: dashboard.userId ?? '',
+	}
 	return {
-		published: status === 'published' ? { ...working, createdAt: at, publishedAt: at } : null,
+		published:
+			status === 'published'
+				? { ...working, createdAt: at, publishedAt: at }
+				: null,
 		draft: status === 'published' ? null : working,
-		scheduled: status === 'scheduled' && dashboard.publishAt ? { versionNumber: null, publishAt: dashboard.publishAt } : null,
+		scheduled:
+			status === 'scheduled' && dashboard.publishAt
+				? { versionNumber: null, publishAt: dashboard.publishAt }
+				: null,
 		unpublishAt: dashboard.unpublishAt ?? null,
 		hasDraft: status !== 'published',
 		canPublish: false,
@@ -77,7 +94,11 @@ function legacyState(dashboard) {
  * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
  */
 export function publicationState(dashboard) {
-	if (dashboard && typeof dashboard === 'object' && !('publishedVersion' in dashboard)) {
+	if (
+		dashboard
+		&& typeof dashboard === 'object'
+		&& !('publishedVersion' in dashboard)
+	) {
 		return legacyState(dashboard)
 	}
 	const published = dashboard?.publishedVersion ?? null
@@ -118,7 +139,10 @@ export function versionState(version, dashboard, newestNumber) {
 	if (scheduled && scheduled.versionNumber === number) {
 		return 'scheduled'
 	}
-	const knowsPublication = dashboard !== null && typeof dashboard === 'object' && 'publishedVersion' in dashboard
+	const knowsPublication =
+		dashboard !== null
+		&& typeof dashboard === 'object'
+		&& 'publishedVersion' in dashboard
 	if (knowsPublication && number === newestNumber) {
 		return 'draft'
 	}

@@ -1,5 +1,10 @@
 <template>
-	<div id="launchpad-app" :class="{ 'launchpad-app--fill': fillsHeight, 'launchpad-app--kiosk': kiosk }">
+	<div
+		id="launchpad-app"
+		:class="{
+			'launchpad-app--fill': fillsHeight,
+			'launchpad-app--kiosk': kiosk,
+		}">
 		<!-- Ruben's review (27 Nov 2026) item 4: no left Dashboards panel any
 		     more. Dashboards are switched in the More menu, whose Dashboards
 		     column lists the favourites and unfolds in place into every
@@ -29,7 +34,9 @@
 		<Teleport v-if="!kiosk" :to="controlsDock || 'body'">
 			<div
 				class="launchpad-floating-controls"
-				:class="{ 'launchpad-floating-controls--docked': controlsDock !== null }"
+				:class="{
+					'launchpad-floating-controls--docked': controlsDock !== null,
+				}"
 				data-testid="launchpad-top-controls">
 				<!-- dashboard-acknowledgements REQ-ACK-002: dashboard-level count
 			     of the user's outstanding mandatory-read items. Hidden entirely
@@ -134,9 +141,17 @@
 			:mode="draftPrompt.mode"
 			:changes="draftChangeCount"
 			:pageName="activeDashboard?.name || ''"
-			:note="draftPrompt.mode === 'cancel'
-				? t('launchpad', 'Discard puts the dashboard back the way it was before you started. This cannot be undone.')
-				: t('launchpad', 'You are leaving edit mode. Don\'t save puts the dashboard back the way it was before you started.')"
+			:note="
+				draftPrompt.mode === 'cancel'
+					? t(
+							'launchpad',
+							'Discard puts the dashboard back the way it was before you started. This cannot be undone.',
+						)
+					: t(
+							'launchpad',
+							'You are leaving edit mode. Don\'t save puts the dashboard back the way it was before you started.',
+						)
+			"
 			@choose="draftPrompt.resolve($event)" />
 
 		<!-- Remove widget? / Remove tile? / Remove container? (board LpRemoveWidget). -->
@@ -152,8 +167,6 @@
 			:restoreHint="t('launchpad', 'the Versions tab in Dashboard settings')"
 			@confirm="removalPrompt.resolve(true)"
 			@close="removalPrompt.resolve(false)" />
-
-
 
 		<!-- Main dashboard grid -->
 		<!-- platform-dashboard-theme-and-css REQ-THM-001: the dashboard's own
@@ -174,7 +187,9 @@
 				v-if="viewedVersion"
 				:version="viewedVersion.version"
 				:published="publishedVersionOfActive"
-				:canRestore="viewedVersion.version.versionNumber !== viewedVersion.newest"
+				:canRestore="
+					viewedVersion.version.versionNumber !== viewedVersion.newest
+				"
 				:busy="restoringViewed"
 				@back="backToCurrentVersion"
 				@restore="restorePrompt = true" />
@@ -226,7 +241,14 @@
 			     title widget, More is in it (REQ-TTL-007) and this row shows
 			     only while an older version is open. -->
 			<DashboardPageHeader
-				v-if="activeDashboard && !kiosk && !isEditMode && (hasTitleWidget ? viewedVersionLabel !== '' : !hasGroundHeader)"
+				v-if="
+					activeDashboard
+					&& !kiosk
+					&& !isEditMode
+					&& (hasTitleWidget
+						? viewedVersionLabel !== ''
+						: !hasGroundHeader)
+				"
 				:dashboard="activeDashboard"
 				:titleInGrid="hasTitleWidget"
 				:source="activeDashboardSource"
@@ -276,14 +298,16 @@
 			     LaunchPad on the home screen (board LpMobile). -->
 			<!-- On a phone with a title widget both notices sit under the title,
 			     inside its cell (board LpMobile); see phoneNoticesInTitle. -->
-			<InstallBanner v-if="!kiosk && !isEditMode && !phoneNoticesInTitle" :kiosk="kiosk" />
+			<InstallBanner
+				v-if="!kiosk && !isEditMode && !phoneNoticesInTitle"
+				:kiosk="kiosk" />
 			<!-- phone-hidden-widgets-named REQ-MRA-007: on a phone, the
 			     widgets that need a larger screen are hidden and named. -->
-			<PhoneHiddenNotice v-if="!kiosk && !phoneNoticesInTitle" :titles="phoneHiddenTitles" />
+			<PhoneHiddenNotice
+				v-if="!kiosk && !phoneNoticesInTitle"
+				:titles="phoneHiddenTitles" />
 			<EditLockBanner :status="presence.state.status" />
-			<CoEditorsBanner
-				v-if="isEditMode"
-				:editors="presence.state.editors" />
+			<CoEditorsBanner v-if="isEditMode" :editors="presence.state.editors" />
 			<!-- The grid is built with its column count and does not follow a
 			     later change of it, so a new count builds a new grid. In edit
 			     mode it is the kit's page editor (REQ-EDIT-010): embedded, with
@@ -299,7 +323,9 @@
 				@vue:mounted="onGridMounted">
 				<template #widget="{ item: cell }">
 					<!-- The editor hands its cnPage widget; the cell renders the placement. -->
-					<template v-for="item in [placementOf(cell)]" :key="placementItemKey(item)">
+					<template
+						v-for="item in [placementOf(cell)]"
+						:key="placementItemKey(item)">
 						<!-- tile-quick-search. Dimming is REACTIVE: the `search`
 						     widget writes the current match set into the tileSearch
 						     store and this binding renders the consequence, so no
@@ -313,7 +339,8 @@
 							class="launchpad-grid-item"
 							:class="{
 								'launchpad-grid-item--dimmed': isTileDimmed(item),
-								'launchpad-grid-item--hidden-for-viewers': item.hiddenForViewers === true,
+								'launchpad-grid-item--hidden-for-viewers':
+									item.hiddenForViewers === true,
 								'launchpad-grid-item--motion': !isEditMode,
 							}"
 							:style="motionStyle(item)"
@@ -338,9 +365,17 @@
 									item.content
 									&& item.content.healthPingEnabled === true
 								"
-								:pingInterval="item.content && item.content.pingInterval"
-								:linkTarget="(item.content && item.content.linkTarget) || null"
-								:defaultLinkTarget="(activeDashboard && activeDashboard.defaultLinkTarget) || null"
+								:pingInterval="
+									item.content && item.content.pingInterval
+								"
+								:linkTarget="
+									(item.content && item.content.linkTarget) || null
+								"
+								:defaultLinkTarget="
+									(activeDashboard
+										&& activeDashboard.defaultLinkTarget)
+									|| null
+								"
 								:removeLocked="!isRemovablePlacement(item)"
 								:embedHref="placementEmbedHref(item)"
 								:embedAsksFirst="isDraftDirty"
@@ -380,7 +415,8 @@
 								@childLayout="onChildLayout" />
 							<!-- Board LpMobile: on a phone the install offer and the
 							     hidden-widgets notice follow the title widget. -->
-							<template v-if="phoneNoticesInTitle && isTitleCell(item)">
+							<template
+								v-if="phoneNoticesInTitle && isTitleCell(item)">
 								<InstallBanner :kiosk="kiosk" />
 								<PhoneHiddenNotice :titles="phoneHiddenTitles" />
 							</template>
@@ -457,7 +493,11 @@
 			:placedAppIds="placedDiscoveredAppIds"
 			:catalogueApps="addTarget ? [] : catalogueApps"
 			:customTypes="addTarget ? childWidgetTypes : customWidgetTypes"
-			:dashboardName="addTarget ? addTargetLabel : ((activeDashboard && activeDashboard.name) || '')"
+			:dashboardName="
+				addTarget
+					? addTargetLabel
+					: (activeDashboard && activeDashboard.name) || ''
+			"
 			:allowedWidgets="pickerAllowedWidgets"
 			:requestAppFn="requestCatalogueApp"
 			:foundServices="addTarget ? [] : foundServices"
@@ -557,7 +597,9 @@
 			:open="isBookmarkImportOpen"
 			:importBookmarks="importChosenBookmarks"
 			:initialFile="bookmarkInitialFile"
-			@close="isBookmarkImportOpen = false; bookmarkInitialFile = null" />
+			@close="
+				((isBookmarkImportOpen = false), (bookmarkInitialFile = null))
+			" />
 
 		<!-- app-link-tile-widget REQ-APPTILE-004: the App or link tile form;
 		     its "Choose the app" list replaced the Add tiles dialog. -->
@@ -597,7 +639,10 @@
 			:hideWhoSees="contextMenuOnTitle"
 			:hideReadConfirmation="contextMenuOnTitle"
 			:hideDuplicate="contextMenuOnTitle"
-			:showEmbed="!contextMenuOnTitle && placementEmbedHref(grid.state.selectedWidget) !== ''"
+			:showEmbed="
+				!contextMenuOnTitle
+				&& placementEmbedHref(grid.state.selectedWidget) !== ''
+			"
 			:embedDisabled="contextMenuOnDraft"
 			@edit="grid.triggerEdit()"
 			@move="grid.triggerMove()"
@@ -605,7 +650,9 @@
 			@visibilityRules="grid.triggerVisibilityRules()"
 			@readConfirmation="openReadConfirmation()"
 			@duplicate="duplicateWidget(grid.state.selectedWidget?.id)"
-			@embed="openEmbedAfterDraft(placementEmbedHref(grid.state.selectedWidget))"
+			@embed="
+				openEmbedAfterDraft(placementEmbedHref(grid.state.selectedWidget))
+			"
 			@close="grid.closeContextMenu()" />
 
 		<!-- engagement-acknowledgement-toggle REQ-ACK-007: ask readers to
@@ -668,11 +715,23 @@ import {
 import { showError, showInfo, showLoading, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { mapActions, mapState } from 'pinia'
-import { computed, defineAsyncComponent, nextTick, provide, reactive, ref, shallowRef } from 'vue'
+import {
+	computed,
+	defineAsyncComponent,
+	nextTick,
+	provide,
+	reactive,
+	ref,
+	shallowRef,
+} from 'vue'
 // Icons
 import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
 // Components
-import { IDLE_TIMEOUT_MS, LazyMountSupport, SETTLE_DELAY_MS } from '../components/LazyMount.vue'
+import {
+	IDLE_TIMEOUT_MS,
+	LazyMountSupport,
+	SETTLE_DELAY_MS,
+} from '../components/LazyMount.vue'
 import TileWidget from '../components/TileWidget.vue'
 import WidgetContextMenu from '../components/Widgets/WidgetContextMenu.vue'
 import WidgetWrapper from '../components/WidgetWrapper.vue'
@@ -692,35 +751,89 @@ import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.v
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
 import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
-import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn, withChildGeometry } from '../utils/containerChildren.js'
+import {
+	addChildIn,
+	childSubjectId,
+	duplicateChildIn,
+	findChildIn,
+	patchChildIn,
+	removeChildIn,
+	withChildGeometry,
+} from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
 // The dialogs and modals load the first time they open, not with the page.
-const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
-const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
-const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
-const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
+const DeleteDashboardDialog = defineAsyncComponent(
+	() => import('../dialogs/DeleteDashboardDialog.vue'),
+)
+const RestoreVersionDialog = defineAsyncComponent(
+	() => import('../dialogs/RestoreVersionDialog.vue'),
+)
+const ReadConfirmationDialog = defineAsyncComponent(
+	() => import('../dialogs/ReadConfirmationDialog.vue'),
+)
+const BookmarkImportModal = defineAsyncComponent(
+	() => import('../modals/BookmarkImportModal.vue'),
+)
 
 /** The content keys the tile form writes; every other key survives a save. */
-const TILE_FORM_CONTENT_KEYS = Object.freeze(['healthPingEnabled', 'healthUrl', 'expectedStatus', 'pingInterval', 'internalUrl', 'linkTarget', 'colourToken', 'remote', 'sso', 'mode', 'textColour', 'iconOnly', 'pinned'])
-const DashboardConfigModal = defineAsyncComponent(() => import('../modals/DashboardConfigModal.vue'))
+const TILE_FORM_CONTENT_KEYS = Object.freeze([
+	'healthPingEnabled',
+	'healthUrl',
+	'expectedStatus',
+	'pingInterval',
+	'internalUrl',
+	'linkTarget',
+	'colourToken',
+	'remote',
+	'sso',
+	'mode',
+	'textColour',
+	'iconOnly',
+	'pinned',
+])
+const DashboardConfigModal = defineAsyncComponent(
+	() => import('../modals/DashboardConfigModal.vue'),
+)
 const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue'))
-const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
-const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
-const AddWidgetPicker = defineAsyncComponent(() => import('../modals/AddWidgetPicker.vue'))
-const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js'))
+const VisibilityRulesModal = defineAsyncComponent(
+	() => import('../modals/VisibilityRulesModal.vue'),
+)
+const WidgetMovePanel = defineAsyncComponent(
+	() => import('../modals/WidgetMovePanel.vue'),
+)
+const AddWidgetPicker = defineAsyncComponent(
+	() => import('../modals/AddWidgetPicker.vue'),
+)
+const CnWidgetDropOutline = defineAsyncComponent(
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js'),
+)
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
-const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
-const TitleConfigureWindow = defineAsyncComponent(() => import('../components/Widgets/TitleConfigureWindow.vue'))
-const CnWidgetSettingsModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetSettingsModal.vue.js'))
+const CnAddWidgetModal = defineAsyncComponent(
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'),
+)
+const TitleConfigureWindow = defineAsyncComponent(
+	() => import('../components/Widgets/TitleConfigureWindow.vue'),
+)
+const CnWidgetSettingsModal = defineAsyncComponent(
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetSettingsModal.vue.js'),
+)
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
 import { useDashboardPresence } from '../composables/useDashboardPresence.js'
 import { useGridManager } from '../composables/useGridManager.js'
-import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer, shownForViewer } from '../constants/widgetRegistry.js'
+import {
+	getWidgetTypeEntry,
+	listWidgetTypes,
+	offeredForViewer,
+	shownForViewer,
+} from '../constants/widgetRegistry.js'
 import { api } from '../services/api.js'
 import { canvasKey, foldIntoDraft, toEditPage } from '../services/editCanvas.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
@@ -736,35 +849,78 @@ import { usePersonalLayerStore } from '../stores/personalLayer.js'
 import { useTileStore } from '../stores/tiles.js'
 import { useTileSearchStore } from '../stores/tileSearch.js'
 import { useWidgetStore } from '../stores/widgets.js'
-import { appBase, bootHash, bootPath, dashboardUuidFromHash } from '../utils/bootPath.js'
+import {
+	appBase,
+	bootHash,
+	bootPath,
+	dashboardUuidFromHash,
+} from '../utils/bootPath.js'
 import { applyCustomCss, DASHBOARD_STYLE_ID } from '../utils/customCss.js'
 import { lookStyle } from '../utils/dashboardLook.js'
 import { entranceSteps } from '../utils/dashboardMotion.js'
-import { addressWithPeriod, namesPeriod, readPeriod } from '../utils/dashboardPeriod.js'
-import { appTileFromDiscoveredApp, discoveredAppIdsOnDashboard, tileFromCatalogueApp } from '../utils/discoveredTile.js'
+import {
+	addressWithPeriod,
+	namesPeriod,
+	readPeriod,
+} from '../utils/dashboardPeriod.js'
+import {
+	appTileFromDiscoveredApp,
+	discoveredAppIdsOnDashboard,
+	tileFromCatalogueApp,
+} from '../utils/discoveredTile.js'
 import { handOver } from '../utils/firstPaintHandover.js'
 import { adoptStatusLine, countWaitingWidgets } from '../utils/firstPaintStatus.js'
 import { preloadFirstViewportRenderers } from '../utils/firstViewport.js'
 import { whenFitCellsSettle } from '../utils/fitCellsSettled.js'
 import { gridItemLabel } from '../utils/gridItemLabel.js'
-import { dashboardGroups, groupChildToTile, isGroupTileChild, parseTabGroupId, withGroupTileRemoved, withGroupTileSaved, withTileMovedIn, withTileMovedIntoTab } from '../utils/groupTiles.js'
+import {
+	dashboardGroups,
+	groupChildToTile,
+	isGroupTileChild,
+	parseTabGroupId,
+	withGroupTileRemoved,
+	withGroupTileSaved,
+	withTileMovedIn,
+	withTileMovedIntoTab,
+} from '../utils/groupTiles.js'
 import { resolveHeaderActionsTarget } from '../utils/headerActionsDock.js'
 import { isKioskMode, KIOSK_REFRESH_MS, startKioskView } from '../utils/kioskMode.js'
-import { isContentLinkTile, linkTileFieldContent, linkTileFields } from '../utils/linkTileFields.js'
+import {
+	isContentLinkTile,
+	linkTileFieldContent,
+	linkTileFields,
+} from '../utils/linkTileFields.js'
 import { loadInitialState, takeBootRead } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
-import { dashboardGridColumnOpts, PACKED_ROW_SPLIT } from '../utils/narrowGridLayout.js'
+import {
+	dashboardGridColumnOpts,
+	PACKED_ROW_SPLIT,
+} from '../utils/narrowGridLayout.js'
 import { newWidgetSize } from '../utils/newWidgetSize.js'
-import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
+import {
+	hiddenWidgetTitle,
+	isPhoneReady,
+	isPhoneWidth,
+	phoneHiddenPlacements,
+} from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { showRestored } from '../utils/restoredToast.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
-import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
+import {
+	appTileAsTileContent,
+	RETIRED_APP_TILE,
+	tileMode,
+} from '../utils/tileMode.js'
 import { childTitle, textOf } from '../utils/tileSort.js'
-import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import {
+	isTitlePlacement,
+	menuButtonKind,
+	translatedDashboard,
+	withTitlePlacement,
+} from '../utils/titleWidget.js'
 import { withoutUnavailableNcWidgets } from '../utils/unavailableNcWidgets.js'
 import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
@@ -795,7 +951,12 @@ function barePath(path) {
  */
 export function isTilePlacement(placement) {
 	const id = String(placement?.widgetId ?? '')
-	return id === 'tile' || id === 'app-tile' || id.startsWith('tile-') || Boolean(placement?.tileType)
+	return (
+		id === 'tile'
+		|| id === 'app-tile'
+		|| id.startsWith('tile-')
+		|| Boolean(placement?.tileType)
+	)
 }
 
 /**
@@ -808,7 +969,10 @@ export function isTilePlacement(placement) {
  */
 export function isAppModeTile(placement) {
 	const id = placement?.widgetId
-	return id === RETIRED_APP_TILE || (id === 'tile' && tileMode(placement?.content) === 'app')
+	return (
+		id === RETIRED_APP_TILE
+		|| (id === 'tile' && tileMode(placement?.content) === 'app')
+	)
 }
 
 /**
@@ -880,7 +1044,6 @@ export function withTypeMinHeight(placement) {
 	return Object.keys(extra).length === 0 ? placement : { ...placement, ...extra }
 }
 
-
 /**
  * The update body of a dashboard settings save: the fields the modal sent.
  *
@@ -897,7 +1060,16 @@ export function withTypeMinHeight(placement) {
  * @spec openspec/specs/dashboards/spec.md
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
  */
-function dashboardUpdateData({ name, description, icon, parentUuid, slug, look, defaultLinkTarget, hierarchies }) {
+function dashboardUpdateData({
+	name,
+	description,
+	icon,
+	parentUuid,
+	slug,
+	look,
+	defaultLinkTarget,
+	hierarchies,
+}) {
 	const data = { name, description, icon }
 	// dashboard-tree-navigation: '' clears the parent; an
 	// empty web address name leaves the stored one alone.
@@ -922,7 +1094,6 @@ function dashboardUpdateData({ name, description, icon, parentUuid, slug, look, 
 	return data
 }
 
-
 /**
  * The placements this viewer may see, before the phone rule: visible ones,
  * and outside edit mode not those whose source is missing, whose type is
@@ -944,8 +1115,7 @@ function viewerPlacementsOf(vm) {
 	const unavailable = vm.unavailableSources || {}
 	const shown = all.filter(
 		(p) =>
-			(!hidesWhenUnavailable(p)
-			|| unavailable[sourceKey(p.content)] !== true)
+			(!hidesWhenUnavailable(p) || unavailable[sourceKey(p.content)] !== true)
 			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
 	// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
@@ -964,8 +1134,10 @@ function isGroundHeader(placement) {
 	// The today-first hero is the greeting of the page (board LpToday): it
 	// opens the page, so no title row (the injected title widget or the page
 	// header) goes above it. More stays in the floating top-right controls.
-	return placement?.widgetId === 'today-first'
+	return (
+		placement?.widgetId === 'today-first'
 		|| (placement?.widgetId === 'header' && placement?.content?.ground === true)
+	)
 }
 
 /**
@@ -1011,7 +1183,11 @@ function withoutTitleAboveHero(placements) {
 	const rows = Number(title.gridHeight) || 0
 	return placements
 		.filter((placement) => placement !== title)
-		.map((placement) => (Number(placement.gridY) >= top + rows ? { ...placement, gridY: Number(placement.gridY) - rows } : placement))
+		.map((placement) =>
+			Number(placement.gridY) >= top + rows
+				? { ...placement, gridY: Number(placement.gridY) - rows }
+				: placement,
+		)
 }
 
 export default {
@@ -1122,7 +1298,10 @@ export default {
 			launchpadFilterPanel: this.filterPanel(),
 			// REQ-TTL-007: the title widget shows the open dashboard's name.
 			dashboardTitleContext: computed(() => ({
-				dashboard: translatedDashboard(this.activeDashboard, this.dashboardTranslation),
+				dashboard: translatedDashboard(
+					this.activeDashboard,
+					this.dashboardTranslation,
+				),
 				source: this.activeDashboardSource,
 				isDefault: this.activeDashboard?.uuid === this.defaultDashboardUuid,
 				permissionLevel: this.permissionLevel,
@@ -1133,9 +1312,13 @@ export default {
 				embedHref: (owner, child) => this.childEmbedHref(owner, child),
 				asksFirst: () => this.isDraftDirty,
 				openEmbed: (href) => this.openEmbedAfterDraft(href),
-				duplicate: (ownerId, key) => this.changeChild(ownerId, key, duplicateChildIn),
+				duplicate: (ownerId, key) =>
+					this.changeChild(ownerId, key, duplicateChildIn),
+
 				remove: (ownerId, key) => this.removeChild(ownerId, key),
-				canConfigure: (child) => this.resolveWidgetType({ widgetId: child?.type }) !== null,
+				canConfigure: (child) =>
+					this.resolveWidgetType({ widgetId: child?.type }) !== null,
+
 				configure: (ownerId, key) => this.configureChild(ownerId, key),
 			},
 		}
@@ -1227,11 +1410,16 @@ export default {
 		// Its bus is provided to the widgets below, which publish clicks into
 		// it and read the clauses they consume (REQ-CWF-001, REQ-CWF-002).
 		const filterSession = shallowRef(null)
-		provide('dashboardFilterBus', computed(() => filterSession.value?.bus ?? null))
+		provide(
+			'dashboardFilterBus',
+			computed(() => filterSession.value?.bus ?? null),
+		)
 
 		// dashboard-period-and-download REQ-DPD-002: the period the dated
 		// widgets follow, from the address; read-only, never stored.
-		const dashboardPeriod = ref(readPeriod(typeof window === 'undefined' ? '' : window.location.search))
+		const dashboardPeriod = ref(
+			readPeriod(typeof window === 'undefined' ? '' : window.location.search),
+		)
 		provide('dashboardPeriod', dashboardPeriod)
 		// The widget forms offer "Date field for the period" on their register
 		// source here, because this dashboard has a period (nextcloud-vue
@@ -1243,7 +1431,14 @@ export default {
 		const dashboardPlacements = shallowRef([])
 		provide('dashboardPlacements', dashboardPlacements)
 
-		return { canEditRef, grid, personalLayer, filterSession, dashboardPeriod, dashboardPlacements }
+		return {
+			canEditRef,
+			grid,
+			personalLayer,
+			filterSession,
+			dashboardPeriod,
+			dashboardPlacements,
+		}
 	},
 
 	data() {
@@ -1433,7 +1628,11 @@ export default {
 			if (target === null) {
 				return null
 			}
-			return (this.widgetPlacements || []).find((placement) => placement.id === target.containerId) || null
+			return (
+				(this.widgetPlacements || []).find(
+					(placement) => placement.id === target.containerId,
+				) || null
+			)
 		},
 
 		/**
@@ -1519,7 +1718,9 @@ export default {
 		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
 		 */
 		hasFiltersWidget() {
-			return (this.shownPlacements || []).some((p) => p?.widgetId === 'active-filters')
+			return (this.shownPlacements || []).some(
+				(p) => p?.widgetId === 'active-filters',
+			)
 		},
 
 		/**
@@ -1534,8 +1735,16 @@ export default {
 			const names = {}
 			for (const placement of this.widgetPlacements || []) {
 				const groupBy = placement?.content?.dataSource?.groupBy
-				if (groupBy && typeof groupBy.field === 'string' && groupBy.labels && typeof groupBy.labels === 'object') {
-					names[groupBy.field] = { ...(names[groupBy.field] || {}), ...groupBy.labels }
+				if (
+					groupBy
+					&& typeof groupBy.field === 'string'
+					&& groupBy.labels
+					&& typeof groupBy.labels === 'object'
+				) {
+					names[groupBy.field] = {
+						...(names[groupBy.field] || {}),
+						...groupBy.labels,
+					}
 				}
 			}
 			return names
@@ -1551,7 +1760,13 @@ export default {
 		exportSubjects() {
 			const dashboard = this.activeDashboard
 			const dashboards = dashboard?.uuid
-				? [{ type: 'dashboard', id: dashboard.uuid, label: dashboard.name || dashboard.uuid }]
+				? [
+						{
+							type: 'dashboard',
+							id: dashboard.uuid,
+							label: dashboard.name || dashboard.uuid,
+						},
+					]
 				: []
 			const widgets = (this.widgetPlacements || []).map((placement) => ({
 				type: 'widget',
@@ -1568,7 +1783,9 @@ export default {
 		 * @spec openspec/changes/openregister-leaf-integrations/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-discussion-surface-renders-only-on-shared-dashboards
 		 */
 		currentUserId() {
-			return typeof window.OC?.currentUser === 'string' ? window.OC.currentUser : ''
+			return typeof window.OC?.currentUser === 'string'
+				? window.OC.currentUser
+				: ''
 		},
 
 		/**
@@ -1592,7 +1809,10 @@ export default {
 		filterWidgetNames() {
 			const names = {}
 			for (const placement of this.widgetPlacements || []) {
-				names[placement.id] = resolveWidgetTitle(placement, this.availableWidgets)
+				names[placement.id] = resolveWidgetTitle(
+					placement,
+					this.availableWidgets,
+				)
 			}
 			return names
 		},
@@ -1631,8 +1851,10 @@ export default {
 			if (this.isEditMode || !isPhoneWidth(this.viewportWidth)) {
 				return []
 			}
-			return phoneHiddenPlacements(viewerPlacementsOf(this), getWidgetTypeEntry)
-				.map((p) => hiddenWidgetTitle(p, getWidgetTypeEntry(p.widgetId)))
+			return phoneHiddenPlacements(
+				viewerPlacementsOf(this),
+				getWidgetTypeEntry,
+			).map((p) => hiddenWidgetTitle(p, getWidgetTypeEntry(p.widgetId)))
 		},
 
 		/**
@@ -1692,9 +1914,13 @@ export default {
 		 * @spec openspec/changes/size-to-content-cards-pack-up/specs/grid-layout/spec.md
 		 */
 		packsCardsUp() {
-			return !this.isEditMode
+			return (
+				!this.isEditMode
 				&& (this.phoneNoticesInTitle
-					|| this.shownPlacements.some((p) => p?.content?.sizeToContent === true))
+					|| this.shownPlacements.some(
+						(p) => p?.content?.sizeToContent === true,
+					))
+			)
 		},
 
 		/**
@@ -1709,8 +1935,12 @@ export default {
 		 * @spec openspec/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
 		 */
 		phoneNoticesInTitle() {
-			return !this.kiosk && !this.isEditMode && this.hasTitleWidget
+			return (
+				!this.kiosk
+				&& !this.isEditMode
+				&& this.hasTitleWidget
 				&& isPhoneWidth(this.viewportWidth)
+			)
 		},
 
 		/**
@@ -1764,7 +1994,13 @@ export default {
 				itemLabel: this.placementItemLabel,
 			}
 			if (!this.isEditMode) {
-				return { ...look, layout: this.gridLayout, editable: false, columns, cellHeight: 68 }
+				return {
+					...look,
+					layout: this.gridLayout,
+					editable: false,
+					columns,
+					cellHeight: 68,
+				}
 			}
 			return {
 				page: this.editPage,
@@ -1779,7 +2015,8 @@ export default {
 				pageName: this.activeDashboard?.name || '',
 				cellHeight: 68,
 				gridProps: look,
-				canRemove: (cell) => this.isRemovablePlacement(this.placementOf(cell)),
+				canRemove: (cell) =>
+					this.isRemovablePlacement(this.placementOf(cell)),
 			}
 		},
 
@@ -1797,7 +2034,11 @@ export default {
 			}
 			// `contextmenu` falls through onto the editor's root element: the
 			// keyboard's Enter/Space menu reaches launchpad there (onEditCellContextMenu).
-			return { change: this.onEditPageChange, history: this.onEditHistory, contextmenu: this.onEditCellContextMenu }
+			return {
+				change: this.onEditPageChange,
+				history: this.onEditHistory,
+				contextmenu: this.onEditCellContextMenu,
+			}
 		},
 
 		/**
@@ -1808,7 +2049,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		editPage() {
-			return toEditPage(this.gridLayout, this.activeDashboard?.gridColumns || 12)
+			return toEditPage(
+				this.gridLayout,
+				this.activeDashboard?.gridColumns || 12,
+			)
 		},
 
 		/**
@@ -1832,8 +2076,10 @@ export default {
 					item = { ...item, fitRows: true }
 				}
 				// A card that keeps its own height: the grid sizes the cell to its content.
-				if (p?.content?.sizeToContent === true
-					|| (this.phoneNoticesInTitle && isTitlePlacement(p))) {
+				if (
+					p?.content?.sizeToContent === true
+					|| (this.phoneNoticesInTitle && isTitlePlacement(p))
+				) {
 					item = { ...item, sizeToContent: true }
 				}
 				// A card that starts below every card of the rows above it.
@@ -1879,7 +2125,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		visibilityPlacement() {
-			return (this.widgetPlacements || []).find((p) => p.id === this.visibilityPlacementId) || null
+			return (
+				(this.widgetPlacements || []).find(
+					(p) => p.id === this.visibilityPlacementId,
+				) || null
+			)
 		},
 
 		/**
@@ -1889,7 +2139,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		visibilityWidgetTitle() {
-			return this.visibilityPlacement ? resolveWidgetTitle(this.visibilityPlacement, this.availableWidgets) : ''
+			return this.visibilityPlacement
+				? resolveWidgetTitle(this.visibilityPlacement, this.availableWidgets)
+				: ''
 		},
 
 		/**
@@ -1912,7 +2164,10 @@ export default {
 		 */
 		dashboardColumnOpts() {
 			// A packing grid in view mode draws each row as PACKED_ROW_SPLIT rows.
-			return dashboardGridColumnOpts(this.activeDashboard?.gridColumns || 12, this.packsCardsUp ? PACKED_ROW_SPLIT : 1)
+			return dashboardGridColumnOpts(
+				this.activeDashboard?.gridColumns || 12,
+				this.packsCardsUp ? PACKED_ROW_SPLIT : 1,
+			)
 		},
 
 		/**
@@ -1931,7 +2186,8 @@ export default {
 			return {
 				rules: store.draft.rules?.[String(id)] ?? null,
 				setRules: (rules) => store.setDraftRules(id, rules),
-				setMatch: (mode) => store.updateWidgetPlacement(id, { ruleMatch: mode }),
+				setMatch: (mode) =>
+					store.updateWidgetPlacement(id, { ruleMatch: mode }),
 			}
 		},
 
@@ -1965,7 +2221,9 @@ export default {
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		canEdit() {
-			return this.permissionLevel !== 'view_only' && this.viewedVersion === null
+			return (
+				this.permissionLevel !== 'view_only' && this.viewedVersion === null
+			)
 		},
 
 		/**
@@ -2012,8 +2270,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 		 */
 		canViewVersions() {
-			return this.canManagePublication
-				|| (!!this.activeDashboard?.uuid && ['add_only', 'full'].includes(this.permissionLevel))
+			return (
+				this.canManagePublication
+				|| (!!this.activeDashboard?.uuid
+					&& ['add_only', 'full'].includes(this.permissionLevel))
+			)
 		},
 
 		/**
@@ -2036,8 +2297,10 @@ export default {
 		 * @spec openspec/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
 		 */
 		canConfigureActiveDashboard() {
-			return isOwnedDashboard(this.activeDashboard, this.activeDashboardSource)
+			return (
+				isOwnedDashboard(this.activeDashboard, this.activeDashboardSource)
 				|| this.canManagePublication
+			)
 		},
 
 		/**
@@ -2049,9 +2312,11 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 */
 		canDuplicateActiveDashboard() {
-			return Boolean(this.activeDashboard?.uuid)
+			return (
+				Boolean(this.activeDashboard?.uuid)
 				&& (this.allowUserDashboards === true || this.isAdmin === true)
 				&& !this.dashboardQuotaReached
+			)
 		},
 
 		/**
@@ -2064,7 +2329,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
 		 */
 		canCreatePersonalDashboard() {
-			return (this.allowUserDashboards === true || this.isAdmin === true) && !this.dashboardQuotaReached
+			return (
+				(this.allowUserDashboards === true || this.isAdmin === true)
+				&& !this.dashboardQuotaReached
+			)
 		},
 
 		/**
@@ -2214,7 +2482,10 @@ export default {
 		contextMenuLabels() {
 			const selected = this.grid.state.selectedWidget
 			if (selected && this.isTilePlacement(selected)) {
-				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Remove tile') }
+				return {
+					edit: t('launchpad', 'Edit tile'),
+					remove: t('launchpad', 'Remove tile'),
+				}
 			}
 			if (this.contextMenuOnTitle) {
 				return { edit: t('launchpad', 'Configure'), remove: '' }
@@ -2259,13 +2530,21 @@ export default {
 		 * @spec openspec/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
 		 */
 		addTargetLabel() {
-			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
+			return t('launchpad', 'Add to: {name}', {
+				name: this.addTarget?.title || t('launchpad', 'Container'),
+			})
 		},
 
 		customWidgetTypes() {
 			return listWidgetTypes()
-				.filter((type) => offeredForViewer(getWidgetTypeEntry(type), this.integrationApps))
-				.map((type) => ({ type, title: getWidgetTypeEntry(type)?.displayName || type, icon: getWidgetTypeEntry(type)?.icon || '' }))
+				.filter((type) =>
+					offeredForViewer(getWidgetTypeEntry(type), this.integrationApps),
+				)
+				.map((type) => ({
+					type,
+					title: getWidgetTypeEntry(type)?.displayName || type,
+					icon: getWidgetTypeEntry(type)?.icon || '',
+				}))
 				.sort((left, right) => left.title.localeCompare(right.title))
 		},
 
@@ -2276,7 +2555,10 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-19-launcher-discover-server-services/specs/tiles/spec.md#requirement-one-click-turns-a-discovered-app-into-a-tile-req-disc-002 */
 		placedDiscoveredAppIds() {
-			return discoveredAppIdsOnDashboard(this.widgetPlacements, this.discoveredApps)
+			return discoveredAppIdsOnDashboard(
+				this.widgetPlacements,
+				this.discoveredApps,
+			)
 		},
 
 		/**
@@ -2537,7 +2819,10 @@ export default {
 			handler(uuid) {
 				// REQ-VERSUI-006: another dashboard ends the view of a version.
 				// It lives here because a second watcher on the same key was silently dropped (#3479).
-				if (this.viewedVersion && this.viewedVersion.dashboardUuid !== uuid) {
+				if (
+					this.viewedVersion
+					&& this.viewedVersion.dashboardUuid !== uuid
+				) {
 					this.backToCurrentVersion()
 				}
 				if (!uuid) {
@@ -2579,7 +2864,9 @@ export default {
 		const editFromAddress =
 			new URLSearchParams(window.location.search).get('edit') === '1'
 		// REQ-VERSUI-006: `?version=12` opens that version read-only.
-		const versionFromAddress = Number(new URLSearchParams(window.location.search).get('version')) || null
+		const versionFromAddress =
+			Number(new URLSearchParams(window.location.search).get('version'))
+			|| null
 
 		const dashboardStore = useDashboardStore()
 		const widgetStore = useWidgetStore()
@@ -2659,8 +2946,13 @@ export default {
 		this.dockHeaderActions()
 		const container = document.querySelector('.launchpad-container')
 		if (container && typeof MutationObserver !== 'undefined') {
-			this.headerActionsObserver = new MutationObserver(() => this.dockHeaderActions())
-			this.headerActionsObserver.observe(container, { childList: true, subtree: true })
+			this.headerActionsObserver = new MutationObserver(() =>
+				this.dockHeaderActions(),
+			)
+			this.headerActionsObserver.observe(container, {
+				childList: true,
+				subtree: true,
+			})
 		}
 	},
 
@@ -2707,7 +2999,9 @@ export default {
 		 */
 		motionStyle(item) {
 			const step = this.entranceStepById.get(String(item?.id))
-			return step === undefined ? { animation: 'none' } : { '--lp-motion-step': String(step) }
+			return step === undefined
+				? { animation: 'none' }
+				: { '--lp-motion-step': String(step) }
 		},
 
 		isTitleCell(item) {
@@ -2736,7 +3030,11 @@ export default {
 		 * @spec openspec/changes/embedded-analytics/tasks.md#task-40
 		 */
 		placementEmbedHref(placement) {
-			if (this.isAdmin !== true || !this.activeDashboard?.id || !placement?.id) {
+			if (
+				this.isAdmin !== true
+				|| !this.activeDashboard?.id
+				|| !placement?.id
+			) {
 				return ''
 			}
 			return embedAdminHref(this.activeDashboard, placement)
@@ -2769,9 +3067,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
 		 */
 		awaitsSourceAnswer(placement) {
-			return !this.isEditMode
+			return (
+				!this.isEditMode
 				&& hidesWhenUnavailable(placement)
 				&& this.answeredSources[sourceKey(placement.content)] !== true
+			)
 		},
 
 		/**
@@ -2795,7 +3095,10 @@ export default {
 					const [register, schema] = key.split('/')
 					const available = await isSourceAvailable(register, schema)
 					if (this.answeredSources[key] !== true) {
-						this.answeredSources = { ...this.answeredSources, [key]: true }
+						this.answeredSources = {
+							...this.answeredSources,
+							[key]: true,
+						}
 					}
 					if (available === false) {
 						this.unavailableSources = {
@@ -2847,7 +3150,9 @@ export default {
 			}
 			const key = String(cell.id)
 			const shown = this.gridLayout
-			const index = shown.findIndex((placement, at) => canvasKey(placement, at) === key)
+			const index = shown.findIndex(
+				(placement, at) => canvasKey(placement, at) === key,
+			)
 			return index >= 0 ? shown[index] : cell
 		},
 
@@ -2864,8 +3169,14 @@ export default {
 			if (!this.isEditMode) {
 				return undefined
 			}
-			const { placements, moved, configured, removed, added } = foldIntoDraft(this.widgetPlacements, page)
-			if (moved.length + configured.length + removed.length + added.length === 0) {
+			const { placements, moved, configured, removed, added } = foldIntoDraft(
+				this.widgetPlacements,
+				page,
+			)
+			if (
+				moved.length + configured.length + removed.length + added.length
+				=== 0
+			) {
 				return undefined
 			}
 			return this.updatePlacements(placements)
@@ -2955,7 +3266,8 @@ export default {
 				// REQ-WTL-003: the workspace payload sends the title as a language map.
 				title: readerText(fields.title),
 				// launcher-tile-internal-address REQ-TIA-002: the office-network address, in `content`.
-				internalUrl: (placement.content && placement.content.internalUrl) || '',
+				internalUrl:
+					(placement.content && placement.content.internalUrl) || '',
 			}
 		},
 
@@ -3011,10 +3323,14 @@ export default {
 			if (this.gridSettled) {
 				return
 			}
-			const frame = globalThis.requestAnimationFrame?.bind(globalThis) || ((fn) => setTimeout(fn, 0))
-			frame(() => frame(() => {
-				this.gridSettled = true
-			}))
+			const frame =
+				globalThis.requestAnimationFrame?.bind(globalThis)
+				|| ((fn) => setTimeout(fn, 0))
+			frame(() =>
+				frame(() => {
+					this.gridSettled = true
+				}),
+			)
 		},
 
 		/**
@@ -3033,7 +3349,9 @@ export default {
 			}
 			const node = adoptStatusLine(slot)
 			// The grid lays out in this frame: count once it has.
-			const frame = globalThis.requestAnimationFrame?.bind(globalThis) || ((fn) => setTimeout(fn, 0))
+			const frame =
+				globalThis.requestAnimationFrame?.bind(globalThis)
+				|| ((fn) => setTimeout(fn, 0))
 			this.stopStatusLine = () => {}
 			frame(() => {
 				if (this.statusLineGone) {
@@ -3080,7 +3398,11 @@ export default {
 				this.recordViewEventDebounced(uuid)
 			}
 			this.flushBootViewEvent = send
-			this.cancelBootViewEvent = LazyMountSupport.whenSettled(send, SETTLE_DELAY_MS, IDLE_TIMEOUT_MS)
+			this.cancelBootViewEvent = LazyMountSupport.whenSettled(
+				send,
+				SETTLE_DELAY_MS,
+				IDLE_TIMEOUT_MS,
+			)
 		},
 
 		/**
@@ -3115,19 +3437,25 @@ export default {
 				return
 			}
 			let sent = false
-			locks.request(`launchpad-view-event:${uuid}`, { ifAvailable: true }, (lock) => {
-				if (!lock) {
-					return undefined
-				}
-				sent = true
-				this.recordViewEvent(uuid)
-				return new Promise((resolve) => setTimeout(resolve, 1000))
-			}).catch((e) => {
-				logger.debug('[Views] view-event lock unavailable:', e)
-				if (!sent) {
-					this.recordViewEvent(uuid)
-				}
-			})
+			locks
+				.request(
+					`launchpad-view-event:${uuid}`,
+					{ ifAvailable: true },
+					(lock) => {
+						if (!lock) {
+							return undefined
+						}
+						sent = true
+						this.recordViewEvent(uuid)
+						return new Promise((resolve) => setTimeout(resolve, 1000))
+					},
+				)
+				.catch((e) => {
+					logger.debug('[Views] view-event lock unavailable:', e)
+					if (!sent) {
+						this.recordViewEvent(uuid)
+					}
+				})
 		},
 
 		/*
@@ -3410,7 +3738,9 @@ export default {
 			}
 			this.savingDraft = true
 			try {
-				const result = await this.saveDraft({ publish: options?.publish === true })
+				const result = await this.saveDraft({
+					publish: options?.publish === true,
+				})
 				if (!result.saved) {
 					return
 				}
@@ -3516,17 +3846,33 @@ export default {
 		 */
 		removalSubject(placement) {
 			if (this.isTilePlacement(placement)) {
-				return { kind: 'tile', name: this.getTileData(placement)?.title || '', tiles: [] }
-			}
-			if (placement?.widgetId === 'container') {
-				const children = Array.isArray(placement.content?.placements) ? placement.content.placements : []
 				return {
-					kind: 'container',
-					name: placement.customTitle || placement.content?.title || resolveWidgetTitle(placement, this.availableWidgets),
-					tiles: children.map((child) => childTitle(child)).filter((name) => name !== ''),
+					kind: 'tile',
+					name: this.getTileData(placement)?.title || '',
+					tiles: [],
 				}
 			}
-			return { kind: 'widget', name: resolveWidgetTitle(placement, this.availableWidgets), tiles: [] }
+			if (placement?.widgetId === 'container') {
+				const children = Array.isArray(placement.content?.placements)
+					? placement.content.placements
+					: []
+				return {
+					kind: 'container',
+					name:
+						placement.customTitle
+						|| placement.content?.title
+						|| resolveWidgetTitle(placement, this.availableWidgets),
+
+					tiles: children
+						.map((child) => childTitle(child))
+						.filter((name) => name !== ''),
+				}
+			}
+			return {
+				kind: 'widget',
+				name: resolveWidgetTitle(placement, this.availableWidgets),
+				tiles: [],
+			}
 		},
 
 		/**
@@ -3649,15 +3995,23 @@ export default {
 		 */
 		onEditCellContextMenu(event) {
 			const target = event?.target
-			if (!target || typeof target.closest !== 'function' || target.closest('.launchpad-grid-item')) {
+			if (
+				!target
+				|| typeof target.closest !== 'function'
+				|| target.closest('.launchpad-grid-item')
+			) {
 				return
 			}
-			const card = target.closest('.grid-stack-item')?.querySelector('.launchpad-grid-item[data-placement-id]')
+			const card = target
+				.closest('.grid-stack-item')
+				?.querySelector('.launchpad-grid-item[data-placement-id]')
 			if (!card) {
 				return
 			}
 			const id = card.getAttribute('data-placement-id')
-			const placement = (this.shownPlacements || []).find((p) => String(p?.id) === id)
+			const placement = (this.shownPlacements || []).find(
+				(p) => String(p?.id) === id,
+			)
 			if (placement) {
 				this.onWidgetRightClick(event, placement)
 			}
@@ -3770,7 +4124,12 @@ export default {
 			// REQ-EDIT-001: rules belong to a stored widget; one this draft
 			// added gets them once the draft is saved.
 			if (isDraftPlacement(placement)) {
-				showInfo(t('launchpad', 'Save your changes first to choose who sees this new widget.'))
+				showInfo(
+					t(
+						'launchpad',
+						'Save your changes first to choose who sees this new widget.',
+					),
+				)
 				return
 			}
 			this.visibilityPlacementId = placement.id
@@ -3893,7 +4252,9 @@ export default {
 		async loadDiscoveredApps() {
 			try {
 				const response = await api.discoverApps()
-				this.discoveredApps = Array.isArray(response?.data?.apps) ? response.data.apps : []
+				this.discoveredApps = Array.isArray(response?.data?.apps)
+					? response.data.apps
+					: []
 			} catch (error) {
 				this.discoveredApps = []
 				logger.warn('[Views] Could not discover the server apps:', error)
@@ -3915,7 +4276,10 @@ export default {
 		 */
 		async addDiscoveredApp(app) {
 			try {
-				await this.addWidgetToDashboard(appTileFromDiscoveredApp(app), this.takeSpot())
+				await this.addWidgetToDashboard(
+					appTileFromDiscoveredApp(app),
+					this.takeSpot(),
+				)
 			} catch (error) {
 				logger.error('[Views] Failed to place a discovered app:', error)
 			}
@@ -3931,7 +4295,9 @@ export default {
 		async loadCatalogueApps() {
 			try {
 				const response = await api.catalogueApps()
-				this.catalogueApps = Array.isArray(response?.data?.apps) ? response.data.apps : []
+				this.catalogueApps = Array.isArray(response?.data?.apps)
+					? response.data.apps
+					: []
 			} catch (error) {
 				this.catalogueApps = []
 				logger.warn('[Views] Could not load the app catalogue:', error)
@@ -3948,7 +4314,10 @@ export default {
 		async addCatalogueApp(app) {
 			try {
 				// REQ-WDG-042: an app tile from the picker is one cell.
-				await this.addTileToDashboard(tileFromCatalogueApp(app), this.takeSpot({ w: 1, h: 1 }))
+				await this.addTileToDashboard(
+					tileFromCatalogueApp(app),
+					this.takeSpot({ w: 1, h: 1 }),
+				)
 			} catch (error) {
 				logger.error('[Views] Failed to place a catalogue app:', error)
 			}
@@ -3987,7 +4356,9 @@ export default {
 		async loadFoundServices() {
 			try {
 				const response = await api.foundServices()
-				this.foundServices = Array.isArray(response?.data?.services) ? response.data.services : []
+				this.foundServices = Array.isArray(response?.data?.services)
+					? response.data.services
+					: []
 			} catch (error) {
 				this.foundServices = []
 				logger.warn('[Views] Could not read the found services:', error)
@@ -4003,7 +4374,9 @@ export default {
 		async loadOfficeTiles() {
 			try {
 				const response = await api.officeTilePack()
-				this.officeTiles = Array.isArray(response?.data?.tiles) ? response.data.tiles : []
+				this.officeTiles = Array.isArray(response?.data?.tiles)
+					? response.data.tiles
+					: []
 			} catch (error) {
 				this.officeTiles = []
 				logger.warn('[Views] Could not load the office tiles:', error)
@@ -4068,7 +4441,9 @@ export default {
 		async addChosenTiles(choices, appearance = {}) {
 			for (const choice of choices) {
 				if (choice.kind === 'app') {
-					await this.addWidgetToDashboard(appTileFromDiscoveredApp(choice.tile, appearance))
+					await this.addWidgetToDashboard(
+						appTileFromDiscoveredApp(choice.tile, appearance),
+					)
 				} else {
 					await this.createTile(choice.tile, linkTileContent(appearance))
 				}
@@ -4212,7 +4587,8 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
 		 */
 		onCustomWidgetCancel() {
-			const backToPicker = this.customWidgetFromPicker && this.customWidgetCancelPressed
+			const backToPicker =
+				this.customWidgetFromPicker && this.customWidgetCancelPressed
 			this.customWidgetCancelPressed = false
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
@@ -4238,10 +4614,22 @@ export default {
 			if (!placement || placement.id === undefined || placement.id === null) {
 				return
 			}
-			const tabKey = target && target.tabKey !== undefined ? target.tabKey : null
-			const tab = tabKey === null ? null : (placement.content?.tabs || []).find((entry) => entry && String(entry.id) === String(tabKey))
-			const title = tab ? textOf(tab.title) : (textOf(placement.customTitle) || textOf(placement.content?.title))
-			this.addTarget = { ownerId: placement.id, tabKey, title: String(title || '').trim() }
+			const tabKey =
+				target && target.tabKey !== undefined ? target.tabKey : null
+			const tab =
+				tabKey === null
+					? null
+					: (placement.content?.tabs || []).find(
+							(entry) => entry && String(entry.id) === String(tabKey),
+						)
+			const title = tab
+				? textOf(tab.title)
+				: textOf(placement.customTitle) || textOf(placement.content?.title)
+			this.addTarget = {
+				ownerId: placement.id,
+				tabKey,
+				title: String(title || '').trim(),
+			}
 			await this.openWidgetModal()
 		},
 
@@ -4257,10 +4645,18 @@ export default {
 		async addChildWidget(payload) {
 			const target = this.addTarget
 			const store = useDashboardStore()
-			const owner = store.widgetPlacements.find((p) => String(p.id) === String(target.ownerId))
+			const owner = store.widgetPlacements.find(
+				(p) => String(p.id) === String(target.ownerId),
+			)
 			const chrome = this.chromePatch(payload.chrome || {}, null)
-			const child = { type: payload.type, content: payload.content ?? {}, ...chrome }
-			const content = owner ? addChildIn(owner.content ?? {}, { child, tabKey: target.tabKey }) : null
+			const child = {
+				type: payload.type,
+				content: payload.content ?? {},
+				...chrome,
+			}
+			const content = owner
+				? addChildIn(owner.content ?? {}, { child, tabKey: target.tabKey })
+				: null
 			if (content !== null) {
 				await store.updateWidgetPlacement(owner.id, { content })
 			}
@@ -4291,7 +4687,13 @@ export default {
 							type: payload.type,
 							content: payload.content,
 						},
-						this.takeSpot(newWidgetSize(payload, this.activeDashboard?.gridColumns, GRID_ROW_HEIGHT)),
+						this.takeSpot(
+							newWidgetSize(
+								payload,
+								this.activeDashboard?.gridColumns,
+								GRID_ROW_HEIGHT,
+							),
+						),
 					)
 					if (created?.id) {
 						await this.updateWidgetPlacement(
@@ -4418,15 +4820,26 @@ export default {
 		 */
 		async loadVersionForView(uuid, versionNumber) {
 			try {
-				const [{ data }, list] = await Promise.all([api.fetchVersion(uuid, versionNumber), api.listVersions(uuid)])
-				const snapshot = typeof data?.snapshot === 'string' ? JSON.parse(data.snapshot) : data?.snapshot
-				const numbers = (list?.data?.versions ?? []).map((row) => Number(row.versionNumber) || 0)
+				const [{ data }, list] = await Promise.all([
+					api.fetchVersion(uuid, versionNumber),
+					api.listVersions(uuid),
+				])
+				const snapshot =
+					typeof data?.snapshot === 'string'
+						? JSON.parse(data.snapshot)
+						: data?.snapshot
+				const numbers = (list?.data?.versions ?? []).map(
+					(row) => Number(row.versionNumber) || 0,
+				)
 				if (!data?.version) {
 					return null
 				}
 				return {
 					version: data.version,
-					placements: Array.isArray(snapshot?.placements) ? snapshot.placements : [],
+					placements: Array.isArray(snapshot?.placements)
+						? snapshot.placements
+						: [],
+
 					newest: Math.max(versionNumber, ...numbers),
 				}
 			} catch (error) {
@@ -4462,7 +4875,10 @@ export default {
 			}
 			this.restoringViewed = true
 			try {
-				await api.restoreVersion(viewed.dashboardUuid, viewed.version.versionNumber)
+				await api.restoreVersion(
+					viewed.dashboardUuid,
+					viewed.version.versionNumber,
+				)
 			} catch (error) {
 				logger.warn('The version could not be restored:', error)
 				showError(t('launchpad', 'The version could not be restored.'))
@@ -4471,7 +4887,9 @@ export default {
 				this.restoringViewed = false
 			}
 			this.backToCurrentVersion()
-			showRestored(viewed.version.versionNumber, keptAs, (previous) => this.undoRestore(viewed.dashboardUuid, previous))
+			showRestored(viewed.version.versionNumber, keptAs, (previous) =>
+				this.undoRestore(viewed.dashboardUuid, previous),
+			)
 			await this.onVersionRestored()
 		},
 
@@ -4508,7 +4926,11 @@ export default {
 			} else {
 				url.searchParams.set('version', String(versionNumber))
 			}
-			window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+			window.history.replaceState(
+				window.history.state,
+				'',
+				url.pathname + url.search + url.hash,
+			)
 		},
 
 		/**
@@ -4575,7 +4997,9 @@ export default {
 			} catch (error) {
 				logger.warn('[Views] no path for the dashboard link:', error)
 			}
-			const url = window.location.origin + this.buildDeepLinkUrl(path || `/dashboards/${dash.id}`)
+			const url =
+				window.location.origin
+				+ this.buildDeepLinkUrl(path || `/dashboards/${dash.id}`)
 			try {
 				await navigator.clipboard.writeText(url)
 				showSuccess(t('launchpad', 'Link copied'))
@@ -4739,7 +5163,9 @@ export default {
 				return ''
 			}
 			const subject = childSubjectId(owner?.id, child)
-			return subject === '' ? '' : embedAdminHref(this.activeDashboard, { id: subject })
+			return subject === ''
+				? ''
+				: embedAdminHref(this.activeDashboard, { id: subject })
 		},
 
 		/**
@@ -4752,12 +5178,19 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		async removeChild(ownerId, key) {
-			const owner = useDashboardStore().widgetPlacements.find((p) => String(p.id) === String(ownerId))
+			const owner = useDashboardStore().widgetPlacements.find(
+				(p) => String(p.id) === String(ownerId),
+			)
 			const child = owner ? findChildIn(owner.content, key) : null
 			if (child === null) {
 				return
 			}
-			const name = childTitle(child) || resolveWidgetTitle({ widgetId: child.type, content: child.content }, this.availableWidgets)
+			const name =
+				childTitle(child)
+				|| resolveWidgetTitle(
+					{ widgetId: child.type, content: child.content },
+					this.availableWidgets,
+				)
 			if (await this.askRemoval({ kind: 'widget', name })) {
 				await this.changeChild(ownerId, key, removeChildIn)
 			}
@@ -4783,12 +5216,21 @@ export default {
 		 * @spec openspec/specs/container-widget/spec.md
 		 */
 		async onChildLayout(placement, reported) {
-			if (!this.isEditMode || !placement || placement.id === undefined || placement.id === null) {
+			if (
+				!this.isEditMode
+				|| !placement
+				|| placement.id === undefined
+				|| placement.id === null
+			) {
 				return
 			}
 			const store = useDashboardStore()
-			const owner = store.widgetPlacements.find((p) => String(p.id) === String(placement.id))
-			const content = owner ? withChildGeometry(owner.content ?? {}, reported) : null
+			const owner = store.widgetPlacements.find(
+				(p) => String(p.id) === String(placement.id),
+			)
+			const content = owner
+				? withChildGeometry(owner.content ?? {}, reported)
+				: null
 			if (content === null) {
 				return
 			}
@@ -4797,7 +5239,9 @@ export default {
 
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
-			const owner = store.widgetPlacements.find((p) => String(p.id) === String(ownerId))
+			const owner = store.widgetPlacements.find(
+				(p) => String(p.id) === String(ownerId),
+			)
 			const content = owner ? change(owner.content ?? {}, key) : null
 			if (content === null) {
 				return
@@ -4815,15 +5259,22 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		configureChild(ownerId, key) {
-			const owner = useDashboardStore().widgetPlacements.find((p) => String(p.id) === String(ownerId))
+			const owner = useDashboardStore().widgetPlacements.find(
+				(p) => String(p.id) === String(ownerId),
+			)
 			const child = owner ? findChildIn(owner.content, key) : null
 			const type = this.resolveWidgetType({ widgetId: child?.type })
 			if (type === null) {
 				return
 			}
-			this.openCustomWidgetEdit({ ...child, id: undefined, widgetId: type, type, childOf: { ownerId: owner.id, key } })
+			this.openCustomWidgetEdit({
+				...child,
+				id: undefined,
+				widgetId: type,
+				type,
+				childOf: { ownerId: owner.id, key },
+			})
 		},
-
 
 		/**
 		 * REQ-WDG-050 / REQ-EDIT-003: Create embed token leaves the dashboard
@@ -4835,7 +5286,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		async openEmbedAfterDraft(href) {
-			if (typeof href !== 'string' || href === '' || !(await this.confirmLeaveDraft())) {
+			if (
+				typeof href !== 'string'
+				|| href === ''
+				|| !(await this.confirmLeaveDraft())
+			) {
 				return
 			}
 			window.location.assign(href)
@@ -4852,9 +5307,12 @@ export default {
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
 		 */
 		isRemovablePlacement(placement) {
-			return !isTitlePlacement(placement) && !(
-				Number(placement?.isCompulsory) === 1
-				&& this.permissionLevel !== 'full'
+			return (
+				!isTitlePlacement(placement)
+				&& !(
+					Number(placement?.isCompulsory) === 1
+					&& this.permissionLevel !== 'full'
+				)
 			)
 		},
 
@@ -4918,10 +5376,19 @@ export default {
 		 */
 		openTitleWindow(placement) {
 			this.widgetDialogOpener = document.activeElement
-			const card = document.querySelector(`.launchpad-grid-item[data-placement-id="${CSS.escape(String(placement.id))}"]`)
+			const card = document.querySelector(
+				`.launchpad-grid-item[data-placement-id="${CSS.escape(String(placement.id))}"]`,
+			)
 			const box = (element) => {
 				const rect = element?.getBoundingClientRect?.()
-				return rect ? { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } : null
+				return rect
+					? {
+							top: rect.top,
+							bottom: rect.bottom,
+							left: rect.left,
+							right: rect.right,
+						}
+					: null
 			}
 			this.titleWindow = {
 				placement: JSON.parse(JSON.stringify(placement)),
@@ -4955,7 +5422,9 @@ export default {
 				return
 			}
 			try {
-				await this.updateWidgetPlacement(placement.id, { content: { ...(placement.content || {}), ...content } })
+				await this.updateWidgetPlacement(placement.id, {
+					content: { ...(placement.content || {}), ...content },
+				})
 			} catch (error) {
 				logger.error('[Views] Failed to save the title settings:', error)
 				return
@@ -4998,10 +5467,16 @@ export default {
 			if (placement.type) {
 				patch.content = widget.content
 			}
-			Object.keys(patch).forEach((key) => patch[key] === undefined && delete patch[key])
+			Object.keys(patch).forEach(
+				(key) => patch[key] === undefined && delete patch[key],
+			)
 			try {
 				if (placement.childOf) {
-					await this.changeChild(placement.childOf.ownerId, placement.childOf.key, (content, key) => patchChildIn(content, { key, patch }))
+					await this.changeChild(
+						placement.childOf.ownerId,
+						placement.childOf.key,
+						(content, key) => patchChildIn(content, { key, patch }),
+					)
 				} else if (placement.id) {
 					await this.updateWidgetPlacement(placement.id, patch)
 				} else {
@@ -5016,7 +5491,10 @@ export default {
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		async deleteWidget() {
-			if (this.editingPlacement?.id && await this.removeWidget(this.editingPlacement.id)) {
+			if (
+				this.editingPlacement?.id
+				&& (await this.removeWidget(this.editingPlacement.id))
+			) {
 				this.closeStyleEditor()
 			}
 		},
@@ -5089,21 +5567,31 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		async openGroupTileEditor(target) {
-			const container = (this.widgetPlacements || []).find((placement) => placement.id === target?.containerId)
+			const container = (this.widgetPlacements || []).find(
+				(placement) => placement.id === target?.containerId,
+			)
 			const child = container?.content?.placements?.[target.index]
 			if (!isGroupTileChild(child)) {
 				return
 			}
 			if (target.remove === true) {
-				if (await this.askRemoval({ kind: 'tile', name: childTitle(child) })) {
-					await this.writeGroupContent(container, withGroupTileRemoved(container.content, target.index))
+				if (
+					await this.askRemoval({ kind: 'tile', name: childTitle(child) })
+				) {
+					await this.writeGroupContent(
+						container,
+						withGroupTileRemoved(container.content, target.index),
+					)
 				}
 				return
 			}
 			if (!(await this.enterEditMode())) {
 				return
 			}
-			this.editingGroupTile = { containerId: container.id, index: target.index }
+			this.editingGroupTile = {
+				containerId: container.id,
+				index: target.index,
+			}
 			this.editingTile = groupChildToTile(child)
 			this.isTileEditorOpen = true
 		},
@@ -5118,7 +5606,13 @@ export default {
 		 */
 		async saveGroupTile(tileData) {
 			const container = this.editingGroup
-			const content = container ? withGroupTileSaved(container.content, this.editingGroupTile.index, tileData) : null
+			const content = container
+				? withGroupTileSaved(
+						container.content,
+						this.editingGroupTile.index,
+						tileData,
+					)
+				: null
 			if (await this.writeGroupContent(container, content)) {
 				this.closeTileEditor()
 			}
@@ -5134,7 +5628,12 @@ export default {
 		 */
 		async writeGroupContent(container, content) {
 			if (!container || content === null) {
-				showError(t('launchpad', 'This tile is no longer in its group. Reload the dashboard and try again.'))
+				showError(
+					t(
+						'launchpad',
+						'This tile is no longer in its group. Reload the dashboard and try again.',
+					),
+				)
 				return false
 			}
 			try {
@@ -5189,13 +5688,24 @@ export default {
 			// launcher-tile-launch-types: a remote-desktop or sso tile keeps its
 			// settings in the same blob, checked by the server with the link.
 			// What the form does not edit (icon-only, pin, count source) stays.
-			const content = { ...this.unformedTileContent(this.editingTile?.id), ...healthPingContent, ...launchContent(tileData) }
-			if (this.editingTile?.id && tileData.groupId !== undefined && tileData.groupId !== null) {
+			const content = {
+				...this.unformedTileContent(this.editingTile?.id),
+				...healthPingContent,
+				...launchContent(tileData),
+			}
+			if (
+				this.editingTile?.id
+				&& tileData.groupId !== undefined
+				&& tileData.groupId !== null
+			) {
 				await this.moveTileIntoGroup(tileData, content)
 				return
 			}
 			try {
-				if (this.editingTile && this.isContentLinkTileId(this.editingTile.id)) {
+				if (
+					this.editingTile
+					&& this.isContentLinkTileId(this.editingTile.id)
+				) {
 					// REQ-TILE-PLACEMENT: its fields stay in content.
 					await this.updateWidgetPlacement(this.editingTile.id, {
 						content: { ...content, ...linkTileFieldContent(tileData) },
@@ -5229,7 +5739,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 		 */
 		async saveAppTile(tileData) {
-			const placement = (this.widgetPlacements || []).find((candidate) => candidate.id === this.editingTile.id)
+			const placement = (this.widgetPlacements || []).find(
+				(candidate) => candidate.id === this.editingTile.id,
+			)
 			const content = {
 				...(placement?.content || {}),
 				mode: 'app',
@@ -5261,24 +5773,45 @@ export default {
 		 */
 		async moveTileIntoGroup(tileData, content) {
 			const placementId = this.editingTile.id
-			const placement = (this.widgetPlacements || []).find((candidate) => candidate.id === placementId)
+			const placement = (this.widgetPlacements || []).find(
+				(candidate) => candidate.id === placementId,
+			)
 			if (!this.isRemovablePlacement(placement)) {
-				showError(t('launchpad', 'This tile is part of the start page your administrator set for your group and cannot move into a group.'))
+				showError(
+					t(
+						'launchpad',
+						'This tile is part of the start page your administrator set for your group and cannot move into a group.',
+					),
+				)
 				return
 			}
 			// A tab of a Tabs widget is a group too (REQ-TABS-002).
 			const tab = parseTabGroupId(tileData.groupId)
 			const container = (this.widgetPlacements || []).find(
 				tab
-					? (candidate) => candidate.id === tab.placementId && candidate.widgetId === 'tabs'
-					: (candidate) => candidate.id === tileData.groupId && candidate.widgetId === 'container',
+					? (candidate) =>
+							candidate.id === tab.placementId
+							&& candidate.widgetId === 'tabs'
+					: (candidate) =>
+							candidate.id === tileData.groupId
+							&& candidate.widgetId === 'container',
 			)
 			if (!container) {
-				showError(t('launchpad', 'This group is no longer on the dashboard. Reload the dashboard and try again.'))
+				showError(
+					t(
+						'launchpad',
+						'This group is no longer on the dashboard. Reload the dashboard and try again.',
+					),
+				)
 				return
 			}
 			const moved = tab
-				? withTileMovedIntoTab(container.content || {}, tab.tabId, content, tileData)
+				? withTileMovedIntoTab(
+						container.content || {},
+						tab.tabId,
+						content,
+						tileData,
+					)
 				: withTileMovedIn(container.content || {}, content, tileData)
 			if (!(await this.writeGroupContent(container, moved))) {
 				return
@@ -5286,8 +5819,16 @@ export default {
 			try {
 				await this.removeWidgetFromDashboard(placementId)
 			} catch (error) {
-				logger.error('[Views] The tile moved into its group but stayed on the dashboard:', error)
-				showError(t('launchpad', 'The tile was added to the group but could not be taken off the dashboard. Remove it from the dashboard yourself.'))
+				logger.error(
+					'[Views] The tile moved into its group but stayed on the dashboard:',
+					error,
+				)
+				showError(
+					t(
+						'launchpad',
+						'The tile was added to the group but could not be taken off the dashboard. Remove it from the dashboard yourself.',
+					),
+				)
 			}
 			this.closeTileEditor()
 		},
@@ -5307,7 +5848,10 @@ export default {
 			// columns stay empty. The server checks a launch tile's link (and
 			// its link target and office address) on this path too.
 			const placed = await this.addWidgetToDashboard(
-				{ type: 'tile', content: { ...content, ...linkTileFieldContent(tileData) } },
+				{
+					type: 'tile',
+					content: { ...content, ...linkTileFieldContent(tileData) },
+				},
 				{ w: 2, h: 2 },
 			)
 			if (!placed) {
@@ -5327,7 +5871,10 @@ export default {
 			if (placementId === undefined || placementId === null) {
 				return {}
 			}
-			const content = (this.widgetPlacements || []).find((placement) => placement.id === placementId)?.content || {}
+			const content =
+				(this.widgetPlacements || []).find(
+					(placement) => placement.id === placementId,
+				)?.content || {}
 			const kept = { ...content }
 			for (const key of TILE_FORM_CONTENT_KEYS) {
 				delete kept[key]
@@ -5344,7 +5891,11 @@ export default {
 		 * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 		 */
 		isContentLinkTileId(placementId) {
-			return isContentLinkTile((this.widgetPlacements || []).find((placement) => placement.id === placementId))
+			return isContentLinkTile(
+				(this.widgetPlacements || []).find(
+					(placement) => placement.id === placementId,
+				),
+			)
 		},
 
 		/**
@@ -5357,24 +5908,42 @@ export default {
 		reportTileSaveError(tileData, error) {
 			logger.error('[Views] Failed to save tile:', error)
 			if (isLaunchType(tileData.linkType) && error?.response?.status === 400) {
-				showError(t('launchpad', 'The tile was not saved: check its address or settings.'))
+				showError(
+					t(
+						'launchpad',
+						'The tile was not saved: check its address or settings.',
+					),
+				)
 			}
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		async deleteTile() {
 			if (this.editingGroupTile) {
-				if (!(await this.askRemoval({ kind: 'tile', name: this.editingTile?.title || '' }))) {
+				if (
+					!(await this.askRemoval({
+						kind: 'tile',
+						name: this.editingTile?.title || '',
+					}))
+				) {
 					return
 				}
 				const container = this.editingGroup
-				const content = container ? withGroupTileRemoved(container.content, this.editingGroupTile.index) : null
+				const content = container
+					? withGroupTileRemoved(
+							container.content,
+							this.editingGroupTile.index,
+						)
+					: null
 				if (await this.writeGroupContent(container, content)) {
 					this.closeTileEditor()
 				}
 				return
 			}
-			if (this.editingTile?.id && await this.removeWidget(this.editingTile.id)) {
+			if (
+				this.editingTile?.id
+				&& (await this.removeWidget(this.editingTile.id))
+			) {
 				this.closeTileEditor()
 			}
 		},
@@ -5411,7 +5980,10 @@ export default {
 					// #3478: refresh only the saved dashboard, never swap the open one for the server's active one.
 					await this.refreshSavedDashboard(id)
 					// REQ-CWF-011: the open dashboard's bus is rebuilt on what it now stores.
-					if (hierarchies !== undefined && this.activeDashboard?.id === id) {
+					if (
+						hierarchies !== undefined
+						&& this.activeDashboard?.id === id
+					) {
 						this.openFilterSession(false)
 					}
 				}
@@ -5593,9 +6165,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
 		 */
 		onPeriodChange(period) {
-			this.dashboardPeriod = readPeriod('?period=' + encodeURIComponent(period))
+			this.dashboardPeriod = readPeriod(
+				'?period=' + encodeURIComponent(period),
+			)
 			try {
-				window.history.replaceState(window.history.state, '', addressWithPeriod(window.location.href, this.dashboardPeriod))
+				window.history.replaceState(
+					window.history.state,
+					'',
+					addressWithPeriod(window.location.href, this.dashboardPeriod),
+				)
 			} catch (e) {
 				logger.warn('[Views] history.replaceState failed:', e)
 			}
@@ -5679,9 +6257,14 @@ export default {
 				readUrl,
 				// REQ-CWF-010: rows are written only when the organisation opted in.
 				telemetry: createFilterTelemetry({
-					enabled: () => loadInitialState('workspace').filterTelemetryEnabled === true,
+					enabled: () =>
+						loadInitialState('workspace').filterTelemetryEnabled
+						=== true,
 					dashboardId: this.activeDashboard?.uuid ?? '',
-					userId: typeof window.OC?.currentUser === 'string' ? window.OC.currentUser : '',
+					userId:
+						typeof window.OC?.currentUser === 'string'
+							? window.OC.currentUser
+							: '',
 				}),
 			})
 		},
@@ -5695,18 +6278,23 @@ export default {
 		 */
 		filterPanel() {
 			const live = (get) => ({ get, enumerable: true })
-			return Object.defineProperties({
-				remove: (dimension) => this.onFilterRemove(dimension),
-				reset: () => this.onFilterReset(),
-				pop: (dimension) => this.onFilterPop(dimension),
-			}, {
-				clauses: live(() => this.filterClauses),
-				labels: live(() => this.filterSession?.labels ?? {}),
-				widgetNames: live(() => this.filterWidgetNames),
-				followers: live(() => this.filterFollowers),
-				valueNames: live(() => this.filterValueNames),
-				hierarchies: live(() => this.filterSession?.bus.hierarchies ?? []),
-			})
+			return Object.defineProperties(
+				{
+					remove: (dimension) => this.onFilterRemove(dimension),
+					reset: () => this.onFilterReset(),
+					pop: (dimension) => this.onFilterPop(dimension),
+				},
+				{
+					clauses: live(() => this.filterClauses),
+					labels: live(() => this.filterSession?.labels ?? {}),
+					widgetNames: live(() => this.filterWidgetNames),
+					followers: live(() => this.filterFollowers),
+					valueNames: live(() => this.filterValueNames),
+					hierarchies: live(
+						() => this.filterSession?.bus.hierarchies ?? [],
+					),
+				},
+			)
 		},
 
 		/**
@@ -5776,8 +6364,11 @@ export default {
 			}
 			try {
 				const res = await api.getDashboardPath(uuid)
-				const path = res?.data?.path
-					|| (replace && this.activeDashboard.id !== undefined ? `/dashboards/${this.activeDashboard.id}` : '')
+				const path =
+					res?.data?.path
+					|| (replace && this.activeDashboard.id !== undefined
+						? `/dashboards/${this.activeDashboard.id}`
+						: '')
 				const target = this.buildDeepLinkUrl(path)
 				if (!target) {
 					return

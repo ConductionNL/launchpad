@@ -26,8 +26,14 @@ import { expect, test } from '@playwright/test'
 import { adminContext, API } from './support/principals.ts'
 
 const STAMP = Date.now()
-const TITLE = { nl: `Nieuwe werkwijze Woo-verzoeken ${STAMP}`, en: `New way of working for Woo requests ${STAMP}` }
-const BODY = { nl: 'Woo-verzoeken lopen vanaf maandag via het zaaksysteem.', en: 'From Monday, Woo requests go through the case system.' }
+const TITLE = {
+	nl: `Nieuwe werkwijze Woo-verzoeken ${STAMP}`,
+	en: `New way of working for Woo requests ${STAMP}`,
+}
+const BODY = {
+	nl: 'Woo-verzoeken lopen vanaf maandag via het zaaksysteem.',
+	en: 'From Monday, Woo requests go through the case system.',
+}
 const CATEGORY = `Informatie ${STAMP}`
 
 test.describe.configure({ mode: 'serial' })
@@ -55,9 +61,12 @@ let uuid = ''
  * @return nothing.
  */
 async function setLanguage(username: string, language: string): Promise<void> {
-	const res = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(username)}`, {
-		form: { key: 'language', value: language },
-	})
+	const res = await admin.put(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(username)}`,
+		{
+			form: { key: 'language', value: language },
+		},
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 }
 
@@ -69,7 +78,9 @@ async function setLanguage(username: string, language: string): Promise<void> {
 async function managed(): Promise<ManagedAnnouncement> {
 	const res = await admin.get(`${API}/announcements/manage`)
 	expect(res.status(), await res.text()).toBe(200)
-	const found = ((await res.json()).announcements as ManagedAnnouncement[]).find((item) => item.uuid === uuid)
+	const found = ((await res.json()).announcements as ManagedAnnouncement[]).find(
+		(item) => item.uuid === uuid,
+	)
 	expect(found, 'the announcement is listed').toBeTruthy()
 	return found!
 }
@@ -86,7 +97,9 @@ async function openTab(page: Page): Promise<void> {
 	})
 	await page.goto('about:blank')
 	await page.goto('/index.php/settings/admin/launchpad#announcements')
-	await expect(page.getByTestId('announcement-new')).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByTestId('announcement-new')).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 /**
@@ -96,7 +109,9 @@ async function openTab(page: Page): Promise<void> {
  * @return the input.
  */
 function titleField(editor: Locator): Locator {
-	return editor.locator('input[data-test="editor-title"], [data-test="editor-title"] input').first()
+	return editor
+		.locator('input[data-test="editor-title"], [data-test="editor-title"] input')
+		.first()
 }
 
 /**
@@ -106,7 +121,11 @@ function titleField(editor: Locator): Locator {
  * @return the textarea.
  */
 function bodyField(editor: Locator): Locator {
-	return editor.locator('textarea[data-test="editor-body"], [data-test="editor-body"] textarea').first()
+	return editor
+		.locator(
+			'textarea[data-test="editor-body"], [data-test="editor-body"] textarea',
+		)
+		.first()
 }
 
 test.beforeAll(async () => {
@@ -131,7 +150,9 @@ test.afterAll(async () => {
 
 // @e2e announcement-texts-per-language::a-new-announcement-takes-the-authors-language
 // @e2e announcement-texts-per-language::a-news-item-in-two-languages
-test('a Dutch author writes an announcement in Dutch and English, with one category', async ({ page }) => {
+test('a Dutch author writes an announcement in Dutch and English, with one category', async ({
+	page,
+}) => {
 	await openTab(page)
 	await page.getByTestId('announcement-new').click()
 	const editor = page.locator('[data-test="announcement-editor"]')
@@ -145,10 +166,19 @@ test('a Dutch author writes an announcement in Dutch and English, with one categ
 
 	await titleField(editor).fill(TITLE.nl)
 	await bodyField(editor).fill(BODY.nl)
-	await editor.locator('input[data-test="editor-category"], [data-test="editor-category"] input').first().fill(CATEGORY)
+	await editor
+		.locator(
+			'input[data-test="editor-category"], [data-test="editor-category"] input',
+		)
+		.first()
+		.fill(CATEGORY)
 
 	// Add English, and write the title and text again.
-	await editor.getByTestId('editor-add-language').getByRole('button').first().click()
+	await editor
+		.getByTestId('editor-add-language')
+		.getByRole('button')
+		.first()
+		.click()
 	await page.getByTestId('editor-add-en').click()
 	const english = editor.getByTestId('editor-language-en')
 	await expect(english).toBeVisible()
@@ -168,8 +198,17 @@ test('a Dutch author writes an announcement in Dutch and English, with one categ
 	// Show until is required before Publish is enabled (#3464).
 	const until = new Date(Date.now() + 7 * 86_400_000)
 	const pad = (value: number) => String(value).padStart(2, '0')
-	await editor.locator('[data-test="editor-expires-at"]').fill(`${until.getFullYear()}-${pad(until.getMonth() + 1)}-${pad(until.getDate())}T17:00`)
-	const created = page.waitForResponse((res) => res.url().includes('/api/announcements') && res.request().method() === 'POST' && !res.url().includes('/publish'))
+	await editor
+		.locator('[data-test="editor-expires-at"]')
+		.fill(
+			`${until.getFullYear()}-${pad(until.getMonth() + 1)}-${pad(until.getDate())}T17:00`,
+		)
+	const created = page.waitForResponse(
+		(res) =>
+			res.url().includes('/api/announcements')
+			&& res.request().method() === 'POST'
+			&& !res.url().includes('/publish'),
+	)
 	await editor.locator('[data-test="editor-publish"]').click()
 	const response = await created
 	expect(response.status(), await response.text()).toBe(201)
@@ -182,7 +221,9 @@ test('a Dutch author writes an announcement in Dutch and English, with one categ
 	expect(stored.body).toEqual({ nl: BODY.nl, en: BODY.en })
 	expect(stored.category).toBe(CATEGORY)
 	// The list shows the author's language.
-	await expect(page.getByTestId('announcement-row').filter({ hasText: TITLE.nl })).toHaveCount(1)
+	await expect(
+		page.getByTestId('announcement-row').filter({ hasText: TITLE.nl }),
+	).toHaveCount(1)
 })
 
 // @e2e announcement-texts-per-language::make-english-primary
@@ -198,16 +239,26 @@ test('making English primary keeps every text in its language', async ({ page })
 	const english = editor.getByTestId('editor-language-en')
 	await english.click()
 	await expect(english).toHaveAttribute('aria-pressed', 'true')
-	await editor.getByTestId('editor-language-menu').getByRole('button').first().click()
+	await editor
+		.getByTestId('editor-language-menu')
+		.getByRole('button')
+		.first()
+		.click()
 	await page.getByTestId('editor-make-primary').click()
 	await expect(english).toContainText('Hoofdtaal')
-	await expect(editor.getByTestId('editor-language-nl')).not.toContainText('Hoofdtaal')
+	await expect(editor.getByTestId('editor-language-nl')).not.toContainText(
+		'Hoofdtaal',
+	)
 	// The texts did not move.
 	await expect(titleField(editor)).toHaveValue(TITLE.en)
 	await editor.getByTestId('editor-language-nl').click()
 	await expect(titleField(editor)).toHaveValue(TITLE.nl)
 
-	const saved = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'PUT')
+	const saved = page.waitForResponse(
+		(res) =>
+			res.url().includes(`/api/announcements/${uuid}`)
+			&& res.request().method() === 'PUT',
+	)
 	await editor.locator('[data-test="editor-publish"]').click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBe(200)

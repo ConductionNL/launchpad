@@ -214,7 +214,9 @@ test.describe("REQ-DASH-018 the workspace page's active dashboard", () => {
 			await openDashboardSwitcher(browserPage)
 			await expect(
 				browserPage
-					.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]')
+					.locator(
+						'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]',
+					)
 					.filter({ hasText: x.name }),
 			).toHaveAttribute('aria-checked', 'true')
 		} finally {
@@ -330,7 +332,10 @@ test.describe('REQ-DASH-019 the active-dashboard preference', () => {
 			.dashboard
 		await setActivePreference(alice.api, x.uuid)
 		// The last-used dashboard does not decide where launchpad opens.
-		expect(await resolved(alice)).toMatchObject({ uuid: defaultGroupDefault, source: 'default' })
+		expect(await resolved(alice)).toMatchObject({
+			uuid: defaultGroupDefault,
+			source: 'default',
+		})
 
 		const res = await alice.api.post(`${API}/dashboards/active`, {
 			data: { uuid: '' },

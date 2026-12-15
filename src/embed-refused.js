@@ -25,16 +25,27 @@ export function answerRefusal(win = window) {
 		message: element?.dataset?.message || 'The embed was refused.',
 	}
 	const onMessage = (event) => {
-		if (win.parent === win || event?.source !== win.parent || event?.data?.type !== MESSAGES.init
-			|| !event.origin || event.origin === 'null') {
+		if (
+			win.parent === win
+			|| event?.source !== win.parent
+			|| event?.data?.type !== MESSAGES.init
+			|| !event.origin
+			|| event.origin === 'null'
+		) {
 			return
 		}
-		post(win.parent, event.origin, MESSAGES.error, { nonce: event.data.nonce, ...refusal })
+		post(win.parent, event.origin, MESSAGES.error, {
+			nonce: event.data.nonce,
+			...refusal,
+		})
 	}
 	win.addEventListener('message', onMessage)
 	return () => win.removeEventListener('message', onMessage)
 }
 
-if (typeof window !== 'undefined' && window.document?.getElementById('launchpad-embed-refused')) {
+if (
+	typeof window !== 'undefined'
+	&& window.document?.getElementById('launchpad-embed-refused')
+) {
 	answerRefusal(window)
 }

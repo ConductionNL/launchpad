@@ -13,7 +13,10 @@
 
 import { describe, expect, it } from 'vitest'
 import fixture from '../../../tests/fixtures/widget-placeholders.json'
-import { placeholderRegistryEntry, placementPlaceholder } from '../widgetPlaceholder.js'
+import {
+	placeholderRegistryEntry,
+	placementPlaceholder,
+} from '../widgetPlaceholder.js'
 
 describe('the shared placeholder fixture', () => {
 	it.each(fixture.cases.map((c) => [c.name, c]))('%s', (_name, c) => {
@@ -33,8 +36,12 @@ describe('placeholderRegistryEntry', () => {
 	})
 
 	it("takes the library's declaration first, then launchpad's own type", () => {
-		expect(placeholderRegistryEntry('chart')).toEqual({ placeholder: { shape: 'block' } })
-		expect(placeholderRegistryEntry('section-heading')).toEqual({ placeholder: 'heading' })
+		expect(placeholderRegistryEntry('chart')).toEqual({
+			placeholder: { shape: 'block' },
+		})
+		expect(placeholderRegistryEntry('section-heading')).toEqual({
+			placeholder: 'heading',
+		})
 	})
 
 	it('does not read inherited object keys as types', () => {
@@ -44,23 +51,45 @@ describe('placeholderRegistryEntry', () => {
 
 describe('placementPlaceholder', () => {
 	it('draws rows for a placement nobody declares', () => {
-		expect(placementPlaceholder({ widgetId: 'no-such-widget-type' }, null)).toEqual({ shape: 'rows' })
+		expect(
+			placementPlaceholder({ widgetId: 'no-such-widget-type' }, null),
+		).toEqual({ shape: 'rows' })
 		expect(placementPlaceholder(null, undefined)).toEqual({ shape: 'rows' })
 	})
 
 	it("takes the placement's own declaration over the registry", () => {
-		expect(placementPlaceholder({ widgetId: 'chart', placeholder: 'lines' }, null).shape).toBe('lines')
+		expect(
+			placementPlaceholder({ widgetId: 'chart', placeholder: 'lines' }, null)
+				.shape,
+		).toBe('lines')
 	})
 
 	it("takes the catalogue's declaration for an undeclared Nextcloud widget", () => {
-		expect(placementPlaceholder({ widgetId: 'nc-some-widget' }, { placeholder: 'block' }).shape).toBe('block')
+		expect(
+			placementPlaceholder(
+				{ widgetId: 'nc-some-widget' },
+				{ placeholder: 'block' },
+			).shape,
+		).toBe('block')
 	})
 })
 
 describe('a content-picked shape', () => {
-	it('carries the list\'s limit as its count, at most 6', () => {
-		expect(placementPlaceholder({ widgetId: 'object-list', content: { rowMark: { field: 'deadline' }, limit: 4 } })).toEqual({ shape: 'marked', count: 4 })
-		expect(placementPlaceholder({ widgetId: 'attention', content: { layout: 'list', limit: 20 } })).toEqual({ shape: 'dated', count: 6 })
-		expect(placementPlaceholder({ widgetId: 'calendar', content: {} })).toEqual({ shape: 'timed' })
+	it("carries the list's limit as its count, at most 6", () => {
+		expect(
+			placementPlaceholder({
+				widgetId: 'object-list',
+				content: { rowMark: { field: 'deadline' }, limit: 4 },
+			}),
+		).toEqual({ shape: 'marked', count: 4 })
+		expect(
+			placementPlaceholder({
+				widgetId: 'attention',
+				content: { layout: 'list', limit: 20 },
+			}),
+		).toEqual({ shape: 'dated', count: 6 })
+		expect(placementPlaceholder({ widgetId: 'calendar', content: {} })).toEqual({
+			shape: 'timed',
+		})
 	})
 })

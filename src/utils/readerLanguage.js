@@ -12,7 +12,10 @@
 
 // The pure helpers, read from the library's source so they hold no state of
 // the registry; the paths a type declares come from its registry entry.
-import { resolveWidgetContent, resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import {
+	resolveWidgetContent,
+	resolveWidgetText,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { getLanguage } from '@nextcloud/l10n'
 
 let primaryLanguage = ''

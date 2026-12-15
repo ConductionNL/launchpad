@@ -8,14 +8,24 @@
 	<CnSettingsSection
 		id="section-weather-provider"
 		:name="t('launchpad', 'Weather provider')"
-		:description="t('launchpad', 'Weather widgets with their own location read this provider. Widgets without a location use Nextcloud\'s weather status.')"
+		:description="
+			t(
+				'launchpad',
+				'Weather widgets with their own location read this provider. Widgets without a location use Nextcloud\'s weather status.',
+			)
+		"
 		data-test="weather-provider-settings">
 		<form class="weather-provider__form" @submit.prevent="save">
 			<div class="weather-provider__field">
 				<NcTextField
 					v-model="providerUrl"
 					:label="t('launchpad', 'Provider URL')"
-					:helperText="t('launchpad', 'An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.')"
+					:helperText="
+						t(
+							'launchpad',
+							'An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.',
+						)
+					"
 					autocomplete="off"
 					:disabled="!loaded || saving"
 					data-test="weather-provider-url" />
@@ -28,11 +38,19 @@
 					autocomplete="new-password"
 					:disabled="!loaded || saving"
 					data-test="weather-provider-key" />
-				<p class="weather-provider__hint" data-test="weather-provider-key-status">
+				<p
+					class="weather-provider__hint"
+					data-test="weather-provider-key-status">
 					{{
 						apiKeyConfigured
-							? t('launchpad', 'A key is set. Enter a new one to replace it.')
-							: t('launchpad', 'No key is set. Add one if the provider asks for it.')
+							? t(
+									'launchpad',
+									'A key is set. Enter a new one to replace it.',
+								)
+							: t(
+									'launchpad',
+									'No key is set. Add one if the provider asks for it.',
+								)
 					}}
 				</p>
 			</div>
@@ -58,7 +76,12 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcButton, NcPasswordField, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcButton,
+	NcPasswordField,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
@@ -153,9 +176,14 @@ export default {
 				showSuccess(message)
 			} catch (error) {
 				logger.error('Failed to save the weather provider:', error)
-				showError(error?.response?.status === 400
-					? t('launchpad', 'The provider URL must start with https:// or http://.')
-					: t('launchpad', 'The weather provider could not be saved.'))
+				showError(
+					error?.response?.status === 400
+						? t(
+								'launchpad',
+								'The provider URL must start with https:// or http://.',
+							)
+						: t('launchpad', 'The weather provider could not be saved.'),
+				)
 			} finally {
 				this.saving = false
 			}
@@ -168,7 +196,8 @@ export default {
 		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
 		 */
 		apply(data) {
-			this.providerUrl = typeof data?.providerUrl === 'string' ? data.providerUrl : ''
+			this.providerUrl =
+				typeof data?.providerUrl === 'string' ? data.providerUrl : ''
 			this.apiKeyConfigured = data?.apiKeyConfigured === true
 			this.apiKeyInput = ''
 		},

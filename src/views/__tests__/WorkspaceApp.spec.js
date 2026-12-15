@@ -155,7 +155,9 @@ describe('WorkspaceApp', () => {
 					},
 				})
 				expect(wrapper.find('.workspace-shell__strip').exists()).toBe(false)
-				expect(wrapper.find('.workspace-shell__hamburger').exists()).toBe(false)
+				expect(wrapper.find('.workspace-shell__hamburger').exists()).toBe(
+					false,
+				)
 				expect(wrapper.find('[aria-label="Open menu"]').exists()).toBe(false)
 				// Without a dashboard the first-visit page title is the only h1 (LpFirstTime).
 				expect(wrapper.find('h1').exists()).toBe(activeDashboardId === '')
@@ -171,18 +173,33 @@ describe('WorkspaceApp', () => {
 			})
 			const cta = wrapper.find('.workspace-shell__empty-cta')
 			expect(cta.exists()).toBe(true)
-			expect(cta.text()).toBe('Create my first dashboard (with starter widgets)')
-			expect(wrapper.find('.workspace-shell__empty-blank').text()).toBe('Start empty')
+			expect(cta.text()).toBe(
+				'Create my first dashboard (with starter widgets)',
+			)
+			expect(wrapper.find('.workspace-shell__empty-blank').text()).toBe(
+				'Start empty',
+			)
 		})
 
 		it('empty state names itself and lists the six starter widgets, as board LpFirstTime draws it', () => {
 			const wrapper = mountShell({
 				inject: { activeDashboardId: '', allowUserDashboards: true },
 			})
-			expect(wrapper.find('.workspace-shell__empty-title').text()).toBe('You have no dashboard yet')
+			expect(wrapper.find('.workspace-shell__empty-title').text()).toBe(
+				'You have no dashboard yet',
+			)
 			expect(
-				wrapper.findAll('.workspace-shell__starter').map((item) => item.text()),
-			).toEqual(['Apps', 'Calendar', 'Mail', 'Files', 'Weather', 'News from the organisation'])
+				wrapper
+					.findAll('.workspace-shell__starter')
+					.map((item) => item.text()),
+			).toEqual([
+				'Apps',
+				'Calendar',
+				'Mail',
+				'Files',
+				'Weather',
+				'News from the organisation',
+			])
 			expect(wrapper.find('.workspace-shell__empty-note').text()).toBe(
 				'These 6 starter widgets go on it. Apps places one tile per app. You can move or remove everything later.',
 			)
@@ -194,7 +211,9 @@ describe('WorkspaceApp', () => {
 			})
 			const header = wrapper.find('[data-testid="workspace-empty-header"]')
 			expect(header.find('h1').text()).toBe('My workspace')
-			expect(header.find('.workspace-shell__empty-welcome').text()).toMatch(/^Welcome to Launchpad, Pieter · \S/)
+			expect(header.find('.workspace-shell__empty-welcome').text()).toMatch(
+				/^Welcome to Launchpad, Pieter · \S/,
+			)
 		})
 
 		it('empty state without allowUserDashboards hides Create CTA', () => {
@@ -202,7 +221,9 @@ describe('WorkspaceApp', () => {
 				inject: { activeDashboardId: '', allowUserDashboards: false },
 			})
 			expect(wrapper.find('.workspace-shell__empty-cta').exists()).toBe(false)
-			expect(wrapper.find('.workspace-shell__empty-blank').exists()).toBe(false)
+			expect(wrapper.find('.workspace-shell__empty-blank').exists()).toBe(
+				false,
+			)
 			expect(wrapper.find('.workspace-shell__starters').exists()).toBe(false)
 			expect(wrapper.find('.workspace-shell__empty-hint').text()).toBe(
 				'Contact your administrator',

@@ -15,7 +15,10 @@ const loader = require('../../../scripts/webpack/scope-splitpanes-drag.cjs')
 
 describe('scope-splitpanes-drag loader', () => {
 	it('scopes the drag rule of the installed splitpanes stylesheet to html', () => {
-		const source = readFileSync(require.resolve('splitpanes/dist/splitpanes.css'), 'utf8')
+		const source = readFileSync(
+			require.resolve('splitpanes/dist/splitpanes.css'),
+			'utf8',
+		)
 		expect(source).toMatch(/(^|[}\s,]):has\(\.splitpanes--dragging\)/)
 		const scoped = loader.scopeSplitpanesDrag(source)
 		expect(scoped).toContain('html:has(.splitpanes--dragging){')

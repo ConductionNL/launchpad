@@ -64,7 +64,9 @@ export function newDraftId() {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 export function isDraftPlacement(placement) {
-	return typeof placement?.id === 'string' && placement.id.startsWith(DRAFT_ID_PREFIX)
+	return (
+		typeof placement?.id === 'string' && placement.id.startsWith(DRAFT_ID_PREFIX)
+	)
 }
 
 /**
@@ -90,7 +92,10 @@ function comparable(value) {
 	if (typeof normal === 'boolean') {
 		normal = normal ? 1 : 0
 	}
-	if (typeof normal === 'string' && (normal.startsWith('{') || normal.startsWith('['))) {
+	if (
+		typeof normal === 'string'
+		&& (normal.startsWith('{') || normal.startsWith('['))
+	) {
 		try {
 			normal = JSON.parse(normal)
 		} catch {
@@ -111,7 +116,10 @@ function comparable(value) {
 export function placementChanges(stored, draft) {
 	const changes = {}
 	for (const field of DRAFT_FIELDS) {
-		if (field in draft && comparable(stored[field]) !== comparable(draft[field])) {
+		if (
+			field in draft
+			&& comparable(stored[field]) !== comparable(draft[field])
+		) {
 			changes[field] = draft[field]
 		}
 	}
@@ -128,10 +136,18 @@ export function placementChanges(stored, draft) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
  */
 export function draftChanges(stored, draft) {
-	const storedById = new Map(stored.placements.map((placement) => [String(placement.id), placement]))
-	const draftIds = new Set(draft.placements.map((placement) => String(placement.id)))
-	const added = draft.placements.filter((placement) => !storedById.has(String(placement.id)))
-	const removed = stored.placements.filter((placement) => !draftIds.has(String(placement.id)))
+	const storedById = new Map(
+		stored.placements.map((placement) => [String(placement.id), placement]),
+	)
+	const draftIds = new Set(
+		draft.placements.map((placement) => String(placement.id)),
+	)
+	const added = draft.placements.filter(
+		(placement) => !storedById.has(String(placement.id)),
+	)
+	const removed = stored.placements.filter(
+		(placement) => !draftIds.has(String(placement.id)),
+	)
 	const changed = []
 	for (const placement of draft.placements) {
 		const before = storedById.get(String(placement.id))
@@ -163,7 +179,9 @@ export function draftChanges(stored, draft) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
  */
 export function draftRequestBody(stored, draft) {
-	const storedById = new Map(stored.placements.map((placement) => [String(placement.id), placement]))
+	const storedById = new Map(
+		stored.placements.map((placement) => [String(placement.id), placement]),
+	)
 	const placements = draft.placements.map((placement) => {
 		const before = storedById.get(String(placement.id))
 		if (!before) {
@@ -213,8 +231,19 @@ export function withDraftRules(body, draft) {
 	const rules = draft?.rules ?? {}
 	return {
 		...body,
-		placements: body.placements.map((item) => (item.id !== undefined && rules[String(item.id)]
-			? { ...item, rules: rules[String(item.id)].map(({ ruleType, ruleConfig, isInclude }) => ({ ruleType, ruleConfig, isInclude: isInclude !== false })) }
-			: item)),
+		placements: body.placements.map((item) =>
+			item.id !== undefined && rules[String(item.id)]
+				? {
+						...item,
+						rules: rules[String(item.id)].map(
+							({ ruleType, ruleConfig, isInclude }) => ({
+								ruleType,
+								ruleConfig,
+								isInclude: isInclude !== false,
+							}),
+						),
+					}
+				: item,
+		),
 	}
 }

@@ -22,14 +22,31 @@
 
 		<!-- REQ-CONT-009, board LpWellInstellen: an introduction, the app list
 			switch in a ruled row, its settings indented under it. -->
-		<section class="container-widget-form__content" data-testid="container-app-list" aria-labelledby="container-app-list-title">
+		<section
+			class="container-widget-form__content"
+			data-testid="container-app-list"
+			aria-labelledby="container-app-list-title">
 			<p class="container-widget-form__intro">
-				{{ t('launchpad', 'A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.') }}
+				{{
+					t(
+						'launchpad',
+						'A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.',
+					)
+				}}
 			</p>
 			<div class="container-widget-form__row">
 				<span class="container-widget-form__row-text">
-					<strong id="container-app-list-title" class="container-widget-form__apps-title">{{ t('launchpad', 'Apps from the app menu') }}</strong>
-					<span class="container-widget-form__hint">{{ t('launchpad', 'A dynamic list: the well follows the viewer\'s app menu, so each viewer sees their own apps.') }}</span>
+					<strong
+						id="container-app-list-title"
+						class="container-widget-form__apps-title"
+						>{{ t('launchpad', 'Apps from the app menu') }}</strong
+					>
+					<span class="container-widget-form__hint">{{
+						t(
+							'launchpad',
+							"A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.",
+						)
+					}}</span>
 				</span>
 				<NcCheckboxRadioSwitch
 					type="switch"
@@ -38,7 +55,10 @@
 					data-testid="container-app-list-on"
 					@update:modelValue="onAppListOn" />
 			</div>
-			<div v-if="appList" class="container-widget-form__apps" data-testid="container-app-list-settings">
+			<div
+				v-if="appList"
+				class="container-widget-form__apps"
+				data-testid="container-app-list-settings">
 				<div class="container-widget-form__pair">
 					<div class="container-widget-form__field">
 						<NcSelect
@@ -50,10 +70,17 @@
 							:inputLabel="t('launchpad', 'Pinned first')"
 							data-testid="container-app-list-pinned"
 							@update:modelValue="setAppList('pinned', $event)" />
-						<span class="container-widget-form__hint">{{ t('launchpad', 'These apps come first, for every viewer who has them.') }}</span>
+						<span class="container-widget-form__hint">{{
+							t(
+								'launchpad',
+								'These apps come first, for every viewer who has them.',
+							)
+						}}</span>
 					</div>
 					<div class="container-widget-form__field">
-						<label for="container-app-list-limit" class="container-widget-form__label">
+						<label
+							for="container-app-list-limit"
+							class="container-widget-form__label">
 							{{ t('launchpad', 'Most used apps, at most') }}
 						</label>
 						<select
@@ -61,12 +88,25 @@
 							class="container-widget-form__select"
 							:value="String(appList.mostUsedLimit)"
 							data-testid="container-app-list-limit"
-							@change="setAppList('mostUsedLimit', Math.max(0, Math.floor(Number($event.target.value) || 0)))">
-							<option v-for="option in limitOptions" :key="option.value" :value="String(option.value)">
+							@change="
+								setAppList(
+									'mostUsedLimit',
+									Math.max(
+										0,
+										Math.floor(Number($event.target.value) || 0),
+									),
+								)
+							">
+							<option
+								v-for="option in limitOptions"
+								:key="option.value"
+								:value="String(option.value)">
 								{{ option.label }}
 							</option>
 						</select>
-						<span class="container-widget-form__hint">{{ t('launchpad', 'After the pinned apps, by use.') }}</span>
+						<span class="container-widget-form__hint">{{
+							t('launchpad', 'After the pinned apps, by use.')
+						}}</span>
 					</div>
 				</div>
 				<div class="container-widget-form__field">
@@ -79,14 +119,26 @@
 						:inputLabel="t('launchpad', 'Leave out')"
 						data-testid="container-app-list-exclude"
 						@update:modelValue="setAppList('exclude', $event)" />
-					<span class="container-widget-form__hint">{{ t('launchpad', 'These apps never come from the app menu into the well, not even when they are pinned.') }}</span>
+					<span class="container-widget-form__hint">{{
+						t(
+							'launchpad',
+							'These apps never come from the app menu into the well, not even when they are pinned.',
+						)
+					}}</span>
 				</div>
 				<NcCheckboxRadioSwitch
 					:modelValue="appList.showFilter"
 					data-testid="container-app-list-filter"
 					@update:modelValue="setAppList('showFilter', $event === true)">
-					<strong class="container-widget-form__check-title">{{ t('launchpad', 'Show filter') }}</strong>
-					<span class="container-widget-form__hint container-widget-form__hint--block">{{ t('launchpad', 'A search field above the tiles.') }}</span>
+					<strong class="container-widget-form__check-title">{{
+						t('launchpad', 'Show filter')
+					}}</strong>
+					<span
+						class="container-widget-form__hint container-widget-form__hint--block"
+						>{{
+							t('launchpad', 'A search field above the tiles.')
+						}}</span
+					>
 				</NcCheckboxRadioSwitch>
 			</div>
 		</section>
@@ -97,7 +149,10 @@
 import { CnContainerWidgetForm } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 import { normaliseSortMode } from '../../../utils/tileSort.js'
 import { normaliseAppList, viewerAppMenu } from '../../../utils/wellAppList.js'
 
@@ -121,7 +176,13 @@ export default {
 	props: {
 		editingWidget: NULLABLE_OBJECT_PROP,
 
-		value: objectProp({ placements: [], backgroundColor: 'transparent', padding: 'medium', title: '', sortBy: 'manual' }),
+		value: objectProp({
+			placements: [],
+			backgroundColor: 'transparent',
+			padding: 'medium',
+			title: '',
+			sortBy: 'manual',
+		}),
 	},
 
 	emits: ['update:content'],
@@ -148,8 +209,14 @@ export default {
 			const options = (viewerAppMenu() ?? [])
 				.filter((app) => app.id !== 'launchpad')
 				.map((app) => ({ value: app.id, label: app.label }))
-			const known = new Set(['launchpad', ...options.map((option) => option.value)])
-			for (const id of [...(this.appList?.pinned ?? []), ...(this.appList?.exclude ?? [])]) {
+			const known = new Set([
+				'launchpad',
+				...options.map((option) => option.value),
+			])
+			for (const id of [
+				...(this.appList?.pinned ?? []),
+				...(this.appList?.exclude ?? []),
+			]) {
 				if (!known.has(id)) {
 					known.add(id)
 					options.push({ value: id, label: id })
@@ -242,7 +309,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-3
 		 */
 		onAppListOn(on) {
-			this.appList = on === true ? normaliseAppList({ exclude: ['launchpad'] }) : null
+			this.appList =
+				on === true ? normaliseAppList({ exclude: ['launchpad'] }) : null
 			this.emit()
 		},
 

@@ -85,7 +85,7 @@ export async function editAccount(
 	username: string,
 	key: string,
 	value: string,
-): Promise<{ status: number, body: string }> {
+): Promise<{ status: number; body: string }> {
 	const res = await api.put(
 		`/ocs/v2.php/cloud/users/${encodeURIComponent(username)}?format=json`,
 		{ form: { key, value } },
@@ -128,7 +128,12 @@ export async function provisionPerson(
 	const principal = await createPrincipal(admin, prefix)
 	// Nextcloud rate-limits account edits per acting user (50 per 10 min),
 	// so the account edits itself instead of spending the admin's budget.
-	await mustEditAccount(principal.api, principal.username, 'displayname', spec.displayName)
+	await mustEditAccount(
+		principal.api,
+		principal.username,
+		'displayname',
+		spec.displayName,
+	)
 	if (spec.email) {
 		await mustEditAccount(principal.api, principal.username, 'email', spec.email)
 	}
@@ -157,7 +162,9 @@ export async function removePeople(
 			continue
 		}
 		await person.api.dispose().catch(() => null)
-		await admin.delete(`/ocs/v1.php/cloud/users/${encodeURIComponent(person.username)}`)
+		await admin.delete(
+			`/ocs/v1.php/cloud/users/${encodeURIComponent(person.username)}`,
+		)
 	}
 }
 
@@ -168,8 +175,14 @@ export async function removePeople(
  * @param prefix a readable prefix.
  * @return the group id.
  */
-export async function stampedGroup(admin: APIRequestContext, prefix: string): Promise<string> {
-	return createGroup(admin, `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10_000)}`)
+export async function stampedGroup(
+	admin: APIRequestContext,
+	prefix: string,
+): Promise<string> {
+	return createGroup(
+		admin,
+		`${prefix}-${Date.now()}-${Math.floor(Math.random() * 10_000)}`,
+	)
 }
 
 /**
@@ -179,7 +192,10 @@ export async function stampedGroup(admin: APIRequestContext, prefix: string): Pr
  * @param groups the group ids.
  * @return nothing.
  */
-export async function removeGroups(admin: APIRequestContext, groups: string[]): Promise<void> {
+export async function removeGroups(
+	admin: APIRequestContext,
+	groups: string[],
+): Promise<void> {
 	for (const group of groups) {
 		await admin.delete(`/ocs/v1.php/cloud/groups/${encodeURIComponent(group)}`)
 	}
@@ -205,10 +221,13 @@ export function groupFilter(...groups: string[]): Array<Record<string, unknown>>
 export async function getPeople(
 	api: APIRequestContext,
 	params: Record<string, string | number | unknown[]>,
-): Promise<{ status: number, body: Record<string, unknown> }> {
+): Promise<{ status: number; body: Record<string, unknown> }> {
 	const query = new URLSearchParams()
 	for (const [key, value] of Object.entries(params)) {
-		query.append(key, Array.isArray(value) ? JSON.stringify(value) : String(value))
+		query.append(
+			key,
+			Array.isArray(value) ? JSON.stringify(value) : String(value),
+		)
 	}
 	const res = await api.get(`${PEOPLE_API}?${query.toString()}`)
 	const text = await res.text()
@@ -233,8 +252,13 @@ export async function mustGetPeople(
 	params: Record<string, string | number | unknown[]>,
 ): Promise<PeoplePage> {
 	const { status, body } = await getPeople(api, params)
-	expect(status, `GET /api/people ${JSON.stringify(params)}: ${JSON.stringify(body)}`).toBe(200)
-	expect(Array.isArray(body.users), 'the envelope carries a users array').toBe(true)
+	expect(
+		status,
+		`GET /api/people ${JSON.stringify(params)}: ${JSON.stringify(body)}`,
+	).toBe(200)
+	expect(Array.isArray(body.users), 'the envelope carries a users array').toBe(
+		true,
+	)
 	return body as unknown as PeoplePage
 }
 
@@ -269,7 +293,10 @@ export async function walkDirectory(
  * @param uid the user id.
  * @return the entry.
  */
-export function entryOf(page: PeoplePage, uid: string): Record<string, unknown> | undefined {
+export function entryOf(
+	page: PeoplePage,
+	uid: string,
+): Record<string, unknown> | undefined {
 	return page.users.find((user) => user.uid === uid)
 }
 
@@ -438,7 +465,7 @@ export function squarePng(size = 64): Buffer {
 	for (let n = 0; n < 256; n++) {
 		let c = n
 		for (let k = 0; k < 8; k++) {
-			c = (c & 1) ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+			c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
 		}
 		crcTable.push(c >>> 0)
 	}

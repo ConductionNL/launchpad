@@ -32,12 +32,14 @@ describe('kioskFlag', () => {
 
 describe('withoutKiosk', () => {
 	it('drops the flag and keeps the rest of the address', () => {
-		expect(withoutKiosk('https://nc.example/index.php/apps/launchpad/lobby?kiosk=1')).toBe(
-			'https://nc.example/index.php/apps/launchpad/lobby',
-		)
-		expect(withoutKiosk('https://nc.example/apps/launchpad/x?a=1&kiosk=1#top')).toBe(
-			'https://nc.example/apps/launchpad/x?a=1#top',
-		)
+		expect(
+			withoutKiosk(
+				'https://nc.example/index.php/apps/launchpad/lobby?kiosk=1',
+			),
+		).toBe('https://nc.example/index.php/apps/launchpad/lobby')
+		expect(
+			withoutKiosk('https://nc.example/apps/launchpad/x?a=1&kiosk=1#top'),
+		).toBe('https://nc.example/apps/launchpad/x?a=1#top')
 	})
 })
 
@@ -64,14 +66,22 @@ describe('hideCursorWhenIdle', () => {
 describe('startKioskView', () => {
 	it('marks the page, leaves for the normal route on Escape, and undoes it all', () => {
 		const assign = vi.fn()
-		const win = { document, location: { href: 'https://nc.example/apps/launchpad/lobby?kiosk=1', assign } }
+		const win = {
+			document,
+			location: {
+				href: 'https://nc.example/apps/launchpad/lobby?kiosk=1',
+				assign,
+			},
+		}
 		const stop = startKioskView(win)
 		expect(document.documentElement.classList.contains(KIOSK_CLASS)).toBe(true)
 
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 		expect(assign).not.toHaveBeenCalled()
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-		expect(assign).toHaveBeenCalledWith('https://nc.example/apps/launchpad/lobby')
+		expect(assign).toHaveBeenCalledWith(
+			'https://nc.example/apps/launchpad/lobby',
+		)
 
 		stop()
 		expect(document.documentElement.classList.contains(KIOSK_CLASS)).toBe(false)

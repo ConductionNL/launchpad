@@ -10,9 +10,20 @@
 		:open="open"
 		@update:open="$emit('update:open', $event)">
 		<template #default>
-			<p>{{ t('launchpad', 'Delete {name}? This cannot be undone.', { name }) }}</p>
+			<p>
+				{{
+					t('launchpad', 'Delete {name}? This cannot be undone.', { name })
+				}}
+			</p>
 			<p v-if="tokenCount > 0" data-test="delete-theme-in-use">
-				{{ n('launchpad', '%n embed token uses this theme and falls back to the default theme.', '%n embed tokens use this theme and fall back to the default theme.', tokenCount) }}
+				{{
+					n(
+						'launchpad',
+						'%n embed token uses this theme and falls back to the default theme.',
+						'%n embed tokens use this theme and fall back to the default theme.',
+						tokenCount,
+					)
+				}}
 			</p>
 		</template>
 		<template #actions>

@@ -69,10 +69,18 @@ import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
 
 // The app's sections of the user settings dialog render only once that dialog
 // opens, so they load then instead of with the workspace (WSP2, launchpad-main split).
-const AnalyticsOptOutSettings = defineAsyncComponent(() => import('./views/settings/AnalyticsOptOutSettings.vue'))
-const DigestSettings = defineAsyncComponent(() => import('./views/settings/DigestSettings.vue'))
-const HiddenWidgetsSettings = defineAsyncComponent(() => import('./views/settings/HiddenWidgetsSettings.vue'))
-const ProfileFieldsSettings = defineAsyncComponent(() => import('./views/settings/ProfileFieldsSettings.vue'))
+const AnalyticsOptOutSettings = defineAsyncComponent(
+	() => import('./views/settings/AnalyticsOptOutSettings.vue'),
+)
+const DigestSettings = defineAsyncComponent(
+	() => import('./views/settings/DigestSettings.vue'),
+)
+const HiddenWidgetsSettings = defineAsyncComponent(
+	() => import('./views/settings/HiddenWidgetsSettings.vue'),
+)
+const ProfileFieldsSettings = defineAsyncComponent(
+	() => import('./views/settings/ProfileFieldsSettings.vue'),
+)
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own
@@ -256,7 +264,13 @@ export default {
 		 * @spec openspec/specs/people-widget/spec.md
 		 */
 		userSettingsSections() {
-			return ['app', 'credentials', 'notifications', 'walkthrough', 'integrations']
+			return [
+				'app',
+				'credentials',
+				'notifications',
+				'walkthrough',
+				'integrations',
+			]
 		},
 
 		/**
@@ -280,7 +294,13 @@ export default {
 				return true
 			}
 			const route = this.$route
-			if (!this.firstRouteFailed && route && !route.name && Array.isArray(route.matched) && route.matched.length === 0) {
+			if (
+				!this.firstRouteFailed
+				&& route
+				&& !route.name
+				&& Array.isArray(route.matched)
+				&& route.matched.length === 0
+			) {
 				return true
 			}
 			return DASHBOARD_ROUTES.includes(route?.name)
@@ -413,7 +433,11 @@ export default {
 				// entry links to `/dashboards/:id`, not to its own page id.
 				menu: byId([
 					...(this.manifest.menu ?? []),
-					...linkRuntimeMenu(runtime.menu, runtime.pages, this.manifest.pages),
+					...linkRuntimeMenu(
+						runtime.menu,
+						runtime.pages,
+						this.manifest.pages,
+					),
 				]),
 			}
 		},

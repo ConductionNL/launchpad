@@ -559,9 +559,7 @@ test.describe('REQ-CLI-003 dashboard management', () => {
 		// A new dashboard is a draft (REQ-DASH-031): publish the first one.
 		const published = await dashboard(alice!.api, 'alice published')
 		const madePublic = await publication(alice!.api, published.uuid, 'publish')
-		expect(madePublic.status, JSON.stringify(madePublic.body)).toBeLessThan(
-			300,
-		)
+		expect(madePublic.status, JSON.stringify(madePublic.body)).toBeLessThan(300)
 		const draft = await dashboard(alice!.api, 'alice draft')
 		const unpublished = await publication(alice!.api, draft.uuid, 'unpublish')
 		expect(unpublished.status, JSON.stringify(unpublished.body)).toBeLessThan(
@@ -638,7 +636,9 @@ test.describe('REQ-CLI-003 dashboard management', () => {
 			expect(shown, `dashboard.${key}`).toHaveProperty(key)
 		}
 		// The test's widget; the title every dashboard gets (REQ-TTL-002) is left out.
-		const widgets = (parsed.data.widgets as Array<Record<string, unknown>>).filter((w) => w.widgetId !== 'title')
+		const widgets = (
+			parsed.data.widgets as Array<Record<string, unknown>>
+		).filter((w) => w.widgetId !== 'title')
 		expect(widgets).toHaveLength(1)
 		expect(widgets[0]).toMatchObject({
 			widgetId: 'text',
@@ -1363,9 +1363,9 @@ test.describe('REQ-CLI-011 discoverability', () => {
 			)
 			expect(shown.code, describeRun(shown)).toBe(0)
 			// The title every dashboard gets (REQ-TTL-002) is left out.
-			const widgets = (envelope(shown).data.widgets as Array<
-				Record<string, unknown>
-			>).filter((w) => w.widgetId !== 'title')
+			const widgets = (
+				envelope(shown).data.widgets as Array<Record<string, unknown>>
+			).filter((w) => w.widgetId !== 'title')
 			expect(widgets, 'the widget travelled with the dashboard').toHaveLength(
 				1,
 			)
@@ -1475,10 +1475,14 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 		// calendar moved (one changed). Not the header: an install turns it
 		// into the title (REQ-TTL-002).
 		const uuid = await appValue('shipped_template_mijn-werkdag')
-		expect(uuid, 'mijn-werkdag is installed (by the --group test)').toMatch(/^[0-9a-f-]{36}$/i)
+		expect(uuid, 'mijn-werkdag is installed (by the --group test)').toMatch(
+			/^[0-9a-f-]{36}$/i,
+		)
 		const template = (await templatesByUuid()).get(uuid!)
 		expect(template, 'the installed template is an admin template').toBeDefined()
-		const shipped = Number(await appValue('shipped_template_version_mijn-werkdag'))
+		const shipped = Number(
+			await appValue('shipped_template_version_mijn-werkdag'),
+		)
 		expect(shipped, 'the shipped version is recorded').toBeGreaterThanOrEqual(1)
 		const older = shipped - 1
 		await setIntAppValue('shipped_template_version_mijn-werkdag', older)
@@ -1504,26 +1508,37 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 		const staged = await placements()
 
 		const changeLines = (out: string): string[] =>
-			out.split('\n').filter((l) => /^ {2}[+~-] (added|removed|changed):/.test(l))
+			out
+				.split('\n')
+				.filter((l) => /^ {2}[+~-] (added|removed|changed):/.test(l))
 		const expectChanges = (lines: string[], out: string): void => {
 			expect(
-				lines.filter((l) => l.startsWith('  + added:')).some((l) => l.includes('(attention)')),
+				lines
+					.filter((l) => l.startsWith('  + added:'))
+					.some((l) => l.includes('(attention)')),
 				`one line for the attention widget that comes back\n${out}`,
 			).toBe(true)
 			expect(
-				lines.filter((l) => l.startsWith('  - removed:')).some((l) => l.includes(`E2E extra ${RUN} (clock)`)),
+				lines
+					.filter((l) => l.startsWith('  - removed:'))
+					.some((l) => l.includes(`E2E extra ${RUN} (clock)`)),
 				`one line for the widget that goes\n${out}`,
 			).toBe(true)
 			expect(
-				lines.filter((l) => l.startsWith('  ~ changed:')).some((l) =>
-					l.includes('Agenda vandaag (calendar) (position)'),
-				),
+				lines
+					.filter((l) => l.startsWith('  ~ changed:'))
+					.some((l) => l.includes('Agenda vandaag (calendar) (position)')),
 				`one line for the moved calendar, naming what changed\n${out}`,
 			).toBe(true)
 			expect(lines, `exactly those three\n${out}`).toHaveLength(3)
 		}
 
-		const dry = await runOcc('launchpad:template:install', 'mijn-werkdag', '--update', '--dry-run')
+		const dry = await runOcc(
+			'launchpad:template:install',
+			'mijn-werkdag',
+			'--update',
+			'--dry-run',
+		)
 		expect(dry.code, describeRun(dry)).toBe(0)
 		expect(dry.stdout, describeRun(dry)).toContain('Dry run, nothing written.')
 		expect(dry.stdout).toContain(`from version ${older} to version ${shipped}`)
@@ -1535,12 +1550,20 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 			'a dry run leaves the installed version',
 		).toBe(older)
 
-		const run = await runOcc('launchpad:template:install', 'mijn-werkdag', '--update')
+		const run = await runOcc(
+			'launchpad:template:install',
+			'mijn-werkdag',
+			'--update',
+		)
 		expect(run.code, describeRun(run)).toBe(0)
 		expect(run.stdout, describeRun(run)).not.toContain('Dry run')
-		expect(run.stdout).toContain(`Updated template mijn-werkdag from version ${older} to version ${shipped}`)
-		expect(changeLines(run.stdout), 'the same lines as the dry run').toEqual(dryLines)
-		expect(run.stdout, 'how many members\' copies changed').toMatch(
+		expect(run.stdout).toContain(
+			`Updated template mijn-werkdag from version ${older} to version ${shipped}`,
+		)
+		expect(changeLines(run.stdout), 'the same lines as the dry run').toEqual(
+			dryLines,
+		)
+		expect(run.stdout, "how many members' copies changed").toMatch(
 			/Members with a copy of this template: \d+\. (Copies changed: \d+|Their copies are updated in the background)\./,
 		)
 
@@ -1549,8 +1572,14 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 			'the installed version is now the shipped one',
 		).toBe(shipped)
 		const after = await selectRows('launchpad_widget_placements', where)
-		expect(after.filter((r) => r.widget_id === 'clock'), 'the extra widget is gone').toHaveLength(0)
-		expect(after.filter((r) => r.widget_id === 'attention'), 'the attention widget is back').toHaveLength(1)
+		expect(
+			after.filter((r) => r.widget_id === 'clock'),
+			'the extra widget is gone',
+		).toHaveLength(0)
+		expect(
+			after.filter((r) => r.widget_id === 'attention'),
+			'the attention widget is back',
+		).toHaveLength(1)
 		expect(
 			Number(after.find((r) => r.widget_id === 'calendar')?.grid_x),
 			'the calendar is back where the template puts it',

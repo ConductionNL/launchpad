@@ -43,13 +43,16 @@ let titleId = 0
  * @return nothing.
  */
 async function setLanguage(username: string, language: string): Promise<void> {
-	const res = await admin.put(`/ocs/v2.php/cloud/users/${encodeURIComponent(username)}?format=json`, {
-		form: { key: 'language', value: language },
-	})
+	const res = await admin.put(
+		`/ocs/v2.php/cloud/users/${encodeURIComponent(username)}?format=json`,
+		{
+			form: { key: 'language', value: language },
+		},
+	)
 	expect(res.status(), `language=${language}: ${await res.text()}`).toBe(200)
 }
 
-test.describe('title widget in the reader\'s language', () => {
+test.describe("title widget in the reader's language", () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(120_000)
 
@@ -57,22 +60,43 @@ test.describe('title widget in the reader\'s language', () => {
 		admin = await adminContext()
 		jan = await createPrincipal(admin, 'e2e-ttlang-jan')
 		await setLanguage(jan.username, 'en')
-		const seen = await jan.api.put(`${API}/preferences/support-dialog-seen`, { data: { value: '1' } })
+		const seen = await jan.api.put(`${API}/preferences/support-dialog-seen`, {
+			data: { value: '1' },
+		})
 		expect(seen.status(), await seen.text()).toBeLessThan(300)
 
-		const created = await jan.api.post(`${API}/dashboard`, { data: { name: NAME_EN } })
+		const created = await jan.api.post(`${API}/dashboard`, {
+			data: { name: NAME_EN },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const dash = (await created.json()).dashboard
 		dashboard = { id: Number(dash.id), uuid: String(dash.uuid) }
-		expect((await jan.api.post(`${API}/dashboard/${dashboard.id}/activate`)).status()).toBeLessThan(300)
-		expect((await jan.api.post(`${API}/dashboards/default`, { data: { uuid: dashboard.uuid } })).status()).toBeLessThan(300)
-		const nl = await jan.api.post(`${API}/dashboards/${dashboard.uuid}/translations`, {
-			data: { languageCode: 'nl', name: NAME_NL },
-		})
+		expect(
+			(
+				await jan.api.post(`${API}/dashboard/${dashboard.id}/activate`)
+			).status(),
+		).toBeLessThan(300)
+		expect(
+			(
+				await jan.api.post(`${API}/dashboards/default`, {
+					data: { uuid: dashboard.uuid },
+				})
+			).status(),
+		).toBeLessThan(300)
+		const nl = await jan.api.post(
+			`${API}/dashboards/${dashboard.uuid}/translations`,
+			{
+				data: { languageCode: 'nl', name: NAME_NL },
+			},
+		)
 		expect(nl.status(), await nl.text()).toBe(201)
 
-		const detail = await (await jan.api.get(`${API}/dashboard/${dashboard.id}`)).json()
-		const title = (detail.placements as Array<{ id: number; widgetId: string }>).find((p) => p.widgetId === 'title')
+		const detail = await (
+			await jan.api.get(`${API}/dashboard/${dashboard.id}`)
+		).json()
+		const title = (
+			detail.placements as Array<{ id: number; widgetId: string }>
+		).find((p) => p.widgetId === 'title')
 		expect(title, 'the dashboard has its title widget').toBeDefined()
 		titleId = Number(title!.id)
 		// The dashboard is English (primary); only now does Jan read Dutch.
@@ -88,12 +112,22 @@ test.describe('title widget in the reader\'s language', () => {
 	})
 
 	// @e2e dashboard-title-widget::a-dashboard-in-the-readers-language-has-one-heading
-	test('a Dutch reader gets the Dutch name as the one heading', async ({ browser }) => {
-		const { context, page } = await loginAs(browser, jan!.username, jan!.password)
+	test('a Dutch reader gets the Dutch name as the one heading', async ({
+		browser,
+	}) => {
+		const { context, page } = await loginAs(
+			browser,
+			jan!.username,
+			jan!.password,
+		)
 		try {
 			await page.goto('/index.php/apps/launchpad')
-			await expect(page.getByTestId(`widget-placement-${titleId}`)).toBeVisible({ timeout: 60_000 })
-			await expect(page.getByTestId(`widget-placement-${titleId}`).locator('h1')).toHaveText(NAME_NL)
+			await expect(
+				page.getByTestId(`widget-placement-${titleId}`),
+			).toBeVisible({ timeout: 60_000 })
+			await expect(
+				page.getByTestId(`widget-placement-${titleId}`).locator('h1'),
+			).toHaveText(NAME_NL)
 			await expect(page.locator('h1:not(.hidden-visually)')).toHaveCount(1)
 			await expect(page.locator('h2', { hasText: NAME_NL })).toHaveCount(0)
 			await expect(page.locator('h2', { hasText: NAME_EN })).toHaveCount(0)

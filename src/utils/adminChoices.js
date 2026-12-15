@@ -22,7 +22,12 @@ export async function loadGroupChoices() {
 		const res = await api.getVisibilityGroups()
 		const groups = res?.data?.groups
 		return Array.isArray(groups)
-			? groups.map((group) => ({ id: String(group?.id ?? ''), name: String(group?.displayName || group?.id || '') })).filter((group) => group.id !== '')
+			? groups
+					.map((group) => ({
+						id: String(group?.id ?? ''),
+						name: String(group?.displayName || group?.id || ''),
+					}))
+					.filter((group) => group.id !== '')
 			: []
 	} catch {
 		return []
@@ -39,7 +44,9 @@ export async function loadGroupChoices() {
  * @spec openspec/specs/admin-roles/spec.md
  */
 export function choiceOptions(items, selected = []) {
-	const chosen = (Array.isArray(selected) ? selected : [selected]).filter((id) => typeof id === 'string' && id !== '')
+	const chosen = (Array.isArray(selected) ? selected : [selected]).filter(
+		(id) => typeof id === 'string' && id !== '',
+	)
 	const options = new Map()
 	for (const item of Array.isArray(items) ? items : []) {
 		const id = String(item?.id ?? '')
@@ -76,7 +83,9 @@ export function choiceOption(options, id) {
  * @spec openspec/specs/admin-roles/spec.md
  */
 export function csvOptions(options, csv) {
-	return csvIds(csv).map((id) => choiceOption(options, id)).filter(Boolean)
+	return csvIds(csv)
+		.map((id) => choiceOption(options, id))
+		.filter(Boolean)
 }
 
 /**
@@ -87,5 +96,8 @@ export function csvOptions(options, csv) {
  * @spec openspec/specs/admin-roles/spec.md
  */
 export function csvIds(csv) {
-	return String(csv ?? '').split(',').map((id) => id.trim()).filter((id) => id !== '')
+	return String(csv ?? '')
+		.split(',')
+		.map((id) => id.trim())
+		.filter((id) => id !== '')
 }

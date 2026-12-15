@@ -92,7 +92,10 @@ export function resolveWidgetTitle(placement, availableWidgets) {
  * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
  */
 function ownTitle(placement) {
-	return launcherTitle(placement) ?? (presetTitle(placement) || readerText(placement.customTitle) || null)
+	return (
+		launcherTitle(placement)
+		?? (presetTitle(placement) || readerText(placement.customTitle) || null)
+	)
 }
 
 /**
@@ -159,7 +162,10 @@ function catalogTitle(placement, catalog) {
  * @spec openspec/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
  */
 function modeTitle(placement) {
-	if (placement.widgetId === 'people' && placement.content?.selectionMode === 'new') {
+	if (
+		placement.widgetId === 'people'
+		&& placement.content?.selectionMode === 'new'
+	) {
 		return t('launchpad', 'New colleagues')
 	}
 	return null

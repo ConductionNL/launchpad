@@ -16,7 +16,13 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	getLanguage: () => language,
 }))
 
-const { pageLanguageParams, readerContent, readerLanguage, readerText, setPrimaryLanguage } = await import('../readerLanguage.js')
+const {
+	pageLanguageParams,
+	readerContent,
+	readerLanguage,
+	readerText,
+	setPrimaryLanguage,
+} = await import('../readerLanguage.js')
 const { resolveWidgetTitle } = await import('../widgetTitle.js')
 await import('../../constants/widgetRegistry.js')
 
@@ -39,19 +45,33 @@ describe('reader language', () => {
 
 	it('resolves the declared texts of a widget type and leaves the rest', async () => {
 		setPrimaryLanguage('nl')
-		const content = { label: { nl: 'Wachttijd', en: 'Waiting time' }, format: { suffix: { nl: ' minuten', en: ' minutes' }, prefix: '' }, url: 'https://example.org' }
+		const content = {
+			label: { nl: 'Wachttijd', en: 'Waiting time' },
+			format: { suffix: { nl: ' minuten', en: ' minutes' }, prefix: '' },
+			url: 'https://example.org',
+		}
 
-		const { getWidgetTypeEntry } = await import('../../constants/widgetRegistry.js')
-		expect(readerContent(getWidgetTypeEntry('livetile'), content)).toEqual({ label: 'Waiting time', format: { suffix: ' minutes', prefix: '' }, url: 'https://example.org' })
+		const { getWidgetTypeEntry } =
+			await import('../../constants/widgetRegistry.js')
+		expect(readerContent(getWidgetTypeEntry('livetile'), content)).toEqual({
+			label: 'Waiting time',
+			format: { suffix: ' minutes', prefix: '' },
+			url: 'https://example.org',
+		})
 	})
 
 	it('titles a placement in the reader language', () => {
 		setPrimaryLanguage('nl')
-		expect(resolveWidgetTitle({ widgetId: 'text', customTitle: { nl: 'Nieuws', en: 'News' } }, [])).toBe('News')
+		expect(
+			resolveWidgetTitle(
+				{ widgetId: 'text', customTitle: { nl: 'Nieuws', en: 'News' } },
+				[],
+			),
+		).toBe('News')
 	})
 })
 
-describe('the link\'s own language', () => {
+describe("the link's own language", () => {
 	it('forwards ?lang= of a kiosk or share link to the data request', () => {
 		expect(pageLanguageParams('?lang=en')).toEqual({ lang: 'en' })
 		expect(pageLanguageParams('?kiosk=1&lang=pt_BR')).toEqual({ lang: 'pt_BR' })
@@ -64,7 +84,7 @@ describe('the link\'s own language', () => {
 		expect(pageLanguageParams('?lang=<script>')).toEqual({})
 	})
 
-	it('reads the page\'s own address when given none', () => {
+	it("reads the page's own address when given none", () => {
 		window.history.replaceState(null, '', '/apps/launchpad/kiosk/abc?lang=de')
 		expect(pageLanguageParams()).toEqual({ lang: 'de' })
 		window.history.replaceState(null, '', '/')

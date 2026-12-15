@@ -43,15 +43,25 @@ function mountShell({ provide = {}, route = { params: {} } } = {}) {
 			provide,
 			mocks: { $route: route },
 			stubs: {
-				Views: { name: 'Views', render: () => h('div', { class: 'views-stub' }) },
-				DashboardFooter: { name: 'DashboardFooter', props: ['footer', 'locale'], render: () => null },
+				Views: {
+					name: 'Views',
+					render: () => h('div', { class: 'views-stub' }),
+				},
+				DashboardFooter: {
+					name: 'DashboardFooter',
+					props: ['footer', 'locale'],
+					render: () => null,
+				},
 				StartPageMenu: true,
 				TileSidePanel: true,
 				NcButton: {
 					name: 'NcButton',
 					emits: ['click'],
 					render() {
-						return h('button', { class: this.$attrs.class, onClick: () => this.$emit('click') })
+						return h('button', {
+							class: this.$attrs.class,
+							onClick: () => this.$emit('click'),
+						})
 					},
 				},
 				MenuIcon: true,
@@ -60,7 +70,9 @@ function mountShell({ provide = {}, route = { params: {} } } = {}) {
 	})
 }
 
-const footerOf = (wrapper) => wrapper.findComponent({ name: 'DashboardFooter' }).props('footer')
+function footerOf(wrapper) {
+	return wrapper.findComponent({ name: 'DashboardFooter' }).props('footer')
+}
 
 beforeEach(() => {
 	vi.clearAllMocks()
@@ -85,8 +97,14 @@ describe('WorkspaceApp page name', () => {
 
 	it('names the page after the dashboard its uuid opens', () => {
 		dashboardStore.activeDashboardId = 7
-		dashboardStore.activeDashboard = { id: 7, uuid: '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03', name: 'Dashboard' }
-		const wrapper = mountShell({ route: { params: { id: '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03' } } })
+		dashboardStore.activeDashboard = {
+			id: 7,
+			uuid: '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03',
+			name: 'Dashboard',
+		}
+		const wrapper = mountShell({
+			route: { params: { id: '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03' } },
+		})
 
 		expect(pageName()).toBe('Dashboard')
 		wrapper.unmount()
@@ -94,8 +112,14 @@ describe('WorkspaceApp page name', () => {
 
 	it('names the page after the dashboard its slug address opens', () => {
 		dashboardStore.activeDashboardId = 7
-		dashboardStore.activeDashboard = { id: 7, slug: 'demo-kcc', name: 'Dashboard' }
-		const wrapper = mountShell({ route: { params: { pathMatch: ['demo-kcc'] } } })
+		dashboardStore.activeDashboard = {
+			id: 7,
+			slug: 'demo-kcc',
+			name: 'Dashboard',
+		}
+		const wrapper = mountShell({
+			route: { params: { pathMatch: ['demo-kcc'] } },
+		})
 
 		expect(pageName()).toBe('Dashboard')
 		wrapper.unmount()
@@ -105,15 +129,21 @@ describe('WorkspaceApp page name', () => {
 	it('names the page after the last slug of a slug chain', () => {
 		dashboardStore.activeDashboardId = 8
 		dashboardStore.activeDashboard = { id: 8, slug: 'team', name: 'Mijn team' }
-		const wrapper = mountShell({ route: { params: { pathMatch: ['afdeling', 'team'] } } })
+		const wrapper = mountShell({
+			route: { params: { pathMatch: ['afdeling', 'team'] } },
+		})
 
 		expect(pageName()).toBe('Mijn team')
 		wrapper.unmount()
 	})
 
-	it('names nothing when the slug address is not the open dashboard\'s', () => {
+	it("names nothing when the slug address is not the open dashboard's", () => {
 		dashboardStore.activeDashboardId = 7
-		dashboardStore.activeDashboard = { id: 7, slug: 'demo-vandaag', name: 'Vandaag' }
+		dashboardStore.activeDashboard = {
+			id: 7,
+			slug: 'demo-vandaag',
+			name: 'Vandaag',
+		}
 		const wrapper = mountShell({ route: { params: { pathMatch: ['start'] } } })
 
 		expect(pageName()).toBe(null)
@@ -123,7 +153,9 @@ describe('WorkspaceApp page name', () => {
 	it('names nothing for a slug address while the open dashboard has no slug', () => {
 		dashboardStore.activeDashboardId = 7
 		dashboardStore.activeDashboard = { id: 7, slug: null, name: 'Vandaag' }
-		const wrapper = mountShell({ route: { params: { pathMatch: ['demo-kcc'] } } })
+		const wrapper = mountShell({
+			route: { params: { pathMatch: ['demo-kcc'] } },
+		})
 
 		expect(pageName()).toBe(null)
 		wrapper.unmount()
@@ -180,7 +212,10 @@ describe('WorkspaceApp first dashboard', () => {
 
 		await wrapper.find('.workspace-shell__empty-cta').trigger('click')
 
-		expect(dashboardStore.createDashboard).toHaveBeenCalledWith({ name: 'My workspace', widgets: 'starters' })
+		expect(dashboardStore.createDashboard).toHaveBeenCalledWith({
+			name: 'My workspace',
+			widgets: 'starters',
+		})
 		expect(logged).toEqual([])
 		wrapper.unmount()
 	})
@@ -191,7 +226,10 @@ describe('WorkspaceApp first dashboard', () => {
 
 		await wrapper.find('.workspace-shell__empty-blank').trigger('click')
 
-		expect(dashboardStore.createDashboard).toHaveBeenCalledWith({ name: 'My workspace', widgets: 'none' })
+		expect(dashboardStore.createDashboard).toHaveBeenCalledWith({
+			name: 'My workspace',
+			widgets: 'none',
+		})
 		wrapper.unmount()
 	})
 
@@ -202,7 +240,9 @@ describe('WorkspaceApp first dashboard', () => {
 
 		await wrapper.vm.onCreateFirstDashboard()
 
-		expect(logged).toEqual([['[WorkspaceApp] Failed to create first dashboard:', failure]])
+		expect(logged).toEqual([
+			['[WorkspaceApp] Failed to create first dashboard:', failure],
+		])
 		wrapper.unmount()
 	})
 })
@@ -214,20 +254,33 @@ describe('WorkspaceApp active dashboard', () => {
 		const wrapper = mountShell({ provide: { effectiveFooter: instanceFooter } })
 
 		expect(footerOf(wrapper)).toEqual(instanceFooter)
-		expect(wrapper.findComponent({ name: 'DashboardFooter' }).props('locale')).toBe('en')
+		expect(
+			wrapper.findComponent({ name: 'DashboardFooter' }).props('locale'),
+		).toBe('en')
 		wrapper.unmount()
 	})
 
-	it('uses the active dashboard\'s own footer, even when it hides the footer', () => {
+	it("uses the active dashboard's own footer, even when it hides the footer", () => {
 		const own = { text: 'Team footer' }
 		const withOwn = mountShell({
-			provide: { activeDashboardId: 'u1', effectiveFooter: instanceFooter, userDashboards: [{ id: 'u1', name: 'Mine', effectiveFooter: own }] },
+			provide: {
+				activeDashboardId: 'u1',
+				effectiveFooter: instanceFooter,
+				userDashboards: [{ id: 'u1', name: 'Mine', effectiveFooter: own }],
+			},
 		})
 		expect(footerOf(withOwn)).toEqual(own)
 		withOwn.unmount()
 
 		const hidden = mountShell({
-			provide: { activeDashboardId: 'g1', effectiveFooter: instanceFooter, groupDashboards: [null, { id: 'g1', name: 'Team', effectiveFooter: null }] },
+			provide: {
+				activeDashboardId: 'g1',
+				effectiveFooter: instanceFooter,
+				groupDashboards: [
+					null,
+					{ id: 'g1', name: 'Team', effectiveFooter: null },
+				],
+			},
 		})
 		expect(footerOf(hidden)).toBeNull()
 		hidden.unmount()
@@ -236,7 +289,11 @@ describe('WorkspaceApp active dashboard', () => {
 	it('falls back to the instance footer when the dashboard has none or is unknown', () => {
 		for (const dashboards of [[{ id: 'u1', name: 'Mine' }], []]) {
 			const wrapper = mountShell({
-				provide: { activeDashboardId: 'u1', effectiveFooter: instanceFooter, userDashboards: dashboards },
+				provide: {
+					activeDashboardId: 'u1',
+					effectiveFooter: instanceFooter,
+					userDashboards: dashboards,
+				},
 			})
 			expect(footerOf(wrapper)).toEqual(instanceFooter)
 			wrapper.unmount()

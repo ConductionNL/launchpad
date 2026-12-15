@@ -13,7 +13,12 @@
 		v-if="open"
 		:name="t('launchpad', 'Preview')"
 		:kicker="exportData?.name ?? ''"
-		:subtitle="t('launchpad', 'The preview is made the way a recipient would get it, but nothing is sent.')"
+		:subtitle="
+			t(
+				'launchpad',
+				'The preview is made the way a recipient would get it, but nothing is sent.',
+			)
+		"
 		size="large"
 		width="wizard"
 		@closing="$emit('close')"

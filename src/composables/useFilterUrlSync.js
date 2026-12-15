@@ -13,7 +13,11 @@
  * button still leaves the dashboard instead of stepping through clicks.
  */
 
-import { deserializeFilterState, FILTER_PARAM, serializeFilterState } from './useDashboardFilter.js'
+import {
+	deserializeFilterState,
+	FILTER_PARAM,
+	serializeFilterState,
+} from './useDashboardFilter.js'
 
 /**
  * Milliseconds a change waits before the URL is rewritten.
@@ -53,8 +57,16 @@ export function urlWithFilter(href, clauses) {
  * @return {{stop: () => void, flush: () => void, restored: Array<object>}} `stop` ends the sync, `flush` writes now; `restored` the clauses read from the URL.
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-003-url-encoding-makes-filtered-views-bookmarkable
  */
-export function useFilterUrlSync({ bus, location = window.location, history = window.history, debounceMs = URL_SYNC_DEBOUNCE_MS, hydrate = true }) {
-	const param = hydrate ? new URL(location.href).searchParams.get(FILTER_PARAM) : null
+export function useFilterUrlSync({
+	bus,
+	location = window.location,
+	history = window.history,
+	debounceMs = URL_SYNC_DEBOUNCE_MS,
+	hydrate = true,
+}) {
+	const param = hydrate
+		? new URL(location.href).searchParams.get(FILTER_PARAM)
+		: null
 	const restored = param ? deserializeFilterState(param).clauses : []
 	if (restored.length > 0) {
 		bus.hydrate(restored, 'urlBootstrap')

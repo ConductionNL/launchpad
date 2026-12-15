@@ -89,7 +89,8 @@ test.describe('keyboard-accessible widget repositioning (grid-layout)', () => {
 		test.setTimeout(60_000)
 
 		// Not the dashboard's title: it spans every column (REQ-TTL-002).
-		const placement = page.locator('.grid-stack-item')
+		const placement = page
+			.locator('.grid-stack-item')
 			.filter({ hasNot: page.locator('.lp-title-widget') })
 			.first()
 		await expect(placement).toBeVisible({ timeout: 8_000 })

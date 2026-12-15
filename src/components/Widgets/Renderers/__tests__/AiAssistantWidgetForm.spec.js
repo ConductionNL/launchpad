@@ -21,7 +21,9 @@ describe('AiAssistantWidgetForm — initial state', () => {
 			},
 		})
 		expect(wrapper.vm.agentUuid).toBe('agent-from-widget')
-		expect(wrapper.find('[data-testid="ai-assistant-agent"]').element.value).toBe('agent-from-widget')
+		expect(
+			wrapper.find('[data-testid="ai-assistant-agent"]').element.value,
+		).toBe('agent-from-widget')
 	})
 
 	it('falls back to the value prop when no widget is being edited', () => {
@@ -54,7 +56,9 @@ describe('AiAssistantWidgetForm — initial state', () => {
 describe('AiAssistantWidgetForm — emitted content', () => {
 	it('emits the trimmed agent uuid when the field is typed in', async () => {
 		const wrapper = mount(AiAssistantWidgetForm)
-		await wrapper.find('[data-testid="ai-assistant-agent"]').setValue('  abc-123  ')
+		await wrapper
+			.find('[data-testid="ai-assistant-agent"]')
+			.setValue('  abc-123  ')
 		const emitted = wrapper.emitted('update:content')
 		expect(emitted).toBeTruthy()
 		expect(emitted[emitted.length - 1][0]).toEqual({ agentUuid: 'abc-123' })
@@ -78,8 +82,10 @@ describe('AiAssistantWidgetForm — emitted content', () => {
 describe('AiAssistantWidgetForm — validate()', () => {
 	it('reports no errors, whether or not an agent is set', () => {
 		expect(mount(AiAssistantWidgetForm).vm.validate()).toEqual([])
-		expect(mount(AiAssistantWidgetForm, {
-			props: { value: { agentUuid: 'x' } },
-		}).vm.validate()).toEqual([])
+		expect(
+			mount(AiAssistantWidgetForm, {
+				props: { value: { agentUuid: 'x' } },
+			}).vm.validate(),
+		).toEqual([])
 	})
 })

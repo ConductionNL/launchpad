@@ -52,7 +52,13 @@
  * @spec openspec/specs/service-health-ping/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Principal } from './support/principals.ts'
@@ -77,13 +83,17 @@ const ALLOWED_HOSTS = 'healthping_allowed_hosts'
 const LATENCY_THRESHOLD = 'healthping_latency_threshold_ms'
 const OFFLINE_AFTER = 'healthping_offline_after_failures'
 const JOB = 'OCA\\LaunchPad\\BackgroundJob\\HealthPingRefreshJob'
-const FIXTURE_HOST = process.env.HEALTH_PING_FIXTURE_HOST || process.env.LIVE_TILE_FIXTURE_HOST || '127.0.0.1'
+const FIXTURE_HOST =
+	process.env.HEALTH_PING_FIXTURE_HOST
+	|| process.env.LIVE_TILE_FIXTURE_HOST
+	|| '127.0.0.1'
 const STAMP = `${Date.now()}`
 const UPSTREAM_BODY = `UPSTREAM-BODY-${STAMP}`
 const UPSTREAM_HEADER = 'X-Upstream-Marker'
 const UPSTREAM_HEADER_VALUE = `upstream-header-${STAMP}`
 const SLOW_MS = 1500
-const UNREACHABLE = 'Nextcloud never reached the fixture server; set HEALTH_PING_FIXTURE_HOST to an address it reaches, or allow local remote servers'
+const UNREACHABLE =
+	'Nextcloud never reached the fixture server; set HEALTH_PING_FIXTURE_HOST to an address it reaches, or allow local remote servers'
 
 let admin: APIRequestContext
 let closeHatch: (() => Promise<void>) | null = null
@@ -114,7 +124,10 @@ function upstreamHandler(req: IncomingMessage, res: ServerResponse): void {
 	const url = req.url ?? '/'
 	hits.set(url, (hits.get(url) ?? 0) + 1)
 	const reply = (status: number): void => {
-		res.writeHead(status, { 'Content-Type': 'text/plain', [UPSTREAM_HEADER]: UPSTREAM_HEADER_VALUE })
+		res.writeHead(status, {
+			'Content-Type': 'text/plain',
+			[UPSTREAM_HEADER]: UPSTREAM_HEADER_VALUE,
+		})
 		res.end(UPSTREAM_BODY)
 	}
 	if (url.startsWith('/ok')) {
@@ -140,7 +153,9 @@ async function startServer(
 	handler: (req: IncomingMessage, res: ServerResponse) => void,
 ): Promise<{ server: Server; base: string }> {
 	const server = createServer(handler)
-	await new Promise<void>((resolve) => server.listen(0, '0.0.0.0', () => resolve()))
+	await new Promise<void>((resolve) =>
+		server.listen(0, '0.0.0.0', () => resolve()),
+	)
 	const { port } = server.address() as AddressInfo
 	return { server, base: `http://${FIXTURE_HOST}:${port}` }
 }
@@ -193,9 +208,10 @@ async function readAppValue(key: string): Promise<string | null> {
  * @return nothing; throws when the write is refused.
  */
 async function writeAppValue(key: string, value: string | null): Promise<void> {
-	const res = value === null
-		? await admin.delete(`${CONFIG}/${key}?format=json`)
-		: await admin.post(`${CONFIG}/${key}?format=json`, { form: { value } })
+	const res =
+		value === null
+			? await admin.delete(`${CONFIG}/${key}?format=json`)
+			: await admin.post(`${CONFIG}/${key}?format=json`, { form: { value } })
 	expect(res.ok(), `set ${key} -> ${res.status()}`).toBeTruthy()
 }
 
@@ -216,7 +232,15 @@ async function allowFixtureHost(): Promise<void> {
  */
 async function createTile(title: string): Promise<number> {
 	const res = await author!.api.post(`${API}/dashboard/${dashboardId}/tile`, {
-		data: { title, linkType: 'url', linkValue: 'https://example.org/', gridX: 0, gridY, gridWidth: 2, gridHeight: 2 },
+		data: {
+			title,
+			linkType: 'url',
+			linkValue: 'https://example.org/',
+			gridX: 0,
+			gridY,
+			gridWidth: 2,
+			gridHeight: 2,
+		},
 	})
 	gridY += 2
 	expect(res.status(), await res.text()).toBe(201)
@@ -230,8 +254,13 @@ async function createTile(title: string): Promise<number> {
  * @param content the full content blob.
  * @return the response status.
  */
-async function putContent(placementId: number, content: Record<string, unknown>): Promise<number> {
-	const res = await author!.api.put(`${API}/widgets/${placementId}`, { data: { content } })
+async function putContent(
+	placementId: number,
+	content: Record<string, unknown>,
+): Promise<number> {
+	const res = await author!.api.put(`${API}/widgets/${placementId}`, {
+		data: { content },
+	})
 	return res.status()
 }
 
@@ -243,7 +272,11 @@ async function putContent(placementId: number, content: Record<string, unknown>)
  * @param overrides config keys to change from the defaults.
  * @return the placement id.
  */
-async function pingTile(title: string, healthUrl: string, overrides: Record<string, unknown> = {}): Promise<number> {
+async function pingTile(
+	title: string,
+	healthUrl: string,
+	overrides: Record<string, unknown> = {},
+): Promise<number> {
 	const id = await createTile(title)
 	const status = await putContent(id, {
 		healthPingEnabled: true,
@@ -268,12 +301,22 @@ async function pingTile(title: string, healthUrl: string, overrides: Record<stri
  */
 async function awaitReachable(base: string): Promise<void> {
 	await expect
-		.poll(async () => {
-			const probe = await pingTile(`Reach ${STAMP}`, `${base}/ok?p=reach-${Date.now()}`)
-			const reading = await badge(author!.api, probe)
-			await author!.api.delete(`${API}/widgets/${probe}`)
-			return reading.body?.state
-		}, { message: 'Nextcloud must reach the new fixture server', timeout: 20_000, intervals: [500, 1_000] })
+		.poll(
+			async () => {
+				const probe = await pingTile(
+					`Reach ${STAMP}`,
+					`${base}/ok?p=reach-${Date.now()}`,
+				)
+				const reading = await badge(author!.api, probe)
+				await author!.api.delete(`${API}/widgets/${probe}`)
+				return reading.body?.state
+			},
+			{
+				message: 'Nextcloud must reach the new fixture server',
+				timeout: 20_000,
+				intervals: [500, 1_000],
+			},
+		)
 		.toBe('online')
 }
 
@@ -287,10 +330,20 @@ async function readPlacement(placementId: number): Promise<Record<string, any>> 
 	const res = await author!.api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const placements = ((body.data ?? body).placements ?? []) as Array<Record<string, any>>
-	const placement = placements.find((candidate) => Number(candidate.id) === placementId)
-	expect(placement, `placement ${placementId} is not on the dashboard`).toBeTruthy()
-	const content = typeof placement!.content === 'string' ? JSON.parse(placement!.content || '{}') : (placement!.content ?? {})
+	const placements = ((body.data ?? body).placements ?? []) as Array<
+		Record<string, any>
+	>
+	const placement = placements.find(
+		(candidate) => Number(candidate.id) === placementId,
+	)
+	expect(
+		placement,
+		`placement ${placementId} is not on the dashboard`,
+	).toBeTruthy()
+	const content =
+		typeof placement!.content === 'string'
+			? JSON.parse(placement!.content || '{}')
+			: (placement!.content ?? {})
 	return { ...placement!, content }
 }
 
@@ -301,7 +354,10 @@ async function readPlacement(placementId: number): Promise<Record<string, any>> 
  * @param placementId the placement.
  * @return the status, the decoded body and the raw text.
  */
-async function badge(api: APIRequestContext, placementId: number): Promise<{ status: number; body: any; text: string }> {
+async function badge(
+	api: APIRequestContext,
+	placementId: number,
+): Promise<{ status: number; body: any; text: string }> {
 	const res = await api.get(`${API}/health-ping/${placementId}`)
 	const text = await res.text()
 	let body: any
@@ -319,7 +375,9 @@ async function badge(api: APIRequestContext, placementId: number): Promise<{ sta
  * @param browser the browser.
  * @return the context and page; the caller closes the context.
  */
-async function openDashboard(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+async function openDashboard(
+	browser: Browser,
+): Promise<{ context: BrowserContext; page: Page }> {
 	const session = await loginAs(browser, author!.username, author!.password)
 	await session.page.goto('/index.php/apps/launchpad/')
 	return session
@@ -350,7 +408,9 @@ async function openTileEditor(page: Page, title: string): Promise<Locator> {
 	await page.getByRole('menuitem', { name: 'Edit tile' }).click()
 	// The drawn tile form (tile-form-board-sync, REQ-TILE-042) names the switch "Check availability".
 	const editor = page.getByRole('dialog').filter({ hasText: 'Check availability' })
-	await expect(editor.getByText('Check availability', { exact: true })).toBeVisible({ timeout: 10_000 })
+	await expect(
+		editor.getByText('Check availability', { exact: true }),
+	).toBeVisible({ timeout: 10_000 })
 	return editor
 }
 
@@ -395,13 +455,23 @@ test.beforeAll(async () => {
 	stranger = await createPrincipal(admin, 'e2e-hping-stranger')
 	await assertActingAs(stranger.api, stranger.username)
 
-	const created = await author.api.post(`${API}/dashboard`, { data: { name: `E2E health ping ${STAMP}` } })
+	const created = await author.api.post(`${API}/dashboard`, {
+		data: { name: `E2E health ping ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dashboard = body.dashboard ?? body.data?.dashboard ?? body
 	dashboardId = Number(dashboard.id)
-	expect((await author.api.post(`${API}/dashboard/${dashboardId}/activate`)).status()).toBeLessThan(300)
-	expect((await author.api.post(`${API}/dashboards/default`, { data: { uuid: dashboard.uuid } })).status()).toBeLessThan(300)
+	expect(
+		(await author.api.post(`${API}/dashboard/${dashboardId}/activate`)).status(),
+	).toBeLessThan(300)
+	expect(
+		(
+			await author.api.post(`${API}/dashboards/default`, {
+				data: { uuid: dashboard.uuid },
+			})
+		).status(),
+	).toBeLessThan(300)
 
 	// Can Nextcloud reach the fixture at all? One ping says.
 	const probeUrl = `${upstreamBase}/ok?p=probe`
@@ -414,11 +484,17 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
 	if (admin) {
 		await writeAppValue(ALLOWED_HOSTS, previousHosts).catch(() => undefined)
-		await writeAppValue(LATENCY_THRESHOLD, previousThreshold).catch(() => undefined)
-		await writeAppValue(OFFLINE_AFTER, previousOfflineAfter).catch(() => undefined)
+		await writeAppValue(LATENCY_THRESHOLD, previousThreshold).catch(
+			() => undefined,
+		)
+		await writeAppValue(OFFLINE_AFTER, previousOfflineAfter).catch(
+			() => undefined,
+		)
 		await closeHatch?.().catch(() => undefined)
 		if (author && dashboardId) {
-			await author.api.delete(`${API}/dashboard/${dashboardId}`).catch(() => undefined)
+			await author.api
+				.delete(`${API}/dashboard/${dashboardId}`)
+				.catch(() => undefined)
 		}
 		await removePrincipal(admin, author)
 		await removePrincipal(admin, stranger)
@@ -431,7 +507,9 @@ test.afterAll(async () => {
 })
 
 // @e2e service-health-ping::enable-ping-with-a-health-url
-test('the author enables a ping in the tile editor and it lands in the placement content', async ({ browser }) => {
+test('the author enables a ping in the tile editor and it lands in the placement content', async ({
+	browser,
+}) => {
 	const title = `Enable ping ${STAMP}`
 	const placementId = await createTile(title)
 	const healthUrl = `${upstreamBase}/ok?p=enable`
@@ -468,7 +546,9 @@ test('the author enables a ping in the tile editor and it lands in the placement
 })
 
 // @e2e service-health-ping::host-not-on-the-allow-list-is-rejected-at-save
-test('a health URL on a host outside the allow-list is refused and not persisted', async ({ browser }) => {
+test('a health URL on a host outside the allow-list is refused and not persisted', async ({
+	browser,
+}) => {
 	const title = `Refused host ${STAMP}`
 	const placementId = await createTile(title)
 	const badUrl = `https://not-allowed-${STAMP}.example.invalid/health`
@@ -480,9 +560,13 @@ test('a health URL on a host outside the allow-list is refused and not persisted
 	expect(refusal.status(), await refusal.text()).toBe(200)
 	const verdict = await refusal.json()
 	expect(verdict).toMatchObject({ valid: false, errors: ['host_not_allowed'] })
-	expect(['blocked-none', 'blocked-list', 'blocked-private']).toContain(verdict.reason)
+	expect(['blocked-none', 'blocked-list', 'blocked-private']).toContain(
+		verdict.reason,
+	)
 	const accepted = await author!.api.post(`${API}/health-ping/validate`, {
-		data: { config: { healthPingEnabled: true, healthUrl: `${upstreamBase}/ok` } },
+		data: {
+			config: { healthPingEnabled: true, healthUrl: `${upstreamBase}/ok` },
+		},
 	})
 	expect(await accepted.json()).toEqual({ valid: true, errors: [] })
 
@@ -496,14 +580,19 @@ test('a health URL on a host outside the allow-list is refused and not persisted
 		await editor.getByLabel('Health check URL').fill(badUrl)
 		await editor.getByLabel('Health check URL').press('Tab')
 		// The editor names the refusal and where an administrator changes it (allowedSites.blockedMessage).
-		await expect(editor.getByText(/An administrator changes this under Security\./)).toBeVisible({ timeout: 10_000 })
+		await expect(
+			editor.getByText(/An administrator changes this under Security\./),
+		).toBeVisible({ timeout: 10_000 })
 		await editor.getByRole('button', { name: 'Save' }).click()
 		await page.waitForTimeout(1_500)
 	} finally {
 		await context.close()
 	}
 	let saved = await readPlacement(placementId)
-	expect(saved.content.healthPingEnabled, 'the refused ping config was persisted').not.toBe(true)
+	expect(
+		saved.content.healthPingEnabled,
+		'the refused ping config was persisted',
+	).not.toBe(true)
 	expect(saved.content.healthUrl ?? '').not.toBe(badUrl)
 
 	// Straight to the save endpoint: refused, and the re-read is unchanged.
@@ -513,14 +602,18 @@ test('a health URL on a host outside the allow-list is refused and not persisted
 		expectedStatus: 200,
 		pingInterval: 60,
 	})
-	expect(status, 'the save endpoint accepted a host outside the allow-list').toBe(400)
+	expect(status, 'the save endpoint accepted a host outside the allow-list').toBe(
+		400,
+	)
 	saved = await readPlacement(placementId)
 	expect(saved.content.healthPingEnabled).not.toBe(true)
 	expect(saved.content.healthUrl ?? '').not.toBe(badUrl)
 })
 
 // @e2e service-health-ping::interval-bounds
-test('an interval under 15 seconds is raised to 15, and an unset one becomes 60', async ({ browser }) => {
+test('an interval under 15 seconds is raised to 15, and an unset one becomes 60', async ({
+	browser,
+}) => {
 	const title = `Interval bounds ${STAMP}`
 	const placementId = await createTile(title)
 	const healthUrl = `${upstreamBase}/ok?p=interval`
@@ -535,9 +628,13 @@ test('an interval under 15 seconds is raised to 15, and an unset one becomes 60'
 		await editor.getByRole('button', { name: 'Save' }).click()
 		await expect(editor).toBeHidden({ timeout: 10_000 })
 		expect(await saveEditDraft(page)).toBeLessThan(300)
-		await expect.poll(async () => (await readPlacement(placementId)).content.pingInterval).toBe(15)
+		await expect
+			.poll(
+				async () => (await readPlacement(placementId)).content.pingInterval,
+			)
+			.toBe(15)
 
-		if (await page.locator('.launchpad-edit-mode').count() === 0) {
+		if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 			await enterEditMode(page)
 		}
 		editor = await openTileEditor(page, title)
@@ -545,7 +642,11 @@ test('an interval under 15 seconds is raised to 15, and an unset one becomes 60'
 		await editor.getByRole('button', { name: 'Save' }).click()
 		await expect(editor).toBeHidden({ timeout: 10_000 })
 		expect(await saveEditDraft(page)).toBeLessThan(300)
-		await expect.poll(async () => (await readPlacement(placementId)).content.pingInterval).toBe(60)
+		await expect
+			.poll(
+				async () => (await readPlacement(placementId)).content.pingInterval,
+			)
+			.toBe(60)
 	} finally {
 		await context.close()
 	}
@@ -594,13 +695,24 @@ test('with offline after one failed ping, a wrong status, a refused connection a
 	await writeAppValue(LATENCY_THRESHOLD, '5000')
 
 	const cases = [
-		{ name: 'status 500, 200 expected', url: `${upstreamBase}/status500?p=offline` },
-		{ name: 'status 200, 204 expected', url: `${upstreamBase}/ok?p=offline-204`, expectedStatus: 204 },
+		{
+			name: 'status 500, 200 expected',
+			url: `${upstreamBase}/status500?p=offline`,
+		},
+		{
+			name: 'status 200, 204 expected',
+			url: `${upstreamBase}/ok?p=offline-204`,
+			expectedStatus: 204,
+		},
 		{ name: 'connection refused', url: `${refusedBase}/ok?p=offline-refused` },
 		{ name: 'timeout', url: `${upstreamBase}/hang?p=offline-timeout` },
 	]
 	for (const item of cases) {
-		const id = await pingTile(`Offline ${item.name} ${STAMP}`, item.url, item.expectedStatus ? { expectedStatus: item.expectedStatus } : {})
+		const id = await pingTile(
+			`Offline ${item.name} ${STAMP}`,
+			item.url,
+			item.expectedStatus ? { expectedStatus: item.expectedStatus } : {},
+		)
 		const reading = await badge(author!.api, id)
 		expect(reading.status, `${item.name}: ${reading.text}`).toBe(200)
 		expect(reading.body.state, item.name).toBe('offline')
@@ -617,14 +729,23 @@ test('a host removed from the allow-list after configuration is never pinged nor
 	const url = `${upstreamBase}/ok?p=fail-closed`
 	const id = await pingTile(`Fail closed ${STAMP}`, url)
 
-	await writeAppValue(ALLOWED_HOSTS, JSON.stringify([`elsewhere-${STAMP}.example.invalid`]))
+	await writeAppValue(
+		ALLOWED_HOSTS,
+		JSON.stringify([`elsewhere-${STAMP}.example.invalid`]),
+	)
 	try {
 		const reading = await badge(author!.api, id)
 		expect(reading.status, reading.text).toBe(200)
 		expect(hitsFor(url), 'the refused host was contacted').toBe(0)
 		expect(reading.body.state).not.toBe('online')
 		// No ping performed: no state, no check time, marked stale.
-		expect(reading.body).toEqual({ state: null, checkedAt: null, latencyMs: null, stale: true, downSince: null })
+		expect(reading.body).toEqual({
+			state: null,
+			checkedAt: null,
+			latencyMs: null,
+			stale: true,
+			downSince: null,
+		})
 	} finally {
 		await allowFixtureHost()
 	}
@@ -646,7 +767,13 @@ test('the badge answer holds state, check time, latency and staleness, and nothi
 	const reading = await badge(author!.api, id)
 	expect(reading.status, reading.text).toBe(200)
 	expect(hitsFor(url)).toBe(1)
-	expect(Object.keys(reading.body).sort()).toEqual(['checkedAt', 'downSince', 'latencyMs', 'stale', 'state'])
+	expect(Object.keys(reading.body).sort()).toEqual([
+		'checkedAt',
+		'downSince',
+		'latencyMs',
+		'stale',
+		'state',
+	])
 	expect(reading.body.state).toBe('online')
 	expect(Number.isNaN(Date.parse(reading.body.checkedAt))).toBe(false)
 	expect(typeof reading.body.latencyMs).toBe('number')
@@ -709,18 +836,25 @@ test('the refresh job pings the due ping-enabled tiles only, and skips a host of
 	// they share readings only through a cache both reach. APCu lives in one
 	// process: with it as the distributed cache, occ sees no reading at all and
 	// finds every tile due.
-	const distributed = (await runOcc('config:system:get', 'memcache.distributed')).stdout.trim()
+	const distributed =
+		(await runOcc('config:system:get', 'memcache.distributed')).stdout.trim()
 		|| (await runOcc('config:system:get', 'memcache.local')).stdout.trim()
-	test.skip(distributed === '' || /APCu|ArrayCache/i.test(distributed),
-		`the distributed cache is ${distributed || 'not set'}, which occ and the web server do not share; this needs one they both reach, such as Redis`)
+	test.skip(
+		distributed === '' || /APCu|ArrayCache/i.test(distributed),
+		`the distributed cache is ${distributed || 'not set'}, which occ and the web server do not share; this needs one they both reach, such as Redis`,
+	)
 	test.setTimeout(150_000)
 	await allowFixtureHost()
 	const dueUrl = `${upstreamBase}/ok?p=job-due`
 	const freshUrl = `${upstreamBase}/ok?p=job-fresh`
 	const offUrl = `${upstreamBase}/ok?p=job-off`
 	const due = await pingTile(`Job due ${STAMP}`, dueUrl, { pingInterval: 15 })
-	const fresh = await pingTile(`Job fresh ${STAMP}`, freshUrl, { pingInterval: 3600 })
-	const off = await pingTile(`Job off ${STAMP}`, offUrl, { healthPingEnabled: false })
+	const fresh = await pingTile(`Job fresh ${STAMP}`, freshUrl, {
+		pingInterval: 3600,
+	})
+	const off = await pingTile(`Job off ${STAMP}`, offUrl, {
+		healthPingEnabled: false,
+	})
 	try {
 		// One read each caches a reading; the ping-off tile is never read.
 		expect((await badge(author!.api, due)).body.state).toBe('online')
@@ -732,8 +866,13 @@ test('the refresh job pings the due ping-enabled tiles only, and skips a host of
 		await new Promise((resolve) => setTimeout(resolve, 16_500))
 		const run = await executeJobNow(JOB)
 		expect(run.code, describeRun(run)).toBe(0)
-		expect(hitsFor(dueUrl), 'the job refreshed the due tile, with no badge read').toBe(2)
-		expect(hitsFor(freshUrl), 'the job pinged a tile inside its interval').toBe(1)
+		expect(
+			hitsFor(dueUrl),
+			'the job refreshed the due tile, with no badge read',
+		).toBe(2)
+		expect(hitsFor(freshUrl), 'the job pinged a tile inside its interval').toBe(
+			1,
+		)
 		expect(hitsFor(offUrl), 'the job pinged a tile with the ping off').toBe(0)
 
 		// The endpoint now serves the job's reading without pinging again.
@@ -744,11 +883,16 @@ test('the refresh job pings the due ping-enabled tiles only, and skips a host of
 
 		// Due again, but its host is no longer allow-listed: the job contacts nothing.
 		await new Promise((resolve) => setTimeout(resolve, 16_500))
-		await writeAppValue(ALLOWED_HOSTS, JSON.stringify([`elsewhere-${STAMP}.example.invalid`]))
+		await writeAppValue(
+			ALLOWED_HOSTS,
+			JSON.stringify([`elsewhere-${STAMP}.example.invalid`]),
+		)
 		try {
 			const refused = await executeJobNow(JOB)
 			expect(refused.code, describeRun(refused)).toBe(0)
-			expect(hitsFor(dueUrl), 'the job pinged a host off the allow-list').toBe(2)
+			expect(hitsFor(dueUrl), 'the job pinged a host off the allow-list').toBe(
+				2,
+			)
 		} finally {
 			await allowFixtureHost()
 		}
@@ -761,7 +905,9 @@ test('the refresh job pings the due ping-enabled tiles only, and skips a host of
 
 // @e2e service-health-ping::stale-fallback-on-refresh-failure
 // @e2e service-health-ping::a-failed-ping-marks-the-badge-stale
-test('when a refresh cannot reach the upstream the last-known badge comes back marked stale', async ({ browser }) => {
+test('when a refresh cannot reach the upstream the last-known badge comes back marked stale', async ({
+	browser,
+}) => {
 	test.skip(!reachable, UNREACHABLE)
 	test.setTimeout(150_000)
 	await allowFixtureHost()
@@ -784,7 +930,9 @@ test('when a refresh cannot reach the upstream the last-known badge comes back m
 
 		const second = await badge(author!.api, id)
 		expect(second.status, second.text).toBe(200)
-		expect(second.body.state, 'the last-known state was not served').toBe(first.body.state)
+		expect(second.body.state, 'the last-known state was not served').toBe(
+			first.body.state,
+		)
 		expect(second.body.checkedAt).toBe(first.body.checkedAt)
 		expect(second.body.stale).toBe(true)
 
@@ -821,9 +969,24 @@ test('each badge state shows its own icon and a text label', async ({ browser })
 	await allowFixtureHost()
 	await writeAppValue(LATENCY_THRESHOLD, '800')
 	const tiles = [
-		{ title: `Badge online ${STAMP}`, url: `${upstreamBase}/ok?p=ui-online`, label: 'Online', icon: 'check-circle-outline-icon' },
-		{ title: `Badge degraded ${STAMP}`, url: `${upstreamBase}/slow?p=ui-degraded`, label: 'Degraded', icon: 'alert-outline-icon' },
-		{ title: `Badge offline ${STAMP}`, url: `${upstreamBase}/status500?p=ui-offline`, label: 'Offline', icon: 'close-circle-outline-icon' },
+		{
+			title: `Badge online ${STAMP}`,
+			url: `${upstreamBase}/ok?p=ui-online`,
+			label: 'Online',
+			icon: 'check-circle-outline-icon',
+		},
+		{
+			title: `Badge degraded ${STAMP}`,
+			url: `${upstreamBase}/slow?p=ui-degraded`,
+			label: 'Degraded',
+			icon: 'alert-outline-icon',
+		},
+		{
+			title: `Badge offline ${STAMP}`,
+			url: `${upstreamBase}/status500?p=ui-offline`,
+			label: 'Offline',
+			icon: 'close-circle-outline-icon',
+		},
 	]
 	const ids: number[] = []
 	try {
@@ -834,11 +997,17 @@ test('each badge state shows its own icon and a text label', async ({ browser })
 		const { context, page } = await openDashboard(browser)
 		try {
 			for (const tile of tiles) {
-				const shown = tileNamed(page, tile.title).locator('.health-ping-badge')
+				const shown = tileNamed(page, tile.title).locator(
+					'.health-ping-badge',
+				)
 				await expect(shown).toBeVisible({ timeout: 30_000 })
-				await expect(shown.locator('.health-ping-badge__label')).toHaveText(tile.label)
+				await expect(shown.locator('.health-ping-badge__label')).toHaveText(
+					tile.label,
+				)
 				await expect(shown.locator(`.${tile.icon} svg`)).toBeVisible()
-				for (const other of tiles.filter((candidate) => candidate !== tile)) {
+				for (const other of tiles.filter(
+					(candidate) => candidate !== tile,
+				)) {
 					await expect(shown.locator(`.${other.icon}`)).toHaveCount(0)
 				}
 			}
@@ -854,7 +1023,9 @@ test('each badge state shows its own icon and a text label', async ({ browser })
 })
 
 // @e2e service-health-ping::accessible-detail-on-demand
-test('the badge is a keyboard-reachable button whose name and tooltip give check time and latency', async ({ browser }) => {
+test('the badge is a keyboard-reachable button whose name and tooltip give check time and latency', async ({
+	browser,
+}) => {
 	test.skip(!reachable, UNREACHABLE)
 	await allowFixtureHost()
 	const title = `Badge detail ${STAMP}`
@@ -866,7 +1037,9 @@ test('the badge is a keyboard-reachable button whose name and tooltip give check
 			await expect(shown).toBeVisible({ timeout: 30_000 })
 
 			// Announced: the accessible name carries state, check time and latency.
-			await expect(shown).toHaveAccessibleName(/^Online, checked .+ \(\d+ ms\)$/)
+			await expect(shown).toHaveAccessibleName(
+				/^Online, checked .+ \(\d+ ms\)$/,
+			)
 			// On hover: the native tooltip carries the same text.
 			const name = await shown.getAttribute('aria-label')
 			await expect(shown).toHaveAttribute('title', name ?? '')
@@ -875,7 +1048,9 @@ test('the badge is a keyboard-reachable button whose name and tooltip give check
 			// Keyboard: a real, enabled button in the tab order takes focus.
 			expect(await shown.evaluate((element) => element.tagName)).toBe('BUTTON')
 			await expect(shown).toBeEnabled()
-			expect(await shown.evaluate((element) => (element as HTMLElement).tabIndex)).toBeGreaterThanOrEqual(0)
+			expect(
+				await shown.evaluate((element) => (element as HTMLElement).tabIndex),
+			).toBeGreaterThanOrEqual(0)
 			await shown.focus()
 			await expect(shown).toBeFocused()
 		} finally {
@@ -887,18 +1062,22 @@ test('the badge is a keyboard-reachable button whose name and tooltip give check
 })
 
 // @e2e service-health-ping::ping-disabled-shows-no-badge
-test('a tile with the ping switched off shows no badge and never asks for one', async ({ browser }) => {
+test('a tile with the ping switched off shows no badge and never asks for one', async ({
+	browser,
+}) => {
 	test.skip(!reachable, UNREACHABLE)
 	await allowFixtureHost()
 	const offTitle = `Ping off ${STAMP}`
 	const onTitle = `Ping on ${STAMP}`
 	const offId = await createTile(offTitle)
-	expect(await putContent(offId, {
-		healthPingEnabled: false,
-		healthUrl: `${upstreamBase}/ok?p=ui-off`,
-		expectedStatus: 200,
-		pingInterval: 60,
-	})).toBeLessThan(300)
+	expect(
+		await putContent(offId, {
+			healthPingEnabled: false,
+			healthUrl: `${upstreamBase}/ok?p=ui-off`,
+			expectedStatus: 200,
+			pingInterval: 60,
+		}),
+	).toBeLessThan(300)
 	const onId = await pingTile(onTitle, `${upstreamBase}/ok?p=ui-on`)
 
 	try {
@@ -914,11 +1093,17 @@ test('a tile with the ping switched off shows no badge and never asks for one', 
 			await page.reload()
 			await expect(tileNamed(page, offTitle)).toBeVisible({ timeout: 30_000 })
 			// The enabled tile on the same page proves the listener sees badge requests.
-			await expect(tileNamed(page, onTitle).locator('.health-ping-badge')).toBeVisible({ timeout: 30_000 })
+			await expect(
+				tileNamed(page, onTitle).locator('.health-ping-badge'),
+			).toBeVisible({ timeout: 30_000 })
 			expect(asked).toContain(String(onId))
 
-			await expect(tileNamed(page, offTitle).locator('.health-ping-badge')).toHaveCount(0)
-			expect(asked, 'the disabled tile asked for a badge').not.toContain(String(offId))
+			await expect(
+				tileNamed(page, offTitle).locator('.health-ping-badge'),
+			).toHaveCount(0)
+			expect(asked, 'the disabled tile asked for a badge').not.toContain(
+				String(offId),
+			)
 		} finally {
 			await context.close()
 		}

@@ -65,10 +65,12 @@ export default {
 		 * @return {boolean}
 		 */
 		isFileSource() {
-			return this.content.sourceType === 'nc-file'
+			return (
+				this.content.sourceType === 'nc-file'
 				&& this.content.fileId !== null
 				&& this.content.fileId !== undefined
 				&& this.content.fileId !== ''
+			)
 		},
 
 		/**
@@ -81,12 +83,16 @@ export default {
 			if (!this.isFileSource) {
 				return this.content
 			}
-			return { ...this.content, fileStreamingUrl: '', ...(this.resolved || {}) }
+			return {
+				...this.content,
+				fileStreamingUrl: '',
+				...(this.resolved || {}),
+			}
 		},
 	},
 
 	watch: {
-		'content.fileId': function() {
+		'content.fileId': function () {
 			this.resolve()
 		},
 	},
@@ -108,11 +114,16 @@ export default {
 			}
 			this.resolving = true
 			try {
-				const url = generateUrl('/apps/launchpad/api/widgets/video/{placementId}/file', {
-					placementId: this.placement.id,
-				})
+				const url = generateUrl(
+					'/apps/launchpad/api/widgets/video/{placementId}/file',
+					{
+						placementId: this.placement.id,
+					},
+				)
 				const response = await axios.get(url)
-				this.resolved = { fileStreamingUrl: String(response?.data?.streamingUrl || '') }
+				this.resolved = {
+					fileStreamingUrl: String(response?.data?.streamingUrl || ''),
+				}
 			} catch (error) {
 				this.resolved = this.refusalOf(error?.response?.data?.error)
 			} finally {

@@ -28,19 +28,31 @@ const stubs = {
 describe('CommunitiesWidgetForm', () => {
 	it('starts from the placement being edited', () => {
 		const wrapper = mount(CommunitiesWidgetForm, {
-			props: { editingWidget: { content: { title: 'Praat mee', onlyPinned: true } } },
+			props: {
+				editingWidget: { content: { title: 'Praat mee', onlyPinned: true } },
+			},
 			global: { stubs },
 		})
 
-		expect(wrapper.findComponent({ name: 'NcTextField' }).props('modelValue')).toBe('Praat mee')
-		expect(wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).props('modelValue')).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'NcTextField' }).props('modelValue'),
+		).toBe('Praat mee')
+		expect(
+			wrapper
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
+				.props('modelValue'),
+		).toBe(true)
 	})
 
 	it('emits the whole content on each change', async () => {
 		const wrapper = mount(CommunitiesWidgetForm, { global: { stubs } })
 
-		wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'Communities')
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', 'Communities')
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 
 		expect(wrapper.emitted('update:content')).toEqual([
 			[{ title: 'Communities', onlyPinned: false }],

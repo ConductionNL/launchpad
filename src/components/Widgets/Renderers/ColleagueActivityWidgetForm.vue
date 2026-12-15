@@ -76,8 +76,13 @@ export default {
 		return {
 			limitOptions: LIMIT_OPTIONS,
 			dayOptions: DAY_OPTIONS,
-			limit: LIMIT_OPTIONS.includes(Number(initial.limit)) ? Number(initial.limit) : DEFAULT_LIMIT,
-			days: DAY_OPTIONS.includes(Number(initial.days)) ? Number(initial.days) : DEFAULT_DAYS,
+			limit: LIMIT_OPTIONS.includes(Number(initial.limit))
+				? Number(initial.limit)
+				: DEFAULT_LIMIT,
+
+			days: DAY_OPTIONS.includes(Number(initial.days))
+				? Number(initial.days)
+				: DEFAULT_DAYS,
 		}
 	},
 
@@ -91,7 +96,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-5.1
 		 */
 		updateLimit(limit) {
-			this.limit = LIMIT_OPTIONS.includes(Number(limit)) ? Number(limit) : DEFAULT_LIMIT
+			this.limit = LIMIT_OPTIONS.includes(Number(limit))
+				? Number(limit)
+				: DEFAULT_LIMIT
 			this.emitContent()
 		},
 
@@ -102,7 +109,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-5.1
 		 */
 		updateDays(days) {
-			this.days = DAY_OPTIONS.includes(Number(days)) ? Number(days) : DEFAULT_DAYS
+			this.days = DAY_OPTIONS.includes(Number(days))
+				? Number(days)
+				: DEFAULT_DAYS
 			this.emitContent()
 		},
 

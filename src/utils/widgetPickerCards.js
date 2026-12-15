@@ -392,44 +392,64 @@ function appWidgetCards(input, t) {
 	// show content, so it is not offered.
 	return [...widgets]
 		.filter((widget) => legacyBridge !== false || !isLegacyWidget(widget))
-		.sort((a, b) =>
-			placed(a) === placed(b)
-				? (a.order || 0) - (b.order || 0)
-				: placed(a)
-					? 1
-					: -1,
+		.sort(
+			(a, b) =>
+				placedLast(placed(a), placed(b)) || (a.order || 0) - (b.order || 0),
 		)
 		.map((widget) =>
 			card(
-				{
-					key: `widget:${widget.id}`,
-					kind: 'apps',
-					section: 'apps',
-					title: widget.title,
-					line: t('launchpad', 'A widget from another Nextcloud app.'),
-					icon: {
-						kind: 'image',
-						url: widget.iconUrl || '',
-						className: widget.iconClass || '',
-					},
-					miniature: {
-						ncWidget: {
-							iconUrl: widget.iconUrl || '',
-							iconClass: widget.iconClass || '',
-							title: widget.title || '',
-							placeholder: widget.placeholder ?? null,
-						},
-					},
-					disabled: !roleAllows(widget.id, allowedWidgets),
-					legacy: isLegacyWidget(widget),
-					badge: placed(widget) ? t('launchpad', 'Already added') : '',
-					action: { event: 'add', arg: widget.id },
-					testid: `widget-picker-widget-${widget.id}`,
-				},
+				widgetCardSpec(widget, placed(widget), allowedWidgets, t),
 				columns,
 				t,
 			),
 		)
+}
+
+/**
+ * Sort order of two widgets by whether they are on the dashboard: those not
+ * on it first; 0 when both are or both are not.
+ *
+ * @param {boolean} aPlaced Whether the first is on the dashboard.
+ * @param {boolean} bPlaced Whether the second is.
+ * @return {number}
+ */
+function placedLast(aPlaced, bPlaced) {
+	return Number(aPlaced) - Number(bPlaced)
+}
+
+/**
+ * The card of one Nextcloud widget.
+ *
+ * @param {object} widget The widget.
+ * @param {boolean} isPlaced Whether it is on the dashboard.
+ * @param {Array<string>|null} allowedWidgets The role's allow-list.
+ * @param {function(string, string, object=): string} t The translate function.
+ * @return {object} The card spec.
+ */
+function widgetCardSpec(widget, isPlaced, allowedWidgets, t) {
+	const iconUrl = widget.iconUrl || ''
+	const iconClass = widget.iconClass || ''
+	return {
+		key: `widget:${widget.id}`,
+		kind: 'apps',
+		section: 'apps',
+		title: widget.title,
+		line: t('launchpad', 'A widget from another Nextcloud app.'),
+		icon: { kind: 'image', url: iconUrl, className: iconClass },
+		miniature: {
+			ncWidget: {
+				iconUrl,
+				iconClass,
+				title: widget.title || '',
+				placeholder: widget.placeholder ?? null,
+			},
+		},
+		disabled: !roleAllows(widget.id, allowedWidgets),
+		legacy: isLegacyWidget(widget),
+		badge: isPlaced ? t('launchpad', 'Already added') : '',
+		action: { event: 'add', arg: widget.id },
+		testid: `widget-picker-widget-${widget.id}`,
+	}
 }
 
 /**
@@ -470,32 +490,47 @@ export function pickerCards(input, t) {
 export function assistantOnlyCards(input, t) {
 	const { catalogueApps = [], allowedWidgets = null, columns = 12 } = input
 	return (catalogueApps || [])
-		.filter(
-			(app) =>
-				app
-				&& typeof app.uuid === 'string'
-				&& app.uuid !== ''
-				&& String(app.name ?? '') !== '',
-		)
-		.map((app) =>
-			card(
-				{
-					key: `catalogue:${app.uuid}`,
-					kind: 'tiles',
-					section: 'tiles',
-					title: String(app.name),
-					line:
-						String(app.description ?? '')
-						|| t('launchpad', 'One app or web address as a tile.'),
-					icon: { kind: 'type' },
-					disabled: !roleAllows('tile', allowedWidgets),
-					action: { event: 'tileForm', arg: app },
-					testid: `widget-picker-catalogue-${app.uuid}`,
-				},
-				columns,
-				t,
-			),
-		)
+		.filter(isNamedCatalogueApp)
+		.map((app) => card(catalogueCardSpec(app, allowedWidgets, t), columns, t))
+}
+
+/**
+ * Whether a catalogue app has a uuid and a name.
+ *
+ * @param {object} app The catalogue app.
+ * @return {boolean}
+ */
+function isNamedCatalogueApp(app) {
+	return (
+		Boolean(app)
+		&& typeof app.uuid === 'string'
+		&& app.uuid !== ''
+		&& String(app.name ?? '') !== ''
+	)
+}
+
+/**
+ * The card of one catalogue app, offered to the assistant only.
+ *
+ * @param {object} app The catalogue app.
+ * @param {Array<string>|null} allowedWidgets The role's allow-list.
+ * @param {function(string, string, object=): string} t The translate function.
+ * @return {object} The card spec.
+ */
+function catalogueCardSpec(app, allowedWidgets, t) {
+	return {
+		key: `catalogue:${app.uuid}`,
+		kind: 'tiles',
+		section: 'tiles',
+		title: String(app.name),
+		line:
+			String(app.description ?? '')
+			|| t('launchpad', 'One app or web address as a tile.'),
+		icon: { kind: 'type' },
+		disabled: !roleAllows('tile', allowedWidgets),
+		action: { event: 'tileForm', arg: app },
+		testid: `widget-picker-catalogue-${app.uuid}`,
+	}
 }
 
 /**

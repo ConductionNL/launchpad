@@ -14,9 +14,13 @@
 			<InformationOutline v-else :size="20" />
 		</span>
 		<div class="notice-banner__text">
-			<span class="notice-banner__level hidden-visually">{{ levelLabel }}</span>
+			<span class="notice-banner__level hidden-visually">{{
+				levelLabel
+			}}</span>
 			<strong class="notice-banner__title">{{ notice.title }}</strong>
-			<span v-if="notice.body" class="notice-banner__body">{{ notice.body }}</span>
+			<span v-if="notice.body" class="notice-banner__body">{{
+				notice.body
+			}}</span>
 		</div>
 		<!-- Board LpIntranet: a white "Read" button with a check, then an outlined x. -->
 		<div v-if="!preview" class="notice-banner__actions">
@@ -88,7 +92,9 @@ export default {
 
 		/** @return {string} The level as text. */
 		levelLabel() {
-			return this.level === 'warning' ? t('launchpad', 'Warning') : t('launchpad', 'Information')
+			return this.level === 'warning'
+				? t('launchpad', 'Warning')
+				: t('launchpad', 'Information')
 		},
 	},
 

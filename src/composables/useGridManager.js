@@ -286,7 +286,11 @@ export const MIN_CELLS = 2
  *
  * @type {ReadonlyArray<string>}
  */
-export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'active-filters'])
+export const ONE_ROW_TYPES = Object.freeze([
+	'divider',
+	'section-heading',
+	'active-filters',
+])
 
 /**
  * New-widget sizes for types whose spec or content needs one other than the
@@ -346,7 +350,9 @@ export function defaultSizeFor(type, columns = DEFAULT_COLUMNS) {
 	if (ONE_ROW_TYPES.includes(type)) {
 		return { w: columns, h: ONE_ROW_TYPE_HEIGHTS[type] ?? 1 }
 	}
-	const own = Object.hasOwn(TYPE_DEFAULT_SIZES, type) ? TYPE_DEFAULT_SIZES[type] : null
+	const own = Object.hasOwn(TYPE_DEFAULT_SIZES, type)
+		? TYPE_DEFAULT_SIZES[type]
+		: null
 	if (own) {
 		return { w: own.w === null ? columns : Math.min(own.w, columns), h: own.h }
 	}
@@ -419,7 +425,10 @@ const NUDGES = {
 	}),
 	'shrink-width': (rect) => ({ ...rect, w: Math.max(MIN_CELLS, rect.w - 1) }),
 	'grow-height': (rect) => ({ ...rect, h: rect.h + 1 }),
-	'shrink-height': (rect, columns, minHeight = MIN_CELLS) => ({ ...rect, h: Math.max(minHeight, rect.h - 1) }),
+	'shrink-height': (rect, columns, minHeight = MIN_CELLS) => ({
+		...rect,
+		h: Math.max(minHeight, rect.h - 1),
+	}),
 }
 
 /**
@@ -489,7 +498,10 @@ export function nudgePlacement(placement, action, allPlacements, options = {}) {
 	const columns = options.gridColumns || DEFAULT_COLUMNS
 	const minHeight = ONE_ROW_TYPES.includes(placement?.widgetId) ? 1 : MIN_CELLS
 	const nudge = Object.hasOwn(NUDGES, action) ? NUDGES[action] : (rect) => rect
-	const rect = keepInColumns(nudge(placementRect(placement), columns, minHeight), columns)
+	const rect = keepInColumns(
+		nudge(placementRect(placement), columns, minHeight),
+		columns,
+	)
 
 	return {
 		gridX: rect.x,

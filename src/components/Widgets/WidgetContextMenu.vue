@@ -18,17 +18,19 @@
 			@click="onAction(action)">
 			{{ label(action) }}
 		</NcActionButton>
-		<NcActionButton
-			data-testid="ctx-cancel"
-			closeAfterClick
-			@click="onCancel">
+		<NcActionButton data-testid="ctx-cancel" closeAfterClick @click="onCancel">
 			{{ t('launchpad', 'Cancel') }}
 		</NcActionButton>
 	</CnContextMenu>
 </template>
 
 <script>
-import { CnContextMenu, CTX_MENU_CSS_VAR_X, CTX_MENU_CSS_VAR_Y, CTX_MENU_DATA_ATTR } from '@conduction/nextcloud-vue'
+import {
+	CnContextMenu,
+	CTX_MENU_CSS_VAR_X,
+	CTX_MENU_CSS_VAR_Y,
+	CTX_MENU_DATA_ATTR,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { NcActionButton } from '@nextcloud/vue'
 import { widgetMenuActions, widgetMenuLabel } from '../../utils/widgetMenuActions.js'
@@ -203,7 +205,8 @@ export default {
 	/** @spec openspec/specs/widgets/spec.md */
 	mounted() {
 		// #323: the focus goes back here when the menu is dismissed.
-		this.returnFocus = typeof document === 'undefined' ? null : document.activeElement
+		this.returnFocus =
+			typeof document === 'undefined' ? null : document.activeElement
 		this.acted = false
 		this.place()
 		// Opened after mount, so CnContextMenu tags its popper for the cursor CSS.
@@ -307,7 +310,10 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		popper() {
-			return this.$refs.menu?.$refs?.actions?.$refs?.popover?.getPopoverContentElement?.() ?? null
+			return (
+				this.$refs.menu?.$refs?.actions?.$refs?.popover?.getPopoverContentElement?.()
+				?? null
+			)
 		},
 
 		/**
@@ -320,7 +326,12 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		async fitToViewport() {
-			const frame = () => new Promise((resolve) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(resolve) : setTimeout(resolve, 0)))
+			const frame = () =>
+				new Promise((resolve) =>
+					typeof requestAnimationFrame === 'function'
+						? requestAnimationFrame(resolve)
+						: setTimeout(resolve, 0),
+				)
 			// The popper gets its box a frame or two after it opens.
 			let box = null
 			for (let tries = 0; tries < 20; tries++) {
@@ -333,14 +344,22 @@ export default {
 			if (!box?.height || typeof window === 'undefined') {
 				return
 			}
-			const top = Math.max(0, Math.min(this.top, window.innerHeight - box.height))
-			const left = Math.max(0, Math.min(this.left, window.innerWidth - box.width))
+			const top = Math.max(
+				0,
+				Math.min(this.top, window.innerHeight - box.height),
+			)
+			const left = Math.max(
+				0,
+				Math.min(this.left, window.innerWidth - box.width),
+			)
 			if (Math.abs(top - box.top) < 0.5 && Math.abs(left - box.left) < 0.5) {
 				return
 			}
 			const root = document.documentElement
-			const x = parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_X)) || 0
-			const y = parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_Y)) || 0
+			const x =
+				parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_X)) || 0
+			const y =
+				parseFloat(root.style.getPropertyValue(CTX_MENU_CSS_VAR_Y)) || 0
 			root.style.setProperty(CTX_MENU_CSS_VAR_X, `${x + left - box.left}px`)
 			root.style.setProperty(CTX_MENU_CSS_VAR_Y, `${y + top - box.top}px`)
 			await frame()

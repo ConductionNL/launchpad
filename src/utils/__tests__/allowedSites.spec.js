@@ -20,21 +20,46 @@ describe('allowed websites rows', () => {
 	})
 
 	it('writes a site as the server stores it', () => {
-		expect(siteFor(' app.powerbi.com ', 'embed')).toEqual({ host: 'app.powerbi.com', embed: true, fetch: false })
-		expect(siteFor('kcc-api.zuiddrecht.nl', 'fetch')).toEqual({ host: 'kcc-api.zuiddrecht.nl', embed: false, fetch: true })
-		expect(siteFor('www.zuiddrecht.nl', 'both')).toEqual({ host: 'www.zuiddrecht.nl', embed: true, fetch: true })
+		expect(siteFor(' app.powerbi.com ', 'embed')).toEqual({
+			host: 'app.powerbi.com',
+			embed: true,
+			fetch: false,
+		})
+		expect(siteFor('kcc-api.zuiddrecht.nl', 'fetch')).toEqual({
+			host: 'kcc-api.zuiddrecht.nl',
+			embed: false,
+			fetch: true,
+		})
+		expect(siteFor('www.zuiddrecht.nl', 'both')).toEqual({
+			host: 'www.zuiddrecht.nl',
+			embed: true,
+			fetch: true,
+		})
 	})
 
 	it('builds rows from an answer and skips what is not a site', () => {
-		expect(rowsFrom({ sites: [{ host: 'app.powerbi.com', embed: true }, { host: '' }, null, { embed: true }] }))
-			.toEqual([{ host: 'app.powerbi.com', purpose: 'embed' }])
+		expect(
+			rowsFrom({
+				sites: [
+					{ host: 'app.powerbi.com', embed: true },
+					{ host: '' },
+					null,
+					{ embed: true },
+				],
+			}),
+		).toEqual([{ host: 'app.powerbi.com', purpose: 'embed' }])
 		expect(rowsFrom(undefined)).toEqual([])
 	})
 
 	it('adds a host once and gives a known host the new purpose', () => {
 		const rows = [{ host: 'app.powerbi.com', purpose: 'embed' }]
 		expect(addRow(rows, '  ', 'fetch')).toBe(rows)
-		expect(addRow(rows, 'kcc-api.zuiddrecht.nl', 'fetch')).toEqual([...rows, { host: 'kcc-api.zuiddrecht.nl', purpose: 'fetch' }])
-		expect(addRow(rows, 'APP.powerbi.com', 'both')).toEqual([{ host: 'app.powerbi.com', purpose: 'both' }])
+		expect(addRow(rows, 'kcc-api.zuiddrecht.nl', 'fetch')).toEqual([
+			...rows,
+			{ host: 'kcc-api.zuiddrecht.nl', purpose: 'fetch' },
+		])
+		expect(addRow(rows, 'APP.powerbi.com', 'both')).toEqual([
+			{ host: 'app.powerbi.com', purpose: 'both' },
+		])
 	})
 })

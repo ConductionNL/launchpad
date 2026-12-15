@@ -61,7 +61,10 @@ describe('tile store first load', () => {
 
 describe('pending acknowledgements first load', () => {
 	it('takes the items the page carries without asking the API', async () => {
-		takeBootRead.mockReturnValue({ count: 1, items: [{ announcementKey: 'a1' }] })
+		takeBootRead.mockReturnValue({
+			count: 1,
+			items: [{ announcementKey: 'a1' }],
+		})
 		const store = useDashboardStore()
 
 		await store.fetchPendingAcknowledgements()
@@ -73,7 +76,9 @@ describe('pending acknowledgements first load', () => {
 
 	it('asks the API when the page carries none, or a malformed part', async () => {
 		takeBootRead.mockReturnValue({ count: 1 })
-		api.getPendingAcknowledgements.mockResolvedValue({ data: { items: [{ announcementKey: 'a2' }] } })
+		api.getPendingAcknowledgements.mockResolvedValue({
+			data: { items: [{ announcementKey: 'a2' }] },
+		})
 		const store = useDashboardStore()
 
 		await store.fetchPendingAcknowledgements()

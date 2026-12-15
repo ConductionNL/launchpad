@@ -20,7 +20,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request } from '@playwright/test'
 import { BASE_URL } from './baseUrl.ts'
-import { addWidgetFromMore, enterEditMode, switchToDashboard } from './dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	enterEditMode,
+	switchToDashboard,
+} from './dashboardSwitcher.ts'
 import { chooseAndAdd } from './widgetPicker.ts'
 
 const ADMIN = {
@@ -92,7 +96,12 @@ export async function seedQuicklinks(
 	api: APIRequestContext,
 	dashboardId: number,
 	content: Record<string, unknown>,
-	rect: Partial<{ gridX: number, gridY: number, gridWidth: number, gridHeight: number }> = {},
+	rect: Partial<{
+		gridX: number
+		gridY: number
+		gridWidth: number
+		gridHeight: number
+	}> = {},
 ): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: {
@@ -118,7 +127,10 @@ export async function seedQuicklinks(
  * @param dashboardId the dashboard.
  * @return every placement on it.
  */
-export async function placementsOf(api: APIRequestContext, dashboardId: number): Promise<Placement[]> {
+export async function placementsOf(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<Placement[]> {
 	const res = await api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
@@ -132,8 +144,13 @@ export async function placementsOf(api: APIRequestContext, dashboardId: number):
  * @param dashboardId the dashboard.
  * @return the placements whose widgetId is `quicklinks`.
  */
-export async function quicklinksOn(api: APIRequestContext, dashboardId: number): Promise<Placement[]> {
-	return (await placementsOf(api, dashboardId)).filter((p) => p.widgetId === 'quicklinks')
+export async function quicklinksOn(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<Placement[]> {
+	return (await placementsOf(api, dashboardId)).filter(
+		(p) => p.widgetId === 'quicklinks',
+	)
 }
 
 /**
@@ -143,7 +160,10 @@ export async function quicklinksOn(api: APIRequestContext, dashboardId: number):
  * @param dashboardId the dashboard; 0 is ignored.
  * @return nothing.
  */
-export async function clearPlacements(api: APIRequestContext, dashboardId: number): Promise<void> {
+export async function clearPlacements(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<void> {
 	if (!dashboardId) {
 		return
 	}
@@ -152,7 +172,9 @@ export async function clearPlacements(api: APIRequestContext, dashboardId: numbe
 		return
 	}
 	const body = await res.json()
-	for (const p of (body.placements ?? body.data?.placements ?? []) as Placement[]) {
+	for (const p of (body.placements
+		?? body.data?.placements
+		?? []) as Placement[]) {
 		await api.delete(`${API}/widgets/${p.id}`)
 	}
 }
@@ -165,7 +187,9 @@ export async function clearPlacements(api: APIRequestContext, dashboardId: numbe
  * @return the `.cn-quicklinks-widget` locator.
  */
 export function quicklinksWidget(page: Page, placementId: number): Locator {
-	return page.locator(`[data-testid="widget-placement-${placementId}"] .cn-quicklinks-widget`)
+	return page.locator(
+		`[data-testid="widget-placement-${placementId}"] .cn-quicklinks-widget`,
+	)
 }
 
 /**
@@ -190,7 +214,9 @@ export async function openWidget(page: Page, placementId: number): Promise<Locat
  * @return the dialog locator.
  */
 export function quicklinksDialog(page: Page): Locator {
-	return page.getByRole('dialog').filter({ has: page.locator('.cn-quicklinks-widget-form') })
+	return page
+		.getByRole('dialog')
+		.filter({ has: page.locator('.cn-quicklinks-widget-form') })
 }
 
 /**
@@ -201,7 +227,10 @@ export function quicklinksDialog(page: Page): Locator {
  * @param dashboardName the seeded dashboard's name.
  * @return the dialog with the quicklinks form mounted.
  */
-export async function openAddQuicklinks(page: Page, dashboardName: string): Promise<Locator> {
+export async function openAddQuicklinks(
+	page: Page,
+	dashboardName: string,
+): Promise<Locator> {
 	await switchToDashboard(page, dashboardName)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-quicklinks"]'))
@@ -224,7 +253,10 @@ export async function openAddQuicklinks(page: Page, dashboardName: string): Prom
  * @param placementId the placement.
  * @return the "Set up widget" dialog.
  */
-export async function openEditForm(page: Page, placementId: number): Promise<Locator> {
+export async function openEditForm(
+	page: Page,
+	placementId: number,
+): Promise<Locator> {
 	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 		await enterEditMode(page)
 	}
@@ -246,9 +278,11 @@ export async function openEditForm(page: Page, placementId: number): Promise<Loc
  * @return the `.v-select` locator.
  */
 export function formSelect(dialog: Locator, label: string): Locator {
-	return dialog
-		.locator('.cn-quicklinks-widget-form__settings .v-select')
-		.filter({ has: dialog.page().locator('label', { hasText: new RegExp(`^\\s*${label}\\s*$`) }) })
+	return dialog.locator('.cn-quicklinks-widget-form__settings .v-select').filter({
+		has: dialog
+			.page()
+			.locator('label', { hasText: new RegExp(`^\\s*${label}\\s*$`) }),
+	})
 }
 
 /**
@@ -259,13 +293,18 @@ export function formSelect(dialog: Locator, label: string): Locator {
  * @param passthrough true to also call the real `window.open`.
  * @return nothing.
  */
-export async function recordWindowOpen(page: Page, passthrough: boolean): Promise<void> {
+export async function recordWindowOpen(
+	page: Page,
+	passthrough: boolean,
+): Promise<void> {
 	await page.addInitScript((through: boolean) => {
 		const w = window as unknown as Record<string, unknown>
 		w.__opened = []
 		const original = window.open.bind(window)
 		window.open = ((...args: Parameters<typeof window.open>) => {
-			;(w.__opened as unknown[]).push(args.map((a) => (a === undefined ? undefined : String(a))))
+			;(w.__opened as unknown[]).push(
+				args.map((a) => (a === undefined ? undefined : String(a))),
+			)
 			return through ? original(...args) : null
 		}) as typeof window.open
 	}, passthrough)
@@ -278,7 +317,11 @@ export async function recordWindowOpen(page: Page, passthrough: boolean): Promis
  * @return the argument lists.
  */
 export async function openedCalls(page: Page): Promise<unknown[][]> {
-	return page.evaluate(() => ((window as unknown as Record<string, unknown>).__opened ?? []) as unknown[][])
+	return page.evaluate(
+		() =>
+			((window as unknown as Record<string, unknown>).__opened
+				?? []) as unknown[][],
+	)
 }
 
 /**
@@ -309,7 +352,11 @@ export async function resolveColor(scope: Locator, value: string): Promise<strin
 export async function contentHeight(el: Locator): Promise<number> {
 	return el.evaluate((node) => {
 		const cs = getComputedStyle(node)
-		return node.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+		return (
+			node.clientHeight
+			- parseFloat(cs.paddingTop)
+			- parseFloat(cs.paddingBottom)
+		)
 	})
 }
 

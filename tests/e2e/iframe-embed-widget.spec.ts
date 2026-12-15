@@ -52,7 +52,12 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addWidgetFromMore, MORE_MENU, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	MORE_MENU,
+	saveEditDraft,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { readAppValue, writeAppValue } from './support/scheduledExports.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
@@ -86,7 +91,7 @@ test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
 
 let admin: APIRequestContext
-let previous: { mode: string, sites: unknown[] } | null = null
+let previous: { mode: string; sites: unknown[] } | null = null
 let fixture: Server
 let fixtureOrigin = ''
 
@@ -95,11 +100,14 @@ let fixtureOrigin = ''
  *
  * @return the mode and the sites as the server keeps them.
  */
-async function readSites(): Promise<{ mode: string, sites: unknown[] }> {
+async function readSites(): Promise<{ mode: string; sites: unknown[] }> {
 	const res = await admin.get(SITES)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return { mode: String(body.mode ?? 'all'), sites: (body.sites ?? []) as unknown[] }
+	return {
+		mode: String(body.mode ?? 'all'),
+		sites: (body.sites ?? []) as unknown[],
+	}
 }
 
 /**
@@ -262,7 +270,11 @@ test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
+		httpCredentials: {
+			username: ADMIN.user,
+			password: ADMIN.pass,
+			send: 'always',
+		},
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	previous = await readSites()
@@ -498,7 +510,9 @@ test('a placement whose host was taken off the allow-list renders no frame', asy
 			),
 		).toBeVisible({ timeout: 30_000 })
 		// And the line that says where it is changed.
-		await expect(widget.getByText('An administrator changes this under Security')).toBeVisible()
+		await expect(
+			widget.getByText('An administrator changes this under Security'),
+		).toBeVisible()
 		await expect(widget.locator('iframe')).toHaveCount(0)
 	} finally {
 		await removeSeededDashboard(admin, dashboard)
@@ -1001,7 +1015,9 @@ test('a refused frame shows the outage state with its cause, Reload and Open in 
 		await expect(outage).toBeVisible({ timeout: 30_000 })
 		await expect(cell.getByTestId('widget-outage-tag')).toBeVisible()
 		// The cause names the time it was seen, as HH:MM.
-		await expect(cell.getByTestId('iframe-widget-outage-cause')).toHaveText(/\d{1,2}[:.]\d{2}/)
+		await expect(cell.getByTestId('iframe-widget-outage-cause')).toHaveText(
+			/\d{1,2}[:.]\d{2}/,
+		)
 		await expect(cell.getByTestId('iframe-widget-reload')).toBeVisible()
 		const link = outage.locator('a.iframe-widget__fallback-link')
 		await expect(link).toHaveAttribute('href', reportUrl)
@@ -1012,7 +1028,9 @@ test('a refused frame shows the outage state with its cause, Reload and Open in 
 		await answerProbe(page, true)
 		await serveTarget(page, `https://${host}`, `Report body ${STAMP}`)
 		await cell.getByTestId('iframe-widget-reload').click()
-		await expect(cell.locator('iframe.iframe-widget__frame')).toBeVisible({ timeout: 30_000 })
+		await expect(cell.locator('iframe.iframe-widget__frame')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(cell.getByTestId('widget-outage-tag')).toHaveCount(0)
 	} finally {
 		await removeSeededDashboard(admin, dashboard)

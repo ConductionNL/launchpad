@@ -4,23 +4,41 @@
 -->
 
 <template>
-	<div class="launchpad-admin__section dashboard-admins" data-testid="admin-dashboard-admins">
+	<div
+		class="launchpad-admin__section dashboard-admins"
+		data-testid="admin-dashboard-admins">
 		<h2>{{ t('launchpad', 'Dashboard admins') }}</h2>
 		<p class="launchpad-admin__hint">
-			{{ t('launchpad', 'These groups and people have the Dashboard Admin role. The setup wizard gives it to a group.') }}
+			{{
+				t(
+					'launchpad',
+					'These groups and people have the Dashboard Admin role. The setup wizard gives it to a group.',
+				)
+			}}
 		</p>
 		<p v-if="loading" class="launchpad-admin__hint">
 			{{ t('launchpad', 'Loading…') }}
 		</p>
-		<p v-else-if="loadError" class="launchpad-admin__hint" role="alert" data-testid="dashboard-admins-error">
+		<p
+			v-else-if="loadError"
+			class="launchpad-admin__hint"
+			role="alert"
+			data-testid="dashboard-admins-error">
 			{{ loadError }}
 		</p>
-		<ul v-else-if="admins.length > 0" class="dashboard-admins__list" data-testid="dashboard-admins-list">
+		<ul
+			v-else-if="admins.length > 0"
+			class="dashboard-admins__list"
+			data-testid="dashboard-admins-list">
 			<li v-for="row in admins" :key="row.id" class="dashboard-admins__row">
 				<span class="dashboard-admins__name">{{ nameOf(row) }}</span>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('launchpad', 'Remove {name} as dashboard admin', { name: nameOf(row) })"
+					:aria-label="
+						t('launchpad', 'Remove {name} as dashboard admin', {
+							name: nameOf(row),
+						})
+					"
 					data-testid="dashboard-admins-remove"
 					@click="target = row">
 					{{ t('launchpad', 'Remove') }}
@@ -34,7 +52,11 @@
 		<CnConfirmDialog
 			v-if="target !== null"
 			:dialogTitle="t('launchpad', 'Remove dashboard admin')"
-			:message="t('launchpad', 'Remove the Dashboard Admin role from {name}?', { name: nameOf(target) })"
+			:message="
+				t('launchpad', 'Remove the Dashboard Admin role from {name}?', {
+					name: nameOf(target),
+				})
+			"
 			:confirmLabel="t('launchpad', 'Remove')"
 			variant="error"
 			@confirm="onRemoveConfirm"
@@ -87,10 +109,15 @@ export default {
 			this.loadError = ''
 			try {
 				const { data } = await api.listAdminRoles()
-				this.admins = (Array.isArray(data) ? data : []).filter((row) => row?.role === 'admin')
+				this.admins = (Array.isArray(data) ? data : []).filter(
+					(row) => row?.role === 'admin',
+				)
 			} catch (error) {
 				logger.error('Failed to load the dashboard admins', error)
-				this.loadError = this.t('launchpad', 'The dashboard admins could not be loaded.')
+				this.loadError = this.t(
+					'launchpad',
+					'The dashboard admins could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -124,7 +151,12 @@ export default {
 				this.admins = this.admins.filter((item) => item.id !== row.id)
 			} catch (error) {
 				logger.error('Failed to remove the dashboard admin', error)
-				showError(this.t('launchpad', 'The admin role could not be removed. Try again.'))
+				showError(
+					this.t(
+						'launchpad',
+						'The admin role could not be removed. Try again.',
+					),
+				)
 			}
 		},
 	},

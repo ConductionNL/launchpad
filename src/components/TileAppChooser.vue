@@ -18,7 +18,10 @@
 			:showTrailingButton="search !== ''"
 			@trailingButtonClick="search = ''" />
 
-		<ul v-if="rows.length > 0" class="add-tiles__rows" data-testid="tile-app-chooser-rows">
+		<ul
+			v-if="rows.length > 0"
+			class="add-tiles__rows"
+			data-testid="tile-app-chooser-rows">
 			<li
 				v-for="row in rows"
 				:key="row.choice.key"
@@ -30,19 +33,29 @@
 						:checked="row.onDashboard || isChosen(row.choice.key)"
 						:disabled="row.onDashboard"
 						:data-testid="'tile-app-tick-' + row.choice.key"
-						@change="setChosen(row.choice, $event.target.checked)">
+						@change="setChosen(row.choice, $event.target.checked)" />
 					<span
 						v-if="row.icon"
 						class="tile-app-chooser__icon"
-						:style="{ '--tile-app-icon': `url(&quot;${row.icon}&quot;)` }"
+						:style="{
+							'--tile-app-icon': `url(&quot;${row.icon}&quot;)`,
+						}"
 						aria-hidden="true" />
 					<span class="add-tiles__row-name">{{ row.name }}</span>
 				</label>
-				<span v-if="row.count" class="tile-app-chooser__count" data-testid="tile-app-count">
+				<span
+					v-if="row.count"
+					class="tile-app-chooser__count"
+					data-testid="tile-app-count">
 					{{ t('launchpad', '{count} new', { count: row.count }) }}
 				</span>
-				<span class="add-tiles__row-meta" data-testid="tile-app-meta">{{ row.meta }}</span>
-				<span v-if="row.onDashboard" class="add-tiles__row-meta" data-testid="tile-app-on-dashboard">
+				<span class="add-tiles__row-meta" data-testid="tile-app-meta">{{
+					row.meta
+				}}</span>
+				<span
+					v-if="row.onDashboard"
+					class="add-tiles__row-meta"
+					data-testid="tile-app-on-dashboard">
 					{{ t('launchpad', 'On this dashboard') }}
 				</span>
 			</li>
@@ -56,18 +69,28 @@
 			class="add-tiles__request"
 			:aria-label="t('launchpad', 'Request app from IT')"
 			@submit.prevent="submitRequest">
-			<NcTextField v-model="request.name" :label="t('launchpad', 'App name')" :required="true" />
-			<NcTextField v-model="request.purpose" :label="t('launchpad', 'What do you need it for?')" />
+			<NcTextField
+				v-model="request.name"
+				:label="t('launchpad', 'App name')"
+				:required="true" />
+			<NcTextField
+				v-model="request.purpose"
+				:label="t('launchpad', 'What do you need it for?')" />
 			<div class="add-tiles__request-actions">
 				<span
 					v-if="request.message"
 					class="add-tiles__message"
 					:class="{ 'add-tiles__message--error': request.failed }"
-					role="status">{{ request.message }}</span>
+					role="status"
+					>{{ request.message }}</span
+				>
 				<NcButton variant="tertiary" @click="closeRequestForm">
 					{{ t('launchpad', 'Cancel') }}
 				</NcButton>
-				<NcButton variant="primary" type="submit" :disabled="!canSendRequest">
+				<NcButton
+					variant="primary"
+					type="submit"
+					:disabled="!canSendRequest">
 					{{ t('launchpad', 'Send request') }}
 				</NcButton>
 			</div>
@@ -87,8 +110,12 @@
 					accept=".html,.htm,text/html"
 					class="add-tiles__file-input"
 					data-testid="tile-app-bookmark-file"
-					@change="onFile($event.target.files && $event.target.files[0])">
-				<span class="add-tiles__file-button">{{ t('launchpad', 'Import bookmarks') }}</span>
+					@change="
+						onFile($event.target.files && $event.target.files[0])
+					" />
+				<span class="add-tiles__file-button">{{
+					t('launchpad', 'Import bookmarks')
+				}}</span>
 			</label>
 		</div>
 	</div>
@@ -115,7 +142,14 @@ import { sendAppRequest } from '../utils/appRequest.js'
  * @return {{open: boolean, name: string, purpose: string, busy: boolean, failed: boolean, message: string}}
  */
 function emptyRequest() {
-	return { open: false, name: '', purpose: '', busy: false, failed: false, message: '' }
+	return {
+		open: false,
+		name: '',
+		purpose: '',
+		busy: false,
+		failed: false,
+		message: '',
+	}
 }
 
 /**
@@ -233,8 +267,18 @@ export default {
 					seen.add(row.choice.key)
 					return true
 				})
-				.filter((row) => !query || row.name.toLowerCase().includes(query) || String(row.description || '').toLowerCase().includes(query))
-				.map((row) => ({ ...row, onDashboard: this.existing.has(row.choice.key) }))
+				.filter(
+					(row) =>
+						!query
+						|| row.name.toLowerCase().includes(query)
+						|| String(row.description || '')
+							.toLowerCase()
+							.includes(query),
+				)
+				.map((row) => ({
+					...row,
+					onDashboard: this.existing.has(row.choice.key),
+				}))
 		},
 	},
 
@@ -249,7 +293,9 @@ export default {
 			 */
 			handler(rows) {
 				for (const key of this.preselectedKeys) {
-					const row = this.preselected.has(key) ? null : rows.find((candidate) => candidate.choice.key === key)
+					const row = this.preselected.has(key)
+						? null
+						: rows.find((candidate) => candidate.choice.key === key)
 					if (row) {
 						this.preselected.add(key)
 						this.setChosen(row.choice, true)
@@ -313,7 +359,11 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004 */
 		openRequestForm() {
-			this.request = { ...emptyRequest(), open: true, name: this.search.trim() }
+			this.request = {
+				...emptyRequest(),
+				open: true,
+				name: this.search.trim(),
+			}
 		},
 
 		/** @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004 */
@@ -332,7 +382,11 @@ export default {
 				return
 			}
 			this.request.busy = true
-			const outcome = await sendAppRequest(this.requestAppFn, this.request.name, this.request.purpose)
+			const outcome = await sendAppRequest(
+				this.requestAppFn,
+				this.request.name,
+				this.request.purpose,
+			)
 			this.request = {
 				...this.request,
 				busy: false,

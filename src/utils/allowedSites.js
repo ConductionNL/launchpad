@@ -90,13 +90,19 @@ export function addRow(rows, host, purpose) {
 	}
 	const key = entered.toLowerCase()
 	if (rows.some((row) => row.host.toLowerCase() === key)) {
-		return rows.map((row) => (row.host.toLowerCase() === key ? { ...row, purpose } : row))
+		return rows.map((row) =>
+			row.host.toLowerCase() === key ? { ...row, purpose } : row,
+		)
 	}
 	return [...rows, { host: entered, purpose }]
 }
 
 /** The three reasons a widget's website is refused (REQ-ASET-023). */
-export const BLOCKED_REASONS = Object.freeze(['blocked-none', 'blocked-list', 'blocked-private'])
+export const BLOCKED_REASONS = Object.freeze([
+	'blocked-none',
+	'blocked-list',
+	'blocked-private',
+])
 
 /** Older refusal codes of the server, and the reason each one is. */
 const LEGACY_REASONS = Object.freeze({
@@ -114,9 +120,13 @@ const LEGACY_REASONS = Object.freeze({
  * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function blockedReason(refusal) {
-	const codes = typeof refusal === 'string'
-		? [refusal]
-		: [refusal?.reason, ...(Array.isArray(refusal?.errors) ? refusal.errors : [])]
+	const codes =
+		typeof refusal === 'string'
+			? [refusal]
+			: [
+					refusal?.reason,
+					...(Array.isArray(refusal?.errors) ? refusal.errors : []),
+				]
 	for (const code of codes) {
 		if (BLOCKED_REASONS.includes(code)) {
 			return code
@@ -157,21 +167,40 @@ export function blockedMessage(reason, url, purpose = 'embed') {
 	const host = hostOf(url)
 	let sentence
 	switch (reason) {
-	case 'blocked-none':
-		sentence = t('launchpad', 'Your organisation allows no websites in widgets')
-		break
-	case 'blocked-list':
-		sentence = purpose === 'fetch'
-			? t('launchpad', '{host} is not on the list of allowed websites for fetching', { host })
-			: t('launchpad', '{host} is not on the list of allowed websites for embedding', { host })
-		break
-	case 'blocked-private':
-		sentence = t('launchpad', '{host} is a private or local address, which Launchpad never fetches', { host })
-		break
-	default:
-		return null
+		case 'blocked-none':
+			sentence = t(
+				'launchpad',
+				'Your organisation allows no websites in widgets',
+			)
+			break
+		case 'blocked-list':
+			sentence =
+				purpose === 'fetch'
+					? t(
+							'launchpad',
+							'{host} is not on the list of allowed websites for fetching',
+							{ host },
+						)
+					: t(
+							'launchpad',
+							'{host} is not on the list of allowed websites for embedding',
+							{ host },
+						)
+			break
+		case 'blocked-private':
+			sentence = t(
+				'launchpad',
+				'{host} is a private or local address, which Launchpad never fetches',
+				{ host },
+			)
+			break
+		default:
+			return null
 	}
-	return { sentence, line: t('launchpad', 'An administrator changes this under Security') }
+	return {
+		sentence,
+		line: t('launchpad', 'An administrator changes this under Security'),
+	}
 }
 
 /**
@@ -208,5 +237,7 @@ export function imageBlockedReason(url, sites, origin = window.location.origin) 
 		return ''
 	}
 	const host = parsed.hostname.toLowerCase()
-	return sites.hosts.some((entry) => String(entry).toLowerCase() === host) ? '' : 'blocked-list'
+	return sites.hosts.some((entry) => String(entry).toLowerCase() === host)
+		? ''
+		: 'blocked-list'
 }

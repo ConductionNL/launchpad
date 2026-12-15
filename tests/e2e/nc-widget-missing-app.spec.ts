@@ -20,14 +20,18 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, test } from '@playwright/test'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { API } from './support/calendarFixture.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
 const STAMP = Date.now().toString(36)
 const MISSING_WIDGET = `e2e-missing-${STAMP}`
 // The card's unavailable text; which one depends on whether the catalogue is complete (nextcloud-vue#2803).
-const UNAVAILABLE = /This widget is not available|can only be shown on the Nextcloud dashboard/
+const UNAVAILABLE =
+	/This widget is not available|can only be shown on the Nextcloud dashboard/
 
 let admin: APIRequestContext
 const dashboards: SeededDashboard[] = []
@@ -58,7 +62,12 @@ test.afterAll(async () => {
  * @param content the content.
  * @return the placement id.
  */
-async function place(dashboardId: number, widgetId: string, gridX: number, content: Record<string, unknown>): Promise<number> {
+async function place(
+	dashboardId: number,
+	widgetId: string,
+	gridX: number,
+	content: Record<string, unknown>,
+): Promise<number> {
 	const res = await admin.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: { widgetId, gridX, gridY: 0, gridWidth: 4, gridHeight: 4, content },
 	})
@@ -74,24 +83,36 @@ async function place(dashboardId: number, widgetId: string, gridX: number, conte
  * @param page the admin's page.
  * @return the three placement ids.
  */
-async function rowWithMissingWidget(page: Page): Promise<{ missing: number, clock: number, label: number }> {
+async function rowWithMissingWidget(
+	page: Page,
+): Promise<{ missing: number; clock: number; label: number }> {
 	const dashboard = await seedActiveDashboard(admin, `E2E Missing app ${STAMP}`)
 	dashboards.push(dashboard)
-	const missing = await place(dashboard.id, 'nc-widget', 0, { widgetId: MISSING_WIDGET })
+	const missing = await place(dashboard.id, 'nc-widget', 0, {
+		widgetId: MISSING_WIDGET,
+	})
 	const clock = await place(dashboard.id, 'clock', 4, {})
 	const label = await place(dashboard.id, 'label', 8, { text: 'Label' })
 	await gotoLaunchPad(page)
-	await expect(page.getByTestId(`widget-placement-${clock}`)).toBeVisible({ timeout: 20_000 })
+	await expect(page.getByTestId(`widget-placement-${clock}`)).toBeVisible({
+		timeout: 20_000,
+	})
 	return { missing, clock, label }
 }
 
-test('a Nextcloud widget whose app is missing is left out and its row closes up (#3439)', async ({ page }) => {
+test('a Nextcloud widget whose app is missing is left out and its row closes up (#3439)', async ({
+	page,
+}) => {
 	const { missing, clock, label } = await rowWithMissingWidget(page)
 	await expect(page.getByTestId(`widget-placement-${missing}`)).toHaveCount(0)
 	await expect(page.getByText(UNAVAILABLE)).toHaveCount(0)
 
-	const clockBox = await page.getByTestId(`widget-placement-${clock}`).boundingBox()
-	const labelBox = await page.getByTestId(`widget-placement-${label}`).boundingBox()
+	const clockBox = await page
+		.getByTestId(`widget-placement-${clock}`)
+		.boundingBox()
+	const labelBox = await page
+		.getByTestId(`widget-placement-${label}`)
+		.boundingBox()
 	const grid = await page.locator('.grid-stack').first().boundingBox()
 	expect(clockBox && labelBox && grid).toBeTruthy()
 	// Each takes half the row: 6 of 12 columns.
@@ -99,7 +120,9 @@ test('a Nextcloud widget whose app is missing is left out and its row closes up 
 	expect(Math.abs(labelBox!.width - grid!.width / 2)).toBeLessThan(24)
 })
 
-test('edit mode keeps the missing widget, saying it is not available', async ({ page }) => {
+test('edit mode keeps the missing widget, saying it is not available', async ({
+	page,
+}) => {
 	const { missing } = await rowWithMissingWidget(page)
 	await enterEditMode(page)
 	const card = page.getByTestId(`widget-placement-${missing}`)

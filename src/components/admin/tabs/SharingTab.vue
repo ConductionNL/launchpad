@@ -11,9 +11,17 @@
 		<DashboardSharingPolicy :groups="groups" />
 		<CnSettingsSection
 			:name="t('launchpad', 'Order of groups')"
-			:description="t('launchpad', 'If someone is in several groups, they get the group dashboard of the top group. Drag to order.')"
+			:description="
+				t(
+					'launchpad',
+					'If someone is in several groups, they get the group dashboard of the top group. Drag to order.',
+				)
+			"
 			data-test="sharing-group-priority">
-			<GroupPriorityOrder :initialActive="configuredGroups" hideHeading saveButton />
+			<GroupPriorityOrder
+				:initialActive="configuredGroups"
+				hideHeading
+				saveButton />
 		</CnSettingsSection>
 		<DashboardRegistrySettings />
 		<PublicStartPageSettings />

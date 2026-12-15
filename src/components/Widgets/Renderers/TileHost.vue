@@ -24,7 +24,7 @@
 	<CnDashTileWidget
 		v-else
 		:class="{ 'tile-host--icon-only': isIconOnly }"
-		:title="isIconOnly ? (linkContent.title || null) : null"
+		:title="isIconOnly ? linkContent.title || null : null"
 		:content="linkContent"
 		:placement="readerPlacement"
 		v-bind="$attrs" />
@@ -35,8 +35,17 @@ import { CnAppTileWidget, CnDashTileWidget } from '@conduction/nextcloud-vue'
 import TileWidget from '../../TileWidget.vue'
 import { FLAG_PROP, OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { readerText } from '../../../utils/readerLanguage.js'
-import { appTileAsTileContent, appTileColourKey, RETIRED_APP_TILE, tileMode } from '../../../utils/tileMode.js'
-import { isTextColour, textColourValue, tileTextColour } from '../../../utils/tileTextColour.js'
+import {
+	appTileAsTileContent,
+	appTileColourKey,
+	RETIRED_APP_TILE,
+	tileMode,
+} from '../../../utils/tileMode.js'
+import {
+	isTextColour,
+	textColourValue,
+	tileTextColour,
+} from '../../../utils/tileTextColour.js'
 
 /**
  * TileHost — the App or link tile (`tile`) inside LaunchPad, and the render
@@ -96,7 +105,9 @@ export default {
 		 */
 		tileContent() {
 			const type = this.placement?.widgetId ?? this.placement?.type
-			return type === RETIRED_APP_TILE ? appTileAsTileContent(this.content) : (this.content || {})
+			return type === RETIRED_APP_TILE
+				? appTileAsTileContent(this.content)
+				: this.content || {}
 		},
 
 		/**
@@ -126,7 +137,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-an-app-tile-shows-one-app-the-viewer-may-open-req-apptile-002
 		 */
 		appContent() {
-			return { ...this.tileContent, colour: appTileColourKey(this.tileContent) }
+			return {
+				...this.tileContent,
+				colour: appTileColourKey(this.tileContent),
+			}
 		},
 
 		/**
@@ -137,7 +151,9 @@ export default {
 		 */
 		linkContent() {
 			const content = this.tileContent
-			return isTextColour(content.textColour) ? { ...content, textColor: textColourValue(content.textColour) } : content
+			return isTextColour(content.textColour)
+				? { ...content, textColor: textColourValue(content.textColour) }
+				: content
 		},
 
 		/**
@@ -158,7 +174,9 @@ export default {
 		 * @spec openspec/changes/integrations-office-tiles/specs/office-tiles/spec.md#requirement-a-new-tile-creates-a-real-document-and-never-overwrites-req-oft-002
 		 */
 		isCreateTile() {
-			return (this.content?.linkType ?? this.placement?.tileLinkType) === 'create'
+			return (
+				(this.content?.linkType ?? this.placement?.tileLinkType) === 'create'
+			)
 		},
 
 		/**
@@ -170,7 +188,7 @@ export default {
 		createTile() {
 			const c = this.content || {}
 			return {
-				id: this.placement?.id ?? ('create-' + (c.linkValue || '')),
+				id: this.placement?.id ?? 'create-' + (c.linkValue || ''),
 				title: readerText(c.title),
 				icon: c.icon || 'icon-filetype-file',
 				iconType: c.iconType || 'class',

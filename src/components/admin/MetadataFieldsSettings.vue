@@ -9,7 +9,12 @@
 	     ending in "Add field". Edit opens the dialog shell. -->
 	<CnSettingsSection
 		:name="t('launchpad', 'Detail fields')"
-		:description="t('launchpad', 'Fields every dashboard can fill in on its Details tab, such as the owning department. Select fields can be used to filter the dashboard list.')"
+		:description="
+			t(
+				'launchpad',
+				'Fields every dashboard can fill in on its Details tab, such as the owning department. Select fields can be used to filter the dashboard list.',
+			)
+		"
 		class="metadata-fields"
 		data-testid="metadata-fields-settings">
 		<p
@@ -20,7 +25,10 @@
 			{{ error }}
 		</p>
 
-		<AdminTable v-if="fields.length" class="metadata-fields__table" :columns="columns">
+		<AdminTable
+			v-if="fields.length"
+			class="metadata-fields__table"
+			:columns="columns">
 			<tr
 				v-for="field in fields"
 				:key="field.id"
@@ -30,7 +38,13 @@
 				</td>
 				<td>{{ field.key }}</td>
 				<td>{{ typeLabel(field.type) }}</td>
-				<td>{{ Number(field.required) === 1 ? t('launchpad', 'Yes') : t('launchpad', 'No') }}</td>
+				<td>
+					{{
+						Number(field.required) === 1
+							? t('launchpad', 'Yes')
+							: t('launchpad', 'No')
+					}}
+				</td>
 				<td>{{ (field.options || []).join(', ') }}</td>
 				<td class="metadata-fields__actions">
 					<NcButton
@@ -75,7 +89,12 @@
 						data-testid="metadata-field-key"
 						@update:modelValue="setKey" />
 					<p class="metadata-fields__hint">
-						{{ t('launchpad', 'Lowercase letters and underscores, filled in automatically') }}
+						{{
+							t(
+								'launchpad',
+								'Lowercase letters and underscores, filled in automatically',
+							)
+						}}
 					</p>
 				</div>
 				<div class="metadata-fields__cell">
@@ -140,7 +159,9 @@ import {
 	NcTextField,
 } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import MetadataFieldDialog, { splitOptions } from '../../dialogs/MetadataFieldDialog.vue'
+import MetadataFieldDialog, {
+	splitOptions,
+} from '../../dialogs/MetadataFieldDialog.vue'
 import AdminTable from './AdminTable.vue'
 import { keyFromLabel } from './ProfileFieldForm.vue'
 import { api } from '../../services/api.js'
@@ -203,7 +224,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		removeQuestion() {
-			return t('launchpad', 'Remove the detail field "{label}"? Dashboards no longer show it.', { label: this.removing?.label ?? '' })
+			return t(
+				'launchpad',
+				'Remove the detail field "{label}"? Dashboards no longer show it.',
+				{ label: this.removing?.label ?? '' },
+			)
 		},
 
 		/**
@@ -385,7 +410,6 @@ export default {
 </script>
 
 <style scoped>
-
 .metadata-fields__label {
 	font-weight: 600;
 }

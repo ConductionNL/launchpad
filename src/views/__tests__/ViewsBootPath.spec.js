@@ -10,7 +10,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../services/api.js', () => ({
-	api: { getDefaultDashboardPreference: vi.fn(async () => ({ data: { uuid: '' } })) },
+	api: {
+		getDefaultDashboardPreference: vi.fn(async () => ({ data: { uuid: '' } })),
+	},
 }))
 vi.mock('../../stores/dashboard.js', () => ({
 	useDashboardStore: () => ({
@@ -41,7 +43,14 @@ describe('Views boot address', () => {
 
 		const openDeepLinkedDashboard = vi.fn(async () => {})
 		const openHashLinkedDashboard = vi.fn(async () => {})
-		const host = { grid: {}, canEdit: false, openDeepLinkedDashboard, openHashLinkedDashboard, replaceUrlAfterBoot: vi.fn(async () => {}), loadDefaultDashboardPreference: vi.fn(async () => {}) }
+		const host = {
+			grid: {},
+			canEdit: false,
+			openDeepLinkedDashboard,
+			openHashLinkedDashboard,
+			replaceUrlAfterBoot: vi.fn(async () => {}),
+			loadDefaultDashboardPreference: vi.fn(async () => {}),
+		}
 		await Views.created.call(host)
 
 		expect(openDeepLinkedDashboard).toHaveBeenCalledWith(

@@ -42,11 +42,11 @@ test.setTimeout(120_000)
 /** What the host page keeps on `window`. */
 interface HostWindow {
 	state: string[]
-	events: Array<Array<{ handler: string, payload: unknown }>>
+	events: Array<Array<{ handler: string; payload: unknown }>>
 	embeds: Array<{
 		on: (type: string, handler: (payload: unknown) => void) => unknown
 		off: (type: string, handler?: (payload: unknown) => void) => unknown
-		resize: () => Promise<{ width: number, height: number }>
+		resize: () => Promise<{ width: number; height: number }>
 	}>
 	handlers: Record<string, (payload: unknown) => void>
 }
@@ -56,7 +56,8 @@ interface HostWindow {
  * of the JSON array in `?configs=` and renders each. `window.state[i]` is
  * `ready` or `failed:<code>:<message>`; `window.embeds[i]` is the embed.
  */
-const HOST_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SDK host page</title></head>'
+const HOST_PAGE =
+	'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SDK host page</title></head>'
 	+ '<body><script>window.state = []; window.events = []; window.embeds = []; window.handlers = {};</script>'
 	+ '<script src="{SDK}"></script>'
 	+ '<script>'
@@ -72,7 +73,7 @@ const HOST_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><t
 
 let admin: APIRequestContext
 let anon: APIRequestContext
-let dashboard: { id: number, uuid: string } | null = null
+let dashboard: { id: number; uuid: string } | null = null
 let server: Server
 let hostOrigin = ''
 let context: BrowserContext | null = null
@@ -88,7 +89,11 @@ async function issueToken(): Promise<string> {
 		data: {
 			name: `e2e sdk ${STAMP} ${issuedIds.length}`,
 			subject: { type: 'dashboard', id: dashboard?.uuid },
-			scope: { mode: 'read-with-interactions', allowedFilters: [], allowedActions: ['drillDown'] },
+			scope: {
+				mode: 'read-with-interactions',
+				allowedFilters: [],
+				allowedActions: ['drillDown'],
+			},
 			hostOrigins: [hostOrigin],
 		},
 	})
@@ -106,7 +111,13 @@ async function issueToken(): Promise<string> {
  * @return the config render() takes.
  */
 function configFor(token: string): Record<string, unknown> {
-	return { baseUrl: `${BASE_URL}${APP}`, token, subjectType: 'dashboard', subjectId: dashboard?.uuid, timeout: 20_000 }
+	return {
+		baseUrl: `${BASE_URL}${APP}`,
+		token,
+		subjectType: 'dashboard',
+		subjectId: dashboard?.uuid,
+		timeout: 20_000,
+	}
 }
 
 /**
@@ -120,10 +131,17 @@ async function openHost(configs: Array<Record<string, unknown>>): Promise<Page> 
 	const page = await (context as BrowserContext).newPage()
 	const query = new URLSearchParams({ sdk: SDK, configs: JSON.stringify(configs) })
 	await page.goto(`${hostOrigin}/?${query}`)
-	await expect.poll(
-		() => page.evaluate(() => (window as unknown as HostWindow).state.every((state) => state !== 'loading')),
-		{ timeout: 45_000 },
-	).toBe(true)
+	await expect
+		.poll(
+			() =>
+				page.evaluate(() =>
+					(window as unknown as HostWindow).state.every(
+						(state) => state !== 'loading',
+					),
+				),
+			{ timeout: 45_000 },
+		)
+		.toBe(true)
 	return page
 }
 
@@ -134,7 +152,11 @@ async function openHost(configs: Array<Record<string, unknown>>): Promise<Page> 
  * @return per embed, the handler names in order.
  */
 function received(page: Page): Promise<string[][]> {
-	return page.evaluate(() => (window as unknown as HostWindow).events.map((list) => list.map((event) => event.handler)))
+	return page.evaluate(() =>
+		(window as unknown as HostWindow).events.map((list) =>
+			list.map((event) => event.handler),
+		),
+	)
 }
 
 /**
@@ -146,43 +168,71 @@ function received(page: Page): Promise<string[][]> {
  */
 async function drillDown(page: Page, index: number): Promise<void> {
 	await page.locator(`#e${index}`).scrollIntoViewIfNeeded()
-	const tile = page.frameLocator(`#e${index} iframe`).locator('a.public-share-view__tile').first()
+	const tile = page
+		.frameLocator(`#e${index} iframe`)
+		.locator('a.public-share-view__tile')
+		.first()
 	await expect(tile).toBeVisible({ timeout: 30_000 })
 	await tile.click()
 }
 
 test.beforeAll(async ({ browser }) => {
 	admin = await adminContext()
-	anon = await request.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	anon = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const bundle = await anon.get(SDK)
-	expect(bundle.status(), `the instance serves the SDK; build it with \`npm run build:embed-sdk\`: ${SDK}`).toBe(200)
+	expect(
+		bundle.status(),
+		`the instance serves the SDK; build it with \`npm run build:embed-sdk\`: ${SDK}`,
+	).toBe(200)
 
 	server = createServer((req, res) => {
 		const url = new URL(req.url ?? '/', 'http://127.0.0.1')
 		res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-		res.end(HOST_PAGE.replace('{SDK}', (url.searchParams.get('sdk') ?? '').replace(/"/g, '&quot;')))
+		res.end(
+			HOST_PAGE.replace(
+				'{SDK}',
+				(url.searchParams.get('sdk') ?? '').replace(/"/g, '&quot;'),
+			),
+		)
 	})
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
 	hostOrigin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `Embed SDK e2e ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `Embed SDK e2e ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	dashboard = { id: Number(dash.id), uuid: String(dash.uuid) }
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'text', gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 2, content: { text: TEXT_MARKER } },
+		data: {
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 4,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: { text: TEXT_MARKER },
+		},
 	})
 	expect(widget.status(), await widget.text()).toBe(201)
 	await publishForRecipients(admin, dashboard.id)
 
 	// Tall enough to hold the three embeds the first test stacks.
-	context = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 1280, height: 1700 } })
+	context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+		viewport: { width: 1280, height: 1700 },
+	})
 })
 
 test.afterAll(async () => {
 	await context?.close()
 	for (const id of issuedIds) {
-		await admin.post(`${API}/embed-tokens/${id}/revoke`, { data: { reason: 'no_longer_needed' } })
+		await admin.post(`${API}/embed-tokens/${id}/revoke`, {
+			data: { reason: 'no_longer_needed' },
+		})
 	}
 	if (dashboard) {
 		await admin.delete(`${API}/dashboard/${dashboard.id}`)
@@ -197,24 +247,34 @@ test.afterAll(async () => {
 // @e2e embedded-analytics::610-multiple-embeds-on-same-page
 // @e2e embedded-analytics::69-event-listener-management
 test('three embeds on one page keep their events apart, and off() removes only the handler it names', async () => {
-	const configs = [configFor(await issueToken()), configFor(await issueToken()), configFor(await issueToken())]
+	const configs = [
+		configFor(await issueToken()),
+		configFor(await issueToken()),
+		configFor(await issueToken()),
+	]
 	const page = await openHost(configs)
-	expect(await page.evaluate(() => (window as unknown as HostWindow).state)).toEqual(['ready', 'ready', 'ready'])
+	expect(
+		await page.evaluate(() => (window as unknown as HostWindow).state),
+	).toEqual(['ready', 'ready', 'ready'])
 	await expect(page.locator('iframe')).toHaveCount(3)
 
 	// Handler `a` on every embed; a second handler `b` on the middle one.
 	await page.evaluate(() => {
 		const host = window as unknown as HostWindow
 		host.embeds.forEach((embed, i) => {
-			host.handlers[`a${i}`] = (payload) => host.events[i].push({ handler: 'a', payload })
+			host.handlers[`a${i}`] = (payload) =>
+				host.events[i].push({ handler: 'a', payload })
 			embed.on('drillDown', host.handlers[`a${i}`])
 		})
-		host.handlers.b1 = (payload) => host.events[1].push({ handler: 'b', payload })
+		host.handlers.b1 = (payload) =>
+			host.events[1].push({ handler: 'b', payload })
 		host.embeds[1].on('drillDown', host.handlers.b1)
 	})
 
 	await drillDown(page, 1)
-	await expect.poll(() => received(page), { timeout: 10_000 }).toEqual([[], ['a', 'b'], []])
+	await expect
+		.poll(() => received(page), { timeout: 10_000 })
+		.toEqual([[], ['a', 'b'], []])
 
 	// off() with the handler: `a` stops on the middle embed, `b` goes on.
 	await page.evaluate(() => {
@@ -222,32 +282,51 @@ test('three embeds on one page keep their events apart, and off() removes only t
 		host.embeds[1].off('drillDown', host.handlers.a1)
 	})
 	await drillDown(page, 1)
-	await expect.poll(() => received(page), { timeout: 10_000 }).toEqual([[], ['a', 'b', 'b'], []])
+	await expect
+		.poll(() => received(page), { timeout: 10_000 })
+		.toEqual([[], ['a', 'b', 'b'], []])
 
 	// The other embeds still have their own `a`, and only they hear their clicks.
 	await drillDown(page, 2)
-	await expect.poll(() => received(page), { timeout: 10_000 }).toEqual([[], ['a', 'b', 'b'], ['a']])
+	await expect
+		.poll(() => received(page), { timeout: 10_000 })
+		.toEqual([[], ['a', 'b', 'b'], ['a']])
 	await drillDown(page, 0)
-	await expect.poll(() => received(page), { timeout: 10_000 }).toEqual([['a'], ['a', 'b', 'b'], ['a']])
+	await expect
+		.poll(() => received(page), { timeout: 10_000 })
+		.toEqual([['a'], ['a', 'b', 'b'], ['a']])
 	await page.close()
 })
 
 // @e2e embedded-analytics::65-resize-api-for-responsive-layout
 test('resize() posts the new container size and resolves once the iframe answers', async () => {
 	const page = await openHost([configFor(await issueToken())])
-	expect(await page.evaluate(() => (window as unknown as HostWindow).state)).toEqual(['ready'])
-	await expect(page.frameLocator('#e0 iframe').getByText(TEXT_MARKER)).toBeVisible({ timeout: 30_000 })
+	expect(
+		await page.evaluate(() => (window as unknown as HostWindow).state),
+	).toEqual(['ready'])
+	await expect(page.frameLocator('#e0 iframe').getByText(TEXT_MARKER)).toBeVisible(
+		{ timeout: 30_000 },
+	)
 
-	for (const [width, height] of [[600, 400], [1100, 700]]) {
-		const answer = await page.evaluate(async ([w, h]) => {
-			const box = document.getElementById('e0') as HTMLElement
-			box.style.width = `${w}px`
-			box.style.height = `${h}px`
-			return (window as unknown as HostWindow).embeds[0].resize()
-		}, [width, height])
+	for (const [width, height] of [
+		[600, 400],
+		[1100, 700],
+	]) {
+		const answer = await page.evaluate(
+			async ([w, h]) => {
+				const box = document.getElementById('e0') as HTMLElement
+				box.style.width = `${w}px`
+				box.style.height = `${h}px`
+				return (window as unknown as HostWindow).embeds[0].resize()
+			},
+			[width, height],
+		)
 		expect(answer.width, 'the iframe measured the new width').toBe(width)
 		expect(answer.height).toBeGreaterThan(0)
-		const inner = await page.frameLocator('#e0 iframe').locator('html').evaluate((el) => el.clientWidth)
+		const inner = await page
+			.frameLocator('#e0 iframe')
+			.locator('html')
+			.evaluate((el) => el.clientWidth)
 		expect(inner, 'the embed lays out at the new width').toBe(width)
 	}
 	await page.close()
@@ -258,14 +337,21 @@ test('render() rejects at once with the refusal code for a forged or a revoked t
 	const [header, claims] = (await issueToken()).split('.')
 	const forged = `${header}.${claims}.AAAA`
 	const revoked = await issueToken()
-	const revoke = await admin.post(`${API}/embed-tokens/${issuedIds[issuedIds.length - 1]}/revoke`, { data: { reason: 'no_longer_needed' } })
+	const revoke = await admin.post(
+		`${API}/embed-tokens/${issuedIds[issuedIds.length - 1]}/revoke`,
+		{ data: { reason: 'no_longer_needed' } },
+	)
 	expect(revoke.status(), await revoke.text()).toBeLessThan(300)
 
 	const started = Date.now()
 	const page = await openHost([configFor(forged), configFor(revoked)])
 	const states = await page.evaluate(() => (window as unknown as HostWindow).state)
-	expect(states[0], 'a forged signature is reported with its code').toMatch(/^failed:invalid_token:/)
-	expect(states[1], 'a revoked token is reported with its code').toMatch(/^failed:token_revoked:/)
+	expect(states[0], 'a forged signature is reported with its code').toMatch(
+		/^failed:invalid_token:/,
+	)
+	expect(states[1], 'a revoked token is reported with its code').toMatch(
+		/^failed:token_revoked:/,
+	)
 	// configFor() waits 20 s for an answer: the refusal arrives long before that.
 	expect(Date.now() - started).toBeLessThan(15_000)
 	// A refused render() removes its iframe again.

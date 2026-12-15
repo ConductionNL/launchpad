@@ -16,7 +16,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 let pushedState = {}
 
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (_app, key, fallback) => (Object.hasOwn(pushedState, key) ? pushedState[key] : fallback),
+	loadState: (_app, key, fallback) =>
+		Object.hasOwn(pushedState, key) ? pushedState[key] : fallback,
 }))
 
 vi.mock('@nextcloud/axios', () => ({
@@ -95,7 +96,9 @@ describe('dashboard store — first load from the initial state', () => {
 		pushedState = { dashboardFirstLoad: firstLoad }
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
-		mockApi.getVisibleDashboards.mockResolvedValue({ data: { items: [], quota: null } })
+		mockApi.getVisibleDashboards.mockResolvedValue({
+			data: { items: [], quota: null },
+		})
 		mockApi.getActiveDashboard.mockResolvedValue({ data: null })
 
 		await store.loadDashboards()
@@ -107,7 +110,9 @@ describe('dashboard store — first load from the initial state', () => {
 	})
 
 	it('keeps the list when the page had no active dashboard', async () => {
-		pushedState = { dashboardFirstLoad: { visible: firstLoad.visible, active: null } }
+		pushedState = {
+			dashboardFirstLoad: { visible: firstLoad.visible, active: null },
+		}
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
 
@@ -121,7 +126,9 @@ describe('dashboard store — first load from the initial state', () => {
 	it('fetches both when the page did not carry them', async () => {
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
-		mockApi.getVisibleDashboards.mockResolvedValue({ data: [{ id: 2, uuid: 'b', source: 'user' }] })
+		mockApi.getVisibleDashboards.mockResolvedValue({
+			data: [{ id: 2, uuid: 'b', source: 'user' }],
+		})
 		mockApi.getActiveDashboard.mockResolvedValue({ data: null })
 
 		await store.loadDashboards()

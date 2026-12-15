@@ -10,7 +10,14 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
-const SUBJECT_KEYS = ['register', 'schema', 'title', 'deadline', 'statusProperty', 'dueProperty']
+const SUBJECT_KEYS = [
+	'register',
+	'schema',
+	'title',
+	'deadline',
+	'statusProperty',
+	'dueProperty',
+]
 
 /**
  * The body of work as the endpoints take it, from a widget's content.
@@ -62,7 +69,10 @@ function refusalOf(error) {
  */
 export async function draftStatusReport(subject) {
 	try {
-		const { data } = await axios.post(generateUrl('/apps/launchpad/api/status-reports/draft'), subject)
+		const { data } = await axios.post(
+			generateUrl('/apps/launchpad/api/status-reports/draft'),
+			subject,
+		)
 		return { refused: false, report: data }
 	} catch (error) {
 		return refusalOf(error)
@@ -81,7 +91,10 @@ export async function draftStatusReport(subject) {
  */
 export async function keepStatusReport(subject, health, summary) {
 	try {
-		const { data } = await axios.post(generateUrl('/apps/launchpad/api/status-reports'), { ...subject, health, summary })
+		const { data } = await axios.post(
+			generateUrl('/apps/launchpad/api/status-reports'),
+			{ ...subject, health, summary },
+		)
 		return { refused: false, report: data }
 	} catch (error) {
 		return refusalOf(error)

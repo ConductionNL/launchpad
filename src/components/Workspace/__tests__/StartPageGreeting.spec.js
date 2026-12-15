@@ -22,7 +22,11 @@ vi.mock('@nextcloud/l10n', () => ({
 	getLocale: () => 'en_GB',
 }))
 vi.mock('@nextcloud/auth', () => ({
-	getCurrentUser: () => ({ uid: 'pieter', displayName: 'Pieter Jansen', isAdmin: false }),
+	getCurrentUser: () => ({
+		uid: 'pieter',
+		displayName: 'Pieter Jansen',
+		isAdmin: false,
+	}),
 }))
 
 import CnHeaderWidget from '@conduction/nextcloud-vue/src/components/CnHeaderWidget/CnHeaderWidget.vue'
@@ -37,7 +41,15 @@ import CnHeaderWidget from '@conduction/nextcloud-vue/src/components/CnHeaderWid
 function headerAt(at, content = {}) {
 	vi.setSystemTime(new Date(at))
 	return mount(CnHeaderWidget, {
-		props: { content: { title: 'Vandaag', greeting: true, showDate: true, greetingLine: true, ...content } },
+		props: {
+			content: {
+				title: 'Vandaag',
+				greeting: true,
+				showDate: true,
+				greetingLine: true,
+				...content,
+			},
+		},
 	})
 }
 
@@ -61,25 +73,33 @@ describe('Start page greeting', () => {
 	})
 
 	it('uses the first name only and writes out the date', () => {
-		const line = headerAt('2026-10-05T13:10:00').find('.cn-header-widget__line').text()
+		const line = headerAt('2026-10-05T13:10:00')
+			.find('.cn-header-widget__line')
+			.text()
 		expect(line).not.toContain('Jansen')
 		expect(line).toContain('Monday')
 		expect(line).toContain('5 October 2026')
 	})
 
 	it('adds the ISO week number with showWeek', () => {
-		const line = headerAt('2026-10-05T13:10:00', { showWeek: true }).find('.cn-header-widget__line').text()
+		const line = headerAt('2026-10-05T13:10:00', { showWeek: true })
+			.find('.cn-header-widget__line')
+			.text()
 		expect(line.endsWith(' · week 41')).toBe(true)
 	})
 
 	it('shows no week number without showWeek', () => {
-		const line = headerAt('2026-10-05T13:10:00').find('.cn-header-widget__line').text()
+		const line = headerAt('2026-10-05T13:10:00')
+			.find('.cn-header-widget__line')
+			.text()
 		expect(line).not.toContain('week')
 	})
 
 	it('is text a screen reader reads, not an image', () => {
 		const wrapper = headerAt('2026-10-05T13:10:00')
-		expect(wrapper.find('.cn-header-widget__line').element.tagName).not.toBe('IMG')
+		expect(wrapper.find('.cn-header-widget__line').element.tagName).not.toBe(
+			'IMG',
+		)
 		expect(wrapper.find('.cn-header-widget__title').text()).toBe('Vandaag')
 	})
 })

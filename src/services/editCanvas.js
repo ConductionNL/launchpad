@@ -21,7 +21,10 @@
  * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
  */
 
-import { fromCnPage, toCnPage } from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'
+import {
+	fromCnPage,
+	toCnPage,
+} from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'
 
 const GEOMETRY = ['gridX', 'gridY', 'gridWidth', 'gridHeight']
 const CHROME = ['showTitle', 'customTitle', 'customIcon', 'styleConfig']
@@ -33,9 +36,15 @@ const CHROME = ['showTitle', 'customTitle', 'customIcon', 'styleConfig']
  * @return {string} Canonical JSON.
  */
 function canonical(value) {
-	return JSON.stringify(value === undefined ? null : value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
-		? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-		: item))
+	return JSON.stringify(value === undefined ? null : value, (key, item) =>
+		item && typeof item === 'object' && !Array.isArray(item)
+			? Object.fromEntries(
+					Object.entries(item).sort(([a], [b]) =>
+						a < b ? -1 : a > b ? 1 : 0,
+					),
+				)
+			: item,
+	)
 }
 
 /**
@@ -64,7 +73,9 @@ function copy(value) {
  * @return {string} The canvas key.
  */
 export function canvasKey(placement, index) {
-	return placement?.id !== undefined && placement?.id !== null ? String(placement.id) : `widget-${index + 1}`
+	return placement?.id !== undefined && placement?.id !== null
+		? String(placement.id)
+		: `widget-${index + 1}`
 }
 
 /**
@@ -75,7 +86,10 @@ export function canvasKey(placement, index) {
  * @return {{version: number, columns: number, widgets: Array<object>}} The page as `cnPage` v1.
  */
 export function toEditPage(placements, columns = 12) {
-	return toCnPage({ widgets: copy(Array.isArray(placements) ? placements : []), columns }, 'launchpad')
+	return toCnPage(
+		{ widgets: copy(Array.isArray(placements) ? placements : []), columns },
+		'launchpad',
+	)
 }
 
 /**
@@ -88,10 +102,18 @@ export function toEditPage(placements, columns = 12) {
  */
 export function foldEditPage(placements, page) {
 	const before = Array.isArray(placements) ? placements : []
-	const byId = new Map(before.map((placement, index) => [canvasKey(placement, index), placement]))
+	const byId = new Map(
+		before.map((placement, index) => [canvasKey(placement, index), placement]),
+	)
 	const pageWidgets = Array.isArray(page?.widgets) ? page.widgets : []
 	const written = fromCnPage(page, 'launchpad')
-	const result = { placements: [], moved: [], configured: [], removed: [], added: [] }
+	const result = {
+		placements: [],
+		moved: [],
+		configured: [],
+		removed: [],
+		added: [],
+	}
 	const kept = new Set()
 	written.forEach((widget, index) => {
 		const id = String(pageWidgets[index]?.id)
@@ -103,7 +125,11 @@ export function foldEditPage(placements, page) {
 		}
 		kept.add(id)
 		const next = copy(old)
-		if (GEOMETRY.some((key) => widget[key] !== undefined && widget[key] !== old[key])) {
+		if (
+			GEOMETRY.some(
+				(key) => widget[key] !== undefined && widget[key] !== old[key],
+			)
+		) {
 			GEOMETRY.forEach((key) => {
 				if (widget[key] !== undefined) {
 					next[key] = widget[key]
@@ -111,7 +137,9 @@ export function foldEditPage(placements, page) {
 			})
 			result.moved.push(id)
 		}
-		const changed = ['content', ...CHROME].filter((key) => Object.hasOwn(widget, key) && !same(widget[key], old[key]))
+		const changed = ['content', ...CHROME].filter(
+			(key) => Object.hasOwn(widget, key) && !same(widget[key], old[key]),
+		)
 		if (changed.length > 0) {
 			changed.forEach((key) => {
 				next[key] = copy(widget[key])
@@ -141,7 +169,11 @@ export function foldEditPage(placements, page) {
  */
 export function foldIntoDraft(placements, page) {
 	const all = Array.isArray(placements) ? placements : []
-	const off = (placement) => placement?.isVisible === 0 || placement?.isVisible === false
-	const folded = foldEditPage(all.filter((placement) => !off(placement)), page)
+	const off = (placement) =>
+		placement?.isVisible === 0 || placement?.isVisible === false
+	const folded = foldEditPage(
+		all.filter((placement) => !off(placement)),
+		page,
+	)
 	return { ...folded, placements: [...folded.placements, ...all.filter(off)] }
 }

@@ -11,7 +11,13 @@
 		@update:open="$emit('update:open', $event)">
 		<template #default>
 			<p>
-				{{ t('launchpad', 'Revoke {name}? Sites embedding it stop showing it within a minute.', { name }) }}
+				{{
+					t(
+						'launchpad',
+						'Revoke {name}? Sites embedding it stop showing it within a minute.',
+						{ name },
+					)
+				}}
 			</p>
 			<NcSelect
 				v-model="reason"
@@ -36,7 +42,9 @@
 			<NcButton
 				variant="error"
 				data-test="revoke-embed-token-confirm"
-				@click="$emit('confirm', { reason: reason.id, notes: notes.trim() })">
+				@click="
+					$emit('confirm', { reason: reason.id, notes: notes.trim() })
+				">
 				{{ t('launchpad', 'Revoke') }}
 			</NcButton>
 		</template>

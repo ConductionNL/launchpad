@@ -73,7 +73,9 @@ async function openTileForm(page: Page): Promise<void> {
 	await expect(page.getByTestId('tile-mode')).toBeVisible()
 }
 
-test('Files in the picker: an app tile for Files is placed and marked On this dashboard', async ({ page }) => {
+test('Files in the picker: an app tile for Files is placed and marked On this dashboard', async ({
+	page,
+}) => {
 	await openTileForm(page)
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
@@ -88,10 +90,13 @@ test('Files in the picker: an app tile for Files is placed and marked On this da
 
 	// edit-mode-draft-and-save REQ-EDIT-002: the tile sits in the draft until
 	// Save; only a saved tile is "On this dashboard" after the page reloads.
-	const saved = page.waitForResponse((res) =>
-		res.request().method() === 'PUT'
-		&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
-		&& res.request().postDataJSON()?.draft === true,
+	const saved = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'PUT'
+			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+				new URL(res.url()).pathname,
+			)
+			&& res.request().postDataJSON()?.draft === true,
 	)
 	await page.getByTestId('cn-page-edit-bar-save').click()
 	const response = await saved
@@ -100,24 +105,36 @@ test('Files in the picker: an app tile for Files is placed and marked On this da
 	await openTileForm(page)
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	await expect(page.getByTestId('tile-app-tick-app:files')).toBeDisabled()
-	await expect(page.getByTestId('tile-app-chooser')).toContainText('On this dashboard')
+	await expect(page.getByTestId('tile-app-chooser')).toContainText(
+		'On this dashboard',
+	)
 })
 
-test('Add a link tile: a link tile with the title and web address is placed', async ({ page }) => {
+test('Add a link tile: a link tile with the title and web address is placed', async ({
+	page,
+}) => {
 	await openTileForm(page)
 	await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Intranet')
-	await page.getByRole('textbox', { name: 'Web address', exact: true }).fill('https://intranet.zuiddrecht.nl')
+	await page
+		.getByRole('textbox', { name: 'Web address', exact: true })
+		.fill('https://intranet.zuiddrecht.nl')
 	await page.getByTestId('tile-editor-save').click()
 
-	const link = page.getByTestId('launchpad-dashboard-region').locator('a[href="https://intranet.zuiddrecht.nl"]')
+	const link = page
+		.getByTestId('launchpad-dashboard-region')
+		.locator('a[href="https://intranet.zuiddrecht.nl"]')
 	await expect(link).toBeVisible()
 	await expect(link).toContainText('Intranet')
 })
 
-test('Black on a dark tile warns, Save stays available, and the tile draws in black', async ({ page }) => {
+test('Black on a dark tile warns, Save stays available, and the tile draws in black', async ({
+	page,
+}) => {
 	await openTileForm(page)
 	await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Donker')
-	await page.getByRole('textbox', { name: 'Web address', exact: true }).fill('https://donker.example.org')
+	await page
+		.getByRole('textbox', { name: 'Web address', exact: true })
+		.fill('https://donker.example.org')
 	await page.locator('[data-test="tile-editor-swatch--sc-work-text"]').check()
 	await page.getByTestId('tile-editor-text-black').check()
 
@@ -127,17 +144,22 @@ test('Black on a dark tile warns, Save stays available, and the tile draws in bl
 	await expect(page.getByTestId('tile-editor-save')).toBeEnabled()
 	await page.getByTestId('tile-editor-save').click()
 
-	const title = page.getByTestId('launchpad-dashboard-region')
+	const title = page
+		.getByTestId('launchpad-dashboard-region')
 		.locator('a[href="https://donker.example.org"] .tile-widget__title')
 	await expect(title).toBeVisible()
 	await expect(title).toHaveCSS('color', 'rgb(0, 0, 0)')
 })
 
 // Review 29 Nov item 46: the text swatches are real text colours, and the tile takes the one chosen.
-test('White text: the preview draws white, and the saved tile draws white', async ({ page }) => {
+test('White text: the preview draws white, and the saved tile draws white', async ({
+	page,
+}) => {
 	await openTileForm(page)
 	await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Wit')
-	await page.getByRole('textbox', { name: 'Web address', exact: true }).fill('https://wit.example.org')
+	await page
+		.getByRole('textbox', { name: 'Web address', exact: true })
+		.fill('https://wit.example.org')
 	await page.locator('[data-test="tile-editor-swatch--sc-primary-deep"]').check()
 
 	// One preview only, in Appearance.
@@ -148,10 +170,13 @@ test('White text: the preview draws white, and the saved tile draws white', asyn
 	await expect(preview).toHaveCSS('color', 'rgb(0, 0, 0)')
 	await page.getByTestId('tile-editor-text-white').check()
 	await expect(preview).toHaveCSS('color', 'rgb(255, 255, 255)')
-	await expect(page.getByTestId('tile-editor-contrast')).toContainText('meets WCAG AA (4.5:1)')
+	await expect(page.getByTestId('tile-editor-contrast')).toContainText(
+		'meets WCAG AA (4.5:1)',
+	)
 
 	await page.getByTestId('tile-editor-save').click()
-	const title = page.getByTestId('launchpad-dashboard-region')
+	const title = page
+		.getByTestId('launchpad-dashboard-region')
 		.locator('a[href="https://wit.example.org"] .tile-widget__title')
 	await expect(title).toBeVisible()
 	await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)')
@@ -159,8 +184,13 @@ test('White text: the preview draws white, and the saved tile draws white', asyn
 
 // #3497: the tile form's Cancel and Save sit in Add widget's footer, the same
 // size as every Set up widget footer, and stay in view while the form scrolls.
-for (const size of [{ width: 1440, height: 1000 }, { width: 1024, height: 768 }]) {
-	test(`Cancel and Save of the tile form are in the window's footer at ${size.width} px (#3497)`, async ({ page }) => {
+for (const size of [
+	{ width: 1440, height: 1000 },
+	{ width: 1024, height: 768 },
+]) {
+	test(`Cancel and Save of the tile form are in the window's footer at ${size.width} px (#3497)`, async ({
+		page,
+	}) => {
 		await page.setViewportSize(size)
 		await openTileForm(page)
 		const footer = page.getByTestId('widget-picker-tile-actions')
@@ -169,7 +199,11 @@ for (const size of [{ width: 1440, height: 1000 }, { width: 1024, height: 768 }]
 		await expect(save).toBeVisible()
 		await expect(cancel).toBeVisible()
 		// Not in the scrolling form.
-		await expect(page.getByTestId('widget-picker-tile-form').getByTestId('tile-editor-save')).toHaveCount(0)
+		await expect(
+			page
+				.getByTestId('widget-picker-tile-form')
+				.getByTestId('tile-editor-save'),
+		).toHaveCount(0)
 		for (const button of [save, cancel]) {
 			await expect(button).toBeInViewport()
 			expect(Math.round((await button.boundingBox())!.height)).toBe(40)

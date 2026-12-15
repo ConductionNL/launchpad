@@ -23,7 +23,8 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
-	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	n: (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: {
@@ -47,7 +48,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	NcDialog: { name: 'NcDialog', template: '<div />' },
 	NcSelect: { name: 'NcSelect', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<div />' },
-	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue'], template: '<div />' },
+	NcCheckboxRadioSwitch: {
+		name: 'NcCheckboxRadioSwitch',
+		props: ['modelValue'],
+		template: '<div />',
+	},
 }))
 
 const lobby = {
@@ -109,7 +114,9 @@ describe('KioskTab loading', () => {
 	it('reads the dashboards from an items envelope', async () => {
 		const wrapper = await mounted()
 
-		expect(dialog(wrapper).props('dashboards')).toEqual([{ uuid: 'n', name: 'Nieuws' }])
+		expect(dialog(wrapper).props('dashboards')).toEqual([
+			{ uuid: 'n', name: 'Nieuws' },
+		])
 		expect(wrapper.find('[role="alert"]').exists()).toBe(false)
 	})
 
@@ -145,14 +152,18 @@ describe('KioskTab copy link', () => {
 	})
 
 	it('tells the admin to copy by hand when the clipboard refuses', async () => {
-		vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } })
+		vi.stubGlobal('navigator', {
+			clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+		})
 		const wrapper = await mounted()
 
 		await wrapper.find('[data-testid="kiosk-copy"]').trigger('click')
 		await flushPromises()
 
 		expect(showSuccess).not.toHaveBeenCalled()
-		expect(errorText(wrapper)).toBe('The link could not be copied. Select it and copy it by hand.')
+		expect(errorText(wrapper)).toBe(
+			'The link could not be copied. Select it and copy it by hand.',
+		)
 	})
 })
 
@@ -168,7 +179,10 @@ describe('KioskTab edit and save', () => {
 		dialog(wrapper).vm.$emit('save', body)
 		await flushPromises()
 
-		expect(axios.put).toHaveBeenCalledWith('/index.php/apps/launchpad/api/kiosk/playlists/1', body)
+		expect(axios.put).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/kiosk/playlists/1',
+			body,
+		)
 		expect(axios.post).not.toHaveBeenCalled()
 		expect(dialog(wrapper).props('open')).toBe(false)
 		expect(wrapper.find('[data-testid="kiosk-row"]').text()).toContain('Lobby 2')
@@ -192,7 +206,9 @@ describe('KioskTab edit and save', () => {
 		dialog(wrapper).vm.$emit('save', body)
 		await flushPromises()
 
-		expect(errorText(wrapper)).toBe('You may only put dashboards you own or manage in a playlist.')
+		expect(errorText(wrapper)).toBe(
+			'You may only put dashboards you own or manage in a playlist.',
+		)
 		expect(dialog(wrapper).props('open')).toBe(true)
 	})
 
@@ -220,7 +236,9 @@ describe('KioskTab revoke', () => {
 		wrapper.findComponent({ name: 'CnConfirmDialog' }).vm.$emit('close')
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(
+			false,
+		)
 		expect(axios.delete).not.toHaveBeenCalled()
 	})
 

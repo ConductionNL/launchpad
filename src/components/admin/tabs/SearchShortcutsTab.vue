@@ -91,7 +91,10 @@
 				</NcButton>
 			</div>
 			<!-- The card's Save sits at its right foot, as on every admin card (#3470). -->
-			<AdminCardSave testid="admin-search-shortcuts-save" :disabled="saving" @save="save" />
+			<AdminCardSave
+				testid="admin-search-shortcuts-save"
+				:disabled="saving"
+				@save="save" />
 		</form>
 	</div>
 </template>

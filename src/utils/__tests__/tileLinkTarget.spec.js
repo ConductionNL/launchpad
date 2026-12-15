@@ -9,13 +9,23 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { isLinkTarget, isSameOrigin, LINK_TARGETS, resolveLinkTarget } from '../tileLinkTarget.js'
+import {
+	isLinkTarget,
+	isSameOrigin,
+	LINK_TARGETS,
+	resolveLinkTarget,
+} from '../tileLinkTarget.js'
 
 describe('tileLinkTarget', () => {
 	it('knows the three targets', () => {
 		expect(LINK_TARGETS).toEqual(['same-tab', 'new-tab', 'side-panel'])
 		expect(LINK_TARGETS.map(isLinkTarget)).toEqual([true, true, true])
-		expect(['', null, undefined, '_blank'].map(isLinkTarget)).toEqual([false, false, false, false])
+		expect(['', null, undefined, '_blank'].map(isLinkTarget)).toEqual([
+			false,
+			false,
+			false,
+			false,
+		])
 	})
 
 	it('resolves the tile first, then the dashboard, then the link type', () => {

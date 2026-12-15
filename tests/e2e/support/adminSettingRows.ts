@@ -100,7 +100,10 @@ $qb->executeStatement();
  * @param key the key the snapshot was taken for, or undefined for the table.
  * @return nothing.
  */
-export async function putBackSettingRows(rows: SettingRow[], key?: string): Promise<void> {
+export async function putBackSettingRows(
+	rows: SettingRow[],
+	key?: string,
+): Promise<void> {
 	await instancePhp<number>(
 		`
 $db->beginTransaction();

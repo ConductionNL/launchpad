@@ -29,7 +29,11 @@ const ERROR_STATUSES = Object.freeze(['error', 'failed'])
  */
 function isPingingTile(placement) {
 	const id = String(placement?.widgetId ?? '')
-	const tile = id === 'tile' || id === 'app-tile' || id.startsWith('tile-') || Boolean(placement?.tileType)
+	const tile =
+		id === 'tile'
+		|| id === 'app-tile'
+		|| id.startsWith('tile-')
+		|| Boolean(placement?.tileType)
 	return tile && placement?.content?.healthPingEnabled === true
 }
 
@@ -69,18 +73,30 @@ function usesThrough(placement, type, usesWhen) {
  * @return {Array<{key: string, title: string, order: number}>} The connections in use.
  * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
  */
-export function connectionsUsedBy(placements, declared = declarations, uses = connectionUses) {
+export function connectionsUsedBy(
+	placements,
+	declared = declarations,
+	uses = connectionUses,
+) {
 	const list = Array.isArray(placements) ? placements : []
 	const pinging = list.some(isPingingTile)
 	const map = uses?.connections ?? {}
 	return (declared?.connections ?? [])
 		.filter((connection) => {
 			const entry = map[connection.key] ?? {}
-			const byType = (entry.uses ?? []).some((type) => list.some((placement) => usesThrough(placement, type, entry.usesWhen)))
+			const byType = (entry.uses ?? []).some((type) =>
+				list.some((placement) =>
+					usesThrough(placement, type, entry.usesWhen),
+				),
+			)
 			return byType || (entry.healthPingTiles === true && pinging)
 		})
 		.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-		.map((connection) => ({ key: connection.key, title: connection.title, order: Number(connection.order) || 0 }))
+		.map((connection) => ({
+			key: connection.key,
+			title: connection.title,
+			order: Number(connection.order) || 0,
+		}))
 }
 
 /**
@@ -97,7 +113,11 @@ export function lastErrorOf(row) {
 		return own
 	}
 	const status = String(row?.status ?? '').toLowerCase()
-	if (ERROR_STATUSES.includes(status) && typeof row?.checkedAt === 'string' && row.checkedAt !== '') {
+	if (
+		ERROR_STATUSES.includes(status)
+		&& typeof row?.checkedAt === 'string'
+		&& row.checkedAt !== ''
+	) {
 		return row.checkedAt
 	}
 	return null
@@ -113,7 +133,10 @@ export function lastErrorOf(row) {
  * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
  */
 export function statusLabelOf(row) {
-	const status = typeof row?.status === 'string' && row.status !== '' ? row.status : 'unconfigured'
+	const status =
+		typeof row?.status === 'string' && row.status !== ''
+			? row.status
+			: 'unconfigured'
 	return formatConnectionStatus(status)
 }
 
@@ -126,13 +149,23 @@ export function statusLabelOf(row) {
  * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
  */
 export function joinConnectionStates(used, rows) {
-	const byKey = new Map((Array.isArray(rows) ? rows : []).filter((row) => row?.key).map((row) => [row.key, row]))
+	const byKey = new Map(
+		(Array.isArray(rows) ? rows : [])
+			.filter((row) => row?.key)
+			.map((row) => [row.key, row]),
+	)
 	return (Array.isArray(used) ? used : []).map((connection) => {
 		const row = byKey.get(connection.key) ?? null
-		const status = typeof row?.status === 'string' && row.status !== '' ? row.status : 'unconfigured'
+		const status =
+			typeof row?.status === 'string' && row.status !== ''
+				? row.status
+				: 'unconfigured'
 		return {
 			key: connection.key,
-			title: (typeof row?.title === 'string' && row.title !== '') ? row.title : connection.title,
+			title:
+				typeof row?.title === 'string' && row.title !== ''
+					? row.title
+					: connection.title,
 			status,
 			statusLabel: statusLabelOf(row),
 			isError: ERROR_STATUSES.includes(status),

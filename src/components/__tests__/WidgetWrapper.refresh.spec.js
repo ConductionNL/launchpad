@@ -13,7 +13,10 @@ import WidgetWrapper from '../WidgetWrapper.vue'
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
-	NcActionButton: { name: 'NcActionButton', template: '<button><slot /></button>' },
+	NcActionButton: {
+		name: 'NcActionButton',
+		template: '<button><slot /></button>',
+	},
 	CnWidgetWrapper: {
 		name: 'CnWidgetWrapper',
 		props: ['showRefresh'],
@@ -27,7 +30,11 @@ const stubs = {
 	AcknowledgementPrompt: true,
 	LazyMount: { template: '<div><slot /></div>' },
 	WidgetErrorBoundary: { template: '<div><slot /></div>' },
-	WidgetRenderer: { name: 'WidgetRenderer', methods: { refresh }, template: '<div />' },
+	WidgetRenderer: {
+		name: 'WidgetRenderer',
+		methods: { refresh },
+		template: '<div />',
+	},
 }
 
 function mountWidget(widgetId) {
@@ -39,15 +46,25 @@ function mountWidget(widgetId) {
 
 describe('WidgetWrapper Refresh in the Actions menu', () => {
 	it('offers Refresh on a people card only', () => {
-		expect(mountWidget('people').findComponent({ name: 'CnWidgetWrapper' }).props('showRefresh')).toBe(true)
-		expect(mountWidget('text').findComponent({ name: 'CnWidgetWrapper' }).props('showRefresh')).toBe(false)
+		expect(
+			mountWidget('people')
+				.findComponent({ name: 'CnWidgetWrapper' })
+				.props('showRefresh'),
+		).toBe(true)
+		expect(
+			mountWidget('text')
+				.findComponent({ name: 'CnWidgetWrapper' })
+				.props('showRefresh'),
+		).toBe(false)
 	})
 
 	it('refreshes the widget itself and skips the menu broadcast', async () => {
 		refresh.mockClear()
 		const wrapper = mountWidget('people')
 		const preventDefault = vi.fn()
-		wrapper.findComponent({ name: 'CnWidgetWrapper' }).vm.$emit('refresh', { widgetId: '', title: '' }, { preventDefault })
+		wrapper
+			.findComponent({ name: 'CnWidgetWrapper' })
+			.vm.$emit('refresh', { widgetId: '', title: '' }, { preventDefault })
 		await wrapper.vm.$nextTick()
 		expect(preventDefault).toHaveBeenCalled()
 		expect(refresh).toHaveBeenCalledTimes(1)

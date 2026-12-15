@@ -21,18 +21,26 @@
 			class="iframe-widget__fallback"
 			:class="{ 'iframe-widget__fallback--outage': isOutage }"
 			role="status"
-			:data-testid="isOutage ? 'iframe-widget-outage' : 'iframe-widget-fallback'">
+			:data-testid="
+				isOutage ? 'iframe-widget-outage' : 'iframe-widget-fallback'
+			">
 			<AlertCircleOutline :size="32" />
 			<span class="iframe-widget__fallback-title">{{ displayTitle }}</span>
-			<span class="iframe-widget__fallback-text">{{ isOutage ? outageMessage : fallbackMessage }}</span>
+			<span class="iframe-widget__fallback-text">{{
+				isOutage ? outageMessage : fallbackMessage
+			}}</span>
 			<span
 				v-if="!isOutage && blockedLine"
 				class="iframe-widget__fallback-cause"
-				data-testid="iframe-widget-blocked-line">{{ blockedLine }}</span>
+				data-testid="iframe-widget-blocked-line"
+				>{{ blockedLine }}</span
+			>
 			<span
 				v-if="isOutage && outageCause"
 				class="iframe-widget__fallback-cause"
-				data-testid="iframe-widget-outage-cause">{{ outageCause }}</span>
+				data-testid="iframe-widget-outage-cause"
+				>{{ outageCause }}</span
+			>
 			<div v-if="hasUrl" class="iframe-widget__fallback-actions">
 				<NcButton
 					v-if="isOutage"
@@ -240,9 +248,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-reader-can-download-the-dashboard-req-dpd-003
 		 */
 		printNote() {
-			return t('launchpad', '{title}: embedded pages are not included in the download', {
-				title: this.displayTitle,
-			})
+			return t(
+				'launchpad',
+				'{title}: embedded pages are not included in the download',
+				{
+					title: this.displayTitle,
+				},
+			)
 		},
 
 		/** @spec openspec/specs/iframe-embed-widget/spec.md */
@@ -322,7 +334,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-embed-outage-state/specs/iframe-embed-widget/spec.md#requirement-the-outage-state-of-an-embedded-report-req-iframe-005
 		 */
 		isOutage() {
-			return this.state === 'failed' && OUTAGE_REASONS.includes(this.failureReason)
+			return (
+				this.state === 'failed'
+				&& OUTAGE_REASONS.includes(this.failureReason)
+			)
 		},
 
 		/**

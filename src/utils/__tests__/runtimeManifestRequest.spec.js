@@ -6,7 +6,10 @@
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { takeRuntimeManifest } from '../loadInitialState.js'
-import { resetRuntimeManifestRequest, runtimeManifestRequest } from '../runtimeManifestRequest.js'
+import {
+	resetRuntimeManifestRequest,
+	runtimeManifestRequest,
+} from '../runtimeManifestRequest.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
@@ -27,7 +30,9 @@ describe('runtimeManifestRequest', () => {
 
 		expect(second).toBe(first)
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/manifest')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/manifest',
+		)
 		expect((await second).data).toEqual({ $schema: 'x' })
 	})
 
@@ -50,6 +55,9 @@ describe('runtimeManifestRequest with a kept manifest', () => {
 		const response = await runtimeManifestRequest()
 
 		expect(axios.get).not.toHaveBeenCalled()
-		expect(response).toEqual({ status: 200, data: { $schema: 'kept', pages: [] } })
+		expect(response).toEqual({
+			status: 200,
+			data: { $schema: 'kept', pages: [] },
+		})
 	})
 })

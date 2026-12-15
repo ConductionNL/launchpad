@@ -87,7 +87,10 @@ function sorted(ids: string[]): string[] {
 test.beforeAll(async () => {
 	admin = await adminContext()
 	await assertActingAs(admin, process.env.NC_ADMIN_USER ?? 'admin')
-	expect(OWN_TYPES, 'lib/widget-types.json lists LaunchPad widget types').toContain('text')
+	expect(
+		OWN_TYPES,
+		'lib/widget-types.json lists LaunchPad widget types',
+	).toContain('text')
 	expect(DEFAULT_DASHBOARD_WIDGETS).not.toContain(OUTSIDE_DEFAULT)
 	expect(OWN_TYPES).not.toContain(OUTSIDE_DEFAULT)
 })
@@ -104,9 +107,12 @@ test.afterAll(async () => {
 
 // @e2e role-feature-permissions::a-fresh-install-lets-every-user-add-a-launchpad-widget
 test('the default rule a fresh install seeds lets a user in no group add a text widget', async () => {
-	const priorRules: RoleFeaturePermissionRow[] = await listRoleFeaturePermissions(admin)
+	const priorRules: RoleFeaturePermissionRow[] =
+		await listRoleFeaturePermissions(admin)
 	const priorLayoutIds = new Set(
-		(await listRoleLayoutDefaults(admin)).map((row: RoleLayoutDefaultRow) => row.id),
+		(await listRoleLayoutDefaults(admin)).map(
+			(row: RoleLayoutDefaultRow) => row.id,
+		),
 	)
 	const settingsRes = await admin.get(`${API}/admin/settings`)
 	expect(settingsRes.status(), await settingsRes.text()).toBe(200)
@@ -136,9 +142,15 @@ test('the default rule a fresh install seeds lets a user in no group add a text 
 		// The shipped group rules carry LaunchPad's own types as well.
 		for (const groupId of SHIPPED_GROUPS) {
 			const groupRule = seeded.find((row) => row.groupId === groupId)
-			expect(groupRule, `the seed must write the ${groupId} rule`).toBeDefined()
+			expect(
+				groupRule,
+				`the seed must write the ${groupId} rule`,
+			).toBeDefined()
 			for (const type of OWN_TYPES) {
-				expect(groupRule!.allowedWidgets, `${groupId} must allow ${type}`).toContain(type)
+				expect(
+					groupRule!.allowedWidgets,
+					`${groupId} must allow ${type}`,
+				).toContain(type)
 			}
 		}
 
@@ -160,7 +172,13 @@ test('the default rule a fresh install seeds lets a user in no group add a text 
 
 		// WHEN: sem adds a text widget to his own dashboard.
 		const added = await sem.api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 4 },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 4,
+				gridHeight: 4,
+			},
 		})
 
 		// THEN: the widget is added.
@@ -177,9 +195,18 @@ test('the default rule a fresh install seeds lets a user in no group add a text 
 
 		// Control: the seeded default rule is what decided. A widget outside
 		// it is refused to the same user on the same dashboard.
-		const outside = await sem.api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-			data: { widgetId: OUTSIDE_DEFAULT, gridX: 4, gridY: 0, gridWidth: 4, gridHeight: 4 },
-		})
+		const outside = await sem.api.post(
+			`${API}/dashboard/${dashboardId}/widgets`,
+			{
+				data: {
+					widgetId: OUTSIDE_DEFAULT,
+					gridX: 4,
+					gridY: 0,
+					gridWidth: 4,
+					gridHeight: 4,
+				},
+			},
+		)
 		expect(outside.status(), await outside.text()).toBe(403)
 	} finally {
 		try {

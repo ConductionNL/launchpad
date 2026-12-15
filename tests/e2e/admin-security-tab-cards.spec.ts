@@ -68,24 +68,35 @@ async function openTab(page: Page, id: string): Promise<Locator> {
  * @return the titles.
  */
 async function titles(panel: Locator, first: string): Promise<string[]> {
-	await expect(panel.getByRole('heading', { level: 2, name: first, exact: true })).toBeVisible({ timeout: 60_000 })
+	await expect(
+		panel.getByRole('heading', { level: 2, name: first, exact: true }),
+	).toBeVisible({ timeout: 60_000 })
 	return (await panel.locator('h2').allInnerTexts()).map((text) => text.trim())
 }
 
 test.describe('REQ-ADM-039 the Security tab clusters what reaches outside', () => {
 	// @e2e admin-settings::everything-that-reaches-outside-is-on-one-tab
-	test('the seven outside cards are on Security, in the drawn order, each with an h2', async ({ page }) => {
+	test('the seven outside cards are on Security, in the drawn order, each with an h2', async ({
+		page,
+	}) => {
 		const panel = await openTab(page, 'security')
 		const shown = await titles(panel, SECURITY[0])
 		const positions = SECURITY.map((title) => shown.indexOf(title))
 		for (const [index, title] of SECURITY.entries()) {
-			expect(positions[index], `${title} is on the Security tab (h2s: ${shown.join(' | ')})`).toBeGreaterThanOrEqual(0)
+			expect(
+				positions[index],
+				`${title} is on the Security tab (h2s: ${shown.join(' | ')})`,
+			).toBeGreaterThanOrEqual(0)
 		}
-		expect(positions, 'in the drawn order').toEqual([...positions].sort((a, b) => a - b))
+		expect(positions, 'in the drawn order').toEqual(
+			[...positions].sort((a, b) => a - b),
+		)
 	})
 
 	// @e2e admin-settings::general-and-controls-are-lighter
-	test('General keeps its own cards and Controls none of the moved ones', async ({ page }) => {
+	test('General keeps its own cards and Controls none of the moved ones', async ({
+		page,
+	}) => {
 		const general = await openTab(page, 'general')
 		const onGeneral = await titles(general, GENERAL[0])
 		for (const title of GENERAL) {
@@ -97,7 +108,11 @@ test.describe('REQ-ADM-039 the Security tab clusters what reaches outside', () =
 
 		const controls = await openTab(page, 'controls')
 		const onControls = await titles(controls, 'Health')
-		for (const title of ['Embed usage', 'External image hosts', 'App catalogue']) {
+		for (const title of [
+			'Embed usage',
+			'External image hosts',
+			'App catalogue',
+		]) {
 			expect(onControls, `Controls has no ${title} card`).not.toContain(title)
 		}
 	})

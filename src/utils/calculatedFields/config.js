@@ -33,5 +33,7 @@ export function allowedFunctions(setting = null) {
 		return [...DEFAULT_ALLOWED_FUNCTIONS]
 	}
 	const names = Array.isArray(raw) ? raw : String(raw).split(',')
-	return [...new Set(names.map((name) => String(name).trim()).filter(isBuiltIn))].sort()
+	return [
+		...new Set(names.map((name) => String(name).trim()).filter(isBuiltIn)),
+	].sort()
 }

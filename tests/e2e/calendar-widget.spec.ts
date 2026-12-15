@@ -57,8 +57,8 @@ let admin: APIRequestContext
 
 /** What each test created, removed in `afterEach` whatever the outcome. */
 const created: {
-	calendars: Array<{ api: APIRequestContext, calendar: SeededCalendar }>
-	dashboards: Array<{ api: APIRequestContext, id: number }>
+	calendars: Array<{ api: APIRequestContext; calendar: SeededCalendar }>
+	dashboards: Array<{ api: APIRequestContext; id: number }>
 } = { calendars: [], dashboards: [] }
 
 /**
@@ -136,7 +136,12 @@ test.describe('REQ-CAL-003 events endpoint', () => {
 			externalIcsUrls: [FAILING_ICS],
 		})
 
-		const { status, body } = await getEvents(admin, placementId, '2026-05-01', '2026-05-31')
+		const { status, body } = await getEvents(
+			admin,
+			placementId,
+			'2026-05-01',
+			'2026-05-31',
+		)
 		expect(status, JSON.stringify(body)).toBe(200)
 		expect(Array.isArray(body.events), JSON.stringify(body)).toBe(true)
 
@@ -166,7 +171,9 @@ test.describe('REQ-CAL-003 events endpoint', () => {
 		const calendar = await adminCalendar('Empty')
 		const key = await calendarKey(admin, calendar.name)
 		const dashboardId = await dashboardOf(admin, 'Empty')
-		const placementId = await placeCalendar(admin, dashboardId, { internalCalendars: [key] })
+		const placementId = await placeCalendar(admin, dashboardId, {
+			internalCalendars: [key],
+		})
 
 		const { status, body } = await getEvents(admin, placementId)
 		expect(status, JSON.stringify(body)).toBe(200)
@@ -213,10 +220,14 @@ test.describe('REQ-CAL-003 events endpoint', () => {
 	// @e2e calendar-widget::invalid-date-range-returns-400
 	test('an unparseable or missing bound answers 400 with an error detail', async () => {
 		const dashboardId = await dashboardOf(admin, 'Range400')
-		const placementId = await placeCalendar(admin, dashboardId, { internalCalendars: ['x'] })
+		const placementId = await placeCalendar(admin, dashboardId, {
+			internalCalendars: ['x'],
+		})
 		const url = `${API}/widgets/calendar/${placementId}/events`
 
-		const invalid = await admin.get(url, { params: { from: 'invalid', to: '2026-05-31' } })
+		const invalid = await admin.get(url, {
+			params: { from: 'invalid', to: '2026-05-31' },
+		})
 		expect(invalid.status()).toBe(400)
 		const detail = await invalid.json()
 		expect(typeof detail.error).toBe('string')
@@ -229,20 +240,28 @@ test.describe('REQ-CAL-003 events endpoint', () => {
 		expect(noFrom.status()).toBe(400)
 
 		// A well-formed range on the same placement is answered.
-		const valid = await admin.get(url, { params: { from: '2026-05-01', to: '2026-05-31' } })
+		const valid = await admin.get(url, {
+			params: { from: '2026-05-01', to: '2026-05-31' },
+		})
 		expect(valid.status()).toBe(200)
 	})
 
 	// @e2e calendar-widget::endpoint-requires-no-csrf-token
-	test('repeated browser-session calls without a request token are answered', async ({ page }) => {
+	test('repeated browser-session calls without a request token are answered', async ({
+		page,
+	}) => {
 		const dashboardId = await dashboardOf(admin, 'Csrf')
-		const placementId = await placeCalendar(admin, dashboardId, { internalCalendars: ['x'] })
+		const placementId = await placeCalendar(admin, dashboardId, {
+			internalCalendars: ['x'],
+		})
 
 		// The admin's browser session (the project's storageState). The
 		// fetch carries the session cookie but neither a `requesttoken` nor
 		// `OCS-APIRequest`, so Nextcloud's CSRF check applies unless the
 		// method is marked #[NoCSRFRequired]: without it this answers 412.
-		await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/apps/launchpad', {
+			waitUntil: 'domcontentloaded',
+		})
 		const statuses = await page.evaluate(async (url) => {
 			const out: number[] = []
 			for (let i = 0; i < 3; i++) {
@@ -271,11 +290,20 @@ test.describe('REQ-CAL-004 recurring event expansion', () => {
 			rrule: 'FREQ=DAILY;COUNT=5',
 		})
 		const key = await calendarKey(admin, calendar.name)
-		const placementId = await placeCalendar(admin, await dashboardOf(admin, 'Daily'), {
-			internalCalendars: [key],
-		})
+		const placementId = await placeCalendar(
+			admin,
+			await dashboardOf(admin, 'Daily'),
+			{
+				internalCalendars: [key],
+			},
+		)
 
-		const { status, body } = await getEvents(admin, placementId, '2026-05-01', '2026-05-31')
+		const { status, body } = await getEvents(
+			admin,
+			placementId,
+			'2026-05-01',
+			'2026-05-31',
+		)
 		expect(status).toBe(200)
 		const instances = titled(body, 'Daily standup')
 		expect(instances, JSON.stringify(body.events)).toHaveLength(5)
@@ -306,11 +334,20 @@ test.describe('REQ-CAL-004 recurring event expansion', () => {
 			rrule: 'FREQ=WEEKLY;COUNT=3',
 		})
 		const key = await calendarKey(admin, calendar.name)
-		const placementId = await placeCalendar(admin, await dashboardOf(admin, 'AllDay'), {
-			internalCalendars: [key],
-		})
+		const placementId = await placeCalendar(
+			admin,
+			await dashboardOf(admin, 'AllDay'),
+			{
+				internalCalendars: [key],
+			},
+		)
 
-		const { status, body } = await getEvents(admin, placementId, '2026-05-01', '2026-05-31')
+		const { status, body } = await getEvents(
+			admin,
+			placementId,
+			'2026-05-01',
+			'2026-05-31',
+		)
 		expect(status).toBe(200)
 		const instances = titled(body, 'Office closed')
 		expect(instances, JSON.stringify(body.events)).toHaveLength(3)
@@ -319,8 +356,11 @@ test.describe('REQ-CAL-004 recurring event expansion', () => {
 			expect(String(instance.start)).toMatch(/^\d{4}-\d{2}-\d{2}/)
 			expect(Number.isNaN(new Date(instance.start).getTime())).toBe(false)
 		}
-		expect(instances.map((e) => String(e.start).slice(0, 10)).sort())
-			.toEqual(['2026-05-04', '2026-05-11', '2026-05-18'])
+		expect(instances.map((e) => String(e.start).slice(0, 10)).sort()).toEqual([
+			'2026-05-04',
+			'2026-05-11',
+			'2026-05-18',
+		])
 	})
 
 	// @e2e calendar-widget::exceptions-to-recurring-series
@@ -335,13 +375,24 @@ test.describe('REQ-CAL-004 recurring event expansion', () => {
 			exdate: '20260513T130000Z',
 		})
 		const key = await calendarKey(admin, calendar.name)
-		const placementId = await placeCalendar(admin, await dashboardOf(admin, 'Exdate'), {
-			internalCalendars: [key],
-		})
+		const placementId = await placeCalendar(
+			admin,
+			await dashboardOf(admin, 'Exdate'),
+			{
+				internalCalendars: [key],
+			},
+		)
 
-		const { status, body } = await getEvents(admin, placementId, '2026-05-01', '2026-05-31')
+		const { status, body } = await getEvents(
+			admin,
+			placementId,
+			'2026-05-01',
+			'2026-05-31',
+		)
 		expect(status).toBe(200)
-		const days = titled(body, 'Coaching').map((e) => new Date(e.start).toISOString().slice(0, 10)).sort()
+		const days = titled(body, 'Coaching')
+			.map((e) => new Date(e.start).toISOString().slice(0, 10))
+			.sort()
 		expect(days, JSON.stringify(body.events)).toEqual([
 			'2026-05-11',
 			'2026-05-12',

@@ -329,8 +329,22 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			];
 		}
 
+		try {
+			$events = $this->eventsInScope(matches: $matches, principals: $principals);
+		} catch (Throwable $exception) {
+			// Never fail the widget over reading the results; the real error goes to the log.
+			$this->logger->warning(
+				message: 'Calendar widget: reading internal events failed: ' . $exception->getMessage(),
+				context: ['exception' => $exception]
+			);
+			return [
+				'events' => [],
+				'failures' => ['internal: ' . $exception->getMessage()],
+			];
+		}
+
 		return [
-			'events' => $this->eventsInScope(matches: $matches, principals: $principals),
+			'events' => $events,
 			'failures' => [],
 		];
 	}//end fetchInternalEvents()
@@ -387,20 +401,38 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 */
 	private function eventsInScope(array $matches, array $principals): array {
 		$calendars = $this->calendarDisplay();
-		$events    = [];
+		$scope     = new CalendarScope();
+		$named     = $principals;
+		$principals = $scope->namedOrDefault(principals: $principals, calendars: $calendars);
+		if ($principals !== $named) {
+			$this->logger->info(
+				message: 'Calendar widget: none of the named calendars ({names}) exists for this account; showing its default calendar.',
+				context: ['names' => implode(separator: ', ', array: $named)]
+			);
+		}
+
+		$events = [];
 		foreach ($matches as $match) {
 			$matchArr = (array)$match;
 			$matchArr = array_merge(
 				($calendars[(string)($matchArr['calendar-key'] ?? '')] ?? []),
 				$matchArr
 			);
-			if ($this->isCalendarInScope(match: $matchArr, principals: $principals) === false) {
+			if ($scope->contains(match: $matchArr, principals: $principals) === false) {
 				// Caller restricted to a subset; skip out-of-scope calendars.
 				continue;
 			}
 
 			foreach ($this->instancesOf(match: $matchArr) as $instance) {
-				$events[] = $this->normalizeInternalEvent(raw: $instance);
+				try {
+					$events[] = $this->normalizeInternalEvent(raw: $instance);
+				} catch (Throwable $exception) {
+					// One unreadable event must not empty the whole widget.
+					$this->logger->warning(
+						message: 'Calendar widget: skipped an event that could not be read: ' . $exception->getMessage(),
+						context: ['exception' => $exception]
+					);
+				}
 			}
 		}
 
@@ -466,35 +498,6 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return $display;
 	}//end calendarDisplay()
-
-	/**
-	 * Whether the match's calendar (by key, URI such as `personal`, or name)
-	 * is among the principals; all are when none are given.
-	 *
-	 * @param array<string, mixed> $match      One search match, with its calendar's URI and name when known.
-	 * @param string[]             $principals Calendar keys, URIs or names to keep.
-	 *
-	 * @return bool
-	 */
-	private function isCalendarInScope(array $match, array $principals): bool {
-		if ($principals === []) {
-			return true;
-		}
-
-		$identifiers = [
-			(string)($match['calendar-key'] ?? ''),
-			(string)($match['calendar-uri'] ?? $match['calendarUri'] ?? ''),
-			(string)($match['calendar-name'] ?? $match['calendarName'] ?? ''),
-		];
-
-		foreach ($identifiers as $identifier) {
-			if ($identifier !== '' && in_array(needle: $identifier, haystack: $principals, strict: true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isCalendarInScope()
 
 	/**
 	 * Fetch events from a list of external ICS URLs.

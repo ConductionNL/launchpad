@@ -152,9 +152,7 @@ test('the target groups field offers the Nextcloud groups', async ({ page }) => 
 		timeout: 15_000,
 	})
 	// The built-in admin group is a Nextcloud group too.
-	await expect(
-		groupOption(page, 'admin'),
-	).toBeVisible()
+	await expect(groupOption(page, 'admin')).toBeVisible()
 })
 
 // @e2e admin-templates::an-administrator-adds-the-shipped-template-and-gives-it-to-a-group

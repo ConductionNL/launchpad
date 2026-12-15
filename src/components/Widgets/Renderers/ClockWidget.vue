@@ -165,9 +165,10 @@ export default {
 		 * @spec openspec/specs/clock-weather-widgets/spec.md
 		 */
 		timezone() {
-			const configured = typeof this.content?.timezone === 'string'
-				? this.content.timezone
-				: DEFAULT_CONTENT.timezone
+			const configured =
+				typeof this.content?.timezone === 'string'
+					? this.content.timezone
+					: DEFAULT_CONTENT.timezone
 			if (configured !== '') {
 				return configured
 			}
@@ -209,7 +210,10 @@ export default {
 		 * @return {string}
 		 */
 		captionText() {
-			const caption = typeof this.content?.caption === 'string' ? this.content.caption.trim() : ''
+			const caption =
+				typeof this.content?.caption === 'string'
+					? this.content.caption.trim()
+					: ''
 			if (caption === '') {
 				return ''
 			}

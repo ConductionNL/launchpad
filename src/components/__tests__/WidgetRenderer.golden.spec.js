@@ -47,12 +47,16 @@ function instance(state) {
 	for (const [name, fn] of Object.entries(WidgetRenderer.methods)) {
 		ctx[name] = fn.bind(ctx)
 	}
-	return Object.assign(ctx, {
-		loadWidgetItems: vi.fn(() => Promise.resolve()),
-		updateLocalWidgetItems: vi.fn(),
-		setupAutoRefresh: vi.fn(),
-		mountLegacyWidget: vi.fn(),
-	}, state)
+	return Object.assign(
+		ctx,
+		{
+			loadWidgetItems: vi.fn(() => Promise.resolve()),
+			updateLocalWidgetItems: vi.fn(),
+			setupAutoRefresh: vi.fn(),
+			mountLegacyWidget: vi.fn(),
+		},
+		state,
+	)
 }
 
 beforeEach(() => {
@@ -66,41 +70,123 @@ afterEach(() => {
 describe('WidgetRenderer.widgetItems', () => {
 	it('maps API items onto the dashboard item props with stable keys', () => {
 		const items = [
-			{ sinceId: 's', id: 'i', link: '/l', iconUrl: '/i.png', title: 'T', subtitle: 'S', extra: 1 },
-			{ targetUrl: '/t', avatarUrl: '/a', avatarUsername: 'u', overlayIconUrl: '/o', mainText: 'M', subText: 'X' },
+			{
+				sinceId: 's',
+				id: 'i',
+				link: '/l',
+				iconUrl: '/i.png',
+				title: 'T',
+				subtitle: 'S',
+				extra: 1,
+			},
+			{
+				targetUrl: '/t',
+				avatarUrl: '/a',
+				avatarUsername: 'u',
+				overlayIconUrl: '/o',
+				mainText: 'M',
+				subText: 'X',
+			},
 			{ title: 'only title' },
 			{},
 			{ id: 0, sinceId: 0, link: '', title: '' },
 		]
-		const mapped = WidgetRenderer.computed.widgetItems.call({ widgetItemsData: { items }, widget: { id: 'w' } })
-		expect(mapped).toEqual([
-			{ ...items[0], id: 's-i-/l', targetUrl: '/l', avatarUrl: '/i.png', avatarUsername: '', overlayIconUrl: '', mainText: 'T', subText: 'S' },
-			{ ...items[1], id: '--/t', targetUrl: '/t', avatarUrl: '/a', avatarUsername: 'u', overlayIconUrl: '/o', mainText: 'M', subText: 'X' },
-			{ title: 'only title', id: '--only title', targetUrl: '', avatarUrl: '', avatarUsername: '', overlayIconUrl: '', mainText: 'only title', subText: '' },
-			{ id: '--3', targetUrl: '', avatarUrl: '', avatarUsername: '', overlayIconUrl: '', mainText: '', subText: '' },
-			{ sinceId: 0, link: '', title: '', id: '--4', targetUrl: '', avatarUrl: '', avatarUsername: '', overlayIconUrl: '', mainText: '', subText: '' },
-		])
-		expect(logger.debug).toHaveBeenCalledWith('[WidgetRenderer] widgetItems computed:', {
-			widgetId: 'w',
-			rawItems: items,
-			itemsLength: 5,
+		const mapped = WidgetRenderer.computed.widgetItems.call({
 			widgetItemsData: { items },
+			widget: { id: 'w' },
 		})
+		expect(mapped).toEqual([
+			{
+				...items[0],
+				id: 's-i-/l',
+				targetUrl: '/l',
+				avatarUrl: '/i.png',
+				avatarUsername: '',
+				overlayIconUrl: '',
+				mainText: 'T',
+				subText: 'S',
+			},
+			{
+				...items[1],
+				id: '--/t',
+				targetUrl: '/t',
+				avatarUrl: '/a',
+				avatarUsername: 'u',
+				overlayIconUrl: '/o',
+				mainText: 'M',
+				subText: 'X',
+			},
+			{
+				title: 'only title',
+				id: '--only title',
+				targetUrl: '',
+				avatarUrl: '',
+				avatarUsername: '',
+				overlayIconUrl: '',
+				mainText: 'only title',
+				subText: '',
+			},
+			{
+				id: '--3',
+				targetUrl: '',
+				avatarUrl: '',
+				avatarUsername: '',
+				overlayIconUrl: '',
+				mainText: '',
+				subText: '',
+			},
+			{
+				sinceId: 0,
+				link: '',
+				title: '',
+				id: '--4',
+				targetUrl: '',
+				avatarUrl: '',
+				avatarUsername: '',
+				overlayIconUrl: '',
+				mainText: '',
+				subText: '',
+			},
+		])
+		expect(logger.debug).toHaveBeenCalledWith(
+			'[WidgetRenderer] widgetItems computed:',
+			{
+				widgetId: 'w',
+				rawItems: items,
+				itemsLength: 5,
+				widgetItemsData: { items },
+			},
+		)
 	})
 
 	it('reads missing items as an empty list', () => {
-		expect(WidgetRenderer.computed.widgetItems.call({ widgetItemsData: {}, widget: null })).toEqual([])
+		expect(
+			WidgetRenderer.computed.widgetItems.call({
+				widgetItemsData: {},
+				widget: null,
+			}),
+		).toEqual([])
 	})
 })
 
 describe('WidgetRenderer.initWidget', () => {
 	it('stops without a widget or for a tile', async () => {
-		const none = instance({ widget: null, isTileWidget: false, isApiWidget: false, loading: true })
+		const none = instance({
+			widget: null,
+			isTileWidget: false,
+			isApiWidget: false,
+			loading: true,
+		})
 		await none.initWidget()
 		expect(none.loading).toBe(false)
 		expect(none.loadWidgetItems).not.toHaveBeenCalled()
 
-		const tile = instance({ widget: null, isTileWidget: true, isApiWidget: false, loading: true })
+		const tile = instance({
+			widget: null,
+			isTileWidget: true,
+			isApiWidget: false,
+			loading: true,
+		})
 		await tile.initWidget()
 		expect(tile.loading).toBe(false)
 		expect(tile.mountLegacyWidget).not.toHaveBeenCalled()
@@ -109,8 +195,12 @@ describe('WidgetRenderer.initWidget', () => {
 		expect(tile.$emit).toHaveBeenCalledWith('loaded')
 	})
 
-	it('says loaded once an API widget\'s items have settled, failed or not (REQ-FPS-004)', async () => {
-		const ok = instance({ widget: { id: 'w' }, isTileWidget: false, isApiWidget: true })
+	it("says loaded once an API widget's items have settled, failed or not (REQ-FPS-004)", async () => {
+		const ok = instance({
+			widget: { id: 'w' },
+			isTileWidget: false,
+			isApiWidget: true,
+		})
 		ok.loadWidgetItems = vi.fn(() => {
 			expect(ok.$emit).not.toHaveBeenCalledWith('loaded')
 			return Promise.resolve()
@@ -118,14 +208,21 @@ describe('WidgetRenderer.initWidget', () => {
 		await ok.initWidget()
 		expect(ok.$emit).toHaveBeenCalledWith('loaded')
 
-		const failed = instance({ widget: { id: 'w' }, isTileWidget: false, isApiWidget: true })
+		const failed = instance({
+			widget: { id: 'w' },
+			isTileWidget: false,
+			isApiWidget: true,
+		})
 		failed.loadWidgetItems = vi.fn(() => Promise.reject(new Error('down')))
 		await failed.initWidget()
 		expect(failed.$emit).toHaveBeenCalledWith('loaded')
 	})
 
 	it('says loaded when a legacy widget mounts or gives up (REQ-FPS-004)', () => {
-		const mounted = instance({ widget: { id: 'w' }, $refs: { legacyWidgetContainer: { innerHTML: '' } } })
+		const mounted = instance({
+			widget: { id: 'w' },
+			$refs: { legacyWidgetContainer: { innerHTML: '' } },
+		})
 		mounted.mountViaBridge()
 		expect(mounted.$emit).toHaveBeenCalledWith('loaded')
 
@@ -136,7 +233,13 @@ describe('WidgetRenderer.initWidget', () => {
 
 	it('loads an API widget, syncs it, arms refresh and clears loading', async () => {
 		const widget = { id: 'w', reloadInterval: 30 }
-		const ctx = instance({ widget, isTileWidget: false, isApiWidget: true, isApiWidgetV1: true, isApiWidgetV2: false })
+		const ctx = instance({
+			widget,
+			isTileWidget: false,
+			isApiWidget: true,
+			isApiWidgetV1: true,
+			isApiWidgetV2: false,
+		})
 		ctx.loadWidgetItems = vi.fn(() => {
 			expect(ctx.loading).toBe(true)
 			return Promise.resolve()
@@ -163,22 +266,38 @@ describe('WidgetRenderer.initWidget', () => {
 	})
 
 	it('arms no refresh without a positive interval and logs a failed load', async () => {
-		const ok = instance({ widget: { id: 'w', reloadInterval: 0 }, isTileWidget: false, isApiWidget: true })
+		const ok = instance({
+			widget: { id: 'w', reloadInterval: 0 },
+			isTileWidget: false,
+			isApiWidget: true,
+		})
 		await ok.initWidget()
 		expect(ok.setupAutoRefresh).not.toHaveBeenCalled()
 
 		const error = new Error('x')
-		const bad = instance({ widget: { id: 'w', reloadInterval: 5 }, isTileWidget: false, isApiWidget: true })
+		const bad = instance({
+			widget: { id: 'w', reloadInterval: 5 },
+			isTileWidget: false,
+			isApiWidget: true,
+		})
 		bad.loadWidgetItems = vi.fn(() => Promise.reject(error))
 		await bad.initWidget()
-		expect(logger.error).toHaveBeenCalledWith('Failed to initialize widget:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to initialize widget:',
+			error,
+		)
 		expect(bad.updateLocalWidgetItems).not.toHaveBeenCalled()
 		expect(bad.loading).toBe(false)
 	})
 
 	it('mounts a legacy widget after a tick and 50 ms, never touching loading', async () => {
 		vi.useFakeTimers()
-		const ctx = instance({ widget: { id: 'legacy' }, isTileWidget: false, isApiWidget: false, loading: 'untouched' })
+		const ctx = instance({
+			widget: { id: 'legacy' },
+			isTileWidget: false,
+			isApiWidget: false,
+			loading: 'untouched',
+		})
 		const done = ctx.initWidget()
 		await Promise.resolve()
 		await vi.advanceTimersByTimeAsync(49)
@@ -187,7 +306,10 @@ describe('WidgetRenderer.initWidget', () => {
 		await done
 		expect(ctx.mountLegacyWidget).toHaveBeenCalledTimes(1)
 		expect(ctx.loading).toBe('untouched')
-		expect(logger.debug).toHaveBeenCalledWith('[WidgetRenderer] Legacy widget detected:', 'legacy')
+		expect(logger.debug).toHaveBeenCalledWith(
+			'[WidgetRenderer] Legacy widget detected:',
+			'legacy',
+		)
 
 		ctx.mountLegacyWidget = vi.fn(() => {
 			throw new Error('mount')
@@ -195,7 +317,10 @@ describe('WidgetRenderer.initWidget', () => {
 		const failing = ctx.initWidget()
 		await vi.advanceTimersByTimeAsync(50)
 		await failing
-		expect(logger.error).toHaveBeenCalledWith('Failed to initialize widget:', new Error('mount'))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to initialize widget:',
+			new Error('mount'),
+		)
 		expect(ctx.loading).toBe('untouched')
 	})
 })
@@ -212,7 +337,9 @@ describe('WidgetRenderer.mountLegacyWidget', () => {
 		const ctx = legacyInstance()
 		ctx.$refs = {}
 		ctx.mountLegacyWidget()
-		expect(logger.error).toHaveBeenCalledWith('[WidgetRenderer] No legacyWidgetContainer ref found!')
+		expect(logger.error).toHaveBeenCalledWith(
+			'[WidgetRenderer] No legacyWidgetContainer ref found!',
+		)
 		expect(widgetBridge.hasWidgetCallback).not.toHaveBeenCalled()
 	})
 
@@ -220,7 +347,11 @@ describe('WidgetRenderer.mountLegacyWidget', () => {
 		widgetBridge.hasWidgetCallback.mockReturnValue(true)
 		const ctx = legacyInstance()
 		ctx.mountLegacyWidget()
-		expect(widgetBridge.mountWidget).toHaveBeenCalledWith('lw', ctx.$refs.legacyWidgetContainer, ctx.widget)
+		expect(widgetBridge.mountWidget).toHaveBeenCalledWith(
+			'lw',
+			ctx.$refs.legacyWidgetContainer,
+			ctx.widget,
+		)
 		expect(logger.debug.mock.calls.map((c) => c[0])).toEqual([
 			'[WidgetRenderer] Mounting legacy widget:',
 			'[WidgetRenderer] Mount attempt 1/20 for:',
@@ -235,7 +366,10 @@ describe('WidgetRenderer.mountLegacyWidget', () => {
 		widgetBridge.hasWidgetCallback.mockReturnValue(false)
 		const ctx = legacyInstance()
 		ctx.mountLegacyWidget()
-		const delays = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+		const delays = [
+			100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1000, 1000, 1000,
+			1000, 1000, 1000, 1000, 1000, 1000, 1000,
+		]
 		for (const delay of delays) {
 			await vi.advanceTimersByTimeAsync(delay - 1)
 			const calls = widgetBridge.hasWidgetCallback.mock.calls.length
@@ -243,10 +377,23 @@ describe('WidgetRenderer.mountLegacyWidget', () => {
 			expect(widgetBridge.hasWidgetCallback.mock.calls.length).toBe(calls + 1)
 		}
 		expect(widgetBridge.hasWidgetCallback).toHaveBeenCalledTimes(21)
-		expect(logger.debug).toHaveBeenCalledWith('[WidgetRenderer] Mount attempt 21/20 for:', 'lw')
-		expect(logger.debug).toHaveBeenCalledWith('[WidgetRenderer] Callback not found yet, retrying in 1000ms...')
-		expect(logger.error).toHaveBeenCalledWith('[WidgetRenderer] Failed to mount widget after', 20, 'attempts:', 'lw')
-		expect(logger.debug).toHaveBeenLastCalledWith('[WidgetRenderer] Available callbacks:', ['a', 'b'])
+		expect(logger.debug).toHaveBeenCalledWith(
+			'[WidgetRenderer] Mount attempt 21/20 for:',
+			'lw',
+		)
+		expect(logger.debug).toHaveBeenCalledWith(
+			'[WidgetRenderer] Callback not found yet, retrying in 1000ms...',
+		)
+		expect(logger.error).toHaveBeenCalledWith(
+			'[WidgetRenderer] Failed to mount widget after',
+			20,
+			'attempts:',
+			'lw',
+		)
+		expect(logger.debug).toHaveBeenLastCalledWith(
+			'[WidgetRenderer] Available callbacks:',
+			['a', 'b'],
+		)
 		await vi.advanceTimersByTimeAsync(5000)
 		expect(widgetBridge.hasWidgetCallback).toHaveBeenCalledTimes(21)
 		expect(widgetBridge.mountWidget).not.toHaveBeenCalled()
@@ -254,11 +401,17 @@ describe('WidgetRenderer.mountLegacyWidget', () => {
 
 	it('mounts on a later attempt once the callback appears', async () => {
 		vi.useFakeTimers()
-		widgetBridge.hasWidgetCallback.mockReturnValueOnce(false).mockReturnValueOnce(false).mockReturnValue(true)
+		widgetBridge.hasWidgetCallback
+			.mockReturnValueOnce(false)
+			.mockReturnValueOnce(false)
+			.mockReturnValue(true)
 		const ctx = legacyInstance()
 		ctx.mountLegacyWidget()
 		await vi.advanceTimersByTimeAsync(300)
 		expect(widgetBridge.mountWidget).toHaveBeenCalledTimes(1)
-		expect(logger.debug).toHaveBeenCalledWith('[WidgetRenderer] Mount attempt 3/20 for:', 'lw')
+		expect(logger.debug).toHaveBeenCalledWith(
+			'[WidgetRenderer] Mount attempt 3/20 for:',
+			'lw',
+		)
 	})
 })

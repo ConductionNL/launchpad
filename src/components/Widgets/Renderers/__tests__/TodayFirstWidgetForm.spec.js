@@ -22,7 +22,11 @@ const STUBS = { NcSelect: true, NcTextField: true }
 describe('TodayFirstWidgetForm', () => {
 	it('starts from the placement it edits', () => {
 		const wrapper = mount(TodayFirstWidgetForm, {
-			props: { editingWidget: { content: { limit: 5, firstTitle: 'Vandaag eerst' } } },
+			props: {
+				editingWidget: {
+					content: { limit: 5, firstTitle: 'Vandaag eerst' },
+				},
+			},
 			global: { stubs: STUBS },
 		})
 		expect(wrapper.vm.limit).toBe(5)
@@ -30,10 +34,21 @@ describe('TodayFirstWidgetForm', () => {
 	})
 
 	it('keeps the counts, actions and sources it does not show', () => {
-		const content = { limit: 3, firstTitle: '', sources: [{ id: 'meetings' }], actions: [{ label: 'Go', href: '/apps/x/' }] }
-		const wrapper = mount(TodayFirstWidgetForm, { props: { editingWidget: { content } }, global: { stubs: STUBS } })
+		const content = {
+			limit: 3,
+			firstTitle: '',
+			sources: [{ id: 'meetings' }],
+			actions: [{ label: 'Go', href: '/apps/x/' }],
+		}
+		const wrapper = mount(TodayFirstWidgetForm, {
+			props: { editingWidget: { content } },
+			global: { stubs: STUBS },
+		})
 		wrapper.vm.update({ limit: 4 })
-		expect(wrapper.emitted('update:content')[0][0]).toEqual({ ...content, limit: 4 })
+		expect(wrapper.emitted('update:content')[0][0]).toEqual({
+			...content,
+			limit: 4,
+		})
 	})
 
 	it('sends both settings, a limit outside 1 to 5 as 3', () => {

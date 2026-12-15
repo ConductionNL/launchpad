@@ -133,7 +133,9 @@ async function awaitOrRequests(seen: Request[], count = 1): Promise<void> {
 const OPTIONAL_OR = [{ id: 'openregister', required: false, name: 'OpenRegister' }]
 
 // @e2e runtime-or-consumption::the-manifest-lists-openregister-only-as-optional
-test('the shipped and the served manifest list OpenRegister only as optional', async ({ page }) => {
+test('the shipped and the served manifest list OpenRegister only as optional', async ({
+	page,
+}) => {
 	await page.goto(APP)
 	const shipped = await readShippedManifest(page)
 	expect(
@@ -158,8 +160,14 @@ test('the shipped and the served manifest list OpenRegister only as optional', a
 })
 
 // @e2e runtime-or-consumption::widget-fetches-or-data-when-or-is-enabled
-test('with OR enabled the widget fetches OR data and passes _lang', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+test('with OR enabled the widget fetches OR data and passes _lang', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		owner!.username,
+		owner!.password,
+	)
 	try {
 		const seen = recordOrRequests(page)
 		await openDashboard(page)
@@ -167,16 +175,25 @@ test('with OR enabled the widget fetches OR data and passes _lang', async ({ bro
 		// its observable consequence is that the gated request is issued.
 		await awaitOrRequests(seen)
 		const lang = new URL(seen[0].url()).searchParams.get('_lang')
-		expect(lang, 'every OR data request must carry ?_lang= (REQ-OR-003)').toBeTruthy()
+		expect(
+			lang,
+			'every OR data request must carry ?_lang= (REQ-OR-003)',
+		).toBeTruthy()
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e runtime-or-consumption::widget-passes-current-user-locale
-test('a Dutch user\'s OR request carries _lang=nl and gets Dutch back', async ({ browser }) => {
+test("a Dutch user's OR request carries _lang=nl and gets Dutch back", async ({
+	browser,
+}) => {
 	await setLanguage(owner!, 'nl')
-	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+	const { context, page } = await loginAs(
+		browser,
+		owner!.username,
+		owner!.password,
+	)
 	try {
 		const seen = recordOrRequests(page)
 		const answers: Response[] = []
@@ -192,7 +209,9 @@ test('a Dutch user\'s OR request carries _lang=nl and gets Dutch back', async ({
 
 		expect(new URL(seen[0].url()).searchParams.get('_lang')).toBe('nl')
 
-		await expect.poll(() => answers.length, { timeout: 30_000 }).toBeGreaterThan(0)
+		await expect
+			.poll(() => answers.length, { timeout: 30_000 })
+			.toBeGreaterThan(0)
 		// OpenRegister's LanguageMiddleware states the language it rendered
 		// translatable fields in; `nl` is the Dutch translation.
 		expect(answers[0].headers()['content-language'] ?? '').toMatch(/^nl\b/)
@@ -203,8 +222,14 @@ test('a Dutch user\'s OR request carries _lang=nl and gets Dutch back', async ({
 })
 
 // @e2e runtime-or-consumption::widget-falls-back-to-en-when-lang-attribute-is-absent
-test('without an html lang attribute the OR request sends _lang=en', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+test('without an html lang attribute the OR request sends _lang=en', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		owner!.username,
+		owner!.password,
+	)
 	try {
 		// Serve the LaunchPad page with its <html lang="..."> removed; every
 		// other request passes untouched.
@@ -214,7 +239,10 @@ test('without an html lang attribute the OR request sends _lang=en', async ({ br
 				return
 			}
 			const res = await route.fetch()
-			const html = (await res.text()).replace(/<html([^>]*?)\slang="[^"]*"/i, '<html$1')
+			const html = (await res.text()).replace(
+				/<html([^>]*?)\slang="[^"]*"/i,
+				'<html$1',
+			)
 			await route.fulfill({ response: res, body: html })
 		})
 		const seen = recordOrRequests(page)
@@ -233,7 +261,11 @@ test('without an html lang attribute the OR request sends _lang=en', async ({ br
 test('an OR 500 degrades the widget to a labelled state, warned, no rejection', async ({
 	browser,
 }) => {
-	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+	const { context, page } = await loginAs(
+		browser,
+		owner!.username,
+		owner!.password,
+	)
 	try {
 		const warnings: string[] = []
 		const pageErrors: string[] = []
@@ -263,7 +295,9 @@ test('an OR 500 degrades the widget to a labelled state, warned, no rejection', 
 		})
 		await expect(label).not.toHaveText('')
 		await expect(widget).not.toContainText(RAW_ERROR)
-		await expect(widget).not.toContainText('forced by runtime-or-consumption.spec.ts')
+		await expect(widget).not.toContainText(
+			'forced by runtime-or-consumption.spec.ts',
+		)
 
 		await expect
 			.poll(() => warnings.filter((w) => /fail|error/i.test(w)).length, {
@@ -280,7 +314,11 @@ test('an OR 500 degrades the widget to a labelled state, warned, no rejection', 
 test('after a 503 the widget fetches again on return and renders OR data', async ({
 	browser,
 }) => {
-	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+	const { context, page } = await loginAs(
+		browser,
+		owner!.username,
+		owner!.password,
+	)
 	try {
 		// The route plays OpenRegister: unavailable first, healthy after.
 		let healthy = false
@@ -289,20 +327,20 @@ test('after a 503 the widget fetches again on return and renders OR data', async
 			(route) =>
 				healthy
 					? route.fulfill({
-						status: 200,
-						contentType: 'application/json',
-						body: JSON.stringify({
-							results: [{ id: `e2e-${RUN}`, title: ROW_MARKER }],
-							total: 1,
-							page: 1,
-							pages: 1,
-						}),
-					})
+							status: 200,
+							contentType: 'application/json',
+							body: JSON.stringify({
+								results: [{ id: `e2e-${RUN}`, title: ROW_MARKER }],
+								total: 1,
+								page: 1,
+								pages: 1,
+							}),
+						})
 					: route.fulfill({
-						status: 503,
-						contentType: 'application/json',
-						body: '{"message":"unavailable"}',
-					}),
+							status: 503,
+							contentType: 'application/json',
+							body: '{"message":"unavailable"}',
+						}),
 		)
 		const seen = recordOrRequests(page)
 		await openDashboard(page)
@@ -317,7 +355,9 @@ test('after a 503 the widget fetches again on return and renders OR data', async
 		await openDashboard(page)
 
 		await awaitOrRequests(seen, before + 1)
-		await expect(objectListWidget(page)).toContainText(ROW_MARKER, { timeout: 30_000 })
+		await expect(objectListWidget(page)).toContainText(ROW_MARKER, {
+			timeout: 30_000,
+		})
 		await expect(degradedLabel(objectListWidget(page))).toHaveCount(0)
 	} finally {
 		await context.close()
@@ -345,7 +385,11 @@ function csrfSecret(masked: string): string {
 test('the OR request carries the session CSRF token and no Authorization header', async ({
 	browser,
 }) => {
-	const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+	const { context, page } = await loginAs(
+		browser,
+		owner!.username,
+		owner!.password,
+	)
 	try {
 		const seen = recordOrRequests(page)
 		await openDashboard(page)
@@ -354,18 +398,33 @@ test('the OR request carries the session CSRF token and no Authorization header'
 		const headers = await seen[0].allHeaders()
 		// @nextcloud/axios' client sets exactly these two defaults; a bare
 		// axios or fetch call sends neither.
-		const token = await page.evaluate(() => document.head.dataset.requesttoken ?? '')
+		const token = await page.evaluate(
+			() => document.head.dataset.requesttoken ?? '',
+		)
 		expect(headers.requesttoken, 'the CSRF token must be sent').toBeTruthy()
 		// Nextcloud masks the session token afresh on every refresh
 		// (`base64(otp):base64(otp XOR secret)`), so the header and the page may
 		// spell it differently; the session's secret under the mask is the same.
-		const pageTokens = [token, await page.evaluate(() =>
-			(window as unknown as { OC?: { requestToken?: string } }).OC?.requestToken ?? '')]
-		expect(pageTokens.filter(Boolean).map(csrfSecret)).toContain(csrfSecret(headers.requesttoken))
+		const pageTokens = [
+			token,
+			await page.evaluate(
+				() =>
+					(window as unknown as { OC?: { requestToken?: string } }).OC
+						?.requestToken ?? '',
+			),
+		]
+		expect(pageTokens.filter(Boolean).map(csrfSecret)).toContain(
+			csrfSecret(headers.requesttoken),
+		)
 		// Nextcloud's own request patcher can stamp the header a second time,
 		// which the browser reports as one comma-joined value.
-		expect(headers['x-requested-with']).toMatch(/^XMLHttpRequest(, XMLHttpRequest)*$/)
-		expect(headers.authorization, 'no custom Authorization header').toBeUndefined()
+		expect(headers['x-requested-with']).toMatch(
+			/^XMLHttpRequest(, XMLHttpRequest)*$/,
+		)
+		expect(
+			headers.authorization,
+			'no custom Authorization header',
+		).toBeUndefined()
 	} finally {
 		await context.close()
 	}

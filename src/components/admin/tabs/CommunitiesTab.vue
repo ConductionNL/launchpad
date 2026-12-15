@@ -112,7 +112,9 @@ export default {
 		try {
 			const response = await api.getAdminSettings()
 			const data = response?.data?.data ?? response?.data ?? {}
-			const pinned = Array.isArray(data.pinnedCommunities) ? data.pinnedCommunities : []
+			const pinned = Array.isArray(data.pinnedCommunities)
+				? data.pinnedCommunities
+				: []
 			this.draft = pinned.join('\n')
 		} catch (error) {
 			logger.error('Failed to load the pinned communities:', error)
@@ -132,9 +134,13 @@ export default {
 			const tokens = tokensOf(this.draft)
 			this.saved = false
 			if (tokens.length > PINNED_COMMUNITIES_MAX) {
-				this.error = t('launchpad', 'At most {max} conversations can be pinned.', {
-					max: PINNED_COMMUNITIES_MAX,
-				})
+				this.error = t(
+					'launchpad',
+					'At most {max} conversations can be pinned.',
+					{
+						max: PINNED_COMMUNITIES_MAX,
+					},
+				)
 				return
 			}
 

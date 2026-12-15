@@ -19,7 +19,8 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect } from '@playwright/test'
 
-const HATCH = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/allowed_sites_reach_private'
+const HATCH =
+	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/allowed_sites_reach_private'
 const SITES = '/index.php/apps/launchpad/api/admin/allowed-sites'
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 
@@ -30,30 +31,51 @@ const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
  * @param admin An API context signed in as an administrator.
  * @return Resolves to a restore function; call it in afterAll.
  */
-export async function openPrivateHatch(admin: APIRequestContext): Promise<() => Promise<void>> {
+export async function openPrivateHatch(
+	admin: APIRequestContext,
+): Promise<() => Promise<void>> {
 	const hatchRes = await admin.get(`${HATCH}?format=json`, { headers: OCS })
 	const hatchData = hatchRes.ok() ? (await hatchRes.json())?.ocs?.data?.data : null
-	const hatchBefore = typeof hatchData === 'string' && hatchData !== '' ? hatchData : null
+	const hatchBefore =
+		typeof hatchData === 'string' && hatchData !== '' ? hatchData : null
 
 	const sitesRes = await admin.get(SITES, { headers: OCS })
 	expect(sitesRes.status(), await sitesRes.text()).toBeLessThan(300)
-	const sitesBefore = await sitesRes.json() as { mode?: string, sites?: unknown[] }
+	const sitesBefore = (await sitesRes.json()) as {
+		mode?: string
+		sites?: unknown[]
+	}
 
-	const opened = await admin.post(`${HATCH}?format=json`, { headers: OCS, form: { value: 'yes' } })
-	expect(opened.ok(), `set allowed_sites_reach_private -> ${opened.status()}`).toBeTruthy()
+	const opened = await admin.post(`${HATCH}?format=json`, {
+		headers: OCS,
+		form: { value: 'yes' },
+	})
+	expect(
+		opened.ok(),
+		`set allowed_sites_reach_private -> ${opened.status()}`,
+	).toBeTruthy()
 	if (sitesBefore.mode === 'all') {
-		const listed = await admin.put(SITES, { headers: OCS, data: { sites: sitesBefore.sites ?? [], mode: 'list' } })
+		const listed = await admin.put(SITES, {
+			headers: OCS,
+			data: { sites: sitesBefore.sites ?? [], mode: 'list' },
+		})
 		expect(listed.status(), await listed.text()).toBeLessThan(300)
 	}
 
 	return async () => {
 		if (sitesBefore.mode) {
-			await admin.put(SITES, { headers: OCS, data: { sites: sitesBefore.sites ?? [], mode: sitesBefore.mode } })
+			await admin.put(SITES, {
+				headers: OCS,
+				data: { sites: sitesBefore.sites ?? [], mode: sitesBefore.mode },
+			})
 		}
 		if (hatchBefore === null) {
 			await admin.delete(`${HATCH}?format=json`, { headers: OCS })
 		} else {
-			await admin.post(`${HATCH}?format=json`, { headers: OCS, form: { value: hatchBefore } })
+			await admin.post(`${HATCH}?format=json`, {
+				headers: OCS,
+				form: { value: hatchBefore },
+			})
 		}
 	}
 }

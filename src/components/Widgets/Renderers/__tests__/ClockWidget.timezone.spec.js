@@ -60,9 +60,9 @@ describe('ClockWidget — REQ-CLOCK-003 unknown timezone falls back to the devic
 		}).format(INSTANT)
 		expect(wrapper.find('.clock-widget__time').text()).toBe(expectedTime)
 		expect(wrapper.find('.clock-widget__date').text()).toBe(expectedDate)
-		expect(
-			wrapper.find('.clock-widget__digital').attributes('aria-label'),
-		).toBe(`${expectedDate}, ${expectedTime}`)
+		expect(wrapper.find('.clock-widget__digital').attributes('aria-label')).toBe(
+			`${expectedDate}, ${expectedTime}`,
+		)
 	})
 
 	it('keeps the analog face labelled with the device-zone time for an invalid zone', () => {
@@ -74,25 +74,34 @@ describe('ClockWidget — REQ-CLOCK-003 unknown timezone falls back to the devic
 			minute: '2-digit',
 			second: '2-digit',
 		}).format(INSTANT)
-		expect(
-			wrapper.find('.clock-widget__analog').attributes('aria-label'),
-		).toBe(expectedTime)
+		expect(wrapper.find('.clock-widget__analog').attributes('aria-label')).toBe(
+			expectedTime,
+		)
 	})
 })
 
-describe('ClockWidget — REQ-CLOCK-002 an unset timezone is the viewer\'s Nextcloud timezone', () => {
+describe("ClockWidget — REQ-CLOCK-002 an unset timezone is the viewer's Nextcloud timezone", () => {
 	it('shows the injected user timezone when the clock names none', () => {
 		const wrapper = mount(ClockWidget, {
-			propsData: { content: { style: 'digital', hourFormat: '24h', showDate: false } },
+			propsData: {
+				content: { style: 'digital', hourFormat: '24h', showDate: false },
+			},
 			global: { provide: { userTimezone: 'Asia/Tokyo' } },
 		})
 		// 13:05:09 UTC is 22:05:09 in Tokyo.
 		expect(wrapper.find('.clock-widget__time').text()).toBe('22:05:09')
 	})
 
-	it('keeps a configured timezone over the user\'s', () => {
+	it("keeps a configured timezone over the user's", () => {
 		const wrapper = mount(ClockWidget, {
-			propsData: { content: { style: 'digital', hourFormat: '24h', timezone: 'Europe/London', showDate: false } },
+			propsData: {
+				content: {
+					style: 'digital',
+					hourFormat: '24h',
+					timezone: 'Europe/London',
+					showDate: false,
+				},
+			},
 			global: { provide: { userTimezone: 'Asia/Tokyo' } },
 		})
 		expect(wrapper.find('.clock-widget__time').text()).toBe('14:05:09')

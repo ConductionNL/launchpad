@@ -168,8 +168,10 @@ function storedValues(stored) {
  * @return {string} the message.
  */
 function saveErrorMessage(e) {
-	return e?.response?.data?.message
+	return (
+		e?.response?.data?.message
 		|| t('launchpad', 'The details could not be saved.')
+	)
 }
 
 /**

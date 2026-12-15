@@ -168,7 +168,10 @@ export async function storedContent(
 	const found = (await storedPlacements(api, dashboardId)).find(
 		(p) => Number(p.id) === placementId,
 	)
-	expect(found, `placement ${placementId} is not stored on ${dashboardId}`).toBeTruthy()
+	expect(
+		found,
+		`placement ${placementId} is not stored on ${dashboardId}`,
+	).toBeTruthy()
 	return found!.content ?? {}
 }
 
@@ -237,10 +240,14 @@ export async function openEditTextForm(
 	placementId: number,
 ): Promise<{ dialog: Locator; form: Locator }> {
 	await ensureEditMode(page)
-	const item = page.locator(`.launchpad-grid-item[data-placement-id="${placementId}"]`)
+	const item = page.locator(
+		`.launchpad-grid-item[data-placement-id="${placementId}"]`,
+	)
 	await expect(item).toBeAttached({ timeout: 15_000 })
 	await item.dispatchEvent('contextmenu')
-	await expect(page.getByTestId('widget-context-menu')).toBeVisible({ timeout: 5_000 })
+	await expect(page.getByTestId('widget-context-menu')).toBeVisible({
+		timeout: 5_000,
+	})
 	await page.getByTestId('ctx-edit').click()
 	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -259,7 +266,9 @@ export async function openEditTextForm(
 export function ncSelect(form: Locator, label: string): Locator {
 	return form
 		.locator('.v-select')
-		.filter({ has: form.page().getByRole('combobox', { name: label, exact: true }) })
+		.filter({
+			has: form.page().getByRole('combobox', { name: label, exact: true }),
+		})
 		.first()
 }
 
@@ -312,20 +321,27 @@ export function textArea(form: Locator): Locator {
  * @param page the page, in edit mode with changes.
  * @return the Save request's JSON body and its HTTP status.
  */
-async function saveDraft(page: Page): Promise<{ sent: Record<string, any>; status: number }> {
+async function saveDraft(
+	page: Page,
+): Promise<{ sent: Record<string, any>; status: number }> {
 	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const [response] = await Promise.all([
 		page.waitForResponse(
 			(r) =>
 				r.request().method() === 'PUT'
-				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(r.url()).pathname)
+				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+					new URL(r.url()).pathname,
+				)
 				&& r.request().postDataJSON()?.draft === true,
 			{ timeout: 15_000 },
 		),
 		save.click(),
 	])
-	return { sent: response.request().postDataJSON() ?? {}, status: response.status() }
+	return {
+		sent: response.request().postDataJSON() ?? {},
+		status: response.status(),
+	}
 }
 
 /**
@@ -344,7 +360,9 @@ export async function submitAdd(
 	api: APIRequestContext,
 	dashboardId: number,
 ): Promise<{ id: number; status: number }> {
-	const before = new Set((await storedPlacements(api, dashboardId)).map((p) => Number(p.id)))
+	const before = new Set(
+		(await storedPlacements(api, dashboardId)).map((p) => Number(p.id)),
+	)
 	const save = dialog.getByTestId('add-widget-save')
 	await expect(save).toBeEnabled({ timeout: 5_000 })
 	await save.click()
@@ -352,13 +370,16 @@ export async function submitAdd(
 	const { status } = await saveDraft(page)
 	let id = 0
 	await expect
-		.poll(async () => {
-			const added = (await storedPlacements(api, dashboardId)).find(
-				(p) => !before.has(Number(p.id)) && p.widgetId === 'text',
-			)
-			id = added ? Number(added.id) : 0
-			return id
-		}, { timeout: 10_000 })
+		.poll(
+			async () => {
+				const added = (await storedPlacements(api, dashboardId)).find(
+					(p) => !before.has(Number(p.id)) && p.widgetId === 'text',
+				)
+				id = added ? Number(added.id) : 0
+				return id
+			},
+			{ timeout: 10_000 },
+		)
 		.toBeGreaterThan(0)
 	return { id, status }
 }
@@ -379,7 +400,9 @@ export async function submitEdit(
 ): Promise<{ body: Record<string, any>; status: number }> {
 	// Editing a placed widget opens the kit's "Widget settings" window (#3902),
 	// whose Save is cn-widget-style-save; the new-widget form keeps add-widget-save.
-	const save = dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
+	const save = dialog.locator(
+		'[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]',
+	)
 	await expect(save).toBeEnabled({ timeout: 5_000 })
 	await save.click()
 	await expect(dialog).toBeHidden({ timeout: 10_000 })
@@ -496,7 +519,9 @@ export async function renderedTable(widget: Locator): Promise<RenderedCell[][]> 
 					colSpan: el.colSpan,
 					rowSpan: el.rowSpan,
 					align: el.style.textAlign,
-					placeholder: el.querySelector('.cn-text-widget__cell-placeholder') !== null,
+					placeholder:
+						el.querySelector('.cn-text-widget__cell-placeholder')
+						!== null,
 				}
 			}),
 		),

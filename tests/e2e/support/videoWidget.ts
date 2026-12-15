@@ -70,7 +70,8 @@ export async function stubExternalPlayers(page: Page): Promise<void> {
 			status: 200,
 			contentType: 'text/html',
 			body: '<!doctype html><title>stubbed player</title>',
-		}))
+		}),
+	)
 }
 
 /**
@@ -88,7 +89,7 @@ export async function seedVideo(
 	api: APIRequestContext,
 	dashboardId: number,
 	content: VideoContent,
-	size: { w: number, h: number } = { w: 6, h: 4 },
+	size: { w: number; h: number } = { w: 6, h: 4 },
 ): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: {
@@ -114,7 +115,10 @@ export async function seedVideo(
  * @param ids the placement ids.
  * @return nothing.
  */
-export async function removePlacements(api: APIRequestContext, ids: number[]): Promise<void> {
+export async function removePlacements(
+	api: APIRequestContext,
+	ids: number[],
+): Promise<void> {
 	for (const id of ids.splice(0)) {
 		await api.delete(`${API}/widgets/${id}`)
 	}
@@ -127,7 +131,10 @@ export async function removePlacements(api: APIRequestContext, ids: number[]): P
  * @param dashboardId the dashboard.
  * @return the placements.
  */
-export async function placementsOf(api: APIRequestContext, dashboardId: number): Promise<Placement[]> {
+export async function placementsOf(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<Placement[]> {
 	const res = await api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
@@ -147,8 +154,13 @@ export async function storedContent(
 	dashboardId: number,
 	placementId: number,
 ): Promise<VideoContent> {
-	const placement = (await placementsOf(api, dashboardId)).find((p) => Number(p.id) === placementId)
-	expect(placement, `placement ${placementId} is not on dashboard ${dashboardId}`).toBeTruthy()
+	const placement = (await placementsOf(api, dashboardId)).find(
+		(p) => Number(p.id) === placementId,
+	)
+	expect(
+		placement,
+		`placement ${placementId} is not on dashboard ${dashboardId}`,
+	).toBeTruthy()
 	return (placement!.content ?? {}) as VideoContent
 }
 
@@ -170,9 +182,15 @@ export function cellOf(page: Page, placementId: number): Locator {
  * @param placementId the placement.
  * @return the `.cn-video-widget` root.
  */
-export async function videoWidgetOf(page: Page, placementId: number): Promise<Locator> {
+export async function videoWidgetOf(
+	page: Page,
+	placementId: number,
+): Promise<Locator> {
 	const widget = cellOf(page, placementId).locator('.cn-video-widget')
-	await expect(widget, `placement ${placementId} did not render a video widget`).toBeAttached({ timeout: 20_000 })
+	await expect(
+		widget,
+		`placement ${placementId} did not render a video widget`,
+	).toBeAttached({ timeout: 20_000 })
 	return widget
 }
 
@@ -195,12 +213,16 @@ export async function openWorkspace(page: Page): Promise<void> {
  * @return the dialog.
  */
 export async function openVideoForm(page: Page): Promise<Locator> {
-	await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	await page
+		.locator(MORE_MENU)
+		.locator('[data-testid="launchpad-more-menu-trigger"]')
+		.click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-video"]'))
 	// Found by its title element rather than by its title text, so the
 	// helper works for a Dutch account too ("Widget instellen: …").
-	const dialog = page.getByRole('dialog')
+	const dialog = page
+		.getByRole('dialog')
 		.filter({ has: page.locator('[data-testid="cn-dialog-title"]') })
 		.first()
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -223,7 +245,9 @@ export async function submitVideoForm(
 	api: APIRequestContext,
 	dashboardId: number,
 ): Promise<Placement> {
-	const before = new Set((await placementsOf(api, dashboardId)).map((p) => Number(p.id)))
+	const before = new Set(
+		(await placementsOf(api, dashboardId)).map((p) => Number(p.id)),
+	)
 	const add = dialog.locator('[data-testid="add-widget-save"]')
 	await expect(add).toBeEnabled({ timeout: 5_000 })
 	await add.click()
@@ -232,11 +256,21 @@ export async function submitVideoForm(
 	expect(await saveEditDraft(page)).toBeLessThan(300)
 
 	let created: Placement | undefined
-	await expect.poll(async () => {
-		created = (await placementsOf(api, dashboardId))
-			.find((p) => p.widgetId === 'video' && !before.has(Number(p.id)))
-		return created !== undefined
-	}, { message: 'the Save button did not create a video placement on the active dashboard', timeout: 10_000 }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				created = (await placementsOf(api, dashboardId)).find(
+					(p) => p.widgetId === 'video' && !before.has(Number(p.id)),
+				)
+				return created !== undefined
+			},
+			{
+				message:
+					'the Save button did not create a video placement on the active dashboard',
+				timeout: 10_000,
+			},
+		)
+		.toBe(true)
 	return created!
 }
 
@@ -267,13 +301,19 @@ export async function addVideoByUrl(
  * @param label the switch's visible label.
  * @return the switch (click it to toggle) and its input (to read its state).
  */
-export function switchIn(dialog: Locator, label: string): { toggle: Locator, input: Locator } {
+export function switchIn(
+	dialog: Locator,
+	label: string,
+): { toggle: Locator; input: Locator } {
 	const root = dialog
 		.locator('.cn-video-form .checkbox-radio-switch')
 		.filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) })
 		.first()
 	// The root spans the form's width; only its label toggles the switch.
-	return { toggle: root.locator('.checkbox-radio-switch__content').first(), input: root.locator('input').first() }
+	return {
+		toggle: root.locator('.checkbox-radio-switch__content').first(),
+		input: root.locator('input').first(),
+	}
 }
 
 /**
@@ -284,8 +324,14 @@ export function switchIn(dialog: Locator, label: string): { toggle: Locator, inp
  * @param placementId the placement.
  * @return the "Widget settings" dialog.
  */
-export async function openEditDialog(page: Page, placementId: number): Promise<Locator> {
-	await cellOf(page, placementId).locator('[data-testid="cn-widget-edit-cog"] button').first().click()
+export async function openEditDialog(
+	page: Page,
+	placementId: number,
+): Promise<Locator> {
+	await cellOf(page, placementId)
+		.locator('[data-testid="cn-widget-edit-cog"] button')
+		.first()
+		.click()
 	await page.locator('[data-testid="cn-widget-edit-cog-edit"]').first().click()
 	// Edit opens the kit's Widget settings window since #3902.
 	const dialog = page.getByRole('dialog', { name: /widget settings/i })
@@ -329,21 +375,26 @@ export async function uploadFile(
 	api: APIRequestContext,
 	name: string,
 	body: Buffer,
-): Promise<{ fileId: number, mimeType: string }> {
+): Promise<{ fileId: number; mimeType: string }> {
 	const url = `/remote.php/dav/files/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(name)}`
-	const put = await api.put(url, { data: body, headers: { 'Content-Type': 'application/octet-stream' } })
+	const put = await api.put(url, {
+		data: body,
+		headers: { 'Content-Type': 'application/octet-stream' },
+	})
 	expect(put.status(), await put.text()).toBeLessThan(300)
 
 	const found = await api.fetch(url, {
 		method: 'PROPFIND',
 		headers: { Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+		data:
+			'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
 			+ '<d:prop><oc:fileid/><d:getcontenttype/></d:prop></d:propfind>',
 	})
 	expect(found.status(), await found.text()).toBe(207)
 	const xml = await found.text()
 	const fileId = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(xml)?.[1])
-	const mimeType = /<d:getcontenttype>([^<]+)<\/d:getcontenttype>/.exec(xml)?.[1] ?? ''
+	const mimeType =
+		/<d:getcontenttype>([^<]+)<\/d:getcontenttype>/.exec(xml)?.[1] ?? ''
 	expect(fileId, `no file id for ${name} in ${xml}`).toBeGreaterThan(0)
 	return { fileId, mimeType }
 }
@@ -355,8 +406,13 @@ export async function uploadFile(
  * @param name the file name.
  * @return nothing.
  */
-export async function deleteFile(api: APIRequestContext, name: string): Promise<void> {
-	await api.delete(`/remote.php/dav/files/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(name)}`)
+export async function deleteFile(
+	api: APIRequestContext,
+	name: string,
+): Promise<void> {
+	await api.delete(
+		`/remote.php/dav/files/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(name)}`,
+	)
 }
 
 /**
@@ -366,13 +422,21 @@ export async function deleteFile(api: APIRequestContext, name: string): Promise<
  * @param stamp the run stamp every uploaded file name carries.
  * @return nothing.
  */
-export async function purgeTrash(api: APIRequestContext, stamp: string): Promise<void> {
+export async function purgeTrash(
+	api: APIRequestContext,
+	stamp: string,
+): Promise<void> {
 	const root = `/remote.php/dav/trashbin/${encodeURIComponent(ADMIN.user)}/trash`
-	const listed = await api.fetch(root, { method: 'PROPFIND', headers: { Depth: '1' } })
+	const listed = await api.fetch(root, {
+		method: 'PROPFIND',
+		headers: { Depth: '1' },
+	})
 	if (listed.status() !== 207) {
 		return
 	}
-	const hrefs = [...(await listed.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g)].map((m) => m[1])
+	const hrefs = [
+		...(await listed.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g),
+	].map((m) => m[1])
 	for (const href of hrefs) {
 		if (decodeURIComponent(href).includes(stamp)) {
 			await api.delete(href)
@@ -388,10 +452,22 @@ export async function purgeTrash(api: APIRequestContext, stamp: string): Promise
  * @param username the recipient.
  * @return the share id.
  */
-export async function shareFileWith(api: APIRequestContext, name: string, username: string): Promise<number> {
-	const res = await api.post('/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json', {
-		form: { path: `/${name}`, shareType: '0', shareWith: username, permissions: '1' },
-	})
+export async function shareFileWith(
+	api: APIRequestContext,
+	name: string,
+	username: string,
+): Promise<number> {
+	const res = await api.post(
+		'/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json',
+		{
+			form: {
+				path: `/${name}`,
+				shareType: '0',
+				shareWith: username,
+				permissions: '1',
+			},
+		},
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const id = Number((await res.json()).ocs?.data?.id)
 	expect(id).toBeGreaterThan(0)
@@ -405,8 +481,13 @@ export async function shareFileWith(api: APIRequestContext, name: string, userna
  * @param shareId the share.
  * @return nothing.
  */
-export async function unshareFile(api: APIRequestContext, shareId: number): Promise<void> {
-	const res = await api.delete(`/ocs/v2.php/apps/files_sharing/api/v1/shares/${shareId}?format=json`)
+export async function unshareFile(
+	api: APIRequestContext,
+	shareId: number,
+): Promise<void> {
+	const res = await api.delete(
+		`/ocs/v2.php/apps/files_sharing/api/v1/shares/${shareId}?format=json`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 }
 
@@ -418,7 +499,10 @@ export async function unshareFile(api: APIRequestContext, shareId: number): Prom
  * @param overrides fields that differ from the defaults.
  * @return the content blob.
  */
-export function ncFileContent(fileId: number, overrides: VideoContent = {}): VideoContent {
+export function ncFileContent(
+	fileId: number,
+	overrides: VideoContent = {},
+): VideoContent {
 	return {
 		sourceType: 'nc-file',
 		videoUrl: `/index.php/apps/files/?fileid=${fileId}`,

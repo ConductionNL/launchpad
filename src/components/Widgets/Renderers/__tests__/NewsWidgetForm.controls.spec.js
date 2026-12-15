@@ -67,12 +67,17 @@ describe('NewsWidgetForm rendered controls', () => {
 		field.vm.$emit('update:modelValue', '500')
 		await wrapper.vm.$nextTick()
 		expect(lastEmitted(wrapper).itemLimit).toBe(50)
-		expect(textField(wrapper, 'Item limit (1–50)').props('modelValue')).toBe('50')
+		expect(textField(wrapper, 'Item limit (1–50)').props('modelValue')).toBe(
+			'50',
+		)
 	})
 
 	it('parses and clamps the summary length typed into its field', async () => {
 		const wrapper = mount(NewsWidgetForm)
-		textField(wrapper, 'Summary max characters').vm.$emit('update:modelValue', '-10')
+		textField(wrapper, 'Summary max characters').vm.$emit(
+			'update:modelValue',
+			'-10',
+		)
 		await wrapper.vm.$nextTick()
 		expect(lastEmitted(wrapper).summaryMaxChars).toBe(0)
 	})
@@ -97,10 +102,19 @@ describe('NewsWidgetForm rendered controls', () => {
 		const wrapper = mount(NewsWidgetForm)
 		expect(textField(wrapper, 'Metadata field key')).toBeUndefined()
 
-		toggle(wrapper, 'Filter by dashboard metadata').vm.$emit('update:modelValue', true)
+		toggle(wrapper, 'Filter by dashboard metadata').vm.$emit(
+			'update:modelValue',
+			true,
+		)
 		await wrapper.vm.$nextTick()
-		textField(wrapper, 'Metadata field key').vm.$emit('update:modelValue', 'department')
-		textField(wrapper, 'Metadata value to match').vm.$emit('update:modelValue', 'sales')
+		textField(wrapper, 'Metadata field key').vm.$emit(
+			'update:modelValue',
+			'department',
+		)
+		textField(wrapper, 'Metadata value to match').vm.$emit(
+			'update:modelValue',
+			'sales',
+		)
 		await wrapper.vm.$nextTick()
 		expect(lastEmitted(wrapper).metadataFilter).toEqual({
 			fieldKey: 'department',
@@ -121,7 +135,9 @@ describe('NewsWidgetForm feed URL validation', () => {
 
 	it('reports only the bad row among valid ones', () => {
 		const wrapper = mount(NewsWidgetForm, {
-			props: { value: { feedUrls: ['https://a.test/rss', 'ftp://c.test/rss'] } },
+			props: {
+				value: { feedUrls: ['https://a.test/rss', 'ftp://c.test/rss'] },
+			},
 		})
 		expect(wrapper.vm.validate()).toEqual([
 			'Feed URL must start with http:// or https://',

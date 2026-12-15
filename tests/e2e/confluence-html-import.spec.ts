@@ -150,11 +150,13 @@ interface Outcome {
  * @return the whole page.
  */
 function confluencePage(title: string, body: string, breadcrumb = ''): string {
-	return '<!DOCTYPE html><html><head>'
+	return (
+		'<!DOCTYPE html><html><head>'
 		+ `<title>SPACE : ${title}</title></head><body>`
 		+ `<div id="breadcrumb-section">${breadcrumb}</div>`
 		+ `<div id="main-content">${body}</div>`
 		+ '</body></html>'
+	)
 }
 
 /**
@@ -222,7 +224,10 @@ function rootPages(
 	const pages: Record<string, string> = {}
 	for (let i = 1; i <= count; i++) {
 		const n = String(i).padStart(3, '0')
-		pages[`SPACE/${id}${n}.html`] = confluencePage(`${prefix} ${n}`, `<p>${n}</p>`)
+		pages[`SPACE/${id}${n}.html`] = confluencePage(
+			`${prefix} ${n}`,
+			`<p>${n}</p>`,
+		)
 	}
 	return pages
 }
@@ -242,12 +247,17 @@ async function upload(
 	archive: Buffer,
 	query = '',
 ): Promise<Outcome> {
-	const path = route === 'dry-run'
-		? `${API}/admin/import/confluence/dry-run`
-		: `${API}/admin/import/confluence`
+	const path =
+		route === 'dry-run'
+			? `${API}/admin/import/confluence/dry-run`
+			: `${API}/admin/import/confluence`
 	const res = await api.post(query === '' ? path : `${path}?${query}`, {
 		multipart: {
-			file: { name: 'export.zip', mimeType: 'application/zip', buffer: archive },
+			file: {
+				name: 'export.zip',
+				mimeType: 'application/zip',
+				buffer: archive,
+			},
 		},
 		timeout: BIG_IMPORT_TIMEOUT,
 	})
@@ -275,7 +285,7 @@ async function dashboardsNamed(
 	const res = await api.get(`${API}/dashboards`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const items: Dashboard[] = Array.isArray(body) ? body : body.items ?? []
+	const items: Dashboard[] = Array.isArray(body) ? body : (body.items ?? [])
 	return items.filter((d) => String(d.name ?? '').startsWith(prefix))
 }
 
@@ -293,7 +303,10 @@ async function allDashboards(api: APIRequestContext): Promise<Dashboard[]> {
  */
 function only(list: Dashboard[], name: string): Dashboard {
 	const hits = list.filter((d) => d.name === name)
-	expect(hits.map((d) => d.name), `exactly one dashboard named "${name}"`).toEqual([name])
+	expect(
+		hits.map((d) => d.name),
+		`exactly one dashboard named "${name}"`,
+	).toEqual([name])
 	return hits[0]
 }
 
@@ -342,7 +355,7 @@ async function tree(api: APIRequestContext): Promise<TreeNode[]> {
 	const res = await api.get(`${API}/dashboards/tree`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return Array.isArray(body) ? body : body.tree ?? body.items ?? []
+	return Array.isArray(body) ? body : (body.tree ?? body.items ?? [])
 }
 
 /**
@@ -375,7 +388,10 @@ async function serverLog(api: APIRequestContext): Promise<string[]> {
 	const res = await api.get('/index.php/settings/admin/log/download', {
 		timeout: 120_000,
 	})
-	expect(res.status(), 'the admin log download is the only HTTP view of the log').toBe(200)
+	expect(
+		res.status(),
+		'the admin log download is the only HTTP view of the log',
+	).toBe(200)
 	return (await res.text()).split('\n')
 }
 
@@ -394,7 +410,7 @@ async function sweep(api: APIRequestContext, prefix: string): Promise<void> {
 			return
 		}
 		const body = await res.json()
-		const items: Dashboard[] = Array.isArray(body) ? body : body.items ?? []
+		const items: Dashboard[] = Array.isArray(body) ? body : (body.items ?? [])
 		const left = items.filter((d) => String(d.name ?? '').startsWith(prefix))
 		if (left.length === 0) {
 			return
@@ -442,9 +458,18 @@ test.describe('confluence-html-import', () => {
 		const title = `${STAMP} meta Page`
 		const archive = buildZip([
 			{ name: 'index.html', content: indexHtml(['SPACE-KEY/page-id.html']) },
-			{ name: 'SPACE-KEY/page-id.html', content: confluencePage(title, '<p>meta body</p>') },
-			{ name: 'attachments/page-id/image.png', content: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
-			{ name: 'images/icon.png', content: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
+			{
+				name: 'SPACE-KEY/page-id.html',
+				content: confluencePage(title, '<p>meta body</p>'),
+			},
+			{
+				name: 'attachments/page-id/image.png',
+				content: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+			},
+			{
+				name: 'images/icon.png',
+				content: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+			},
 		])
 
 		// index.html is the index, not a page; the two PNGs are assets.
@@ -486,9 +511,13 @@ test.describe('confluence-html-import', () => {
 		expect(await dashboardsNamed(admin, `${STAMP} noindex`)).toEqual([])
 
 		// The same page WITH an index imports, so the 400 was the index.
-		const fixed = await upload(admin, 'import', exportArchive({
-			'SPACE/page.html': confluencePage(title, '<p>x</p>'),
-		}))
+		const fixed = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/page.html': confluencePage(title, '<p>x</p>'),
+			}),
+		)
 		expect(fixed.status, JSON.stringify(fixed.body)).toBe(200)
 		only(await dashboardsNamed(admin, `${STAMP} noindex`), title)
 	})
@@ -520,19 +549,33 @@ test.describe('confluence-html-import', () => {
 
 	// @e2e confluence-html-import::attachments-and-shared-images-are-tracked
 	test('attachments/ and images/ entries are both counted as assets', async () => {
-		const page = { 'SPACE/page-1.html': confluencePage(`${STAMP} assets Page`, '<p>a</p>') }
+		const page = {
+			'SPACE/page-1.html': confluencePage(`${STAMP} assets Page`, '<p>a</p>'),
+		}
 		const png = Buffer.from([0x89, 0x50, 0x4e, 0x47])
 		const attachment = { name: 'attachments/page-1/diagram.png', content: png }
 		const image = { name: 'images/icon.png', content: png }
 
-		const both = await upload(admin, 'dry-run', exportArchive(page, [attachment, image]))
+		const both = await upload(
+			admin,
+			'dry-run',
+			exportArchive(page, [attachment, image]),
+		)
 		expect(both.status).toBe(200)
 		expect(both.body.attachmentCount).toBe(2)
 
 		// Each path is tracked on its own, not just counted as "two files".
-		const onlyAttachment = await upload(admin, 'dry-run', exportArchive(page, [attachment]))
+		const onlyAttachment = await upload(
+			admin,
+			'dry-run',
+			exportArchive(page, [attachment]),
+		)
 		expect(onlyAttachment.body.attachmentCount).toBe(1)
-		const onlyImage = await upload(admin, 'dry-run', exportArchive(page, [image]))
+		const onlyImage = await upload(
+			admin,
+			'dry-run',
+			exportArchive(page, [image]),
+		)
 		expect(onlyImage.body.attachmentCount).toBe(1)
 		const none = await upload(admin, 'dry-run', exportArchive(page))
 		expect(none.body.attachmentCount).toBe(0)
@@ -547,24 +590,28 @@ test.describe('confluence-html-import', () => {
 		const current = `${STAMP} crumb Current Page`
 		const byId = `${STAMP} crumb By Id`
 
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/root.html': confluencePage(root, '<p>root</p>'),
-			'SPACE/page-100.html': confluencePage(
-				section,
-				'<p>section</p>',
-				breadcrumbs(['root.html'], 'Section A'),
-			),
-			'SPACE/current.html': confluencePage(
-				current,
-				'<p>current</p>',
-				breadcrumbs(['root.html', 'page-100.html'], 'Current Page'),
-			),
-			'SPACE/by-id.html': confluencePage(
-				byId,
-				'<p>by id</p>',
-				breadcrumbs(['page-100.html'], 'By Id', 'id="breadcrumbs"'),
-			),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/root.html': confluencePage(root, '<p>root</p>'),
+				'SPACE/page-100.html': confluencePage(
+					section,
+					'<p>section</p>',
+					breadcrumbs(['root.html'], 'Section A'),
+				),
+				'SPACE/current.html': confluencePage(
+					current,
+					'<p>current</p>',
+					breadcrumbs(['root.html', 'page-100.html'], 'Current Page'),
+				),
+				'SPACE/by-id.html': confluencePage(
+					byId,
+					'<p>by id</p>',
+					breadcrumbs(['page-100.html'], 'By Id', 'id="breadcrumbs"'),
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(4)
 
@@ -585,16 +632,24 @@ test.describe('confluence-html-import', () => {
 		const other = `${STAMP} dir Other`
 		const crumbed = `${STAMP} dir Crumbed 457`
 
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE.html': confluencePage(space, '<p>space</p>'),
-			'SPACE/page-456.html': confluencePage(child, '<p>child</p>'),
-			'SPACE/other.html': confluencePage(other, '<p>other</p>', breadcrumbs(['SPACE.html'], 'Other')),
-			'SPACE/page-457.html': confluencePage(
-				crumbed,
-				'<p>crumbed</p>',
-				breadcrumbs(['SPACE.html', 'other.html'], 'Crumbed'),
-			),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE.html': confluencePage(space, '<p>space</p>'),
+				'SPACE/page-456.html': confluencePage(child, '<p>child</p>'),
+				'SPACE/other.html': confluencePage(
+					other,
+					'<p>other</p>',
+					breadcrumbs(['SPACE.html'], 'Other'),
+				),
+				'SPACE/page-457.html': confluencePage(
+					crumbed,
+					'<p>crumbed</p>',
+					breadcrumbs(['SPACE.html', 'other.html'], 'Crumbed'),
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
 		const made = await dashboardsNamed(admin, `${STAMP} dir`)
@@ -612,25 +667,44 @@ test.describe('confluence-html-import', () => {
 		const c = `${STAMP} order C`
 
 		// A is NESTED under B in the index; that must not make B its parent.
-		const index = '<html><body><ul>'
+		const index =
+			'<html><body><ul>'
 			+ '<li><a href="SPACE/page-z.html">Z</a></li>'
 			+ '<li><a href="SPACE/page-b.html">B</a>'
 			+ '<ul><li><a href="SPACE/page-a.html">A</a></li></ul></li>'
 			+ '<li><a href="SPACE/page-c.html">C</a></li>'
 			+ '</ul></body></html>'
-		const run = await upload(admin, 'import', buildZip([
-			{ name: 'index.html', content: index },
-			{ name: 'SPACE/page-a.html', content: confluencePage(a, '<p>a</p>') },
-			{ name: 'SPACE/page-c.html', content: confluencePage(c, '<p>c</p>') },
-			{ name: 'SPACE/page-b.html', content: confluencePage(b, '<p>b</p>') },
-			{ name: 'SPACE/page-z.html', content: confluencePage(z, '<p>z</p>') },
-		]))
+		const run = await upload(
+			admin,
+			'import',
+			buildZip([
+				{ name: 'index.html', content: index },
+				{
+					name: 'SPACE/page-a.html',
+					content: confluencePage(a, '<p>a</p>'),
+				},
+				{
+					name: 'SPACE/page-c.html',
+					content: confluencePage(c, '<p>c</p>'),
+				},
+				{
+					name: 'SPACE/page-b.html',
+					content: confluencePage(b, '<p>b</p>'),
+				},
+				{
+					name: 'SPACE/page-z.html',
+					content: confluencePage(z, '<p>z</p>'),
+				},
+			]),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(4)
 
 		const made = await dashboardsNamed(admin, `${STAMP} order`)
 		// Position of each href match in the file, regardless of nesting depth.
-		expect([z, b, a, c].map((name) => only(made, name).sortOrder)).toEqual([0, 1, 2, 3])
+		expect([z, b, a, c].map((name) => only(made, name).sortOrder)).toEqual([
+			0, 1, 2, 3,
+		])
 		for (const name of [z, b, a, c]) {
 			expect(only(made, name).parentUuid, `${name} is a root`).toBeNull()
 		}
@@ -639,15 +713,22 @@ test.describe('confluence-html-import', () => {
 	// @e2e confluence-html-import::root-pages-have-null-parent
 	test('a page with no breadcrumb and no parent file is a root dashboard', async () => {
 		const solo = `${STAMP} solo Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'LONE/solo.html': confluencePage(solo, '<p>solo</p>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'LONE/solo.html': confluencePage(solo, '<p>solo</p>'),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
 		const soloD = only(await dashboardsNamed(admin, `${STAMP} solo`), solo)
 		expect(soloD.parentUuid).toBeNull()
 		const roots = await tree(admin)
-		expect(roots.map((n) => n.uuid), 'listed at the top of the tree').toContain(soloD.uuid)
+		expect(
+			roots.map((n) => n.uuid),
+			'listed at the top of the tree',
+		).toContain(soloD.uuid)
 	})
 
 	// ── REQ-CFLI-003 page → dashboard ───────────────────────────────────
@@ -655,26 +736,41 @@ test.describe('confluence-html-import', () => {
 	// @e2e confluence-html-import::create-dashboard-from-page
 	test('a page becomes a dashboard named after it and owned by the importer', async () => {
 		const title = `${STAMP} Architecture Overview`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/arch.html': confluencePage(title, '<p>The architecture.</p>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/arch.html': confluencePage(title, '<p>The architecture.</p>'),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(1)
 
-		const made = only(await dashboardsNamed(admin, `${STAMP} Architecture`), title)
+		const made = only(
+			await dashboardsNamed(admin, `${STAMP} Architecture`),
+			title,
+		)
 		expect(made.name).toBe(title)
 		expect(made.userId).toBe(ADMIN_USER)
 		expect(await storedHtml(admin, made)).toBe('<p>The architecture.</p>')
 	})
 
 	// @e2e confluence-html-import::dashboard-inherits-parent-from-page-hierarchy
-	test('a child page is created under its parent page\'s dashboard, in the tree too', async () => {
+	test("a child page is created under its parent page's dashboard, in the tree too", async () => {
 		const planning = `${STAMP} inherit Planning`
 		const goals = `${STAMP} inherit Q1 Goals`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/q1-goals.html': confluencePage(goals, '<p>goals</p>', breadcrumbs(['planning.html'], 'Q1 Goals')),
-			'SPACE/planning.html': confluencePage(planning, '<p>planning</p>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/q1-goals.html': confluencePage(
+					goals,
+					'<p>goals</p>',
+					breadcrumbs(['planning.html'], 'Q1 Goals'),
+				),
+				'SPACE/planning.html': confluencePage(planning, '<p>planning</p>'),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(2)
 
@@ -691,31 +787,50 @@ test.describe('confluence-html-import', () => {
 	// @e2e confluence-html-import::root-confluence-pages-become-root-dashboards
 	test('without parentUuid a top-level page is a root dashboard', async () => {
 		const top = `${STAMP} toplevel Home`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/home.html': confluencePage(top, '<p>home</p>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/home.html': confluencePage(top, '<p>home</p>'),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
-		expect(only(await dashboardsNamed(admin, `${STAMP} toplevel`), top).parentUuid).toBeNull()
+		expect(
+			only(await dashboardsNamed(admin, `${STAMP} toplevel`), top).parentUuid,
+		).toBeNull()
 	})
 
 	// @e2e confluence-html-import::caller-supplied-root-parent-slots-all-roots-beneath-it
 	test('?parentUuid slots every root page beneath it; an unknown one falls back to root', async () => {
 		// The parent is itself an import, so this needs no other write route.
 		const host = `${STAMP} slot Host`
-		const seeded = await upload(admin, 'import', exportArchive({
-			'SPACE/host.html': confluencePage(host, '<p>host</p>'),
-		}))
+		const seeded = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/host.html': confluencePage(host, '<p>host</p>'),
+			}),
+		)
 		expect(seeded.status).toBe(200)
 		const hostD = only(await dashboardsNamed(admin, `${STAMP} slot`), host)
 
 		const r1 = `${STAMP} slot Root One`
 		const r2 = `${STAMP} slot Root Two`
 		const kid = `${STAMP} slot Kid`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/r1.html': confluencePage(r1, '<p>r1</p>'),
-			'SPACE/r2.html': confluencePage(r2, '<p>r2</p>'),
-			'SPACE/kid.html': confluencePage(kid, '<p>kid</p>', breadcrumbs(['r1.html'], 'Kid')),
-		}), `parentUuid=${encodeURIComponent(hostD.uuid)}`)
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/r1.html': confluencePage(r1, '<p>r1</p>'),
+				'SPACE/r2.html': confluencePage(r2, '<p>r2</p>'),
+				'SPACE/kid.html': confluencePage(
+					kid,
+					'<p>kid</p>',
+					breadcrumbs(['r1.html'], 'Kid'),
+				),
+			}),
+			`parentUuid=${encodeURIComponent(hostD.uuid)}`,
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(3)
 
@@ -728,15 +843,27 @@ test.describe('confluence-html-import', () => {
 		// An unknown parent: a logged warning and root-level placement.
 		const ghost = `00000000-0000-4000-8000-${String(RUN).slice(-12).padStart(12, '0')}`
 		const orphan = `${STAMP} slot Orphan`
-		const fallback = await upload(admin, 'import', exportArchive({
-			'SPACE/orphan.html': confluencePage(orphan, '<p>orphan</p>'),
-		}), `parentUuid=${ghost}`)
+		const fallback = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/orphan.html': confluencePage(orphan, '<p>orphan</p>'),
+			}),
+			`parentUuid=${ghost}`,
+		)
 		expect(fallback.status, JSON.stringify(fallback.body)).toBe(200)
 		expect(fallback.body.createdDashboardCount).toBe(1)
-		expect(only(await dashboardsNamed(admin, `${STAMP} slot`), orphan).parentUuid).toBeNull()
+		expect(
+			only(await dashboardsNamed(admin, `${STAMP} slot`), orphan).parentUuid,
+		).toBeNull()
 
-		const warned = (await serverLog(admin)).filter((line) => line.includes(ghost))
-		expect(warned.length, `a log line names the unknown parent ${ghost}`).toBeGreaterThan(0)
+		const warned = (await serverLog(admin)).filter((line) =>
+			line.includes(ghost),
+		)
+		expect(
+			warned.length,
+			`a log line names the unknown parent ${ghost}`,
+		).toBeGreaterThan(0)
 		expect(warned.join('\n')).toMatch(/parent dashboard not found/i)
 	})
 
@@ -745,7 +872,8 @@ test.describe('confluence-html-import', () => {
 		const p = `${STAMP} wf`
 		const html = (title: string, body: string): string =>
 			`<html><head><title>SPACE : ${title}</title></head><body>${body}</body></html>`
-		const chrome = '<div id="pagetreesearch">NAV-1</div>'
+		const chrome =
+			'<div id="pagetreesearch">NAV-1</div>'
 			+ '<div class="breadcrumbs">NAV-2</div>'
 			+ '<div class="pageSection">NAV-3</div>'
 			+ '<form name="pagetreesearchform">NAV-4</form>'
@@ -756,13 +884,37 @@ test.describe('confluence-html-import', () => {
 		// Each page puts the LOWER-priority container first in the document,
 		// so document order cannot be what picks the winner.
 		const cases: Array<[string, string, string]> = [
-			['main-content', `<div class="wiki-content"><p>LOSER</p></div><div id="main-content"><p>WON</p>${chrome}</div>`, '<p>WON</p>'],
-			['wiki-content', `<div class="page-content"><p>LOSER</p></div><div class="wiki-content"><p>WON</p>${chrome}</div>`, '<p>WON</p>'],
-			['page-content', `<div id="content"><p>LOSER</p></div><div class="page-content"><p>WON</p>${chrome}</div>`, '<p>WON</p>'],
-			['content', `<main><p>LOSER</p></main><div id="content"><p>WON</p>${chrome}</div>`, '<p>WON</p>'],
-			['main', `<article><p>LOSER</p></article><main><p>WON</p>${chrome}</main>`, '<p>WON</p>'],
+			[
+				'main-content',
+				`<div class="wiki-content"><p>LOSER</p></div><div id="main-content"><p>WON</p>${chrome}</div>`,
+				'<p>WON</p>',
+			],
+			[
+				'wiki-content',
+				`<div class="page-content"><p>LOSER</p></div><div class="wiki-content"><p>WON</p>${chrome}</div>`,
+				'<p>WON</p>',
+			],
+			[
+				'page-content',
+				`<div id="content"><p>LOSER</p></div><div class="page-content"><p>WON</p>${chrome}</div>`,
+				'<p>WON</p>',
+			],
+			[
+				'content',
+				`<main><p>LOSER</p></main><div id="content"><p>WON</p>${chrome}</div>`,
+				'<p>WON</p>',
+			],
+			[
+				'main',
+				`<article><p>LOSER</p></article><main><p>WON</p>${chrome}</main>`,
+				'<p>WON</p>',
+			],
 			['article', `<article><p>WON</p>${chrome}</article>`, '<p>WON</p>'],
-			['empty-first', '<div id="main-content">   </div><div class="wiki-content"><p>WON</p></div>', '<p>WON</p>'],
+			[
+				'empty-first',
+				'<div id="main-content">   </div><div class="wiki-content"><p>WON</p></div>',
+				'<p>WON</p>',
+			],
 			['body', '<p>WON</p>', '<p>WON</p>'],
 		]
 		const pages: Record<string, string> = {}
@@ -788,7 +940,12 @@ test.describe('confluence-html-import', () => {
 			const [w] = placements
 			expect(w.widgetId, name).toBe('text')
 			expect(
-				[Number(w.gridX), Number(w.gridY), Number(w.gridWidth), Number(w.gridHeight)],
+				[
+					Number(w.gridX),
+					Number(w.gridY),
+					Number(w.gridWidth),
+					Number(w.gridHeight),
+				],
 				`${name}: full-width under the title`,
 			).toEqual([0, 2, 12, 12])
 			expect(w.styleConfig, name).toEqual({ text: out, ...STYLE_DEFAULTS })
@@ -802,14 +959,18 @@ test.describe('confluence-html-import', () => {
 			{ name: 'index.html', content: indexHtml(['SPACE/s.html']) },
 			{
 				name: 'SPACE/s.html',
-				content: `<html><head><title>SPACE : ${title}</title></head><body>`
+				content:
+					`<html><head><title>SPACE : ${title}</title></head><body>`
 					+ '<div id="main-content"><p>Safe <script>alert(1)</script> text</p></div></body></html>',
 			},
 		])
 		const run = await upload(admin, 'import', archive)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} sanitise`), title))
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} sanitise`), title),
+		)
 		expect(stored).toBe('<p>Safe  text</p>')
 		// Safe for v-html: nothing executable survives.
 		expect(stored).not.toMatch(/<script|alert\(|\son\w+=|javascript:/i)
@@ -818,46 +979,77 @@ test.describe('confluence-html-import', () => {
 	// ── REQ-CFLI-004 links ──────────────────────────────────────────────
 
 	// @e2e confluence-html-import::rewrite-link-to-sibling-page
-	test('a link to a sibling page points at that page\'s new dashboard', async () => {
+	test("a link to a sibling page points at that page's new dashboard", async () => {
 		const from = `${STAMP} sib From`
 		const to = `${STAMP} sib To`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/page-123.html': confluencePage(from, '<a href="page-456.html">See Also</a>'),
-			'SPACE/page-456.html': confluencePage(to, '<p>target</p>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/page-123.html': confluencePage(
+					from,
+					'<a href="page-456.html">See Also</a>',
+				),
+				'SPACE/page-456.html': confluencePage(to, '<p>target</p>'),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
 		const made = await dashboardsNamed(admin, `${STAMP} sib`)
 		const target = only(made, to)
-		expect(await storedHtml(admin, only(made, from)))
-			.toBe(`<a href="/apps/launchpad/dashboard/${target.uuid}">See Also</a>`)
+		expect(await storedHtml(admin, only(made, from))).toBe(
+			`<a href="/apps/launchpad/dashboard/${target.uuid}">See Also</a>`,
+		)
 	})
 
 	// @e2e confluence-html-import::cross-space-links-are-rewritten
 	test('a link into another space is rewritten too', async () => {
 		const from = `${STAMP} xspace From`
 		const to = `${STAMP} xspace Target`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/from.html': confluencePage(from, '<a href="OTHER-SPACE/page-789.html">External Page</a>'),
-			'OTHER-SPACE/page-789.html': confluencePage(to, '<p>other space</p>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/from.html': confluencePage(
+					from,
+					'<a href="OTHER-SPACE/page-789.html">External Page</a>',
+				),
+				'OTHER-SPACE/page-789.html': confluencePage(
+					to,
+					'<p>other space</p>',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
 		const made = await dashboardsNamed(admin, `${STAMP} xspace`)
-		expect(await storedHtml(admin, only(made, from)))
-			.toBe(`<a href="/apps/launchpad/dashboard/${only(made, to).uuid}">External Page</a>`)
+		expect(await storedHtml(admin, only(made, from))).toBe(
+			`<a href="/apps/launchpad/dashboard/${only(made, to).uuid}">External Page</a>`,
+		)
 	})
 
 	// @e2e confluence-html-import::links-to-non-existent-pages-are-logged
 	test('a link to a page not in the import warns and is kept as-is', async () => {
 		const title = `${STAMP} dangling Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/dangling.html': confluencePage(title, '<a href="page-999.html">Missing Page</a>'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/dangling.html': confluencePage(
+					title,
+					'<a href="page-999.html">Missing Page</a>',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
-		expect(run.body.warnings).toContain('Link to unknown Confluence page: page-999.html')
+		expect(run.body.warnings).toContain(
+			'Link to unknown Confluence page: page-999.html',
+		)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} dangling`), title))
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} dangling`), title),
+		)
 		expect(stored).toBe('<a href="page-999.html">Missing Page</a>')
 	})
 
@@ -872,12 +1064,19 @@ test.describe('confluence-html-import', () => {
 			'#section-2',
 		]
 		const body = hrefs.map((href, i) => `<a href="${href}">L${i}</a>`).join(' ')
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/external.html': confluencePage(title, body),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/external.html': confluencePage(title, body),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} external`), title))
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} external`), title),
+		)
 		expect(stored).toBe(body)
 	})
 
@@ -886,27 +1085,44 @@ test.describe('confluence-html-import', () => {
 	// @e2e confluence-html-import::acimage-becomes-a-plain-img-tag
 	test('an ac:image attachment is stored as a plain img', async () => {
 		const title = `${STAMP} acimage Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/acimage.html': confluencePage(
-				title,
-				'<ac:image><ri:attachment ri:filename="diagram.png"/></ac:image>',
-			),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/acimage.html': confluencePage(
+					title,
+					'<ac:image><ri:attachment ri:filename="diagram.png"/></ac:image>',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} acimage`), title))
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} acimage`), title),
+		)
 		expect(stored).toBe('<img src="diagram.png" alt="diagram.png">')
 	})
 
 	// @e2e confluence-html-import::plain-html-img-tags-survive-sanitisation
 	test('a plain img keeps its relative src and its alt', async () => {
 		const title = `${STAMP} plainimg Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/plainimg.html': confluencePage(title, '<img src="attachments/page-1/diagram.png" alt="">'),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/plainimg.html': confluencePage(
+					title,
+					'<img src="attachments/page-1/diagram.png" alt="">',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} plainimg`), title))
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} plainimg`), title),
+		)
 		expect(stored).toBe('<img src="attachments/page-1/diagram.png" alt="">')
 		expect(stored).not.toMatch(/src="(https?:|\/)/)
 	})
@@ -918,64 +1134,106 @@ test.describe('confluence-html-import', () => {
 		const types = ['info', 'note', 'warning', 'tip', 'error', 'panel']
 		const title = `${STAMP} panels Page`
 		const body = types
-			.map((type) => `<ac:structured-macro ac:name="${type}"><ac:rich-text-body><p>${type} body</p></ac:rich-text-body></ac:structured-macro>`)
+			.map(
+				(type) =>
+					`<ac:structured-macro ac:name="${type}"><ac:rich-text-body><p>${type} body</p></ac:rich-text-body></ac:structured-macro>`,
+			)
 			.join('')
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/panels.html': confluencePage(title, body),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/panels.html': confluencePage(title, body),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} panels`), title))
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} panels`), title),
+		)
 		expect(stored).toBe(
-			types.map((type) => `<div class="confluence-panel-${type}"><p>${type} body</p></div>`).join(''),
+			types
+				.map(
+					(type) =>
+						`<div class="confluence-panel-${type}"><p>${type} body</p></div>`,
+				)
+				.join(''),
 		)
 	})
 
 	// @e2e confluence-html-import::code-macro-renders-as-preformatted-block
 	test('a code macro becomes pre/code with the language class', async () => {
 		const title = `${STAMP} code Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/code.html': confluencePage(
-				title,
-				'<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">java</ac:parameter>'
-					+ '<ac:plain-text-body><![CDATA[int x = 1;]]></ac:plain-text-body></ac:structured-macro>',
-			),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/code.html': confluencePage(
+					title,
+					'<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">java</ac:parameter>'
+						+ '<ac:plain-text-body><![CDATA[int x = 1;]]></ac:plain-text-body></ac:structured-macro>',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} code`), title))
-		expect(stored).toBe('<pre><code class="language-java">int x = 1;</code></pre>')
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} code`), title),
+		)
+		expect(stored).toBe(
+			'<pre><code class="language-java">int x = 1;</code></pre>',
+		)
 	})
 
 	// @e2e confluence-html-import::expand-macro-renders-as-collapsible-block
 	test('an expand macro becomes details/summary', async () => {
 		const title = `${STAMP} expand Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/expand.html': confluencePage(
-				title,
-				'<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">More</ac:parameter>'
-					+ '<ac:rich-text-body><p>hidden</p></ac:rich-text-body></ac:structured-macro>',
-			),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/expand.html': confluencePage(
+					title,
+					'<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">More</ac:parameter>'
+						+ '<ac:rich-text-body><p>hidden</p></ac:rich-text-body></ac:structured-macro>',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} expand`), title))
-		expect(stored).toBe('<details><summary>More</summary><p>hidden</p></details>')
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} expand`), title),
+		)
+		expect(stored).toBe(
+			'<details><summary>More</summary><p>hidden</p></details>',
+		)
 	})
 
 	// @e2e confluence-html-import::unrecognised-macros-receive-fallback-placeholder
 	test('an unregistered macro leaves a placeholder naming it', async () => {
 		const title = `${STAMP} unknownmacro Page`
-		const run = await upload(admin, 'import', exportArchive({
-			'SPACE/sql.html': confluencePage(
-				title,
-				'<ac:structured-macro ac:name="sql"><ac:plain-text-body><![CDATA[select 1]]></ac:plain-text-body></ac:structured-macro>',
-			),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				'SPACE/sql.html': confluencePage(
+					title,
+					'<ac:structured-macro ac:name="sql"><ac:plain-text-body><![CDATA[select 1]]></ac:plain-text-body></ac:structured-macro>',
+				),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 
-		const stored = await storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} unknownmacro`), title))
-		expect(stored).toBe('<div class="confluence-unsupported-macro">Unsupported macro: <code>sql</code></div>')
+		const stored = await storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} unknownmacro`), title),
+		)
+		expect(stored).toBe(
+			'<div class="confluence-unsupported-macro">Unsupported macro: <code>sql</code></div>',
+		)
 	})
 
 	// ── REQ-CFLI-007 dry-run ────────────────────────────────────────────
@@ -986,7 +1244,10 @@ test.describe('confluence-html-import', () => {
 		const pages = rootPages(`${STAMP} dry`, 'dry', 150)
 		const assets: ZipEntry[] = []
 		for (let i = 1; i <= 42; i++) {
-			assets.push({ name: `attachments/dry${i}/file${i}.png`, content: Buffer.from([i]) })
+			assets.push({
+				name: `attachments/dry${i}/file${i}.png`,
+				content: Buffer.from([i]),
+			})
 		}
 		const archive = exportArchive(pages, assets)
 
@@ -997,9 +1258,13 @@ test.describe('confluence-html-import', () => {
 		const before = (await allDashboards(admin)).length
 		const dry = await upload(admin, 'dry-run', archive)
 		expect(dry.status, JSON.stringify(dry.body)).toBe(200)
-		expect(Object.keys(dry.body).sort()).toEqual(
-			['assetFolder', 'attachmentCount', 'estimatedDashboards', 'pageCount', 'warnings'],
-		)
+		expect(Object.keys(dry.body).sort()).toEqual([
+			'assetFolder',
+			'attachmentCount',
+			'estimatedDashboards',
+			'pageCount',
+			'warnings',
+		])
 		expect(dry.body.pageCount).toBe(150)
 		expect(dry.body.attachmentCount).toBe(42)
 		expect(dry.body.estimatedDashboards).toBe(150)
@@ -1048,9 +1313,13 @@ test.describe('confluence-html-import', () => {
 
 		const run = await upload(admin, 'import', archive)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
-		expect(Object.keys(run.body).sort()).toEqual(
-			['assetFolder', 'createdDashboardCount', 'errors', 'skippedPageCount', 'warnings'],
-		)
+		expect(Object.keys(run.body).sort()).toEqual([
+			'assetFolder',
+			'createdDashboardCount',
+			'errors',
+			'skippedPageCount',
+			'warnings',
+		])
 		expect(run.body.createdDashboardCount).toBe(3)
 		expect(run.body.skippedPageCount).toBe(0)
 		expect(run.body.errors).toEqual([])
@@ -1060,7 +1329,11 @@ test.describe('confluence-html-import', () => {
 		// Processed in the request: the dashboards and their widgets are
 		// there the moment the response is, with no job to wait for.
 		const made = await dashboardsNamed(admin, prefix)
-		expect(made.map((d) => d.name).sort()).toEqual([`${prefix} 001`, `${prefix} 002`, `${prefix} 003`])
+		expect(made.map((d) => d.name).sort()).toEqual([
+			`${prefix} 001`,
+			`${prefix} 002`,
+			`${prefix} 003`,
+		])
 		for (const d of made) {
 			expect(await storedHtml(admin, d)).toBe(`<p>${d.name.slice(-3)}</p>`)
 		}
@@ -1070,7 +1343,11 @@ test.describe('confluence-html-import', () => {
 	test('more than 100 pages still import synchronously: 200, not 202 and a job', async () => {
 		test.setTimeout(BIG_IMPORT_TIMEOUT)
 		const prefix = `${STAMP} big`
-		const run = await upload(admin, 'import', exportArchive(rootPages(prefix, 'big', 101)))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive(rootPages(prefix, 'big', 101)),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(101)
 		expect(run.body.skippedPageCount).toBe(0)
@@ -1116,7 +1393,11 @@ test.describe('confluence-html-import', () => {
 	 */
 	function tooDeep(prefix: string, id: string, name: string): string {
 		const ancestors = [1, 2, 3, 4, 5].map((up) => `${id}d${up}.html`)
-		return confluencePage(`${prefix} ${name}`, `<p>${name}</p>`, breadcrumbs(ancestors, name))
+		return confluencePage(
+			`${prefix} ${name}`,
+			`<p>${name}</p>`,
+			breadcrumbs(ancestors, name),
+		)
 	}
 
 	// @e2e confluence-html-import::per-page-failure-is-captured-in-the-response
@@ -1132,25 +1413,38 @@ test.describe('confluence-html-import', () => {
 			'<p>after</p>',
 			breadcrumbs([`${failing}.html`], 'After'),
 		)
-		pages[`SPACE/${id}sibling.html`] = confluencePage(`${prefix} Sibling`, '<p>sibling</p>')
+		pages[`SPACE/${id}sibling.html`] = confluencePage(
+			`${prefix} Sibling`,
+			'<p>sibling</p>',
+		)
 
 		const run = await upload(admin, 'import', exportArchive(pages))
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(7)
 		expect(run.body.skippedPageCount).toBe(1)
-		expect(run.body.errors).toEqual([{ pageId: failing, reason: expect.stringMatching(/\S/) }])
+		expect(run.body.errors).toEqual([
+			{ pageId: failing, reason: expect.stringMatching(/\S/) },
+		])
 
 		const made = await dashboardsNamed(admin, prefix)
 		// Rolled back: no row for the failed page survives.
 		expect(made.filter((d) => d.name === `${prefix} Too Deep`)).toEqual([])
 		// The rest carried on, widgets and all.
 		expect(only(made, `${prefix} After`).parentUuid).toBeNull()
-		expect(await storedHtml(admin, only(made, `${prefix} After`))).toBe('<p>after</p>')
-		expect(await storedHtml(admin, only(made, `${prefix} Sibling`))).toBe('<p>sibling</p>')
-		expect(await storedHtml(admin, only(made, `${prefix} depth 5`))).toBe('<p>d5</p>')
+		expect(await storedHtml(admin, only(made, `${prefix} After`))).toBe(
+			'<p>after</p>',
+		)
+		expect(await storedHtml(admin, only(made, `${prefix} Sibling`))).toBe(
+			'<p>sibling</p>',
+		)
+		expect(await storedHtml(admin, only(made, `${prefix} depth 5`))).toBe(
+			'<p>d5</p>',
+		)
 
 		// Logged as a warning with the page id and the exception.
-		const logged = (await serverLog(admin)).filter((line) => line.includes(failing))
+		const logged = (await serverLog(admin)).filter((line) =>
+			line.includes(failing),
+		)
 		expect(logged.length, `a log line names ${failing}`).toBeGreaterThan(0)
 		const text = logged.join('\n')
 		expect(text).toMatch(/Confluence page skipped during import/)
@@ -1164,7 +1458,10 @@ test.describe('confluence-html-import', () => {
 		test.setTimeout(BIG_IMPORT_TIMEOUT)
 		const prefix = `${STAMP} report`
 		const id = `r${RUN}`
-		const pages = { ...depthChain(prefix, id), ...rootPages(prefix, `${id}root`, 90) }
+		const pages = {
+			...depthChain(prefix, id),
+			...rootPages(prefix, `${id}root`, 90),
+		}
 		const failing: string[] = []
 		for (let i = 1; i <= 5; i++) {
 			const pageId = `${id}deep${i}`
@@ -1178,7 +1475,9 @@ test.describe('confluence-html-import', () => {
 		expect(run.body.createdDashboardCount).toBe(95)
 		expect(run.body.skippedPageCount).toBe(5)
 		expect(run.body.errors.length).toBe(5)
-		expect(run.body.errors.map((e: { pageId: string }) => e.pageId).sort()).toEqual(failing.sort())
+		expect(
+			run.body.errors.map((e: { pageId: string }) => e.pageId).sort(),
+		).toEqual(failing.sort())
 
 		expect((await dashboardsNamed(admin, prefix)).length).toBe(95)
 	})
@@ -1198,7 +1497,14 @@ test.describe('confluence-html-import', () => {
 		expect(firstRun.length).toBe(100)
 		/** The fields an in-place update would change. */
 		const fingerprint = (d: Dashboard): string =>
-			JSON.stringify([d.id, d.name, d.slug, d.parentUuid, d.sortOrder, d.updatedAt])
+			JSON.stringify([
+				d.id,
+				d.name,
+				d.slug,
+				d.parentUuid,
+				d.sortOrder,
+				d.updatedAt,
+			])
 		const snapshot = new Map(firstRun.map((d) => [d.uuid, fingerprint(d)]))
 
 		const second = await upload(admin, 'import', archive)
@@ -1212,11 +1518,17 @@ test.describe('confluence-html-import', () => {
 		for (const [uuid, json] of snapshot) {
 			const still = afterSecond.find((d) => d.uuid === uuid)
 			expect(still, `first-run dashboard ${uuid} is gone`).toBeDefined()
-			expect(fingerprint(still as Dashboard), `first-run dashboard ${uuid} changed`).toBe(json)
+			expect(
+				fingerprint(still as Dashboard),
+				`first-run dashboard ${uuid} changed`,
+			).toBe(json)
 		}
 		const fresh = afterSecond.filter((d) => !snapshot.has(d.uuid))
 		expect(fresh.length).toBe(100)
-		expect(new Set(fresh.map((d) => d.uuid)).size, 'every new UUID is distinct').toBe(100)
+		expect(
+			new Set(fresh.map((d) => d.uuid)).size,
+			'every new UUID is distinct',
+		).toBe(100)
 
 		// Slug collision: the second run's slug is the first's plus the page id.
 		const firstOf = firstRun.find((d) => d.name === `${prefix} 001`)!
@@ -1227,8 +1539,9 @@ test.describe('confluence-html-import', () => {
 		const third = await upload(admin, 'import', archive)
 		expect(third.status, JSON.stringify(third.body)).toBe(200)
 		expect(third.body.createdDashboardCount).toBe(100)
-		const thirdOf = (await dashboardsNamed(admin, `${prefix} 001`))
-			.filter((d) => d.slug !== firstOf.slug && d.slug !== secondOf.slug)
+		const thirdOf = (await dashboardsNamed(admin, `${prefix} 001`)).filter(
+			(d) => d.slug !== firstOf.slug && d.slug !== secondOf.slug,
+		)
 		expect(thirdOf.length).toBe(1)
 		expect(thirdOf[0].slug).toMatch(new RegExp(`^${firstOf.slug}-p001-\\d+$`))
 	})
@@ -1241,7 +1554,9 @@ test.describe('confluence-html-import', () => {
 		expect([one.status, two.status]).toEqual([200, 200])
 		expect(one.body.assetFolder).toMatch(ASSET_FOLDER)
 		expect(two.body.assetFolder).toMatch(ASSET_FOLDER)
-		expect(two.body.assetFolder, 'each run needs its own folder').not.toBe(one.body.assetFolder)
+		expect(two.body.assetFolder, 'each run needs its own folder').not.toBe(
+			one.body.assetFolder,
+		)
 	})
 
 	// ── REQ-CFLI-012 sanitisation ───────────────────────────────────────
@@ -1255,23 +1570,34 @@ test.describe('confluence-html-import', () => {
 	 */
 	async function importBody(tag: string, body: string): Promise<string> {
 		const title = `${STAMP} ${tag} Page`
-		const run = await upload(admin, 'import', exportArchive({
-			[`SPACE/${tag}.html`]: confluencePage(title, body),
-		}))
+		const run = await upload(
+			admin,
+			'import',
+			exportArchive({
+				[`SPACE/${tag}.html`]: confluencePage(title, body),
+			}),
+		)
 		expect(run.status, JSON.stringify(run.body)).toBe(200)
 		expect(run.body.createdDashboardCount).toBe(1)
-		return storedHtml(admin, only(await dashboardsNamed(admin, `${STAMP} ${tag}`), title))
+		return storedHtml(
+			admin,
+			only(await dashboardsNamed(admin, `${STAMP} ${tag}`), title),
+		)
 	}
 
 	// @e2e confluence-html-import::allow-listed-tags-are-preserved
 	test('allow-listed formatting survives unchanged', async () => {
-		const body = '<p>text</p> <strong>bold</strong> <em>italic</em> <a href="/link">link</a> <ul><li>item</li></ul>'
+		const body =
+			'<p>text</p> <strong>bold</strong> <em>italic</em> <a href="/link">link</a> <ul><li>item</li></ul>'
 		expect(await importBody('allowed', body)).toBe(body)
 	})
 
 	// @e2e confluence-html-import::disallowed-tags-are-unwrapped
 	test('a disallowed wrapper is removed and its text kept', async () => {
-		const stored = await importBody('unwrap', '<p><button>click</button> <label>me</label></p>')
+		const stored = await importBody(
+			'unwrap',
+			'<p><button>click</button> <label>me</label></p>',
+		)
 		expect(stored).toBe('<p>click me</p>')
 	})
 
@@ -1283,7 +1609,9 @@ test.describe('confluence-html-import', () => {
 				+ '<object>PAYLOAD4</object><embed src="x.swf"><noscript>PAYLOAD6</noscript>',
 		)
 		expect(stored).toBe('<p>kept</p>')
-		expect(stored).not.toMatch(/PAYLOAD|<script|<style|<iframe|<object|<embed|<noscript/i)
+		expect(stored).not.toMatch(
+			/PAYLOAD|<script|<style|<iframe|<object|<embed|<noscript/i,
+		)
 	})
 
 	// @e2e confluence-html-import::event-handlers-and-javascript-urls-are-stripped
@@ -1298,7 +1626,8 @@ test.describe('confluence-html-import', () => {
 
 	// @e2e confluence-html-import::allow-list-covers-the-documented-vocabulary
 	test('every documented tag survives, with only its allowed attributes', async () => {
-		const body = '<h1 id="x">H1</h1><h2>H2</h2><h3>H3</h3><h4>H4</h4><h5>H5</h5><h6>H6</h6>'
+		const body =
+			'<h1 id="x">H1</h1><h2>H2</h2><h3>H3</h3><h4>H4</h4><h5>H5</h5><h6>H6</h6>'
 			+ '<p style="color:red">P <strong>S</strong> <em>E</em> <b>B</b> <i>I</i><br>'
 			+ '<span class="s" data-x="1">SP</span> <a href="/x" title="t" target="_blank" rel="r">A</a> '
 			+ '<img src="i.png" alt="al" title="ti" width="10" height="20" data-x="1"></p>'
@@ -1307,7 +1636,8 @@ test.describe('confluence-html-import', () => {
 			+ '<table border="1"><thead><tr><th colspan="2" style="x">TH</th></tr></thead>'
 			+ '<tbody><tr><td rowspan="1" colspan="2" width="3">TD</td></tr></tbody></table>'
 			+ '<div class="d" id="i">D</div><details open><summary>SUM</summary>DET</details>'
-		const expected = '<h1>H1</h1><h2>H2</h2><h3>H3</h3><h4>H4</h4><h5>H5</h5><h6>H6</h6>'
+		const expected =
+			'<h1>H1</h1><h2>H2</h2><h3>H3</h3><h4>H4</h4><h5>H5</h5><h6>H6</h6>'
 			+ '<p>P <strong>S</strong> <em>E</em> <b>B</b> <i>I</i><br>'
 			+ '<span class="s">SP</span> <a href="/x" title="t">A</a> '
 			+ '<img src="i.png" alt="al" title="ti" width="10" height="20"></p>'

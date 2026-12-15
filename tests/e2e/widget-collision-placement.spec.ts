@@ -30,10 +30,7 @@ import type { BrowserContext, Page } from '@playwright/test'
 import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, test } from '@playwright/test'
-import {
-	closeSidebar,
-	openAddWidgetModal,
-} from './fixtures/widget-flow.ts'
+import { closeSidebar, openAddWidgetModal } from './fixtures/widget-flow.ts'
 import {
 	openOwnDashboard,
 	seedTextWidget,
@@ -54,7 +51,12 @@ let page: Page
 
 test.beforeEach(async ({ browser }) => {
 	own = await setUpOwnDashboard('e2e-collide', `E2E collision ${Date.now()}`)
-	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 2 }, 'already here')
+	await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 0, w: 4, h: 2 },
+		'already here',
+	)
 	const session = await openOwnDashboard(browser, own, 1)
 	context = session.context
 	page = session.page
@@ -164,7 +166,10 @@ test.describe('widget collision placement', () => {
 		const added = after.filter((a) => !before.some((b) => b.id === a.id))
 		expect(added).toHaveLength(2)
 		for (const a of added) {
-			expect(hasOverlap([...before, a]), `widget ${a.id} took a free spot`).toBe(false)
+			expect(
+				hasOverlap([...before, a]),
+				`widget ${a.id} took a free spot`,
+			).toBe(false)
 		}
 	})
 

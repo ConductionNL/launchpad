@@ -13,7 +13,10 @@
 		<!-- While loading, the reading waits as a counter (a number and its
 		     label in grey), the shape it loads into; no spinner. The words stay
 		     for assistive technology. -->
-		<div v-if="loading" class="live-tile-widget__state live-tile-widget__state--loading" data-testid="live-tile-widget-loading">
+		<div
+			v-if="loading"
+			class="live-tile-widget__state live-tile-widget__state--loading"
+			data-testid="live-tile-widget-loading">
 			<CnWidgetPlaceholder shape="counter" :count="1" />
 			<span class="hidden-visually">{{ t('launchpad', 'Loading…') }}</span>
 		</div>
@@ -71,18 +74,28 @@
 			     rows the server sent; a link shows only when it is https
 			     (REQ-LTC-003). -->
 			<ul v-if="display === 'list'" class="live-tile-widget__list">
-				<li v-for="(item, index) in items" :key="index" class="live-tile-widget__list-item">
+				<li
+					v-for="(item, index) in items"
+					:key="index"
+					class="live-tile-widget__list-item">
 					<a
 						v-if="linkOf(item)"
 						:href="linkOf(item)"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="live-tile-widget__list-title">{{ titleOf(item) }}</a>
-					<span v-else class="live-tile-widget__list-title">{{ titleOf(item) }}</span>
+						class="live-tile-widget__list-title"
+						>{{ titleOf(item) }}</a
+					>
+					<span v-else class="live-tile-widget__list-title">{{
+						titleOf(item)
+					}}</span>
 					<span
 						v-for="field in detailsOf(item)"
 						:key="field.label"
-						class="live-tile-widget__list-detail">{{ field.label ? field.label + ': ' : '' }}{{ textOf(field) }}</span>
+						class="live-tile-widget__list-detail"
+						>{{ field.label ? field.label + ': ' : ''
+						}}{{ textOf(field) }}</span
+					>
 				</li>
 			</ul>
 
@@ -101,7 +114,9 @@
 								v-if="field.role === 'link' && isHttps(field.value)"
 								:href="field.value"
 								target="_blank"
-								rel="noopener noreferrer">{{ field.value }}</a>
+								rel="noopener noreferrer"
+								>{{ field.value }}</a
+							>
 							<template v-else>
 								{{ textOf(field) }}
 							</template>
@@ -119,7 +134,8 @@
 
 			<div v-else class="live-tile-widget__value" :aria-label="valueAriaLabel">
 				<template v-if="caption && valueParts.unit">
-					{{ valueParts.number }} <span class="live-tile-widget__unit">{{ valueParts.unit }}</span>
+					{{ valueParts.number }}
+					<span class="live-tile-widget__unit">{{ valueParts.unit }}</span>
 				</template>
 				<template v-else>
 					{{ displayValue }}
@@ -284,10 +300,19 @@ export default {
 		valueParts() {
 			const value = this.displayValue
 			const stored = this.content?.format?.suffix
-			const suffixes = typeof stored === 'string' ? [stored] : Object.values(stored || {}).filter((text) => typeof text === 'string')
+			const suffixes =
+				typeof stored === 'string'
+					? [stored]
+					: Object.values(stored || {}).filter(
+							(text) => typeof text === 'string',
+						)
 			for (const suffix of suffixes) {
 				const unit = suffix.trim()
-				if (unit !== '' && value.endsWith(unit) && value.length > unit.length) {
+				if (
+					unit !== ''
+					&& value.endsWith(unit)
+					&& value.length > unit.length
+				) {
 					return { number: value.slice(0, -unit.length).trim(), unit }
 				}
 			}
@@ -303,7 +328,10 @@ export default {
 		 */
 		sourceLine() {
 			let host = ''
-			if (this.content?.sourceMode !== 'connector' && typeof this.content?.url === 'string') {
+			if (
+				this.content?.sourceMode !== 'connector'
+				&& typeof this.content?.url === 'string'
+			) {
 				try {
 					host = new URL(this.content.url).host
 				} catch {
@@ -313,7 +341,10 @@ export default {
 			const seconds = Number(this.content?.refresh)
 			const every = Number.isFinite(seconds) && seconds > 0
 			if (host !== '' && every) {
-				return t('launchpad', '{source} · every {n} s', { source: host, n: seconds })
+				return t('launchpad', '{source} · every {n} s', {
+					source: host,
+					n: seconds,
+				})
 			}
 			if (every) {
 				return t('launchpad', 'Every {n} seconds', { n: seconds })
@@ -400,7 +431,9 @@ export default {
 		 */
 		display() {
 			const display = this.reading?.display
-			return ['list', 'table', 'keyvalue'].includes(display) ? display : 'value'
+			return ['list', 'table', 'keyvalue'].includes(display)
+				? display
+				: 'value'
 		},
 
 		/**
@@ -410,7 +443,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-show-a-list-a-table-or-key-value-pairs-req-ltc-001
 		 */
 		items() {
-			return Array.isArray(this.reading?.items) ? this.reading.items.filter(Array.isArray) : []
+			return Array.isArray(this.reading?.items)
+				? this.reading.items.filter(Array.isArray)
+				: []
 		},
 
 		/**
@@ -509,7 +544,10 @@ export default {
 	mounted() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample state.
-			Object.assign(this.$data, { loading: false, ...(this.content?.sampleData || {}) })
+			Object.assign(this.$data, {
+				loading: false,
+				...(this.content?.sampleData || {}),
+			})
 			return
 		}
 		this.load()
@@ -556,7 +594,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-show-a-list-a-table-or-key-value-pairs-req-ltc-001
 		 */
 		titleOf(item) {
-			const title = item.find((field) => field.role === 'title') || item.find((field) => field.role !== 'link')
+			const title =
+				item.find((field) => field.role === 'title')
+				|| item.find((field) => field.role !== 'link')
 			return title ? this.textOf(title) : ''
 		},
 
@@ -568,8 +608,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-show-a-list-a-table-or-key-value-pairs-req-ltc-001
 		 */
 		detailsOf(item) {
-			const title = item.find((field) => field.role === 'title') || item.find((field) => field.role !== 'link')
-			return item.filter((field) => field !== title && field.role !== 'link' && this.textOf(field) !== '')
+			const title =
+				item.find((field) => field.role === 'title')
+				|| item.find((field) => field.role !== 'link')
+			return item.filter(
+				(field) =>
+					field !== title
+					&& field.role !== 'link'
+					&& this.textOf(field) !== '',
+			)
 		},
 
 		/**

@@ -6,7 +6,12 @@
 <template>
 	<div class="work-packages-widget-form">
 		<p class="work-packages-widget-form__hint">
-			{{ t('launchpad', 'Shows open OpenProject work packages, due date first. Each person sees what OpenProject lets them see.') }}
+			{{
+				t(
+					'launchpad',
+					'Shows open OpenProject work packages, due date first. Each person sees what OpenProject lets them see.',
+				)
+			}}
 		</p>
 
 		<fieldset class="work-packages-widget-form__scope">
@@ -35,7 +40,12 @@
 			v-if="scope === 'project'"
 			:modelValue="project"
 			:label="t('launchpad', 'Project identifier')"
-			:helperText="t('launchpad', 'The identifier in the project address, such as havenpark.')"
+			:helperText="
+				t(
+					'launchpad',
+					'The identifier in the project address, such as havenpark.',
+				)
+			"
 			data-testid="work-packages-form-project"
 			@update:modelValue="update({ project: String($event) })" />
 
@@ -53,7 +63,10 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 /**
  * WorkPackagesWidgetForm: whether the `work-packages` widget lists the
@@ -89,7 +102,10 @@ export default {
 		return {
 			scope: initial.scope === 'project' ? 'project' : 'mine',
 			project: String(initial.project || ''),
-			limit: Number.isInteger(initial.limit) && initial.limit > 0 ? initial.limit : 4,
+			limit:
+				Number.isInteger(initial.limit) && initial.limit > 0
+					? initial.limit
+					: 4,
 		}
 	},
 
@@ -105,7 +121,11 @@ export default {
 		 */
 		update(change) {
 			Object.assign(this, change)
-			this.$emit('update:content', { scope: this.scope, project: this.project.trim(), limit: this.limit })
+			this.$emit('update:content', {
+				scope: this.scope,
+				project: this.project.trim(),
+				limit: this.limit,
+			})
 		},
 
 		/**

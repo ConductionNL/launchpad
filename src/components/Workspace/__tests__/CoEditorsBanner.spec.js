@@ -26,7 +26,9 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 describe('CoEditorsBanner', () => {
 	it('says nothing while nobody else edits', () => {
 		const wrapper = mount(CoEditorsBanner, { props: { editors: [] } })
-		expect(wrapper.find('[data-testid="co-editors-banner"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="co-editors-banner"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('names the colleague editing longest and since when, and lists every colleague by initials', () => {

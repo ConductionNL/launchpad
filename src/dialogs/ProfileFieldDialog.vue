@@ -75,8 +75,11 @@ export default {
  * @return {boolean} Complete or not.
  */
 export function isCompleteField(field) {
-	return String(field?.label ?? '').trim() !== ''
+	return (
+		String(field?.label ?? '').trim() !== ''
 		&& /^[a-z][a-z0-9_]{0,31}$/.test(String(field?.key ?? ''))
-		&& (field?.source !== 'ldap' || String(field?.ldapAttribute ?? '').trim() !== '')
+		&& (field?.source !== 'ldap'
+			|| String(field?.ldapAttribute ?? '').trim() !== '')
+	)
 }
 </script>

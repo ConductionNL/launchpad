@@ -14,14 +14,32 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDashboardIcon: { name: 'CnDashboardIcon', template: '<i />' },
 }))
-vi.mock('../Widgets/WidgetEditMenu.vue', () => ({ default: { name: 'WidgetEditMenu', props: ['removeLocked', 'embedHref', 'embedDisabled', 'embedAsksFirst'], emits: ['duplicate', 'embed'], template: '<div class="cog" />' } }))
+vi.mock('../Widgets/WidgetEditMenu.vue', () => ({
+	default: {
+		name: 'WidgetEditMenu',
+		props: ['removeLocked', 'embedHref', 'embedDisabled', 'embedAsksFirst'],
+		emits: ['duplicate', 'embed'],
+		template: '<div class="cog" />',
+	},
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/nc' + path }))
-vi.mock('../../composables/useTileClickTracking.js', () => ({ useTileClickTracking: () => ({ recordTileClick: vi.fn() }) }))
-vi.mock('../HealthPingBadge.vue', () => ({ default: { name: 'HealthPingBadge', template: '<span />' } }))
+vi.mock('../../composables/useTileClickTracking.js', () => ({
+	useTileClickTracking: () => ({ recordTileClick: vi.fn() }),
+}))
+vi.mock('../HealthPingBadge.vue', () => ({
+	default: { name: 'HealthPingBadge', template: '<span />' },
+}))
 
 const { default: TileWidget } = await import('../TileWidget.vue')
 
-const TILE = { id: 3, title: 'Files', linkType: 'url', linkValue: '/apps/files', iconType: 'class', icon: 'icon-files' }
+const TILE = {
+	id: 3,
+	title: 'Files',
+	linkType: 'url',
+	linkValue: '/apps/files',
+	iconType: 'class',
+	icon: 'icon-files',
+}
 
 /**
  * The edit cog of a tile in edit mode.
@@ -45,7 +63,8 @@ describe('TileWidget removeLocked', () => {
 
 // @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 describe('TileWidget embed entry (REQ-WDG-050)', () => {
-	const href = '/index.php/apps/launchpad/admin/general?tab=embeds&embedType=widget&embedId=3'
+	const href =
+		'/index.php/apps/launchpad/admin/general?tab=embeds&embedType=widget&embedId=3'
 
 	it('hands the embed link to the edit menu, enabled for a saved tile', () => {
 		const cog = cogOf({ embedHref: href, placementId: 3 })
@@ -58,7 +77,11 @@ describe('TileWidget embed entry (REQ-WDG-050)', () => {
 	})
 
 	it('disables it for a tile the draft added', () => {
-		expect(cogOf({ embedHref: href, placementId: 'draft-4' }).props('embedDisabled')).toBe(true)
+		expect(
+			cogOf({ embedHref: href, placementId: 'draft-4' }).props(
+				'embedDisabled',
+			),
+		).toBe(true)
 	})
 
 	it('passes on that the draft has changes, and forwards embed and duplicate', async () => {
@@ -76,6 +99,8 @@ describe('TileWidget embed entry (REQ-WDG-050)', () => {
 			props: { tile: TILE, embedHref: href, placementId: 3 },
 			global: { mocks: { t: (_app, key) => key } },
 		})
-		expect(wrapper.findComponent({ name: 'WidgetEditMenu' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'WidgetEditMenu' }).exists()).toBe(
+			false,
+		)
 	})
 })

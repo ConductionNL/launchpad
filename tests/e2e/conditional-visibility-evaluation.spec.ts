@@ -982,7 +982,9 @@ test.describe('REQ-VIS-010 evaluation pipeline', () => {
 		// its owner (it is also how a widget the role does not permit is hidden,
 		// REQ-RFP-001). The rule badge is for rule-hidden tiles (REQ-VIS-013).
 		await expect(
-			v('bob').page!.locator('.launchpad-grid-item').filter({ hasText: off.title }),
+			v('bob')
+				.page!.locator('.launchpad-grid-item')
+				.filter({ hasText: off.title }),
 			'isVisible 0: the tile is not in the DOM, whatever its rules say',
 		).toHaveCount(0)
 	})

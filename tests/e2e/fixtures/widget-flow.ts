@@ -13,7 +13,12 @@
 import type { Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
-import { addWidgetFromMore, closeMore, MORE_MENU, openDashboardSwitcher } from '../support/dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	closeMore,
+	MORE_MENU,
+	openDashboardSwitcher,
+} from '../support/dashboardSwitcher.ts'
 import { chooseAndAdd } from '../support/widgetPicker.ts'
 
 /** Navigate to the app and wait for the runtime shell to hydrate (503-resilient). */
@@ -30,8 +35,13 @@ export async function gotoLaunchPad(page: Page): Promise<void> {
 
 /** Open More with every dashboard listed (idempotent); the sidebar is gone. */
 export async function openSidebar(page: Page): Promise<void> {
-	const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-	if (await unfold.isVisible().catch(() => false) && await unfold.getAttribute('aria-expanded') === 'true') {
+	const unfold = page.locator(
+		'[data-testid="launchpad-more-menu-item-all-dashboards"]',
+	)
+	if (
+		(await unfold.isVisible().catch(() => false))
+		&& (await unfold.getAttribute('aria-expanded')) === 'true'
+	) {
 		return
 	}
 	await closeMore(page)
@@ -51,7 +61,7 @@ export async function closeSidebar(page: Page): Promise<void> {
 export async function openAddWidgetModal(page: Page, type = 'label'): Promise<void> {
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	await expect(
-		page.getByRole('dialog', { name: /set up widget/i }),
-	).toBeVisible({ timeout: 10_000 })
+	await expect(page.getByRole('dialog', { name: /set up widget/i })).toBeVisible({
+		timeout: 10_000,
+	})
 }

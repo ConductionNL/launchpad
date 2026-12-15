@@ -76,7 +76,11 @@ export function holdMountWhileShellShows(doc = document) {
  * @return {boolean} Whether a shell was handed over.
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
-export function handOver(doc = document, frame = globalThis.requestAnimationFrame?.bind(globalThis), whenReported = whenShellPaintReported) {
+export function handOver(
+	doc = document,
+	frame = globalThis.requestAnimationFrame?.bind(globalThis),
+	whenReported = whenShellPaintReported,
+) {
 	const shell = doc.getElementById(SHELL_ID)
 	const mount = doc.getElementById(MOUNT_ID)
 	const swap = () => {
@@ -86,7 +90,11 @@ export function handOver(doc = document, frame = globalThis.requestAnimationFram
 			mount.removeEventListener('focusin', keepFocusOut, true)
 			const wanted = heldFocus.get(mount)
 			heldFocus.delete(mount)
-			if (wanted && wanted.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) {
+			if (
+				wanted
+				&& wanted.isConnected
+				&& (!doc.activeElement || doc.activeElement === doc.body)
+			) {
 				wanted.focus()
 			}
 		}
@@ -127,13 +135,20 @@ export function handOver(doc = document, frame = globalThis.requestAnimationFram
  * @return {void}
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
-export function whenShellPaintReported(shell, done, {
-	cap = 500,
-	Observer = globalThis.PerformanceObserver,
-	setTimer = globalThis.setTimeout,
-	clearTimer = globalThis.clearTimeout,
-} = {}) {
-	if (typeof Observer !== 'function' || !(Observer.supportedEntryTypes ?? []).includes('largest-contentful-paint')) {
+export function whenShellPaintReported(
+	shell,
+	done,
+	{
+		cap = 500,
+		Observer = globalThis.PerformanceObserver,
+		setTimer = globalThis.setTimeout,
+		clearTimer = globalThis.clearTimeout,
+	} = {},
+) {
+	if (
+		typeof Observer !== 'function'
+		|| !(Observer.supportedEntryTypes ?? []).includes('largest-contentful-paint')
+	) {
 		done()
 		return
 	}
@@ -152,7 +167,11 @@ export function whenShellPaintReported(shell, done, {
 		done()
 	}
 	observer = new Observer((list) => {
-		if (list.getEntries().some((entry) => entry.element && shell.contains(entry.element))) {
+		if (
+			list
+				.getEntries()
+				.some((entry) => entry.element && shell.contains(entry.element))
+		) {
 			finish()
 		}
 	})
@@ -171,9 +190,11 @@ export function whenShellPaintReported(shell, done, {
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function workspacePageIds(manifest) {
-	return new Set((manifest?.pages ?? [])
-		.filter((page) => page?.component === 'WorkspaceApp')
-		.map((page) => page.id))
+	return new Set(
+		(manifest?.pages ?? [])
+			.filter((page) => page?.component === 'WorkspaceApp')
+			.map((page) => page.id),
+	)
 }
 
 /**
@@ -187,7 +208,12 @@ export function workspacePageIds(manifest) {
  * @return {boolean} Whether this call handed over.
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
-export function handOverOffTheWorkspace(route, workspacePages, doc = document, frame = globalThis.requestAnimationFrame?.bind(globalThis)) {
+export function handOverOffTheWorkspace(
+	route,
+	workspacePages,
+	doc = document,
+	frame = globalThis.requestAnimationFrame?.bind(globalThis),
+) {
 	if (workspacePages.has(route?.name) || !doc.getElementById(SHELL_ID)) {
 		return false
 	}

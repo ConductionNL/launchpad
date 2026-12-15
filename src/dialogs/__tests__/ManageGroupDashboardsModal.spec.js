@@ -13,38 +13,52 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useGroupDashboardsStore } from '../../stores/groupDashboards.js'
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
-vi.mock('@nextcloud/router', async (importOriginal) => ({ ...(await importOriginal()), generateUrl: (path) => `/index.php${path}` }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+}))
+vi.mock('@nextcloud/router', async (importOriginal) => ({
+	...(await importOriginal()),
+	generateUrl: (path) => `/index.php${path}`,
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
 	translate: (_app, text) => text,
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 	n: (_app, one, many, count) => (count === 1 ? one : many),
 }))
 
-const { default: ManageGroupDashboardsModal } = await import('../ManageGroupDashboardsModal.vue')
+const { default: ManageGroupDashboardsModal } =
+	await import('../ManageGroupDashboardsModal.vue')
 
 const stubs = {
 	CnDialog: {
 		name: 'CnDialog',
 		props: ['name', 'open', 'size'],
 		emits: ['update:open'],
-		template: '<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+		template:
+			'<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
 	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['name', 'open', 'size'],
 		emits: ['update:open'],
-		template: '<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+		template:
+			'<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['variant', 'disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name'], template: '<div class="empty">{{ name }}</div>' },
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name'],
+		template: '<div class="empty">{{ name }}</div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 	ViewDashboardIcon: { name: 'ViewDashboardIcon', template: '<span />' },
 	GroupDashboardRenameDialog: {
@@ -77,13 +91,22 @@ let store
  */
 function mountModal(rows = dashboards) {
 	let finishFetch
-	store.fetchGroupDashboards = vi.fn(() => new Promise((resolve) => {
-		finishFetch = () => {
-			store.dashboardsByGroup = { ...store.dashboardsByGroup, [group.id]: rows }
-			resolve()
-		}
-	}))
-	const wrapper = mount(ManageGroupDashboardsModal, { props: { group }, global: { stubs } })
+	store.fetchGroupDashboards = vi.fn(
+		() =>
+			new Promise((resolve) => {
+				finishFetch = () => {
+					store.dashboardsByGroup = {
+						...store.dashboardsByGroup,
+						[group.id]: rows,
+					}
+					resolve()
+				}
+			}),
+	)
+	const wrapper = mount(ManageGroupDashboardsModal, {
+		props: { group },
+		global: { stubs },
+	})
 	return { wrapper, finishFetch: () => finishFetch() }
 }
 
@@ -109,31 +132,48 @@ beforeEach(() => {
 })
 
 describe('ManageGroupDashboardsModal', () => {
-	it('names the group and shows loading until the group\'s dashboards arrive', async () => {
+	it("names the group and shows loading until the group's dashboards arrive", async () => {
 		const { wrapper, finishFetch } = mountModal()
 
 		expect(store.fetchGroupDashboards).toHaveBeenCalledWith('staff')
-		expect(wrapper.find('.dialog').attributes('data-name')).toMatch(/^Manage dashboards for /)
+		expect(wrapper.find('.dialog').attributes('data-name')).toMatch(
+			/^Manage dashboards for /,
+		)
 		expect(wrapper.find('.empty').text()).toBe('Loading dashboards')
 
 		finishFetch()
 		await flushPromises()
 
-		expect(wrapper.findAll('.mgd__row-name').map((n) => n.text())).toEqual(['Roster', 'Leave'])
+		expect(wrapper.findAll('.mgd__row-name').map((n) => n.text())).toEqual([
+			'Roster',
+			'Leave',
+		])
 	})
 
 	it('says so when the group has no dashboards', async () => {
 		const wrapper = await loaded([])
 
-		expect(wrapper.find('[data-test="manage-group-dashboards-empty"]').text()).toBe('No dashboards in this group yet')
+		expect(
+			wrapper.find('[data-test="manage-group-dashboards-empty"]').text(),
+		).toBe('No dashboards in this group yet')
 	})
 
 	it('badges the default and offers set-default only on the others', async () => {
 		const wrapper = await loaded()
 
-		expect(wrapper.find('[data-test="mgd-row-d-1"] [data-test="mgd-default-badge"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="mgd-row-d-2"] [data-test="mgd-default-badge"]').exists()).toBe(false)
-		expect(wrapper.find('[data-test="mgd-set-default-d-1"]').exists()).toBe(false)
+		expect(
+			wrapper
+				.find('[data-test="mgd-row-d-1"] [data-test="mgd-default-badge"]')
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find('[data-test="mgd-row-d-2"] [data-test="mgd-default-badge"]')
+				.exists(),
+		).toBe(false)
+		expect(wrapper.find('[data-test="mgd-set-default-d-1"]').exists()).toBe(
+			false,
+		)
 
 		await wrapper.find('[data-test="mgd-set-default-d-2"]').trigger('click')
 
@@ -146,10 +186,14 @@ describe('ManageGroupDashboardsModal', () => {
 		await wrapper.find('[data-test="mgd-rename-d-2"]').trigger('click')
 		expect(wrapper.find('.rename').attributes('data-current')).toBe('Leave')
 
-		wrapper.findComponent({ name: 'GroupDashboardRenameDialog' }).vm.$emit('confirm', 'Holidays')
+		wrapper
+			.findComponent({ name: 'GroupDashboardRenameDialog' })
+			.vm.$emit('confirm', 'Holidays')
 		await flushPromises()
 
-		expect(store.update).toHaveBeenCalledWith('staff', 'd-2', { name: 'Holidays' })
+		expect(store.update).toHaveBeenCalledWith('staff', 'd-2', {
+			name: 'Holidays',
+		})
 		expect(wrapper.find('.rename').exists()).toBe(false)
 	})
 
@@ -157,7 +201,9 @@ describe('ManageGroupDashboardsModal', () => {
 		const wrapper = await loaded()
 
 		await wrapper.find('[data-test="mgd-rename-d-2"]').trigger('click')
-		wrapper.findComponent({ name: 'GroupDashboardRenameDialog' }).vm.$emit('update:open', false)
+		wrapper
+			.findComponent({ name: 'GroupDashboardRenameDialog' })
+			.vm.$emit('update:open', false)
 		await flushPromises()
 
 		expect(wrapper.find('.rename').exists()).toBe(false)
@@ -167,9 +213,12 @@ describe('ManageGroupDashboardsModal', () => {
 
 	it('a refused delete keeps the modal open and re-enables the row', async () => {
 		let reject
-		store.delete = vi.fn(() => new Promise((_resolve, r) => {
-			reject = r
-		}))
+		store.delete = vi.fn(
+			() =>
+				new Promise((_resolve, r) => {
+					reject = r
+				}),
+		)
 		const wrapper = await loaded()
 
 		await wrapper.find('[data-test="mgd-delete-d-2"]').trigger('click')
@@ -177,12 +226,16 @@ describe('ManageGroupDashboardsModal', () => {
 		await flushPromises()
 
 		expect(store.delete).toHaveBeenCalledWith('staff', 'd-2')
-		expect(wrapper.find('[data-test="mgd-delete-d-2"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-test="mgd-delete-d-2"]').attributes('disabled'),
+		).toBeDefined()
 
 		reject(new Error('refused'))
 		await flushPromises()
 
-		expect(wrapper.find('[data-test="mgd-delete-d-2"]').attributes('disabled')).toBeUndefined()
+		expect(
+			wrapper.find('[data-test="mgd-delete-d-2"]').attributes('disabled'),
+		).toBeUndefined()
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
 

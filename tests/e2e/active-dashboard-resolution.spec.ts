@@ -146,7 +146,9 @@ test.describe('active-dashboard-resolution — switchDashboard wires the POST', 
 		// Open More with every dashboard listed.
 		await openDashboardSwitcher(page)
 
-		const rows = page.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]')
+		const rows = page.locator(
+			'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]',
+		)
 		const rowCount = await rows.count()
 		if (rowCount < 2) {
 			test.skip(true, 'Need at least 2 dashboards to test switching')
@@ -168,7 +170,9 @@ test.describe('active-dashboard-resolution — switchDashboard wires the POST', 
 		// an active flag, so this exercises the real switch + persistence path.
 		// A personal row carries no shared/group marker.
 		const ownedInactiveRow = page
-			.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"][aria-checked="false"]:not(:has(.lp-more-menu__meta))')
+			.locator(
+				'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"][aria-checked="false"]:not(:has(.lp-more-menu__meta))',
+			)
 			.first()
 		await expect(ownedInactiveRow).toBeVisible({ timeout: 5_000 })
 		await ownedInactiveRow.click()

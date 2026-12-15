@@ -31,7 +31,8 @@ const stubs = {
 		name: 'CnConfirmDialog',
 		props: ['message'],
 		emits: ['confirm', 'close'],
-		template: '<div data-testid="confirm">{{ message }}<button data-testid="yes" @click="$emit(\'confirm\')" /></div>',
+		template:
+			'<div data-testid="confirm">{{ message }}<button data-testid="yes" @click="$emit(\'confirm\')" /></div>',
 	},
 }
 
@@ -56,13 +57,17 @@ describe('DashboardAdminsSection', () => {
 		const wrapper = mount(DashboardAdminsSection, { global: { stubs } })
 		await flush()
 		const rows = wrapper.findAll('.dashboard-admins__row')
-		expect(rows.map((row) => row.find('.dashboard-admins__name').text())).toEqual(['admins-kcc', 'alice'])
+		expect(
+			rows.map((row) => row.find('.dashboard-admins__name').text()),
+		).toEqual(['admins-kcc', 'alice'])
 	})
 
 	it('removes one after the confirm', async () => {
 		const wrapper = mount(DashboardAdminsSection, { global: { stubs } })
 		await flush()
-		await wrapper.findAll('[data-testid="dashboard-admins-remove"]')[0].trigger('click')
+		await wrapper
+			.findAll('[data-testid="dashboard-admins-remove"]')[0]
+			.trigger('click')
 		expect(wrapper.find('[data-testid="confirm"]').exists()).toBe(true)
 		await wrapper.find('[data-testid="yes"]').trigger('click')
 		await flush()
@@ -74,6 +79,8 @@ describe('DashboardAdminsSection', () => {
 		api.listAdminRoles.mockResolvedValue({ data: [] })
 		const wrapper = mount(DashboardAdminsSection, { global: { stubs } })
 		await flush()
-		expect(wrapper.find('[data-testid="dashboard-admins-none"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="dashboard-admins-none"]').exists()).toBe(
+			true,
+		)
 	})
 })

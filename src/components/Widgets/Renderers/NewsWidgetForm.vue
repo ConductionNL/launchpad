@@ -106,7 +106,12 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import {
@@ -167,9 +172,15 @@ function displayFields(initial) {
 			: DEFAULT_CONTENT.layout,
 
 		itemLimit: numberOr(initial.itemLimit, DEFAULT_CONTENT.itemLimit),
-		showThumbnails: toggleOr(initial.showThumbnails, DEFAULT_CONTENT.showThumbnails),
+		showThumbnails: toggleOr(
+			initial.showThumbnails,
+			DEFAULT_CONTENT.showThumbnails,
+		),
 		showSummary: toggleOr(initial.showSummary, DEFAULT_CONTENT.showSummary),
-		summaryMaxChars: numberOr(initial.summaryMaxChars, DEFAULT_CONTENT.summaryMaxChars),
+		summaryMaxChars: numberOr(
+			initial.summaryMaxChars,
+			DEFAULT_CONTENT.summaryMaxChars,
+		),
 		dateFormat: initial.dateFormat === 'absolute' ? 'absolute' : 'relative',
 	}
 }
@@ -185,10 +196,7 @@ function feedUrlError(url) {
 		return t('launchpad', 'Empty feed URL: remove it or fill it in')
 	}
 	if (!/^https?:\/\//i.test(url.trim())) {
-		return t(
-			'launchpad',
-			'Feed URL must start with http:// or https://',
-		)
+		return t('launchpad', 'Feed URL must start with http:// or https://')
 	}
 	return null
 }

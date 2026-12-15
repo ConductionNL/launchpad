@@ -61,7 +61,10 @@ export function missingAncestors(hierarchies, clauses, row) {
 async function firstRecord(source, field, value) {
 	try {
 		const { data } = await axios.get(
-			generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: source.register, schema: source.schema }),
+			generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
+				register: source.register,
+				schema: source.schema,
+			}),
 			{ params: { [field]: value, _limit: 1 } },
 		)
 		const results = Array.isArray(data?.results) ? data.results : []
@@ -87,7 +90,12 @@ async function firstRecord(source, field, value) {
 export async function clickedRow({ selection, clauses, hierarchies, dataSource }) {
 	const row = { [selection.field]: selection.value }
 	const missing = missingAncestors(hierarchies, clauses, row)
-	if (missing.length === 0 || !selection.field || !dataSource?.register || !dataSource?.schema) {
+	if (
+		missing.length === 0
+		|| !selection.field
+		|| !dataSource?.register
+		|| !dataSource?.schema
+	) {
 		return row
 	}
 	const record = await firstRecord(dataSource, selection.field, selection.value)

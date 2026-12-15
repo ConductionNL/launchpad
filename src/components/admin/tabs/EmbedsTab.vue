@@ -36,7 +36,9 @@ export default {
 
 	data() {
 		return {
-			defaults: embedDefaultsFrom(typeof window === 'undefined' ? '' : window.location.search),
+			defaults: embedDefaultsFrom(
+				typeof window === 'undefined' ? '' : window.location.search,
+			),
 		}
 	},
 

@@ -488,7 +488,9 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 		expect(await ownDashboardIds(alice.api)).toEqual([Number(own.id)])
 		const res = await alice.api.get(`${API}/dashboards`)
 		const items = listItems(await res.json())
-		expect(items.map((d) => d.basedOnTemplate)).not.toContain(Number(template.id))
+		expect(items.map((d) => d.basedOnTemplate)).not.toContain(
+			Number(template.id),
+		)
 
 		// AND: bob opens LaunchPad for the first time and gets the copy.
 		const first = await firstVisit(bob)

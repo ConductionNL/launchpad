@@ -20,8 +20,20 @@ vi.mock('@nextcloud/router', () => ({
 }))
 
 const ITEMS = [
-	{ guid: 'a', title: 'First', link: 'https://news.test/a', summary: '', pubDate: '' },
-	{ guid: 'b', title: 'Second', link: 'https://news.test/b', summary: '', pubDate: '' },
+	{
+		guid: 'a',
+		title: 'First',
+		link: 'https://news.test/a',
+		summary: '',
+		pubDate: '',
+	},
+	{
+		guid: 'b',
+		title: 'Second',
+		link: 'https://news.test/b',
+		summary: '',
+		pubDate: '',
+	},
 ]
 
 let open
@@ -29,7 +41,9 @@ let open
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
 	axios.get.mockReset()
-	axios.get.mockResolvedValue({ data: { items: ITEMS, feedsFailed: 0, failedUrls: [] } })
+	axios.get.mockResolvedValue({
+		data: { items: ITEMS, feedsFailed: 0, failedUrls: [] },
+	})
 	open = vi.spyOn(window, 'open').mockImplementation(() => null)
 })
 

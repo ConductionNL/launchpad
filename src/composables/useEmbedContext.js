@@ -26,11 +26,17 @@ import { decodeClaims, MESSAGES, post } from '../embed-sdk/src/postMessage.js'
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function subjectOf(pathname) {
-	const match = /^(.*)\/embed\/(widget|dashboard)\/([^/]+)\/?$/.exec(String(pathname || ''))
+	const match = /^(.*)\/embed\/(widget|dashboard)\/([^/]+)\/?$/.exec(
+		String(pathname || ''),
+	)
 	if (!match) {
 		return { subjectType: '', subjectId: '', base: '' }
 	}
-	return { subjectType: match[2], subjectId: decodeURIComponent(match[3]), base: match[1] }
+	return {
+		subjectType: match[2],
+		subjectId: decodeURIComponent(match[3]),
+		base: match[1],
+	}
 }
 
 /**
@@ -53,12 +59,25 @@ export function useEmbedContext({ win, load }) {
 	let loaded = null
 
 	const claims = computed(() => decodeClaims(token.value))
-	const hostOrigins = computed(() => (Array.isArray(claims.value.hostOrigins) ? claims.value.hostOrigins : [])
-		.map((origin) => String(origin).replace(/\/+$/, '').toLowerCase()))
-	const scope = computed(() => payload.value?.scope || { mode: 'read', allowedActions: [], allowedFilters: [] })
+	const hostOrigins = computed(() =>
+		(Array.isArray(claims.value.hostOrigins)
+			? claims.value.hostOrigins
+			: []
+		).map((origin) => String(origin).replace(/\/+$/, '').toLowerCase()),
+	)
+	const scope = computed(
+		() =>
+			payload.value?.scope || {
+				mode: 'read',
+				allowedActions: [],
+				allowedFilters: [],
+			},
+	)
 	const themeCss = computed(() => payload.value?.themeCss || '')
 	const filters = computed(() => payload.value?.filters || {})
-	const placements = computed(() => (Array.isArray(payload.value?.placements) ? payload.value.placements : []))
+	const placements = computed(() =>
+		Array.isArray(payload.value?.placements) ? payload.value.placements : [],
+	)
 
 	/**
 	 * Whether the token lets the embed run an action (interact, export, drillDown).
@@ -66,7 +85,8 @@ export function useEmbedContext({ win, load }) {
 	 * @param {string} action The action.
 	 * @return {boolean}
 	 */
-	const canRun = (action) => scope.value.mode === 'read-with-interactions'
+	const canRun = (action) =>
+		scope.value.mode === 'read-with-interactions'
 		&& Array.isArray(scope.value.allowedActions)
 		&& scope.value.allowedActions.includes(action)
 
@@ -93,7 +113,10 @@ export function useEmbedContext({ win, load }) {
 			.catch((failure) => {
 				error.value = failure?.response?.data?.error
 					? failure.response.data
-					: { error: 'unavailable', message: 'The embed could not be loaded.' }
+					: {
+							error: 'unavailable',
+							message: 'The embed could not be loaded.',
+						}
 			})
 			.finally(() => {
 				loading.value = false
@@ -112,7 +135,10 @@ export function useEmbedContext({ win, load }) {
 		if (!parentOrigin.value) {
 			return false
 		}
-		post(win.parent, parentOrigin.value, MESSAGES.event, { event: eventType, payload: eventPayload })
+		post(win.parent, parentOrigin.value, MESSAGES.event, {
+			event: eventType,
+			payload: eventPayload,
+		})
 		return true
 	}
 
@@ -124,10 +150,18 @@ export function useEmbedContext({ win, load }) {
 	 */
 	const onMessage = async (event) => {
 		const data = event?.data
-		if (event?.source !== win.parent || win.parent === win || typeof data?.type !== 'string') {
+		if (
+			event?.source !== win.parent
+			|| win.parent === win
+			|| typeof data?.type !== 'string'
+		) {
 			return
 		}
-		if (data.type === MESSAGES.init && !token.value && typeof data.token === 'string') {
+		if (
+			data.type === MESSAGES.init
+			&& !token.value
+			&& typeof data.token === 'string'
+		) {
 			token.value = data.token
 		}
 		const origin = String(event.origin || '').toLowerCase()
@@ -140,7 +174,10 @@ export function useEmbedContext({ win, load }) {
 		if (data.type === MESSAGES.init) {
 			await fetchSubject()
 			if (error.value) {
-				post(win.parent, origin, MESSAGES.error, { nonce: data.nonce, ...error.value })
+				post(win.parent, origin, MESSAGES.error, {
+					nonce: data.nonce,
+					...error.value,
+				})
 			} else {
 				post(win.parent, origin, MESSAGES.ready, { nonce: data.nonce })
 			}

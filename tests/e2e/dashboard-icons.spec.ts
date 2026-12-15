@@ -76,7 +76,12 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { dashboardsFromApi } from './support/dashboardFirstLoad.ts'
-import { DASHBOARD_ROWS, openDashboardSettings, openDashboardSwitcher, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	DASHBOARD_ROWS,
+	openDashboardSettings,
+	openDashboardSwitcher,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { adminContext, contextFor } from './support/principals.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -261,7 +266,13 @@ async function activate(dashboard: Seeded): Promise<void> {
 function rowIcon(page: Page, name: string): Locator {
 	return page
 		.locator(DASHBOARD_ROWS)
-		.filter({ has: page.locator('.lp-more-menu__label', { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) })
+		.filter({
+			has: page.locator('.lp-more-menu__label', {
+				hasText: new RegExp(
+					`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+				),
+			}),
+		})
 		.locator('.lp-more-menu__icon')
 }
 
@@ -330,7 +341,10 @@ async function openIconPicker(page: Page, dashboard: Seeded): Promise<Locator> {
 	// CONTROL: the modal is editing THIS dashboard, not another one.
 	await expect(nameInput).toHaveValue(dashboard.name)
 	// Details shows the preset row; Custom image opens the full browser.
-	await page.locator('[data-testid="dashboard-icon-custom"]').filter({ visible: true }).click()
+	await page
+		.locator('[data-testid="dashboard-icon-custom"]')
+		.filter({ visible: true })
+		.click()
 	const picker = page.locator('.cn-icon-browser-panel').filter({ visible: true })
 	await expect(picker).toHaveCount(1)
 	return picker
@@ -510,7 +524,12 @@ test.describe('dashboard-icons: the icon convention as rendered', () => {
 			// the two stubbed answers below are what the page reads.
 			await dashboardsFromApi(page)
 			await page.route(visible, (route) =>
-				route.fulfill({ json: { items: [], quota: { maxDashboards: 0, dashboardsUsed: 0 } } }),
+				route.fulfill({
+					json: {
+						items: [],
+						quota: { maxDashboards: 0, dashboardsUsed: 0 },
+					},
+				}),
 			)
 			await page.route(active, (route) =>
 				route.request().method() === 'GET'
@@ -552,7 +571,9 @@ test.describe('dashboard-icons: the icon convention as rendered', () => {
 
 			// DASHBOARD_ICONS[DEFAULT_ICON] is defined: the stored name resolves
 			// to a real component in the row, not to an empty slot.
-			await expect(page.locator(NAME_INPUT)).toHaveCount(0, { timeout: 10_000 })
+			await expect(page.locator(NAME_INPUT)).toHaveCount(0, {
+				timeout: 10_000,
+			})
 			await page.unroute(visible)
 			await page.unroute(active)
 			await page.reload()

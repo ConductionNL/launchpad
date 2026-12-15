@@ -315,7 +315,9 @@ export const api = {
 	leavePresence(uuid, onPageHide = false) {
 		return axios.delete(
 			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/presence`,
-			onPageHide ? { adapter: 'fetch', fetchOptions: { keepalive: true } } : undefined,
+			onPageHide
+				? { adapter: 'fetch', fetchOptions: { keepalive: true } }
+				: undefined,
 		)
 	},
 
@@ -774,7 +776,10 @@ export const api = {
 	 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md
 	 */
 	importBookmarks(dashboardId, data) {
-		return axios.post(`${baseUrl}/api/dashboard/${dashboardId}/tiles/import`, data)
+		return axios.post(
+			`${baseUrl}/api/dashboard/${dashboardId}/tiles/import`,
+			data,
+		)
 	},
 
 	/**
@@ -795,7 +800,6 @@ export const api = {
 	foundServices() {
 		return axios.get(`${baseUrl}/api/tiles/found-services`)
 	},
-
 
 	/**
 	 * The app catalogue entries the current user's groups may see.
@@ -1078,7 +1082,8 @@ export const api = {
 	 */
 	getAdminSettings() {
 		if (adminSettingsRead === null) {
-			adminSettingsRead = axios.get(`${baseUrl}/api/admin/settings`)
+			adminSettingsRead = axios
+				.get(`${baseUrl}/api/admin/settings`)
 				.finally(() => {
 					adminSettingsRead = null
 				})
@@ -1132,7 +1137,10 @@ export const api = {
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
 	updateAllowedSites(sites, mode) {
-		return axios.put(`${baseUrl}/api/admin/allowed-sites`, mode ? { sites, mode } : { sites })
+		return axios.put(
+			`${baseUrl}/api/admin/allowed-sites`,
+			mode ? { sites, mode } : { sites },
+		)
 	},
 	/**
 	 * The services an administrator allowed for discovery (REQ-TILE-044).
@@ -1154,7 +1162,6 @@ export const api = {
 	updateDiscoverableServices(services) {
 		return axios.put(`${baseUrl}/api/admin/discoverable-services`, { services })
 	},
-
 
 	/**
 	 * Read the dashboard registry connection. Admin-only on the server.
@@ -1584,7 +1591,9 @@ export const api = {
 	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
 	 */
 	async getOrgMenuDashboard() {
-		const { data } = await axios.get(`${baseUrl}/api/admin/org-navigation`, { validateStatus: (status) => status === 410 })
+		const { data } = await axios.get(`${baseUrl}/api/admin/org-navigation`, {
+			validateStatus: (status) => status === 410,
+		})
 		return {
 			dashboardUuid: String(data?.dashboardUuid ?? ''),
 			dashboardName: String(data?.dashboardName ?? ''),

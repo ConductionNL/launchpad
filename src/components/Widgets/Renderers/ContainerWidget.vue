@@ -4,8 +4,13 @@
 -->
 
 <template>
-	<div class="container-widget" :class="{ 'container-widget--editing': editMode }" :style="wrapperStyle">
-		<div v-if="hasTitle || canForgetUsage || (canAddHere && children.length > 0)" class="container-widget__header">
+	<div
+		class="container-widget"
+		:class="{ 'container-widget--editing': editMode }"
+		:style="wrapperStyle">
+		<div
+			v-if="hasTitle || canForgetUsage || (canAddHere && children.length > 0)"
+			class="container-widget__header">
 			<h4 v-if="hasTitle" class="container-widget__title">
 				{{ titleText }}
 			</h4>
@@ -33,14 +38,26 @@
 		</p>
 
 		<!-- REQ-CONT-009: an app list's note in edit mode; the tiles are drawn per viewer. -->
-		<p v-if="editMode && appList" class="container-widget__app-list-note" data-testid="container-app-list-note">
-			{{ t('launchpad', 'Apps from the app menu appear here for each viewer.') }}
+		<p
+			v-if="editMode && appList"
+			class="container-widget__app-list-note"
+			data-testid="container-app-list-note">
+			{{
+				t('launchpad', 'Apps from the app menu appear here for each viewer.')
+			}}
 		</p>
 
 		<!-- REQ-CONT-010: an empty container in edit mode says so and offers Add widget here. -->
-		<div v-if="canAddHere && children.length === 0" class="container-widget__empty" data-testid="container-empty">
+		<div
+			v-if="canAddHere && children.length === 0"
+			class="container-widget__empty"
+			data-testid="container-empty">
 			<p class="container-widget__empty-text">
-				{{ inTab ? t('launchpad', 'Nothing in this tab yet.') : t('launchpad', 'Nothing in this container yet.') }}
+				{{
+					inTab
+						? t('launchpad', 'Nothing in this tab yet.')
+						: t('launchpad', 'Nothing in this container yet.')
+				}}
 			</p>
 			<NcButton
 				variant="secondary"
@@ -58,7 +75,7 @@
 				class="container-widget__filter"
 				data-testid="container-app-filter"
 				:aria-label="t('launchpad', 'Filter apps')"
-				:placeholder="t('launchpad', 'Filter apps')">
+				:placeholder="t('launchpad', 'Filter apps')" />
 			<!-- A list drawn per viewer is laid out as cells, not on the
 			     editable inner grid, so the filter can close it up at once. -->
 			<div class="launchpad-container-flow" data-testid="container-flow">
@@ -234,9 +251,11 @@ export default {
 			// REQ-WDG-050: the key the server stamps on save (ContainerChildKeys):
 			// never one another child already holds; such a child stays keyless.
 			const taken = new Set(list.map(childUseKey).filter((key) => key !== ''))
-			return list.map((child, index) => (childUseKey(child) === '' && !taken.has(`${owner}-${index}`)
-				? { ...child, uuid: `${owner}-${index}` }
-				: child))
+			return list.map((child, index) =>
+				childUseKey(child) === '' && !taken.has(`${owner}-${index}`)
+					? { ...child, uuid: `${owner}-${index}` }
+					: child,
+			)
 		},
 
 		/**
@@ -267,7 +286,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-2
 		 */
 		visibleChildren() {
-			return this.editMode ? this.children : openableChildren(this.children, this.appMenu)
+			return this.editMode
+				? this.children
+				: openableChildren(this.children, this.appMenu)
 		},
 
 		/**
@@ -280,8 +301,13 @@ export default {
 			if (!this.flowMode) {
 				return []
 			}
-			const owner = this.placement?.id ?? this.placement?.uuid ?? this.descriptionId
-			const apps = listedApps(this.appMenu ?? [], this.appList, { use: this.tileUse, owner, query: this.query })
+			const owner =
+				this.placement?.id ?? this.placement?.uuid ?? this.descriptionId
+			const apps = listedApps(this.appMenu ?? [], this.appList, {
+				use: this.tileUse,
+				owner,
+				query: this.query,
+			})
 			return appTilePlacements(apps, owner)
 		},
 
@@ -313,15 +339,27 @@ export default {
 			if (this.flowMode) {
 				// REQ-CONT-009: the app list's tiles first, the placed ones after.
 				const text = this.query.trim().toLocaleLowerCase()
-				const placed = this.orderedChildren(this.visibleChildren)
-					.filter((child) => text === '' || childLabel(child, this.appMenu).toLocaleLowerCase().includes(text))
+				const placed = this.orderedChildren(this.visibleChildren).filter(
+					(child) =>
+						text === ''
+						|| childLabel(child, this.appMenu)
+							.toLocaleLowerCase()
+							.includes(text),
+				)
 				return [...this.dynamicChildren, ...placed]
 			}
-			if (this.editMode || (this.sortMode === 'manual' && this.visibleChildren.length === this.children.length)) {
+			if (
+				this.editMode
+				|| (this.sortMode === 'manual'
+					&& this.visibleChildren.length === this.children.length)
+			) {
 				return this.children
 			}
 			// A sorted view, or a tile left out (REQ-CONT-008): closed up row by row.
-			return reflowChildren(this.orderedChildren(this.visibleChildren), NESTED_COLUMNS)
+			return reflowChildren(
+				this.orderedChildren(this.visibleChildren),
+				NESTED_COLUMNS,
+			)
 		},
 
 		/**
@@ -333,10 +371,12 @@ export default {
 		 */
 		canEditTiles() {
 			const id = this.placement?.id
-			return this.editMode
+			return (
+				this.editMode
 				&& typeof this.openGroupTileEditor === 'function'
 				&& id !== undefined
 				&& id !== null
+			)
 		},
 
 		/** @spec openspec/changes/launcher-tile-sorting/specs/container-widget/spec.md */
@@ -349,12 +389,14 @@ export default {
 			if (this.editMode) {
 				return ''
 			}
-			return {
-				alphabetical: t('launchpad', 'Sorted alphabetically'),
-				'most-used': t('launchpad', 'Sorted by most used'),
-				'last-used': t('launchpad', 'Sorted by last used'),
-				random: t('launchpad', 'Sorted at random'),
-			}[this.sortMode] ?? ''
+			return (
+				{
+					alphabetical: t('launchpad', 'Sorted alphabetically'),
+					'most-used': t('launchpad', 'Sorted by most used'),
+					'last-used': t('launchpad', 'Sorted by last used'),
+					random: t('launchpad', 'Sorted at random'),
+				}[this.sortMode] ?? ''
+			)
 		},
 
 		/** @spec openspec/specs/container-widget/spec.md */
@@ -462,9 +504,16 @@ export default {
 		 */
 		orderedChildren(list) {
 			if (this.sortMode !== 'manual') {
-				return sortChildren(list, this.sortMode, { use: this.tileUse, locale: getLanguage() })
+				return sortChildren(list, this.sortMode, {
+					use: this.tileUse,
+					locale: getLanguage(),
+				})
 			}
-			return [...list].sort((a, b) => (Number(a.gridY) || 0) - (Number(b.gridY) || 0) || (Number(a.gridX) || 0) - (Number(b.gridX) || 0))
+			return [...list].sort(
+				(a, b) =>
+					(Number(a.gridY) || 0) - (Number(b.gridY) || 0)
+					|| (Number(a.gridX) || 0) - (Number(b.gridX) || 0),
+			)
 		},
 
 		/**
@@ -491,7 +540,10 @@ export default {
 			if (this.isTileChild(child)) {
 				return {}
 			}
-			const width = Math.min(Math.max(1, Number(child.gridWidth) || 2), NESTED_COLUMNS)
+			const width = Math.min(
+				Math.max(1, Number(child.gridWidth) || 2),
+				NESTED_COLUMNS,
+			)
 			const height = Math.max(1, Number(child.gridHeight) || 2)
 			return { 'grid-column': `span ${width}`, 'grid-row': `span ${height}` }
 		},
@@ -509,7 +561,11 @@ export default {
 			if (!this.canEditTiles || this.displayedChildren !== this.children) {
 				return
 			}
-			this.openGroupTileEditor({ containerId: this.placement.id, index, remove })
+			this.openGroupTileEditor({
+				containerId: this.placement.id,
+				index,
+				remove,
+			})
 		},
 
 		/**
@@ -526,7 +582,9 @@ export default {
 			while (cell && cell.parentElement !== grid) {
 				cell = cell.parentElement?.closest('[data-launchpad-child]') ?? null
 			}
-			const child = cell ? this.displayedChildren[Number(cell.dataset.launchpadChild)] : undefined
+			const child = cell
+				? this.displayedChildren[Number(cell.dataset.launchpadChild)]
+				: undefined
 			if (child) {
 				this.countUse(child)
 			}
@@ -543,8 +601,13 @@ export default {
 			if (!this.flowMode) {
 				return
 			}
-			const cell = event.target?.closest?.('.container-widget__cell[data-launchpad-child]') ?? null
-			const child = cell ? this.displayedChildren[Number(cell.dataset.launchpadChild)] : undefined
+			const cell =
+				event.target?.closest?.(
+					'.container-widget__cell[data-launchpad-child]',
+				) ?? null
+			const child = cell
+				? this.displayedChildren[Number(cell.dataset.launchpadChild)]
+				: undefined
 			if (child) {
 				this.countUse(child)
 			}
@@ -587,10 +650,16 @@ export default {
 		 */
 		moveGridItemsToAttributes() {
 			const grid = this.gridInstance
-			if (!grid || typeof grid.update !== 'function' || !this.$refs.innerGrid) {
+			if (
+				!grid
+				|| typeof grid.update !== 'function'
+				|| !this.$refs.innerGrid
+			) {
 				return
 			}
-			const items = this.$refs.innerGrid.querySelectorAll(':scope > .grid-stack-item')
+			const items = this.$refs.innerGrid.querySelectorAll(
+				':scope > .grid-stack-item',
+			)
 			grid.batchUpdate?.()
 			for (const el of items) {
 				grid.update(el, {
@@ -674,13 +743,18 @@ export default {
 			if (top !== raw && top?.el) {
 				this._changeHost = top.el
 				this._onHostChange = (event) => {
-					const nodes = (event?.detail || []).filter((node) => node?.grid === raw)
+					const nodes = (event?.detail || []).filter(
+						(node) => node?.grid === raw,
+					)
 					if (nodes.length > 0) {
 						this.onGridChange(event, nodes)
 					}
 				}
 				top.el.addEventListener('change', this._onHostChange)
-			} else if (this.gridInstance && typeof this.gridInstance.on === 'function') {
+			} else if (
+				this.gridInstance
+				&& typeof this.gridInstance.on === 'function'
+			) {
 				this.gridInstance.on('change', this.onGridChange)
 			}
 		},
@@ -853,7 +927,10 @@ export default {
 
 /* REQ-WDG-050: in edit mode a child's cell does not clip, so the edit menu of
    a child one row tall stays whole and clickable above the resize handle. */
-.container-widget--editing .launchpad-container-grid > .grid-stack-item > .grid-stack-item-content {
+.container-widget--editing
+	.launchpad-container-grid
+	> .grid-stack-item
+	> .grid-stack-item-content {
 	overflow: visible;
 }
 

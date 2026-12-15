@@ -22,7 +22,12 @@
 					data-testid="profile-field-key"
 					@update:modelValue="setKey" />
 				<p class="profile-field-form__hint">
-					{{ t('launchpad', 'Lowercase letters and underscores, filled in automatically') }}
+					{{
+						t(
+							'launchpad',
+							'Lowercase letters and underscores, filled in automatically',
+						)
+					}}
 				</p>
 			</div>
 			<div class="profile-field-form__cell">
@@ -53,7 +58,12 @@
 					data-testid="profile-field-source"
 					@update:modelValue="set('source', $event && $event.id)" />
 				<p class="profile-field-form__hint">
-					{{ t('launchpad', 'Or an LDAP attribute; then the person cannot change it') }}
+					{{
+						t(
+							'launchpad',
+							'Or an LDAP attribute; then the person cannot change it',
+						)
+					}}
 				</p>
 			</div>
 			<div class="profile-field-form__cell">
@@ -72,7 +82,9 @@
 			</div>
 		</div>
 
-		<div v-if="modelValue.source === 'ldap'" class="profile-field-form__row profile-field-form__row--two">
+		<div
+			v-if="modelValue.source === 'ldap'"
+			class="profile-field-form__row profile-field-form__row--two">
 			<div class="profile-field-form__cell">
 				<NcTextField
 					:modelValue="modelValue.ldapAttribute"
@@ -120,7 +132,11 @@
 </template>
 
 <script>
-import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 
 /**

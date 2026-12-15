@@ -6,10 +6,14 @@
 <template>
 	<CnSettingsSection
 		:name="t('launchpad', 'Public start page')"
-		:description="t('launchpad', 'Visitors who are not signed in see this public dashboard instead of the login screen. Staff sign in from it.')"
+		:description="
+			t(
+				'launchpad',
+				'Visitors who are not signed in see this public dashboard instead of the login screen. Staff sign in from it.',
+			)
+		"
 		class="public-start-settings"
 		data-test="public-start-settings">
-
 		<p
 			v-if="loaded && active"
 			class="public-start-settings__status"
@@ -32,7 +36,9 @@
 				trackBy="token"
 				:clearable="true"
 				:disabled="!loaded || saving"
-				:placeholder="t('launchpad', 'Choose a public link without a password')"
+				:placeholder="
+					t('launchpad', 'Choose a public link without a password')
+				"
 				data-test="public-start-link" />
 			<p
 				v-if="loaded && options.length === 0"
@@ -52,7 +58,12 @@
 			type="switch"
 			:disabled="!loaded || saving"
 			data-test="public-start-enabled">
-			{{ t('launchpad', 'Show the public start page to visitors who are not signed in') }}
+			{{
+				t(
+					'launchpad',
+					'Show the public start page to visitors who are not signed in',
+				)
+			}}
 		</NcCheckboxRadioSwitch>
 
 		<div class="public-start-settings__actions">
@@ -152,18 +163,33 @@ export default {
 				return ''
 			}
 			switch (this.reason) {
-			case 'no-link':
-				return t('launchpad', 'The start page is off: no public link is chosen.')
-			case 'not-found':
-				return t('launchpad', 'The start page is off: the chosen public link no longer exists.')
-			case 'revoked':
-				return t('launchpad', 'The start page is off: the chosen public link has been revoked.')
-			case 'password':
-				return t('launchpad', 'The start page is off: the chosen public link now has a password.')
-			case 'expired':
-				return t('launchpad', 'The start page is off: the chosen public link has expired.')
-			default:
-				return ''
+				case 'no-link':
+					return t(
+						'launchpad',
+						'The start page is off: no public link is chosen.',
+					)
+				case 'not-found':
+					return t(
+						'launchpad',
+						'The start page is off: the chosen public link no longer exists.',
+					)
+				case 'revoked':
+					return t(
+						'launchpad',
+						'The start page is off: the chosen public link has been revoked.',
+					)
+				case 'password':
+					return t(
+						'launchpad',
+						'The start page is off: the chosen public link now has a password.',
+					)
+				case 'expired':
+					return t(
+						'launchpad',
+						'The start page is off: the chosen public link has expired.',
+					)
+				default:
+					return ''
 			}
 		},
 	},
@@ -185,7 +211,9 @@ export default {
 		async load() {
 			try {
 				const { data } = await api.getPublicStart()
-				this.candidates = Array.isArray(data?.candidates) ? data.candidates : []
+				this.candidates = Array.isArray(data?.candidates)
+					? data.candidates
+					: []
 				this.apply(data)
 			} catch (error) {
 				logger.error('Failed to load the public start page:', error)
@@ -211,7 +239,10 @@ export default {
 				showSuccess(t('launchpad', 'Start page saved.'))
 			} catch (error) {
 				logger.error('Failed to save the public start page:', error)
-				showError(error?.response?.data?.message || t('launchpad', 'The start page could not be saved.'))
+				showError(
+					error?.response?.data?.message
+						|| t('launchpad', 'The start page could not be saved.'),
+				)
 			} finally {
 				this.saving = false
 			}
@@ -228,7 +259,8 @@ export default {
 			this.token = typeof data?.token === 'string' ? data.token : ''
 			this.active = data?.active === true
 			this.reason = typeof data?.reason === 'string' ? data.reason : null
-			this.selected = this.options.find((option) => option.token === this.token) || null
+			this.selected =
+				this.options.find((option) => option.token === this.token) || null
 		},
 	},
 }

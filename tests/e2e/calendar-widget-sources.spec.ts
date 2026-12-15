@@ -59,11 +59,13 @@ import {
 
 const ADMIN_USER = process.env.NC_ADMIN_USER ?? 'admin'
 const STAMP = Date.now().toString(36)
-const ALLOW_LIST = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/calendar_widget_allowed_ics_hosts'
+const ALLOW_LIST =
+	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/calendar_widget_allowed_ics_hosts'
 // The allowed websites mode (REQ-ASET-022). A new install starts on Allow all,
 // under which every https host passes the list check (REQ-ASET-021), so the
 // calendar's own allow-list only decides under Only this list.
-const SITES_MODE = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/allowed_sites_mode'
+const SITES_MODE =
+	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/allowed_sites_mode'
 
 let admin: APIRequestContext
 
@@ -115,12 +117,22 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 	 * @param urls the placement's external URLs.
 	 * @return the body and a lookup of failures per URL.
 	 */
-	async function fetchWith(urls: string[]): Promise<{ body: any, failuresFor: (url: string) => string[] }> {
-		const placementId = await placeCalendar(admin, dashboardId, { externalIcsUrls: urls })
+	async function fetchWith(
+		urls: string[],
+	): Promise<{ body: any; failuresFor: (url: string) => string[] }> {
+		const placementId = await placeCalendar(admin, dashboardId, {
+			externalIcsUrls: urls,
+		})
 		const { status, body } = await getEvents(admin, placementId)
 		expect(status, JSON.stringify(body)).toBe(200)
-		const failures: string[] = Array.isArray(body.failures) ? body.failures.map(String) : []
-		return { body, failuresFor: (url: string) => failures.filter((f) => f.endsWith(` ${url}`)) }
+		const failures: string[] = Array.isArray(body.failures)
+			? body.failures.map(String)
+			: []
+		return {
+			body,
+			failuresFor: (url: string) =>
+				failures.filter((f) => f.endsWith(` ${url}`)),
+		}
 	}
 
 	test.beforeAll(async () => {
@@ -132,7 +144,9 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 		const modeRes = await admin.get(`${SITES_MODE}?format=json`)
 		const mode = modeRes.ok() ? (await modeRes.json())?.ocs?.data?.data : null
 		previousMode = typeof mode === 'string' && mode !== '' ? mode : null
-		const pin = await admin.post(`${SITES_MODE}?format=json`, { form: { value: 'list' } })
+		const pin = await admin.post(`${SITES_MODE}?format=json`, {
+			form: { value: 'list' },
+		})
 		expect(pin.status(), await pin.text()).toBeLessThan(300)
 
 		const dash = await createDashboard(admin, `E2E Calendar allow-list ${STAMP}`)
@@ -159,7 +173,9 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 		if (previousMode === null) {
 			await admin.delete(`${SITES_MODE}?format=json`)
 		} else {
-			await admin.post(`${SITES_MODE}?format=json`, { form: { value: previousMode } })
+			await admin.post(`${SITES_MODE}?format=json`, {
+				form: { value: previousMode },
+			})
 		}
 		if (dashboardId !== 0) {
 			await admin.delete(`${API}/dashboard/${dashboardId}`)
@@ -174,8 +190,10 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 	 * @return true when it was fetched.
 	 */
 	function wasFetched(failures: string[]): boolean {
-		return failures.every((f) => !/not in allow-list|rejected URL/.test(f))
+		return (
+			failures.every((f) => !/not in allow-list|rejected URL/.test(f))
 			&& failures.some((f) => /(fetch|parse) failed/.test(f))
+		)
 	}
 
 	// @e2e calendar-widget::allow-list-is-empty-default
@@ -183,12 +201,17 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 		await setAllowList(null)
 		const url = `https://www.example.org/launchpad-e2e-${STAMP}.ics`
 		const { failuresFor } = await fetchWith([url])
-		expect(wasFetched(failuresFor(url)), JSON.stringify(failuresFor(url))).toBe(true)
+		expect(wasFetched(failuresFor(url)), JSON.stringify(failuresFor(url))).toBe(
+			true,
+		)
 
 		// An empty array means the same as no setting.
 		await setAllowList([])
 		const again = await fetchWith([url])
-		expect(wasFetched(again.failuresFor(url)), JSON.stringify(again.failuresFor(url))).toBe(true)
+		expect(
+			wasFetched(again.failuresFor(url)),
+			JSON.stringify(again.failuresFor(url)),
+		).toBe(true)
 	})
 
 	// @e2e calendar-widget::allow-list-is-populated
@@ -198,8 +221,13 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 		const unlisted = `https://www.example.org/launchpad-e2e-${STAMP}.ics`
 		const { failuresFor } = await fetchWith([listed, unlisted])
 
-		expect(wasFetched(failuresFor(listed)), JSON.stringify(failuresFor(listed))).toBe(true)
-		expect(failuresFor(unlisted)).toEqual([`external: not in allow-list ${unlisted}`])
+		expect(
+			wasFetched(failuresFor(listed)),
+			JSON.stringify(failuresFor(listed)),
+		).toBe(true)
+		expect(failuresFor(unlisted)).toEqual([
+			`external: not in allow-list ${unlisted}`,
+		])
 	})
 
 	// @e2e calendar-widget::disallowed-url-is-silently-skipped
@@ -210,7 +238,9 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 
 		// Refused at the allow-list, i.e. before any request was made, and
 		// contributes nothing to the events.
-		expect(failuresFor(untrusted)).toEqual([`external: not in allow-list ${untrusted}`])
+		expect(failuresFor(untrusted)).toEqual([
+			`external: not in allow-list ${untrusted}`,
+		])
 		expect(body.events).toEqual([])
 	})
 
@@ -219,7 +249,9 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 		await setAllowList(['WWW.Example.COM'])
 		const url = `https://www.example.com/launchpad-e2e-case-${STAMP}.ics`
 		const { failuresFor } = await fetchWith([url])
-		expect(wasFetched(failuresFor(url)), JSON.stringify(failuresFor(url))).toBe(true)
+		expect(wasFetched(failuresFor(url)), JSON.stringify(failuresFor(url))).toBe(
+			true,
+		)
 	})
 
 	// @e2e calendar-widget::subdomain-matching-is-not-applied
@@ -253,7 +285,11 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 		await assertActingAs(alice.api, alice.username)
 		await assertActingAs(bob.api, bob.username)
 
-		aliceOwn = await createCalendar(alice.api, alice.username, `E2E Alice own ${STAMP}`)
+		aliceOwn = await createCalendar(
+			alice.api,
+			alice.username,
+			`E2E Alice own ${STAMP}`,
+		)
 		await putEvent(alice.api, aliceOwn, {
 			uid: `alice-own-${STAMP}`,
 			summary: 'Alice dentist',
@@ -261,7 +297,11 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 			end: '20260512T090000Z',
 		})
 
-		bobShared = await createCalendar(bob.api, bob.username, `E2E Bob team ${STAMP}`)
+		bobShared = await createCalendar(
+			bob.api,
+			bob.username,
+			`E2E Bob team ${STAMP}`,
+		)
 		sharedEventPath = await putEvent(bob.api, bobShared, {
 			uid: `bob-public-${STAMP}`,
 			summary: 'Team retro',
@@ -277,7 +317,11 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 			klass: 'PRIVATE',
 		})
 
-		bobPrivate = await createCalendar(bob.api, bob.username, `E2E Bob diary ${STAMP}`)
+		bobPrivate = await createCalendar(
+			bob.api,
+			bob.username,
+			`E2E Bob diary ${STAMP}`,
+		)
 		await putEvent(bob.api, bobPrivate, {
 			uid: `bob-diary-${STAMP}`,
 			summary: 'Bob unshared diary entry',
@@ -290,7 +334,8 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 			`/remote.php/dav/calendars/${encodeURIComponent(bob.username)}/${bobShared.uri}/`,
 			{
 				headers: { 'Content-Type': 'application/xml; charset=utf-8' },
-				data: '<?xml version="1.0" encoding="utf-8"?>'
+				data:
+					'<?xml version="1.0" encoding="utf-8"?>'
 					+ '<o:share xmlns:d="DAV:" xmlns:o="http://owncloud.org/ns"><o:set>'
 					+ `<d:href>principal:principals/users/${alice.username}</d:href>`
 					+ '</o:set></o:share>',
@@ -298,8 +343,11 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 		)
 		expect(share.status(), await share.text()).toBeLessThan(300)
 
-		aliceDashboard = (await createDashboard(alice.api, `E2E Alice calendar ${STAMP}`)).id
-		bobDashboard = (await createDashboard(bob.api, `E2E Bob calendar ${STAMP}`)).id
+		aliceDashboard = (
+			await createDashboard(alice.api, `E2E Alice calendar ${STAMP}`)
+		).id
+		bobDashboard = (await createDashboard(bob.api, `E2E Bob calendar ${STAMP}`))
+			.id
 	})
 
 	test.afterAll(async () => {
@@ -323,7 +371,9 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 	// @e2e calendar-widget::user-can-read-internal-calendar-events
 	test('the viewer reads her own calendar through her own placement', async () => {
 		const key = await calendarKey(alice!.api, aliceOwn!.name)
-		const placementId = await placeCalendar(alice!.api, aliceDashboard, { internalCalendars: [key] })
+		const placementId = await placeCalendar(alice!.api, aliceDashboard, {
+			internalCalendars: [key],
+		})
 
 		const { status, body } = await getEvents(alice!.api, placementId)
 		expect(status, JSON.stringify(body)).toBe(200)
@@ -339,13 +389,20 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 		// Control: the owner sees both events, so the private one exists and
 		// is inside the window.
 		const ownerKey = await calendarKey(bob!.api, bobShared!.name)
-		const ownerPlacement = await placeCalendar(bob!.api, bobDashboard, { internalCalendars: [ownerKey] })
+		const ownerPlacement = await placeCalendar(bob!.api, bobDashboard, {
+			internalCalendars: [ownerKey],
+		})
 		const asOwner = await getEvents(bob!.api, ownerPlacement)
 		expect(asOwner.status).toBe(200)
 		expect(titled(asOwner.body, 'Bob private appointment')).toHaveLength(1)
 
 		const key = await calendarKey(alice!.api, bobShared!.name)
-		const placementId = await placeCalendar(alice!.api, aliceDashboard, { internalCalendars: [key] }, 10)
+		const placementId = await placeCalendar(
+			alice!.api,
+			aliceDashboard,
+			{ internalCalendars: [key] },
+			10,
+		)
 		const { status, body } = await getEvents(alice!.api, placementId)
 		expect(status, JSON.stringify(body)).toBe(200)
 		expect(titled(body, 'Bob private appointment')).toHaveLength(0)
@@ -360,7 +417,12 @@ test.describe('REQ-CAL-007 view-time access control', () => {
 		const bodyBefore = await before.text()
 
 		const key = await calendarKey(alice!.api, bobShared!.name)
-		const placementId = await placeCalendar(alice!.api, aliceDashboard, { internalCalendars: [key] }, 20)
+		const placementId = await placeCalendar(
+			alice!.api,
+			aliceDashboard,
+			{ internalCalendars: [key] },
+			20,
+		)
 		const { status, body } = await getEvents(alice!.api, placementId)
 		expect(status, JSON.stringify(body)).toBe(200)
 		const [retro] = titled(body, 'Team retro')

@@ -22,7 +22,14 @@ import {
 } from '../installPrompt.js'
 
 const NOW = Date.UTC(2026, 9, 5, 11, 0)
-const PHONE = { width: 390, standalone: false, kiosk: false, isPublic: false, notNowAt: null, now: NOW }
+const PHONE = {
+	width: 390,
+	standalone: false,
+	kiosk: false,
+	isPublic: false,
+	notNowAt: null,
+	now: NOW,
+}
 
 afterEach(() => {
 	clearPrompt()
@@ -51,8 +58,12 @@ describe('shouldShowInstallBanner', () => {
 	})
 
 	it('stays hidden for 30 days after Not now, then shows again', () => {
-		expect(shouldShowInstallBanner({ ...PHONE, notNowAt: NOW - NOT_NOW_MS + 1000 })).toBe(false)
-		expect(shouldShowInstallBanner({ ...PHONE, notNowAt: NOW - NOT_NOW_MS })).toBe(true)
+		expect(
+			shouldShowInstallBanner({ ...PHONE, notNowAt: NOW - NOT_NOW_MS + 1000 }),
+		).toBe(false)
+		expect(
+			shouldShowInstallBanner({ ...PHONE, notNowAt: NOW - NOT_NOW_MS }),
+		).toBe(true)
 	})
 
 	it('hides when the width is unknown', () => {
@@ -63,7 +74,10 @@ describe('shouldShowInstallBanner', () => {
 describe('Not now storage', () => {
 	it('writes and reads the moment', () => {
 		const store = new Map()
-		const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
+		const storage = {
+			getItem: (k) => store.get(k) ?? null,
+			setItem: (k, v) => store.set(k, v),
+		}
 		writeNotNowAt(storage, NOW)
 		expect(store.get(NOT_NOW_KEY)).toBe(String(NOW))
 		expect(readNotNowAt(storage)).toBe(NOW)
@@ -77,8 +91,12 @@ describe('Not now storage', () => {
 
 	it('a blocked storage only means the banner shows', () => {
 		const blocked = {
-			getItem: () => { throw new Error('SecurityError') },
-			setItem: () => { throw new Error('QuotaExceededError') },
+			getItem: () => {
+				throw new Error('SecurityError')
+			},
+			setItem: () => {
+				throw new Error('QuotaExceededError')
+			},
 		}
 		expect(readNotNowAt(blocked)).toBeNull()
 		expect(() => writeNotNowAt(blocked, NOW)).not.toThrow()
@@ -87,8 +105,12 @@ describe('Not now storage', () => {
 
 describe('isStandalone', () => {
 	it('reads the standalone display mode', () => {
-		expect(isStandalone({ navigator: {}, matchMedia: () => ({ matches: true }) })).toBe(true)
-		expect(isStandalone({ navigator: {}, matchMedia: () => ({ matches: false }) })).toBe(false)
+		expect(
+			isStandalone({ navigator: {}, matchMedia: () => ({ matches: true }) }),
+		).toBe(true)
+		expect(
+			isStandalone({ navigator: {}, matchMedia: () => ({ matches: false }) }),
+		).toBe(false)
 	})
 
 	it('reads Safari on iOS opened from the home screen', () => {
@@ -97,7 +119,14 @@ describe('isStandalone', () => {
 
 	it('is false without a window or when matchMedia throws', () => {
 		expect(isStandalone(null)).toBe(false)
-		expect(isStandalone({ navigator: {}, matchMedia: () => { throw new Error('x') } })).toBe(false)
+		expect(
+			isStandalone({
+				navigator: {},
+				matchMedia: () => {
+					throw new Error('x')
+				},
+			}),
+		).toBe(false)
 	})
 })
 

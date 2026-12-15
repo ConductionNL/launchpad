@@ -32,7 +32,13 @@ import {
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
 } from './support/ownDashboard.ts'
-import { adminContext, API, createPrincipal, removePrincipal, shareWith } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+	shareWith,
+} from './support/principals.ts'
 
 const EDIT_BAR = '[data-testid="cn-page-edit-bar"]'
 const PILL = '[data-testid="cn-page-edit-bar-draft"]'
@@ -49,8 +55,18 @@ test.setTimeout(150_000)
 
 test.beforeEach(async () => {
 	own = await setUpOwnDashboard('e2e-save-publish', `Mijn week ${Date.now()}`)
-	first = await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 2 }, 'Eerste')
-	second = await seedTextWidget(own.owner.api, own.id, { x: 0, y: 2, w: 4, h: 2 }, 'Tweede')
+	first = await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 0, w: 4, h: 2 },
+		'Eerste',
+	)
+	second = await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 2, w: 4, h: 2 },
+		'Tweede',
+	)
 	const admin = await adminContext()
 	try {
 		reader = await createPrincipal(admin, 'e2e-save-publish-jan')
@@ -84,7 +100,11 @@ function recordWrites(page: Page): Request[] {
 	const writes: Request[] = []
 	page.on('request', (req) => {
 		const writing = ['PUT', 'POST', 'PATCH', 'DELETE'].includes(req.method())
-		if (writing && /\/apps\/launchpad\/api\/(dashboard|widgets)/.test(req.url()) && !/\/(presence|view-event)$/.test(req.url())) {
+		if (
+			writing
+			&& /\/apps\/launchpad\/api\/(dashboard|widgets)/.test(req.url())
+			&& !/\/(presence|view-event)$/.test(req.url())
+		) {
 			writes.push(req)
 		}
 	})
@@ -99,14 +119,21 @@ function recordWrites(page: Page): Request[] {
  * @param column The target column.
  */
 async function moveWidget(page: Page, id: number, column: number): Promise<void> {
-	const content = page.locator(`.grid-stack > .grid-stack-item[gs-id="${id}"] .grid-stack-item-content`)
+	const content = page.locator(
+		`.grid-stack > .grid-stack-item[gs-id="${id}"] .grid-stack-item-content`,
+	)
 	let last = ''
-	await expect.poll(async () => {
-		const now = JSON.stringify(await content.boundingBox())
-		const still = now === last
-		last = now
-		return still
-	}, { intervals: [250] }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				const now = JSON.stringify(await content.boundingBox())
+				const still = now === last
+				last = now
+				return still
+			},
+			{ intervals: [250] },
+		)
+		.toBe(true)
 	const grid = await page.locator('.grid-stack').first().boundingBox()
 	const colW = grid!.width / 12
 	const box = await content.boundingBox()
@@ -118,7 +145,9 @@ async function moveWidget(page: Page, id: number, column: number): Promise<void>
 	await page.mouse.move(startX + 6, startY + 6, { steps: 3 })
 	await page.mouse.move(targetX, startY, { steps: 20 })
 	await page.mouse.up()
-	await expect.poll(async () => (await renderedRects(page)).get(id)?.x).toBe(column)
+	await expect
+		.poll(async () => (await renderedRects(page)).get(id)?.x)
+		.toBe(column)
 }
 
 /**
@@ -126,11 +155,14 @@ async function moveWidget(page: Page, id: number, column: number): Promise<void>
  *
  * @return The rows.
  */
-async function versions(): Promise<Array<{ versionNumber: number, state: string }>> {
+async function versions(): Promise<Array<{ versionNumber: number; state: string }>> {
 	const res = await own!.owner.api.get(`${API}/dashboards/${own!.uuid}/versions`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const rows = ((body.data ?? body).versions ?? []) as Array<{ versionNumber: number, state: string }>
+	const rows = ((body.data ?? body).versions ?? []) as Array<{
+		versionNumber: number
+		state: string
+	}>
 	return [...rows].sort((a, b) => b.versionNumber - a.versionNumber)
 }
 
@@ -144,7 +176,9 @@ async function readerSeesFirstAt(): Promise<number> {
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
 	const data = body.data ?? body
-	const row = ((data.placements ?? []) as Array<{ id: number, gridX: number }>).find((p) => Number(p.id) === first)
+	const row = (
+		(data.placements ?? []) as Array<{ id: number; gridX: number }>
+	).find((p) => Number(p.id) === first)
 	expect(row, JSON.stringify(data.placements)).toBeTruthy()
 	return Number(row!.gridX)
 }
@@ -159,38 +193,58 @@ async function readerSeesFirstAt(): Promise<number> {
 async function moveAndSave(page: Page, id: number, column: number): Promise<void> {
 	await enterEditMode(page)
 	await moveWidget(page, id, column)
-	const saved = page.waitForResponse((res) => res.request().method() === 'PUT'
-		&& new URL(res.url()).pathname.endsWith(`/apps/launchpad/api/dashboard/${own!.id}`))
+	const saved = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'PUT'
+			&& new URL(res.url()).pathname.endsWith(
+				`/apps/launchpad/api/dashboard/${own!.id}`,
+			),
+	)
 	await page.locator(SAVE).click()
 	expect((await saved).status()).toBe(200)
 	await expect(page.locator(EDIT_BAR)).toHaveCount(0)
 }
 
 // @e2e dashboards::the-first-share-starts-the-draft-flow
-test('after the first share a save is a draft: the reader keeps the published layout, the owner gets Publish now', async ({ browser }) => {
+test('after the first share a save is a draft: the reader keeps the published layout, the owner gets Publish now', async ({
+	browser,
+}) => {
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		// Unshared: Save publishes at once.
 		await moveAndSave(page, first, 4)
 		const before = await versions()
-		expect(before[0].state, 'CONTROL: a save on an unshared dashboard publishes').toBe('published')
+		expect(
+			before[0].state,
+			'CONTROL: a save on an unshared dashboard publishes',
+		).toBe('published')
 		await expect(page.locator(DRAFT_BAR)).toHaveCount(0)
 
 		// The first share, then a change.
 		await shareWith(own!.owner.api, own!.id, reader!.username, 'view_only')
-		expect(await readerSeesFirstAt(), 'CONTROL: the reader gets the published layout').toBe(4)
+		expect(
+			await readerSeesFirstAt(),
+			'CONTROL: the reader gets the published layout',
+		).toBe(4)
 		await moveAndSave(page, first, 8)
 
 		const after = await versions()
 		expect(after[0].versionNumber).toBeGreaterThan(before[0].versionNumber)
-		expect(after[0].state, 'the save after the first share is a draft').toBe('draft')
-		expect(after.find((v) => v.state === 'published')?.versionNumber).toBe(before[0].versionNumber)
+		expect(after[0].state, 'the save after the first share is a draft').toBe(
+			'draft',
+		)
+		expect(after.find((v) => v.state === 'published')?.versionNumber).toBe(
+			before[0].versionNumber,
+		)
 
 		// The reader still gets the published version; the owner works in the draft.
 		expect(await readerSeesFirstAt()).toBe(4)
 		expect((await renderedRects(page)).get(first)?.x).toBe(8)
 		await expect(page.locator(DRAFT_BAR)).toBeVisible()
-		await expect(page.locator(DRAFT_BAR)).toHaveAttribute('data-situation', 'publisher')
+		await expect(page.locator(DRAFT_BAR)).toHaveAttribute(
+			'data-situation',
+			'publisher',
+		)
 		await expect(page.getByTestId('draft-bar-publish')).toBeVisible()
 		await expect(page.getByTestId('draft-bar-publish')).toHaveText(/Publish now/)
 	} finally {
@@ -199,13 +253,18 @@ test('after the first share a save is a draft: the reader keeps the published la
 })
 
 // @e2e dashboards::save-and-publish-in-edit-mode
-test('Save and publish under the edit bar stores and publishes two changes in one request and leaves no bar', async ({ browser }) => {
+test('Save and publish under the edit bar stores and publishes two changes in one request and leaves no bar', async ({
+	browser,
+}) => {
 	await shareWith(own!.owner.api, own!.id, reader!.username, 'view_only')
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		await enterEditMode(page)
 		// A dashboard with a reader shows the draft bar under the edit bar.
-		await expect(page.locator(DRAFT_BAR)).toHaveAttribute('data-situation', 'edit')
+		await expect(page.locator(DRAFT_BAR)).toHaveAttribute(
+			'data-situation',
+			'edit',
+		)
 		const writes = recordWrites(page)
 
 		await moveWidget(page, first, 4)
@@ -215,25 +274,43 @@ test('Save and publish under the edit bar stores and publishes two changes in on
 
 		const button = page.getByTestId('draft-bar-save-publish')
 		await expect(button).toBeVisible()
-		const answered = page.waitForResponse((res) => res.request().method() === 'PUT'
-			&& new URL(res.url()).pathname.endsWith(`/apps/launchpad/api/dashboard/${own!.id}`))
+		const answered = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'PUT'
+				&& new URL(res.url()).pathname.endsWith(
+					`/apps/launchpad/api/dashboard/${own!.id}`,
+				),
+		)
 		await button.click()
 		expect((await answered).status()).toBe(200)
 
 		await expect(page.locator(EDIT_BAR)).toHaveCount(0)
 		await expect(page.locator(DRAFT_BAR)).toHaveCount(0)
-		expect(writes.map((r) => `${r.method()} ${new URL(r.url()).pathname.replace(/^\/index\.php/, '')}`), 'one request saves and publishes').toEqual([
-			`PUT /apps/launchpad/api/dashboard/${own!.id}`,
-		])
+		expect(
+			writes.map(
+				(r) =>
+					`${r.method()} ${new URL(r.url()).pathname.replace(/^\/index\.php/, '')}`,
+			),
+			'one request saves and publishes',
+		).toEqual([`PUT /apps/launchpad/api/dashboard/${own!.id}`])
 
 		const rows = await versions()
 		expect(rows[0].state).toBe('published')
 		expect(rows.filter((v) => v.state === 'draft')).toHaveLength(0)
-		expect((await placementRects(own!.owner.api, own!.id)).get(second)?.x).toBe(8)
-		expect(await readerSeesFirstAt(), 'the reader gets the published changes').toBe(4)
+		expect((await placementRects(own!.owner.api, own!.id)).get(second)?.x).toBe(
+			8,
+		)
+		expect(
+			await readerSeesFirstAt(),
+			'the reader gets the published changes',
+		).toBe(4)
 
 		await page.reload()
-		await expect.poll(async () => (await renderedRects(page)).get(second)?.x, { timeout: 30_000 }).toBe(8)
+		await expect
+			.poll(async () => (await renderedRects(page)).get(second)?.x, {
+				timeout: 30_000,
+			})
+			.toBe(8)
 		await expect(page.locator(DRAFT_BAR)).toHaveCount(0)
 	} finally {
 		await context.close()

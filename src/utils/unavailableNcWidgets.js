@@ -16,7 +16,12 @@
  */
 function isMissing(placement, ids) {
 	const widgetId = placement?.content?.widgetId
-	return placement?.widgetId === 'nc-widget' && typeof widgetId === 'string' && widgetId !== '' && !ids.has(widgetId)
+	return (
+		placement?.widgetId === 'nc-widget'
+		&& typeof widgetId === 'string'
+		&& widgetId !== ''
+		&& !ids.has(widgetId)
+	)
 }
 
 /**
@@ -32,7 +37,9 @@ function shareOut(widths, span) {
 	const exact = widths.map((w) => (w * span) / total)
 	const out = exact.map(Math.floor)
 	let left = span - out.reduce((sum, w) => sum + w, 0)
-	const order = exact.map((e, i) => [e - Math.floor(e), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+	const order = exact
+		.map((e, i) => [e - Math.floor(e), i])
+		.sort((a, b) => b[0] - a[0] || a[1] - b[1])
 	for (const [, i] of order) {
 		if (left <= 0) {
 			break
@@ -51,7 +58,9 @@ function shareOut(widths, span) {
  * @return {number}
  */
 function gridInt(value, fallback) {
-	return value === undefined || value === null ? fallback : Math.trunc(Number(value)) || 0
+	return value === undefined || value === null
+		? fallback
+		: Math.trunc(Number(value)) || 0
 }
 
 /**
@@ -73,19 +82,28 @@ function rowOf(placement) {
  * @return {Map<object, {gridX: number, gridWidth: number}>}
  */
 function closeUp(row, missing) {
-	const band = row.map((p) => ({ p, x: gridInt(p.gridX, 0), w: gridInt(p.gridWidth, 1) })).sort((a, b) => a.x - b.x)
-	const sideBySide = band.every((c, i) => i === 0 || c.x === band[i - 1].x + band[i - 1].w)
+	const band = row
+		.map((p) => ({ p, x: gridInt(p.gridX, 0), w: gridInt(p.gridWidth, 1) }))
+		.sort((a, b) => a.x - b.x)
+	const sideBySide = band.every(
+		(c, i) => i === 0 || c.x === band[i - 1].x + band[i - 1].w,
+	)
 	const rest = band.filter((c) => !missing.has(c.p))
 	if (!sideBySide || rest.length === 0) {
 		return new Map()
 	}
-	const widths = shareOut(rest.map((c) => c.w), band.reduce((sum, c) => sum + c.w, 0))
+	const widths = shareOut(
+		rest.map((c) => c.w),
+		band.reduce((sum, c) => sum + c.w, 0),
+	)
 	let x = band[0].x
-	return new Map(rest.map((c, i) => {
-		const cell = { gridX: x, gridWidth: widths[i] }
-		x += widths[i]
-		return [c.p, cell]
-	}))
+	return new Map(
+		rest.map((c, i) => {
+			const cell = { gridX: x, gridWidth: widths[i] }
+			x += widths[i]
+			return [c.p, cell]
+		}),
+	)
 }
 
 /**
@@ -100,14 +118,23 @@ function closeUp(row, missing) {
  * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
  */
 export function withoutUnavailableNcWidgets(placements, catalogue) {
-	const ids = new Set((catalogue || []).map((w) => w?.id).filter((id) => typeof id === 'string'))
-	const missing = new Set(ids.size === 0 ? [] : placements.filter((p) => isMissing(p, ids)))
+	const ids = new Set(
+		(catalogue || []).map((w) => w?.id).filter((id) => typeof id === 'string'),
+	)
+	const missing = new Set(
+		ids.size === 0 ? [] : placements.filter((p) => isMissing(p, ids)),
+	)
 	if (missing.size === 0) {
 		return placements
 	}
 	const moved = new Map()
 	for (const row of new Set([...missing].map(rowOf))) {
-		closeUp(placements.filter((p) => rowOf(p) === row), missing).forEach((cell, p) => moved.set(p, cell))
+		closeUp(
+			placements.filter((p) => rowOf(p) === row),
+			missing,
+		).forEach((cell, p) => moved.set(p, cell))
 	}
-	return placements.filter((p) => !missing.has(p)).map((p) => (moved.has(p) ? { ...p, ...moved.get(p) } : p))
+	return placements
+		.filter((p) => !missing.has(p))
+		.map((p) => (moved.has(p) ? { ...p, ...moved.get(p) } : p))
 }

@@ -31,7 +31,10 @@ import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { visibleDashboards } from './support/adminTemplates.ts'
 import { BASE_URL } from './support/baseUrl.ts'
-import { openDashboardSettings, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	openDashboardSettings,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
 	allowPersonalDashboards,
@@ -103,25 +106,46 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-sharing::nobody-may-share
-test('with Nobody, a member\'s share request is refused with 403 and an administrator may still share', async () => {
-	const odd = await admin.put(`${API}/admin/sharing-policy`, { data: { sharingAllowed: 'friends' } })
+test("with Nobody, a member's share request is refused with 403 and an administrator may still share", async () => {
+	const odd = await admin.put(`${API}/admin/sharing-policy`, {
+		data: { sharingAllowed: 'friends' },
+	})
 	expect(odd.status(), 'an unknown choice is refused').toBe(400)
 
 	await setPolicy({ sharingAllowed: 'none' })
-	const refused = await pieter!.api.post(`${API}/dashboard/${dashboard!.id}/shares`, {
-		data: { shareType: 'user', shareWith: ella!.username, permissionLevel: 'view_only' },
-	})
+	const refused = await pieter!.api.post(
+		`${API}/dashboard/${dashboard!.id}/shares`,
+		{
+			data: {
+				shareType: 'user',
+				shareWith: ella!.username,
+				permissionLevel: 'view_only',
+			},
+		},
+	)
 	expect(refused.status(), await refused.text()).toBe(403)
 
-	const link = await pieter!.api.post(`${API}/dashboards/${dashboard!.uuid}/public-share`, {
-		data: { expiresAt: FAR_EXPIRY },
-	})
-	expect(link.status(), 'someone who may not share creates no public link').toBe(403)
+	const link = await pieter!.api.post(
+		`${API}/dashboards/${dashboard!.uuid}/public-share`,
+		{
+			data: { expiresAt: FAR_EXPIRY },
+		},
+	)
+	expect(link.status(), 'someone who may not share creates no public link').toBe(
+		403,
+	)
 
 	await setPolicy({ sharingAllowed: 'everyone' })
-	const allowed = await pieter!.api.post(`${API}/dashboard/${dashboard!.id}/shares`, {
-		data: { shareType: 'user', shareWith: ella!.username, permissionLevel: 'view_only' },
-	})
+	const allowed = await pieter!.api.post(
+		`${API}/dashboard/${dashboard!.id}/shares`,
+		{
+			data: {
+				shareType: 'user',
+				shareWith: ella!.username,
+				permissionLevel: 'view_only',
+			},
+		},
+	)
 	expect(allowed.status(), await allowed.text()).toBeLessThan(300)
 })
 
@@ -129,14 +153,20 @@ test('with Nobody, a member\'s share request is refused with 403 and an administ
 test('a public link without an expiry date is refused with 400; with one it is created', async () => {
 	await setPolicy({ sharingAllowed: 'everyone', publicLinksAllowed: true })
 
-	const without = await pieter!.api.post(`${API}/dashboards/${dashboard!.uuid}/public-share`, {
-		data: {},
-	})
+	const without = await pieter!.api.post(
+		`${API}/dashboards/${dashboard!.uuid}/public-share`,
+		{
+			data: {},
+		},
+	)
 	expect(without.status(), await without.text()).toBe(400)
 
-	const withDate = await pieter!.api.post(`${API}/dashboards/${dashboard!.uuid}/public-share`, {
-		data: { expiresAt: FAR_EXPIRY },
-	})
+	const withDate = await pieter!.api.post(
+		`${API}/dashboards/${dashboard!.uuid}/public-share`,
+		{
+			data: { expiresAt: FAR_EXPIRY },
+		},
+	)
 	expect(withDate.status(), await withDate.text()).toBe(201)
 	expect((await withDate.json()).expiresAt).not.toBeNull()
 })
@@ -144,23 +174,35 @@ test('a public link without an expiry date is refused with 400; with one it is c
 // @e2e dashboard-sharing::public-links-off
 test('with public links off no link is created, and a link made before keeps working', async () => {
 	await setPolicy({ publicLinksAllowed: true })
-	const made = await pieter!.api.post(`${API}/dashboards/${dashboard!.uuid}/public-share`, {
-		data: { expiresAt: FAR_EXPIRY },
-	})
+	const made = await pieter!.api.post(
+		`${API}/dashboards/${dashboard!.uuid}/public-share`,
+		{
+			data: { expiresAt: FAR_EXPIRY },
+		},
+	)
 	expect(made.status(), await made.text()).toBe(201)
 	const token = String((await made.json()).token)
 
 	await setPolicy({ publicLinksAllowed: false })
-	const refused = await pieter!.api.post(`${API}/dashboards/${dashboard!.uuid}/public-share`, {
-		data: { expiresAt: FAR_EXPIRY },
-	})
+	const refused = await pieter!.api.post(
+		`${API}/dashboards/${dashboard!.uuid}/public-share`,
+		{
+			data: { expiresAt: FAR_EXPIRY },
+		},
+	)
 	expect(refused.status(), await refused.text()).toBe(403)
-	const asAdmin = await admin.post(`${API}/dashboards/${dashboard!.uuid}/public-share`, {
-		data: { expiresAt: FAR_EXPIRY },
-	})
+	const asAdmin = await admin.post(
+		`${API}/dashboards/${dashboard!.uuid}/public-share`,
+		{
+			data: { expiresAt: FAR_EXPIRY },
+		},
+	)
 	expect(asAdmin.status(), 'an administrator creates none either').toBe(403)
 
-	const anon = await request.newContext({ baseURL: BASE_URL, storageState: undefined })
+	const anon = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: undefined,
+	})
 	const data = await anon.get(`/index.php/apps/launchpad/s/${token}/data`)
 	expect(data.status(), 'the earlier link still opens').toBe(200)
 	await anon.dispose()
@@ -168,10 +210,13 @@ test('with public links off no link is created, and a link made before keeps wor
 
 /** Make `boss` the manager of `who` through the provisioning API. */
 async function setManager(who: Principal, boss: Principal): Promise<void> {
-	const res = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(who.username)}`, {
-		form: { key: 'manager', value: boss.username },
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+	const res = await admin.put(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(who.username)}`,
+		{
+			form: { key: 'manager', value: boss.username },
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(res.ok(), `setting the manager answered ${res.status()}`).toBe(true)
 }
 
@@ -192,7 +237,7 @@ async function visibleUuids(who: Principal): Promise<string[]> {
 
 // @e2e dashboard-sharing::pieter-leaves
 // @e2e dashboard-sharing::no-manager
-test('a leaver\'s dashboard goes to their manager, otherwise to the named person', async () => {
+test("a leaver's dashboard goes to their manager, otherwise to the named person", async () => {
 	const marieke = await createPrincipal(admin, 'e2e-policy-marieke')
 	const femke = await createPrincipal(admin, 'e2e-policy-femke')
 	const leaver = await createPrincipal(admin, 'e2e-policy-leaver')
@@ -228,12 +273,16 @@ async function readHandover(): Promise<{ manager: boolean; fallbackUid: string }
 	const handover = (body.data ?? body).leaverHandover ?? {}
 	return {
 		manager: handover.manager === true,
-		fallbackUid: typeof handover.fallbackUid === 'string' ? handover.fallbackUid : '',
+		fallbackUid:
+			typeof handover.fallbackUid === 'string' ? handover.fallbackUid : '',
 	}
 }
 
 /** GET /api/dashboard/{id} as `who`: its status and, on 200, its owner. */
-async function readAs(who: Principal, id: number): Promise<{ status: number; ownerId?: string }> {
+async function readAs(
+	who: Principal,
+	id: number,
+): Promise<{ status: number; ownerId?: string }> {
 	const res = await who.api.get(`${API}/dashboard/${id}`)
 	if (res.status() !== 200) {
 		return { status: res.status() }
@@ -243,7 +292,7 @@ async function readAs(who: Principal, id: number): Promise<{ status: number; own
 }
 
 // @e2e dashboard-sharing::no-setting
-test('with no handover set, a leaver\'s dashboards follow REQ-SHARE-012, not their manager', async () => {
+test("with no handover set, a leaver's dashboards follow REQ-SHARE-012, not their manager", async () => {
 	const priorHandover = await readHandover()
 	const priorSharing = await readSharingSettings(admin)
 	const marieke = await createPrincipal(admin, 'e2e-policy-nset-marieke')
@@ -265,15 +314,24 @@ test('with no handover set, a leaver\'s dashboards follow REQ-SHARE-012, not the
 			data: { manager: false, fallbackUid: '' },
 		})
 		expect(cleared.status(), await cleared.text()).toBe(200)
-		expect(await readHandover(), 'no handover is set').toEqual({ manager: false, fallbackUid: '' })
+		expect(await readHandover(), 'no handover is set').toEqual({
+			manager: false,
+			fallbackUid: '',
+		})
 
 		// Kept: Bob holds full, so he is the admin pool and becomes the owner.
-		const kept = await createOwnDashboard(leaver.api, `E2E No setting kept ${RUN}`)
+		const kept = await createOwnDashboard(
+			leaver.api,
+			`E2E No setting kept ${RUN}`,
+		)
 		await publishForRecipients(leaver.api, kept.id)
 		await share(leaver.api, kept.id, 'user', bob.username, 'full')
 		await share(leaver.api, kept.id, 'user', carol.username, 'view_only')
 		// Dropped: only a view_only share, so no admin pool and it is deleted.
-		const dropped = await createOwnDashboard(leaver.api, `E2E No setting dropped ${RUN}`)
+		const dropped = await createOwnDashboard(
+			leaver.api,
+			`E2E No setting dropped ${RUN}`,
+		)
 		await publishForRecipients(leaver.api, dropped.id)
 		await share(leaver.api, dropped.id, 'user', carol.username, 'view_only')
 		// CONTROL: Carol reads both before, so a 404 afterwards means deleted.
@@ -286,12 +344,18 @@ test('with no handover set, a leaver\'s dashboards follow REQ-SHARE-012, not the
 
 		const asBob = await readAs(bob, kept.id)
 		expect(asBob.status, 'the dashboard with a full share is retained').toBe(200)
-		expect(asBob.ownerId, 'it goes to the full-level recipient, not the manager').toBe(bob.username)
+		expect(
+			asBob.ownerId,
+			'it goes to the full-level recipient, not the manager',
+		).toBe(bob.username)
 		expect(
 			shareTuples(await listShares(bob.api, kept.id)),
-			'Bob\'s own share is consumed and Carol\'s stays',
+			"Bob's own share is consumed and Carol's stays",
 		).toEqual([`user:${carol.username}:view_only`])
-		expect((await readAs(marieke, kept.id)).status, 'the manager is given nothing').not.toBe(200)
+		expect(
+			(await readAs(marieke, kept.id)).status,
+			'the manager is given nothing',
+		).not.toBe(200)
 		expect(await visibleUuids(marieke)).not.toContain(dropped.uuid)
 
 		expect(
@@ -315,11 +379,17 @@ test('with no handover set, a leaver\'s dashboards follow REQ-SHARE-012, not the
  * switcher row's cog, the way dashboard-sharing-limits.spec.ts does it.
  */
 async function openPieterSharingTab(browser: Browser, name: string) {
-	const { context, page } = await loginAs(browser, pieter!.username, pieter!.password)
+	const { context, page } = await loginAs(
+		browser,
+		pieter!.username,
+		pieter!.password,
+	)
 	await page.goto('/index.php/apps/launchpad')
 	await switchToDashboard(page, name)
 	await openDashboardSettings(page)
-	await page.locator('[data-testid="dashboard-name-input"]').waitFor({ state: 'visible', timeout: 8_000 })
+	await page
+		.locator('[data-testid="dashboard-name-input"]')
+		.waitFor({ state: 'visible', timeout: 8_000 })
 	await page.locator('[data-test="config-tab-sharing"]').click()
 	const panel = page.locator('[data-test="config-panel-sharing"]')
 	await expect(panel).toBeVisible({ timeout: 5_000 })
@@ -327,16 +397,24 @@ async function openPieterSharingTab(browser: Browser, name: string) {
 }
 
 // @e2e dashboard-sharing::nobody-may-share
-test('with Nobody the Sharing tab offers no add and no public link; with links off no new link', async ({ browser }) => {
+test('with Nobody the Sharing tab offers no add and no public link; with links off no new link', async ({
+	browser,
+}) => {
 	test.setTimeout(120_000)
 	const name = `E2E Sharing policy ${RUN}`
 
 	await setPolicy({ sharingAllowed: 'none', publicLinksAllowed: true })
 	const nobody = await openPieterSharingTab(browser, name)
 	try {
-		await expect(nobody.panel.locator('[data-test="share-not-allowed-hint"]')).toBeVisible()
-		await expect(nobody.panel.getByLabel(/share with users and groups/i)).toHaveCount(0)
-		await expect(nobody.panel.locator('[data-test="public-share-create"]')).toHaveCount(0)
+		await expect(
+			nobody.panel.locator('[data-test="share-not-allowed-hint"]'),
+		).toBeVisible()
+		await expect(
+			nobody.panel.getByLabel(/share with users and groups/i),
+		).toHaveCount(0)
+		await expect(
+			nobody.panel.locator('[data-test="public-share-create"]'),
+		).toHaveCount(0)
 	} finally {
 		await nobody.context.close()
 	}
@@ -344,9 +422,15 @@ test('with Nobody the Sharing tab offers no add and no public link; with links o
 	await setPolicy({ sharingAllowed: 'everyone', publicLinksAllowed: false })
 	const off = await openPieterSharingTab(browser, name)
 	try {
-		await expect(off.panel.locator('[data-test="share-not-allowed-hint"]')).toHaveCount(0)
-		await expect(off.panel.locator('[data-test="public-share-off-hint"]')).toBeVisible()
-		await expect(off.panel.locator('[data-test="public-share-create"]')).toHaveCount(0)
+		await expect(
+			off.panel.locator('[data-test="share-not-allowed-hint"]'),
+		).toHaveCount(0)
+		await expect(
+			off.panel.locator('[data-test="public-share-off-hint"]'),
+		).toBeVisible()
+		await expect(
+			off.panel.locator('[data-test="public-share-create"]'),
+		).toHaveCount(0)
 	} finally {
 		await off.context.close()
 		await setPolicy({ publicLinksAllowed: true })

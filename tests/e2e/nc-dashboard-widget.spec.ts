@@ -184,23 +184,35 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 		// Every requested widget answers an empty list WITHOUT its own
 		// emptyContentMessage, so the library's translated fallback shows
 		// (nc-widget spec: a widget's own words win when it has them).
-		await page.route('**/apps/dashboard/api/v*/widget-items**', async (route) => {
-			const url = new URL(route.request().url())
-			const ids = [...url.searchParams.entries()]
-				.filter(([key]) => key.startsWith('widgets'))
-				.map(([, value]) => value)
-			const data = Object.fromEntries(ids.map((id) => [
-				id,
-				{ items: [], emptyContentMessage: '', halfEmptyContentMessage: '' },
-			]))
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					ocs: { meta: { status: 'ok', statuscode: 200, message: 'OK' }, data },
-				}),
-			})
-		})
+		await page.route(
+			'**/apps/dashboard/api/v*/widget-items**',
+			async (route) => {
+				const url = new URL(route.request().url())
+				const ids = [...url.searchParams.entries()]
+					.filter(([key]) => key.startsWith('widgets'))
+					.map(([, value]) => value)
+				const data = Object.fromEntries(
+					ids.map((id) => [
+						id,
+						{
+							items: [],
+							emptyContentMessage: '',
+							halfEmptyContentMessage: '',
+						},
+					]),
+				)
+				await route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						ocs: {
+							meta: { status: 'ok', statuscode: 200, message: 'OK' },
+							data,
+						},
+					}),
+				})
+			},
+		)
 
 		const placed = await addNcWidget(page)
 		test.skip(

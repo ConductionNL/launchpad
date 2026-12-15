@@ -21,7 +21,11 @@ import { useCalculatedFieldsStore } from '../stores/calculatedFields.js'
  * @return {{values: import('vue').ComputedRef<Map<string, unknown>>, errors: import('vue').ComputedRef<Map<string, object>>}} The values and errors.
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-003-client-side-evaluator-reactive-to-filter-changes
  */
-export function useCalculatedFields({ widgetId, data = undefined, filters = undefined }) {
+export function useCalculatedFields({
+	widgetId,
+	data = undefined,
+	filters = undefined,
+}) {
 	const store = useCalculatedFieldsStore()
 
 	if (data !== undefined) {
@@ -39,8 +43,12 @@ export function useCalculatedFields({ widgetId, data = undefined, filters = unde
 		)
 	}
 
-	const values = computed(() => new Map(Object.entries(store.valuesOf(unref(widgetId)))))
-	const errors = computed(() => new Map(Object.entries(store.errorsOf(unref(widgetId)))))
+	const values = computed(
+		() => new Map(Object.entries(store.valuesOf(unref(widgetId)))),
+	)
+	const errors = computed(
+		() => new Map(Object.entries(store.errorsOf(unref(widgetId)))),
+	)
 
 	return { values, errors }
 }

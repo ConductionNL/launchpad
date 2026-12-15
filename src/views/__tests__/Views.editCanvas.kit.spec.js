@@ -21,7 +21,16 @@ const GridStub = {
 	props: ['layout'],
 	emits: ['layoutChange'],
 	render() {
-		return h('div', (this.layout || []).map((item) => h('div', { key: item.id }, this.$slots.widget ? this.$slots.widget({ item }) : [])))
+		return h(
+			'div',
+			(this.layout || []).map((item) =>
+				h(
+					'div',
+					{ key: item.id },
+					this.$slots.widget ? this.$slots.widget({ item }) : [],
+				),
+			),
+		)
 	},
 }
 
@@ -30,15 +39,36 @@ const Host = defineComponent({
 	data() {
 		return {
 			placements: [
-				{ id: 1, widgetId: 'tile', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { title: 'Mail' }, isCompulsory: 1 },
-				{ id: 2, widgetId: 'text', gridX: 2, gridY: 0, gridWidth: 4, gridHeight: 2, content: { text: 'Hi' }, visibility: { groups: ['staff'] } },
+				{
+					id: 1,
+					widgetId: 'tile',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 2,
+					gridHeight: 2,
+					content: { title: 'Mail' },
+					isCompulsory: 1,
+				},
+				{
+					id: 2,
+					widgetId: 'text',
+					gridX: 2,
+					gridY: 0,
+					gridWidth: 4,
+					gridHeight: 2,
+					content: { text: 'Hi' },
+					visibility: { groups: ['staff'] },
+				},
 			],
 			history: null,
 		}
 	},
 	computed: {
 		page() {
-			return toEditPage(this.placements.map((p) => ({ ...p, minHeight: 1 })), 12)
+			return toEditPage(
+				this.placements.map((p) => ({ ...p, minHeight: 1 })),
+				12,
+			)
 		},
 	},
 	methods: {
@@ -47,19 +77,25 @@ const Host = defineComponent({
 		},
 	},
 	render() {
-		return h(CnPageEditor, {
-			ref: 'editor',
-			page: this.page,
-			editing: true,
-			embedded: true,
-			hostAdds: true,
-			hostHistory: true,
-			bar: false,
-			widgetMenu: false,
-			includeRegistry: false,
-			onChange: this.onChange,
-			onHistory: (history) => { this.history = history },
-		}, { widget: ({ item }) => h('span', { class: 'cell' }, String(item.id)) })
+		return h(
+			CnPageEditor,
+			{
+				ref: 'editor',
+				page: this.page,
+				editing: true,
+				embedded: true,
+				hostAdds: true,
+				hostHistory: true,
+				bar: false,
+				widgetMenu: false,
+				includeRegistry: false,
+				onChange: this.onChange,
+				onHistory: (history) => {
+					this.history = history
+				},
+			},
+			{ widget: ({ item }) => h('span', { class: 'cell' }, String(item.id)) },
+		)
 	},
 })
 
@@ -84,24 +120,47 @@ function mountHost() {
 describe('launchpad draft on the kit page editor', () => {
 	it('draws no kit bar and no kit widget menu', () => {
 		const wrapper = mountHost()
-		expect(wrapper.find('[data-testid="cn-page-editor-bar"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="cn-page-editor-menu-2"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cn-page-editor-bar"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="cn-page-editor-menu-2"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.findAll('.cell')).toHaveLength(2)
 	})
 
 	it('a move is one step, folded into the draft with every other key kept; undo takes it back', async () => {
 		const wrapper = mountHost()
 		const editor = wrapper.findComponent(CnPageEditor)
-		const layout = wrapper.vm.page.widgets.map((w) => (w.id === '2' || w.id === 2 ? { ...w, gridY: 3 } : w))
+		const layout = wrapper.vm.page.widgets.map((w) =>
+			w.id === '2' || w.id === 2 ? { ...w, gridY: 3 } : w,
+		)
 		editor.findComponent(GridStub).vm.$emit('layoutChange', layout)
 		await flushPromises()
-		expect(wrapper.vm.placements[1]).toEqual({ id: 2, widgetId: 'text', gridX: 2, gridY: 3, gridWidth: 4, gridHeight: 2, content: { text: 'Hi' }, visibility: { groups: ['staff'] } })
-		expect(wrapper.vm.history).toEqual({ canUndo: true, canRedo: false, changes: 1 })
+		expect(wrapper.vm.placements[1]).toEqual({
+			id: 2,
+			widgetId: 'text',
+			gridX: 2,
+			gridY: 3,
+			gridWidth: 4,
+			gridHeight: 2,
+			content: { text: 'Hi' },
+			visibility: { groups: ['staff'] },
+		})
+		expect(wrapper.vm.history).toEqual({
+			canUndo: true,
+			canRedo: false,
+			changes: 1,
+		})
 
 		editor.vm.undo()
 		await flushPromises()
 		expect(wrapper.vm.placements[1].gridY).toBe(0)
-		expect(wrapper.vm.history).toEqual({ canUndo: false, canRedo: true, changes: 0 })
+		expect(wrapper.vm.history).toEqual({
+			canUndo: false,
+			canRedo: true,
+			changes: 0,
+		})
 	})
 
 	it('a remove launchpad makes in its draft is one undoable step, and undo brings the placement back whole', async () => {
@@ -109,11 +168,18 @@ describe('launchpad draft on the kit page editor', () => {
 		const removed = wrapper.vm.placements[1]
 		wrapper.vm.placements = [wrapper.vm.placements[0]]
 		await flushPromises()
-		expect(wrapper.vm.history).toEqual({ canUndo: true, canRedo: false, changes: 1 })
+		expect(wrapper.vm.history).toEqual({
+			canUndo: true,
+			canRedo: false,
+			changes: 1,
+		})
 
 		wrapper.findComponent(CnPageEditor).vm.undo()
 		await flushPromises()
 		expect(wrapper.vm.placements).toHaveLength(2)
-		expect({ ...wrapper.vm.placements[1], minHeight: undefined }).toEqual({ ...removed, minHeight: undefined })
+		expect({ ...wrapper.vm.placements[1], minHeight: undefined }).toEqual({
+			...removed,
+			minHeight: undefined,
+		})
 	})
 })

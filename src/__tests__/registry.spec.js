@@ -24,6 +24,8 @@ describe('page registry', () => {
 	})
 
 	it('holds no admin page', () => {
-		expect(Object.keys(registry).filter((name) => /admin/i.test(name))).toEqual([])
+		expect(Object.keys(registry).filter((name) => /admin/i.test(name))).toEqual(
+			[],
+		)
 	})
 })

@@ -28,12 +28,14 @@ const stubs = {
 	NcCheckboxRadioSwitch: {
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		template: '<label :data-test="$attrs[\'data-test\']" :data-checked="String(modelValue)" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></label>',
+		template:
+			'<label :data-test="$attrs[\'data-test\']" :data-checked="String(modelValue)" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></label>',
 	},
 	NcSelect: {
 		props: ['modelValue', 'options', 'inputLabel'],
 		emits: ['search', 'update:modelValue'],
-		template: '<div :data-test="$attrs[\'data-test\']" :data-label="inputLabel">{{ modelValue ? modelValue.displayName : \'\' }}</div>',
+		template:
+			'<div :data-test="$attrs[\'data-test\']" :data-label="inputLabel">{{ modelValue ? modelValue.displayName : \'\' }}</div>',
 	},
 }
 
@@ -59,7 +61,11 @@ describe('LeaverHandoverSettings (REQ-SHARE-016)', () => {
 		const wrapper = await mountSettings({ manager: true, fallbackUid: 'femke' })
 
 		expect(wrapper.text()).toContain('Dashboards of people who left go to')
-		expect(wrapper.find('[data-test="leaver-handover-manager"]').attributes('data-checked')).toBe('true')
+		expect(
+			wrapper
+				.find('[data-test="leaver-handover-manager"]')
+				.attributes('data-checked'),
+		).toBe('true')
 		const fallback = wrapper.find('[data-test="leaver-handover-fallback"]')
 		expect(fallback.text()).toBe('femke')
 		expect(fallback.attributes('data-label')).toBe('Otherwise')
@@ -69,7 +75,11 @@ describe('LeaverHandoverSettings (REQ-SHARE-016)', () => {
 		const wrapper = await mountSettings(undefined)
 		expect(wrapper.vm.manager).toBe(false)
 		expect(wrapper.vm.fallback).toBeNull()
-		expect(wrapper.find('[data-test="leaver-handover-fallback"]').attributes('data-label')).toBe('A person')
+		expect(
+			wrapper
+				.find('[data-test="leaver-handover-fallback"]')
+				.attributes('data-label'),
+		).toBe('A person')
 	})
 
 	it('stores the manager switch and the chosen person', async () => {
@@ -77,23 +87,41 @@ describe('LeaverHandoverSettings (REQ-SHARE-016)', () => {
 
 		await wrapper.find('[data-test="leaver-handover-manager"]').trigger('click')
 		await flushPromises()
-		expect(updateLeaverHandover).toHaveBeenLastCalledWith({ manager: true, fallbackUid: '' })
+		expect(updateLeaverHandover).toHaveBeenLastCalledWith({
+			manager: true,
+			fallbackUid: '',
+		})
 
-		wrapper.findComponent(stubs.NcSelect).vm.$emit('update:modelValue', { id: 'femke', displayName: 'Femke de Wit' })
+		wrapper.findComponent(stubs.NcSelect).vm.$emit('update:modelValue', {
+			id: 'femke',
+			displayName: 'Femke de Wit',
+		})
 		await flushPromises()
-		expect(updateLeaverHandover).toHaveBeenLastCalledWith({ manager: true, fallbackUid: 'femke' })
+		expect(updateLeaverHandover).toHaveBeenLastCalledWith({
+			manager: true,
+			fallbackUid: 'femke',
+		})
 
 		wrapper.findComponent(stubs.NcSelect).vm.$emit('update:modelValue', null)
 		await flushPromises()
-		expect(updateLeaverHandover).toHaveBeenLastCalledWith({ manager: true, fallbackUid: '' })
+		expect(updateLeaverHandover).toHaveBeenLastCalledWith({
+			manager: true,
+			fallbackUid: '',
+		})
 	})
 
 	it('searches people from two characters and drops a stale answer', async () => {
 		const wrapper = await mountSettings({})
 		let resolveFirst
 		searchSharees
-			.mockReturnValueOnce(new Promise((resolve) => { resolveFirst = resolve }))
-			.mockResolvedValueOnce({ data: { users: [{ id: 'femke', displayName: 'Femke de Wit' }] } })
+			.mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveFirst = resolve
+				}),
+			)
+			.mockResolvedValueOnce({
+				data: { users: [{ id: 'femke', displayName: 'Femke de Wit' }] },
+			})
 
 		await wrapper.vm.onSearch('f')
 		expect(searchSharees).not.toHaveBeenCalled()
@@ -103,6 +131,8 @@ describe('LeaverHandoverSettings (REQ-SHARE-016)', () => {
 		resolveFirst({ data: { users: [{ id: 'stale', displayName: 'Stale' }] } })
 		await first
 
-		expect(wrapper.vm.options).toEqual([{ id: 'femke', displayName: 'Femke de Wit' }])
+		expect(wrapper.vm.options).toEqual([
+			{ id: 'femke', displayName: 'Femke de Wit' },
+		])
 	})
 })

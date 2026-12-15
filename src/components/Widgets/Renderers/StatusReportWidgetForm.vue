@@ -31,7 +31,10 @@
 			:label="t('launchpad', 'Deadline')"
 			data-testid="status-report-form-deadline"
 			@update:modelValue="set('deadline', $event)" />
-		<div v-for="field in propertyFields" :key="field.key" class="status-report-form__property">
+		<div
+			v-for="field in propertyFields"
+			:key="field.key"
+			class="status-report-form__property">
 			<NcSelect
 				v-if="field.options.length"
 				:modelValue="values[field.key] || null"
@@ -69,7 +72,15 @@ import {
 } from '../../../constants/propDefinitions.js'
 import { fetchDateFields, fetchFieldNames } from '../../../utils/periodDateFields.js'
 
-const KEYS = ['title', 'register', 'schema', 'deadline', 'statusProperty', 'closedValues', 'dueProperty']
+const KEYS = [
+	'title',
+	'register',
+	'schema',
+	'deadline',
+	'statusProperty',
+	'closedValues',
+	'dueProperty',
+]
 
 /**
  * StatusReportWidgetForm: the body of work a status report is about
@@ -112,8 +123,26 @@ export default {
 		 */
 		propertyFields() {
 			return [
-				{ key: 'statusProperty', label: t('launchpad', 'Status property'), helper: t('launchpad', 'The property that says whether an item is done.'), options: this.fieldNames },
-				{ key: 'dueProperty', label: t('launchpad', 'Due date property'), helper: t('launchpad', 'An open item past this date counts as overdue.'), options: this.dateFields },
+				{
+					key: 'statusProperty',
+					label: t('launchpad', 'Status property'),
+					helper: t(
+						'launchpad',
+						'The property that says whether an item is done.',
+					),
+
+					options: this.fieldNames,
+				},
+				{
+					key: 'dueProperty',
+					label: t('launchpad', 'Due date property'),
+					helper: t(
+						'launchpad',
+						'An open item past this date counts as overdue.',
+					),
+
+					options: this.dateFields,
+				},
 			]
 		},
 
@@ -163,7 +192,10 @@ export default {
 			for (const name of KEYS) {
 				content[name] = this.values[name].trim()
 			}
-			content.closedValues = content.closedValues.split(',').map((part) => part.trim()).filter((part) => part !== '')
+			content.closedValues = content.closedValues
+				.split(',')
+				.map((part) => part.trim())
+				.filter((part) => part !== '')
 			this.$emit('update:content', content)
 		},
 
@@ -173,8 +205,16 @@ export default {
 		 */
 		validate() {
 			const errors = []
-			if (this.values.register.trim() === '' || this.values.schema.trim() === '') {
-				errors.push(t('launchpad', 'A status report needs the register and the schema of the body of work.'))
+			if (
+				this.values.register.trim() === ''
+				|| this.values.schema.trim() === ''
+			) {
+				errors.push(
+					t(
+						'launchpad',
+						'A status report needs the register and the schema of the body of work.',
+					),
+				)
 			}
 			return errors
 		},

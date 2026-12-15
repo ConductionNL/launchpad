@@ -25,23 +25,37 @@
 			class="lp-title-widget__emblem"
 			:src="emblem"
 			alt=""
-			data-testid="title-widget-emblem">
+			data-testid="title-widget-emblem" />
 		<div class="lp-title-widget__text">
-			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
+			<p
+				v-if="dateLine !== ''"
+				class="lp-title-widget__date"
+				data-testid="title-widget-date">
 				{{ dateLine }}
 			</p>
 			<h1 class="lp-title-widget__title" data-testid="title-widget-title">
 				{{ heading }}
 			</h1>
-			<p v-if="kindLabel !== '' || subline !== ''" class="lp-title-widget__subline" data-testid="title-widget-subline">
-				<span v-if="kindLabel !== ''" class="lp-title-widget__kind" data-testid="title-widget-kind">
+			<p
+				v-if="kindLabel !== '' || subline !== ''"
+				class="lp-title-widget__subline"
+				data-testid="title-widget-subline">
+				<span
+					v-if="kindLabel !== ''"
+					class="lp-title-widget__kind"
+					data-testid="title-widget-kind">
 					<component :is="kindIcon" :size="16" />
 					{{ kindLabel }}
 				</span>
-				<span v-if="subline !== ''" class="lp-title-widget__line">{{ subline }}</span>
+				<span v-if="subline !== ''" class="lp-title-widget__line">{{
+					subline
+				}}</span>
 			</p>
 			<!-- REQ-TTL-010: a sentence with live counts, shown once every count is read. -->
-			<p v-if="summary !== ''" class="lp-title-widget__summary" data-testid="title-widget-summary">
+			<p
+				v-if="summary !== ''"
+				class="lp-title-widget__summary"
+				data-testid="title-widget-summary">
 				{{ summary }}
 			</p>
 		</div>
@@ -58,7 +72,10 @@
 		     false the dock stays, hidden, so the controls neither show here
 		     nor fall back to another row. -->
 		<div
-			:class="[dockClass, { 'lp-title-widget__actions--hidden': !showControls }]"
+			:class="[
+				dockClass,
+				{ 'lp-title-widget__actions--hidden': !showControls },
+			]"
 			class="lp-title-widget__actions"
 			data-testid="title-widget-actions" />
 	</div>
@@ -74,8 +91,18 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
-import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
-import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
+import {
+	countSource,
+	summaryCounts,
+	summaryText,
+} from '../../../utils/titleSummary.js'
+import {
+	dashboardKindText,
+	descriptionLine,
+	greetingHeading,
+	greetingLine,
+	titleContent,
+} from '../../../utils/titleWidget.js'
 
 /**
  * The reader's display name, '' when unknown.
@@ -145,7 +172,11 @@ export default {
 	data() {
 		// summaryValues: the counts of `content.summary`, by name; null until all are read.
 		// themeEmblem: the house style's emblem address for `content.emblem: true`, '' while unread or when it has none.
-		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null, themeEmblem: '' }
+		return {
+			dockClass: TITLE_WIDGET_DOCK_CLASS,
+			summaryValues: null,
+			themeEmblem: '',
+		}
 	},
 
 	computed: {
@@ -164,17 +195,41 @@ export default {
 		insetStyle() {
 			const style = {}
 			const inset = Number(this.content?.inlineInset)
-			if (Number.isFinite(inset) && inset >= 0 && inset <= 64 && this.content?.inlineInset !== null && this.content?.inlineInset !== '') {
+			if (
+				Number.isFinite(inset)
+				&& inset >= 0
+				&& inset <= 64
+				&& this.content?.inlineInset !== null
+				&& this.content?.inlineInset !== ''
+			) {
 				style['--lp-title-inline-padding'] = `${inset}px`
 			}
 			// content.blockOffset: moves the centred text and figures up (negative) or down by padding the other end twice the offset.
 			const offset = Number(this.content?.blockOffset)
-			if (Number.isFinite(offset) && offset !== 0 && offset >= -32 && offset <= 32 && this.content?.blockOffset !== null && this.content?.blockOffset !== '') {
-				style[offset < 0 ? '--lp-title-block-end-padding' : '--lp-title-block-start-padding'] = `${Math.abs(offset) * 2}px`
+			if (
+				Number.isFinite(offset)
+				&& offset !== 0
+				&& offset >= -32
+				&& offset <= 32
+				&& this.content?.blockOffset !== null
+				&& this.content?.blockOffset !== ''
+			) {
+				style[
+					offset < 0
+						? '--lp-title-block-end-padding'
+						: '--lp-title-block-start-padding'
+				] = `${Math.abs(offset) * 2}px`
 			}
 			// content.textGap: the space between the title and its line (REQ-TTL-018), px 0 to 48.
 			const gap = Number(this.content?.textGap)
-			if (Number.isFinite(gap) && gap >= 0 && gap <= 48 && this.content?.textGap !== null && this.content?.textGap !== '' && typeof this.content?.textGap !== 'boolean') {
+			if (
+				Number.isFinite(gap)
+				&& gap >= 0
+				&& gap <= 48
+				&& this.content?.textGap !== null
+				&& this.content?.textGap !== ''
+				&& typeof this.content?.textGap !== 'boolean'
+			) {
 				style['--lp-title-text-gap'] = `${gap}px`
 			}
 			if (this.figureNoteSize !== null) {
@@ -213,7 +268,14 @@ export default {
 		cellEndTrim() {
 			const raw = this.content?.cellEndTrim
 			const trim = Number(raw)
-			if (raw === null || raw === undefined || raw === '' || !Number.isFinite(trim) || trim <= 0 || trim > 64) {
+			if (
+				raw === null
+				|| raw === undefined
+				|| raw === ''
+				|| !Number.isFinite(trim)
+				|| trim <= 0
+				|| trim > 64
+			) {
 				return null
 			}
 			return trim
@@ -225,7 +287,10 @@ export default {
 		 */
 		context() {
 			const provided = this.dashboardTitleContext
-			const value = provided && typeof provided === 'object' && 'value' in provided ? provided.value : provided
+			const value =
+				provided && typeof provided === 'object' && 'value' in provided
+					? provided.value
+					: provided
 			return value ?? {}
 		},
 
@@ -259,7 +324,11 @@ export default {
 			if (!this.greetingAsHeading) {
 				return null
 			}
-			return greetingHeading(this.content, { displayName: readerDisplayName(), now: this.now ?? new Date(), locale: readerLocale() })
+			return greetingHeading(this.content, {
+				displayName: readerDisplayName(),
+				now: this.now ?? new Date(),
+				locale: readerLocale(),
+			})
 		},
 
 		/**
@@ -277,7 +346,9 @@ export default {
 		 * @return {string}
 		 */
 		dateLine() {
-			return this.greetingParts && !this.oneLine ? this.greetingParts.dateLine : ''
+			return this.greetingParts && !this.oneLine
+				? this.greetingParts.dateLine
+				: ''
 		},
 
 		/**
@@ -288,7 +359,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-title-widget-figures/specs/dashboard-title-widget/spec.md
 		 */
 		figures() {
-			return Array.isArray(this.content?.figures) ? this.content.figures.filter((figure) => figure && typeof figure === 'object') : []
+			return Array.isArray(this.content?.figures)
+				? this.content.figures.filter(
+						(figure) => figure && typeof figure === 'object',
+					)
+				: []
 		},
 
 		/**
@@ -297,7 +372,13 @@ export default {
 		 * @return {object}
 		 */
 		figuresContent() {
-			return { plain: true, greeting: false, showDate: false, title: '', figures: this.figures }
+			return {
+				plain: true,
+				greeting: false,
+				showDate: false,
+				title: '',
+				figures: this.figures,
+			}
 		},
 
 		/**
@@ -308,7 +389,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-title-figures-wrap/specs/dashboard-title-widget/spec.md
 		 */
 		figuresWrap() {
-			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine && !this.figuresBelow
+			return (
+				this.content?.figuresWrap === true
+				&& this.figures.length > 0
+				&& !this.oneLine
+				&& !this.figuresBelow
+			)
 		},
 
 		/**
@@ -321,7 +407,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-title-figures-below/specs/dashboard-title-widget/spec.md
 		 */
 		figuresBelow() {
-			return this.content?.figuresBelow === true && this.figures.length > 0 && !this.oneLine
+			return (
+				this.content?.figuresBelow === true
+				&& this.figures.length > 0
+				&& !this.oneLine
+			)
 		},
 
 		/**
@@ -333,7 +423,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md
 		 */
 		figureLinesOneLine() {
-			return this.content?.figureLinesOneLine === true && this.figures.length > 0
+			return (
+				this.content?.figureLinesOneLine === true && this.figures.length > 0
+			)
 		},
 
 		/**
@@ -348,7 +440,16 @@ export default {
 		figureNoteSize() {
 			const raw = this.content?.figureNoteSize
 			const size = Number(raw)
-			if (raw === null || raw === undefined || raw === '' || typeof raw === 'boolean' || !Number.isFinite(size) || size < 8 || size > 24 || this.figures.length === 0) {
+			if (
+				raw === null
+				|| raw === undefined
+				|| raw === ''
+				|| typeof raw === 'boolean'
+				|| !Number.isFinite(size)
+				|| size < 8
+				|| size > 24
+				|| this.figures.length === 0
+			) {
 				return null
 			}
 			return size
@@ -386,7 +487,11 @@ export default {
 			if (content.kindText) {
 				return content.kindText.trim()
 			}
-			return dashboardKindText(this.context.dashboard, this.context.source ?? 'user', this.context.isDefault === true)
+			return dashboardKindText(
+				this.context.dashboard,
+				this.context.source ?? 'user',
+				this.context.isDefault === true,
+			)
 		},
 
 		/**
@@ -397,7 +502,9 @@ export default {
 			if (this.context.source === 'shared') {
 				return ShareVariant
 			}
-			return this.context.source === 'group' ? AccountGroupOutline : AccountOutline
+			return this.context.source === 'group'
+				? AccountGroupOutline
+				: AccountOutline
 		},
 
 		/**
@@ -415,7 +522,11 @@ export default {
 				if (content.heading === 'greeting') {
 					return ''
 				}
-				return greetingLine(content, { displayName: readerDisplayName(), now, locale: readerLocale() })
+				return greetingLine(content, {
+					displayName: readerDisplayName(),
+					now,
+					locale: readerLocale(),
+				})
 			}
 			if (content.subline === 'description') {
 				return descriptionLine(this.context, now, readerLocale(), false)
@@ -432,7 +543,11 @@ export default {
 			if (this.oneLine) {
 				return ''
 			}
-			return summaryText(this.content?.summary, this.summaryValues, readerLocale())
+			return summaryText(
+				this.content?.summary,
+				this.summaryValues,
+				readerLocale(),
+			)
 		},
 	},
 
@@ -451,9 +566,16 @@ export default {
 	},
 
 	mounted() {
-		if (this.content?.emblem === true && typeof window.getComputedStyle === 'function') {
-			const value = window.getComputedStyle(this.$el).getPropertyValue('--nldesign-emblem-url').trim()
-			this.themeEmblem = value.match(/^url\(\s*(['"]?)(.+?)\1\s*\)$/)?.[2] ?? ''
+		if (
+			this.content?.emblem === true
+			&& typeof window.getComputedStyle === 'function'
+		) {
+			const value = window
+				.getComputedStyle(this.$el)
+				.getPropertyValue('--nldesign-emblem-url')
+				.trim()
+			this.themeEmblem =
+				value.match(/^url\(\s*(['"]?)(.+?)\1\s*\)$/)?.[2] ?? ''
 		}
 		this.$emit('loaded')
 		this.loadSummary()
@@ -514,11 +636,15 @@ export default {
 			} catch {
 				uid = ''
 			}
-			const values = await Promise.all(counts.map((c) => resolveTileCount(countSource(c), uid)))
+			const values = await Promise.all(
+				counts.map((c) => resolveTileCount(countSource(c), uid)),
+			)
 			if (this.content?.summary !== asked) {
 				return
 			}
-			this.summaryValues = Object.fromEntries(counts.map((c, i) => [c.name, values[i]]))
+			this.summaryValues = Object.fromEntries(
+				counts.map((c, i) => [c.name, values[i]]),
+			)
 		},
 	},
 }
@@ -533,7 +659,8 @@ export default {
 	gap: 12px 24px;
 	height: 100%;
 	min-width: 0;
-	padding: var(--lp-title-block-start-padding, 0) var(--lp-title-inline-padding, 8px) var(--lp-title-block-end-padding, 0);
+	padding: var(--lp-title-block-start-padding, 0)
+		var(--lp-title-inline-padding, 8px) var(--lp-title-block-end-padding, 0);
 	box-sizing: border-box;
 }
 
@@ -581,18 +708,24 @@ export default {
    "werkdagen doorlooptijd" off. The header figures fix their number size
    (--cn-header-figure-value-size), so these tiles need no container.
    @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md */
-.lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card__caption-line) {
+.lp-title-widget--figure-lines-one-line
+	.lp-title-widget__figures
+	:deep(.cn-kpi-card__caption-line) {
 	white-space: nowrap;
 }
 
-.lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card) {
+.lp-title-widget--figure-lines-one-line
+	.lp-title-widget__figures
+	:deep(.cn-kpi-card) {
 	container-type: normal;
 }
 
 /* content.figureNoteSize: the note line under a figure's caption at its own
    size; the caption keeps the library's.
    @spec openspec/changes/archive/2026-12-04-title-figure-note-size/specs/dashboard-title-widget/spec.md */
-.lp-title-widget--figure-note-size .lp-title-widget__figures :deep(.cn-stat-widget__note) {
+.lp-title-widget--figure-note-size
+	.lp-title-widget__figures
+	:deep(.cn-stat-widget__note) {
 	font-size: var(--lp-title-figure-note-size);
 }
 

@@ -22,8 +22,12 @@
 
 		<div class="calendar-widget__body">
 			<div v-if="loading" class="calendar-widget__loading">
-				<CnWidgetPlaceholder :shape="activeMode === 'agenda' ? 'timed' : 'block'" :count="3" />
-				<span class="hidden-visually">{{ t('launchpad', 'Loading calendars…') }}</span>
+				<CnWidgetPlaceholder
+					:shape="activeMode === 'agenda' ? 'timed' : 'block'"
+					:count="3" />
+				<span class="hidden-visually">{{
+					t('launchpad', 'Loading calendars…')
+				}}</span>
 			</div>
 
 			<div v-else-if="error" class="calendar-widget__error">
@@ -139,13 +143,17 @@
 						<span class="calendar-widget__agenda-time">{{
 							formatTime(event)
 						}}</span>
-						<span v-if="isListLayout" class="calendar-widget__agenda-text">
+						<span
+							v-if="isListLayout"
+							class="calendar-widget__agenda-text">
 							<span class="calendar-widget__agenda-title">{{
 								event.title
 							}}</span>
 							<span
 								v-if="eventMeta(event)"
-								class="calendar-widget__agenda-meta">{{ eventMeta(event) }}</span>
+								class="calendar-widget__agenda-meta"
+								>{{ eventMeta(event) }}</span
+							>
 						</span>
 						<template v-else>
 							<span class="calendar-widget__agenda-title">{{
@@ -874,7 +882,9 @@ export default {
 	border-radius: 0;
 }
 
-.calendar-widget__agenda--list .calendar-widget__agenda-row + .calendar-widget__agenda-row {
+.calendar-widget__agenda--list
+	.calendar-widget__agenda-row
+	+ .calendar-widget__agenda-row {
 	border-top: 1px solid var(--launchpad-agenda-rule-color, var(--color-border));
 }
 

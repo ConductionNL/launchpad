@@ -28,7 +28,12 @@ function entriesOf(list) {
 	}
 	return list
 		.map((entry) => (typeof entry === 'string' ? { dimension: entry } : entry))
-		.filter((entry) => entry && typeof entry.dimension === 'string' && entry.dimension !== '')
+		.filter(
+			(entry) =>
+				entry
+				&& typeof entry.dimension === 'string'
+				&& entry.dimension !== '',
+		)
 }
 
 /**
@@ -40,7 +45,9 @@ function entriesOf(list) {
 function hierarchyDimensions(hierarchies) {
 	const dimensions = new Set()
 	for (const hierarchy of Array.isArray(hierarchies) ? hierarchies : []) {
-		for (const level of Array.isArray(hierarchy?.levels) ? hierarchy.levels : []) {
+		for (const level of Array.isArray(hierarchy?.levels)
+			? hierarchy.levels
+			: []) {
 			if (level && typeof level.dimension === 'string') {
 				dimensions.add(level.dimension)
 			}
@@ -65,15 +72,27 @@ export function validateBusDeclarations({ widget, hierarchies, sampleRow = null 
 
 	for (const entry of entriesOf(widget?.consumes)) {
 		if (!known.has(entry.dimension)) {
-			findings.push({ level: 'warning', code: 'consumes-unknown-dimension', dimension: entry.dimension })
+			findings.push({
+				level: 'warning',
+				code: 'consumes-unknown-dimension',
+				dimension: entry.dimension,
+			})
 		}
 	}
 
 	const row = sampleRow && typeof sampleRow === 'object' ? sampleRow : null
 	for (const entry of entriesOf(widget?.publishes)) {
-		const field = typeof entry.fromField === 'string' && entry.fromField !== '' ? entry.fromField : entry.dimension
+		const field =
+			typeof entry.fromField === 'string' && entry.fromField !== ''
+				? entry.fromField
+				: entry.dimension
 		if (row !== null && !Object.hasOwn(row, field)) {
-			findings.push({ level: 'error', code: 'publishes-missing-field', dimension: entry.dimension, field })
+			findings.push({
+				level: 'error',
+				code: 'publishes-missing-field',
+				dimension: entry.dimension,
+				field,
+			})
 		}
 	}
 

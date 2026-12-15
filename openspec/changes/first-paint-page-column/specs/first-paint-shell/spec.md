@@ -2,11 +2,10 @@
 
 ### Requirement: REQ-FPS-012 The shell keeps the loaded page's column
 
-The first-paint shell SHALL read two CSS options a house style may set, so a style that holds the loaded page in a
-narrower column or spaces its cards differently can make the loading page sit where the loaded page sits:
-`--lp-first-paint-column-width` (default the full width) centres the shell's region in a column of that width with
-launchpad's 20px side inset inside it, and `--lp-first-paint-item-margin` (default `8px`) is the space every frame
-keeps around its card. Without these options the shell looks as before.
+The first-paint shell SHALL read two CSS options a house style may set, so the loading page sits where the loaded
+page sits: `--lp-first-paint-column-width` (default the full width) centres the shell's region in a column of that
+width with the 20px side inset inside it, and `--lp-first-paint-item-margin` (default `8px`) is the space each frame
+keeps around its card. Without them the shell looks as before.
 
 #### Scenario: A house style with a 1280px column and 10px between cards
 

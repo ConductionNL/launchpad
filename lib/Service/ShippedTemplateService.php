@@ -390,16 +390,31 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			}
 
 			// A list names its register at the top of its content, a number
-			// (the app tiles of Mijn werkdag 4) under `source`.
+			// (the app tiles of Mijn werkdag 4), a meter and an object table
+			// under `source`.
 			$content = (array)($widget['content'] ?? []);
 			if (($widget['widgetId'] ?? '') === 'object-list') {
 				$registers[] = (string)($content['register'] ?? '');
 			}
 
-			if (($widget['widgetId'] ?? '') === 'stat') {
+			if (in_array(needle: ($widget['widgetId'] ?? ''), haystack: ['stat', 'object-table', 'gauge'], strict: true) === true) {
 				$registers[] = (string)(((array)($content['source'] ?? []))['register'] ?? '');
 			}
-		}
+
+			// The commercial board's meter sums segments, each with its own
+			// source; its chart reads a `dataSource` and further bucket sources.
+			foreach ((array)($content['segments'] ?? []) as $segment) {
+				$registers[] = (string)(((array)(((array)$segment)['source'] ?? []))['register'] ?? '');
+			}
+
+			if (($widget['widgetId'] ?? '') === 'chart') {
+				$dataSource  = (array)($content['dataSource'] ?? []);
+				$registers[] = (string)($dataSource['register'] ?? '');
+				foreach ((array)(((array)($dataSource['bucket'] ?? []))['sources'] ?? []) as $extra) {
+					$registers[] = (string)(((array)$extra)['register'] ?? '');
+				}
+			}
+		}//end foreach
 
 		return array_values(array: array_unique(array: array_filter($registers)));
 	}//end findRegisters()

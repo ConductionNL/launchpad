@@ -62,6 +62,11 @@ describe('widget text paths (REQ-WTL-008)', () => {
 			'headerLink.label',
 			'endpointSource.refusedLabel',
 			'endpointSource.series[].name',
+			'dataSource.bucket.name',
+			'dataSource.bucket.sources[].name',
+			'barListWeighted.label',
+			'referenceLines[].label',
+			'emptyAction.label',
 		])
 		const client = getTranslatablePaths('chart')
 		for (const path of CHART_HOST_TEXT_PATHS) {
@@ -75,6 +80,20 @@ describe('widget text paths (REQ-WTL-008)', () => {
 				'props.series[].name',
 			]),
 		)
+	})
+
+	it('the meter and the object table declare the texts of the commercial board, on both sides', async () => {
+		const { GAUGE_HOST_TEXT_PATHS, OBJECT_TABLE_HOST_TEXT_PATHS } =
+			await import('../widgetRegistry.js')
+		for (const [type, paths] of [
+			['gauge', GAUGE_HOST_TEXT_PATHS],
+			['object-table', OBJECT_TABLE_HOST_TEXT_PATHS],
+		]) {
+			for (const path of paths) {
+				expect(getTranslatablePaths(type)).toContain(path)
+				expect(textPaths.paths[type]).toContain(path)
+			}
+		}
 	})
 
 	it('the object list and the table declare the value a column rule names, on both sides', async () => {

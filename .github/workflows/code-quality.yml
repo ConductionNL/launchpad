@@ -284,7 +284,11 @@ jobs:
       # afterwards), which it establishes by asking the instance. See
       # tests/e2e/seed.test.sh, which asserts both arms — including the one
       # that must fail.
-      playwright-seed-command: bash apps/launchpad/tests/e2e/seed.sh
+      # The shared quality.yml clones e2e-additional-apps but does not
+      # `occ app:enable` them (ConductionNL/.github#1076 fixes that), so dossiq
+      # is enabled here; the kvk team-lead spec checks it is enabled. Only a
+      # warning when it cannot: that spec then says why it skips.
+      playwright-seed-command: 'php occ app:enable dossiq || echo "::warning::dossiq did not enable"; bash apps/launchpad/tests/e2e/seed.sh'
 
       # ── Frontend Check legs ──────────────────────────────────────────────
       # `frontend-checks` defaults to `[]`, and an empty list means the shared

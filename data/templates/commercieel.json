@@ -11,14 +11,12 @@
 		"userId": null,
 		"gridColumns": 12,
 		"permissionLevel": "add_only",
-		"targetGroups": [
-			"conduction-medewerkers"
-		],
+		"targetGroups": [],
 		"slug": null,
 		"sortOrder": 0,
 		"publicationStatus": "published",
 		"templateCategory": "Werkplek",
-		"templateDescription": "Het commerciële dashboard van Conduction (board conduction/LpCommercial). Vier kengetallen: omzet deze maand tegenover vorige maand, openstaande facturen met het deel dat te laat is, de pijplijnwaarde en wat in de periode is gewonnen. Daaronder de prognose tegenover het doel, de omzet per maand met vorig jaar, de pijplijn per fase met de gewogen waarde, de facturen die te laat zijn, de grootste open leads en wat is gewonnen of verloren. De periodeknop boven de pagina stuurt Gewonnen en de tabel Gewonnen en verloren. Een widget van een app die er niet is, valt weg. Leest pipelinq en shillinq. Voor de groep conduction-medewerkers, niet de standaardpagina.",
+		"templateDescription": "Het commerciële dashboard van Conduction (board conduction/LpCommercial). Vier kengetallen: omzet deze maand tegenover vorige maand, openstaande facturen met het deel dat te laat is, de pijplijnwaarde en wat in de periode is gewonnen. Daaronder de prognose tegenover het doel, de omzet per maand met vorig jaar, de pijplijn per fase met de gewogen waarde, de facturen die te laat zijn, de grootste open leads en wat is gewonnen of verloren. De periodeknop boven de pagina stuurt Gewonnen en de tabel Gewonnen en verloren. Een widget van een app die er niet is, valt weg. Leest pipelinq en shillinq. Installeer voor de medewerkers: occ launchpad:template:install commercieel --group=conduction-medewerkers, zonder --default.",
 		"widgets": [
 			{
 				"widgetId": "title",

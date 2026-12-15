@@ -563,7 +563,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(['dossiq'], $listing[3]['registers']);
 		// Board conduction/LpCommercial: the commercial dashboard, from configuration only.
 		self::assertSame(['commercieel', 'Commercieel'], [$listing[4]['id'], $listing[4]['name']]);
-		self::assertSame(['pipelinq', 'shillinq'], $listing[4]['registers']);
+		self::assertSame(['shillinq', 'pipelinq'], $listing[4]['registers']);
 		self::assertSame([], $listing[4]['missingWidgets']);
 	}
 
@@ -847,8 +847,8 @@ class ShippedTemplateServiceTest extends TestCase {
 	}
 
 	/**
-	 * The commercial dashboard targets the Conduction staff group, is not a
-	 * default page, hides every widget whose app is missing and installs its
+	 * The commercial dashboard is installed for the Conduction staff group,
+	 * not as a default page, hides every widget whose app is missing and installs its
 	 * texts in Dutch and English (board conduction/LpCommercial).
 	 */
 	public function testTheCommercialTemplateIsConfigurationOverTheGenericWidgets(): void {
@@ -856,7 +856,8 @@ class ShippedTemplateServiceTest extends TestCase {
 		$definition = $service->readDefinition(templateId: 'commercieel');
 		$dashboard  = $definition['dashboard'];
 
-		self::assertSame(['conduction-medewerkers'], $dashboard['targetGroups']);
+		// Like every shipped template it targets nobody: the group is given at install, never as default.
+		self::assertStringContainsString('--group=conduction-medewerkers', $dashboard['templateDescription']);
 		self::assertArrayNotHasKey('isDefault', $dashboard);
 		$types = array_count_values(array_map(static fn (array $w): string => $w['widgetId'], $dashboard['widgets']));
 		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 2, 'object-table' => 3], $types);

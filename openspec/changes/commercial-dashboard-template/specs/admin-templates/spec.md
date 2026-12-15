@@ -16,8 +16,8 @@ the instance, as an `object-list` or `stat` does (REQ-TMPL-022). A chart's sourc
 
 ### Requirement: REQ-TMPL-032 The shipped template `commercieel` follows board conduction/LpCommercial
 LaunchPad SHALL ship a template `commercieel` (Dutch, with English texts) that reproduces board
-`conduction/LpCommercial` from configuration only, over pipelinq and shillinq. It SHALL target group
-`conduction-medewerkers` and SHALL NOT be a default page. Every widget except the title SHALL hide when its app is
+`conduction/LpCommercial` from configuration only, over pipelinq and shillinq. Like every shipped template it
+targets nobody in its definition; it is installed for group `conduction-medewerkers` (`--group`), never as default. Every widget except the title SHALL hide when its app is
 missing, and no block SHALL show made-up numbers.
 
 #### Scenario: What the page holds

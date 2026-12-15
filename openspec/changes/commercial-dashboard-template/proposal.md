@@ -18,7 +18,7 @@ since a date, and an empty-state action.
 - **Reader texts**: the bucket series names, the weighted bar's label, the target lines' labels, the empty-state link,
   the meter's segment names and the object table's column heads and empty text are translatable, on both sides
   (`widgetRegistry.js`, `lib/widget-text-paths.json`).
-- **Shipped template `commercieel`** (REQ-TMPL-032), for group `conduction-medewerkers`, not a default page, Dutch with
+- **Shipped template `commercieel`** (REQ-TMPL-032), installed for group `conduction-medewerkers` with `--group` (the definition targets nobody, as every shipped template), never as default, Dutch with
   English beside it. The listing names the registers of meters, charts and object tables too.
 
 ## Gaps (from the README, not faked)

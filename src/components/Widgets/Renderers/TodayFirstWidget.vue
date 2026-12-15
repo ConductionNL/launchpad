@@ -126,7 +126,10 @@
 		<!-- The page's More menu docks here (headerActionsDock.js), at the
 		     hero's top right on its ground, as board conduction/LpToday draws;
 		     floating, it hung over the hero's edge and the card's corner. -->
-		<div :class="dockClass" class="today-first__controls" data-testid="today-first-controls" />
+		<div
+			:class="dockClass"
+			class="today-first__controls"
+			data-testid="today-first-controls" />
 	</section>
 </template>
 

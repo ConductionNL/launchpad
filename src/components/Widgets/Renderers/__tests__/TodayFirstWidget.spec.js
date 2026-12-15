@@ -119,11 +119,13 @@ describe('TodayFirstWidget', () => {
 		)
 	})
 
-	it('offers the page\'s More menu a slot at the hero\'s top right (board conduction/LpToday)', async () => {
+	it("offers the page's More menu a slot at the hero's top right (board conduction/LpToday)", async () => {
 		const wrapper = await mountWith({ items: [] })
 		const dock = wrapper.get('[data-testid="today-first-controls"]')
 		expect(dock.classes()).toContain('launchpad-hero-dock')
-		expect(dock.element.parentElement).toBe(wrapper.get('[data-testid="today-first-widget"]').element)
+		expect(dock.element.parentElement).toBe(
+			wrapper.get('[data-testid="today-first-widget"]').element,
+		)
 	})
 
 	it('says one sentence of live counts, read from a register and from a dashboard widget', async () => {

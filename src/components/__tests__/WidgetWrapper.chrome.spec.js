@@ -62,6 +62,15 @@ describe('WidgetWrapper — header visibility', () => {
 		expect(untitled.classes()).not.toContain('launchpad-widget--menu-titled')
 	})
 
+	it('leaves a titled menu its own heading when the card title is off', () => {
+		for (const style of ['tree', 'bar', 'mega']) {
+			const menu = mountWrapper({ id: 1, widgetId: 'menu', showTitle: false, content: { title: 'Organisatiemenu', style } })
+			expect(menu.vm.showHeader).toBe(false)
+			expect(menu.classes()).not.toContain('launchpad-widget--menu-titled')
+			expect(menu.classes()).not.toContain('launchpad-widget--menu-title-unseen')
+		}
+	})
+
 	it('shows a chromeless widget header only with a custom title', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'divider', showTitle: true }).vm.showHeader).toBe(false)
 		expect(mountWrapper({ id: 1, widgetId: 'label', customTitle: 'Section', showTitle: true }).vm.showHeader).toBe(true)

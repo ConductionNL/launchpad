@@ -31,6 +31,7 @@ use OCA\LaunchPad\Controller\WidgetApiController;
 use OCA\LaunchPad\Controller\WidgetApiPolicy;
 use OCA\LaunchPad\Controller\WidgetApiSources;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Exception\TitleWidgetException;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\CalculatedFieldService;
@@ -206,22 +207,20 @@ class WidgetApiControllerTitleAndTileTest extends TestCase {
 	}//end testATilesContentReachesTheService()
 
 	/**
-	 * A link tile without a web address is refused with 400 and stored
-	 * nowhere (#3486); spaces alone are no address.
+	 * A link tile the service refuses for its missing web address (#3486)
+	 * answers 400 with the reason.
 	 *
 	 * @return void
 	 */
 	public function testALinkTileWithoutAnAddressIsRefused(): void {
 		$this->permissionService->method('canAddWidget')->willReturn(true);
-		$this->widgetService->expects($this->never())->method('addTileFromArray');
+		$this->widgetService->method('addTileFromArray')->willThrowException(new InvalidWidgetContentException(message: 'A link tile needs a web address.'));
 
-		foreach (['', '   '] as $address) {
-			$this->params = ['title' => 'Wiki', 'linkType' => 'url', 'linkValue' => $address];
-			$response = $this->controller()->addTile(dashboardId: 3);
+		$this->params = ['title' => 'Wiki', 'linkType' => 'url', 'linkValue' => ''];
+		$response     = $this->controller()->addTile(dashboardId: 3);
 
-			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
-			$this->assertSame(expected: ['error' => 'A link tile needs a web address.'], actual: $response->getData());
-		}
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'A link tile needs a web address.'], actual: $response->getData());
 	}//end testALinkTileWithoutAnAddressIsRefused()
 
 	/**

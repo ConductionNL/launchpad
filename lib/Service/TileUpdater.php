@@ -20,6 +20,7 @@ namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 
 /**
  * Service for applying tile-specific updates to widget placements.
@@ -90,6 +91,7 @@ class TileUpdater {
 			);
 		}
 
+		$this->requireWebAddress(placement: $placement);
 		$this->checkLaunchLink(placement: $placement);
 	}//end applyTileConfig()
 
@@ -152,8 +154,27 @@ class TileUpdater {
 			);
 		}
 
+		if (isset($data['tileLinkType']) === true || isset($data['tileLinkValue']) === true) {
+			$this->requireWebAddress(placement: $placement);
+		}
+
 		$this->checkLaunchLink(placement: $placement);
 	}//end applyTileUpdates()
+
+	/**
+	 * Refuse a link tile without a web address (#3486).
+	 *
+	 * @param WidgetPlacement $placement The placement, with this save's changes applied.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidWidgetContentException When the link type is `url` and the address is empty (HTTP 400).
+	 */
+	private function requireWebAddress(WidgetPlacement $placement): void {
+		if ($placement->getTileLinkType() === 'url' && trim((string)($placement->getTileLinkValue() ?? '')) === '') {
+			throw new InvalidWidgetContentException(message: 'A link tile needs a web address.');
+		}
+	}//end requireWebAddress()
 
 	/**
 	 * Check the content of a new `tile` widget (a link tile that keeps its

@@ -634,10 +634,6 @@ class WidgetApiController extends Controller {
 		$tileData = RequestDataExtractor::extractTileData(
 			request: $this->request
 		);
-		if ($tileData['linkType'] === 'url' && trim((string)$tileData['linkVal']) === '') {
-			throw new InvalidWidgetContentException(message: 'A link tile needs a web address.');
-		}
-
 		// A program, remote-desktop or sso tile carries its settings in
 		// content, checked with the link type on create (launcher-tile-launch-types).
 		$content = $this->request->getParam(key: 'content');

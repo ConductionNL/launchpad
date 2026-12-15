@@ -80,6 +80,15 @@ describe('PublicDashboardGrid', () => {
 		expect(titled.text()).toBe('Mail')
 	})
 
+	it('draws a tile without its own colour in the theme\'s colours, its stored text colour too', () => {
+		const tile = { widgetId: 'tile-mail', tileType: 'app', gridX: 0, gridY: 0, tileTitle: 'Mail', tileLinkValue: '/apps/mail', tileTextColor: '#ffffff' }
+		const wrapper = mount(PublicDashboardGrid, { props: { placements: [{ id: 1, ...tile, tileBackgroundColor: '' }, { id: 2, ...tile, gridX: 1, tileBackgroundColor: '#141b62' }] } })
+		const [plain, own] = wrapper.findAll('.public-share-view__tile')
+		expect(plain.attributes('style')).toBeUndefined()
+		expect(own.element.style.backgroundColor).toBe('rgb(20, 27, 98)')
+		expect(own.element.style.color).toBe('rgb(255, 255, 255)')
+	})
+
 	it('places a card at its column and row, so a narrow column stacks beside a wide card (LpPublic)', () => {
 		const text = (id, gridX, gridY, gridWidth, gridHeight) => ({ id, widgetId: 'text', gridX, gridY, gridWidth, gridHeight, showTitle: 1, customTitle: String(id), content: { text: 'x' } })
 		const wrapper = mount(PublicDashboardGrid, { props: { placements: [text(1, 0, 0, 8, 8), text(2, 8, 0, 4, 3), text(3, 8, 3, 4, 3)] } })

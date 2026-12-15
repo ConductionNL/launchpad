@@ -19,6 +19,7 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Service\TileLinkValidator;
 use OCA\LaunchPad\Service\TileUpdater;
 use PHPUnit\Framework\TestCase;
@@ -145,6 +146,41 @@ class TileUpdaterTest extends TestCase {
 
 		$this->assertSame('https://launcher.myapps.microsoft.com/api/signin/a1b2c3', $placement->getTileLinkValue());
 		$this->assertSame($content, $placement->getContentArray());
+	}
+
+	/**
+	 * A new link tile needs a web address (#3486); spaces alone are none.
+	 * Every way in (the tile route, MCP) creates through applyTileConfig.
+	 *
+	 * @return void
+	 */
+	public function testANewLinkTileWithoutAnAddressIsRefused(): void {
+		foreach (['', '   '] as $address) {
+			try {
+				(new TileUpdater())->applyTileConfig(placement: new WidgetPlacement(), tileData: ['linkType' => 'url', 'linkVal' => $address]);
+				$this->fail(message: 'An empty address was stored.');
+			} catch (InvalidWidgetContentException $e) {
+				$this->assertSame(expected: 'A link tile needs a web address.', actual: $e->getMessage());
+			}
+		}
+	}
+
+	/**
+	 * An update may not clear a link tile's address, but an update that
+	 * leaves the link alone still saves an older tile stored without one.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateMayNotClearTheAddress(): void {
+		$placement = new WidgetPlacement();
+		$placement->setTileLinkType('url');
+		$placement->setTileLinkValue('');
+		(new TileUpdater())->applyTileUpdates(placement: $placement, data: ['tileTitle' => 'Wiki']);
+		$this->assertSame(expected: 'Wiki', actual: $placement->getTileTitle());
+
+		$placement->setTileLinkValue('https://wiki.example.org');
+		$this->expectException(InvalidWidgetContentException::class);
+		(new TileUpdater())->applyTileUpdates(placement: $placement, data: ['tileLinkValue' => ' ']);
 	}
 
 	/**

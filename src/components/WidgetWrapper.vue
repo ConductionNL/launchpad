@@ -25,8 +25,8 @@
 			'launchpad-widget--banner': isBanner,
 			'launchpad-widget--banner-plain': isPlainBannerLook,
 			'launchpad-widget--ground': onGround,
-			'launchpad-widget--menu-titled': menuTitle !== '',
-			'launchpad-widget--menu-title-unseen': menuTitle !== '' && placement.content?.style !== 'tree',
+			'launchpad-widget--menu-titled': showHeader && menuTitle !== '',
+			'launchpad-widget--menu-title-unseen': showHeader && menuTitle !== '' && placement.content?.style !== 'tree',
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
 			'launchpad-widget--people-hex': drawsPeopleHex,
@@ -242,7 +242,7 @@ import { readerText } from '../utils/readerLanguage.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
-import { resolveWidgetTitle } from '../utils/widgetTitle.js'
+import { menuTitle as placementMenuTitle, resolveWidgetTitle } from '../utils/widgetTitle.js'
 
 /**
  * A text as written: the identity translate.
@@ -621,17 +621,16 @@ export default {
 		},
 
 		/**
-		 * A Menu's own title (`content.title`). The card heads the menu with
-		 * it, so the Menu has the same title place and Actions as other cards;
-		 * a bar or mega menu keeps it for screen readers only (#3498).
+		 * A Menu's own title (`content.title`). With the card title shown, the
+		 * card heads the menu with it, so the Menu has the same title place and
+		 * Actions as other cards; a bar or mega menu keeps it for screen
+		 * readers only (#3498). With the card title off, the menu draws its
+		 * own heading as before.
 		 *
 		 * @return {string} The title, or '' for another widget or an untitled menu.
 		 */
 		menuTitle() {
-			if (this.placement?.widgetId !== 'menu') {
-				return ''
-			}
-			return String(readerText(this.placement.content?.title) || '').trim()
+			return placementMenuTitle(this.placement || {})
 		},
 
 		/**
@@ -1071,7 +1070,8 @@ export default {
 
 /* A titled Menu is headed by the card (#3498): the menu's own heading would
    say it twice. A bar or mega menu keeps the title for screen readers only,
-   as the menu drew it, and the Actions button stays. */
+   as the menu drew it. The card lays out as a row with its Actions button
+   after the bar, so the bar keeps its height and the button its own room. */
 .launchpad-widget--menu-titled :deep(.cn-menu-widget__title--card) {
 	display: none;
 }
@@ -1088,8 +1088,27 @@ export default {
 	border: 0;
 }
 
-.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__header) {
-	justify-content: flex-end;
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper) {
+	flex-flow: row wrap;
+}
+
+/* Stronger than the board look's header padding in workspace.css. */
+.launchpad-widget.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper > .cn-widget-wrapper__header) {
+	order: 1;
+	align-self: flex-start;
+	padding-block: 0;
+	border-bottom: 0;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__content) {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__link-footer),
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__footer) {
+	order: 2;
+	flex-basis: 100%;
 }
 
 /* A Section heading draws its own title: it moves right of the grip (#3496). */

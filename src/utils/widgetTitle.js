@@ -101,7 +101,7 @@ function ownTitle(placement) {
  * @param {object} placement The widget placement.
  * @return {string} The title, or '' for another widget or an untitled menu.
  */
-function menuTitle(placement) {
+export function menuTitle(placement) {
 	if (placement.widgetId !== 'menu') {
 		return ''
 	}

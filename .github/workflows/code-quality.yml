@@ -235,6 +235,12 @@ jobs:
       # spec only asserts that Add integration lands on integriq's URL.
       # integriq still develops on `development`; its `main` is a release that caps at NC 34 and refuses to install on stable35.
       additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
+      # dossiq is installed in the browser jobs only (e2e-additional-apps is not
+      # applied to the PHPUnit matrix). tests/e2e/demo-showcase-kvk-team-lead.spec.ts
+      # reads dossiq cases and skips itself without it; with e2e-skip-blocking
+      # a spec file that executes zero tests fails every shard (skip-discipline
+      # V1: "1 skipped, 0 executed"), so the app it needs has to be there.
+      e2e-additional-apps: '[{"repo":"ConductionNL/dossiq","app":"dossiq","ref":"main"}]'
       enable-playwright: true
       # Enforce E2E skip discipline. Re-added: #354 set this and #356 removed
       # it 16 minutes later while rewriting this file's triggers -- not a

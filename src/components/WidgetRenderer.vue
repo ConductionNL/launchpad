@@ -219,6 +219,7 @@ export default {
 				() => this.placement?.id,
 				() => this.placement?.content,
 			),
+
 			// #3755: the Notepad keys its note by this widget's dashboard, and
 			// an empty Notepad takes over the note all Notepads shared before
 			// (the injections are resolved before provide() runs).

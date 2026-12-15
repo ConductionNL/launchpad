@@ -137,7 +137,11 @@ class QueryRecorder {
 			return array_shift($rows) ?? false;
 		};
 		$result->method('fetch')->willReturnCallback($next);
-		$result->method('fetchAssociative')->willReturnCallback($next);
+		// IResult::fetchAssociative() only exists from Nextcloud 33; stable32's
+		// interface has no such method and PHPUnit refuses to configure it.
+		if (method_exists(IResult::class, 'fetchAssociative') === true) {
+			$result->method('fetchAssociative')->willReturnCallback($next);
+		}
 		$result->method('fetchAll')->willReturn($this->rows);
 		$first = false;
 		if ($this->rows !== []) {

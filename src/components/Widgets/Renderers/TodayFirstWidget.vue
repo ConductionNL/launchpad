@@ -17,6 +17,7 @@
 		     conduction/LpTodayAnimated), behind the `hexWave` setting. -->
 		<CnHexWaveBackground
 			v-if="hexWave"
+			:cell="34"
 			:originX="hexWaveOrigin.x"
 			:originY="hexWaveOrigin.y"
 			:emblem="hexWaveEmblem"

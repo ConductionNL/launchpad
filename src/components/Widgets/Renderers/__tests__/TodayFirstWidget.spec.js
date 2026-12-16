@@ -53,7 +53,7 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => {
 		...(await importOriginal()),
 		CnHexWaveBackground: {
 			name: 'CnHexWaveBackground',
-			props: ['originX', 'originY', 'emblem'],
+			props: ['cell', 'originX', 'originY', 'emblem'],
 			render() {
 				return h('div', { 'aria-hidden': 'true' })
 			},
@@ -347,6 +347,7 @@ describe('TodayFirstWidget', () => {
 		const grid = wrapper.getComponent({ name: 'CnHexWaveBackground' })
 		expect(wrapper.find('[data-testid="today-first-mesh"]').exists()).toBe(false)
 		expect(wrapper.classes()).toContain('today-first--hexwave')
+		expect(grid.props('cell')).toBe(34)
 		expect(grid.props('originX')).toBe('62px')
 		expect(grid.props('originY')).toBe('50%')
 		expect(grid.props('emblem')).toBe('/apps/theming/favicon')

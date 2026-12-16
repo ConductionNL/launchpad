@@ -19,13 +19,18 @@ vi.mock('../../utils/logger.js', () => ({
 
 let Views
 
+// The cards' function refs fill this map in the real component; the stand-in
+// hosts share it so a card drawn by gridItem() is known to them.
+const cards = new WeakMap()
+
 beforeAll(async () => {
 	Views = (await import('../Views.vue')).default
 })
 
 /**
  * One grid item as the page editor draws it: grid item > content > editor
- * cell > launchpad card.
+ * cell > launchpad card. The card is remembered through the component's own
+ * rememberCard(), as its function ref does on mount.
  *
  * @param {number} id The placement id on the card.
  * @return {{item: HTMLElement, cell: HTMLElement, card: HTMLElement}}
@@ -46,6 +51,7 @@ function gridItem(id) {
 	content.appendChild(cell)
 	item.appendChild(content)
 	document.body.appendChild(item)
+	Views.methods.rememberCard.call({ cardPlacementIds: cards }, card, { id })
 	return { item, cell, card, inner }
 }
 
@@ -54,7 +60,11 @@ function gridItem(id) {
  * @return {object}
  */
 function host(placements) {
-	return { shownPlacements: placements, onWidgetRightClick: vi.fn() }
+	return {
+		shownPlacements: placements,
+		cardPlacementIds: cards,
+		onWidgetRightClick: vi.fn(),
+	}
 }
 
 describe('Views: the keyboard opens the widget menu in edit mode', () => {
@@ -87,9 +97,21 @@ describe('Views: the keyboard opens the widget menu in edit mode', () => {
 	})
 
 	it('does nothing when no placements are listed', () => {
-		const h = { shownPlacements: undefined, onWidgetRightClick: vi.fn() }
+		const h = {
+			shownPlacements: undefined,
+			cardPlacementIds: cards,
+			onWidgetRightClick: vi.fn(),
+		}
 		Views.methods.onEditCellContextMenu.call(h, { target: gridItem(3).cell })
 		expect(h.onWidgetRightClick).not.toHaveBeenCalled()
+	})
+
+	it('reads no id out of the DOM: a card its ref never remembered opens nothing', () => {
+		const h = host([{ id: 8 }])
+		const { cell } = gridItem(8)
+		const stranger = { ...h, cardPlacementIds: new WeakMap() }
+		Views.methods.onEditCellContextMenu.call(stranger, { target: cell })
+		expect(stranger.onWidgetRightClick).not.toHaveBeenCalled()
 	})
 
 	it("is the editor's contextmenu listener in edit mode only", () => {

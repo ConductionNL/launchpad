@@ -21,3 +21,7 @@ left out.
 #### Scenario: An unsafe emblem
 - GIVEN `hexWaveEmblem: javascript:alert(1)`
 - THEN the origin cell draws no emblem
+
+#### Scenario: The Conduction start page draws it
+- GIVEN the shipped template `conduction` and the demo seed `conduction-boards`
+- THEN their Today-first hero sets `hexWave: true` with the white Conduction emblem (`/apps/launchpad/img/conduction-logo-white.svg`) in the origin cell, as board conduction/LpTodayAnimated draws it

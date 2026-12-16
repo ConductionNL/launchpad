@@ -204,9 +204,28 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 13, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 11, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 14, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 12, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
+
+	/**
+	 * Board conduction/LpTodayAnimated: the Conduction hero draws the heartbeat hex grid,
+	 * with the white emblem in its origin cell, in the template and the seed alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 */
+	public function testTheConductionHeroDrawsTheHexWave(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction')[0], 'seed' => $seed[0]['widgets'][0]] as $where => $hero) {
+			$this->assertSame(expected: 'today-first', actual: $hero['widgetId'], message: $where);
+			$this->assertTrue(condition: $hero['content']['hexWave'], message: $where);
+			$this->assertSame(expected: '/apps/launchpad/img/conduction-logo-white.svg', actual: $hero['content']['hexWaveEmblem'], message: $where);
+		}
+	}//end testTheConductionHeroDrawsTheHexWave()
 
 	/**
 	 * Board conduction/LpToday's KPI row for Conduction staff: four counted tiles across the full

@@ -20,9 +20,17 @@ import { validateBusDeclarations } from './widgetBusDeclarations.js'
  */
 function sentence(finding) {
 	if (finding.code === 'publishes-missing-field') {
-		return t('launchpad', 'This widget publishes {dimension} from {field}, which its data does not have. Clicks on it do not filter the dashboard.', { dimension: finding.dimension, field: finding.field })
+		return t(
+			'launchpad',
+			'This widget publishes {dimension} from {field}, which its data does not have. Clicks on it do not filter the dashboard.',
+			{ dimension: finding.dimension, field: finding.field },
+		)
 	}
-	return t('launchpad', 'This widget consumes {dimension}, but no hierarchy on this dashboard publishes it. It shows its data unfiltered.', { dimension: finding.dimension })
+	return t(
+		'launchpad',
+		'This widget consumes {dimension}, but no hierarchy on this dashboard publishes it. It shows its data unfiltered.',
+		{ dimension: finding.dimension },
+	)
 }
 
 /**
@@ -39,7 +47,10 @@ export function busNotices(content, hierarchies) {
 	if (publishes.length === 0 && consumes.length === 0) {
 		return []
 	}
-	const { findings } = validateBusDeclarations({ widget: { publishes, consumes }, hierarchies: Array.isArray(hierarchies) ? hierarchies : [] })
+	const { findings } = validateBusDeclarations({
+		widget: { publishes, consumes },
+		hierarchies: Array.isArray(hierarchies) ? hierarchies : [],
+	})
 	return findings.map((finding) => ({
 		id: `${finding.code}:${finding.dimension}`,
 		type: finding.level === 'error' ? 'error' : 'warning',

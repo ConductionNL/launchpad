@@ -15,7 +15,12 @@
 			<template v-else>
 				<div class="scheduled-exports__head">
 					<p class="scheduled-exports__hint">
-						{{ t('launchpad', 'Send this dashboard on a schedule as PDF, PNG, CSV or Excel, by email, to Files, to a webhook or over SFTP.') }}
+						{{
+							t(
+								'launchpad',
+								'Send this dashboard on a schedule as PDF, PNG, CSV or Excel, by email, to Files, to a webhook or over SFTP.',
+							)
+						}}
 					</p>
 					<NcButton
 						variant="primary"
@@ -256,9 +261,13 @@ export default {
 		 * @spec openspec/specs/scheduled-exports/spec.md#requirement-req-sch-011-scheduled-exports-live-in-the-dashboard-settings
 		 */
 		rows() {
-			return (this.store.exports || []).filter((row) => this.subjects.some(
-				(s) => s.type === row.subjectType && String(s.id) === String(row.subjectId),
-			))
+			return (this.store.exports || []).filter((row) =>
+				this.subjects.some(
+					(s) =>
+						s.type === row.subjectType
+						&& String(s.id) === String(row.subjectId),
+				),
+			)
 		},
 
 		/**

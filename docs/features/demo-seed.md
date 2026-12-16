@@ -20,6 +20,7 @@ Seeds that ship with LaunchPad include:
 | `zuiddrecht-boards` (default) | Gemeente Zuiddrecht, a fictitious Dutch municipality | English, with Dutch texts | `Zuiddrecht-demo-2026!` |
 | `frankendesk-boards` | Joint Office for Shared Workplaces, a fictitious European public body | English, with Dutch texts | `Frankendesk-demo-2026!` |
 | `voorbeeldzaken-boards` | Ministerie van Voorbeeldzaken, a fictitious Dutch ministry | Dutch, with English texts | `Voorbeeldzaken-demo-2026!` |
+| `officeeu-boards` | Two customers of Office EU, a fictitious Nextcloud host | Dutch, with English texts | none, it uses existing accounts |
 
 A seed sets the password of the users it creates with its `defaultPassword`. A seed without one uses
 `Zuiddrecht-demo-2026!`. `--password` overrides both. The two seeds share no users, groups, dashboards or
@@ -168,3 +169,26 @@ workplace administrator `werkplekbeheer` and newcomer `jesse.kramer`, on his fir
 
 The boards are the generic Launchpad boards; the house style comes from thematiq. Tiles for Euro-Office, OpenProject,
 XWiki, Element and Docs link to the same relative paths as in `frankendesk-boards`.
+
+## The Office EU seed {#the-officeeu-seed}
+
+`officeeu-boards` fills the start pages of the officeeu setup of workspace-demo. Office EU hosts Nextcloud for small
+businesses and single users, and the demo is the environment its customers work in. It is written in Dutch;
+`data/demo-seed/officeeu-boards.en.json` holds its English texts. All people and companies are made up.
+
+The seed uses the accounts and groups that workspace-demo's officeeu seed makes (`"accounts": "existing"`), so it never
+creates or changes an account. Run it after that seed:
+
+```bash
+occ launchpad:demo:load --seed=officeeu-boards
+```
+
+It writes two group dashboards after board `officeeu/LpWorkspace`, and every member starts on their own:
+
+- **Thuis**, of the group `peeters`: Anouk Peeters, a self-employed photographer, and her partner Joris.
+- **Vandaag bij Lindt**, of the group `lindt`: the five people of Architectenbureau Lindt.
+
+Each has a greeting, tiles for a new document, spreadsheet or presentation (they open Files, where New makes a file
+that opens in Euro-Office), links to all files, shared with me and favourites, recent work (needs the Activity app)
+and the calendar of the next two weeks. The board's storage meter is left out: there is no storage widget yet.
+

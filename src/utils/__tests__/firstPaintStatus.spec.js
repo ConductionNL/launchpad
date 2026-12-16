@@ -12,11 +12,18 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SHELL_ID } from '../firstPaintHandover.js'
-import { adoptStatusLine, countWaitingWidgets, createStatusLine, firstScreenItems, statusText } from '../firstPaintStatus.js'
+import {
+	adoptStatusLine,
+	countWaitingWidgets,
+	createStatusLine,
+	firstScreenItems,
+	statusText,
+} from '../firstPaintStatus.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (_app, text) => text,
-	translatePlural: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	translatePlural: (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 
 /**
@@ -41,7 +48,9 @@ function fakeClock() {
 		advance(ms) {
 			const until = time + ms
 			for (;;) {
-				const due = timers.filter((timer) => timer.at <= until).sort((a, b) => a.at - b.at)[0]
+				const due = timers
+					.filter((timer) => timer.at <= until)
+					.sort((a, b) => a.at - b.at)[0]
 				if (!due) {
 					break
 				}
@@ -65,7 +74,14 @@ function item(top, busy) {
 	const el = document.createElement('div')
 	el.className = 'grid-stack-item'
 	el.innerHTML = `<div class="cn-widget-wrapper"${busy ? ' aria-busy="true"' : ''}></div>`
-	el.getBoundingClientRect = () => ({ top, bottom: top + 100, left: 0, right: 100, width: 100, height: 100 })
+	el.getBoundingClientRect = () => ({
+		top,
+		bottom: top + 100,
+		left: 0,
+		right: 100,
+		width: 100,
+		height: 100,
+	})
 	return el
 }
 
@@ -74,7 +90,7 @@ beforeEach(() => {
 })
 
 describe('adoptStatusLine', () => {
-	it('moves the shell\'s status element into the page: the same node, not a copy', () => {
+	it("moves the shell's status element into the page: the same node, not a copy", () => {
 		document.body.innerHTML = `<div id="${SHELL_ID}"><p class="lp-fp__s" role="status">Loading widgets</p></div><span id="slot"></span>`
 		const shellNode = document.querySelector('[role="status"]')
 		const slot = document.getElementById('slot')
@@ -83,12 +99,14 @@ describe('adoptStatusLine', () => {
 
 		expect(node).toBe(shellNode)
 		expect(slot.contains(node)).toBe(true)
-		expect(document.getElementById(SHELL_ID).querySelector('[role="status"]')).toBeNull()
+		expect(
+			document.getElementById(SHELL_ID).querySelector('[role="status"]'),
+		).toBeNull()
 		expect(document.querySelectorAll('[role="status"]')).toHaveLength(1)
 		expect(node.textContent).toBe('Loading widgets')
 	})
 
-	it('holds the slot at the shell line\'s width, so later texts do not move More (REQ-FPS-003)', () => {
+	it("holds the slot at the shell line's width, so later texts do not move More (REQ-FPS-003)", () => {
 		document.body.innerHTML = `<div id="${SHELL_ID}"><p class="lp-fp__s" role="status">Loading widgets</p></div><span id="slot"></span>`
 		const shellNode = document.querySelector('[role="status"]')
 		shellNode.getBoundingClientRect = () => ({ width: 100.4, height: 20 })
@@ -110,7 +128,9 @@ describe('adoptStatusLine', () => {
 
 		adoptStatusLine(slot)
 
-		const standIn = document.querySelector(`#${SHELL_ID} .lp-fp__a`).firstElementChild
+		const standIn = document.querySelector(
+			`#${SHELL_ID} .lp-fp__a`,
+		).firstElementChild
 		expect(standIn.className).toBe('lp-fp__s')
 		expect(standIn.textContent).toBe('Loading widgets')
 		expect(standIn.getAttribute('aria-hidden')).toBe('true')
@@ -168,7 +188,11 @@ describe('createStatusLine', () => {
 		const node = document.createElement('p')
 		const line = createStatusLine(node, clock)
 		const texts = []
-		new MutationObserver(() => texts.push(node.textContent)).observe(node, { childList: true, characterData: true, subtree: true })
+		new MutationObserver(() => texts.push(node.textContent)).observe(node, {
+			childList: true,
+			characterData: true,
+			subtree: true,
+		})
 
 		clock.advance(2000)
 		line.update(0)

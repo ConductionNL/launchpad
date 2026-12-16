@@ -52,11 +52,7 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import {
-	readFooter,
-	resetFooter,
-	restoreFooter,
-} from './support/footerSettings.ts'
+import { readFooter, resetFooter, restoreFooter } from './support/footerSettings.ts'
 import {
 	adminContext,
 	API,

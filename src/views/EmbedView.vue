@@ -21,7 +21,9 @@ already on the page.
 			:description="errorText" />
 		<template v-else-if="payload">
 			<!-- REQ-TTL-007: the title widget carries the h1 when the dashboard has one. -->
-			<h1 v-if="title && !hasTitlePlacement(placements)" class="embed-view__title">
+			<h1
+				v-if="title && !hasTitlePlacement(placements)"
+				class="embed-view__title">
 				{{ title }}
 			</h1>
 			<PublicDashboardGrid
@@ -52,7 +54,10 @@ import { hasTitlePlacement } from '../utils/titleWidget.js'
  * @return {Promise<object>}
  */
 async function loadSubject(url, token, params) {
-	const { data } = await axios.get(url, { headers: { Authorization: `Bearer ${token}` }, params })
+	const { data } = await axios.get(url, {
+		headers: { Authorization: `Bearer ${token}` },
+		params,
+	})
 	return data
 }
 
@@ -69,18 +74,27 @@ export default {
 		})
 		onBeforeUnmount(() => stop())
 
-		const embedContext = computed(() => ({ scope: context.scope.value, filters: context.filters.value }))
+		const embedContext = computed(() => ({
+			scope: context.scope.value,
+			filters: context.filters.value,
+		}))
 		const title = computed(() => context.payload.value?.dashboard?.name || '')
 		const errorText = computed(() => {
 			switch (context.error.value?.error) {
-			case 'token_expired':
-				return t('launchpad', 'The link to this content has expired.')
-			case 'token_revoked':
-				return t('launchpad', 'The link to this content has been withdrawn.')
-			case 'origin_mismatch':
-				return t('launchpad', 'This content cannot be shown on this website.')
-			default:
-				return t('launchpad', 'The content could not be loaded.')
+				case 'token_expired':
+					return t('launchpad', 'The link to this content has expired.')
+				case 'token_revoked':
+					return t(
+						'launchpad',
+						'The link to this content has been withdrawn.',
+					)
+				case 'origin_mismatch':
+					return t(
+						'launchpad',
+						'This content cannot be shown on this website.',
+					)
+				default:
+					return t('launchpad', 'The content could not be loaded.')
 			}
 		})
 

@@ -11,7 +11,8 @@ import { ref } from 'vue'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
-	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key]),
+	translate: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, key) => vars[key]),
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key]),
 }))
 
@@ -23,7 +24,10 @@ vi.mock('../../../../services/dashboardConnections.js', async (importOriginal) =
 
 import ConnectionsWidget from '../ConnectionsWidget.vue'
 import ConnectionsWidgetForm from '../ConnectionsWidgetForm.vue'
-import { getWidgetTypeEntry, offeredForViewer } from '../../../../constants/widgetRegistry.js'
+import {
+	getWidgetTypeEntry,
+	offeredForViewer,
+} from '../../../../constants/widgetRegistry.js'
 
 const MANAGEMENT = [
 	{ id: 1, widgetId: 'livetile', content: {} },
@@ -38,10 +42,15 @@ const MANAGEMENT = [
  * @param {Array<object>} placements The dashboard's placements.
  * @return {Promise<object>} The wrapper.
  */
-async function mountWidget(integrationApps = { integriq: true }, placements = MANAGEMENT) {
+async function mountWidget(
+	integrationApps = { integriq: true },
+	placements = MANAGEMENT,
+) {
 	const wrapper = mount(ConnectionsWidget, {
 		props: { content: {}, placement: {} },
-		global: { provide: { integrationApps, dashboardPlacements: ref(placements) } },
+		global: {
+			provide: { integrationApps, dashboardPlacements: ref(placements) },
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -51,8 +60,19 @@ beforeEach(() => {
 	fetchConnectionRows.mockReset().mockResolvedValue({
 		state: 'ok',
 		rows: [
-			{ key: 'live-tiles', title: 'Live tiles', status: 'configured', lastSuccessAt: '2026-11-25T10:44:00Z' },
-			{ key: 'news-feeds', title: 'News feeds', status: 'error', lastErrorAt: '2026-11-25T09:30:00Z', statusMessage: 'feeds.example.nl answered 503' },
+			{
+				key: 'live-tiles',
+				title: 'Live tiles',
+				status: 'configured',
+				lastSuccessAt: '2026-11-25T10:44:00Z',
+			},
+			{
+				key: 'news-feeds',
+				title: 'News feeds',
+				status: 'error',
+				lastErrorAt: '2026-11-25T09:30:00Z',
+				statusMessage: 'feeds.example.nl answered 503',
+			},
 			{ key: 'weather', title: 'Weather provider', status: 'configured' },
 		],
 	})
@@ -64,17 +84,25 @@ describe('ConnectionsWidget', () => {
 		expect(fetchConnectionRows).toHaveBeenCalledTimes(1)
 		const live = wrapper.get('[data-testid="connection-live-tiles"]')
 		expect(live.text()).toContain('Live tiles')
-		expect(live.get('[data-testid="connection-status"]').text()).toBe('Configured')
+		expect(live.get('[data-testid="connection-status"]').text()).toBe(
+			'Configured',
+		)
 		expect(live.find('[data-testid="connection-error"]').exists()).toBe(false)
 		const news = wrapper.get('[data-testid="connection-news-feeds"]')
 		expect(news.get('[data-testid="connection-status"]').text()).toBe('Error')
-		expect(news.get('[data-testid="connection-error"]').text()).toContain('feeds.example.nl answered 503')
-		expect(wrapper.find('[data-testid="connection-weather"]').exists()).toBe(false)
+		expect(news.get('[data-testid="connection-error"]').text()).toContain(
+			'feeds.example.nl answered 503',
+		)
+		expect(wrapper.find('[data-testid="connection-weather"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('says it needs the Integrations app without integriq, and reads nothing', async () => {
 		const wrapper = await mountWidget({})
-		expect(wrapper.get('[data-testid="connections-no-app"]').text()).toBe('Connection states need the Integrations app')
+		expect(wrapper.get('[data-testid="connections-no-app"]').text()).toBe(
+			'Connection states need the Integrations app',
+		)
 		expect(fetchConnectionRows).not.toHaveBeenCalled()
 	})
 
@@ -99,7 +127,9 @@ describe('the connections type', () => {
 	})
 
 	it('has a form without settings', async () => {
-		const wrapper = mount(ConnectionsWidgetForm, { props: { editingWidget: null } })
+		const wrapper = mount(ConnectionsWidgetForm, {
+			props: { editingWidget: null },
+		})
 		await flushPromises()
 		expect(wrapper.emitted('update:content')[0]).toEqual([{}])
 		expect(wrapper.vm.validate()).toEqual([])

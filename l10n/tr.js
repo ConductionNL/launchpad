@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Gününüzü tek cümlede özetleyen bir karşılama ve önce gelenler.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Okuru karşılar ve bugünün ilk işlerini listeler. Sayılar ve kaynaklar pano ile birlikte gelir.",
     "Title of the card" : "Kartın başlığı",
-    "Today first" : "Önce bugün"
+    "Today first" : "Önce bugün",
+    "Maximum attempts" : "En fazla deneme sayısı",
+    "Initial backoff (seconds)" : "İlk bekleme (saniye)",
+    "Maximum backoff (seconds)" : "En uzun bekleme (saniye)",
+    "Jitter" : "Rastgele sapma",
+    "How often a delivery is tried before it counts as failed." : "Bir teslimat başarısız sayılmadan önce kaç kez denendiği.",
+    "The wait before the first retry; each next retry waits longer." : "İlk yeniden denemeden önceki bekleme; sonraki her deneme daha uzun bekler.",
+    "The longest wait between two retries." : "İki deneme arasındaki en uzun bekleme.",
+    "Varies each wait a little, so retries do not all fire at once." : "Yeniden denemelerin hepsi aynı anda başlamasın diye her beklemeyi biraz değiştirir.",
+    "The file type the export is rendered as." : "Dışa aktarımın oluşturulduğu dosya türü.",
+    "Off pauses delivery to this recipient without removing it." : "Kapalı, bu alıcıya teslimatı alıcıyı kaldırmadan duraklatır.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Dışa aktarımın bu alıcıya nasıl ulaştığı: e-posta, Nextcloud Files, webhook veya SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

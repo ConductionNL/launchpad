@@ -17,26 +17,41 @@ describe('ActiveFiltersWidgetForm', () => {
 		const wrapper = mount(ActiveFiltersWidgetForm)
 		const radios = wrapper.findAllComponents(NcCheckboxRadioSwitch)
 
-		expect(radios.map((radio) => radio.props('value'))).toEqual(['drilldown', 'management'])
+		expect(radios.map((radio) => radio.props('value'))).toEqual([
+			'drilldown',
+			'management',
+		])
 		expect(radios[0].props('modelValue')).toBe('drilldown')
 		expect(wrapper.emitted('update:content').at(-1)).toEqual([{}])
 		expect(wrapper.vm.validate()).toEqual([])
 	})
 
 	it('REQ-CWF-007: choosing Management emits it and keeps the other content keys', async () => {
-		const wrapper = mount(ActiveFiltersWidgetForm, { props: { editingWidget: { content: { showActions: false } } } })
+		const wrapper = mount(ActiveFiltersWidgetForm, {
+			props: { editingWidget: { content: { showActions: false } } },
+		})
 
-		wrapper.findAllComponents(NcCheckboxRadioSwitch)[1].vm.$emit('update:modelValue', 'management')
+		wrapper
+			.findAllComponents(NcCheckboxRadioSwitch)[1]
+			.vm.$emit('update:modelValue', 'management')
 		await wrapper.vm.$nextTick()
-		expect(wrapper.emitted('update:content').at(-1)).toEqual([{ showActions: false, display: 'management' }])
+		expect(wrapper.emitted('update:content').at(-1)).toEqual([
+			{ showActions: false, display: 'management' },
+		])
 
 		wrapper.vm.setDisplay('nonsense')
-		expect(wrapper.emitted('update:content').at(-1)).toEqual([{ showActions: false }])
+		expect(wrapper.emitted('update:content').at(-1)).toEqual([
+			{ showActions: false },
+		])
 	})
 
 	it('REQ-CWF-007: an edited Management card opens on Management', () => {
-		const wrapper = mount(ActiveFiltersWidgetForm, { props: { editingWidget: { content: { display: 'management' } } } })
+		const wrapper = mount(ActiveFiltersWidgetForm, {
+			props: { editingWidget: { content: { display: 'management' } } },
+		})
 
-		expect(wrapper.findAllComponents(NcCheckboxRadioSwitch)[1].props('modelValue')).toBe('management')
+		expect(
+			wrapper.findAllComponents(NcCheckboxRadioSwitch)[1].props('modelValue'),
+		).toBe('management')
 	})
 })

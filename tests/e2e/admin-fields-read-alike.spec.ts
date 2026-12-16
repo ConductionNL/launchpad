@@ -43,7 +43,9 @@ let detailId: number | null = null
  */
 async function openTab(page: Page, id: string): Promise<void> {
 	await page.goto(`${ADMIN_PAGE}#${id}`)
-	await expect(adminTab(page, id)).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+	await expect(adminTab(page, id)).toHaveAttribute('aria-selected', 'true', {
+		timeout: 60_000,
+	})
 }
 
 /**
@@ -66,12 +68,16 @@ async function readsAlike(
 ): Promise<void> {
 	const title = kind === 'profile' ? 'Profile fields' : 'Detail fields'
 	await expect(card).toBeVisible({ timeout: 60_000 })
-	await expect(card.getByRole('heading', { name: title, exact: true, level: 2 })).toHaveCount(1)
+	await expect(
+		card.getByRole('heading', { name: title, exact: true, level: 2 }),
+	).toHaveCount(1)
 
 	// The fields as a table: Label, Key and Type columns, a row per field with Edit and Remove.
 	const table = card.locator('table')
 	await expect(table).toHaveCount(1)
-	const headers = (await table.locator('th').allInnerTexts()).map((text) => text.trim())
+	const headers = (await table.locator('th').allInnerTexts()).map((text) =>
+		text.trim(),
+	)
 	for (const column of ['Label', 'Key', 'Type']) {
 		expect(headers, `${title} has a ${column} column`).toContain(column)
 	}
@@ -83,17 +89,23 @@ async function readsAlike(
 
 	// Under it the add form, ending in Add field.
 	const sub = kind === 'profile' ? 'New profile field' : 'New detail field'
-	await expect(card.getByRole('heading', { name: sub, exact: true, level: 3 })).toHaveCount(1)
+	await expect(
+		card.getByRole('heading', { name: sub, exact: true, level: 3 }),
+	).toHaveCount(1)
 	await expect(card.getByRole('button', { name: 'Add field' })).toBeVisible()
 
 	// Edit opens the same form in the dialog shell, with the row's values.
 	await row.getByTestId(editId).click()
-	const dialog = page.getByRole('dialog', { name: kind === 'profile' ? 'Edit profile field' : 'Edit detail field' })
+	const dialog = page.getByRole('dialog', {
+		name: kind === 'profile' ? 'Edit profile field' : 'Edit detail field',
+	})
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(field.label)
+	await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(
+		field.label,
+	)
 	// The key is an input where it may change, and shown read-only where it may not (detail fields).
 	const keyInput = dialog.getByLabel('Key', { exact: true })
-	if (await keyInput.count() > 0) {
+	if ((await keyInput.count()) > 0) {
 		await expect(keyInput).toHaveValue(field.key)
 	} else {
 		await expect(dialog).toContainText(field.key)
@@ -107,9 +119,13 @@ test.beforeAll(async () => {
 	const before = await admin.get(`${API}/profile-fields/definitions`)
 	expect(before.status(), await before.text()).toBe(200)
 	previousProfile = ((await before.json()).fields ?? []) as unknown[]
-	const put = await admin.put(`${API}/profile-fields/definitions`, { data: { fields: [...previousProfile, PROFILE] } })
+	const put = await admin.put(`${API}/profile-fields/definitions`, {
+		data: { fields: [...previousProfile, PROFILE] },
+	})
 	expect(put.status(), await put.text()).toBe(200)
-	const created = await admin.post(`${API}/admin/metadata-fields`, { data: DETAIL })
+	const created = await admin.post(`${API}/admin/metadata-fields`, {
+		data: DETAIL,
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	detailId = Number((await created.json()).id)
 })
@@ -119,7 +135,9 @@ test.afterAll(async () => {
 		return
 	}
 	try {
-		await admin.put(`${API}/profile-fields/definitions`, { data: { fields: previousProfile } })
+		await admin.put(`${API}/profile-fields/definitions`, {
+			data: { fields: previousProfile },
+		})
 		if (detailId !== null) {
 			await admin.delete(`${API}/admin/metadata-fields/${detailId}`)
 		}
@@ -130,11 +148,27 @@ test.afterAll(async () => {
 
 test.describe('REQ-ADM-037 Profile fields and Detail fields read alike', () => {
 	// @e2e admin-settings::profile-fields-and-detail-fields-read-alike
-	test('both tabs are one card with the fields table, the add form and the edit dialog', async ({ page }) => {
+	test('both tabs are one card with the fields table, the add form and the edit dialog', async ({
+		page,
+	}) => {
 		await openTab(page, 'profile-fields')
-		await readsAlike(page, page.getByTestId('profile-fields-card'), 'profile', PROFILE, 'profile-field-row', 'profile-field-edit')
+		await readsAlike(
+			page,
+			page.getByTestId('profile-fields-card'),
+			'profile',
+			PROFILE,
+			'profile-field-row',
+			'profile-field-edit',
+		)
 
 		await openTab(page, 'detail-fields')
-		await readsAlike(page, page.getByTestId('metadata-fields-settings'), 'detail', DETAIL, 'metadata-field-row', 'metadata-field-edit')
+		await readsAlike(
+			page,
+			page.getByTestId('metadata-fields-settings'),
+			'detail',
+			DETAIL,
+			'metadata-field-row',
+			'metadata-field-edit',
+		)
 	})
 })

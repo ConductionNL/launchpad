@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "E Gréiss mat denger Dag an engem Saz an dem, wat als Éischt kënnt.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Gréisst de Lieser a lëscht op, wat haut als Éischt kënnt. D'Zuelen an d'Quelle kommen mam Dashboard.",
     "Title of the card" : "Titel vun der Kaart",
-    "Today first" : "Haut als Éischt"
+    "Today first" : "Haut als Éischt",
+    "Maximum attempts" : "Maximal Unzuel u Versich",
+    "Initial backoff (seconds)" : "Éischt Waardezäit (Sekonnen)",
+    "Maximum backoff (seconds)" : "Maximal Waardezäit (Sekonnen)",
+    "Jitter" : "Streeung",
+    "How often a delivery is tried before it counts as failed." : "Wéi dacks eng Zoustellung probéiert gëtt, ier se als feelgeschloen gëllt.",
+    "The wait before the first retry; each next retry waits longer." : "D'Waardezäit virum éischten neie Versuch; all nächste Versuch waart méi laang.",
+    "The longest wait between two retries." : "Déi längst Waardezäit tëscht zwee Versich.",
+    "Varies each wait a little, so retries do not all fire at once." : "Ännert all Waardezäit e bëssen, sou datt nei Versich net all gläichzäiteg starten.",
+    "The file type the export is rendered as." : "Den Dateityp, an deem den Export erstallt gëtt.",
+    "Off pauses delivery to this recipient without removing it." : "Aus paus d'Zoustellung un dësen Empfänger, ouni hien ze läschen.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Wéi den Export dësen Empfänger erreecht: E-Mail, Nextcloud Files, Webhook oder SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

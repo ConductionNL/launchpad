@@ -12,7 +12,9 @@ import axios from '@nextcloud/axios'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 
 /** The OCS headers Talk needs to answer JSON. */
-const OCS_CONFIG = { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } }
+const OCS_CONFIG = {
+	headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+}
 
 /** Talk's `listable` values above 0 mean an open conversation (1 users, 2 everyone). */
 const LISTABLE_NONE = 0
@@ -105,13 +107,18 @@ export async function loadCommunities(pinned = [], opts = {}) {
 		}
 		byToken.set(
 			token,
-			community(room, { joined: joined.has(token), pinned: pinnedOrder.has(token) }),
+			community(room, {
+				joined: joined.has(token),
+				pinned: pinnedOrder.has(token),
+			}),
 		)
 	}
 	roomsOf(listed).forEach(add)
 	ownRooms.filter((room) => Number(room.listable) > LISTABLE_NONE).forEach(add)
 
-	return [...byToken.values()].sort((a, b) => compareCommunities(a, b, pinnedOrder))
+	return [...byToken.values()].sort((a, b) =>
+		compareCommunities(a, b, pinnedOrder),
+	)
 }
 
 /**

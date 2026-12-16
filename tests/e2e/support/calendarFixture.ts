@@ -85,7 +85,8 @@ export async function createCalendar(
 	color = '#0082c9',
 ): Promise<SeededCalendar> {
 	const uri = `e2e-cal-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6)}`
-	const body = '<?xml version="1.0" encoding="UTF-8"?>'
+	const body =
+		'<?xml version="1.0" encoding="UTF-8"?>'
 		+ '<c:mkcalendar xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/">'
 		+ '<d:set><d:prop>'
 		+ `<d:displayname>${name}</d:displayname>`
@@ -190,11 +191,16 @@ export async function putEvent(
  * @param name the calendar's display name (a sharee may see it suffixed).
  * @return the key.
  */
-export async function calendarKey(api: APIRequestContext, name: string): Promise<string> {
+export async function calendarKey(
+	api: APIRequestContext,
+	name: string,
+): Promise<string> {
 	const res = await api.get(`${API}/widgets/calendar/calendars`)
 	expect(res.status(), await res.text()).toBe(200)
-	const calendars: Array<{ key: string, name: string }> = (await res.json()).calendars ?? []
-	const match = calendars.find((c) => c.name === name)
+	const calendars: Array<{ key: string; name: string }> =
+		(await res.json()).calendars ?? []
+	const match =
+		calendars.find((c) => c.name === name)
 		?? calendars.find((c) => c.name.startsWith(name))
 	expect(
 		match,
@@ -213,7 +219,7 @@ export async function calendarKey(api: APIRequestContext, name: string): Promise
 export async function createDashboard(
 	api: APIRequestContext,
 	name: string,
-): Promise<{ id: number, uuid: string }> {
+): Promise<{ id: number; uuid: string }> {
 	const res = await api.post(`${API}/dashboard`, { data: { name } })
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
@@ -237,7 +243,14 @@ export async function placeCalendar(
 	gridY = 0,
 ): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-		data: { widgetId: 'calendar', gridX: 0, gridY, gridWidth: 12, gridHeight: 10, content },
+		data: {
+			widgetId: 'calendar',
+			gridX: 0,
+			gridY,
+			gridWidth: 12,
+			gridHeight: 10,
+			content,
+		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
@@ -260,7 +273,8 @@ export async function calendarPlacements(
 	const res = await api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const placements: Array<Record<string, any>> = body.placements ?? body.dashboard?.placements ?? []
+	const placements: Array<Record<string, any>> =
+		body.placements ?? body.dashboard?.placements ?? []
 	return placements.filter((p) => p.widgetId === 'calendar')
 }
 
@@ -278,7 +292,7 @@ export async function getEvents(
 	placementId: number,
 	from = '2026-05-01T00:00:00Z',
 	to = '2026-05-31T23:59:59Z',
-): Promise<{ status: number, body: any }> {
+): Promise<{ status: number; body: any }> {
 	const res = await api.get(`${API}/widgets/calendar/${placementId}/events`, {
 		params: { from, to },
 	})

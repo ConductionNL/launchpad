@@ -27,7 +27,7 @@ const REVOKED = `Oude website ${STAMP}`
 const SETTINGS_PAGE = `${BASE_URL}/index.php/settings/admin/launchpad`
 
 let admin: APIRequestContext
-let dashboard: { id: number, uuid: string } | null = null
+let dashboard: { id: number; uuid: string } | null = null
 const issued: string[] = []
 
 /**
@@ -56,20 +56,26 @@ test.setTimeout(120_000)
 
 test.beforeAll(async () => {
 	admin = await adminContext()
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `Token rows e2e ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `Token rows e2e ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	dashboard = { id: Number(dash.id), uuid: String(dash.uuid) }
 	await publishForRecipients(admin, dashboard.id)
 	await issue(ACTIVE)
 	const old = await issue(REVOKED)
-	const revoked = await admin.post(`${API}/embed-tokens/${old}/revoke`, { data: { reason: 'no_longer_needed' } })
+	const revoked = await admin.post(`${API}/embed-tokens/${old}/revoke`, {
+		data: { reason: 'no_longer_needed' },
+	})
 	expect(revoked.status(), await revoked.text()).toBeLessThan(300)
 })
 
 test.afterAll(async () => {
 	for (const id of issued) {
-		await admin.post(`${API}/embed-tokens/${id}/revoke`, { data: { reason: 'no_longer_needed' } })
+		await admin.post(`${API}/embed-tokens/${id}/revoke`, {
+			data: { reason: 'no_longer_needed' },
+		})
 	}
 	if (dashboard) {
 		await admin.delete(`${API}/dashboard/${dashboard.id}`)
@@ -78,7 +84,9 @@ test.afterAll(async () => {
 })
 
 // @e2e admin-settings::the-token-table-as-drawn
-test('an active token row reads name, site, Never and Active with Edit and Revoke; a revoked row offers Restore', async ({ page }) => {
+test('an active token row reads name, site, Never and Active with Edit and Revoke; a revoked row offers Restore', async ({
+	page,
+}) => {
 	await page.goto('about:blank')
 	await page.goto(`${SETTINGS_PAGE}?tab=embeds#embeds`)
 	const table = page.locator('[data-test="embed-token-table"]')

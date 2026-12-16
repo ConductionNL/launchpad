@@ -18,7 +18,14 @@ import axe from 'axe-core'
 
 export const FAILING_IMPACTS = ['serious', 'critical']
 
-export const RULE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+export const RULE_TAGS = [
+	'wcag2a',
+	'wcag2aa',
+	'wcag21a',
+	'wcag21aa',
+	'wcag22aa',
+	'best-practice',
+]
 
 /**
  * Run axe-core over an element of the current document.
@@ -51,7 +58,11 @@ export function classify(results) {
 		nodes: violation.nodes.map((node) => node.target.join(' ')),
 	}))
 	return {
-		failures: findings.filter((finding) => FAILING_IMPACTS.includes(finding.impact)),
-		warnings: findings.filter((finding) => !FAILING_IMPACTS.includes(finding.impact)),
+		failures: findings.filter((finding) =>
+			FAILING_IMPACTS.includes(finding.impact),
+		),
+		warnings: findings.filter(
+			(finding) => !FAILING_IMPACTS.includes(finding.impact),
+		),
 	}
 }

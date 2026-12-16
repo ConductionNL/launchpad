@@ -18,9 +18,21 @@ export const NL_ADMINISTRATIVE = {
 	id: 'nl-administrative',
 	levels: [
 		{ dimension: 'provincieCode', label: 'Province', parentDimension: null },
-		{ dimension: 'gemeenteCode', label: 'Municipality', parentDimension: 'provincieCode' },
-		{ dimension: 'wijkCode', label: 'District', parentDimension: 'gemeenteCode' },
-		{ dimension: 'buurtCode', label: 'Neighbourhood', parentDimension: 'wijkCode' },
+		{
+			dimension: 'gemeenteCode',
+			label: 'Municipality',
+			parentDimension: 'provincieCode',
+		},
+		{
+			dimension: 'wijkCode',
+			label: 'District',
+			parentDimension: 'gemeenteCode',
+		},
+		{
+			dimension: 'buurtCode',
+			label: 'Neighbourhood',
+			parentDimension: 'wijkCode',
+		},
 	],
 }
 
@@ -32,7 +44,11 @@ export const NL_ADMINISTRATIVE = {
  * @param hierarchies the descriptors (anything, so refusals can be probed).
  * @return the response.
  */
-export async function putHierarchies(api: APIRequestContext, dashboardId: number, hierarchies: unknown): Promise<APIResponse> {
+export async function putHierarchies(
+	api: APIRequestContext,
+	dashboardId: number,
+	hierarchies: unknown,
+): Promise<APIResponse> {
 	return api.put(`${DASHBOARDS}/${dashboardId}`, { data: { hierarchies } })
 }
 
@@ -44,7 +60,11 @@ export async function putHierarchies(api: APIRequestContext, dashboardId: number
  * @param hierarchies the descriptors.
  * @return nothing.
  */
-export async function storeHierarchies(api: APIRequestContext, dashboardId: number, hierarchies: object[]): Promise<void> {
+export async function storeHierarchies(
+	api: APIRequestContext,
+	dashboardId: number,
+	hierarchies: object[],
+): Promise<void> {
 	const res = await putHierarchies(api, dashboardId, hierarchies)
 	expect(res.status(), await res.text()).toBe(200)
 }
@@ -56,7 +76,10 @@ export async function storeHierarchies(api: APIRequestContext, dashboardId: numb
  * @param dashboardId the dashboard.
  * @return the stored descriptors.
  */
-export async function readHierarchies(api: APIRequestContext, dashboardId: number): Promise<unknown> {
+export async function readHierarchies(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<unknown> {
 	const res = await api.get(`${DASHBOARDS}/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()

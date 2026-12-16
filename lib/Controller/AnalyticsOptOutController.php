@@ -88,6 +88,7 @@ class AnalyticsOptOutController extends Controller {
 	 * @return JSONResponse `{enabled, optedOut}`; 401 signed out, 403 for another user.
 	 *
 	 * @spec openspec/changes/analytics-personal-opt-out/specs/dashboard-view-analytics/spec.md#requirement-a-person-turns-view-counting-off-in-their-own-settings-req-anlt-ui-001
+	 * @no-admin-idor-exempt writes only the session user's own opt-out; a userId naming anyone else is refused with 403 before the write.
 	 */
 	#[NoAdminRequired]
 	public function update(bool $optedOut = false, ?string $userId = null): JSONResponse {

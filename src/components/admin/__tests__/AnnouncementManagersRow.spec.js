@@ -14,12 +14,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AnnouncementManagersRow from '../AnnouncementManagersRow.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 
-vi.mock('@nextcloud/router', async (importOriginal) => ({ ...(await importOriginal()), generateUrl: (path) => `/index.php${path}` }))
-vi.mock('../../../services/announcementsApi.js', () => ({ announcementsApi: { delegation: vi.fn() } }))
+vi.mock('@nextcloud/router', async (importOriginal) => ({
+	...(await importOriginal()),
+	generateUrl: (path) => `/index.php${path}`,
+}))
+vi.mock('../../../services/announcementsApi.js', () => ({
+	announcementsApi: { delegation: vi.fn() },
+}))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
-const NcButton = { props: ['href', 'variant'], template: '<a :href="href"><slot /></a>' }
-const mountRow = () => mount(AnnouncementManagersRow, { global: { mocks: { t: (_app, text) => text }, stubs: { NcButton } } })
+const NcButton = {
+	props: ['href', 'variant'],
+	template: '<a :href="href"><slot /></a>',
+}
+function mountRow() {
+	return mount(AnnouncementManagersRow, {
+		global: { mocks: { t: (_app, text) => text }, stubs: { NcButton } },
+	})
+}
 
 beforeEach(() => {
 	vi.clearAllMocks()
@@ -27,28 +39,53 @@ beforeEach(() => {
 
 describe('AnnouncementManagersRow', () => {
 	it('shows the delegated groups and links to Administration privileges', async () => {
-		announcementsApi.delegation.mockResolvedValue({ available: true, groups: [{ id: 'redactie', displayName: 'Redactie' }] })
+		announcementsApi.delegation.mockResolvedValue({
+			available: true,
+			groups: [{ id: 'redactie', displayName: 'Redactie' }],
+		})
 		const wrapper = mountRow()
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="announcement-managers-groups"]').text()).toBe('Redactie')
-		expect(wrapper.find('[data-testid="announcement-managers-link"]').attributes('href')).toBe('/index.php/settings/admin/admindelegation')
+		expect(
+			wrapper.find('[data-testid="announcement-managers-groups"]').text(),
+		).toBe('Redactie')
+		expect(
+			wrapper
+				.find('[data-testid="announcement-managers-link"]')
+				.attributes('href'),
+		).toBe('/index.php/settings/admin/admindelegation')
 	})
 
 	it('says when no group holds it, and when it cannot be read', async () => {
-		announcementsApi.delegation.mockResolvedValue({ available: true, groups: [] })
+		announcementsApi.delegation.mockResolvedValue({
+			available: true,
+			groups: [],
+		})
 		const none = mountRow()
 		await flushPromises()
-		expect(none.find('[data-testid="announcement-managers-none"]').exists()).toBe(true)
+		expect(
+			none.find('[data-testid="announcement-managers-none"]').exists(),
+		).toBe(true)
 
-		announcementsApi.delegation.mockResolvedValue({ available: false, groups: [] })
+		announcementsApi.delegation.mockResolvedValue({
+			available: false,
+			groups: [],
+		})
 		const unavailable = mountRow()
 		await flushPromises()
-		expect(unavailable.find('[data-testid="announcement-managers-unavailable"]').exists()).toBe(true)
+		expect(
+			unavailable
+				.find('[data-testid="announcement-managers-unavailable"]')
+				.exists(),
+		).toBe(true)
 
 		announcementsApi.delegation.mockRejectedValue(new Error('403'))
 		const failed = mountRow()
 		await flushPromises()
-		expect(failed.find('[data-testid="announcement-managers-unavailable"]').exists()).toBe(true)
+		expect(
+			failed
+				.find('[data-testid="announcement-managers-unavailable"]')
+				.exists(),
+		).toBe(true)
 	})
 })

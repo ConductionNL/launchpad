@@ -26,7 +26,13 @@ import type { SeededDashboard } from './dashboardFixture.ts'
 import { expect, request } from '@playwright/test'
 import { BASE_URL } from './baseUrl.ts'
 import { removeSeededDashboard, seedActiveDashboard } from './dashboardFixture.ts'
-import { addWidgetFromMore, closeMore, MORE_MENU, saveEditDraft, switchToDashboard } from './dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	closeMore,
+	MORE_MENU,
+	saveEditDraft,
+	switchToDashboard,
+} from './dashboardSwitcher.ts'
 import { chooseAndAdd } from './widgetPicker.ts'
 
 export const API = '/index.php/apps/launchpad/api'
@@ -404,7 +410,9 @@ export async function typeSection(
  */
 export function saveButton(dialog: Locator): Locator {
 	// Set up widget (a new widget) or Widget settings (an existing one).
-	return dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
+	return dialog.locator(
+		'[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]',
+	)
 }
 
 /**
@@ -545,10 +553,16 @@ export function formOption(form: Locator, name: string): Locator {
  * @param value the stored value, e.g. 'icon-only' or 'large'.
  * @return nothing.
  */
-export async function chooseFormOption(form: Locator, name: string, value: string): Promise<void> {
+export async function chooseFormOption(
+	form: Locator,
+	name: string,
+	value: string,
+): Promise<void> {
 	const label = SELECT_OPTIONS[name][value] ?? value
 	// NcSelect splits a label into spans, so the name is matched with any spacing.
-	const loose = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*'))
+	const loose = new RegExp(
+		label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*'),
+	)
 	await formOption(form, name).click()
 	await form.page().getByRole('option').filter({ hasText: loose }).first().click()
 }
@@ -573,7 +587,10 @@ export async function setFormSwitch(box: Locator, on: boolean): Promise<void> {
  * @param name the select's label.
  * @return the labels.
  */
-export async function formOptionTexts(form: Locator, name: string): Promise<string[]> {
+export async function formOptionTexts(
+	form: Locator,
+	name: string,
+): Promise<string[]> {
 	await formOption(form, name).click()
 	const options = form.page().getByRole('option')
 	await expect(options.first()).toBeVisible()

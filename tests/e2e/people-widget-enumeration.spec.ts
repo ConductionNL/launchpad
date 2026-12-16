@@ -30,7 +30,14 @@ import type { Person } from './support/peopleWidget.ts'
 
 import { expect, test } from '@playwright/test'
 import { describeRun, runOcc } from './support/occ.ts'
-import { getPeople, mustGetPeople, provisionPerson, removeGroups, removePeople, stampedGroup } from './support/peopleWidget.ts'
+import {
+	getPeople,
+	mustGetPeople,
+	provisionPerson,
+	removeGroups,
+	removePeople,
+	stampedGroup,
+} from './support/peopleWidget.ts'
 import { adminContext } from './support/principals.ts'
 
 const STAMP = `Enum${Date.now()}`
@@ -67,9 +74,10 @@ async function coreValue(key: string): Promise<string | null> {
  * @return nothing.
  */
 async function setCoreValue(key: string, value: string | null): Promise<void> {
-	const result = value === null
-		? await runOcc('config:app:delete', 'core', key)
-		: await runOcc('config:app:set', 'core', key, `--value=${value}`)
+	const result =
+		value === null
+			? await runOcc('config:app:delete', 'core', key)
+			: await runOcc('config:app:set', 'core', key, `--value=${value}`)
 	if (value !== null && result.code !== 0) {
 		throw new Error(`could not set core ${key}=${value}\n${describeRun(result)}`)
 	}
@@ -93,9 +101,18 @@ test.beforeAll(async () => {
 	const wonen = await stampedGroup(admin, 'e2e-enum-wonen')
 	const zorg = await stampedGroup(admin, 'e2e-enum-zorg')
 	groups = [wonen, zorg]
-	pieter = await provisionPerson(admin, 'e2e-enum-pieter', { displayName: `${STAMP} Pieter`, groups: [wonen] })
-	anna = await provisionPerson(admin, 'e2e-enum-anna', { displayName: `${STAMP} Anna`, groups: [wonen] })
-	bram = await provisionPerson(admin, 'e2e-enum-bram', { displayName: `${STAMP} Bram`, groups: [zorg] })
+	pieter = await provisionPerson(admin, 'e2e-enum-pieter', {
+		displayName: `${STAMP} Pieter`,
+		groups: [wonen],
+	})
+	anna = await provisionPerson(admin, 'e2e-enum-anna', {
+		displayName: `${STAMP} Anna`,
+		groups: [wonen],
+	})
+	bram = await provisionPerson(admin, 'e2e-enum-bram', {
+		displayName: `${STAMP} Bram`,
+		groups: [zorg],
+	})
 })
 
 test.afterAll(async () => {
@@ -113,14 +130,18 @@ test('an ordinary user may list people and sees everyone while enumeration is op
 
 	const { status, body } = await getPeople(pieter.api, { limit: 1 })
 	expect(status, JSON.stringify(body)).toBe(200)
-	await expect.poll(namesPieterFinds, SETTLE).toEqual([`${STAMP} Anna`, `${STAMP} Bram`, `${STAMP} Pieter`])
+	await expect
+		.poll(namesPieterFinds, SETTLE)
+		.toEqual([`${STAMP} Anna`, `${STAMP} Bram`, `${STAMP} Pieter`])
 })
 
-test('restricted to own groups, only members of the viewer\'s groups are listed @e2e people-widget::listing-restricted-to-own-groups', async () => {
+test("restricted to own groups, only members of the viewer's groups are listed @e2e people-widget::listing-restricted-to-own-groups", async () => {
 	await setCoreValue(ALLOW, 'yes')
 	await setCoreValue(TO_GROUP, 'yes')
 
-	await expect.poll(namesPieterFinds, SETTLE).toEqual([`${STAMP} Anna`, `${STAMP} Pieter`])
+	await expect
+		.poll(namesPieterFinds, SETTLE)
+		.toEqual([`${STAMP} Anna`, `${STAMP} Pieter`])
 })
 
 test('with enumeration off nobody is listed @e2e people-widget::enumeration-off-lists-nobody', async () => {

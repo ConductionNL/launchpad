@@ -81,14 +81,32 @@ describe('Views removes a widget', () => {
 		const host = makeHost([attention, cases])
 		host.askRemoval.mockResolvedValue(false)
 		expect(await host.removeWidget(8)).toBe(false)
-		expect(host.askRemoval).toHaveBeenCalledWith({ kind: 'widget', name: 'Mijn zaken', tiles: [] })
+		expect(host.askRemoval).toHaveBeenCalledWith({
+			kind: 'widget',
+			name: 'Mijn zaken',
+			tiles: [],
+		})
 		expect(host.removeWidgetFromDashboard).not.toHaveBeenCalled()
 	})
 
 	it('names a container and the tiles that go with it', () => {
 		const host = makeHost([])
-		const container = { id: 3, widgetId: 'container', content: { title: 'Werkapps', placements: [{ type: 'tile', content: { title: 'TOPdesk' } }, { type: 'link', content: { label: 'Intranet' } }] } }
-		expect(host.removalSubject(container)).toEqual({ kind: 'container', name: 'Werkapps', tiles: ['TOPdesk', 'Intranet'] })
+		const container = {
+			id: 3,
+			widgetId: 'container',
+			content: {
+				title: 'Werkapps',
+				placements: [
+					{ type: 'tile', content: { title: 'TOPdesk' } },
+					{ type: 'link', content: { label: 'Intranet' } },
+				],
+			},
+		}
+		expect(host.removalSubject(container)).toEqual({
+			kind: 'container',
+			name: 'Werkapps',
+			tiles: ['TOPdesk', 'Intranet'],
+		})
 	})
 
 	it('lets a full-permission copy remove a compulsory widget', async () => {

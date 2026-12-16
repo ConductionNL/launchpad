@@ -79,8 +79,12 @@ test.afterAll(async () => {
 })
 
 // @e2e widgets::a-widgets-card-shows-a-loading-state-first
-test('a widget below the fold shows a loading state in its card until it comes into view', async ({ page }) => {
-	await page.context().setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
+test('a widget below the fold shows a loading state in its card until it comes into view', async ({
+	page,
+}) => {
+	await page
+		.context()
+		.setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 	await page.goto('/index.php/apps/launchpad/')
 
 	const card = page.locator(`[data-testid="widget-placement-${belowFold}"]`)

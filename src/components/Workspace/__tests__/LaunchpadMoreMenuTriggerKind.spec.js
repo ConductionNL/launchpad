@@ -18,20 +18,26 @@ vi.mock('@nextcloud/vue', () => ({
 		name: 'NcPopover',
 		props: ['shown', 'setReturnFocus', 'noCloseOnClickOutside'],
 		emits: ['update:shown', 'afterShow'],
-		template: '<div><slot name="trigger" :attrs="{}" /><div v-if="shown" class="popup"><slot /></div></div>',
+		template:
+			'<div><slot name="trigger" :attrs="{}" /><div v-if="shown" class="popup"><slot /></div></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
-		template: '<button type="button" v-bind="$attrs"><slot name="icon" /><slot /></button>',
+		template:
+			'<button type="button" v-bind="$attrs"><slot name="icon" /><slot /></button>',
 	},
 }))
-vi.mock('@nextcloud/router', () => ({ generateFilePath: (app, dir, file) => `/apps/${app}/${dir}/${file}` }))
+vi.mock('@nextcloud/router', () => ({
+	generateFilePath: (app, dir, file) => `/apps/${app}/${dir}/${file}`,
+}))
 
 import LaunchpadMoreMenu from '../LaunchpadMoreMenu.vue'
 
 describe('LaunchpadMoreMenu trigger kind', () => {
 	it('reads More with dots by default', () => {
-		const wrapper = mount(LaunchpadMoreMenu, { props: { actions: [{ id: 'edit', label: 'Edit' }] } })
+		const wrapper = mount(LaunchpadMoreMenu, {
+			props: { actions: [{ id: 'edit', label: 'Edit' }] },
+		})
 		const trigger = wrapper.get('[data-testid="launchpad-more-menu-trigger"]')
 		expect(trigger.text()).toBe('More')
 		expect(trigger.attributes('data-trigger-kind')).toBe('more')
@@ -40,7 +46,12 @@ describe('LaunchpadMoreMenu trigger kind', () => {
 	})
 
 	it('reads Customize widgets with a pencil when asked, and opens the same menu', async () => {
-		const wrapper = mount(LaunchpadMoreMenu, { props: { triggerKind: 'customize', actions: [{ id: 'edit', label: 'Edit' }] } })
+		const wrapper = mount(LaunchpadMoreMenu, {
+			props: {
+				triggerKind: 'customize',
+				actions: [{ id: 'edit', label: 'Edit' }],
+			},
+		})
 		const trigger = wrapper.get('[data-testid="launchpad-more-menu-trigger"]')
 		expect(trigger.text()).toBe('Customize widgets')
 		expect(trigger.attributes('data-trigger-kind')).toBe('customize')
@@ -48,11 +59,17 @@ describe('LaunchpadMoreMenu trigger kind', () => {
 		expect(wrapper.findComponent({ name: 'PencilIcon' }).exists()).toBe(true)
 		wrapper.vm.open = true
 		await wrapper.vm.$nextTick()
-		expect(wrapper.get('[data-testid="launchpad-more-menu-panel"]').attributes('aria-label')).toBe('Customize widgets')
+		expect(
+			wrapper
+				.get('[data-testid="launchpad-more-menu-panel"]')
+				.attributes('aria-label'),
+		).toBe('Customize widgets')
 	})
 
 	it('treats an unknown kind as More', () => {
 		const wrapper = mount(LaunchpadMoreMenu, { props: { triggerKind: 'other' } })
-		expect(wrapper.get('[data-testid="launchpad-more-menu-trigger"]').text()).toBe('More')
+		expect(
+			wrapper.get('[data-testid="launchpad-more-menu-trigger"]').text(),
+		).toBe('More')
 	})
 })

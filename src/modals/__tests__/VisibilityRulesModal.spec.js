@@ -89,7 +89,11 @@ describe('VisibilityRulesModal', () => {
 		await flushPromises()
 
 		expect(api.getVisibilityGroups).toHaveBeenCalledTimes(1)
-		expect(wrapper.findComponent(ConditionalVisibilityEditorStub).props('availableGroups')).toEqual(groups)
+		expect(
+			wrapper
+				.findComponent(ConditionalVisibilityEditorStub)
+				.props('availableGroups'),
+		).toEqual(groups)
 	})
 
 	it('does not read the groups when a list is passed or the modal is closed', async () => {
@@ -105,22 +109,37 @@ describe('VisibilityRulesModal', () => {
 		const wrapper = mountModal()
 		await flushPromises()
 
-		expect(wrapper.findComponent(ConditionalVisibilityEditorStub).props('availableGroups')).toEqual([])
+		expect(
+			wrapper
+				.findComponent(ConditionalVisibilityEditorStub)
+				.props('availableGroups'),
+		).toEqual([])
 	})
 })
 
 describe('VisibilityRulesModal — Who sees this widget?', () => {
 	// @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 	it('is titled Who sees this widget? with the widget and the dashboard as the kicker', () => {
-		const wrapper = mountModal({ widgetTitle: 'News', dashboardName: 'Home', ruleMatch: 'all' })
+		const wrapper = mountModal({
+			widgetTitle: 'News',
+			dashboardName: 'Home',
+			ruleMatch: 'all',
+		})
 		const shell = wrapper.findComponent({ name: 'CnDialog' })
 		expect(shell.props('name')).toBe('Who sees this widget?')
 		expect(shell.props('kicker')).toBe('News · Home')
-		expect(wrapper.findComponent(ConditionalVisibilityEditorStub).props('ruleMatch')).toBe('all')
+		expect(
+			wrapper
+				.findComponent(ConditionalVisibilityEditorStub)
+				.props('ruleMatch'),
+		).toBe('all')
 	})
 
 	it('draws no header of its own: the dialog shell does (REVIEW-LAUNCHPAD 37)', () => {
-		const wrapper = mountModal({ widgetTitle: 'Nieuws', dashboardName: 'Intranet' })
+		const wrapper = mountModal({
+			widgetTitle: 'Nieuws',
+			dashboardName: 'Intranet',
+		})
 		expect(wrapper.find('.visibility-rules__head').exists()).toBe(false)
 		expect(wrapper.find('.launchpad-modal__kicker').exists()).toBe(false)
 		expect(wrapper.find('.launchpad-modal__title').exists()).toBe(false)
@@ -138,7 +157,9 @@ describe('VisibilityRulesModal — Who sees this widget?', () => {
 	it('leaves the line out when neither name is known, and passes the saved mode on', async () => {
 		const wrapper = mountModal()
 		expect(wrapper.findComponent({ name: 'CnDialog' }).props('kicker')).toBe('')
-		await wrapper.findComponent(ConditionalVisibilityEditorStub).vm.$emit('ruleMatchChanged', 'all')
+		await wrapper
+			.findComponent(ConditionalVisibilityEditorStub)
+			.vm.$emit('ruleMatchChanged', 'all')
 		expect(wrapper.emitted('ruleMatchChanged')).toEqual([['all']])
 	})
 })

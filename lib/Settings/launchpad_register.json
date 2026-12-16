@@ -420,7 +420,8 @@
                     "csv",
                     "xlsx"
                   ],
-                  "title": "Format"
+                  "title": "Format",
+                  "description": "The file type the export is rendered as."
                 },
                 "formatOptions": {
                   "type": "object",
@@ -449,7 +450,8 @@
                 "enabled": {
                   "type": "boolean",
                   "default": true,
-                  "title": "Enabled"
+                  "title": "Enabled",
+                  "description": "Off pauses delivery to this recipient without removing it."
                 },
                 "channel": {
                   "type": "string",
@@ -459,7 +461,8 @@
                     "webhook",
                     "sftp"
                   ],
-                  "title": "Channel"
+                  "title": "Channel",
+                  "description": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP."
                 },
                 "filterContext": {
                   "type": "object",
@@ -477,19 +480,27 @@
                   "description": "Overrides the default retry policy {maxAttempts: 5, initialBackoffSeconds: 60, maxBackoffSeconds: 3600, jitter: true}.",
                   "properties": {
                     "maxAttempts": {
+                      "title": "Maximum attempts",
+                      "description": "How often a delivery is tried before it counts as failed.",
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 20
                     },
                     "initialBackoffSeconds": {
+                      "title": "Initial backoff (seconds)",
+                      "description": "The wait before the first retry; each next retry waits longer.",
                       "type": "integer",
                       "minimum": 1
                     },
                     "maxBackoffSeconds": {
+                      "title": "Maximum backoff (seconds)",
+                      "description": "The longest wait between two retries.",
                       "type": "integer",
                       "minimum": 1
                     },
                     "jitter": {
+                      "title": "Jitter",
+                      "description": "Varies each wait a little, so retries do not all fire at once.",
                       "type": "boolean"
                     }
                   }
@@ -579,7 +590,8 @@
               "csv",
               "xlsx"
             ],
-            "title": "Format"
+            "title": "Format",
+            "description": "The file type the export is rendered as."
           },
           "formatOptions": {
             "type": "object",
@@ -614,7 +626,8 @@
           "enabled": {
             "type": "boolean",
             "default": true,
-            "title": "Enabled"
+            "title": "Enabled",
+            "description": "Off pauses delivery to this recipient without removing it."
           },
           "channel": {
             "type": "string",
@@ -624,7 +637,8 @@
               "webhook",
               "sftp"
             ],
-            "title": "Channel"
+            "title": "Channel",
+            "description": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP."
           },
           "filterContext": {
             "type": "object",
@@ -642,19 +656,27 @@
             "description": "Overrides the default retry policy {maxAttempts: 5, initialBackoffSeconds: 60, maxBackoffSeconds: 3600, jitter: true}.",
             "properties": {
               "maxAttempts": {
+                "title": "Maximum attempts",
+                "description": "How often a delivery is tried before it counts as failed.",
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 20
               },
               "initialBackoffSeconds": {
+                "title": "Initial backoff (seconds)",
+                "description": "The wait before the first retry; each next retry waits longer.",
                 "type": "integer",
                 "minimum": 1
               },
               "maxBackoffSeconds": {
+                "title": "Maximum backoff (seconds)",
+                "description": "The longest wait between two retries.",
                 "type": "integer",
                 "minimum": 1
               },
               "jitter": {
+                "title": "Jitter",
+                "description": "Varies each wait a little, so retries do not all fire at once.",
                 "type": "boolean"
               }
             }

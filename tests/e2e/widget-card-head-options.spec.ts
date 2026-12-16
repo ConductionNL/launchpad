@@ -39,7 +39,12 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
 const STAMP = Date.now()
@@ -59,7 +64,11 @@ test.use({ viewport: { width: 1600, height: 1000 } })
  * @param data the placement: widgetId, grid, customTitle, content.
  * @return the placement id.
  */
-async function place(api: APIRequestContext, dashboardId: number, data: Record<string, unknown>): Promise<number> {
+async function place(
+	api: APIRequestContext,
+	dashboardId: number,
+	data: Record<string, unknown>,
+): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, { data })
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
@@ -68,7 +77,9 @@ async function place(api: APIRequestContext, dashboardId: number, data: Record<s
 	expect(id, `no placement id in ${JSON.stringify(body)}`).toBeTruthy()
 	// The create call keeps the content; the title is the update's field.
 	if (typeof data.customTitle === 'string') {
-		const titled = await api.put(`${API}/widgets/${id}`, { data: { customTitle: data.customTitle } })
+		const titled = await api.put(`${API}/widgets/${id}`, {
+			data: { customTitle: data.customTitle },
+		})
 		expect(titled.status(), await titled.text()).toBeLessThan(300)
 	}
 	return id
@@ -112,7 +123,9 @@ test.afterAll(async () => {
 })
 
 // @e2e widgets::configured-note
-test('a placement\'s own header note shows right of the card title when its widget reports none', async ({ page }) => {
+test("a placement's own header note shows right of the card title when its widget reports none", async ({
+	page,
+}) => {
 	const id = await place(admin, dashboard!.id, {
 		widgetId: 'announcements',
 		gridX: 0,
@@ -126,16 +139,27 @@ test('a placement\'s own header note shows right of the card title when its widg
 	const note = card.getByTestId('widget-head-note')
 	await expect(note).toHaveText('uit Dossiq en je agenda')
 	await expect(head(card)).toContainText('Vandaag eerst')
-	const titleBox = (await head(card).getByText('Vandaag eerst', { exact: true }).boundingBox())!
+	const titleBox = (await head(card)
+		.getByText('Vandaag eerst', { exact: true })
+		.boundingBox())!
 	const noteBox = (await note.boundingBox())!
-	expect(noteBox.x, 'the note sits right of the title').toBeGreaterThan(titleBox.x + titleBox.width)
-	expect(Math.abs((noteBox.y + noteBox.height / 2) - (titleBox.y + titleBox.height / 2)), 'on the title\'s row').toBeLessThan(12)
+	expect(noteBox.x, 'the note sits right of the title').toBeGreaterThan(
+		titleBox.x + titleBox.width,
+	)
+	expect(
+		Math.abs(
+			noteBox.y + noteBox.height / 2 - (titleBox.y + titleBox.height / 2),
+		),
+		"on the title's row",
+	).toBeLessThan(12)
 	await admin.delete(`${API}/widgets/${id}`)
 })
 
 // @e2e widgets::a-card-with-its-own-icon
 // @e2e widgets::a-card-without-one
-test('a placement\'s own title icon shows left of its title; a placement without one has no icon there', async ({ page }) => {
+test("a placement's own title icon shows left of its title; a placement without one has no icon there", async ({
+	page,
+}) => {
 	const withIcon = await place(admin, dashboard!.id, {
 		widgetId: 'announcements',
 		gridX: 0,
@@ -161,15 +185,28 @@ test('a placement\'s own title icon shows left of its title; a placement without
 	await expect(icon).toBeVisible()
 	const iconBox = (await icon.boundingBox())!
 	const titleBox = (await title.boundingBox())!
-	expect(iconBox.x + iconBox.width, 'the icon sits left of the title').toBeLessThanOrEqual(titleBox.x + 1)
+	expect(
+		iconBox.x + iconBox.width,
+		'the icon sits left of the title',
+	).toBeLessThanOrEqual(titleBox.x + 1)
 	expect(Math.round(iconBox.width), 'at the 18px the wrapper asks for').toBe(18)
 
 	const plain = page.getByTestId(`widget-placement-${without}`)
-	await expect(head(plain).getByText('Agenda zonder', { exact: true })).toBeVisible()
+	await expect(
+		head(plain).getByText('Agenda zonder', { exact: true }),
+	).toBeVisible()
 	// Nothing in the head before the title: the title is the head's first box.
-	const plainTitle = (await head(plain).getByText('Agenda zonder', { exact: true }).boundingBox())!
-	const before = await head(plain).evaluate((el, x) => [...el.querySelectorAll('svg, img')]
-		.filter((n) => { const b = n.getBoundingClientRect(); return b.width > 0 && b.right <= x + 1 }).length, plainTitle.x)
+	const plainTitle = (await head(plain)
+		.getByText('Agenda zonder', { exact: true })
+		.boundingBox())!
+	const before = await head(plain).evaluate(
+		(el, x) =>
+			[...el.querySelectorAll('svg, img')].filter((n) => {
+				const b = n.getBoundingClientRect()
+				return b.width > 0 && b.right <= x + 1
+			}).length,
+		plainTitle.x,
+	)
 	expect(before, 'no icon left of the title').toBe(0)
 	await admin.delete(`${API}/widgets/${withIcon}`)
 	await admin.delete(`${API}/widgets/${without}`)
@@ -177,7 +214,9 @@ test('a placement\'s own title icon shows left of its title; a placement without
 
 // @e2e widgets::a-link-in-the-header
 // @e2e widgets::an-existing-link-keeps-its-place
-test('a header link with placement "header" sits right of the title and not in the footer; one without a placement stays at the foot', async ({ page }) => {
+test('a header link with placement "header" sits right of the title and not in the footer; one without a placement stays at the foot', async ({
+	page,
+}) => {
 	const inHeader = await place(admin, dashboard!.id, {
 		widgetId: 'announcements',
 		gridX: 0,
@@ -185,7 +224,13 @@ test('a header link with placement "header" sits right of the title and not in t
 		gridWidth: 6,
 		gridHeight: 5,
 		customTitle: 'Zaken',
-		content: { headerLink: { label: 'Werkvoorraad', href: '/index.php/apps/dossiq/', placement: 'header' } },
+		content: {
+			headerLink: {
+				label: 'Werkvoorraad',
+				href: '/index.php/apps/dossiq/',
+				placement: 'header',
+			},
+		},
 	})
 	const atFoot = await place(admin, dashboard!.id, {
 		widgetId: 'announcements',
@@ -194,7 +239,9 @@ test('a header link with placement "header" sits right of the title and not in t
 		gridWidth: 6,
 		gridHeight: 5,
 		customTitle: 'Agenda',
-		content: { headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/' } },
+		content: {
+			headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/' },
+		},
 	})
 	const card = await openCard(page, inHeader)
 	const link = card.getByRole('link', { name: 'Werkvoorraad' })
@@ -203,10 +250,21 @@ test('a header link with placement "header" sits right of the title and not in t
 	await expect(link).toHaveAttribute('href', /\/apps\/dossiq\/$/)
 	const cardBox = (await card.boundingBox())!
 	const linkBox = (await link.boundingBox())!
-	const titleBox = (await head(card).getByText('Zaken', { exact: true }).boundingBox())!
-	expect(linkBox.x, 'right of the title').toBeGreaterThan(titleBox.x + titleBox.width)
-	expect(Math.abs((linkBox.y + linkBox.height / 2) - (titleBox.y + titleBox.height / 2)), 'on the title\'s row').toBeLessThan(12)
-	expect(linkBox.y, 'in the top part of the card, not the footer').toBeLessThan(cardBox.y + cardBox.height / 3)
+	const titleBox = (await head(card)
+		.getByText('Zaken', { exact: true })
+		.boundingBox())!
+	expect(linkBox.x, 'right of the title').toBeGreaterThan(
+		titleBox.x + titleBox.width,
+	)
+	expect(
+		Math.abs(
+			linkBox.y + linkBox.height / 2 - (titleBox.y + titleBox.height / 2),
+		),
+		"on the title's row",
+	).toBeLessThan(12)
+	expect(linkBox.y, 'in the top part of the card, not the footer').toBeLessThan(
+		cardBox.y + cardBox.height / 3,
+	)
 
 	const foot = page.getByTestId(`widget-placement-${atFoot}`)
 	const footLink = foot.getByRole('link', { name: 'Open agenda' })
@@ -214,16 +272,25 @@ test('a header link with placement "header" sits right of the title and not in t
 	await expect(footLink).toBeVisible()
 	const footBox = (await foot.boundingBox())!
 	const footLinkBox = (await footLink.boundingBox())!
-	const footTitle = (await head(foot).getByText('Agenda', { exact: true }).boundingBox())!
-	expect(footLinkBox.y, 'below the title').toBeGreaterThan(footTitle.y + footTitle.height)
-	expect(footLinkBox.y + footLinkBox.height, 'at the foot of the card').toBeGreaterThan(footBox.y + footBox.height * 0.66)
+	const footTitle = (await head(foot)
+		.getByText('Agenda', { exact: true })
+		.boundingBox())!
+	expect(footLinkBox.y, 'below the title').toBeGreaterThan(
+		footTitle.y + footTitle.height,
+	)
+	expect(
+		footLinkBox.y + footLinkBox.height,
+		'at the foot of the card',
+	).toBeGreaterThan(footBox.y + footBox.height * 0.66)
 	await admin.delete(`${API}/widgets/${inHeader}`)
 	await admin.delete(`${API}/widgets/${atFoot}`)
 })
 
 // @e2e widgets::a-short-list-keeps-its-own-height
 // @e2e widgets::editing-keeps-the-authored-rows
-test('a six-row card that keeps its content\'s height ends under its content in view mode and takes six rows in edit mode', async ({ page }) => {
+test("a six-row card that keeps its content's height ends under its content in view mode and takes six rows in edit mode", async ({
+	page,
+}) => {
 	const fitted = await place(admin, dashboard!.id, {
 		widgetId: 'announcements',
 		gridX: 0,
@@ -243,37 +310,55 @@ test('a six-row card that keeps its content\'s height ends under its content in 
 		content: {},
 	})
 	await openCard(page, fitted)
-	const cell = (id: number) => page.locator('.grid-stack-item').filter({ has: page.getByTestId(`widget-placement-${id}`) })
+	const cell = (id: number) =>
+		page
+			.locator('.grid-stack-item')
+			.filter({ has: page.getByTestId(`widget-placement-${id}`) })
 	await expect(cell(fitted)).toHaveCount(1)
 	await expect(cell(authored)).toHaveCount(1)
 	// The plain placement is the six-row reference on the same grid.
-	await expect.poll(async () => (await cell(fitted).boundingBox())!.height, { timeout: 15_000 })
+	await expect
+		.poll(async () => (await cell(fitted).boundingBox())!.height, {
+			timeout: 15_000,
+		})
 		.toBeLessThan((await cell(authored).boundingBox())!.height - 40)
 	const view = (await cell(fitted).boundingBox())!
 	const six = (await cell(authored).boundingBox())!
 	expect(view.height, 'still a card with its head and content').toBeGreaterThan(40)
 
 	await enterEditMode(page)
-	await expect.poll(async () => Math.round((await cell(fitted).boundingBox())!.height), { timeout: 15_000 })
+	await expect
+		.poll(async () => Math.round((await cell(fitted).boundingBox())!.height), {
+			timeout: 15_000,
+		})
 		.toBe(Math.round(six.height))
 	await admin.delete(`${API}/widgets/${fitted}`)
 	await admin.delete(`${API}/widgets/${authored}`)
 })
 
 // @e2e widgets::the-title-mail-stays-mail
-test('for a Dutch reader a card titled "Mail" with headerTextAsWritten reads "Mail", and one without it "E-mail"', async ({ browser }) => {
+test('for a Dutch reader a card titled "Mail" with headerTextAsWritten reads "Mail", and one without it "E-mail"', async ({
+	browser,
+}) => {
 	const reader = await createPrincipal(admin, 'kaartkop-nl')
 	try {
-		const lang = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(reader.username)}`, {
-			form: { key: 'language', value: 'nl' },
-		})
+		const lang = await admin.put(
+			`/ocs/v1.php/cloud/users/${encodeURIComponent(reader.username)}`,
+			{
+				form: { key: 'language', value: 'nl' },
+			},
+		)
 		expect(lang.status(), await lang.text()).toBe(200)
 		// Personal dashboards are allowed (the admin's seed in beforeAll); the
 		// reader makes their own and opens it.
-		const created = await reader.api.post(`${API}/dashboard`, { data: { name: `E2E Mail ${STAMP}` } })
+		const created = await reader.api.post(`${API}/dashboard`, {
+			data: { name: `E2E Mail ${STAMP}` },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const made = await created.json()
-		const own = { id: Number((made.dashboard ?? made.data?.dashboard ?? made).id) }
+		const own = {
+			id: Number((made.dashboard ?? made.data?.dashboard ?? made).id),
+		}
 		const activate = await reader.api.post(`${API}/dashboard/${own.id}/activate`)
 		expect(activate.status(), await activate.text()).toBeLessThan(300)
 		const preference = await reader.api.post(`${APP}/api/dashboards/default`, {
@@ -282,19 +367,32 @@ test('for a Dutch reader a card titled "Mail" with headerTextAsWritten reads "Ma
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 		await clearSeededWidgets(reader.api, own.id)
 		const asWritten = await place(reader.api, own.id, {
-			widgetId: 'announcements', gridX: 0, gridY: 1, gridWidth: 6, gridHeight: 4,
-			customTitle: 'Mail', content: { headerTextAsWritten: true },
+			widgetId: 'announcements',
+			gridX: 0,
+			gridY: 1,
+			gridWidth: 6,
+			gridHeight: 4,
+			customTitle: 'Mail',
+			content: { headerTextAsWritten: true },
 		})
 		const translated = await place(reader.api, own.id, {
-			widgetId: 'announcements', gridX: 6, gridY: 1, gridWidth: 6, gridHeight: 4,
-			customTitle: 'Mail', content: {},
+			widgetId: 'announcements',
+			gridX: 6,
+			gridY: 1,
+			gridWidth: 6,
+			gridHeight: 4,
+			customTitle: 'Mail',
+			content: {},
 		})
 		const { page } = await loginAs(browser, reader.username, reader.password)
 		const card = await openCard(page, asWritten)
 		await expect(head(card).getByText('Mail', { exact: true })).toBeVisible()
 		await expect(head(card)).not.toContainText('E-mail')
 		const other = page.getByTestId(`widget-placement-${translated}`)
-		await expect(head(other).getByText('E-mail', { exact: true }), 'the catalogue translates it without the option').toBeVisible()
+		await expect(
+			head(other).getByText('E-mail', { exact: true }),
+			'the catalogue translates it without the option',
+		).toBeVisible()
 		await page.context().close()
 	} finally {
 		await removePrincipal(admin, reader).catch(() => undefined)
@@ -303,14 +401,23 @@ test('for a Dutch reader a card titled "Mail" with headerTextAsWritten reads "Ma
 
 // @e2e widgets::heading-with-a-link-and-no-rule
 // @e2e widgets::default-unchanged
-test('a section heading with a link and showRule false draws the link at its right and no line under it; a plain one keeps its rule', async ({ page }) => {
+test('a section heading with a link and showRule false draws the link at its right and no line under it; a plain one keeps its rule', async ({
+	page,
+}) => {
 	const linked = await place(admin, dashboard!.id, {
 		widgetId: 'section-heading',
 		gridX: 0,
 		gridY: 1,
 		gridWidth: 12,
 		gridHeight: 1,
-		content: { title: 'Snel naar', link: { label: 'Snelkoppelingen aanpassen', href: '/index.php/settings/user' }, showRule: false },
+		content: {
+			title: 'Snel naar',
+			link: {
+				label: 'Snelkoppelingen aanpassen',
+				href: '/index.php/settings/user',
+			},
+			showRule: false,
+		},
 	})
 	const plain = await place(admin, dashboard!.id, {
 		widgetId: 'section-heading',
@@ -321,22 +428,32 @@ test('a section heading with a link and showRule false draws the link at its rig
 		content: { title: 'Mijn werk', description: 'Wat er vandaag ligt' },
 	})
 	await openCard(page, linked)
-	const heading = page.getByTestId(`widget-placement-${linked}`).getByTestId('section-heading-widget')
+	const heading = page
+		.getByTestId(`widget-placement-${linked}`)
+		.getByTestId('section-heading-widget')
 	await expect(heading.getByRole('heading', { name: 'Snel naar' })).toBeVisible()
 	const link = heading.getByTestId('section-heading-link')
 	await expect(link).toHaveText('Snelkoppelingen aanpassen')
 	const hBox = (await heading.boundingBox())!
 	const lBox = (await link.boundingBox())!
-	const tBox = (await heading.getByRole('heading', { name: 'Snel naar' }).boundingBox())!
-	expect(lBox.x, 'the link sits right of the title').toBeGreaterThan(tBox.x + tBox.width)
-	expect(lBox.x + lBox.width, 'at the heading\'s right edge').toBeGreaterThan(hBox.x + hBox.width - 4)
+	const tBox = (await heading
+		.getByRole('heading', { name: 'Snel naar' })
+		.boundingBox())!
+	expect(lBox.x, 'the link sits right of the title').toBeGreaterThan(
+		tBox.x + tBox.width,
+	)
+	expect(lBox.x + lBox.width, "at the heading's right edge").toBeGreaterThan(
+		hBox.x + hBox.width - 4,
+	)
 	const rule = await heading.evaluate((el) => {
 		const s = getComputedStyle(el)
 		return { width: s.borderBottomWidth, color: s.borderBottomColor }
 	})
 	expect(rule.color, 'no line under the heading').toBe('rgba(0, 0, 0, 0)')
 
-	const other = page.getByTestId(`widget-placement-${plain}`).getByTestId('section-heading-widget')
+	const other = page
+		.getByTestId(`widget-placement-${plain}`)
+		.getByTestId('section-heading-widget')
 	await expect(other.getByRole('heading', { name: 'Mijn werk' })).toBeVisible()
 	await expect(other).toContainText('Wat er vandaag ligt')
 	await expect(other.getByTestId('section-heading-link')).toHaveCount(0)
@@ -345,7 +462,9 @@ test('a section heading with a link and showRule false draws the link at its rig
 		return { width: s.borderBottomWidth, color: s.borderBottomColor }
 	})
 	expect(plainRule.width).toBe('1px')
-	expect(plainRule.color, 'the plain heading keeps its rule').not.toBe('rgba(0, 0, 0, 0)')
+	expect(plainRule.color, 'the plain heading keeps its rule').not.toBe(
+		'rgba(0, 0, 0, 0)',
+	)
 	const colours = await other.evaluate((el) => {
 		const probe = document.createElement('span')
 		probe.style.color = 'var(--color-main-text)'

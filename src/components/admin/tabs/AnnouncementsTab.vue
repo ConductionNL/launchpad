@@ -19,7 +19,11 @@
 
 		<CnSettingsSection
 			v-if="receiptsOf"
-			:name="t('launchpad', 'Seen and confirmed: {title}', { title: titleOf(receiptsOf) })"
+			:name="
+				t('launchpad', 'Seen and confirmed: {title}', {
+					title: titleOf(receiptsOf),
+				})
+			"
 			:description="receiptsIntro"
 			data-testid="admin-announcement-receipts">
 			<p v-if="receipts === null" class="announcements-tab__hint">
@@ -40,7 +44,12 @@
 		<CnSettingsSection
 			v-else
 			:name="t('launchpad', 'Announcements')"
-			:description="t('launchpad', 'News and maintenance notices, active, scheduled or ended. Seen counts once an announcement was on someone\'s screen; confirmed counts at the check or the x.')"
+			:description="
+				t(
+					'launchpad',
+					'News and maintenance notices, active, scheduled or ended. Seen counts once an announcement was on someone\'s screen; confirmed counts at the check or the x.',
+				)
+			"
 			data-testid="admin-announcements">
 			<!-- Board LpAnnouncements: a radio Show filter, the table with the
 			     status as a pill and Edit / Seen and confirmed per row, and
@@ -49,7 +58,9 @@
 			<p v-if="error" class="announcements-tab__error" role="alert">
 				{{ error }}
 			</p>
-			<fieldset class="announcements-tab__filters" data-testid="announcement-filters">
+			<fieldset
+				class="announcements-tab__filters"
+				data-testid="announcement-filters">
 				<legend>{{ t('launchpad', 'Show') }}</legend>
 				<label
 					v-for="option in filterOptions"
@@ -60,7 +71,7 @@
 						v-model="filter"
 						type="radio"
 						name="announcements-tab-filter"
-						:value="option.id">
+						:value="option.id" />
 					<span>{{ option.label }}</span>
 				</label>
 			</fieldset>
@@ -87,18 +98,31 @@
 								{{ t('launchpad', 'Confirmed') }}
 							</th>
 							<th scope="col">
-								<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+								<span class="hidden-visually">{{
+									t('launchpad', 'Actions')
+								}}</span>
 							</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="item in shownItems" :key="item.uuid" data-testid="announcement-row">
+						<tr
+							v-for="item in shownItems"
+							:key="item.uuid"
+							data-testid="announcement-row">
 							<td class="announcements-tab__name">
 								{{ titleOf(item) }}
 							</td>
-							<td>{{ item.kind === 'notice' ? t('launchpad', 'Maintenance notice') : t('launchpad', 'News') }}</td>
 							<td>
-								<span :class="`announcements-tab__pill announcements-tab__pill--${statusOf(item)}`" data-testid="announcement-status">
+								{{
+									item.kind === 'notice'
+										? t('launchpad', 'Maintenance notice')
+										: t('launchpad', 'News')
+								}}
+							</td>
+							<td>
+								<span
+									:class="`announcements-tab__pill announcements-tab__pill--${statusOf(item)}`"
+									data-testid="announcement-status">
 									{{ statusPill(item) }}
 								</span>
 							</td>
@@ -119,7 +143,10 @@
 										{{ t('launchpad', 'Edit') }}
 									</NcButton>
 									<NcButton
-										v-if="item.status === 'published' && statusOf(item) !== 'scheduled'"
+										v-if="
+											item.status === 'published'
+											&& statusOf(item) !== 'scheduled'
+										"
 										variant="secondary"
 										data-testid="announcement-receipts"
 										@click="openReceipts(item)">
@@ -129,7 +156,10 @@
 							</td>
 						</tr>
 						<tr v-if="shownItems.length === 0">
-							<td colspan="6" class="announcements-tab__empty" data-testid="announcement-filter-empty">
+							<td
+								colspan="6"
+								class="announcements-tab__empty"
+								data-testid="announcement-filter-empty">
 								{{ t('launchpad', 'No announcements to show.') }}
 							</td>
 						</tr>
@@ -137,7 +167,10 @@
 				</table>
 			</div>
 			<div class="announcements-tab__new">
-				<NcButton variant="primary" data-testid="announcement-new" @click="openForm(null)">
+				<NcButton
+					variant="primary"
+					data-testid="announcement-new"
+					@click="openForm(null)">
 					{{ t('launchpad', 'New announcement') }}
 				</NcButton>
 			</div>
@@ -148,7 +181,12 @@
 		<CnSettingsSection
 			v-if="!receiptsOf"
 			:name="t('launchpad', 'Widgets that ask for confirmation')"
-			:description="t('launchpad', 'Widgets on dashboards that ask their readers to confirm they have read them.')"
+			:description="
+				t(
+					'launchpad',
+					'Widgets on dashboards that ask their readers to confirm they have read them.',
+				)
+			"
 			data-testid="admin-acknowledged-widgets">
 			<p v-if="widgetsError" class="announcements-tab__error" role="alert">
 				{{ widgetsError }}
@@ -175,22 +213,39 @@
 							{{ t('launchpad', 'Confirm before') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+							<span class="hidden-visually">{{
+								t('launchpad', 'Actions')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="widget in widgets" :key="widget.announcementKey" data-testid="acknowledged-widget-row">
+					<tr
+						v-for="widget in widgets"
+						:key="widget.announcementKey"
+						data-testid="acknowledged-widget-row">
 						<td>{{ widget.title }}</td>
 						<td>{{ widget.dashboard || '–' }}</td>
-						<td>{{ t('launchpad', '{count} of {total}', { count: widget.acknowledgedCount, total: widget.acknowledgedCount + widget.pendingCount }) }}</td>
+						<td>
+							{{
+								t('launchpad', '{count} of {total}', {
+									count: widget.acknowledgedCount,
+									total:
+										widget.acknowledgedCount
+										+ widget.pendingCount,
+								})
+							}}
+						</td>
 						<td>{{ widget.pendingCount }}</td>
 						<td :class="{ 'announcements-tab__error': widget.overdue }">
 							{{ formatTime(widget.deadline) }}
 						</td>
 						<td class="announcements-tab__actions">
 							<div class="announcements-tab__action-row">
-								<NcButton variant="secondary" data-testid="acknowledged-widget-open" @click="openWidget(widget)">
+								<NcButton
+									variant="secondary"
+									data-testid="acknowledged-widget-open"
+									@click="openWidget(widget)">
 									{{ t('launchpad', 'Read confirmations') }}
 								</NcButton>
 							</div>
@@ -266,7 +321,9 @@ export function announcementStatus(item, now) {
  */
 export function filterAnnouncements(items, filter, now) {
 	const list = Array.isArray(items) ? items : []
-	return filter === 'all' ? list : list.filter((item) => announcementStatus(item, now) === filter)
+	return filter === 'all'
+		? list
+		: list.filter((item) => announcementStatus(item, now) === filter)
 }
 
 /**
@@ -278,11 +335,16 @@ export function filterAnnouncements(items, filter, now) {
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
  */
 export function announcementsFragment(hash) {
-	const [tab, uuid = '', section = ''] = String(hash ?? '').replace(/^#/, '').split('/')
+	const [tab, uuid = '', section = ''] = String(hash ?? '')
+		.replace(/^#/, '')
+		.split('/')
 	if (tab !== 'announcements') {
 		return { uuid: '', section: '' }
 	}
-	return { uuid, section: section === 'receipts' ? 'receipts' : (uuid ? 'edit' : '') }
+	return {
+		uuid,
+		section: section === 'receipts' ? 'receipts' : uuid ? 'edit' : '',
+	}
 }
 
 /**
@@ -340,7 +402,11 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
 		 */
 		tabCountReport() {
-			return this.loading ? null : this.items.filter((item) => announcementStatus(item, this.now()) === 'active').length
+			return this.loading
+				? null
+				: this.items.filter(
+						(item) => announcementStatus(item, this.now()) === 'active',
+					).length
 		},
 
 		/**
@@ -349,7 +415,9 @@ export default {
 		 */
 		deleteQuestion() {
 			const title = this.deleteTarget ? this.titleOf(this.deleteTarget) : ''
-			return this.t('launchpad', 'Delete the announcement "{title}"?', { title })
+			return this.t('launchpad', 'Delete the announcement "{title}"?', {
+				title,
+			})
 		},
 
 		/**
@@ -381,18 +449,40 @@ export default {
 		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		receiptsIntro() {
-			const report = this.receipts && !this.receipts.error ? this.receipts : null
+			const report =
+				this.receipts && !this.receipts.error ? this.receipts : null
 			const parts = []
 			if (report) {
-				const audience = report.audienceCount ?? (Array.isArray(report.rows) ? report.rows.length : 0)
-				parts.push(this.n('launchpad', 'Audience %n person', 'Audience %n people', audience))
-				const deadline = receiptDate(report.deadline, { weekday: 'long', day: 'numeric', month: 'long' })
+				const audience =
+					report.audienceCount
+					?? (Array.isArray(report.rows) ? report.rows.length : 0)
+				parts.push(
+					this.n(
+						'launchpad',
+						'Audience %n person',
+						'Audience %n people',
+						audience,
+					),
+				)
+				const deadline = receiptDate(report.deadline, {
+					weekday: 'long',
+					day: 'numeric',
+					month: 'long',
+				})
 				if (deadline) {
-					parts.push(this.t('launchpad', 'deadline {date}', { date: deadline }))
+					parts.push(
+						this.t('launchpad', 'deadline {date}', { date: deadline }),
+					)
 				}
 			}
 			const lead = parts.length > 0 ? `${parts.join(' · ')}. ` : ''
-			return lead + this.t('launchpad', 'Seen counts once the announcement was on someone\'s screen; confirmed counts at the check or the x on the announcement or in the notice at the top.')
+			return (
+				lead
+				+ this.t(
+					'launchpad',
+					"Seen counts once the announcement was on someone's screen; confirmed counts at the check or the x on the announcement or in the notice at the top.",
+				)
+			)
 		},
 	},
 
@@ -425,7 +515,11 @@ export default {
 		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
 		 */
 		titleOf(item) {
-			return resolveWidgetText(item ? item.title : '', getLanguage(), item ? item.language : '')
+			return resolveWidgetText(
+				item ? item.title : '',
+				getLanguage(),
+				item ? item.language : '',
+			)
 		},
 
 		announcementStatus,
@@ -451,7 +545,10 @@ export default {
 				this.items = await announcementsApi.manageList()
 			} catch (error) {
 				logger.error('Loading the announcements failed:', error)
-				this.error = this.t('launchpad', 'The announcements could not be loaded.')
+				this.error = this.t(
+					'launchpad',
+					'The announcements could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -469,9 +566,15 @@ export default {
 			try {
 				this.widgets = await announcementsApi.acknowledgedWidgets()
 			} catch (error) {
-				logger.error('Loading the widgets that ask for confirmation failed:', error)
+				logger.error(
+					'Loading the widgets that ask for confirmation failed:',
+					error,
+				)
 				this.widgets = []
-				this.widgetsError = this.t('launchpad', 'The widgets that ask for confirmation could not be loaded.')
+				this.widgetsError = this.t(
+					'launchpad',
+					'The widgets that ask for confirmation could not be loaded.',
+				)
 			}
 		},
 
@@ -498,7 +601,9 @@ export default {
 				return
 			}
 			try {
-				const counts = await announcementsApi.receiptCounts(this.items.map((item) => item.uuid))
+				const counts = await announcementsApi.receiptCounts(
+					this.items.map((item) => item.uuid),
+				)
 				this.items = this.items.map((item) => ({
 					...item,
 					seenCount: counts[item.uuid]?.seen ?? 0,
@@ -517,7 +622,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
 		 */
 		followFragment() {
-			const { uuid, section } = announcementsFragment(globalThis.location?.hash ?? '')
+			const { uuid, section } = announcementsFragment(
+				globalThis.location?.hash ?? '',
+			)
 			const item = this.items.find((candidate) => candidate.uuid === uuid)
 			if (!item) {
 				return
@@ -636,7 +743,12 @@ export default {
 				this.receipts = await announcementsApi.receipts(item.uuid)
 			} catch (error) {
 				logger.error('Loading the receipts failed:', error)
-				this.receipts = { error: this.t('launchpad', 'Seen and confirmed could not be loaded.') }
+				this.receipts = {
+					error: this.t(
+						'launchpad',
+						'Seen and confirmed could not be loaded.',
+					),
+				}
 			}
 		},
 
@@ -650,11 +762,16 @@ export default {
 		 */
 		async endNow(item) {
 			try {
-				await announcementsApi.update(item.uuid, { expiresAt: new Date().toISOString() })
+				await announcementsApi.update(item.uuid, {
+					expiresAt: new Date().toISOString(),
+				})
 				await this.load()
 			} catch (error) {
 				logger.error('Ending the announcement failed:', error)
-				this.error = this.t('launchpad', 'The announcement could not be ended.')
+				this.error = this.t(
+					'launchpad',
+					'The announcement could not be ended.',
+				)
 			}
 		},
 
@@ -710,7 +827,10 @@ export default {
 				return true
 			} catch (error) {
 				logger.error('Deleting the announcement failed:', error)
-				this.error = this.t('launchpad', 'The announcement could not be deleted.')
+				this.error = this.t(
+					'launchpad',
+					'The announcement could not be deleted.',
+				)
 				return false
 			}
 		},
@@ -770,32 +890,43 @@ export default {
 			const day = (iso) => {
 				const date = iso ? new Date(iso) : null
 				return date && !Number.isNaN(date.getTime())
-					? date.toLocaleDateString(readerDateLocale(), { day: 'numeric', month: 'short' })
+					? date.toLocaleDateString(readerDateLocale(), {
+							day: 'numeric',
+							month: 'short',
+						})
 					: ''
 			}
 			const moment = (iso) => {
 				const date = iso ? new Date(iso) : null
 				return date && !Number.isNaN(date.getTime())
-					? date.toLocaleString(readerDateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+					? date.toLocaleString(readerDateLocale(), {
+							day: 'numeric',
+							month: 'short',
+							hour: '2-digit',
+							minute: '2-digit',
+						})
 					: ''
 			}
 			const label = this.statusLabel(item)
 			let period = ''
 			switch (this.statusOf(item)) {
-			case 'active': {
-				const from = day(item.publishAt)
-				const to = day(item.expiresAt)
-				period = from && to
-					? this.t('launchpad', '{from} to {to}', { from, to })
-					: (to ? this.t('launchpad', 'until {date}', { date: to }) : '')
-				break
-			}
-			case 'scheduled':
-				period = moment(item.publishAt)
-				break
-			case 'ended':
-				period = day(item.expiresAt)
-				break
+				case 'active': {
+					const from = day(item.publishAt)
+					const to = day(item.expiresAt)
+					period =
+						from && to
+							? this.t('launchpad', '{from} to {to}', { from, to })
+							: to
+								? this.t('launchpad', 'until {date}', { date: to })
+								: ''
+					break
+				}
+				case 'scheduled':
+					period = moment(item.publishAt)
+					break
+				case 'ended':
+					period = day(item.expiresAt)
+					break
 			}
 			return period ? `${label} · ${period}` : label
 		},
@@ -814,7 +945,10 @@ export default {
 			const date = new Date(iso)
 			return Number.isNaN(date.getTime())
 				? '–'
-				: date.toLocaleString(readerDateLocale(), { dateStyle: 'medium', timeStyle: 'short' })
+				: date.toLocaleString(readerDateLocale(), {
+						dateStyle: 'medium',
+						timeStyle: 'short',
+					})
 		},
 	},
 }

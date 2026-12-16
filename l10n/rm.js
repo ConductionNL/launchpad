@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "In salid cun tia di en ina frase e cun quai che vegn l'emprim.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Salida il lectur e fa ina glista da las emprimas chaussas dad oz. Las numeraziuns e las funtaunas vegnan cun il tabladi.",
     "Title of the card" : "Titel da la charta",
-    "Today first" : "Oz l'emprim"
+    "Today first" : "Oz l'emprim",
+    "Maximum attempts" : "Dumber maximal d'emprovas",
+    "Initial backoff (seconds)" : "Spetga iniziala (secundas)",
+    "Maximum backoff (seconds)" : "Spetga maximala (secundas)",
+    "Jitter" : "Variaziun casuala",
+    "How often a delivery is tried before it counts as failed." : "Quantas giadas ch'ina furniziun vegn empruvada avant ch'ella vala sco fallida.",
+    "The wait before the first retry; each next retry waits longer." : "La spetga avant l'emprima nova emprova; mintga proxima emprova spetga pli ditg.",
+    "The longest wait between two retries." : "La spetga la pli lunga tranter duas emprovas.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varia mintga spetga in pau, uschia che las novas emprovas na partan betg tuttas il medem mument.",
+    "The file type the export is rendered as." : "Il tip da datoteca en il qual l'export vegn generà.",
+    "Off pauses delivery to this recipient without removing it." : "Deactivà interrumpa la furniziun a quest destinatur senza l'allontanar.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Co che l'export cuntanscha quest destinatur: e-mail, Nextcloud Files, webhook u SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

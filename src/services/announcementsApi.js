@@ -149,7 +149,9 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 	 */
 	async comment(uuid, message) {
-		return (await changingList(axios.post(`${base()}/${uuid}/comments`, { message }))).data
+		return (
+			await changingList(axios.post(`${base()}/${uuid}/comments`, { message }))
+		).data
 	},
 
 	/**
@@ -160,7 +162,10 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 	 */
 	async follow(category) {
-		return (await changingList(axios.post(`${base()}/follows`, { category }))).data.followedCategories ?? []
+		return (
+			(await changingList(axios.post(`${base()}/follows`, { category }))).data
+				.followedCategories ?? []
+		)
 	},
 
 	/**
@@ -171,7 +176,15 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 	 */
 	async unfollow(category) {
-		return (await changingList(axios.delete(`${base()}/follows/${encodeURIComponent(category)}`))).data.followedCategories ?? []
+		return (
+			(
+				await changingList(
+					axios.delete(
+						`${base()}/follows/${encodeURIComponent(category)}`,
+					),
+				)
+			).data.followedCategories ?? []
+		)
 	},
 
 	/** @param {object} input The author fields. @return {Promise<object>} The draft. */
@@ -193,7 +206,9 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	 */
 	async remove(uuid) {
-		return (await changingList(changingReadState(axios.delete(`${base()}/${uuid}`)))).data
+		return (
+			await changingList(changingReadState(axios.delete(`${base()}/${uuid}`)))
+		).data
 	},
 
 	/**
@@ -204,7 +219,8 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async create(input) {
-		return (await changingList(changingReadState(axios.post(base(), input)))).data
+		return (await changingList(changingReadState(axios.post(base(), input))))
+			.data
 	},
 
 	/**
@@ -216,7 +232,11 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async update(uuid, input) {
-		return (await changingList(changingReadState(axios.put(`${base()}/${uuid}`, input)))).data
+		return (
+			await changingList(
+				changingReadState(axios.put(`${base()}/${uuid}`, input)),
+			)
+		).data
 	},
 
 	/**
@@ -227,7 +247,11 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async publish(uuid) {
-		return (await changingList(changingReadState(axios.post(`${base()}/${uuid}/publish`)))).data
+		return (
+			await changingList(
+				changingReadState(axios.post(`${base()}/${uuid}/publish`)),
+			)
+		).data
 	},
 
 	/**
@@ -245,7 +269,9 @@ export const announcementsApi = {
 	 */
 	async readState() {
 		if (readStateRead === null) {
-			const read = axios.get(`${base()}/read-state`).then((response) => response.data)
+			const read = axios
+				.get(`${base()}/read-state`)
+				.then((response) => response.data)
 			readStateRead = read
 			read.catch(() => {
 				if (readStateRead === read) {
@@ -266,7 +292,9 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async confirmRead(uuid, via = 'check') {
-		return (await changingReadState(axios.post(`${base()}/${uuid}/confirm`, { via }))).data
+		return (
+			await changingReadState(axios.post(`${base()}/${uuid}/confirm`, { via }))
+		).data
 	},
 
 	/**
@@ -281,7 +309,10 @@ export const announcementsApi = {
 		if (!Array.isArray(uuids) || uuids.length === 0) {
 			return []
 		}
-		return (await changingReadState(axios.post(`${base()}/seen`, { uuids }))).data.recorded ?? []
+		return (
+			(await changingReadState(axios.post(`${base()}/seen`, { uuids }))).data
+				.recorded ?? []
+		)
 	},
 
 	/**
@@ -306,7 +337,10 @@ export const announcementsApi = {
 		if (!Array.isArray(uuids) || uuids.length === 0) {
 			return {}
 		}
-		return (await axios.get(`${base()}/receipt-counts`, { params: { uuids } })).data.counts ?? {}
+		return (
+			(await axios.get(`${base()}/receipt-counts`, { params: { uuids } })).data
+				.counts ?? {}
+		)
 	},
 
 	/**
@@ -317,7 +351,13 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/dashboard-acknowledgements/spec.md#requirement-an-editor-can-see-who-has-confirmed-req-ack-008
 	 */
 	async acknowledgedWidgets() {
-		return (await axios.get(generateUrl('/apps/launchpad/api/acknowledgements/widgets'))).data.widgets ?? []
+		return (
+			(
+				await axios.get(
+					generateUrl('/apps/launchpad/api/acknowledgements/widgets'),
+				)
+			).data.widgets ?? []
+		)
 	},
 
 	/**
@@ -348,7 +388,10 @@ export const announcementsApi = {
 
 	/** @param {Array<string>} groups The target groups. @return {Promise<number>} How many people they reach. */
 	async reach(groups) {
-		return (await axios.get(`${base()}/reach`, { params: { groups } })).data.reach ?? 0
+		return (
+			(await axios.get(`${base()}/reach`, { params: { groups } })).data.reach
+			?? 0
+		)
 	},
 
 	/**
@@ -359,15 +402,20 @@ export const announcementsApi = {
 	 * @return {Promise<object>} `{reach, reachesUser}`.
 	 */
 	async reachFor(groups, user) {
-		return (await axios.get(`${base()}/reach`, { params: { groups, user } })).data
+		return (await axios.get(`${base()}/reach`, { params: { groups, user } }))
+			.data
 	},
 
 	/** @return {Promise<Array<string>>} The uuids of the notices this reader dismissed. */
 	async dismissedNotices() {
-		const { data } = await axios.get(generateUrl(`/apps/launchpad/api/preferences/${DISMISSED_KEY}`))
+		const { data } = await axios.get(
+			generateUrl(`/apps/launchpad/api/preferences/${DISMISSED_KEY}`),
+		)
 		try {
 			const parsed = JSON.parse(data?.value ?? '[]')
-			return Array.isArray(parsed) ? parsed.filter((uuid) => typeof uuid === 'string') : []
+			return Array.isArray(parsed)
+				? parsed.filter((uuid) => typeof uuid === 'string')
+				: []
 		} catch {
 			return []
 		}
@@ -375,6 +423,9 @@ export const announcementsApi = {
 
 	/** @param {Array<string>} uuids The dismissed notices to store. @return {Promise<void>} */
 	async saveDismissedNotices(uuids) {
-		await axios.put(generateUrl(`/apps/launchpad/api/preferences/${DISMISSED_KEY}`), { value: JSON.stringify(uuids) })
+		await axios.put(
+			generateUrl(`/apps/launchpad/api/preferences/${DISMISSED_KEY}`),
+			{ value: JSON.stringify(uuids) },
+		)
 	},
 }

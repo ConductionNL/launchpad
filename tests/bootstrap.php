@@ -180,4 +180,26 @@ if (interface_exists('\\OCA\\OpenRegister\\Mcp\\IMcpToolProvider') === false) {
 	require_once __DIR__ . '/Stubs/Mcp/IMcpToolProvider.php';
 }
 
+// Schema interfaces that only newer OCP releases ship. The migration tests
+// mock OCP\DB\Schema\ITable and IColumn; on Nextcloud versions without them
+// (ISchemaWrapper still hands out the Doctrine objects) PHPUnit cannot build
+// the mock and every migration test errors. Alias them to the Doctrine
+// classes the wrapper really returns there; where OCP has them, nothing is
+// aliased.
+foreach (
+	[
+		'OCP\\DB\\Schema\\ITable'  => 'Doctrine\\DBAL\\Schema\\Table',
+		'OCP\\DB\\Schema\\IColumn' => 'Doctrine\\DBAL\\Schema\\Column',
+	] as $ocpSchemaType => $doctrineSchemaType
+) {
+	if (interface_exists($ocpSchemaType) === false
+		&& class_exists($ocpSchemaType) === false
+		&& class_exists($doctrineSchemaType) === true
+	) {
+		class_alias($doctrineSchemaType, $ocpSchemaType);
+	}
+}
+
+unset($ocpSchemaType, $doctrineSchemaType);
+
 // Bootstrap complete.

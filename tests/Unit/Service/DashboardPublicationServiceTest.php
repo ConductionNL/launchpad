@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use DateTime;
-use Exception;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardVersion;
@@ -33,7 +32,6 @@ use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Service\DashboardAudience;
 use OCA\LaunchPad\Service\DashboardPublicationGuard;
 use OCA\LaunchPad\Service\DashboardPublicationService;
-use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\PublicationPayload;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -428,18 +426,15 @@ class DashboardPublicationServiceTest extends TestCase {
 	}//end testNoDraftWhenTheNewestIsPublished()
 
 	/**
-	 * The guard refuses a member and an empty actor before anything is written.
+	 * The guard lets the owner publish and refuses a member and an empty actor.
 	 *
 	 * @return void
 	 */
 	public function testTheGuardRefusesAMember(): void {
 		$guard = $this->service()->guard;
-		$guard->assertMayPublish(dashboard: self::dashboard(), actorUserId: 'femke');
+		$this->assertTrue(condition: $guard->mayPublish(dashboard: self::dashboard(), actorUserId: 'femke'));
 		$this->assertFalse(condition: $guard->mayPublish(dashboard: self::dashboard(), actorUserId: ''));
-
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
-		$guard->assertMayPublish(dashboard: self::dashboard(), actorUserId: 'pieter');
+		$this->assertFalse(condition: $guard->mayPublish(dashboard: self::dashboard(), actorUserId: 'pieter'));
 	}//end testTheGuardRefusesAMember()
 
 	/**

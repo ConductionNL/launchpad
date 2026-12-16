@@ -68,9 +68,10 @@ async function expectRefused(
 	// A validation error says what was wrong. The endpoint's own refusals
 	// (`RespondsWithErrors::failure()`) answer `{"error": "<message>"}`.
 	const error = (JSON.parse(text) as { error?: unknown }).error
-	expect(typeof error, `the 400 for ${field} carries no error message: ${text}`).toBe(
-		'string',
-	)
+	expect(
+		typeof error,
+		`the 400 for ${field} carries no error message: ${text}`,
+	).toBe('string')
 	expect((error as string).length).toBeGreaterThan(0)
 }
 
@@ -101,7 +102,11 @@ test('a default permission level outside view_only, add_only and full is refused
 	}
 
 	// The store now holds `full`. A rejected write must leave it there.
-	await expectRefused(admin, { defaultPermLevel: 'super_admin' }, 'defaultPermLevel')
+	await expectRefused(
+		admin,
+		{ defaultPermLevel: 'super_admin' },
+		'defaultPermLevel',
+	)
 	expect(
 		(await readSettings(admin)).defaultPermissionLevel,
 		'"super_admin" was stored as the default permission level',

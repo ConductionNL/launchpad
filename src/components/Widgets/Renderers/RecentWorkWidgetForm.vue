@@ -70,7 +70,9 @@ export default {
 		 */
 		update(value) {
 			const number = Math.round(Number(value))
-			this.limit = Number.isFinite(number) ? Math.min(Math.max(number, 1), 20) : 6
+			this.limit = Number.isFinite(number)
+				? Math.min(Math.max(number, 1), 20)
+				: 6
 			this.$emit('update:content', { limit: this.limit })
 		},
 

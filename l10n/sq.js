@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Një përshëndetje me ditën tënde në një fjali dhe me atë që vjen e para.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Përshëndet lexuesin dhe rendit gjërat e para të sotme. Numrat dhe burimet vijnë me pultin.",
     "Title of the card" : "Titulli i kartës",
-    "Today first" : "Sot fillimisht"
+    "Today first" : "Sot fillimisht",
+    "Maximum attempts" : "Numri maksimal i përpjekjeve",
+    "Initial backoff (seconds)" : "Pritja fillestare (sekonda)",
+    "Maximum backoff (seconds)" : "Pritja maksimale (sekonda)",
+    "Jitter" : "Shmangie e rastësishme",
+    "How often a delivery is tried before it counts as failed." : "Sa herë provohet një dorëzim para se të konsiderohet i dështuar.",
+    "The wait before the first retry; each next retry waits longer." : "Pritja para përpjekjes së parë të përsëritur; çdo përpjekje e radhës pret më gjatë.",
+    "The longest wait between two retries." : "Pritja më e gjatë mes dy përpjekjeve.",
+    "Varies each wait a little, so retries do not all fire at once." : "Ndryshon pak çdo pritje, që përpjekjet e përsëritura të mos nisin të gjitha njëherësh.",
+    "The file type the export is rendered as." : "Lloji i skedarit në të cilin krijohet eksporti.",
+    "Off pauses delivery to this recipient without removing it." : "Joaktiv e pezullon dorëzimin te ky marrës pa e hequr.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Si arrin eksporti te ky marrës: email, Nextcloud Files, webhook ose SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -29,7 +29,13 @@ vi.mock('../../services/api.js', () => ({
 }))
 
 /** NcButton as a plain button that renders its label and icon slots. */
-const BUTTON = { name: 'NcButton', inheritAttrs: true, emits: ['click'], template: '<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>' }
+const BUTTON = {
+	name: 'NcButton',
+	inheritAttrs: true,
+	emits: ['click'],
+	template:
+		'<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+}
 
 const BASE = {
 	id: 7,
@@ -96,7 +102,9 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 	it('does not mark a deadline of today or later overdue', () => {
 		for (const deadline of ['2026-06-15', '2026-07-01']) {
 			const wrapper = mountPrompt({ acknowledgementDeadline: deadline })
-			const line = wrapper.find('[data-testid="acknowledgement-prompt-deadline"]')
+			const line = wrapper.find(
+				'[data-testid="acknowledgement-prompt-deadline"]',
+			)
 
 			expect(wrapper.vm.isOverdue).toBe(false)
 			expect(line.classes()).not.toContain(
@@ -107,7 +115,11 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 
 	it('ignores a second sign-off while the first is in flight', async () => {
 		let resolve
-		api.acknowledge.mockReturnValue(new Promise((r) => { resolve = r }))
+		api.acknowledge.mockReturnValue(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
 		const wrapper = mountPrompt()
 
 		const first = wrapper.vm.signOff()

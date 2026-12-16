@@ -10,7 +10,12 @@
 		     form ending in "Add field". Edit opens the dialog shell. -->
 		<CnSettingsSection
 			:name="t('launchpad', 'Profile fields')"
-			:description="t('launchpad', 'Extra fields on colleague cards in the people widget, such as office location or expertise. People fill them in on their personal settings, or they come from an LDAP attribute.')"
+			:description="
+				t(
+					'launchpad',
+					'Extra fields on colleague cards in the people widget, such as office location or expertise. People fill them in on their personal settings, or they come from an LDAP attribute.',
+				)
+			"
 			data-testid="profile-fields-card">
 			<p v-if="loading">
 				{{ t('launchpad', 'Loading…') }}
@@ -20,7 +25,11 @@
 					{{ error }}
 				</p>
 
-				<AdminTable v-if="fields.length > 0" class="profile-fields-tab__table" data-testid="profile-fields-table" :columns="columns">
+				<AdminTable
+					v-if="fields.length > 0"
+					class="profile-fields-tab__table"
+					data-testid="profile-fields-table"
+					:columns="columns">
 					<tr
 						v-for="(field, index) in fields"
 						:key="field.key || index"
@@ -52,7 +61,10 @@
 						</td>
 					</tr>
 				</AdminTable>
-				<p v-else class="profile-fields-tab__empty" data-testid="profile-fields-empty">
+				<p
+					v-else
+					class="profile-fields-tab__empty"
+					data-testid="profile-fields-empty">
 					{{ t('launchpad', 'No profile fields yet.') }}
 				</p>
 
@@ -71,8 +83,16 @@
 						</NcButton>
 					</div>
 				</template>
-				<p v-else class="profile-fields-tab__hint" data-testid="profile-fields-full">
-					{{ t('launchpad', 'Up to ten profile fields. Remove one to add another.') }}
+				<p
+					v-else
+					class="profile-fields-tab__hint"
+					data-testid="profile-fields-full">
+					{{
+						t(
+							'launchpad',
+							'Up to ten profile fields. Remove one to add another.',
+						)
+					}}
 				</p>
 			</template>
 		</CnSettingsSection>
@@ -98,11 +118,17 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnSettingsSection,
+	NcButton,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import ProfileFieldDialog, { isCompleteField } from '../../../dialogs/ProfileFieldDialog.vue'
+import ProfileFieldDialog, {
+	isCompleteField,
+} from '../../../dialogs/ProfileFieldDialog.vue'
 import AdminTable from '../AdminTable.vue'
 import ProfileFieldForm from '../ProfileFieldForm.vue'
 
@@ -138,13 +164,19 @@ function emptyField() {
 export function placeField(fields, index, field) {
 	const next = [...fields]
 	next.splice(index, index < fields.length ? 1 : 0, field)
-	return next.map((entry, position) => position === index
-		? entry
-		: {
-				...entry,
-				department: field.department === true ? false : entry.department === true,
-				startDate: field.startDate === true ? false : entry.startDate === true,
-			})
+	return next.map((entry, position) =>
+		position === index
+			? entry
+			: {
+					...entry,
+					department:
+						field.department === true
+							? false
+							: entry.department === true,
+					startDate:
+						field.startDate === true ? false : entry.startDate === true,
+				},
+	)
 }
 
 /**
@@ -159,7 +191,14 @@ export function placeField(fields, index, field) {
 export default {
 	name: 'ProfileFieldsTab',
 
-	components: { AdminTable, CnConfirmDialog, CnSettingsSection, NcButton, ProfileFieldDialog, ProfileFieldForm },
+	components: {
+		AdminTable,
+		CnConfirmDialog,
+		CnSettingsSection,
+		NcButton,
+		ProfileFieldDialog,
+		ProfileFieldForm,
+	},
 
 	data() {
 		return {
@@ -205,7 +244,11 @@ export default {
 		 */
 		removeQuestion() {
 			const field = this.fields[this.removeIndex]
-			return t('launchpad', 'Remove the profile field "{label}"? What people filled in for it is no longer shown.', { label: field?.label ?? '' })
+			return t(
+				'launchpad',
+				'Remove the profile field "{label}"? What people filled in for it is no longer shown.',
+				{ label: field?.label ?? '' },
+			)
 		},
 	},
 
@@ -230,7 +273,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		typeLabel(type) {
-			return { text: t('launchpad', 'Text'), tags: t('launchpad', 'Tags'), date: t('launchpad', 'Date') }[type] ?? type
+			return (
+				{
+					text: t('launchpad', 'Text'),
+					tags: t('launchpad', 'Tags'),
+					date: t('launchpad', 'Date'),
+				}[type] ?? type
+			)
 		},
 
 		/**
@@ -240,7 +289,9 @@ export default {
 		 */
 		sourceLabel(field) {
 			return field.source === 'ldap'
-				? t('launchpad', 'LDAP attribute {attribute}', { attribute: field.ldapAttribute ?? '' })
+				? t('launchpad', 'LDAP attribute {attribute}', {
+						attribute: field.ldapAttribute ?? '',
+					})
 				: t('launchpad', 'The person')
 		},
 
@@ -250,7 +301,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		visibilityLabel(visibility) {
-			return visibility === 'groups' ? t('launchpad', 'Same group') : t('launchpad', 'Everyone')
+			return visibility === 'groups'
+				? t('launchpad', 'Same group')
+				: t('launchpad', 'Everyone')
 		},
 
 		/**
@@ -289,8 +342,10 @@ export default {
 				this.fields = response?.data?.fields || []
 				return ''
 			} catch (err) {
-				return err?.response?.data?.error
+				return (
+					err?.response?.data?.error
 					|| t('launchpad', 'The profile fields could not be saved.')
+				)
 			} finally {
 				this.saving = false
 			}
@@ -305,7 +360,9 @@ export default {
 			if (this.fields.length >= MAX_FIELDS || !this.newFieldComplete) {
 				return
 			}
-			this.error = await this.store(placeField(this.fields, this.fields.length, this.newField))
+			this.error = await this.store(
+				placeField(this.fields, this.fields.length, this.newField),
+			)
 			if (this.error === '') {
 				this.newField = emptyField()
 			}
@@ -316,7 +373,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async saveEdit(field) {
-			this.dialogError = await this.store(placeField(this.fields, this.editIndex, field))
+			this.dialogError = await this.store(
+				placeField(this.fields, this.editIndex, field),
+			)
 			if (this.dialogError === '') {
 				this.closeEdit()
 			}
@@ -339,14 +398,15 @@ export default {
 			if (index === null) {
 				return
 			}
-			this.error = await this.store(this.fields.filter((_, position) => position !== index))
+			this.error = await this.store(
+				this.fields.filter((_, position) => position !== index),
+			)
 		},
 	},
 }
 </script>
 
 <style scoped>
-
 .profile-fields-tab__label {
 	font-weight: 600;
 }

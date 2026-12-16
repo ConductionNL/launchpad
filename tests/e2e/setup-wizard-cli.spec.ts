@@ -282,8 +282,12 @@ test.afterAll(async () => {
 	// spec (setup-wizard.spec.ts reads a fresh instance).
 	for (const showcase of showcasesBefore) {
 		if (!showcase.isInstalled) {
-			const res = await admin.delete(`${SHOWCASES_API}/${encodeURIComponent(showcase.id)}`)
-			expect([200, 204, 404], `uninstall ${showcase.id}`).toContain(res.status())
+			const res = await admin.delete(
+				`${SHOWCASES_API}/${encodeURIComponent(showcase.id)}`,
+			)
+			expect([200, 204, 404], `uninstall ${showcase.id}`).toContain(
+				res.status(),
+			)
 		}
 	}
 	for (const row of await newRoles()) {
@@ -333,9 +337,11 @@ test('a full setup.yaml configures every step and completes the wizard', async (
 	// process's local cache for 3 s (AppConfig::LOCAL_CACHE_TTL): the web
 	// server may answer from its copy from before occ wrote, so poll.
 	for (const id of demos) {
-		await expect
-			.soft
-			.poll(installedShowcases, { message: `Step 3 installs ${id}`, timeout: 15_000 })
+		await expect.soft
+			.poll(installedShowcases, {
+				message: `Step 3 installs ${id}`,
+				timeout: 15_000,
+			})
 			.toContain(id)
 	}
 	expect

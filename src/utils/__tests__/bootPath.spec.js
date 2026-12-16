@@ -18,8 +18,12 @@ vi.mock('@nextcloud/router', () => ({
 
 describe('appBase', () => {
 	it('keeps the front controller when the page was opened through it', () => {
-		expect(appBase('/index.php/apps/launchpad/finance/q1')).toBe('/index.php/apps/launchpad')
-		expect(appBase('/index.php/apps/launchpad')).toBe('/index.php/apps/launchpad')
+		expect(appBase('/index.php/apps/launchpad/finance/q1')).toBe(
+			'/index.php/apps/launchpad',
+		)
+		expect(appBase('/index.php/apps/launchpad')).toBe(
+			'/index.php/apps/launchpad',
+		)
 	})
 
 	it('has no front controller when the address had none', () => {
@@ -27,7 +31,9 @@ describe('appBase', () => {
 	})
 
 	it('keeps a subdirectory install', () => {
-		expect(appBase('/cloud/index.php/apps/launchpad/x')).toBe('/cloud/index.php/apps/launchpad')
+		expect(appBase('/cloud/index.php/apps/launchpad/x')).toBe(
+			'/cloud/index.php/apps/launchpad',
+		)
 	})
 
 	it('falls back to generateUrl off the app', () => {

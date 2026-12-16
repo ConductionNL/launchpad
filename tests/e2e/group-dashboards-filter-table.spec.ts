@@ -43,7 +43,9 @@ test.beforeAll(async () => {
 		})
 		expect(res.ok(), `group ${group.id}: ${await res.text()}`).toBe(true)
 	}
-	const made = await admin.post(`${API}/dashboards/group/${GROUPS[0].id}`, { data: { name: DASHBOARD } })
+	const made = await admin.post(`${API}/dashboards/group/${GROUPS[0].id}`, {
+		data: { name: DASHBOARD },
+	})
 	expect(made.status(), await made.text()).toBe(201)
 	dashboardUuid = String((await made.json()).dashboard.uuid)
 })
@@ -57,24 +59,45 @@ test.afterAll(async () => {
 })
 
 // @e2e admin-settings::group-dashboards-is-a-filtered-table-of-names
-test('typing a group name in the filter leaves its row with display name, count, View and Manage and no group id', async ({ page }) => {
+test('typing a group name in the filter leaves its row with display name, count, View and Manage and no group id', async ({
+	page,
+}) => {
 	await page.goto(SETTINGS_URL)
 	await adminTab(page, 'group-dashboards').click()
 	const list = page.locator('[data-test="group-dashboards-list"]')
 	await expect(list).toBeVisible({ timeout: 30_000 })
 	for (const group of GROUPS) {
-		await expect(page.locator(`[data-test="group-dashboards-row-${group.id}"]`)).toHaveCount(1)
+		await expect(
+			page.locator(`[data-test="group-dashboards-row-${group.id}"]`),
+		).toHaveCount(1)
 	}
 
-	await page.locator('[data-test="group-dashboards-filter"]').getByRole('textbox').or(page.locator('input[data-test="group-dashboards-filter"]')).first().fill(`KCC Balie ${STAMP}`)
+	await page
+		.locator('[data-test="group-dashboards-filter"]')
+		.getByRole('textbox')
+		.or(page.locator('input[data-test="group-dashboards-filter"]'))
+		.first()
+		.fill(`KCC Balie ${STAMP}`)
 
 	const row = page.locator(`[data-test="group-dashboards-row-${GROUPS[0].id}"]`)
 	await expect(row).toBeVisible()
 	await expect(row).toContainText(GROUPS[0].displayName)
-	await expect(page.locator(`[data-test="group-dashboards-count-${GROUPS[0].id}"]`)).toHaveText('1')
-	await expect(page.locator(`[data-test="group-dashboards-view-${GROUPS[0].id}"]`)).toBeVisible()
-	await expect(page.locator(`[data-test="group-dashboards-manage-${GROUPS[0].id}"]`)).toBeVisible()
-	await expect(page.locator(`[data-test="group-dashboards-row-${GROUPS[1].id}"]`)).toHaveCount(0)
-	await expect(page.locator(`[data-test="group-dashboards-row-${GROUPS[2].id}"]`)).toHaveCount(0)
-	await expect(page.locator('[data-test="tab-group-dashboards"]')).not.toContainText(GROUPS[0].id)
+	await expect(
+		page.locator(`[data-test="group-dashboards-count-${GROUPS[0].id}"]`),
+	).toHaveText('1')
+	await expect(
+		page.locator(`[data-test="group-dashboards-view-${GROUPS[0].id}"]`),
+	).toBeVisible()
+	await expect(
+		page.locator(`[data-test="group-dashboards-manage-${GROUPS[0].id}"]`),
+	).toBeVisible()
+	await expect(
+		page.locator(`[data-test="group-dashboards-row-${GROUPS[1].id}"]`),
+	).toHaveCount(0)
+	await expect(
+		page.locator(`[data-test="group-dashboards-row-${GROUPS[2].id}"]`),
+	).toHaveCount(0)
+	await expect(
+		page.locator('[data-test="tab-group-dashboards"]'),
+	).not.toContainText(GROUPS[0].id)
 })

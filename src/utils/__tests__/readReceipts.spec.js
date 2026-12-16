@@ -8,25 +8,48 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { filterReceipts, initialsOf, receiptCounts, receiptDate } from '../readReceipts.js'
+import {
+	filterReceipts,
+	initialsOf,
+	receiptCounts,
+	receiptDate,
+} from '../readReceipts.js'
 
 function rows(confirmed, pending) {
 	return [
-		...Array.from({ length: confirmed }, (_, i) => ({ userId: `c${i}`, status: 'acknowledged' })),
-		...Array.from({ length: pending }, (_, i) => ({ userId: `p${i}`, status: 'pending' })),
+		...Array.from({ length: confirmed }, (_, i) => ({
+			userId: `c${i}`,
+			status: 'acknowledged',
+		})),
+		...Array.from({ length: pending }, (_, i) => ({
+			userId: `p${i}`,
+			status: 'pending',
+		})),
 	]
 }
 
 describe('read confirmations', () => {
 	it('counts 128 of 164 confirmed with 36 to go', () => {
-		expect(receiptCounts({ rows: rows(128, 36) })).toEqual({ confirmed: 128, audience: 164, left: 36, percent: 78 })
-		expect(receiptCounts(null)).toEqual({ confirmed: 0, audience: 0, left: 0, percent: 0 })
+		expect(receiptCounts({ rows: rows(128, 36) })).toEqual({
+			confirmed: 128,
+			audience: 164,
+			left: 36,
+			percent: 78,
+		})
+		expect(receiptCounts(null)).toEqual({
+			confirmed: 0,
+			audience: 0,
+			left: 0,
+			percent: 0,
+		})
 	})
 
 	it('filters Not confirmed yet to the 36 who have not', () => {
 		const all = rows(128, 36)
 		expect(filterReceipts(all, 'pending')).toHaveLength(36)
-		expect(filterReceipts(all, 'pending').every((row) => row.status === 'pending')).toBe(true)
+		expect(
+			filterReceipts(all, 'pending').every((row) => row.status === 'pending'),
+		).toBe(true)
 		expect(filterReceipts(all, 'confirmed')).toHaveLength(128)
 		expect(filterReceipts(all, 'everyone')).toBe(all)
 		expect(filterReceipts(undefined, 'pending')).toEqual([])

@@ -44,7 +44,8 @@ const LOGO = `${NEXTCLOUD_URL}/core/img/logo/logo.svg`
 const ADD_REQUEST = /\/apps\/launchpad\/api\/dashboard\/(\d+)\/widgets(\?|$)/
 
 /** What names the field: its label as built, the spec's wording, or Dutch. */
-const NAMES_ALT_FIELD = /alt(ernative)?[\s-]*text|who (does not|cannot|can't) see|alternatieve tekst|wie de afbeelding niet ziet/i
+const NAMES_ALT_FIELD =
+	/alt(ernative)?[\s-]*text|who (does not|cannot|can't) see|alternatieve tekst|wie de afbeelding niet ziet/i
 
 let api: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -53,7 +54,10 @@ let restoreWidgetRestriction: (() => Promise<void>) | null = null
 test.beforeAll(async () => {
 	restoreWidgetRestriction = await ensureDefaultWidgetRestriction()
 	api = await apiAs()
-	dashboard = await seedActiveDashboard(api, `E2E Image content form ${Date.now()}`)
+	dashboard = await seedActiveDashboard(
+		api,
+		`E2E Image content form ${Date.now()}`,
+	)
 	await clearSeededWidgets(api, dashboard.id)
 })
 
@@ -87,14 +91,19 @@ async function openImageForm(page: Page): Promise<Locator> {
  */
 async function refusalText(dialog: Locator, save: Locator): Promise<string> {
 	const title = (await save.getAttribute('title')) ?? ''
-	const inline = await dialog.locator('[role="alert"], .error, [class*="error"], .input-field__helper-text-message')
+	const inline = await dialog
+		.locator(
+			'[role="alert"], .error, [class*="error"], .input-field__helper-text-message',
+		)
 		.allInnerTexts()
 	return [title, ...inline].join(' | ')
 }
 
 test.describe('REQ-IMG-020: the Image content form', () => {
 	// @e2e image-widget::alternative-text-is-required
-	test('an image without alternative text is refused, and the refusal names the field', async ({ page }) => {
+	test('an image without alternative text is refused, and the refusal names the field', async ({
+		page,
+	}) => {
 		const posts: string[] = []
 		page.on('request', (req) => {
 			if (req.method() === 'POST' && ADD_REQUEST.test(req.url())) {
@@ -109,24 +118,38 @@ test.describe('REQ-IMG-020: the Image content form', () => {
 		await expect(dialog.getByLabel(/image url/i)).toHaveValue(LOGO)
 
 		const save = dialog.getByTestId('add-widget-save')
-		await expect(save, 'the form must refuse an image without alternative text').toBeDisabled({ timeout: 5_000 })
+		await expect(
+			save,
+			'the form must refuse an image without alternative text',
+		).toBeDisabled({ timeout: 5_000 })
 		await expect
-			.poll(() => refusalText(dialog, save), { timeout: 5_000, message: 'the refusal names the alternative text field' })
+			.poll(() => refusalText(dialog, save), {
+				timeout: 5_000,
+				message: 'the refusal names the alternative text field',
+			})
 			.toMatch(NAMES_ALT_FIELD)
 
 		// Trying anyway sends nothing and leaves the dialog open.
 		await save.click({ force: true }).catch(() => null)
 		await expect(dialog).toBeVisible()
 		expect(posts).toHaveLength(0)
-		const placements = await api.get(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`)
+		const placements = await api.get(
+			`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`,
+		)
 		expect(placements.status(), await placements.text()).toBe(200)
 		const body = await placements.json()
-		const images = ((body.placements ?? body.data?.placements ?? []) as Array<Record<string, unknown>>)
-			.filter((placement) => placement.widgetId === 'image')
+		const images = (
+			(body.placements ?? body.data?.placements ?? []) as Array<
+				Record<string, unknown>
+			>
+		).filter((placement) => placement.widgetId === 'image')
 		expect(images).toHaveLength(0)
 
 		// Control: with the alternative text filled in, the same form may save.
-		await dialog.getByLabel(/alt(ernative)?[\s-]*text|who (does not|cannot|can't) see/i).first().fill('Logo van de gemeente')
+		await dialog
+			.getByLabel(/alt(ernative)?[\s-]*text|who (does not|cannot|can't) see/i)
+			.first()
+			.fill('Logo van de gemeente')
 		await expect(save).toBeEnabled({ timeout: 5_000 })
 	})
 })

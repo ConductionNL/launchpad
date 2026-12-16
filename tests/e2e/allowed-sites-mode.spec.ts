@@ -25,7 +25,10 @@ import { expect, test } from '@playwright/test'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { adminTab } from './support/adminTab.ts'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { addWidgetFromMore, switchToDashboard } from './support/dashboardSwitcher.ts'
 import { adminContext, API } from './support/principals.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
@@ -45,8 +48,16 @@ const FOUR: Site[] = [
 	{ host: `status-mode-${STAMP}.e2e.invalid`, embed: true, fetch: true },
 	{ host: `intranet-mode-${STAMP}.e2e.invalid`, embed: false, fetch: true },
 ]
-const MODE_LABEL: Record<string, string> = { all: 'Allow all', none: 'Allow none', list: 'Only this list' }
-const PURPOSE: Record<string, string> = { 'false|true': 'Fetch', 'true|false': 'Embed', 'true|true': 'Embed and fetch' }
+const MODE_LABEL: Record<string, string> = {
+	all: 'Allow all',
+	none: 'Allow none',
+	list: 'Only this list',
+}
+const PURPOSE: Record<string, string> = {
+	'false|true': 'Fetch',
+	'true|false': 'Embed',
+	'true|true': 'Embed and fetch',
+}
 
 let admin: APIRequestContext
 let previousSites: Site[] = []
@@ -68,7 +79,9 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	if (admin) {
-		await admin.put(SITES, { data: { sites: previousSites, mode: previousMode } }).catch(() => undefined)
+		await admin
+			.put(SITES, { data: { sites: previousSites, mode: previousMode } })
+			.catch(() => undefined)
 		await removeSeededDashboard(admin, dashboard).catch(() => undefined)
 		await admin.dispose()
 	}
@@ -85,7 +98,9 @@ async function openBlock(page: Page): Promise<Locator> {
 	await adminTab(page, 'security').click()
 	const block = page.getByTestId('admin-allowed-sites')
 	await expect(block).toBeVisible({ timeout: 30_000 })
-	await expect(block.getByTestId('admin-allowed-sites-save')).toBeEnabled({ timeout: 15_000 })
+	await expect(block.getByTestId('admin-allowed-sites-save')).toBeEnabled({
+		timeout: 15_000,
+	})
 	return block
 }
 
@@ -97,7 +112,9 @@ async function openBlock(page: Page): Promise<Locator> {
  * @return The radio.
  */
 function radio(block: Locator, mode: string): Locator {
-	return block.getByTestId('admin-allowed-sites-mode').getByRole('radio', { name: MODE_LABEL[mode], exact: true })
+	return block
+		.getByTestId('admin-allowed-sites-mode')
+		.getByRole('radio', { name: MODE_LABEL[mode], exact: true })
 }
 
 /**
@@ -108,9 +125,17 @@ function radio(block: Locator, mode: string): Locator {
  * @param mode all, none or list.
  * @return What the save sent.
  */
-async function chooseAndSave(page: Page, block: Locator, mode: string): Promise<Record<string, unknown>> {
+async function chooseAndSave(
+	page: Page,
+	block: Locator,
+	mode: string,
+): Promise<Record<string, unknown>> {
 	await radio(block, mode).check({ force: true })
-	const saved = page.waitForResponse((res) => res.url().includes('/api/admin/allowed-sites') && res.request().method() === 'PUT')
+	const saved = page.waitForResponse(
+		(res) =>
+			res.url().includes('/api/admin/allowed-sites')
+			&& res.request().method() === 'PUT',
+	)
 	await block.getByTestId('admin-allowed-sites-save').click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBe(200)
@@ -126,7 +151,11 @@ async function chooseAndSave(page: Page, block: Locator, mode: string): Promise<
  * @param formClass The form's class.
  * @return The dialog and the form.
  */
-async function openWidgetForm(page: Page, type: string, formClass: string): Promise<{ dialog: Locator; form: Locator }> {
+async function openWidgetForm(
+	page: Page,
+	type: string,
+	formClass: string,
+): Promise<{ dialog: Locator; form: Locator }> {
 	await gotoLaunchPad(page)
 	await switchToDashboard(page, dashboard!.name)
 	await addWidgetFromMore(page)
@@ -139,7 +168,9 @@ async function openWidgetForm(page: Page, type: string, formClass: string): Prom
 }
 
 // @e2e admin-settings::the-list-survives-a-switch-of-mode
-test('switching to Allow all and back to Only this list keeps the four hosts with their purposes', async ({ page }) => {
+test('switching to Allow all and back to Only this list keeps the four hosts with their purposes', async ({
+	page,
+}) => {
 	const seeded = await admin.put(SITES, { data: { sites: FOUR, mode: 'list' } })
 	expect(seeded.status(), await seeded.text()).toBe(200)
 
@@ -166,16 +197,21 @@ test('switching to Allow all and back to Only this list keeps the four hosts wit
 	for (const site of FOUR) {
 		const row = rows.filter({ hasText: site.host })
 		await expect(row).toHaveCount(1)
-		await expect(row.locator('.vs__selected')).toHaveText(PURPOSE[`${site.embed}|${site.fetch}`])
+		await expect(row.locator('.vs__selected')).toHaveText(
+			PURPOSE[`${site.embed}|${site.fetch}`],
+		)
 	}
 	const stored = await (await admin.get(SITES)).json()
 	expect(stored.mode).toBe('list')
-	expect([...stored.sites].sort((a: Site, b: Site) => a.host.localeCompare(b.host)))
-		.toEqual([...FOUR].sort((a, b) => a.host.localeCompare(b.host)))
+	expect(
+		[...stored.sites].sort((a: Site, b: Site) => a.host.localeCompare(b.host)),
+	).toEqual([...FOUR].sort((a, b) => a.host.localeCompare(b.host)))
 })
 
 // @e2e admin-settings::allow-none-closes-everything
-test('with Allow none chosen and saved, a live tile on the KCC API is refused at save time', async ({ page }) => {
+test('with Allow none chosen and saved, a live tile on the KCC API is refused at save time', async ({
+	page,
+}) => {
 	const seeded = await admin.put(SITES, { data: { sites: FOUR, mode: 'list' } })
 	expect(seeded.status(), await seeded.text()).toBe(200)
 
@@ -191,10 +227,14 @@ test('with Allow none chosen and saved, a live tile on the KCC API is refused at
 
 	// The KCC host is still on the list with Fetch, and still refused.
 	const tile = await openWidgetForm(page, 'livetile', '.live-tile-widget-form')
-	await tile.form.getByLabel('Path in the response', { exact: true }).fill('$.wachttijd')
+	await tile.form
+		.getByLabel('Path in the response', { exact: true })
+		.fill('$.wachttijd')
 	const url = tile.form.getByLabel('URL', { exact: true })
 	await url.fill(`https://${KCC_HOST}/wachttijd`)
-	const checked = page.waitForResponse((r) => r.url().includes('/api/livetile/validate-source'))
+	const checked = page.waitForResponse((r) =>
+		r.url().includes('/api/livetile/validate-source'),
+	)
 	await url.press('Tab')
 	const verdict = await (await checked).json()
 	expect(verdict.valid, JSON.stringify(verdict)).toBe(false)
@@ -206,28 +246,38 @@ test('with Allow none chosen and saved, a live tile on the KCC API is refused at
 	}
 	await expect(tile.dialog).toBeVisible()
 	const read = await admin.get(`${API}/dashboard/${dashboard!.id}`)
-	const placements = ((await read.json()).placements ?? []) as Array<Record<string, unknown>>
+	const placements = ((await read.json()).placements ?? []) as Array<
+		Record<string, unknown>
+	>
 	expect(placements.filter((p) => p.widgetId === 'livetile')).toHaveLength(0)
 	await tile.dialog.getByRole('button', { name: /^cancel$/i }).click()
 })
 
 // @e2e admin-settings::the-form-says-it-before-saving
-test('with Allow none, the embedded page form says so and the save is refused with blocked-none', async ({ page }) => {
+test('with Allow none, the embedded page form says so and the save is refused with blocked-none', async ({
+	page,
+}) => {
 	const none = await admin.put(SITES, { data: { sites: FOUR, mode: 'none' } })
 	expect(none.status(), await none.text()).toBe(200)
 
 	const frame = await openWidgetForm(page, 'iframe', '.iframe-widget-form')
 	const url = frame.form.getByLabel('URL', { exact: true })
 	await url.fill(`https://${POWERBI_HOST}/view`)
-	const checked = page.waitForResponse((r) => r.url().includes('/api/iframe/validate-url'))
+	const checked = page.waitForResponse((r) =>
+		r.url().includes('/api/iframe/validate-url'),
+	)
 	await frame.form.getByLabel('Name', { exact: true }).fill('Rapport')
 	const verdict = await (await checked).json()
 	expect(verdict.valid, JSON.stringify(verdict)).toBe(false)
 	expect(verdict.reason).toBe('blocked-none')
 
-	await expect(frame.form.locator('.iframe-widget-form__warning'))
-		.toContainText('Your organisation allows no websites in widgets', { timeout: 10_000 })
-	await expect(frame.dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
+	await expect(frame.form.locator('.iframe-widget-form__warning')).toContainText(
+		'Your organisation allows no websites in widgets',
+		{ timeout: 10_000 },
+	)
+	await expect(
+		frame.dialog.getByRole('button', { name: /^save$/i }),
+	).toBeDisabled()
 	await frame.dialog.getByRole('button', { name: /^cancel$/i }).click()
 	await expect(frame.dialog).not.toBeVisible({ timeout: 10_000 })
 })

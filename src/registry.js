@@ -35,6 +35,10 @@ const connectionHandlers = createConnectionHandlers({
 
 export default {
 	WorkspaceApp: { kind: 'page', component: WorkspaceApp },
-	...Object.fromEntries(Object.entries(connectionHandlers)
-		.map(([name, handler]) => [name, { kind: 'handler', handler }])),
+	...Object.fromEntries(
+		Object.entries(connectionHandlers).map(([name, handler]) => [
+			name,
+			{ kind: 'handler', handler },
+		]),
+	),
 }

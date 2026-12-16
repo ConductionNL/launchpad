@@ -3668,6 +3668,17 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Прывітанне з вашым днём у адным сказе і тым, што ісці першым.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Вітае чытача і пералічвае, што ў першую чаргу трэба зрабіць сёння. Лічбы і крыніцы падаюцца разам з панэллю.",
     "Title of the card" : "Загаловак карткі",
-    "Today first" : "Сёння ў першую чаргу"
+    "Today first" : "Сёння ў першую чаргу",
+    "Maximum attempts" : "Максімальная колькасць спроб",
+    "Initial backoff (seconds)" : "Пачатковае чаканне (секунды)",
+    "Maximum backoff (seconds)" : "Максімальнае чаканне (секунды)",
+    "Jitter" : "Выпадковы разкід",
+    "How often a delivery is tried before it counts as failed." : "Колькі разоў спрабуюць дастаўку, перш чым лічыць яе няўдалай.",
+    "The wait before the first retry; each next retry waits longer." : "Чаканне перад першай паўторнай спробай; кожная наступная спроба чакае даўжэй.",
+    "The longest wait between two retries." : "Найдаўжэйшае чаканне паміж дзвюма спробамі.",
+    "Varies each wait a little, so retries do not all fire at once." : "Трохі змяняе кожнае чаканне, каб паўторныя спробы не запускаліся ўсе адначасова.",
+    "The file type the export is rendered as." : "Тып файла, у якім ствараецца экспарт.",
+    "Off pauses delivery to this recipient without removing it." : "Выключана прыпыняе дастаўку гэтаму атрымальніку, не выдаляючы яго.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Як экспарт трапляе да гэтага атрымальніка: электронная пошта, Nextcloud Files, webhook або SFTP."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

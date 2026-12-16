@@ -35,7 +35,13 @@ const ADDRESS_ACTIONS = Object.freeze(['', 'external', 'internal'])
  * The keys of a link child that the tile node replaces. A link's icon is an
  * icon name, which a tile does not draw, so it goes too.
  */
-const LINK_ONLY_KEYS = Object.freeze(['label', 'url', 'actionType', 'icon', 'iconType'])
+const LINK_ONLY_KEYS = Object.freeze([
+	'label',
+	'url',
+	'actionType',
+	'icon',
+	'iconType',
+])
 
 /**
  * Whether a container child is a tile the tile form can edit: a `tile` child
@@ -97,7 +103,11 @@ function isSet(value) {
  */
 function isAddressLink(content) {
 	const url = typeof content.url === 'string' ? content.url.trim() : ''
-	return url !== '' && !Array.isArray(content.links) && ADDRESS_ACTIONS.includes(String(content.actionType ?? ''))
+	return (
+		url !== ''
+		&& !Array.isArray(content.links)
+		&& ADDRESS_ACTIONS.includes(String(content.actionType ?? ''))
+	)
 }
 
 /**
@@ -107,7 +117,12 @@ function isAddressLink(content) {
  * @return {object}
  */
 function setFormFields(source) {
-	return Object.fromEntries(FORM_KEYS.filter((key) => isSet(source[key])).map((key) => [key, source[key]]))
+	return Object.fromEntries(
+		FORM_KEYS.filter((key) => isSet(source[key])).map((key) => [
+			key,
+			source[key],
+		]),
+	)
 }
 
 /**
@@ -147,8 +162,11 @@ export function groupChildToTile(child) {
  * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
  */
 export function groupChildFromTile(child, tileData) {
-	const dropped = child?.type === 'link' ? [...FORM_KEYS, ...LINK_ONLY_KEYS] : FORM_KEYS
-	const kept = Object.fromEntries(Object.entries(contentOf(child)).filter(([key]) => !dropped.includes(key)))
+	const dropped =
+		child?.type === 'link' ? [...FORM_KEYS, ...LINK_ONLY_KEYS] : FORM_KEYS
+	const kept = Object.fromEntries(
+		Object.entries(contentOf(child)).filter(([key]) => !dropped.includes(key)),
+	)
 	const content = { ...kept, ...setFormFields(isObject(tileData) ? tileData : {}) }
 	// The group's tile renderer paints `backgroundColor`, so a theme colour
 	// is written there as its CSS variable as well.
@@ -169,7 +187,9 @@ export function groupChildFromTile(child, tileData) {
  * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
  */
 export function withGroupTileSaved(containerContent, index, tileData) {
-	const placements = Array.isArray(containerContent?.placements) ? containerContent.placements : null
+	const placements = Array.isArray(containerContent?.placements)
+		? containerContent.placements
+		: null
 	if (placements === null || !isGroupTileChild(placements[index])) {
 		return null
 	}
@@ -191,11 +211,16 @@ export function withGroupTileSaved(containerContent, index, tileData) {
  * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
  */
 export function withGroupTileRemoved(containerContent, index) {
-	const placements = Array.isArray(containerContent?.placements) ? containerContent.placements : null
+	const placements = Array.isArray(containerContent?.placements)
+		? containerContent.placements
+		: null
 	if (placements === null || !isGroupTileChild(placements[index])) {
 		return null
 	}
-	return { ...containerContent, placements: placements.filter((_child, position) => position !== index) }
+	return {
+		...containerContent,
+		placements: placements.filter((_child, position) => position !== index),
+	}
 }
 
 /** The size of a tile a move puts into a group, in the group's grid cells. */
@@ -235,8 +260,13 @@ export function withTileMovedIn(containerContent, tileContent, tileData) {
 	if (!isObject(containerContent)) {
 		return null
 	}
-	const placements = Array.isArray(containerContent.placements) ? containerContent.placements : []
-	const node = groupChildFromTile({ type: 'tile', content: isObject(tileContent) ? tileContent : {} }, tileData)
+	const placements = Array.isArray(containerContent.placements)
+		? containerContent.placements
+		: []
+	const node = groupChildFromTile(
+		{ type: 'tile', content: isObject(tileContent) ? tileContent : {} },
+		tileData,
+	)
 	node.gridX = 0
 	node.gridY = bottomRow(placements)
 	node.gridWidth = MOVED_TILE_SIZE
@@ -274,7 +304,9 @@ export function parseTabGroupId(groupId) {
 	const at = groupId.indexOf(':')
 	const placementId = Number(groupId.slice(0, at))
 	const tabId = groupId.slice(at + 1)
-	return at > 0 && Number.isFinite(placementId) && tabId !== '' ? { placementId, tabId } : null
+	return at > 0 && Number.isFinite(placementId) && tabId !== ''
+		? { placementId, tabId }
+		: null
 }
 
 /**
@@ -298,7 +330,10 @@ export function withTileMovedIntoTab(tabsContent, tabId, tileContent, tileData) 
 	}
 	const tab = tabsContent.tabs[at]
 	const placements = Array.isArray(tab.placements) ? tab.placements : []
-	const node = groupChildFromTile({ type: 'tile', content: isObject(tileContent) ? tileContent : {} }, tileData)
+	const node = groupChildFromTile(
+		{ type: 'tile', content: isObject(tileContent) ? tileContent : {} },
+		tileData,
+	)
 	node.gridX = 0
 	node.gridY = bottomRow(placements)
 	node.gridWidth = MOVED_TILE_SIZE
@@ -364,10 +399,14 @@ function groupsOfPlacement(placement) {
 		return []
 	}
 	return content.tabs
-		.filter((tab) => isObject(tab) && typeof tab.id === 'string' && tab.id !== '')
+		.filter(
+			(tab) => isObject(tab) && typeof tab.id === 'string' && tab.id !== '',
+		)
 		.map((tab) => ({
 			id: tabGroupId(placement.id, tab.id),
-			title: [title, textOf(tab, 'title')].filter((part) => part !== '').join(' > '),
+			title: [title, textOf(tab, 'title')]
+				.filter((part) => part !== '')
+				.join(' > '),
 			sortBy: '',
 		}))
 }

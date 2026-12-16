@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Powitanie z Twoim dniem w jednym zdaniu i tym, co jest najpierw.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Wita czytelnika i wymienia to, co dziś jest najpierw. Liczby i źródła dochodzą wraz z pulpitem nawigacyjnym.",
     "Title of the card" : "Tytuł karty",
-    "Today first" : "Dziś najpierw"
+    "Today first" : "Dziś najpierw",
+    "Maximum attempts" : "Maksymalna liczba prób",
+    "Initial backoff (seconds)" : "Początkowe oczekiwanie (sekundy)",
+    "Maximum backoff (seconds)" : "Maksymalne oczekiwanie (sekundy)",
+    "Jitter" : "Losowy rozrzut",
+    "How often a delivery is tried before it counts as failed." : "Ile razy podejmowana jest próba doręczenia, zanim zostanie uznane za nieudane.",
+    "The wait before the first retry; each next retry waits longer." : "Oczekiwanie przed pierwszą ponowną próbą; każda kolejna próba czeka dłużej.",
+    "The longest wait between two retries." : "Najdłuższe oczekiwanie między dwiema próbami.",
+    "Varies each wait a little, so retries do not all fire at once." : "Nieznacznie zmienia każde oczekiwanie, aby ponowne próby nie startowały wszystkie naraz.",
+    "The file type the export is rendered as." : "Typ pliku, w którym tworzony jest eksport.",
+    "Off pauses delivery to this recipient without removing it." : "Wyłączone wstrzymuje doręczanie do tego odbiorcy bez jego usuwania.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Jak eksport trafia do tego odbiorcy: e-mail, Nextcloud Files, webhook lub SFTP."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

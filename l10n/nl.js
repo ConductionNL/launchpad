@@ -3752,7 +3752,7 @@ OC.L10N.register(
     "read shows the embed only; read-with-interactions also allows the actions listed in allowed actions." : "read toont alleen de insluiting; read-with-interactions staat ook de acties toe die onder toegestane acties staan.",
     "sha256 of the full user agent string; the string itself is not kept." : "sha256 van de volledige user-agent-tekenreeks; de tekenreeks zelf wordt niet bewaard.",
     "{requestsPerMinute, burstSize}." : "Limieten als {requestsPerMinute, burstSize}.",
-    "Nothing needs you first today." : "Niets hoeft vandaag eerst.",
+    "Nothing needs you first today." : "Niets dat vandaag eerst moet.",
     "For today:" : "Voor vandaag:",
     "A greeting with today in one sentence and what comes first." : "Een begroeting met je dag in één zin en wat eerst moet.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Begroet de lezer en zet op een rij wat vandaag eerst moet. De tellingen en bronnen komen met het dashboard mee.",
@@ -3859,7 +3859,18 @@ OC.L10N.register(
     "View tiles" : "Tegels bekijken",
     "View uploaded resources" : "Geüploade resources bekijken",
     "View usage statistics of a dashboard" : "Gebruiksstatistieken van een dashboard bekijken",
-    "Work out the address of a dashboard" : "Het adres van een dashboard bepalen"
+    "Work out the address of a dashboard" : "Het adres van een dashboard bepalen",
+    "Maximum attempts" : "Maximaal aantal pogingen",
+    "Initial backoff (seconds)" : "Eerste wachttijd (seconden)",
+    "Maximum backoff (seconds)" : "Maximale wachttijd (seconden)",
+    "Jitter" : "Spreiding",
+    "How often a delivery is tried before it counts as failed." : "Hoe vaak een bezorging wordt geprobeerd voordat die als mislukt telt.",
+    "The wait before the first retry; each next retry waits longer." : "De wachttijd voor de eerste nieuwe poging; elke volgende poging wacht langer.",
+    "The longest wait between two retries." : "De langste wachttijd tussen twee pogingen.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varieert elke wachttijd een beetje, zodat nieuwe pogingen niet allemaal tegelijk starten.",
+    "The file type the export is rendered as." : "Het bestandstype waarin de export wordt gemaakt.",
+    "Off pauses delivery to this recipient without removing it." : "Uit pauzeert de bezorging aan deze ontvanger zonder die te verwijderen.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Hoe de export deze ontvanger bereikt: e-mail, Nextcloud Files, webhook of SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

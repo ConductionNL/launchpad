@@ -87,10 +87,19 @@ describe('DashboardFooter edges', () => {
 	})
 
 	it('hasLinksOrLegal is true for links, legal text or a copyright year alone', () => {
-		expect(mountFooter({ config: { links: [{ label: 'a' }] } }).vm.hasLinksOrLegal).toBe(true)
-		expect(mountFooter({ config: { legal: 'KvK 1' } }).vm.hasLinksOrLegal).toBe(true)
-		expect(mountFooter({ config: { copyrightYear: 2026 } }).vm.hasLinksOrLegal).toBe(true)
-		expect(mountFooter({ config: { links: [], organisation: 'X' } }).vm.hasLinksOrLegal).toBe(false)
+		expect(
+			mountFooter({ config: { links: [{ label: 'a' }] } }).vm.hasLinksOrLegal,
+		).toBe(true)
+		expect(mountFooter({ config: { legal: 'KvK 1' } }).vm.hasLinksOrLegal).toBe(
+			true,
+		)
+		expect(
+			mountFooter({ config: { copyrightYear: 2026 } }).vm.hasLinksOrLegal,
+		).toBe(true)
+		expect(
+			mountFooter({ config: { links: [], organisation: 'X' } }).vm
+				.hasLinksOrLegal,
+		).toBe(false)
 	})
 
 	it('pickVariant returns an empty string for a non-object or empty map', () => {
@@ -103,9 +112,11 @@ describe('DashboardFooter edges', () => {
 	})
 
 	it('applies only the colours that are set', () => {
-		expect(mountFooter({ html: 'x', textColor: '#111' }).vm.footerStyle).toEqual({
-			color: '#111',
-		})
+		expect(mountFooter({ html: 'x', textColor: '#111' }).vm.footerStyle).toEqual(
+			{
+				color: '#111',
+			},
+		)
 		expect(mountFooter(null).vm.footerStyle).toEqual({})
 	})
 })

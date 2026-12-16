@@ -6,11 +6,13 @@
  * no error (openregister-leaf-integrations task 15, REQ-LEAF-004): the
  * mounted page keeps its region and its widgets, the discussion leaves no
  * trace in the DOM, nothing asks for the Talk integration, and neither a
- * console error nor an error toast appears. The same mount with Talk
- * installed shows the discussion, so the test can tell the two apart.
- * DashboardDiscussion is mounted for real; only its leaf is stubbed.
+ * console error nor an error toast appears. Since the discussion became a
+ * widget (dashboard-discussion-widget), the page shows no fixed panel above
+ * the grid even with Talk and OpenRegister installed: the discussion renders
+ * only where a `discussion` widget is placed (DiscussionWidget.spec.js).
  *
  * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-15
+ * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
  */
 
 import axios from '@nextcloud/axios'
@@ -384,18 +386,24 @@ describe('Views — a collaborative dashboard with Talk disabled', () => {
 		expect(showError).not.toHaveBeenCalled()
 	}, 90000)
 
-	it('shows the discussion on the same dashboard once Talk is installed', async () => {
+	it('shows no fixed discussion panel with Talk installed: the discussion is a widget', async () => {
 		const { wrapper } = await mountWithApps({
 			openregister: '/apps/openregister',
 			spreed: '/apps/spreed',
 		})
 
+		expect(
+			wrapper.find('[data-testid="launchpad-dashboard-region"]').exists(),
+		).toBe(true)
 		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(
-			true,
+			false,
 		)
-		expect(wrapper.findComponent({ name: 'CnIntegrationTab' }).props()).toEqual({
-			integrationId: 'talk',
-			objectId: 'g-7',
-		})
+		expect(wrapper.find('.stub-talk-leaf').exists()).toBe(false)
+		const requested = [...axios.get.mock.calls, ...axios.post.mock.calls].map(
+			([url]) => String(url),
+		)
+		expect(requested.filter((url) => url.includes('integrations/talk'))).toEqual(
+			[],
+		)
 	}, 90000)
 })

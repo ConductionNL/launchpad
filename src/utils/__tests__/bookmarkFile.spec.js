@@ -67,7 +67,7 @@ describe('parseBookmarks', () => {
 	})
 
 	it('reads an Edge export and titles an untitled bookmark with its address', () => {
-		const parsed = parseBookmarks(fixture('bookmarks-edge.html'))
+		const parsed = parseBookmarks(fixture('bookmarks-edge.netscape'))
 		expect(parsed.folders).toEqual([
 			{
 				name: 'Favorites bar',

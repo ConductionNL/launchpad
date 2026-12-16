@@ -36,6 +36,12 @@ class StoreServiceLegacyDescriptorTest extends TestCase {
 	 * @spec openspec/specs/dashboard-store/spec.md
 	 */
 	public function testAnOlderEngineGetsTheFlatDescriptor(): void {
+		// An installed OpenRegister that already ships the split classes autoloads
+		// them, so the pre-split engine cannot be stood in for inside this process.
+		if (class_exists('OCA\\OpenRegister\\AppHost\\Service\\StoreListing') === true) {
+			$this->markTestSkipped(message: 'The installed OpenRegister already ships the split store descriptor.');
+		}
+
 		// phpcs:ignore Squiz.PHP.Eval.Discouraged -- declares the pre-split engine classes in this process only.
 		eval(
 			'namespace OCA\OpenRegister\AppHost\Service;'

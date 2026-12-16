@@ -174,16 +174,14 @@ describe('ChartSourceForm', () => {
 			props: { value: getDefaultContent('pie-chart') },
 			global: { stubs },
 		})
-		wrapper
-			.getComponent(CnChartWidgetForm)
-			.vm.$emit('update:content', {
-				chartKind: 'donut',
-				dataSource: {
-					register: 'dossiq',
-					schema: 'case',
-					groupBy: { field: 'status' },
-				},
-			})
+		wrapper.getComponent(CnChartWidgetForm).vm.$emit('update:content', {
+			chartKind: 'donut',
+			dataSource: {
+				register: 'dossiq',
+				schema: 'case',
+				groupBy: { field: 'status' },
+			},
+		})
 		expect(wrapper.emitted('update:content').at(-1)[0]).toMatchObject({
 			source: 'register',
 			chartKind: 'donut',

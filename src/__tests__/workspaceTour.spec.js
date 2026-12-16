@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * runtime-shell REQ-SHELL-010: the first-visit tour teaches the dashboards in
- * the More menu: open More, switch, star, create, edit.
+ * the More menu: open More, switch, star, create, edit. It then points at the
+ * Flows menu entry (hydra gate-70), as a stop the person may skip.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -15,13 +16,14 @@ describe('the Workspace tour in src/manifest.json', () => {
 		(candidate) => candidate.id === 'launchpad:getting-started',
 	)
 
-	it('walks open More, switch, star, create and edit, in that order', () => {
+	it('walks open More, switch, star, create and edit, in that order, then points at Flows', () => {
 		expect(tour.steps.map((step) => step.id)).toEqual([
 			'open-more',
 			'switch',
 			'favourite',
 			'create',
 			'edit',
+			'see-flows',
 		])
 	})
 
@@ -32,6 +34,7 @@ describe('the Workspace tour in src/manifest.json', () => {
 			{ kind: 'element', ref: 'launchpad-more-menu-star' },
 			{ kind: 'element', ref: 'launchpad-more-menu-item-new-dashboard' },
 			{ kind: 'element', ref: 'launchpad-more-menu-item-edit' },
+			{ kind: 'nav-item', ref: 'Flows' },
 		])
 		tour.steps.forEach((step) => expect(step.placement).not.toBe('center'))
 	})
@@ -52,10 +55,18 @@ describe('the Workspace tour in src/manifest.json', () => {
 		expect(byId.edit.optional).toBe(true)
 	})
 
-	it('ends when the person chooses Edit, or with Finish', () => {
+	it('moves on from Edit when the person chooses it, or with Next', () => {
+		const edit = tour.steps.find((step) => step.id === 'edit')
+		expect(edit.advanceOn).toEqual({ type: 'click-target' })
+		expect(edit.allowManualNext).toBe(true)
+	})
+
+	it('ends on an optional Flows stop that never asks the person to build a flow', () => {
 		const last = tour.steps[tour.steps.length - 1]
-		expect(last.advanceOn).toEqual({ type: 'click-target' })
+		expect(last.id).toBe('see-flows')
+		expect(last.advanceOn).toEqual({ type: 'route-match', route: 'Flows' })
 		expect(last.allowManualNext).toBe(true)
+		expect(last.optional).toBe(true)
 	})
 
 	it('is version 3, so a person who finished the old tour sees this one once', () => {

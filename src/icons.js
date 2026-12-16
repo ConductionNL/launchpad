@@ -4,11 +4,21 @@
  */
 
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
+import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
 import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
+import ChartLine from 'vue-material-design-icons/ChartLine.vue'
+import ChartTimelineVariant from 'vue-material-design-icons/ChartTimelineVariant.vue'
+import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
+import FileExportOutline from 'vue-material-design-icons/FileExportOutline.vue'
 import FileReplaceOutline from 'vue-material-design-icons/FileReplaceOutline.vue'
+import History from 'vue-material-design-icons/History.vue'
+import KeyOutline from 'vue-material-design-icons/KeyOutline.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
+import PaletteOutline from 'vue-material-design-icons/PaletteOutline.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
+import SendOutline from 'vue-material-design-icons/SendOutline.vue'
+import ShieldKeyOutline from 'vue-material-design-icons/ShieldKeyOutline.vue'
 import Sitemap from 'vue-material-design-icons/Sitemap.vue'
 import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
@@ -46,4 +56,17 @@ export const LAUNCHPAD_ICONS = {
 	CogOutline,
 	// Menu and header action: "Integrations" (adopt-connection-registry).
 	PowerPlugOutline,
+	// Schema and widget icons named in lib/Settings/launchpad_register.json,
+	// register.d/*.json and src/manifest.json: unregistered, they rendered
+	// nothing (hydra gate-60, ADR-077 rule 3).
+	CalendarClock,
+	ChartLine,
+	ChartTimelineVariant,
+	ClipboardCheckOutline,
+	FileExportOutline,
+	History,
+	KeyOutline,
+	PaletteOutline,
+	SendOutline,
+	ShieldKeyOutline,
 }

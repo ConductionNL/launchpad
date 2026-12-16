@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "L'état de cette livraison.",
     "When the delivery arrived." : "Quand la livraison est arrivée.",
     "The message ID the receiving service returned." : "L'ID de message renvoyé par le service destinataire.",
-    "Ties together the log lines of this run." : "Relie entre elles les lignes de journal de cette exécution."
+    "Ties together the log lines of this run." : "Relie entre elles les lignes de journal de cette exécution.",
+    "Days of the week" : "Jours de la semaine",
+    "Last day of the month" : "Dernier jour du mois",
+    "Keep files for (days)" : "Conserver les fichiers (jours)",
+    "Keep run records for (days)" : "Conserver les historiques d'exécution (jours)",
+    "A name to recognise this export by." : "Un nom pour reconnaître cet export.",
+    "Whether a whole dashboard or one widget is exported." : "Si un tableau de bord entier ou un seul widget est exporté.",
+    "The dashboard or widget that is exported." : "Le tableau de bord ou le widget exporté.",
+    "Off pauses the schedule without deleting the export." : "Désactivé met la planification en pause sans supprimer l'export.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "La fréquence de l'export : hebdomadaire, mensuelle, quotidienne ou selon une expression cron.",
+    "For a weekly export, the days it runs on." : "Pour un export hebdomadaire, les jours où il s'exécute.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Pour un export mensuel, le jour où il s'exécute ; un mois plus court utilise son dernier jour.",
+    "For a monthly export, run on the last day of every month." : "Pour un export mensuel, s'exécuter le dernier jour de chaque mois.",
+    "The time the export runs, as HH:MM." : "L'heure à laquelle l'export s'exécute, au format HH:MM.",
+    "For a cron export, the five-field cron expression." : "Pour un export cron, l'expression cron à cinq champs.",
+    "The file formats the export is rendered as." : "Les formats de fichier dans lesquels l'export est généré.",
+    "Who receives the export, and how." : "Qui reçoit l'export, et comment.",
+    "How long rendered files and run records are kept." : "Durée de conservation des fichiers générés et des historiques d'exécution.",
+    "When the export runs next." : "Quand l'export s'exécutera la prochaine fois.",
+    "When the export last ran." : "Quand l'export s'est exécuté pour la dernière fois.",
+    "How the last run went." : "Comment s'est déroulée la dernière exécution."
 },
 "nplurals=2; plural=(n > 1);"
 );

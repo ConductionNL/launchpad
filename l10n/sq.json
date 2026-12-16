@@ -3724,6 +3724,26 @@
         "The state of this delivery.": "Gjendja e këtij dorëzimi.",
         "When the delivery arrived.": "Kur mbërriti dorëzimi.",
         "The message ID the receiving service returned.": "ID-ja e mesazhit që ktheu shërbimi marrës.",
-        "Ties together the log lines of this run.": "Lidh bashkë rreshtat e regjistrit të këtij ekzekutimi."
+        "Ties together the log lines of this run.": "Lidh bashkë rreshtat e regjistrit të këtij ekzekutimi.",
+        "Days of the week": "Ditët e javës",
+        "Last day of the month": "Dita e fundit e muajit",
+        "Keep files for (days)": "Mbaji skedarët (ditë)",
+        "Keep run records for (days)": "Mbaji regjistrimet e ekzekutimeve (ditë)",
+        "A name to recognise this export by.": "Një emër për ta njohur këtë eksport.",
+        "Whether a whole dashboard or one widget is exported.": "Nëse eksportohet një panel i tërë apo një widget i vetëm.",
+        "The dashboard or widget that is exported.": "Paneli ose widget-i që eksportohet.",
+        "Off pauses the schedule without deleting the export.": "Joaktiv e pezullon planin pa e fshirë eksportin.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Sa shpesh ekzekutohet eksporti: çdo javë, çdo muaj, çdo ditë ose sipas një shprehjeje cron.",
+        "For a weekly export, the days it runs on.": "Për një eksport javor, ditët kur ekzekutohet.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "Për një eksport mujor, dita kur ekzekutohet; një muaj më i shkurtër përdor ditën e tij të fundit.",
+        "For a monthly export, run on the last day of every month.": "Për një eksport mujor, ekzekutoje ditën e fundit të çdo muaji.",
+        "The time the export runs, as HH:MM.": "Ora kur ekzekutohet eksporti, si OO:MM.",
+        "For a cron export, the five-field cron expression.": "Për një eksport cron, shprehja cron me pesë fusha.",
+        "The file formats the export is rendered as.": "Formatet e skedarëve në të cilët krijohet eksporti.",
+        "Who receives the export, and how.": "Kush e merr eksportin dhe si.",
+        "How long rendered files and run records are kept.": "Sa kohë mbahen skedarët e krijuar dhe regjistrimet e ekzekutimeve.",
+        "When the export runs next.": "Kur ekzekutohet eksporti herën tjetër.",
+        "When the export last ran.": "Kur u ekzekutua eksporti herën e fundit.",
+        "How the last run went.": "Si shkoi ekzekutimi i fundit."
     }
 }

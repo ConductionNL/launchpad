@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "L'estat d'aquest lliurament.",
     "When the delivery arrived." : "Quan va arribar el lliurament.",
     "The message ID the receiving service returned." : "L'ID del missatge que va retornar el servei receptor.",
-    "Ties together the log lines of this run." : "Enllaça entre si les línies de registre d'aquesta execució."
+    "Ties together the log lines of this run." : "Enllaça entre si les línies de registre d'aquesta execució.",
+    "Days of the week" : "Dies de la setmana",
+    "Last day of the month" : "Darrer dia del mes",
+    "Keep files for (days)" : "Conserva els fitxers (dies)",
+    "Keep run records for (days)" : "Conserva els registres d'execució (dies)",
+    "A name to recognise this export by." : "Un nom per reconèixer aquesta exportació.",
+    "Whether a whole dashboard or one widget is exported." : "Si s'exporta un tauler sencer o un sol giny.",
+    "The dashboard or widget that is exported." : "El tauler o giny que s'exporta.",
+    "Off pauses the schedule without deleting the export." : "Desactivat posa en pausa la programació sense eliminar l'exportació.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Amb quina freqüència s'executa l'exportació: setmanal, mensual, diària o segons una expressió cron.",
+    "For a weekly export, the days it runs on." : "En una exportació setmanal, els dies en què s'executa.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "En una exportació mensual, el dia en què s'executa; un mes més curt fa servir el seu darrer dia.",
+    "For a monthly export, run on the last day of every month." : "En una exportació mensual, executa el darrer dia de cada mes.",
+    "The time the export runs, as HH:MM." : "L'hora a la qual s'executa l'exportació, com a HH:MM.",
+    "For a cron export, the five-field cron expression." : "En una exportació cron, l'expressió cron de cinc camps.",
+    "The file formats the export is rendered as." : "Els formats de fitxer en què es genera l'exportació.",
+    "Who receives the export, and how." : "Qui rep l'exportació, i com.",
+    "How long rendered files and run records are kept." : "Quant de temps es conserven els fitxers generats i els registres d'execució.",
+    "When the export runs next." : "Quan s'executarà l'exportació la propera vegada.",
+    "When the export last ran." : "Quan es va executar l'exportació per darrera vegada.",
+    "How the last run went." : "Com va anar la darrera execució."
 },
 "nplurals=2; plural=(n != 1);"
 );

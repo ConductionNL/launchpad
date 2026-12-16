@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Стан цієї доставки.",
     "When the delivery arrived." : "Коли доставка надійшла.",
     "The message ID the receiving service returned." : "ID повідомлення, який повернув сервіс-одержувач.",
-    "Ties together the log lines of this run." : "Пов'язує між собою рядки журналу цього запуску."
+    "Ties together the log lines of this run." : "Пов'язує між собою рядки журналу цього запуску.",
+    "Days of the week" : "Дні тижня",
+    "Last day of the month" : "Останній день місяця",
+    "Keep files for (days)" : "Зберігати файли (днів)",
+    "Keep run records for (days)" : "Зберігати записи запусків (днів)",
+    "A name to recognise this export by." : "Назва, за якою ви впізнаєте цей експорт.",
+    "Whether a whole dashboard or one widget is exported." : "Чи експортується вся панель, чи один віджет.",
+    "The dashboard or widget that is exported." : "Панель або віджет, що експортується.",
+    "Off pauses the schedule without deleting the export." : "Вимкнено призупиняє розклад, не видаляючи експорт.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Як часто виконується експорт: щотижня, щомісяця, щодня або за виразом cron.",
+    "For a weekly export, the days it runs on." : "Для щотижневого експорту — дні, коли він виконується.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Для щомісячного експорту — день, коли він виконується; коротший місяць використовує свій останній день.",
+    "For a monthly export, run on the last day of every month." : "Для щомісячного експорту — виконувати в останній день кожного місяця.",
+    "The time the export runs, as HH:MM." : "Час, коли виконується експорт, у форматі ГГ:ХХ.",
+    "For a cron export, the five-field cron expression." : "Для експорту cron — вираз cron із п'яти полів.",
+    "The file formats the export is rendered as." : "Формати файлів, у яких створюється експорт.",
+    "Who receives the export, and how." : "Хто отримує експорт і як.",
+    "How long rendered files and run records are kept." : "Як довго зберігаються створені файли та записи запусків.",
+    "When the export runs next." : "Коли експорт виконається наступного разу.",
+    "When the export last ran." : "Коли експорт виконувався востаннє.",
+    "How the last run went." : "Як пройшов останній запуск."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -3724,6 +3724,26 @@
         "The state of this delivery.": "Η κατάσταση αυτής της παράδοσης.",
         "When the delivery arrived.": "Πότε έφτασε η παράδοση.",
         "The message ID the receiving service returned.": "Το αναγνωριστικό μηνύματος που επέστρεψε η υπηρεσία παραλαβής.",
-        "Ties together the log lines of this run.": "Συνδέει μεταξύ τους τις γραμμές καταγραφής αυτής της εκτέλεσης."
+        "Ties together the log lines of this run.": "Συνδέει μεταξύ τους τις γραμμές καταγραφής αυτής της εκτέλεσης.",
+        "Days of the week": "Ημέρες της εβδομάδας",
+        "Last day of the month": "Τελευταία ημέρα του μήνα",
+        "Keep files for (days)": "Διατήρηση αρχείων (ημέρες)",
+        "Keep run records for (days)": "Διατήρηση εγγραφών εκτέλεσης (ημέρες)",
+        "A name to recognise this export by.": "Ένα όνομα για να αναγνωρίζετε αυτή την εξαγωγή.",
+        "Whether a whole dashboard or one widget is exported.": "Αν εξάγεται ολόκληρος πίνακας ελέγχου ή ένα μόνο widget.",
+        "The dashboard or widget that is exported.": "Ο πίνακας ελέγχου ή το widget που εξάγεται.",
+        "Off pauses the schedule without deleting the export.": "Η απενεργοποίηση παύει το χρονοδιάγραμμα χωρίς να διαγράφει την εξαγωγή.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Πόσο συχνά εκτελείται η εξαγωγή: εβδομαδιαία, μηνιαία, ημερήσια ή με έκφραση cron.",
+        "For a weekly export, the days it runs on.": "Για εβδομαδιαία εξαγωγή, οι ημέρες που εκτελείται.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "Για μηνιαία εξαγωγή, η ημέρα που εκτελείται· ένας μικρότερος μήνας χρησιμοποιεί την τελευταία του ημέρα.",
+        "For a monthly export, run on the last day of every month.": "Για μηνιαία εξαγωγή, εκτέλεση την τελευταία ημέρα κάθε μήνα.",
+        "The time the export runs, as HH:MM.": "Η ώρα που εκτελείται η εξαγωγή, ως ΩΩ:ΛΛ.",
+        "For a cron export, the five-field cron expression.": "Για εξαγωγή cron, η έκφραση cron πέντε πεδίων.",
+        "The file formats the export is rendered as.": "Οι μορφές αρχείων στις οποίες δημιουργείται η εξαγωγή.",
+        "Who receives the export, and how.": "Ποιος λαμβάνει την εξαγωγή και πώς.",
+        "How long rendered files and run records are kept.": "Πόσο καιρό διατηρούνται τα αρχεία που δημιουργήθηκαν και οι εγγραφές εκτέλεσης.",
+        "When the export runs next.": "Πότε θα εκτελεστεί ξανά η εξαγωγή.",
+        "When the export last ran.": "Πότε εκτελέστηκε τελευταία φορά η εξαγωγή.",
+        "How the last run went.": "Πώς πήγε η τελευταία εκτέλεση."
     }
 }

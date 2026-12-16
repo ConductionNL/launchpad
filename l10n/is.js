@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Staða þessarar afhendingar.",
     "When the delivery arrived." : "Hvenær afhendingin barst.",
     "The message ID the receiving service returned." : "Skilaboðaauðkennið sem móttökuþjónustan skilaði.",
-    "Ties together the log lines of this run." : "Tengir saman annálslínur þessarar keyrslu."
+    "Ties together the log lines of this run." : "Tengir saman annálslínur þessarar keyrslu.",
+    "Days of the week" : "Vikudagar",
+    "Last day of the month" : "Síðasti dagur mánaðarins",
+    "Keep files for (days)" : "Geyma skrár (dagar)",
+    "Keep run records for (days)" : "Geyma keyrsluskrár (dagar)",
+    "A name to recognise this export by." : "Heiti til að þekkja þennan útflutning á.",
+    "Whether a whole dashboard or one widget is exported." : "Hvort heilt stjórnborð eða ein græja er flutt út.",
+    "The dashboard or widget that is exported." : "Stjórnborðið eða græjan sem er flutt út.",
+    "Off pauses the schedule without deleting the export." : "Slökkt gerir hlé á áætluninni án þess að eyða útflutningnum.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Hversu oft útflutningurinn keyrir: vikulega, mánaðarlega, daglega eða eftir cron-segð.",
+    "For a weekly export, the days it runs on." : "Fyrir vikulegan útflutning, dagarnir sem hann keyrir.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Fyrir mánaðarlegan útflutning, dagurinn sem hann keyrir; styttri mánuður notar síðasta daginn sinn.",
+    "For a monthly export, run on the last day of every month." : "Fyrir mánaðarlegan útflutning, keyra síðasta dag hvers mánaðar.",
+    "The time the export runs, as HH:MM." : "Tíminn sem útflutningurinn keyrir, sem KK:MM.",
+    "For a cron export, the five-field cron expression." : "Fyrir cron-útflutning, cron-segðin með fimm reitum.",
+    "The file formats the export is rendered as." : "Skráarsniðin sem útflutningurinn er búinn til í.",
+    "Who receives the export, and how." : "Hver fær útflutninginn, og hvernig.",
+    "How long rendered files and run records are kept." : "Hversu lengi skrár sem urðu til og keyrsluskrár eru geymdar.",
+    "When the export runs next." : "Hvenær útflutningurinn keyrir næst.",
+    "When the export last ran." : "Hvenær útflutningurinn keyrði síðast.",
+    "How the last run went." : "Hvernig síðasta keyrsla gekk."
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

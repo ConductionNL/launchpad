@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Stan tego doręczenia.",
     "When the delivery arrived." : "Kiedy doręczenie dotarło.",
     "The message ID the receiving service returned." : "ID wiadomości zwrócony przez usługę odbierającą.",
-    "Ties together the log lines of this run." : "Łączy ze sobą wiersze dziennika tego uruchomienia."
+    "Ties together the log lines of this run." : "Łączy ze sobą wiersze dziennika tego uruchomienia.",
+    "Days of the week" : "Dni tygodnia",
+    "Last day of the month" : "Ostatni dzień miesiąca",
+    "Keep files for (days)" : "Przechowuj pliki (dni)",
+    "Keep run records for (days)" : "Przechowuj zapisy uruchomień (dni)",
+    "A name to recognise this export by." : "Nazwa, po której rozpoznasz ten eksport.",
+    "Whether a whole dashboard or one widget is exported." : "Czy eksportowany jest cały pulpit, czy jeden widżet.",
+    "The dashboard or widget that is exported." : "Pulpit lub widżet, który jest eksportowany.",
+    "Off pauses the schedule without deleting the export." : "Wyłączone wstrzymuje harmonogram bez usuwania eksportu.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Jak często uruchamiany jest eksport: co tydzień, co miesiąc, codziennie lub według wyrażenia cron.",
+    "For a weekly export, the days it runs on." : "Dla eksportu tygodniowego dni, w które jest uruchamiany.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Dla eksportu miesięcznego dzień, w który jest uruchamiany; krótszy miesiąc używa swojego ostatniego dnia.",
+    "For a monthly export, run on the last day of every month." : "Dla eksportu miesięcznego uruchamiaj w ostatni dzień każdego miesiąca.",
+    "The time the export runs, as HH:MM." : "Godzina uruchomienia eksportu w formacie GG:MM.",
+    "For a cron export, the five-field cron expression." : "Dla eksportu cron pięciopolowe wyrażenie cron.",
+    "The file formats the export is rendered as." : "Formaty plików, w których tworzony jest eksport.",
+    "Who receives the export, and how." : "Kto otrzymuje eksport i w jaki sposób.",
+    "How long rendered files and run records are kept." : "Jak długo przechowywane są utworzone pliki i zapisy uruchomień.",
+    "When the export runs next." : "Kiedy eksport zostanie uruchomiony następnym razem.",
+    "When the export last ran." : "Kiedy eksport był ostatnio uruchomiony.",
+    "How the last run went." : "Jak przebiegło ostatnie uruchomienie."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

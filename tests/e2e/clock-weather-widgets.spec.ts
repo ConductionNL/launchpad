@@ -593,9 +593,7 @@ test.describe('clock widget', () => {
 			{ timeout: 30_000 },
 		)
 		await expect(tile.locator('.clock-widget__time')).toHaveText(/^14:05$/)
-		await expect(tile.locator('.clock-widget__date')).toHaveText(
-			/^\S.*2026$/,
-		)
+		await expect(tile.locator('.clock-widget__date')).toHaveText(/^\S.*2026$/)
 		// The caption stands above the time, the date under it.
 		const y = async (selector: string) =>
 			(await tile.locator(selector).boundingBox())!.y
@@ -616,9 +614,12 @@ test.describe('clock widget', () => {
 		const before = (await placementsOf(admin, dashboard!.id)).map((p) => p.id)
 		const dialog = await openAddCustomWidget(page, 'clock')
 		const content = await submitClock(page, dialog, dashboard!.id)
-		expect(Object.keys(content).sort()).toEqual(
-			['hourFormat', 'showDate', 'style', 'timezone'],
-		)
+		expect(Object.keys(content).sort()).toEqual([
+			'hourFormat',
+			'showDate',
+			'style',
+			'timezone',
+		])
 		expect(content).not.toHaveProperty('caption')
 		expect(content).not.toHaveProperty('showSeconds')
 

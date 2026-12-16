@@ -51,31 +51,52 @@ test.afterAll(async () => {
  * @param source the source card's value.
  * @return the radio.
  */
-async function chooseSource(dialog: Locator, source: 'url' | 'upload'): Promise<void> {
-	await dialog.locator(`[data-testid="image-source-${source}"]`).check({ force: true })
+async function chooseSource(
+	dialog: Locator,
+	source: 'url' | 'upload',
+): Promise<void> {
+	await dialog
+		.locator(`[data-testid="image-source-${source}"]`)
+		.check({ force: true })
 }
 
 test.describe('Image widget form: fields per source', () => {
-	test('the Web address source shows the address and link fields and no file controls', async ({ page }) => {
+	test('the Web address source shows the address and link fields and no file controls', async ({
+		page,
+	}) => {
 		const dialog = await openAddWidgetDialog(page, 'image')
 		await chooseSource(dialog, 'url')
 
 		await expect(dialog.getByLabel('Image URL')).toBeVisible()
 		await expect(dialog.getByLabel('Link (optional)')).toBeVisible()
-		await expect(dialog.getByRole('button', { name: 'Pick from Files' })).toHaveCount(0)
-		await expect(dialog.locator('[data-testid="image-upload-button"]')).toHaveCount(0)
-		await expect(dialog.locator('[data-testid="image-file-input"]')).toHaveCount(0)
+		await expect(
+			dialog.getByRole('button', { name: 'Pick from Files' }),
+		).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="image-upload-button"]'),
+		).toHaveCount(0)
+		await expect(dialog.locator('[data-testid="image-file-input"]')).toHaveCount(
+			0,
+		)
 	})
 
-	test('the Upload source shows the file controls and no address field', async ({ page }) => {
+	test('the Upload source shows the file controls and no address field', async ({
+		page,
+	}) => {
 		const dialog = await openAddWidgetDialog(page, 'image')
 		await chooseSource(dialog, 'url')
 		await expect(dialog.getByLabel('Image URL')).toBeVisible()
 		await chooseSource(dialog, 'upload')
 
-		await expect(dialog.getByRole('button', { name: 'Pick from Files' })).toBeVisible()
-		await expect(dialog.locator('[data-testid="image-upload-button"]')).toBeVisible()
-		await expect(dialog.locator('[data-testid="image-file-input"]')).toBeAttached()
+		await expect(
+			dialog.getByRole('button', { name: 'Pick from Files' }),
+		).toBeVisible()
+		await expect(
+			dialog.locator('[data-testid="image-upload-button"]'),
+		).toBeVisible()
+		await expect(
+			dialog.locator('[data-testid="image-file-input"]'),
+		).toBeAttached()
 		await expect(dialog.getByLabel('Image URL')).toHaveCount(0)
 		// The link stays: it belongs to the widget, not to the source.
 		await expect(dialog.getByLabel('Link (optional)')).toBeVisible()
@@ -84,6 +105,8 @@ test.describe('Image widget form: fields per source', () => {
 	test('the file input only accepts images', async ({ page }) => {
 		const dialog = await openAddWidgetDialog(page, 'image')
 		await chooseSource(dialog, 'upload')
-		await expect(dialog.locator('[data-testid="image-file-input"]')).toHaveAttribute('accept', 'image/*')
+		await expect(
+			dialog.locator('[data-testid="image-file-input"]'),
+		).toHaveAttribute('accept', 'image/*')
 	})
 })

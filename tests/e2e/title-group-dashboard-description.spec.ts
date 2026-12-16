@@ -22,7 +22,11 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { createGroupDashboard, publishWorkingCopy, removeGroupDashboards } from './support/dashboardsSpec.ts'
+import {
+	createGroupDashboard,
+	publishWorkingCopy,
+	removeGroupDashboards,
+} from './support/dashboardsSpec.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -50,22 +54,38 @@ test.beforeAll(async () => {
 	pieter = await createPrincipal(admin, 'e2e-ttl-grp')
 	await addToGroup(admin, pieter.username, GROUP)
 
-	const created = await createGroupDashboard(admin, GROUP, `Managementinformatie ${STAMP}`)
-	const updated = await admin.put(`${API}/dashboards/group/${GROUP}/${created.uuid}`, {
-		data: { name: created.name, description: DESCRIPTION },
-	})
+	const created = await createGroupDashboard(
+		admin,
+		GROUP,
+		`Managementinformatie ${STAMP}`,
+	)
+	const updated = await admin.put(
+		`${API}/dashboards/group/${GROUP}/${created.uuid}`,
+		{
+			data: { name: created.name, description: DESCRIPTION },
+		},
+	)
 	expect(updated.status(), await updated.text()).toBeLessThan(300)
 	const row = (await updated.json()).dashboard ?? created
-	dashboard = { uuid: String(created.uuid), slug: String(row.slug ?? created.slug), id: Number(row.id ?? created.id) }
+	dashboard = {
+		uuid: String(created.uuid),
+		slug: String(row.slug ?? created.slug),
+		id: Number(row.id ?? created.id),
+	}
 
 	// The group dashboard already carries its title; the member reads its placement.
 	const read = await pieter.api.get(`${API}/dashboard/${dashboard.id}`)
 	expect(read.status(), await read.text()).toBe(200)
 	const body = await read.json()
-	const placements = (body.placements ?? body.data?.placements ?? []) as Array<{ id: number; widgetId: string }>
+	const placements = (body.placements ?? body.data?.placements ?? []) as Array<{
+		id: number
+		widgetId: string
+	}>
 	const title = placements.find((p) => p.widgetId === 'title')
 	expect(title, 'a new group dashboard has its title widget').toBeDefined()
-	const set = await admin.put(`${API}/widgets/${title!.id}`, { data: { content: { subline: 'description' } } })
+	const set = await admin.put(`${API}/widgets/${title!.id}`, {
+		data: { content: { subline: 'description' } },
+	})
 	expect(set.status(), await set.text()).toBeLessThan(300)
 	// Members read the published version, not the working copy.
 	await publishWorkingCopy(admin, dashboard.uuid)
@@ -73,7 +93,9 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	if (admin) {
-		await removeGroupDashboards(admin, [{ groupId: GROUP, uuid: dashboard?.uuid ?? '' }]).catch(() => undefined)
+		await removeGroupDashboards(admin, [
+			{ groupId: GROUP, uuid: dashboard?.uuid ?? '' },
+		]).catch(() => undefined)
 		await removeGroup(admin, GROUP).catch(() => undefined)
 		if (pieter) {
 			await removePrincipal(admin, pieter).catch(() => undefined)
@@ -83,8 +105,14 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-title-widget::description-mode-on-a-group-dashboard
-test('a view-only member reads the group chip, the description, the rights and the last change', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, pieter!.username, pieter!.password)
+test('a view-only member reads the group chip, the description, the rights and the last change', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		pieter!.username,
+		pieter!.password,
+	)
 	try {
 		await page.goto(`/index.php/apps/launchpad/${dashboard!.slug}`)
 		const subline = page.locator('[data-testid="title-widget-subline"]')
@@ -93,8 +121,11 @@ test('a view-only member reads the group chip, the description, the rights and t
 		const chip = subline.locator('[data-testid="title-widget-kind"]')
 		await expect(chip).toHaveText(`Group dashboard of ${GROUP}`)
 		await expect(chip.locator('svg')).toHaveCount(1)
-		await expect(subline.locator('.lp-title-widget__line'))
-			.toHaveText(new RegExp(`^${DESCRIPTION} · view only · Last changed today \\d\\d:\\d\\d( [AP]M)?$`))
+		await expect(subline.locator('.lp-title-widget__line')).toHaveText(
+			new RegExp(
+				`^${DESCRIPTION} · view only · Last changed today \\d\\d:\\d\\d( [AP]M)?$`,
+			),
+		)
 	} finally {
 		await context.close()
 	}

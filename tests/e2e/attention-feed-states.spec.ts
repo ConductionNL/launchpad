@@ -30,9 +30,17 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	clearSeededWidgets,
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { adminContext, API } from './support/principals.ts'
-import { readAllowUserDashboards, restoreAllowUserDashboards, seedPlacement } from './support/widgets.ts'
+import {
+	readAllowUserDashboards,
+	restoreAllowUserDashboards,
+	seedPlacement,
+} from './support/widgets.ts'
 
 const APP = '/index.php/apps/launchpad'
 const STAMP = Date.now().toString(36)
@@ -67,7 +75,12 @@ interface Declared {
  * @param extra fields to add or override.
  * @return the declaration.
  */
-function declare(appId: string, appName: string, severity: Declared['severity'], extra: Partial<Declared> = {}): Declared & Record<string, unknown> {
+function declare(
+	appId: string,
+	appName: string,
+	severity: Declared['severity'],
+	extra: Partial<Declared> = {},
+): Declared & Record<string, unknown> {
 	return {
 		appId,
 		appName,
@@ -75,7 +88,11 @@ function declare(appId: string, appName: string, severity: Declared['severity'],
 		title: `${appName} cases`,
 		reason: '{value} of your cases are past their deadline or end today.',
 		severity,
-		source: { register: `e2e-${appId}-${STAMP}`, schema: 'case', filter: { assignee: '@me' } },
+		source: {
+			register: `e2e-${appId}-${STAMP}`,
+			schema: 'case',
+			filter: { assignee: '@me' },
+		},
 		action: { label: `Open ${appName}`, path: '/cases' },
 		...extra,
 	}
@@ -94,20 +111,41 @@ function declare(appId: string, appName: string, severity: Declared['severity'],
  * @param failing app ids whose count answers 500.
  * @return void
  */
-async function declareSources(page: Page, sources: Array<Record<string, unknown>>, counts: Record<string, number>, failing: string[] = []): Promise<void> {
-	const put = await admin.put(`${API}/widgets/${placementId}`, { data: { content: { title: 'First today', limit: 5, appSources: false, sources } } })
+async function declareSources(
+	page: Page,
+	sources: Array<Record<string, unknown>>,
+	counts: Record<string, number>,
+	failing: string[] = [],
+): Promise<void> {
+	const put = await admin.put(`${API}/widgets/${placementId}`, {
+		data: {
+			content: { title: 'First today', limit: 5, appSources: false, sources },
+		},
+	})
 	expect(put.status(), await put.text()).toBeLessThan(300)
 	// The browser asks OpenRegister for the counts in one batch (POST objects/reads).
 	await page.route('**/apps/openregister/api/v1/objects/reads', async (route) => {
-		const body = route.request().postDataJSON() as { reads: Array<{ register: string }> }
+		const body = route.request().postDataJSON() as {
+			reads: Array<{ register: string }>
+		}
 		const results = body.reads.map((read) => {
-			const appId = Object.keys(counts).concat(failing).find((id) => read.register === `e2e-${id}-${STAMP}`)
+			const appId = Object.keys(counts)
+				.concat(failing)
+				.find((id) => read.register === `e2e-${id}-${STAMP}`)
 			if (appId === undefined || failing.includes(appId)) {
 				return { status: 500, data: { message: 'boom' }, headers: {} }
 			}
-			return { status: 200, data: { results: [], total: counts[appId] }, headers: {} }
+			return {
+				status: 200,
+				data: { results: [], total: counts[appId] },
+				headers: {},
+			}
 		})
-		await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results }) })
+		await route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ results }),
+		})
 	})
 }
 
@@ -121,7 +159,9 @@ async function open(page: Page): Promise<void> {
 	await page.goto('about:blank')
 	await page.goto(`${APP}/`)
 	await expect(page.locator(WIDGET)).toBeVisible({ timeout: 60_000 })
-	await expect(page.locator('[data-testid="attention-loading"]')).toHaveCount(0, { timeout: 30_000 })
+	await expect(page.locator('[data-testid="attention-loading"]')).toHaveCount(0, {
+		timeout: 30_000,
+	})
 }
 
 test.beforeAll(async () => {
@@ -129,9 +169,16 @@ test.beforeAll(async () => {
 	allowBefore = await readAllowUserDashboards(admin)
 	dashboard = await seedActiveDashboard(admin, `Attention states ${STAMP}`)
 	await clearSeededWidgets(admin, dashboard.id)
-	placementId = (await seedPlacement(admin, dashboard.id, {
-		widgetId: 'attention', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 4, content: { title: 'First today', limit: 5, appSources: false },
-	})).id
+	placementId = (
+		await seedPlacement(admin, dashboard.id, {
+			widgetId: 'attention',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 12,
+			gridHeight: 4,
+			content: { title: 'First today', limit: 5, appSources: false },
+		})
+	).id
 })
 
 test.afterAll(async () => {
@@ -146,13 +193,17 @@ test.afterAll(async () => {
 
 // @e2e attention-feed::items-from-three-apps-in-one-list
 // @e2e attention-feed::a-source-that-does-not-need-attention-is-left-out
-test('three apps give one list, the most urgent and largest first, and a source at zero gives no line', async ({ page }) => {
+test('three apps give one list, the most urgent and largest first, and a source at zero gives no line', async ({
+	page,
+}) => {
 	await declareSources(
 		page,
 		[
 			declare('dossiq', 'Dossiq', 'error'),
 			declare('pipelinq', 'Pipelinq', 'error'),
-			declare('decidiq', 'Decidiq', 'warning', { reason: '{value} decisions wait for you.' }),
+			declare('decidiq', 'Decidiq', 'warning', {
+				reason: '{value} decisions wait for you.',
+			}),
 			declare('learniq', 'Learniq', 'info', { op: 'gt', value: 0 }),
 		],
 		{ dossiq: 3, pipelinq: 5, decidiq: 2, learniq: 0 },
@@ -160,26 +211,61 @@ test('three apps give one list, the most urgent and largest first, and a source 
 	await open(page)
 	const lines = page.locator(`${WIDGET} .attention-widget__item`)
 	await expect(lines).toHaveCount(3)
-	await expect(lines.locator('.attention-widget__app')).toHaveText(['Pipelinq', 'Dossiq', 'Decidiq'])
+	await expect(lines.locator('.attention-widget__app')).toHaveText([
+		'Pipelinq',
+		'Dossiq',
+		'Decidiq',
+	])
 	const dossiq = page.locator('[data-testid="attention-item-dossiq-open-cases"]')
-	await expect(dossiq).toContainText('3 of your cases are past their deadline or end today.')
-	await expect(dossiq.getByRole('link', { name: 'Open Dossiq' })).toHaveAttribute('href', /\/apps\/dossiq\/cases/)
-	await expect(page.locator('[data-testid="attention-item-learniq-open-cases"]')).toHaveCount(0)
+	await expect(dossiq).toContainText(
+		'3 of your cases are past their deadline or end today.',
+	)
+	await expect(dossiq.getByRole('link', { name: 'Open Dossiq' })).toHaveAttribute(
+		'href',
+		/\/apps\/dossiq\/cases/,
+	)
+	await expect(
+		page.locator('[data-testid="attention-item-learniq-open-cases"]'),
+	).toHaveCount(0)
 	await expect(page.locator('[data-testid="attention-clear"]')).toHaveCount(0)
 })
 
 // @e2e attention-feed::one-app-fails-and-the-others-are-clear
-test('a failed count is named and the widget does not claim there is nothing to do', async ({ page }) => {
-	await declareSources(page, [declare('dossiq', 'Dossiq', 'error'), declare('pipelinq', 'Pipelinq', 'error')], { pipelinq: 0 }, ['dossiq'])
+test('a failed count is named and the widget does not claim there is nothing to do', async ({
+	page,
+}) => {
+	await declareSources(
+		page,
+		[
+			declare('dossiq', 'Dossiq', 'error'),
+			declare('pipelinq', 'Pipelinq', 'error'),
+		],
+		{ pipelinq: 0 },
+		['dossiq'],
+	)
 	await open(page)
-	await expect(page.locator('[data-testid="attention-failed"]')).toHaveText('Could not check: Dossiq')
+	await expect(page.locator('[data-testid="attention-failed"]')).toHaveText(
+		'Could not check: Dossiq',
+	)
 	await expect(page.locator('[data-testid="attention-clear"]')).toHaveCount(0)
-	await expect(page.getByText('Nothing needs your attention right now.')).toHaveCount(0)
+	await expect(
+		page.getByText('Nothing needs your attention right now.'),
+	).toHaveCount(0)
 })
 
 // @e2e attention-feed::one-app-fails-and-another-needs-attention
-test('one app failing does not hide the line of the app that needs attention', async ({ page }) => {
-	await declareSources(page, [declare('dossiq', 'Dossiq', 'error'), declare('pipelinq', 'Pipelinq', 'error')], { pipelinq: 5 }, ['dossiq'])
+test('one app failing does not hide the line of the app that needs attention', async ({
+	page,
+}) => {
+	await declareSources(
+		page,
+		[
+			declare('dossiq', 'Dossiq', 'error'),
+			declare('pipelinq', 'Pipelinq', 'error'),
+		],
+		{ pipelinq: 5 },
+		['dossiq'],
+	)
 	await open(page)
 	const line = page.locator('[data-testid="attention-item-pipelinq-open-cases"]')
 	await expect(line).toBeVisible()
@@ -188,22 +274,39 @@ test('one app failing does not hide the line of the app that needs attention', a
 	await expect(failed).toHaveText('Could not check: Dossiq')
 	const lineBox = (await line.boundingBox())!
 	const failedBox = (await failed.boundingBox())!
-	expect(failedBox.y, 'the failure is named under the list').toBeGreaterThan(lineBox.y)
+	expect(failedBox.y, 'the failure is named under the list').toBeGreaterThan(
+		lineBox.y,
+	)
 })
 
 // @e2e attention-feed::everything-checked-nothing-to-do
-test('with every source checked and none needing attention, the widget says so', async ({ page }) => {
-	await declareSources(page, [declare('dossiq', 'Dossiq', 'error'), declare('pipelinq', 'Pipelinq', 'error')], { dossiq: 0, pipelinq: 0 })
+test('with every source checked and none needing attention, the widget says so', async ({
+	page,
+}) => {
+	await declareSources(
+		page,
+		[
+			declare('dossiq', 'Dossiq', 'error'),
+			declare('pipelinq', 'Pipelinq', 'error'),
+		],
+		{ dossiq: 0, pipelinq: 0 },
+	)
 	await open(page)
-	await expect(page.locator('[data-testid="attention-clear"]')).toHaveText('Nothing needs your attention right now.')
+	await expect(page.locator('[data-testid="attention-clear"]')).toHaveText(
+		'Nothing needs your attention right now.',
+	)
 	await expect(page.locator('[data-testid="attention-failed"]')).toHaveCount(0)
 	await expect(page.locator(`${WIDGET} .attention-widget__item`)).toHaveCount(0)
 })
 
 // @e2e attention-feed::no-app-declares-anything
-test('when no app declares anything the widget says none of the apps reports items yet', async ({ page }) => {
+test('when no app declares anything the widget says none of the apps reports items yet', async ({
+	page,
+}) => {
 	await declareSources(page, [], {})
 	await open(page)
-	await expect(page.locator('[data-testid="attention-none"]')).toHaveText('None of your apps reports attention items yet.')
+	await expect(page.locator('[data-testid="attention-none"]')).toHaveText(
+		'None of your apps reports attention items yet.',
+	)
 	await expect(page.locator('[data-testid="attention-clear"]')).toHaveCount(0)
 })

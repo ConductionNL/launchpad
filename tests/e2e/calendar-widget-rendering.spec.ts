@@ -345,16 +345,35 @@ test.describe('REQ-CAL-008 render modes', () => {
 	})
 
 	// @e2e calendar-widget::default-stays-compact
-	test('without an agenda layout the rows keep day headers and the calendar name chip', async ({ page }) => {
-		const widget = await showCalendar(page, 'Compact', [
-			{ uid: `compact-${STAMP}`, summary: 'Compact row', start: '20260506T090000Z', end: '20260506T100000Z', location: 'kamer 1.01' },
-		], (key) => ({ internalCalendars: [key], viewMode: 'agenda' }))
+	test('without an agenda layout the rows keep day headers and the calendar name chip', async ({
+		page,
+	}) => {
+		const widget = await showCalendar(
+			page,
+			'Compact',
+			[
+				{
+					uid: `compact-${STAMP}`,
+					summary: 'Compact row',
+					start: '20260506T090000Z',
+					end: '20260506T100000Z',
+					location: 'kamer 1.01',
+				},
+			],
+			(key) => ({ internalCalendars: [key], viewMode: 'agenda' }),
+		)
 		await loaded(widget)
 
-		await expect(widget.locator('.cn-calendar-widget__agenda-header')).toHaveCount(1)
-		await expect(widget.locator('.cn-calendar-widget__agenda--list')).toHaveCount(0)
+		await expect(
+			widget.locator('.cn-calendar-widget__agenda-header'),
+		).toHaveCount(1)
+		await expect(
+			widget.locator('.cn-calendar-widget__agenda--list'),
+		).toHaveCount(0)
 		const row = widget.locator('.cn-calendar-widget__agenda-row')
-		await expect(row.locator('.cn-calendar-widget__agenda-cal')).toHaveText(`E2E Compact ${STAMP}`)
+		await expect(row.locator('.cn-calendar-widget__agenda-cal')).toHaveText(
+			`E2E Compact ${STAMP}`,
+		)
 		await expect(row.locator('.cn-calendar-widget__agenda-meta')).toHaveCount(0)
 	})
 

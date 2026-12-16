@@ -18,7 +18,10 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { apiAs } from './support/filesWidget.ts'
 
 const APP = '/index.php/apps/launchpad'
@@ -36,7 +39,9 @@ test.beforeAll(async () => {
 })
 
 test.afterEach(async () => {
-	await api.put(SITES, { data: { sites: before.sites ?? [], mode: before.mode ?? 'all' } })
+	await api.put(SITES, {
+		data: { sites: before.sites ?? [], mode: before.mode ?? 'all' },
+	})
 	await removeSeededDashboard(api, dashboard)
 	dashboard = null
 })
@@ -64,17 +69,29 @@ async function openWithMode(page: Page, mode: 'all' | 'none'): Promise<string> {
 			gridY: 0,
 			gridWidth: 4,
 			gridHeight: 4,
-			content: { url: 'https://cdn.example.net/banner.png', alt: 'Banner', fit: 'cover' },
+			content: {
+				url: 'https://cdn.example.net/banner.png',
+				alt: 'Banner',
+				fit: 'cover',
+			},
 		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
 	placementId = Number(body.id ?? body.data?.id)
-	const shown = page.waitForResponse((r) => new URL(r.url()).pathname.replace(/\/$/, '').endsWith('/apps/launchpad')
-		&& r.request().resourceType() === 'document')
+	const shown = page.waitForResponse(
+		(r) =>
+			new URL(r.url()).pathname.replace(/\/$/, '').endsWith('/apps/launchpad')
+			&& r.request().resourceType() === 'document',
+	)
 	await page.goto(APP)
 	const csp = (await shown).headers()['content-security-policy'] ?? ''
-	return csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src')) ?? ''
+	return (
+		csp
+			.split(';')
+			.map((d) => d.trim())
+			.find((d) => d.startsWith('img-src')) ?? ''
+	)
 }
 
 test.describe('Image widget: allowed-websites modes', () => {
@@ -85,7 +102,9 @@ test.describe('Image widget: allowed-websites modes', () => {
 		expect(imgSrc.split(/\s+/)).toContain('https:')
 
 		const cell = page.locator(`[data-placement-id="${placementId}"]`)
-		await expect(cell.locator('.cn-image-widget')).toBeAttached({ timeout: 30_000 })
+		await expect(cell.locator('.cn-image-widget')).toBeAttached({
+			timeout: 30_000,
+		})
 		await expect(cell.getByTestId('blocked-site-notice')).toHaveCount(0)
 	})
 
@@ -94,9 +113,13 @@ test.describe('Image widget: allowed-websites modes', () => {
 		expect(imgSrc.split(/\s+/)).not.toContain('https:')
 		expect(imgSrc).not.toContain('example.net')
 
-		const notice = page.locator(`[data-placement-id="${placementId}"]`).getByTestId('blocked-site-notice')
+		const notice = page
+			.locator(`[data-placement-id="${placementId}"]`)
+			.getByTestId('blocked-site-notice')
 		await expect(notice).toBeVisible({ timeout: 30_000 })
-		await expect(notice).toContainText('Your organisation allows no websites in widgets')
+		await expect(notice).toContainText(
+			'Your organisation allows no websites in widgets',
+		)
 		await expect(notice).toContainText('Security')
 	})
 })

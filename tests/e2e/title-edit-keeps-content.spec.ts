@@ -28,7 +28,11 @@ const FIGURES = [
 		staticValue: 12,
 		format: { style: 'decimal', decimals: 0 },
 	},
-	{ caption: 'open zaken', staticValue: 7, format: { style: 'decimal', decimals: 0 } },
+	{
+		caption: 'open zaken',
+		staticValue: 7,
+		format: { style: 'decimal', decimals: 0 },
+	},
 ]
 
 let admin: APIRequestContext
@@ -45,7 +49,11 @@ test.beforeAll(async () => {
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dash = body.dashboard ?? body.data?.dashboard ?? body
-	dashboard = { id: Number(dash.id), uuid: String(dash.uuid), slug: String(dash.slug) }
+	dashboard = {
+		id: Number(dash.id),
+		uuid: String(dash.uuid),
+		slug: String(dash.slug),
+	}
 })
 
 test.afterAll(async () => {
@@ -60,7 +68,10 @@ test.afterAll(async () => {
  *
  * @return The title placement.
  */
-async function storedTitle(): Promise<{ id: number; content: Record<string, unknown> }> {
+async function storedTitle(): Promise<{
+	id: number
+	content: Record<string, unknown>
+}> {
 	const res = await admin.get(`${API}/dashboard/${dashboard!.id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
@@ -90,7 +101,9 @@ test('changing the subline in the Configure window keeps the figures and the men
 	})
 	expect(put.status(), await put.text()).toBeLessThan(300)
 
-	const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
+	const context = await browser.newContext({
+		viewport: { width: 1920, height: 1080 },
+	})
 	await installBundleOverride(context)
 	try {
 		const page = await context.newPage()
@@ -102,7 +115,11 @@ test('changing the subline in the Configure window keeps the figures and the men
 			timeout: 30_000,
 		})
 		await enterEditMode(page)
-		await widget.getByTestId('cn-widget-edit-cog').getByRole('button').first().click()
+		await widget
+			.getByTestId('cn-widget-edit-cog')
+			.getByRole('button')
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: /Configure|Instellen/ }).click()
 		const win = page.getByTestId('title-configure-window')
 		await expect(win).toBeVisible()

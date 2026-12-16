@@ -362,6 +362,7 @@ export default {
 		 * at the left, mid-height; above the greeting on a narrow screen.
 		 *
 		 * @return {{x: string, y: string}}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveOrigin() {
 			return this.narrow ? { x: '50px', y: '54px' } : { x: '62px', y: '50%' }
@@ -371,6 +372,7 @@ export default {
 		 * The image in the origin cell: an app-relative path or an https address, else none.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveEmblem() {
 			const emblem = String(this.content?.hexWaveEmblem ?? '').trim()
@@ -470,6 +472,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the summary counts and the first things, or the sample in a preview.
+	 *
+	 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
+	 */
 	async created() {
 		if (this.preview) {
 			Object.assign(this.$data, {
@@ -481,6 +488,11 @@ export default {
 		await Promise.all([this.loadSummary(), this.loadItems()])
 	},
 
+	/**
+	 * Follow the narrow layout, where the origin cell moves above the greeting.
+	 *
+	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 */
 	mounted() {
 		if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
 			this.narrowQuery = window.matchMedia('(max-width: 720px)')

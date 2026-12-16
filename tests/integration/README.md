@@ -294,3 +294,10 @@ only-dashboard-in-a-group rule, language conflicts, `copyFrom`, the primary and 
 a non-admin, a non-owner and anonymous callers. It keeps one standing "keeper" dashboard in each of two made-up groups
 (`newman-depth-group`, `newman-other-group`) so the only-dashboard rule can be asserted on every run; everything else it
 creates it deletes.
+
+## Reactions while switched off
+
+`launchpad-api-reactions-disabled-depth.postman_collection.json` (15 requests) covers the dashboard reaction routes in
+their shipped state, reactions off: the empty read shape, refused writes whatever the body, idempotent delete, an empty
+users page, unknown dashboard, and refusals for a user without access and anonymous callers. The happy path needs the
+admin switch (`reactions_enabled_default`) which has no API route, so it belongs in a seeded run.

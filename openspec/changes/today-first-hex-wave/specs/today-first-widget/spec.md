@@ -1,0 +1,23 @@
+## ADDED Requirements
+
+### Requirement: The welcome banner may draw the heartbeat hex grid
+
+The Today-first widget MUST draw nextcloud-vue's `CnHexWaveBackground` behind the whole banner, instead
+of the static mesh, when its content carries `hexWave: true`, and draw no grid otherwise. The origin cell
+MUST lead the greeting (62px from the start, mid-height; 50px, 54px under 720px), and the greeting MUST
+make room for it. `hexWaveEmblem` MUST be an app path or an https address to be drawn; anything else is
+left out.
+
+#### Scenario: The setting is on
+- GIVEN a Today-first placement with `hexWave: true`
+- WHEN the Workspace renders
+- THEN the hex grid runs behind the greeting and the card, from the cell before the greeting
+- AND the static mesh is not drawn
+
+#### Scenario: The setting is off
+- GIVEN a placement without `hexWave`
+- THEN no hex grid is drawn
+
+#### Scenario: An unsafe emblem
+- GIVEN `hexWaveEmblem: javascript:alert(1)`
+- THEN the origin cell draws no emblem

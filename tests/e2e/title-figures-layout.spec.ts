@@ -17,6 +17,7 @@
  *   @e2e dashboard-title-widget::default-stays-beside
  *   @e2e dashboard-title-widget::one-line
  *   @e2e dashboard-title-widget::a-placement-without-the-option
+ *   @e2e dashboard-title-widget::a-team-lead-band-with-smaller-notes
  *   @e2e dashboard-title-widget::without-textgap-nothing-changes
  *   @e2e dashboard-title-widget::any-other-dashboard
  *   @e2e dashboard-title-widget::a-department-dashboard-names-itself-and-who-shared-it
@@ -167,6 +168,7 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-title-widget::figures-under-a-short-sentence
+// @e2e dashboard-title-widget::default-unchanged-figures-can-always-stand-under-the-text
 test("with figuresBelow five figures form a row under a short sentence, from the text's left edge", async ({
 	page,
 }) => {
@@ -240,6 +242,7 @@ test('with figuresWrap four figures wrap under a sentence too wide to sit beside
 })
 
 // @e2e dashboard-title-widget::one-line
+// @e2e dashboard-title-widget::default-unchanged-figure-lines-can-stay-on-one-line
 test('figureLinesOneLine keeps "werkdagen doorlooptijd" on one line in a tile wider than 128px', async ({
 	page,
 }) => {
@@ -316,6 +319,57 @@ test('without figureNoteSize no note-size class or variable is set; with it both
 	})
 	expect(sized.classes).toContain('lp-title-widget--figure-note-size')
 	expect(sized.noteVar).toBe('12px')
+})
+
+// @e2e dashboard-title-widget::a-team-lead-band-with-smaller-notes
+test("with figureNoteSize 12 each figure's note line is 12px and its caption keeps its size", async ({
+	page,
+}) => {
+	const noted = (caption: string) => ({
+		caption,
+		staticValue: 7,
+		format: { style: 'decimal', decimals: 0 },
+		note: `${caption} deze week`,
+	})
+	const content = {
+		heading: 'greeting',
+		greeting: true,
+		subline: 'none',
+		figures: [noted('zaken'), noted('termijnen')],
+	}
+	const sizes = async () =>
+		page.locator(TITLE).evaluate((el) => {
+			const px = (node: Element | null) =>
+				node ? getComputedStyle(node).fontSize : ''
+			return {
+				notes: [
+					...el.querySelectorAll(
+						'.cn-stat-widget__note:not(.cn-stat-widget__line--placeholder)',
+					),
+				].map(px),
+				captions: [
+					...el.querySelectorAll(
+						'.cn-stat-widget__caption:not(.cn-stat-widget__line--placeholder)',
+					),
+				].map(px),
+			}
+		})
+
+	await render(page, { ...content, figureNoteSize: 12 })
+	await expect(
+		page.locator(`${TITLE} [data-testid="cn-stat-widget-note"]`),
+	).toHaveCount(2)
+	const sized = await sizes()
+	expect(sized.notes, 'each note line is 12px').toEqual(['12px', '12px'])
+
+	await render(page, content)
+	const plain = await sizes()
+	expect(
+		plain.notes,
+		'without the option the notes keep the library size',
+	).not.toContain('12px')
+	expect(sized.captions, 'both captions were measured').toHaveLength(2)
+	expect(sized.captions, 'the caption keeps its size').toEqual(plain.captions)
 })
 
 // @e2e dashboard-title-widget::without-textgap-nothing-changes

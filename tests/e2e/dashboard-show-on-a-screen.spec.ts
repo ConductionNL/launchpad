@@ -23,6 +23,7 @@
  *   @e2e dashboard-kiosk-mode::the-owner-revokes-the-screen-link
  *   @e2e dashboard-kiosk-mode::a-reader-of-a-shared-dashboard-cannot-put-it-on-a-screen
  *   @e2e dashboard-kiosk-mode::the-administrator-switches-screen-links-off
+ *   @e2e dashboard-kiosk-mode::an-existing-screen-link-keeps-playing
  *   @e2e dashboard-kiosk-mode::not-set-means-on
  *   @e2e dashboard-kiosk-mode::noor-finds-the-canteen-screen
  *   @e2e dashboard-kiosk-mode::noor-revokes-it
@@ -235,6 +236,7 @@ test('a reader of a shared dashboard is refused with 403', async () => {
 })
 
 // @e2e dashboard-kiosk-mode::the-administrator-switches-screen-links-off
+// @e2e dashboard-kiosk-mode::an-existing-screen-link-keeps-playing
 test('with the switch off no new link is made, and an existing one keeps playing with Revoke on the tab', async ({
 	browser,
 }) => {
@@ -247,6 +249,20 @@ test('with the switch off no new link is made, and an existing one keeps playing
 			await playAnonymously(existing.token),
 			'an existing screen link keeps playing',
 		).toBe(200)
+		// The canteen screen itself, logged out, still shows "Kantine".
+		const screen = await browser.newContext({
+			baseURL: BASE_URL,
+			storageState: LOGGED_OUT,
+		})
+		try {
+			const player = await screen.newPage()
+			await player.goto(`${APP}/kiosk/${existing.token}`)
+			await expect(
+				player.getByTestId('kiosk-dashboard').locator('h1'),
+			).toHaveText(kantine!.name, { timeout: 30_000 })
+		} finally {
+			await screen.close()
+		}
 
 		const tab = await openSharingTab(browser, pieter!, kantine!)
 		try {

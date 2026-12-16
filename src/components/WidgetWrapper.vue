@@ -271,6 +271,7 @@ import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { placementShowsTitle } from '../utils/calendarCardContent.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstReach } from '../utils/firstViewport.js'
+import { syncScrollRegions } from '../utils/focusableScrollRegion.js'
 import { withQuery } from '../utils/objectListExtras.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
@@ -962,6 +963,29 @@ export default {
 			// CnWidgetWrapper's Object-typed prop.
 			return this.placement.styleConfig || {}
 		},
+	},
+
+	mounted() {
+		// The people list scrolls inside its card: keep it keyboard-reachable.
+		if (
+			this.placement?.widgetId !== 'people'
+			|| typeof ResizeObserver === 'undefined'
+		) {
+			return
+		}
+		const sync = () =>
+			syncScrollRegions(
+				this.$el,
+				'.cn-people-widget__items',
+				this.t('launchpad', 'People'),
+			)
+		this.scrollObserver = new ResizeObserver(sync)
+		this.scrollObserver.observe(this.$el)
+		this.$nextTick(sync)
+	},
+
+	beforeUnmount() {
+		this.scrollObserver?.disconnect()
 	},
 
 	methods: {

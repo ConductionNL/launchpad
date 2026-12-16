@@ -159,6 +159,14 @@ const CommunitiesWidgetForm = lazyComponent(
 	() => import('../components/Widgets/Renderers/CommunitiesWidgetForm.vue'),
 	'CommunitiesWidgetForm',
 )
+const DiscussionWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/DiscussionWidget.vue'),
+	'DiscussionWidget',
+)
+const DiscussionWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/DiscussionWidgetForm.vue'),
+	'DiscussionWidgetForm',
+)
 const ContainerWidget = lazyComponent(
 	() => import('../components/Widgets/Renderers/ContainerWidget.vue'),
 	'ContainerWidget',
@@ -365,6 +373,7 @@ const WorkPackagesWidgetForm = lazyComponent(
  * @property {string} icon Material Design icon name used in the type picker
  * @property {{graphql?: string[]}} [requires] Soft runtime-source declaration for cross-app widgets (REQ-SAW-001): each `graphql` entry is an app id, or a source named `app:source` or `app.source`, which counts as its app. NEVER a `manifest.dependencies` entry.
  * @property {string} [requiresApp] The app the widget reads through; the picker offers the type only when the initial state's `integrationApps` says it is enabled for the viewer.
+ * @property {Array<string>} [requiresAlso] More apps the widget reads through, each of which must be enabled too (the discussion needs Talk and OpenRegister).
  * @property {boolean} [explainsWithoutApp] A placed widget of this type stays on the page without its `requiresApp` and says what it needs (widgets "Without the Activity app", REQ-COMM-004); the picker still does not offer it.
  */
 
@@ -787,6 +796,20 @@ registerDashboardWidget('communities', {
 	explainsWithoutApp: true,
 	// #3488: the form has its own Title, so Set up widget shows no second one.
 	ownsTitle: true,
+})
+
+// `discussion`: the Talk conversation of the open dashboard
+// (dashboard-discussion-widget REQ-LEAF-002), placed like any widget instead
+// of the fixed panel the page used to show above the grid. The leaf lives in
+// OpenRegister and the room in Talk, so the picker offers it only with both.
+registerDashboardWidget('discussion', {
+	renderer: DiscussionWidget,
+	form: DiscussionWidgetForm,
+	defaultContent: {},
+	displayName: 'Discussion',
+	icon: 'ForumOutline',
+	requiresApp: 'spreed',
+	requiresAlso: ['openregister'],
 })
 
 registerDashboardWidget('weather', {
@@ -1250,7 +1273,7 @@ export function getDefaultContent(type) {
 
 /**
  * Whether the picker offers a widget type to this viewer: always, unless the
- * type reads through an app (`requiresApp`) that is not enabled for them, or
+ * type reads through an app (`requiresApp`, `requiresAlso`) that is not enabled for them, or
  * through GraphQL of a set of apps (`requires.graphql`) none of which is
  * (#3733).
  *
@@ -1262,6 +1285,9 @@ export function getDefaultContent(type) {
 export function offeredForViewer(entry, integrationApps) {
 	return (
 		requiredAppOn(entry?.requiresApp, integrationApps)
+		&& (entry?.requiresAlso ?? []).every((app) =>
+			requiredAppOn(app, integrationApps),
+		)
 		&& anyAppOn(entry?.requires?.graphql, integrationApps)
 	)
 }

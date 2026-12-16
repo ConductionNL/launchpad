@@ -18,7 +18,8 @@ describe('meshHexes', () => {
 
 	it('thins out towards the start edge without a straight cut-off', () => {
 		const centres = meshHexCentres(AREA)
-		const count = (from, to) => centres.filter(({ x }) => x >= from && x < to).length
+		const count = (from, to) =>
+			centres.filter(({ x }) => x >= from && x < to).length
 		expect(count(500, 720)).toBeGreaterThan(count(250, 470))
 		expect(count(250, 470)).toBeGreaterThan(count(0, 220))
 		const xs = centres.map(({ x }) => x)
@@ -33,6 +34,8 @@ describe('meshHexes', () => {
 
 	it('can put the dense side at the start instead', () => {
 		const centres = meshHexCentres({ ...AREA, denseAtEnd: false })
-		expect(centres.filter(({ x }) => x < 220).length).toBeGreaterThan(centres.filter(({ x }) => x > 500).length)
+		expect(centres.filter(({ x }) => x < 220).length).toBeGreaterThan(
+			centres.filter(({ x }) => x > 500).length,
+		)
 	})
 })

@@ -166,7 +166,9 @@ test.describe("the admin edits a template's widgets (REQ-TMPL-007)", () => {
 		})
 		expect(res.status(), await res.text()).toBe(201)
 
-		const placements = withoutTitle((await getTemplate(admin, tpl.id)).placements)
+		const placements = withoutTitle(
+			(await getTemplate(admin, tpl.id)).placements,
+		)
 		expect(placements).toHaveLength(1)
 		expect(placements[0].dashboardId).toBe(tpl.id)
 		expect(placements[0].widgetId).toBe('text')
@@ -215,7 +217,9 @@ test.describe('changing a template after distribution (REQ-TMPL-003, -006)', () 
 			),
 			[g],
 		)
-		expect(withoutTitle((await getTemplate(admin, tpl.id)).placements)).toHaveLength(4)
+		expect(
+			withoutTitle((await getTemplate(admin, tpl.id)).placements),
+		).toHaveLength(4)
 		const alice = await member('layout', [g])
 		const copy = await activeDashboard(alice.api)
 		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)

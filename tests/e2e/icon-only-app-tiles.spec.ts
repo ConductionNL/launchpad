@@ -58,13 +58,27 @@ const RAAD_HOST = 'raad.example.org'
  * @param content the content blob.
  * @return the placement id.
  */
-async function iconTile(title: string, gridX: number, content: Record<string, unknown>): Promise<number> {
+async function iconTile(
+	title: string,
+	gridX: number,
+	content: Record<string, unknown>,
+): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${seeded!.id}/tile`, {
-		data: { title, linkType: 'url', linkValue: 'https://example.org/', gridX, gridY: 0, gridWidth: 1, gridHeight: 1 },
+		data: {
+			title,
+			linkType: 'url',
+			linkValue: 'https://example.org/',
+			gridX,
+			gridY: 0,
+			gridWidth: 1,
+			gridHeight: 1,
+		},
 	})
 	expect(res.status(), await res.text()).toBe(201)
 	const id = Number((await res.json()).id)
-	const put = await api.put(`${API}/widgets/${id}`, { data: { content: { iconOnly: true, ...content } } })
+	const put = await api.put(`${API}/widgets/${id}`, {
+		data: { content: { iconOnly: true, ...content } },
+	})
 	expect(put.ok(), await put.text()).toBeTruthy()
 	return id
 }
@@ -80,12 +94,21 @@ test.beforeAll(async () => {
 	const sites = await api.get(SITES)
 	expect(sites.ok(), await sites.text()).toBeTruthy()
 	priorSites = (await sites.json()).sites ?? []
-	const others = (priorSites as Array<{ host?: string }>).filter((site) => site.host !== RAAD_HOST)
-	const allowed = await api.put(SITES, { data: { sites: [...others, { host: RAAD_HOST, embed: false, fetch: true }] } })
+	const others = (priorSites as Array<{ host?: string }>).filter(
+		(site) => site.host !== RAAD_HOST,
+	)
+	const allowed = await api.put(SITES, {
+		data: { sites: [...others, { host: RAAD_HOST, embed: false, fetch: true }] },
+	})
 	expect(allowed.ok(), await allowed.text()).toBeTruthy()
 	seeded = await seedActiveDashboard(api, `E2E App tiles ${Date.now()}`)
 	zaakId = await iconTile('Zaaksysteem', 0, {
-		countSource: { type: 'register', register: 'cases', schema: 'case', filter: { assignee: '@me', isFinalStatus: false } },
+		countSource: {
+			type: 'register',
+			register: 'cases',
+			schema: 'case',
+			filter: { assignee: '@me', isFinalStatus: false },
+		},
 	})
 	raadId = await iconTile('Raadsinformatie', 1, {
 		healthPingEnabled: true,
@@ -105,29 +128,47 @@ test.afterAll(async () => {
 
 test('app tiles show a live count and the outage dot', async ({ page }) => {
 	await page.route(orApi('objects/cases/case'), (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ total: 14, results: [] }) }),
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ total: 14, results: [] }),
+		}),
 	)
 	await page.route(`**/apps/launchpad/api/health-ping/${raadId}`, (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',
-			body: JSON.stringify({ state: 'offline', checkedAt: '2026-11-25T09:20:00Z', latencyMs: null, stale: false, downSince: '2026-11-25T09:12:00Z' }),
+			body: JSON.stringify({
+				state: 'offline',
+				checkedAt: '2026-11-25T09:20:00Z',
+				latencyMs: null,
+				stale: false,
+				downSince: '2026-11-25T09:12:00Z',
+			}),
 		}),
 	)
 
 	await gotoLaunchPad(page)
 	const zaak = page.locator(`.tile-widget[data-tile-id="${zaakId}"]`)
 	await expect(zaak.getByTestId('tile-badge')).toHaveText('14')
-	await expect(zaak.locator('a')).toHaveAttribute('aria-label', 'Zaaksysteem, 14 open')
+	await expect(zaak.locator('a')).toHaveAttribute(
+		'aria-label',
+		'Zaaksysteem, 14 open',
+	)
 	await expect(zaak.locator('a')).toHaveAttribute('title', 'Zaaksysteem')
 
 	const raad = page.locator(`.tile-widget[data-tile-id="${raadId}"]`)
 	await expect(raad.getByTestId('tile-outage')).toBeVisible()
 	await expect(raad.getByTestId('tile-badge')).toHaveCount(0)
-	await expect(raad.locator('a')).toHaveAttribute('aria-label', /^Raadsinformatie, outage since /)
+	await expect(raad.locator('a')).toHaveAttribute(
+		'aria-label',
+		/^Raadsinformatie, outage since /,
+	)
 })
 
-test('choosing a swatch in the tile form changes the tile colour', async ({ page }) => {
+test('choosing a swatch in the tile form changes the tile colour', async ({
+	page,
+}) => {
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
 	const zaak = page.locator(`.tile-widget[data-tile-id="${zaakId}"]`)
@@ -141,7 +182,11 @@ test('choosing a swatch in the tile form changes the tile colour', async ({ page
 	await expect(zaak).toHaveAttribute('style', /--tile-bg-color: var\(--sc-primary/)
 	// The tile form writes the edit-mode draft; Save stores it (REQ-EDIT-002).
 	expect(await saveEditDraft(page)).toBe(200)
-	const placement = await (await api.get(`${API}/widgets/${zaakId}`)).json().catch(() => null)
+	const placement = await (
+		await api.get(`${API}/widgets/${zaakId}`)
+	)
+		.json()
+		.catch(() => null)
 	if (placement?.content) {
 		expect(placement.content.colourToken).toBe('--sc-primary')
 		expect(placement.content.iconOnly).toBe(true)

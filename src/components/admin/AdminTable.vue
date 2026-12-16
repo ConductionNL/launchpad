@@ -16,7 +16,9 @@
 					{{ column }}
 				</th>
 				<th scope="col">
-					<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+					<span class="hidden-visually">{{
+						t('launchpad', 'Actions')
+					}}</span>
 				</th>
 			</tr>
 		</thead>

@@ -36,7 +36,8 @@ vi.mock('../../services/widgetBridge.js', () => ({
 
 const initialState = vi.hoisted(() => ({ values: {} }))
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (app, key, fallback) => (key in initialState.values ? initialState.values[key] : fallback),
+	loadState: (app, key, fallback) =>
+		key in initialState.values ? initialState.values[key] : fallback,
 }))
 
 beforeEach(() => {
@@ -67,7 +68,10 @@ describe('tiles store', () => {
 		api.deleteTile.mockResolvedValueOnce({})
 
 		expect(await store.createTile({ title: 'B' })).toEqual({ id: 2, title: 'B' })
-		expect(await store.updateTile(1, { title: 'A2' })).toEqual({ id: 1, title: 'A2' })
+		expect(await store.updateTile(1, { title: 'A2' })).toEqual({
+			id: 1,
+			title: 'A2',
+		})
 		await store.updateTile(99, { title: 'ghost' })
 		await store.deleteTile(2)
 
@@ -82,7 +86,11 @@ describe('tiles store', () => {
 		store.tiles = [{ id: 1 }]
 		const cases = [
 			[() => store.createTile({}), api.createTile, 'Failed to create tile:'],
-			[() => store.updateTile(1, {}), api.updateTile, 'Failed to update tile:'],
+			[
+				() => store.updateTile(1, {}),
+				api.updateTile,
+				'Failed to update tile:',
+			],
 			[() => store.deleteTile(1), api.deleteTile, 'Failed to delete tile:'],
 		]
 
@@ -120,7 +128,9 @@ describe('widgets store', () => {
 
 		expect(api.getAvailableWidgets).not.toHaveBeenCalled()
 		expect(store.availableWidgets).toEqual(widgets)
-		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets, { complete: true })
+		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets, {
+			complete: true,
+		})
 	})
 
 	it('marks the initial catalogue incomplete when a role allow-list applies', async () => {
@@ -130,7 +140,9 @@ describe('widgets store', () => {
 
 		await store.loadAvailableWidgets()
 
-		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets, { complete: false })
+		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets, {
+			complete: false,
+		})
 	})
 
 	it('falls back to GET /api/widgets when the initial state carries no catalogue', async () => {
@@ -151,7 +163,10 @@ describe('widgets store', () => {
 
 		await store.loadAvailableWidgets()
 
-		expect(logger.error).toHaveBeenCalledWith('Failed to load available widgets:', failure)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load available widgets:',
+			failure,
+		)
 		expect(widgetBridge.setWidgetMetadata).not.toHaveBeenCalled()
 		expect(store.loading).toBe(false)
 	})
@@ -164,6 +179,11 @@ describe('widgets store', () => {
 		await store.refreshWidgetItems('x')
 
 		expect(api.getWidgetItems).toHaveBeenCalledWith(['x'])
-		expect(store.getWidgetItems('x')).toEqual({ items: [1], emptyContentMessage: '', halfEmptyContentMessage: '', loading: false })
+		expect(store.getWidgetItems('x')).toEqual({
+			items: [1],
+			emptyContentMessage: '',
+			halfEmptyContentMessage: '',
+			loading: false,
+		})
 	})
 })

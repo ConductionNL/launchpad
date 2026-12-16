@@ -32,13 +32,18 @@ test('the admin page sends none of the reads it carries', async ({ page }) => {
 	const asked: string[] = []
 	page.on('request', (request) => {
 		const url = request.url().split('?')[0]
-		if (request.method() === 'GET' && CARRIED.some((pattern) => pattern.test(url))) {
+		if (
+			request.method() === 'GET'
+			&& CARRIED.some((pattern) => pattern.test(url))
+		) {
 			asked.push(url)
 		}
 	})
 
 	await page.goto(ADMIN_URL)
-	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({
+		timeout: 30_000,
+	})
 	// The version card reads the carried settings; the page is idle once it shows.
 	await page.waitForLoadState('domcontentloaded')
 

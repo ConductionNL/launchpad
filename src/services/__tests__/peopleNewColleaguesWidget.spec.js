@@ -47,7 +47,15 @@ import { buildWidgetDataProvide } from '../widgetDataAdapters.js'
  */
 async function mountNewColleagues(content = {}) {
 	const wrapper = mount(CnPeopleWidget, {
-		props: { content: { selectionMode: 'new', layout: 'list', newSinceDays: 30, newUntilDays: 14, ...content } },
+		props: {
+			content: {
+				selectionMode: 'new',
+				layout: 'list',
+				newSinceDays: 30,
+				newUntilDays: 14,
+				...content,
+			},
+		},
 		global: { provide: buildWidgetDataProvide(() => 7) },
 	})
 	await flushPromises()
@@ -64,8 +72,20 @@ describe('People widget: New colleagues through the LaunchPad source', () => {
 			data: {
 				configured: true,
 				users: [
-					{ id: 'yasmina', displayName: 'Yasmina El Amrani', role: 'Beleidsadviseur', startDate: '2026-12-07', starts: true },
-					{ id: 'thomas', displayName: 'Thomas de Wit', role: 'Jurist', startDate: '2026-11-18', starts: false },
+					{
+						id: 'yasmina',
+						displayName: 'Yasmina El Amrani',
+						role: 'Beleidsadviseur',
+						startDate: '2026-12-07',
+						starts: true,
+					},
+					{
+						id: 'thomas',
+						displayName: 'Thomas de Wit',
+						role: 'Jurist',
+						startDate: '2026-11-18',
+						starts: false,
+					},
 				],
 			},
 		})
@@ -111,12 +131,26 @@ describe('People widget: New colleagues in every LaunchPad locale', () => {
 	]
 	const root = path.resolve(__dirname, '../../..')
 	const ncVue = path.join(root, 'node_modules/@conduction/nextcloud-vue/l10n')
-	const locales = fs.readdirSync(path.join(root, 'l10n'))
-		.filter((file) => /^[a-z]{2}(_[A-Z]{2})?\.json$/.test(file) && file !== 'en.json')
+	const locales = fs
+		.readdirSync(path.join(root, 'l10n'))
+		.filter(
+			(file) =>
+				/^[a-z]{2}(_[A-Z]{2})?\.json$/.test(file) && file !== 'en.json',
+		)
 		.map((file) => file.slice(0, -5))
 
-	it.each(locales)('nextcloud-vue translates every New colleagues string in %s', (locale) => {
-		const catalogue = JSON.parse(fs.readFileSync(path.join(ncVue, `${locale}.json`), 'utf8')).translations
-		expect(KEYS.filter((key) => typeof catalogue[key] !== 'string' || catalogue[key] === '')).toEqual([])
-	})
+	it.each(locales)(
+		'nextcloud-vue translates every New colleagues string in %s',
+		(locale) => {
+			const catalogue = JSON.parse(
+				fs.readFileSync(path.join(ncVue, `${locale}.json`), 'utf8'),
+			).translations
+			expect(
+				KEYS.filter(
+					(key) =>
+						typeof catalogue[key] !== 'string' || catalogue[key] === '',
+				),
+			).toEqual([])
+		},
+	)
 })

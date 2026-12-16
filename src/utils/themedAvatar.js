@@ -25,11 +25,18 @@ const AVATAR_PATH = /(\/avatar\/[^/?#]+\/\d+)(?=[?#]|$)/
  */
 export function isDarkTheme(element) {
 	try {
-		const target = element || (typeof document !== 'undefined' ? document.body : null)
-		if (!target || typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') {
+		const target =
+			element || (typeof document !== 'undefined' ? document.body : null)
+		if (
+			!target
+			|| typeof window === 'undefined'
+			|| typeof window.getComputedStyle !== 'function'
+		) {
 			return false
 		}
-		const value = window.getComputedStyle(target).getPropertyValue('--background-invert-if-dark')
+		const value = window
+			.getComputedStyle(target)
+			.getPropertyValue('--background-invert-if-dark')
 		return String(value).trim() === 'invert(100%)'
 	} catch {
 		return false

@@ -18,7 +18,8 @@ vi.mock('../../constants/widgetRegistry.js', async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
 		...actual,
-		getWidgetTypeEntry: (type) => (type === 'divider' ? { minHeight: 1 } : actual.getWidgetTypeEntry(type)),
+		getWidgetTypeEntry: (type) =>
+			type === 'divider' ? { minHeight: 1 } : actual.getWidgetTypeEntry(type),
 	}
 })
 
@@ -88,7 +89,11 @@ describe('Views: a dashboard that fills the height', () => {
 	})
 
 	it('marks a card that keeps its own height, outside edit mode only', () => {
-		const own = { id: 5, widgetId: 'object-list', content: { sizeToContent: true } }
+		const own = {
+			id: 5,
+			widgetId: 'object-list',
+			content: { sizeToContent: true },
+		}
 		const host = makeHost([own, tiles])
 		expect(host.gridLayout[0].sizeToContent).toBe(true)
 		expect(host.gridLayout[1]).toBe(tiles)
@@ -98,7 +103,12 @@ describe('Views: a dashboard that fills the height', () => {
 	})
 
 	it('marks a card that clears the rows above it, outside edit mode only', () => {
-		const below = { id: 6, widgetId: 'announcements', gridY: 8, content: { sizeToContent: true, clear: true } }
+		const below = {
+			id: 6,
+			widgetId: 'announcements',
+			gridY: 8,
+			content: { sizeToContent: true, clear: true },
+		}
 		const host = makeHost([below, tiles])
 		expect(host.gridLayout[0].clear).toBe(true)
 		expect(host.gridLayout[0].sizeToContent).toBe(true)

@@ -55,14 +55,14 @@ interface TokenRecord {
 	revokedAt?: string | null
 	revocationReason?: string | null
 	revocationNotes?: string | null
-	subject?: { type: string, id: string }
+	subject?: { type: string; id: string }
 	hostOrigins?: string[]
 	scope?: { mode: string }
 }
 
 let admin: APIRequestContext
 let anon: APIRequestContext
-let dashboard: { id: number, uuid: string } | null = null
+let dashboard: { id: number; uuid: string } | null = null
 let siteA: HostPage
 let siteB: HostPage
 const issuedIds: string[] = []
@@ -123,7 +123,7 @@ function renderUrl(jwt: string): string {
  * @param name the token's name.
  * @return the token's id and JWT.
  */
-async function issueToken(name: string): Promise<{ id: string, jwt: string }> {
+async function issueToken(name: string): Promise<{ id: string; jwt: string }> {
 	const res = await admin.post(`${API}/embed-tokens`, {
 		data: {
 			name,
@@ -159,13 +159,21 @@ async function listTokens(): Promise<TokenRecord[]> {
  * @param src the iframe's url.
  * @return nothing.
  */
-async function viewOnSite(browser: Browser, site: HostPage, src: string): Promise<void> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+async function viewOnSite(
+	browser: Browser,
+	site: HostPage,
+	src: string,
+): Promise<void> {
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	try {
 		const page = await context.newPage()
 		await page.goto(`${site.origin}/?src=${encodeURIComponent(src)}`)
 		await expect(
-			page.frameLocator('#embed').locator('.public-share-view__widget', { hasText: TEXT_MARKER }),
+			page
+				.frameLocator('#embed')
+				.locator('.public-share-view__widget', { hasText: TEXT_MARKER }),
 			`${site.origin} shows the embedded dashboard`,
 		).toBeVisible({ timeout: 30_000 })
 	} finally {
@@ -194,16 +202,28 @@ async function openTokenDetail(page: Page, name: string) {
 
 test.beforeAll(async () => {
 	admin = await adminContext()
-	anon = await request.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	anon = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	siteA = await startHostPage()
 	siteB = await startHostPage()
 
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `Embed admin e2e ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `Embed admin e2e ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	dashboard = { id: Number(dash.id), uuid: String(dash.uuid) }
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2, content: { text: TEXT_MARKER } },
+		data: {
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: { text: TEXT_MARKER },
+		},
 	})
 	expect(widget.status(), await widget.text()).toBe(201)
 	await publishForRecipients(admin, dashboard.id)
@@ -211,9 +231,13 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	// The telemetry switch is instance-wide: leave it on whatever happened.
-	await admin?.put(`${API}/embed-settings/telemetry`, { data: { enabled: true } }).catch(() => undefined)
+	await admin
+		?.put(`${API}/embed-settings/telemetry`, { data: { enabled: true } })
+		.catch(() => undefined)
 	for (const id of issuedIds) {
-		await admin.post(`${API}/embed-tokens/${id}/revoke`, { data: { reason: 'no_longer_needed' } })
+		await admin.post(`${API}/embed-tokens/${id}/revoke`, {
+			data: { reason: 'no_longer_needed' },
+		})
 	}
 	if (dashboard) {
 		await admin.delete(`${API}/dashboard/${dashboard.id}`)
@@ -229,8 +253,14 @@ test.afterAll(async () => {
 
 // @e2e embedded-analytics::38-admin-ui-displays-csp-header-preview
 // @e2e embedded-analytics::33-multiple-allowed-origins
-test('the CSP preview follows the sites an admin lists, and both sites may frame the token', async ({ page, context, browser }) => {
-	await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE_URL })
+test('the CSP preview follows the sites an admin lists, and both sites may frame the token', async ({
+	page,
+	context,
+	browser,
+}) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+		origin: BASE_URL,
+	})
 	const name = `e2e two sites ${STAMP}`
 	const query = new URLSearchParams({
 		tab: 'embeds',
@@ -250,7 +280,9 @@ test('the CSP preview follows the sites an admin lists, and both sites may frame
 
 	await form.getByRole('button', { name: 'Preview CSP header' }).click()
 	const csp = form.locator('[data-test="embed-token-csp"]')
-	await expect(csp).toHaveText(`Content-Security-Policy: frame-ancestors ${siteA.origin}`)
+	await expect(csp).toHaveText(
+		`Content-Security-Policy: frame-ancestors ${siteA.origin}`,
+	)
 
 	// The preview is live: a second site joins the header as it is added.
 	await origin.fill(siteB.origin)
@@ -261,11 +293,16 @@ test('the CSP preview follows the sites an admin lists, and both sites may frame
 	const copy = form.locator('[data-test="embed-token-csp-copy"]')
 	await copy.click()
 	await expect(copy).toHaveText('Copied')
-	expect(await page.evaluate(() => navigator.clipboard.readText()), 'the copied header is the preview').toBe(header)
+	expect(
+		await page.evaluate(() => navigator.clipboard.readText()),
+		'the copied header is the preview',
+	).toBe(header)
 
 	// Removing a site takes it out of the preview again.
 	await form.getByRole('button', { name: `Remove ${siteB.origin}` }).click()
-	await expect(csp).toHaveText(`Content-Security-Policy: frame-ancestors ${siteA.origin}`)
+	await expect(csp).toHaveText(
+		`Content-Security-Policy: frame-ancestors ${siteA.origin}`,
+	)
 	await origin.fill(siteB.origin)
 	await add.click()
 	await expect(csp).toHaveText(header)
@@ -281,12 +318,18 @@ test('the CSP preview follows the sites an admin lists, and both sites may frame
 	expect(record?.hostOrigins).toEqual([siteA.origin, siteB.origin])
 
 	// 3.3: the render route names both sites, and each one may frame it.
-	const rendered = await anon.get(`${embedPath()}?token=${encodeURIComponent(jwt)}`, {
-		headers: { Referer: `${siteB.origin}/` },
-	})
+	const rendered = await anon.get(
+		`${embedPath()}?token=${encodeURIComponent(jwt)}`,
+		{
+			headers: { Referer: `${siteB.origin}/` },
+		},
+	)
 	expect(rendered.status()).toBe(200)
 	// Nextcloud keeps 'self' in front; both sites follow it.
-	const ancestors = (rendered.headers()['content-security-policy'] ?? '').match(/frame-ancestors ([^;]*)/)?.[1].split(' ') ?? []
+	const ancestors =
+		(rendered.headers()['content-security-policy'] ?? '')
+			.match(/frame-ancestors ([^;]*)/)?.[1]
+			.split(' ') ?? []
 	expect(ancestors).toEqual(expect.arrayContaining([siteA.origin, siteB.origin]))
 	await viewOnSite(browser, siteA, renderUrl(jwt))
 	await viewOnSite(browser, siteB, renderUrl(jwt))
@@ -294,13 +337,17 @@ test('the CSP preview follows the sites an admin lists, and both sites may frame
 
 // @e2e embedded-analytics::91-revocation-via-admin-ui
 // @e2e embedded-analytics::92-revocation-persisted-in-token-record
-test('an admin revokes a token in its dialog with a reason and notes, and it stays revoked', async ({ page }) => {
+test('an admin revokes a token in its dialog with a reason and notes, and it stays revoked', async ({
+	page,
+}) => {
 	const name = `e2e revoke ${STAMP}`
 	const token = await issueToken(name)
 	const notes = 'The site moved the dashboard in-house'
 
 	const detail = await openTokenDetail(page, name)
-	await expect(detail.locator('[data-test="embed-token-status-active"]')).toBeVisible()
+	await expect(
+		detail.locator('[data-test="embed-token-status-active"]'),
+	).toBeVisible()
 	await detail.locator('[data-test="embed-token-revoke"]').click()
 
 	const dialog = page.getByRole('dialog', { name: 'Revoke embed token' })
@@ -311,7 +358,7 @@ test('an admin revokes a token in its dialog with a reason and notes, and it sta
 	// The reasons the scenario lists, in the dialog's dropdown.
 	await dialog.locator('.vs__dropdown-toggle').click()
 	const options = page.locator('.vs__dropdown-menu [role="option"]')
-	if (await options.count() === 0) {
+	if ((await options.count()) === 0) {
 		await dialog.getByRole('combobox', { name: 'Reason' }).press('ArrowDown')
 	}
 	await expect(options).toHaveText([
@@ -323,12 +370,21 @@ test('an admin revokes a token in its dialog with a reason and notes, and it sta
 	await options.filter({ hasText: 'No longer needed' }).click()
 	await dialog.getByLabel('Notes (optional)').fill(notes)
 
-	const posted = page.waitForRequest((req) => req.method() === 'POST' && req.url().endsWith(`/embed-tokens/${token.id}/revoke`))
+	const posted = page.waitForRequest(
+		(req) =>
+			req.method() === 'POST'
+			&& req.url().endsWith(`/embed-tokens/${token.id}/revoke`),
+	)
 	await dialog.locator('[data-test="revoke-embed-token-confirm"]').click()
-	expect((await posted).postDataJSON()).toEqual({ reason: 'no_longer_needed', notes })
+	expect((await posted).postDataJSON()).toEqual({
+		reason: 'no_longer_needed',
+		notes,
+	})
 	await expect(dialog).toBeHidden()
 
-	await expect(detail.locator('[data-test="embed-token-status-revoked"]')).toBeVisible()
+	await expect(
+		detail.locator('[data-test="embed-token-status-revoked"]'),
+	).toBeVisible()
 	await expect(detail).toContainText('(No longer needed)')
 
 	// 9.2: the row holds it, so a fresh page shows it revoked as well.
@@ -336,16 +392,23 @@ test('an admin revokes a token in its dialog with a reason and notes, and it sta
 	expect(record?.revokedAt).toBeTruthy()
 	expect(record?.revocationReason).toBe('no_longer_needed')
 	const again = await openTokenDetail(page, name)
-	await expect(again.locator('[data-test="embed-token-status-revoked"]')).toBeVisible()
+	await expect(
+		again.locator('[data-test="embed-token-status-revoked"]'),
+	).toBeVisible()
 	await expect(again).toContainText('(No longer needed)')
 	await expect(again.locator('[data-test="embed-token-unrevoke"]')).toBeVisible()
-	const refused = await anon.get(`${embedPath()}?token=${encodeURIComponent(token.jwt)}`)
+	const refused = await anon.get(
+		`${embedPath()}?token=${encodeURIComponent(token.jwt)}`,
+	)
 	expect(refused.status()).toBe(401)
 })
 
 // @e2e embedded-analytics::14-re-issue-token-revoke-create-new
 // @e2e embedded-analytics::97-re-issue-new-token-revoke-old
-test('re-issuing a token shows a new JWT once, revokes the old one and keeps its settings', async ({ page, browser }) => {
+test('re-issuing a token shows a new JWT once, revokes the old one and keeps its settings', async ({
+	page,
+	browser,
+}) => {
 	const name = `e2e reissue ${STAMP}`
 	const old = await issueToken(name)
 	const before = (await listTokens()).find((item) => item.id === old.id)
@@ -374,11 +437,17 @@ test('re-issuing a token shows a new JWT once, revokes the old one and keeps its
 
 	// The list shows both: the old one revoked with Restore, the new one active.
 	const table = page.locator('[data-test="embed-token-table"]')
-	await expect(table.locator(`[data-test="embed-token-row-unrevoke-${old.id}"]`)).toBeVisible()
-	await expect(table.locator(`[data-test="embed-token-row-revoke-${newRecord?.id}"]`)).toBeVisible()
+	await expect(
+		table.locator(`[data-test="embed-token-row-unrevoke-${old.id}"]`),
+	).toBeVisible()
+	await expect(
+		table.locator(`[data-test="embed-token-row-revoke-${newRecord?.id}"]`),
+	).toBeVisible()
 
 	// The old JWT is refused at once; the new one is what the site now uses.
-	const refused = await anon.get(`${embedPath()}?token=${encodeURIComponent(old.jwt)}`)
+	const refused = await anon.get(
+		`${embedPath()}?token=${encodeURIComponent(old.jwt)}`,
+	)
 	expect(refused.status()).toBe(401)
 	await viewOnSite(browser, siteA, renderUrl(fresh))
 })
@@ -386,7 +455,10 @@ test('re-issuing a token shows a new JWT once, revokes the old one and keeps its
 // @e2e embedded-analytics::88-usage-report-in-admin-ui
 // @e2e embedded-analytics::89-no-individual-user-identifiers-in-report
 // @e2e embedded-analytics::810-org-level-telemetry-kill-switch
-test('the usage report counts views per day, site, screen size and browser, and the telemetry switch stops and resumes it', async ({ page, browser }) => {
+test('the usage report counts views per day, site, screen size and browser, and the telemetry switch stops and resumes it', async ({
+	page,
+	browser,
+}) => {
 	const name = `e2e usage ${STAMP}`
 	const token = await issueToken(name)
 	const today = new Date().toISOString().slice(0, 10)
@@ -396,21 +468,46 @@ test('the usage report counts views per day, site, screen size and browser, and 
 
 	let detail = await openTokenDetail(page, name)
 	let report = detail.locator('[data-test="embed-usage-report"]')
-	await expect(report.locator('[data-test="embed-usage-pageviews"]')).toHaveText('2', { timeout: 30_000 })
-	await expect(report.locator('[data-test="embed-usage-by-date"]')).toContainText(today)
-	await expect(report.locator('[data-test="embed-usage-by-date"] tr', { hasText: today }).locator('.embed-usage-report__count')).toHaveText('2')
-	await expect(report.locator('[data-test="embed-usage-by-browser"] tr', { hasText: /Chrome \d+/ }).locator('.embed-usage-report__count')).toHaveText('2')
-	await expect(report.locator('[data-test="embed-usage-by-viewport"] th')).toHaveText(['Small', 'Medium', 'Large', 'Unknown'])
-	await expect(report.locator('[data-test="embed-usage-by-origin"] tr')).toHaveText([new RegExp(`^\\s*${siteA.origin.replace(/\./g, '\\.')}\\s*2\\s*$`)])
+	await expect(report.locator('[data-test="embed-usage-pageviews"]')).toHaveText(
+		'2',
+		{ timeout: 30_000 },
+	)
+	await expect(report.locator('[data-test="embed-usage-by-date"]')).toContainText(
+		today,
+	)
+	await expect(
+		report
+			.locator('[data-test="embed-usage-by-date"] tr', { hasText: today })
+			.locator('.embed-usage-report__count'),
+	).toHaveText('2')
+	await expect(
+		report
+			.locator('[data-test="embed-usage-by-browser"] tr', {
+				hasText: /Chrome \d+/,
+			})
+			.locator('.embed-usage-report__count'),
+	).toHaveText('2')
+	await expect(
+		report.locator('[data-test="embed-usage-by-viewport"] th'),
+	).toHaveText(['Small', 'Medium', 'Large', 'Unknown'])
+	await expect(
+		report.locator('[data-test="embed-usage-by-origin"] tr'),
+	).toHaveText([
+		new RegExp(`^\\s*${siteA.origin.replace(/\./g, '\\.')}\\s*2\\s*$`),
+	])
 
 	// 8.9: aggregates only. The rows are days, sites, screen sizes and
 	// browsers; no viewer's name, account or address of their own appears.
 	const text = (await report.textContent()) ?? ''
 	expect(text).not.toMatch(/\b(admin|anonymous)\b/i)
-	const days = await report.locator('[data-test="embed-usage-by-date"] th').allTextContents()
+	const days = await report
+		.locator('[data-test="embed-usage-by-date"] th')
+		.allTextContents()
 	expect(days.length).toBeGreaterThan(0)
 	for (const day of days) {
-		expect(day.trim(), 'the report counts per day, not per view').toMatch(/^\d{4}-\d{2}-\d{2}$/)
+		expect(day.trim(), 'the report counts per day, not per view').toMatch(
+			/^\d{4}-\d{2}-\d{2}$/,
+		)
 	}
 
 	// 8.10: the admin switches telemetry off in the Security tab.
@@ -425,7 +522,11 @@ test('the usage report counts views per day, site, screen size and browser, and 
 			await card.getByText('Collect embed usage telemetry').click()
 		}
 		await expect(input).toBeChecked({ checked: on })
-		const saved = page.waitForResponse((res) => res.url().includes('/embed-settings/telemetry') && res.request().method() !== 'GET')
+		const saved = page.waitForResponse(
+			(res) =>
+				res.url().includes('/embed-settings/telemetry')
+				&& res.request().method() !== 'GET',
+		)
 		await card.getByTestId('admin-embed-telemetry-save').click()
 		expect((await saved).status()).toBeLessThan(300)
 	}
@@ -434,13 +535,21 @@ test('the usage report counts views per day, site, screen size and browser, and 
 	await viewOnSite(browser, siteA, renderUrl(token.jwt))
 	detail = await openTokenDetail(page, name)
 	report = detail.locator('[data-test="embed-usage-report"]')
-	await expect(report.locator('[data-test="embed-usage-disabled"]')).toBeVisible({ timeout: 30_000 })
-	await expect(report.locator('[data-test="embed-usage-pageviews"]'), 'no view is recorded while off; earlier ones stay').toHaveText('2')
+	await expect(report.locator('[data-test="embed-usage-disabled"]')).toBeVisible({
+		timeout: 30_000,
+	})
+	await expect(
+		report.locator('[data-test="embed-usage-pageviews"]'),
+		'no view is recorded while off; earlier ones stay',
+	).toHaveText('2')
 
 	await toggleSwitch(true)
 	await viewOnSite(browser, siteA, renderUrl(token.jwt))
 	detail = await openTokenDetail(page, name)
 	report = detail.locator('[data-test="embed-usage-report"]')
 	await expect(report.locator('[data-test="embed-usage-disabled"]')).toHaveCount(0)
-	await expect(report.locator('[data-test="embed-usage-pageviews"]'), 'switching it back on resumes counting').toHaveText('3', { timeout: 30_000 })
+	await expect(
+		report.locator('[data-test="embed-usage-pageviews"]'),
+		'switching it back on resumes counting',
+	).toHaveText('3', { timeout: 30_000 })
 })

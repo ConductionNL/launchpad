@@ -9,7 +9,7 @@
 			{{
 				t(
 					'launchpad',
-					'Shows activity per type and per day. Anybody can see their own; another person\'s activity needs activity reporting turned on by an administrator, shows its purpose and is logged.',
+					"Shows activity per type and per day. Anybody can see their own; another person's activity needs activity reporting turned on by an administrator, shows its purpose and is logged.",
 				)
 			}}
 		</p>
@@ -58,7 +58,9 @@ export default {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
 			dayOptions: DAY_OPTIONS,
-			days: DAY_OPTIONS.includes(Number(initial.days)) ? Number(initial.days) : DEFAULT_DAYS,
+			days: DAY_OPTIONS.includes(Number(initial.days))
+				? Number(initial.days)
+				: DEFAULT_DAYS,
 		}
 	},
 
@@ -70,7 +72,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.2
 		 */
 		updateDays(days) {
-			this.days = DAY_OPTIONS.includes(Number(days)) ? Number(days) : DEFAULT_DAYS
+			this.days = DAY_OPTIONS.includes(Number(days))
+				? Number(days)
+				: DEFAULT_DAYS
 			this.$emit('update:content', { days: this.days })
 		},
 

@@ -40,7 +40,11 @@ const BAR = {
 	items: [
 		{ id: 'b1', label: 'Smoelenboek', url: '/apps/contacts' },
 		{ id: 'b2', label: 'Kantine', url: 'https://example.org/kantine' },
-		{ id: 'b3', label: 'Nieuws', children: [{ id: 'b31', label: 'Alle nieuws', url: '/apps/news' }] },
+		{
+			id: 'b3',
+			label: 'Nieuws',
+			children: [{ id: 'b31', label: 'Alle nieuws', url: '/apps/news' }],
+		},
 	],
 }
 
@@ -56,8 +60,17 @@ const TREE = {
 			label: 'Werken bij Zuiddrecht',
 			icon: 'BriefcaseOutline',
 			children: [
-				{ id: 't11', label: 'Personeelsgids', url: 'https://example.org/gids', openInNewTab: true },
-				{ id: 't12', label: 'Verlof en verzuim', children: [{ id: 't121', label: 'Ziek melden', url: '/ziek' }] },
+				{
+					id: 't11',
+					label: 'Personeelsgids',
+					url: 'https://example.org/gids',
+					openInNewTab: true,
+				},
+				{
+					id: 't12',
+					label: 'Verlof en verzuim',
+					children: [{ id: 't121', label: 'Ziek melden', url: '/ziek' }],
+				},
 			],
 		},
 		{
@@ -86,14 +99,18 @@ test.afterAll(async () => {
 })
 
 // @e2e menu-widget::twice-on-one-dashboard-as-the-board-draws
-test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', async ({ page }) => {
+test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', async ({
+	page,
+}) => {
 	const dash = await createDashboard(api, `E2E Menu board ${RUN}`, SLUG)
 	dashboards.push(dash.id)
 	for (const [content, grid] of [
 		[BAR, { gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 }],
 		[TREE, { gridX: 0, gridY: 2, gridWidth: 4, gridHeight: 10 }],
 	] as const) {
-		const res = await api.post(`${API}/dashboard/${dash.id}/widgets`, { data: { widgetId: 'menu', ...grid, content } })
+		const res = await api.post(`${API}/dashboard/${dash.id}/widgets`, {
+			data: { widgetId: 'menu', ...grid, content },
+		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
 	await activate(api, dash)
@@ -117,21 +134,35 @@ test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', a
 	expect((await barTitle.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1)
 	const top = bar.getByRole('menubar').getByRole('menuitem')
 	await expect(top).toHaveCount(3)
-	const tops = await top.evaluateAll((items) => items.map((i) => Math.round(i.getBoundingClientRect().top)))
+	const tops = await top.evaluateAll((items) =>
+		items.map((i) => Math.round(i.getBoundingClientRect().top)),
+	)
 	expect(new Set(tops).size, `one row, tops ${tops}`).toBe(1)
 	const nieuws = bar.getByRole('menuitem', { name: 'Nieuws', exact: true })
 	await expect(nieuws.locator('.cn-menu-widget__caret')).toBeVisible()
-	await expect(bar.getByRole('menuitem', { name: 'Kantine', exact: true }).locator('.cn-menu-widget__caret')).toHaveCount(0)
+	await expect(
+		bar
+			.getByRole('menuitem', { name: 'Kantine', exact: true })
+			.locator('.cn-menu-widget__caret'),
+	).toHaveCount(0)
 	expect((await nieuws.boundingBox())!.height).toBeGreaterThanOrEqual(36)
 
 	// The tree: its title as the card title, its headings open.
 	const treeTitle = tree.getByRole('heading', { name: 'Organisatiemenu' })
 	await expect(treeTitle).toBeVisible()
 	await expect(treeTitle).toHaveCSS('font-weight', '700')
-	for (const label of ['Personeelsgids', 'Verlof en verzuim', 'Ziek melden', 'Klantcontact', 'Meldingen openbare ruimte']) {
+	for (const label of [
+		'Personeelsgids',
+		'Verlof en verzuim',
+		'Ziek melden',
+		'Klantcontact',
+		'Meldingen openbare ruimte',
+	]) {
 		await expect(tree.getByText(label, { exact: true })).toBeVisible()
 	}
-	const heading = tree.locator('.cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row').first()
+	const heading = tree
+		.locator('.cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row')
+		.first()
 	await expect(heading.locator('.cn-menu-tree-node__icon svg')).toBeVisible()
 	await expect(heading).toHaveCSS('font-weight', '600')
 	await expect(heading).toHaveCSS('text-transform', 'none')
@@ -147,7 +178,9 @@ test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', a
 	const tint = await active.evaluate((el) => getComputedStyle(el).backgroundColor)
 	expect(tint).not.toBe('rgba(0, 0, 0, 0)')
 	// A second level with children, open, draws no chevron.
-	const verlof = tree.locator('.cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row').filter({ hasText: 'Verlof en verzuim' })
+	const verlof = tree
+		.locator('.cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row')
+		.filter({ hasText: 'Verlof en verzuim' })
 	await expect(verlof.locator('.cn-menu-tree-node__caret')).toBeHidden()
 
 	// The external-link icon on the item that opens in a new tab.
@@ -155,5 +188,7 @@ test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', a
 	await expect(gids).toHaveAttribute('target', '_blank')
 	await expect(gids.locator('.cn-menu-tree-node__new-tab')).toBeVisible()
 
-	await expect(tree.getByTestId('cn-menu-widget-groups-line')).toHaveText('You only see the items for your groups')
+	await expect(tree.getByTestId('cn-menu-widget-groups-line')).toHaveText(
+		'You only see the items for your groups',
+	)
 })

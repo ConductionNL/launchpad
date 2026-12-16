@@ -40,9 +40,12 @@ test.setTimeout(150_000)
  * @param language the language code.
  */
 async function setLanguage(username: string, language: string): Promise<void> {
-	const res = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(username)}`, {
-		form: { key: 'language', value: language },
-	})
+	const res = await admin.put(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(username)}`,
+		{
+			form: { key: 'language', value: language },
+		},
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 }
 
@@ -57,7 +60,9 @@ async function openTab(page: Page): Promise<void> {
 	})
 	await page.goto('about:blank')
 	await page.goto('/index.php/settings/admin/launchpad#announcements')
-	await expect(page.getByTestId('announcement-new')).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByTestId('announcement-new')).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 /**
@@ -67,7 +72,9 @@ async function openTab(page: Page): Promise<void> {
  * @return the input.
  */
 function titleField(editor: Locator): Locator {
-	return editor.locator('input[data-test="editor-title"], [data-test="editor-title"] input').first()
+	return editor
+		.locator('input[data-test="editor-title"], [data-test="editor-title"] input')
+		.first()
 }
 
 /**
@@ -77,7 +84,9 @@ function titleField(editor: Locator): Locator {
  * @return the heading.
  */
 function previewTitle(editor: Locator): Locator {
-	return editor.locator('[data-test="editor-preview-pane"] [data-test="announcement-card"] h4')
+	return editor.locator(
+		'[data-test="editor-preview-pane"] [data-test="announcement-card"] h4',
+	)
 }
 
 /**
@@ -136,10 +145,14 @@ test.afterAll(async () => {
 // focus in a field does nothing and Escape with focus elsewhere in the dialog
 // closes it without asking. The close button and Cancel, which this test
 // covers, do ask.
-test('the close button and Cancel ask before discarding unsaved changes, and yes closes onto the unchanged list', async ({ page }) => {
+test('the close button and Cancel ask before discarding unsaved changes, and yes closes onto the unchanged list', async ({
+	page,
+}) => {
 	await openTab(page)
 	const rows = page.getByTestId('announcement-row')
-	await expect(rows.filter({ hasText: TITLE_EN })).toHaveCount(1, { timeout: 30_000 })
+	await expect(rows.filter({ hasText: TITLE_EN })).toHaveCount(1, {
+		timeout: 30_000,
+	})
 	const before = await rows.count()
 
 	await page.getByTestId('announcement-new').click()
@@ -174,11 +187,17 @@ test('the close button and Cancel ask before discarding unsaved changes, and yes
 })
 
 // @e2e announcements::add-a-dutch-translation
-test('adding Dutch starts it empty with the English text as placeholder and a hint, and saving it stores both languages', async ({ page }) => {
+test('adding Dutch starts it empty with the English text as placeholder and a hint, and saving it stores both languages', async ({
+	page,
+}) => {
 	const editor = await openStored(page)
 	await expect(titleField(editor)).toHaveValue(TITLE_EN)
 
-	await editor.getByTestId('editor-add-language').getByRole('button').first().click()
+	await editor
+		.getByTestId('editor-add-language')
+		.getByRole('button')
+		.first()
+		.click()
 	await page.getByTestId('editor-add-nl').click()
 
 	// English stays the primary language, Dutch becomes the active one.
@@ -191,11 +210,20 @@ test('adding Dutch starts it empty with the English text as placeholder and a hi
 
 	// Title is empty with the English title as placeholder; Text carries the hint that Dutch readers see the English text.
 	await expect(titleField(editor)).toHaveValue('')
-	await expect(titleField(editor)).toHaveAttribute('placeholder', `English: ${TITLE_EN}`)
-	await expect(editor.getByTestId('cn-translatable-text-field-hint').first()).toContainText('Still empty')
+	await expect(titleField(editor)).toHaveAttribute(
+		'placeholder',
+		`English: ${TITLE_EN}`,
+	)
+	await expect(
+		editor.getByTestId('cn-translatable-text-field-hint').first(),
+	).toContainText('Still empty')
 
 	await titleField(editor).fill(TITLE_NL)
-	const saved = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'PUT')
+	const saved = page.waitForResponse(
+		(res) =>
+			res.url().includes(`/api/announcements/${uuid}`)
+			&& res.request().method() === 'PUT',
+	)
 	await editor.locator('[data-test="editor-publish"]').click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBe(200)
@@ -203,8 +231,13 @@ test('adding Dutch starts it empty with the English text as placeholder and a hi
 
 	// A Dutch reader would see the Dutch title; the English text stays English.
 	const stored = await admin.get(`${API}/announcements/manage`)
-	const found = ((await stored.json()).announcements as Array<{ uuid: string, title: Record<string, string>, body: string | Record<string, string> }>)
-		.find((item) => item.uuid === uuid)
+	const found = (
+		(await stored.json()).announcements as Array<{
+			uuid: string
+			title: Record<string, string>
+			body: string | Record<string, string>
+		}>
+	).find((item) => item.uuid === uuid)
 	expect(found, 'the announcement is listed').toBeTruthy()
 	expect(found!.title).toEqual({ en: TITLE_EN, nl: TITLE_NL })
 	// The text was left empty in Dutch, so only the English one is stored: readers in Dutch see it.
@@ -216,7 +249,9 @@ test('adding Dutch starts it empty with the English text as placeholder and a hi
 })
 
 // @e2e announcements::the-preview-follows-the-active-language
-test('the preview at the right shows the title of the active language', async ({ page }) => {
+test('the preview at the right shows the title of the active language', async ({
+	page,
+}) => {
 	const editor = await openStored(page)
 
 	await expect(editor.getByTestId('editor-language-nl')).toBeVisible()

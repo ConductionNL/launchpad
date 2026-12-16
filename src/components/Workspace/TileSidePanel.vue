@@ -48,10 +48,7 @@
 			class="tile-side-panel__fallback"
 			data-test="tile-side-panel-fallback">
 			<p>{{ t('launchpad', 'This page could not be loaded.') }}</p>
-			<a
-				:href="panel.url"
-				target="_blank"
-				rel="noopener noreferrer">
+			<a :href="panel.url" target="_blank" rel="noopener noreferrer">
 				{{ t('launchpad', 'Open in new tab') }}
 			</a>
 		</div>

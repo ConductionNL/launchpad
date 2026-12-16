@@ -7,11 +7,15 @@
 	<CnSettingsSection
 		:name="t('launchpad', 'Import from Confluence')"
 		class="launchpad-confluence-import">
-
 		<div
 			class="launchpad-confluence-import__row launchpad-confluence-import__row--column">
 			<FileDropZone
-				:text="t('launchpad', 'Drop the HTML export of a Confluence space (.zip) here. Each page becomes a dashboard with a text widget.')"
+				:text="
+					t(
+						'launchpad',
+						'Drop the HTML export of a Confluence space (.zip) here. Each page becomes a dashboard with a text widget.',
+					)
+				"
 				accept=".zip,application/zip"
 				inputId="launchpad-cfli-file"
 				inputTest="confluence-import-file"
@@ -23,7 +27,9 @@
 				v-model="parent"
 				class="launchpad-confluence-import__parent"
 				:inputLabel="t('launchpad', 'Parent dashboard')"
-				:placeholder="t('launchpad', 'Leave empty to import as root dashboards')"
+				:placeholder="
+					t('launchpad', 'Leave empty to import as root dashboards')
+				"
 				:options="dashboardOptions"
 				:loading="loadingDashboards"
 				label="name"
@@ -177,7 +183,10 @@ export default {
 		dashboardOptions() {
 			return this.dashboards
 				.filter((dashboard) => dashboard?.uuid)
-				.map((dashboard) => ({ uuid: dashboard.uuid, name: dashboard.name || dashboard.uuid }))
+				.map((dashboard) => ({
+					uuid: dashboard.uuid,
+					name: dashboard.name || dashboard.uuid,
+				}))
 		},
 	},
 

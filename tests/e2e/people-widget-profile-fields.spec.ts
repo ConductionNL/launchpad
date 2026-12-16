@@ -105,7 +105,10 @@ test.setTimeout(120_000)
  * @param values field key to value (a list for tags).
  * @return nothing.
  */
-async function saveOwn(person: Person, values: Record<string, unknown>): Promise<void> {
+async function saveOwn(
+	person: Person,
+	values: Record<string, unknown>,
+): Promise<void> {
 	const res = await person.api.put(OWN, { data: { values } })
 	expect(res.status(), await res.text()).toBe(200)
 }
@@ -118,7 +121,9 @@ test.beforeAll(async () => {
 	const current = await admin.get(DEFINITIONS)
 	expect(current.status(), await current.text()).toBe(200)
 	definitionsBefore = ((await current.json()).fields ?? []) as unknown[]
-	const saved = await admin.put(DEFINITIONS, { data: { fields: [EXPERTISE, COST] } })
+	const saved = await admin.put(DEFINITIONS, {
+		data: { fields: [EXPERTISE, COST] },
+	})
 	expect(saved.status(), await saved.text()).toBe(200)
 
 	for (const name of ['gp', 'gs', 'gw', 'gk', 'gn']) {
@@ -165,7 +170,10 @@ test.beforeAll(async () => {
 		groups: [groups.gn],
 	})
 
-	await saveOwn(who.pieter, { e2e_expertise: ['subsidies', 'Omgevingswet'], e2e_kostenplaats: COST_CENTRE })
+	await saveOwn(who.pieter, {
+		e2e_expertise: ['subsidies', 'Omgevingswet'],
+		e2e_kostenplaats: COST_CENTRE,
+	})
 	await saveOwn(who.ilse, { e2e_expertise: ['Omgevingswet'] })
 	await saveOwn(who.dirk, { e2e_expertise: ['Archief'] })
 })
@@ -211,7 +219,9 @@ async function openCards(page: Page, group: string): Promise<Locator> {
  * @return the tag element.
  */
 function tagOn(card: Locator, tag: string): Locator {
-	return card.getByRole('button', { name: new RegExp(`\\b${tag}\\b`, 'i') }).first()
+	return card
+		.getByRole('button', { name: new RegExp(`\\b${tag}\\b`, 'i') })
+		.first()
 }
 
 /**
@@ -221,37 +231,49 @@ function tagOn(card: Locator, tag: string): Locator {
  * @param key the field key.
  * @return the field, or undefined.
  */
-function customField(entry: Record<string, unknown> | undefined, key: string): Record<string, unknown> | undefined {
+function customField(
+	entry: Record<string, unknown> | undefined,
+	key: string,
+): Record<string, unknown> | undefined {
 	const fields = (entry?.customFields ?? []) as Array<Record<string, unknown>>
 	return fields.find((field) => field.key === key)
 }
 
 test.describe('REQ-PEX-002: a person lists their own expertise', () => {
 	// @e2e people-widget::pieter-adds-his-subjects
-	test('tags added and saved in the personal settings show on the person\'s card', async ({ browser, page }) => {
+	test("tags added and saved in the personal settings show on the person's card", async ({
+		browser,
+		page,
+	}) => {
 		const joost = who.joost
 		const session = await loginAs(browser, joost.username, joost.password)
 		try {
 			const settings = session.page
 			await settings.goto('/index.php/apps/launchpad/#user-settings')
 			// NcAppSettingsSection prefixes the section id with `settings-section_`.
-			const section = settings.locator('#settings-section_launchpad-profile-fields')
+			const section = settings.locator(
+				'#settings-section_launchpad-profile-fields',
+			)
 			await expect(section).toBeVisible({ timeout: 30_000 })
 
 			// NcSelect draws its inputLabel outside the `.v-select` box; the
 			// search input is the combobox it names.
 			const input = section.getByRole('combobox', { name: 'Expertise' })
-			const tags = section
-				.locator('.v-select')
-				.filter({ has: settings.getByRole('combobox', { name: 'Expertise' }) })
+			const tags = section.locator('.v-select').filter({
+				has: settings.getByRole('combobox', { name: 'Expertise' }),
+			})
 			for (const tag of ['subsidies', 'Omgevingswet']) {
 				await input.click()
 				await input.fill(tag)
 				await input.press('Enter')
-				await expect(tags.locator('.vs__selected').filter({ hasText: tag })).toBeVisible({ timeout: 5_000 })
+				await expect(
+					tags.locator('.vs__selected').filter({ hasText: tag }),
+				).toBeVisible({ timeout: 5_000 })
 			}
 			await section.getByRole('button', { name: /^save$/i }).click()
-			await expect(section.getByText('Your profile fields are saved.')).toBeVisible({ timeout: 15_000 })
+			await expect(
+				section.getByText('Your profile fields are saved.'),
+			).toBeVisible({ timeout: 15_000 })
 		} finally {
 			await session.context.close()
 		}
@@ -259,8 +281,9 @@ test.describe('REQ-PEX-002: a person lists their own expertise', () => {
 		// Persisted, read back as Joost himself.
 		const own = await joost.api.get(OWN)
 		expect(own.status(), await own.text()).toBe(200)
-		const expertise = ((await own.json()).fields as Array<Record<string, unknown>>)
-			.find((field) => field.key === EXPERTISE.key)
+		const expertise = (
+			(await own.json()).fields as Array<Record<string, unknown>>
+		).find((field) => field.key === EXPERTISE.key)
 		expect(expertise?.values).toEqual(['subsidies', 'Omgevingswet'])
 
 		// And his card shows the two tags.
@@ -274,9 +297,13 @@ test.describe('REQ-PEX-002: a person lists their own expertise', () => {
 
 test.describe('REQ-PEX-003: search by profile and expertise', () => {
 	// @e2e people-widget::sanne-finds-the-subsidies-expert
-	test('"subsidie" finds Pieter by his tag, with the tag highlighted', async ({ page }) => {
+	test('"subsidie" finds Pieter by his tag, with the tag highlighted', async ({
+		page,
+	}) => {
 		const widget = await openCards(page, groups.gw)
-		await expect(personItem(widget, who.dirk.displayName)).toBeVisible({ timeout: 20_000 })
+		await expect(personItem(widget, who.dirk.displayName)).toBeVisible({
+			timeout: 20_000,
+		})
 
 		// Neither Pieter's name nor an email holds "subsidie": only a search
 		// that reaches his tags can find him.
@@ -287,12 +314,15 @@ test.describe('REQ-PEX-003: search by profile and expertise', () => {
 		await expect(personItem(widget, who.dirk.displayName)).toHaveCount(0)
 
 		// Highlighted: the matching tag is set apart from the one that does not match.
-		const look = (tag: Locator) => tag.evaluate((el) => {
-			const style = getComputedStyle(el)
-			return `${style.fontWeight}|${style.backgroundColor}|${style.borderColor}|${el.className}`
-		})
+		const look = (tag: Locator) =>
+			tag.evaluate((el) => {
+				const style = getComputedStyle(el)
+				return `${style.fontWeight}|${style.backgroundColor}|${style.borderColor}|${el.className}`
+			})
 		await expect(tagOn(card, 'subsidies')).toBeVisible()
-		expect(await look(tagOn(card, 'subsidies'))).not.toBe(await look(tagOn(card, 'Omgevingswet')))
+		expect(await look(tagOn(card, 'subsidies'))).not.toBe(
+			await look(tagOn(card, 'Omgevingswet')),
+		)
 	})
 
 	// @e2e people-widget::clicking-a-tag-searches-for-it
@@ -303,7 +333,9 @@ test.describe('REQ-PEX-003: search by profile and expertise', () => {
 
 		await tagOn(pieter, 'Omgevingswet').click()
 		await expect(searchBox(widget)).toHaveValue('Omgevingswet')
-		await expect(personItem(widget, who.pieter.displayName)).toBeVisible({ timeout: 15_000 })
+		await expect(personItem(widget, who.pieter.displayName)).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(personItem(widget, who.ilse.displayName)).toBeVisible()
 		await expect(personItem(widget, who.dirk.displayName)).toHaveCount(0)
 	})
@@ -311,17 +343,24 @@ test.describe('REQ-PEX-003: search by profile and expertise', () => {
 
 test.describe('REQ-PEX-004: visibility governs search and display', () => {
 	// @e2e people-widget::private-biography-is-not-searchable
-	test('a private biography neither matches a colleague\'s search nor shows to them', async () => {
+	test("a private biography neither matches a colleague's search nor shows to them", async () => {
 		const sanne = who.sanne
-		const found = await mustGetPeople(sanne.api, { q: `subsidies ${STAMP}`, limit: 100 })
+		const found = await mustGetPeople(sanne.api, {
+			q: `subsidies ${STAMP}`,
+			limit: 100,
+		})
 		const uids = found.users.map((user) => user.uid)
 		// Control: the same words in a biography at the default scope DO match,
 		// so the miss below is the scope rule, not a search that never looks.
 		expect(uids).toContain(who.kees.username)
 		expect(uids).not.toContain(who.karin.username)
 
-		const listed = await mustGetPeople(sanne.api, { filters: groupFilter(groups.gk) })
-		expect(entryOf(listed, who.kees.username)?.biography).toBe(`Kees weet alles van subsidies ${STAMP}`)
+		const listed = await mustGetPeople(sanne.api, {
+			filters: groupFilter(groups.gk),
+		})
+		expect(entryOf(listed, who.kees.username)?.biography).toBe(
+			`Kees weet alles van subsidies ${STAMP}`,
+		)
 		const karin = entryOf(listed, who.karin.username)
 		expect(karin, 'Karin herself is still listed').toBeTruthy()
 		expect(Object.keys(karin!)).not.toContain('biography')
@@ -330,18 +369,28 @@ test.describe('REQ-PEX-004: visibility governs search and display', () => {
 
 	// @e2e people-widget::group-only-field
 	test('a groups-only field neither shows nor matches for someone outside those groups', async () => {
-		const outside = await mustGetPeople(who.sanne.api, { filters: groupFilter(groups.gp) })
+		const outside = await mustGetPeople(who.sanne.api, {
+			filters: groupFilter(groups.gp),
+		})
 		const pieterOutside = entryOf(outside, who.pieter.username)
 		expect(pieterOutside, 'Pieter is listed for Sanne').toBeTruthy()
 		expect(customField(pieterOutside, COST.key)).toBeUndefined()
 		expect(JSON.stringify(pieterOutside)).not.toContain(COST_CENTRE)
 		const searchOutside = await mustGetPeople(who.sanne.api, { q: COST_CENTRE })
-		expect(searchOutside.users.map((user) => user.uid)).not.toContain(who.pieter.username)
+		expect(searchOutside.users.map((user) => user.uid)).not.toContain(
+			who.pieter.username,
+		)
 
 		// Control: Mirjam shares a group with Pieter, and sees and finds it.
-		const inside = await mustGetPeople(who.mirjam.api, { filters: groupFilter(groups.gp) })
-		expect(customField(entryOf(inside, who.pieter.username), COST.key)?.values).toEqual([COST_CENTRE])
+		const inside = await mustGetPeople(who.mirjam.api, {
+			filters: groupFilter(groups.gp),
+		})
+		expect(
+			customField(entryOf(inside, who.pieter.username), COST.key)?.values,
+		).toEqual([COST_CENTRE])
 		const searchInside = await mustGetPeople(who.mirjam.api, { q: COST_CENTRE })
-		expect(searchInside.users.map((user) => user.uid)).toContain(who.pieter.username)
+		expect(searchInside.users.map((user) => user.uid)).toContain(
+			who.pieter.username,
+		)
 	})
 })

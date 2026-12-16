@@ -23,13 +23,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		props: ['name', 'open', 'noClose'],
 		emits: ['update:open', 'closing'],
-		template: '<div role="dialog" :aria-label="name"><slot /><div class="actions"><slot name="actions" /></div></div>',
+		template:
+			'<div role="dialog" :aria-label="name"><slot /><div class="actions"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 
@@ -94,16 +96,23 @@ afterEach(() => {
 describe('LinkButtonHost — edit mode', () => {
 	it('hands the edit-mode flags to the widget, which suppresses clicks on them', () => {
 		const editing = mount(LinkButtonHost, {
-			props: { content: {}, placement: { id: 1 }, isAdmin: true, canEdit: true },
+			props: {
+				content: {},
+				placement: { id: 1 },
+				isAdmin: true,
+				canEdit: true,
+			},
 		})
-		expect(editing.findComponent({ name: 'CnLinkButtonWidget' }).vm.$attrs)
-			.toMatchObject({ isAdmin: true, canEdit: true })
+		expect(
+			editing.findComponent({ name: 'CnLinkButtonWidget' }).vm.$attrs,
+		).toMatchObject({ isAdmin: true, canEdit: true })
 
 		const viewing = mount(LinkButtonHost, {
 			props: { content: {}, placement: { id: 1 } },
 		})
-		expect(viewing.findComponent({ name: 'CnLinkButtonWidget' }).vm.$attrs)
-			.toMatchObject({ isAdmin: false, canEdit: false })
+		expect(
+			viewing.findComponent({ name: 'CnLinkButtonWidget' }).vm.$attrs,
+		).toMatchObject({ isAdmin: false, canEdit: false })
 	})
 })
 
@@ -111,16 +120,24 @@ describe('LinkButtonHost — internal actions', () => {
 	it('invokes the registered internal action named by the widget', () => {
 		const action = vi.fn()
 		useInternalActions().register('open-settings', action)
-		const wrapper = mount(LinkButtonHost, { props: { content: {}, placement: {} } })
-		wrapper.findComponent({ name: 'CnLinkButtonWidget' }).vm.$emit('internalAction', 'open-settings')
+		const wrapper = mount(LinkButtonHost, {
+			props: { content: {}, placement: {} },
+		})
+		wrapper
+			.findComponent({ name: 'CnLinkButtonWidget' })
+			.vm.$emit('internalAction', 'open-settings')
 		expect(action).toHaveBeenCalledTimes(1)
 	})
 
 	it('does not invoke other registered actions', () => {
 		const other = vi.fn()
 		useInternalActions().register('other', other)
-		const wrapper = mount(LinkButtonHost, { props: { content: {}, placement: {} } })
-		wrapper.findComponent({ name: 'CnLinkButtonWidget' }).vm.$emit('internalAction', 'missing')
+		const wrapper = mount(LinkButtonHost, {
+			props: { content: {}, placement: {} },
+		})
+		wrapper
+			.findComponent({ name: 'CnLinkButtonWidget' })
+			.vm.$emit('internalAction', 'missing')
 		expect(other).not.toHaveBeenCalled()
 	})
 })
@@ -129,7 +146,9 @@ describe('LinkButtonHost — createFile modal opening', () => {
 	it('normalises the extension token (leading dot, case, whitespace)', async () => {
 		const wrapper = await mountOpen('  .DOCX ')
 		expect(wrapper.vm.pendingExtension).toBe('docx')
-		expect(wrapper.find('.link-button-host__modal-extension').text()).toBe('.docx')
+		expect(wrapper.find('.link-button-host__modal-extension').text()).toBe(
+			'.docx',
+		)
 	})
 
 	it('builds the filename without a dot when there is no extension', async () => {
@@ -153,7 +172,9 @@ describe('LinkButtonHost — closing the modal', () => {
 		expect(dialog.props('name')).toBe('Create Document')
 		expect(dialog.props('open')).toBe(true)
 		expect(dialog.props('noClose')).toBe(false)
-		expect(wrapper.find('.link-button-host__modal-backdrop').exists()).toBe(false)
+		expect(wrapper.find('.link-button-host__modal-backdrop').exists()).toBe(
+			false,
+		)
 	})
 
 	it('closes when the shell reports it closed (Escape, backdrop, close button)', async () => {
@@ -180,7 +201,9 @@ describe('LinkButtonHost — closing the modal', () => {
 		const wrapper = await mountOpen()
 		wrapper.vm.isExecuting = true
 		await wrapper.vm.$nextTick()
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('noClose')).toBe(true)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('noClose')).toBe(
+			true,
+		)
 		wrapper.vm.onOpenChange(false)
 		expect(wrapper.vm.modalOpen).toBe(true)
 	})
@@ -199,7 +222,9 @@ describe('LinkButtonHost — submitting', () => {
 		postMock.mockResolvedValue({ data: { status: 'success', url: '/f/1' } })
 		const wrapper = await mountOpen('md')
 		await wrapper.find('.link-button-host__modal-input').setValue('readme')
-		await wrapper.find('.link-button-host__modal-input').trigger('keyup', { key: 'Enter' })
+		await wrapper
+			.find('.link-button-host__modal-input')
+			.trigger('keyup', { key: 'Enter' })
 		await flush()
 		expect(postMock).toHaveBeenCalledWith(
 			'http://localhost/apps/launchpad/api/files/create',
@@ -237,7 +262,9 @@ describe('LinkButtonHost — submitting', () => {
 	})
 
 	it('reports a failure on an error that is not a file_exists conflict', async () => {
-		postMock.mockRejectedValue({ response: { status: 409, data: { error: 'other' } } })
+		postMock.mockRejectedValue({
+			response: { status: 409, data: { error: 'other' } },
+		})
 		const wrapper = await mountOpen()
 		await wrapper.vm.onCreateConfirm()
 		await flush()

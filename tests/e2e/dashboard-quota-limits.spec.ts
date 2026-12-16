@@ -254,7 +254,7 @@ function postTile(ctx: APIRequestContext, dashboardId: number) {
 async function placements(
 	ctx: APIRequestContext,
 	id: number,
-): Promise<Array<{ id: number, widgetId: string }>> {
+): Promise<Array<{ id: number; widgetId: string }>> {
 	const res = await ctx.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	return (await res.json()).placements ?? []
@@ -581,7 +581,9 @@ test.describe('dashboard count (REQ-QUOTA-002, REQ-QUOTA-004)', () => {
 				const uuid = (await res.json()).dashboard.uuid
 				groupDashes.push(uuid)
 				// A new dashboard is a draft, hidden from members until published.
-				const published = await admin.post(`${API}/dashboards/${uuid}/publish`)
+				const published = await admin.post(
+					`${API}/dashboards/${uuid}/publish`,
+				)
 				expect(published.status(), await published.text()).toBe(200)
 			}
 			await setQuotas(5, 0)
@@ -686,7 +688,9 @@ test.describe('widget count (REQ-QUOTA-003)', () => {
 			expect((await postWidget(alice.api, dash.id)).status()).toBe(409)
 
 			// Any widget but the title, which cannot be removed (REQ-TTL-003).
-			const victim = (await placements(alice.api, dash.id)).find((p) => p.widgetId !== 'title')!
+			const victim = (await placements(alice.api, dash.id)).find(
+				(p) => p.widgetId !== 'title',
+			)!
 			const del = await alice.api.delete(`${API}/widgets/${victim.id}`)
 			expect(del.status(), await del.text()).toBeLessThan(300)
 
@@ -826,7 +830,9 @@ test.describe('quota in the list and the switcher (REQ-QUOTA-006)', () => {
 			await setQuotas(5, 0)
 			const under = await switcherAs(browser, alice)
 			try {
-				await expect(under.locator(ADD_BUTTON)).toBeVisible({ timeout: 10_000 })
+				await expect(under.locator(ADD_BUTTON)).toBeVisible({
+					timeout: 10_000,
+				})
 			} finally {
 				await under.context().close()
 			}
@@ -835,9 +841,17 @@ test.describe('quota in the list and the switcher (REQ-QUOTA-006)', () => {
 			const page = await switcherAs(browser, alice)
 			try {
 				// CONTROL: the full list is open.
-				await expect(page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')).toHaveAttribute('aria-expanded', 'true')
+				await expect(
+					page.locator(
+						'[data-testid="launchpad-more-menu-item-all-dashboards"]',
+					),
+				).toHaveAttribute('aria-expanded', 'true')
 				await expect(page.locator(ADD_BUTTON)).toHaveCount(0)
-				await expect(page.locator('[data-testid="launchpad-more-menu-item-duplicate"]')).toHaveCount(0)
+				await expect(
+					page.locator(
+						'[data-testid="launchpad-more-menu-item-duplicate"]',
+					),
+				).toHaveCount(0)
 			} finally {
 				await page.context().close()
 			}
@@ -902,9 +916,12 @@ test.describe('quota in the list and the switcher (REQ-QUOTA-006)', () => {
 				// @nextcloud/dialogs 8 renders an error toast as role="alert"
 				// with hashed CSS-module classes, no `.toastify` any more.
 				await expect(
-					page.getByRole('alert').filter({
-						hasText: 'You have reached the limit of 5 dashboards',
-					}).first(),
+					page
+						.getByRole('alert')
+						.filter({
+							hasText: 'You have reached the limit of 5 dashboards',
+						})
+						.first(),
 				).toBeVisible({ timeout: 10_000 })
 
 				// The envelope was read again, so New dashboard is no longer offered.

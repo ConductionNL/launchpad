@@ -63,15 +63,15 @@ const agenda = {
 }
 
 const task = (id, dueDate, extra = {}) => ({ id, title: id, dueDate, ...extra })
-function item (source, record, position) {
-  return {
-	key: `${source}/${record.id}`,
-	id: `${source}/${record.id}`,
-	severity: 'warning',
-	position,
-	record,
-	...(source === 'tasks-due' ? { dueField: 'dueDate' } : {}),
-}
+function item(source, record, position) {
+	return {
+		key: `${source}/${record.id}`,
+		id: `${source}/${record.id}`,
+		severity: 'warning',
+		position,
+		record,
+		...(source === 'tasks-due' ? { dueField: 'dueDate' } : {}),
+	}
 }
 
 describe('orderFirst', () => {

@@ -11,7 +11,14 @@ import { moveTab, newTab, normaliseTabs, tabHasWidgets } from '../tabsWidget.js'
 describe('tabsWidget helpers', () => {
 	it('reads a stored list safely', () => {
 		expect(normaliseTabs(null)).toEqual([])
-		expect(normaliseTabs([null, 'x', { title: 7 }, { id: 'k', title: 'K', placements: [{ id: 1 }] }])).toEqual([
+		expect(
+			normaliseTabs([
+				null,
+				'x',
+				{ title: 7 },
+				{ id: 'k', title: 'K', placements: [{ id: 1 }] },
+			]),
+		).toEqual([
 			{ id: 'tab-1', title: '', placements: [] },
 			{ id: 'k', title: 'K', placements: [{ id: 1 }] },
 		])

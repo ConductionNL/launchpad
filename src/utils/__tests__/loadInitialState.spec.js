@@ -112,7 +112,9 @@ describe('loadInitialState', () => {
 	it('reads the public start page token, empty when the server pushed none', async () => {
 		pushedState = { publicStartToken: 'Bib1Noord', _schemaVersion: 4 }
 		const { loadInitialState } = await import('../loadInitialState.js')
-		expect(loadInitialState('public-start')).toEqual({ publicStartToken: 'Bib1Noord' })
+		expect(loadInitialState('public-start')).toEqual({
+			publicStartToken: 'Bib1Noord',
+		})
 
 		pushedState = {}
 		expect(loadInitialState('public-start')).toEqual({ publicStartToken: '' })
@@ -289,7 +291,10 @@ describe('loadInitialState', () => {
  */
 describe('takeDashboardFirstLoad', () => {
 	it('hands out the first load once, then null', async () => {
-		const firstLoad = { visible: { items: [], quota: null }, active: { dashboard: { uuid: 'a' } } }
+		const firstLoad = {
+			visible: { items: [], quota: null },
+			active: { dashboard: { uuid: 'a' } },
+		}
 		pushedState = { dashboardFirstLoad: firstLoad }
 
 		const { takeDashboardFirstLoad } = await import('../loadInitialState.js')
@@ -299,7 +304,8 @@ describe('takeDashboardFirstLoad', () => {
 	})
 
 	it('is null when the page did not carry it', async () => {
-		const { takeDashboardFirstLoad, loadInitialState } = await import('../loadInitialState.js')
+		const { takeDashboardFirstLoad, loadInitialState } =
+			await import('../loadInitialState.js')
 
 		expect(loadInitialState('workspace').dashboardFirstLoad).toBeNull()
 		expect(takeDashboardFirstLoad()).toBeNull()
@@ -327,7 +333,12 @@ describe('takeDashboardFirstLoad', () => {
  */
 describe('takeBootRead', () => {
 	it('hands out each part once, then undefined', async () => {
-		pushedState = { workspaceBootReads: { tiles: [{ id: 1 }], defaultDashboard: { uuid: 'u' } } }
+		pushedState = {
+			workspaceBootReads: {
+				tiles: [{ id: 1 }],
+				defaultDashboard: { uuid: 'u' },
+			},
+		}
 
 		const { takeBootRead } = await import('../loadInitialState.js')
 
@@ -338,7 +349,8 @@ describe('takeBootRead', () => {
 
 	it('is undefined for a part the page did not carry, and without the key', async () => {
 		pushedState = { workspaceBootReads: { tiles: [] } }
-		const { takeBootRead, loadInitialState } = await import('../loadInitialState.js')
+		const { takeBootRead, loadInitialState } =
+			await import('../loadInitialState.js')
 		expect(takeBootRead('pendingAcknowledgements')).toBeUndefined()
 
 		vi.resetModules()
@@ -365,7 +377,8 @@ describe('takeRuntimeManifest', () => {
 
 	it('is null without the key, and for a value that is not a manifest', async () => {
 		pushedState = { runtimeManifest: { pages: [] } }
-		const { takeRuntimeManifest, loadInitialState } = await import('../loadInitialState.js')
+		const { takeRuntimeManifest, loadInitialState } =
+			await import('../loadInitialState.js')
 		expect(takeRuntimeManifest()).toBeNull()
 		expect(loadInitialState('workspace').runtimeManifest).toEqual({ pages: [] })
 	})
@@ -383,7 +396,8 @@ describe('readCanManageAnnouncements', () => {
 		for (const [value, expected] of cases) {
 			pushedState = { announcementsAccess: value }
 			vi.resetModules()
-			const { readCanManageAnnouncements } = await import('../loadInitialState.js')
+			const { readCanManageAnnouncements } =
+				await import('../loadInitialState.js')
 			expect(readCanManageAnnouncements()).toBe(expected)
 		}
 		pushedState = {}
@@ -396,8 +410,16 @@ describe('readCanManageAnnouncements', () => {
 // @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
 describe('readAdminApiReads', () => {
 	it('reads the admin page reads, and an empty list for a missing or malformed key', async () => {
-		const read = { path: '/api/admin/settings', params: [], data: { status: 'success' } }
-		for (const [value, expected] of [[[read], [read]], ['not a list', []], [undefined, []]]) {
+		const read = {
+			path: '/api/admin/settings',
+			params: [],
+			data: { status: 'success' },
+		}
+		for (const [value, expected] of [
+			[[read], [read]],
+			['not a list', []],
+			[undefined, []],
+		]) {
 			pushedState = value === undefined ? {} : { adminApiReads: value }
 			vi.resetModules()
 			const { readAdminApiReads } = await import('../loadInitialState.js')

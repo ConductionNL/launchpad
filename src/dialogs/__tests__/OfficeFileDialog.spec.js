@@ -13,14 +13,29 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', props: ['name', 'open'], template: '<div class="dialog"><slot /><slot name="actions" /></div>' },
-	NcDialog: { name: 'NcDialog', props: ['name', 'open'], template: '<div class="dialog"><slot /><slot name="actions" /></div>' },
-	NcButton: { name: 'NcButton', props: ['disabled', 'variant'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open'],
+		template: '<div class="dialog"><slot /><slot name="actions" /></div>',
+	},
+	NcDialog: {
+		name: 'NcDialog',
+		props: ['name', 'open'],
+		template: '<div class="dialog"><slot /><slot name="actions" /></div>',
+	},
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled', 'variant'],
+		emits: ['click'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'disabled'],
 		emits: ['update:modelValue', 'keyup'],
-		template: '<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup="$emit(\'keyup\', $event)" />',
+		template:
+			'<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup="$emit(\'keyup\', $event)" />',
 	},
 }))
 vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
@@ -28,7 +43,14 @@ vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 const { default: OfficeFileDialog } = await import('../OfficeFileDialog.vue')
 
 function mountDialog(props = {}) {
-	return mount(OfficeFileDialog, { props: { open: true, title: 'New document', defaultName: 'New document', ...props } })
+	return mount(OfficeFileDialog, {
+		props: {
+			open: true,
+			title: 'New document',
+			defaultName: 'New document',
+			...props,
+		},
+	})
 }
 
 describe('OfficeFileDialog', () => {
@@ -46,7 +68,9 @@ describe('OfficeFileDialog', () => {
 		await folder.setValue(' /Projects ')
 		await wrapper.findAll('button')[1].trigger('click')
 
-		expect(wrapper.emitted('confirm')).toEqual([[{ name: 'Notulen', folder: '/Projects' }]])
+		expect(wrapper.emitted('confirm')).toEqual([
+			[{ name: 'Notulen', folder: '/Projects' }],
+		])
 	})
 
 	it('refuses a blank name, also on Enter', async () => {

@@ -985,7 +985,7 @@ class NewsWidgetService {
 	 * @return boolean True when the host is allowed.
 	 *
 	 * @spec openspec/specs/news-widget/spec.md
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
 	public function checkAllowList(string $url): bool {
 		$sites = new AllowedSitesService(appConfig: $this->appConfig);

@@ -102,7 +102,13 @@ import {
 export default {
 	name: 'ProfileFieldsSettings',
 
-	components: { NcAppSettingsSection, NcButton, NcNoteCard, NcSelect, NcTextField },
+	components: {
+		NcAppSettingsSection,
+		NcButton,
+		NcNoteCard,
+		NcSelect,
+		NcTextField,
+	},
 
 	data() {
 		return {

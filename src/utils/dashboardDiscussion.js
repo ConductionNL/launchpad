@@ -15,8 +15,14 @@
  * @return {boolean}
  * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-6
  */
-export function discussionAvailable(roots = (typeof window !== 'undefined' && window.OC?.appswebroots) || null) {
-	return Boolean(roots) && Object.hasOwn(roots, 'openregister') && Object.hasOwn(roots, 'spreed')
+export function discussionAvailable(
+	roots = (typeof window !== 'undefined' && window.OC?.appswebroots) || null,
+) {
+	return (
+		Boolean(roots)
+		&& Object.hasOwn(roots, 'openregister')
+		&& Object.hasOwn(roots, 'spreed')
+	)
 }
 
 /**
@@ -37,7 +43,13 @@ export function isCollaborative({ dashboard, sharedWithMe = [], ownShares = [] }
 	if (dashboard.type === 'group_shared') {
 		return true
 	}
-	if ((sharedWithMe || []).some((entry) => entry && (entry.id === dashboard.id || entry.uuid === dashboard.uuid))) {
+	if (
+		(sharedWithMe || []).some(
+			(entry) =>
+				entry
+				&& (entry.id === dashboard.id || entry.uuid === dashboard.uuid),
+		)
+	) {
 		return true
 	}
 	return Array.isArray(ownShares) && ownShares.length > 0

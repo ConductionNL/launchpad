@@ -18,13 +18,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		props: ['name', 'open', 'noClose'],
 		emits: ['update:open', 'closing'],
-		template: '<div role="dialog" :aria-label="name"><slot /><div class="actions"><slot name="actions" /></div></div>',
+		template:
+			'<div role="dialog" :aria-label="name"><slot /><div class="actions"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 

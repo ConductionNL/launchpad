@@ -34,10 +34,20 @@
  * @spec openspec/specs/manifest-routing/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Page, Request } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+	Request,
+} from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { deprovisionUser, loginAs, provisionThrowawayUser } from './fixtures/secondary-user.ts'
+import {
+	deprovisionUser,
+	loginAs,
+	provisionThrowawayUser,
+} from './fixtures/secondary-user.ts'
 import { allowManyPersonalDashboards } from './support/dashboardHierarchy.ts'
 import { adminContext, contextFor } from './support/principals.ts'
 
@@ -65,7 +75,10 @@ let hidden: Dashboard
  * @param body the dashboard's fields.
  * @return the dashboard.
  */
-async function create(api: APIRequestContext, body: Record<string, unknown>): Promise<Dashboard> {
+async function create(
+	api: APIRequestContext,
+	body: Record<string, unknown>,
+): Promise<Dashboard> {
 	const res = await api.post(`${API}/dashboard`, { data: body })
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const json = await res.json()
@@ -80,7 +93,10 @@ async function create(api: APIRequestContext, body: Record<string, unknown>): Pr
  * @param path the address.
  * @return the context and the page.
  */
-async function openAs(browser: Browser, path: string): Promise<{ context: BrowserContext; page: Page }> {
+async function openAs(
+	browser: Browser,
+	path: string,
+): Promise<{ context: BrowserContext; page: Page }> {
 	const session = await loginAs(browser, account!.username, account!.password)
 	await session.page.goto(path, { waitUntil: 'domcontentloaded' })
 	return session
@@ -127,18 +143,26 @@ test.beforeAll(async () => {
 	// Kept open until afterAll: the restore function puts the settings back through it.
 	admin = await adminContext()
 	restoreSettings = await allowManyPersonalDashboards(admin)
-	hidden = await create(admin, { name: `E2E Routing hidden ${RUN}`, slug: `e2e-routing-hidden-${RUN}` })
+	hidden = await create(admin, {
+		name: `E2E Routing hidden ${RUN}`,
+		slug: `e2e-routing-hidden-${RUN}`,
+	})
 	account = await provisionThrowawayUser('e2e-routing')
 	const api = await contextFor(account.username, account.password)
 	try {
 		today = await create(api, { name: `Today ${RUN}`, slug: `today-${RUN}` })
-		parent = await create(api, { name: `Afdeling ${RUN}`, slug: `afdeling-${RUN}` })
+		parent = await create(api, {
+			name: `Afdeling ${RUN}`,
+			slug: `afdeling-${RUN}`,
+		})
 		havenpark = await create(api, {
 			name: `Project Havenpark ${RUN}`,
 			slug: `havenpark-${RUN}`,
 			parentUuid: parent.uuid,
 		})
-		const pin = await api.post(`${API}/dashboards/default`, { data: { uuid: today.uuid } })
+		const pin = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: today.uuid },
+		})
 		expect(pin.status(), await pin.text()).toBeLessThan(300)
 	} finally {
 		await api.dispose()
@@ -168,7 +192,9 @@ test.describe('manifest routing: declared pages', () => {
 	// @e2e manifest-routing::a-declared-page-resolves
 	test('a page the manifest declares is served at its route', async ({ page }) => {
 		await page.goto(`${PRETTY}/reports`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="cn-nav-entry-ReportsMenu"]')).toBeVisible({ timeout: 45_000 })
+		await expect(
+			page.locator('[data-testid="cn-nav-entry-ReportsMenu"]'),
+		).toBeVisible({ timeout: 45_000 })
 		// The reports page, not the workspace a catch-all would fall back to.
 		await expect(page.locator('.workspace-shell')).toHaveCount(0)
 		await expect(page).toHaveURL(/\/apps\/launchpad\/reports(\?|$)/)
@@ -177,34 +203,56 @@ test.describe('manifest routing: declared pages', () => {
 	// @e2e manifest-routing::indexphp-form
 	test('the same page is served under the index.php form', async ({ page }) => {
 		await page.goto(`${APP}/reports`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="cn-nav-entry-ReportsMenu"]')).toBeVisible({ timeout: 45_000 })
+		await expect(
+			page.locator('[data-testid="cn-nav-entry-ReportsMenu"]'),
+		).toBeVisible({ timeout: 45_000 })
 		await expect(page.locator('.workspace-shell')).toHaveCount(0)
 	})
 
 	// @e2e manifest-routing::both-are-present-on-the-dashboard-route
-	test('the shared chrome renders with the workspace inside it', async ({ page }) => {
+	test('the shared chrome renders with the workspace inside it', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/`, { waitUntil: 'domcontentloaded' })
 		const root = page.locator('[data-testid="cn-app-root"]')
 		await expect(root).toBeVisible({ timeout: 45_000 })
-		await expect(root.locator('.workspace-shell')).toBeVisible({ timeout: 45_000 })
+		await expect(root.locator('.workspace-shell')).toBeVisible({
+			timeout: 45_000,
+		})
 	})
 
 	// @e2e manifest-routing::the-admin-menu-entry-is-not-a-dead-link
-	test('the admin settings entry arrives at the administration', async ({ page }) => {
+	test('the admin settings entry arrives at the administration', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/admin/settings`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByRole('heading', { level: 1, name: /Launchpad administration/ })).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.getByRole('heading', {
+				level: 1,
+				name: /Launchpad administration/,
+			}),
+		).toBeVisible({ timeout: 60_000 })
 		const link = page.locator('a[href*="/settings/admin/launchpad"]').first()
-		await expect(link, 'the redirect renders a real anchor').toBeAttached({ timeout: 30_000 })
-		await page.goto((await link.getAttribute('href'))!, { waitUntil: 'domcontentloaded' })
+		await expect(link, 'the redirect renders a real anchor').toBeAttached({
+			timeout: 30_000,
+		})
+		await page.goto((await link.getAttribute('href'))!, {
+			waitUntil: 'domcontentloaded',
+		})
 		await expect(page).toHaveURL(/\/settings\/admin\/launchpad(#.*)?$/)
-		await expect(page.locator('#app-content, main').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('#app-content, main').first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 })
 
 test.describe('manifest routing: a dashboard has an address', () => {
 	// @e2e manifest-routing::cold-deep-link
 	test('a cold deep link by id opens that dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/dashboards/${havenpark.id}`)
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/dashboards/${havenpark.id}`,
+		)
 		try {
 			expect(await openUuid(page)).toBe(havenpark.uuid)
 		} finally {
@@ -214,7 +262,10 @@ test.describe('manifest routing: a dashboard has an address', () => {
 
 	// @e2e manifest-routing::deep-link-by-uuid
 	test('a deep link by uuid opens that dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/dashboards/${havenpark.uuid}`)
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/dashboards/${havenpark.uuid}`,
+		)
 		try {
 			expect(await openUuid(page)).toBe(havenpark.uuid)
 		} finally {
@@ -223,33 +274,55 @@ test.describe('manifest routing: a dashboard has an address', () => {
 	})
 
 	// @e2e manifest-routing::unknown-id
-	test('an unknown id falls back to the resolved dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/dashboards/does-not-exist`)
+	test('an unknown id falls back to the resolved dashboard', async ({
+		browser,
+	}) => {
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/dashboards/does-not-exist`,
+		)
 		try {
-			expect(await openUuid(page), 'the start dashboard still renders').toBe(today.uuid)
+			expect(await openUuid(page), 'the start dashboard still renders').toBe(
+				today.uuid,
+			)
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e manifest-routing::a-bookmarked-board
-	test('a bookmarked board is carried by the page, without reading the start dashboard', async ({ browser }) => {
+	test('a bookmarked board is carried by the page, without reading the start dashboard', async ({
+		browser,
+	}) => {
 		const session = await loginAs(browser, account!.username, account!.password)
 		const { context, page } = session
 		const seen: string[] = []
 		page.on('request', (req: Request) => {
 			const url = new URL(req.url())
-			if (req.method() === 'POST' && url.pathname.endsWith('/api/dashboards/active')) {
+			if (
+				req.method() === 'POST'
+				&& url.pathname.endsWith('/api/dashboards/active')
+			) {
 				seen.push(`switch ${url.pathname}`)
 			}
-			if (req.method() === 'GET' && new RegExp(`/api/dashboards?/(${today.id}|${today.uuid})(/|$)`).test(url.pathname)) {
+			if (
+				req.method() === 'GET'
+				&& new RegExp(
+					`/api/dashboards?/(${today.id}|${today.uuid})(/|$)`,
+				).test(url.pathname)
+			) {
 				seen.push(`read ${url.pathname}`)
 			}
 		})
 		try {
-			await page.goto(`${APP}/dashboards/${havenpark.uuid}`, { waitUntil: 'domcontentloaded' })
+			await page.goto(`${APP}/dashboards/${havenpark.uuid}`, {
+				waitUntil: 'domcontentloaded',
+			})
 			const active = String(await initialState(page, 'activeDashboardId'))
-			expect([String(havenpark.id), havenpark.uuid], 'the page carries Project Havenpark').toContain(active)
+			expect(
+				[String(havenpark.id), havenpark.uuid],
+				'the page carries Project Havenpark',
+			).toContain(active)
 			expect(await openUuid(page)).toBe(havenpark.uuid)
 			await page.waitForLoadState('domcontentloaded').catch(() => undefined)
 			expect(seen, 'no read of Today and no switch request').toEqual([])
@@ -259,11 +332,19 @@ test.describe('manifest routing: a dashboard has an address', () => {
 	})
 
 	// @e2e manifest-routing::an-address-the-reader-cannot-see
-	test('an address the reader cannot see carries the resolver\'s dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/dashboards/${hidden.uuid}`)
+	test("an address the reader cannot see carries the resolver's dashboard", async ({
+		browser,
+	}) => {
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/dashboards/${hidden.uuid}`,
+		)
 		try {
 			const active = String(await initialState(page, 'activeDashboardId'))
-			expect([String(today.id), today.uuid], 'the default resolver picks Today').toContain(active)
+			expect(
+				[String(today.id), today.uuid],
+				'the default resolver picks Today',
+			).toContain(active)
 			expect(await openUuid(page)).toBe(today.uuid)
 			await expect(page.getByText(hidden.name)).toHaveCount(0)
 		} finally {
@@ -278,7 +359,10 @@ test.describe('manifest routing: a dashboard opened by its address publishes its
 		const { context, page } = await openAs(browser, `${APP}/${today.slug}`)
 		try {
 			expect(await openUuid(page)).toBe(today.uuid)
-			await expect(page.locator('html')).toHaveAttribute('data-page-name', today.name)
+			await expect(page.locator('html')).toHaveAttribute(
+				'data-page-name',
+				today.name,
+			)
 		} finally {
 			await context.close()
 		}
@@ -286,18 +370,29 @@ test.describe('manifest routing: a dashboard opened by its address publishes its
 
 	// @e2e manifest-routing::a-slug-chain-names-its-last-dashboard
 	test('a slug chain names its last dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/${parent.slug}/${havenpark.slug}`)
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/${parent.slug}/${havenpark.slug}`,
+		)
 		try {
 			expect(await openUuid(page)).toBe(havenpark.uuid)
-			await expect(page.locator('html')).toHaveAttribute('data-page-name', havenpark.name)
+			await expect(page.locator('html')).toHaveAttribute(
+				'data-page-name',
+				havenpark.name,
+			)
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e manifest-routing::a-slug-address-that-is-not-the-open-dashboards
-	test('a slug that is not the open dashboard\'s names nothing', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/${parent.slug}/no-such-board-${RUN}`)
+	test("a slug that is not the open dashboard's names nothing", async ({
+		browser,
+	}) => {
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/${parent.slug}/no-such-board-${RUN}`,
+		)
 		try {
 			const open = await openUuid(page)
 			expect(open, 'some dashboard is open').not.toBe('')
@@ -309,10 +404,16 @@ test.describe('manifest routing: a dashboard opened by its address publishes its
 
 	// @e2e manifest-routing::a-dashboard-opened-by-its-uuid
 	test('a uuid address names the dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/dashboards/${havenpark.uuid}`)
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/dashboards/${havenpark.uuid}`,
+		)
 		try {
 			expect(await openUuid(page)).toBe(havenpark.uuid)
-			await expect(page.locator('html')).toHaveAttribute('data-page-name', havenpark.name)
+			await expect(page.locator('html')).toHaveAttribute(
+				'data-page-name',
+				havenpark.name,
+			)
 		} finally {
 			await context.close()
 		}
@@ -320,10 +421,16 @@ test.describe('manifest routing: a dashboard opened by its address publishes its
 
 	// @e2e manifest-routing::the-kcc-dashboard
 	test('an id address names the dashboard', async ({ browser }) => {
-		const { context, page } = await openAs(browser, `${APP}/dashboards/${today.id}`)
+		const { context, page } = await openAs(
+			browser,
+			`${APP}/dashboards/${today.id}`,
+		)
 		try {
 			expect(await openUuid(page)).toBe(today.uuid)
-			await expect(page.locator('html')).toHaveAttribute('data-page-name', today.name)
+			await expect(page.locator('html')).toHaveAttribute(
+				'data-page-name',
+				today.name,
+			)
 		} finally {
 			await context.close()
 		}

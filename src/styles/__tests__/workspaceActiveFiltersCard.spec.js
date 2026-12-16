@@ -13,17 +13,26 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(
+	/\/\*[\s\S]*?\*\//g,
+	'',
+)
 
 describe('workspace.css and the active-filters card', () => {
 	it('rounds the card with the widget radius, 12px when no style sets it', () => {
-		const rule = css.match(/\.launchpad-container \.active-filters--card \{([^}]*)\}/)
+		const rule = css.match(
+			/\.launchpad-container \.active-filters--card \{([^}]*)\}/,
+		)
 		expect(rule).not.toBeNull()
-		expect(rule[1]).toMatch(/border-radius:\s*var\(--cn-widget-radius,\s*12px\);/)
+		expect(rule[1]).toMatch(
+			/border-radius:\s*var\(--cn-widget-radius,\s*12px\);/,
+		)
 	})
 
 	it('hard-codes no corner radius for the card', () => {
-		const rule = css.match(/\.launchpad-container \.active-filters--card \{([^}]*)\}/)
+		const rule = css.match(
+			/\.launchpad-container \.active-filters--card \{([^}]*)\}/,
+		)
 		expect(rule[1]).not.toMatch(/border-radius:\s*\d+px/)
 	})
 })

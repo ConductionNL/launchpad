@@ -13,13 +13,17 @@ import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`),
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, vars = {}) => '/index.php' + path.replace(/\{(\w+)\}/g, (_m, key) => vars[key]),
+	generateUrl: (path, vars = {}) =>
+		'/index.php' + path.replace(/\{(\w+)\}/g, (_m, key) => vars[key]),
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
-vi.mock('../../../services/api.js', () => ({ api: { getOrgMenuDashboard: vi.fn() } }))
+vi.mock('../../../services/api.js', () => ({
+	api: { getOrgMenuDashboard: vi.fn() },
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcNoteCard: { name: 'NcNoteCard', template: '<div class="note"><slot /></div>' },
 }))
@@ -37,20 +41,36 @@ describe('OrgMenuMovedNotice', () => {
 	})
 
 	it('names the dashboard the menu went to and links to it', async () => {
-		api.getOrgMenuDashboard.mockResolvedValue({ dashboardUuid: 'd-1', dashboardName: 'Today', dashboardSlug: 'today' })
+		api.getOrgMenuDashboard.mockResolvedValue({
+			dashboardUuid: 'd-1',
+			dashboardName: 'Today',
+			dashboardSlug: 'today',
+		})
 
 		const wrapper = await mountNotice()
 
-		expect(wrapper.text()).toBe('The organisation menu is now the Menu widget on the dashboard Today')
-		expect(wrapper.find('[data-testid="admin-org-menu-moved-link"]').attributes('href')).toBe('/index.php/apps/launchpad/today')
+		expect(wrapper.text()).toBe(
+			'The organisation menu is now the Menu widget on the dashboard Today',
+		)
+		expect(
+			wrapper
+				.find('[data-testid="admin-org-menu-moved-link"]')
+				.attributes('href'),
+		).toBe('/index.php/apps/launchpad/today')
 	})
 
 	it('shows nothing when no menu was migrated', async () => {
-		api.getOrgMenuDashboard.mockResolvedValue({ dashboardUuid: '', dashboardName: '', dashboardSlug: '' })
+		api.getOrgMenuDashboard.mockResolvedValue({
+			dashboardUuid: '',
+			dashboardName: '',
+			dashboardSlug: '',
+		})
 
 		const wrapper = await mountNotice()
 
-		expect(wrapper.find('[data-testid="admin-org-menu-moved"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="admin-org-menu-moved"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('shows nothing and logs when the read fails', async () => {
@@ -58,7 +78,9 @@ describe('OrgMenuMovedNotice', () => {
 
 		const wrapper = await mountNotice()
 
-		expect(wrapper.find('[data-testid="admin-org-menu-moved"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="admin-org-menu-moved"]').exists()).toBe(
+			false,
+		)
 		expect(logger.error).toHaveBeenCalled()
 	})
 })

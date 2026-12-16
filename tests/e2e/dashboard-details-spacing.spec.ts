@@ -13,7 +13,10 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU, openDashboardSettings } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
@@ -25,7 +28,10 @@ test.setTimeout(120_000)
 
 test.beforeAll(async () => {
 	admin = await adminContext()
-	dashboard = await seedActiveDashboard(admin, `Details spacing ${Date.now().toString(36)}`)
+	dashboard = await seedActiveDashboard(
+		admin,
+		`Details spacing ${Date.now().toString(36)}`,
+	)
 })
 
 test.afterAll(async () => {
@@ -41,7 +47,11 @@ test.afterAll(async () => {
  */
 async function openDetails(page: Page): Promise<Locator> {
 	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`)).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator(
+			`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`,
+		),
+	).toBeVisible({ timeout: 30_000 })
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 	await openDashboardSettings(page)
 	await page.locator('[data-test="config-tab-general"]').click()
@@ -51,15 +61,22 @@ async function openDetails(page: Page): Promise<Locator> {
 }
 
 for (const width of [1440, 1024]) {
-	test(`#3492 at ${width} px: the Display heading has room below it`, async ({ page }) => {
+	test(`#3492 at ${width} px: the Display heading has room below it`, async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width, height: 900 })
 		const panel = await openDetails(page)
 
 		const heading = panel.locator('[data-test="config-display"] h3')
 		await expect(heading).toHaveText('Display')
 		const headingBox = (await heading.boundingBox())!
-		const theme = (await panel.locator('[data-test="config-display"] .dashboard-config__field').boundingBox())!
-		expect(theme.y - (headingBox.y + headingBox.height), 'room under Display').toBeGreaterThanOrEqual(4)
+		const theme = (await panel
+			.locator('[data-test="config-display"] .dashboard-config__field')
+			.boundingBox())!
+		expect(
+			theme.y - (headingBox.y + headingBox.height),
+			'room under Display',
+		).toBeGreaterThanOrEqual(4)
 	})
 }
 
@@ -67,7 +84,9 @@ for (const width of [1440, 1024]) {
 	// The second open point of the 9 Dec recheck: a single select (Opens in)
 	// and a multiple one (Drill-down levels) side by side draw their labels
 	// and fields at one height (nextcloud-vue board dialog select label rule).
-	test(`#3492 at ${width} px: Opens in and Drill-down levels line up`, async ({ page }) => {
+	test(`#3492 at ${width} px: Opens in and Drill-down levels line up`, async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width, height: 900 })
 		const panel = await openDetails(page)
 
@@ -77,12 +96,24 @@ for (const width of [1440, 1024]) {
 		await expect(levels).toBeVisible()
 		const opensLabel = (await opensIn.locator('label').first().boundingBox())!
 		const levelsLabel = (await levels.locator('label').first().boundingBox())!
-		expect(Math.abs(opensLabel.y - levelsLabel.y), 'labels on one line').toBeLessThanOrEqual(1)
-		const opensField = (await opensIn.locator('.vs__dropdown-toggle').boundingBox())!
-		const levelsField = (await levels.locator('.vs__dropdown-toggle').boundingBox())!
-		const opensInput = (await opensIn.locator('input.input-field__input').boundingBox())!
+		expect(
+			Math.abs(opensLabel.y - levelsLabel.y),
+			'labels on one line',
+		).toBeLessThanOrEqual(1)
+		const opensField = (await opensIn
+			.locator('.vs__dropdown-toggle')
+			.boundingBox())!
+		const levelsField = (await levels
+			.locator('.vs__dropdown-toggle')
+			.boundingBox())!
+		const opensInput = (await opensIn
+			.locator('input.input-field__input')
+			.boundingBox())!
 		// The single select draws its edge on its search input, the multiple on its toggle.
-		expect(Math.abs(opensInput.y - levelsField.y), 'field edges on one line').toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(opensInput.y - levelsField.y),
+			'field edges on one line',
+		).toBeLessThanOrEqual(1)
 		expect(opensField.height).toBeGreaterThan(0)
 	})
 }

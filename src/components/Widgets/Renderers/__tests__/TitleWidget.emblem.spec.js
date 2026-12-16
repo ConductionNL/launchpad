@@ -22,7 +22,16 @@ const NOW = new Date(2026, 10, 24, 9, 10)
 function mountTitle(content, gridHeight = 2) {
 	return mount(TitleWidget, {
 		props: { content, placement: { widgetId: 'title', gridHeight }, now: NOW },
-		global: { provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' }, source: 'user', isDefault: false, permissionLevel: 'full' })) } },
+		global: {
+			provide: {
+				dashboardTitleContext: computed(() => ({
+					dashboard: { name: 'Vandaag' },
+					source: 'user',
+					isDefault: false,
+					permissionLevel: 'full',
+				})),
+			},
+		},
 	})
 }
 
@@ -30,7 +39,13 @@ function themeEmblem(value) {
 	const original = window.getComputedStyle
 	vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
 		const style = original(el)
-		return { ...style, getPropertyValue: (name) => (name === '--nldesign-emblem-url' ? value : style.getPropertyValue(name)) }
+		return {
+			...style,
+			getPropertyValue: (name) =>
+				name === '--nldesign-emblem-url'
+					? value
+					: style.getPropertyValue(name),
+		}
 	})
 }
 
@@ -43,7 +58,9 @@ describe('TitleWidget emblem', () => {
 		await wrapper.vm.$nextTick()
 		const emblem = wrapper.find('[data-testid="title-widget-emblem"]')
 		expect(emblem.exists()).toBe(true)
-		expect(emblem.attributes('src')).toBe('/apps/thematiq/img/logos/zuiddrecht-emblem.svg')
+		expect(emblem.attributes('src')).toBe(
+			'/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+		)
 		expect(emblem.attributes('alt')).toBe('')
 		expect(wrapper.element.firstElementChild).toBe(emblem.element)
 	})
@@ -52,15 +69,25 @@ describe('TitleWidget emblem', () => {
 		themeEmblem('')
 		const wrapper = mountTitle({ emblem: true })
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('[data-testid="title-widget-emblem"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="title-widget-emblem"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('draws an image for an address, and nothing without the key or at one row', () => {
-		const image = mountTitle({ emblem: '/apps/launchpad/img/emblem.svg' }).find('img[data-testid="title-widget-emblem"]')
+		const image = mountTitle({ emblem: '/apps/launchpad/img/emblem.svg' }).find(
+			'img[data-testid="title-widget-emblem"]',
+		)
 		expect(image.attributes('src')).toBe('/apps/launchpad/img/emblem.svg')
 		expect(image.attributes('alt')).toBe('')
-		expect(mountTitle({}).find('[data-testid="title-widget-emblem"]').exists()).toBe(false)
-		expect(mountTitle({ emblem: '/apps/launchpad/img/emblem.svg' }, 1).find('[data-testid="title-widget-emblem"]').exists()).toBe(false)
+		expect(
+			mountTitle({}).find('[data-testid="title-widget-emblem"]').exists(),
+		).toBe(false)
+		expect(
+			mountTitle({ emblem: '/apps/launchpad/img/emblem.svg' }, 1)
+				.find('[data-testid="title-widget-emblem"]')
+				.exists(),
+		).toBe(false)
 	})
 
 	it('keeps the emblem through an edit of the title content', () => {

@@ -71,7 +71,9 @@ async function eventsOfUser(): Promise<FilterEvent[]> {
  * @return nothing.
  */
 async function resetFilters(page: Page): Promise<void> {
-	await expect(page.locator('[data-testid="active-filters"] [data-dimension]')).toHaveCount(2)
+	await expect(
+		page.locator('[data-testid="active-filters"] [data-dimension]'),
+	).toHaveCount(2)
 	await page.getByRole('button', { name: 'Reset filters' }).click()
 	await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(0)
 }
@@ -94,17 +96,25 @@ test.describe.serial('filter telemetry (REQ-CWF-010)', () => {
 		const { context, page } = await openFiltered(browser, user!, CLAUSES)
 		try {
 			await expect
-				.poll(async () => (await eventsOfUser()).map((row) => row.eventType), {
-					timeout: 10_000,
-				})
+				.poll(
+					async () => (await eventsOfUser()).map((row) => row.eventType),
+					{
+						timeout: 10_000,
+					},
+				)
 				.toContain('bookmark')
 			// Opening the bookmark writes exactly one bookmark row.
-			expect((await eventsOfUser()).filter((row) => row.eventType === 'bookmark')).toHaveLength(1)
+			expect(
+				(await eventsOfUser()).filter((row) => row.eventType === 'bookmark'),
+			).toHaveLength(1)
 			await resetFilters(page)
 			await expect
-				.poll(async () => (await eventsOfUser()).map((row) => row.eventType), {
-					timeout: 10_000,
-				})
+				.poll(
+					async () => (await eventsOfUser()).map((row) => row.eventType),
+					{
+						timeout: 10_000,
+					},
+				)
 				.toContain('reset')
 		} finally {
 			await context.close()

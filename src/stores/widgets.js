@@ -6,7 +6,10 @@
 import { defineStore } from 'pinia'
 import { api } from '../services/api.js'
 import { widgetBridge } from '../services/widgetBridge.js'
-import { initialAllowedWidgets, initialWidgetCatalogue } from '../utils/loadInitialState.js'
+import {
+	initialAllowedWidgets,
+	initialWidgetCatalogue,
+} from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
 
 /**
@@ -73,7 +76,9 @@ export const useWidgetStore = defineStore('widgets', {
 				this.availableWidgets = catalogue
 				// Without a role allow-list the page carries every widget the
 				// server has, so a card of any other widget asks no items API.
-				widgetBridge.setWidgetMetadata(this.availableWidgets, { complete: initialAllowedWidgets() === null })
+				widgetBridge.setWidgetMetadata(this.availableWidgets, {
+					complete: initialAllowedWidgets() === null,
+				})
 				return
 			}
 

@@ -47,7 +47,9 @@
 				<p class="launchpad-ack-report__summary" data-testid="ack-summary">
 					<strong>{{ summary.confirmed }}</strong>
 					<span> · {{ summary.left }}</span>
-					<span v-if="summary.deadline" :class="{ 'launchpad-ack-report__overdue': report.overdue }">
+					<span
+						v-if="summary.deadline"
+						:class="{ 'launchpad-ack-report__overdue': report.overdue }">
 						· {{ summary.deadline }}
 					</span>
 				</p>
@@ -59,10 +61,15 @@
 					aria-valuemax="100"
 					:aria-label="t('launchpad', 'Read confirmations')"
 					data-testid="ack-bar">
-					<span class="launchpad-ack-report__bar-fill" :style="{ width: `${counts.percent}%` }" />
+					<span
+						class="launchpad-ack-report__bar-fill"
+						:style="{ width: `${counts.percent}%` }" />
 				</div>
 
-				<div class="launchpad-ack-report__filters" role="group" :aria-label="t('launchpad', 'Show')">
+				<div
+					class="launchpad-ack-report__filters"
+					role="group"
+					:aria-label="t('launchpad', 'Show')">
 					<NcButton
 						v-for="option in filterOptions"
 						:key="option.id"
@@ -78,7 +85,12 @@
 					<thead>
 						<tr>
 							<th scope="col">{{ t('launchpad', 'Employee') }}</th>
-							<th scope="col">{{ report.departmentLabel || t('launchpad', 'Department') }}</th>
+							<th scope="col">
+								{{
+									report.departmentLabel
+									|| t('launchpad', 'Department')
+								}}
+							</th>
 							<th scope="col">{{ t('launchpad', 'Status') }}</th>
 						</tr>
 					</thead>
@@ -89,13 +101,20 @@
 							:data-testid="`ack-row-${row.userId}`">
 							<td>
 								<span class="launchpad-ack-report__person">
-									<span class="launchpad-ack-report__initials" aria-hidden="true">{{ initialsOf(row.displayName || row.userId) }}</span>
+									<span
+										class="launchpad-ack-report__initials"
+										aria-hidden="true"
+										>{{
+											initialsOf(row.displayName || row.userId)
+										}}</span
+									>
 									{{ row.displayName || row.userId }}
 								</span>
 							</td>
 							<td>{{ row.department || '—' }}</td>
 							<td>
-								<span :class="`launchpad-ack-report__badge launchpad-ack-report__badge--${row.status}`">
+								<span
+									:class="`launchpad-ack-report__badge launchpad-ack-report__badge--${row.status}`">
 									{{ statusLabel(row) }}
 								</span>
 							</td>
@@ -107,7 +126,6 @@
 					{{ shownLine }}
 				</p>
 			</template>
-
 		</div>
 		<template #actions>
 			<NcButton
@@ -118,7 +136,10 @@
 				data-testid="acknowledgement-report-csv">
 				{{ t('launchpad', 'Download') }}
 			</NcButton>
-			<NcButton variant="primary" data-testid="acknowledgement-report-close" @click="$emit('close')">
+			<NcButton
+				variant="primary"
+				data-testid="acknowledgement-report-close"
+				@click="$emit('close')">
 				{{ t('launchpad', 'Close') }}
 			</NcButton>
 		</template>
@@ -130,7 +151,13 @@ import { CnDialog, NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
 import { FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 import { announcementsApi } from '../services/announcementsApi.js'
 import { api } from '../services/api.js'
-import { filterReceipts, FILTERS, initialsOf, receiptCounts, receiptDate } from '../utils/readReceipts.js'
+import {
+	filterReceipts,
+	FILTERS,
+	initialsOf,
+	receiptCounts,
+	receiptDate,
+} from '../utils/readReceipts.js'
 
 export default {
 	name: 'AcknowledgementReportModal',
@@ -181,7 +208,9 @@ export default {
 		 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
 		 */
 		csvUrl() {
-			return this.announcementUuid ? '' : api.getAcknowledgementReportCsvUrl(this.announcementKey)
+			return this.announcementUuid
+				? ''
+				: api.getAcknowledgementReportCsvUrl(this.announcementKey)
 		},
 
 		/**
@@ -190,7 +219,9 @@ export default {
 		 */
 		heading() {
 			return this.title
-				? t('launchpad', 'Read confirmations: {title}', { title: this.title })
+				? t('launchpad', 'Read confirmations: {title}', {
+						title: this.title,
+					})
 				: t('launchpad', 'Read confirmations')
 		},
 
@@ -202,11 +233,15 @@ export default {
 		eyebrow() {
 			if (this.widget) {
 				return this.dashboardName
-					? t('launchpad', 'Widget · {dashboard}', { dashboard: this.dashboardName })
+					? t('launchpad', 'Widget · {dashboard}', {
+							dashboard: this.dashboardName,
+						})
 					: t('launchpad', 'Widget')
 			}
 			return this.dashboardName
-				? t('launchpad', 'Announcement · {dashboard}', { dashboard: this.dashboardName })
+				? t('launchpad', 'Announcement · {dashboard}', {
+						dashboard: this.dashboardName,
+					})
 				: t('launchpad', 'Announcement')
 		},
 
@@ -227,9 +262,15 @@ export default {
 		 */
 		summary() {
 			return {
-				confirmed: t('launchpad', '{confirmed} of {audience} confirmed', { confirmed: this.counts.confirmed, audience: this.counts.audience }),
+				confirmed: t('launchpad', '{confirmed} of {audience} confirmed', {
+					confirmed: this.counts.confirmed,
+					audience: this.counts.audience,
+				}),
+
 				left: t('launchpad', '{count} to go', { count: this.counts.left }),
-				deadline: this.deadline ? t('launchpad', 'deadline {date}', { date: this.deadline }) : '',
+				deadline: this.deadline
+					? t('launchpad', 'deadline {date}', { date: this.deadline })
+					: '',
 			}
 		},
 
@@ -238,7 +279,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
 		 */
 		shownLine() {
-			return t('launchpad', '{shown} of {total} shown. Download gives the full list with the date and time of each confirmation.', { shown: this.shownRows.length, total: this.counts.audience })
+			return t(
+				'launchpad',
+				'{shown} of {total} shown. Download gives the full list with the date and time of each confirmation.',
+				{ shown: this.shownRows.length, total: this.counts.audience },
+			)
 		},
 
 		/**
@@ -246,7 +291,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
 		 */
 		deadline() {
-			return receiptDate(this.report?.deadline, { weekday: 'long', day: 'numeric', month: 'long' })
+			return receiptDate(this.report?.deadline, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+			})
 		},
 
 		/**
@@ -343,8 +392,13 @@ export default {
 			if (row.status !== 'acknowledged') {
 				return t('launchpad', 'Not yet')
 			}
-			const date = receiptDate(row.acknowledgedAt, { day: 'numeric', month: 'short' })
-			return date ? t('launchpad', 'Confirmed {date}', { date }) : t('launchpad', 'Confirmed')
+			const date = receiptDate(row.acknowledgedAt, {
+				day: 'numeric',
+				month: 'short',
+			})
+			return date
+				? t('launchpad', 'Confirmed {date}', { date })
+				: t('launchpad', 'Confirmed')
 		},
 
 		/**

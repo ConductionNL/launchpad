@@ -6,10 +6,14 @@
 <template>
 	<CnSettingsSection
 		:name="t('launchpad', 'Who may share, and with whom')"
-		:description="t('launchpad', 'Set the default permission level applied to new shares and the groups every dashboard is automatically shared with.')"
+		:description="
+			t(
+				'launchpad',
+				'Set the default permission level applied to new shares and the groups every dashboard is automatically shared with.',
+			)
+		"
 		class="sharing-policy"
 		data-test="dashboard-sharing-policy">
-
 		<div class="sharing-policy__field">
 			<NcSelect
 				v-model="defaultPermission"
@@ -43,7 +47,9 @@
 		</div>
 
 		<!-- REQ-SHARE-015 (board LpAdminSharing): Everyone, Only these groups or Nobody. -->
-		<fieldset class="sharing-policy__field sharing-policy__choices" data-test="sharing-policy-allowed">
+		<fieldset
+			class="sharing-policy__field sharing-policy__choices"
+			data-test="sharing-policy-allowed">
 			<legend class="sharing-policy__label">
 				{{ t('launchpad', 'Sharing allowed for') }}
 			</legend>
@@ -85,11 +91,18 @@
 			v-if="sharingAllowed === 'none'"
 			class="sharing-policy__hint"
 			data-test="sharing-policy-nobody-hint">
-			{{ t('launchpad', 'Only administrators can share. Existing shares stay.') }}
+			{{
+				t(
+					'launchpad',
+					'Only administrators can share. Existing shares stay.',
+				)
+			}}
 		</p>
 
 		<!-- Board LpAdminSharing: "Share with" as two radios. -->
-		<fieldset class="sharing-policy__field sharing-policy__choices" data-test="sharing-policy-recipient-scope">
+		<fieldset
+			class="sharing-policy__field sharing-policy__choices"
+			data-test="sharing-policy-recipient-scope">
 			<legend class="sharing-policy__label">
 				{{ t('launchpad', 'Share with') }}
 			</legend>
@@ -124,12 +137,20 @@
 			</p>
 		</div>
 		<!-- REQ-ADM-037 / REQ-ASET-008: the card stores on its Save only. -->
-		<AdminCardSave testid="sharing-policy-save" :disabled="!loaded || saving" @save="save" />
+		<AdminCardSave
+			testid="sharing-policy-save"
+			:disabled="!loaded || saving"
+			@save="save" />
 	</CnSettingsSection>
 </template>
 
 <script>
-import { CnSettingsSection, NcCheckboxRadioSwitch, NcSelect, NcSelectTags } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcSelectTags,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
@@ -232,12 +253,18 @@ export default {
 				this.allowedGroups = Array.isArray(settings.sharingAllowedGroups)
 					? settings.sharingAllowedGroups
 					: []
-				this.recipientScope = SCOPE_OPTIONS.some((o) => o.id === settings.sharingRecipientScope)
+				this.recipientScope = SCOPE_OPTIONS.some(
+					(o) => o.id === settings.sharingRecipientScope,
+				)
 					? settings.sharingRecipientScope
 					: 'everyone'
-				this.sharingAllowed = ALLOWED_CHOICES.some((o) => o.id === settings.sharingAllowed)
+				this.sharingAllowed = ALLOWED_CHOICES.some(
+					(o) => o.id === settings.sharingAllowed,
+				)
 					? settings.sharingAllowed
-					: (this.allowedGroups.length > 0 ? 'groups' : 'everyone')
+					: this.allowedGroups.length > 0
+						? 'groups'
+						: 'everyone'
 				this.publicLinksAllowed = settings.publicLinksAllowed !== false
 			} catch (error) {
 				logger.error('Failed to load sharing policy:', error)

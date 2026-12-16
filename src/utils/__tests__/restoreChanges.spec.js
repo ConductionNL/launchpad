@@ -10,16 +10,37 @@
 import { describe, expect, it, vi } from 'vitest'
 import { restoreChanges } from '../restoreChanges.js'
 
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text, t: (_app, text) => text }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (_app, text) => text,
+	t: (_app, text) => text,
+}))
 
 describe('restoreChanges', () => {
 	it('names the widget that comes back, the one that disappears and the one with another width', () => {
 		const version = [
-			{ id: 1, widgetId: 'notes', customTitle: 'Spending', gridX: 0, gridWidth: 4 },
-			{ id: 2, widgetId: 'chart', customTitle: 'Requests', gridX: 4, gridWidth: 6 },
+			{
+				id: 1,
+				widgetId: 'notes',
+				customTitle: 'Spending',
+				gridX: 0,
+				gridWidth: 4,
+			},
+			{
+				id: 2,
+				widgetId: 'chart',
+				customTitle: 'Requests',
+				gridX: 4,
+				gridWidth: 6,
+			},
 		]
 		const current = [
-			{ id: 2, widgetId: 'chart', customTitle: 'Requests', gridX: 0, gridWidth: 12 },
+			{
+				id: 2,
+				widgetId: 'chart',
+				customTitle: 'Requests',
+				gridX: 0,
+				gridWidth: 12,
+			},
 			{ id: 3, widgetId: 'notes', customTitle: 'Compliance', gridWidth: 4 },
 		]
 		expect(restoreChanges(version, current)).toEqual([
@@ -30,22 +51,61 @@ describe('restoreChanges', () => {
 	})
 
 	it('matches a widget written again under a new id by what it shows, and ignores a move', () => {
-		const version = [{ id: 1, widgetId: 'notes', customTitle: 'Team', gridX: 0, gridY: 0, gridWidth: 4 }]
-		const current = [{ id: 40, widgetId: 'notes', customTitle: 'Team', gridX: 4, gridY: 2, gridWidth: 4, updatedAt: 'now' }]
+		const version = [
+			{
+				id: 1,
+				widgetId: 'notes',
+				customTitle: 'Team',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 4,
+			},
+		]
+		const current = [
+			{
+				id: 40,
+				widgetId: 'notes',
+				customTitle: 'Team',
+				gridX: 4,
+				gridY: 2,
+				gridWidth: 4,
+				updatedAt: 'now',
+			},
+		]
 		expect(restoreChanges(version, current)).toEqual([])
 	})
 
 	it('reads an empty object and an empty list alike (PHP decodes {} to [])', () => {
-		const version = [{ id: 1, widgetId: 'label', styleConfig: {}, content: { text: 'A', extra: {} } }]
-		const current = [{ id: 1, widgetId: 'label', styleConfig: [], content: { extra: [], text: 'A' } }]
+		const version = [
+			{
+				id: 1,
+				widgetId: 'label',
+				styleConfig: {},
+				content: { text: 'A', extra: {} },
+			},
+		]
+		const current = [
+			{
+				id: 1,
+				widgetId: 'label',
+				styleConfig: [],
+				content: { extra: [], text: 'A' },
+			},
+		]
 		expect(restoreChanges(version, current)).toEqual([])
 	})
 
 	it('pairs two equal widgets one to one', () => {
 		const one = { widgetId: 'clock', customTitle: 'Clock', gridWidth: 2 }
-		expect(restoreChanges([{ id: 1, ...one }, { id: 2, ...one }], [{ id: 9, ...one }])).toEqual([
-			{ kind: 'back', name: 'Clock' },
-		])
+		expect(
+			restoreChanges(
+				[
+					{ id: 1, ...one },
+					{ id: 2, ...one },
+				],
+				[{ id: 9, ...one }],
+			),
+		).toEqual([{ kind: 'back', name: 'Clock' }])
 	})
 
 	it('treats a missing list as empty', () => {

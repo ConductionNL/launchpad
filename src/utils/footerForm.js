@@ -63,7 +63,8 @@ export function formatFooterLinks(links) {
  * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-003-structured-mode-form-based-configuration
  */
 export function footerFormFromConfig(config) {
-	const c = config && typeof config === 'object' && !Array.isArray(config) ? config : {}
+	const c =
+		config && typeof config === 'object' && !Array.isArray(config) ? config : {}
 	const text = (value) => (typeof value === 'string' ? value : '')
 	return {
 		contact: text(c.organisation),
@@ -159,7 +160,12 @@ function hasHtml(html) {
  * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-001-global-footer-enabledisable
  */
 export function footerHasContent(config) {
-	return config.organisation !== '' || config.address !== '' || config.links.length > 0 || config.legal !== ''
+	return (
+		config.organisation !== ''
+		|| config.address !== ''
+		|| config.links.length > 0
+		|| config.legal !== ''
+	)
 }
 
 /**
@@ -170,7 +176,11 @@ export function footerHasContent(config) {
  * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-004-footer-rendering--global-content
  */
 export function footerPreview(config) {
-	return [config.organisation, ...config.links.map((link) => link.label), config.legal]
+	return [
+		config.organisation,
+		...config.links.map((link) => link.label),
+		config.legal,
+	]
 		.filter((part) => part !== '')
 		.join(' · ')
 }

@@ -118,14 +118,22 @@ export async function removeSeededDashboard(
  * @param dashboardId the dashboard.
  * @return nothing.
  */
-export async function clearSeededWidgets(api: APIRequestContext, dashboardId: number): Promise<void> {
+export async function clearSeededWidgets(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<void> {
 	const res = await api.get(`${DASHBOARDS}/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const placements = ((body.data ?? body).placements ?? []) as Array<{ id: number, widgetId?: string }>
+	const placements = ((body.data ?? body).placements ?? []) as Array<{
+		id: number
+		widgetId?: string
+	}>
 	// The title widget stays: every dashboard has it and no one removes it (REQ-TTL-003).
 	for (const placement of placements.filter((p) => p.widgetId !== 'title')) {
-		const removed = await api.delete(`/index.php/apps/launchpad/api/widgets/${placement.id}`)
+		const removed = await api.delete(
+			`/index.php/apps/launchpad/api/widgets/${placement.id}`,
+		)
 		expect(removed.status(), await removed.text()).toBeLessThan(300)
 	}
 }
@@ -149,12 +157,27 @@ export async function setTitleWidget(
 	const res = await api.get(`${DASHBOARDS}/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const placements = ((body.data ?? body).placements ?? []) as Array<{ id: number, widgetId?: string }>
+	const placements = ((body.data ?? body).placements ?? []) as Array<{
+		id: number
+		widgetId?: string
+	}>
 	const title = placements.find((p) => p.widgetId === 'title')
 	expect(title, 'the dashboard has its title widget').toBeDefined()
-	const updated = await api.put(`/index.php/apps/launchpad/api/widgets/${title!.id}`, {
-		data: { content: { subline: 'greeting', greeting: true, showDate: true, showWeek: true, ...content }, ...layout },
-	})
+	const updated = await api.put(
+		`/index.php/apps/launchpad/api/widgets/${title!.id}`,
+		{
+			data: {
+				content: {
+					subline: 'greeting',
+					greeting: true,
+					showDate: true,
+					showWeek: true,
+					...content,
+				},
+				...layout,
+			},
+		},
+	)
 	expect(updated.status(), await updated.text()).toBeLessThan(300)
 	return title!.id
 }

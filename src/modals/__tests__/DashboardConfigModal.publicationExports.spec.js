@@ -32,7 +32,10 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
 		render() {
-			return h('textarea', { value: this.modelValue, onInput: (e) => this.$emit('update:modelValue', e.target.value) })
+			return h('textarea', {
+				value: this.modelValue,
+				onInput: (e) => this.$emit('update:modelValue', e.target.value),
+			})
 		},
 	},
 	NcModal: {
@@ -95,7 +98,10 @@ vi.mock('../../components/Workspace/config/VersionsTab.vue', () => ({
 		name: 'VersionsTab',
 		props: { dashboardUuid: String, actionsInFooter: Boolean },
 		emits: ['restored', 'footer', 'view', 'close'],
-		methods: { viewSelected: () => footerCalls.push('view'), restoreSelected: () => footerCalls.push('restore') },
+		methods: {
+			viewSelected: () => footerCalls.push('view'),
+			restoreSelected: () => footerCalls.push('restore'),
+		},
 		render() {
 			return h('div', { class: 'versions-stub' })
 		},
@@ -123,10 +129,13 @@ const DialogStub = {
 	props: ['name', 'kicker', 'size', 'width'],
 	emits: ['closing', 'update:open'],
 	render() {
-		return h('div', { class: 'cn-dialog-stub' }, [this.$slots.tabs?.(), this.$slots.default?.(), this.$slots.actions?.()])
+		return h('div', { class: 'cn-dialog-stub' }, [
+			this.$slots.tabs?.(),
+			this.$slots.default?.(),
+			this.$slots.actions?.(),
+		])
 	},
 }
-
 
 /**
  * @param {object} props Props on top of an open, owned dashboard.
@@ -140,7 +149,9 @@ function mountModal(props = {}) {
 	})
 }
 
-const tabIds = (wrapper) => wrapper.findAll('[role="tab"]').map((tab) => tab.attributes('data-test'))
+function tabIds(wrapper) {
+	return wrapper.findAll('[role="tab"]').map((tab) => tab.attributes('data-test'))
+}
 
 enableAutoUnmount(afterEach)
 
@@ -151,7 +162,11 @@ describe('DashboardConfigModal publication and exports tabs', () => {
 	})
 
 	it('adds Publication and Exports after Sharing when the host allows them', () => {
-		const wrapper = mountModal({ canManagePublication: true, canScheduleExports: true, exportSubjects: subjects })
+		const wrapper = mountModal({
+			canManagePublication: true,
+			canScheduleExports: true,
+			exportSubjects: subjects,
+		})
 		expect(tabIds(wrapper)).toEqual([
 			'config-tab-general',
 			'config-tab-languages',
@@ -159,44 +174,78 @@ describe('DashboardConfigModal publication and exports tabs', () => {
 			'config-tab-publication',
 			'config-tab-exports',
 		])
-		expect(wrapper.find('[data-test="config-tab-publication"]').text()).toContain('Publication')
-		expect(wrapper.find('[data-test="config-tab-exports"]').text()).toContain('Exports')
+		expect(
+			wrapper.find('[data-test="config-tab-publication"]').text(),
+		).toContain('Publication')
+		expect(wrapper.find('[data-test="config-tab-exports"]').text()).toContain(
+			'Exports',
+		)
 	})
 
-	it('leaves both tabs out without the host\'s permission, and while creating', () => {
+	it("leaves both tabs out without the host's permission, and while creating", () => {
 		expect(tabIds(mountModal())).not.toContain('config-tab-publication')
 		expect(tabIds(mountModal())).not.toContain('config-tab-exports')
-		const create = mountModal({ mode: 'create', dashboard: null, canManagePublication: true, canScheduleExports: true })
+		const create = mountModal({
+			mode: 'create',
+			dashboard: null,
+			canManagePublication: true,
+			canScheduleExports: true,
+		})
 		expect(create.find('[data-test="config-tabs"]').exists()).toBe(false)
 	})
 
 	it('offers an administrator the Publication tab on a dashboard they do not own', () => {
-		const wrapper = mountModal({ dashboard: { ...dashboard, isOwner: false }, canManagePublication: true })
-		expect(tabIds(wrapper)).toEqual(['config-tab-general', 'config-tab-publication'])
+		const wrapper = mountModal({
+			dashboard: { ...dashboard, isOwner: false },
+			canManagePublication: true,
+		})
+		expect(tabIds(wrapper)).toEqual([
+			'config-tab-general',
+			'config-tab-publication',
+		])
 	})
 
 	it('hands the Publication panel the dashboard', async () => {
-		const wrapper = mountModal({ canManagePublication: true, initialTab: 'publication' })
+		const wrapper = mountModal({
+			canManagePublication: true,
+			initialTab: 'publication',
+		})
 		await vi.dynamicImportSettled()
 		await flushPromises()
-		expect(wrapper.find('[data-test="config-panel-publication"]').exists()).toBe(true)
-		expect(wrapper.findComponent({ name: 'PublicationTab' }).props('dashboard')).toEqual(dashboard)
+		expect(wrapper.find('[data-test="config-panel-publication"]').exists()).toBe(
+			true,
+		)
+		expect(
+			wrapper.findComponent({ name: 'PublicationTab' }).props('dashboard'),
+		).toEqual(dashboard)
 	})
 
 	it('hands the Exports panel this dashboard and its widgets, a new export starting on the dashboard', async () => {
-		const wrapper = mountModal({ canScheduleExports: true, exportSubjects: subjects })
+		const wrapper = mountModal({
+			canScheduleExports: true,
+			exportSubjects: subjects,
+		})
 		await wrapper.find('[data-test="config-tab-exports"]').trigger('click')
 		await vi.dynamicImportSettled()
 		await flushPromises()
 		const tab = wrapper.findComponent({ name: 'ExportsTab' })
 		expect(tab.props('subjects')).toEqual(subjects)
-		expect(tab.props('defaultSubject')).toEqual({ type: 'dashboard', id: 'uuid-3' })
+		expect(tab.props('defaultSubject')).toEqual({
+			type: 'dashboard',
+			id: 'uuid-3',
+		})
 	})
 
 	it('ends the strip with Versions for the owner or an administrator', () => {
-		const wrapper = mountModal({ canManagePublication: true, canScheduleExports: true, canViewVersions: true })
+		const wrapper = mountModal({
+			canManagePublication: true,
+			canScheduleExports: true,
+			canViewVersions: true,
+		})
 		expect(tabIds(wrapper).at(-1)).toBe('config-tab-versions')
-		expect(wrapper.find('[data-test="config-tab-versions"]').text()).toContain('Versions')
+		expect(wrapper.find('[data-test="config-tab-versions"]').text()).toContain(
+			'Versions',
+		)
 		expect(tabIds(mountModal())).not.toContain('config-tab-versions')
 	})
 
@@ -217,7 +266,9 @@ describe('DashboardConfigModal publication and exports tabs', () => {
 		await flushPromises()
 		const tab = wrapper.findComponent({ name: 'VersionsTab' })
 		expect(tab.props('actionsInFooter')).toBe(true)
-		expect(wrapper.find('[data-testid="dashboard-save-button"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="dashboard-save-button"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-testid="version-close"]').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="version-restore"]').exists()).toBe(false)
 

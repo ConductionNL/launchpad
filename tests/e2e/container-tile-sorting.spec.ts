@@ -142,11 +142,16 @@ let containerContent: Record<string, unknown> = {}
  * @return The child's usage key.
  */
 function childKey(index: number): string {
-	const child = ((containerContent.placements ?? []) as { id?: unknown, uuid?: unknown }[])[index] ?? {}
+	const child =
+		((containerContent.placements ?? []) as { id?: unknown; uuid?: unknown }[])[
+			index
+		] ?? {}
 	if (child.id !== undefined && child.id !== null) {
 		return String(child.id)
 	}
-	return typeof child.uuid === 'string' && child.uuid !== '' ? child.uuid : `${containerId}-${index}`
+	return typeof child.uuid === 'string' && child.uuid !== ''
+		? child.uuid
+		: `${containerId}-${index}`
 }
 
 async function sortBy(mode: string): Promise<void> {
@@ -256,7 +261,9 @@ test('most used: the counts stay in the browser, a click sends nothing but the t
 	// the page has loaded. It is not caused by a click, so it is waited for
 	// before listening; with analytics off it never comes.
 	const viewed = page
-		.waitForRequest((req) => req.url().includes('/view-event'), { timeout: 15_000 })
+		.waitForRequest((req) => req.url().includes('/view-event'), {
+			timeout: 15_000,
+		})
 		.catch(() => null)
 	await page.goto('/index.php/apps/launchpad/')
 	await drawnOrder(page)

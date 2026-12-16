@@ -13,8 +13,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnAppRoot: { name: 'CnAppRoot', template: '<div />' },
 }))
 const boot = vi.hoisted(() => ({ path: '/index.php/apps/launchpad/' }))
-vi.mock('../utils/bootPath.js', () => ({ bootPath: () => boot.path, bootHash: () => '' }))
-vi.mock('../services/iconCatalogue.js', () => ({ ICON_CATALOGUE: [], LAZY_ICON_CATALOGUE: [], loadIconCatalogue: () => Promise.resolve([]) }))
+vi.mock('../utils/bootPath.js', () => ({
+	bootPath: () => boot.path,
+	bootHash: () => '',
+}))
+vi.mock('../services/iconCatalogue.js', () => ({
+	ICON_CATALOGUE: [],
+	LAZY_ICON_CATALOGUE: [],
+	loadIconCatalogue: () => Promise.resolve([]),
+}))
 
 import App from '../App.vue'
 

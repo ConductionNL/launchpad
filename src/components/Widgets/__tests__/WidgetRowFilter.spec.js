@@ -42,7 +42,11 @@ function item(appId, title) {
 }
 
 const FEED = {
-	items: [item('dossiq', 'Open zaken'), item('pipelinq', 'Leads'), item('decidiq', 'Open besluiten')],
+	items: [
+		item('dossiq', 'Open zaken'),
+		item('pipelinq', 'Leads'),
+		item('decidiq', 'Open besluiten'),
+	],
 	failedApps: [],
 	sourceCount: 3,
 }
@@ -56,7 +60,11 @@ async function mountWidget(content) {
 
 function titles(wrapper) {
 	// The title starts with a screen-reader severity label; read past it.
-	return wrapper.findAll('.attention-widget__title').map((t) => t.text().replace(t.find('.attention-widget__sr').text(), '').trim())
+	return wrapper
+		.findAll('.attention-widget__title')
+		.map((t) =>
+			t.text().replace(t.find('.attention-widget__sr').text(), '').trim(),
+		)
 }
 
 beforeEach(() => {
@@ -91,7 +99,9 @@ describe('in-widget search on a widget that renders rows', () => {
 
 		// A reload is a fresh mount: the term was never stored anywhere.
 		const reloaded = await mountWidget(content)
-		expect(reloaded.find('[data-testid="widget-row-filter"]').element.value).toBe('')
+		expect(
+			reloaded.find('[data-testid="widget-row-filter"]').element.value,
+		).toBe('')
 		expect(titles(reloaded)).toEqual(['Open zaken', 'Leads', 'Open besluiten'])
 		expect(JSON.stringify(content)).toBe(before)
 		expect(loadAttentionFeed).toHaveBeenCalledTimes(2)
@@ -102,10 +112,14 @@ describe('in-widget search on a widget that renders rows', () => {
 
 	it('counts the hidden remainder over the filtered rows', async () => {
 		const wrapper = await mountWidget({ limit: 1 })
-		expect(wrapper.find('[data-testid="attention-more"]').text()).toBe('And 2 more.')
+		expect(wrapper.find('[data-testid="attention-more"]').text()).toBe(
+			'And 2 more.',
+		)
 
 		await wrapper.find('[data-testid="widget-row-filter"]').setValue('open')
 		expect(titles(wrapper)).toEqual(['Open zaken'])
-		expect(wrapper.find('[data-testid="attention-more"]').text()).toBe('And 1 more.')
+		expect(wrapper.find('[data-testid="attention-more"]').text()).toBe(
+			'And 1 more.',
+		)
 	})
 })

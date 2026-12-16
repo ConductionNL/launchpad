@@ -29,7 +29,13 @@ export function readField(value, path) {
 	if (typeof path !== 'string' || path === '') {
 		return undefined
 	}
-	return path.split('.').reduce((at, key) => (at !== null && typeof at === 'object' ? at[key] : undefined), value)
+	return path
+		.split('.')
+		.reduce(
+			(at, key) =>
+				at !== null && typeof at === 'object' ? at[key] : undefined,
+			value,
+		)
 }
 
 /**
@@ -77,12 +83,24 @@ export function weightOf(record, weight) {
 	let source = weight.relation ? readField(record, weight.relation) : record
 	if (typeof weight.list === 'string' && weight.list !== '') {
 		const list = readField(source, weight.list)
-		const match = weight.match && typeof weight.match === 'object' ? Object.entries(weight.match) : []
+		const match =
+			weight.match && typeof weight.match === 'object'
+				? Object.entries(weight.match)
+				: []
 		source = Array.isArray(list)
-			? list.find((item) => item && match.length > 0 && match.every(([itemKey, rowKey]) => {
-				const want = readField(record, rowKey)
-				return want !== undefined && want !== null && String(item[itemKey]) === String(want)
-			}))
+			? list.find(
+					(item) =>
+						item
+						&& match.length > 0
+						&& match.every(([itemKey, rowKey]) => {
+							const want = readField(record, rowKey)
+							return (
+								want !== undefined
+								&& want !== null
+								&& String(item[itemKey]) === String(want)
+							)
+						}),
+				)
 			: undefined
 	}
 	const value = toNumber(readField(source, weight.field))
@@ -120,7 +138,10 @@ export function footerTotals(records, config) {
 		return { sum, weighted: null }
 	}
 	const step = toNumber(config.roundTo)
-	return { sum, weighted: step && step > 0 ? Math.round(weighted / step) * step : weighted }
+	return {
+		sum,
+		weighted: step && step > 0 ? Math.round(weighted / step) * step : weighted,
+	}
 }
 
 /**
@@ -135,8 +156,15 @@ export function footerTotals(records, config) {
  */
 export function formatFigure(value, format, locale) {
 	const decimals = Number.isInteger(format?.decimals) ? format.decimals : undefined
-	const options = decimals === undefined ? {} : { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
-	if (format?.style === 'currency' && typeof format.currency === 'string' && format.currency !== '') {
+	const options =
+		decimals === undefined
+			? {}
+			: { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+	if (
+		format?.style === 'currency'
+		&& typeof format.currency === 'string'
+		&& format.currency !== ''
+	) {
 		options.style = 'currency'
 		options.currency = format.currency
 	}
@@ -162,7 +190,9 @@ export function footerLine(text, totals, format, locale) {
 	}
 	return text.replace(/\{(sum|weighted)\}/g, (match, key) => {
 		const value = totals[key]
-		return typeof value === 'number' ? formatFigure(value, format, locale) : match
+		return typeof value === 'number'
+			? formatFigure(value, format, locale)
+			: match
 	})
 }
 
@@ -215,14 +245,22 @@ export function pickNextSteps(records, config) {
 			continue
 		}
 		const raw = readField(record, config.relation)
-		const owner = raw && typeof raw === 'object' ? recordId(raw) : (raw === null || raw === undefined ? '' : String(raw))
+		const owner =
+			raw && typeof raw === 'object'
+				? recordId(raw)
+				: raw === null || raw === undefined
+					? ''
+					: String(raw)
 		if (owner === '') {
 			continue
 		}
 		const current = picked.get(owner)
 		const time = timeOf(readField(record, config.date))
 		const currentTime = current ? timeOf(readField(current, config.date)) : null
-		if (!current || (time !== null && (currentTime === null || time < currentTime))) {
+		if (
+			!current
+			|| (time !== null && (currentTime === null || time < currentTime))
+		) {
 			picked.set(owner, record)
 		}
 	}
@@ -274,8 +312,16 @@ export function fillPath(template, row) {
 	}
 	let missing = false
 	const filled = template.replace(/\{([\w.@-]+)\}/g, (match, path) => {
-		const value = path === 'id' ? (readField(row, 'id') ?? recordId(row)) : readField(row, path)
-		if (value === null || value === undefined || value === '' || typeof value === 'object') {
+		const value =
+			path === 'id'
+				? (readField(row, 'id') ?? recordId(row))
+				: readField(row, path)
+		if (
+			value === null
+			|| value === undefined
+			|| value === ''
+			|| typeof value === 'object'
+		) {
 			missing = true
 			return ''
 		}
@@ -318,8 +364,17 @@ export function withQuery(href, query) {
 		return href
 	}
 	const pairs = Object.entries(query)
-		.filter(([, value]) => value !== null && value !== undefined && value !== '' && typeof value !== 'object')
-		.map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+		.filter(
+			([, value]) =>
+				value !== null
+				&& value !== undefined
+				&& value !== ''
+				&& typeof value !== 'object',
+		)
+		.map(
+			([key, value]) =>
+				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
+		)
 	if (pairs.length === 0) {
 		return href
 	}
@@ -336,5 +391,12 @@ export function withQuery(href, query) {
  * @return {boolean}
  */
 export function wantsNewTab(event) {
-	return Boolean(event && (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1 || event.type === 'auxclick'))
+	return Boolean(
+		event
+		&& (event.ctrlKey
+			|| event.metaKey
+			|| event.shiftKey
+			|| event.button === 1
+			|| event.type === 'auxclick'),
+	)
 }

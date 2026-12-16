@@ -20,29 +20,40 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		props: ['open', 'name'],
 		emits: ['update:open'],
-		template: '<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+		template:
+			'<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
 	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['open', 'name'],
 		emits: ['update:open'],
-		template: '<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+		template:
+			'<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['variant', 'disabled'],
 		emits: ['click'],
-		template: '<button :class="variant" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :class="variant" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'type', 'placeholder'],
 		emits: ['update:modelValue'],
-		template: '<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	NcSelect: {
 		name: 'NcSelect',
-		props: ['modelValue', 'inputLabel', 'options', 'loading', 'multiple', 'disabled'],
+		props: [
+			'modelValue',
+			'inputLabel',
+			'options',
+			'loading',
+			'multiple',
+			'disabled',
+		],
 		emits: ['update:modelValue'],
 		template: '<div class="select" :data-label="inputLabel" />',
 	},
@@ -50,21 +61,32 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		template: '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>',
+		template:
+			'<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>',
 	},
 }))
 
 vi.mock('../../services/api.js', () => ({
 	api: {
-		getVisibilityGroups: vi.fn(async () => ({ data: { groups: [{ id: 'managers', displayName: 'Managers' }, { id: 'leads', displayName: 'Team leads' }] } })),
+		getVisibilityGroups: vi.fn(async () => ({
+			data: {
+				groups: [
+					{ id: 'managers', displayName: 'Managers' },
+					{ id: 'leads', displayName: 'Team leads' },
+				],
+			},
+		})),
 	},
 }))
 
 vi.mock('../../utils/widgetCatalogueNames.js', () => ({
-	loadWidgetCatalogueNames: vi.fn(async () => [{ id: 'calendar', name: 'Calendar' }]),
+	loadWidgetCatalogueNames: vi.fn(async () => [
+		{ id: 'calendar', name: 'Calendar' },
+	]),
 }))
 
-const { default: RoleLayoutDefaultEditorDialog } = await import('../RoleLayoutDefaultEditorDialog.vue')
+const { default: RoleLayoutDefaultEditorDialog } =
+	await import('../RoleLayoutDefaultEditorDialog.vue')
 
 const row = {
 	id: 7,
@@ -87,7 +109,9 @@ const row = {
  * @return {import('@vue/test-utils').VueWrapper}
  */
 function mountEditor(props = {}) {
-	return mount(RoleLayoutDefaultEditorDialog, { props: { open: true, row, ...props } })
+	return mount(RoleLayoutDefaultEditorDialog, {
+		props: { open: true, row, ...props },
+	})
 }
 
 /**
@@ -103,8 +127,14 @@ function input(wrapper, label) {
 
 describe('RoleLayoutDefaultEditorDialog', () => {
 	it('says edit for a stored row and add for a new one', () => {
-		expect(mountEditor().find('.dialog').attributes('data-name')).toBe('Edit starting layout')
-		expect(mountEditor({ row: { ...row, id: null } }).find('.dialog').attributes('data-name')).toBe('Add starting layout')
+		expect(mountEditor().find('.dialog').attributes('data-name')).toBe(
+			'Edit starting layout',
+		)
+		expect(
+			mountEditor({ row: { ...row, id: null } })
+				.find('.dialog')
+				.attributes('data-name'),
+		).toBe('Add starting layout')
 	})
 
 	it('offers the groups and widgets that exist, keeping a stored id that is gone (#3467)', async () => {
@@ -113,10 +143,19 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 		const [group, widget] = wrapper.findAllComponents({ name: 'NcSelect' })
 
 		expect(group.props('inputLabel')).toBe('Group')
-		expect(group.props('options')).toEqual([{ id: 'managers', label: 'Managers' }, { id: 'leads', label: 'Team leads' }])
-		expect(group.props('modelValue')).toEqual({ id: 'managers', label: 'Managers' })
+		expect(group.props('options')).toEqual([
+			{ id: 'managers', label: 'Managers' },
+			{ id: 'leads', label: 'Team leads' },
+		])
+		expect(group.props('modelValue')).toEqual({
+			id: 'managers',
+			label: 'Managers',
+		})
 		expect(widget.props('inputLabel')).toBe('Widget')
-		expect(widget.props('options')).toEqual([{ id: 'calendar', label: 'Calendar' }, { id: 'analytics_dashboard', label: 'analytics_dashboard' }])
+		expect(widget.props('options')).toEqual([
+			{ id: 'calendar', label: 'Calendar' },
+			{ id: 'analytics_dashboard', label: 'analytics_dashboard' },
+		])
 		expect(wrapper.find('input[aria-label="Group ID"]').exists()).toBe(false)
 	})
 
@@ -124,14 +163,19 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 		[0, { id: 'leads', label: 'Team leads' }, { groupId: 'leads' }],
 		[1, { id: 'calendar', label: 'Calendar' }, { widgetId: 'calendar' }],
 		[0, null, { groupId: '' }],
-	])('picker %s emits the row with only its id changed', async (index, option, change) => {
-		const wrapper = mountEditor()
-		await flushPromises()
+	])(
+		'picker %s emits the row with only its id changed',
+		async (index, option, change) => {
+			const wrapper = mountEditor()
+			await flushPromises()
 
-		wrapper.findAllComponents({ name: 'NcSelect' })[index].vm.$emit('update:modelValue', option)
+			wrapper
+				.findAllComponents({ name: 'NcSelect' })
+				[index].vm.$emit('update:modelValue', option)
 
-		expect(wrapper.emitted('update:row')).toEqual([[{ ...row, ...change }]])
-	})
+			expect(wrapper.emitted('update:row')).toEqual([[{ ...row, ...change }]])
+		},
+	)
 
 	it('shows the row, numbers as text and a missing description as empty', () => {
 		const wrapper = mountEditor()
@@ -144,14 +188,21 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 
 	it.each([
 		['Name', 'Directors', { name: 'Directors' }],
-		['Description (optional)', 'For the board', { description: 'For the board' }],
-	])('the %s field emits the row with only that text changed', async (label, value, change) => {
-		const wrapper = mountEditor()
+		[
+			'Description (optional)',
+			'For the board',
+			{ description: 'For the board' },
+		],
+	])(
+		'the %s field emits the row with only that text changed',
+		async (label, value, change) => {
+			const wrapper = mountEditor()
 
-		await input(wrapper, label).setValue(value)
+			await input(wrapper, label).setValue(value)
 
-		expect(wrapper.emitted('update:row')).toEqual([[{ ...row, ...change }]])
-	})
+			expect(wrapper.emitted('update:row')).toEqual([[{ ...row, ...change }]])
+		},
+	)
 
 	it.each([
 		['Grid X', 'gridX'],
@@ -172,7 +223,9 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 
 		await wrapper.find('input[type="checkbox"]').setValue(true)
 
-		expect(wrapper.emitted('update:row')).toEqual([[{ ...row, isCompulsory: true }]])
+		expect(wrapper.emitted('update:row')).toEqual([
+			[{ ...row, isCompulsory: true }],
+		])
 	})
 
 	it('cancel closes and save saves', async () => {
@@ -190,6 +243,8 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 		const buttons = mountEditor({ saving: true }).findAll('button')
 
 		expect(buttons.map((b) => b.text())).toEqual(['Cancel', 'Saving…'])
-		expect(buttons.every((b) => b.attributes('disabled') !== undefined)).toBe(true)
+		expect(buttons.every((b) => b.attributes('disabled') !== undefined)).toBe(
+			true,
+		)
 	})
 })

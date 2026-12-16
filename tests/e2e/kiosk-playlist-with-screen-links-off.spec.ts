@@ -28,7 +28,7 @@ const SETTINGS_URL = `${BASE_URL}/index.php/settings/admin/launchpad`
 
 let admin: APIRequestContext
 let priorSwitch = true
-let dashboard: { id: number, uuid: string, name: string } | null = null
+let dashboard: { id: number; uuid: string; name: string } | null = null
 let playlistId: number | null = null
 
 test.setTimeout(120_000)
@@ -40,7 +40,9 @@ test.setTimeout(120_000)
  * @return nothing.
  */
 async function setSwitch(on: boolean): Promise<void> {
-	const res = await admin.put(`${API}/admin/sharing-policy`, { data: { screenLinksAllowed: on } })
+	const res = await admin.put(`${API}/admin/sharing-policy`, {
+		data: { screenLinksAllowed: on },
+	})
 	expect(res.status(), await res.text()).toBe(200)
 }
 
@@ -58,7 +60,9 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-	await admin.put(`${API}/admin/sharing-policy`, { data: { screenLinksAllowed: priorSwitch } })
+	await admin.put(`${API}/admin/sharing-policy`, {
+		data: { screenLinksAllowed: priorSwitch },
+	})
 	if (playlistId !== null) {
 		await admin.delete(`${API}/kiosk/playlists/${playlistId}`)
 	}
@@ -69,7 +73,9 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-kiosk-mode::admin-playlists-are-not-affected
-test('with screen links switched off the administrator still creates a playlist with its link', async ({ page }) => {
+test('with screen links switched off the administrator still creates a playlist with its link', async ({
+	page,
+}) => {
 	await setSwitch(false)
 	const state = await (await admin.get(`${API}/admin/settings`)).json()
 	expect((state.data ?? state).screenLinksAllowed).toBe(false)
@@ -82,7 +88,10 @@ test('with screen links switched off the administrator still creates a playlist 
 	await page.getByTestId('kiosk-new').click()
 	const dialog = page.getByRole('dialog', { name: 'New playlist' })
 	await expect(dialog).toBeVisible()
-	await dialog.locator('input[data-testid="kiosk-name"], [data-testid="kiosk-name"] input').first().fill(NAME)
+	await dialog
+		.locator('input[data-testid="kiosk-name"], [data-testid="kiosk-name"] input')
+		.first()
+		.fill(NAME)
 
 	const entry = dialog.getByTestId('kiosk-entry').nth(0)
 	const search = entry.locator('input.vs__search, .vs__search input').first()
@@ -93,7 +102,11 @@ test('with screen links switched off the administrator still creates a playlist 
 	await options.first().click()
 	await expect(entry.locator('.vs__selected')).toContainText(dashboard!.name)
 
-	const posted = page.waitForResponse((r) => r.url().endsWith('/api/kiosk/playlists') && r.request().method() === 'POST')
+	const posted = page.waitForResponse(
+		(r) =>
+			r.url().endsWith('/api/kiosk/playlists')
+			&& r.request().method() === 'POST',
+	)
 	await dialog.getByTestId('kiosk-save').click()
 	const response = await posted
 	expect(response.status()).toBe(201)

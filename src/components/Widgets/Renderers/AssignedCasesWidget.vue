@@ -5,15 +5,30 @@
 
 <template>
 	<div class="assigned-cases-widget" data-testid="assigned-cases-widget">
-		<p v-if="!caseApp" class="assigned-cases-widget__state" data-testid="assigned-cases-no-app">
-			{{ t('launchpad', 'My cases needs dossiq. Ask your administrator to enable it.') }}
+		<p
+			v-if="!caseApp"
+			class="assigned-cases-widget__state"
+			data-testid="assigned-cases-no-app">
+			{{
+				t(
+					'launchpad',
+					'My cases needs dossiq. Ask your administrator to enable it.',
+				)
+			}}
 		</p>
 		<template v-else>
 			<CnStatusList
 				:items="items"
 				:counts="state === 'ok' && showCounts ? counts : []"
 				:loading="state === 'loading'"
-				:error="state === 'error' ? t('launchpad', 'The cases could not be loaded. Try again later.') : ''"
+				:error="
+					state === 'error'
+						? t(
+								'launchpad',
+								'The cases could not be loaded. Try again later.',
+							)
+						: ''
+				"
 				:emptyLabel="t('launchpad', 'No open cases are assigned to you')" />
 			<a
 				v-if="showAllLink && state === 'ok' && total > items.length"
@@ -124,10 +139,15 @@ export default {
 			return this.cases.slice(0, this.limit).map((record) => ({
 				id: record.id,
 				title: record.title,
-				href: generateUrl('/apps/{app}/cases/{id}', { app: this.caseApp, id: record.id }),
+				href: generateUrl('/apps/{app}/cases/{id}', {
+					app: this.caseApp,
+					id: record.id,
+				}),
 				meta: record.identifier,
 				due: record.deadline,
-				status: record.status.label ? { label: record.status.label, variant: record.status.variant } : null,
+				status: record.status.label
+					? { label: record.status.label, variant: record.status.variant }
+					: null,
 			}))
 		},
 
@@ -144,7 +164,11 @@ export default {
 		 * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-names-its-data-source-req-cases-003
 		 */
 		source() {
-			return [this.caseApp, String(this.content?.register || 'dossiq'), String(this.content?.schema || 'case')].join('/')
+			return [
+				this.caseApp,
+				String(this.content?.register || 'dossiq'),
+				String(this.content?.schema || 'case'),
+			].join('/')
 		},
 	},
 

@@ -40,13 +40,18 @@ function host(widgetDrag) {
 }
 
 describe('Views and the shared drop outline', () => {
-	it('mounts CnWidgetDropOutline, not launchpad\'s own outline, with the grid\'s row height and margin', () => {
+	it("mounts CnWidgetDropOutline, not launchpad's own outline, with the grid's row height and margin", () => {
 		const source = readFileSync(join(__dirname, '../Views.vue'), 'utf8')
 		expect(source).toContain('<CnWidgetDropOutline')
-		expect(source).toContain('components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js')
+		expect(source).toContain(
+			'components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js',
+		)
 		expect(source).not.toMatch(/<DropOutline\b/)
 		expect(source).not.toContain('Workspace/DropOutline.vue')
-		const tag = source.slice(source.indexOf('<CnWidgetDropOutline'), source.indexOf('@cancel="onDropOutlineCancel"'))
+		const tag = source.slice(
+			source.indexOf('<CnWidgetDropOutline'),
+			source.indexOf('@cancel="onDropOutlineCancel"'),
+		)
 		expect(tag).toContain(':rowHeight="68"')
 		expect(tag).toContain(':inset="16"')
 		expect(tag).toContain('@drop="onDropOutlineDrop"')
@@ -64,7 +69,13 @@ describe('Views and the shared drop outline', () => {
 
 	it('places nothing when a drop arrives without a dragged card', () => {
 		const h = host(null)
-		Views.methods.onDropOutlineDrop.call(h, { x: 0, y: 0, w: 1, h: 1, makeRoom: false })
+		Views.methods.onDropOutlineDrop.call(h, {
+			x: 0,
+			y: 0,
+			w: 1,
+			h: 1,
+			makeRoom: false,
+		})
 		expect(h.$refs.widgetPicker.placeAt).not.toHaveBeenCalled()
 	})
 

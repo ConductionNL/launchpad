@@ -29,28 +29,46 @@ test.describe('Footer card (board LpBeheerNavigatie)', () => {
 	test.afterEach(async ({ page }) => {
 		await page.request.put(FOOTER, {
 			headers: HEADERS,
-			data: { footerEnabled: before.footerEnabled ?? false, footerConfig: before.footerConfig ?? null },
+			data: {
+				footerEnabled: before.footerEnabled ?? false,
+				footerConfig: before.footerConfig ?? null,
+			},
 		})
 	})
 
-	test('the filled card is stored as the structured footer, switched on', async ({ page }) => {
+	test('the filled card is stored as the structured footer, switched on', async ({
+		page,
+	}) => {
 		await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
 		await adminTab(page, 'general').click()
 		const card = page.getByTestId('admin-footer-settings')
 		await expect(card).toBeVisible({ timeout: 15_000 })
 
-		const field = (id: string) => card.locator(`input[data-testid="${id}"], [data-testid="${id}"] input`).first()
+		const field = (id: string) =>
+			card
+				.locator(`input[data-testid="${id}"], [data-testid="${id}"] input`)
+				.first()
 		await field('admin-footer-contact').fill('Servicedesk 0180 123 456')
 		await field('admin-footer-email').fill('servicedesk@example.nl')
-		await card.getByTestId('admin-footer-links').fill('Privacy | https://example.nl/privacy')
+		await card
+			.getByTestId('admin-footer-links')
+			.fill('Privacy | https://example.nl/privacy')
 		await field('admin-footer-disclaimer').fill('Internal use')
-		await expect(card.getByTestId('admin-footer-preview')).toContainText('Servicedesk 0180 123 456 · Privacy · Internal use')
+		await expect(card.getByTestId('admin-footer-preview')).toContainText(
+			'Servicedesk 0180 123 456 · Privacy · Internal use',
+		)
 
-		const put = page.waitForResponse((res) => res.url().includes('/api/admin/footer-settings') && res.request().method() === 'PUT')
+		const put = page.waitForResponse(
+			(res) =>
+				res.url().includes('/api/admin/footer-settings')
+				&& res.request().method() === 'PUT',
+		)
 		await card.getByTestId('admin-footer-save').click()
 		expect((await put).status()).toBe(200)
 
-		const stored = await (await page.request.get(FOOTER, { headers: HEADERS })).json()
+		const stored = await (
+			await page.request.get(FOOTER, { headers: HEADERS })
+		).json()
 		const settings = stored.data ?? stored
 		expect(settings.footerEnabled).toBe(true)
 		expect(settings.footerConfig).toMatchObject({

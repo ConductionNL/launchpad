@@ -21,8 +21,12 @@ beforeEach(async () => {
 })
 
 describe('Views grid layout change', () => {
-	it('listens to nothing the read view\'s grid reports, so nothing is saved', () => {
-		const host = { isEditMode: false, onEditPageChange: vi.fn(), onEditHistory: vi.fn() }
+	it("listens to nothing the read view's grid reports, so nothing is saved", () => {
+		const host = {
+			isEditMode: false,
+			onEditPageChange: vi.fn(),
+			onEditHistory: vi.fn(),
+		}
 		expect(Views.computed.gridListeners.call(host)).toEqual({})
 	})
 

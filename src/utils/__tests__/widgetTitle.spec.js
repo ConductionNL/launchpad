@@ -41,12 +41,31 @@ describe('resolveWidgetTitle', () => {
 
 	// @spec openspec/specs/tile-quick-search/spec.md#req-qsearch-002
 	it('uses a seeded starting tile’s name, so the search finds it (#3772)', () => {
-		expect(resolveWidgetTitle({ widgetId: 'tile', tileType: 'preset', tileTitle: 'Sendent' }, CATALOG)).toBe('Sendent')
-		expect(resolveWidgetTitle({ widgetId: 'tile', tileType: 'preset', tileTitle: { en: 'Conduction', nl: 'Conduction' } }, CATALOG)).toBe('Conduction')
+		expect(
+			resolveWidgetTitle(
+				{ widgetId: 'tile', tileType: 'preset', tileTitle: 'Sendent' },
+				CATALOG,
+			),
+		).toBe('Sendent')
+		expect(
+			resolveWidgetTitle(
+				{
+					widgetId: 'tile',
+					tileType: 'preset',
+					tileTitle: { en: 'Conduction', nl: 'Conduction' },
+				},
+				CATALOG,
+			),
+		).toBe('Conduction')
 	})
 
 	it('falls through for a starting tile without a name', () => {
-		expect(resolveWidgetTitle({ widgetId: 'tile', tileType: 'preset', tileTitle: '' }, CATALOG)).not.toBe('')
+		expect(
+			resolveWidgetTitle(
+				{ widgetId: 'tile', tileType: 'preset', tileTitle: '' },
+				CATALOG,
+			),
+		).not.toBe('')
 	})
 
 	it('falls back to "Tile" for a titleless tile', () => {
@@ -55,8 +74,18 @@ describe('resolveWidgetTitle', () => {
 
 	// @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 	it('uses the content title of a link tile that keeps its fields in content', () => {
-		expect(resolveWidgetTitle({ widgetId: 'tile', content: { mode: 'link', title: 'Wiki' } }, CATALOG)).toBe('Wiki')
-		expect(resolveWidgetTitle({ widgetId: 'tile', content: { mode: 'link' } }, CATALOG)).toBe('Tile')
+		expect(
+			resolveWidgetTitle(
+				{ widgetId: 'tile', content: { mode: 'link', title: 'Wiki' } },
+				CATALOG,
+			),
+		).toBe('Wiki')
+		expect(
+			resolveWidgetTitle(
+				{ widgetId: 'tile', content: { mode: 'link' } },
+				CATALOG,
+			),
+		).toBe('Tile')
 	})
 
 	it('prefers the author’s explicit override over everything else', () => {
@@ -145,10 +174,27 @@ describe('resolveWidgetTitle', () => {
 	})
 
 	it('names a people placement listing new colleagues "New colleagues" (REQ-PPL-014)', () => {
-		expect(resolveWidgetTitle({ widgetId: 'people', content: { selectionMode: 'new' } }, CATALOG)).toBe('New colleagues')
-		expect(resolveWidgetTitle({ widgetId: 'people', content: { selectionMode: 'all' } }, CATALOG)).toBe('People')
 		expect(
-			resolveWidgetTitle({ widgetId: 'people', customTitle: 'Welkom', content: { selectionMode: 'new' } }, CATALOG),
+			resolveWidgetTitle(
+				{ widgetId: 'people', content: { selectionMode: 'new' } },
+				CATALOG,
+			),
+		).toBe('New colleagues')
+		expect(
+			resolveWidgetTitle(
+				{ widgetId: 'people', content: { selectionMode: 'all' } },
+				CATALOG,
+			),
+		).toBe('People')
+		expect(
+			resolveWidgetTitle(
+				{
+					widgetId: 'people',
+					customTitle: 'Welkom',
+					content: { selectionMode: 'new' },
+				},
+				CATALOG,
+			),
 		).toBe('Welkom')
 	})
 })

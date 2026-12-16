@@ -34,7 +34,10 @@ import { expect, request as pwRequest, test } from '@playwright/test'
 import { ensureDefaultWidgetRestriction } from '../fixtures/role-feature-permissions.ts'
 import { BASE_URL } from '../support/baseUrl.ts'
 import { basicAuth } from '../support/basicAuth.ts'
-import { removeSeededDashboard, seedActiveDashboard } from '../support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from '../support/dashboardFixture.ts'
 import { addWidgetFromMore, MORE_MENU } from '../support/dashboardSwitcher.ts'
 import { chooseAndAdd } from '../support/widgetPicker.ts'
 
@@ -96,9 +99,9 @@ async function gotoLaunchPad(
 async function openAddWidgetModal(page: any, type = 'label') {
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	await expect(
-		page.getByRole('dialog', { name: /set up widget/i }),
-	).toBeVisible({ timeout: 10_000 })
+	await expect(page.getByRole('dialog', { name: /set up widget/i })).toBeVisible({
+		timeout: 10_000,
+	})
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -188,9 +191,7 @@ test.describe('grid layout initialisation and edit mode', () => {
 	// @e2e grid-layout::enter-edit-mode
 	// @e2e grid-layout::exit-edit-mode
 	// @e2e grid-layout::edit-mode-watcher-responds-to-prop-changes
-	test('edit mode can be entered via More → Add widget', async ({
-		page,
-	}) => {
+	test('edit mode can be entered via More → Add widget', async ({ page }) => {
 		await addWidgetFromMore(page)
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-label"]'))
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
@@ -218,7 +219,9 @@ test.describe('label widget – additional scenarios', () => {
 
 	// @e2e label-widget::registry-exposes-label-as-a-selectable-widget-type
 	// @e2e label-widget::newly-added-label-uses-registry-defaults
-	test('label widget is listed in the widget picker and opens its window', async ({ page }) => {
+	test('label widget is listed in the widget picker and opens its window', async ({
+		page,
+	}) => {
 		await addWidgetFromMore(page)
 		const picker = page.getByRole('dialog', { name: /^add widget$/i })
 		const card = picker.locator('[data-testid="widget-picker-type-label"]')
@@ -227,7 +230,9 @@ test.describe('label widget – additional scenarios', () => {
 		await chooseAndAdd(card)
 		const dialog = page.getByRole('dialog', { name: /^Set up widget: Label$/ })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 	})
 
 	// @e2e label-widget::defaults-applied-to-bare-content
@@ -242,7 +247,6 @@ test.describe('label widget – additional scenarios', () => {
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
-
 
 		const placement = page
 			.locator('.cn-label-widget')
@@ -268,7 +272,6 @@ test.describe('label widget – additional scenarios', () => {
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
-
 
 		const placement = page
 			.locator('.cn-label-widget')
@@ -325,7 +328,6 @@ test.describe('label widget – additional scenarios', () => {
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
-
 		const placement = page
 			.locator('.cn-label-widget')
 			.filter({ hasText: longWord.slice(0, 10) })
@@ -360,7 +362,6 @@ test.describe('label widget – additional scenarios', () => {
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
-
 		const placement = page
 			.locator('.cn-label-widget')
 			.filter({ hasText: `${TS}-centred` })
@@ -373,7 +374,8 @@ test.describe('label widget – additional scenarios', () => {
 				alignItems: cs.alignItems,
 				padding: cs.padding,
 				height: cs.height,
-				parentHeight: window.getComputedStyle(el.parentElement as Element).height,
+				parentHeight: window.getComputedStyle(el.parentElement as Element)
+					.height,
 			}
 		})
 		expect(box.display).toBe('flex')

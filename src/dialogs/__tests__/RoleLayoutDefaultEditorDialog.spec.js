@@ -19,31 +19,37 @@ import RoleLayoutDefaultEditorDialog from '../RoleLayoutDefaultEditorDialog.vue'
  * @param {object} vars The placeholders.
  * @return {string} The text.
  */
-const tr = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+function tr(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+}
 
 const stubs = vi.hoisted(() => {
 	const dialog = {
 		name: 'NcDialog',
 		props: { open: { type: Boolean, default: true }, name: String },
-		template: '<div v-if="open" class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+		template:
+			'<div v-if="open" class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
 	}
 	const button = {
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" :data-variant="variant" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" :data-variant="variant" @click="$emit(\'click\')"><slot /></button>',
 	}
 	const textField = {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue', 'keyup'],
-		template: '<input class="field" :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup.enter="$emit(\'keyup\', $event)">',
+		template:
+			'<input class="field" :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup.enter="$emit(\'keyup\', $event)">',
 	}
 	const checkbox = {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		template: '<input type="checkbox" class="check" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)">',
+		template:
+			'<input type="checkbox" class="check" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)">',
 	}
 	const select = {
 		name: 'NcSelect',
@@ -55,7 +61,8 @@ const stubs = vi.hoisted(() => {
 })
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	t: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 	translate: (app, text) => text,
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -66,8 +73,12 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	NcCheckboxRadioSwitch: stubs.checkbox,
 	NcSelect: stubs.select,
 }))
-vi.mock('../../services/api.js', () => ({ api: { getVisibilityGroups: async () => ({ data: { groups: [] } }) } }))
-vi.mock('../../utils/widgetCatalogueNames.js', () => ({ loadWidgetCatalogueNames: async () => [] }))
+vi.mock('../../services/api.js', () => ({
+	api: { getVisibilityGroups: async () => ({ data: { groups: [] } }) },
+}))
+vi.mock('../../utils/widgetCatalogueNames.js', () => ({
+	loadWidgetCatalogueNames: async () => [],
+}))
 
 /**
  * Mount a dialog with a global t().
@@ -76,7 +87,9 @@ vi.mock('../../utils/widgetCatalogueNames.js', () => ({ loadWidgetCatalogueNames
  * @param {object} props Its props.
  * @return {object} The wrapper.
  */
-const mounted = (component, props) => mount(component, { props, global: { mocks: { t: tr } } })
+function mounted(component, props) {
+	return mount(component, { props, global: { mocks: { t: tr } } })
+}
 
 /**
  * The button with this text.
@@ -85,10 +98,24 @@ const mounted = (component, props) => mount(component, { props, global: { mocks:
  * @param {string} text The button text.
  * @return {object} The DOM wrapper.
  */
-const button = (wrapper, text) => wrapper.findAll('button').find((b) => b.text() === text)
+function button(wrapper, text) {
+	return wrapper.findAll('button').find((b) => b.text() === text)
+}
 
 describe('RoleLayoutDefaultEditorDialog', () => {
-	const row = { id: 7, name: 'Managers', groupId: 'managers', widgetId: 'analytics', gridX: 0, gridY: 1, gridWidth: 4, gridHeight: 3, sortOrder: 2, isCompulsory: false, description: '' }
+	const row = {
+		id: 7,
+		name: 'Managers',
+		groupId: 'managers',
+		widgetId: 'analytics',
+		gridX: 0,
+		gridY: 1,
+		gridWidth: 4,
+		gridHeight: 3,
+		sortOrder: 2,
+		isCompulsory: false,
+		description: '',
+	}
 
 	/**
 	 * The field with this aria-label.
@@ -100,8 +127,19 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 	const field = (wrapper, label) => wrapper.get(`input[aria-label="${label}"]`)
 
 	it('titles an existing row Edit and a new one Add', () => {
-		expect(mounted(RoleLayoutDefaultEditorDialog, { open: true, row }).get('.dialog').attributes('data-name')).toBe('Edit starting layout')
-		expect(mounted(RoleLayoutDefaultEditorDialog, { open: true, row: { ...row, id: null } }).get('.dialog').attributes('data-name')).toBe('Add starting layout')
+		expect(
+			mounted(RoleLayoutDefaultEditorDialog, { open: true, row })
+				.get('.dialog')
+				.attributes('data-name'),
+		).toBe('Edit starting layout')
+		expect(
+			mounted(RoleLayoutDefaultEditorDialog, {
+				open: true,
+				row: { ...row, id: null },
+			})
+				.get('.dialog')
+				.attributes('data-name'),
+		).toBe('Add starting layout')
 	})
 
 	it('emits the whole row with each edited field, numbers as numbers', async () => {
@@ -140,7 +178,11 @@ describe('RoleLayoutDefaultEditorDialog', () => {
 		expect(idle.emitted('save')).toHaveLength(1)
 		expect(idle.emitted('update:open')).toEqual([[false]])
 
-		const busy = mounted(RoleLayoutDefaultEditorDialog, { open: true, row, saving: true })
+		const busy = mounted(RoleLayoutDefaultEditorDialog, {
+			open: true,
+			row,
+			saving: true,
+		})
 		expect(button(busy, 'Saving…').attributes('disabled')).toBeDefined()
 		expect(button(busy, 'Cancel').attributes('disabled')).toBeDefined()
 	})

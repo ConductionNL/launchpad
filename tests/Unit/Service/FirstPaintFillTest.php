@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
  * @uses \OCA\LaunchPad\Service\FirstPaintProse
  * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
+ * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
 class FirstPaintFillTest extends TestCase {
 

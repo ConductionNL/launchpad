@@ -25,3 +25,7 @@ left out.
 #### Scenario: The Conduction start page draws it
 - GIVEN the shipped template `conduction` and the demo seed `conduction-boards`
 - THEN their Today-first hero sets `hexWave: true` with the white Conduction emblem (`/apps/launchpad/img/conduction-logo-white.svg`) in the origin cell, as board conduction/LpTodayAnimated draws it
+
+#### Scenario: An app image emblem
+- GIVEN `hexWaveEmblem: /apps/launchpad/img/conduction-logo-white.svg` and launchpad installed under custom_apps
+- THEN the origin cell loads the image from the app's own web root (`imagePath`), not from `/apps/`

@@ -26,6 +26,7 @@ vi.mock('@nextcloud/auth', async (importOriginal) => ({
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
 	generateUrl: (path) => `/index.php${path}`,
+	imagePath: (app, file) => `/custom_apps/${app}/img/${file}`,
 }))
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
@@ -351,6 +352,14 @@ describe('TodayFirstWidget', () => {
 		expect(grid.props('originX')).toBe('62px')
 		expect(grid.props('originY')).toBe('50%')
 		expect(grid.props('emblem')).toBe('/apps/theming/favicon')
+	})
+
+	it('resolves an app image emblem through the app\'s web root', async () => {
+		const wrapper = await mountWith(
+			{ items: [] },
+			{ ...CONTENT, hexWave: true, hexWaveEmblem: '/apps/launchpad/img/conduction-logo-white.svg' },
+		)
+		expect(wrapper.getComponent({ name: 'CnHexWaveBackground' }).props('emblem')).toBe('/custom_apps/launchpad/img/conduction-logo-white.svg')
 	})
 
 	it('leaves out an emblem that is neither an app path nor an https address', async () => {

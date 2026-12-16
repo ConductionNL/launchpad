@@ -152,7 +152,7 @@ import {
 } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { generateUrl, imagePath } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import {
 	expandToRecords,
@@ -369,13 +369,19 @@ export default {
 		},
 
 		/**
-		 * The image in the origin cell: an app-relative path or an https address, else none.
+		 * The image in the origin cell: an app image (`/apps/<app>/img/<file>`, resolved to the app's
+		 * web root), another root-relative path or an https address, else none.
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveEmblem() {
 			const emblem = String(this.content?.hexWaveEmblem ?? '').trim()
+			// An app image resolves through the app's real web root (custom_apps, apps-extra).
+			const appImage = emblem.match(/^\/apps\/([a-z0-9_]+)\/img\/([\w./-]+)$/)
+			if (appImage && !appImage[2].includes('..')) {
+				return imagePath(appImage[1], appImage[2])
+			}
 			return /^(\/(?!\/)|https:\/\/)/.test(emblem) ? emblem : ''
 		},
 

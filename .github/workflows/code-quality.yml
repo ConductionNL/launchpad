@@ -155,7 +155,10 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: launchpad
-      php-version: "8.3"
+      # The integration jobs (Newman, Playwright) enable integriq, which
+      # requires PHP 8.4 since 16 Dec 2026, so they run on 8.4. The app's own
+      # minimum stays in appinfo/info.xml and composer.json (see #4440).
+      php-version: "8.4"
       # nextcloud-test-refs is deliberately not set: the shared quality.yml
       # derives the Nextcloud matrix from appinfo/info.xml (min-version 32 to
       # max-version 35), so the tested range follows the declared range.

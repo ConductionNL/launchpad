@@ -14,6 +14,13 @@
  *   @e2e wiki-widget::the-wiki-is-not-connected
  *   @e2e wiki-widget::starring-a-page
  *   @e2e wiki-widget::wiki-of-the-team
+ *   @e2e wiki-widget::compact-lists
+ *   @e2e wiki-widget::default-unchanged
+ *   @e2e wiki-widget::example-pages-stand-in-for-a-missing-wiki
+ *   @e2e wiki-widget::a-connected-wiki-wins
+ *   @e2e wiki-widget::an-empty-set-keeps-the-line
+ *   @e2e wiki-widget::compact-search-field
+ *   @e2e wiki-widget::default-unchanged-compact-layout-draws-a-compact-search-field
  *   @e2e exclude wiki-widget::no-openregister the shared e2e instance always runs OpenRegister; the filter is unit-tested in widgetRegistry.spec.js and PageControllerHelpersTest
  *
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md
@@ -273,6 +280,294 @@ test('without an XWiki source the widget says the wiki is not connected', async 
 				)
 				.first(),
 		).toBeVisible({ timeout: 15_000 })
+	} finally {
+		await context.close()
+	}
+})
+
+/**
+ * Keep the account's favourite pages as the preference store holds them.
+ *
+ * @param pages the favourites.
+ */
+async function setFavourites(pages: Array<Record<string, string>>): Promise<void> {
+	const api = await apiAs(account!)
+	try {
+		const saved = await api.put(`${API}/preferences/wiki-favourites`, {
+			data: { value: JSON.stringify(pages) },
+		})
+		expect(saved.status(), await saved.text()).toBeLessThan(300)
+	} finally {
+		await api.dispose()
+	}
+}
+
+const NOT_CONNECTED = {
+	status: 503,
+	json: {
+		error: 'xWiki source is not available',
+		details: { cause: 'openconnector-down' },
+	},
+}
+
+// @e2e wiki-widget::compact-lists
+test('a compact placement draws favourites as starred links and recent pages as one-line rows', async ({
+	browser,
+}) => {
+	await setFavourites([PAGES[0], PAGES[1]])
+	await placeWiki({
+		space: '',
+		limit: 3,
+		layout: 'compact',
+		recentTitle: 'Recently viewed',
+	})
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await page.route(SEARCH, (route) =>
+			route.fulfill({
+				json: {
+					results: [{ ...PAGES[2], space: 'gisteren' }],
+					total: 1,
+					limit: 25,
+					offset: 0,
+				},
+			}),
+		)
+		await page.goto('/index.php/apps/launchpad')
+		const widget = page.locator('[data-testid="wiki-pages-widget"]')
+		const favourites = widget.locator('[data-testid="wiki-pages-favourites"]')
+		await expect(favourites.getByRole('link')).toHaveText([
+			'Termijnen Omgevingswet',
+			'Werkinstructie kapvergunningen',
+		])
+		await expect(favourites.locator('li svg')).toHaveCount(2)
+		await expect(favourites.getByRole('button')).toHaveCount(0)
+
+		const recent = widget.locator('[data-testid="wiki-pages-recent"]')
+		await expect(
+			recent.getByRole('heading', { name: 'Recently viewed' }),
+		).toBeVisible()
+		const rows = recent.locator('[data-testid="wiki-pages-rows"] li')
+		await expect(rows).toHaveCount(1)
+		await expect(rows.first()).toHaveText(/^Legesverordening 2026\s*gisteren$/)
+		await expect(recent.getByRole('button')).toHaveCount(0)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e wiki-widget::default-unchanged
+test('a placement without a layout keeps the status list with star buttons under Recent', async ({
+	browser,
+}) => {
+	await setFavourites([PAGES[0]])
+	await placeWiki({ space: '', limit: 3 })
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await stubWiki(page)
+		await page.goto('/index.php/apps/launchpad')
+		const widget = page.locator('[data-testid="wiki-pages-widget"]')
+		const recent = widget.locator('[data-testid="wiki-pages-recent"]')
+		await expect(
+			recent.getByRole('heading', { name: 'Recent', exact: true }),
+		).toBeVisible()
+		await expect(
+			recent.getByRole('button', {
+				name: 'Add Werkinstructie kapvergunningen to favourites',
+			}),
+		).toBeVisible()
+		await expect(
+			widget.locator(
+				'[data-testid="wiki-pages-rows"], [data-testid="wiki-pages-links"]',
+			),
+		).toHaveCount(0)
+		await expect(
+			widget
+				.locator('[data-testid="wiki-pages-favourites"]')
+				.getByRole('button', { name: /favourites/ }),
+		).toHaveCount(1)
+	} finally {
+		await setFavourites([])
+		await context.close()
+	}
+})
+
+const EXAMPLE_PAGES = {
+	favourites: [
+		{ title: 'Voorbeeld termijnen', url: 'https://wiki.example.test/termijnen' },
+		{ title: 'Voorbeeld leges', url: 'https://wiki.example.test/leges' },
+	],
+	recent: [
+		{
+			title: 'Voorbeeld kap',
+			url: 'https://wiki.example.test/kap',
+			meta: 'Vergunningen',
+		},
+	],
+}
+
+// @e2e wiki-widget::example-pages-stand-in-for-a-missing-wiki
+test('example pages stand in while no wiki is connected', async ({ browser }) => {
+	await setFavourites([])
+	await placeWiki({ space: '', limit: 3, pagesWhenNotConnected: EXAMPLE_PAGES })
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await page.route(SEARCH, (route) => route.fulfill(NOT_CONNECTED))
+		await page.goto('/index.php/apps/launchpad')
+		const widget = page.locator('[data-testid="wiki-pages-widget"]')
+		await expect(
+			widget.getByRole('searchbox', { name: 'Search the wiki' }),
+		).toBeVisible()
+		await expect(
+			widget
+				.locator('[data-testid="wiki-pages-favourites"]')
+				.getByRole('link'),
+		).toHaveText(['Voorbeeld termijnen', 'Voorbeeld leges'])
+		const recent = widget.locator('[data-testid="wiki-pages-recent"]')
+		await expect(recent.getByRole('link')).toHaveText(['Voorbeeld kap'])
+		await expect(recent).toContainText('Vergunningen')
+		await expect(
+			widget.locator('[data-testid="wiki-pages-not-connected"]'),
+		).toHaveCount(0)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e wiki-widget::a-connected-wiki-wins
+test('a connected wiki shows its own favourites, not the example pages', async ({
+	browser,
+}) => {
+	await setFavourites([PAGES[2]])
+	await placeWiki({ space: '', limit: 3, pagesWhenNotConnected: EXAMPLE_PAGES })
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await stubWiki(page)
+		await page.goto('/index.php/apps/launchpad')
+		const favourites = page.locator('[data-testid="wiki-pages-favourites"]')
+		await expect(favourites.getByRole('link')).toHaveText([
+			'Legesverordening 2026',
+		])
+		await expect(
+			page.locator('[data-testid="wiki-pages-widget"]'),
+		).not.toContainText('Voorbeeld')
+	} finally {
+		await setFavourites([])
+		await context.close()
+	}
+})
+
+// @e2e wiki-widget::an-empty-set-keeps-the-line
+test('example pages without titles keep the not-connected line', async ({
+	browser,
+}) => {
+	await placeWiki({
+		space: '',
+		limit: 3,
+		pagesWhenNotConnected: {
+			favourites: [{ title: '  ' }, { url: 'https://wiki.example.test/x' }],
+			recent: [{ title: '' }],
+		},
+	})
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await page.route(SEARCH, (route) => route.fulfill(NOT_CONNECTED))
+		await page.goto('/index.php/apps/launchpad')
+		await expect(
+			page.locator('[data-testid="wiki-pages-not-connected"]'),
+		).toHaveText(
+			'The wiki is not connected yet. Ask your administrator to connect XWiki.',
+		)
+		await expect(
+			page.locator('[data-testid="wiki-pages-favourites"]'),
+		).toHaveCount(0)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e wiki-widget::compact-search-field
+test('the compact layout draws a search input with a hidden label and searches as typed', async ({
+	browser,
+}) => {
+	await placeWiki({ space: '', limit: 3, layout: 'compact' })
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await stubWiki(page)
+		await page.goto('/index.php/apps/launchpad')
+		const widget = page.locator('[data-testid="wiki-pages-widget"]')
+		const form = widget.getByRole('search')
+		const input = form.locator('input[type="search"]')
+		await expect(input).toHaveAttribute('placeholder', 'Search the wiki')
+		await expect(
+			form.locator('.wiki-pages-widget__search-icon svg'),
+		).toHaveCount(1)
+		const label = form.locator('label')
+		await expect(label).toHaveText('Search the wiki')
+		const id = await input.getAttribute('id')
+		await expect(label).toHaveAttribute('for', id!)
+		const box = await label.boundingBox()
+		expect(box!.width).toBeLessThanOrEqual(1)
+		expect(box!.height).toBeLessThanOrEqual(1)
+		await expect(
+			widget.getByRole('searchbox', { name: 'Search the wiki' }),
+		).toHaveCount(1)
+
+		await input.fill('leges')
+		await expect(
+			widget.locator('[data-testid="wiki-pages-results"]').getByRole('link'),
+		).toHaveText(['Legesverordening 2026'])
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e wiki-widget::default-unchanged-compact-layout-draws-a-compact-search-field
+test('without a layout the search field is the labelled text field', async ({
+	browser,
+}) => {
+	await placeWiki({ space: '', limit: 3 })
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
+	try {
+		await stubWiki(page)
+		await page.goto('/index.php/apps/launchpad')
+		const widget = page.locator('[data-testid="wiki-pages-widget"]')
+		await expect(widget.getByRole('search')).toHaveCount(0)
+		const field = widget.getByLabel('Search the wiki')
+		await expect(field).toBeVisible()
+		const box = await widget
+			.locator('label', { hasText: 'Search the wiki' })
+			.first()
+			.boundingBox()
+		expect(box!.height).toBeGreaterThan(1)
 	} finally {
 		await context.close()
 	}

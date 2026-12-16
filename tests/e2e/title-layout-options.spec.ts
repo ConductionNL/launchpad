@@ -170,6 +170,7 @@ test('a negative block offset lifts the greeting by that many pixels in view mod
 })
 
 // @e2e dashboard-title-widget::inset-set
+// @e2e dashboard-title-widget::default-unchanged-titles-inline-inset-is-configurable
 // @e2e dashboard-title-widget::default-unchanged
 test('the inline inset moves the greeting 16px in from the left edge; without it the edge is 8px', async ({
 	page,
@@ -213,6 +214,7 @@ test("a cell end trim is written on the title's grid item, and nothing is withou
 })
 
 // @e2e dashboard-title-widget::band-without-more
+// @e2e dashboard-title-widget::default-unchanged-title-can-hide-the-pages-controls
 // @e2e dashboard-title-widget::default-unchanged
 test("a title that hides the page's controls shows no More anywhere; without the option More sits at its top right", async ({
 	page,

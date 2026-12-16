@@ -66,12 +66,12 @@
 				:modelValue="linkLabel"
 				:label="t('launchpad', 'Link text')"
 				data-testid="status-list-form-link-label"
-				@update:modelValue="((linkLabel = $event), emitContent())" />
+				@update:modelValue="onLinkLabel" />
 			<NcTextField
 				:modelValue="linkHref"
 				:label="t('launchpad', 'Link address')"
 				data-testid="status-list-form-link-href"
-				@update:modelValue="((linkHref = String($event)), emitContent())" />
+				@update:modelValue="onLinkHref" />
 		</fieldset>
 	</div>
 </template>
@@ -172,6 +172,30 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Store the link text and tell the modal.
+		 *
+		 * @param {string} value The typed link text.
+		 * @return {void}
+		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
+		 */
+		onLinkLabel(value) {
+			this.linkLabel = value
+			this.emitContent()
+		},
+
+		/**
+		 * Store the link address and tell the modal.
+		 *
+		 * @param {string} value The typed link address.
+		 * @return {void}
+		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
+		 */
+		onLinkHref(value) {
+			this.linkHref = String(value)
+			this.emitContent()
+		},
 
 		/**
 		 * Change one row.

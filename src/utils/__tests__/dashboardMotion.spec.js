@@ -20,11 +20,21 @@ describe('entranceSteps', () => {
 			{ id: 3, widgetId: 'stat', gridX: 0, gridY: 5 },
 			{ id: 6, widgetId: 'calendar', gridX: 4, gridY: 7 },
 		])
-		expect([...steps.entries()]).toEqual([['3', 0], ['4', 1], ['5', 2], ['6', 3]])
+		expect([...steps.entries()]).toEqual([
+			['3', 0],
+			['4', 1],
+			['5', 2],
+			['6', 3],
+		])
 	})
 
 	it('caps the step, so a long page does not keep its last cards waiting', () => {
-		const placements = Array.from({ length: 20 }, (_, i) => ({ id: i, widgetId: 'text', gridX: 0, gridY: i }))
+		const placements = Array.from({ length: 20 }, (_, i) => ({
+			id: i,
+			widgetId: 'text',
+			gridX: 0,
+			gridY: i,
+		}))
 		expect(entranceSteps(placements).get('19')).toBe(MAX_ENTRY_STEP)
 	})
 
@@ -35,7 +45,10 @@ describe('entranceSteps', () => {
 })
 
 describe('motion.css', () => {
-	const css = readFileSync(resolve(__dirname, '../../styles/motion.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+	const css = readFileSync(
+		resolve(__dirname, '../../styles/motion.css'),
+		'utf8',
+	).replace(/\/\*[\s\S]*?\*\//g, '')
 
 	it('gives its tokens zero specificity, so a theme can set them', () => {
 		expect(css).toMatch(/:where\(:root\)\s*\{[^}]*--lp-motion-enter:\s*320ms/)
@@ -45,14 +58,22 @@ describe('motion.css', () => {
 	})
 
 	it('staggers the entrance by the step and lifts only a figure', () => {
-		expect(css).toMatch(/animation-delay:\s*calc\(var\(--lp-motion-step, 0\) \* var\(--lp-motion-stagger\)\)/)
-		const lift = css.match(/[^{}]*translateY\(calc\(-1 \* var\(--lp-motion-lift\)\)\)[^}]*\}/)
+		expect(css).toMatch(
+			/animation-delay:\s*calc\(var\(--lp-motion-step, 0\) \* var\(--lp-motion-stagger\)\)/,
+		)
+		const lift = css.match(
+			/[^{}]*translateY\(calc\(-1 \* var\(--lp-motion-lift\)\)\)[^}]*\}/,
+		)
 		expect(lift).not.toBeNull()
-		expect(css.slice(0, css.indexOf(lift[0]) + lift[0].length)).toContain("[data-widget-id='stat']")
+		expect(css.slice(0, css.indexOf(lift[0]) + lift[0].length)).toContain(
+			"[data-widget-id='stat']",
+		)
 	})
 
 	it('stops every animation, transition and hover move under reduced motion', () => {
-		const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+		const reduced = css.slice(
+			css.indexOf('@media (prefers-reduced-motion: reduce)'),
+		)
 		expect(reduced).toMatch(/animation:\s*none/)
 		expect(reduced).toMatch(/transition:\s*none/)
 		expect(reduced).toMatch(/transform:\s*none/)

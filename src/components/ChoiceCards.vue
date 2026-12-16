@@ -4,10 +4,7 @@
 -->
 
 <template>
-	<div
-		class="choice-cards"
-		role="radiogroup"
-		:aria-labelledby="labelId">
+	<div class="choice-cards" role="radiogroup" :aria-labelledby="labelId">
 		<span :id="labelId" class="choice-cards__legend">{{ label }}</span>
 		<div class="choice-cards__grid" :class="`choice-cards__grid--${columns}`">
 			<label
@@ -26,13 +23,15 @@
 					:value="option.value"
 					:checked="modelValue === option.value"
 					:disabled="option.disabled"
-					@change="$emit('update:modelValue', option.value)">
+					@change="$emit('update:modelValue', option.value)" />
 				<!-- The radio the boards draw at the left (LpKioskPlaylist,
 				     LpEditAnnouncement, LpEditTile); the real input stays hidden. -->
 				<span class="choice-cards__radio" aria-hidden="true" />
 				<span class="choice-cards__text">
 					<span class="choice-cards__title">{{ option.label }}</span>
-					<span v-if="option.hint" class="choice-cards__hint">{{ option.hint }}</span>
+					<span v-if="option.hint" class="choice-cards__hint">{{
+						option.hint
+					}}</span>
 				</span>
 			</label>
 		</div>

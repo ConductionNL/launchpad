@@ -19,9 +19,16 @@ import { describe, expect, it } from 'vitest'
 import fixture from '../../../tests/fixtures/first-paint-fill-tracks.json'
 
 const require = createRequire(import.meta.url)
-const packageRoot = dirname(require.resolve('@conduction/nextcloud-vue/package.json'))
-const source = readFileSync(join(packageRoot, 'src/components/CnDashboardGrid/CnDashboardGrid.vue'), 'utf8')
-const body = source.match(/export function fillRowTracks[\s\S]*?\n}\n/)?.[0]?.replace('export ', '')
+const packageRoot = dirname(
+	require.resolve('@conduction/nextcloud-vue/package.json'),
+)
+const source = readFileSync(
+	join(packageRoot, 'src/components/CnDashboardGrid/CnDashboardGrid.vue'),
+	'utf8',
+)
+const body = source
+	.match(/export function fillRowTracks[\s\S]*?\n}\n/)?.[0]
+	?.replace('export ', '')
 const fillRowTracks = body ? new Function(`${body}; return fillRowTracks`)() : null
 
 describe('fill row tracks fixture (first-paint-skeleton D3)', () => {
@@ -31,8 +38,16 @@ describe('fill row tracks fixture (first-paint-skeleton D3)', () => {
 
 	for (const testCase of fixture.cases) {
 		it(testCase.name, () => {
-			const layout = testCase.cells.map(([x, y, w, h, fitRows]) => ({ gridX: x, gridY: y, gridWidth: w, gridHeight: h, fitRows }))
-			expect(fillRowTracks(layout).map((track) => track.replace(/\s+/g, ''))).toEqual(testCase.tracks)
+			const layout = testCase.cells.map(([x, y, w, h, fitRows]) => ({
+				gridX: x,
+				gridY: y,
+				gridWidth: w,
+				gridHeight: h,
+				fitRows,
+			}))
+			expect(
+				fillRowTracks(layout).map((track) => track.replace(/\s+/g, '')),
+			).toEqual(testCase.tracks)
 		})
 	}
 })

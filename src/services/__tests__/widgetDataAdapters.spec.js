@@ -39,7 +39,10 @@ describe('fetchCalendarEvents', () => {
 		const failures = [{ calendar: 'c2' }]
 		axios.get.mockResolvedValue({ data: { events, failures } })
 
-		const result = await fetchCalendarEvents(17, { from: '2026-01-01', to: '2026-01-31' })
+		const result = await fetchCalendarEvents(17, {
+			from: '2026-01-01',
+			to: '2026-01-31',
+		})
 
 		expect(axios.get).toHaveBeenCalledWith(
 			'/index.php/apps/launchpad/api/widgets/calendar/17/events',
@@ -50,7 +53,9 @@ describe('fetchCalendarEvents', () => {
 
 	// #3749: a widget the edit draft added is not stored, so it reads no events.
 	it('does not ask for the events of a draft or missing placement', async () => {
-		expect(await fetchCalendarEvents('draft-2', { from: 'a', to: 'b' })).toEqual({ events: [], failures: [] })
+		expect(await fetchCalendarEvents('draft-2', { from: 'a', to: 'b' })).toEqual(
+			{ events: [], failures: [] },
+		)
 		expect(await fetchCalendarEvents(null)).toEqual({ events: [], failures: [] })
 		expect(axios.get).not.toHaveBeenCalled()
 	})
@@ -65,11 +70,19 @@ describe('fetchCalendarEvents', () => {
 	})
 
 	it('replaces non-array events and failures with empty lists', async () => {
-		axios.get.mockResolvedValueOnce({ data: { events: 'x', failures: { a: 1 } } })
-		await expect(fetchCalendarEvents(1)).resolves.toEqual({ events: [], failures: [] })
+		axios.get.mockResolvedValueOnce({
+			data: { events: 'x', failures: { a: 1 } },
+		})
+		await expect(fetchCalendarEvents(1)).resolves.toEqual({
+			events: [],
+			failures: [],
+		})
 
 		axios.get.mockResolvedValueOnce(undefined)
-		await expect(fetchCalendarEvents(1)).resolves.toEqual({ events: [], failures: [] })
+		await expect(fetchCalendarEvents(1)).resolves.toEqual({
+			events: [],
+			failures: [],
+		})
 	})
 
 	it('rejects when the request fails', async () => {
@@ -113,8 +126,13 @@ describe('buildWidgetDataProvide', () => {
 
 describe('buildWidgetDataProvide people source', () => {
 	it('asks for no birthdates when the placement switches them off', async () => {
-		const provided = buildWidgetDataProvide(() => 1, () => ({ showBirthdays: false }))
-		axios.get.mockResolvedValue({ data: { users: [], total: 0, hasMore: false } })
+		const provided = buildWidgetDataProvide(
+			() => 1,
+			() => ({ showBirthdays: false }),
+		)
+		axios.get.mockResolvedValue({
+			data: { users: [], total: 0, hasMore: false },
+		})
 
 		await provided.cnPeopleSource.fetchPeople({ offset: 0, limit: 50 })
 
@@ -123,7 +141,9 @@ describe('buildWidgetDataProvide people source', () => {
 
 	it('asks for birthdates when the placement leaves the switch unset', async () => {
 		const provided = buildWidgetDataProvide(() => 1)
-		axios.get.mockResolvedValue({ data: { users: [], total: 0, hasMore: false } })
+		axios.get.mockResolvedValue({
+			data: { users: [], total: 0, hasMore: false },
+		})
 
 		await provided.cnPeopleSource.fetchPeople({ offset: 0, limit: 50 })
 
@@ -132,10 +152,17 @@ describe('buildWidgetDataProvide people source', () => {
 
 	it('searches the whole directory with q, keeping the widget filters', async () => {
 		const provided = buildWidgetDataProvide(() => 1)
-		axios.get.mockResolvedValue({ data: { users: [{ uid: 'pieter' }], total: 1, hasMore: false } })
+		axios.get.mockResolvedValue({
+			data: { users: [{ uid: 'pieter' }], total: 1, hasMore: false },
+		})
 		const filters = [{ fieldName: 'group', operator: 'in', values: ['gw'] }]
 
-		const page = await provided.cnPeopleSource.searchPeople({ q: 'subsidie', filters, offset: 0, limit: 50 })
+		const page = await provided.cnPeopleSource.searchPeople({
+			q: 'subsidie',
+			filters,
+			offset: 0,
+			limit: 50,
+		})
 
 		const query = new URLSearchParams(axios.get.mock.calls[0][0].split('?')[1])
 		expect(query.get('q')).toBe('subsidie')
@@ -145,7 +172,9 @@ describe('buildWidgetDataProvide people source', () => {
 
 	it('sends no q on a plain page request', async () => {
 		const provided = buildWidgetDataProvide(() => 1)
-		axios.get.mockResolvedValue({ data: { users: [], total: 0, hasMore: false } })
+		axios.get.mockResolvedValue({
+			data: { users: [], total: 0, hasMore: false },
+		})
 
 		await provided.cnPeopleSource.fetchPeople({ offset: 0, limit: 50 })
 
@@ -155,7 +184,9 @@ describe('buildWidgetDataProvide people source', () => {
 
 describe('buildRendererExtraProps', () => {
 	it('gives the files widget its api base and others nothing', () => {
-		expect(buildRendererExtraProps('files')).toEqual({ apiBase: '/apps/launchpad' })
+		expect(buildRendererExtraProps('files')).toEqual({
+			apiBase: '/apps/launchpad',
+		})
 		expect(buildRendererExtraProps('news')).toEqual({})
 		expect(buildRendererExtraProps(undefined)).toEqual({})
 	})
@@ -165,9 +196,14 @@ describe('buildRendererExtraProps', () => {
 describe('the new colleagues source', () => {
 	it('reads GET /api/people/new with the windows', async () => {
 		const { fetchNewPeople } = await import('../widgetDataAdapters.js')
-		axios.get.mockResolvedValue({ data: { configured: true, users: [{ id: 'yasmina' }] } })
+		axios.get.mockResolvedValue({
+			data: { configured: true, users: [{ id: 'yasmina' }] },
+		})
 		const answer = await fetchNewPeople({ since: 30, until: 14 })
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/people/new', { params: { since: 30, until: 14 } })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/people/new',
+			{ params: { since: 30, until: 14 } },
+		)
 		expect(answer).toEqual({ configured: true, users: [{ id: 'yasmina' }] })
 	})
 

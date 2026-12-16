@@ -51,15 +51,37 @@ test.beforeAll(async () => {
 	})
 	// The app-info endpoint answers for an installed but disabled app too and
 	// carries no `active` field, so ask for the list of enabled apps instead.
-	const enabled = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-	integriq = enabled.ok() && ((await enabled.json())?.ocs?.data?.apps ?? []).includes('integriq')
+	const enabled = await api.get(
+		'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+	)
+	integriq =
+		enabled.ok()
+		&& ((await enabled.json())?.ocs?.data?.apps ?? []).includes('integriq')
 	seeded = await seedActiveDashboard(api, `E2E Connections ${Date.now()}`)
 	await clearSeededWidgets(api, seeded.id)
 	for (const widget of [
-		{ widgetId: 'livetile', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 3, customTitle: 'Wachttijd KCC', content: {} },
-		{ widgetId: 'connections', gridX: 4, gridY: 0, gridWidth: 8, gridHeight: 4, customTitle: 'Koppelingen van dit dashboard', content: {} },
+		{
+			widgetId: 'livetile',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 4,
+			gridHeight: 3,
+			customTitle: 'Wachttijd KCC',
+			content: {},
+		},
+		{
+			widgetId: 'connections',
+			gridX: 4,
+			gridY: 0,
+			gridWidth: 8,
+			gridHeight: 4,
+			customTitle: 'Koppelingen van dit dashboard',
+			content: {},
+		},
 	]) {
-		const res = await api.post(`${API}/dashboard/${seeded.id}/widgets`, { data: widget })
+		const res = await api.post(`${API}/dashboard/${seeded.id}/widgets`, {
+			data: widget,
+		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
 })
@@ -69,16 +91,30 @@ test.afterAll(async () => {
 	await api?.dispose()
 })
 
-test('the connections widget lists Live tiles with its state and not the weather provider', async ({ page }) => {
-	test.skip(!integriq, 'integriq is not on this instance, so the widget is not shown')
+test('the connections widget lists Live tiles with its state and not the weather provider', async ({
+	page,
+}) => {
+	test.skip(
+		!integriq,
+		'integriq is not on this instance, so the widget is not shown',
+	)
 	await page.route(orApi('objects/integriq/app_connection'), (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',
 			body: JSON.stringify({
 				results: [
-					{ key: 'live-tiles', title: 'Live tiles', status: 'configured', lastSuccessAt: '2026-11-25T10:44:00Z' },
-					{ key: 'weather', title: 'Weather provider', status: 'configured' },
+					{
+						key: 'live-tiles',
+						title: 'Live tiles',
+						status: 'configured',
+						lastSuccessAt: '2026-11-25T10:44:00Z',
+					},
+					{
+						key: 'weather',
+						title: 'Weather provider',
+						status: 'configured',
+					},
 				],
 			}),
 		}),
@@ -87,7 +123,11 @@ test('the connections widget lists Live tiles with its state and not the weather
 	const widget = page.locator('[data-testid="connections-widget"]')
 	const live = widget.locator('[data-testid="connection-live-tiles"]')
 	await expect(live).toContainText('Live tiles')
-	await expect(live.locator('[data-testid="connection-status"]')).toHaveText('Configured')
-	await expect(live.locator('[data-testid="connection-success"]')).not.toContainText('Not yet')
+	await expect(live.locator('[data-testid="connection-status"]')).toHaveText(
+		'Configured',
+	)
+	await expect(
+		live.locator('[data-testid="connection-success"]'),
+	).not.toContainText('Not yet')
 	await expect(widget.locator('[data-testid="connection-weather"]')).toHaveCount(0)
 })

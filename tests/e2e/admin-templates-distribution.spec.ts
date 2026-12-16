@@ -267,7 +267,9 @@ test.describe('first access (REQ-TMPL-005)', () => {
 		expect(first.status).toBe(200)
 		expect(first.dashboard.basedOnTemplate).toBe(tpl.id)
 		expect(first.dashboard.userId).toBe(bob.username)
-		expect(withoutTitle(first.placements).map((p) => p.customTitle)).toEqual([`${STAMP} mkt`])
+		expect(withoutTitle(first.placements).map((p) => p.customTitle)).toEqual([
+			`${STAMP} mkt`,
+		])
 	})
 
 	// @e2e admin-templates::template-already-distributed-to-user
@@ -303,7 +305,9 @@ test.describe('first access (REQ-TMPL-005)', () => {
 			const alice = await member('multi', [marketing])
 			const first = await activeDashboard(alice.api)
 			expect(first.status, JSON.stringify(first)).toBe(200)
-			expect(first.dashboard?.basedOnTemplate, JSON.stringify(first)).toBe(tpl.id)
+			expect(first.dashboard?.basedOnTemplate, JSON.stringify(first)).toBe(
+				tpl.id,
+			)
 			expect(await copiesOf(alice.api, company.id)).toHaveLength(0)
 			expect(await copiesOf(alice.api, tpl.id)).toHaveLength(1)
 		} finally {
@@ -451,7 +455,6 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 })
 
 test.describe('template widgets (REQ-TMPL-007)', () => {
-
 	// @e2e admin-templates::template-placements-include-tile-data
 	test('a tile placement is cloned with its inline tile data and renders the same', async ({
 		browser,
@@ -552,7 +555,9 @@ test.describe('group membership at access time (REQ-TMPL-010)', () => {
 		const after = await activeDashboard(alice.api)
 		expect(after.status).toBe(200)
 		expect(after.dashboard.id).toBe(copy.dashboard.id)
-		expect(withoutTitle(after.placements).map((p) => p.customTitle)).toEqual([`${STAMP} left`])
+		expect(withoutTitle(after.placements).map((p) => p.customTitle)).toEqual([
+			`${STAMP} left`,
+		])
 		expect(await copiesOf(alice.api, tpl.id)).toHaveLength(1)
 	})
 

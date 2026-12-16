@@ -16,7 +16,12 @@
 
 <script>
 import AdminSettings from '../components/admin/AdminSettings.vue'
-import { heldTab, heldTabs, parseAdminFragment, renamedAdminFragment } from '../utils/adminPage.js'
+import {
+	heldTab,
+	heldTabs,
+	parseAdminFragment,
+	renamedAdminFragment,
+} from '../utils/adminPage.js'
 
 /**
  * Launchpad's admin page inside Nextcloud's settings framework,
@@ -121,7 +126,11 @@ export default {
 			const hash = globalThis.location?.hash ?? ''
 			const renamed = renamedAdminFragment(hash)
 			if (renamed !== hash && globalThis.history?.replaceState) {
-				globalThis.history.replaceState(globalThis.history.state, '', renamed)
+				globalThis.history.replaceState(
+					globalThis.history.state,
+					'',
+					renamed,
+				)
 			}
 			this.hash = renamed
 		},

@@ -45,7 +45,10 @@ export function wikiPage(row) {
 		reference,
 		title: String(row.title || reference),
 		space: String(row.space || ''),
-		url: typeof row.url === 'string' && /^https?:\/\//i.test(row.url) ? row.url : '',
+		url:
+			typeof row.url === 'string' && /^https?:\/\//i.test(row.url)
+				? row.url
+				: '',
 	}
 }
 
@@ -61,9 +64,12 @@ export function wikiPage(row) {
  */
 export async function searchWikiPages(query, limit) {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/openregister/api/integrations/xwiki/search'), {
-			params: { q: query, limit },
-		})
+		const { data } = await axios.get(
+			generateUrl('/apps/openregister/api/integrations/xwiki/search'),
+			{
+				params: { q: query, limit },
+			},
+		)
 		const rows = Array.isArray(data?.results) ? data.results : []
 		return { state: 'ok', pages: rows.map(wikiPage).filter(Boolean) }
 	} catch (error) {
@@ -80,7 +86,9 @@ export async function searchWikiPages(query, limit) {
  */
 export async function readWikiFavourites() {
 	try {
-		const { data } = await axios.get(generateUrl(`/apps/launchpad/api/preferences/${FAVOURITES_KEY}`))
+		const { data } = await axios.get(
+			generateUrl(`/apps/launchpad/api/preferences/${FAVOURITES_KEY}`),
+		)
 		const parsed = JSON.parse(data?.value ?? '[]')
 		return Array.isArray(parsed) ? parsed.map(wikiPage).filter(Boolean) : []
 	} catch {
@@ -102,6 +110,9 @@ export async function saveWikiFavourites(pages) {
 		space: page.space,
 		url: page.url,
 	}))
-	await axios.put(generateUrl(`/apps/launchpad/api/preferences/${FAVOURITES_KEY}`), { value: JSON.stringify(kept) })
+	await axios.put(
+		generateUrl(`/apps/launchpad/api/preferences/${FAVOURITES_KEY}`),
+		{ value: JSON.stringify(kept) },
+	)
 	return kept
 }

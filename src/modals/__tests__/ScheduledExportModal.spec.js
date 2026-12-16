@@ -317,7 +317,9 @@ describe('ScheduledExportModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () =>
 	})
 
 	it('names an edited export in the kicker', () => {
-		const wrapper = mountEditor({ exportData: { id: 'e1', name: 'Weekly bezwaren' } })
+		const wrapper = mountEditor({
+			exportData: { id: 'e1', name: 'Weekly bezwaren' },
+		})
 		const shell = wrapper.findComponent({ name: 'CnDialog' })
 		expect(shell.props('name')).toBe('Edit scheduled export')
 		expect(shell.props('kicker')).toBe('Weekly bezwaren')

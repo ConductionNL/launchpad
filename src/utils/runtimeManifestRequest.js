@@ -21,9 +21,10 @@ let pending = null
 export function runtimeManifestRequest() {
 	if (pending === null) {
 		const carried = takeRuntimeManifest()
-		pending = carried !== null
-			? Promise.resolve({ status: 200, data: carried })
-			: axios.get(generateUrl('/apps/launchpad/api/manifest'))
+		pending =
+			carried !== null
+				? Promise.resolve({ status: 200, data: carried })
+				: axios.get(generateUrl('/apps/launchpad/api/manifest'))
 	}
 	return pending
 }

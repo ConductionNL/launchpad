@@ -25,7 +25,9 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 }))
 vi.mock('../../../../services/liveTileClient.js', () => ({
 	fetchConnectorAvailability: vi.fn(() => Promise.resolve(false)),
-	validateLiveTileSource: vi.fn(() => Promise.resolve({ valid: true, errors: [] })),
+	validateLiveTileSource: vi.fn(() =>
+		Promise.resolve({ valid: true, errors: [] }),
+	),
 }))
 
 beforeEach(() => {
@@ -34,9 +36,16 @@ beforeEach(() => {
 })
 
 const NEWS_KEYS = [
-	'feedUrls', 'layout', 'itemLimit', 'showThumbnails', 'showSummary',
-	'summaryMaxChars', 'dateFormat', 'metadataFilterEnabled',
-	'metadataFieldKey', 'metadataValue',
+	'feedUrls',
+	'layout',
+	'itemLimit',
+	'showThumbnails',
+	'showSummary',
+	'summaryMaxChars',
+	'dateFormat',
+	'metadataFilterEnabled',
+	'metadataFieldKey',
+	'metadataValue',
 ]
 
 function newsState(props) {
@@ -46,18 +55,20 @@ function newsState(props) {
 
 describe('NewsWidgetForm initial state', () => {
 	it('falls back to defaults for malformed values', () => {
-		expect(newsState({
-			value: {
-				feedUrls: 'x',
-				layout: 'masonry',
-				itemLimit: '5',
-				showThumbnails: 'yes',
-				showSummary: undefined,
-				summaryMaxChars: null,
-				dateFormat: 'ABSOLUTE',
-				metadataFilter: { fieldKey: 3, value: null },
-			},
-		})).toEqual({
+		expect(
+			newsState({
+				value: {
+					feedUrls: 'x',
+					layout: 'masonry',
+					itemLimit: '5',
+					showThumbnails: 'yes',
+					showSummary: undefined,
+					summaryMaxChars: null,
+					dateFormat: 'ABSOLUTE',
+					metadataFilter: { fieldKey: 3, value: null },
+				},
+			}),
+		).toEqual({
 			feedUrls: [],
 			layout: 'list',
 			itemLimit: 10,
@@ -74,7 +85,13 @@ describe('NewsWidgetForm initial state', () => {
 	it('reads the value prop when not editing and copies feed URLs', () => {
 		const feedUrls = ['https://a.example/rss']
 		const state = newsState({
-			value: { feedUrls, layout: 'grid', itemLimit: 0, showSummary: false, metadataFilter: null },
+			value: {
+				feedUrls,
+				layout: 'grid',
+				itemLimit: 0,
+				showSummary: false,
+				metadataFilter: null,
+			},
 		})
 		expect(state).toMatchObject({
 			feedUrls,
@@ -90,7 +107,12 @@ describe('NewsWidgetForm initial state', () => {
 
 	it('prefers the editing widget content over the value prop', () => {
 		const state = newsState({
-			editingWidget: { content: { layout: 'carousel', metadataFilter: { fieldKey: 'k', value: 'v' } } },
+			editingWidget: {
+				content: {
+					layout: 'carousel',
+					metadataFilter: { fieldKey: 'k', value: 'v' },
+				},
+			},
 			value: { layout: 'grid' },
 		})
 		expect(state).toMatchObject({
@@ -110,9 +132,21 @@ describe('NewsWidgetForm initial state', () => {
 })
 
 const LIVE_KEYS = [
-	'label', 'sourceMode', 'url', 'sourceId', 'valueExpr', 'refresh',
-	'formatPrefix', 'formatSuffix', 'formatThousands', 'badge', 'linkUrl',
-	'linkTarget', 'connectorAvailable', 'urlAllowListError', 'MIN_REFRESH_SECONDS',
+	'label',
+	'sourceMode',
+	'url',
+	'sourceId',
+	'valueExpr',
+	'refresh',
+	'formatPrefix',
+	'formatSuffix',
+	'formatThousands',
+	'badge',
+	'linkUrl',
+	'linkTarget',
+	'connectorAvailable',
+	'urlAllowListError',
+	'MIN_REFRESH_SECONDS',
 ]
 
 function liveState(props) {
@@ -167,7 +201,12 @@ describe('LiveTileWidgetForm initial state', () => {
 describe('form validation order', () => {
 	it('lists news errors per row in order, then the filter error', () => {
 		const vm = mount(NewsWidgetForm, {
-			props: { value: { feedUrls: ['ftp://x', '', 'https://ok', 5], metadataFilter: { fieldKey: ' ' } } },
+			props: {
+				value: {
+					feedUrls: ['ftp://x', '', 'https://ok', 5],
+					metadataFilter: { fieldKey: ' ' },
+				},
+			},
 		}).vm
 		expect(vm.validate()).toEqual([
 			'Feed URL must start with http:// or https://',
@@ -178,7 +217,9 @@ describe('form validation order', () => {
 	})
 
 	it('lists live-tile connector errors before the expression error and skips source checks in another mode', () => {
-		const vm = mount(LiveTileWidgetForm, { props: { value: { sourceMode: 'connector', sourceId: 3 } } }).vm
+		const vm = mount(LiveTileWidgetForm, {
+			props: { value: { sourceMode: 'connector', sourceId: 3 } },
+		}).vm
 		vm.sourceMode = 'connector'
 		vm.connectorAvailable = false
 		expect(vm.validate()).toEqual([

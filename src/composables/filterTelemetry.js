@@ -37,7 +37,12 @@ const EVENT_TYPES = ['apply', 'reset', 'bookmark', 'share']
  */
 export function filterDelta(clauses) {
 	return (Array.isArray(clauses) ? clauses : [])
-		.filter((clause) => clause && typeof clause.dimension === 'string' && clause.dimension !== '')
+		.filter(
+			(clause) =>
+				clause
+				&& typeof clause.dimension === 'string'
+				&& clause.dimension !== '',
+		)
 		.map(deltaItem)
 }
 
@@ -101,7 +106,13 @@ function postToRegister(row) {
  * @return {{record: (eventType: string, clauses: Array<object>, widgetId?: string|null) => Promise<object|null>}}
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-15
  */
-export function createFilterTelemetry({ enabled, dashboardId, userId, post = postToRegister, now = () => new Date() }) {
+export function createFilterTelemetry({
+	enabled,
+	dashboardId,
+	userId,
+	post = postToRegister,
+	now = () => new Date(),
+}) {
 	/**
 	 * Whether an event may be written.
 	 *
@@ -111,7 +122,13 @@ export function createFilterTelemetry({ enabled, dashboardId, userId, post = pos
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-15
 	 */
 	function mayRecord(eventType, delta) {
-		return enabled() === true && Boolean(dashboardId) && Boolean(userId) && EVENT_TYPES.includes(eventType) && delta.length > 0
+		return (
+			enabled() === true
+			&& Boolean(dashboardId)
+			&& Boolean(userId)
+			&& EVENT_TYPES.includes(eventType)
+			&& delta.length > 0
+		)
 	}
 
 	/**
@@ -128,7 +145,13 @@ export function createFilterTelemetry({ enabled, dashboardId, userId, post = pos
 			return null
 		}
 
-		const row = { dashboardId, userId, eventType, filterDelta: delta, timestamp: now().toISOString() }
+		const row = {
+			dashboardId,
+			userId,
+			eventType,
+			filterDelta: delta,
+			timestamp: now().toISOString(),
+		}
 		if (isFilled(widgetId)) {
 			row.widgetId = widgetId
 		}
@@ -136,7 +159,10 @@ export function createFilterTelemetry({ enabled, dashboardId, userId, post = pos
 		try {
 			await post(row)
 		} catch (error) {
-			logger.warn('[launchpad] the filter telemetry row was not written', error)
+			logger.warn(
+				'[launchpad] the filter telemetry row was not written',
+				error,
+			)
 			return null
 		}
 		return row

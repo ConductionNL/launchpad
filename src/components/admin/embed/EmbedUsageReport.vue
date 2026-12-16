@@ -5,17 +5,41 @@
 
 <template>
 	<section class="embed-usage-report" data-test="embed-usage-report">
-		<h4>{{ t('launchpad', 'Usage, last {days} days', { days: report ? report.days : 7 }) }}</h4>
+		<h4>
+			{{
+				t('launchpad', 'Usage, last {days} days', {
+					days: report ? report.days : 7,
+				})
+			}}
+		</h4>
 		<NcLoadingIcon v-if="loading" />
 		<NcNoteCard v-else-if="error !== ''" type="error">
 			{{ error }}
 		</NcNoteCard>
 		<template v-else-if="report">
-			<NcNoteCard v-if="!report.telemetryEnabled" type="info" data-test="embed-usage-disabled">
-				{{ t('launchpad', 'Embed usage telemetry is off; no new usage is recorded.') }}
+			<NcNoteCard
+				v-if="!report.telemetryEnabled"
+				type="info"
+				data-test="embed-usage-disabled">
+				{{
+					t(
+						'launchpad',
+						'Embed usage telemetry is off; no new usage is recorded.',
+					)
+				}}
 			</NcNoteCard>
-			<NcNoteCard v-if="report.summary.usedAfterRevocation > 0" type="warning" data-test="embed-usage-after-revocation">
-				{{ n('launchpad', '%n request arrived after the token was revoked.', '%n requests arrived after the token was revoked.', report.summary.usedAfterRevocation) }}
+			<NcNoteCard
+				v-if="report.summary.usedAfterRevocation > 0"
+				type="warning"
+				data-test="embed-usage-after-revocation">
+				{{
+					n(
+						'launchpad',
+						'%n request arrived after the token was revoked.',
+						'%n requests arrived after the token was revoked.',
+						report.summary.usedAfterRevocation,
+					)
+				}}
 			</NcNoteCard>
 
 			<dl class="embed-usage-report__summary" data-test="embed-usage-summary">
@@ -42,7 +66,9 @@
 				</p>
 				<table v-else>
 					<caption class="hidden-visually">
-						{{ chart.title }}
+						{{
+							chart.title
+						}}
 					</caption>
 					<tbody>
 						<tr v-for="row in chart.rows" :key="row.label">
@@ -50,7 +76,11 @@
 								{{ row.label }}
 							</th>
 							<td class="embed-usage-report__bar-cell">
-								<span class="embed-usage-report__bar" :style="{ width: barWidth(row.count, chart.max) }" />
+								<span
+									class="embed-usage-report__bar"
+									:style="{
+										width: barWidth(row.count, chart.max),
+									}" />
 							</td>
 							<td class="embed-usage-report__count">
 								{{ row.count }}
@@ -134,15 +164,45 @@ export default {
 				drillDown: t('launchpad', 'Drill down'),
 				export: t('launchpad', 'Export'),
 			}
-			const chart = (id, title, rows) => ({ id, title, rows, max: Math.max(0, ...rows.map((row) => row.count)) })
+			const chart = (id, title, rows) => ({
+				id,
+				title,
+				rows,
+				max: Math.max(0, ...rows.map((row) => row.count)),
+			})
 			return [
-				chart('by-date', t('launchpad', 'Page views by date'), this.report.byDate ?? []),
-				chart('by-origin', t('launchpad', 'Page views by site'), this.report.byHostOrigin ?? []),
-				chart('by-viewport', t('launchpad', 'Page views by screen size'), Object.entries(this.report.byViewport ?? {})
-					.map(([key, count]) => ({ label: viewports[key] ?? key, count }))),
-				chart('by-browser', t('launchpad', 'Page views by browser'), this.report.byBrowser ?? []),
-				chart('interactions', t('launchpad', 'Interactions'), Object.entries(this.report.interactions ?? {})
-					.map(([key, count]) => ({ label: interactions[key] ?? key, count }))),
+				chart(
+					'by-date',
+					t('launchpad', 'Page views by date'),
+					this.report.byDate ?? [],
+				),
+				chart(
+					'by-origin',
+					t('launchpad', 'Page views by site'),
+					this.report.byHostOrigin ?? [],
+				),
+				chart(
+					'by-viewport',
+					t('launchpad', 'Page views by screen size'),
+					Object.entries(this.report.byViewport ?? {}).map(
+						([key, count]) => ({ label: viewports[key] ?? key, count }),
+					),
+				),
+				chart(
+					'by-browser',
+					t('launchpad', 'Page views by browser'),
+					this.report.byBrowser ?? [],
+				),
+				chart(
+					'interactions',
+					t('launchpad', 'Interactions'),
+					Object.entries(this.report.interactions ?? {}).map(
+						([key, count]) => ({
+							label: interactions[key] ?? key,
+							count,
+						}),
+					),
+				),
 			]
 		},
 	},
@@ -193,7 +253,9 @@ export default {
 			const lines = ['chart,label,count']
 			for (const chart of this.charts) {
 				for (const row of chart.rows) {
-					lines.push([quote(chart.id), quote(row.label), row.count].join(','))
+					lines.push(
+						[quote(chart.id), quote(row.label), row.count].join(','),
+					)
 				}
 			}
 			return lines.join('\n') + '\n'
@@ -205,7 +267,9 @@ export default {
 		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
 		 */
 		exportCsv() {
-			const url = URL.createObjectURL(new Blob([this.csv()], { type: 'text/csv' }))
+			const url = URL.createObjectURL(
+				new Blob([this.csv()], { type: 'text/csv' }),
+			)
 			const link = document.createElement('a')
 			link.href = url
 			link.download = `embed-usage-${(this.tokenName || this.tokenId).replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.csv`

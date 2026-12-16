@@ -110,7 +110,9 @@ async function render(
 		ids.push(await seedText(api, dashboard!.id, content))
 	}
 	await gotoLaunchPad(page)
-	const bodies = ids.map((id) => textWidget(page, id).locator('.cn-text-widget__content'))
+	const bodies = ids.map((id) =>
+		textWidget(page, id).locator('.cn-text-widget__content'),
+	)
 	for (const body of bodies) {
 		await expect(body).toBeAttached({ timeout: 15_000 })
 	}
@@ -153,7 +155,9 @@ test.describe('text widget — contentMode field (REQ-TXMD-001)', () => {
 		await expect(body.locator('b')).toHaveText('bold')
 		await expect(body.locator('h1')).toHaveCount(0)
 		await expect(body).toHaveText('# Legacy bold')
-		expect((await storedContent(api, dashboard!.id, ids[0])).contentMode).toBeUndefined()
+		expect(
+			(await storedContent(api, dashboard!.id, ids[0])).contentMode,
+		).toBeUndefined()
 
 		await page.reload()
 		const again = textWidget(page, ids[0]).locator('.cn-text-widget__content')
@@ -171,13 +175,19 @@ test.describe('text widget — contentMode field (REQ-TXMD-001)', () => {
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openAddTextForm(page)
 		// No override is configured: the Mode select defaults to Markdown.
-		await expect.poll(() => selectedOption(ncSelect(form, 'Mode'))).toBe('Markdown')
+		await expect
+			.poll(() => selectedOption(ncSelect(form, 'Mode')))
+			.toBe('Markdown')
 		await textArea(form).fill('# Fresh heading')
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
 
-		expect((await storedContent(api, dashboard!.id, id)).contentMode).toBe('markdown')
+		expect((await storedContent(api, dashboard!.id, id)).contentMode).toBe(
+			'markdown',
+		)
 		const body = textWidget(page, id).locator('.cn-text-widget__content')
-		await expect(body.locator('h1')).toHaveText('Fresh heading', { timeout: 10_000 })
+		await expect(body.locator('h1')).toHaveText('Fresh heading', {
+			timeout: 10_000,
+		})
 
 		// Subsequent renders parse it as markdown too.
 		await page.reload()
@@ -191,7 +201,10 @@ test.describe('text widget — contentMode field (REQ-TXMD-001)', () => {
 	test('switching a markdown widget to HTML keeps the text and stops parsing it', async ({
 		page,
 	}) => {
-		const id = await seedText(api, dashboard!.id, { text: '# Heading', contentMode: 'markdown' })
+		const id = await seedText(api, dashboard!.id, {
+			text: '# Heading',
+			contentMode: 'markdown',
+		})
 		await gotoLaunchPad(page)
 		const before = textWidget(page, id).locator('.cn-text-widget__content')
 		await expect(before.locator('h1')).toHaveText('Heading', { timeout: 15_000 })
@@ -221,7 +234,9 @@ test.describe('text widget — contentMode field (REQ-TXMD-001)', () => {
 	})
 
 	// @e2e text-display-widget::explicit-html-mode-overrides-the-default
-	test('choosing HTML before saving a new widget stores html', async ({ page }) => {
+	test('choosing HTML before saving a new widget stores html', async ({
+		page,
+	}) => {
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openAddTextForm(page)
 		const mode = ncSelect(form, 'Mode')
@@ -230,7 +245,9 @@ test.describe('text widget — contentMode field (REQ-TXMD-001)', () => {
 		await textArea(form).fill('# Not a heading')
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
 
-		expect((await storedContent(api, dashboard!.id, id)).contentMode).toBe('html')
+		expect((await storedContent(api, dashboard!.id, id)).contentMode).toBe(
+			'html',
+		)
 		const body = textWidget(page, id).locator('.cn-text-widget__content')
 		await expect(body).toHaveText('# Not a heading', { timeout: 10_000 })
 		await expect(body.locator('h1')).toHaveCount(0)
@@ -269,9 +286,13 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 		await expect(both).toHaveText('both')
 		await expect(body).toHaveText('bold and italic and both')
 
-		const weight = (l: Locator) => l.evaluate((el) => Number(getComputedStyle(el).fontWeight))
-		const style = (l: Locator) => l.evaluate((el) => getComputedStyle(el).fontStyle)
-		expect(await weight(body.locator('strong').first())).toBeGreaterThanOrEqual(600)
+		const weight = (l: Locator) =>
+			l.evaluate((el) => Number(getComputedStyle(el).fontWeight))
+		const style = (l: Locator) =>
+			l.evaluate((el) => getComputedStyle(el).fontStyle)
+		expect(await weight(body.locator('strong').first())).toBeGreaterThanOrEqual(
+			600,
+		)
 		expect(await style(body.locator('em').first())).toBe('italic')
 		expect(await weight(both)).toBeGreaterThanOrEqual(600)
 		expect(await style(both)).toBe('italic')
@@ -284,13 +305,17 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 		await expect(code).toHaveCount(1)
 		await expect(code).toHaveText('npm install')
 		await expect(body).toHaveText('Use npm install to set up')
-		const font = await code.evaluate((el) => getComputedStyle(el).fontFamily.toLowerCase())
+		const font = await code.evaluate((el) =>
+			getComputedStyle(el).fontFamily.toLowerCase(),
+		)
 		expect(font).toMatch(/mono/)
 		await expect(body.locator('script')).toHaveCount(0)
 	})
 
 	// @e2e text-display-widget::links-preserve-href-and-render-anchor-tag
-	test('[label](url) becomes a clickable anchor with that href', async ({ page }) => {
+	test('[label](url) becomes a clickable anchor with that href', async ({
+		page,
+	}) => {
 		const body = await markdown(page, '[OpenRegister](https://openregister.nl)')
 		const link = body.locator('a')
 		await expect(link).toHaveCount(1)
@@ -303,7 +328,9 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 	})
 
 	// @e2e text-display-widget::bullet-lists-render-as-ulli
-	test('- items become a ul with three li, and indentation nests a list', async ({ page }) => {
+	test('- items become a ul with three li, and indentation nests a list', async ({
+		page,
+	}) => {
 		const { bodies } = await render(
 			page,
 			{ text: '- Item A\n- Item B\n- Item C', contentMode: 'markdown' },
@@ -311,7 +338,11 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 		)
 		const list = bodies[0].locator(':scope > ul')
 		await expect(list).toHaveCount(1)
-		await expect(list.locator(':scope > li')).toHaveText(['Item A', 'Item B', 'Item C'])
+		await expect(list.locator(':scope > li')).toHaveText([
+			'Item A',
+			'Item B',
+			'Item C',
+		])
 		const nested = bodies[1].locator(':scope > ul > li > ul > li')
 		await expect(nested).toHaveText(['Child'])
 		await expect(bodies[1].locator(':scope > ul > li')).toHaveCount(2)
@@ -322,7 +353,11 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 		const body = await markdown(page, '1. First\n2. Second\n3. Third')
 		const list = body.locator(':scope > ol')
 		await expect(list).toHaveCount(1)
-		await expect(list.locator(':scope > li')).toHaveText(['First', 'Second', 'Third'])
+		await expect(list.locator(':scope > li')).toHaveText([
+			'First',
+			'Second',
+			'Third',
+		])
 	})
 
 	// @e2e text-display-widget::block-quotes-render-as-blockquote
@@ -336,10 +371,16 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 
 	// @e2e text-display-widget::tables-render-to-semantic-table-markup
 	test('a GFM table becomes table/thead/tbody/tr/th/td', async ({ page }) => {
-		const body = await markdown(page, '| Header A | Header B |\n|---|---|\n| Cell A1 | Cell B1 |')
+		const body = await markdown(
+			page,
+			'| Header A | Header B |\n|---|---|\n| Cell A1 | Cell B1 |',
+		)
 		const table = body.locator('table')
 		await expect(table).toHaveCount(1)
-		await expect(table.locator('thead tr th')).toHaveText(['Header A', 'Header B'])
+		await expect(table.locator('thead tr th')).toHaveText([
+			'Header A',
+			'Header B',
+		])
 		await expect(table.locator('tbody tr td')).toHaveText(['Cell A1', 'Cell B1'])
 		await expect(table.locator('tr')).toHaveCount(2)
 	})
@@ -347,13 +388,20 @@ test.describe('text widget — CommonMark parsing (REQ-TXMD-002)', () => {
 
 test.describe('text widget — sanitising parsed markdown (REQ-TXMD-003)', () => {
 	// @e2e text-display-widget::script-tags-in-markdown-are-stripped
-	test('a <script> is stripped and the markdown bold after it is parsed', async ({ page }) => {
-		const body = await markdown(page, '<script>window.__lpMdScript = 1</script> and **bold**')
+	test('a <script> is stripped and the markdown bold after it is parsed', async ({
+		page,
+	}) => {
+		const body = await markdown(
+			page,
+			'<script>window.__lpMdScript = 1</script> and **bold**',
+		)
 		await expect(body.locator('script')).toHaveCount(0)
 		await expect(body).toHaveText('and bold')
 		await expect(body.locator('strong')).toHaveText('bold')
 		expect(await body.innerHTML()).not.toContain('__lpMdScript')
-		expect(await page.evaluate(() => (window as any).__lpMdScript)).toBeUndefined()
+		expect(
+			await page.evaluate(() => (window as any).__lpMdScript),
+		).toBeUndefined()
 	})
 
 	// @e2e text-display-widget::event-handlers-are-removed-from-parsed-elements
@@ -362,12 +410,16 @@ test.describe('text widget — sanitising parsed markdown (REQ-TXMD-003)', () =>
 		await expect(body).toContainText('Click me')
 		await expect(body.locator('a[href^="javascript:" i]')).toHaveCount(0)
 		for (const link of await body.locator('a').all()) {
-			expect(await link.getAttribute('href') ?? '').not.toMatch(/^\s*javascript:/i)
+			expect((await link.getAttribute('href')) ?? '').not.toMatch(
+				/^\s*javascript:/i,
+			)
 		}
 	})
 
 	// @e2e text-display-widget::data-attributes-are-removed-from-links
-	test('a data-* attribute on an inline HTML link is stripped, the href kept', async ({ page }) => {
+	test('a data-* attribute on an inline HTML link is stripped, the href kept', async ({
+		page,
+	}) => {
 		const body = await markdown(
 			page,
 			"<a href='http://example.com' data-malicious='xss'>link</a>",
@@ -386,7 +438,10 @@ test.describe('text widget — sanitising parsed markdown (REQ-TXMD-003)', () =>
 	test('a target="_blank" link keeps target and gains rel="noopener noreferrer"', async ({
 		page,
 	}) => {
-		const body = await markdown(page, '<a href="https://example.com" target="_blank">x</a>')
+		const body = await markdown(
+			page,
+			'<a href="https://example.com" target="_blank">x</a>',
+		)
 		const link = body.locator('a')
 		await expect(link).toHaveCount(1)
 		await expect(link).toHaveAttribute('target', '_blank')
@@ -402,12 +457,17 @@ test.describe('text widget — Mode toggle in the form (REQ-TXMD-004/005)', () =
 		page,
 	}) => {
 		const legacy = await seedText(api, dashboard!.id, { text: 'legacy' })
-		const explicit = await seedText(api, dashboard!.id, { text: 'explicit', contentMode: 'html' })
+		const explicit = await seedText(api, dashboard!.id, {
+			text: 'explicit',
+			contentMode: 'html',
+		})
 		await gotoLaunchPad(page)
 
 		for (const id of [legacy, explicit]) {
 			const { dialog, form } = await openEditTextForm(page, id)
-			await expect.poll(() => selectedOption(ncSelect(form, 'Mode'))).toBe('HTML')
+			await expect
+				.poll(() => selectedOption(ncSelect(form, 'Mode')))
+				.toBe('HTML')
 			await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 			await expect(dialog).toBeHidden({ timeout: 5_000 })
 		}
@@ -415,10 +475,15 @@ test.describe('text widget — Mode toggle in the form (REQ-TXMD-004/005)', () =
 
 	// @e2e text-display-widget::markdown-mode-is-shown-for-markdown-mode-widgets
 	test('the edit form shows Markdown for a markdown widget', async ({ page }) => {
-		const id = await seedText(api, dashboard!.id, { text: 'md', contentMode: 'markdown' })
+		const id = await seedText(api, dashboard!.id, {
+			text: 'md',
+			contentMode: 'markdown',
+		})
 		await gotoLaunchPad(page)
 		const { form } = await openEditTextForm(page, id)
-		await expect.poll(() => selectedOption(ncSelect(form, 'Mode'))).toBe('Markdown')
+		await expect
+			.poll(() => selectedOption(ncSelect(form, 'Mode')))
+			.toBe('Markdown')
 	})
 
 	// @e2e text-display-widget::mode-change-is-saved-with-other-form-fields
@@ -447,7 +512,9 @@ test.describe('text widget — Mode toggle in the form (REQ-TXMD-004/005)', () =
 
 		await page.reload()
 		const after = textWidget(page, id).locator('.cn-text-widget__content')
-		await expect(after).toHaveClass(/cn-text-widget__content--markdown/, { timeout: 15_000 })
+		await expect(after).toHaveClass(/cn-text-widget__content--markdown/, {
+			timeout: 15_000,
+		})
 		await expect(after.locator('strong')).toHaveText('strong')
 		await expect(after).toHaveText('strong words')
 	})
@@ -462,17 +529,24 @@ test.describe('text widget — Mode toggle in the form (REQ-TXMD-004/005)', () =
 		await mode.getByRole('combobox').first().click()
 		await page.keyboard.type('rst')
 		await expect(
-			page.locator('.vs__dropdown-menu .vs__dropdown-option').filter({ hasText: /rst/i }),
+			page
+				.locator('.vs__dropdown-menu .vs__dropdown-option')
+				.filter({ hasText: /rst/i }),
 		).toHaveCount(0)
 		await page.keyboard.press('Enter')
 		await textArea(form).click()
 		await expect.poll(() => selectedOption(mode)).toBe('Markdown')
 		await textArea(form).fill('typed after the attempt')
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
-		expect((await storedContent(api, dashboard!.id, id)).contentMode).toBe('markdown')
+		expect((await storedContent(api, dashboard!.id, id)).contentMode).toBe(
+			'markdown',
+		)
 
 		// A placement that already carries an invalid mode is not saved back with it.
-		const bad = await seedText(api, dashboard!.id, { text: 'odd', contentMode: 'rst' })
+		const bad = await seedText(api, dashboard!.id, {
+			text: 'odd',
+			contentMode: 'rst',
+		})
 		await gotoLaunchPad(page)
 		const edit = await openEditTextForm(page, bad)
 		await textArea(edit.form).fill('odd, edited')
@@ -486,7 +560,9 @@ test.describe('text widget — Mode toggle in the form (REQ-TXMD-004/005)', () =
 
 test.describe('text widget — HTML mode unchanged (REQ-TXMD-006)', () => {
 	// @e2e text-display-widget::existing-widget-renders-unchanged
-	test('a legacy {text: "<b>bold</b>"} renders exactly <b>bold</b>, in bold', async ({ page }) => {
+	test('a legacy {text: "<b>bold</b>"} renders exactly <b>bold</b>, in bold', async ({
+		page,
+	}) => {
 		const { bodies } = await render(page, { text: '<b>bold</b>' })
 		const body = bodies[0]
 		expect((await body.innerHTML()).trim()).toBe('<b>bold</b>')
@@ -498,7 +574,10 @@ test.describe('text widget — HTML mode unchanged (REQ-TXMD-006)', () => {
 
 	// @e2e text-display-widget::html-mode-ignores-markdown-syntax
 	test('html mode shows "# Heading" literally, with no h1', async ({ page }) => {
-		const { bodies } = await render(page, { text: '# Heading', contentMode: 'html' })
+		const { bodies } = await render(page, {
+			text: '# Heading',
+			contentMode: 'html',
+		})
 		await expect(bodies[0]).toHaveText('# Heading')
 		await expect(bodies[0].locator('h1')).toHaveCount(0)
 	})
@@ -516,7 +595,9 @@ test.describe('text widget — HTML mode unchanged (REQ-TXMD-006)', () => {
 		await expect(widget).toBeAttached({ timeout: 15_000 })
 		await expect(widget.locator('script')).toHaveCount(0)
 		expect(await widget.innerHTML()).not.toContain('__lpHtmlScript')
-		expect(await page.evaluate(() => (window as any).__lpHtmlScript)).toBeUndefined()
+		expect(
+			await page.evaluate(() => (window as any).__lpHtmlScript),
+		).toBeUndefined()
 	})
 })
 
@@ -549,7 +630,10 @@ test.describe('text widget — heading levels (REQ-TXMD-007)', () => {
 
 	// @e2e text-display-widget::heading-followed-by-content
 	test('headings and paragraphs interleave as h1, p, h2, p', async ({ page }) => {
-		const body = await markdown(page, '# Title\nThis is content.\n## Subsection\nMore content.')
+		const body = await markdown(
+			page,
+			'# Title\nThis is content.\n## Subsection\nMore content.',
+		)
 		expect(await childTags(body)).toEqual(['H1', 'P', 'H2', 'P'])
 		await expect(body.locator(':scope > *')).toHaveText([
 			'Title',

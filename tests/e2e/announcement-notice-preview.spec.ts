@@ -34,35 +34,56 @@ test.beforeAll(async () => {
 	const data = (await me.json()).ocs.data
 	adminUser = String(data.id)
 	languageBefore = String(data.language ?? '')
-	const lang = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(adminUser)}`, { form: { key: 'language', value: 'en' } })
+	const lang = await admin.put(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(adminUser)}`,
+		{ form: { key: 'language', value: 'en' } },
+	)
 	expect(lang.ok(), await lang.text()).toBe(true)
-	const group = await admin.post('/ocs/v1.php/cloud/groups', { form: { groupid: GROUP } })
+	const group = await admin.post('/ocs/v1.php/cloud/groups', {
+		form: { groupid: GROUP },
+	})
 	expect(group.ok(), await group.text()).toBe(true)
-	const member = await admin.post(`/ocs/v1.php/cloud/users/${encodeURIComponent(adminUser)}/groups`, { form: { groupid: GROUP } })
+	const member = await admin.post(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(adminUser)}/groups`,
+		{ form: { groupid: GROUP } },
+	)
 	expect(member.ok(), await member.text()).toBe(true)
 })
 
 test.afterAll(async () => {
 	if (admin) {
-		await admin.delete(`/ocs/v1.php/cloud/groups/${encodeURIComponent(GROUP)}`).catch(() => undefined)
-		await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(adminUser)}`, { form: { key: 'language', value: languageBefore || 'en' } }).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v1.php/cloud/groups/${encodeURIComponent(GROUP)}`)
+			.catch(() => undefined)
+		await admin
+			.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(adminUser)}`, {
+				form: { key: 'language', value: languageBefore || 'en' },
+			})
+			.catch(() => undefined)
 		await admin.dispose()
 	}
 })
 
 // @e2e announcements::preview-a-notice
-test('the editor previews a warning notice as the banner readers see, with how many people it reaches, and stores nothing', async ({ page }) => {
+test('the editor previews a warning notice as the banner readers see, with how many people it reaches, and stores nothing', async ({
+	page,
+}) => {
 	await page.addInitScript(() => {
 		window.sessionStorage.setItem('launchpad:setup-wizard-offered', '1')
 	})
 	await page.goto('about:blank')
 	await page.goto('/index.php/settings/admin/launchpad#announcements')
-	await expect(page.getByTestId('announcement-new')).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByTestId('announcement-new')).toBeVisible({
+		timeout: 60_000,
+	})
 	await page.getByTestId('announcement-new').click()
 	const editor = page.locator('[data-test="announcement-editor"]')
 	await expect(editor).toBeVisible({ timeout: 10_000 })
 
-	await editor.locator('input[data-test="editor-title"], [data-test="editor-title"] input').first().fill(TITLE)
+	await editor
+		.locator('input[data-test="editor-title"], [data-test="editor-title"] input')
+		.first()
+		.fill(TITLE)
 
 	// Kind: notice, level: warning.
 	await editor.locator('[data-test="editor-kind-notice"]').click()
@@ -80,14 +101,25 @@ test('the editor previews a warning notice as the banner readers see, with how m
 	await expect(banner).toBeVisible()
 	await expect(banner).toHaveClass(/notice-banner--warning/)
 	await expect(banner).toContainText(TITLE)
-	await expect(pane.locator('[data-test="editor-reach"]')).toHaveText('Reaches 1 person', { timeout: 15_000 })
-	await expect(pane.locator('[data-test="editor-preview-note"]')).toContainText('Only you see this preview')
+	await expect(pane.locator('[data-test="editor-reach"]')).toHaveText(
+		'Reaches 1 person',
+		{ timeout: 15_000 },
+	)
+	await expect(pane.locator('[data-test="editor-preview-note"]')).toContainText(
+		'Only you see this preview',
+	)
 
 	// Nobody else sees it: nothing is stored until Publish is chosen.
 	const stored = await admin.get(`${API}/announcements/manage`)
 	expect(stored.status()).toBe(200)
-	const items = (await stored.json()).announcements as Array<{ title: string | Record<string, string> }>
-	const titles = items.map((item) => (typeof item.title === 'string' ? item.title : Object.values(item.title).join(' ')))
+	const items = (await stored.json()).announcements as Array<{
+		title: string | Record<string, string>
+	}>
+	const titles = items.map((item) =>
+		typeof item.title === 'string'
+			? item.title
+			: Object.values(item.title).join(' '),
+	)
 	expect(titles.some((title) => title.includes(TITLE))).toBe(false)
 	await expect(editor.locator('[data-test="editor-publish"]')).toBeVisible()
 })

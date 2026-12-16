@@ -40,7 +40,11 @@ function forField(error, field) {
 function assertUniqueNames(names) {
 	const duplicate = names.find((name, i) => names.indexOf(name) !== i)
 	if (duplicate !== undefined) {
-		throw new CalculatedFieldError({ error: 'duplicateField', field: duplicate, message: `The calculated field '${duplicate}' is declared twice` })
+		throw new CalculatedFieldError({
+			error: 'duplicateField',
+			field: duplicate,
+			message: `The calculated field '${duplicate}' is declared twice`,
+		})
 	}
 }
 
@@ -55,7 +59,13 @@ function assertUniqueNames(names) {
  */
 function compileField(field, names, allowed) {
 	try {
-		return { ...field, compiledExpression: parse(field.expression, { calculatedNames: names, allowedFunctions: allowed }) }
+		return {
+			...field,
+			compiledExpression: parse(field.expression, {
+				calculatedNames: names,
+				allowedFunctions: allowed,
+			}),
+		}
 	} catch (e) {
 		throw forField(e, field.name)
 	}
@@ -78,10 +88,14 @@ function typeFields(id, fields, order, options) {
 	for (const node of order.filter((entry) => entry.startsWith(`${id}.`))) {
 		const field = byName.get(node.slice(id.length + 1))
 		try {
-			field.returnType = inferType(field.compiledExpression, options.fieldSchema ?? null, {
-				calculatedTypes,
-				widgetSchemas: options.widgetSchemas ?? {},
-			})
+			field.returnType = inferType(
+				field.compiledExpression,
+				options.fieldSchema ?? null,
+				{
+					calculatedTypes,
+					widgetSchemas: options.widgetSchemas ?? {},
+				},
+			)
 		} catch (e) {
 			throw forField(e, field.name)
 		}
@@ -100,13 +114,17 @@ function typeFields(id, fields, order, options) {
  */
 export function parseAndValidate(widget, options = {}) {
 	const id = String(widget.id)
-	const declared = Array.isArray(widget.calculatedFields) ? widget.calculatedFields : []
+	const declared = Array.isArray(widget.calculatedFields)
+		? widget.calculatedFields
+		: []
 	const names = declared.map((field) => field.name)
 	assertUniqueNames(names)
 	const allowed = allowedFunctions(options.setting)
 	const fields = declared.map((field) => compileField(field, names, allowed))
 
-	const others = (options.otherWidgets || []).filter((other) => String(other.id) !== id)
+	const others = (options.otherWidgets || []).filter(
+		(other) => String(other.id) !== id,
+	)
 	const order = assertAcyclic([{ id, calculatedFields: fields }, ...others])
 	typeFields(id, fields, order, options)
 	return { fields, order }

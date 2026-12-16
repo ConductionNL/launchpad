@@ -22,7 +22,8 @@ let availability = null
  */
 export function assistantAvailable() {
 	if (availability === null) {
-		availability = api.widgetAssistant()
+		availability = api
+			.widgetAssistant()
 			.then((response) => response?.data?.available === true)
 			.catch(() => {
 				availability = null
@@ -52,8 +53,18 @@ export function resetAssistantAvailability() {
  */
 export function offeredCards(cards) {
 	return (cards || [])
-		.filter((card) => card && !card.disabled && typeof card.key === 'string' && card.key !== '')
-		.map((card) => ({ key: card.key, name: String(card.title ?? ''), description: String(card.line ?? '') }))
+		.filter(
+			(card) =>
+				card
+				&& !card.disabled
+				&& typeof card.key === 'string'
+				&& card.key !== '',
+		)
+		.map((card) => ({
+			key: card.key,
+			name: String(card.title ?? ''),
+			description: String(card.line ?? ''),
+		}))
 }
 
 /**
@@ -70,14 +81,25 @@ export async function proposeWidget(need, cards) {
 	const offered = offeredCards(cards)
 	let proposal
 	try {
-		const response = await api.proposeWidget({ need: need.trim(), cards: offered })
+		const response = await api.proposeWidget({
+			need: need.trim(),
+			cards: offered,
+		})
 		proposal = response?.data?.proposal ?? null
 	} catch {
 		return { status: 'failed' }
 	}
-	const card = proposal ? (cards || []).find((candidate) => candidate.key === proposal.key && !candidate.disabled) : null
+	const card = proposal
+		? (cards || []).find(
+				(candidate) => candidate.key === proposal.key && !candidate.disabled,
+			)
+		: null
 	if (!card) {
 		return { status: 'none' }
 	}
-	return { status: 'proposed', card, reason: typeof proposal.reason === 'string' ? proposal.reason : '' }
+	return {
+		status: 'proposed',
+		card,
+		reason: typeof proposal.reason === 'string' ? proposal.reason : '',
+	}
 }

@@ -70,15 +70,22 @@ function linkUrl(uuid: string): string {
 
 /** Switch screen links on or off as the administrator. */
 async function setSwitch(on: boolean): Promise<void> {
-	const res = await admin.put(`${API}/admin/sharing-policy`, { data: { screenLinksAllowed: on } })
+	const res = await admin.put(`${API}/admin/sharing-policy`, {
+		data: { screenLinksAllowed: on },
+	})
 	expect(res.status(), await res.text()).toBe(200)
 }
 
 /** The kiosk route as a logged-out player reads it. */
 async function playAnonymously(token: string): Promise<number> {
-	const anon = await request.newContext({ baseURL: BASE_URL, storageState: LOGGED_OUT })
+	const anon = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: LOGGED_OUT,
+	})
 	try {
-		const res = await anon.get(`${APP}/kiosk/${token}`, { headers: { Accept: 'application/json' } })
+		const res = await anon.get(`${APP}/kiosk/${token}`, {
+			headers: { Accept: 'application/json' },
+		})
 		return res.status()
 	} finally {
 		await anon.dispose()
@@ -86,12 +93,18 @@ async function playAnonymously(token: string): Promise<number> {
 }
 
 /** Log in as someone and open the Sharing tab of a dashboard. */
-async function openSharingTab(browser: Browser, who: Principal, dashboard: Dashboard): Promise<{ page: Page; close: () => Promise<void> }> {
+async function openSharingTab(
+	browser: Browser,
+	who: Principal,
+	dashboard: Dashboard,
+): Promise<{ page: Page; close: () => Promise<void> }> {
 	const { context, page } = await loginAs(browser, who.username, who.password)
 	await page.goto(`${APP}/${dashboard.slug}`)
 	await openDashboardSettings(page)
 	await page.locator('[data-test="config-tab-sharing"]').click()
-	await expect(page.locator('[data-test="config-panel-sharing"]')).toBeVisible({ timeout: 10_000 })
+	await expect(page.locator('[data-test="config-panel-sharing"]')).toBeVisible({
+		timeout: 10_000,
+	})
 	return { page, close: () => context.close() }
 }
 
@@ -109,15 +122,24 @@ test.beforeAll(async () => {
 	await assertActingAs(ella.api, ella.username)
 
 	const name = `E2E Kantine ${RUN}`
-	const created = await pieter.api.post(`${API}/dashboard`, { data: { name, slug: `e2e-kantine-${RUN}` } })
+	const created = await pieter.api.post(`${API}/dashboard`, {
+		data: { name, slug: `e2e-kantine-${RUN}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
-	kantine = { id: Number(dash.id), uuid: String(dash.uuid), slug: String(dash.slug), name }
+	kantine = {
+		id: Number(dash.id),
+		uuid: String(dash.uuid),
+		slug: String(dash.slug),
+		name,
+	}
 	await shareWith(pieter.api, kantine.id, ella.username, 'view_only')
 })
 
 test.afterAll(async () => {
-	await admin.put(`${API}/admin/sharing-policy`, { data: { screenLinksAllowed: priorSwitch } })
+	await admin.put(`${API}/admin/sharing-policy`, {
+		data: { screenLinksAllowed: priorSwitch },
+	})
 	if (kantine !== null && pieter !== null) {
 		await pieter.api.delete(linkUrl(kantine.uuid))
 		await pieter.api.delete(`${API}/dashboard/${kantine.id}`)
@@ -130,7 +152,9 @@ test.afterAll(async () => {
 // @e2e dashboard-kiosk-mode::not-set-means-on
 // @e2e dashboard-kiosk-mode::the-owner-puts-a-dashboard-on-the-canteen-screen
 // @e2e dashboard-kiosk-mode::the-owner-revokes-the-screen-link
-test('the owner makes a screen link on the Sharing tab, a logged-out screen plays it, and Revoke stops it', async ({ browser }) => {
+test('the owner makes a screen link on the Sharing tab, a logged-out screen plays it, and Revoke stops it', async ({
+	browser,
+}) => {
 	await setSwitch(true)
 	const tab = await openSharingTab(browser, pieter!, kantine!)
 	try {
@@ -139,19 +163,31 @@ test('the owner makes a screen link on the Sharing tab, a logged-out screen play
 		await block.locator('[data-test="sharing-screen-link-create"]').click()
 		const url = block.locator('[data-test="sharing-screen-link-url"]')
 		await expect(url).toHaveValue(/\/apps\/launchpad\/kiosk\/[A-Za-z0-9]+$/)
-		await expect(block.locator('[data-test="sharing-screen-link-copy"]')).toBeVisible()
+		await expect(
+			block.locator('[data-test="sharing-screen-link-copy"]'),
+		).toBeVisible()
 		const link = await url.inputValue()
 		const token = link.split('/kiosk/')[1]
 
 		// The screen: logged out, full screen, no position line for one dashboard.
-		const screen = await browser.newContext({ baseURL: BASE_URL, storageState: LOGGED_OUT })
+		const screen = await browser.newContext({
+			baseURL: BASE_URL,
+			storageState: LOGGED_OUT,
+		})
 		try {
-			const me = await screen.request.get('/ocs/v2.php/cloud/user?format=json', { headers: { 'OCS-APIRequest': 'true' } })
+			const me = await screen.request.get(
+				'/ocs/v2.php/cloud/user?format=json',
+				{ headers: { 'OCS-APIRequest': 'true' } },
+			)
 			expect(me.status(), 'CONTROL: the screen must be logged out').toBe(401)
 			const player = await screen.newPage()
 			await player.goto(`${APP}/kiosk/${token}`)
-			await expect(player.getByTestId('kiosk-dashboard')).toBeVisible({ timeout: 30_000 })
-			await expect(player.getByTestId('kiosk-dashboard').locator('h1')).toHaveText(kantine!.name)
+			await expect(player.getByTestId('kiosk-dashboard')).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(
+				player.getByTestId('kiosk-dashboard').locator('h1'),
+			).toHaveText(kantine!.name)
 			await expect(player.locator('#header')).toHaveCount(0)
 			await expect(player.getByTestId('kiosk-position')).toHaveCount(0)
 		} finally {
@@ -159,8 +195,13 @@ test('the owner makes a screen link on the Sharing tab, a logged-out screen play
 		}
 
 		await block.locator('[data-test="sharing-screen-link-revoke"]').click()
-		await tab.page.getByRole('dialog', { name: 'Revoke screen link' }).getByRole('button', { name: 'Revoke', exact: true }).click()
-		await expect(block.locator('[data-test="sharing-screen-link-create"]')).toBeVisible()
+		await tab.page
+			.getByRole('dialog', { name: 'Revoke screen link' })
+			.getByRole('button', { name: 'Revoke', exact: true })
+			.click()
+		await expect(
+			block.locator('[data-test="sharing-screen-link-create"]'),
+		).toBeVisible()
 		expect(await playAnonymously(token)).toBe(404)
 	} finally {
 		await tab.close()
@@ -184,25 +225,41 @@ test('a reader of a shared dashboard is refused with 403', async () => {
 	expect(refused.status(), await refused.text()).toBe(403)
 	const revoke = await ella!.api.delete(linkUrl(kantine!.uuid))
 	expect(revoke.status()).toBe(403)
-	const missing = await pieter!.api.post(linkUrl('00000000-0000-0000-0000-000000000000'))
-	expect(missing.status(), 'a dashboard that does not exist answers like a refused one').toBe(403)
+	const missing = await pieter!.api.post(
+		linkUrl('00000000-0000-0000-0000-000000000000'),
+	)
+	expect(
+		missing.status(),
+		'a dashboard that does not exist answers like a refused one',
+	).toBe(403)
 })
 
 // @e2e dashboard-kiosk-mode::the-administrator-switches-screen-links-off
-test('with the switch off no new link is made, and an existing one keeps playing with Revoke on the tab', async ({ browser }) => {
+test('with the switch off no new link is made, and an existing one keeps playing with Revoke on the tab', async ({
+	browser,
+}) => {
 	const existing = await (await pieter!.api.get(linkUrl(kantine!.uuid))).json()
 	await setSwitch(false)
 	try {
 		const settings = await (await admin.get(`${API}/admin/settings`)).json()
 		expect((settings.data ?? settings).screenLinksAllowed).toBe(false)
-		expect(await playAnonymously(existing.token), 'an existing screen link keeps playing').toBe(200)
+		expect(
+			await playAnonymously(existing.token),
+			'an existing screen link keeps playing',
+		).toBe(200)
 
 		const tab = await openSharingTab(browser, pieter!, kantine!)
 		try {
 			const block = tab.page.locator('[data-test="sharing-screen-link"]')
-			await expect(block.locator('[data-test="sharing-screen-link-revoke"]')).toBeVisible()
-			await expect(block.locator('[data-test="sharing-screen-link-off"]')).toBeVisible()
-			await expect(block.locator('[data-test="sharing-screen-link-create"]')).toHaveCount(0)
+			await expect(
+				block.locator('[data-test="sharing-screen-link-revoke"]'),
+			).toBeVisible()
+			await expect(
+				block.locator('[data-test="sharing-screen-link-off"]'),
+			).toBeVisible()
+			await expect(
+				block.locator('[data-test="sharing-screen-link-create"]'),
+			).toHaveCount(0)
 		} finally {
 			await tab.close()
 		}
@@ -217,7 +274,9 @@ test('with the switch off no new link is made, and an existing one keeps playing
 })
 
 // @e2e dashboard-kiosk-mode::noor-finds-the-canteen-screen
-test('the administrator sees the screen link on the Kiosk tab without Edit, and the API marks it', async ({ browser }) => {
+test('the administrator sees the screen link on the Kiosk tab without Edit, and the API marks it', async ({
+	browser,
+}) => {
 	const made = await pieter!.api.post(linkUrl(kantine!.uuid))
 	expect(made.status()).toBeLessThan(300)
 	const token = (await made.json()).token
@@ -226,7 +285,11 @@ test('the administrator sees the screen link on the Kiosk tab without Edit, and 
 	const row = rows.find((p: { token: string }) => p.token === token)
 	expect(row?.screenDashboardUuid).toBe(kantine!.uuid)
 	const update = await admin.put(`${API}/kiosk/playlists/${row.id}`, {
-		data: { name: 'Rotation', entries: [{ dashboardUuid: kantine!.uuid }], refreshSeconds: 300 },
+		data: {
+			name: 'Rotation',
+			entries: [{ dashboardUuid: kantine!.uuid }],
+			refreshSeconds: 300,
+		},
 	})
 	expect(update.status(), 'a screen link does not grow into a rotation').toBe(400)
 
@@ -235,18 +298,33 @@ test('the administrator sees the screen link on the Kiosk tab without Edit, and 
 		await page.goto(`${APP}/admin/kiosk`)
 		// Board LpAdminKiosk: the screen link sits in the Screen links card, by
 		// dashboard title and maker, never by uuid, and never among the playlists.
-		const screenRow = page.getByTestId('kiosk-screen-links-table').getByTestId('kiosk-screen-link-row').filter({ hasText: kantine!.name })
+		const screenRow = page
+			.getByTestId('kiosk-screen-links-table')
+			.getByTestId('kiosk-screen-link-row')
+			.filter({ hasText: kantine!.name })
 		await expect(screenRow).toBeVisible({ timeout: 30_000 })
-		await expect(screenRow.getByTestId('kiosk-screen-link-maker')).toHaveText(pieter!.username)
+		await expect(screenRow.getByTestId('kiosk-screen-link-maker')).toHaveText(
+			pieter!.username,
+		)
 		await expect(screenRow).not.toContainText(kantine!.uuid)
 		await expect(screenRow.getByTestId('kiosk-copy')).toBeVisible()
 		await expect(screenRow.getByTestId('kiosk-revoke')).toBeVisible()
 		await expect(screenRow.getByTestId('kiosk-edit')).toHaveCount(0)
-		await expect(page.getByTestId('kiosk-row').filter({ hasText: kantine!.name })).toHaveCount(0)
-		await expect(page.getByTestId('kiosk-screen-display-card')).toContainText('Screen display')
-		await expect(page.getByTestId('kiosk-playlists-card')).toContainText('Playlists')
-		await expect(page.getByTestId('kiosk-screen-links-card')).toContainText('Screen links')
-		await expect(page.locator('[data-testid="kiosk-screen-links-allowed"]')).toBeVisible()
+		await expect(
+			page.getByTestId('kiosk-row').filter({ hasText: kantine!.name }),
+		).toHaveCount(0)
+		await expect(page.getByTestId('kiosk-screen-display-card')).toContainText(
+			'Screen display',
+		)
+		await expect(page.getByTestId('kiosk-playlists-card')).toContainText(
+			'Playlists',
+		)
+		await expect(page.getByTestId('kiosk-screen-links-card')).toContainText(
+			'Screen links',
+		)
+		await expect(
+			page.locator('[data-testid="kiosk-screen-links-allowed"]'),
+		).toBeVisible()
 		await expect(page.getByTestId('kiosk-screen-display-save')).toBeVisible()
 	} finally {
 		await page.close()
@@ -254,7 +332,9 @@ test('the administrator sees the screen link on the Kiosk tab without Edit, and 
 })
 
 // @e2e dashboard-kiosk-mode::noor-revokes-it
-test('the administrator revokes a screen link on the Kiosk tab after a question', async ({ browser }) => {
+test('the administrator revokes a screen link on the Kiosk tab after a question', async ({
+	browser,
+}) => {
 	const made = await pieter!.api.post(linkUrl(kantine!.uuid))
 	expect(made.status()).toBeLessThan(300)
 	const token = (await made.json()).token
@@ -263,7 +343,9 @@ test('the administrator revokes a screen link on the Kiosk tab after a question'
 	const page = await browser.newPage({ baseURL: BASE_URL })
 	try {
 		await page.goto(`${APP}/admin/kiosk`)
-		const screenRow = page.getByTestId('kiosk-screen-link-row').filter({ hasText: kantine!.name })
+		const screenRow = page
+			.getByTestId('kiosk-screen-link-row')
+			.filter({ hasText: kantine!.name })
 		await expect(screenRow).toBeVisible({ timeout: 30_000 })
 		await screenRow.getByTestId('kiosk-revoke').click()
 		const question = page.getByRole('dialog')
@@ -279,7 +361,9 @@ test('the administrator revokes a screen link on the Kiosk tab after a question'
 // @e2e dashboard-kiosk-mode::deleting-the-dashboard-revokes-its-screen-link
 test('deleting the dashboard revokes its screen link', async () => {
 	const name = `E2E Kantine delete ${RUN}`
-	const created = await pieter!.api.post(`${API}/dashboard`, { data: { name, slug: `e2e-kantine-del-${RUN}` } })
+	const created = await pieter!.api.post(`${API}/dashboard`, {
+		data: { name, slug: `e2e-kantine-del-${RUN}` },
+	})
 	expect(created.status()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	const made = await pieter!.api.post(linkUrl(String(dash.uuid)))

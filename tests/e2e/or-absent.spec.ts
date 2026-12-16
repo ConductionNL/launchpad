@@ -71,7 +71,8 @@ const OR_APPS = ['openregister', 'openconnector']
  * complaint, a fatal error, or a LaunchPad class reaching for an OpenRegister
  * class that is not there.
  */
-const BROKEN_DEPENDENCY = /missing dependency|fatal|Class "?\\?OCA\\OpenRegister\\[^ ]* not found/i
+const BROKEN_DEPENDENCY =
+	/missing dependency|fatal|Class "?\\?OCA\\OpenRegister\\[^ ]* not found/i
 
 let admin: APIRequestContext
 let own: OwnDashboard | undefined
@@ -91,7 +92,9 @@ test.setTimeout(240_000)
 async function enabledApps(): Promise<string[]> {
 	const listed = await runOcc('app:list', '--output=json')
 	expect(listed.code, describeRun(listed)).toBe(0)
-	return Object.keys((JSON.parse(listed.stdout) as { enabled: Record<string, string> }).enabled)
+	return Object.keys(
+		(JSON.parse(listed.stdout) as { enabled: Record<string, string> }).enabled,
+	)
 }
 
 /**
@@ -109,7 +112,10 @@ function collectErrors(page: Page): string[] {
 	const errors: string[] = []
 	page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
 	page.on('console', (msg) => {
-		if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource')) {
+		if (
+			msg.type() === 'error'
+			&& !msg.text().startsWith('Failed to load resource')
+		) {
 			errors.push(`console: ${msg.text()}`)
 		}
 	})
@@ -126,16 +132,28 @@ function collectErrors(page: Page): string[] {
 async function orWidgetOnOrLessInstance(
 	browser: Browser,
 ): Promise<{ label: string; spinnerVisible: boolean }> {
-	const { context, page } = await loginAs(browser, own!.owner.username, own!.owner.password)
+	const { context, page } = await loginAs(
+		browser,
+		own!.owner.username,
+		own!.owner.password,
+	)
 	try {
 		await page.goto(APP)
 		const widget = objectListWidget(page)
-		await expect(widget, 'the OR-data widget still renders').toBeVisible({ timeout: 30_000 })
+		await expect(widget, 'the OR-data widget still renders').toBeVisible({
+			timeout: 30_000,
+		})
 		const label = degradedLabel(widget)
-		await expect(label, 'the widget settles on a labelled state').toBeVisible({ timeout: 30_000 })
+		await expect(label, 'the widget settles on a labelled state').toBeVisible({
+			timeout: 30_000,
+		})
 		return {
 			label: (await label.innerText()).trim(),
-			spinnerVisible: await widget.locator('.loading-icon, .icon-loading').first().isVisible().catch(() => false),
+			spinnerVisible: await widget
+				.locator('.loading-icon, .icon-loading')
+				.first()
+				.isVisible()
+				.catch(() => false),
 		}
 	} finally {
 		await context.close()
@@ -220,12 +238,17 @@ test('without OpenRegister the app, its dashboards, widgets and admin settings w
 	const errors = collectErrors(page)
 	const messages = await logDuring(async () => {
 		await page.goto(APP)
-		await expect(page.locator('#launchpad-main-content'), 'the app shell mounts').toBeAttached({
+		await expect(
+			page.locator('#launchpad-main-content'),
+			'the app shell mounts',
+		).toBeAttached({
 			timeout: 30_000,
 		})
 
 		// Dashboards: create, read back, list.
-		const created = await admin.post(`${API}/dashboard`, { data: { name: `${STAMP} boot` } })
+		const created = await admin.post(`${API}/dashboard`, {
+			data: { name: `${STAMP} boot` },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
@@ -235,13 +258,24 @@ test('without OpenRegister the app, its dashboards, widgets and admin settings w
 
 		// Widgets: add, restyle, list, remove.
 		const added = await admin.post(`${API}/dashboard/${dash.id}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2, content: { text: STAMP } },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 4,
+				gridHeight: 2,
+				content: { text: STAMP },
+			},
 		})
 		expect(added.status(), await added.text()).toBeLessThan(300)
 		const placement = await added.json()
-		const placementId = Number(placement.id ?? placement.data?.id ?? placement.placement?.id)
+		const placementId = Number(
+			placement.id ?? placement.data?.id ?? placement.placement?.id,
+		)
 		expect(placementId).toBeGreaterThan(0)
-		const styled = await admin.put(`${API}/widgets/${placementId}`, { data: { customTitle: `${STAMP} tile` } })
+		const styled = await admin.put(`${API}/widgets/${placementId}`, {
+			data: { customTitle: `${STAMP} tile` },
+		})
 		expect(styled.status(), await styled.text()).toBe(200)
 		const removed = await admin.delete(`${API}/widgets/${placementId}`)
 		expect(removed.status(), await removed.text()).toBe(200)
@@ -250,12 +284,18 @@ test('without OpenRegister the app, its dashboards, widgets and admin settings w
 		const settings = await admin.get(`${API}/admin/settings`)
 		expect(settings.status(), await settings.text()).toBe(200)
 		await page.goto(ADMIN_SETTINGS)
-		await expect(page.getByTestId('admin-default-settings'), 'the admin settings page renders').toBeVisible({
+		await expect(
+			page.getByTestId('admin-default-settings'),
+			'the admin settings page renders',
+		).toBeVisible({
 			timeout: 30_000,
 		})
 	})
 
-	expect(errors, 'no uncaught or console error in the app or its admin page').toEqual([])
+	expect(
+		errors,
+		'no uncaught or console error in the app or its admin page',
+	).toEqual([])
 	expect(
 		messages.filter((m) => BROKEN_DEPENDENCY.test(m)),
 		'no missing-dependency warning or fatal error in the Nextcloud log',
@@ -282,7 +322,9 @@ test('without OpenRegister an add_only group share lets a member see and add, no
 	member = await createPrincipal(admin, 'e2e-orless-member')
 	await addToGroup(admin, member.username, group)
 
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `${STAMP} shared` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `${STAMP} shared` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dash = body.dashboard ?? body.data?.dashboard ?? body
@@ -294,7 +336,9 @@ test('without OpenRegister an add_only group share lets a member see and add, no
 		data: { shareType: 'group', shareWith: group, permissionLevel: 'add_only' },
 	})
 	expect(shared.status(), await shared.text()).toBeLessThan(300)
-	const sharesBefore = await (await admin.get(`${API}/dashboard/${id}/shares`)).text()
+	const sharesBefore = await (
+		await admin.get(`${API}/dashboard/${id}/shares`)
+	).text()
 
 	// They see it.
 	const seen = await member.api.get(`${API}/dashboard/${id}`)
@@ -309,11 +353,18 @@ test('without OpenRegister an add_only group share lets a member see and add, no
 	// They cannot delete the dashboard.
 	const deleted = await member.api.delete(`${API}/dashboard/${id}`)
 	expect(deleted.status(), await deleted.text()).toBe(403)
-	expect((await admin.get(`${API}/dashboard/${id}`)).status(), 'the dashboard is still there').toBe(200)
+	expect(
+		(await admin.get(`${API}/dashboard/${id}`)).status(),
+		'the dashboard is still there',
+	).toBe(200)
 
 	// They cannot change who it is shared with, or how.
 	const reshared = await member.api.post(`${API}/dashboard/${id}/shares`, {
-		data: { shareType: 'user', shareWith: member.username, permissionLevel: 'full' },
+		data: {
+			shareType: 'user',
+			shareWith: member.username,
+			permissionLevel: 'full',
+		},
 	})
 	expect(reshared.status(), await reshared.text()).toBe(403)
 	expect(
@@ -340,9 +391,14 @@ test('without OpenRegister or OpenConnector LaunchPad enables, appears in the me
 	expect(on.code, `the enable action succeeds\n${describeRun(on)}`).toBe(0)
 	expect(await enabledApps()).toContain('launchpad')
 
-	const nav = await admin.get('/ocs/v2.php/core/navigation/apps?format=json&absolute=false')
+	const nav = await admin.get(
+		'/ocs/v2.php/core/navigation/apps?format=json&absolute=false',
+	)
 	expect(nav.status(), await nav.text()).toBe(200)
-	const entries = ((await nav.json())?.ocs?.data ?? []) as Array<{ id: string; href: string }>
+	const entries = ((await nav.json())?.ocs?.data ?? []) as Array<{
+		id: string
+		href: string
+	}>
 	expect(
 		entries.some((e) => e.id === 'launchpad'),
 		`the LaunchPad menu entry is there: ${JSON.stringify(entries.map((e) => e.id))}`,
@@ -352,20 +408,32 @@ test('without OpenRegister or OpenConnector LaunchPad enables, appears in the me
 	await page.goto('/index.php')
 	// Nextcloud 34's header lists the apps in the apps menu, a popover the
 	// header's "Open apps menu" button opens; the entry is a link in it.
-	await page.locator('#header').getByRole('button', { name: 'Open apps menu', exact: true }).click()
+	await page
+		.locator('#header')
+		.getByRole('button', { name: 'Open apps menu', exact: true })
+		.click()
 	await expect(
-		page.locator('a[href*="/apps/launchpad"]').filter({ hasText: 'Launchpad' }).first(),
-		'the menu entry is in the header\'s apps menu',
+		page
+			.locator('a[href*="/apps/launchpad"]')
+			.filter({ hasText: 'Launchpad' })
+			.first(),
+		"the menu entry is in the header's apps menu",
 	).toBeVisible({ timeout: 30_000 })
 	await page.keyboard.press('Escape')
 	await page.goto(APP)
-	await expect(page.locator('#launchpad-main-content'), 'the dashboards index renders').toBeAttached({
+	await expect(
+		page.locator('#launchpad-main-content'),
+		'the dashboards index renders',
+	).toBeAttached({
 		timeout: 30_000,
 	})
 	expect(errors, 'without error').toEqual([])
 
 	const { label, spinnerVisible } = await orWidgetOnOrLessInstance(browser)
-	expect(label, 'the pre-existing OR dashboard shows a documented empty state').not.toBe('')
+	expect(
+		label,
+		'the pre-existing OR dashboard shows a documented empty state',
+	).not.toBe('')
 	expect(label).not.toMatch(RAW_ERROR)
 	expect(spinnerVisible).toBe(false)
 })

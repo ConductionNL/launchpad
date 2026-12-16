@@ -493,7 +493,9 @@ test.describe('deleting a template (REQ-TMPL-004)', () => {
 			widgets: [textWidget(`${STAMP} doomed w`, { x: 0, y: 0 })],
 		})
 		made.push(row.id)
-		expect(withoutTitle((await getTemplate(admin, row.id)).placements)).toHaveLength(1)
+		expect(
+			withoutTitle((await getTemplate(admin, row.id)).placements),
+		).toHaveLength(1)
 
 		const res = await admin.delete(`${API}/admin/templates/${row.id}`)
 		expect(res.status()).toBe(200)

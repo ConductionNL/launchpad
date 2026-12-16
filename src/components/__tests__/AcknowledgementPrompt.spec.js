@@ -41,7 +41,13 @@ vi.mock('../../services/api.js', () => ({
 }))
 
 /** NcButton as a plain button that renders its label and icon slots. */
-const BUTTON = { name: 'NcButton', inheritAttrs: true, emits: ['click'], template: '<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>' }
+const BUTTON = {
+	name: 'NcButton',
+	inheritAttrs: true,
+	emits: ['click'],
+	template:
+		'<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+}
 
 const placement = {
 	id: 7,
@@ -79,19 +85,24 @@ describe('AcknowledgementPrompt', () => {
 		).toHaveLength(1)
 	})
 
-	it('REQ-WTL-003: a prompt per language shows the reader\'s language', () => {
+	it("REQ-WTL-003: a prompt per language shows the reader's language", () => {
 		const wrapper = mount(AcknowledgementPrompt, {
 			pinia: createPinia(),
 			global: { stubs: { NcButton: BUTTON } },
 			propsData: {
 				placement: {
 					...placement,
-					acknowledgementPrompt: { nl: 'Ik heb het gelezen', en: 'I have read it' },
+					acknowledgementPrompt: {
+						nl: 'Ik heb het gelezen',
+						en: 'I have read it',
+					},
 				},
 			},
 		})
 
-		const text = wrapper.find('[data-testid="acknowledgement-prompt-text"]').text()
+		const text = wrapper
+			.find('[data-testid="acknowledgement-prompt-text"]')
+			.text()
 		expect(text).toContain('I have read it')
 		expect(text).not.toContain('{')
 	})
@@ -112,7 +123,9 @@ describe('AcknowledgementPrompt', () => {
 		expect(html).not.toContain('snooze')
 		expect(html).not.toContain('dismiss')
 
-		await wrapper.find('[data-testid="acknowledgement-mark-read"]').trigger('click')
+		await wrapper
+			.find('[data-testid="acknowledgement-mark-read"]')
+			.trigger('click')
 		await Promise.resolve()
 
 		expect(api.acknowledge).toHaveBeenCalledWith('ak-1', 1)

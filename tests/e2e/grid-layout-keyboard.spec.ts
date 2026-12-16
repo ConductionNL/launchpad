@@ -99,9 +99,10 @@ function item(page: Page, id: number): Locator {
 async function openEditing(browser: Browser, count: number) {
 	const session = await openOwnDashboard(browser, own!, count)
 	await enterEditMode(session.page)
-	await expect(
-		session.page.locator(WIDGET_ITEMS).first(),
-	).toHaveAttribute('tabindex', '0')
+	await expect(session.page.locator(WIDGET_ITEMS).first()).toHaveAttribute(
+		'tabindex',
+		'0',
+	)
 	return session
 }
 
@@ -161,7 +162,9 @@ test('in edit mode Tab lands on each of three widgets in turn with a visible foc
 		}
 		// Start from the top of the document. A click on the container's corner
 		// lands on the navigation toggle that overlaps it.
-		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+		await page.evaluate(() =>
+			(document.activeElement as HTMLElement | null)?.blur(),
+		)
 
 		const visited: number[] = []
 		for (let press = 0; press < 120 && visited.length < ids.length; press++) {
@@ -179,7 +182,11 @@ test('in edit mode Tab lands on each of three widgets in turn with a visible foc
 				}
 			})
 			// The dashboard's title is a grid item too (REQ-TTL-002); follow the three.
-			if (focused !== null && ids.includes(focused.id) && !visited.includes(focused.id)) {
+			if (
+				focused !== null
+				&& ids.includes(focused.id)
+				&& !visited.includes(focused.id)
+			) {
 				visited.push(focused.id)
 				expect(focused.outline, `focus ring on ${focused.id}`).toBe('solid')
 				expect(focused.width).toBe('2px')
@@ -238,11 +245,17 @@ test('the widget menu is used by keyboard: focus on the first item, arrows move,
 		await item(page, only).focus()
 		await page.keyboard.press('Enter')
 		await expect(menu).toBeVisible()
-		await expect(page.locator('[data-testid="ctx-edit"]').getByRole('menuitem')).toBeFocused()
+		await expect(
+			page.locator('[data-testid="ctx-edit"]').getByRole('menuitem'),
+		).toBeFocused()
 		await page.keyboard.press('ArrowDown')
-		await expect(page.locator('[data-testid="ctx-move"]').getByRole('menuitem')).toBeFocused()
+		await expect(
+			page.locator('[data-testid="ctx-move"]').getByRole('menuitem'),
+		).toBeFocused()
 		await page.keyboard.press('ArrowUp')
-		await expect(page.locator('[data-testid="ctx-edit"]').getByRole('menuitem')).toBeFocused()
+		await expect(
+			page.locator('[data-testid="ctx-edit"]').getByRole('menuitem'),
+		).toBeFocused()
 		await page.keyboard.press('Escape')
 		await expect(menu).toHaveCount(0)
 		await expect(item(page, only)).toBeFocused()

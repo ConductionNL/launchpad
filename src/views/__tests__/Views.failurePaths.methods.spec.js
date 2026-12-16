@@ -66,7 +66,9 @@ beforeEach(async () => {
 
 describe('Views metadata fields and filter', () => {
 	it('keeps the fields from the server and empties them when the read fails', async () => {
-		api.getMetadataFieldDefinitions.mockResolvedValue({ data: { fields: [{ key: 'team' }] } })
+		api.getMetadataFieldDefinitions.mockResolvedValue({
+			data: { fields: [{ key: 'team' }] },
+		})
 		const host = makeHost({ detailFields: [] })
 		await host.loadDetailFields()
 		expect(host.detailFields).toEqual([{ key: 'team' }])
@@ -84,7 +86,10 @@ describe('Views metadata fields and filter', () => {
 		await host.onDetailFilter({ team: 'hr' })
 
 		expect(api.getVisibleDashboards).toHaveBeenCalledWith({ team: 'hr' })
-		expect(logger.error).toHaveBeenCalledWith('Failed to filter dashboards:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to filter dashboards:',
+			error,
+		)
 		expect(host.detailFilterUuids).toBeNull()
 	})
 })
@@ -92,7 +97,11 @@ describe('Views metadata fields and filter', () => {
 describe('Views personal layer refusals', () => {
 	it('"Hide for me" does nothing without an active dashboard', async () => {
 		const layer = { hide: vi.fn() }
-		const host = makeHost({ activeDashboard: null, personalLayer: layer, availableWidgets: [] })
+		const host = makeHost({
+			activeDashboard: null,
+			personalLayer: layer,
+			availableWidgets: [],
+		})
 
 		await host.onHideForMe({ id: 9 })
 
@@ -107,7 +116,9 @@ describe('Views personal layer refusals', () => {
 		await host.onShowAgain(9)
 
 		expect(layer.showAgain).toHaveBeenCalledWith(4, 9)
-		expect(showError).toHaveBeenCalledWith('The widget could not be shown again.')
+		expect(showError).toHaveBeenCalledWith(
+			'The widget could not be shown again.',
+		)
 		expect(host.switchDashboard).not.toHaveBeenCalled()
 	})
 
@@ -143,7 +154,10 @@ describe('Views delete dashboard', () => {
 		await host.confirmDeleteDashboard()
 
 		expect(api.deleteDashboard).toHaveBeenCalledWith(7, false)
-		expect(logger.error).toHaveBeenCalledWith('Failed to delete dashboard:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to delete dashboard:',
+			error,
+		)
 		expect(host.deleteTarget).toBe(target)
 		expect(host.deleteChildCount).toBe(0)
 		expect(host.loadDashboards).not.toHaveBeenCalled()

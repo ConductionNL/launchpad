@@ -7,7 +7,12 @@
 	<div class="launchpad-admin__section" data-testid="admin-action-auth-section">
 		<h2>{{ t('launchpad', 'Who may do what') }}</h2>
 		<p class="launchpad-admin__hint">
-			{{ t('launchpad', 'One grid for all actions on dashboards. Nextcloud administrators may always do everything.') }}
+			{{
+				t(
+					'launchpad',
+					'One grid for all actions on dashboards. Nextcloud administrators may always do everything.',
+				)
+			}}
 		</p>
 
 		<div v-if="error" class="launchpad-admin__action-error" role="alert">
@@ -62,10 +67,15 @@
 											t(
 												'launchpad',
 												'Allow group {group} to perform {action}',
-												{ group: groupLabel(group), action: row.text },
+												{
+													group: groupLabel(group),
+													action: row.text,
+												},
 											)
 										"
-										@update:modelValue="toggleLabel(row, group, $event)" />
+										@update:modelValue="
+											toggleLabel(row, group, $event)
+										" />
 								</td>
 							</template>
 						</tr>
@@ -73,8 +83,12 @@
 					<tbody v-if="showEvery" data-testid="admin-action-matrix-every">
 						<tr v-for="action in actions" :key="action">
 							<th scope="row" class="launchpad-admin__matrix-action">
-								<span class="launchpad-admin__matrix-action-name">{{ actionName(action) }}</span>
-								<code class="launchpad-admin__matrix-action-id">{{ action }}</code>
+								<span class="launchpad-admin__matrix-action-name">{{
+									actionName(action)
+								}}</span>
+								<code class="launchpad-admin__matrix-action-id">{{
+									action
+								}}</code>
 							</th>
 							<td
 								v-for="group in displayGroups"
@@ -87,10 +101,15 @@
 										t(
 											'launchpad',
 											'Allow group {group} to perform {action}',
-											{ group: groupLabel(group), action: actionName(action) },
+											{
+												group: groupLabel(group),
+												action: actionName(action),
+											},
 										)
 									"
-									@update:modelValue="toggle(action, group, $event)" />
+									@update:modelValue="
+										toggle(action, group, $event)
+									" />
 							</td>
 						</tr>
 					</tbody>
@@ -106,11 +125,18 @@
 					label="label"
 					trackBy="id"
 					:inputLabel="t('launchpad', 'Add group')"
-					:placeholder="t('launchpad', 'Choose a group to give it a column')"
+					:placeholder="
+						t('launchpad', 'Choose a group to give it a column')
+					"
 					data-testid="admin-action-matrix-add-group"
 					@update:modelValue="addGroup" />
 				<p class="launchpad-admin__hint">
-					{{ t('launchpad', 'Only groups with a right have a column. Add a group to give it rights.') }}
+					{{
+						t(
+							'launchpad',
+							'Only groups with a right have a column. Add a group to give it rights.',
+						)
+					}}
 				</p>
 			</div>
 
@@ -133,11 +159,7 @@
 				data-testid="admin-action-matrix-save"
 				:disabled="loading || saving"
 				@click="save">
-				{{
-					saving
-						? t('launchpad', 'Saving…')
-						: t('launchpad', 'Save')
-				}}
+				{{ saving ? t('launchpad', 'Saving…') : t('launchpad', 'Save') }}
 			</NcButton>
 		</div>
 	</div>
@@ -147,7 +169,12 @@
 import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { api } from '../../services/api.js'
-import { ACTION_LABELS, applyLabel, labelState, presentIds } from '../../utils/actionLabels.js'
+import {
+	ACTION_LABELS,
+	applyLabel,
+	labelState,
+	presentIds,
+} from '../../utils/actionLabels.js'
 import { actionName } from '../../utils/actionNames.js'
 import { logger } from '../../utils/logger.js'
 
@@ -409,9 +436,12 @@ export default {
 			if (group === ALL_USERS) {
 				return this.t('launchpad', 'All logged-in users')
 			}
-			const known = (Array.isArray(this.knownGroups) ? this.knownGroups : [])
-				.find((entry) => entry?.id === group)
-			return typeof known?.displayName === 'string' && known.displayName !== '' ? known.displayName : group
+			const known = (
+				Array.isArray(this.knownGroups) ? this.knownGroups : []
+			).find((entry) => entry?.id === group)
+			return typeof known?.displayName === 'string' && known.displayName !== ''
+				? known.displayName
+				: group
 		},
 
 		/**

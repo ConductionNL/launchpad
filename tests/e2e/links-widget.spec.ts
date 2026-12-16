@@ -118,7 +118,11 @@ function linkNamed(widget: Locator, label: string): Locator {
 	const exact = new RegExp('^\\s*' + escaped + '\\s*$')
 	return widget
 		.locator('a.cn-links-widget__link')
-		.filter({ has: widget.page().locator('.cn-links-widget__label', { hasText: exact }) })
+		.filter({
+			has: widget
+				.page()
+				.locator('.cn-links-widget__label', { hasText: exact }),
+		})
 		.or(widget.locator(`a.cn-links-widget__link[title="${label}"]`))
 }
 
@@ -218,7 +222,9 @@ test('Links is still offered in the picker after the app is reloaded', async ({
 }) => {
 	await gotoDashboard(page)
 	const picker = await openWidgetPicker(page, dashboard!.name)
-	await expect(picker.locator('[data-testid="widget-picker-type-links"]')).toHaveCount(1)
+	await expect(
+		picker.locator('[data-testid="widget-picker-type-links"]'),
+	).toHaveCount(1)
 	await picker.getByRole('button', { name: /cancel/i }).click()
 	await expect(picker).toBeHidden()
 
@@ -250,13 +256,23 @@ test('the widget list the picker fetches describes the links widget with id, tit
 })
 
 // @e2e links-widget::nextcloud-dashboard-items-come-from-own-links-widgets
-test('Nextcloud\'s dashboard serves the links of the user\'s links widgets as items', async () => {
+test("Nextcloud's dashboard serves the links of the user's links widgets as items", async () => {
 	const url = `https://example.com/nc-dashboard-${Date.now()}`
-	await seedLinksPlacement(api, dashboard!.id, oneSection([
-		{ label: 'On the Nextcloud dashboard', url, description: 'Seen outside LaunchPad' },
-	]))
+	await seedLinksPlacement(
+		api,
+		dashboard!.id,
+		oneSection([
+			{
+				label: 'On the Nextcloud dashboard',
+				url,
+				description: 'Seen outside LaunchPad',
+			},
+		]),
+	)
 
-	const res = await api.get('/ocs/v2.php/apps/dashboard/api/v2/widget-items?format=json&limit=30&widgets[]=launchpad_links')
+	const res = await api.get(
+		'/ocs/v2.php/apps/dashboard/api/v2/widget-items?format=json&limit=30&widgets[]=launchpad_links',
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const data = (await res.json()).ocs.data.launchpad_links
 	expect(data, 'launchpad_links is not among the widget items').toBeTruthy()

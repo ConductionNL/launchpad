@@ -136,7 +136,14 @@ const otherDashboardExport = {
 async function mountList() {
 	axios.get.mockImplementation(async (url) => {
 		if (url === BASE) {
-			return { data: { results: [...exports, otherDashboardExport].map((e) => ({ ...e })), total: 3 } }
+			return {
+				data: {
+					results: [...exports, otherDashboardExport].map((e) => ({
+						...e,
+					})),
+					total: 3,
+				},
+			}
 		}
 		if (url === `${BASE}/e1/runs`) {
 			return { data: { results: runs, total: 2 } }

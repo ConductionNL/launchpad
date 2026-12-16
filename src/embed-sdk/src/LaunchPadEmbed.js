@@ -41,7 +41,6 @@ function nonce() {
  * One rendered embed: its iframe, its listeners and its resize.
  */
 export class EmbedInstance {
-
 	/**
 	 * @param {HTMLIFrameElement} iframe The embed's iframe.
 	 * @param {string} origin The LaunchPad origin.
@@ -100,8 +99,12 @@ export class EmbedInstance {
 	 */
 	resize() {
 		const container = this.iframe.parentElement
-		const width = Math.round(container?.clientWidth || this.iframe.clientWidth || 0)
-		const height = Math.round(container?.clientHeight || this.iframe.clientHeight || 0)
+		const width = Math.round(
+			container?.clientWidth || this.iframe.clientWidth || 0,
+		)
+		const height = Math.round(
+			container?.clientHeight || this.iframe.clientHeight || 0,
+		)
 		return this.request(MESSAGES.resize, MESSAGES.resized, { width, height })
 	}
 
@@ -137,7 +140,10 @@ export class EmbedInstance {
 				reject(new Error(`The embed did not answer ${type} in time.`))
 			}, this.timeout)
 			this.pending.set(id, { answer, resolve, reject, timer })
-			post(this.iframe.contentWindow, this.origin, type, { ...payload, nonce: id })
+			post(this.iframe.contentWindow, this.origin, type, {
+				...payload,
+				nonce: id,
+			})
 		})
 	}
 
@@ -148,16 +154,29 @@ export class EmbedInstance {
 	 * @return {void}
 	 */
 	receive(event) {
-		if (!isFrom(event, { origin: this.origin, source: this.iframe.contentWindow })) {
+		if (
+			!isFrom(event, {
+				origin: this.origin,
+				source: this.iframe.contentWindow,
+			})
+		) {
 			return
 		}
 		const data = event.data
-		const waiting = data.nonce !== undefined ? this.pending.get(data.nonce) : undefined
-		if (waiting && (data.type === waiting.answer || data.type === MESSAGES.error)) {
+		const waiting =
+			data.nonce !== undefined ? this.pending.get(data.nonce) : undefined
+		if (
+			waiting
+			&& (data.type === waiting.answer || data.type === MESSAGES.error)
+		) {
 			clearTimeout(waiting.timer)
 			this.pending.delete(data.nonce)
 			if (data.type === MESSAGES.error) {
-				waiting.reject(Object.assign(new Error(data.message || 'The embed refused.'), { code: data.error }))
+				waiting.reject(
+					Object.assign(new Error(data.message || 'The embed refused.'), {
+						code: data.error,
+					}),
+				)
 			} else {
 				const answer = { ...data }
 				delete answer.type
@@ -192,7 +211,6 @@ export class EmbedInstance {
 			}
 		}
 	}
-
 }
 
 /**
@@ -203,7 +221,9 @@ export class EmbedInstance {
  */
 export function embedUrl(config) {
 	const base = String(config.baseUrl || '').replace(/\/+$/, '')
-	const url = new URL(`${base}/embed/${encodeURIComponent(config.subjectType)}/${encodeURIComponent(config.subjectId)}`)
+	const url = new URL(
+		`${base}/embed/${encodeURIComponent(config.subjectType)}/${encodeURIComponent(config.subjectId)}`,
+	)
 	url.searchParams.set('token', config.token)
 	if (config.viewport) {
 		url.searchParams.set('viewport', config.viewport)
@@ -222,15 +242,21 @@ export function embedUrl(config) {
  */
 export function render(container, config, host = globalThis.window) {
 	if (!container || typeof container.appendChild !== 'function') {
-		return Promise.reject(new TypeError('LaunchPadEmbed.render needs a container element.'))
+		return Promise.reject(
+			new TypeError('LaunchPadEmbed.render needs a container element.'),
+		)
 	}
 	for (const key of ['baseUrl', 'token', 'subjectType', 'subjectId']) {
 		if (!config?.[key]) {
-			return Promise.reject(new TypeError(`LaunchPadEmbed.render needs config.${key}.`))
+			return Promise.reject(
+				new TypeError(`LaunchPadEmbed.render needs config.${key}.`),
+			)
 		}
 	}
 	if (!['widget', 'dashboard'].includes(config.subjectType)) {
-		return Promise.reject(new TypeError('config.subjectType is "widget" or "dashboard".'))
+		return Promise.reject(
+			new TypeError('config.subjectType is "widget" or "dashboard".'),
+		)
 	}
 
 	const origin = originOf(config.baseUrl)
@@ -243,17 +269,27 @@ export function render(container, config, host = globalThis.window) {
 	iframe.style.width = '100%'
 	iframe.style.height = '100%'
 
-	const embed = new EmbedInstance(iframe, origin, host, config.timeout || DEFAULT_TIMEOUT)
+	const embed = new EmbedInstance(
+		iframe,
+		origin,
+		host,
+		config.timeout || DEFAULT_TIMEOUT,
+	)
 
 	return new Promise((resolve, reject) => {
-		iframe.addEventListener('load', () => {
-			embed.request(MESSAGES.init, MESSAGES.ready, { token: config.token })
-				.then(() => resolve(embed))
-				.catch((failure) => {
-					embed.destroy()
-					reject(failure)
-				})
-		}, { once: true })
+		iframe.addEventListener(
+			'load',
+			() => {
+				embed
+					.request(MESSAGES.init, MESSAGES.ready, { token: config.token })
+					.then(() => resolve(embed))
+					.catch((failure) => {
+						embed.destroy()
+						reject(failure)
+					})
+			},
+			{ once: true },
+		)
 		container.appendChild(iframe)
 	})
 }

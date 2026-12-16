@@ -5,7 +5,11 @@
  * @spec openspec/changes/archive/2026-12-12-first-paint-phone-notices-in-title/specs/first-paint-shell/spec.md
  */
 import { describe, expect, it, vi } from 'vitest'
-import { cellSettled, SETTLE_CAP_MS, whenFitCellsSettle } from '../fitCellsSettled.js'
+import {
+	cellSettled,
+	SETTLE_CAP_MS,
+	whenFitCellsSettle,
+} from '../fitCellsSettled.js'
 
 /**
  * A size-to-content cell whose box and content child report the given heights.
@@ -26,7 +30,9 @@ function fitCell(sizes) {
 	content.appendChild(child)
 	cell.appendChild(content)
 	Object.defineProperty(cell, 'clientHeight', { get: () => sizes.cell })
-	Object.defineProperty(content, 'clientHeight', { get: () => sizes.cell - (sizes.padding ?? 16) })
+	Object.defineProperty(content, 'clientHeight', {
+		get: () => sizes.cell - (sizes.padding ?? 16),
+	})
 	cell.getBoundingClientRect = () => ({ height: sizes.cell })
 	child.getBoundingClientRect = () => ({ height: sizes.child })
 	return cell
@@ -36,7 +42,9 @@ describe('fitCellsSettled', () => {
 	it('a cell has settled when it is its content plus padding, in whole rows', () => {
 		// 16 + 284.77 = 300.77 px, 354 rows of 0.85 px = 300.9 px.
 		expect(cellSettled(fitCell({ cell: 300.9, child: 284.77 }), 0.85)).toBe(true)
-		expect(cellSettled(fitCell({ cell: 227.8, child: 284.77 }), 0.85)).toBe(false)
+		expect(cellSettled(fitCell({ cell: 227.8, child: 284.77 }), 0.85)).toBe(
+			false,
+		)
 		// Taller than its content is not settled either: it shrinks next.
 		expect(cellSettled(fitCell({ cell: 136, child: 105.58 }), 0.85)).toBe(false)
 		expect(cellSettled(fitCell({ cell: 122.4, child: 105.58 }), 0.85)).toBe(true)
@@ -56,7 +64,9 @@ describe('fitCellsSettled', () => {
 	})
 
 	it('a capped cell, or one it cannot measure, counts as settled', () => {
-		expect(cellSettled(fitCell({ cell: 100, child: 500, capped: true }), 0.85)).toBe(true)
+		expect(
+			cellSettled(fitCell({ cell: 100, child: 500, capped: true }), 0.85),
+		).toBe(true)
 		expect(cellSettled(fitCell({ cell: 100, child: 500 }), 0)).toBe(true)
 	})
 
@@ -75,7 +85,10 @@ describe('fitCellsSettled', () => {
 		root.style.setProperty('--gs-cell-height', '0.85px')
 		const frames = []
 		const done = vi.fn()
-		whenFitCellsSettle(root, done, { frame: (fn) => frames.push(fn), now: () => 0 })
+		whenFitCellsSettle(root, done, {
+			frame: (fn) => frames.push(fn),
+			now: () => 0,
+		})
 		expect(done).not.toHaveBeenCalled()
 		frames.shift()()
 		expect(done).not.toHaveBeenCalled()
@@ -92,7 +105,10 @@ describe('fitCellsSettled', () => {
 		root.style.setProperty('--gs-cell-height', '0.85px')
 		const frames = []
 		const done = vi.fn()
-		whenFitCellsSettle(root, done, { frame: (fn) => frames.push(fn), now: () => 0 })
+		whenFitCellsSettle(root, done, {
+			frame: (fn) => frames.push(fn),
+			now: () => 0,
+		})
 		root.remove()
 		frames.shift()()
 		expect(done).not.toHaveBeenCalled()
@@ -107,7 +123,10 @@ describe('fitCellsSettled', () => {
 		let clock = 0
 		const frames = []
 		const done = vi.fn()
-		whenFitCellsSettle(root, done, { frame: (fn) => frames.push(fn), now: () => clock })
+		whenFitCellsSettle(root, done, {
+			frame: (fn) => frames.push(fn),
+			now: () => clock,
+		})
 		clock = SETTLE_CAP_MS
 		frames.shift()()
 		expect(done).toHaveBeenCalledTimes(1)

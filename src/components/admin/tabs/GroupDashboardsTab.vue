@@ -8,7 +8,12 @@
 	     filter and a table of groups, their group dashboards and actions. -->
 	<CnSettingsSection
 		:name="t('launchpad', 'Group dashboards')"
-		:description="t('launchpad', 'Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first.')"
+		:description="
+			t(
+				'launchpad',
+				'Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first.',
+			)
+		"
 		class="group-dashboards-tab"
 		data-test="tab-group-dashboards">
 		<NcEmptyContent
@@ -42,7 +47,10 @@
 				class="group-dashboards-tab__filter"
 				data-test="group-dashboards-filter" />
 			<AdminTable
-				:columns="[t('launchpad', 'Group'), t('launchpad', 'Group dashboards')]"
+				:columns="[
+					t('launchpad', 'Group'),
+					t('launchpad', 'Group dashboards'),
+				]"
 				data-test="group-dashboards-list">
 				<tr
 					v-for="group in shownGroups"
@@ -161,7 +169,11 @@ export default {
 			if (needle === '') {
 				return this.groups
 			}
-			return this.groups.filter((group) => `${group.displayName} ${group.id}`.toLocaleLowerCase().includes(needle))
+			return this.groups.filter((group) =>
+				`${group.displayName} ${group.id}`
+					.toLocaleLowerCase()
+					.includes(needle),
+			)
 		},
 	},
 

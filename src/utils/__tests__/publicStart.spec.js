@@ -25,20 +25,34 @@ describe('publicStart addresses', () => {
 
 describe('publicPageToken', () => {
 	it('shows the start page link when the server handed over its token', () => {
-		expect(publicPageToken('/index.php/apps/launchpad/start', 'Bib1Noord')).toEqual({
+		expect(
+			publicPageToken('/index.php/apps/launchpad/start', 'Bib1Noord'),
+		).toEqual({
 			token: 'Bib1Noord',
 			startPage: true,
 		})
 	})
 
 	it('reads a share page token from the last path segment, trailing slash or not', () => {
-		expect(publicPageToken('/index.php/apps/launchpad/s/abc123', '')).toEqual({ token: 'abc123', startPage: false })
-		expect(publicPageToken('/index.php/apps/launchpad/s/abc123/', '')).toEqual({ token: 'abc123', startPage: false })
+		expect(publicPageToken('/index.php/apps/launchpad/s/abc123', '')).toEqual({
+			token: 'abc123',
+			startPage: false,
+		})
+		expect(publicPageToken('/index.php/apps/launchpad/s/abc123/', '')).toEqual({
+			token: 'abc123',
+			startPage: false,
+		})
 	})
 
 	it('ignores a start token that is not a non-empty string', () => {
-		expect(publicPageToken('/apps/launchpad/s/abc123', null)).toEqual({ token: 'abc123', startPage: false })
-		expect(publicPageToken('/apps/launchpad/s/abc123', 42)).toEqual({ token: 'abc123', startPage: false })
+		expect(publicPageToken('/apps/launchpad/s/abc123', null)).toEqual({
+			token: 'abc123',
+			startPage: false,
+		})
+		expect(publicPageToken('/apps/launchpad/s/abc123', 42)).toEqual({
+			token: 'abc123',
+			startPage: false,
+		})
 	})
 
 	it('answers an empty token for an empty path', () => {

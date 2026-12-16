@@ -32,7 +32,9 @@ export async function chooseAndAdd(card: Locator): Promise<void> {
 	// no Add step. Every other card is chosen and waits for Add widget.
 	const chosen = card.and(card.page().locator('[aria-pressed="true"]'))
 	await expect
-		.poll(async () => (await card.count()) === 0 || (await chosen.count()) > 0, { timeout: 5_000 })
+		.poll(async () => (await card.count()) === 0 || (await chosen.count()) > 0, {
+			timeout: 5_000,
+		})
 		.toBe(true)
 	if ((await card.count()) === 0) {
 		return

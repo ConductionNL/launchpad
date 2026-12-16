@@ -57,17 +57,40 @@ describe('ContainerWidget inner grid', () => {
 	it('persists through the change handler it registered', async () => {
 		const grid = fakeGrid()
 		gridstack.GridStack.init.mockReturnValue(grid)
-		const placements = [{ id: 7, type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 }]
+		const placements = [
+			{
+				id: 7,
+				type: 'label',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
+		]
 		const wrapper = mountContainer({ title: 'Box', placements })
 		await flushPromises()
 
 		const handler = grid.on.mock.calls[0][1]
-		handler({}, [{ el: { dataset: { launchpadChild: '0' } }, x: 1, y: 2, w: 3, h: 4 }])
+		handler({}, [
+			{ el: { dataset: { launchpadChild: '0' } }, x: 1, y: 2, w: 3, h: 4 },
+		])
 
-		expect(wrapper.emitted('update:content')).toEqual([[{
-			title: 'Box',
-			placements: [{ ...placements[0], gridX: 1, gridY: 2, gridWidth: 3, gridHeight: 4 }],
-		}]])
+		expect(wrapper.emitted('update:content')).toEqual([
+			[
+				{
+					title: 'Box',
+					placements: [
+						{
+							...placements[0],
+							gridX: 1,
+							gridY: 2,
+							gridWidth: 3,
+							gridHeight: 4,
+						},
+					],
+				},
+			],
+		])
 	})
 
 	// #3499 AC3: the handler used to look for a data attribute the children do
@@ -76,13 +99,28 @@ describe('ContainerWidget inner grid', () => {
 		const grid = fakeGrid()
 		gridstack.GridStack.init.mockReturnValue(grid)
 		const placements = [
-			{ id: 7, type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 },
-			{ id: 8, type: 'label', gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2 },
+			{
+				id: 7,
+				type: 'label',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
+			{
+				id: 8,
+				type: 'label',
+				gridX: 2,
+				gridY: 0,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
 		]
 		const wrapper = mountContainer({ placements })
 		await flushPromises()
 
-		const el = wrapper.findAll('.launchpad-container-grid > .grid-stack-item')[1].element
+		const el = wrapper.findAll('.launchpad-container-grid > .grid-stack-item')[1]
+			.element
 		grid.on.mock.calls[0][1]({}, [{ el, x: 0, y: 3, w: 4, h: 1 }])
 
 		expect(wrapper.emitted('update:content')[0][0].placements).toEqual([
@@ -96,13 +134,25 @@ describe('ContainerWidget inner grid', () => {
 		const topEl = document.createElement('div')
 		const grid = fakeGrid({ parentGridNode: { grid: { el: topEl } } })
 		gridstack.GridStack.init.mockReturnValue(grid)
-		const placements = [{ id: 7, type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 }]
+		const placements = [
+			{
+				id: 7,
+				type: 'label',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
+		]
 		const wrapper = mountContainer({ placements })
 		await flushPromises()
 		expect(grid.on).not.toHaveBeenCalled()
 
-		const el = wrapper.find('.launchpad-container-grid > .grid-stack-item').element
-		const fire = (detail) => topEl.dispatchEvent(new CustomEvent('change', { detail }))
+		const el = wrapper.find(
+			'.launchpad-container-grid > .grid-stack-item',
+		).element
+		const fire = (detail) =>
+			topEl.dispatchEvent(new CustomEvent('change', { detail }))
 		fire([{ el, grid: {}, x: 3, y: 3, w: 1, h: 1 }])
 		expect(wrapper.emitted('update:content')).toBeUndefined()
 		fire([{ el, grid, x: 2, y: 1, w: 2, h: 3 }])
@@ -139,7 +189,11 @@ describe('ContainerWidget inner grid', () => {
 	})
 
 	it('swallows a throwing destroy and still clears the instance', async () => {
-		const grid = fakeGrid({ destroy: vi.fn(() => { throw new Error('gone') }) })
+		const grid = fakeGrid({
+			destroy: vi.fn(() => {
+				throw new Error('gone')
+			}),
+		})
 		gridstack.GridStack.init.mockReturnValue(grid)
 		const wrapper = mountContainer()
 		await flushPromises()

@@ -7,11 +7,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import {
-	communityUrl,
-	joinCommunity,
-	loadCommunities,
-} from '../talkCommunities.js'
+import { communityUrl, joinCommunity, loadCommunities } from '../talkCommunities.js'
 
 const ocs = (data) => ({ data: { ocs: { meta: { status: 'ok' }, data } } })
 
@@ -39,7 +35,12 @@ const DUURZAAMHEID = {
 	listable: 2,
 	participantCount: 14,
 }
-const VRAAG_ICT = { token: 'vraagict', displayName: 'Vraag het de ICT', description: '', listable: 1 }
+const VRAAG_ICT = {
+	token: 'vraagict',
+	displayName: 'Vraag het de ICT',
+	description: '',
+	listable: 1,
+}
 
 describe('loadCommunities', () => {
 	it('asks Talk as the viewer for the listed rooms and their own rooms, with the OCS header', async () => {
@@ -49,7 +50,9 @@ describe('loadCommunities', () => {
 
 		const urls = http.get.mock.calls.map(([url]) => url)
 		expect(urls).toEqual([
-			expect.stringMatching(/\/ocs\/v2\.php\/apps\/spreed\/api\/v4\/listed-room$/),
+			expect.stringMatching(
+				/\/ocs\/v2\.php\/apps\/spreed\/api\/v4\/listed-room$/,
+			),
 			expect.stringMatching(/\/ocs\/v2\.php\/apps\/spreed\/api\/v4\/room$/),
 		])
 		for (const [, config] of http.get.mock.calls) {
@@ -58,9 +61,14 @@ describe('loadCommunities', () => {
 	})
 
 	it('lists each open room with name, description and member count, and marks the joined ones', async () => {
-		const own = [{ ...VRAAG_ICT }, { token: 'privateroom', displayName: 'Team', listable: 0 }]
+		const own = [
+			{ ...VRAAG_ICT },
+			{ token: 'privateroom', displayName: 'Team', listable: 0 },
+		]
 
-		const communities = await loadCommunities([], { client: client([DUURZAAMHEID], own) })
+		const communities = await loadCommunities([], {
+			client: client([DUURZAAMHEID], own),
+		})
 
 		expect(communities).toEqual([
 			{
@@ -90,9 +98,12 @@ describe('loadCommunities', () => {
 			{ token: 'aaaaroom', displayName: 'Atletiek', listable: 2 },
 		]
 
-		const communities = await loadCommunities(['vraagict', 'notvisible', 'zzzzroom'], {
-			client: client(listed, [VRAAG_ICT]),
-		})
+		const communities = await loadCommunities(
+			['vraagict', 'notvisible', 'zzzzroom'],
+			{
+				client: client(listed, [VRAAG_ICT]),
+			},
+		)
 
 		expect(communities.map((c) => [c.token, c.pinned])).toEqual([
 			['vraagict', true],
@@ -103,7 +114,11 @@ describe('loadCommunities', () => {
 	})
 
 	it('fails when Talk does', async () => {
-		const http = { get: vi.fn().mockRejectedValue(new Error('Request failed with status code 404')) }
+		const http = {
+			get: vi
+				.fn()
+				.mockRejectedValue(new Error('Request failed with status code 404')),
+		}
 
 		await expect(loadCommunities([], { client: http })).rejects.toThrow('404')
 	})
@@ -117,13 +132,19 @@ describe('joinCommunity and communityUrl', () => {
 
 		// Talk has no POST on participants/self (that path only removes you);
 		// joining a listable conversation is opening a session on it.
-		const session = /\/ocs\/v2\.php\/apps\/spreed\/api\/v4\/room\/duurzaam42\/participants\/active$/
+		const session =
+			/\/ocs\/v2\.php\/apps\/spreed\/api\/v4\/room\/duurzaam42\/participants\/active$/
 		expect(http.post).toHaveBeenCalledWith(
 			expect.stringMatching(session),
 			{},
-			expect.objectContaining({ headers: expect.objectContaining({ 'OCS-APIRequest': 'true' }) }),
+			expect.objectContaining({
+				headers: expect.objectContaining({ 'OCS-APIRequest': 'true' }),
+			}),
 		)
-		expect(http.delete).toHaveBeenCalledWith(expect.stringMatching(session), expect.anything())
+		expect(http.delete).toHaveBeenCalledWith(
+			expect.stringMatching(session),
+			expect.anything(),
+		)
 		expect(communityUrl('duurzaam42')).toMatch(/\/call\/duurzaam42$/)
 	})
 
@@ -131,6 +152,8 @@ describe('joinCommunity and communityUrl', () => {
 		const http = client([], [])
 		http.delete.mockRejectedValue(new Error('404'))
 
-		await expect(joinCommunity('duurzaam42', { client: http })).resolves.toBeUndefined()
+		await expect(
+			joinCommunity('duurzaam42', { client: http }),
+		).resolves.toBeUndefined()
 	})
 })

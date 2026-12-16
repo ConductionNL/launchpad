@@ -16,17 +16,18 @@ import TabsWidget from '../TabsWidget.vue'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
-	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+	translate: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 }))
 vi.mock('../ContainerWidget.vue', () => ({
 	default: {
 		name: 'ContainerWidget',
 		props: ['content', 'placement', 'editMode', 'addable', 'inTab'],
 		emits: ['update:content', 'addChild'],
-		template: '<div class="container-stub">{{ (content.placements || []).map((p) => p.widgetId).join(",") }}</div>',
+		template:
+			'<div class="container-stub">{{ (content.placements || []).map((p) => p.widgetId).join(",") }}</div>',
 	},
 }))
-
 
 const content = {
 	title: 'Werk',
@@ -49,7 +50,9 @@ describe('TabsWidget', () => {
 		const wrapper = mountTabs()
 		const tabs = wrapper.findAll('[role="tab"]')
 
-		expect(wrapper.find('[role="tablist"]').attributes('aria-label')).toBe('Werk')
+		expect(wrapper.find('[role="tablist"]').attributes('aria-label')).toBe(
+			'Werk',
+		)
 		expect(tabs.map((tab) => tab.text())).toEqual(['Team', 'Projects', 'Tab 3'])
 		expect(tabs[0].attributes('aria-selected')).toBe('true')
 		expect(tabs[0].attributes('tabindex')).toBe('0')
@@ -64,7 +67,9 @@ describe('TabsWidget', () => {
 		const wrapper = mountTabs()
 		await wrapper.findAll('[role="tab"]')[1].trigger('click')
 
-		expect(wrapper.findAll('[role="tab"]')[1].attributes('aria-selected')).toBe('true')
+		expect(wrapper.findAll('[role="tab"]')[1].attributes('aria-selected')).toBe(
+			'true',
+		)
 		expect(wrapper.find('.container-stub').text()).toBe('weather')
 	})
 
@@ -83,7 +88,9 @@ describe('TabsWidget', () => {
 		await strip.trigger('keydown', { key: 'Home' })
 		expect(wrapper.vm.activeIndex).toBe(0)
 		await wrapper.vm.$nextTick()
-		expect(document.activeElement).toBe(wrapper.findAll('[role="tab"]')[0].element)
+		expect(document.activeElement).toBe(
+			wrapper.findAll('[role="tab"]')[0].element,
+		)
 		wrapper.unmount()
 	})
 
@@ -92,7 +99,9 @@ describe('TabsWidget', () => {
 		await wrapper.findAll('[role="tab"]')[1].trigger('click')
 		const moved = [{ id: 2, widgetId: 'weather', gridX: 2 }]
 
-		wrapper.findComponent({ name: 'ContainerWidget' }).vm.$emit('update:content', { placements: moved })
+		wrapper
+			.findComponent({ name: 'ContainerWidget' })
+			.vm.$emit('update:content', { placements: moved })
 
 		const [emitted] = wrapper.emitted('update:content').at(-1)
 		expect(emitted.title).toBe('Werk')

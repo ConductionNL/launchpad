@@ -19,7 +19,8 @@
 		class="launchpad-widget"
 		:class="{
 			'launchpad-widget--editing': editMode,
-			'launchpad-widget--announcement': asksForConfirmation || framedAsAnnouncement,
+			'launchpad-widget--announcement':
+				asksForConfirmation || framedAsAnnouncement,
 			'launchpad-widget--announcement-flat': framedAsAnnouncement,
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
@@ -72,19 +73,39 @@
 			<!-- REQ-WDG-058: in a single-row card (`content.singleRow`) the note sits
 			     right after the title, before the body, instead of among the actions. -->
 			<template v-if="headerNoteText && !singleRow" #actions>
-				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
+				<span
+					class="launchpad-widget__head-note"
+					data-testid="widget-head-note"
+					>{{ headerNoteText }}</span
+				>
 			</template>
 			<!-- REQ-WDG-059: the total a widget reports (`header` event `count`,
 			     the list's `content.headerCount: true`) right after the title. -->
-			<template v-if="headStatus.outage || headCount !== null || (singleRow && headerNoteText)" #title-meta>
+			<template
+				v-if="
+					headStatus.outage
+					|| headCount !== null
+					|| (singleRow && headerNoteText)
+				"
+				#title-meta>
 				<span
 					v-if="headCount !== null"
 					class="launchpad-widget__head-count"
-					data-testid="widget-head-count">{{ headCount }}</span>
-				<span v-if="headStatus.outage" class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
+					data-testid="widget-head-count"
+					>{{ headCount }}</span
+				>
+				<span
+					v-if="headStatus.outage"
+					class="launchpad-widget__outage-tag"
+					data-testid="widget-outage-tag">
 					{{ t('launchpad', 'Outage') }}
 				</span>
-				<span v-if="singleRow && headerNoteText" class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
+				<span
+					v-if="singleRow && headerNoteText"
+					class="launchpad-widget__head-note"
+					data-testid="widget-head-note"
+					>{{ headerNoteText }}</span
+				>
 			</template>
 			<!-- REQ-ACK-002: the read confirmation the reader still owes, as the
 			     card's foot row under its content (board LpIntranet). Not in
@@ -118,11 +139,12 @@
 						@header="onRendererHeader"
 						@editRequest="$emit('edit', placement)"
 						@addChild="(target) => $emit('addChild', placement, target)"
-						@childLayout="(content) => $emit('childLayout', placement, content)" />
+						@childLayout="
+							(content) => $emit('childLayout', placement, content)
+						" />
 				</WidgetErrorBoundary>
 			</LazyMount>
 		</CnWidgetWrapper>
-
 
 		<!-- One shared edit cog for every widget type (data, NC, chrome-less),
 		     shown in edit mode. Sits top-right over the wrapper's header area.
@@ -137,7 +159,9 @@
 		     offered for a compulsory widget (the server refuses it anyway). -->
 		<!-- REQ-WDG-050: in view mode the menu only holds actions for the
 		     reader; Create embed token lives in the edit menu below. -->
-		<div v-if="showHideForMe" class="launchpad-widget__cog launchpad-widget__cog--reader">
+		<div
+			v-if="showHideForMe"
+			class="launchpad-widget__cog launchpad-widget__cog--reader">
 			<NcActions
 				:aria-label="t('launchpad', 'Widget options')"
 				:forceMenu="true">
@@ -169,7 +193,12 @@
 		<span
 			v-if="showCompulsoryIndicator && isCompulsoryType"
 			class="launchpad-widget__fixed"
-			:title="t('launchpad', 'Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.')"
+			:title="
+				t(
+					'launchpad',
+					'Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.',
+				)
+			"
 			data-testid="widget-fixed-pill">
 			<LockOutline :size="12" />
 			{{ t('launchpad', 'Fixed') }}
@@ -194,7 +223,14 @@
 				:showMove="!isCompulsoryType"
 				:showReadConfirmation="!isCompulsoryType"
 				:hideDuplicate="isCompulsoryType"
-				:note="isCompulsoryType ? t('launchpad', 'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.') : ''"
+				:note="
+					isCompulsoryType
+						? t(
+								'launchpad',
+								'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.',
+							)
+						: ''
+				"
 				:embedHref="isCompulsoryType ? '' : embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
@@ -274,7 +310,9 @@ export function sameDestination(a, b) {
  * @return {boolean}
  * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
  */
-export function isExportRender(location = typeof window !== 'undefined' ? window.location : null) {
+export function isExportRender(
+	location = typeof window !== 'undefined' ? window.location : null,
+) {
 	if (!location || typeof location.search !== 'string') {
 		return false
 	}
@@ -366,7 +404,20 @@ export default {
 		embedAsksFirst: FLAG_PROP,
 	},
 
-	emits: ['remove', 'style', 'edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild', 'childLayout'],
+	emits: [
+		'remove',
+		'style',
+		'edit',
+		'move',
+		'whoSees',
+		'readConfirmation',
+		'duplicate',
+		'embed',
+		'acknowledged',
+		'hideForMe',
+		'addChild',
+		'childLayout',
+	],
 
 	data() {
 		return {
@@ -458,7 +509,9 @@ export default {
 		 */
 		embedDisabled() {
 			const id = this.placement?.id
-			return id === undefined || id === null || isDraftPlacement(this.placement)
+			return (
+				id === undefined || id === null || isDraftPlacement(this.placement)
+			)
 		},
 
 		/**
@@ -471,7 +524,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
 		 */
 		mountsAtOnce() {
-			return this.editMode || isExportRender() || inFirstViewport(this.placement)
+			return (
+				this.editMode || isExportRender() || inFirstViewport(this.placement)
+			)
 		},
 
 		/**
@@ -538,7 +593,10 @@ export default {
 		 * @return {boolean}
 		 */
 		drawsMenuLinkRows() {
-			return this.placement?.widgetId === 'menu' && this.placement?.content?.linkRows === true
+			return (
+				this.placement?.widgetId === 'menu'
+				&& this.placement?.content?.linkRows === true
+			)
 		},
 
 		/**
@@ -551,7 +609,10 @@ export default {
 		 * @return {boolean}
 		 */
 		drawsMenuGroupRows() {
-			return this.placement?.widgetId === 'menu' && this.placement?.content?.groupRows === true
+			return (
+				this.placement?.widgetId === 'menu'
+				&& this.placement?.content?.groupRows === true
+			)
 		},
 
 		/**
@@ -562,7 +623,10 @@ export default {
 		 * @return {boolean}
 		 */
 		drawsPeopleHex() {
-			return this.placement?.widgetId === 'people' && this.placement?.content?.avatarShape === 'hex'
+			return (
+				this.placement?.widgetId === 'people'
+				&& this.placement?.content?.avatarShape === 'hex'
+			)
 		},
 
 		/**
@@ -597,9 +661,16 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		isChromelessType() {
-			return ['label', 'section-heading', 'title', 'divider', 'header', 'tile', 'app-tile', 'today-first'].includes(
-				this.placement?.widgetId,
-			)
+			return [
+				'label',
+				'section-heading',
+				'title',
+				'divider',
+				'header',
+				'tile',
+				'app-tile',
+				'today-first',
+			].includes(this.placement?.widgetId)
 		},
 
 		/**
@@ -662,17 +733,29 @@ export default {
 		 */
 		headerActions() {
 			const content = this.placement?.content || {}
-			if (this.editMode || this.placement?.widgetId !== 'files' || content.layout !== 'compact' || content.allowUpload !== true) {
+			if (
+				this.editMode
+				|| this.placement?.widgetId !== 'files'
+				|| content.layout !== 'compact'
+				|| content.allowUpload !== true
+			) {
 				return []
 			}
 			const placementId = this.placement.id
-			return [{
-				key: 'upload',
-				label: this.t('launchpad', 'Upload'),
-				icon: 'Upload',
-				variant: 'secondary',
-				run: () => window.dispatchEvent(new CustomEvent('cn-files-widget:upload', { detail: { placementId } })),
-			}]
+			return [
+				{
+					key: 'upload',
+					label: this.t('launchpad', 'Upload'),
+					icon: 'Upload',
+					variant: 'secondary',
+					run: () =>
+						window.dispatchEvent(
+							new CustomEvent('cn-files-widget:upload', {
+								detail: { placementId },
+							}),
+						),
+				},
+			]
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */
@@ -741,7 +824,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-cards-own-height/specs/widgets/spec.md#requirement-a-card-head-can-show-its-texts-as-written
 		 */
 		headerTranslate() {
-			return this.placement?.content?.headerTextAsWritten === true ? asWritten : null
+			return this.placement?.content?.headerTextAsWritten === true
+				? asWritten
+				: null
 		},
 
 		titleIcon() {
@@ -814,7 +899,12 @@ export default {
 			// The placement's own link wins; else the one the widget reports (REQ-WDG-060).
 			const link = this.placement?.content?.headerLink || this.headLink
 			const label = readerText(link?.label)
-			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
+			if (
+				!link
+				|| label === ''
+				|| typeof link.href !== 'string'
+				|| link.href === ''
+			) {
 				return null
 			}
 			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
@@ -824,7 +914,9 @@ export default {
 			const href = withQuery(link.href, link.query)
 			// headerLink.lead: plain text before the link (nextcloud-vue CnWidgetWrapper).
 			const lead = readerText(link.lead)
-			return lead ? { label, href, placement, lead } : { label, href, placement }
+			return lead
+				? { label, href, placement, lead }
+				: { label, href, placement }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */
@@ -851,7 +943,9 @@ export default {
 		 * @spec openspec/specs/permissions/spec.md
 		 */
 		showCompulsoryIndicator() {
-			return Boolean(this.editMode) && Number(this.placement?.isCompulsory) === 1
+			return (
+				Boolean(this.editMode) && Number(this.placement?.isCompulsory) === 1
+			)
 		},
 
 		/**
@@ -904,7 +998,8 @@ export default {
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''
 			this.headCount = Number.isFinite(header?.count) ? header.count : null
-			this.headLink = header?.link && typeof header.link === 'object' ? header.link : null
+			this.headLink =
+				header?.link && typeof header.link === 'object' ? header.link : null
 		},
 
 		/**
@@ -917,7 +1012,9 @@ export default {
 		 */
 		onRendererStatus(status) {
 			this.headStatus = {
-				subtitle: typeof status?.subtitle === 'string' ? status.subtitle : '',
+				subtitle:
+					typeof status?.subtitle === 'string' ? status.subtitle : '',
+
 				outage: status?.outage === true,
 			}
 		},
@@ -989,7 +1086,8 @@ export default {
 	background: transparent;
 }
 
-.launchpad-widget--ground:not(.launchpad-widget--editing) :deep(.cn-widget-wrapper__header) {
+.launchpad-widget--ground:not(.launchpad-widget--editing)
+	:deep(.cn-widget-wrapper__header) {
 	padding-inline: 0;
 }
 
@@ -1004,12 +1102,26 @@ export default {
    (styleConfig.cssVars passes only --cn-* names). Left unset, both fall back
    to the library's own colours, so nothing changes.
    @spec openspec/changes/archive/2026-12-04-chart-over-norm-colours/specs/widget-style-config/spec.md */
-.launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-fill) {
-	background: var(--cn-chart-bar-over-norm-fill, var(--color-element-warning, var(--color-warning)));
+.launchpad-widget
+	:deep(
+		.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning
+			.cn-chart-widget__bar-fill
+	) {
+	background: var(
+		--cn-chart-bar-over-norm-fill,
+		var(--color-element-warning, var(--color-warning))
+	);
 }
 
-.launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-value) {
-	color: var(--cn-chart-bar-over-norm-value-color, var(--color-warning-text, var(--color-warning)));
+.launchpad-widget
+	:deep(
+		.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning
+			.cn-chart-widget__bar-value
+	) {
+	color: var(
+		--cn-chart-bar-over-norm-value-color,
+		var(--color-warning-text, var(--color-warning))
+	);
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's
@@ -1038,7 +1150,8 @@ export default {
 	padding-inline-start: 42px;
 }
 
-.launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget) .launchpad-widget__grip {
+.launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget)
+	.launchpad-widget__grip {
 	top: 6px;
 	inset-inline-start: 6px;
 }

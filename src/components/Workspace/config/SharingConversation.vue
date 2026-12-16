@@ -18,8 +18,16 @@
 			@update:modelValue="toggle">
 			{{ t('launchpad', 'Show the conversation beside the dashboard') }}
 		</NcCheckboxRadioSwitch>
-		<p v-else class="sharing-conversation__hint" data-test="sharing-conversation-unshared">
-			{{ t('launchpad', 'This dashboard is yours alone. Share it with people or a group and the conversation appears here too.') }}
+		<p
+			v-else
+			class="sharing-conversation__hint"
+			data-test="sharing-conversation-unshared">
+			{{
+				t(
+					'launchpad',
+					'This dashboard is yours alone. Share it with people or a group and the conversation appears here too.',
+				)
+			}}
 		</p>
 		<p v-if="error !== ''" class="sharing-conversation__error" role="alert">
 			{{ error }}
@@ -30,7 +38,10 @@
 <script>
 import { NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	NULLABLE_OBJECT_PROP,
+} from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { conversationEnabled } from '../../../utils/dashboardDiscussion.js'
 import { logger } from '../../../utils/logger.js'
@@ -73,7 +84,7 @@ export default {
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/dashboard-talk-leaf/spec.md#requirement-the-conversation-is-switched-on-from-the-sharing-tab-req-leaf-006
 		 */
-		'dashboard.conversationEnabled': function() {
+		'dashboard.conversationEnabled': function () {
 			this.enabled = conversationEnabled(this.dashboard)
 		},
 	},
@@ -94,11 +105,16 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await api.updateDashboard(this.dashboard.id, { conversationEnabled: value })
+				await api.updateDashboard(this.dashboard.id, {
+					conversationEnabled: value,
+				})
 				this.$emit('update:conversationEnabled', value ? 1 : 0)
 			} catch (error) {
 				this.enabled = before
-				this.error = t('launchpad', 'The conversation setting could not be saved.')
+				this.error = t(
+					'launchpad',
+					'The conversation setting could not be saved.',
+				)
 				logger.error('Failed to save the conversation switch:', error)
 			} finally {
 				this.saving = false

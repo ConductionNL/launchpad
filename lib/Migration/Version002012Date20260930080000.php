@@ -93,7 +93,7 @@ class Version002012Date20260930080000 extends SimpleMigrationStep {
 		);
 		$table->addColumn('updated_at', Types::DATETIME, ['notnull' => false]);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_pv_pk');
 		$table->addIndex(['user_id'], 'launchpad_pv_user');
 		$table->addIndex(['field_key'], 'launchpad_pv_field');
 

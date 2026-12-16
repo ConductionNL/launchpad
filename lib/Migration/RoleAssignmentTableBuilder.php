@@ -98,7 +98,7 @@ class RoleAssignmentTableBuilder {
 			['notnull' => true]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_role_assign_pk');
 
 		// Lookup indexes for cascade and resolution paths.
 		$table->addIndex(

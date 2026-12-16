@@ -48,8 +48,18 @@ test.setTimeout(120_000)
 
 test.beforeEach(async () => {
 	own = await setUpOwnDashboard('e2e-move-undo', `Mijn week ${Date.now()}`)
-	first = await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 2 }, 'Eerste')
-	second = await seedTextWidget(own.owner.api, own.id, { x: 8, y: 0, w: 4, h: 2 }, 'Tweede')
+	first = await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 0, w: 4, h: 2 },
+		'Eerste',
+	)
+	second = await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 8, y: 0, w: 4, h: 2 },
+		'Tweede',
+	)
 })
 
 test.afterEach(async () => {
@@ -68,7 +78,11 @@ function recordWrites(page: Page): Request[] {
 	page.on('request', (req) => {
 		const writing = ['PUT', 'POST', 'PATCH', 'DELETE'].includes(req.method())
 		// The co-editing presence and the view count are not changes to the dashboard.
-		if (writing && /\/apps\/launchpad\/api\/(dashboard|widgets)/.test(req.url()) && !/\/(presence|view-event)$/.test(req.url())) {
+		if (
+			writing
+			&& /\/apps\/launchpad\/api\/(dashboard|widgets)/.test(req.url())
+			&& !/\/(presence|view-event)$/.test(req.url())
+		) {
 			writes.push(req)
 		}
 	})
@@ -81,15 +95,22 @@ function recordWrites(page: Page): Request[] {
  * @param page The page.
  */
 async function moveFirstWidget(page: Page): Promise<void> {
-	const content = page.locator(`.grid-stack > .grid-stack-item[gs-id="${first}"] .grid-stack-item-content`)
+	const content = page.locator(
+		`.grid-stack > .grid-stack-item[gs-id="${first}"] .grid-stack-item-content`,
+	)
 	// GridStack animates a widget back after an undo: start from where it rests.
 	let last = ''
-	await expect.poll(async () => {
-		const now = JSON.stringify(await content.boundingBox())
-		const still = now === last
-		last = now
-		return still
-	}, { intervals: [250] }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				const now = JSON.stringify(await content.boundingBox())
+				const still = now === last
+				last = now
+				return still
+			},
+			{ intervals: [250] },
+		)
+		.toBe(true)
 	const grid = await page.locator('.grid-stack').first().boundingBox()
 	const colW = grid!.width / 12
 	const box = await content.boundingBox()
@@ -106,7 +127,9 @@ async function moveFirstWidget(page: Page): Promise<void> {
 
 // @e2e dashboards::a-move-is-a-draft-change
 // @e2e dashboards::a-move-through-the-editor-is-a-draft-change
-test('a move counts in the draft pill, enables Save and stores nothing', async ({ browser }) => {
+test('a move counts in the draft pill, enables Save and stores nothing', async ({
+	browser,
+}) => {
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		await enterEditMode(page)
@@ -115,19 +138,28 @@ test('a move counts in the draft pill, enables Save and stores nothing', async (
 
 		await moveFirstWidget(page)
 
-		await expect.poll(async () => (await renderedRects(page)).get(first)?.x).toBe(4)
+		await expect
+			.poll(async () => (await renderedRects(page)).get(first)?.x)
+			.toBe(4)
 		await expect(page.locator(PILL)).toHaveText('Draft · 1 change')
 		await expect(page.locator(SAVE)).toBeEnabled()
 		// Nothing stored: no request went out, and the server keeps the old cell.
 		expect(writes.map((r) => `${r.method()} ${r.url()}`)).toEqual([])
-		expect((await placementRects(own!.owner.api, own!.id)).get(first)).toEqual({ x: 0, y: 0, w: 4, h: 2 })
+		expect((await placementRects(own!.owner.api, own!.id)).get(first)).toEqual({
+			x: 0,
+			y: 0,
+			w: 4,
+			h: 2,
+		})
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e dashboards::undo-takes-a-change-back
-test('Undo on the edit bar, and Ctrl+Z, put the moved widget back with No changes', async ({ browser }) => {
+test('Undo on the edit bar, and Ctrl+Z, put the moved widget back with No changes', async ({
+	browser,
+}) => {
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		await enterEditMode(page)
@@ -138,7 +170,9 @@ test('Undo on the edit bar, and Ctrl+Z, put the moved widget back with No change
 		await expect(page.locator(UNDO)).toBeEnabled()
 
 		await page.locator(UNDO).click()
-		await expect.poll(async () => (await renderedRects(page)).get(first)).toEqual({ x: 0, y: 0, w: 4, h: 2 })
+		await expect
+			.poll(async () => (await renderedRects(page)).get(first))
+			.toEqual({ x: 0, y: 0, w: 4, h: 2 })
 		await expect(page.locator(PILL)).toHaveText('No changes')
 		await expect(page.locator(SAVE)).toBeDisabled()
 
@@ -147,12 +181,21 @@ test('Undo on the edit bar, and Ctrl+Z, put the moved widget back with No change
 		await expect(page.locator(PILL)).toHaveText('Draft · 1 change')
 		// Ctrl+Z reaches the editor from a widget that has the focus, as a
 		// keyboard user has it (the grid item is a tab stop in edit mode).
-		await page.locator(`.grid-stack > .grid-stack-item[gs-id="${first}"]`).focus()
+		await page
+			.locator(`.grid-stack > .grid-stack-item[gs-id="${first}"]`)
+			.focus()
 		await page.keyboard.press('Control+z')
-		await expect.poll(async () => (await renderedRects(page)).get(first)).toEqual({ x: 0, y: 0, w: 4, h: 2 })
+		await expect
+			.poll(async () => (await renderedRects(page)).get(first))
+			.toEqual({ x: 0, y: 0, w: 4, h: 2 })
 		await expect(page.locator(PILL)).toHaveText('No changes')
 
-		expect((await renderedRects(page)).get(second)).toEqual({ x: 8, y: 0, w: 4, h: 2 })
+		expect((await renderedRects(page)).get(second)).toEqual({
+			x: 8,
+			y: 0,
+			w: 4,
+			h: 2,
+		})
 		expect(writes.map((r) => `${r.method()} ${r.url()}`)).toEqual([])
 	} finally {
 		await context.close()
@@ -160,33 +203,51 @@ test('Undo on the edit bar, and Ctrl+Z, put the moved widget back with No change
 })
 
 // @e2e dashboards::a-private-personal-dashboard
-test('Save on a personal dashboard shared with nobody publishes the new version, with no draft bar', async ({ browser }) => {
+test('Save on a personal dashboard shared with nobody publishes the new version, with no draft bar', async ({
+	browser,
+}) => {
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		await enterEditMode(page)
 		await moveFirstWidget(page)
 		await expect(page.locator(PILL)).toHaveText('Draft · 1 change')
 
-		const saved = page.waitForResponse((res) => res.request().method() === 'PUT'
-			&& new URL(res.url()).pathname.endsWith(`/apps/launchpad/api/dashboard/${own!.id}`))
+		const saved = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'PUT'
+				&& new URL(res.url()).pathname.endsWith(
+					`/apps/launchpad/api/dashboard/${own!.id}`,
+				),
+		)
 		await page.locator(SAVE).click()
 		expect((await saved).status()).toBe(200)
 		await expect(page.locator(BAR)).toHaveCount(0)
 
 		// The newest version is the published one; there is no draft.
-		const res = await own!.owner.api.get(`${API}/dashboards/${own!.uuid}/versions`)
+		const res = await own!.owner.api.get(
+			`${API}/dashboards/${own!.uuid}/versions`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		const versions = ((body.data ?? body).versions ?? []) as Array<{ versionNumber: number, state: string }>
+		const versions = ((body.data ?? body).versions ?? []) as Array<{
+			versionNumber: number
+			state: string
+		}>
 		expect(versions.length).toBeGreaterThan(0)
-		const newest = [...versions].sort((a, b) => b.versionNumber - a.versionNumber)[0]
+		const newest = [...versions].sort(
+			(a, b) => b.versionNumber - a.versionNumber,
+		)[0]
 		expect(newest.state).toBe('published')
 		expect(versions.filter((v) => v.state === 'draft')).toHaveLength(0)
 
 		// The page shows no draft bar, also after a reload.
 		await expect(page.locator('[data-testid="draft-bar"]')).toHaveCount(0)
 		await page.reload()
-		await expect.poll(async () => (await renderedRects(page)).get(first)?.x, { timeout: 30_000 }).toBe(4)
+		await expect
+			.poll(async () => (await renderedRects(page)).get(first)?.x, {
+				timeout: 30_000,
+			})
+			.toBe(4)
 		await expect(page.locator('[data-testid="draft-bar"]')).toHaveCount(0)
 	} finally {
 		await context.close()

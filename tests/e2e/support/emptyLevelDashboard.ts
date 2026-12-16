@@ -51,12 +51,21 @@ export async function emptyLevelDashboard(
 	expect(created.status(), await created.text()).toBe(201)
 	const dashboard = (await created.json()).dashboard
 	const id = Number(dashboard.id)
-	expect(dashboard.basedOnTemplate ?? null, 'a user dashboard has no template').toBeNull()
+	expect(
+		dashboard.basedOnTemplate ?? null,
+		'a user dashboard has no template',
+	).toBeNull()
 	expect(dashboard.permissionLevel, 'DashboardFactory writes full').toBe('full')
 
 	const add = async (y: number): Promise<number> => {
 		const res = await owner.api.post(`${API}/dashboard/${id}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: y, gridWidth: 2, gridHeight: 2 },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: y,
+				gridWidth: 2,
+				gridHeight: 2,
+			},
 		})
 		expect(res.status(), await res.text()).toBe(201)
 		const body = await res.json()
@@ -66,7 +75,11 @@ export async function emptyLevelDashboard(
 	const loose = await add(4)
 
 	expect(
-		await updateRows('launchpad_widget_placements', { is_compulsory: 1 }, { id: locked }),
+		await updateRows(
+			'launchpad_widget_placements',
+			{ is_compulsory: 1 },
+			{ id: locked },
+		),
 	).toBe(1)
 	expect(
 		await updateRows('launchpad_dashboards', { permission_level: '' }, { id }),
@@ -89,5 +102,7 @@ export async function placementIds(who: Principal, id: number): Promise<number[]
 	const res = await who.api.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return ((body.placements ?? []) as Array<{ id: number }>).map((p) => Number(p.id))
+	return ((body.placements ?? []) as Array<{ id: number }>).map((p) =>
+		Number(p.id),
+	)
 }

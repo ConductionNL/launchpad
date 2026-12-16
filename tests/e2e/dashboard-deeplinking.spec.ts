@@ -44,7 +44,8 @@ const NAME_A = `E2E Deeplink A ${RUN}`
 const NAME_B = `E2E Deeplink B ${RUN}`
 const SLUG_A = `e2e-deeplink-a-${RUN}`
 const SLUG_B = `e2e-deeplink-b-${RUN}`
-const ROW = '[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
+const ROW =
+	'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
 
 type Account = { username: string; password: string }
 type Dashboard = { id: number; uuid: string }
@@ -119,9 +120,12 @@ function row(page: Page, name: string): Locator {
  */
 async function deepLinkPathOnPage(page: Page): Promise<unknown> {
 	const input = page.locator('#initial-state-launchpad-deepLinkPath')
-	await expect(input, 'the page carries a deepLinkPath initial state').toHaveCount(1, {
-		timeout: 45_000,
-	})
+	await expect(input, 'the page carries a deepLinkPath initial state').toHaveCount(
+		1,
+		{
+			timeout: 45_000,
+		},
+	)
 	const raw = (await input.getAttribute('value')) ?? ''
 	return JSON.parse(Buffer.from(raw, 'base64').toString('utf8'))
 }
@@ -160,7 +164,9 @@ async function pushes(page: Page): Promise<number> {
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -197,12 +203,18 @@ test.describe.serial('dashboard deep-linking (REQ-DDL-002..007)', () => {
 			// The account has dashboards (seeded above), so the resolver hands a
 			// real canonical path. An empty path on both sides would make the
 			// comparison below pass while no path is handed at all.
-			expect(resolverPath as string, 'the resolver hands a canonical path').toMatch(/^\/.+/)
+			expect(
+				resolverPath as string,
+				'the resolver hands a canonical path',
+			).toMatch(/^\/.+/)
 		} finally {
 			await plain.context.close()
 		}
 
-		const { context, page, response } = await openAt(browser, `${APP}/no-such-dashboard-${RUN}`)
+		const { context, page, response } = await openAt(
+			browser,
+			`${APP}/no-such-dashboard-${RUN}`,
+		)
 		try {
 			expect(response?.status()).toBe(200)
 			await expect(page.locator('.workspace-shell')).toBeVisible()
@@ -213,14 +225,19 @@ test.describe.serial('dashboard deep-linking (REQ-DDL-002..007)', () => {
 			expect(typeof handed, JSON.stringify(handed)).toBe('string')
 			expect(handed as string).not.toContain(`no-such-dashboard-${RUN}`)
 			// And it is exactly the resolver's dashboard, not some other one.
-			expect(handed, 'the fallback is the seven-step resolver\'s dashboard').toBe(resolverPath)
+			expect(
+				handed,
+				"the fallback is the seven-step resolver's dashboard",
+			).toBe(resolverPath)
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e dashboard-deeplinking::canonical-path-passed-through-initial-state
-	test('a slug address opens that dashboard and keeps its canonical path', async ({ browser }) => {
+	test('a slug address opens that dashboard and keeps its canonical path', async ({
+		browser,
+	}) => {
 		const { context, page, response } = await openAt(browser, `${APP}/${SLUG_B}`)
 		try {
 			expect(response?.status()).toBe(200)

@@ -29,7 +29,11 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addAndSaveDraft, enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	enterEditMode,
+	MORE_MENU,
+} from './support/dashboardSwitcher.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -139,8 +143,12 @@ test('a section heading heads a group', async ({ page }) => {
 		.locator('xpath=ancestor::*[contains(@class, "grid-stack-item-content")][1]')
 		.boundingBox()
 	const shown = await title.boundingBox()
-	expect(shown!.y, 'the title starts inside its cell').toBeGreaterThanOrEqual(cell!.y - 0.5)
-	expect(shown!.x, 'the title starts inside its cell').toBeGreaterThanOrEqual(cell!.x - 0.5)
+	expect(shown!.y, 'the title starts inside its cell').toBeGreaterThanOrEqual(
+		cell!.y - 0.5,
+	)
+	expect(shown!.x, 'the title starts inside its cell').toBeGreaterThanOrEqual(
+		cell!.x - 0.5,
+	)
 	expect(
 		shown!.y + shown!.height,
 		'the title ends inside its cell',
@@ -148,7 +156,10 @@ test('a section heading heads a group', async ({ page }) => {
 	expect(
 		await title.evaluate((el) => {
 			const clip = el.closest('.cn-widget-wrapper') as HTMLElement
-			return el.getBoundingClientRect().top >= clip.getBoundingClientRect().top - 0.5
+			return (
+				el.getBoundingClientRect().top
+				>= clip.getBoundingClientRect().top - 0.5
+			)
 		}),
 		'the wrapper does not cut the top of the title',
 	).toBe(true)

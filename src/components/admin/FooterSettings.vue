@@ -12,7 +12,9 @@
 		</p>
 		<div class="footer-settings__row">
 			<div class="footer-settings__field">
-				<label class="footer-settings__label" for="launchpad-admin-footer-contact">
+				<label
+					class="footer-settings__label"
+					for="launchpad-admin-footer-contact">
 					{{ t('launchpad', 'Contact') }}
 				</label>
 				<NcTextField
@@ -25,7 +27,9 @@
 					@update:modelValue="form.contact = $event" />
 			</div>
 			<div class="footer-settings__field">
-				<label class="footer-settings__label" for="launchpad-admin-footer-email">
+				<label
+					class="footer-settings__label"
+					for="launchpad-admin-footer-email">
 					{{ t('launchpad', 'E-mail') }}
 				</label>
 				<NcTextField
@@ -52,7 +56,9 @@
 				:disabled="loading || saving" />
 		</div>
 		<div class="footer-settings__field">
-			<label class="footer-settings__label" for="launchpad-admin-footer-disclaimer">
+			<label
+				class="footer-settings__label"
+				for="launchpad-admin-footer-disclaimer">
 				{{ t('launchpad', 'Disclaimer (optional)') }}
 			</label>
 			<NcTextField
@@ -64,13 +70,27 @@
 				data-testid="admin-footer-disclaimer"
 				@update:modelValue="form.disclaimer = $event" />
 		</div>
-		<p v-if="preview !== ''" class="footer-settings__preview" data-testid="admin-footer-preview">
+		<p
+			v-if="preview !== ''"
+			class="footer-settings__preview"
+			data-testid="admin-footer-preview">
 			{{ t('launchpad', 'Preview: {footer}.', { footer: preview }) }}
 		</p>
-		<p v-if="htmlFooter" class="footer-settings__hint" data-testid="admin-footer-html-note">
-			{{ t('launchpad', 'An HTML footer is set and is shown instead of these fields.') }}
+		<p
+			v-if="htmlFooter"
+			class="footer-settings__hint"
+			data-testid="admin-footer-html-note">
+			{{
+				t(
+					'launchpad',
+					'An HTML footer is set and is shown instead of these fields.',
+				)
+			}}
 		</p>
-		<AdminCardSave testid="admin-footer-save" :disabled="loading || saving" @save="save" />
+		<AdminCardSave
+			testid="admin-footer-save"
+			:disabled="loading || saving"
+			@save="save" />
 	</section>
 </template>
 
@@ -79,7 +99,13 @@ import { NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
-import { footerConfigFromForm, footerFormFromConfig, footerHasContent, footerPreview, footerSettingsState } from '../../utils/footerForm.js'
+import {
+	footerConfigFromForm,
+	footerFormFromConfig,
+	footerHasContent,
+	footerPreview,
+	footerSettingsState,
+} from '../../utils/footerForm.js'
 import { logger } from '../../utils/logger.js'
 import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
@@ -148,7 +174,10 @@ export default {
 			const footerConfig = footerConfigFromForm(this.form, this.stored)
 			this.saving = true
 			await saveWithNotice(async () => {
-				await api.updateFooterSettings({ footerConfig, footerEnabled: footerHasContent(footerConfig) })
+				await api.updateFooterSettings({
+					footerConfig,
+					footerEnabled: footerHasContent(footerConfig),
+				})
 				this.stored = footerConfig
 				this.form = footerFormFromConfig(footerConfig)
 			}, 'Failed to save the footer settings')
@@ -198,5 +227,4 @@ export default {
 	box-sizing: border-box;
 	font-family: inherit;
 }
-
 </style>

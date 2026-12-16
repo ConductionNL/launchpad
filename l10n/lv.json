@@ -3679,6 +3679,17 @@
         "A greeting with today in one sentence and what comes first.": "Sveiciens ar tavu dienu vienā teikumā un to, kas ir pirmais.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Sveic lasītāju un uzskaita pirmās šodienas lietas. Skaitļi un avoti nāk līdzi vadības panelim.",
         "Title of the card": "Kartītes nosaukums",
-        "Today first": "Šodien vispirms"
+        "Today first": "Šodien vispirms",
+        "Maximum attempts": "Maksimālais mēģinājumu skaits",
+        "Initial backoff (seconds)": "Sākotnējā gaidīšana (sekundēs)",
+        "Maximum backoff (seconds)": "Maksimālā gaidīšana (sekundēs)",
+        "Jitter": "Nejauša izkliede",
+        "How often a delivery is tried before it counts as failed.": "Cik reizes piegāde tiek mēģināta, pirms to uzskata par neizdevušos.",
+        "The wait before the first retry; each next retry waits longer.": "Gaidīšana pirms pirmā atkārtotā mēģinājuma; katrs nākamais mēģinājums gaida ilgāk.",
+        "The longest wait between two retries.": "Garākā gaidīšana starp diviem mēģinājumiem.",
+        "Varies each wait a little, so retries do not all fire at once.": "Nedaudz maina katru gaidīšanu, lai atkārtotie mēģinājumi nesāktos visi reizē.",
+        "The file type the export is rendered as.": "Faila tips, kādā tiek izveidots eksports.",
+        "Off pauses delivery to this recipient without removing it.": "Izslēgts aptur piegādi šim saņēmējam, to nenoņemot.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Kā eksports sasniedz šo saņēmēju: e-pasts, Nextcloud Files, webhook vai SFTP."
     }
 }

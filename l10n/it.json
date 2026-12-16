@@ -3676,6 +3676,17 @@
         "A greeting with today in one sentence and what comes first.": "Un saluto con la tua giornata in una frase e ciò che viene prima.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluta il lettore ed elenca le prime cose di oggi. I conteggi e le fonti arrivano con la dashboard.",
         "Title of the card": "Titolo della scheda",
-        "Today first": "Oggi prima di tutto"
+        "Today first": "Oggi prima di tutto",
+        "Maximum attempts": "Numero massimo di tentativi",
+        "Initial backoff (seconds)": "Attesa iniziale (secondi)",
+        "Maximum backoff (seconds)": "Attesa massima (secondi)",
+        "Jitter": "Variazione casuale",
+        "How often a delivery is tried before it counts as failed.": "Quante volte si tenta una consegna prima che sia considerata non riuscita.",
+        "The wait before the first retry; each next retry waits longer.": "L'attesa prima del primo nuovo tentativo; ogni tentativo successivo attende di più.",
+        "The longest wait between two retries.": "L'attesa più lunga tra due tentativi.",
+        "Varies each wait a little, so retries do not all fire at once.": "Varia leggermente ogni attesa, così i nuovi tentativi non partono tutti insieme.",
+        "The file type the export is rendered as.": "Il tipo di file in cui viene generata l'esportazione.",
+        "Off pauses delivery to this recipient without removing it.": "Disattivato sospende la consegna a questo destinatario senza rimuoverlo.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Come l'esportazione raggiunge questo destinatario: e-mail, Nextcloud Files, webhook o SFTP."
     }
 }

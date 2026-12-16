@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Tervitus, mis võtab su päeva kokku ühe lausega ja ütleb, mis on esikohal.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Tervitab lugejat ja loetleb, mis on täna esikohal. Arvud ja allikad tulevad töölauaga kaasa.",
     "Title of the card" : "Kaardi pealkiri",
-    "Today first" : "Täna esmalt"
+    "Today first" : "Täna esmalt",
+    "Maximum attempts" : "Maksimaalne katsete arv",
+    "Initial backoff (seconds)" : "Esimene ooteaeg (sekundites)",
+    "Maximum backoff (seconds)" : "Maksimaalne ooteaeg (sekundites)",
+    "Jitter" : "Juhuslik hajuvus",
+    "How often a delivery is tried before it counts as failed." : "Mitu korda tarnet proovitakse, enne kui see loetakse ebaõnnestunuks.",
+    "The wait before the first retry; each next retry waits longer." : "Ooteaeg enne esimest uut katset; iga järgmine katse ootab kauem.",
+    "The longest wait between two retries." : "Pikim ooteaeg kahe katse vahel.",
+    "Varies each wait a little, so retries do not all fire at once." : "Muudab iga ooteaega veidi, et uued katsed ei algaks kõik korraga.",
+    "The file type the export is rendered as." : "Failitüüp, milles eksport luuakse.",
+    "Off pauses delivery to this recipient without removing it." : "Väljas peatab tarned sellele saajale ilma teda eemaldamata.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Kuidas eksport selle saajani jõuab: e-post, Nextcloud Files, webhook või SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

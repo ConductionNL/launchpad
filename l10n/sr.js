@@ -3668,6 +3668,17 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Поздрав са вашим даном у једној реченици и оним што је прво на реду.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Поздравља читаоца и наводи шта је данас на првом месту. Бројеви и извори стижу са контролном таблом.",
     "Title of the card" : "Наслов картице",
-    "Today first" : "Данас прво"
+    "Today first" : "Данас прво",
+    "Maximum attempts" : "Највећи број покушаја",
+    "Initial backoff (seconds)" : "Почетно чекање (секунде)",
+    "Maximum backoff (seconds)" : "Најдуже чекање (секунде)",
+    "Jitter" : "Насумично одступање",
+    "How often a delivery is tried before it counts as failed." : "Колико пута се покушава испорука пре него што се сматра неуспешном.",
+    "The wait before the first retry; each next retry waits longer." : "Чекање пре првог поновног покушаја; сваки следећи покушај чека дуже.",
+    "The longest wait between two retries." : "Најдуже чекање између два покушаја.",
+    "Varies each wait a little, so retries do not all fire at once." : "Мало мења свако чекање да се поновни покушаји не би покренули сви одједном.",
+    "The file type the export is rendered as." : "Врста датотеке у којој се прави извоз.",
+    "Off pauses delivery to this recipient without removing it." : "Искључено паузира испоруку овом примаоцу без његовог уклањања.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Како извоз стиже до овог примаоца: е-пошта, Nextcloud Files, webhook или SFTP."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

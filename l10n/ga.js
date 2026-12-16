@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Beannú le do lá in aon abairt amháin agus an rud atá ar dtús.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Beannaíonn sé don léitheoir agus liostaíonn sé na chéad rudaí inniu. Tagann na comhaireamh agus na foinsí leis an deais.",
     "Title of the card" : "Teideal an chárta",
-    "Today first" : "Inniu ar dtús"
+    "Today first" : "Inniu ar dtús",
+    "Maximum attempts" : "Uasmhéid iarrachtaí",
+    "Initial backoff (seconds)" : "Feitheamh tosaigh (soicindí)",
+    "Maximum backoff (seconds)" : "Uasfheitheamh (soicindí)",
+    "Jitter" : "Athrú randamach",
+    "How often a delivery is tried before it counts as failed." : "Cé mhéad uair a dhéantar iarracht ar sheachadadh sula meastar gur theip air.",
+    "The wait before the first retry; each next retry waits longer." : "An feitheamh roimh an gcéad athiarracht; fanann gach athiarracht ina dhiaidh sin níos faide.",
+    "The longest wait between two retries." : "An feitheamh is faide idir dhá iarracht.",
+    "Varies each wait a little, so retries do not all fire at once." : "Athraíonn sé gach feitheamh beagán, ionas nach dtosaíonn na hathiarrachtaí go léir le chéile.",
+    "The file type the export is rendered as." : "An cineál comhaid ina ndéantar an t-easpórtáil.",
+    "Off pauses delivery to this recipient without removing it." : "Cuireann Múchta seachadadh chuig an bhfaighteoir seo ar sos gan é a bhaint.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Conas a shroicheann an t-easpórtáil an faighteoir seo: ríomhphost, Nextcloud Files, webhook nó SFTP."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

@@ -3679,6 +3679,17 @@
         "A greeting with today in one sentence and what comes first.": "Pozdrav s vaším dnem v jedné větě a tím, co je na řadě první.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Pozdraví čtenáře a vypíše, co je dnes na řadě první. Počty a zdroje přicházejí spolu s nástěnkou.",
         "Title of the card": "Název karty",
-        "Today first": "Dnes především"
+        "Today first": "Dnes především",
+        "Maximum attempts": "Maximální počet pokusů",
+        "Initial backoff (seconds)": "Počáteční čekání (sekundy)",
+        "Maximum backoff (seconds)": "Maximální čekání (sekundy)",
+        "Jitter": "Náhodný rozptyl",
+        "How often a delivery is tried before it counts as failed.": "Kolikrát se doručení zkouší, než se považuje za neúspěšné.",
+        "The wait before the first retry; each next retry waits longer.": "Čekání před prvním opakovaným pokusem; každý další pokus čeká déle.",
+        "The longest wait between two retries.": "Nejdelší čekání mezi dvěma pokusy.",
+        "Varies each wait a little, so retries do not all fire at once.": "Mírně mění každé čekání, aby se opakované pokusy nespustily všechny najednou.",
+        "The file type the export is rendered as.": "Typ souboru, ve kterém se export vytvoří.",
+        "Off pauses delivery to this recipient without removing it.": "Vypnuto pozastaví doručování tomuto příjemci, aniž by byl odebrán.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Jak se export dostane k tomuto příjemci: e-mail, Nextcloud Files, webhook nebo SFTP."
     }
 }

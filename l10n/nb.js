@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "En hilsen med dagen din i én setning og det som kommer først.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Hilser på leseren og lister opp det som kommer først i dag. Tallene og kildene følger med dashbordet.",
     "Title of the card" : "Tittel på kortet",
-    "Today first" : "I dag først"
+    "Today first" : "I dag først",
+    "Maximum attempts" : "Maksimalt antall forsøk",
+    "Initial backoff (seconds)" : "Første ventetid (sekunder)",
+    "Maximum backoff (seconds)" : "Lengste ventetid (sekunder)",
+    "Jitter" : "Spredning",
+    "How often a delivery is tried before it counts as failed." : "Hvor mange ganger en levering forsøkes før den regnes som mislykket.",
+    "The wait before the first retry; each next retry waits longer." : "Ventetiden før det første nye forsøket; hvert neste forsøk venter lenger.",
+    "The longest wait between two retries." : "Den lengste ventetiden mellom to forsøk.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varierer hver ventetid litt, slik at nye forsøk ikke starter samtidig.",
+    "The file type the export is rendered as." : "Filtypen eksporten lages i.",
+    "Off pauses delivery to this recipient without removing it." : "Av setter leveringen til denne mottakeren på pause uten å fjerne den.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Hvordan eksporten når denne mottakeren: e-post, Nextcloud Files, webhook eller SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

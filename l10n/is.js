@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Kveðja með deginum þínum í einni setningu og því sem kemur fyrst.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Heilsar lesandanum og telur upp það sem kemur fyrst í dag. Tölurnar og heimildirnar fylgja mælaborðinu.",
     "Title of the card" : "Titill spjaldsins",
-    "Today first" : "Í dag fyrst"
+    "Today first" : "Í dag fyrst",
+    "Maximum attempts" : "Hámarksfjöldi tilrauna",
+    "Initial backoff (seconds)" : "Fyrsta bið (sekúndur)",
+    "Maximum backoff (seconds)" : "Lengsta bið (sekúndur)",
+    "Jitter" : "Slembidreifing",
+    "How often a delivery is tried before it counts as failed." : "Hversu oft afhending er reynd áður en hún telst hafa mistekist.",
+    "The wait before the first retry; each next retry waits longer." : "Biðin fyrir fyrstu endurtekningu; hver næsta tilraun bíður lengur.",
+    "The longest wait between two retries." : "Lengsta bið á milli tveggja tilrauna.",
+    "Varies each wait a little, so retries do not all fire at once." : "Breytir hverri bið lítillega svo að endurtekningar fari ekki allar af stað í einu.",
+    "The file type the export is rendered as." : "Skráargerðin sem útflutningurinn er búinn til í.",
+    "Off pauses delivery to this recipient without removing it." : "Slökkt gerir hlé á afhendingu til þessa viðtakanda án þess að fjarlægja hann.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Hvernig útflutningurinn berst þessum viðtakanda: tölvupóstur, Nextcloud Files, webhook eða SFTP."
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

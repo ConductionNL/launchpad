@@ -3676,6 +3676,17 @@
         "A greeting with today in one sentence and what comes first.": "Un message d’accueil avec votre journée en une phrase et ce qui passe en premier.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Salue le lecteur et liste les premières choses du jour. Les compteurs et les sources arrivent avec le tableau de bord.",
         "Title of the card": "Titre de la carte",
-        "Today first": "Aujourd’hui d’abord"
+        "Today first": "Aujourd’hui d’abord",
+        "Maximum attempts": "Nombre maximal de tentatives",
+        "Initial backoff (seconds)": "Délai initial (secondes)",
+        "Maximum backoff (seconds)": "Délai maximal (secondes)",
+        "Jitter": "Variation aléatoire",
+        "How often a delivery is tried before it counts as failed.": "Nombre de tentatives d'une livraison avant qu'elle soit considérée comme échouée.",
+        "The wait before the first retry; each next retry waits longer.": "L'attente avant la première nouvelle tentative ; chaque tentative suivante attend plus longtemps.",
+        "The longest wait between two retries.": "L'attente la plus longue entre deux tentatives.",
+        "Varies each wait a little, so retries do not all fire at once.": "Fait varier légèrement chaque attente, pour que les nouvelles tentatives ne partent pas toutes en même temps.",
+        "The file type the export is rendered as.": "Le type de fichier dans lequel l'export est généré.",
+        "Off pauses delivery to this recipient without removing it.": "Désactivé suspend la livraison à ce destinataire sans le supprimer.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Comment l'export parvient à ce destinataire : e-mail, Nextcloud Files, webhook ou SFTP."
     }
 }

@@ -399,6 +399,15 @@ export const SAMPLE_CONTENT = Object.freeze({
 		showDate: true,
 		sampleTime: sampleDate(0),
 	},
+	discussion: {
+		sampleMessages: [
+			{
+				author: 'Anna de Vries',
+				text: 'Agenda for Thursday is in the folder.',
+			},
+			{ author: 'Jan Bakker', text: 'Thanks, I added the budget point.' },
+		],
+	},
 	communities: {
 		title: '',
 		onlyPinned: false,

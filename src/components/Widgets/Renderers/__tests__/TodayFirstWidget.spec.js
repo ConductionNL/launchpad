@@ -292,7 +292,7 @@ describe('TodayFirstWidget', () => {
 			'--today-first-action-text: #ffffff',
 		)
 		expect(accented.attributes('style')).toContain(
-			'--today-first-ghost-text: #ffffff',
+			'--today-first-ghost-text: var(--today-first-text)',
 		)
 		const odd = (
 			await mountWith(

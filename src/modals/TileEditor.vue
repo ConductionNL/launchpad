@@ -1071,6 +1071,7 @@ export default {
 		 * What an empty Name says once the user has left it (#3486).
 		 *
 		 * @return {string} The message, or '' when there is none.
+		 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 		 */
 		titleError() {
 			if (
@@ -1087,6 +1088,7 @@ export default {
 		 * What an empty Web address says once the user has left it (#3486).
 		 *
 		 * @return {string} The message, or '' when there is none.
+		 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 		 */
 		linkValueError() {
 			if (

@@ -706,6 +706,7 @@ export default {
 		 * own heading as before.
 		 *
 		 * @return {string} The title, or '' for another widget or an untitled menu.
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
 		 */
 		menuTitle() {
 			return placementMenuTitle(this.placement || {})
@@ -1217,8 +1218,9 @@ export default {
 
 /* A titled Menu is headed by the card (#3498): the menu's own heading would
    say it twice. A bar or mega menu keeps the title for screen readers only,
-   as the menu drew it. The card lays out as a row with its Actions button
-   after the bar, so the bar keeps its height and the button its own room. */
+   as the menu drew it. The card lays out as a grid: the bar and its Actions
+   button share the first row, which takes all spare height, and a footer
+   keeps its own height below them. */
 .launchpad-widget--menu-titled :deep(.cn-menu-widget__title--card) {
 	display: none;
 }
@@ -1236,27 +1238,31 @@ export default {
 }
 
 .launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper) {
-	flex-flow: row wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: minmax(0, 1fr) auto auto;
 }
 
 /* Stronger than the board look's header padding in workspace.css. */
 .launchpad-widget.launchpad-widget--menu-title-unseen
 	:deep(.cn-widget-wrapper > .cn-widget-wrapper__header) {
-	order: 1;
-	align-self: flex-start;
+	grid-area: 1 / 2;
+	align-self: start;
 	padding-block: 0;
 	border-bottom: 0;
 }
 
 .launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__content) {
-	flex: 1 1 0;
+	grid-area: 1 / 1;
 	min-width: 0;
 }
 
-.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__link-footer),
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__link-footer) {
+	grid-area: 2 / 1 / auto / -1;
+}
+
 .launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__footer) {
-	order: 2;
-	flex-basis: 100%;
+	grid-area: 3 / 1 / auto / -1;
 }
 
 /* A Section heading draws its own title: it moves right of the grip (#3496). */

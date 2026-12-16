@@ -106,6 +106,7 @@ function ownTitle(placement) {
  *
  * @param {object} placement The widget placement.
  * @return {string} The title, or '' for another widget or an untitled menu.
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
  */
 export function menuTitle(placement) {
 	if (placement.widgetId !== 'menu') {

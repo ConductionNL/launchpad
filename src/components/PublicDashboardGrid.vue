@@ -490,6 +490,7 @@ export default {
 		 *
 		 * @param {object} item The display item.
 		 * @return {object} Inline style.
+		 * @spec openspec/specs/tiles/spec.md#requirement-tile-styling-req-tile-009
 		 */
 		tileStyle(item) {
 			if (!item.tileBackgroundColor) {

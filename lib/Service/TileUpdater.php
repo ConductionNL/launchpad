@@ -142,24 +142,40 @@ class TileUpdater {
 			);
 		}
 
-		if (isset($data['tileLinkType']) === true) {
-			$placement->setTileLinkType(
-				$data['tileLinkType']
-			);
-		}
-
-		if (isset($data['tileLinkValue']) === true) {
-			$placement->setTileLinkValue(
-				$data['tileLinkValue']
-			);
-		}
-
-		if (isset($data['tileLinkType']) === true || isset($data['tileLinkValue']) === true) {
-			$this->requireWebAddress(placement: $placement);
-		}
-
+		$this->applyLinkUpdates(placement: $placement, data: $data);
 		$this->checkLaunchLink(placement: $placement);
 	}//end applyTileUpdates()
+
+	/**
+	 * Apply the link fields of an update. Only an update that sets the link is
+	 * checked for a web address, so an older tile without one stays editable.
+	 *
+	 * @param WidgetPlacement      $placement The placement to update.
+	 * @param array<string, mixed> $data      The update data.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidWidgetContentException When the update leaves a link tile without a web address (HTTP 400).
+	 *
+	 * @spec openspec/specs/tiles/spec.md
+	 */
+	private function applyLinkUpdates(WidgetPlacement $placement, array $data): void {
+		$linkType = ($data['tileLinkType'] ?? null);
+		$linkValue = ($data['tileLinkValue'] ?? null);
+		if ($linkType === null && $linkValue === null) {
+			return;
+		}
+
+		if ($linkType !== null) {
+			$placement->setTileLinkType($linkType);
+		}
+
+		if ($linkValue !== null) {
+			$placement->setTileLinkValue($linkValue);
+		}
+
+		$this->requireWebAddress(placement: $placement);
+	}//end applyLinkUpdates()
 
 	/**
 	 * Refuse a link tile without a web address (#3486).

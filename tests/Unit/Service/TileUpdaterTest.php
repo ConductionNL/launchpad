@@ -184,6 +184,20 @@ class TileUpdaterTest extends TestCase {
 	}
 
 	/**
+	 * An update that only turns a tile into a link tile is checked too.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateToALinkTileNeedsAnAddress(): void {
+		$placement = new WidgetPlacement();
+		$placement->setTileLinkType('app');
+		$placement->setTileLinkValue('');
+
+		$this->expectException(InvalidWidgetContentException::class);
+		(new TileUpdater())->applyTileUpdates(placement: $placement, data: ['tileLinkType' => 'url']);
+	}
+
+	/**
 	 * A refused check leaves the save failing (HTTP 400 at the API).
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-2

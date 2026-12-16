@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -151,7 +152,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: launchpad
@@ -418,6 +419,7 @@ jobs:
   #
   # Dependency-free Node, so it needs no `npm ci`.
   l10n-parity:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: l10n parity (warning only)
     runs-on: ubuntu-latest
     permissions:

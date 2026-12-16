@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Wara l-apps imwaħħla, skont l-użu.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Dawn l-apps qatt ma jgħaddu mill-menu tal-apps għall-kontenitur, lanqas meta jkunu mwaħħla.",
     "Show filter" : "Uri l-filtru",
-    "A search field above the tiles." : "Qasam tat-tfittxija fuq il-madum."
+    "A search field above the tiles." : "Qasam tat-tfittxija fuq il-madum.",
+    "Maximum attempts" : "Numru massimu ta' tentattivi",
+    "Initial backoff (seconds)" : "Stennija inizjali (sekondi)",
+    "Maximum backoff (seconds)" : "Stennija massima (sekondi)",
+    "Jitter" : "Varjazzjoni każwali",
+    "How often a delivery is tried before it counts as failed." : "Kemm-il darba tiġi ppruvata kunsinna qabel ma titqies fallita.",
+    "The wait before the first retry; each next retry waits longer." : "L-istennija qabel l-ewwel tentattiv mill-ġdid; kull tentattiv li jmiss jistenna aktar.",
+    "The longest wait between two retries." : "L-itwal stennija bejn żewġ tentattivi.",
+    "Varies each wait a little, so retries do not all fire at once." : "Tvarja ftit kull stennija, biex it-tentattivi mill-ġdid ma jibdewx kollha f'daqqa.",
+    "The file type the export is rendered as." : "It-tip ta' fajl li fih isir l-esportazzjoni.",
+    "Off pauses delivery to this recipient without removing it." : "Mitfi jissospendi l-kunsinna lil dan ir-riċevitur mingħajr ma jneħħih.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Kif l-esportazzjoni tasal għand dan ir-riċevitur: email, Nextcloud Files, webhook jew SFTP."
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

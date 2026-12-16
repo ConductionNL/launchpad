@@ -3684,6 +3684,17 @@
         "After the pinned apps, by use.": "A rögzített alkalmazások után, használat szerint.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Ezek az alkalmazások soha nem kerülnek az alkalmazásmenüből a tárolóba, akkor sem, ha rögzítettek.",
         "Show filter": "Szűrő megjelenítése",
-        "A search field above the tiles.": "Keresőmező a csempék felett."
+        "A search field above the tiles.": "Keresőmező a csempék felett.",
+        "Maximum attempts": "Kísérletek legnagyobb száma",
+        "Initial backoff (seconds)": "Első várakozás (másodperc)",
+        "Maximum backoff (seconds)": "Leghosszabb várakozás (másodperc)",
+        "Jitter": "Véletlen szórás",
+        "How often a delivery is tried before it counts as failed.": "Hányszor próbálkozik a rendszer egy kézbesítéssel, mielőtt sikertelennek tekinti.",
+        "The wait before the first retry; each next retry waits longer.": "A várakozás az első újrapróbálkozás előtt; minden további próbálkozás tovább vár.",
+        "The longest wait between two retries.": "A leghosszabb várakozás két próbálkozás között.",
+        "Varies each wait a little, so retries do not all fire at once.": "Kissé változtat minden várakozáson, hogy az újrapróbálkozások ne egyszerre induljanak.",
+        "The file type the export is rendered as.": "A fájltípus, amelyben az exportálás készül.",
+        "Off pauses delivery to this recipient without removing it.": "A kikapcsolás szünetelteti a kézbesítést ennek a címzettnek anélkül, hogy eltávolítaná.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Hogyan jut el az exportálás ehhez a címzetthez: e-mail, Nextcloud Files, webhook vagy SFTP."
     }
 }

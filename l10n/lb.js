@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "No de fixéierten Apps, no Notzung.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Dës Apps kommen ni aus dem App-Menü an de Container, och net wa se fixéiert sinn.",
     "Show filter" : "Filter weisen",
-    "A search field above the tiles." : "E Sichfeld iwwer de Kachelen."
+    "A search field above the tiles." : "E Sichfeld iwwer de Kachelen.",
+    "Maximum attempts" : "Maximal Unzuel u Versich",
+    "Initial backoff (seconds)" : "Éischt Waardezäit (Sekonnen)",
+    "Maximum backoff (seconds)" : "Maximal Waardezäit (Sekonnen)",
+    "Jitter" : "Streeung",
+    "How often a delivery is tried before it counts as failed." : "Wéi dacks eng Zoustellung probéiert gëtt, ier se als feelgeschloen gëllt.",
+    "The wait before the first retry; each next retry waits longer." : "D'Waardezäit virum éischten neie Versuch; all nächste Versuch waart méi laang.",
+    "The longest wait between two retries." : "Déi längst Waardezäit tëscht zwee Versich.",
+    "Varies each wait a little, so retries do not all fire at once." : "Ännert all Waardezäit e bëssen, sou datt nei Versich net all gläichzäiteg starten.",
+    "The file type the export is rendered as." : "Den Dateityp, an deem den Export erstallt gëtt.",
+    "Off pauses delivery to this recipient without removing it." : "Aus paus d'Zoustellung un dësen Empfänger, ouni hien ze läschen.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Wéi den Export dësen Empfänger erreecht: E-Mail, Nextcloud Files, Webhook oder SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

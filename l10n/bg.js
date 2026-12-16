@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "След закачените приложения, по използване.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Тези приложения никога не идват от менюто с приложения в контейнера, дори когато са закачени.",
     "Show filter" : "Показване на филтър",
-    "A search field above the tiles." : "Поле за търсене над плочките."
+    "A search field above the tiles." : "Поле за търсене над плочките.",
+    "Maximum attempts" : "Максимален брой опити",
+    "Initial backoff (seconds)" : "Начално изчакване (секунди)",
+    "Maximum backoff (seconds)" : "Максимално изчакване (секунди)",
+    "Jitter" : "Случайно отклонение",
+    "How often a delivery is tried before it counts as failed." : "Колко пъти се опитва доставка, преди да се счита за неуспешна.",
+    "The wait before the first retry; each next retry waits longer." : "Изчакването преди първия повторен опит; всеки следващ опит чака по-дълго.",
+    "The longest wait between two retries." : "Най-дългото изчакване между два опита.",
+    "Varies each wait a little, so retries do not all fire at once." : "Леко променя всяко изчакване, за да не стартират всички повторни опити едновременно.",
+    "The file type the export is rendered as." : "Типът файл, в който се създава експортът.",
+    "Off pauses delivery to this recipient without removing it." : "Изключено спира доставката до този получател, без да го премахва.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Как експортът достига до този получател: имейл, Nextcloud Files, webhook или SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

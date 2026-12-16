@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "Po przypiętych aplikacjach, według użycia.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Te aplikacje nigdy nie trafiają z menu aplikacji do kontenera, nawet gdy są przypięte.",
         "Show filter": "Pokaż filtr",
-        "A search field above the tiles.": "Pole wyszukiwania nad kafelkami."
+        "A search field above the tiles.": "Pole wyszukiwania nad kafelkami.",
+        "Maximum attempts": "Maksymalna liczba prób",
+        "Initial backoff (seconds)": "Początkowe oczekiwanie (sekundy)",
+        "Maximum backoff (seconds)": "Maksymalne oczekiwanie (sekundy)",
+        "Jitter": "Losowy rozrzut",
+        "How often a delivery is tried before it counts as failed.": "Ile razy podejmowana jest próba doręczenia, zanim zostanie uznane za nieudane.",
+        "The wait before the first retry; each next retry waits longer.": "Oczekiwanie przed pierwszą ponowną próbą; każda kolejna próba czeka dłużej.",
+        "The longest wait between two retries.": "Najdłuższe oczekiwanie między dwiema próbami.",
+        "Varies each wait a little, so retries do not all fire at once.": "Nieznacznie zmienia każde oczekiwanie, aby ponowne próby nie startowały wszystkie naraz.",
+        "The file type the export is rendered as.": "Typ pliku, w którym tworzony jest eksport.",
+        "Off pauses delivery to this recipient without removing it.": "Wyłączone wstrzymuje doręczanie do tego odbiorcy bez jego usuwania.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Jak eksport trafia do tego odbiorcy: e-mail, Nextcloud Files, webhook lub SFTP."
     }
 }

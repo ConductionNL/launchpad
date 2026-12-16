@@ -5,7 +5,7 @@
  * The total a widget reports in its `header` event (`count`, a list with
  * `content.headerCount: true`) shows right after the card title (REQ-WDG-059).
  *
- * @spec openspec/changes/widget-header-count/specs/widgets/spec.md#requirement-req-wdg-058-a-widgets-reported-total-shows-after-the-title
+ * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-059-a-widget-s-reported-total-shows-after-the-title
  */
 
 import { mount } from '@vue/test-utils'

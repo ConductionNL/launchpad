@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Pas aplikacioneve të fiksuara, sipas përdorimit.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Këto aplikacione nuk kalojnë kurrë nga menyja e aplikacioneve në kontejner, as kur janë të fiksuara.",
     "Show filter" : "Shfaq filtrin",
-    "A search field above the tiles." : "Një fushë kërkimi mbi pllakat."
+    "A search field above the tiles." : "Një fushë kërkimi mbi pllakat.",
+    "Maximum attempts" : "Numri maksimal i përpjekjeve",
+    "Initial backoff (seconds)" : "Pritja fillestare (sekonda)",
+    "Maximum backoff (seconds)" : "Pritja maksimale (sekonda)",
+    "Jitter" : "Shmangie e rastësishme",
+    "How often a delivery is tried before it counts as failed." : "Sa herë provohet një dorëzim para se të konsiderohet i dështuar.",
+    "The wait before the first retry; each next retry waits longer." : "Pritja para përpjekjes së parë të përsëritur; çdo përpjekje e radhës pret më gjatë.",
+    "The longest wait between two retries." : "Pritja më e gjatë mes dy përpjekjeve.",
+    "Varies each wait a little, so retries do not all fire at once." : "Ndryshon pak çdo pritje, që përpjekjet e përsëritura të mos nisin të gjitha njëherësh.",
+    "The file type the export is rendered as." : "Lloji i skedarit në të cilin krijohet eksporti.",
+    "Off pauses delivery to this recipient without removing it." : "Joaktiv e pezullon dorëzimin te ky marrës pa e hequr.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Si arrin eksporti te ky marrës: email, Nextcloud Files, webhook ose SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

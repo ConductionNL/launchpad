@@ -3684,6 +3684,17 @@
         "After the pinned apps, by use.": "Etter de festede appene, etter bruk.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Disse appene kommer aldri fra appmenyen inn i beholderen, heller ikke når de er festet.",
         "Show filter": "Vis filter",
-        "A search field above the tiles.": "Et søkefelt over flisene."
+        "A search field above the tiles.": "Et søkefelt over flisene.",
+        "Maximum attempts": "Maksimalt antall forsøk",
+        "Initial backoff (seconds)": "Første ventetid (sekunder)",
+        "Maximum backoff (seconds)": "Lengste ventetid (sekunder)",
+        "Jitter": "Spredning",
+        "How often a delivery is tried before it counts as failed.": "Hvor mange ganger en levering forsøkes før den regnes som mislykket.",
+        "The wait before the first retry; each next retry waits longer.": "Ventetiden før det første nye forsøket; hvert neste forsøk venter lenger.",
+        "The longest wait between two retries.": "Den lengste ventetiden mellom to forsøk.",
+        "Varies each wait a little, so retries do not all fire at once.": "Varierer hver ventetid litt, slik at nye forsøk ikke starter samtidig.",
+        "The file type the export is rendered as.": "Filtypen eksporten lages i.",
+        "Off pauses delivery to this recipient without removing it.": "Av setter leveringen til denne mottakeren på pause uten å fjerne den.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Hvordan eksporten når denne mottakeren: e-post, Nextcloud Files, webhook eller SFTP."
     }
 }

@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "Po prisegtų programų, pagal naudojimą.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Šios programos niekada nepatenka iš programų meniu į talpyklą, net jei yra prisegtos.",
         "Show filter": "Rodyti filtrą",
-        "A search field above the tiles.": "Paieškos laukas virš plytelių."
+        "A search field above the tiles.": "Paieškos laukas virš plytelių.",
+        "Maximum attempts": "Didžiausias bandymų skaičius",
+        "Initial backoff (seconds)": "Pradinis laukimas (sekundėmis)",
+        "Maximum backoff (seconds)": "Ilgiausias laukimas (sekundėmis)",
+        "Jitter": "Atsitiktinė sklaida",
+        "How often a delivery is tried before it counts as failed.": "Kiek kartų bandoma pristatyti, kol pristatymas laikomas nepavykusiu.",
+        "The wait before the first retry; each next retry waits longer.": "Laukimas prieš pirmą pakartotinį bandymą; kiekvienas kitas bandymas laukia ilgiau.",
+        "The longest wait between two retries.": "Ilgiausias laukimas tarp dviejų bandymų.",
+        "Varies each wait a little, so retries do not all fire at once.": "Šiek tiek keičia kiekvieną laukimą, kad pakartotiniai bandymai neprasidėtų visi vienu metu.",
+        "The file type the export is rendered as.": "Failo tipas, kuriuo sukuriamas eksportas.",
+        "Off pauses delivery to this recipient without removing it.": "Išjungta pristabdo pristatymą šiam gavėjui jo nepašalinant.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Kaip eksportas pasiekia šį gavėją: el. paštas, Nextcloud Files, webhook arba SFTP."
     }
 }

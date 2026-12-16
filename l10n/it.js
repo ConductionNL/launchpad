@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Dopo le app fissate, per utilizzo.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Queste app non passano mai dal menu delle app al contenitore, nemmeno quando sono fissate.",
     "Show filter" : "Mostra filtro",
-    "A search field above the tiles." : "Un campo di ricerca sopra i riquadri."
+    "A search field above the tiles." : "Un campo di ricerca sopra i riquadri.",
+    "Maximum attempts" : "Numero massimo di tentativi",
+    "Initial backoff (seconds)" : "Attesa iniziale (secondi)",
+    "Maximum backoff (seconds)" : "Attesa massima (secondi)",
+    "Jitter" : "Variazione casuale",
+    "How often a delivery is tried before it counts as failed." : "Quante volte si tenta una consegna prima che sia considerata non riuscita.",
+    "The wait before the first retry; each next retry waits longer." : "L'attesa prima del primo nuovo tentativo; ogni tentativo successivo attende di più.",
+    "The longest wait between two retries." : "L'attesa più lunga tra due tentativi.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varia leggermente ogni attesa, così i nuovi tentativi non partono tutti insieme.",
+    "The file type the export is rendered as." : "Il tipo di file in cui viene generata l'esportazione.",
+    "Off pauses delivery to this recipient without removing it." : "Disattivato sospende la consegna a questo destinatario senza rimuoverlo.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Come l'esportazione raggiunge questo destinatario: e-mail, Nextcloud Files, webhook o SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

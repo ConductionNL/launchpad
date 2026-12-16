@@ -3653,6 +3653,17 @@
         "After the pinned apps, by use.": "After the pinned apps, by use.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "These apps never come from the app menu into the well, not even when they are pinned.",
         "Show filter": "Show filter",
-        "A search field above the tiles.": "A search field above the tiles."
+        "A search field above the tiles.": "A search field above the tiles.",
+        "Maximum attempts": "Maximum attempts",
+        "Initial backoff (seconds)": "Initial backoff (seconds)",
+        "Maximum backoff (seconds)": "Maximum backoff (seconds)",
+        "Jitter": "Jitter",
+        "How often a delivery is tried before it counts as failed.": "How often a delivery is tried before it counts as failed.",
+        "The wait before the first retry; each next retry waits longer.": "The wait before the first retry; each next retry waits longer.",
+        "The longest wait between two retries.": "The longest wait between two retries.",
+        "Varies each wait a little, so retries do not all fire at once.": "Varies each wait a little, so retries do not all fire at once.",
+        "The file type the export is rendered as.": "The file type the export is rendered as.",
+        "Off pauses delivery to this recipient without removing it.": "Off pauses delivery to this recipient without removing it.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP."
     }
 }

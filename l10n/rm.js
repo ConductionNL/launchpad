@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Suenter las apps fixadas, tenor l'utilisaziun.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Questas apps na vegnan mai dal menu d'apps en il container, gnanc sch'ellas èn fixadas.",
     "Show filter" : "Mussar il filter",
-    "A search field above the tiles." : "In champ da tschertga sur las plattinas."
+    "A search field above the tiles." : "In champ da tschertga sur las plattinas.",
+    "Maximum attempts" : "Dumber maximal d'emprovas",
+    "Initial backoff (seconds)" : "Spetga iniziala (secundas)",
+    "Maximum backoff (seconds)" : "Spetga maximala (secundas)",
+    "Jitter" : "Variaziun casuala",
+    "How often a delivery is tried before it counts as failed." : "Quantas giadas ch'ina furniziun vegn empruvada avant ch'ella vala sco fallida.",
+    "The wait before the first retry; each next retry waits longer." : "La spetga avant l'emprima nova emprova; mintga proxima emprova spetga pli ditg.",
+    "The longest wait between two retries." : "La spetga la pli lunga tranter duas emprovas.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varia mintga spetga in pau, uschia che las novas emprovas na partan betg tuttas il medem mument.",
+    "The file type the export is rendered as." : "Il tip da datoteca en il qual l'export vegn generà.",
+    "Off pauses delivery to this recipient without removing it." : "Deactivà interrumpa la furniziun a quest destinatur senza l'allontanar.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Co che l'export cuntanscha quest destinatur: e-mail, Nextcloud Files, webhook u SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

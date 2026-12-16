@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "Пасля замацаваных праграм, па выкарыстанні.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Гэтыя праграмы ніколі не трапляюць з меню праграм у кантэйнер, нават калі яны замацаваныя.",
         "Show filter": "Паказваць фільтр",
-        "A search field above the tiles.": "Поле пошуку над пліткамі."
+        "A search field above the tiles.": "Поле пошуку над пліткамі.",
+        "Maximum attempts": "Максімальная колькасць спроб",
+        "Initial backoff (seconds)": "Пачатковае чаканне (секунды)",
+        "Maximum backoff (seconds)": "Максімальнае чаканне (секунды)",
+        "Jitter": "Выпадковы разкід",
+        "How often a delivery is tried before it counts as failed.": "Колькі разоў спрабуюць дастаўку, перш чым лічыць яе няўдалай.",
+        "The wait before the first retry; each next retry waits longer.": "Чаканне перад першай паўторнай спробай; кожная наступная спроба чакае даўжэй.",
+        "The longest wait between two retries.": "Найдаўжэйшае чаканне паміж дзвюма спробамі.",
+        "Varies each wait a little, so retries do not all fire at once.": "Трохі змяняе кожнае чаканне, каб паўторныя спробы не запускаліся ўсе адначасова.",
+        "The file type the export is rendered as.": "Тып файла, у якім ствараецца экспарт.",
+        "Off pauses delivery to this recipient without removing it.": "Выключана прыпыняе дастаўку гэтаму атрымальніку, не выдаляючы яго.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Як экспарт трапляе да гэтага атрымальніка: электронная пошта, Nextcloud Files, webhook або SFTP."
     }
 }

@@ -3867,7 +3867,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Na de vastgezette apps, op gebruik.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Deze apps komen nooit uit het app-menu in de container, ook niet als ze vastgezet zijn.",
     "Show filter" : "Filter tonen",
-    "A search field above the tiles." : "Een zoekveld boven de tegels."
+    "A search field above the tiles." : "Een zoekveld boven de tegels.",
+    "Maximum attempts" : "Maximaal aantal pogingen",
+    "Initial backoff (seconds)" : "Eerste wachttijd (seconden)",
+    "Maximum backoff (seconds)" : "Maximale wachttijd (seconden)",
+    "Jitter" : "Spreiding",
+    "How often a delivery is tried before it counts as failed." : "Hoe vaak een bezorging wordt geprobeerd voordat die als mislukt telt.",
+    "The wait before the first retry; each next retry waits longer." : "De wachttijd voor de eerste nieuwe poging; elke volgende poging wacht langer.",
+    "The longest wait between two retries." : "De langste wachttijd tussen twee pogingen.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varieert elke wachttijd een beetje, zodat nieuwe pogingen niet allemaal tegelijk starten.",
+    "The file type the export is rendered as." : "Het bestandstype waarin de export wordt gemaakt.",
+    "Off pauses delivery to this recipient without removing it." : "Uit pauzeert de bezorging aan deze ontvanger zonder die te verwijderen.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Hoe de export deze ontvanger bereikt: e-mail, Nextcloud Files, webhook of SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

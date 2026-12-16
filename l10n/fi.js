@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Kiinnitettyjen sovellusten jälkeen, käytön mukaan.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Nämä sovellukset eivät koskaan tule sovellusvalikosta säiliöön, eivät edes kiinnitettyinä.",
     "Show filter" : "Näytä suodatin",
-    "A search field above the tiles." : "Hakukenttä ruutujen yläpuolella."
+    "A search field above the tiles." : "Hakukenttä ruutujen yläpuolella.",
+    "Maximum attempts" : "Yritysten enimmäismäärä",
+    "Initial backoff (seconds)" : "Ensimmäinen odotus (sekuntia)",
+    "Maximum backoff (seconds)" : "Pisin odotus (sekuntia)",
+    "Jitter" : "Satunnaisvaihtelu",
+    "How often a delivery is tried before it counts as failed." : "Kuinka monta kertaa toimitusta yritetään ennen kuin se katsotaan epäonnistuneeksi.",
+    "The wait before the first retry; each next retry waits longer." : "Odotus ennen ensimmäistä uutta yritystä; jokainen seuraava yritys odottaa pidempään.",
+    "The longest wait between two retries." : "Pisin odotus kahden yrityksen välillä.",
+    "Varies each wait a little, so retries do not all fire at once." : "Vaihtelee jokaista odotusta hieman, jotta uudet yritykset eivät käynnisty kaikki yhtä aikaa.",
+    "The file type the export is rendered as." : "Tiedostotyyppi, jona vienti luodaan.",
+    "Off pauses delivery to this recipient without removing it." : "Pois keskeyttää toimitukset tälle vastaanottajalle poistamatta sitä.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Miten vienti tavoittaa tämän vastaanottajan: sähköposti, Nextcloud Files, webhook tai SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

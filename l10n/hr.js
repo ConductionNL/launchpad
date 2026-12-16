@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Nakon prikvačenih aplikacija, prema korištenju.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Ove aplikacije nikada ne dolaze iz izbornika aplikacija u spremnik, čak ni kada su prikvačene.",
     "Show filter" : "Prikaži filtar",
-    "A search field above the tiles." : "Polje za pretraživanje iznad pločica."
+    "A search field above the tiles." : "Polje za pretraživanje iznad pločica.",
+    "Maximum attempts" : "Najveći broj pokušaja",
+    "Initial backoff (seconds)" : "Početno čekanje (sekunde)",
+    "Maximum backoff (seconds)" : "Najdulje čekanje (sekunde)",
+    "Jitter" : "Nasumično odstupanje",
+    "How often a delivery is tried before it counts as failed." : "Koliko se puta pokušava isporuka prije nego što se smatra neuspjelom.",
+    "The wait before the first retry; each next retry waits longer." : "Čekanje prije prvog ponovnog pokušaja; svaki sljedeći pokušaj čeka dulje.",
+    "The longest wait between two retries." : "Najdulje čekanje između dva pokušaja.",
+    "Varies each wait a little, so retries do not all fire at once." : "Malo mijenja svako čekanje kako se ponovni pokušaji ne bi pokrenuli svi odjednom.",
+    "The file type the export is rendered as." : "Vrsta datoteke u kojoj se izrađuje izvoz.",
+    "Off pauses delivery to this recipient without removing it." : "Isključeno pauzira isporuku ovom primatelju bez njegova uklanjanja.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Kako izvoz dolazi do ovog primatelja: e-pošta, Nextcloud Files, webhook ili SFTP."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

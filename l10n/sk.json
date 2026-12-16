@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "Za pripnutými aplikáciami, podľa používania.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Tieto aplikácie sa z menu aplikácií do kontajnera nikdy nedostanú, ani keď sú pripnuté.",
         "Show filter": "Zobraziť filter",
-        "A search field above the tiles.": "Vyhľadávacie pole nad dlaždicami."
+        "A search field above the tiles.": "Vyhľadávacie pole nad dlaždicami.",
+        "Maximum attempts": "Maximálny počet pokusov",
+        "Initial backoff (seconds)": "Počiatočné čakanie (sekundy)",
+        "Maximum backoff (seconds)": "Maximálne čakanie (sekundy)",
+        "Jitter": "Náhodný rozptyl",
+        "How often a delivery is tried before it counts as failed.": "Koľkokrát sa doručenie skúša, kým sa považuje za neúspešné.",
+        "The wait before the first retry; each next retry waits longer.": "Čakanie pred prvým opakovaným pokusom; každý ďalší pokus čaká dlhšie.",
+        "The longest wait between two retries.": "Najdlhšie čakanie medzi dvoma pokusmi.",
+        "Varies each wait a little, so retries do not all fire at once.": "Mierne mení každé čakanie, aby sa opakované pokusy nespustili všetky naraz.",
+        "The file type the export is rendered as.": "Typ súboru, v ktorom sa export vytvorí.",
+        "Off pauses delivery to this recipient without removing it.": "Vypnuté pozastaví doručovanie tomuto príjemcovi bez jeho odstránenia.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Ako sa export dostane k tomuto príjemcovi: e-mail, Nextcloud Files, webhook alebo SFTP."
     }
 }

@@ -3684,6 +3684,17 @@
         "After the pinned apps, by use.": "Sabitlenen uygulamalardan sonra, kullanıma göre.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Bu uygulamalar, sabitlenmiş olsalar bile uygulama menüsünden kapsayıcıya hiçbir zaman gelmez.",
         "Show filter": "Filtreyi göster",
-        "A search field above the tiles.": "Kutucukların üstünde bir arama alanı."
+        "A search field above the tiles.": "Kutucukların üstünde bir arama alanı.",
+        "Maximum attempts": "En fazla deneme sayısı",
+        "Initial backoff (seconds)": "İlk bekleme (saniye)",
+        "Maximum backoff (seconds)": "En uzun bekleme (saniye)",
+        "Jitter": "Rastgele sapma",
+        "How often a delivery is tried before it counts as failed.": "Bir teslimat başarısız sayılmadan önce kaç kez denendiği.",
+        "The wait before the first retry; each next retry waits longer.": "İlk yeniden denemeden önceki bekleme; sonraki her deneme daha uzun bekler.",
+        "The longest wait between two retries.": "İki deneme arasındaki en uzun bekleme.",
+        "Varies each wait a little, so retries do not all fire at once.": "Yeniden denemelerin hepsi aynı anda başlamasın diye her beklemeyi biraz değiştirir.",
+        "The file type the export is rendered as.": "Dışa aktarımın oluşturulduğu dosya türü.",
+        "Off pauses delivery to this recipient without removing it.": "Kapalı, bu alıcıya teslimatı alıcıyı kaldırmadan duraklatır.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Dışa aktarımın bu alıcıya nasıl ulaştığı: e-posta, Nextcloud Files, webhook veya SFTP."
     }
 }

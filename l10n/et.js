@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Pärast kinnitatud rakendusi, kasutuse järgi.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Need rakendused ei tule rakenduste menüüst kunagi konteinerisse, isegi mitte siis, kui need on kinnitatud.",
     "Show filter" : "Näita filtrit",
-    "A search field above the tiles." : "Otsinguväli paanide kohal."
+    "A search field above the tiles." : "Otsinguväli paanide kohal.",
+    "Maximum attempts" : "Maksimaalne katsete arv",
+    "Initial backoff (seconds)" : "Esimene ooteaeg (sekundites)",
+    "Maximum backoff (seconds)" : "Maksimaalne ooteaeg (sekundites)",
+    "Jitter" : "Juhuslik hajuvus",
+    "How often a delivery is tried before it counts as failed." : "Mitu korda tarnet proovitakse, enne kui see loetakse ebaõnnestunuks.",
+    "The wait before the first retry; each next retry waits longer." : "Ooteaeg enne esimest uut katset; iga järgmine katse ootab kauem.",
+    "The longest wait between two retries." : "Pikim ooteaeg kahe katse vahel.",
+    "Varies each wait a little, so retries do not all fire at once." : "Muudab iga ooteaega veidi, et uued katsed ei algaks kõik korraga.",
+    "The file type the export is rendered as." : "Failitüüp, milles eksport luuakse.",
+    "Off pauses delivery to this recipient without removing it." : "Väljas peatab tarned sellele saajale ilma teda eemaldamata.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Kuidas eksport selle saajani jõuab: e-post, Nextcloud Files, webhook või SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

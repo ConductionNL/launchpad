@@ -3684,6 +3684,17 @@
         "After the pinned apps, by use.": "Μετά τις καρφιτσωμένες εφαρμογές, κατά χρήση.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Αυτές οι εφαρμογές δεν περνούν ποτέ από το μενού εφαρμογών στον περιέκτη, ακόμη κι όταν είναι καρφιτσωμένες.",
         "Show filter": "Εμφάνιση φίλτρου",
-        "A search field above the tiles.": "Ένα πεδίο αναζήτησης πάνω από τα πλακίδια."
+        "A search field above the tiles.": "Ένα πεδίο αναζήτησης πάνω από τα πλακίδια.",
+        "Maximum attempts": "Μέγιστος αριθμός προσπαθειών",
+        "Initial backoff (seconds)": "Αρχική αναμονή (δευτερόλεπτα)",
+        "Maximum backoff (seconds)": "Μέγιστη αναμονή (δευτερόλεπτα)",
+        "Jitter": "Τυχαία διακύμανση",
+        "How often a delivery is tried before it counts as failed.": "Πόσες φορές επιχειρείται μια παράδοση πριν θεωρηθεί αποτυχημένη.",
+        "The wait before the first retry; each next retry waits longer.": "Η αναμονή πριν από την πρώτη νέα προσπάθεια· κάθε επόμενη προσπάθεια περιμένει περισσότερο.",
+        "The longest wait between two retries.": "Η μεγαλύτερη αναμονή ανάμεσα σε δύο προσπάθειες.",
+        "Varies each wait a little, so retries do not all fire at once.": "Μεταβάλλει λίγο κάθε αναμονή, ώστε οι νέες προσπάθειες να μην ξεκινούν όλες μαζί.",
+        "The file type the export is rendered as.": "Ο τύπος αρχείου στον οποίο δημιουργείται η εξαγωγή.",
+        "Off pauses delivery to this recipient without removing it.": "Η απενεργοποίηση παύει την παράδοση σε αυτόν τον παραλήπτη χωρίς να τον αφαιρεί.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Πώς φτάνει η εξαγωγή σε αυτόν τον παραλήπτη: email, Nextcloud Files, webhook ή SFTP."
     }
 }

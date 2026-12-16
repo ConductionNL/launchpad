@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "Després de les aplicacions fixades, per ús.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Aquestes aplicacions no passen mai del menú d'aplicacions al contenidor, ni tan sols quan estan fixades.",
     "Show filter" : "Mostra el filtre",
-    "A search field above the tiles." : "Un camp de cerca sobre les rajoles."
+    "A search field above the tiles." : "Un camp de cerca sobre les rajoles.",
+    "Maximum attempts" : "Nombre màxim d'intents",
+    "Initial backoff (seconds)" : "Espera inicial (segons)",
+    "Maximum backoff (seconds)" : "Espera màxima (segons)",
+    "Jitter" : "Variació aleatòria",
+    "How often a delivery is tried before it counts as failed." : "Quantes vegades s'intenta un lliurament abans de considerar-lo fallit.",
+    "The wait before the first retry; each next retry waits longer." : "L'espera abans del primer reintent; cada reintent següent espera més.",
+    "The longest wait between two retries." : "L'espera més llarga entre dos intents.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varia una mica cada espera, perquè els reintents no s'iniciïn tots alhora.",
+    "The file type the export is rendered as." : "El tipus de fitxer en què es genera l'exportació.",
+    "Off pauses delivery to this recipient without removing it." : "Desactivat posa en pausa el lliurament a aquest destinatari sense eliminar-lo.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Com arriba l'exportació a aquest destinatari: correu electrònic, Nextcloud Files, webhook o SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

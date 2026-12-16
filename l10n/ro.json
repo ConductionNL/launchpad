@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "După aplicațiile fixate, după utilizare.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Aceste aplicații nu ajung niciodată din meniul de aplicații în container, nici chiar atunci când sunt fixate.",
         "Show filter": "Arată filtrul",
-        "A search field above the tiles.": "Un câmp de căutare deasupra plăcilor."
+        "A search field above the tiles.": "Un câmp de căutare deasupra plăcilor.",
+        "Maximum attempts": "Număr maxim de încercări",
+        "Initial backoff (seconds)": "Așteptare inițială (secunde)",
+        "Maximum backoff (seconds)": "Așteptare maximă (secunde)",
+        "Jitter": "Variație aleatorie",
+        "How often a delivery is tried before it counts as failed.": "De câte ori se încearcă o livrare înainte de a fi considerată eșuată.",
+        "The wait before the first retry; each next retry waits longer.": "Așteptarea înainte de prima reîncercare; fiecare încercare următoare așteaptă mai mult.",
+        "The longest wait between two retries.": "Cea mai lungă așteptare între două încercări.",
+        "Varies each wait a little, so retries do not all fire at once.": "Variază puțin fiecare așteptare, ca reîncercările să nu pornească toate deodată.",
+        "The file type the export is rendered as.": "Tipul de fișier în care este generat exportul.",
+        "Off pauses delivery to this recipient without removing it.": "Dezactivat suspendă livrarea către acest destinatar fără a-l elimina.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Cum ajunge exportul la acest destinatar: e-mail, Nextcloud Files, webhook sau SFTP."
     }
 }

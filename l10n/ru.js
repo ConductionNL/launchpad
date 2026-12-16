@@ -3676,7 +3676,18 @@ OC.L10N.register(
     "After the pinned apps, by use." : "После закреплённых приложений, по использованию.",
     "These apps never come from the app menu into the well, not even when they are pinned." : "Эти приложения никогда не попадают из меню приложений в контейнер, даже если они закреплены.",
     "Show filter" : "Показывать фильтр",
-    "A search field above the tiles." : "Поле поиска над плитками."
+    "A search field above the tiles." : "Поле поиска над плитками.",
+    "Maximum attempts" : "Максимальное число попыток",
+    "Initial backoff (seconds)" : "Начальное ожидание (секунды)",
+    "Maximum backoff (seconds)" : "Максимальное ожидание (секунды)",
+    "Jitter" : "Случайный разброс",
+    "How often a delivery is tried before it counts as failed." : "Сколько раз пытаются выполнить доставку, прежде чем считать её неудачной.",
+    "The wait before the first retry; each next retry waits longer." : "Ожидание перед первой повторной попыткой; каждая следующая попытка ждёт дольше.",
+    "The longest wait between two retries." : "Самое долгое ожидание между двумя попытками.",
+    "Varies each wait a little, so retries do not all fire at once." : "Немного меняет каждое ожидание, чтобы повторные попытки не запускались все одновременно.",
+    "The file type the export is rendered as." : "Тип файла, в котором создаётся экспорт.",
+    "Off pauses delivery to this recipient without removing it." : "Выключено приостанавливает доставку этому получателю, не удаляя его.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Как экспорт доходит до этого получателя: электронная почта, Nextcloud Files, webhook или SFTP."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

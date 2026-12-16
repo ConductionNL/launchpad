@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "Pēc piespraustajām lietotnēm, pēc lietojuma.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Šīs lietotnes nekad nenonāk no lietotņu izvēlnes konteinerā, pat ja tās ir piespraustas.",
         "Show filter": "Rādīt filtru",
-        "A search field above the tiles.": "Meklēšanas lauks virs flīzēm."
+        "A search field above the tiles.": "Meklēšanas lauks virs flīzēm.",
+        "Maximum attempts": "Maksimālais mēģinājumu skaits",
+        "Initial backoff (seconds)": "Sākotnējā gaidīšana (sekundēs)",
+        "Maximum backoff (seconds)": "Maksimālā gaidīšana (sekundēs)",
+        "Jitter": "Nejauša izkliede",
+        "How often a delivery is tried before it counts as failed.": "Cik reizes piegāde tiek mēģināta, pirms to uzskata par neizdevušos.",
+        "The wait before the first retry; each next retry waits longer.": "Gaidīšana pirms pirmā atkārtotā mēģinājuma; katrs nākamais mēģinājums gaida ilgāk.",
+        "The longest wait between two retries.": "Garākā gaidīšana starp diviem mēģinājumiem.",
+        "Varies each wait a little, so retries do not all fire at once.": "Nedaudz maina katru gaidīšanu, lai atkārtotie mēģinājumi nesāktos visi reizē.",
+        "The file type the export is rendered as.": "Faila tips, kādā tiek izveidots eksports.",
+        "Off pauses delivery to this recipient without removing it.": "Izslēgts aptur piegādi šim saņēmējam, to nenoņemot.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Kā eksports sasniedz šo saņēmēju: e-pasts, Nextcloud Files, webhook vai SFTP."
     }
 }

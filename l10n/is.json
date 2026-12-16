@@ -3684,6 +3684,17 @@
         "After the pinned apps, by use.": "Á eftir festu forritunum, eftir notkun.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Þessi forrit koma aldrei úr forritavalmyndinni inn í ílátið, ekki einu sinni þegar þau eru fest.",
         "Show filter": "Sýna síu",
-        "A search field above the tiles.": "Leitarreitur fyrir ofan reitina."
+        "A search field above the tiles.": "Leitarreitur fyrir ofan reitina.",
+        "Maximum attempts": "Hámarksfjöldi tilrauna",
+        "Initial backoff (seconds)": "Fyrsta bið (sekúndur)",
+        "Maximum backoff (seconds)": "Lengsta bið (sekúndur)",
+        "Jitter": "Slembidreifing",
+        "How often a delivery is tried before it counts as failed.": "Hversu oft afhending er reynd áður en hún telst hafa mistekist.",
+        "The wait before the first retry; each next retry waits longer.": "Biðin fyrir fyrstu endurtekningu; hver næsta tilraun bíður lengur.",
+        "The longest wait between two retries.": "Lengsta bið á milli tveggja tilrauna.",
+        "Varies each wait a little, so retries do not all fire at once.": "Breytir hverri bið lítillega svo að endurtekningar fari ekki allar af stað í einu.",
+        "The file type the export is rendered as.": "Skráargerðin sem útflutningurinn er búinn til í.",
+        "Off pauses delivery to this recipient without removing it.": "Slökkt gerir hlé á afhendingu til þessa viðtakanda án þess að fjarlægja hann.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Hvernig útflutningurinn berst þessum viðtakanda: tölvupóstur, Nextcloud Files, webhook eða SFTP."
     }
 }

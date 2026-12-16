@@ -3687,6 +3687,17 @@
         "After the pinned apps, by use.": "Nakon zakačenih aplikacija, po korištenju.",
         "These apps never come from the app menu into the well, not even when they are pinned.": "Ove aplikacije nikada ne dolaze iz menija aplikacija u kontejner, čak ni kada su zakačene.",
         "Show filter": "Prikaži filter",
-        "A search field above the tiles.": "Polje za pretragu iznad pločica."
+        "A search field above the tiles.": "Polje za pretragu iznad pločica.",
+        "Maximum attempts": "Najveći broj pokušaja",
+        "Initial backoff (seconds)": "Početno čekanje (sekunde)",
+        "Maximum backoff (seconds)": "Najduže čekanje (sekunde)",
+        "Jitter": "Nasumično odstupanje",
+        "How often a delivery is tried before it counts as failed.": "Koliko puta se pokušava isporuka prije nego što se smatra neuspješnom.",
+        "The wait before the first retry; each next retry waits longer.": "Čekanje prije prvog ponovnog pokušaja; svaki sljedeći pokušaj čeka duže.",
+        "The longest wait between two retries.": "Najduže čekanje između dva pokušaja.",
+        "Varies each wait a little, so retries do not all fire at once.": "Malo mijenja svako čekanje da se ponovni pokušaji ne bi pokrenuli svi odjednom.",
+        "The file type the export is rendered as.": "Vrsta datoteke u kojoj se pravi izvoz.",
+        "Off pauses delivery to this recipient without removing it.": "Isključeno pauzira isporuku ovom primaocu bez njegovog uklanjanja.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Kako izvoz stiže do ovog primaoca: e-pošta, Nextcloud Files, webhook ili SFTP."
     }
 }

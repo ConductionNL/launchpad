@@ -320,7 +320,9 @@ export default {
 			return {
 				'--today-first-action': accent,
 				'--today-first-action-text': '#ffffff',
-				'--today-first-ghost-text': '#ffffff',
+				// The ground's own text colour: white on a dark ground, dark on the
+				// light primary of the dark theme, where white fails contrast.
+				'--today-first-ghost-text': 'var(--today-first-text)',
 			}
 		},
 
@@ -945,6 +947,9 @@ export default {
 	.today-first {
 		grid-template-columns: minmax(0, 1fr);
 		padding: 24px 16px;
+		/* Stacked, the hero is as tall as its content (the grid cell follows). */
+		height: auto;
+		min-height: 100%;
 	}
 
 	.today-first__mesh {

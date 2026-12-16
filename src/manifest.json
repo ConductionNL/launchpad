@@ -562,6 +562,8 @@
         "id": "launchpad:admin-getting-started",
         "title": "Admin settings tour",
         "trigger": "manual",
+        "x-flows-stop": "not-applicable",
+        "x-flows-stop-reason": "This tour runs on the admin settings page, where the app navigation and its Flows entry do not exist.",
         "steps": [
           {
             "id": "general",

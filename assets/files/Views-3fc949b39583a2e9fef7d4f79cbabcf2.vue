@@ -598,9 +598,7 @@
 			:open="isBookmarkImportOpen"
 			:importBookmarks="importChosenBookmarks"
 			:initialFile="bookmarkInitialFile"
-			@close="
-				((isBookmarkImportOpen = false), (bookmarkInitialFile = null))
-			" />
+			@close="closeBookmarkImport" />
 
 		<!-- app-link-tile-widget REQ-APPTILE-004: the App or link tile form;
 		     its "Choose the app" list replaced the Add tiles dialog. -->
@@ -2080,6 +2078,10 @@ export default {
 				if (
 					p?.content?.sizeToContent === true
 					|| (this.phoneNoticesInTitle && isTitlePlacement(p))
+					// The today-first hero stacks its card under the greeting on a
+					// phone: its cell grows with it so the priorities stay visible.
+					|| (p?.widgetId === 'today-first'
+						&& isPhoneWidth(this.viewportWidth))
 				) {
 					item = { ...item, sizeToContent: true }
 				}
@@ -2988,6 +2990,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close the bookmark import dialog and forget the file it was opened with.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md
+		 */
+		closeBookmarkImport() {
+			this.isBookmarkImportOpen = false
+			this.bookmarkInitialFile = null
+		},
+
 		/**
 		 * Whether a grid cell holds the title widget (template helper).
 		 *

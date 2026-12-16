@@ -1432,7 +1432,8 @@ class DashboardApiController extends Controller {
 	 * @return JSONResponse `{path: string}` envelope (always 200 when
 	 *                      authorised — the empty-path case is a valid
 	 *                      response shape the caller distinguishes
-	 *                      client-side).
+	 *                      client-side). A dashboard the caller may not
+	 *                      view answers an empty path too.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
@@ -1446,6 +1447,23 @@ class DashboardApiController extends Controller {
 
 		if ($uuid === '') {
 			return $this->badRequestWithCode(code: 'missing_uuid', message: 'UUID is required');
+		}
+
+		// A dashboard the caller may not view answers like one that does not
+		// exist: an empty path, so the slug chain of another user's dashboard
+		// never leaks.
+		try {
+			$dashboard = $this->services->dashboardService->findByUuid(uuid: $uuid);
+		} catch (DoesNotExistException) {
+			return $this->context->responseHelper->success(data: ['path' => '']);
+		}
+
+		if ($this->access->permissionService->canViewDashboard(
+			userId: $this->context->userId,
+			dashboardId: $dashboard->getId()
+		) === false
+		) {
+			return $this->context->responseHelper->success(data: ['path' => '']);
 		}
 
 		return $this->context->responseHelper->success(

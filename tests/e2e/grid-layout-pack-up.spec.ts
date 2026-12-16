@@ -61,7 +61,10 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
  * @param extra the content the cards share.
  * @param secondRow the content only the second row's cards carry.
  */
-async function placeRows(extra: Record<string, unknown>, secondRow: Record<string, unknown>): Promise<void> {
+async function placeRows(
+	extra: Record<string, unknown>,
+	secondRow: Record<string, unknown>,
+): Promise<void> {
 	const api = await apiAs(account!)
 	try {
 		const current = await api.get(`${API}/dashboard/${dashboardId}`)
@@ -73,16 +76,24 @@ async function placeRows(extra: Record<string, unknown>, secondRow: Record<strin
 		}
 		for (const gridY of [2, 2 + AUTHORED_ROWS]) {
 			for (const gridX of [0, 4, 8]) {
-				const widget = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-					data: {
-						widgetId: 'text',
-						gridX,
-						gridY,
-						gridWidth: 4,
-						gridHeight: AUTHORED_ROWS,
-						content: { text: `Card ${gridX}/${gridY}`, contentMode: 'markdown', ...extra, ...(gridY > 2 ? secondRow : {}) },
+				const widget = await api.post(
+					`${API}/dashboard/${dashboardId}/widgets`,
+					{
+						data: {
+							widgetId: 'text',
+							gridX,
+							gridY,
+							gridWidth: 4,
+							gridHeight: AUTHORED_ROWS,
+							content: {
+								text: `Card ${gridX}/${gridY}`,
+								contentMode: 'markdown',
+								...extra,
+								...(gridY > 2 ? secondRow : {}),
+							},
+						},
 					},
-				})
+				)
 				expect(widget.status(), await widget.text()).toBeLessThan(300)
 			}
 		}
@@ -99,7 +110,9 @@ async function placeRows(extra: Record<string, unknown>, secondRow: Record<strin
  */
 async function cards(page: Page): Promise<Box[]> {
 	await page.goto('/index.php/apps/launchpad')
-	const items = page.locator('.grid-stack > .grid-stack-item:has(.launchpad-widget[data-widget-id="text"])')
+	const items = page.locator(
+		'.grid-stack > .grid-stack-item:has(.launchpad-widget[data-widget-id="text"])',
+	)
 	await expect(items).toHaveCount(6, { timeout: 60_000 })
 	await expect(items.nth(5).locator('.launchpad-widget')).toBeVisible()
 	await page.waitForTimeout(1500) // the grid packs after the first measure
@@ -120,7 +133,9 @@ async function cards(page: Page): Promise<Box[]> {
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -128,14 +143,18 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-packup')
 	const api = await apiAs(account)
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E pack up', widgets: 'none' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E pack up', widgets: 'none' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
 		dashboardId = Number(dash.id)
 		const activate = await api.post(`${API}/dashboard/${dash.id}/activate`)
 		expect(activate.status(), await activate.text()).toBeLessThan(300)
-		const preference = await api.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid } })
+		const preference = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: dash.uuid },
+		})
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 	} finally {
 		await api.dispose()
@@ -150,17 +169,30 @@ test.afterAll(async () => {
 
 // @e2e grid-layout::a-dashboard-without-size-to-content-cards
 // @e2e grid-layout::other-dashboards-are-unchanged
-test('without sizeToContent every card stays on its authored row', async ({ browser }) => {
+test('without sizeToContent every card stays on its authored row', async ({
+	browser,
+}) => {
 	await placeRows({}, {})
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		const boxes = await cards(page)
 		const first = boxes.slice(0, 3)
 		const second = boxes.slice(3)
 		expect(first.map((b) => b.row)).toEqual([2, 2, 2])
-		expect(second.map((b) => b.row)).toEqual([2 + AUTHORED_ROWS, 2 + AUTHORED_ROWS, 2 + AUTHORED_ROWS])
+		expect(second.map((b) => b.row)).toEqual([
+			2 + AUTHORED_ROWS,
+			2 + AUTHORED_ROWS,
+			2 + AUTHORED_ROWS,
+		])
 		for (const card of second) {
-			expect(Math.abs(card.top - first[0].top - AUTHORED_ROWS * STEP), 'the second row sits its authored rows lower').toBeLessThanOrEqual(2)
+			expect(
+				Math.abs(card.top - first[0].top - AUTHORED_ROWS * STEP),
+				'the second row sits its authored rows lower',
+			).toBeLessThanOrEqual(2)
 		}
 	} finally {
 		await context.close()
@@ -168,9 +200,15 @@ test('without sizeToContent every card stays on its authored row', async ({ brow
 })
 
 // @e2e grid-layout::the-kcc-pages-second-row-closes-up
-test('size-to-content cards pack the second row up under the tallest first-row card', async ({ browser }) => {
+test('size-to-content cards pack the second row up under the tallest first-row card', async ({
+	browser,
+}) => {
 	await placeRows({ sizeToContent: true }, {})
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		const boxes = await cards(page)
 		const first = boxes.slice(0, 3)
@@ -179,8 +217,13 @@ test('size-to-content cards pack the second row up under the tallest first-row c
 		const authoredTop = first[0].top + AUTHORED_ROWS * STEP
 		for (const card of second) {
 			// The grid's margin sits inside each item, so the items abut: one grid gap shows between the cards.
-			expect(Math.abs(card.top - tallestBottom), 'directly under the tallest first-row card').toBeLessThanOrEqual(2)
-			expect(card.top, 'closed up from its authored row').toBeLessThan(authoredTop - 10)
+			expect(
+				Math.abs(card.top - tallestBottom),
+				'directly under the tallest first-row card',
+			).toBeLessThanOrEqual(2)
+			expect(card.top, 'closed up from its authored row').toBeLessThan(
+				authoredTop - 10,
+			)
 		}
 	} finally {
 		await context.close()
@@ -188,17 +231,29 @@ test('size-to-content cards pack the second row up under the tallest first-row c
 })
 
 // @e2e grid-layout::a-second-row-starts-level
-test('cards with clear start level, below every card of the rows above', async ({ browser }) => {
+test('cards with clear start level, below every card of the rows above', async ({
+	browser,
+}) => {
 	await placeRows({ sizeToContent: true }, { clear: true })
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		const boxes = await cards(page)
 		const first = boxes.slice(0, 3)
 		const second = boxes.slice(3)
 		const tallestBottom = Math.max(...first.map((b) => b.bottom))
 		for (const card of second) {
-			expect(Math.abs(card.top - second[0].top), 'the second row starts level').toBeLessThanOrEqual(1)
-			expect(card.top, 'it starts below every first-row card').toBeGreaterThanOrEqual(tallestBottom - 1)
+			expect(
+				Math.abs(card.top - second[0].top),
+				'the second row starts level',
+			).toBeLessThanOrEqual(1)
+			expect(
+				card.top,
+				'it starts below every first-row card',
+			).toBeGreaterThanOrEqual(tallestBottom - 1)
 		}
 	} finally {
 		await context.close()

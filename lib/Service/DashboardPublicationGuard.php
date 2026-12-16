@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use Exception;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -97,22 +96,4 @@ class DashboardPublicationGuard {
 
 		return $this->mayPublish(dashboard: $dashboard, actorUserId: $userId);
 	}//end mayPublishDashboard()
-
-	/**
-	 * Refuse an actor who may not publish, with the message the controller maps to 403.
-	 *
-	 * @param Dashboard $dashboard   The dashboard.
-	 * @param string    $actorUserId The actor.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception With {@see DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN}.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
-	 */
-	public function assertMayPublish(Dashboard $dashboard, string $actorUserId): void {
-		if ($this->mayPublish(dashboard: $dashboard, actorUserId: $actorUserId) === false) {
-			throw new Exception(message: DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
-		}
-	}//end assertMayPublish()
 }//end class

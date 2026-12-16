@@ -23,9 +23,34 @@ import {
 const stored = {
 	columns: 12,
 	placements: [
-		{ id: 1, widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2, content: { text: 'Hallo' }, version: 3 },
-		{ id: 2, widgetId: 'clock', gridX: 4, gridY: 0, gridWidth: 2, gridHeight: 2, version: 1 },
-		{ id: 3, widgetId: 'files', gridX: 0, gridY: 2, gridWidth: 6, gridHeight: 4, version: 0 },
+		{
+			id: 1,
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 4,
+			gridHeight: 2,
+			content: { text: 'Hallo' },
+			version: 3,
+		},
+		{
+			id: 2,
+			widgetId: 'clock',
+			gridX: 4,
+			gridY: 0,
+			gridWidth: 2,
+			gridHeight: 2,
+			version: 1,
+		},
+		{
+			id: 3,
+			widgetId: 'files',
+			gridX: 0,
+			gridY: 2,
+			gridWidth: 6,
+			gridHeight: 4,
+			version: 0,
+		},
 	],
 }
 
@@ -41,7 +66,14 @@ describe('editDraft', () => {
 		placements[0].gridWidth = 6
 		placements[1].content = { timezone: 'Europe/Amsterdam' }
 		placements.splice(2, 1)
-		placements.push({ id: newDraftId(), widgetId: 'weather', gridX: 0, gridY: 8, gridWidth: 4, gridHeight: 3 })
+		placements.push({
+			id: newDraftId(),
+			widgetId: 'weather',
+			gridX: 0,
+			gridY: 8,
+			gridWidth: 4,
+			gridHeight: 3,
+		})
 		const changes = draftChanges(stored, { columns: 8, placements })
 		expect(changes.changed).toHaveLength(2)
 		expect(changes.removed.map((p) => p.id)).toEqual([3])
@@ -51,8 +83,15 @@ describe('editDraft', () => {
 	})
 
 	it('compares JSON text and objects, and booleans as 0 or 1, by value', () => {
-		expect(placementChanges({ content: '{"a":1}', isVisible: 1 }, { content: { a: 1 }, isVisible: true })).toEqual({})
-		expect(placementChanges({ content: '{"a":1}' }, { content: { a: 2 } })).toEqual({ content: { a: 2 } })
+		expect(
+			placementChanges(
+				{ content: '{"a":1}', isVisible: 1 },
+				{ content: { a: 1 }, isVisible: true },
+			),
+		).toEqual({})
+		expect(
+			placementChanges({ content: '{"a":1}' }, { content: { a: 2 } }),
+		).toEqual({ content: { a: 2 } })
 	})
 
 	it('marks a draft id', () => {
@@ -66,14 +105,29 @@ describe('editDraft', () => {
 		const placements = clonePlacements(stored.placements)
 		placements[0].gridY = 4
 		placements.splice(2, 1)
-		placements.push({ id: 'draft-x', widgetId: 'weather', gridX: 0, gridY: 8, gridWidth: 4, gridHeight: 3, customTitle: 'Weer' })
+		placements.push({
+			id: 'draft-x',
+			widgetId: 'weather',
+			gridX: 0,
+			gridY: 8,
+			gridWidth: 4,
+			gridHeight: 3,
+			customTitle: 'Weer',
+		})
 		expect(draftRequestBody(stored, { columns: 8, placements })).toEqual({
 			draft: true,
 			gridColumns: 8,
 			placements: [
 				{ id: 1, gridY: 4, version: 3 },
 				{ id: 2 },
-				{ widgetId: 'weather', gridX: 0, gridY: 8, gridWidth: 4, gridHeight: 3, customTitle: 'Weer' },
+				{
+					widgetId: 'weather',
+					gridX: 0,
+					gridY: 8,
+					gridWidth: 4,
+					gridHeight: 3,
+					customTitle: 'Weer',
+				},
 			],
 		})
 	})
@@ -87,12 +141,38 @@ describe('editDraft — visibility rules in the draft', () => {
 		expect(draftRulesCount({}, [{ id: 1 }])).toBe(0)
 	})
 
-	it('puts each changed widget\'s rules on its placement in the Save body', () => {
-		const body = { draft: true, gridColumns: 12, placements: [{ id: 1 }, { id: 2, gridY: 3 }, { widgetId: 'text' }] }
-		const draft = { rules: { 2: [{ id: 5, ruleType: 'group', ruleConfig: { groups: ['hr'] }, isInclude: false, _inDraft: true }] } }
+	it("puts each changed widget's rules on its placement in the Save body", () => {
+		const body = {
+			draft: true,
+			gridColumns: 12,
+			placements: [{ id: 1 }, { id: 2, gridY: 3 }, { widgetId: 'text' }],
+		}
+		const draft = {
+			rules: {
+				2: [
+					{
+						id: 5,
+						ruleType: 'group',
+						ruleConfig: { groups: ['hr'] },
+						isInclude: false,
+						_inDraft: true,
+					},
+				],
+			},
+		}
 		expect(withDraftRules(body, draft).placements).toEqual([
 			{ id: 1 },
-			{ id: 2, gridY: 3, rules: [{ ruleType: 'group', ruleConfig: { groups: ['hr'] }, isInclude: false }] },
+			{
+				id: 2,
+				gridY: 3,
+				rules: [
+					{
+						ruleType: 'group',
+						ruleConfig: { groups: ['hr'] },
+						isInclude: false,
+					},
+				],
+			},
 			{ widgetId: 'text' },
 		])
 		expect(withDraftRules(body, {}).placements).toEqual(body.placements)

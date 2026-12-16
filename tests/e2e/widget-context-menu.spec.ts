@@ -35,8 +35,15 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
-import { enterEditMode, MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
+import {
+	enterEditMode,
+	MORE_MENU,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 
 // Each run brings its own active personal dashboard (with the default widget
 // bundle) instead of leaning on one an earlier spec left behind: on a fresh
@@ -213,18 +220,26 @@ test.describe('widget-context-menu (REQ-WDG-015..017)', () => {
 
 	// #3857: the kit's destructive item, red ink at WCAG 1.4.3 (4.5:1) against
 	// the menu, where Nextcloud 34's --color-error tint read at 1.18:1.
-	test('#3857: Remove is readable against the menu (4.5:1 or more)', async ({ page }) => {
+	test('#3857: Remove is readable against the menu (4.5:1 or more)', async ({
+		page,
+	}) => {
 		const placement = page
 			.locator('.grid-stack-item')
 			.filter({ has: page.locator('.cn-widget-wrapper__content') })
 			.filter({ hasNot: page.locator('.lp-title-widget') })
 			.first()
 		await expect(placement).toBeVisible({ timeout: 8_000 })
-		await placement.locator('.cn-widget-wrapper__content').first().click({ button: 'right' })
-		const remove = page.locator('[data-testid="ctx-remove"]').getByRole('menuitem')
+		await placement
+			.locator('.cn-widget-wrapper__content')
+			.first()
+			.click({ button: 'right' })
+		const remove = page
+			.locator('[data-testid="ctx-remove"]')
+			.getByRole('menuitem')
 		await expect(remove).toBeVisible({ timeout: 5_000 })
 		const ratio = await remove.evaluate((el) => {
-			const rgb = (value: string) => (value.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number)
+			const rgb = (value: string) =>
+				(value.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number)
 			const background = (node: Element | null): number[] => {
 				for (let at = node; at; at = at.parentElement) {
 					const c = rgb(getComputedStyle(at).backgroundColor)

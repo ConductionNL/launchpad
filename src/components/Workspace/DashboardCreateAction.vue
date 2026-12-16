@@ -18,7 +18,9 @@
 		hidden
 		data-page-create
 		data-testid="dashboard-create-action"
-		:href="action.href">{{ action.label }}</a>
+		:href="action.href"
+		>{{ action.label }}</a
+	>
 </template>
 
 <script>
@@ -49,7 +51,12 @@ export default {
 		 */
 		action() {
 			const stored = this.dashboard?.createAction
-			if (!stored || typeof stored.href !== 'string' || !stored.href.startsWith('/') || stored.href.startsWith('//')) {
+			if (
+				!stored
+				|| typeof stored.href !== 'string'
+				|| !stored.href.startsWith('/')
+				|| stored.href.startsWith('//')
+			) {
 				return null
 			}
 			const label = readerText(stored.label)

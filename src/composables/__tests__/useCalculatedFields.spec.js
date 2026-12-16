@@ -26,7 +26,11 @@ function widget(id, fields) {
 	const names = Object.keys(fields)
 	return {
 		id,
-		calculatedFields: names.map((name) => ({ name, expression: fields[name], compiledExpression: parse(fields[name], { calculatedNames: names }) })),
+		calculatedFields: names.map((name) => ({
+			name,
+			expression: fields[name],
+			compiledExpression: parse(fields[name], { calculatedNames: names }),
+		})),
 	}
 }
 
@@ -37,7 +41,10 @@ describe('useCalculatedFieldsStore', () => {
 
 	it('re-evaluates the readers of a widget when its data arrives', () => {
 		const store = useCalculatedFieldsStore()
-		store.setWidgets([widget('a', { share: 'part / widget:b.whole * 100' }), { id: 'b' }])
+		store.setWidgets([
+			widget('a', { share: 'part / widget:b.whole * 100' }),
+			{ id: 'b' },
+		])
 		store.setWidgetData('a', { part: 10 })
 
 		expect(store.valuesOf('a')).toEqual({ share: null })
@@ -81,7 +88,9 @@ describe('useCalculatedFields', () => {
 		store.setWidgets([widget('w', { ratio: 'a / b' })])
 		const data = ref({ a: 6, b: 3 })
 		const scope = effectScope()
-		const { values, errors } = scope.run(() => useCalculatedFields({ widgetId: 'w', data }))
+		const { values, errors } = scope.run(() =>
+			useCalculatedFields({ widgetId: 'w', data }),
+		)
 
 		expect(values.value.get('ratio')).toBe(2)
 		expect(errors.value.size).toBe(0)

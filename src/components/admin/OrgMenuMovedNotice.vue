@@ -9,7 +9,11 @@
 		type="info"
 		data-testid="admin-org-menu-moved">
 		<p>
-			{{ before }}<a :href="dashboardUrl" data-testid="admin-org-menu-moved-link">{{ dashboardLabel }}</a>{{ after }}
+			{{ before
+			}}<a :href="dashboardUrl" data-testid="admin-org-menu-moved-link">{{
+				dashboardLabel
+			}}</a
+			>{{ after }}
 		</p>
 	</NcNoteCard>
 </template>
@@ -44,7 +48,11 @@ export default {
 	computed: {
 		/** @return {string} The sentence with `{name}` still in it. */
 		sentence() {
-			return t('launchpad', 'The organisation menu is now the Menu widget on the dashboard {name}', { name: NAME_TOKEN })
+			return t(
+				'launchpad',
+				'The organisation menu is now the Menu widget on the dashboard {name}',
+				{ name: NAME_TOKEN },
+			)
 		},
 
 		/** @return {string} The text before the dashboard's name. */
@@ -67,7 +75,9 @@ export default {
 		/** @return {string} The dashboard's address. */
 		dashboardUrl() {
 			const slug = this.dashboard.dashboardSlug
-			return slug ? generateUrl('/apps/launchpad/{slug}', { slug }) : generateUrl('/apps/launchpad/')
+			return slug
+				? generateUrl('/apps/launchpad/{slug}', { slug })
+				: generateUrl('/apps/launchpad/')
 		},
 	},
 
@@ -75,7 +85,9 @@ export default {
 		try {
 			this.dashboard = await api.getOrgMenuDashboard()
 		} catch (error) {
-			logger.error('Could not read where the organisation menu went', { error })
+			logger.error('Could not read where the organisation menu went', {
+				error,
+			})
 		}
 	},
 }

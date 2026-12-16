@@ -52,7 +52,7 @@ function layoutFor(stored, from, to) {
 	const engine = new GridStackEngine({ column: from, mode: 'top' })
 	const nodes = stored
 		.map((node) => ({ x: 0, y: 0, w: 1, h: 1, ...node }))
-		.sort((a, b) => (a.y - b.y) || (a.x - b.x))
+		.sort((a, b) => a.y - b.y || a.x - b.x)
 	engine.batchUpdate()
 	for (const node of nodes) {
 		engine.addNode(node)
@@ -61,16 +61,26 @@ function layoutFor(stored, from, to) {
 	if (to !== from) {
 		engine.columnChanged(from, to, dashboardColumnLayout)
 	}
-	return Object.fromEntries(engine.nodes.map((node) => [node.id, { x: node.x, y: node.y, w: node.w, h: node.h }]))
+	return Object.fromEntries(
+		engine.nodes.map((node) => [
+			node.id,
+			{ x: node.x, y: node.y, w: node.w, h: node.h },
+		]),
+	)
 }
 
 describe('narrowGridLayout against the first-paint fixture', () => {
 	for (const testCase of fixture.cases) {
 		it(testCase.name, () => {
 			const counts = columnCounts(testCase.columns)
-			expect(counts.map(String)).toEqual(Object.keys(testCase.expected).sort((a, b) => Number(b) - Number(a)))
+			expect(counts.map(String)).toEqual(
+				Object.keys(testCase.expected).sort((a, b) => Number(b) - Number(a)),
+			)
 			for (const count of counts) {
-				expect(layoutFor(testCase.nodes, testCase.columns, count), `${count} columns`).toEqual(testCase.expected[String(count)])
+				expect(
+					layoutFor(testCase.nodes, testCase.columns, count),
+					`${count} columns`,
+				).toEqual(testCase.expected[String(count)])
 			}
 		})
 	}

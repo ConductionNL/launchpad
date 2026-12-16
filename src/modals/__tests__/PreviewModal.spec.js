@@ -82,7 +82,9 @@ describe('PreviewModal', () => {
 		const shell = wrapper.findComponent({ name: 'CnDialog' })
 		expect(shell.props('name')).toBe('Preview')
 		expect(shell.props('kicker')).toBe('CBS return')
-		expect(shell.props('subtitle')).toBe('The preview is made the way a recipient would get it, but nothing is sent.')
+		expect(shell.props('subtitle')).toBe(
+			'The preview is made the way a recipient would get it, but nothing is sent.',
+		)
 		expect(shell.props('size')).toBe('large')
 		expect(wrapper.find('.launchpad-modal__kicker').exists()).toBe(false)
 		expect(wrapper.find('.launchpad-modal__title').exists()).toBe(false)

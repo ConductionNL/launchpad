@@ -127,7 +127,9 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 	await settleSetupWizard(page)
 	await completeAdminSetupWizard(page)
 	if (await healLeftoverWidgetRestriction()) {
-		console.warn('[global-setup] put back the shipped default widget rule over a leftover e2e restriction')
+		console.warn(
+			'[global-setup] put back the shipped default widget rule over a leftover e2e restriction',
+		)
 	}
 
 	// Persist the storage state so individual specs reuse the session.
@@ -319,10 +321,13 @@ async function completeAdminSetupWizard(page: Page): Promise<void> {
 					?.getAttribute('data-requesttoken')
 				?? document.getElementById('requesttoken')?.getAttribute('value')
 				?? ''
-			const res = await fetch('/index.php/apps/launchpad/api/admin/setup-wizard/complete', {
-				method: 'POST',
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			})
+			const res = await fetch(
+				'/index.php/apps/launchpad/api/admin/setup-wizard/complete',
+				{
+					method: 'POST',
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				},
+			)
 			return res.status
 		})
 		if (status >= 400) {
@@ -332,7 +337,10 @@ async function completeAdminSetupWizard(page: Page): Promise<void> {
 			)
 		}
 	} catch (error) {
-		console.warn('[playwright globalSetup] could not complete the admin setup wizard:', error)
+		console.warn(
+			'[playwright globalSetup] could not complete the admin setup wizard:',
+			error,
+		)
 	}
 }
 
@@ -415,13 +423,16 @@ async function disableFirstRunWizardForRun(
 	password: string,
 ): Promise<void> {
 	try {
-		const res = await fetch(new URL('/ocs/v1.php/cloud/apps/firstrunwizard', baseURL), {
-			method: 'DELETE',
-			headers: {
-				Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
-				'OCS-APIRequest': 'true',
+		const res = await fetch(
+			new URL('/ocs/v1.php/cloud/apps/firstrunwizard', baseURL),
+			{
+				method: 'DELETE',
+				headers: {
+					Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
+					'OCS-APIRequest': 'true',
+				},
 			},
-		})
+		)
 		if (!res.ok && res.status !== 404) {
 			console.warn(
 				`[playwright globalSetup] turning the first-run wizard off returned ${res.status}; `
@@ -429,7 +440,10 @@ async function disableFirstRunWizardForRun(
 			)
 		}
 	} catch (error) {
-		console.warn('[playwright globalSetup] could not turn the first-run wizard off:', error)
+		console.warn(
+			'[playwright globalSetup] could not turn the first-run wizard off:',
+			error,
+		)
 	}
 }
 
@@ -462,7 +476,10 @@ async function liftCalendarCreationLimitForRun(
 ): Promise<void> {
 	try {
 		const res = await fetch(
-			new URL('/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dav/rateLimitCalendarCreation', baseURL),
+			new URL(
+				'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dav/rateLimitCalendarCreation',
+				baseURL,
+			),
 			{
 				method: 'POST',
 				headers: {
@@ -480,7 +497,10 @@ async function liftCalendarCreationLimitForRun(
 			)
 		}
 	} catch (error) {
-		console.warn('[playwright globalSetup] could not raise the calendar-creation limit:', error)
+		console.warn(
+			'[playwright globalSetup] could not raise the calendar-creation limit:',
+			error,
+		)
 	}
 }
 
@@ -509,15 +529,18 @@ async function allowUserDashboardsForRun(
 	password: string,
 ): Promise<void> {
 	try {
-		const res = await fetch(new URL('/index.php/apps/launchpad/api/admin/settings', baseURL), {
-			method: 'PUT',
-			headers: {
-				Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
-				'OCS-APIRequest': 'true',
-				'Content-Type': 'application/json',
+		const res = await fetch(
+			new URL('/index.php/apps/launchpad/api/admin/settings', baseURL),
+			{
+				method: 'PUT',
+				headers: {
+					Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({ allowUserDashboards: true }),
 			},
-			body: JSON.stringify({ allowUserDashboards: true }),
-		})
+		)
 		if (!res.ok) {
 			console.warn(
 				`[playwright globalSetup] turning allowUserDashboards on returned ${res.status}; `
@@ -525,7 +548,10 @@ async function allowUserDashboardsForRun(
 			)
 		}
 	} catch (error) {
-		console.warn('[playwright globalSetup] could not turn allowUserDashboards on:', error)
+		console.warn(
+			'[playwright globalSetup] could not turn allowUserDashboards on:',
+			error,
+		)
 	}
 }
 

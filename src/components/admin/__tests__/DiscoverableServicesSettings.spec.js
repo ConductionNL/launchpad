@@ -19,21 +19,28 @@ vi.mock('../../../services/api.js', () => ({
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 
-const { default: DiscoverableServicesSettings } = await import('../DiscoverableServicesSettings.vue')
+const { default: DiscoverableServicesSettings } =
+	await import('../DiscoverableServicesSettings.vue')
 
 const stubs = {
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name"><slot /></section>' },
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name'],
+		template: '<section :data-name="name"><slot /></section>',
+	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input class="text-field" :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input class="text-field" :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['type', 'disabled', 'ariaLabel'],
 		emits: ['click'],
-		template: '<button class="button" :type="type || \'button\'" :disabled="disabled" :aria-label="ariaLabel" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="button" :type="type || \'button\'" :disabled="disabled" :aria-label="ariaLabel" @click="$emit(\'click\')"><slot /></button>',
 	},
 }
 
@@ -48,7 +55,9 @@ async function mountSettings() {
 describe('DiscoverableServicesSettings', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		api.getDiscoverableServices.mockResolvedValue({ data: { services: [grafana] } })
+		api.getDiscoverableServices.mockResolvedValue({
+			data: { services: [grafana] },
+		})
 	})
 
 	it('lists the stored services with their address', async () => {
@@ -62,41 +71,75 @@ describe('DiscoverableServicesSettings', () => {
 	it('says so when the list is empty', async () => {
 		api.getDiscoverableServices.mockResolvedValue({ data: { services: [] } })
 		const wrapper = await mountSettings()
-		expect(wrapper.find('[data-testid="admin-discoverable-services-empty"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find('[data-testid="admin-discoverable-services-empty"]')
+				.exists(),
+		).toBe(true)
 	})
 
 	it('adds a service, removes one and saves the list', async () => {
-		api.updateDiscoverableServices.mockResolvedValue({ data: { services: [{ name: 'Uptime Kuma', url: 'http://localhost:3001' }] } })
+		api.updateDiscoverableServices.mockResolvedValue({
+			data: {
+				services: [{ name: 'Uptime Kuma', url: 'http://localhost:3001' }],
+			},
+		})
 		const wrapper = await mountSettings()
 
-		await wrapper.find('[data-testid="admin-discoverable-service-name"]').setValue('Uptime Kuma')
-		await wrapper.find('[data-testid="admin-discoverable-service-url"]').setValue('http://localhost:3001')
+		await wrapper
+			.find('[data-testid="admin-discoverable-service-name"]')
+			.setValue('Uptime Kuma')
+		await wrapper
+			.find('[data-testid="admin-discoverable-service-url"]')
+			.setValue('http://localhost:3001')
 		await wrapper.find('form').trigger('submit')
-		expect(wrapper.findAll('[data-testid="admin-discoverable-service"]')).toHaveLength(2)
+		expect(
+			wrapper.findAll('[data-testid="admin-discoverable-service"]'),
+		).toHaveLength(2)
 
 		await wrapper.find('[aria-label="Remove Grafana"]').trigger('click')
-		await wrapper.find('[data-testid="admin-discoverable-services-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-discoverable-services-save"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(api.updateDiscoverableServices).toHaveBeenCalledWith([{ name: 'Uptime Kuma', url: 'http://localhost:3001' }])
-		expect(wrapper.findAll('[data-testid="admin-discoverable-service"]').map((row) => row.text())).toEqual([expect.stringContaining('Uptime Kuma')])
+		expect(api.updateDiscoverableServices).toHaveBeenCalledWith([
+			{ name: 'Uptime Kuma', url: 'http://localhost:3001' },
+		])
+		expect(
+			wrapper
+				.findAll('[data-testid="admin-discoverable-service"]')
+				.map((row) => row.text()),
+		).toEqual([expect.stringContaining('Uptime Kuma')])
 	})
 
 	it('shows the server refusal', async () => {
-		api.updateDiscoverableServices.mockRejectedValue({ response: { data: { message: '"ftp://a" is not a web address starting with http:// or https://.' } } })
+		api.updateDiscoverableServices.mockRejectedValue({
+			response: {
+				data: {
+					message:
+						'"ftp://a" is not a web address starting with http:// or https://.',
+				},
+			},
+		})
 		const wrapper = await mountSettings()
 
-		await wrapper.find('[data-testid="admin-discoverable-services-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-discoverable-services-save"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="admin-discoverable-services-error"]').text()).toContain('is not a web address')
+		expect(
+			wrapper.find('[data-testid="admin-discoverable-services-error"]').text(),
+		).toContain('is not a web address')
 	})
 
 	it('saves from the card Save at its right foot (#3470)', async () => {
 		const wrapper = await mountSettings()
 		const save = wrapper.findComponent({ name: 'AdminCardSave' })
 		expect(save.exists()).toBe(true)
-		expect(save.find('[data-testid="admin-discoverable-services-save"]').exists()).toBe(true)
+		expect(
+			save.find('[data-testid="admin-discoverable-services-save"]').exists(),
+		).toBe(true)
 	})
 })
-

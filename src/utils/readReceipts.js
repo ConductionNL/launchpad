@@ -59,12 +59,20 @@ export function filterReceipts(rows, filter) {
  * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
  */
 export function initialsOf(name) {
-	const words = String(name ?? '').trim().split(/\s+/).filter((word) => word !== '')
+	const words = String(name ?? '')
+		.trim()
+		.split(/\s+/)
+		.filter((word) => word !== '')
 	if (words.length === 0) {
 		return '?'
 	}
-	const capitals = words.filter((word) => word[0] === word[0].toUpperCase() && /\p{L}/u.test(word[0]))
-	const picked = capitals.length >= 2 ? [capitals[0], capitals[capitals.length - 1]] : [words[0], words.length > 1 ? words[words.length - 1] : '']
+	const capitals = words.filter(
+		(word) => word[0] === word[0].toUpperCase() && /\p{L}/u.test(word[0]),
+	)
+	const picked =
+		capitals.length >= 2
+			? [capitals[0], capitals[capitals.length - 1]]
+			: [words[0], words.length > 1 ? words[words.length - 1] : '']
 	return picked.map((word) => (word[0] ?? '').toUpperCase()).join('')
 }
 
@@ -76,10 +84,15 @@ export function initialsOf(name) {
  * @return {string} The date.
  * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
  */
-export function receiptDate(value, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
+export function receiptDate(
+	value,
+	options = { day: 'numeric', month: 'long', year: 'numeric' },
+) {
 	if (!value) {
 		return ''
 	}
 	const date = new Date(String(value).replace(' ', 'T'))
-	return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, options)
+	return Number.isNaN(date.getTime())
+		? ''
+		: date.toLocaleDateString(undefined, options)
 }

@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Приветствие с вашим днём в одном предложении и тем, что идёт первым.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Приветствует читателя и перечисляет, что сегодня в первую очередь. Числа и источники приходят вместе с дашбордом.",
     "Title of the card" : "Заголовок карточки",
-    "Today first" : "Сегодня в первую очередь"
+    "Today first" : "Сегодня в первую очередь",
+    "Maximum attempts" : "Максимальное число попыток",
+    "Initial backoff (seconds)" : "Начальное ожидание (секунды)",
+    "Maximum backoff (seconds)" : "Максимальное ожидание (секунды)",
+    "Jitter" : "Случайный разброс",
+    "How often a delivery is tried before it counts as failed." : "Сколько раз пытаются выполнить доставку, прежде чем считать её неудачной.",
+    "The wait before the first retry; each next retry waits longer." : "Ожидание перед первой повторной попыткой; каждая следующая попытка ждёт дольше.",
+    "The longest wait between two retries." : "Самое долгое ожидание между двумя попытками.",
+    "Varies each wait a little, so retries do not all fire at once." : "Немного меняет каждое ожидание, чтобы повторные попытки не запускались все одновременно.",
+    "The file type the export is rendered as." : "Тип файла, в котором создаётся экспорт.",
+    "Off pauses delivery to this recipient without removing it." : "Выключено приостанавливает доставку этому получателю, не удаляя его.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Как экспорт доходит до этого получателя: электронная почта, Nextcloud Files, webhook или SFTP."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -277,7 +277,9 @@ async function viewRowsByDay(uuid: string): Promise<Map<string, [number, number]
 	const byDay = new Map<string, [number, number]>()
 	for (const r of rows as Row[]) {
 		const day = dateOf(r.view_bucket)
-		expect(byDay.has(day), `one row per dashboard per day, ${day} twice`).toBe(false)
+		expect(byDay.has(day), `one row per dashboard per day, ${day} twice`).toBe(
+			false,
+		)
 		byDay.set(day, [Number(r.view_count), Number(r.unique_viewer_count)])
 	}
 	return byDay
@@ -289,7 +291,9 @@ async function viewRowsByDay(uuid: string): Promise<Map<string, [number, number]
  * @param placementId the tile.
  * @return bucket => [clickCount, uniqueActorCount].
  */
-async function clickRowsByDay(placementId: number): Promise<Map<string, [number, number]>> {
+async function clickRowsByDay(
+	placementId: number,
+): Promise<Map<string, [number, number]>> {
 	const rows = await selectRows(CLICKS, { placement_uuid: String(placementId) })
 	const byDay = new Map<string, [number, number]>()
 	for (const r of rows as Row[]) {
@@ -309,7 +313,12 @@ async function clickRowsByDay(placementId: number): Promise<Map<string, [number,
  * @param unique the unique-viewer count.
  * @return nothing.
  */
-async function seedView(uuid: string, day: string, views: number, unique: number): Promise<void> {
+async function seedView(
+	uuid: string,
+	day: string,
+	views: number,
+	unique: number,
+): Promise<void> {
 	const refused = await insertRow(VIEWS, {
 		dashboard_uuid: uuid,
 		view_bucket: day,
@@ -396,9 +405,10 @@ function expectColumn(
 	expect(want.types, `${name} type`).toContain(col.type)
 	expect(col.notnull, `${name} is NOT NULL`).toBe(true)
 	if (want.default !== undefined) {
-		expect(String(col.default ?? '').replace(/^'(.*)'$/, '$1'), `${name} defaults to ${want.default}`).toBe(
-			want.default,
-		)
+		expect(
+			String(col.default ?? '').replace(/^'(.*)'$/, '$1'),
+			`${name} defaults to ${want.default}`,
+		).toBe(want.default)
 	}
 	if (want.length !== undefined) {
 		expect(col.length, `${name} length`).toBe(want.length)
@@ -444,14 +454,29 @@ test.describe('the analytics tables, as the migrations left them', () => {
 
 		expectColumn(shape!, 'dashboard_uuid', { types: ['string'], length: 36 })
 		expectColumn(shape!, 'view_bucket', { types: ['date', 'date_immutable'] })
-		expectColumn(shape!, 'view_count', { types: ['integer', 'bigint'], default: '0' })
-		expectColumn(shape!, 'unique_viewer_count', { types: ['integer', 'bigint'], default: '0' })
+		expectColumn(shape!, 'view_count', {
+			types: ['integer', 'bigint'],
+			default: '0',
+		})
+		expectColumn(shape!, 'unique_viewer_count', {
+			types: ['integer', 'bigint'],
+			default: '0',
+		})
 		expect(
 			Object.keys(shape!.columns).sort(),
 			'no other column: nothing about a viewer is stored',
-		).toEqual(['dashboard_uuid', 'id', 'unique_viewer_count', 'view_bucket', 'view_count'])
+		).toEqual([
+			'dashboard_uuid',
+			'id',
+			'unique_viewer_count',
+			'view_bucket',
+			'view_count',
+		])
 
-		expect(indexOn(shape!, ['dashboard_uuid', 'view_bucket'])?.unique, 'unique (dashboard, day)').toBe(true)
+		expect(
+			indexOn(shape!, ['dashboard_uuid', 'view_bucket'])?.unique,
+			'unique (dashboard, day)',
+		).toBe(true)
 		expect(indexOn(shape!, ['view_bucket']), 'an index on the day').toBeDefined()
 
 		// The unique index is enforced by this database, not just declared.
@@ -463,7 +488,10 @@ test.describe('the analytics tables, as the migrations left them', () => {
 			view_count: 1,
 			unique_viewer_count: 1,
 		})
-		expect(dup?.unique, `a second row for the same day is refused: ${JSON.stringify(dup)}`).toBe(true)
+		expect(
+			dup?.unique,
+			`a second row for the same day is refused: ${JSON.stringify(dup)}`,
+		).toBe(true)
 	})
 
 	// @e2e dashboard-view-analytics::create-tile-clicks-table-with-correct-schema
@@ -480,15 +508,34 @@ test.describe('the analytics tables, as the migrations left them', () => {
 		expectColumn(shape!, 'placement_uuid', { types: ['string'], length: 36 })
 		expectColumn(shape!, 'dashboard_uuid', { types: ['string'], length: 36 })
 		expectColumn(shape!, 'click_bucket', { types: ['date', 'date_immutable'] })
-		expectColumn(shape!, 'click_count', { types: ['integer', 'bigint'], default: '0' })
-		expectColumn(shape!, 'unique_actor_count', { types: ['integer', 'bigint'], default: '0' })
+		expectColumn(shape!, 'click_count', {
+			types: ['integer', 'bigint'],
+			default: '0',
+		})
+		expectColumn(shape!, 'unique_actor_count', {
+			types: ['integer', 'bigint'],
+			default: '0',
+		})
 		expect(
 			Object.keys(shape!.columns).sort(),
 			'no other column: no per-event or per-person data',
-		).toEqual(['click_bucket', 'click_count', 'dashboard_uuid', 'id', 'placement_uuid', 'unique_actor_count'])
+		).toEqual([
+			'click_bucket',
+			'click_count',
+			'dashboard_uuid',
+			'id',
+			'placement_uuid',
+			'unique_actor_count',
+		])
 
-		expect(indexOn(shape!, ['placement_uuid', 'click_bucket'])?.unique, 'unique (tile, day)').toBe(true)
-		expect(indexOn(shape!, ['click_bucket']), 'an index on the day').toBeDefined()
+		expect(
+			indexOn(shape!, ['placement_uuid', 'click_bucket'])?.unique,
+			'unique (tile, day)',
+		).toBe(true)
+		expect(
+			indexOn(shape!, ['click_bucket']),
+			'an index on the day',
+		).toBeDefined()
 
 		const d = await newDashboard('tile schema')
 		const tile = await newTile(d)
@@ -500,7 +547,10 @@ test.describe('the analytics tables, as the migrations left them', () => {
 			click_count: 1,
 			unique_actor_count: 1,
 		})
-		expect(dup?.unique, `a second row for the same day is refused: ${JSON.stringify(dup)}`).toBe(true)
+		expect(
+			dup?.unique,
+			`a second row for the same day is refused: ${JSON.stringify(dup)}`,
+		).toBe(true)
 	})
 })
 
@@ -518,12 +568,14 @@ test.describe('a day passing', () => {
 
 		const rows = await viewRowsByDay(d.uuid)
 		expect(rows.size, 'two separate rows').toBe(2)
-		expect(rows.get(utcDate(-1)), 'day one: one view, one viewer').toEqual([1, 1])
+		expect(rows.get(utcDate(-1)), 'day one: one view, one viewer').toEqual([
+			1, 1,
+		])
 		expect(rows.get(utcDate()), 'day two: one view, one viewer').toEqual([1, 1])
 
-		const breakdown = await adminRead<Array<{ viewBucket: string; viewCount: number }>>(
-			`/dashboards/${d.uuid}?period=7d`,
-		)
+		const breakdown = await adminRead<
+			Array<{ viewBucket: string; viewCount: number }>
+		>(`/dashboards/${d.uuid}?period=7d`)
 		expect(
 			breakdown.map((r) => [r.viewBucket, Number(r.viewCount)]),
 			'the report shows both days, oldest first',
@@ -539,33 +591,54 @@ test.describe('a day passing', () => {
 		await viewOk(d.uuid)
 		const saltDayOne = await appValue(SALT_KEY)
 		expect(saltDayOne, 'a 32-byte salt, hex encoded').toMatch(/^[0-9a-f]{64}$/)
-		expect(await appValue(SALT_DATE_KEY), 'the salt is dated by the UTC day').toBe(utcDate())
+		expect(
+			await appValue(SALT_DATE_KEY),
+			'the salt is dated by the UTC day',
+		).toBe(utcDate())
 
 		// Same day, same salt: the dedup recognises the person.
 		await viewOk(d.uuid)
-		expect((await viewRowsByDay(d.uuid)).get(utcDate()), 'two views, one viewer').toEqual([2, 1])
+		expect(
+			(await viewRowsByDay(d.uuid)).get(utcDate()),
+			'two views, one viewer',
+		).toEqual([2, 1])
 
 		await letADayPass(d.uuid)
 		await viewOk(d.uuid)
 
 		const saltDayTwo = await appValue(SALT_KEY)
-		expect(saltDayTwo, 'a new 32-byte salt for the new day').toMatch(/^[0-9a-f]{64}$/)
+		expect(saltDayTwo, 'a new 32-byte salt for the new day').toMatch(
+			/^[0-9a-f]{64}$/,
+		)
 		expect(saltDayTwo, 'independent of the previous day').not.toBe(saltDayOne)
 		expect(await appValue(SALT_DATE_KEY)).toBe(utcDate())
 
 		// The day-one cache entry was not cleared, so a count of 1 on day two
 		// means the person's day-two hash is a different cache key.
 		const rows = await viewRowsByDay(d.uuid)
-		expect(rows.get(utcDate(-1)), 'day one counts the person once').toEqual([2, 1])
-		expect(rows.get(utcDate()), 'day two counts the person once, independently').toEqual([1, 1])
+		expect(rows.get(utcDate(-1)), 'day one counts the person once').toEqual([
+			2, 1,
+		])
+		expect(
+			rows.get(utcDate()),
+			'day two counts the person once, independently',
+		).toEqual([1, 1])
 
 		const stored = await selectRows(VIEWS, { dashboard_uuid: d.uuid })
 		for (const row of stored) {
 			expect(
 				Object.keys(row).sort(),
 				'the table holds no hash or user id to correlate',
-			).toEqual(['dashboard_uuid', 'id', 'unique_viewer_count', 'view_bucket', 'view_count'])
-			expect(JSON.stringify(row)).not.toContain(process.env.NC_ADMIN_USER ?? 'admin')
+			).toEqual([
+				'dashboard_uuid',
+				'id',
+				'unique_viewer_count',
+				'view_bucket',
+				'view_count',
+			])
+			expect(JSON.stringify(row)).not.toContain(
+				process.env.NC_ADMIN_USER ?? 'admin',
+			)
 		}
 	})
 })
@@ -584,14 +657,19 @@ test.describe('the report period', () => {
 		await viewOk(d.uuid)
 
 		const ours = async (period: string): Promise<TopRow | undefined> => {
-			const top = await adminRead<TopRow[]>(`/dashboards/top?period=${period}&limit=500`)
+			const top = await adminRead<TopRow[]>(
+				`/dashboards/top?period=${period}&limit=500`,
+			)
 			return top.find((r) => r.dashboardUuid === d.uuid)
 		}
 
 		const week = await ours('7d')
 		expect(week, 'the dashboard is in the 7-day top list').toBeDefined()
 		expect(Number(week!.viewCount), 'only 6 days ago and today: 3 + 1').toBe(4)
-		expect(Number(week!.uniqueViewerCount), 'only 6 days ago and today: 2 + 1').toBe(3)
+		expect(
+			Number(week!.uniqueViewerCount),
+			'only 6 days ago and today: 2 + 1',
+		).toBe(3)
 
 		// The seeded rows are readable at all: a wider window sums every one.
 		const quarter = await ours('90d')
@@ -608,14 +686,19 @@ test.describe('the report period', () => {
 		await clickOk(tile)
 
 		const ours = async (period: string): Promise<TileRow | undefined> => {
-			const top = await adminRead<TileRow[]>(`/tiles/top?period=${period}&limit=500`)
+			const top = await adminRead<TileRow[]>(
+				`/tiles/top?period=${period}&limit=500`,
+			)
 			return top.find((r) => String(r.placementUuid) === String(tile))
 		}
 
 		const week = await ours('7d')
 		expect(week, 'the tile is in the 7-day top list').toBeDefined()
 		expect(Number(week!.clickCount), 'only 6 days ago and today: 2 + 1').toBe(3)
-		expect(Number(week!.uniqueActorCount), 'only 6 days ago and today: 2 + 1').toBe(3)
+		expect(
+			Number(week!.uniqueActorCount),
+			'only 6 days ago and today: 2 + 1',
+		).toBe(3)
 
 		const quarter = await ours('90d')
 		expect(Number(quarter!.clickCount), 'all four days in 90d').toBe(153)
@@ -627,7 +710,11 @@ test.describe('the report period', () => {
 test.describe('the retention purge', () => {
 	// @e2e dashboard-view-analytics::purge-job-is-automatic-and-idempotent
 	test('the registered purge job deletes old view rows, and a second run raises nothing and brings nothing back', async () => {
-		const listed = await runOcc('background-job:list', `--class=${PURGE_JOB}`, '--output=json')
+		const listed = await runOcc(
+			'background-job:list',
+			`--class=${PURGE_JOB}`,
+			'--output=json',
+		)
 		expect(listed.code, describeRun(listed)).toBe(0)
 		expect(
 			(JSON.parse(listed.stdout) as unknown[]).length,
@@ -642,14 +729,23 @@ test.describe('the retention purge', () => {
 
 		await purge()
 		const afterFirst = await viewRowsByDay(d.uuid)
-		expect(afterFirst.has(utcDate(-45)), 'the row older than 30 days is deleted').toBe(false)
-		expect(afterFirst.get(utcDate(-10)), 'a row within 30 days is kept').toEqual([3, 1])
+		expect(
+			afterFirst.has(utcDate(-45)),
+			'the row older than 30 days is deleted',
+		).toBe(false)
+		expect(afterFirst.get(utcDate(-10)), 'a row within 30 days is kept').toEqual(
+			[3, 1],
+		)
 		expect(afterFirst.get(utcDate()), "today's row is kept").toEqual([1, 1])
 
 		await purge()
 		const afterSecond = await viewRowsByDay(d.uuid)
-		expect(afterSecond.has(utcDate(-45)), 'the deleted row stays deleted').toBe(false)
-		expect([...afterSecond].sort(), 'nothing else changed').toEqual([...afterFirst].sort())
+		expect(afterSecond.has(utcDate(-45)), 'the deleted row stays deleted').toBe(
+			false,
+		)
+		expect([...afterSecond].sort(), 'nothing else changed').toEqual(
+			[...afterFirst].sort(),
+		)
 	})
 
 	// @e2e dashboard-view-analytics::retention-purge-also-deletes-tile-rows
@@ -664,16 +760,23 @@ test.describe('the retention purge', () => {
 
 		await purge()
 		const afterFirst = await clickRowsByDay(tile)
-		expect(afterFirst.has(utcDate(-91)), '91 days ago is older than the cutoff: deleted').toBe(false)
-		expect(afterFirst.get(utcDate(-90)), '90 days ago is the cutoff itself: kept').toEqual([4, 2])
+		expect(
+			afterFirst.has(utcDate(-91)),
+			'91 days ago is older than the cutoff: deleted',
+		).toBe(false)
+		expect(
+			afterFirst.get(utcDate(-90)),
+			'90 days ago is the cutoff itself: kept',
+		).toEqual([4, 2])
 		expect(afterFirst.get(utcDate(-60)), 'within 90 days: kept').toEqual([3, 1])
 		expect(afterFirst.get(utcDate()), "today's row: kept").toEqual([1, 1])
 
 		await purge()
 		const afterSecond = await clickRowsByDay(tile)
-		expect([...afterSecond].sort(), 're-running deletes nothing more and restores nothing').toEqual(
-			[...afterFirst].sort(),
-		)
+		expect(
+			[...afterSecond].sort(),
+			're-running deletes nothing more and restores nothing',
+		).toEqual([...afterFirst].sort())
 	})
 })
 
@@ -688,25 +791,46 @@ test.describe('the tile-click salt', () => {
 
 		// The stored salt is dated yesterday, so the first hash of today has to
 		// rotate it. The first hash of today is a tile click's.
-		const dated = await runOcc('config:app:set', 'launchpad', SALT_DATE_KEY, `--value=${utcDate(-1)}`)
+		const dated = await runOcc(
+			'config:app:set',
+			'launchpad',
+			SALT_DATE_KEY,
+			`--value=${utcDate(-1)}`,
+		)
 		expect(dated.code, describeRun(dated)).toBe(0)
-		await new Promise((resolve) => setTimeout(resolve, APP_CONFIG_LOCAL_CACHE_MS))
+		await new Promise((resolve) =>
+			setTimeout(resolve, APP_CONFIG_LOCAL_CACHE_MS),
+		)
 		await clickOk(tile)
 
 		const afterClick = await appValue(SALT_KEY)
-		expect(afterClick, 'the tile click rotated launchpad.analytics_dailysalt').toMatch(/^[0-9a-f]{64}$/)
+		expect(
+			afterClick,
+			'the tile click rotated launchpad.analytics_dailysalt',
+		).toMatch(/^[0-9a-f]{64}$/)
 		expect(afterClick).not.toBe(before)
 		expect(await appValue(SALT_DATE_KEY), 'and dated it today').toBe(utcDate())
-		expect((await clickRowsByDay(tile)).get(utcDate()), 'the click was counted').toEqual([1, 1])
+		expect(
+			(await clickRowsByDay(tile)).get(utcDate()),
+			'the click was counted',
+		).toEqual([1, 1])
 
 		// A view hashes with the very salt the click wrote: it does not rotate.
 		await viewOk(d.uuid)
-		expect(await appValue(SALT_KEY), 'views and clicks share the one salt').toBe(afterClick)
+		expect(await appValue(SALT_KEY), 'views and clicks share the one salt').toBe(
+			afterClick,
+		)
 
 		const keys = await runOcc('config:list', 'launchpad', '--private')
 		expect(keys.code, describeRun(keys)).toBe(0)
 		const appKeys = Object.keys(
-			((JSON.parse(keys.stdout) as { apps?: Record<string, Record<string, unknown>> }).apps ?? {}).launchpad ?? {},
+			(
+				(
+					JSON.parse(keys.stdout) as {
+						apps?: Record<string, Record<string, unknown>>
+					}
+				).apps ?? {}
+			).launchpad ?? {},
 		)
 		expect(
 			appKeys.filter((k) => /salt/i.test(k)).sort(),
@@ -719,7 +843,12 @@ test.describe('the tile-click salt', () => {
 		const PAGE = 10000
 		const classes: string[] = []
 		for (let offset = 0; ; offset += PAGE) {
-			const jobs = await runOcc('background-job:list', '--output=json', `--limit=${PAGE}`, `--offset=${offset}`)
+			const jobs = await runOcc(
+				'background-job:list',
+				'--output=json',
+				`--limit=${PAGE}`,
+				`--offset=${offset}`,
+			)
 			expect(jobs.code, describeRun(jobs)).toBe(0)
 			const page = JSON.parse(jobs.stdout) as Array<{ class: string }>
 			classes.push(...page.map((j) => j.class))
@@ -728,8 +857,14 @@ test.describe('the tile-click salt', () => {
 			}
 		}
 		const saltJobs = [
-			...new Set(classes.filter((c) => c.startsWith('OCA\\LaunchPad\\') && /salt/i.test(c))),
+			...new Set(
+				classes.filter(
+					(c) => c.startsWith('OCA\\LaunchPad\\') && /salt/i.test(c),
+				),
+			),
 		]
-		expect(saltJobs, 'one rotation job').toEqual(['OCA\\LaunchPad\\BackgroundJob\\SaltRotationJob'])
+		expect(saltJobs, 'one rotation job').toEqual([
+			'OCA\\LaunchPad\\BackgroundJob\\SaltRotationJob',
+		])
 	})
 })

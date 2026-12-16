@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Un salut cu ziua ta într-o singură propoziție și cu ceea ce urmează mai întâi.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Salută cititorul și enumeră primele lucruri de azi. Numărătorile și sursele vin împreună cu tabloul de bord.",
     "Title of the card" : "Titlul cardului",
-    "Today first" : "Azi mai întâi"
+    "Today first" : "Azi mai întâi",
+    "Maximum attempts" : "Număr maxim de încercări",
+    "Initial backoff (seconds)" : "Așteptare inițială (secunde)",
+    "Maximum backoff (seconds)" : "Așteptare maximă (secunde)",
+    "Jitter" : "Variație aleatorie",
+    "How often a delivery is tried before it counts as failed." : "De câte ori se încearcă o livrare înainte de a fi considerată eșuată.",
+    "The wait before the first retry; each next retry waits longer." : "Așteptarea înainte de prima reîncercare; fiecare încercare următoare așteaptă mai mult.",
+    "The longest wait between two retries." : "Cea mai lungă așteptare între două încercări.",
+    "Varies each wait a little, so retries do not all fire at once." : "Variază puțin fiecare așteptare, ca reîncercările să nu pornească toate deodată.",
+    "The file type the export is rendered as." : "Tipul de fișier în care este generat exportul.",
+    "Off pauses delivery to this recipient without removing it." : "Dezactivat suspendă livrarea către acest destinatar fără a-l elimina.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Cum ajunge exportul la acest destinatar: e-mail, Nextcloud Files, webhook sau SFTP."
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

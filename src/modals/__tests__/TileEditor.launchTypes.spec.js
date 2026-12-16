@@ -14,33 +14,52 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const initialState = { tileAllowedSchemes: [], ssoLaunchTemplates: [] }
 
-vi.mock('../../services/healthPingClient.js', () => ({ validateHealthPingConfig: vi.fn() }))
-vi.mock('../../utils/loadInitialState.js', () => ({ loadInitialState: () => ({ ...initialState }), isOnOfficeNetwork: () => false }))
+vi.mock('../../services/healthPingClient.js', () => ({
+	validateHealthPingConfig: vi.fn(),
+}))
+vi.mock('../../utils/loadInitialState.js', () => ({
+	loadInitialState: () => ({ ...initialState }),
+	isOnOfficeNetwork: () => false,
+}))
 
 const { default: TileEditor } = await import('../TileEditor.vue')
 
 const stubs = {
-	CnDialog: { name: 'CnDialog', props: ['open', 'name', 'kicker', 'size'], emits: ['closing', 'update:open'], template: '<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name', 'kicker', 'size'],
+		emits: ['closing', 'update:open'],
+		template:
+			'<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
+	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'helperText'],
 		emits: ['update:modelValue'],
-		template: '<label class="text-field" :data-label="label"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><small>{{ helperText }}</small></label>',
+		template:
+			'<label class="text-field" :data-label="label"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><small>{{ helperText }}</small></label>',
 	},
 	NcSelect: {
 		name: 'NcSelect',
 		props: ['modelValue', 'options', 'inputLabel'],
 		emits: ['update:modelValue'],
-		template: '<div class="select" :data-label="inputLabel"><button v-for="o in options" :key="o.value" class="option" :data-value="o.value" @click="$emit(\'update:modelValue\', o.value)">{{ o.label }}</button></div>',
+		template:
+			'<div class="select" :data-label="inputLabel"><button v-for="o in options" :key="o.value" class="option" :data-value="o.value" @click="$emit(\'update:modelValue\', o.value)">{{ o.label }}</button></div>',
 	},
 	NcColorPicker: { name: 'NcColorPicker', template: '<div><slot /></div>' },
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'type'],
 		emits: ['update:modelValue'],
-		template: '<label class="switch" :data-type="type" @click="$emit(\'update:modelValue\', true)"><slot /></label>',
+		template:
+			'<label class="switch" :data-type="type" @click="$emit(\'update:modelValue\', true)"><slot /></label>',
 	},
-	NcButton: { name: 'NcButton', emits: ['click'], template: '<button class="button" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		emits: ['click'],
+		template:
+			'<button class="button" @click="$emit(\'click\')"><slot /></button>',
+	},
 	CnIconBrowser: { name: 'CnIconBrowser', template: '<div />' },
 }
 
@@ -51,13 +70,17 @@ function mountEditor(tile = null) {
 function labels(wrapper) {
 	// The name is the shared per-language field (REQ-WTL-008), labelled by aria-label in its stub.
 	return [
-		...wrapper.findAll('.cn-translatable-text-field-stub').map((f) => f.attributes('aria-label')),
+		...wrapper
+			.findAll('.cn-translatable-text-field-stub')
+			.map((f) => f.attributes('aria-label')),
 		...wrapper.findAll('.text-field').map((f) => f.attributes('data-label')),
 	]
 }
 
 async function pick(wrapper, selectLabel, value) {
-	await wrapper.find(`.select[data-label="${selectLabel}"] .option[data-value="${value}"]`).trigger('click')
+	await wrapper
+		.find(`.select[data-label="${selectLabel}"] .option[data-value="${value}"]`)
+		.trigger('click')
 }
 
 /**
@@ -69,7 +92,13 @@ async function pick(wrapper, selectLabel, value) {
  * @return {object} The wrapper.
  */
 function mountStored(linkType, fields = {}) {
-	return mountEditor({ id: 9, title: 'Stored', linkType, linkValue: '', ...fields })
+	return mountEditor({
+		id: 9,
+		title: 'Stored',
+		linkType,
+		linkValue: '',
+		...fields,
+	})
 }
 
 describe('TileEditor launch types', () => {
@@ -79,7 +108,10 @@ describe('TileEditor launch types', () => {
 		initialState.tileAllowedSchemes = []
 		initialState.ssoLaunchTemplates = []
 		// Script-level t() with the placeholders filled in, so the hint's schemes can be read.
-		globalThis.t = (_app, key, vars) => key.replace(/\{(\w+)\}/g, (match, name) => (vars && name in vars ? String(vars[name]) : match))
+		globalThis.t = (_app, key, vars) =>
+			key.replace(/\{(\w+)\}/g, (match, name) =>
+				vars && name in vars ? String(vars[name]) : match,
+			)
 	})
 
 	afterEach(() => {
@@ -89,13 +121,22 @@ describe('TileEditor launch types', () => {
 	it('offers no tile type cards, only An app or A link', () => {
 		const wrapper = mountEditor()
 		expect(wrapper.find('[data-testid="tile-link-type"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="tile-mode"]').findAll('.choice-cards__card').map((c) => c.attributes('data-value'))).toEqual(['app', 'link'])
-		expect(wrapper.find('[data-testid="tile-how-it-opens"]').exists()).toBe(false)
+		expect(
+			wrapper
+				.find('[data-testid="tile-mode"]')
+				.findAll('.choice-cards__card')
+				.map((c) => c.attributes('data-value')),
+		).toEqual(['app', 'link'])
+		expect(wrapper.find('[data-testid="tile-how-it-opens"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('shows a stored former type under How it opens', () => {
 		const wrapper = mountStored('program')
-		expect(wrapper.find('[data-testid="tile-how-it-opens"]').text()).toBe('How it opens')
+		expect(wrapper.find('[data-testid="tile-how-it-opens"]').text()).toBe(
+			'How it opens',
+		)
 	})
 
 	it('asks a program tile for its address and names the allowed schemes', async () => {
@@ -104,13 +145,18 @@ describe('TileEditor launch types', () => {
 
 		expect(labels(wrapper)).toContain('Program address')
 		expect(labels(wrapper)).not.toContain('Web address')
-		expect(wrapper.find('.text-field[data-label="Program address"] small').text()).toBe('Allowed schemes: ms-word, vscode')
+		expect(
+			wrapper.find('.text-field[data-label="Program address"] small').text(),
+		).toBe('Allowed schemes: ms-word, vscode')
 	})
 
 	it('says when no scheme is allowed yet', async () => {
 		const wrapper = mountStored('program')
-		expect(wrapper.find('.text-field[data-label="Program address"] small').text())
-			.toBe('No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.')
+		expect(
+			wrapper.find('.text-field[data-label="Program address"] small').text(),
+		).toBe(
+			'No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.',
+		)
 	})
 
 	it('shows the gateway address, or the RDP fields, for a remote desktop', async () => {
@@ -120,29 +166,59 @@ describe('TileEditor launch types', () => {
 
 		await wrapper.find('[data-testid="tile-remote-rdp"]').trigger('click')
 
-		expect(labels(wrapper)).toEqual(expect.arrayContaining(['Computer or server', 'Port', 'Published program (optional)', 'Remote desktop gateway (optional)']))
+		expect(labels(wrapper)).toEqual(
+			expect.arrayContaining([
+				'Computer or server',
+				'Port',
+				'Published program (optional)',
+				'Remote desktop gateway (optional)',
+			]),
+		)
 		expect(labels(wrapper)).not.toContain('Gateway address')
 		expect(wrapper.vm.form.remoteMode).toBe('rdp')
 	})
 
 	it('lets an sso author pick a template and enter an app id, with no address field', async () => {
-		initialState.ssoLaunchTemplates = [{ key: 'entra', name: 'Microsoft Entra ID' }]
+		initialState.ssoLaunchTemplates = [
+			{ key: 'entra', name: 'Microsoft Entra ID' },
+		]
 		const wrapper = mountStored('sso')
 
-		expect(labels(wrapper)).toEqual(expect.arrayContaining(['Name', 'App id', 'Internal address (optional)']))
+		expect(labels(wrapper)).toEqual(
+			expect.arrayContaining([
+				'Name',
+				'App id',
+				'Internal address (optional)',
+			]),
+		)
 		expect(labels(wrapper)).not.toContain('Web address')
-		expect(wrapper.find('.select[data-label="Sign-on template"]').findAll('.option').map((o) => o.text())).toEqual(['Microsoft Entra ID'])
+		expect(
+			wrapper
+				.find('.select[data-label="Sign-on template"]')
+				.findAll('.option')
+				.map((o) => o.text()),
+		).toEqual(['Microsoft Entra ID'])
 
 		await pick(wrapper, 'Sign-on template', 'entra')
-		await wrapper.find('.text-field[data-label="App id"] input').setValue('a1b2c3')
-		await wrapper.findAll('button.button').find((b) => b.text() === 'Save').trigger('click')
+		await wrapper
+			.find('.text-field[data-label="App id"] input')
+			.setValue('a1b2c3')
+		await wrapper
+			.findAll('button.button')
+			.find((b) => b.text() === 'Save')
+			.trigger('click')
 
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ linkType: 'sso', ssoTemplate: 'entra', ssoAppId: 'a1b2c3' })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			linkType: 'sso',
+			ssoTemplate: 'entra',
+			ssoAppId: 'a1b2c3',
+		})
 	})
 
 	it('says when there are no sign-on templates', async () => {
 		const wrapper = mountStored('sso')
-		expect(wrapper.text()).toContain('No sign-on templates yet. An administrator adds them on the Launchpad admin page.')
+		expect(wrapper.text()).toContain(
+			'No sign-on templates yet. An administrator adds them on the Launchpad admin page.',
+		)
 	})
-
 })

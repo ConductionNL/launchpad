@@ -35,12 +35,18 @@ describe('publicShares store', () => {
 		const store = usePublicShareStore()
 
 		const created = await store.createShare('dash/1')
-		await store.createShare('dash/1', { password: 'secret', expiresAt: '2027-01-01' })
+		await store.createShare('dash/1', {
+			password: 'secret',
+			expiresAt: '2027-01-01',
+		})
 
 		expect(created).toEqual({ id: 1, token: 't1' })
 		expect(axios.post.mock.calls).toEqual([
 			[`${BASE}/dash%2F1/public-share`, {}],
-			[`${BASE}/dash%2F1/public-share`, { password: 'secret', expiresAt: '2027-01-01' }],
+			[
+				`${BASE}/dash%2F1/public-share`,
+				{ password: 'secret', expiresAt: '2027-01-01' },
+			],
 		])
 		expect(store.sharesFor('dash/1').map((s) => s.id)).toEqual([1, 2])
 		expect(store.loading).toBe(false)
@@ -74,7 +80,10 @@ describe('publicShares store', () => {
 		await store.revokeShare('d', 1)
 		await store.revokeShare('unknown', 9)
 
-		expect(axios.delete.mock.calls).toEqual([[`${BASE}/d/public-shares/1`], [`${BASE}/unknown/public-shares/9`]])
+		expect(axios.delete.mock.calls).toEqual([
+			[`${BASE}/d/public-shares/1`],
+			[`${BASE}/unknown/public-shares/9`],
+		])
 		expect(store.sharesFor('d')).toEqual([{ id: 2 }])
 		expect(store.sharesFor('unknown')).toEqual([])
 	})
@@ -86,10 +95,15 @@ describe('publicShares store', () => {
 		expect(store.isUnlocked('old')).toBe(true)
 		store.markUnlocked('new')
 		expect(store.isUnlocked('new')).toBe(true)
-		expect(JSON.parse(localStorage.getItem('mydash_unlocked_tokens'))).toEqual({ old: true, new: true })
+		expect(JSON.parse(localStorage.getItem('mydash_unlocked_tokens'))).toEqual({
+			old: true,
+			new: true,
+		})
 
 		store.clearUnlocked('old')
 		expect(store.isUnlocked('old')).toBe(false)
-		expect(JSON.parse(localStorage.getItem('mydash_unlocked_tokens'))).toEqual({ new: true })
+		expect(JSON.parse(localStorage.getItem('mydash_unlocked_tokens'))).toEqual({
+			new: true,
+		})
 	})
 })

@@ -4,10 +4,7 @@
 -->
 
 <template>
-	<CnDialog
-		:name="title"
-		:open="open"
-		@update:open="$emit('update:open', $event)">
+	<CnDialog :name="title" :open="open" @update:open="$emit('update:open', $event)">
 		<template #default>
 			<div class="office-file-dialog">
 				<NcTextField
@@ -23,7 +20,10 @@
 			</div>
 		</template>
 		<template #actions>
-			<NcButton variant="tertiary" :disabled="busy" @click="$emit('update:open', false)">
+			<NcButton
+				variant="tertiary"
+				:disabled="busy"
+				@click="$emit('update:open', false)">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton variant="primary" :disabled="!canSubmit" @click="submit">
@@ -36,7 +36,11 @@
 <script>
 import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { FLAG_PROP, REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	REQUIRED_FLAG_PROP,
+	TEXT_PROP,
+} from '../constants/propDefinitions.js'
 
 /** The folder a new office file goes to unless the person picks another. */
 export const DEFAULT_OFFICE_FOLDER = '/Documents'
@@ -121,7 +125,10 @@ export default {
 			if (!this.canSubmit) {
 				return
 			}
-			this.$emit('confirm', { name: this.name.trim(), folder: this.folder.trim() })
+			this.$emit('confirm', {
+				name: this.name.trim(),
+				folder: this.folder.trim(),
+			})
 		},
 	},
 }

@@ -21,11 +21,17 @@ import {
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params) => path.replace(/\{(\w+)\}/g, (_, key) => params[key]),
+	generateUrl: (path, params) =>
+		path.replace(/\{(\w+)\}/g, (_, key) => params[key]),
 	generateOcsUrl: (path) => '/ocs/v2.php' + path,
 }))
 
-const CASES = { type: 'register', register: 'dossiq', schema: 'case', filter: { assignee: '@me', isFinalStatus: false } }
+const CASES = {
+	type: 'register',
+	register: 'dossiq',
+	schema: 'case',
+	filter: { assignee: '@me', isFinalStatus: false },
+}
 
 beforeEach(() => {
 	axios.get.mockReset()
@@ -36,7 +42,9 @@ describe('sourceType', () => {
 	it('knows register and nc-widget sources, a typeless register source too', () => {
 		expect(sourceType(CASES)).toBe('register')
 		expect(sourceType({ register: 'r', schema: 's' })).toBe('register')
-		expect(sourceType({ type: 'nc-widget', widgetId: 'spreed' })).toBe('nc-widget')
+		expect(sourceType({ type: 'nc-widget', widgetId: 'spreed' })).toBe(
+			'nc-widget',
+		)
 		expect(sourceType({ type: 'nc-widget' })).toBeNull()
 		expect(sourceType({ type: 'register', register: 'r' })).toBeNull()
 		expect(sourceType({ type: 'sql' })).toBeNull()
@@ -48,9 +56,12 @@ describe('Open cases on the Zaaksysteem tile (scenario)', () => {
 	it('asks OpenRegister with @me as the viewer and shows the total', async () => {
 		axios.get.mockResolvedValue({ data: { total: 14, results: [{}] } })
 		expect(await resolveTileCount(CASES, 'pieter')).toBe(14)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case', {
-			params: { _limit: 1, assignee: 'pieter', isFinalStatus: false },
-		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/case',
+			{
+				params: { _limit: 1, assignee: 'pieter', isFinalStatus: false },
+			},
+		)
 		expect(countLabel(14)).toBe('14')
 	})
 
@@ -63,20 +74,45 @@ describe('Open cases on the Zaaksysteem tile (scenario)', () => {
 
 describe('nc-widget sources', () => {
 	it('counts the items the dashboard widget returns', async () => {
-		axios.get.mockResolvedValue({ data: { ocs: { data: { spreed: [{}, {}, {}] } } } })
-		expect(await resolveTileCount({ type: 'nc-widget', widgetId: 'spreed' }, 'pieter')).toBe(3)
-		expect(axios.get).toHaveBeenCalledWith('/ocs/v2.php/apps/dashboard/api/v2/widget-items', { params: { 'widgets[]': 'spreed' } })
+		axios.get.mockResolvedValue({
+			data: { ocs: { data: { spreed: [{}, {}, {}] } } },
+		})
+		expect(
+			await resolveTileCount(
+				{ type: 'nc-widget', widgetId: 'spreed' },
+				'pieter',
+			),
+		).toBe(3)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/ocs/v2.php/apps/dashboard/api/v2/widget-items',
+			{ params: { 'widgets[]': 'spreed' } },
+		)
 	})
 
 	it('asks for more items than the default 7 when the source names a limit, at most 30', async () => {
-		axios.get.mockResolvedValue({ data: { ocs: { data: { 'mail-unread': new Array(12).fill({}) } } } })
-		expect(await resolveTileCount({ type: 'nc-widget', widgetId: 'mail-unread', limit: 50 }, 'pieter')).toBe(12)
-		expect(axios.get).toHaveBeenCalledWith('/ocs/v2.php/apps/dashboard/api/v2/widget-items', { params: { 'widgets[]': 'mail-unread', limit: 30 } })
+		axios.get.mockResolvedValue({
+			data: { ocs: { data: { 'mail-unread': new Array(12).fill({}) } } },
+		})
+		expect(
+			await resolveTileCount(
+				{ type: 'nc-widget', widgetId: 'mail-unread', limit: 50 },
+				'pieter',
+			),
+		).toBe(12)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/ocs/v2.php/apps/dashboard/api/v2/widget-items',
+			{ params: { 'widgets[]': 'mail-unread', limit: 30 } },
+		)
 	})
 
 	it('reads no count for a widget the answer does not hold', () => {
 		expect(widgetItemsCount({ ocs: { data: {} } }, 'spreed')).toBeNull()
-		expect(widgetItemsCount({ ocs: { data: { spreed: { items: [{}] } } } }, 'spreed')).toBe(1)
+		expect(
+			widgetItemsCount(
+				{ ocs: { data: { spreed: { items: [{}] } } } },
+				'spreed',
+			),
+		).toBe(1)
 	})
 })
 
@@ -121,12 +157,20 @@ describe('resolveToken', () => {
 		expect(resolveToken('@today', 'esmee', NOW)).toBe('2026-12-01')
 		expect(resolveToken('@today+7d', 'esmee', NOW)).toBe('2026-12-08')
 		expect(resolveToken('@today-1d', 'esmee', NOW)).toBe('2026-11-30')
-		expect(resolveToken({ lte: '@today+31d' }, 'esmee', NOW)).toEqual({ lte: '2027-01-01' })
+		expect(resolveToken({ lte: '@today+31d' }, 'esmee', NOW)).toEqual({
+			lte: '2027-01-01',
+		})
 	})
 
 	it('leaves other values alone', () => {
-		expect(resolveToken(['new', '@other'], 'esmee', NOW)).toEqual(['new', '@other'])
+		expect(resolveToken(['new', '@other'], 'esmee', NOW)).toEqual([
+			'new',
+			'@other',
+		])
 		expect(resolveToken(false, 'esmee', NOW)).toBe(false)
-		expect(registerQuery({ 'deadline[lte]': '@today+7d' }, 'x', NOW)).toEqual({ _limit: 1, 'deadline[lte]': '2026-12-08' })
+		expect(registerQuery({ 'deadline[lte]': '@today+7d' }, 'x', NOW)).toEqual({
+			_limit: 1,
+			'deadline[lte]': '2026-12-08',
+		})
 	})
 })

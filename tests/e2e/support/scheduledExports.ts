@@ -62,9 +62,10 @@ export type ExportRun = Record<string, any> & {
  * @throws Error when the command exits non-zero.
  */
 export async function inContainer(args: string[], input?: string): Promise<string> {
-	const result = input === undefined
-		? await onInstance(...args)
-		: await onInstanceWithInput(input, ...args)
+	const result =
+		input === undefined
+			? await onInstance(...args)
+			: await onInstanceWithInput(input, ...args)
 	if (result.code !== 0) {
 		throw new Error(`${args.join(' ')} failed: ${describeRun(result)}`)
 	}
@@ -88,8 +89,13 @@ export async function occ(...args: string[]): Promise<string> {
  * @return Resolves once the job has run.
  */
 export async function executeJob(jobClass: string): Promise<void> {
-	const listed = JSON.parse(await occ('background-job:list', `--class=${jobClass}`, '--output=json'))
-	expect(listed.length, `${jobClass} is not registered as a background job`).toBeGreaterThan(0)
+	const listed = JSON.parse(
+		await occ('background-job:list', `--class=${jobClass}`, '--output=json'),
+	)
+	expect(
+		listed.length,
+		`${jobClass} is not registered as a background job`,
+	).toBeGreaterThan(0)
 	await occ('background-job:execute', '--force-execute', String(listed[0].id))
 }
 
@@ -118,12 +124,18 @@ export async function readAppValue(key: string): Promise<string | null> {
  * @param value The value, or null to remove it.
  * @return Resolves once it is stored.
  */
-export async function writeAppValue(key: string, value: string | null): Promise<void> {
+export async function writeAppValue(
+	key: string,
+	value: string | null,
+): Promise<void> {
 	const admin = await adminContext()
 	try {
-		const res = value === null
-			? await admin.delete(`${APP_VALUES}/${key}?format=json`)
-			: await admin.post(`${APP_VALUES}/${key}?format=json`, { form: { value } })
+		const res =
+			value === null
+				? await admin.delete(`${APP_VALUES}/${key}?format=json`)
+				: await admin.post(`${APP_VALUES}/${key}?format=json`, {
+						form: { value },
+					})
 		expect(res.ok(), `set ${key} -> ${res.status()}`).toBe(true)
 	} finally {
 		await admin.dispose()
@@ -151,7 +163,13 @@ export async function addTableWidget(
 	rows: Array<Record<string, string | number>>,
 ): Promise<number> {
 	const headers = Object.keys(rows[0])
-	const cell = (text: string | number): { text: string, rowSpan: number, colSpan: number } => ({ text: String(text), rowSpan: 1, colSpan: 1 })
+	const cell = (
+		text: string | number,
+	): { text: string; rowSpan: number; colSpan: number } => ({
+		text: String(text),
+		rowSpan: 1,
+		colSpan: 1,
+	})
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: {
 			widgetId: 'text',
@@ -166,7 +184,10 @@ export async function addTableWidget(
 				tableData: {
 					headerRow: true,
 					columnAlignments: headers.map(() => 'left'),
-					rows: [headers.map(cell), ...rows.map((row) => headers.map((h) => cell(row[h])))],
+					rows: [
+						headers.map(cell),
+						...rows.map((row) => headers.map((h) => cell(row[h]))),
+					],
 				},
 			},
 		},
@@ -199,7 +220,10 @@ export async function createExport(
  * @param id The export.
  * @return The export.
  */
-export async function readExport(api: APIRequestContext, id: string): Promise<Record<string, any>> {
+export async function readExport(
+	api: APIRequestContext,
+	id: string,
+): Promise<Record<string, any>> {
 	const res = await api.get(`${EXPORTS}/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	return res.json()
@@ -212,7 +236,10 @@ export async function readExport(api: APIRequestContext, id: string): Promise<Re
  * @param id The export.
  * @return The run-row the fire wrote.
  */
-export async function runNow(api: APIRequestContext, id: string): Promise<ExportRun> {
+export async function runNow(
+	api: APIRequestContext,
+	id: string,
+): Promise<ExportRun> {
 	const res = await api.post(`${EXPORTS}/${id}/run`, { timeout: 180_000 })
 	expect(res.status(), await res.text()).toBe(201)
 	return res.json()
@@ -225,7 +252,10 @@ export async function runNow(api: APIRequestContext, id: string): Promise<Export
  * @param id The export.
  * @return The run-rows.
  */
-export async function runsOf(api: APIRequestContext, id: string): Promise<ExportRun[]> {
+export async function runsOf(
+	api: APIRequestContext,
+	id: string,
+): Promise<ExportRun[]> {
 	const res = await api.get(`${EXPORTS}/${id}/runs?limit=200`)
 	expect(res.status(), await res.text()).toBe(200)
 	return (await res.json()).results
@@ -239,7 +269,11 @@ export async function runsOf(api: APIRequestContext, id: string): Promise<Export
  * @param runId The run.
  * @return The run-row.
  */
-export async function readRun(api: APIRequestContext, id: string, runId: string): Promise<ExportRun> {
+export async function readRun(
+	api: APIRequestContext,
+	id: string,
+	runId: string,
+): Promise<ExportRun> {
 	const res = await api.get(`${EXPORTS}/${id}/runs/${runId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	return res.json()
@@ -253,10 +287,15 @@ export async function readRun(api: APIRequestContext, id: string, runId: string)
  * @param fields The fields to write.
  * @return Resolves once they are stored.
  */
-export async function patchRun(runId: string, fields: Record<string, unknown>): Promise<void> {
+export async function patchRun(
+	runId: string,
+	fields: Record<string, unknown>,
+): Promise<void> {
 	const admin = await adminContext()
 	try {
-		const res = await admin.patch(`${OBJECTS}/scheduled_export_run/${runId}`, { data: fields })
+		const res = await admin.patch(`${OBJECTS}/scheduled_export_run/${runId}`, {
+			data: fields,
+		})
 		expect(res.status(), await res.text()).toBe(200)
 	} finally {
 		await admin.dispose()
@@ -272,13 +311,24 @@ export async function patchRun(runId: string, fields: Record<string, unknown>): 
  * @param runId The run.
  * @return Resolves once the run-row is stored.
  */
-export async function makeRetriesDue(api: APIRequestContext, id: string, runId: string): Promise<void> {
+export async function makeRetriesDue(
+	api: APIRequestContext,
+	id: string,
+	runId: string,
+): Promise<void> {
 	const current = await readRun(api, id, runId)
-	const past = new Date(Date.now() - 60_000).toISOString().replace(/\.\d{3}Z$/, '+00:00')
+	const past = new Date(Date.now() - 60_000)
+		.toISOString()
+		.replace(/\.\d{3}Z$/, '+00:00')
 	const deliveries = current.deliveries.map((delivery) =>
-		delivery.status === 'retrying' ? { ...delivery, nextAttemptAt: past } : delivery,
+		delivery.status === 'retrying'
+			? { ...delivery, nextAttemptAt: past }
+			: delivery,
 	)
-	expect(deliveries.some((d) => d.status === 'retrying'), 'no delivery of the run waits for a retry').toBe(true)
+	expect(
+		deliveries.some((d) => d.status === 'retrying'),
+		'no delivery of the run waits for a retry',
+	).toBe(true)
 	await patchRun(runId, { deliveries })
 }
 
@@ -289,7 +339,10 @@ export async function makeRetriesDue(api: APIRequestContext, id: string, runId: 
  * @param id The export, or null when none was made.
  * @return Resolves once both are gone.
  */
-export async function removeExport(api: APIRequestContext, id: string | null): Promise<void> {
+export async function removeExport(
+	api: APIRequestContext,
+	id: string | null,
+): Promise<void> {
 	if (id === null) {
 		return
 	}
@@ -314,7 +367,11 @@ export async function removeExport(api: APIRequestContext, id: string | null): P
  * @return The address.
  */
 export function davPath(username: string, path: string): string {
-	const parts = path.replace(/^\/+/, '').split('/').filter((p) => p !== '').map(encodeURIComponent)
+	const parts = path
+		.replace(/^\/+/, '')
+		.split('/')
+		.filter((p) => p !== '')
+		.map(encodeURIComponent)
 	return `/remote.php/dav/files/${encodeURIComponent(username)}/${parts.join('/')}`
 }
 
@@ -339,7 +396,11 @@ export function davFromStoragePath(storagePath: string): string {
  * @param folder The folder below their Files root.
  * @return The file names; empty when the folder does not exist.
  */
-export async function filesIn(api: APIRequestContext, username: string, folder: string): Promise<string[]> {
+export async function filesIn(
+	api: APIRequestContext,
+	username: string,
+	folder: string,
+): Promise<string[]> {
 	const res = await api.fetch(davPath(username, folder), {
 		method: 'PROPFIND',
 		headers: { Depth: '1', 'Content-Type': 'application/xml' },
@@ -349,7 +410,9 @@ export async function filesIn(api: APIRequestContext, username: string, folder: 
 		return []
 	}
 	expect(res.status(), await res.text()).toBe(207)
-	const hrefs = [...(await res.text()).matchAll(/<d:href>([^<]*)<\/d:href>/g)].map((m) => m[1])
+	const hrefs = [...(await res.text()).matchAll(/<d:href>([^<]*)<\/d:href>/g)].map(
+		(m) => m[1],
+	)
 	return hrefs
 		.filter((href) => !href.endsWith('/'))
 		.map((href) => decodeURIComponent(href.split('/').pop() ?? ''))

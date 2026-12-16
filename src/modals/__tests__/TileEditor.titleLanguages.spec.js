@@ -20,13 +20,15 @@ const stubs = {
 		name: 'CnDialog',
 		props: ['open', 'name', 'kicker', 'size'],
 		emits: ['closing', 'update:open'],
-		template: '<div class="nc-modal-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
+		template:
+			'<div class="nc-modal-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue', 'blur'],
-		template: '<input class="text-field" :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')" />',
+		template:
+			'<input class="text-field" :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')" />',
 	},
 	NcColorPicker: {
 		name: 'NcColorPicker',
@@ -43,9 +45,13 @@ const stubs = {
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
-		template: '<button class="button" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="button" @click="$emit(\'click\')"><slot /></button>',
 	},
-	CnIconBrowser: { name: 'CnIconBrowser', template: '<div class="icon-browser" />' },
+	CnIconBrowser: {
+		name: 'CnIconBrowser',
+		template: '<div class="icon-browser" />',
+	},
 }
 
 const chat = {
@@ -66,18 +72,25 @@ describe('TileEditor name per language', () => {
 		const name = wrapper.findComponent({ name: 'CnTranslatableTextField' })
 		expect(name.exists()).toBe(true)
 		expect(name.props('modelValue')).toEqual({ en: 'Chat', nl: 'Chatten' })
-		expect(wrapper.find('input.cn-translatable-text-field-stub').element.value).not.toBe('[object Object]')
+		expect(
+			wrapper.find('input.cn-translatable-text-field-stub').element.value,
+		).not.toBe('[object Object]')
 	})
 
-	it('shows the reader\'s text in the preview', () => {
+	it("shows the reader's text in the preview", () => {
 		const wrapper = mountEditor(chat)
 		expect(wrapper.find('.tile-preview__title').text()).toBe('Chat')
 	})
 
 	it('saves the edited map as the field emits it', async () => {
 		const wrapper = mountEditor(chat)
-		await wrapper.findComponent({ name: 'CnTranslatableTextField' }).vm.$emit('update:modelValue', { en: 'Chat', nl: 'Praten' })
+		await wrapper
+			.findComponent({ name: 'CnTranslatableTextField' })
+			.vm.$emit('update:modelValue', { en: 'Chat', nl: 'Praten' })
 		wrapper.vm.saveTile()
-		expect(wrapper.emitted('save')[0][0].title).toEqual({ en: 'Chat', nl: 'Praten' })
+		expect(wrapper.emitted('save')[0][0].title).toEqual({
+			en: 'Chat',
+			nl: 'Praten',
+		})
 	})
 })

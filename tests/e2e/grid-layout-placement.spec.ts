@@ -112,16 +112,17 @@ async function addText(
 		.locator(MORE_MENU)
 		.locator('[data-testid="launchpad-more-menu-trigger"]')
 		.click()
-	await page
-		.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
-		.click()
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	// The plain textarea of HTML mode (CnTextWidgetForm), as widgets-picker.spec.ts.
 	await dialog.getByLabel('Mode', { exact: true }).click()
 	await page.getByRole('option', { name: 'HTML', exact: true }).click()
-	await dialog.getByRole('textbox', { name: 'Text', exact: true }).first().fill(text)
+	await dialog
+		.getByRole('textbox', { name: 'Text', exact: true })
+		.first()
+		.fill(text)
 
 	// REQ-EDIT-001/002: the new widget joins the draft; the edit-mode Save
 	// creates it, in the one dashboard request.
@@ -136,16 +137,24 @@ async function addText(
 	await page.getByTestId('cn-page-edit-bar-save').click()
 	const response = await created
 	expect(response.status(), await response.text()).toBe(200)
-	const sent = (response.request().postDataJSON() as { placements: Array<Record<string, unknown>> })
-		.placements.find((p) => p.id === undefined)!
+	const sent = (
+		response.request().postDataJSON() as {
+			placements: Array<Record<string, unknown>>
+		}
+	).placements.find((p) => p.id === undefined)!
 	expect(sent.gridWidth ?? sent.w, 'the add flow sends the default width').toBe(4)
 	expect(sent.gridHeight ?? sent.h, 'the add flow sends the default height').toBe(
 		4,
 	)
 	const body = await response.json()
-	const stored = ((body.data ?? body).placements ?? []) as Array<Record<string, unknown>>
-	const placement = stored.find((p) => (p.content as { text?: string } | null)?.text === text
-		|| JSON.stringify(p.content ?? '').includes(text))!
+	const stored = ((body.data ?? body).placements ?? []) as Array<
+		Record<string, unknown>
+	>
+	const placement = stored.find(
+		(p) =>
+			(p.content as { text?: string } | null)?.text === text
+			|| JSON.stringify(p.content ?? '').includes(text),
+	)!
 	return {
 		id: Number(placement.id),
 		rect: {
@@ -181,7 +190,12 @@ function assertNothingMoved(writes: Request[], before: Map<number, Rect>): void 
 			const old = before.get(Number(p.id))
 			if (old) {
 				// A draft Save sends only the fields that changed (REQ-EDIT-002).
-				const moved = { x: p.gridX ?? old.x, y: p.gridY !== undefined ? p.gridY - TITLE_ROWS : old.y, w: p.gridWidth ?? old.w, h: p.gridHeight ?? old.h }
+				const moved = {
+					x: p.gridX ?? old.x,
+					y: p.gridY !== undefined ? p.gridY - TITLE_ROWS : old.y,
+					w: p.gridWidth ?? old.w,
+					h: p.gridHeight ?? old.h,
+				}
 				expect(moved).toEqual(old)
 			}
 		}
@@ -402,7 +416,9 @@ test('a widget removed from the widget menu leaves the grid and the rest stays p
 		const writes = recordWrites(page)
 		await page.locator('[data-testid="ctx-remove"]').click()
 		await page.getByTestId('cn-remove-widget-confirm').click()
-		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText(
+			'Draft · 1 change',
+		)
 		expect(writes).toHaveLength(0)
 
 		await expect(

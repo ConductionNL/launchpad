@@ -27,12 +27,20 @@ describe('PublicNewsWidget', () => {
 			widget: 'announcements',
 			data: {
 				announcements: [
-					{ uuid: 'a', title: 'Canteen closed Friday', body: 'Renovation', category: 'Facilities', publishAt: '2026-11-20T09:00:00Z' },
+					{
+						uuid: 'a',
+						title: 'Canteen closed Friday',
+						body: 'Renovation',
+						category: 'Facilities',
+						publishAt: '2026-11-20T09:00:00Z',
+					},
 					{ uuid: 'b', title: 'New desk hours', body: '' },
 				],
 			},
 		})
-		const wrapper = mount(PublicNewsWidget, { props: { placementId: 5, readWidget } })
+		const wrapper = mount(PublicNewsWidget, {
+			props: { placementId: 5, readWidget },
+		})
 		await flushPromises()
 
 		expect(readWidget).toHaveBeenCalledWith(5)
@@ -46,8 +54,13 @@ describe('PublicNewsWidget', () => {
 	})
 
 	it('says there is no news when the list is empty', async () => {
-		const readWidget = vi.fn().mockResolvedValue({ widget: 'announcements', data: { announcements: [] } })
-		const wrapper = mount(PublicNewsWidget, { props: { placementId: 5, readWidget } })
+		const readWidget = vi.fn().mockResolvedValue({
+			widget: 'announcements',
+			data: { announcements: [] },
+		})
+		const wrapper = mount(PublicNewsWidget, {
+			props: { placementId: 5, readWidget },
+		})
 		await flushPromises()
 
 		expect(wrapper.text()).toContain('No news yet.')
@@ -55,7 +68,9 @@ describe('PublicNewsWidget', () => {
 
 	it('says news is unavailable when the read fails', async () => {
 		const readWidget = vi.fn().mockRejectedValue(new Error('404'))
-		const wrapper = mount(PublicNewsWidget, { props: { placementId: 5, readWidget } })
+		const wrapper = mount(PublicNewsWidget, {
+			props: { placementId: 5, readWidget },
+		})
 		await flushPromises()
 
 		expect(wrapper.text()).toContain('News is currently unavailable.')
@@ -63,7 +78,9 @@ describe('PublicNewsWidget', () => {
 	})
 
 	it('formats a publish date and leaves an unparsable one empty', () => {
-		const wrapper = mount(PublicNewsWidget, { props: { placementId: 5, readWidget: vi.fn().mockResolvedValue({}) } })
+		const wrapper = mount(PublicNewsWidget, {
+			props: { placementId: 5, readWidget: vi.fn().mockResolvedValue({}) },
+		})
 		expect(wrapper.vm.formatDate('2026-11-20T09:00:00Z')).not.toBe('')
 		expect(wrapper.vm.formatDate('not a date')).toBe('')
 	})

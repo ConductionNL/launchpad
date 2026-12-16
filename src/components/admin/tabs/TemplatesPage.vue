@@ -4,7 +4,10 @@
 -->
 
 <template>
-	<div class="templates-page" data-test="templates-page" data-testid="admin-templates-section">
+	<div
+		class="templates-page"
+		data-test="templates-page"
+		data-testid="admin-templates-section">
 		<div class="launchpad-admin__section-header">
 			<h3>{{ t('launchpad', 'Templates') }}</h3>
 			<NcButton
@@ -136,7 +139,12 @@
 			v-if="templates.length === 0 && shippedTemplates.length > 0"
 			class="launchpad-admin__hint"
 			data-testid="admin-own-templates-none">
-			{{ t('launchpad', 'None yet. Add a ready-made template above or create one.') }}
+			{{
+				t(
+					'launchpad',
+					'None yet. Add a ready-made template above or create one.',
+				)
+			}}
 		</p>
 
 		<div v-else-if="templates.length === 0" class="launchpad-admin__empty">
@@ -207,7 +215,9 @@
 		<CnConfirmDialog
 			v-if="deletingTemplate !== null"
 			:dialogTitle="t('launchpad', 'Delete template')"
-			:message="t('launchpad', 'Are you sure you want to delete this template?')"
+			:message="
+				t('launchpad', 'Are you sure you want to delete this template?')
+			"
 			:confirmLabel="t('launchpad', 'Delete')"
 			variant="error"
 			data-testid="admin-template-delete-confirm"
@@ -217,7 +227,12 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnDashboardIcon, NcButton, NcEmptyContent } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnDashboardIcon,
+	NcButton,
+	NcEmptyContent,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
@@ -531,7 +546,10 @@ export default {
 			}
 			const known = Array.isArray(this.knownGroups) ? this.knownGroups : []
 			return groups
-				.map((id) => known.find((entry) => entry?.id === id)?.displayName || id)
+				.map(
+					(id) =>
+						known.find((entry) => entry?.id === id)?.displayName || id,
+				)
 				.join(', ')
 		},
 	},

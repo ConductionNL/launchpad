@@ -54,7 +54,10 @@ test.describe('the marketplace as board LpStore draws it', () => {
 					cards: cards(),
 					kinds: [],
 					builtIn: [],
-					registry: { name: 'VNG dashboardregister', url: 'https://register.vng.nl/dashboards' },
+					registry: {
+						name: 'VNG dashboardregister',
+						url: 'https://register.vng.nl/dashboards',
+					},
 					checkedAt: new Date().toISOString(),
 				}),
 			}),
@@ -64,27 +67,53 @@ test.describe('the marketplace as board LpStore draws it', () => {
 	/*
 	 * @e2e dashboard-store::the-vng-register-is-connected
 	 */
-	test('shows the banner, the lenses with the categories and 8 cards', async ({ page }) => {
+	test('shows the banner, the lenses with the categories and 8 cards', async ({
+		page,
+	}) => {
 		await page.goto(STORE_URL, { waitUntil: 'domcontentloaded' })
 
 		const banner = page.locator('[data-testid="store-banner"]')
 		await expect(banner).toBeVisible({ timeout: 60_000 })
-		await expect(banner.locator('[data-testid="store-banner-name"]')).toHaveText('VNG dashboardregister')
-		await expect(banner.locator('[data-testid="store-banner-address"]')).toHaveText('register.vng.nl/dashboards')
-		await expect(banner.locator('[data-testid="store-banner-checked"]')).toBeVisible()
-		await expect(banner.locator('[data-testid="store-banner-state"]')).toBeVisible()
+		await expect(banner.locator('[data-testid="store-banner-name"]')).toHaveText(
+			'VNG dashboardregister',
+		)
+		await expect(
+			banner.locator('[data-testid="store-banner-address"]'),
+		).toHaveText('register.vng.nl/dashboards')
+		await expect(
+			banner.locator('[data-testid="store-banner-checked"]'),
+		).toBeVisible()
+		await expect(
+			banner.locator('[data-testid="store-banner-state"]'),
+		).toBeVisible()
 
-		await expect(page.locator('[data-testid="store-lens-all"]')).toContainText('23')
-		await expect(page.locator('[data-testid="store-lens-installed"]')).toContainText('2')
-		await expect(page.locator('[data-testid="store-lens-updates"]')).toContainText('1')
-		await expect(page.locator('[data-testid="store-lens-category:Intranet"]')).toContainText('18')
-		await expect(page.locator('[data-testid="store-lens-category:Management"]')).toContainText('5')
-		await expect(page.locator('[data-testid^="store-lens-app-template"]')).toHaveCount(0)
+		await expect(page.locator('[data-testid="store-lens-all"]')).toContainText(
+			'23',
+		)
+		await expect(
+			page.locator('[data-testid="store-lens-installed"]'),
+		).toContainText('2')
+		await expect(
+			page.locator('[data-testid="store-lens-updates"]'),
+		).toContainText('1')
+		await expect(
+			page.locator('[data-testid="store-lens-category:Intranet"]'),
+		).toContainText('18')
+		await expect(
+			page.locator('[data-testid="store-lens-category:Management"]'),
+		).toContainText('5')
+		await expect(
+			page.locator('[data-testid^="store-lens-app-template"]'),
+		).toHaveCount(0)
 
-		await expect(page.locator('[data-testid="store-results"] > li')).toHaveCount(8)
+		await expect(page.locator('[data-testid="store-results"] > li')).toHaveCount(
+			8,
+		)
 		await expect(page.locator('[data-testid="store-pager-label"]')).toBeVisible()
 		const first = page.locator('[data-testid="store-results"] > li').first()
-		await expect(first.locator('[data-testid="store-card-widgets"]')).toBeVisible()
+		await expect(
+			first.locator('[data-testid="store-card-widgets"]'),
+		).toBeVisible()
 		await expect(first.locator('[data-testid="store-card-usage"]')).toBeVisible()
 	})
 
@@ -93,18 +122,31 @@ test.describe('the marketplace as board LpStore draws it', () => {
 	 */
 	test('an installed card opens its dashboard', async ({ page }) => {
 		await page.goto(STORE_URL, { waitUntil: 'domcontentloaded' })
-		const card = page.locator('[data-testid="store-results"] > li', { hasText: 'Intranet gemeente' })
-		await expect(card.locator('[data-testid="store-card-state"]')).toBeVisible({ timeout: 60_000 })
+		const card = page.locator('[data-testid="store-results"] > li', {
+			hasText: 'Intranet gemeente',
+		})
+		await expect(card.locator('[data-testid="store-card-state"]')).toBeVisible({
+			timeout: 60_000,
+		})
 		const open = card.locator('[data-testid="store-card-action"]')
-		await expect(open).toHaveAttribute('href', /\/apps\/launchpad\/dashboards\/1$/)
+		await expect(open).toHaveAttribute(
+			'href',
+			/\/apps\/launchpad\/dashboards\/1$/,
+		)
 	})
 
 	/*
 	 * @e2e dashboard-store::a-newer-version-in-the-register
 	 */
-	test('a newer register version counts under Update available', async ({ page }) => {
+	test('a newer register version counts under Update available', async ({
+		page,
+	}) => {
 		await page.goto(STORE_URL, { waitUntil: 'domcontentloaded' })
-		await page.locator('[data-testid="store-lens-updates"]').click({ timeout: 60_000 })
-		await expect(page.locator('[data-testid="store-results"] > li')).toHaveCount(1)
+		await page
+			.locator('[data-testid="store-lens-updates"]')
+			.click({ timeout: 60_000 })
+		await expect(page.locator('[data-testid="store-results"] > li')).toHaveCount(
+			1,
+		)
 	})
 })

@@ -73,10 +73,17 @@ function stored(content, group, key) {
  */
 export function launchContent(form) {
 	if (form.linkType === LINK_REMOTE) {
-		return { remote: form.remoteMode === 'rdp' ? rdpRemote(form) : { mode: 'gateway', url: trimmed(form.remoteUrl) } }
+		return {
+			remote:
+				form.remoteMode === 'rdp'
+					? rdpRemote(form)
+					: { mode: 'gateway', url: trimmed(form.remoteUrl) },
+		}
 	}
 	if (form.linkType === LINK_SSO) {
-		return { sso: { template: form.ssoTemplate || '', appId: trimmed(form.ssoAppId) } }
+		return {
+			sso: { template: form.ssoTemplate || '', appId: trimmed(form.ssoAppId) },
+		}
 	}
 	return {}
 }
@@ -90,7 +97,11 @@ export function launchContent(form) {
  */
 function rdpRemote(form) {
 	const remote = { mode: 'rdp', host: trimmed(form.rdpHost) }
-	for (const [key, field] of [['port', 'rdpPort'], ['remoteApp', 'rdpRemoteApp'], ['gateway', 'rdpGateway']]) {
+	for (const [key, field] of [
+		['port', 'rdpPort'],
+		['remoteApp', 'rdpRemoteApp'],
+		['gateway', 'rdpGateway'],
+	]) {
 		const value = trimmed(form[field])
 		if (value !== '') {
 			remote[key] = value
@@ -125,7 +136,13 @@ function trimmed(value) {
  */
 export function launchHref(tile, content, placementId, generateUrl) {
 	if (tile.linkType === LINK_REMOTE && content?.remote?.mode === 'rdp') {
-		return placementId ? generateUrl('/apps/launchpad/api/tiles/' + encodeURIComponent(String(placementId)) + '/rdp') : null
+		return placementId
+			? generateUrl(
+					'/apps/launchpad/api/tiles/'
+						+ encodeURIComponent(String(placementId))
+						+ '/rdp',
+				)
+			: null
 	}
 	if (isLaunchType(tile.linkType)) {
 		return tile.linkValue || null

@@ -5,18 +5,42 @@
 
 <template>
 	<div class="connections-widget" data-testid="connections-widget">
-		<p v-if="!hasIntegriq" class="connections-widget__state" data-testid="connections-no-app">
+		<p
+			v-if="!hasIntegriq"
+			class="connections-widget__state"
+			data-testid="connections-no-app">
 			{{ t('launchpad', 'Connection states need the Integrations app') }}
 		</p>
-		<p v-else-if="used.length === 0" class="connections-widget__state" data-testid="connections-none">
-			{{ t('launchpad', 'No widget on this dashboard uses an outside connection') }}
+		<p
+			v-else-if="used.length === 0"
+			class="connections-widget__state"
+			data-testid="connections-none">
+			{{
+				t(
+					'launchpad',
+					'No widget on this dashboard uses an outside connection',
+				)
+			}}
 		</p>
-		<div v-else-if="state === 'loading'" class="connections-widget__state" data-testid="connections-loading">
+		<div
+			v-else-if="state === 'loading'"
+			class="connections-widget__state"
+			data-testid="connections-loading">
 			<CnWidgetPlaceholder shape="rows" :count="3" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading connection states …') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading connection states …')
+			}}</span>
 		</div>
-		<p v-else-if="state === 'error'" class="connections-widget__state" data-testid="connections-error">
-			{{ t('launchpad', 'The connection states could not be loaded. Try again later.') }}
+		<p
+			v-else-if="state === 'error'"
+			class="connections-widget__state"
+			data-testid="connections-error">
+			{{
+				t(
+					'launchpad',
+					'The connection states could not be loaded. Try again later.',
+				)
+			}}
 		</p>
 		<ul v-else class="connections-widget__list">
 			<li
@@ -28,16 +52,31 @@
 					<span class="connections-widget__title">{{ line.title }}</span>
 					<span
 						class="connections-widget__status"
-						:class="{ 'connections-widget__status--error': line.isError }"
-						data-testid="connection-status">{{ line.statusLabel }}</span>
+						:class="{
+							'connections-widget__status--error': line.isError,
+						}"
+						data-testid="connection-status"
+						>{{ line.statusLabel }}</span
+					>
 				</div>
-				<div class="connections-widget__meta" data-testid="connection-success">
-					{{ t('launchpad', 'Last success: {time}', { time: timeText(line.lastSuccessAt) }) }}
+				<div
+					class="connections-widget__meta"
+					data-testid="connection-success">
+					{{
+						t('launchpad', 'Last success: {time}', {
+							time: timeText(line.lastSuccessAt),
+						})
+					}}
 				</div>
-				<div v-if="line.lastErrorAt" class="connections-widget__meta" data-testid="connection-error">
-					{{ t('launchpad', 'Last error: {time}', { time: timeText(line.lastErrorAt) }) }}<template v-if="line.message">
-						· {{ line.message }}
-					</template>
+				<div
+					v-if="line.lastErrorAt"
+					class="connections-widget__meta"
+					data-testid="connection-error">
+					{{
+						t('launchpad', 'Last error: {time}', {
+							time: timeText(line.lastErrorAt),
+						})
+					}}<template v-if="line.message"> · {{ line.message }} </template>
 				</div>
 			</li>
 		</ul>
@@ -48,7 +87,11 @@
 import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { connectionsUsedBy, fetchConnectionRows, joinConnectionStates } from '../../../services/dashboardConnections.js'
+import {
+	connectionsUsedBy,
+	fetchConnectionRows,
+	joinConnectionStates,
+} from '../../../services/dashboardConnections.js'
 
 /**
  * ConnectionsWidget: the `connections` widget, "Koppelingen van dit
@@ -102,7 +145,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
 		 */
 		used() {
-			const placements = this.dashboardPlacements?.value ?? this.dashboardPlacements
+			const placements =
+				this.dashboardPlacements?.value ?? this.dashboardPlacements
 			return connectionsUsedBy(Array.isArray(placements) ? placements : [])
 		},
 
@@ -140,7 +184,10 @@ export default {
 			if (!date || Number.isNaN(date.getTime())) {
 				return t('launchpad', 'Not yet')
 			}
-			return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+			return date.toLocaleString([], {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+			})
 		},
 	},
 }

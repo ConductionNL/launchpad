@@ -12,10 +12,16 @@ import { inject } from 'vue'
 import ObjectListHost from '../ObjectListHost.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, params = {}) => `/index.php${path.replace(/\{(\w+)\}/g, (m, k) => params[k])}` }))
-vi.mock('../../../../utils/readerDateLocale.js', () => ({ readerDateLocale: () => 'nl' }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, params = {}) =>
+		`/index.php${path.replace(/\{(\w+)\}/g, (m, k) => params[k])}`,
+}))
+vi.mock('../../../../utils/readerDateLocale.js', () => ({
+	readerDateLocale: () => 'nl',
+}))
 vi.mock('@conduction/nextcloud-vue/src/utils/resolveFilterTokens.js', () => ({
-	resolveFilterTokens: (filter) => JSON.parse(JSON.stringify(filter).replace(/"@me"/g, '"noor"')),
+	resolveFilterTokens: (filter) =>
+		JSON.parse(JSON.stringify(filter).replace(/"@me"/g, '"noor"')),
 	dropOptionalUnresolved: (filter) => filter,
 	hasUnresolvedTokens: (filter) => JSON.stringify(filter).includes('"@workspace'),
 }))
@@ -50,14 +56,50 @@ const pipeline = {
 	],
 }
 const leads = [
-	{ id: 'l-1', title: 'Uitbreiding met Decidiq', stage: 'Offerte', value: 24000, pipeline },
-	{ id: 'l-2', title: 'Learniq voor 640 medewerkers', stage: 'Intake', value: 18500, pipeline },
-	{ id: 'l-3', title: 'Filinq naast OpenCatalogi', stage: 'Aanvraag ontvangen', value: 9800, pipeline },
-	{ id: 'l-4', title: 'Dossiq naar 120 gebruikers', stage: 'Akkoord en inrichting', value: 6400, pipeline },
+	{
+		id: 'l-1',
+		title: 'Uitbreiding met Decidiq',
+		stage: 'Offerte',
+		value: 24000,
+		pipeline,
+	},
+	{
+		id: 'l-2',
+		title: 'Learniq voor 640 medewerkers',
+		stage: 'Intake',
+		value: 18500,
+		pipeline,
+	},
+	{
+		id: 'l-3',
+		title: 'Filinq naast OpenCatalogi',
+		stage: 'Aanvraag ontvangen',
+		value: 9800,
+		pipeline,
+	},
+	{
+		id: 'l-4',
+		title: 'Dossiq naar 120 gebruikers',
+		stage: 'Akkoord en inrichting',
+		value: 6400,
+		pipeline,
+	},
 ]
 const tasks = [
-	{ id: 't-1', leadId: 'l-1', subject: 'Offerte Decidiq versturen', status: 'open', deadline: '2026-12-15T17:00:00' },
-	{ id: 't-2', leadId: 'l-3', subject: 'Hoeksche Waard terugbellen over Filinq', status: 'open', preferredTimeSlot: 'Deze week' },
+	{
+		id: 't-1',
+		leadId: 'l-1',
+		subject: 'Offerte Decidiq versturen',
+		status: 'open',
+		deadline: '2026-12-15T17:00:00',
+	},
+	{
+		id: 't-2',
+		leadId: 'l-3',
+		subject: 'Hoeksche Waard terugbellen over Filinq',
+		status: 'open',
+		preferredTimeSlot: 'Deze week',
+	},
 ]
 
 const content = {
@@ -71,7 +113,16 @@ const content = {
 			key: 'nextStep',
 			label: 'Volgende stap',
 			type: 'next-step',
-			nextStep: { register: 'pipelinq', schema: 'crmTask', relation: 'leadId', title: 'subject', date: 'deadline', dateFallback: 'preferredTimeSlot', open: { status: ['open', 'in_progress'] }, emptyLabel: 'Geen stap' },
+			nextStep: {
+				register: 'pipelinq',
+				schema: 'crmTask',
+				relation: 'leadId',
+				title: 'subject',
+				date: 'deadline',
+				dateFallback: 'preferredTimeSlot',
+				open: { status: ['open', 'in_progress'] },
+				emptyLabel: 'Geen stap',
+			},
 		},
 	],
 	rowLink: { app: 'pipelinq', path: '/leads/{id}' },
@@ -80,7 +131,13 @@ const content = {
 		field: 'value',
 		format: { style: 'currency', currency: 'EUR', decimals: 0 },
 		roundTo: 100,
-		weight: { relation: 'pipeline', list: 'stages', match: { name: 'stage' }, field: 'probability', scale: 100 },
+		weight: {
+			relation: 'pipeline',
+			list: 'stages',
+			match: { name: 'stage' },
+			field: 'probability',
+			scale: 100,
+		},
 	},
 	footerLinks: [
 		{ label: 'Alle leads', href: '/index.php/apps/pipelinq/leads' },
@@ -90,7 +147,11 @@ const content = {
 
 beforeEach(() => {
 	axios.get.mockReset()
-	axios.get.mockImplementation((url) => Promise.resolve({ data: { results: url.endsWith('/crmTask') ? tasks : leads } }))
+	axios.get.mockImplementation((url) =>
+		Promise.resolve({
+			data: { results: url.endsWith('/crmTask') ? tasks : leads },
+		}),
+	)
 })
 
 afterEach(() => {
@@ -102,55 +163,100 @@ describe('ObjectListHost footer sum (REQ-WDG-075, -079, -080)', () => {
 		const wrapper = mount(ObjectListHost, { props: { content } })
 		await flushPromises()
 
-		const [url, { params }] = axios.get.mock.calls.find(([called]) => called.endsWith('/lead'))
+		const [url, { params }] = axios.get.mock.calls.find(([called]) =>
+			called.endsWith('/lead'),
+		)
 		expect(url).toBe('/index.php/apps/openregister/api/objects/pipelinq/lead')
-		expect(params).toMatchObject({ assignee: 'noor', status: ['open'], _limit: 200, _extend: ['pipeline'] })
-		expect(nbsp(wrapper.find('[data-testid="object-list-host-sum"]').text())).toBe('Open: € 58.700 · gewogen € 24.300')
-		expect(wrapper.findAll('[data-testid="object-list-host-link"]').map((link) => [link.text(), link.attributes('href')]))
-			.toEqual([['Alle leads', '/index.php/apps/pipelinq/leads']])
+		expect(params).toMatchObject({
+			assignee: 'noor',
+			status: ['open'],
+			_limit: 200,
+			_extend: ['pipeline'],
+		})
+		expect(
+			nbsp(wrapper.find('[data-testid="object-list-host-sum"]').text()),
+		).toBe('Open: € 58.700 · gewogen € 24.300')
+		expect(
+			wrapper
+				.findAll('[data-testid="object-list-host-link"]')
+				.map((link) => [link.text(), link.attributes('href')]),
+		).toEqual([['Alle leads', '/index.php/apps/pipelinq/leads']])
 		// The route link stays with the library list; the plain one moved.
-		expect(wrapper.findAll('.cn-footer-link').map((link) => link.text())).toEqual(['Beheer'])
+		expect(
+			wrapper.findAll('.cn-footer-link').map((link) => link.text()),
+		).toEqual(['Beheer'])
 	})
 
 	it('shows no line while a context token is unset or the read fails', async () => {
-		const waiting = mount(ObjectListHost, { props: { content: { ...content, filter: { client: '@workspace.client' } } } })
+		const waiting = mount(ObjectListHost, {
+			props: {
+				content: { ...content, filter: { client: '@workspace.client' } },
+			},
+		})
 		await flushPromises()
-		expect(waiting.find('[data-testid="object-list-host-foot"]').exists()).toBe(false)
+		expect(waiting.find('[data-testid="object-list-host-foot"]').exists()).toBe(
+			false,
+		)
 
 		axios.get.mockRejectedValue(new Error('500'))
 		const failed = mount(ObjectListHost, { props: { content } })
 		await flushPromises()
-		expect(failed.find('[data-testid="object-list-host-foot"]').exists()).toBe(false)
+		expect(failed.find('[data-testid="object-list-host-foot"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('renders the library list alone without footerSum', async () => {
-		const plain = { register: 'pipelinq', schema: 'lead', columns: [{ key: 'title' }], footerLinks: [{ label: 'Alle leads', href: '/x' }] }
+		const plain = {
+			register: 'pipelinq',
+			schema: 'lead',
+			columns: [{ key: 'title' }],
+			footerLinks: [{ label: 'Alle leads', href: '/x' }],
+		}
 		const wrapper = mount(ObjectListHost, { props: { content: plain } })
 		await flushPromises()
 		expect(wrapper.find('.object-list-host').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'CnObjectListWidget' }).props('content')).toEqual(plain)
+		expect(
+			wrapper.findComponent({ name: 'CnObjectListWidget' }).props('content'),
+		).toEqual(plain)
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 })
 
 describe('ObjectListHost next step (REQ-WDG-076, -081)', () => {
-	it('reads the rows\' next steps in one request and draws them', async () => {
-		const wrapper = mount(ObjectListHost, { props: { content }, attrs: { rows: leads } })
+	it("reads the rows' next steps in one request and draws them", async () => {
+		const wrapper = mount(ObjectListHost, {
+			props: { content },
+			attrs: { rows: leads },
+		})
 		const list = wrapper.findComponent({ name: 'CnObjectListWidget' })
-		expect(list.props('content').columns[1]).toEqual({ key: 'nextStep', label: 'Volgende stap', formatter: 'launchpad-next-step', formatterOptions: { column: 'nextStep' } })
+		expect(list.props('content').columns[1]).toEqual({
+			key: 'nextStep',
+			label: 'Volgende stap',
+			formatter: 'launchpad-next-step',
+			formatterOptions: { column: 'nextStep' },
+		})
 		await flushPromises()
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		await flushPromises()
 
-		const taskCalls = axios.get.mock.calls.filter(([url]) => url.endsWith('/crmTask'))
+		const taskCalls = axios.get.mock.calls.filter(([url]) =>
+			url.endsWith('/crmTask'),
+		)
 		expect(taskCalls).toHaveLength(1)
-		expect(taskCalls[0][1].params).toMatchObject({ leadId: ['l-1', 'l-2', 'l-3', 'l-4'], status: ['open', 'in_progress'], '_order[deadline]': 'asc' })
-		expect(wrapper.findAll('.cell-nextStep').map((cell) => cell.text())).toEqual([
-			'Offerte Decidiq versturen · di 15 dec',
-			'Geen stap',
-			'Hoeksche Waard terugbellen over Filinq · Deze week',
-			'Geen stap',
-		])
+		expect(taskCalls[0][1].params).toMatchObject({
+			leadId: ['l-1', 'l-2', 'l-3', 'l-4'],
+			status: ['open', 'in_progress'],
+			'_order[deadline]': 'asc',
+		})
+		expect(wrapper.findAll('.cell-nextStep').map((cell) => cell.text())).toEqual(
+			[
+				'Offerte Decidiq versturen · di 15 dec',
+				'Geen stap',
+				'Hoeksche Waard terugbellen over Filinq · Deze week',
+				'Geen stap',
+			],
+		)
 	})
 })
 
@@ -159,16 +265,31 @@ describe('ObjectListHost row link (REQ-WDG-077)', () => {
 		const assign = vi.fn()
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 		vi.stubGlobal('location', { ...window.location, assign })
-		const wrapper = mount(ObjectListHost, { props: { content }, attrs: { rows: leads } })
+		const wrapper = mount(ObjectListHost, {
+			props: { content },
+			attrs: { rows: leads },
+		})
 		const list = wrapper.findComponent({ name: 'CnObjectListWidget' })
 
 		list.vm.$emit('row-click', leads[0], { button: 0 })
 		expect(assign).toHaveBeenCalledWith('/index.php/apps/pipelinq/leads/l-1')
-		list.vm.$emit('row-aux-click', leads[1], { type: 'auxclick', button: 1, preventDefault: () => {} })
-		expect(open).toHaveBeenCalledWith('/index.php/apps/pipelinq/leads/l-2', '_blank', 'noopener')
+		list.vm.$emit('row-aux-click', leads[1], {
+			type: 'auxclick',
+			button: 1,
+			preventDefault: () => {},
+		})
+		expect(open).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/leads/l-2',
+			'_blank',
+			'noopener',
+		)
 
-		const routed = mount(ObjectListHost, { props: { content: { ...content, rowRoute: 'lead-detail' } } })
-		routed.findComponent({ name: 'CnObjectListWidget' }).vm.$emit('row-click', leads[0], { button: 0 })
+		const routed = mount(ObjectListHost, {
+			props: { content: { ...content, rowRoute: 'lead-detail' } },
+		})
+		routed
+			.findComponent({ name: 'CnObjectListWidget' })
+			.vm.$emit('row-click', leads[0], { button: 0 })
 		expect(assign).toHaveBeenCalledTimes(1)
 		vi.unstubAllGlobals()
 	})

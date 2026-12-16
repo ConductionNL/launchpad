@@ -3668,7 +3668,18 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Uma saudação com o seu dia numa frase e o que vem primeiro.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Cumprimenta o leitor e lista as primeiras coisas de hoje. As contagens e as fontes vêm com o painel.",
     "Title of the card" : "Título do cartão",
-    "Today first" : "Hoje primeiro"
+    "Today first" : "Hoje primeiro",
+    "Maximum attempts" : "Número máximo de tentativas",
+    "Initial backoff (seconds)" : "Espera inicial (segundos)",
+    "Maximum backoff (seconds)" : "Espera máxima (segundos)",
+    "Jitter" : "Variação aleatória",
+    "How often a delivery is tried before it counts as failed." : "Quantas vezes se tenta uma entrega antes de ser considerada falhada.",
+    "The wait before the first retry; each next retry waits longer." : "A espera antes da primeira nova tentativa; cada tentativa seguinte espera mais.",
+    "The longest wait between two retries." : "A espera mais longa entre duas tentativas.",
+    "Varies each wait a little, so retries do not all fire at once." : "Varia ligeiramente cada espera, para que as novas tentativas não arranquem todas ao mesmo tempo.",
+    "The file type the export is rendered as." : "O tipo de ficheiro em que a exportação é gerada.",
+    "Off pauses delivery to this recipient without removing it." : "Desativado suspende a entrega a este destinatário sem o remover.",
+    "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP." : "Como a exportação chega a este destinatário: e-mail, Nextcloud Files, webhook ou SFTP."
 },
 "nplurals=2; plural=(n != 1);"
 );

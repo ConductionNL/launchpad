@@ -8,7 +8,12 @@
 		<div v-if="!hideHeading" class="group-priority__header">
 			<h3>{{ t('launchpad', 'Order of groups') }}</h3>
 			<p class="group-priority__hint">
-				{{ t('launchpad', 'If someone is in several groups, they get the group dashboard of the top group. Drag to order.') }}
+				{{
+					t(
+						'launchpad',
+						'If someone is in several groups, they get the group dashboard of the top group. Drag to order.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -31,26 +36,42 @@
 				@dragover.prevent="onItemDragOver($event, index, 'active')"
 				@drop.prevent.stop="onItemDrop($event, index, 'active')">
 				<span class="group-priority__text">
-					<span class="group-priority__line"><span class="group-priority__position">{{ index + 1 }} ·&nbsp;</span><span class="group-priority__label">{{ displayName(id) }}<span
-							v-if="isStale(id)"
-							class="group-priority__stale-affix">
-							{{ t('launchpad', '(removed)') }}</span></span></span>
+					<span class="group-priority__line"
+						><span class="group-priority__position"
+							>{{ index + 1 }} ·&nbsp;</span
+						><span class="group-priority__label"
+							>{{ displayName(id)
+							}}<span
+								v-if="isStale(id)"
+								class="group-priority__stale-affix">
+								{{ t('launchpad', '(removed)') }}</span
+							></span
+						></span
+					>
 					<span
 						v-if="dashboards[id]"
 						class="group-priority__dashboard"
-						data-test="group-priority-dashboard">{{ dashboards[id] }}</span>
+						data-test="group-priority-dashboard"
+						>{{ dashboards[id] }}</span
+					>
 				</span>
 				<NcButton
 					variant="secondary"
 					:disabled="index === 0 || loading"
-					:aria-label="t('launchpad', 'Move {group} up', { group: displayName(id) })"
+					:aria-label="
+						t('launchpad', 'Move {group} up', { group: displayName(id) })
+					"
 					class="group-priority__up"
 					@click="moveUp(index)">
 					{{ t('launchpad', 'Up') }}
 				</NcButton>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('launchpad', 'Move {group} to inactive', { group: displayName(id) })"
+					:aria-label="
+						t('launchpad', 'Move {group} to inactive', {
+							group: displayName(id),
+						})
+					"
 					class="group-priority__move"
 					@click="moveToInactive(id)">
 					<template #icon>
@@ -90,7 +111,11 @@
 				<span class="group-priority__label">{{ displayName(id) }}</span>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('launchpad', 'Move {group} to active', { group: displayName(id) })"
+					:aria-label="
+						t('launchpad', 'Move {group} to active', {
+							group: displayName(id),
+						})
+					"
 					class="group-priority__move"
 					@click="moveToActive(id)">
 					<template #icon>
@@ -98,10 +123,14 @@
 					</template>
 				</NcButton>
 			</li>
-			<li v-if="!loading && inactive.length === 0" class="group-priority__empty">
+			<li
+				v-if="!loading && inactive.length === 0"
+				class="group-priority__empty">
 				{{ t('launchpad', 'No inactive groups.') }}
 			</li>
-			<li v-else-if="!loading && shownInactive.length === 0" class="group-priority__empty">
+			<li
+				v-else-if="!loading && shownInactive.length === 0"
+				class="group-priority__empty">
 				{{ t('launchpad', 'No group matches this filter.') }}
 			</li>
 		</ul>
@@ -219,7 +248,11 @@ export default {
 			if (needle === '') {
 				return this.inactive
 			}
-			return this.inactive.filter((id) => this.displayName(id).toLowerCase().includes(needle) || id.toLowerCase().includes(needle))
+			return this.inactive.filter(
+				(id) =>
+					this.displayName(id).toLowerCase().includes(needle)
+					|| id.toLowerCase().includes(needle),
+			)
 		},
 
 		/**
@@ -255,7 +288,10 @@ export default {
 				this.savedActive = [...this.active]
 				this.inactive = Array.isArray(data.inactive) ? data.inactive : []
 				this.allKnown = Array.isArray(data.allKnown) ? data.allKnown : []
-				this.dashboards = data.dashboards && typeof data.dashboards === 'object' ? data.dashboards : {}
+				this.dashboards =
+					data.dashboards && typeof data.dashboards === 'object'
+						? data.dashboards
+						: {}
 			} catch (error) {
 				logger.error('Failed to load admin groups:', error)
 				showError(this.t('launchpad', 'Failed to load group list.'))

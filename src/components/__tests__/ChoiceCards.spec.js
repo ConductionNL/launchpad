@@ -24,7 +24,9 @@ const options = [
  * @return {object} The wrapper.
  */
 function mountCards(modelValue = '') {
-	return mount(ChoiceCards, { props: { label: 'Kind', name: 'kind', modelValue, options, columns: 3 } })
+	return mount(ChoiceCards, {
+		props: { label: 'Kind', name: 'kind', modelValue, options, columns: 3 },
+	})
 }
 
 describe('ChoiceCards', () => {
@@ -33,7 +35,9 @@ describe('ChoiceCards', () => {
 		const group = wrapper.find('[role="radiogroup"]')
 		const labelId = group.attributes('aria-labelledby')
 		expect(wrapper.find(`#${labelId}`).text()).toBe('Kind')
-		expect(wrapper.findAll('input[type="radio"]').map((i) => i.attributes('name'))).toEqual(['kind', 'kind', 'kind'])
+		expect(
+			wrapper.findAll('input[type="radio"]').map((i) => i.attributes('name')),
+		).toEqual(['kind', 'kind', 'kind'])
 		expect(wrapper.find('.choice-cards__grid--3').exists()).toBe(true)
 	})
 
@@ -55,10 +59,16 @@ describe('ChoiceCards', () => {
 
 		const third = wrapper.find('input[value="c"]')
 		expect(third.element.disabled).toBe(true)
-		expect(wrapper.findAll('.choice-cards__card')[2].classes()).toContain('choice-cards__card--disabled')
+		expect(wrapper.findAll('.choice-cards__card')[2].classes()).toContain(
+			'choice-cards__card--disabled',
+		)
 	})
 
 	it('checks no card when none is chosen', () => {
-		expect(mountCards('').findAll('input').some((i) => i.element.checked)).toBe(false)
+		expect(
+			mountCards('')
+				.findAll('input')
+				.some((i) => i.element.checked),
+		).toBe(false)
 	})
 })

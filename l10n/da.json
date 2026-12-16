@@ -3676,6 +3676,17 @@
         "A greeting with today in one sentence and what comes first.": "En hilsen med din dag i én sætning og det, der kommer først.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Hilser på læseren og lister det, der kommer først i dag. Tallene og kilderne følger med dashboardet.",
         "Title of the card": "Kortets titel",
-        "Today first": "I dag først"
+        "Today first": "I dag først",
+        "Maximum attempts": "Maksimalt antal forsøg",
+        "Initial backoff (seconds)": "Første ventetid (sekunder)",
+        "Maximum backoff (seconds)": "Maksimal ventetid (sekunder)",
+        "Jitter": "Spredning",
+        "How often a delivery is tried before it counts as failed.": "Hvor mange gange en levering forsøges, før den regnes som mislykket.",
+        "The wait before the first retry; each next retry waits longer.": "Ventetiden før det første nye forsøg; hvert næste forsøg venter længere.",
+        "The longest wait between two retries.": "Den længste ventetid mellem to forsøg.",
+        "Varies each wait a little, so retries do not all fire at once.": "Varierer hver ventetid en smule, så nye forsøg ikke starter på samme tid.",
+        "The file type the export is rendered as.": "Den filtype, eksporten dannes som.",
+        "Off pauses delivery to this recipient without removing it.": "Fra sætter levering til denne modtager på pause uden at fjerne den.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Hvordan eksporten når denne modtager: e-mail, Nextcloud Files, webhook eller SFTP."
     }
 }

@@ -22,7 +22,11 @@
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
-import type { PlacementRow, SeedWidget, TemplateRow } from './support/adminTemplates.ts'
+import type {
+	PlacementRow,
+	SeedWidget,
+	TemplateRow,
+} from './support/adminTemplates.ts'
 import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
@@ -163,18 +167,27 @@ test.describe('the rollout window (REQ-RESYNC-008, REQ-RESYNC-006)', () => {
 		await memberMoves(copy, one, 7)
 
 		await openTemplatesPage(page)
-		const row = page.locator('.launchpad-admin__templates .launchpad-admin__template', {
-			has: page.getByText(template.name, { exact: true }),
-		})
+		const row = page.locator(
+			'.launchpad-admin__templates .launchpad-admin__template',
+			{
+				has: page.getByText(template.name, { exact: true }),
+			},
+		)
 		await row.getByTestId('admin-resync-template').click()
 
 		const dialog = page.getByTestId('template-resync-dialog')
 		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText(
 			'Push changes to 1 dashboard',
 		)
-		await expect(dialog.getByTestId('template-resync-choice-merge')).toBeChecked()
-		await expect(dialog.getByTestId('template-resync-choice-add_only')).not.toBeChecked()
-		await expect(dialog.getByTestId('template-resync-choice-overwrite')).not.toBeChecked()
+		await expect(
+			dialog.getByTestId('template-resync-choice-merge'),
+		).toBeChecked()
+		await expect(
+			dialog.getByTestId('template-resync-choice-add_only'),
+		).not.toBeChecked()
+		await expect(
+			dialog.getByTestId('template-resync-choice-overwrite'),
+		).not.toBeChecked()
 		await expect(dialog.getByTestId('template-resync-changed-count')).toHaveText(
 			'1 person changed their dashboard.',
 		)
@@ -201,7 +214,7 @@ test.describe('the rollout window (REQ-RESYNC-008, REQ-RESYNC-006)', () => {
 	})
 })
 
-test.describe('merge keeps the person\'s move (REQ-RESYNC-007)', () => {
+test.describe("merge keeps the person's move (REQ-RESYNC-007)", () => {
 	// @e2e admin-templates::alice-moved-the-news-widget
 	test('a template widget the member moved stays where they put it under merge', async () => {
 		const news = `${STAMP} News`
@@ -211,9 +224,12 @@ test.describe('merge keeps the person\'s move (REQ-RESYNC-007)', () => {
 		])
 		await memberMoves(copy, news, 0)
 
-		const res = await admin.post(`${API}/admin/templates/${template.id}/resync`, {
-			data: { strategy: 'merge', dryRun: false },
-		})
+		const res = await admin.post(
+			`${API}/admin/templates/${template.id}/resync`,
+			{
+				data: { strategy: 'merge', dryRun: false },
+			},
+		)
 		expect(res.status()).toBe(200)
 
 		const after = await placementsOf(copy.who.api, copy.dashboardId)

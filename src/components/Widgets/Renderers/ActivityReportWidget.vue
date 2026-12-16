@@ -6,7 +6,10 @@
 <template>
 	<div class="activity-report" data-testid="activity-report-widget">
 		<!-- REQ-WDG-048, board LpChooseWidget: the miniature draws the report, not the filter. -->
-		<form v-if="!preview" class="activity-report__controls" @submit.prevent="load">
+		<form
+			v-if="!preview"
+			class="activity-report__controls"
+			@submit.prevent="load">
 			<NcTextField
 				v-model="user"
 				:label="t('launchpad', 'Person (empty for yourself)')"
@@ -31,7 +34,9 @@
 			class="activity-report__state"
 			data-testid="activity-report-loading">
 			<CnWidgetPlaceholder shape="rows" :count="3" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading the activity report…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading the activity report…')
+			}}</span>
 		</div>
 
 		<p
@@ -39,7 +44,9 @@
 			class="activity-report__state"
 			role="alert"
 			data-testid="activity-report-error">
-			{{ t('launchpad', 'The activity report could not be loaded. Try again.') }}
+			{{
+				t('launchpad', 'The activity report could not be loaded. Try again.')
+			}}
 		</p>
 
 		<p
@@ -59,7 +66,9 @@
 				{{ report.purpose }}
 			</p>
 
-			<p class="activity-report__summary" data-testid="activity-report-summary">
+			<p
+				class="activity-report__summary"
+				data-testid="activity-report-summary">
 				{{ summary }}
 			</p>
 
@@ -76,7 +85,9 @@
 					class="activity-report__counts"
 					data-testid="activity-report-counts">
 					<caption class="hidden-visually">
-						{{ t('launchpad', 'Actions per activity type') }}
+						{{
+							t('launchpad', 'Actions per activity type')
+						}}
 					</caption>
 					<thead>
 						<tr>
@@ -137,7 +148,10 @@ import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { activityReportCsvUrl, loadActivityReport } from '../../../services/activityReport.js'
+import {
+	activityReportCsvUrl,
+	loadActivityReport,
+} from '../../../services/activityReport.js'
 import { logger } from '../../../utils/logger.js'
 
 const DEFAULT_DAYS = 30
@@ -203,7 +217,10 @@ export default {
 
 	data() {
 		const days = Number(this.content?.days)
-		const length = Number.isInteger(days) && days >= 1 ? Math.min(days, MAX_DAYS) : DEFAULT_DAYS
+		const length =
+			Number.isInteger(days) && days >= 1
+				? Math.min(days, MAX_DAYS)
+				: DEFAULT_DAYS
 		const today = new Date()
 		return {
 			user: '',
@@ -239,7 +256,12 @@ export default {
 				'Activity of {person} from {from} to {to}: {count} action',
 				'Activity of {person} from {from} to {to}: {count} actions',
 				report.total,
-				{ person: report.subject, from: report.from, to: report.to, count: report.total },
+				{
+					person: report.subject,
+					from: report.from,
+					to: report.to,
+					count: report.total,
+				},
 			)
 		},
 
@@ -248,11 +270,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.2
 		 */
 		countRows() {
-			return Object.entries(this.report?.counts ?? {}).map(([type, count]) => ({
-				type,
-				label: type.replace(/_/g, ' '),
-				count: Number(count) || 0,
-			}))
+			return Object.entries(this.report?.counts ?? {}).map(
+				([type, count]) => ({
+					type,
+					label: type.replace(/_/g, ' '),
+					count: Number(count) || 0,
+				}),
+			)
 		},
 
 		/**
@@ -263,15 +287,27 @@ export default {
 		 */
 		calendar() {
 			const days = this.report?.days ?? {}
-			const busiest = Math.max(0, ...Object.values(days).map((value) => Number(value) || 0))
+			const busiest = Math.max(
+				0,
+				...Object.values(days).map((value) => Number(value) || 0),
+			)
 			return daysBetween(this.report.from, this.report.to).map((date) => {
 				const count = Number(days[date]) || 0
-				const level = count === 0 || busiest === 0 ? 0 : Math.max(1, Math.ceil((count / busiest) * 4))
+				const level =
+					count === 0 || busiest === 0
+						? 0
+						: Math.max(1, Math.ceil((count / busiest) * 4))
 				return {
 					date,
 					count,
 					level,
-					label: n('launchpad', '{date}: {count} action', '{date}: {count} actions', count, { date, count }),
+					label: n(
+						'launchpad',
+						'{date}: {count} action',
+						'{date}: {count} actions',
+						count,
+						{ date, count },
+					),
 				}
 			})
 		},
@@ -279,7 +315,11 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.6 */
 		csvUrl() {
 			// The report as shown, not the fields as edited since.
-			return activityReportCsvUrl({ user: this.report.self ? '' : this.report.subject, from: this.report.from, to: this.report.to })
+			return activityReportCsvUrl({
+				user: this.report.self ? '' : this.report.subject,
+				from: this.report.from,
+				to: this.report.to,
+			})
 		},
 	},
 
@@ -306,7 +346,11 @@ export default {
 			this.loadFailed = false
 			this.refusal = ''
 			try {
-				const result = await loadActivityReport({ user: this.user, from: this.from, to: this.to })
+				const result = await loadActivityReport({
+					user: this.user,
+					from: this.from,
+					to: this.to,
+				})
 				if (result.refused) {
 					this.report = null
 					this.refusal = this.refusalText(result)
@@ -331,12 +375,22 @@ export default {
 		 */
 		refusalText(refusal) {
 			if (refusal.status === 400) {
-				return t('launchpad', 'Choose a first and a last day, the last after the first, at most {max} days apart.', { max: MAX_DAYS })
+				return t(
+					'launchpad',
+					'Choose a first and a last day, the last after the first, at most {max} days apart.',
+					{ max: MAX_DAYS },
+				)
 			}
 			if (!refusal.enabled) {
-				return t('launchpad', 'Activity reporting on named people is off. An administrator can turn it on in the Launchpad admin settings, recording the purpose it serves. You can always see your own activity.')
+				return t(
+					'launchpad',
+					'Activity reporting on named people is off. An administrator can turn it on in the Launchpad admin settings, recording the purpose it serves. You can always see your own activity.',
+				)
 			}
-			return t('launchpad', 'Only an administrator can read another person\'s activity. You can always see your own.')
+			return t(
+				'launchpad',
+				"Only an administrator can read another person's activity. You can always see your own.",
+			)
 		},
 	},
 }

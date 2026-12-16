@@ -254,6 +254,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/rest-api-reference/spec.md
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-21
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @no-admin-idor-exempt getDashboardForUser is scoped to the session user and answers 403/404 for a dashboard the caller may not see.
 	 */
 	#[NoAdminRequired]
 	public function show(int $id): JSONResponse {
@@ -1359,6 +1360,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @no-admin-idor-exempt canViewDashboard is checked for the session user ($this->context->userId) after path resolution and a refusal answers 404.
 	 */
 	#[NoAdminRequired]
 	public function byPath(string $path = ''): JSONResponse {
@@ -1430,7 +1432,8 @@ class DashboardApiController extends Controller {
 	 * @return JSONResponse `{path: string}` envelope (always 200 when
 	 *                      authorised — the empty-path case is a valid
 	 *                      response shape the caller distinguishes
-	 *                      client-side).
+	 *                      client-side). A dashboard the caller may not
+	 *                      view answers an empty path too.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
@@ -1444,6 +1447,23 @@ class DashboardApiController extends Controller {
 
 		if ($uuid === '') {
 			return $this->badRequestWithCode(code: 'missing_uuid', message: 'UUID is required');
+		}
+
+		// A dashboard the caller may not view answers like one that does not
+		// exist: an empty path, so the slug chain of another user's dashboard
+		// never leaks.
+		try {
+			$dashboard = $this->services->dashboardService->findByUuid(uuid: $uuid);
+		} catch (DoesNotExistException) {
+			return $this->context->responseHelper->success(data: ['path' => '']);
+		}
+
+		if ($this->access->permissionService->canViewDashboard(
+			userId: $this->context->userId,
+			dashboardId: $dashboard->getId()
+		) === false
+		) {
+			return $this->context->responseHelper->success(data: ['path' => '']);
 		}
 
 		return $this->context->responseHelper->success(
@@ -2276,6 +2296,7 @@ class DashboardApiController extends Controller {
 	 * @return JSONResponse The updated dashboard payload.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @no-admin-idor-exempt DashboardService::schedule gets the session user and refuses a caller who is neither owner nor admin.
 	 */
 	#[NoAdminRequired]
 	public function schedule(

@@ -24,11 +24,21 @@ describe('tilePanel store', () => {
 		panel.open({ url: '/a', title: 'A', sameOrigin: true, opener: first })
 		panel.open({ url: 'https://b.example', title: 'B', opener: second })
 
-		expect([panel.isOpen, panel.url, panel.title, panel.sameOrigin]).toEqual([true, 'https://b.example', 'B', false])
+		expect([panel.isOpen, panel.url, panel.title, panel.sameOrigin]).toEqual([
+			true,
+			'https://b.example',
+			'B',
+			false,
+		])
 
 		panel.close()
 
-		expect([panel.isOpen, panel.url, panel.title, panel.opener]).toEqual([false, null, '', null])
+		expect([panel.isOpen, panel.url, panel.title, panel.opener]).toEqual([
+			false,
+			null,
+			'',
+			null,
+		])
 		expect(second.focus).toHaveBeenCalledTimes(1)
 		expect(first.focus).not.toHaveBeenCalled()
 	})

@@ -3682,6 +3682,17 @@
         "A greeting with today in one sentence and what comes first.": "Pozdrav z vašim dnevom v enem stavku in tem, kar je na vrsti prvo.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Pozdravi bralca in našteje, kaj je danes na vrsti prvo. Števila in viri prispejo z nadzorno ploščo.",
         "Title of the card": "Naslov kartice",
-        "Today first": "Danes najprej"
+        "Today first": "Danes najprej",
+        "Maximum attempts": "Največje število poskusov",
+        "Initial backoff (seconds)": "Začetno čakanje (sekunde)",
+        "Maximum backoff (seconds)": "Najdaljše čakanje (sekunde)",
+        "Jitter": "Naključno odstopanje",
+        "How often a delivery is tried before it counts as failed.": "Kolikokrat se poskusi dostava, preden velja za neuspešno.",
+        "The wait before the first retry; each next retry waits longer.": "Čakanje pred prvim ponovnim poskusom; vsak naslednji poskus čaka dlje.",
+        "The longest wait between two retries.": "Najdaljše čakanje med dvema poskusoma.",
+        "Varies each wait a little, so retries do not all fire at once.": "Vsako čakanje nekoliko spremeni, da se ponovni poskusi ne zaženejo vsi hkrati.",
+        "The file type the export is rendered as.": "Vrsta datoteke, v kateri se izdela izvoz.",
+        "Off pauses delivery to this recipient without removing it.": "Izklopljeno začasno ustavi dostavo temu prejemniku, ne da bi ga odstranilo.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Kako izvoz pride do tega prejemnika: e-pošta, Nextcloud Files, webhook ali SFTP."
     }
 }

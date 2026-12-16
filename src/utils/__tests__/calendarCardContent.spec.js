@@ -24,27 +24,38 @@ describe('placementShowsTitle', () => {
 describe('calendarCardContent', () => {
 	const content = { viewMode: 'agenda', internalCalendars: ['1'] }
 
-	it('drops the calendar\'s own title when the card shows its title', () => {
-		expect(calendarCardContent({ widgetId: 'calendar', showTitle: 1 }, content))
-			.toEqual({ ...content, showTitle: false })
-		expect(calendarCardContent({ widgetId: 'calendar' }, content))
-			.toEqual({ ...content, showTitle: false })
+	it("drops the calendar's own title when the card shows its title", () => {
+		expect(
+			calendarCardContent({ widgetId: 'calendar', showTitle: 1 }, content),
+		).toEqual({ ...content, showTitle: false })
+		expect(calendarCardContent({ widgetId: 'calendar' }, content)).toEqual({
+			...content,
+			showTitle: false,
+		})
 	})
 
-	it('keeps the calendar\'s own title when the card title is off, so it stays named', () => {
-		expect(calendarCardContent({ widgetId: 'calendar', showTitle: 0 }, content))
-			.toEqual({ ...content, showTitle: true })
+	it("keeps the calendar's own title when the card title is off, so it stays named", () => {
+		expect(
+			calendarCardContent({ widgetId: 'calendar', showTitle: 0 }, content),
+		).toEqual({ ...content, showTitle: true })
 	})
 
 	it('lets the card decide, whatever the calendar stored itself', () => {
 		const hidden = { ...content, showTitle: false }
-		expect(calendarCardContent({ widgetId: 'calendar', showTitle: 0 }, hidden))
-			.toEqual({ ...content, showTitle: true })
-		expect(calendarCardContent({ widgetId: 'calendar', showTitle: 1 }, { ...content, showTitle: true }))
-			.toEqual({ ...content, showTitle: false })
+		expect(
+			calendarCardContent({ widgetId: 'calendar', showTitle: 0 }, hidden),
+		).toEqual({ ...content, showTitle: true })
+		expect(
+			calendarCardContent(
+				{ widgetId: 'calendar', showTitle: 1 },
+				{ ...content, showTitle: true },
+			),
+		).toEqual({ ...content, showTitle: false })
 	})
 
 	it('leaves every other widget as it is', () => {
-		expect(calendarCardContent({ widgetId: 'files', showTitle: 1 }, content)).toBe(content)
+		expect(
+			calendarCardContent({ widgetId: 'files', showTitle: 1 }, content),
+		).toBe(content)
 	})
 })

@@ -21,7 +21,11 @@ const SQRT3 = Math.sqrt(3)
  * @return {number}
  */
 export function cellNoise(row, col, seed = 0) {
-	let h = (Math.imul(row + 1013, 374761393) ^ Math.imul(col + 7919, 668265263) ^ Math.imul(seed + 1, 2246822519)) >>> 0
+	let h =
+		(Math.imul(row + 1013, 374761393)
+			^ Math.imul(col + 7919, 668265263)
+			^ Math.imul(seed + 1, 2246822519))
+		>>> 0
 	h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0
 	h = (h ^ (h >>> 16)) >>> 0
 	return h / 4294967296
@@ -60,7 +64,17 @@ export function keepShare(t, denseFrom = 0.7, exponent = 1.6) {
  * @param {boolean} [options.denseAtEnd] Dense side is the right (true) or the left.
  * @return {Array<{x: number, y: number}>}
  */
-export function meshHexCentres({ width, height, radius = 32, originX = 20, originY = 6, denseFrom = 0.7, exponent = 1.6, seed = 7, denseAtEnd = true }) {
+export function meshHexCentres({
+	width,
+	height,
+	radius = 32,
+	originX = 20,
+	originY = 6,
+	denseFrom = 0.7,
+	exponent = 1.6,
+	seed = 7,
+	denseAtEnd = true,
+}) {
 	const colWidth = radius * SQRT3
 	const rowHeight = radius * 1.5
 	const centres = []
@@ -68,9 +82,17 @@ export function meshHexCentres({ width, height, radius = 32, originX = 20, origi
 	const cols = Math.ceil(width / colWidth) + 1
 	for (let row = -1; row <= rows; row++) {
 		for (let col = -1; col <= cols; col++) {
-			const x = originX + col * colWidth + (Math.abs(row) % 2 === 1 ? colWidth / 2 : 0)
+			const x =
+				originX
+				+ col * colWidth
+				+ (Math.abs(row) % 2 === 1 ? colWidth / 2 : 0)
 			const y = originY + row * rowHeight
-			if (x < -colWidth / 2 || x > width + colWidth / 2 || y < -radius || y > height + radius) {
+			if (
+				x < -colWidth / 2
+				|| x > width + colWidth / 2
+				|| y < -radius
+				|| y > height + radius
+			) {
 				continue
 			}
 			const along = Math.min(1, Math.max(0, x / width))
@@ -92,17 +114,23 @@ export function meshHexCentres({ width, height, radius = 32, originX = 20, origi
 export function meshHexPath(options) {
 	const radius = options.radius ?? 32
 	const half = (radius * SQRT3) / 2
-	return meshHexCentres(options).map(({ x, y }) => {
-		const pts = [
-			[x, y - radius],
-			[x + half, y - radius / 2],
-			[x + half, y + radius / 2],
-			[x, y + radius],
-			[x - half, y + radius / 2],
-			[x - half, y - radius / 2],
-		]
-		return 'M' + pts.map(([px, py]) => `${round(px)},${round(py)}`).join('L') + 'Z'
-	}).join('')
+	return meshHexCentres(options)
+		.map(({ x, y }) => {
+			const pts = [
+				[x, y - radius],
+				[x + half, y - radius / 2],
+				[x + half, y + radius / 2],
+				[x, y + radius],
+				[x - half, y + radius / 2],
+				[x - half, y - radius / 2],
+			]
+			return (
+				'M'
+				+ pts.map(([px, py]) => `${round(px)},${round(py)}`).join('L')
+				+ 'Z'
+			)
+		})
+		.join('')
 }
 
 /**

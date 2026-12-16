@@ -27,7 +27,10 @@ let out
  * @return {Promise<void>}
  */
 function build() {
-	const local = configs.map((config) => ({ ...config, output: { ...config.output, path: out } }))
+	const local = configs.map((config) => ({
+		...config,
+		output: { ...config.output, path: out },
+	}))
 	return new Promise((resolve, reject) => {
 		webpack(local, (error, stats) => {
 			if (error || stats.hasErrors()) {
@@ -49,19 +52,31 @@ describe('embed-sdk distribution', () => {
 		rmSync(out, { recursive: true, force: true })
 	})
 
-	it('builds one ESM and one UMD bundle into the app\'s js/embed-sdk/, the names the app serves', () => {
-		expect(configs.map((config) => config.output.filename)).toEqual(['embed-sdk.esm.js', 'embed-sdk.umd.js'])
+	it("builds one ESM and one UMD bundle into the app's js/embed-sdk/, the names the app serves", () => {
+		expect(configs.map((config) => config.output.filename)).toEqual([
+			'embed-sdk.esm.js',
+			'embed-sdk.umd.js',
+		])
 		for (const config of configs) {
-			expect(config.output.path).toBe(resolve(__dirname, '../../../js/embed-sdk'))
+			expect(config.output.path).toBe(
+				resolve(__dirname, '../../../js/embed-sdk'),
+			)
 		}
-		const controller = readFileSync(resolve(__dirname, '../../../lib/Controller/EmbedSdkController.php'), 'utf8')
+		const controller = readFileSync(
+			resolve(__dirname, '../../../lib/Controller/EmbedSdkController.php'),
+			'utf8',
+		)
 		expect(controller).toContain("'embed-sdk.esm.js'")
 		expect(controller).toContain("'embed-sdk.umd.js'")
 	})
 
 	it('is not an npm package: private, and the app build builds it', () => {
-		const pkg = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'))
-		const app = JSON.parse(readFileSync(resolve(__dirname, '../../../package.json'), 'utf8'))
+		const pkg = JSON.parse(
+			readFileSync(resolve(__dirname, '../package.json'), 'utf8'),
+		)
+		const app = JSON.parse(
+			readFileSync(resolve(__dirname, '../../../package.json'), 'utf8'),
+		)
 		expect(pkg.private).toBe(true)
 		expect(pkg.publishConfig).toBeUndefined()
 		expect(app.scripts.build).toContain('npm run build:embed-sdk')

@@ -60,7 +60,15 @@ function storeOn(source = 'user') {
 	store.activeDashboard = { id: 7, uuid: 'd-7', source, gridColumns: 12 }
 	store.widgetPlacements = [
 		JSON.parse(JSON.stringify(text)),
-		{ id: 2, widgetId: 'clock', gridX: 4, gridY: 0, gridWidth: 2, gridHeight: 3, version: 0 },
+		{
+			id: 2,
+			widgetId: 'clock',
+			gridX: 4,
+			gridY: 0,
+			gridWidth: 2,
+			gridHeight: 3,
+			version: 0,
+		},
 	]
 	return store
 }
@@ -89,7 +97,14 @@ describe('dashboard store — duplicate a widget', () => {
 		const copy = await store.duplicatePlacement(1)
 
 		expect(copy.id).toMatch(/^draft-/)
-		expect(copy).toMatchObject({ widgetId: 'text', customTitle: 'Welkom', gridX: 0, gridY: 3, gridWidth: 4, gridHeight: 2 })
+		expect(copy).toMatchObject({
+			widgetId: 'text',
+			customTitle: 'Welkom',
+			gridX: 0,
+			gridY: 3,
+			gridWidth: 4,
+			gridHeight: 2,
+		})
 		expect(copy.calculatedFields).toBeUndefined()
 		expect(store.widgetPlacements).toHaveLength(3)
 		expect(store.draftChangeCount).toBe(1)
@@ -104,8 +119,19 @@ describe('dashboard store — duplicate a widget', () => {
 	it('adds the copy at once without a draft and gives it its fields', async () => {
 		const store = storeOn('group')
 		expect(store.beginDraft()).toBe(false)
-		api.addWidget.mockResolvedValue({ data: { id: 9, widgetId: 'text', gridX: 0, gridY: 3, gridWidth: 4, gridHeight: 2 } })
-		api.updateWidgetPlacement.mockResolvedValue({ data: { id: 9, widgetId: 'text', customTitle: 'Welkom' } })
+		api.addWidget.mockResolvedValue({
+			data: {
+				id: 9,
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 3,
+				gridWidth: 4,
+				gridHeight: 2,
+			},
+		})
+		api.updateWidgetPlacement.mockResolvedValue({
+			data: { id: 9, widgetId: 'text', customTitle: 'Welkom' },
+		})
 
 		const copy = await store.duplicatePlacement(1)
 

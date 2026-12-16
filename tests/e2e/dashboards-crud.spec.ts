@@ -734,8 +734,7 @@ test.describe('REQ-DASH-006 activate a dashboard', () => {
 	})
 })
 
-test.describe('REQ-DASH-007 dashboard names', () => {
-})
+test.describe('REQ-DASH-007 dashboard names', () => {})
 
 test.describe('REQ-DASH-008 dashboard types', () => {
 	// @e2e dashboards::users-cannot-create-admintemplate-type-dashboards

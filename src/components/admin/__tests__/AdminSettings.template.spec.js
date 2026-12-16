@@ -29,7 +29,9 @@ vi.mock('../../../services/api.js', () => ({
 		setGroupDashboardDefault: vi.fn(),
 	},
 }))
-vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
+vi.mock('../../../utils/logger.js', () => ({
+	logger: { error: vi.fn(), warn: vi.fn() },
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
 const t = (_app, text) => text
@@ -88,11 +90,19 @@ const GROUP_ROWS = {
 async function mountPage(provide = {}) {
 	const stubs = { CnAdminSettingsShell: ShellStub, CnSettingsSection: SectionStub }
 	for (const name of TABS) {
-		stubs[name] = { name, props: ['groups', 'configuredGroups'], render: () => h('div', { 'data-tab': name }) }
+		stubs[name] = {
+			name,
+			props: ['groups', 'configuredGroups'],
+			render: () => h('div', { 'data-tab': name }),
+		}
 	}
 	const wrapper = mount(AdminSettings, {
 		global: {
-			provide: { configuredGroups: ['staff', 'empty'], allGroups: ['admin', 'staff'], ...provide },
+			provide: {
+				configuredGroups: ['staff', 'empty'],
+				allGroups: ['admin', 'staff'],
+				...provide,
+			},
 			mocks: { t },
 			stubs,
 		},
@@ -103,9 +113,13 @@ async function mountPage(provide = {}) {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	api.getAdminSettings.mockResolvedValue({ data: { defaultPermissionLevel: 'full' } })
+	api.getAdminSettings.mockResolvedValue({
+		data: { defaultPermissionLevel: 'full' },
+	})
 	api.updateAdminSettings.mockResolvedValue({})
-	api.listGroupDashboards.mockImplementation(async (groupId) => ({ data: GROUP_ROWS[groupId] ?? [] }))
+	api.listGroupDashboards.mockImplementation(async (groupId) => ({
+		data: GROUP_ROWS[groupId] ?? [],
+	}))
 	api.getSetupWizardState.mockResolvedValue({ data: { complete: false } })
 	api.setGroupDashboardDefault.mockResolvedValue({})
 })
@@ -114,11 +128,31 @@ describe('AdminSettings tab slots', () => {
 	it('draws each tab component in its own slot', async () => {
 		const wrapper = await mountPage()
 		// REQ-ADM-032: Groepsdashboards also holds the communities.
-		expect(wrapper.find('[data-slot="tab-controls"] [data-tab="OperationsTab"]').exists()).toBe(true)
-		expect(wrapper.find('[data-slot="tab-group-dashboards"] [data-tab="GroupDashboardsTab"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find('[data-slot="tab-controls"] [data-tab="OperationsTab"]')
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find(
+					'[data-slot="tab-group-dashboards"] [data-tab="GroupDashboardsTab"]',
+				)
+				.exists(),
+		).toBe(true)
 		// Algemeen's cards hold the search shortcuts; the embeds are on Security (REQ-ADM-039).
-		expect(wrapper.find('[data-slot="tab-general"] [data-section="Embeds"]').exists()).toBe(false)
-		expect(wrapper.find('[data-slot="tab-general"] [data-section="Search shortcuts"] [data-tab="SearchShortcutsTab"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find('[data-slot="tab-general"] [data-section="Embeds"]')
+				.exists(),
+		).toBe(false)
+		expect(
+			wrapper
+				.find(
+					'[data-slot="tab-general"] [data-section="Search shortcuts"] [data-tab="SearchShortcutsTab"]',
+				)
+				.exists(),
+		).toBe(true)
 		const expected = {
 			'tab-templates': 'TemplatesPage',
 			'tab-controls': 'OperationsTab',
@@ -142,20 +176,27 @@ describe('AdminSettings tab slots', () => {
 	it('draws the LpAdmin version card and single column of cards', async () => {
 		// @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md (live check against LpAdmin)
 		const wrapper = await mountPage({ version: '1.2.3' })
-		const attrs = wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm.$attrs
+		const attrs = wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm
+			.$attrs
 		const card = wrapper.findComponent({ name: 'CnVersionInfoCard' })
 
 		// Board: "Ingestelde versie 2.4.0, bijgewerkt", no Application name row, one column.
 		// The card is General's own, inside its tabpanel (D8), not the shell's.
 		expect(attrs.showVersionCard).toBe(false)
-		expect(wrapper.find('[data-slot="tab-general"] [data-testid="admin-version-card"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find('[data-slot="tab-general"] [data-testid="admin-version-card"]')
+				.exists(),
+		).toBe(true)
 		expect(card.props('appVersion')).toBe('1.2.3')
 		expect(card.props('configuredVersion')).toBe('1.2.3')
 		expect(card.props('isUpToDate')).toBe(true)
 		expect(card.props('inlineUpToDate')).not.toBe(false)
 		expect(card.props('showAppName')).toBe(false)
 		expect(card.props('compact')).not.toBe(false)
-		expect(wrapper.find('[data-testid="admin-version-support"]').text()).toContain('support@conduction.nl')
+		expect(
+			wrapper.find('[data-testid="admin-version-support"]').text(),
+		).toContain('support@conduction.nl')
 		expect(attrs.sectionColumns).toBe(1)
 	})
 
@@ -171,20 +212,32 @@ describe('AdminSettings tab slots', () => {
 	it('keeps the Footer card and the line where the organisation menu went on General', async () => {
 		const wrapper = await mountPage()
 
-		const section = wrapper.find('[data-slot="tab-general"] [data-admin-section="org-navigation"]')
+		const section = wrapper.find(
+			'[data-slot="tab-general"] [data-admin-section="org-navigation"]',
+		)
 		expect(section.find('[data-tab="OrgMenuMovedNotice"]').exists()).toBe(true)
 		expect(section.find('[data-tab="FooterSettings"]').exists()).toBe(true)
 		// #3469: Footer is a settings card like the other General sections.
-		expect(section.find('[data-section="Footer"] [data-tab="FooterSettings"]').exists()).toBe(true)
+		expect(
+			section
+				.find('[data-section="Footer"] [data-tab="FooterSettings"]')
+				.exists(),
+		).toBe(true)
 		expect(wrapper.find('[data-slot="tab-org-navigation"]').exists()).toBe(false)
 	})
 
-	it('follows the tab the shell reports, General\'s cards living in General\'s panel', async () => {
+	it("follows the tab the shell reports, General's cards living in General's panel", async () => {
 		const wrapper = await mountPage()
-		expect(wrapper.find('[data-slot="tab-general"] [data-section="Default settings"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find('[data-slot="tab-general"] [data-section="Default settings"]')
+				.exists(),
+		).toBe(true)
 		expect(wrapper.find('[data-slot="default"]').exists()).toBe(false)
 
-		wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm.$emit('tabChange', 'kiosk')
+		wrapper
+			.findComponent({ name: 'CnAdminSettingsShell' })
+			.vm.$emit('tabChange', 'kiosk')
 		await flushPromises()
 
 		expect(wrapper.vm.activeTab).toBe('kiosk')
@@ -199,13 +252,17 @@ describe('AdminSettings setup wizard banner', () => {
 		expect(wrapper.find('[data-tab="SetupWizardModal"]').exists()).toBe(true)
 	})
 
-	it('re-runs from the version card\'s Restart setup once setup is complete', async () => {
+	it("re-runs from the version card's Restart setup once setup is complete", async () => {
 		api.getSetupWizardState.mockResolvedValue({ data: { complete: true } })
 		const wrapper = await mountPage()
-		expect(wrapper.find('[data-test="setup-wizard-banner"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="setup-wizard-banner"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-test="setup-wizard-rerun"]').exists()).toBe(false)
 
-		await wrapper.find('[data-testid="admin-version-restart-setup"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-version-restart-setup"]')
+			.trigger('click')
 
 		expect(wrapper.vm.showWizard).toBe(true)
 	})
@@ -214,7 +271,9 @@ describe('AdminSettings setup wizard banner', () => {
 		api.getSetupWizardState.mockRejectedValue(new Error('down'))
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('[data-test="setup-wizard-banner"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="setup-wizard-banner"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-test="setup-wizard-rerun"]').exists()).toBe(false)
 	})
 })
@@ -226,21 +285,31 @@ describe('AdminSettings General controls', () => {
 		const wrapper = await mountPage()
 		const [permission, columns] = wrapper.findAllComponents({ name: 'NcSelect' })
 
-		permission.vm.$emit('update:modelValue', { id: 'view_only', label: 'View only' })
+		permission.vm.$emit('update:modelValue', {
+			id: 'view_only',
+			label: 'View only',
+		})
 		columns.vm.$emit('update:modelValue', 8)
 		await flushPromises()
 		expect(api.updateAdminSettings).not.toHaveBeenCalled()
 
-		await wrapper.find('[data-testid="admin-default-settings-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-default-settings-save"]')
+			.trigger('click')
 		await flushPromises()
-		expect(savedPayload()).toMatchObject({ defaultPermLevel: 'view_only', defaultGridCols: 8 })
+		expect(savedPayload()).toMatchObject({
+			defaultPermLevel: 'view_only',
+			defaultGridCols: 8,
+		})
 		expect(savedPayload()).not.toHaveProperty('defaultAppEnabled')
 		expect(showSuccess).toHaveBeenCalled()
 	})
 
 	it('saves each switch under its own setting on Save', async () => {
 		const wrapper = await mountPage()
-		const [allowUser, allowMultiple] = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		const [allowUser, allowMultiple] = wrapper.findAllComponents({
+			name: 'NcCheckboxRadioSwitch',
+		})
 
 		allowUser.vm.$emit('update:modelValue', true)
 		allowMultiple.vm.$emit('update:modelValue', false)
@@ -248,13 +317,18 @@ describe('AdminSettings General controls', () => {
 		expect(api.updateAdminSettings).not.toHaveBeenCalled()
 
 		await wrapper.vm.saveDefaults()
-		expect(savedPayload()).toMatchObject({ allowUserDash: true, allowMultiDash: false })
+		expect(savedPayload()).toMatchObject({
+			allowUserDash: true,
+			allowMultiDash: false,
+		})
 		expect(savedPayload()).not.toHaveProperty('startPageWithoutNavigation')
 	})
 
 	it('clamps each quota field at once and stores it on Save', async () => {
 		const wrapper = await mountPage()
-		const [dashboards, widgets] = wrapper.findAllComponents({ name: 'NcTextField' })
+		const [dashboards, widgets] = wrapper.findAllComponents({
+			name: 'NcTextField',
+		})
 
 		dashboards.vm.$emit('update:modelValue', '25')
 		widgets.vm.$emit('update:modelValue', '99999')
@@ -263,14 +337,20 @@ describe('AdminSettings General controls', () => {
 		expect(api.updateAdminSettings).not.toHaveBeenCalled()
 
 		await wrapper.vm.saveDefaults()
-		expect(savedPayload()).toMatchObject({ maxDashboardsPerUser: 25, maxWidgetsPerDashboard: 10000 })
+		expect(savedPayload()).toMatchObject({
+			maxDashboardsPerUser: 25,
+			maxWidgetsPerDashboard: 10000,
+		})
 	})
 
 	it('saves the default-app switch from its own card only', async () => {
 		const wrapper = await mountPage()
 		const card = wrapper.find('[data-section="Launchpad as default app"]')
 		expect(card.exists()).toBe(true)
-		card.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		card.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit(
+			'update:modelValue',
+			false,
+		)
 		await flushPromises()
 		expect(api.updateAdminSettings).not.toHaveBeenCalled()
 
@@ -295,10 +375,16 @@ describe('AdminSettings group-shared dashboards card', () => {
 		const wrapper = await mountPage()
 		const card = wrapper.find('[data-section="Group-shared dashboards"]')
 
-		expect(card.findAll('h4').map((h4) => h4.text())).toEqual(['default', 'staff', 'empty'])
+		expect(card.findAll('h4').map((h4) => h4.text())).toEqual([
+			'default',
+			'staff',
+			'empty',
+		])
 		expect(card.findAll('[data-test="group-default-badge"]')).toHaveLength(2)
 		expect(card.findAll('[data-test="set-group-default"]')).toHaveLength(1)
-		expect(card.text()).toContain('No group-shared dashboards in this group yet.')
+		expect(card.text()).toContain(
+			'No group-shared dashboards in this group yet.',
+		)
 	})
 
 	it('promotes a dashboard from its button', async () => {
@@ -308,6 +394,8 @@ describe('AdminSettings group-shared dashboards card', () => {
 		await flushPromises()
 
 		expect(api.setGroupDashboardDefault).toHaveBeenCalledWith('staff', 's2')
-		expect(wrapper.vm.groupSharedDashboards.staff.map((d) => d.isDefault)).toEqual([0, 1])
+		expect(
+			wrapper.vm.groupSharedDashboards.staff.map((d) => d.isDefault),
+		).toEqual([0, 1])
 	})
 })

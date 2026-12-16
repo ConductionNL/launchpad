@@ -122,7 +122,9 @@ function ctx(): TableContext {
 
 test.describe('text widget table — data model (REQ-TBLE-001)', () => {
 	// @e2e text-display-widget::minimal-1x1-table
-	test('switching a new widget to Table seeds exactly the 1x1 empty table', async ({ page }) => {
+	test('switching a new widget to Table seeds exactly the 1x1 empty table', async ({
+		page,
+	}) => {
 		const { dialog, editor } = await freshTable(page)
 		expect(await editorGrid(editor)).toEqual([
 			[{ text: '', visible: true, colSpan: 1, rowSpan: 1, align: 'left' }],
@@ -139,21 +141,31 @@ test.describe('text widget table — data model (REQ-TBLE-001)', () => {
 	})
 
 	// @e2e text-display-widget::multi-row-multi-column-table
-	test('a 2x2 tableData renders A B / C D with column 1 centred', async ({ page }) => {
+	test('a 2x2 tableData renders A B / C D with column 1 centred', async ({
+		page,
+	}) => {
 		const widget = await renderTable(page, ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'center'],
-			rows: [[{ text: 'A' }, { text: 'B' }], [{ text: 'C' }, { text: 'D' }]],
+			rows: [
+				[{ text: 'A' }, { text: 'B' }],
+				[{ text: 'C' }, { text: 'D' }],
+			],
 		})
 		const table = await renderedTable(widget)
-		expect(table.map((row) => row.map((c) => c.text))).toEqual([['A', 'B'], ['C', 'D']])
+		expect(table.map((row) => row.map((c) => c.text))).toEqual([
+			['A', 'B'],
+			['C', 'D'],
+		])
 		expect(table.flat().every((c) => c.visible)).toBe(true)
 		expect(table.map((row) => row[1].align)).toEqual(['center', 'center'])
 		expect(table.map((row) => row[0].align)).toEqual(['left', 'left'])
 	})
 
 	// @e2e text-display-widget::merged-cells-with-span-metadata
-	test('the editor loads a colSpan 2 cell and lays the next rows out around it', async ({ page }) => {
+	test('the editor loads a colSpan 2 cell and lays the next rows out around it', async ({
+		page,
+	}) => {
 		const id = await seedTable(ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left', 'left'],
@@ -164,8 +176,15 @@ test.describe('text widget table — data model (REQ-TBLE-001)', () => {
 		})
 		const { editor } = await editTable(page, id)
 		const shown = await editorGrid(editor)
-		expect(shown[0][0]).toMatchObject({ text: 'Header', colSpan: 2, visible: true })
-		expect(shown[0][1].visible, 'the covered cell must not take a column of its own').toBe(false)
+		expect(shown[0][0]).toMatchObject({
+			text: 'Header',
+			colSpan: 2,
+			visible: true,
+		})
+		expect(
+			shown[0][1].visible,
+			'the covered cell must not take a column of its own',
+		).toBe(false)
 		expect(shown[0][2]).toMatchObject({ text: 'X', visible: true })
 		expect(shown[1].map((c) => c.visible)).toEqual([true, true, true])
 		// The wider first cell pushes X into the third column, above C.
@@ -200,7 +219,9 @@ test.describe('text widget table — data model (REQ-TBLE-001)', () => {
 
 test.describe('text widget table — mode toggle (REQ-TBLE-002)', () => {
 	// @e2e text-display-widget::switch-from-text-to-table-mode
-	test('Text → Table seeds a 1x1 table, swaps the controls and keeps the text', async ({ page }) => {
+	test('Text → Table seeds a 1x1 table, swaps the controls and keeps the text', async ({
+		page,
+	}) => {
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openAddTextForm(page)
 		await textArea(form).fill('Some text')
@@ -221,13 +242,18 @@ test.describe('text widget table — mode toggle (REQ-TBLE-002)', () => {
 	})
 
 	// @e2e text-display-widget::switch-from-table-to-text-mode
-	test('Table → Text shows the text controls and keeps tableData', async ({ page }) => {
+	test('Table → Text shows the text controls and keeps tableData', async ({
+		page,
+	}) => {
 		const tableData = {
 			headerRow: true,
 			columnAlignments: ['left', 'right'],
 			rows: [[cell('Keep'), cell('Me')]],
 		}
-		const id = await seedTable(ctx(), tableData, { text: 'Kept text', contentMode: 'html' })
+		const id = await seedTable(ctx(), tableData, {
+			text: 'Kept text',
+			contentMode: 'html',
+		})
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openEditTextForm(page, id)
 		await expect(form.locator('.cn-text-table-editor')).toBeVisible()
@@ -237,7 +263,9 @@ test.describe('text widget table — mode toggle (REQ-TBLE-002)', () => {
 		await expect(textArea(form)).toHaveValue('Kept text')
 		await expect(form.getByLabel('Font size', { exact: true })).toBeVisible()
 		await expect(
-			form.locator('.cn-text-widget-form__color-label').filter({ hasText: 'Text color' }),
+			form
+				.locator('.cn-text-widget-form__color-label')
+				.filter({ hasText: 'Text color' }),
 		).toBeVisible()
 		await expect(ncSelect(form, 'Alignment')).toBeVisible()
 
@@ -248,8 +276,14 @@ test.describe('text widget table — mode toggle (REQ-TBLE-002)', () => {
 	})
 
 	// @e2e text-display-widget::render-respects-tablemode-flag
-	test('with both text and tableData, the flag alone picks what renders', async ({ page }) => {
-		const tableData = { headerRow: false, columnAlignments: ['left'], rows: [[cell('Table cell')]] }
+	test('with both text and tableData, the flag alone picks what renders', async ({
+		page,
+	}) => {
+		const tableData = {
+			headerRow: false,
+			columnAlignments: ['left'],
+			rows: [[cell('Table cell')]],
+		}
 		const asText = await seedText(api, dashboard!.id, {
 			text: 'Body text',
 			contentMode: 'html',
@@ -265,12 +299,17 @@ test.describe('text widget table — mode toggle (REQ-TBLE-002)', () => {
 		await gotoLaunchPad(page)
 
 		const textOne = textWidget(page, asText)
-		await expect(textOne.locator('.cn-text-widget__content')).toHaveText('Body text', { timeout: 15_000 })
+		await expect(textOne.locator('.cn-text-widget__content')).toHaveText(
+			'Body text',
+			{ timeout: 15_000 },
+		)
 		await expect(textOne.locator('table')).toHaveCount(0)
 		await expect(textOne).not.toContainText('Table cell')
 
 		const tableOne = textWidget(page, asTable)
-		await expect(tableOne.locator('table.cn-text-widget__table td')).toHaveText(['Table cell'])
+		await expect(tableOne.locator('table.cn-text-widget__table td')).toHaveText([
+			'Table cell',
+		])
 		await expect(tableOne.locator('.cn-text-widget__content')).toHaveCount(0)
 		await expect(tableOne).not.toContainText('Body text')
 	})
@@ -299,7 +338,10 @@ test.describe('text widget table — grid integrity on save (REQ-TBLE-008)', () 
 			{
 				headerRow: false,
 				columnAlignments: ['left', 'left', 'left'],
-				rows: [[cell('a'), cell('b'), cell('c')], [cell('d'), cell('e')]],
+				rows: [
+					[cell('a'), cell('b'), cell('c')],
+					[cell('d'), cell('e')],
+				],
 			},
 			'Grid is not rectangular',
 		)
@@ -323,23 +365,35 @@ test.describe('text widget table — grid integrity on save (REQ-TBLE-008)', () 
 		await expectSaveRefused(ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: grid([['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']]),
+			rows: grid([
+				['a', 'b', 'c'],
+				['d', 'e', 'f'],
+				['g', 'h', 'i'],
+			]),
 		})
 	})
 
 	// @e2e text-display-widget::valid-table-with-merged-cells
-	test('a 3x3 grid whose first cell spans 2 columns validates and saves', async ({ page }) => {
+	test('a 3x3 grid whose first cell spans 2 columns validates and saves', async ({
+		page,
+	}) => {
 		const rows = [
 			[cell('Wide', 1, 2), cell('p'), cell('z')],
 			[cell('a'), cell('b'), cell('c')],
 			[cell('d'), cell('e'), cell('f')],
 		]
-		const id = await seedTable(ctx(), { headerRow: false, columnAlignments: ['left', 'left', 'left'], rows })
+		const id = await seedTable(ctx(), {
+			headerRow: false,
+			columnAlignments: ['left', 'left', 'left'],
+			rows,
+		})
 		const { dialog, editor } = await editTable(page, id)
 		await cellInput(editor, 3, 3).fill('f2')
 		// The modal's validate() passes: Save enables and carries no error title.
 		// Editing opens the kit's "Widget settings" window, whose Save is cn-widget-style-save.
-		const save = dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')
+		const save = dialog.locator(
+			'[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]',
+		)
 		await expect(save).toBeEnabled({ timeout: 5_000 })
 		expect(await save.getAttribute('title')).toBeFalsy()
 		const { status } = await submitEdit(page, dialog, id)
@@ -356,28 +410,52 @@ test.describe('text widget table — rendering (REQ-TBLE-009)', () => {
 		const widget = await renderTable(page, ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: [[{ text: 'A' }, { text: 'B' }], [{ text: 'C' }, { text: 'D' }]],
+			rows: [
+				[{ text: 'A' }, { text: 'B' }],
+				[{ text: 'C' }, { text: 'D' }],
+			],
 		})
 		const table = await renderedTable(widget)
-		expect(table.map((row) => row.map((c) => [c.tag, c.text, c.align]))).toEqual([
-			[['td', 'A', 'left'], ['td', 'B', 'left']],
-			[['td', 'C', 'left'], ['td', 'D', 'left']],
-		])
+		expect(table.map((row) => row.map((c) => [c.tag, c.text, c.align]))).toEqual(
+			[
+				[
+					['td', 'A', 'left'],
+					['td', 'B', 'left'],
+				],
+				[
+					['td', 'C', 'left'],
+					['td', 'D', 'left'],
+				],
+			],
+		)
 		await expect(widget.locator('th')).toHaveCount(0)
 	})
 
 	// @e2e text-display-widget::render-with-header-row
-	test('headerRow renders row 0 as th with per-column alignment', async ({ page }) => {
+	test('headerRow renders row 0 as th with per-column alignment', async ({
+		page,
+	}) => {
 		const widget = await renderTable(page, ctx(), {
 			headerRow: true,
 			columnAlignments: ['left', 'center'],
-			rows: [[{ text: 'Name' }, { text: 'Score' }], [{ text: 'Alice' }, { text: '95' }]],
+			rows: [
+				[{ text: 'Name' }, { text: 'Score' }],
+				[{ text: 'Alice' }, { text: '95' }],
+			],
 		})
 		const table = await renderedTable(widget)
-		expect(table.map((row) => row.map((c) => [c.tag, c.text, c.align]))).toEqual([
-			[['th', 'Name', 'left'], ['th', 'Score', 'center']],
-			[['td', 'Alice', 'left'], ['td', '95', 'center']],
-		])
+		expect(table.map((row) => row.map((c) => [c.tag, c.text, c.align]))).toEqual(
+			[
+				[
+					['th', 'Name', 'left'],
+					['th', 'Score', 'center'],
+				],
+				[
+					['td', 'Alice', 'left'],
+					['td', '95', 'center'],
+				],
+			],
+		)
 	})
 
 	// @e2e text-display-widget::render-with-colspan
@@ -387,10 +465,21 @@ test.describe('text widget table — rendering (REQ-TBLE-009)', () => {
 		const widget = await renderTable(page, ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: [[{ text: 'Header', colSpan: 2 }, { text: '', colSpan: 1 }], [{ text: 'A' }, { text: 'B' }]],
+			rows: [
+				[
+					{ text: 'Header', colSpan: 2 },
+					{ text: '', colSpan: 1 },
+				],
+				[{ text: 'A' }, { text: 'B' }],
+			],
 		})
 		const table = await renderedTable(widget)
-		expect(table[0][0]).toMatchObject({ tag: 'td', text: 'Header', colSpan: 2, visible: true })
+		expect(table[0][0]).toMatchObject({
+			tag: 'td',
+			text: 'Header',
+			colSpan: 2,
+			visible: true,
+		})
 		expect(table[0][1].visible, 'the covered cell must not render').toBe(false)
 		const tableBox = widget.locator('table.cn-text-widget__table')
 		await tableBox.scrollIntoViewIfNeeded()
@@ -399,28 +488,45 @@ test.describe('text widget table — rendering (REQ-TBLE-009)', () => {
 			tableBox.locator('tr').nth(1).locator('td').nth(0).boundingBox(),
 			tableBox.locator('tr').nth(1).locator('td').nth(1).boundingBox(),
 		])
-		expect(Math.abs(wide!.width - (b!.x + b!.width - a!.x))).toBeLessThanOrEqual(2)
+		expect(Math.abs(wide!.width - (b!.x + b!.width - a!.x))).toBeLessThanOrEqual(
+			2,
+		)
 	})
 
 	// @e2e text-display-widget::render-with-rowspan
-	test('rowSpan 2 renders rowspan="2" and skips the covered cell', async ({ page }) => {
+	test('rowSpan 2 renders rowspan="2" and skips the covered cell', async ({
+		page,
+	}) => {
 		const widget = await renderTable(page, ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: [[{ text: 'Tall', rowSpan: 2 }, { text: 'B' }], [{ text: '' }, { text: 'D' }]],
+			rows: [
+				[{ text: 'Tall', rowSpan: 2 }, { text: 'B' }],
+				[{ text: '' }, { text: 'D' }],
+			],
 		})
 		const table = await renderedTable(widget)
-		expect(table[0][0]).toMatchObject({ text: 'Tall', rowSpan: 2, visible: true })
+		expect(table[0][0]).toMatchObject({
+			text: 'Tall',
+			rowSpan: 2,
+			visible: true,
+		})
 		expect(table[1][0].visible, 'the covered cell must not render').toBe(false)
 		expect(table[1][1]).toMatchObject({ text: 'D', visible: true })
 	})
 
 	// @e2e text-display-widget::alignment-applied-per-column
-	test('every cell of columns 0, 1, 2 is left, center, right', async ({ page }) => {
+	test('every cell of columns 0, 1, 2 is left, center, right', async ({
+		page,
+	}) => {
 		const widget = await renderTable(page, ctx(), {
 			headerRow: true,
 			columnAlignments: ['left', 'center', 'right'],
-			rows: grid([['h0', 'h1', 'h2'], ['a', 'b', 'c'], ['d', 'e', 'f']]),
+			rows: grid([
+				['h0', 'h1', 'h2'],
+				['a', 'b', 'c'],
+				['d', 'e', 'f'],
+			]),
 		})
 		const table = await renderedTable(widget)
 		expect(table).toHaveLength(3)
@@ -448,25 +554,40 @@ test.describe('text widget table — cell sanitisation (REQ-TBLE-010)', () => {
 	}
 
 	// @e2e text-display-widget::safe-html-tags-preserved
-	test('<b> and <i> in a cell survive and render bold and italic', async ({ page }) => {
+	test('<b> and <i> in a cell survive and render bold and italic', async ({
+		page,
+	}) => {
 		const td = await oneCell(page, 'Hello <b>world</b> and <i>thanks</i>')
 		const html = await td.innerHTML()
 		expect(html).toContain('<b>world</b>')
 		expect(html).toContain('<i>thanks</i>')
-		expect(await td.locator('b').evaluate((el) => Number(getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(600)
-		expect(await td.locator('i').evaluate((el) => getComputedStyle(el).fontStyle)).toBe('italic')
+		expect(
+			await td
+				.locator('b')
+				.evaluate((el) => Number(getComputedStyle(el).fontWeight)),
+		).toBeGreaterThanOrEqual(600)
+		expect(
+			await td.locator('i').evaluate((el) => getComputedStyle(el).fontStyle),
+		).toBe('italic')
 	})
 
 	// @e2e text-display-widget::script-tag-removed
 	test('a <script> in a cell is stripped with its contents', async ({ page }) => {
-		const td = await oneCell(page, '<script>window.__lpCellScript = 1</script> text')
+		const td = await oneCell(
+			page,
+			'<script>window.__lpCellScript = 1</script> text',
+		)
 		await expect(td.locator('script')).toHaveCount(0)
 		await expect(td).toHaveText('text')
-		expect(await page.evaluate(() => (window as any).__lpCellScript)).toBeUndefined()
+		expect(
+			await page.evaluate(() => (window as any).__lpCellScript),
+		).toBeUndefined()
 	})
 
 	// @e2e text-display-widget::event-handler-stripped
-	test('an onclick in a cell link is stripped and href="#" kept', async ({ page }) => {
+	test('an onclick in a cell link is stripped and href="#" kept', async ({
+		page,
+	}) => {
 		const td = await oneCell(page, '<a href="#" onclick="alert(1)">link</a>')
 		const link = td.locator('a')
 		await expect(link).toHaveCount(1)
@@ -479,7 +600,9 @@ test.describe('text widget table — cell sanitisation (REQ-TBLE-010)', () => {
 		const td = await oneCell(page, '<a href="javascript:alert(1)">click</a>')
 		const link = td.locator('a')
 		await expect(link).toHaveCount(1)
-		expect((await link.getAttribute('href')) ?? '').not.toMatch(/^\s*javascript:/i)
+		expect((await link.getAttribute('href')) ?? '').not.toMatch(
+			/^\s*javascript:/i,
+		)
 	})
 })
 
@@ -488,9 +611,15 @@ test.describe('text widget table — empty-cell placeholder (REQ-TBLE-011)', () 
 	test('an empty 1x1 table shows a muted italic placeholder that is never stored', async ({
 		page,
 	}) => {
-		const id = await seedTable(ctx(), { headerRow: false, columnAlignments: ['left'], rows: [[{ text: '' }]] })
+		const id = await seedTable(ctx(), {
+			headerRow: false,
+			columnAlignments: ['left'],
+			rows: [[{ text: '' }]],
+		})
 		await gotoLaunchPad(page)
-		const placeholder = textWidget(page, id).locator('.cn-text-widget__cell-placeholder')
+		const placeholder = textWidget(page, id).locator(
+			'.cn-text-widget__cell-placeholder',
+		)
 		await expect(placeholder).toBeVisible({ timeout: 15_000 })
 		await expect(placeholder).toHaveText(/empty/i)
 		const style = await placeholder.evaluate((el) => ({
@@ -498,11 +627,16 @@ test.describe('text widget table — empty-cell placeholder (REQ-TBLE-011)', () 
 			fontStyle: getComputedStyle(el).fontStyle,
 		}))
 		expect(style.fontStyle).toBe('italic')
-		expect(style.color).toBe(await resolveColour(page, '--color-text-maxcontrast'))
+		expect(style.color).toBe(
+			await resolveColour(page, '--color-text-maxcontrast'),
+		)
 
 		// Save the table through the editor: the cell is still stored empty.
 		const { dialog, form } = await openEditTextForm(page, id)
-		await form.locator('.cn-text-table-editor__align-select').first().selectOption('center')
+		await form
+			.locator('.cn-text-table-editor__align-select')
+			.first()
+			.selectOption('center')
 		await submitEdit(page, dialog, id)
 		const stored = await storedTable(ctx(), id)
 		expect(stored.rows[0][0].text).toBe('')
@@ -510,8 +644,14 @@ test.describe('text widget table — empty-cell placeholder (REQ-TBLE-011)', () 
 	})
 
 	// @e2e text-display-widget::placeholder-disappears-on-user-input
-	test('typing into the empty cell replaces the placeholder with the text', async ({ page }) => {
-		const id = await seedTable(ctx(), { headerRow: false, columnAlignments: ['left'], rows: [[cell('')]] })
+	test('typing into the empty cell replaces the placeholder with the text', async ({
+		page,
+	}) => {
+		const id = await seedTable(ctx(), {
+			headerRow: false,
+			columnAlignments: ['left'],
+			rows: [[cell('')]],
+		})
 		await gotoLaunchPad(page)
 		await expect(
 			textWidget(page, id).locator('.cn-text-widget__cell-placeholder'),
@@ -521,16 +661,24 @@ test.describe('text widget table — empty-cell placeholder (REQ-TBLE-011)', () 
 		const editor = form.locator('.cn-text-table-editor')
 		const input = cellInput(editor, 1, 1)
 		await expect(input).toHaveValue('')
-		expect(await input.evaluate((el) => el.matches(':placeholder-shown'))).toBe(true)
+		expect(await input.evaluate((el) => el.matches(':placeholder-shown'))).toBe(
+			true,
+		)
 		await input.click()
 		await input.pressSequentially('Typed')
 		await expect(input).toHaveValue('Typed')
-		expect(await input.evaluate((el) => el.matches(':placeholder-shown'))).toBe(false)
+		expect(await input.evaluate((el) => el.matches(':placeholder-shown'))).toBe(
+			false,
+		)
 
 		await submitEdit(page, dialog, id)
-		const rendered = textWidget(page, id).locator('table.cn-text-widget__table td').first()
+		const rendered = textWidget(page, id)
+			.locator('table.cn-text-widget__table td')
+			.first()
 		await expect(rendered).toHaveText('Typed', { timeout: 10_000 })
-		await expect(rendered.locator('.cn-text-widget__cell-placeholder')).toHaveCount(0)
+		await expect(
+			rendered.locator('.cn-text-widget__cell-placeholder'),
+		).toHaveCount(0)
 	})
 
 	// @e2e text-display-widget::table-with-any-non-empty-cell-hides-placeholder
@@ -540,11 +688,16 @@ test.describe('text widget table — empty-cell placeholder (REQ-TBLE-011)', () 
 		const widget = await renderTable(page, ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: [[cell('Data'), cell('')], [cell(''), cell('')]],
+			rows: [
+				[cell('Data'), cell('')],
+				[cell(''), cell('')],
+			],
 		})
 		const table = await renderedTable(widget)
 		expect(table[0][0]).toMatchObject({ text: 'Data', placeholder: false })
-		expect([table[0][1], table[1][0], table[1][1]].map((c) => c.placeholder)).toEqual([true, true, true])
+		expect(
+			[table[0][1], table[1][0], table[1][1]].map((c) => c.placeholder),
+		).toEqual([true, true, true])
 		await expect(widget.locator('.cn-text-widget__placeholder')).toHaveCount(0)
 	})
 })

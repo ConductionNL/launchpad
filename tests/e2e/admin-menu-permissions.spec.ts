@@ -318,7 +318,9 @@ test.describe('manifest permission: the admin surfaces', () => {
 			await expect(
 				page
 					.locator(`[data-testid="launchpad-more-menu-item-${id}"]`)
-					.locator(`xpath=descendant-or-self::a[contains(@href, "${routePath}")]`)
+					.locator(
+						`xpath=descendant-or-self::a[contains(@href, "${routePath}")]`,
+					)
 					.first(),
 				`admin-gated menu entry "${id}" renders no working link`,
 			).toBeAttached()

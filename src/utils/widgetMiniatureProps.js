@@ -23,7 +23,9 @@ export function miniatureProps(card, entryOf) {
 	const registered = type ? entryOf(type) : null
 	return {
 		card: { type, miniature: type, icon: (card && card.icon) || '' },
-		entry: registered ? { ...registered, sampleContent: sampleContentOf(type, registered) } : null,
+		entry: registered
+			? { ...registered, sampleContent: sampleContentOf(type, registered) }
+			: null,
 		content: miniature.content || null,
 		sampleProps: SAMPLE_PROPS[type] || null,
 		ncWidget: miniature.ncWidget || null,

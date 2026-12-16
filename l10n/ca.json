@@ -3676,6 +3676,17 @@
         "A greeting with today in one sentence and what comes first.": "Una salutació amb el teu dia en una frase i el que va primer.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluda el lector i enumera el que va primer avui. Els recomptes i les fonts arriben amb el tauler.",
         "Title of the card": "Títol de la targeta",
-        "Today first": "Avui primer"
+        "Today first": "Avui primer",
+        "Maximum attempts": "Nombre màxim d'intents",
+        "Initial backoff (seconds)": "Espera inicial (segons)",
+        "Maximum backoff (seconds)": "Espera màxima (segons)",
+        "Jitter": "Variació aleatòria",
+        "How often a delivery is tried before it counts as failed.": "Quantes vegades s'intenta un lliurament abans de considerar-lo fallit.",
+        "The wait before the first retry; each next retry waits longer.": "L'espera abans del primer reintent; cada reintent següent espera més.",
+        "The longest wait between two retries.": "L'espera més llarga entre dos intents.",
+        "Varies each wait a little, so retries do not all fire at once.": "Varia una mica cada espera, perquè els reintents no s'iniciïn tots alhora.",
+        "The file type the export is rendered as.": "El tipus de fitxer en què es genera l'exportació.",
+        "Off pauses delivery to this recipient without removing it.": "Desactivat posa en pausa el lliurament a aquest destinatari sense eliminar-lo.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Com arriba l'exportació a aquest destinatari: correu electrònic, Nextcloud Files, webhook o SFTP."
     }
 }

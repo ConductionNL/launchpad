@@ -14,7 +14,11 @@ import KioskPlayerView from '../KioskPlayerView.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text, t: (_app, text) => text, getCanonicalLocale: () => 'en-US' }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (_app, text) => text,
+	t: (_app, text) => text,
+	getCanonicalLocale: () => 'en-US',
+}))
 
 beforeEach(() => {
 	vi.useFakeTimers()
@@ -28,11 +32,16 @@ afterEach(() => {
 describe('KioskPlayerView empty playlist', () => {
 	it('REQ-KIOSKUI-002: shows the empty message and schedules only the next read, no rotation', async () => {
 		axios.get.mockResolvedValue({
-			data: { playlist: { id: 1, name: 'Lobby', token: 'tok', refreshSeconds: 60 }, entries: [] },
+			data: {
+				playlist: { id: 1, name: 'Lobby', token: 'tok', refreshSeconds: 60 },
+				entries: [],
+			},
 		})
 		const wrapper = mount(KioskPlayerView, {
 			props: { token: 'tok' },
-			global: { stubs: { PublicDashboardGrid: { template: '<div class="grid" />' } } },
+			global: {
+				stubs: { PublicDashboardGrid: { template: '<div class="grid" />' } },
+			},
 		})
 		await flushPromises()
 

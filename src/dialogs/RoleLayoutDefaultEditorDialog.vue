@@ -37,7 +37,10 @@
 					trackBy="id"
 					data-testid="layout-default-group"
 					@update:modelValue="
-						$emit('update:row', { ...row, groupId: $event ? $event.id : '' })
+						$emit('update:row', {
+							...row,
+							groupId: $event ? $event.id : '',
+						})
 					" />
 				<NcSelect
 					:modelValue="widgetOption"
@@ -48,7 +51,10 @@
 					trackBy="id"
 					data-testid="layout-default-widget"
 					@update:modelValue="
-						$emit('update:row', { ...row, widgetId: $event ? $event.id : '' })
+						$emit('update:row', {
+							...row,
+							widgetId: $event ? $event.id : '',
+						})
 					" />
 				<div class="launchpad-admin__editor-row">
 					<NcTextField
@@ -134,7 +140,11 @@ import {
 	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
-import { choiceOption, choiceOptions, loadGroupChoices } from '../utils/adminChoices.js'
+import {
+	choiceOption,
+	choiceOptions,
+	loadGroupChoices,
+} from '../utils/adminChoices.js'
 import { logger } from '../utils/logger.js'
 import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
 

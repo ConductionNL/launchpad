@@ -328,7 +328,7 @@ class FirstPaintPage {
 	 */
 	private static function displayName(mixed $user): string {
 		if ($user instanceof IUser) {
-			return $user->getDisplayName();
+			return (string) $user->getDisplayName();
 		}
 
 		return '';

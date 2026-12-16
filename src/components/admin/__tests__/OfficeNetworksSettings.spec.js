@@ -26,9 +26,13 @@ vi.mock('../../../services/api.js', () => ({
 		updateAdminSettings: vi.fn(),
 	},
 }))
-vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
+vi.mock('../../../utils/logger.js', () => ({
+	logger: { error: vi.fn(), warn: vi.fn() },
+}))
 
-const t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`)
+function t(_app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`)
+}
 
 const SectionStub = {
 	name: 'CnSettingsSection',
@@ -60,41 +64,85 @@ beforeEach(() => {
 
 describe('OfficeNetworksSettings', () => {
 	it('shows the stored ranges one per line and whether the current address is inside', async () => {
-		const wrapper = await mountCard({ officeNetworks: ['10.20.0.0/16', '2001:db8::/32'], currentAddress: '10.20.4.7', currentAddressInOfficeNetworks: true })
+		const wrapper = await mountCard({
+			officeNetworks: ['10.20.0.0/16', '2001:db8::/32'],
+			currentAddress: '10.20.4.7',
+			currentAddressInOfficeNetworks: true,
+		})
 
-		expect(wrapper.find('[data-testid="admin-office-networks-input"]').element.value).toBe('10.20.0.0/16\n2001:db8::/32')
-		expect(wrapper.find('[data-testid="admin-office-networks-current"]').text())
-			.toBe('Your current address is 10.20.4.7, which is inside the office networks.')
+		expect(
+			wrapper.find('[data-testid="admin-office-networks-input"]').element
+				.value,
+		).toBe('10.20.0.0/16\n2001:db8::/32')
+		expect(
+			wrapper.find('[data-testid="admin-office-networks-current"]').text(),
+		).toBe(
+			'Your current address is 10.20.4.7, which is inside the office networks.',
+		)
 	})
 
 	it('says when the current address is outside', async () => {
-		const wrapper = await mountCard({ officeNetworks: [], currentAddress: '84.1.2.3', currentAddressInOfficeNetworks: false })
-		expect(wrapper.find('[data-testid="admin-office-networks-current"]').text())
-			.toBe('Your current address is 84.1.2.3, which is outside the office networks.')
+		const wrapper = await mountCard({
+			officeNetworks: [],
+			currentAddress: '84.1.2.3',
+			currentAddressInOfficeNetworks: false,
+		})
+		expect(
+			wrapper.find('[data-testid="admin-office-networks-current"]').text(),
+		).toBe(
+			'Your current address is 84.1.2.3, which is outside the office networks.',
+		)
 	})
 
 	it('saves the edited list on its own, trimmed and without blank lines, then reloads', async () => {
-		const wrapper = await mountCard({ officeNetworks: [], currentAddress: '10.20.4.7', currentAddressInOfficeNetworks: false })
+		const wrapper = await mountCard({
+			officeNetworks: [],
+			currentAddress: '10.20.4.7',
+			currentAddressInOfficeNetworks: false,
+		})
 
-		await wrapper.find('[data-testid="admin-office-networks-input"]').setValue(' 10.20.0.0/16 \n\n2001:db8::/32')
-		await wrapper.find('[data-testid="admin-office-networks-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-office-networks-input"]')
+			.setValue(' 10.20.0.0/16 \n\n2001:db8::/32')
+		await wrapper
+			.find('[data-testid="admin-office-networks-save"]')
+			.trigger('click')
 		await flushPromises()
 
 		expect(api.updateAdminSettings).toHaveBeenCalledTimes(1)
-		expect(api.updateAdminSettings).toHaveBeenCalledWith({ officeNetworks: ['10.20.0.0/16', '2001:db8::/32'] })
+		expect(api.updateAdminSettings).toHaveBeenCalledWith({
+			officeNetworks: ['10.20.0.0/16', '2001:db8::/32'],
+		})
 		expect(api.getAdminSettings).toHaveBeenCalledTimes(2)
-		expect(wrapper.find('[data-testid="admin-office-networks-error"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="admin-office-networks-error"]').exists(),
+		).toBe(false)
 	})
 
 	it('shows the refusal of a malformed range and does not reload', async () => {
-		const wrapper = await mountCard({ officeNetworks: ['10.20.0.0/16'], currentAddress: '', currentAddressInOfficeNetworks: false })
-		api.updateAdminSettings.mockRejectedValue({ response: { status: 400, data: { error: 'This is not a valid network range: 10.20.0.0/40' } } })
+		const wrapper = await mountCard({
+			officeNetworks: ['10.20.0.0/16'],
+			currentAddress: '',
+			currentAddressInOfficeNetworks: false,
+		})
+		api.updateAdminSettings.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { error: 'This is not a valid network range: 10.20.0.0/40' },
+			},
+		})
 
-		await wrapper.find('[data-testid="admin-office-networks-input"]').setValue('10.20.0.0/40')
-		await wrapper.find('[data-testid="admin-office-networks-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-office-networks-input"]')
+			.setValue('10.20.0.0/40')
+		await wrapper
+			.find('[data-testid="admin-office-networks-save"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="admin-office-networks-error"]').text()).toBe('This is not a valid network range: 10.20.0.0/40')
+		expect(
+			wrapper.find('[data-testid="admin-office-networks-error"]').text(),
+		).toBe('This is not a valid network range: 10.20.0.0/40')
 		expect(api.getAdminSettings).toHaveBeenCalledTimes(1)
 	})
 })
@@ -102,7 +150,11 @@ describe('OfficeNetworksSettings', () => {
 describe('OfficeNetworksSettings while the stored ranges load', () => {
 	it('does not take typing until they are in, so the load cannot overwrite it', async () => {
 		let answer
-		api.getAdminSettings.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		api.getAdminSettings.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const wrapper = mount(OfficeNetworksSettings, {
 			global: { mocks: { t }, stubs: { CnSettingsSection: SectionStub } },
 		})

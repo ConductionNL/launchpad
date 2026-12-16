@@ -112,12 +112,7 @@ test.beforeAll(async () => {
 
 	// The fourth item the tests below wait for; the height scenario that
 	// measured it runs in grid-layout-defects.spec.ts, on its own dashboard.
-	await seedTextWidget(
-		api,
-		own.id,
-		{ x: 8, y: 0, w: 4, h: 4 },
-		'Four rows tall',
-	)
+	await seedTextWidget(api, own.id, { x: 8, y: 0, w: 4, h: 4 }, 'Four rows tall')
 })
 
 test.afterAll(async () => {
@@ -209,9 +204,13 @@ test('in edit mode a tile shows its edit control, and choosing Edit opens the ti
 		const before = page.url()
 		await cog.click()
 		await page.getByRole('menuitem', { name: 'Edit tile' }).click()
-		const editor = page.getByRole('dialog', { name: 'Set up widget: App or link tile' })
+		const editor = page.getByRole('dialog', {
+			name: 'Set up widget: App or link tile',
+		})
 		await expect(editor).toBeVisible()
-		await expect(editor.getByLabel('Name', { exact: true })).toHaveValue(TILE_TITLE)
+		await expect(editor.getByLabel('Name', { exact: true })).toHaveValue(
+			TILE_TITLE,
+		)
 		expect(page.url()).toBe(before)
 	} finally {
 		await context.close()
@@ -249,4 +248,3 @@ test('a widget id nobody registered still renders its wrapper, without breaking 
 		await context.close()
 	}
 })
-

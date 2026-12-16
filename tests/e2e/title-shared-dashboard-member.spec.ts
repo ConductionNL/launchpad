@@ -58,14 +58,16 @@ test.describe('title widget on a shared dashboard (REQ-TTL-003)', () => {
 		const res = await olga.api.get(`${API}/dashboard/${team.id}`)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		const title = (body.placements as Array<{ id: number; widgetId: string }>).find(
-			(p) => p.widgetId === 'title',
-		)
+		const title = (
+			body.placements as Array<{ id: number; widgetId: string }>
+		).find((p) => p.widgetId === 'title')
 		expect(title, 'the dashboard has its title widget').toBeDefined()
 		titleId = Number(title!.id)
 		await publication(olga.api, team.uuid, 'publish')
 		await shareWith(olga.api, team.id, pieter.username, 'view_only')
-		const pref = await pieter.api.post(`${API}/dashboards/default`, { data: { uuid: team.uuid } })
+		const pref = await pieter.api.post(`${API}/dashboards/default`, {
+			data: { uuid: team.uuid },
+		})
 		expect(pref.status(), await pref.text()).toBeLessThan(300)
 	})
 
@@ -78,55 +80,81 @@ test.describe('title widget on a shared dashboard (REQ-TTL-003)', () => {
 	})
 
 	// @e2e dashboard-title-widget::a-seeded-title-on-a-shared-dashboard
-	test('a member sees the title without a Widget options cog', async ({ browser }) => {
-		const { context, page } = await loginAs(browser, pieter!.username, pieter!.password)
+	test('a member sees the title without a Widget options cog', async ({
+		browser,
+	}) => {
+		const { context, page } = await loginAs(
+			browser,
+			pieter!.username,
+			pieter!.password,
+		)
 		try {
 			await page.goto('/index.php/apps/launchpad')
-			await expect(page.getByTestId('launchpad-dashboard-region')).toHaveAttribute(
-				'data-dashboard-uuid',
-				team!.uuid,
-				{ timeout: 30_000 },
-			)
+			await expect(
+				page.getByTestId('launchpad-dashboard-region'),
+			).toHaveAttribute('data-dashboard-uuid', team!.uuid, { timeout: 30_000 })
 			const title = page.getByTestId(`widget-placement-${titleId}`)
 			await expect(title).toBeVisible()
 			await expect(title.locator('h1')).toHaveText(`Titel ${T}`)
-			await expect(title.getByRole('button', { name: 'Widget options' })).toHaveCount(0)
+			await expect(
+				title.getByRole('button', { name: 'Widget options' }),
+			).toHaveCount(0)
 			// The seeded text widget on the same page does carry the cog, so the
 			// absence above is the title's, not the page's.
 			const other = page.getByTestId(`widget-placement-${team!.placementId}`)
-			await expect(other.getByRole('button', { name: 'Widget options' })).toBeVisible()
+			await expect(
+				other.getByRole('button', { name: 'Widget options' }),
+			).toBeVisible()
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e dashboard-title-widget::hide-for-me-skips-the-title
-	test('a personal layer naming the title placement is refused and the title stays visible', async ({ browser }) => {
-		const put = await pieter!.api.put(`${API}/dashboards/${team!.id}/personal-layer`, {
-			data: { hidden: [titleId], overrides: {} },
-		})
+	test('a personal layer naming the title placement is refused and the title stays visible', async ({
+		browser,
+	}) => {
+		const put = await pieter!.api.put(
+			`${API}/dashboards/${team!.id}/personal-layer`,
+			{
+				data: { hidden: [titleId], overrides: {} },
+			},
+		)
 		expect(put.status(), await put.text()).toBe(403)
 		expect((await put.json()).error).toBe('placement_compulsory')
-		const layer = await (await pieter!.api.get(`${API}/dashboards/${team!.id}/personal-layer`)).json()
+		const layer = await (
+			await pieter!.api.get(`${API}/dashboards/${team!.id}/personal-layer`)
+		).json()
 		expect((layer.hidden ?? []).map(Number)).not.toContain(titleId)
 
 		// Hiding the text widget alone is still allowed, so the refusal is the title's.
-		const ok = await pieter!.api.put(`${API}/dashboards/${team!.id}/personal-layer`, {
-			data: { hidden: [team!.placementId], overrides: {} },
-		})
+		const ok = await pieter!.api.put(
+			`${API}/dashboards/${team!.id}/personal-layer`,
+			{
+				data: { hidden: [team!.placementId], overrides: {} },
+			},
+		)
 		expect(ok.status(), await ok.text()).toBe(200)
 
-		const { context, page } = await loginAs(browser, pieter!.username, pieter!.password)
+		const { context, page } = await loginAs(
+			browser,
+			pieter!.username,
+			pieter!.password,
+		)
 		try {
 			await page.goto('/index.php/apps/launchpad')
-			await expect(page.getByTestId('launchpad-dashboard-region')).toHaveAttribute(
-				'data-dashboard-uuid',
-				team!.uuid,
-				{ timeout: 30_000 },
+			await expect(
+				page.getByTestId('launchpad-dashboard-region'),
+			).toHaveAttribute('data-dashboard-uuid', team!.uuid, { timeout: 30_000 })
+			await expect(
+				page.getByTestId(`widget-placement-${team!.placementId}`),
+			).toHaveCount(0)
+			await expect(
+				page.getByTestId(`widget-placement-${titleId}`),
+			).toBeVisible()
+			await expect(page.getByTestId('hidden-widgets-toggle')).toHaveText(
+				'Hidden (1)',
 			)
-			await expect(page.getByTestId(`widget-placement-${team!.placementId}`)).toHaveCount(0)
-			await expect(page.getByTestId(`widget-placement-${titleId}`)).toBeVisible()
-			await expect(page.getByTestId('hidden-widgets-toggle')).toHaveText('Hidden (1)')
 		} finally {
 			await context.close()
 		}

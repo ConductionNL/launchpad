@@ -89,7 +89,9 @@ describe('dashboard store widget visibility', () => {
 		const store = useDashboardStore()
 		store.activeDashboard = { id: 7 }
 		store.widgetPlacements = [{ id: 1, content: { text: 'old' } }]
-		api.getDashboardById.mockResolvedValueOnce({ data: { placements: [{ id: 1, content: { text: 'new' } }] } })
+		api.getDashboardById.mockResolvedValueOnce({
+			data: { placements: [{ id: 1, content: { text: 'new' } }] },
+		})
 
 		await store.reloadPlacements()
 		expect(store.widgetPlacements).toEqual([{ id: 1, content: { text: 'new' } }])

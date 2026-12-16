@@ -3676,6 +3676,17 @@
         "A greeting with today in one sentence and what comes first.": "Tervehdys, joka kertoo päiväsi yhdellä lauseella ja sen, mikä on ensin.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Tervehtii lukijaa ja luettelee tämän päivän ensimmäiset asiat. Määrät ja lähteet tulevat koontinäytön mukana.",
         "Title of the card": "Kortin otsikko",
-        "Today first": "Tänään ensin"
+        "Today first": "Tänään ensin",
+        "Maximum attempts": "Yritysten enimmäismäärä",
+        "Initial backoff (seconds)": "Ensimmäinen odotus (sekuntia)",
+        "Maximum backoff (seconds)": "Pisin odotus (sekuntia)",
+        "Jitter": "Satunnaisvaihtelu",
+        "How often a delivery is tried before it counts as failed.": "Kuinka monta kertaa toimitusta yritetään ennen kuin se katsotaan epäonnistuneeksi.",
+        "The wait before the first retry; each next retry waits longer.": "Odotus ennen ensimmäistä uutta yritystä; jokainen seuraava yritys odottaa pidempään.",
+        "The longest wait between two retries.": "Pisin odotus kahden yrityksen välillä.",
+        "Varies each wait a little, so retries do not all fire at once.": "Vaihtelee jokaista odotusta hieman, jotta uudet yritykset eivät käynnisty kaikki yhtä aikaa.",
+        "The file type the export is rendered as.": "Tiedostotyyppi, jona vienti luodaan.",
+        "Off pauses delivery to this recipient without removing it.": "Pois keskeyttää toimitukset tälle vastaanottajalle poistamatta sitä.",
+        "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.": "Miten vienti tavoittaa tämän vastaanottajan: sähköposti, Nextcloud Files, webhook tai SFTP."
     }
 }

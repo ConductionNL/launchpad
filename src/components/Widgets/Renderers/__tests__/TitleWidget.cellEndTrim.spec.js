@@ -30,8 +30,21 @@ function mountInItem(content) {
 	document.body.appendChild(item)
 	return mount(TitleWidget, {
 		attachTo: host,
-		props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: new Date(2026, 10, 24, 9, 10) },
-		global: { provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' }, source: 'group', isDefault: true, permissionLevel: 'full' })) } },
+		props: {
+			content,
+			placement: { widgetId: 'title', gridHeight: 4 },
+			now: new Date(2026, 10, 24, 9, 10),
+		},
+		global: {
+			provide: {
+				dashboardTitleContext: computed(() => ({
+					dashboard: { name: 'Vandaag' },
+					source: 'group',
+					isDefault: true,
+					permissionLevel: 'full',
+				})),
+			},
+		},
 	})
 }
 

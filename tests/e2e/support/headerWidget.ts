@@ -30,7 +30,11 @@ import type { SeededDashboard } from './dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { deflateSync } from 'zlib'
 import { BASE_URL } from './baseUrl.ts'
-import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard } from './dashboardFixture.ts'
+import {
+	clearSeededWidgets,
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './dashboardFixture.ts'
 
 export const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -158,7 +162,9 @@ export async function headerPlacements(
  * @return the banner locator.
  */
 export function banner(page: Page, placementId: number): Locator {
-	return page.locator(`[data-testid="widget-placement-${placementId}"] .cn-header-widget`)
+	return page.locator(
+		`[data-testid="widget-placement-${placementId}"] .cn-header-widget`,
+	)
 }
 
 /**
@@ -169,7 +175,9 @@ export function banner(page: Page, placementId: number): Locator {
  */
 export async function openWorkspace(page: Page): Promise<void> {
 	await page.goto('/index.php/apps/launchpad/')
-	await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -206,8 +214,16 @@ export function rgb(hex: string): string {
  * @param value the computed colour.
  * @return the channels, alpha defaulting to 1.
  */
-export function channels(value: string): { r: number; g: number; b: number; a: number } {
-	const m = /rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\s*\)/.exec(value)
+export function channels(value: string): {
+	r: number
+	g: number
+	b: number
+	a: number
+} {
+	const m =
+		/rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\s*\)/.exec(
+			value,
+		)
 	if (m === null) {
 		throw new Error(`not an rgb() colour: ${value}`)
 	}
@@ -303,12 +319,16 @@ export async function uploadAdminFile(
 	bytes: Buffer,
 ): Promise<number> {
 	const url = `/remote.php/dav/files/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(name)}`
-	const put = await api.put(url, { data: bytes, headers: { 'Content-Type': 'image/png' } })
+	const put = await api.put(url, {
+		data: bytes,
+		headers: { 'Content-Type': 'image/png' },
+	})
 	expect(put.status(), await put.text()).toBeLessThan(300)
 	const find = await api.fetch(url, {
 		method: 'PROPFIND',
 		headers: { Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+		data:
+			'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
 			+ '<d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	const xml = await find.text()
@@ -325,8 +345,13 @@ export async function uploadAdminFile(
  * @param name the file name in the admin's root.
  * @return nothing.
  */
-export async function removeAdminFile(api: APIRequestContext, name: string): Promise<void> {
-	await api.delete(`/remote.php/dav/files/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(name)}`)
+export async function removeAdminFile(
+	api: APIRequestContext,
+	name: string,
+): Promise<void> {
+	await api.delete(
+		`/remote.php/dav/files/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(name)}`,
+	)
 }
 
 /** The probe `<img>` a banner uses to detect a failing background image. */
@@ -353,8 +378,14 @@ export function bg(b: Locator): Promise<string> {
 export async function expectImageLoaded(b: Locator): Promise<void> {
 	await expect
 		.poll(
-			() => probe(b).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-			{ message: 'the background image must load and decode', timeout: 15_000 },
+			() =>
+				probe(b).evaluate(
+					(img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+				),
+			{
+				message: 'the background image must load and decode',
+				timeout: 15_000,
+			},
 		)
 		.toBe(true)
 }
@@ -412,7 +443,11 @@ export interface HeaderSuite {
 	 * @param gridHeight its height in rows.
 	 * @return the placement id.
 	 */
-	place: (content: Record<string, unknown>, gridY?: number, gridHeight?: number) => Promise<number>
+	place: (
+		content: Record<string, unknown>,
+		gridY?: number,
+		gridHeight?: number,
+	) => Promise<number>
 }
 
 /**
@@ -437,7 +472,11 @@ export function headerSuite(options: { withFile?: boolean } = {}): HeaderSuite {
 		if (options.withFile === true) {
 			// A real image in the admin's own Files: the preview route has
 			// something genuine to scale, and only its owner can read it.
-			fileId = await uploadAdminFile(api, fileName, solidPng(640, 320, '#2a7ab0'))
+			fileId = await uploadAdminFile(
+				api,
+				fileName,
+				solidPng(640, 320, '#2a7ab0'),
+			)
 		}
 	})
 

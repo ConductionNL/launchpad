@@ -15,7 +15,9 @@ import { getCapabilities } from '@nextcloud/capabilities'
 export function houseEmblem() {
 	try {
 		const capabilities = getCapabilities() || {}
-		return capabilities.nldesign?.logos?.emblem || capabilities.theming?.logo || ''
+		return (
+			capabilities.nldesign?.logos?.emblem || capabilities.theming?.logo || ''
+		)
 	} catch {
 		return ''
 	}

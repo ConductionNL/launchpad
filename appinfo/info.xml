@@ -79,7 +79,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 	     OpenRegister therefore MUST NOT be declared as an install-time
 	     dependency here. -->
 	<dependencies>
-		<php min-version="8.3"/>
+		<php min-version="8.4"/>
 		<nextcloud min-version="32" max-version="35"/>
 	</dependencies>
 

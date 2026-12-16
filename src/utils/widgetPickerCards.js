@@ -58,6 +58,7 @@ const TYPE_KINDS = Object.freeze({
 	people: 'people',
 	'colleague-activity': 'people',
 	communities: 'people',
+	discussion: 'people',
 	stat: 'data',
 	delta: 'data',
 	gauge: 'data',
@@ -203,6 +204,11 @@ export function typeLine(type, t) {
 			t('launchpad', 'A few states you write, each with a coloured value.'),
 		clock: () => t('launchpad', 'The time, here or elsewhere.'),
 		communities: () => t('launchpad', 'The communities you are in.'),
+		discussion: () =>
+			t(
+				'launchpad',
+				'The conversation of this dashboard, with everyone it is shared with.',
+			),
 		weather: () => t('launchpad', 'The weather where you are.'),
 		livetile: () => t('launchpad', 'A live number from a connection.'),
 		iframe: () => t('launchpad', 'A page from another site.'),

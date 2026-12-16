@@ -19,14 +19,38 @@ function messages() {
 	return {
 		parseError: t('launchpad', 'The formula cannot be read.'),
 		invalidExpression: t('launchpad', 'The formula cannot be read.'),
-		typeError: t('launchpad', 'The formula mixes values that do not go together, such as text and a number.'),
-		cycleDetected: t('launchpad', 'The formula refers back to itself through other fields.'),
-		unknownFunction: t('launchpad', 'The formula uses a function that does not exist.'),
-		functionNotAllowed: t('launchpad', 'The formula uses a function this instance does not allow.'),
-		arityMismatch: t('launchpad', 'A function in the formula has the wrong number of values.'),
-		functionSignature: t('launchpad', 'A function in the formula is given the wrong kind of value.'),
-		duplicateField: t('launchpad', 'Two calculated fields on this widget have the same name.'),
-		downgraded_evaluation_mode: t('launchpad', 'This field is calculated in the browser only: it cannot be stored in the register.'),
+		typeError: t(
+			'launchpad',
+			'The formula mixes values that do not go together, such as text and a number.',
+		),
+		cycleDetected: t(
+			'launchpad',
+			'The formula refers back to itself through other fields.',
+		),
+		unknownFunction: t(
+			'launchpad',
+			'The formula uses a function that does not exist.',
+		),
+		functionNotAllowed: t(
+			'launchpad',
+			'The formula uses a function this instance does not allow.',
+		),
+		arityMismatch: t(
+			'launchpad',
+			'A function in the formula has the wrong number of values.',
+		),
+		functionSignature: t(
+			'launchpad',
+			'A function in the formula is given the wrong kind of value.',
+		),
+		duplicateField: t(
+			'launchpad',
+			'Two calculated fields on this widget have the same name.',
+		),
+		downgraded_evaluation_mode: t(
+			'launchpad',
+			'This field is calculated in the browser only: it cannot be stored in the register.',
+		),
 	}
 }
 
@@ -50,11 +74,23 @@ export function calculatedFieldMessage(code) {
  * @spec openspec/changes/widget-calculated-fields/tasks.md#task-49
  */
 export function calculatedFieldErrorText(failure) {
-	const reason = calculatedFieldMessage(failure?.error) ?? t('launchpad', 'This value could not be calculated ({reason}).', { reason: failure?.error || '?' })
+	const reason =
+		calculatedFieldMessage(failure?.error)
+		?? t('launchpad', 'This value could not be calculated ({reason}).', {
+			reason: failure?.error || '?',
+		})
 	const inputs = Object.entries(failure?.inputs || {})
-		.map(([name, value]) => `${name} = ${value === null || value === undefined ? t('launchpad', 'empty') : JSON.stringify(value)}`)
+		.map(
+			([name, value]) =>
+				`${name} = ${value === null || value === undefined ? t('launchpad', 'empty') : JSON.stringify(value)}`,
+		)
 		.join(', ')
-	const lines = [reason, t('launchpad', 'Formula: {expression}', { expression: failure?.expression || '' })]
+	const lines = [
+		reason,
+		t('launchpad', 'Formula: {expression}', {
+			expression: failure?.expression || '',
+		}),
+	]
 	if (inputs !== '') {
 		lines.push(t('launchpad', 'Values read: {inputs}', { inputs }))
 	}

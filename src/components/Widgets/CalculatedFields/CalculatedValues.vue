@@ -4,7 +4,10 @@
 -->
 
 <template>
-	<dl v-if="rows.length > 0" class="calculated-values" data-testid="calculated-values">
+	<dl
+		v-if="rows.length > 0"
+		class="calculated-values"
+		data-testid="calculated-values">
 		<div
 			v-for="row in rows"
 			:key="row.name"
@@ -74,8 +77,14 @@ export default {
 			return compiledFieldsOf(this.placement).map((field) => ({
 				name: field.name,
 				label: field.label || field.name,
-				text: formatCalculatedValue(values[field.name] ?? null, field, locale),
-				error: errors[field.name] ? calculatedFieldErrorText(errors[field.name]) : null,
+				text: formatCalculatedValue(
+					values[field.name] ?? null,
+					field,
+					locale,
+				),
+				error: errors[field.name]
+					? calculatedFieldErrorText(errors[field.name])
+					: null,
 			}))
 		},
 	},

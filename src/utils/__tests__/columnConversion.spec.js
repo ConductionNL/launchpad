@@ -9,7 +9,11 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { convertPlacementsToColumns, layoutSnapshot, restoreLayout } from '../columnConversion.js'
+import {
+	convertPlacementsToColumns,
+	layoutSnapshot,
+	restoreLayout,
+} from '../columnConversion.js'
 
 const TWELVE = [
 	{ id: 't', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 },
@@ -29,21 +33,33 @@ const geometry = (list) => list.map((p) => [p.id, p.gridX, p.gridY, p.gridWidth]
  * @return {boolean}
  */
 function overlap(a, b) {
-	return a.gridX < b.gridX + b.gridWidth && b.gridX < a.gridX + a.gridWidth
-		&& a.gridY < b.gridY + b.gridHeight && b.gridY < a.gridY + a.gridHeight
+	return (
+		a.gridX < b.gridX + b.gridWidth
+		&& b.gridX < a.gridX + a.gridWidth
+		&& a.gridY < b.gridY + b.gridHeight
+		&& b.gridY < a.gridY + a.gridHeight
+	)
 }
 
 describe('convertPlacementsToColumns', () => {
 	it('scales 12 to 6: every widget exactly half as wide, no holes', () => {
 		expect(geometry(convertPlacementsToColumns(TWELVE, 12, 6))).toEqual([
-			['t', 0, 0, 6], [1, 0, 2, 2], [2, 2, 2, 2], [3, 4, 2, 2], [4, 0, 5, 6],
+			['t', 0, 0, 6],
+			[1, 0, 2, 2],
+			[2, 2, 2, 2],
+			[3, 4, 2, 2],
+			[4, 0, 5, 6],
 		])
 	})
 
 	it('compacts 12 to 8: tiles keep their width, two per row, in order, nothing past the grid', () => {
 		const out = convertPlacementsToColumns(TWELVE, 12, 8)
 		expect(geometry(out)).toEqual([
-			['t', 0, 0, 8], [1, 0, 2, 4], [2, 4, 2, 4], [3, 0, 5, 4], [4, 0, 8, 8],
+			['t', 0, 0, 8],
+			[1, 0, 2, 4],
+			[2, 4, 2, 4],
+			[3, 0, 5, 4],
+			[4, 0, 8, 8],
 		])
 		for (const p of out) {
 			expect(p.gridX + p.gridWidth).toBeLessThanOrEqual(8)
@@ -62,7 +78,9 @@ describe('convertPlacementsToColumns', () => {
 
 	it('changes nothing for the same count and leaves the input alone', () => {
 		const copy = JSON.parse(JSON.stringify(TWELVE))
-		expect(geometry(convertPlacementsToColumns(TWELVE, 12, 12))).toEqual(geometry(TWELVE))
+		expect(geometry(convertPlacementsToColumns(TWELVE, 12, 12))).toEqual(
+			geometry(TWELVE),
+		)
 		convertPlacementsToColumns(TWELVE, 12, 8)
 		expect(TWELVE).toEqual(copy)
 	})
@@ -71,7 +89,10 @@ describe('convertPlacementsToColumns', () => {
 describe('restoreLayout', () => {
 	it('gives each widget its old place and puts one added since below them', () => {
 		const snapshot = layoutSnapshot(TWELVE)
-		const onSix = [...convertPlacementsToColumns(TWELVE, 12, 6), { id: 9, gridX: 0, gridY: 10, gridWidth: 3, gridHeight: 2 }]
+		const onSix = [
+			...convertPlacementsToColumns(TWELVE, 12, 6),
+			{ id: 9, gridX: 0, gridY: 10, gridWidth: 3, gridHeight: 2 },
+		]
 		const back = restoreLayout(onSix, snapshot, 6, 12)
 		expect(geometry(back.slice(0, 5))).toEqual(geometry(TWELVE))
 		expect(back[5]).toMatchObject({ id: 9, gridX: 0, gridY: 10, gridWidth: 6 })

@@ -12,11 +12,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => {
 	const actual = await importOriginal()
-	const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`)
+	const fill = (text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`)
 	return {
 		...actual,
 		translate: (_app, text, vars) => fill(text, vars),
-		translatePlural: (_app, one, many, count, vars) => fill(count === 1 ? one : many, vars).replace('%n', String(count)),
+		translatePlural: (_app, one, many, count, vars) =>
+			fill(count === 1 ? one : many, vars).replace('%n', String(count)),
 	}
 })
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
@@ -35,7 +37,8 @@ const NcButton = {
 	name: 'NcButton',
 	props: ['disabled', 'variant', 'ariaLabel'],
 	emits: ['click'],
-	template: '<button :disabled="disabled" :aria-label="ariaLabel" @click="$emit(\'click\')"><slot /></button>',
+	template:
+		'<button :disabled="disabled" :aria-label="ariaLabel" @click="$emit(\'click\')"><slot /></button>',
 }
 
 const DUURZAAMHEID = {
@@ -64,7 +67,11 @@ const VRAAG_ICT = {
  * @param {object} [opts.content] Widget content.
  * @return {Promise<object>} The wrapper.
  */
-async function mountWidget({ talkEnabled = true, pinned = ['vraagict'], content = {} } = {}) {
+async function mountWidget({
+	talkEnabled = true,
+	pinned = ['vraagict'],
+	content = {},
+} = {}) {
 	const wrapper = mount(CommunitiesWidget, {
 		props: { content },
 		global: {
@@ -99,9 +106,13 @@ describe('CommunitiesWidget', () => {
 
 		const rows = wrapper.findAll('li')
 		expect(rows[0].attributes('data-testid')).toBe('community-vraagict')
-		expect(rows[0].find('[data-testid="community-pinned"]').text()).toBe('Pinned by your organisation')
+		expect(rows[0].find('[data-testid="community-pinned"]').text()).toBe(
+			'Pinned by your organisation',
+		)
 		expect(rows[0].text()).toContain('1 member')
-		expect(rows[0].find('[data-testid="community-open"]').attributes('href')).toBe('/index.php/call/vraagict')
+		expect(
+			rows[0].find('[data-testid="community-open"]').attributes('href'),
+		).toBe('/index.php/call/vraagict')
 		expect(rows[1].find('[data-testid="community-pinned"]').exists()).toBe(false)
 	})
 
@@ -109,32 +120,52 @@ describe('CommunitiesWidget', () => {
 		joinCommunity.mockResolvedValue(undefined)
 		const wrapper = await mountWidget()
 
-		await wrapper.find('[data-testid="community-duurzaam42"] [data-testid="community-join"]').trigger('click')
+		await wrapper
+			.find(
+				'[data-testid="community-duurzaam42"] [data-testid="community-join"]',
+			)
+			.trigger('click')
 		await flushPromises()
 
 		expect(joinCommunity).toHaveBeenCalledWith('duurzaam42')
 		const row = wrapper.find('[data-testid="community-duurzaam42"]')
 		expect(row.find('[data-testid="community-join"]').exists()).toBe(false)
-		expect(row.find('[data-testid="community-open"]').attributes('href')).toBe('/index.php/call/duurzaam42')
+		expect(row.find('[data-testid="community-open"]').attributes('href')).toBe(
+			'/index.php/call/duurzaam42',
+		)
 	})
 
 	it('says so when a join fails, and keeps the Join button', async () => {
 		joinCommunity.mockRejectedValue(new Error('403'))
 		const wrapper = await mountWidget()
 
-		await wrapper.find('[data-testid="community-duurzaam42"] [data-testid="community-join"]').trigger('click')
+		await wrapper
+			.find(
+				'[data-testid="community-duurzaam42"] [data-testid="community-join"]',
+			)
+			.trigger('click')
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="communities-join-error"]').text()).toBe(
 			'You could not join Duurzaamheid. Try again later.',
 		)
-		expect(wrapper.find('[data-testid="community-duurzaam42"] [data-testid="community-join"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find(
+					'[data-testid="community-duurzaam42"] [data-testid="community-join"]',
+				)
+				.exists(),
+		).toBe(true)
 	})
 
 	it('shows only the pinned ones when the form asks, and a title', async () => {
-		const wrapper = await mountWidget({ content: { onlyPinned: true, title: 'Communities' } })
+		const wrapper = await mountWidget({
+			content: { onlyPinned: true, title: 'Communities' },
+		})
 
-		expect(wrapper.findAll('li').map((li) => li.attributes('data-testid'))).toEqual(['community-vraagict'])
+		expect(
+			wrapper.findAll('li').map((li) => li.attributes('data-testid')),
+		).toEqual(['community-vraagict'])
 		expect(wrapper.find('h3').text()).toBe('Communities')
 	})
 
@@ -154,13 +185,21 @@ describe('CommunitiesWidget', () => {
 
 		loadCommunities.mockResolvedValueOnce([])
 		const empty = await mountWidget()
-		expect(empty.find('[data-testid="communities-empty"]').text()).toBe('There are no open communities to join yet.')
+		expect(empty.find('[data-testid="communities-empty"]').text()).toBe(
+			'There are no open communities to join yet.',
+		)
 	})
 
 	it('draws its sample communities as a miniature, without Talk and without calling it (REQ-WDG-048)', async () => {
 		const wrapper = mount(CommunitiesWidget, {
-			props: { preview: true, content: { sampleCommunities: [DUURZAAMHEID, VRAAG_ICT] } },
-			global: { provide: { talkEnabled: false, pinnedCommunities: [] }, stubs: { NcButton } },
+			props: {
+				preview: true,
+				content: { sampleCommunities: [DUURZAAMHEID, VRAAG_ICT] },
+			},
+			global: {
+				provide: { talkEnabled: false, pinnedCommunities: [] },
+				stubs: { NcButton },
+			},
 		})
 		await flushPromises()
 

@@ -25,7 +25,12 @@
 				v-if="explained"
 				class="launchpad-phone-hidden__why"
 				data-testid="phone-hidden-why">
-				{{ t('launchpad', 'Some widgets need a larger screen, so a phone hides them. On a tablet or computer you see them as usual.') }}
+				{{
+					t(
+						'launchpad',
+						'Some widgets need a larger screen, so a phone hides them. On a tablet or computer you see them as usual.',
+					)
+				}}
 			</p>
 		</NcNoteCard>
 	</div>

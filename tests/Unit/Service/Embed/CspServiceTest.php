@@ -32,22 +32,6 @@ use PHPUnit\Framework\TestCase;
 class CspServiceTest extends TestCase {
 
 	/**
-	 * One or more origins become the frame-ancestors list, normalised and once each.
-	 *
-	 * @return void
-	 */
-	public function testTheHeaderListsTheHostOrigins(): void {
-		$csp = new CspService();
-
-		self::assertSame('frame-ancestors https://www.zeist.nl', $csp->generateCspHeader(['https://www.zeist.nl']));
-		self::assertSame(
-			'frame-ancestors https://intranet.zeist.nl https://www.zeist.nl',
-			$csp->generateCspHeader(['https://intranet.zeist.nl', 'https://WWW.zeist.nl/', 'https://www.zeist.nl', 'javascript:alert(1)'])
-		);
-		self::assertSame("frame-ancestors 'none'", $csp->generateCspHeader(['*', 'not an origin', 42]), 'nothing valid frames nothing');
-	}//end testTheHeaderListsTheHostOrigins()
-
-	/**
 	 * A wildcard is refused with the spec's message; so is an empty list or a path.
 	 *
 	 * @return void

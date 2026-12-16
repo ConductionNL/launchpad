@@ -17,7 +17,8 @@ const stubs = {
 		name: 'CnDialog',
 		props: ['name', 'size'],
 		emits: ['closing', 'update:open'],
-		template: '<div class="cn-dialog-stub"><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
+		template:
+			'<div class="cn-dialog-stub"><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		emits: ['click'],
@@ -38,7 +39,13 @@ const PLACEMENT = { id: 'p1', gridX: 3, gridY: 2, gridWidth: 4, gridHeight: 4 }
 
 function mountPanel(props = {}) {
 	return mount(WidgetMovePanel, {
-		propsData: { open: true, placement: PLACEMENT, allPlacements: [], gridColumns: 12, ...props },
+		propsData: {
+			open: true,
+			placement: PLACEMENT,
+			allPlacements: [],
+			gridColumns: 12,
+			...props,
+		},
 		stubs,
 	})
 }
@@ -58,16 +65,19 @@ describe('WidgetMovePanel buttons', () => {
 		['shrink-width', { gridX: 3, gridY: 2, gridWidth: 3, gridHeight: 4 }],
 		['grow-height', { gridX: 3, gridY: 2, gridWidth: 4, gridHeight: 5 }],
 		['shrink-height', { gridX: 3, gridY: 2, gridWidth: 4, gridHeight: 3 }],
-	])('%s applies its action to the pending rectangle', async (action, expected) => {
-		const wrapper = mountPanel()
+	])(
+		'%s applies its action to the pending rectangle',
+		async (action, expected) => {
+			const wrapper = mountPanel()
 
-		await wrapper.find(`[data-test="${action}"]`).trigger('click')
+			await wrapper.find(`[data-test="${action}"]`).trigger('click')
 
-		expect(rect(wrapper)).toEqual(expected)
-		expect(wrapper.find('[data-test="widget-move-readout"]').text()).toBe(
-			`Column ${expected.gridX + 1}, row ${expected.gridY + 1}, ${expected.gridWidth} wide by ${expected.gridHeight} tall`,
-		)
-	})
+			expect(rect(wrapper)).toEqual(expected)
+			expect(wrapper.find('[data-test="widget-move-readout"]').text()).toBe(
+				`Column ${expected.gridX + 1}, row ${expected.gridY + 1}, ${expected.gridWidth} wide by ${expected.gridHeight} tall`,
+			)
+		},
+	)
 
 	it('Confirm emits save with the pending rectangle, then close', async () => {
 		const wrapper = mountPanel()
@@ -75,7 +85,12 @@ describe('WidgetMovePanel buttons', () => {
 
 		await wrapper.find('[data-test="move-save"]').trigger('click')
 
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ gridX: 4, gridY: 2, gridWidth: 4, gridHeight: 4 })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			gridX: 4,
+			gridY: 2,
+			gridWidth: 4,
+			gridHeight: 4,
+		})
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
@@ -99,7 +114,12 @@ describe('WidgetMovePanel buttons', () => {
 		wrapper.find('[data-test="widget-move-panel"]').element.dispatchEvent(event)
 
 		expect(event.defaultPrevented).toBe(false)
-		expect(rect(wrapper)).toEqual({ gridX: 3, gridY: 2, gridWidth: 4, gridHeight: 4 })
+		expect(rect(wrapper)).toEqual({
+			gridX: 3,
+			gridY: 2,
+			gridWidth: 4,
+			gridHeight: 4,
+		})
 	})
 })
 
@@ -114,7 +134,12 @@ describe('WidgetMovePanel reset', () => {
 		await wrapper.setProps({ open: true })
 		await flushPromises()
 
-		expect(rect(wrapper)).toEqual({ gridX: 3, gridY: 2, gridWidth: 4, gridHeight: 4 })
+		expect(rect(wrapper)).toEqual({
+			gridX: 3,
+			gridY: 2,
+			gridWidth: 4,
+			gridHeight: 4,
+		})
 	})
 
 	it('takes the new placement when it changes, defaulting missing geometry', async () => {
@@ -122,7 +147,12 @@ describe('WidgetMovePanel reset', () => {
 
 		await wrapper.setProps({ placement: { id: 'p2', gridX: 1, gridY: 'x' } })
 
-		expect(rect(wrapper)).toEqual({ gridX: 1, gridY: 0, gridWidth: 2, gridHeight: 2 })
+		expect(rect(wrapper)).toEqual({
+			gridX: 1,
+			gridY: 0,
+			gridWidth: 2,
+			gridHeight: 2,
+		})
 	})
 })
 
@@ -136,6 +166,10 @@ describe('WidgetMovePanel in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
 		expect(wrapper.findAll('h2')).toHaveLength(1)
 		expect(wrapper.find('.footer [data-test="move-cancel"]').exists()).toBe(true)
 		expect(wrapper.find('.footer [data-test="move-save"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="widget-move-panel"] [data-test="move-save"]').exists()).toBe(false)
+		expect(
+			wrapper
+				.find('[data-test="widget-move-panel"] [data-test="move-save"]')
+				.exists(),
+		).toBe(false)
 	})
 })

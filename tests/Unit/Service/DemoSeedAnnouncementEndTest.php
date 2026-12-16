@@ -16,6 +16,7 @@ use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCA\LaunchPad\Service\DemoSeedContent;
 use OCA\LaunchPad\Service\DemoSeedLanguages;
+use OCA\LaunchPad\Support\AnnouncementCategoryTexts;
 use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
  * @uses \OCA\LaunchPad\Db\Announcement
  * @uses \OCA\LaunchPad\Service\DemoSeedLanguages
+ * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
  * @uses \OCA\LaunchPad\Support\AnnouncementTexts
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
@@ -144,9 +146,9 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		);
 
 		self::assertSame(expected: 'Handelsregister', actual: $inserted[0]->getCategory());
-		self::assertSame(expected: 'Trade register', actual: AnnouncementTexts::categoryLabel(announcement: $inserted[0], language: 'en'));
-		self::assertSame(expected: 'Handelsregister', actual: AnnouncementTexts::categoryLabel(announcement: $inserted[0], language: 'nl'));
-		self::assertSame(expected: 'IT', actual: AnnouncementTexts::categoryLabel(announcement: $inserted[1], language: 'en'));
+		self::assertSame(expected: 'Trade register', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $inserted[0], language: 'en'));
+		self::assertSame(expected: 'Handelsregister', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $inserted[0], language: 'nl'));
+		self::assertSame(expected: 'IT', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $inserted[1], language: 'en'));
 		self::assertNull(actual: $inserted[1]->getTextTranslations());
 	}//end testTheCategoryGetsItsNamesPerLanguage()
 

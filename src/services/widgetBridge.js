@@ -25,7 +25,13 @@ import { logger } from '../utils/logger.js'
  * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
  */
 function widgetMetadata(w, previous) {
-	const entry = { ...(previous || {}), id: w.id, title: w.title, iconUrl: w.iconUrl, iconClass: w.iconClass }
+	const entry = {
+		...(previous || {}),
+		id: w.id,
+		title: w.title,
+		iconUrl: w.iconUrl,
+		iconClass: w.iconClass,
+	}
 	if (Array.isArray(w.itemApiVersions)) {
 		entry.itemApiVersions = w.itemApiVersions
 	}
@@ -154,7 +160,9 @@ class WidgetBridge {
 	 * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
 	 */
 	absentWidget(id) {
-		return this.catalogueComplete === true && id ? { id, itemApiVersions: [], registered: false } : null
+		return this.catalogueComplete === true && id
+			? { id, itemApiVersions: [], registered: false }
+			: null
 	}
 
 	/**

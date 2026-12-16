@@ -18,7 +18,8 @@
 
 import type { Page } from '@playwright/test'
 
-const STATE = /(<input[^>]*id="initial-state-launchpad-integrationApps"[^>]*value=")([^"]*)(")/
+const STATE =
+	/(<input[^>]*id="initial-state-launchpad-integrationApps"[^>]*value=")([^"]*)(")/
 
 /**
  * Make the workspace page report the given apps as enabled (or not).
@@ -27,25 +28,37 @@ const STATE = /(<input[^>]*id="initial-state-launchpad-integrationApps"[^>]*valu
  * @param apps app id to enabled flag, merged over what the instance reports.
  * @return nothing.
  */
-export async function stageIntegrationApps(page: Page, apps: Record<string, boolean>): Promise<void> {
+export async function stageIntegrationApps(
+	page: Page,
+	apps: Record<string, boolean>,
+): Promise<void> {
 	await page.route(
-		(url) => url.pathname.includes('/apps/launchpad') && !url.pathname.includes('/api/'),
+		(url) =>
+			url.pathname.includes('/apps/launchpad')
+			&& !url.pathname.includes('/api/'),
 		async (route) => {
 			if (route.request().resourceType() !== 'document') {
 				await route.fallback()
 				return
 			}
 			const response = await route.fetch()
-			const html = (await response.text()).replace(STATE, (_match, head: string, value: string, tail: string) => {
-				let current: Record<string, unknown>
-				try {
-					current = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
-				} catch {
-					current = {}
-				}
-				const merged = Buffer.from(JSON.stringify({ ...current, ...apps })).toString('base64')
-				return `${head}${merged}${tail}`
-			})
+			const html = (await response.text()).replace(
+				STATE,
+				(_match, head: string, value: string, tail: string) => {
+					let current: Record<string, unknown>
+					try {
+						current = JSON.parse(
+							Buffer.from(value, 'base64').toString('utf8'),
+						)
+					} catch {
+						current = {}
+					}
+					const merged = Buffer.from(
+						JSON.stringify({ ...current, ...apps }),
+					).toString('base64')
+					return `${head}${merged}${tail}`
+				},
+			)
 			// route.fetch() hands back a decoded body, so the original
 			// encoding and length no longer describe it.
 			const headers = { ...response.headers() }

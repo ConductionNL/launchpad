@@ -29,7 +29,11 @@ export function lastSuccessOf(row) {
 		return own
 	}
 	const status = String(row?.status ?? '').toLowerCase()
-	if (SUCCESS_STATUSES.includes(status) && typeof row?.checkedAt === 'string' && row.checkedAt !== '') {
+	if (
+		SUCCESS_STATUSES.includes(status)
+		&& typeof row?.checkedAt === 'string'
+		&& row.checkedAt !== ''
+	) {
 		return row.checkedAt
 	}
 	return null
@@ -48,7 +52,10 @@ export function toConnectionOption(row) {
 	if (value === null || value === undefined || String(value) === '') {
 		return null
 	}
-	const title = typeof row?.title === 'string' && row.title !== '' ? row.title : String(value)
+	const title =
+		typeof row?.title === 'string' && row.title !== ''
+			? row.title
+			: String(value)
 	return { value: String(value), label: title, lastSuccessAt: lastSuccessOf(row) }
 }
 
@@ -79,8 +86,15 @@ export async function fetchAppConnectionRows() {
 		schema: 'app_connection',
 	})
 	try {
-		const response = await axios.get(url, { params: { app: 'launchpad', _limit: 100 } })
-		return { state: 'ok', rows: Array.isArray(response?.data?.results) ? response.data.results : [] }
+		const response = await axios.get(url, {
+			params: { app: 'launchpad', _limit: 100 },
+		})
+		return {
+			state: 'ok',
+			rows: Array.isArray(response?.data?.results)
+				? response.data.results
+				: [],
+		}
 	} catch {
 		return { state: 'error', rows: [] }
 	}

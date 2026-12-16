@@ -18,7 +18,9 @@ vi.mock('../../services/api.js', () => ({
 	api: {
 		createAdminTemplate: vi.fn(),
 		updateAdminTemplate: vi.fn(),
-		getAdminGroups: vi.fn(() => Promise.resolve({ data: { active: ['sales'], inactive: ['hr', 'it'] } })),
+		getAdminGroups: vi.fn(() =>
+			Promise.resolve({ data: { active: ['sales'], inactive: ['hr', 'it'] } }),
+		),
 	},
 }))
 vi.mock('../../utils/logger.js', () => ({
@@ -35,7 +37,8 @@ const stubs = {
 		name: 'CnDialog',
 		props: ['name', 'size'],
 		emits: ['closing', 'update:open'],
-		template: '<div class="cn-dialog-stub" :data-name="name"><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
+		template:
+			'<div class="cn-dialog-stub" :data-name="name"><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcButton: ButtonStub,
 	NcTextField: true,
@@ -70,7 +73,9 @@ beforeEach(() => {
 
 describe('TemplateEditorModal', () => {
 	it('renders nothing while closed', () => {
-		expect(mountModal({ open: false }).find('.nc-modal-stub').exists()).toBe(false)
+		expect(mountModal({ open: false }).find('.nc-modal-stub').exists()).toBe(
+			false,
+		)
 	})
 
 	it('opens a blank create form with the add-only permission', () => {
@@ -90,7 +95,14 @@ describe('TemplateEditorModal', () => {
 
 	it('seeds an edit form from the template, mapping the permission id to its option', () => {
 		const wrapper = mountModal({
-			template: { id: 7, name: 'Sales', description: 'd', targetGroups: ['sales'], permissionLevel: 'full', isDefault: true },
+			template: {
+				id: 7,
+				name: 'Sales',
+				description: 'd',
+				targetGroups: ['sales'],
+				permissionLevel: 'full',
+				isDefault: true,
+			},
 		})
 
 		expect(wrapper.vm.form).toEqual({
@@ -103,16 +115,25 @@ describe('TemplateEditorModal', () => {
 		})
 		expect(wrapper.vm.isEdit).toBe(true)
 		expect(wrapper.find('h2').text()).toBe('Edit template')
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit template')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Edit template',
+		)
 	})
 
 	it('falls back to add-only for an unknown permission level', () => {
-		const wrapper = mountModal({ template: { id: 1, name: 'x', permissionLevel: 'bogus' } })
-		expect(wrapper.vm.form.permissionLevel).toEqual({ id: 'add_only', label: 'Add only' })
+		const wrapper = mountModal({
+			template: { id: 1, name: 'x', permissionLevel: 'bogus' },
+		})
+		expect(wrapper.vm.form.permissionLevel).toEqual({
+			id: 'add_only',
+			label: 'Add only',
+		})
 	})
 
 	it('re-seeds when reopened, dropping unsaved edits', async () => {
-		const wrapper = mountModal({ template: { id: 2, name: 'Original', permissionLevel: 'view_only' } })
+		const wrapper = mountModal({
+			template: { id: 2, name: 'Original', permissionLevel: 'view_only' },
+		})
 		wrapper.vm.form.name = 'Edited but cancelled'
 
 		await wrapper.setProps({ open: false })
@@ -134,7 +155,12 @@ describe('TemplateEditorModal', () => {
 
 	it('creates a new template with the permission id and emits saved', async () => {
 		const wrapper = mountModal()
-		Object.assign(wrapper.vm.form, { name: 'New', description: 'desc', targetGroups: ['g'], isDefault: true })
+		Object.assign(wrapper.vm.form, {
+			name: 'New',
+			description: 'desc',
+			targetGroups: ['g'],
+			isDefault: true,
+		})
 
 		await click(wrapper, 'Save')
 
@@ -151,7 +177,14 @@ describe('TemplateEditorModal', () => {
 
 	it('updates an existing template by id', async () => {
 		const wrapper = mountModal({
-			template: { id: 9, name: 'T', description: '', targetGroups: [], permissionLevel: 'view_only', isDefault: false },
+			template: {
+				id: 9,
+				name: 'T',
+				description: '',
+				targetGroups: [],
+				permissionLevel: 'view_only',
+				isDefault: false,
+			},
 		})
 
 		await click(wrapper, 'Save')
@@ -174,12 +207,20 @@ describe('TemplateEditorModal', () => {
 
 		await click(wrapper, 'Save')
 
-		expect(logger.error).toHaveBeenCalledWith('Failed to save template:', failure)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save template:',
+			failure,
+		)
 		expect(wrapper.emitted('saved')).toBeUndefined()
 	})
 
 	it('saves what the user enters in the form controls, and closes from the modal', async () => {
-		const field = (name) => ({ name, props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<div />' })
+		const field = (name) => ({
+			name,
+			props: ['modelValue', 'label'],
+			emits: ['update:modelValue'],
+			template: '<div />',
+		})
 		const wrapper = mount(TemplateEditorModal, {
 			propsData: { open: true, template: null },
 			stubs: {
@@ -190,13 +231,20 @@ describe('TemplateEditorModal', () => {
 			},
 		})
 
-		const [name, description] = wrapper.findAllComponents({ name: 'NcTextField' })
+		const [name, description] = wrapper.findAllComponents({
+			name: 'NcTextField',
+		})
 		name.vm.$emit('update:modelValue', 'Onboarding')
 		description.vm.$emit('update:modelValue', 'For new staff')
 		const [groups, permission] = wrapper.findAllComponents({ name: 'NcSelect' })
 		groups.vm.$emit('update:modelValue', ['hr', 'it'])
-		permission.vm.$emit('update:modelValue', { id: 'view_only', label: 'View only' })
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		permission.vm.$emit('update:modelValue', {
+			id: 'view_only',
+			label: 'View only',
+		})
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 		await click(wrapper, 'Save')
 
 		expect(api.createAdminTemplate).toHaveBeenCalledWith({

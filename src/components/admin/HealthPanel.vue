@@ -75,7 +75,9 @@ export default {
 			if (this.failed || !this.report) {
 				return t('launchpad', 'The health check did not answer.')
 			}
-			return t('launchpad', 'Checked today at {time}.', { time: this.clock(this.report.checkedAt) })
+			return t('launchpad', 'Checked today at {time}.', {
+				time: this.clock(this.report.checkedAt),
+			})
 		},
 
 		/**
@@ -92,13 +94,25 @@ export default {
 				{
 					key: 'database',
 					label: t('launchpad', 'Database'),
-					value: r ? (r.database ? t('launchpad', 'in order') : t('launchpad', 'cannot be reached')) : unknown,
+					value: r
+						? r.database
+							? t('launchpad', 'in order')
+							: t('launchpad', 'cannot be reached')
+						: unknown,
+
 					bad: !this.loading && r?.database !== true,
 				},
 				{
 					key: 'jobs',
 					label: t('launchpad', 'Background jobs'),
-					value: r?.lastCron ? t('launchpad', 'last run {time}', { time: this.clock(r.lastCron) }) : (r ? t('launchpad', 'not run yet') : unknown),
+					value: r?.lastCron
+						? t('launchpad', 'last run {time}', {
+								time: this.clock(r.lastCron),
+							})
+						: r
+							? t('launchpad', 'not run yet')
+							: unknown,
+
 					bad: Boolean(r) && !r.lastCron,
 				},
 				{
@@ -147,7 +161,10 @@ export default {
 		 * @return {string}
 		 */
 		clock(seconds) {
-			return new Date(seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+			return new Date(seconds * 1000).toLocaleTimeString([], {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		/**
@@ -161,9 +178,20 @@ export default {
 				return t('launchpad', 'none in use')
 			}
 			if (feeds.failing === 0) {
-				return n('launchpad', 'the feed answers', 'all %n answer', feeds.total)
+				return n(
+					'launchpad',
+					'the feed answers',
+					'all %n answer',
+					feeds.total,
+				)
 			}
-			return n('launchpad', '%n of {total} does not answer', '%n of {total} do not answer', feeds.failing, { total: feeds.total })
+			return n(
+				'launchpad',
+				'%n of {total} does not answer',
+				'%n of {total} do not answer',
+				feeds.failing,
+				{ total: feeds.total },
+			)
 		},
 	},
 }

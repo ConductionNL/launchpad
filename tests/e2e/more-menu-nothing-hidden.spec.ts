@@ -20,7 +20,11 @@ import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { readSettings, writeSettings } from './support/dashboardsSpec.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
-import { allowPersonalDashboards, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	allowPersonalDashboards,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -54,9 +58,15 @@ test.afterAll(async () => {
 	await api?.dispose()
 })
 
-test('nothing hidden: New dashboard in the folded column, no "0 more dashboards" (#3442)', async ({ browser }) => {
+test('nothing hidden: New dashboard in the folded column, no "0 more dashboards" (#3442)', async ({
+	browser,
+}) => {
 	expect(reader, 'the reader was not provisioned').not.toBeNull()
-	const { context, page } = await loginAs(browser, (reader as Principal).username, (reader as Principal).password)
+	const { context, page } = await loginAs(
+		browser,
+		(reader as Principal).username,
+		(reader as Principal).password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad/')
 		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })

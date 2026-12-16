@@ -46,7 +46,11 @@ let Views
  * @return {object} the host.
  */
 function makeHost(state = {}) {
-	const host = { activeDashboard: null, defaultDashboardUuid: '', viewEventLastSent: {} }
+	const host = {
+		activeDashboard: null,
+		defaultDashboardUuid: '',
+		viewEventLastSent: {},
+	}
 	for (const [name, fn] of Object.entries(Views.methods)) {
 		host[name] = fn.bind(host)
 	}
@@ -76,15 +80,24 @@ afterEach(() => {
 describe('Views deep-link history', () => {
 	it('builds an address under the app prefix, adding the leading slash', () => {
 		const host = makeHost()
-		expect(host.buildDeepLinkUrl('team/hr')).toBe('/index.php/apps/launchpad/team/hr')
-		expect(host.buildDeepLinkUrl('/team/hr')).toBe('/index.php/apps/launchpad/team/hr')
+		expect(host.buildDeepLinkUrl('team/hr')).toBe(
+			'/index.php/apps/launchpad/team/hr',
+		)
+		expect(host.buildDeepLinkUrl('/team/hr')).toBe(
+			'/index.php/apps/launchpad/team/hr',
+		)
 		expect(host.buildDeepLinkUrl('')).toBe('')
 		expect(host.buildDeepLinkUrl(null)).toBe('')
 	})
 
 	it('pushes a history entry for a dashboard change only once the boot is over', () => {
 		const handler = Views.watch['activeDashboard.uuid'].handler
-		const host = makeHost({ openFilterSession: vi.fn(), recordViewEventAfterLoad: vi.fn(), recordViewEventDebounced: vi.fn(), pushUrlForActiveDashboard: vi.fn() })
+		const host = makeHost({
+			openFilterSession: vi.fn(),
+			recordViewEventAfterLoad: vi.fn(),
+			recordViewEventDebounced: vi.fn(),
+			pushUrlForActiveDashboard: vi.fn(),
+		})
 
 		// The boot: no dashboard yet, the stored active one, then the deep-linked one.
 		handler.call(host, 'u-b', null)
@@ -99,7 +112,12 @@ describe('Views deep-link history', () => {
 
 	it('lets every filter session of the boot read the address, and no session after it', () => {
 		const handler = Views.watch['activeDashboard.uuid'].handler
-		const host = makeHost({ historyBooted: false, openFilterSession: vi.fn(), recordViewEventDebounced: vi.fn(), pushUrlForActiveDashboard: vi.fn() })
+		const host = makeHost({
+			historyBooted: false,
+			openFilterSession: vi.fn(),
+			recordViewEventDebounced: vi.fn(),
+			pushUrlForActiveDashboard: vi.fn(),
+		})
 
 		// The boot: the stored active one, then the deep-linked one.
 		handler.call(host, 'u-b', undefined)
@@ -113,10 +131,17 @@ describe('Views deep-link history', () => {
 
 	it('replaces the boot address with the injected deep link, unless it is already there', () => {
 		const replace = vi.spyOn(window.history, 'replaceState')
-		const host = makeHost({ injectedDeepLinkPath: 'team/hr', activeDashboard: { uuid: 'u-hr' } })
+		const host = makeHost({
+			injectedDeepLinkPath: 'team/hr',
+			activeDashboard: { uuid: 'u-hr' },
+		})
 
 		host.replaceUrlFromInitialState()
-		expect(replace).toHaveBeenCalledWith({ uuid: 'u-hr', source: 'launchpad-deeplink' }, '', '/index.php/apps/launchpad/team/hr')
+		expect(replace).toHaveBeenCalledWith(
+			{ uuid: 'u-hr', source: 'launchpad-deeplink' },
+			'',
+			'/index.php/apps/launchpad/team/hr',
+		)
 
 		replace.mockClear()
 		at('/index.php/apps/launchpad/team/hr/')
@@ -132,7 +157,10 @@ describe('Views deep-link history', () => {
 		const replace = vi.spyOn(window.history, 'replaceState')
 		at('/index.php/apps/launchpad/?kiosk=1#top')
 
-		makeHost({ injectedDeepLinkPath: 'team/hr', activeDashboard: { uuid: 'u-hr' } }).replaceUrlFromInitialState()
+		makeHost({
+			injectedDeepLinkPath: 'team/hr',
+			activeDashboard: { uuid: 'u-hr' },
+		}).replaceUrlFromInitialState()
 
 		expect(replace).toHaveBeenCalledWith(
 			{ uuid: 'u-hr', source: 'launchpad-deeplink' },
@@ -147,7 +175,10 @@ describe('Views deep-link history', () => {
 		api.getDashboardPath.mockResolvedValue({ data: { path: 'team/hr' } })
 		at('/apps/launchpad/team/hr')
 		replace.mockClear()
-		const host = makeHost({ injectedDeepLinkPath: 'team/hr', activeDashboard: { uuid: 'u-hr' } })
+		const host = makeHost({
+			injectedDeepLinkPath: 'team/hr',
+			activeDashboard: { uuid: 'u-hr' },
+		})
 
 		host.replaceUrlFromInitialState()
 		await host.pushUrlForActiveDashboard()
@@ -158,7 +189,10 @@ describe('Views deep-link history', () => {
 
 	it('opens the dashboard a slug address names, not the stored active one', async () => {
 		const switchDashboard = vi.fn()
-		const dashboards = [{ id: 1, uuid: 'u-a' }, { id: 2, uuid: 'u-b' }]
+		const dashboards = [
+			{ id: 1, uuid: 'u-a' },
+			{ id: 2, uuid: 'u-b' },
+		]
 		const host = makeHost({
 			injectedActiveDashboardId: 'u-a',
 			injectedDeepLinkPath: '/team/a',
@@ -177,14 +211,21 @@ describe('Views deep-link history', () => {
 			injectedActiveDashboardId: 'u-a',
 			injectedDeepLinkPath: '/team/a',
 			activeDashboard: { id: 2, uuid: 'u-b' },
-			dashboards: [{ id: 1, uuid: 'u-a' }, { id: 2, uuid: 'u-b' }],
+			dashboards: [
+				{ id: 1, uuid: 'u-a' },
+				{ id: 2, uuid: 'u-b' },
+			],
 			switchDashboard,
 		}
 
-		await makeHost(state).openDeepLinkedDashboard('/index.php/apps/launchpad/dashboards/2')
+		await makeHost(state).openDeepLinkedDashboard(
+			'/index.php/apps/launchpad/dashboards/2',
+		)
 		await makeHost(state).openDeepLinkedDashboard('/index.php/apps/launchpad')
-		await makeHost({ ...state, activeDashboard: { id: 1, uuid: 'u-a' } })
-			.openDeepLinkedDashboard('/index.php/apps/launchpad/team/a')
+		await makeHost({
+			...state,
+			activeDashboard: { id: 1, uuid: 'u-a' },
+		}).openDeepLinkedDashboard('/index.php/apps/launchpad/team/a')
 		expect(switchDashboard).not.toHaveBeenCalled()
 	})
 
@@ -194,9 +235,15 @@ describe('Views deep-link history', () => {
 			throw error
 		})
 
-		makeHost({ injectedDeepLinkPath: 'x', activeDashboard: null }).replaceUrlFromInitialState()
+		makeHost({
+			injectedDeepLinkPath: 'x',
+			activeDashboard: null,
+		}).replaceUrlFromInitialState()
 
-		expect(logger.warn).toHaveBeenCalledWith('[Views] history.replaceState failed:', error)
+		expect(logger.warn).toHaveBeenCalledWith(
+			'[Views] history.replaceState failed:',
+			error,
+		)
 	})
 
 	it('writes the address of a dashboard the route opened over the one the server rendered', async () => {
@@ -247,20 +294,27 @@ describe('Views deep-link history', () => {
 			injectedActiveDashboardId: 'u-a',
 			activeDashboard: { id: 1, uuid: 'u-a' },
 		}).replaceUrlAfterBoot()
-		await makeHost({ injectedActiveDashboardId: 'u-a', activeDashboard: null }).replaceUrlAfterBoot()
+		await makeHost({
+			injectedActiveDashboardId: 'u-a',
+			activeDashboard: null,
+		}).replaceUrlAfterBoot()
 
 		expect(api.getDashboardPath).not.toHaveBeenCalled()
 		expect(replace).not.toHaveBeenCalled()
 	})
 
-	it('pushes the active dashboard\'s path, once, and nothing without a uuid or path', async () => {
+	it("pushes the active dashboard's path, once, and nothing without a uuid or path", async () => {
 		const push = vi.spyOn(window.history, 'pushState')
 		api.getDashboardPath.mockResolvedValue({ data: { path: 'team/hr' } })
 		const host = makeHost({ activeDashboard: { uuid: 'u-hr' } })
 
 		await host.pushUrlForActiveDashboard()
 		expect(api.getDashboardPath).toHaveBeenCalledWith('u-hr')
-		expect(push).toHaveBeenCalledWith({ uuid: 'u-hr', source: 'launchpad-deeplink' }, '', '/index.php/apps/launchpad/team/hr')
+		expect(push).toHaveBeenCalledWith(
+			{ uuid: 'u-hr', source: 'launchpad-deeplink' },
+			'',
+			'/index.php/apps/launchpad/team/hr',
+		)
 
 		push.mockClear()
 		at('/index.php/apps/launchpad/team/hr')
@@ -281,9 +335,14 @@ describe('Views deep-link history', () => {
 		const error = new Error('down')
 		api.getDashboardPath.mockRejectedValue(error)
 
-		await makeHost({ activeDashboard: { uuid: 'u' } }).pushUrlForActiveDashboard()
+		await makeHost({
+			activeDashboard: { uuid: 'u' },
+		}).pushUrlForActiveDashboard()
 
-		expect(logger.warn).toHaveBeenCalledWith('[Views] failed to push URL for active dashboard:', error)
+		expect(logger.warn).toHaveBeenCalledWith(
+			'[Views] failed to push URL for active dashboard:',
+			error,
+		)
 	})
 
 	it('follows the back button to the dashboard at the address, giving back the edit lock first', async () => {
@@ -322,7 +381,10 @@ describe('Views deep-link history', () => {
 		const error = new Error('down')
 		api.getDashboardByPath.mockRejectedValue(error)
 		await host.handleHistoryPopState({ state: {} })
-		expect(logger.warn).toHaveBeenCalledWith('[Views] popstate path resolution failed:', error)
+		expect(logger.warn).toHaveBeenCalledWith(
+			'[Views] popstate path resolution failed:',
+			error,
+		)
 	})
 })
 
@@ -350,7 +412,10 @@ describe('Views default-dashboard preference', () => {
 		await host.onRowSetDefault({ uuid: 'u1' }, 'user')
 
 		expect(host.defaultDashboardUuid).toBe('old')
-		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to update default-dashboard preference:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'[Views] Failed to update default-dashboard preference:',
+			error,
+		)
 	})
 
 	it('the modal sets the default, clears only its own default, and ignores a missing uuid', async () => {
@@ -375,19 +440,23 @@ describe('Views default-dashboard preference', () => {
 		api.setDefaultDashboardPreference.mockRejectedValueOnce(error)
 		await host.onModalSetDefault({ uuid: 'u2', isDefault: true })
 		expect(host.defaultDashboardUuid).toBe('')
-		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to update default-dashboard preference from modal:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'[Views] Failed to update default-dashboard preference from modal:',
+			error,
+		)
 	})
 })
 
 describe('Views computeds', () => {
-	it('resolves the active dashboard\'s source from the sidebar buckets, else from ownership', () => {
-		const source = (state) => Views.computed.activeDashboardSource.call({
-			userDashboards: [{ id: 1 }],
-			defaultGroupDashboards: [{ id: 2 }],
-			groupSharedDashboards: [{ id: 3 }],
-			sharedWithMeDashboards: [{ id: 4 }],
-			...state,
-		})
+	it("resolves the active dashboard's source from the sidebar buckets, else from ownership", () => {
+		const source = (state) =>
+			Views.computed.activeDashboardSource.call({
+				userDashboards: [{ id: 1 }],
+				defaultGroupDashboards: [{ id: 2 }],
+				groupSharedDashboards: [{ id: 3 }],
+				sharedWithMeDashboards: [{ id: 4 }],
+				...state,
+			})
 
 		expect(source({ activeDashboard: { id: 1 } })).toBe('user')
 		expect(source({ activeDashboard: { id: 2 } })).toBe('default')
@@ -395,7 +464,9 @@ describe('Views computeds', () => {
 		expect(source({ activeDashboard: { id: 4 } })).toBe('shared')
 		expect(source({ activeDashboard: { id: 5, isOwner: false } })).toBe('group')
 		expect(source({ activeDashboard: { id: 5 } })).toBe('user')
-		expect(source({ activeDashboard: null, userDashboards: undefined })).toBe('user')
+		expect(source({ activeDashboard: null, userDashboards: undefined })).toBe(
+			'user',
+		)
 	})
 
 	it('dims tiles the search does not match, but never the search widget itself', () => {
@@ -474,7 +545,11 @@ describe('Views view events', () => {
 		second.recordViewEventDebounced('b')
 		await vi.advanceTimersByTimeAsync(0)
 		expect(recordViewEvent.mock.calls).toEqual([['a'], ['b']])
-		expect(locks.request).toHaveBeenCalledWith('launchpad-view-event:a', { ifAvailable: true }, expect.any(Function))
+		expect(locks.request).toHaveBeenCalledWith(
+			'launchpad-view-event:a',
+			{ ifAvailable: true },
+			expect.any(Function),
+		)
 
 		await vi.advanceTimersByTimeAsync(1000)
 		makeHost({ recordViewEvent }).recordViewEventDebounced('a')
@@ -484,7 +559,11 @@ describe('Views view events', () => {
 	})
 
 	it('sends anyway when the lock request fails', async () => {
-		vi.stubGlobal('navigator', { locks: { request: vi.fn().mockRejectedValue(new Error('SecurityError')) } })
+		vi.stubGlobal('navigator', {
+			locks: {
+				request: vi.fn().mockRejectedValue(new Error('SecurityError')),
+			},
+		})
 		const host = makeHost({ recordViewEvent: vi.fn() })
 
 		host.recordViewEventDebounced('a')
@@ -508,7 +587,11 @@ describe('Views saving tiles and custom widgets', () => {
 	}
 
 	it('updates the edited tile with its fields and the health-ping defaults', async () => {
-		const host = makeHost({ editingTile: { id: 5 }, updateWidgetPlacement: vi.fn(), closeTileEditor: vi.fn() })
+		const host = makeHost({
+			editingTile: { id: 5 },
+			updateWidgetPlacement: vi.fn(),
+			closeTileEditor: vi.fn(),
+		})
 
 		await host.saveTile(tile)
 
@@ -520,7 +603,15 @@ describe('Views saving tiles and custom widgets', () => {
 			tileTextColor: '#fff',
 			tileLinkType: 'url',
 			tileLinkValue: 'https://example.org',
-			content: { healthPingEnabled: false, healthUrl: '', expectedStatus: 200, pingInterval: 60, internalUrl: '', mode: 'link', textColour: 'white' },
+			content: {
+				healthPingEnabled: false,
+				healthUrl: '',
+				expectedStatus: 200,
+				pingInterval: 60,
+				internalUrl: '',
+				mode: 'link',
+				textColour: 'white',
+			},
 		})
 		expect(host.closeTileEditor).toHaveBeenCalledTimes(1)
 	})
@@ -536,15 +627,39 @@ describe('Views saving tiles and custom widgets', () => {
 		})
 
 		await host.saveTile(tile)
-		expect(host.addWidgetToDashboard).toHaveBeenCalledWith({
-			type: 'tile',
-			content: { healthPingEnabled: false, healthUrl: '', expectedStatus: 200, pingInterval: 60, internalUrl: '', mode: 'link', textColour: 'white', ...tile },
-		}, { w: 2, h: 2 })
+		expect(host.addWidgetToDashboard).toHaveBeenCalledWith(
+			{
+				type: 'tile',
+				content: {
+					healthPingEnabled: false,
+					healthUrl: '',
+					expectedStatus: 200,
+					pingInterval: 60,
+					internalUrl: '',
+					mode: 'link',
+					textColour: 'white',
+					...tile,
+				},
+			},
+			{ w: 2, h: 2 },
+		)
 		expect(host.addTileToDashboard).not.toHaveBeenCalled()
 		expect(host.updateWidgetPlacement).not.toHaveBeenCalled()
 
-		await host.saveTile({ ...tile, healthPingEnabled: true, healthUrl: '/status', expectedStatus: 204, pingInterval: 30 })
-		expect(host.addWidgetToDashboard.mock.calls[1][0].content).toMatchObject({ healthPingEnabled: true, healthUrl: '/status', expectedStatus: 204, pingInterval: 30, linkValue: 'https://example.org' })
+		await host.saveTile({
+			...tile,
+			healthPingEnabled: true,
+			healthUrl: '/status',
+			expectedStatus: 204,
+			pingInterval: 30,
+		})
+		expect(host.addWidgetToDashboard.mock.calls[1][0].content).toMatchObject({
+			healthPingEnabled: true,
+			healthUrl: '/status',
+			expectedStatus: 204,
+			pingInterval: 30,
+			linkValue: 'https://example.org',
+		})
 		expect(host.closeTileEditor).toHaveBeenCalledTimes(2)
 	})
 
@@ -558,17 +673,27 @@ describe('Views saving tiles and custom widgets', () => {
 		})
 
 		await host.saveTile({ ...tile, internalUrl: 'http://zaken.intern' })
-		expect(host.addWidgetToDashboard.mock.calls[0][0].content).toMatchObject({ internalUrl: 'http://zaken.intern', title: 'Mail' })
+		expect(host.addWidgetToDashboard.mock.calls[0][0].content).toMatchObject({
+			internalUrl: 'http://zaken.intern',
+			title: 'Mail',
+		})
 	})
 
 	// @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 	it('keeps the tile editor open when the new link tile could not be added', async () => {
-		const host = makeHost({ editingTile: null, addWidgetToDashboard: vi.fn(async () => undefined), closeTileEditor: vi.fn() })
+		const host = makeHost({
+			editingTile: null,
+			addWidgetToDashboard: vi.fn(async () => undefined),
+			closeTileEditor: vi.fn(),
+		})
 
 		await host.saveTile(tile)
 
 		expect(host.closeTileEditor).not.toHaveBeenCalled()
-		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to save tile:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'[Views] Failed to save tile:',
+			expect.any(Error),
+		)
 	})
 
 	// @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
@@ -581,18 +706,43 @@ describe('Views saving tiles and custom widgets', () => {
 			closeTileEditor: vi.fn(),
 		})
 
-		await host.saveTile({ ...tile, linkType: 'remote-desktop', linkValue: '', remoteMode: 'gateway', remoteUrl: 'https://desktop.gemeente.nl/' })
+		await host.saveTile({
+			...tile,
+			linkType: 'remote-desktop',
+			linkValue: '',
+			remoteMode: 'gateway',
+			remoteUrl: 'https://desktop.gemeente.nl/',
+		})
 
 		expect(host.addTileToDashboard).not.toHaveBeenCalled()
 		const [payload] = host.addWidgetToDashboard.mock.calls[0]
 		expect(payload.type).toBe('tile')
-		expect(payload.content).toMatchObject({ linkType: 'remote-desktop', remote: { mode: 'gateway', url: 'https://desktop.gemeente.nl/' } })
+		expect(payload.content).toMatchObject({
+			linkType: 'remote-desktop',
+			remote: { mode: 'gateway', url: 'https://desktop.gemeente.nl/' },
+		})
 	})
 
 	// @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 	it('saves an edited link tile that keeps its fields in content into its content only', async () => {
-		const placement = { id: 12, widgetId: 'tile', content: { mode: 'link', title: 'Old', linkType: 'url', linkValue: 'https://old.test', pinned: true, countSource: { register: 'r' } } }
-		const host = makeHost({ editingTile: { id: 12 }, widgetPlacements: [placement], updateWidgetPlacement: vi.fn(), closeTileEditor: vi.fn() })
+		const placement = {
+			id: 12,
+			widgetId: 'tile',
+			content: {
+				mode: 'link',
+				title: 'Old',
+				linkType: 'url',
+				linkValue: 'https://old.test',
+				pinned: true,
+				countSource: { register: 'r' },
+			},
+		}
+		const host = makeHost({
+			editingTile: { id: 12 },
+			widgetPlacements: [placement],
+			updateWidgetPlacement: vi.fn(),
+			closeTileEditor: vi.fn(),
+		})
 
 		await host.saveTile({ ...tile, pinned: true })
 
@@ -600,17 +750,29 @@ describe('Views saving tiles and custom widgets', () => {
 		const [id, patch] = host.updateWidgetPlacement.mock.calls[0]
 		expect(id).toBe(12)
 		expect(Object.keys(patch)).toEqual(['content'])
-		expect(patch.content).toMatchObject({ ...tile, mode: 'link', pinned: true, countSource: { register: 'r' } })
+		expect(patch.content).toMatchObject({
+			...tile,
+			mode: 'link',
+			pinned: true,
+			countSource: { register: 'r' },
+		})
 	})
 
 	it('keeps the tile editor open and logs when saving fails', async () => {
 		const error = new Error('down')
-		const host = makeHost({ editingTile: { id: 5 }, updateWidgetPlacement: vi.fn().mockRejectedValue(error), closeTileEditor: vi.fn() })
+		const host = makeHost({
+			editingTile: { id: 5 },
+			updateWidgetPlacement: vi.fn().mockRejectedValue(error),
+			closeTileEditor: vi.fn(),
+		})
 
 		await host.saveTile(tile)
 
 		expect(host.closeTileEditor).not.toHaveBeenCalled()
-		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to save tile:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'[Views] Failed to save tile:',
+			error,
+		)
 	})
 
 	it('creates a custom widget and then patches its chrome', async () => {
@@ -620,9 +782,17 @@ describe('Views saving tiles and custom widgets', () => {
 			closeCustomWidgetModal: vi.fn(),
 		})
 		await creating.saveCustomWidget({ type: 'text', content: { text: 'Hi' } })
-		expect(creating.addWidgetToDashboard).toHaveBeenCalledWith({ type: 'text', content: { text: 'Hi' } }, null)
-		expect(creating.updateWidgetPlacement).toHaveBeenCalledWith(11, expect.any(Object))
-		expect(creating.updateWidgetPlacement.mock.calls[0][1]).not.toHaveProperty('content')
+		expect(creating.addWidgetToDashboard).toHaveBeenCalledWith(
+			{ type: 'text', content: { text: 'Hi' } },
+			null,
+		)
+		expect(creating.updateWidgetPlacement).toHaveBeenCalledWith(
+			11,
+			expect.any(Object),
+		)
+		expect(creating.updateWidgetPlacement.mock.calls[0][1]).not.toHaveProperty(
+			'content',
+		)
 		expect(creating.closeCustomWidgetModal).toHaveBeenCalledTimes(1)
 	})
 
@@ -633,7 +803,10 @@ describe('Views saving tiles and custom widgets', () => {
 			addWidgetToDashboard: vi.fn(async () => ({ id: 12, styleConfig: {} })),
 			closeCustomWidgetModal: vi.fn(),
 		})
-		await host.saveCustomWidget({ type: 'header', content: { title: 'Hi', height: 'large' } })
+		await host.saveCustomWidget({
+			type: 'header',
+			content: { title: 'Hi', height: 'large' },
+		})
 		expect(host.addWidgetToDashboard).toHaveBeenCalledWith(
 			{ type: 'header', content: { title: 'Hi', height: 'large' } },
 			// 320 px over 68 px rows (REQ-GRID-012) needs 5 rows.
@@ -655,6 +828,9 @@ describe('Views saving tiles and custom widgets', () => {
 		host.addWidgetToDashboard = vi.fn().mockRejectedValue(error)
 		await host.saveCustomWidget({ type: 'text', content: {} })
 		expect(host.closeCustomWidgetModal).toHaveBeenCalledTimes(1)
-		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to save custom widget:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'[Views] Failed to save custom widget:',
+			error,
+		)
 	})
 })

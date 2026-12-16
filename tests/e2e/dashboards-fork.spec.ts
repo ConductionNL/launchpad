@@ -211,7 +211,11 @@ test.beforeAll(async () => {
 		gridY: 4,
 	})
 	// Four of the test's own plus the title every dashboard gets (REQ-TTL-002).
-	expect((await showDashboard(admin, source.id)).placements.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')).toHaveLength(4)
+	expect(
+		(await showDashboard(admin, source.id)).placements.filter(
+			(p) => (p as { widgetId?: string }).widgetId !== 'title',
+		),
+	).toHaveLength(4)
 })
 
 test.afterAll(async () => {
@@ -255,7 +259,11 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 
 		// The copy's placements: the same four, with their own ids, on the copy.
 		const forked = await showDashboard(alice.api, copy.id)
-		expect(forked.placements.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')).toHaveLength(4)
+		expect(
+			forked.placements.filter(
+				(p) => (p as { widgetId?: string }).widgetId !== 'title',
+			),
+		).toHaveLength(4)
 		expect(forked.placements.every((p) => p.dashboardId === copy.id)).toBe(true)
 		const sourceIds = before.placements.map((p) => p.id)
 		expect(forked.placements.some((p) => sourceIds.includes(p.id))).toBe(false)
@@ -342,8 +350,11 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 		).dashboard
 		// Down to two placements, as in the scenario, beside the title every
 		// dashboard keeps (REQ-TTL-002, -003).
-		const own = (ps: Array<{ widgetId?: string }>) => ps.filter((p) => p.widgetId !== 'title')
-		const seeded = own((await showDashboard(owner.api, original.id)).placements) as typeof before.placements
+		const own = (ps: Array<{ widgetId?: string }>) =>
+			ps.filter((p) => p.widgetId !== 'title')
+		const seeded = own(
+			(await showDashboard(owner.api, original.id)).placements,
+		) as typeof before.placements
 		for (const placement of seeded) {
 			const removed = await owner.api.delete(`${API}/widgets/${placement.id}`)
 			expect(removed.status(), await removed.text()).toBeLessThan(300)
@@ -446,8 +457,9 @@ test.describe('REQ-DASH-022 forks share uploaded resources', () => {
 		expect(res.status(), await res.text()).toBe(201)
 		const copy = (await res.json()).dashboard as DashboardRow
 		// The tile; the title every dashboard gets (REQ-TTL-002) is left out.
-		const placements = (await showDashboard(alice.api, copy.id)).placements
-			.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')
+		const placements = (
+			await showDashboard(alice.api, copy.id)
+		).placements.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')
 		expect(placements).toHaveLength(1)
 		expect(placements[0]).toMatchObject({
 			tileIcon: resource.url,

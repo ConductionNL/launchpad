@@ -84,7 +84,9 @@ export function adminTab(tab) {
 	if (Object.hasOwn(RENAMED_ADMIN_TABS, tab ?? '')) {
 		return RENAMED_ADMIN_TABS[tab]
 	}
-	return Object.hasOwn(FOLDED_ADMIN_TABS, tab ?? '') ? FOLDED_ADMIN_TABS[tab] : DEFAULT_ADMIN_TAB
+	return Object.hasOwn(FOLDED_ADMIN_TABS, tab ?? '')
+		? FOLDED_ADMIN_TABS[tab]
+		: DEFAULT_ADMIN_TAB
 }
 
 /**
@@ -99,7 +101,9 @@ export function adminTab(tab) {
  * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
  */
 export function parseAdminFragment(hash) {
-	const [name, rest = ''] = String(hash ?? '').replace(/^#/, '').split('/')
+	const [name, rest = ''] = String(hash ?? '')
+		.replace(/^#/, '')
+		.split('/')
 	let section = ''
 	if (Object.hasOwn(FOLDED_ADMIN_TABS, name)) {
 		section = name
@@ -119,11 +123,15 @@ export function parseAdminFragment(hash) {
  * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
  */
 export function renamedAdminFragment(hash) {
-	const [name, ...rest] = String(hash ?? '').replace(/^#/, '').split('/')
+	const [name, ...rest] = String(hash ?? '')
+		.replace(/^#/, '')
+		.split('/')
 	if (name === '') {
 		return ''
 	}
-	const current = Object.hasOwn(RENAMED_ADMIN_TABS, name) ? RENAMED_ADMIN_TABS[name] : name
+	const current = Object.hasOwn(RENAMED_ADMIN_TABS, name)
+		? RENAMED_ADMIN_TABS[name]
+		: name
 	return `#${[current, ...rest].join('/')}`
 }
 
@@ -168,7 +176,10 @@ export function heldTabs(provided) {
  * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
  */
 export function adminPageUrl(tab = DEFAULT_ADMIN_TAB, query = '') {
-	const fragment = ADMIN_TABS.includes(tab) || Object.hasOwn(FOLDED_ADMIN_TABS, tab ?? '') ? tab : DEFAULT_ADMIN_TAB
+	const fragment =
+		ADMIN_TABS.includes(tab) || Object.hasOwn(FOLDED_ADMIN_TABS, tab ?? '')
+			? tab
+			: DEFAULT_ADMIN_TAB
 	const search = query ? `?${query}` : ''
 	return `${generateUrl('/settings/admin/launchpad')}${search}#${fragment}`
 }

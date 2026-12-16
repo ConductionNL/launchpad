@@ -61,7 +61,9 @@ export function hasTitlePlacement(placements) {
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
 export function titleContent(content) {
-	const subline = SUBLINE_MODES.includes(content?.subline) ? content.subline : 'greeting'
+	const subline = SUBLINE_MODES.includes(content?.subline)
+		? content.subline
+		: 'greeting'
 	return {
 		subline,
 		greeting: content?.greeting !== false,
@@ -70,18 +72,33 @@ export function titleContent(content) {
 		// Only a greeting heading is written, so a title by name keeps its content as it was.
 		...(content?.heading === 'greeting' ? { heading: 'greeting' } : {}),
 		// Figures beside the title are configuration; an edit keeps them.
-		...(Array.isArray(content?.figures) && content.figures.length > 0 ? { figures: content.figures } : {}),
-		...(content?.summary && typeof content.summary === 'object' ? { summary: content.summary } : {}),
+		...(Array.isArray(content?.figures) && content.figures.length > 0
+			? { figures: content.figures }
+			: {}),
+		...(content?.summary && typeof content.summary === 'object'
+			? { summary: content.summary }
+			: {}),
 		// The date line's extra parts are configuration too; an edit keeps them.
-		...(typeof content?.dateLineContext === 'string' && content.dateLineContext.trim() !== '' ? { dateLineContext: content.dateLineContext } : {}),
+		...(typeof content?.dateLineContext === 'string'
+		&& content.dateLineContext.trim() !== ''
+			? { dateLineContext: content.dateLineContext }
+			: {}),
 		...(content?.dateLineWeek === true ? { dateLineWeek: true } : {}),
 		// A configured kind chip text (e.g. "Department dashboard · shared by
 		// Marieke Jansen") replaces the computed one; an edit keeps it.
-		...(typeof content?.kindText === 'string' && content.kindText.trim() !== '' ? { kindText: content.kindText } : {}),
+		...(typeof content?.kindText === 'string' && content.kindText.trim() !== ''
+			? { kindText: content.kindText }
+			: {}),
 		// The emblem beside the title (board LpToday) is configuration; an edit keeps it.
-		...(content?.emblem === true || (typeof content?.emblem === 'string' && content.emblem.trim() !== '') ? { emblem: content.emblem } : {}),
+		...(content?.emblem === true
+		|| (typeof content?.emblem === 'string' && content.emblem.trim() !== '')
+			? { emblem: content.emblem }
+			: {}),
 		// How the page's More button reads is configuration as well.
-		...(MENU_BUTTON_KINDS.includes(content?.menuButton) && content.menuButton !== 'more' ? { menuButton: content.menuButton } : {}),
+		...(MENU_BUTTON_KINDS.includes(content?.menuButton)
+		&& content.menuButton !== 'more'
+			? { menuButton: content.menuButton }
+			: {}),
 	}
 }
 
@@ -95,7 +112,9 @@ export function titleContent(content) {
  * @spec openspec/changes/title-menu-button-customize/specs/dashboard-title-widget/spec.md
  */
 export function menuButtonKind(placements) {
-	const title = (Array.isArray(placements) ? placements : []).find(isTitlePlacement)
+	const title = (Array.isArray(placements) ? placements : []).find(
+		isTitlePlacement,
+	)
 	const kind = title?.content?.menuButton
 	return MENU_BUTTON_KINDS.includes(kind) ? kind : 'more'
 }
@@ -108,7 +127,9 @@ export function menuButtonKind(placements) {
  * @return {number} 1 to 53.
  */
 export function isoWeek(date) {
-	const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+	const day = new Date(
+		Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+	)
 	day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7))
 	const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1))
 	return Math.ceil(((day - yearStart) / DAY_MS + 1) / 7)
@@ -122,15 +143,24 @@ export function isoWeek(date) {
  * @return {string}
  */
 function greetingFor(now, displayName) {
-	const name = String(displayName ?? '').trim().split(/\s+/)[0] ?? ''
+	const name =
+		String(displayName ?? '')
+			.trim()
+			.split(/\s+/)[0] ?? ''
 	const hour = now.getHours()
 	if (hour < 12) {
-		return name ? t('launchpad', 'Good morning, {name}', { name }) : t('launchpad', 'Good morning')
+		return name
+			? t('launchpad', 'Good morning, {name}', { name })
+			: t('launchpad', 'Good morning')
 	}
 	if (hour < 18) {
-		return name ? t('launchpad', 'Good afternoon, {name}', { name }) : t('launchpad', 'Good afternoon')
+		return name
+			? t('launchpad', 'Good afternoon, {name}', { name })
+			: t('launchpad', 'Good afternoon')
 	}
-	return name ? t('launchpad', 'Good evening, {name}', { name }) : t('launchpad', 'Good evening')
+	return name
+		? t('launchpad', 'Good evening, {name}', { name })
+		: t('launchpad', 'Good evening')
 }
 
 /**
@@ -149,7 +179,14 @@ export function greetingLine(content, reader) {
 		parts.push(greetingFor(reader.now, reader.displayName))
 	}
 	if (showDate) {
-		parts.push(reader.now.toLocaleDateString(reader.locale || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+		parts.push(
+			reader.now.toLocaleDateString(reader.locale || undefined, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+			}),
+		)
 	}
 	if (showWeek) {
 		parts.push(t('launchpad', 'week {number}', { number: isoWeek(reader.now) }))
@@ -174,13 +211,22 @@ export function greetingHeading(content, reader) {
 	const { showDate, dateLineContext, dateLineWeek } = titleContent(content)
 	const parts = []
 	if (showDate) {
-		parts.push(reader.now.toLocaleDateString(reader.locale || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+		parts.push(
+			reader.now.toLocaleDateString(reader.locale || undefined, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+			}),
+		)
 		// The extra parts follow the date: who the page is for, then the week.
 		if (dateLineContext) {
 			parts.push(dateLineContext.trim())
 		}
 		if (dateLineWeek) {
-			parts.push(t('launchpad', 'week {number}', { number: isoWeek(reader.now) }))
+			parts.push(
+				t('launchpad', 'week {number}', { number: isoWeek(reader.now) }),
+			)
 		}
 	}
 	return {
@@ -212,7 +258,9 @@ export function dashboardKindText(dashboard, source, isDefault) {
 	const id = String(dashboard?.groupId ?? '').trim()
 	if (source === 'group' && id !== '' && id !== 'default') {
 		const display = String(dashboard?.groupDisplayName ?? '').trim()
-		return t('launchpad', 'Group dashboard of {group}', { group: display !== '' ? display : id })
+		return t('launchpad', 'Group dashboard of {group}', {
+			group: display !== '' ? display : id,
+		})
 	}
 	return ''
 }
@@ -249,7 +297,9 @@ export function rightsText(permissionLevel, dashboard = null) {
  * @return {boolean}
  */
 export function isStartPage(dashboard) {
-	return dashboard?.slug === 'start' && String(dashboard?.groupId ?? '') === 'default'
+	return (
+		dashboard?.slug === 'start' && String(dashboard?.groupId ?? '') === 'default'
+	)
 }
 
 /**
@@ -267,10 +317,17 @@ export function lastChangedText(updatedAt, now, locale) {
 	if (Number.isNaN(changed.getTime())) {
 		return ''
 	}
-	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+	const startOfToday = new Date(
+		now.getFullYear(),
+		now.getMonth(),
+		now.getDate(),
+	).getTime()
 	if (changed.getTime() >= startOfToday) {
 		return t('launchpad', 'Last changed today {time}', {
-			time: changed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+			time: changed.toLocaleTimeString(locale, {
+				hour: '2-digit',
+				minute: '2-digit',
+			}),
 		})
 	}
 	if (changed.getTime() >= startOfToday - 6 * DAY_MS) {
@@ -301,10 +358,18 @@ export function descriptionLine(context, now, locale, withKind = true) {
 	const dashboard = context?.dashboard ?? {}
 	return [
 		String(dashboard.description ?? '').trim(),
-		withKind ? dashboardKindText(dashboard, context?.source ?? 'user', context?.isDefault === true) : '',
+		withKind
+			? dashboardKindText(
+					dashboard,
+					context?.source ?? 'user',
+					context?.isDefault === true,
+				)
+			: '',
 		rightsText(context?.permissionLevel ?? 'full', dashboard),
 		lastChangedText(dashboard.updatedAt ?? null, now, locale),
-	].filter((part) => part !== '').join(' · ')
+	]
+		.filter((part) => part !== '')
+		.join(' · ')
 }
 
 /**
@@ -333,9 +398,17 @@ export function withTitlePlacement(placements, columns) {
 			isCompulsory: 1,
 			isVisible: 1,
 			showTitle: 0,
-			content: { subline: 'description', greeting: true, showDate: true, showWeek: true },
+			content: {
+				subline: 'description',
+				greeting: true,
+				showDate: true,
+				showWeek: true,
+			},
 		},
-		...list.map((placement) => ({ ...placement, gridY: (Number(placement.gridY) || 0) + TITLE_HEIGHT })),
+		...list.map((placement) => ({
+			...placement,
+			gridY: (Number(placement.gridY) || 0) + TITLE_HEIGHT,
+		})),
 	]
 }
 

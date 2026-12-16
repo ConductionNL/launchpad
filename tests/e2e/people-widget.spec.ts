@@ -124,11 +124,21 @@ test.beforeAll(async () => {
 	// back to ISO so the rest of the file still has a birthdate to read, and
 	// say so in the report. Normalisation of stored locale shapes is pinned by
 	// tests/Unit/Service/PeopleWidgetServiceTest.php::testBirthdateIsNormalisedToIso.
-	const asLocale = await editAccount(alice.api, alice.username, 'birthdate', '10-06-1990')
+	const asLocale = await editAccount(
+		alice.api,
+		alice.username,
+		'birthdate',
+		'10-06-1990',
+	)
 	if (asLocale.status === 200) {
 		aliceBirthdateSentAs = '10-06-1990'
 	} else {
-		await mustEditAccount(alice.api, alice.username, 'birthdate', ALICE_BIRTHDATE_ISO)
+		await mustEditAccount(
+			alice.api,
+			alice.username,
+			'birthdate',
+			ALICE_BIRTHDATE_ISO,
+		)
 		aliceBirthdateSentAs = ALICE_BIRTHDATE_ISO
 	}
 	// Reachable by colleagues on this instance, so bob's reads can see it.
@@ -237,7 +247,9 @@ test.describe('REQ-PPL-003: paginated users endpoint', () => {
 		const dirFirst = await mustGetPeople(admin, { limit: 2, offset: 0 })
 		const dirSecond = await mustGetPeople(admin, { limit: 2, offset: 2 })
 		expect(dirSecond.users.length).toBeGreaterThan(0)
-		expect(uids(dirFirst).filter((uid) => uids(dirSecond).includes(uid))).toEqual([])
+		expect(
+			uids(dirFirst).filter((uid) => uids(dirSecond).includes(uid)),
+		).toEqual([])
 	})
 
 	// @e2e people-widget::last-page-returns-hasmore-false
@@ -309,7 +321,9 @@ test.describe('REQ-PPL-004: profile visibility', () => {
 
 	// @e2e people-widget::admin-viewing-their-own-profile-sees-all-fields
 	test('an admin sees their own private fields; a colleague does not', async () => {
-		const asSelf = await mustGetPeople(charlie!.api, { filters: groupFilter(own) })
+		const asSelf = await mustGetPeople(charlie!.api, {
+			filters: groupFilter(own),
+		})
 		const self = entryOf(asSelf, charlie!.username)
 		expect(self, 'charlie is in his own group').toBeTruthy()
 		expect(self!.biography).toBe(`Charlie keeps the servers running ${STAMP}`)
@@ -317,7 +331,9 @@ test.describe('REQ-PPL-004: profile visibility', () => {
 
 		// The same entry read by someone else: the private fields are gone,
 		// so the first half is the owner rule and not a field that always shows.
-		const asColleague = await mustGetPeople(bob!.api, { filters: groupFilter(own) })
+		const asColleague = await mustGetPeople(bob!.api, {
+			filters: groupFilter(own),
+		})
 		const other = entryOf(asColleague, charlie!.username)!
 		expect(Object.keys(other)).not.toContain('biography')
 		expect(Object.keys(other)).not.toContain('headline')
@@ -350,7 +366,9 @@ test.describe('REQ-PPL-005: birthdates', () => {
 
 	// @e2e people-widget::missing-birthdate-omits-field
 	test('whatever the request, a person without a birthdate never carries the key', async () => {
-		const requests: Array<[APIRequestContext, Record<string, string | number | unknown[]>]> = [
+		const requests: Array<
+			[APIRequestContext, Record<string, string | number | unknown[]>]
+		> = [
 			[admin, { filters: groupFilter(mgmt) }],
 			[admin, { filters: groupFilter(mgmt), showBirthdays: 0 }],
 			[bob!.api, { filters: groupFilter(mgmt), showBirthdays: 1 }],
@@ -361,34 +379,59 @@ test.describe('REQ-PPL-005: birthdates', () => {
 			const page = await mustGetPeople(api, params)
 			const entry = entryOf(page, dave!.username)
 			expect(entry, `dave listed for ${JSON.stringify(params)}`).toBeTruthy()
-			expect(Object.keys(entry!), JSON.stringify(params)).not.toContain('birthdate')
+			expect(Object.keys(entry!), JSON.stringify(params)).not.toContain(
+				'birthdate',
+			)
 		}
 	})
 
 	// @e2e people-widget::showbirthdays-false-omits-birthdate
-	test('a placement with showBirthdays false never receives a birthdate', async ({ page }) => {
+	test('a placement with showBirthdays false never receives a birthdate', async ({
+		page,
+	}) => {
 		// The endpoint honours the switch when asked...
-		const off = await mustGetPeople(admin, { filters: groupFilter(mgmt), showBirthdays: 0 })
+		const off = await mustGetPeople(admin, {
+			filters: groupFilter(mgmt),
+			showBirthdays: 0,
+		})
 		for (const user of off.users) {
 			expect(Object.keys(user), String(user.uid)).not.toContain('birthdate')
 		}
-		const on = await mustGetPeople(admin, { filters: groupFilter(mgmt), showBirthdays: 1 })
+		const on = await mustGetPeople(admin, {
+			filters: groupFilter(mgmt),
+			showBirthdays: 1,
+		})
 		expect(entryOf(on, alice!.username)?.birthdate).toBe(ALICE_BIRTHDATE_ISO)
 
 		// ...and the widget must ask: what reaches the browser for a placement
 		// configured with showBirthdays false carries no birthdate.
 		let dashboard: SeededDashboard | null = null
 		try {
-			dashboard = await seedPeopleDashboard(admin, `E2E People birthdays ${STAMP}`, [
-				{ content: { layout: 'card', filters: groupFilter(mgmt), showBirthdays: false } },
-			])
-			const listed = page.waitForResponse((res) => isPeopleRequest(res.url()), {
-				timeout: 30_000,
-			})
+			dashboard = await seedPeopleDashboard(
+				admin,
+				`E2E People birthdays ${STAMP}`,
+				[
+					{
+						content: {
+							layout: 'card',
+							filters: groupFilter(mgmt),
+							showBirthdays: false,
+						},
+					},
+				],
+			)
+			const listed = page.waitForResponse(
+				(res) => isPeopleRequest(res.url()),
+				{
+					timeout: 30_000,
+				},
+			)
 			await gotoLaunchPad(page)
 			const response = await listed
 			const text = await response.text()
-			expect(text, 'alice is in the list the widget fetched').toContain(alice!.username)
+			expect(text, 'alice is in the list the widget fetched').toContain(
+				alice!.username,
+			)
 			expect(text).not.toContain('"birthdate"')
 			expect(text).not.toContain(ALICE_BIRTHDATE_ISO)
 		} finally {
@@ -413,7 +456,9 @@ test.describe('REQ-PPL-006: group filtering', () => {
 		const page = await mustGetPeople(admin, { filters: groupFilter(mgmt) })
 		expect(uids(page).sort()).toEqual([alice!.username, dave!.username].sort())
 		expect(uids(page)).not.toContain(carol!.username)
-		expect(entryOf(page, alice!.username)?.groups).toEqual(expect.arrayContaining([mgmt, prod]))
+		expect(entryOf(page, alice!.username)?.groups).toEqual(
+			expect.arrayContaining([mgmt, prod]),
+		)
 	})
 
 	// @e2e people-widget::multiple-group-values-union
@@ -437,7 +482,9 @@ test.describe('REQ-PPL-006: group filtering', () => {
 		expect(none.body.total).toBe(0)
 		expect(none.body.hasMore).toBe(false)
 
-		const mixed = await mustGetPeople(admin, { filters: groupFilter(unknown, prod) })
+		const mixed = await mustGetPeople(admin, {
+			filters: groupFilter(unknown, prod),
+		})
 		expect(uids(mixed).sort()).toEqual([alice!.username, carol!.username].sort())
 	})
 
@@ -469,11 +516,18 @@ test.describe('REQ-PPL-007: avatar URLs', () => {
 	test('an uploaded avatar is served from the absolute 128 px avatar URL', async () => {
 		const upload = await alice!.api.post('/index.php/avatar/', {
 			multipart: {
-				'files[]': { name: 'avatar.png', mimeType: 'image/png', buffer: squarePng(64) },
+				'files[]': {
+					name: 'avatar.png',
+					mimeType: 'image/png',
+					buffer: squarePng(64),
+				},
 			},
 		})
 		expect(upload.status(), await upload.text()).toBe(200)
-		expect((await upload.json()).status, 'a square image is taken without cropping').toBe('success')
+		expect(
+			(await upload.json()).status,
+			'a square image is taken without cropping',
+		).toBe('success')
 
 		const page = await mustGetPeople(admin, { filters: groupFilter(mgmt) })
 		const avatarUrl = String(entryOf(page, alice!.username)?.avatarUrl ?? '')
@@ -493,7 +547,9 @@ test.describe('REQ-PPL-007: avatar URLs', () => {
 		const page = await mustGetPeople(admin, { filters: groupFilter(mgmt) })
 		const avatarUrl = String(entryOf(page, dave!.username)?.avatarUrl ?? '')
 		expect(avatarUrl).toMatch(/^https?:\/\//)
-		expect(new URL(avatarUrl).pathname).toMatch(new RegExp(`/avatar/${dave!.username}/128$`))
+		expect(new URL(avatarUrl).pathname).toMatch(
+			new RegExp(`/avatar/${dave!.username}/128$`),
+		)
 
 		const avatar = await fetchAvatar(avatarUrl)
 		expect(avatar.status()).toBe(200)

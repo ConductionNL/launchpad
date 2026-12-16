@@ -115,7 +115,7 @@ class DashboardTranslationTableBuilder {
 			['notnull' => false]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_trans_pk');
 		$table->addIndex(
 			['dashboard_uuid'],
 			'launchpad_trans_dash_idx'

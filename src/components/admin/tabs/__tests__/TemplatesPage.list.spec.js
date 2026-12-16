@@ -69,7 +69,13 @@ import TemplatesPage from '../TemplatesPage.vue'
 import { logger } from '../../../../utils/logger.js'
 
 const TEMPLATES = [
-	{ id: 1, name: 'Staff start', icon: 'Star', isDefault: 1, targetGroups: ['staff', 'hr'] },
+	{
+		id: 1,
+		name: 'Staff start',
+		icon: 'Star',
+		isDefault: 1,
+		targetGroups: ['staff', 'hr'],
+	},
 	{ id: 2, name: 'Everyone', icon: 'Star', isDefault: 0, targetGroups: [] },
 ]
 
@@ -108,11 +114,31 @@ describe('TemplatesPage list', () => {
 
 	it('names the own list under the ready-made ones and says quietly that it is empty (#3468)', async () => {
 		api.getAdminTemplates.mockResolvedValue({ data: [] })
-		api.getShippedTemplates.mockResolvedValue({ data: [{ id: 'mijn-werkdag', name: 'Mijn werkdag', description: '', language: 'nl', version: 1, widgetCount: 8, isInstalled: false, installedUuid: '', installedVersion: null, missingWidgets: [], registers: [] }] })
+		api.getShippedTemplates.mockResolvedValue({
+			data: [
+				{
+					id: 'mijn-werkdag',
+					name: 'Mijn werkdag',
+					description: '',
+					language: 'nl',
+					version: 1,
+					widgetCount: 8,
+					isInstalled: false,
+					installedUuid: '',
+					installedVersion: null,
+					missingWidgets: [],
+					registers: [],
+				},
+			],
+		})
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('[data-testid="admin-own-templates-title"]').text()).toBe('Your templates')
-		expect(wrapper.find('[data-testid="admin-own-templates-none"]').text()).toBe('None yet. Add a ready-made template above or create one.')
+		expect(
+			wrapper.find('[data-testid="admin-own-templates-title"]').text(),
+		).toBe('Your templates')
+		expect(wrapper.find('[data-testid="admin-own-templates-none"]').text()).toBe(
+			'None yet. Add a ready-made template above or create one.',
+		)
 		expect(wrapper.find('.empty').exists()).toBe(false)
 		expect(wrapper.text()).not.toContain('No templates yet')
 	})
@@ -122,7 +148,10 @@ describe('TemplatesPage list', () => {
 		const wrapper = await mountPage()
 
 		expect(wrapper.vm.templates).toEqual([])
-		expect(logger.error).toHaveBeenCalledWith('Failed to load templates:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load templates:',
+			expect.any(Error),
+		)
 	})
 
 	it('lists each template with its groups and the default badge', async () => {
@@ -130,22 +159,34 @@ describe('TemplatesPage list', () => {
 		const rows = wrapper.findAll('.launchpad-admin__template')
 
 		expect(rows).toHaveLength(2)
-		expect(rows[0].find('.launchpad-admin__template-groups').text()).toBe('staff, hr')
+		expect(rows[0].find('.launchpad-admin__template-groups').text()).toBe(
+			'staff, hr',
+		)
 		expect(rows[0].find('.launchpad-admin__badge').exists()).toBe(true)
-		expect(rows[1].find('.launchpad-admin__template-groups').text()).toBe('All users')
+		expect(rows[1].find('.launchpad-admin__template-groups').text()).toBe(
+			'All users',
+		)
 		// Each row carries its template's id, so a test finds one template among same-named ones.
 		expect(rows.map((row) => row.attributes('data-testid'))).toEqual(
-			wrapper.vm.templates.map((template) => `admin-template-row-${template.id}`),
+			wrapper.vm.templates.map(
+				(template) => `admin-template-row-${template.id}`,
+			),
 		)
 		expect(rows[1].find('.launchpad-admin__badge').exists()).toBe(false)
 	})
 })
 
 describe('TemplatesPage target names', () => {
-	it('lists a template\'s target groups by display name, the id when unknown (REQ-ADM-037)', () => {
-		const ctx = { knownGroups: [{ id: 'kcc', displayName: 'Klantcontactcentrum' }] }
-		expect(TemplatesPage.methods.formatTargetGroups.call(ctx, ['kcc', 'ict'])).toBe('Klantcontactcentrum, ict')
-		expect(TemplatesPage.methods.formatTargetGroups.call(ctx, [])).toBe('All users')
+	it("lists a template's target groups by display name, the id when unknown (REQ-ADM-037)", () => {
+		const ctx = {
+			knownGroups: [{ id: 'kcc', displayName: 'Klantcontactcentrum' }],
+		}
+		expect(
+			TemplatesPage.methods.formatTargetGroups.call(ctx, ['kcc', 'ict']),
+		).toBe('Klantcontactcentrum, ict')
+		expect(TemplatesPage.methods.formatTargetGroups.call(ctx, [])).toBe(
+			'All users',
+		)
 	})
 })
 
@@ -160,7 +201,7 @@ describe('TemplatesPage editor', () => {
 		expect(editor.props('template')).toBeNull()
 	})
 
-	it('opens the editor on a row\'s template and closes it again', async () => {
+	it("opens the editor on a row's template and closes it again", async () => {
 		const wrapper = await mountPage()
 
 		await rowButton(wrapper, 1, 'Edit').trigger('click')
@@ -184,15 +225,21 @@ describe('TemplatesPage editor', () => {
 
 		expect(api.getAdminTemplates).toHaveBeenCalledTimes(2)
 		expect(wrapper.findAll('.launchpad-admin__template')).toHaveLength(1)
-		expect(wrapper.findComponent({ name: 'TemplateEditorModal' }).props('open')).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'TemplateEditorModal' }).props('open'),
+		).toBe(false)
 	})
 })
 
 describe('TemplatesPage delete', () => {
-	const confirmDialog = (wrapper) => wrapper.findComponent({ name: 'CnConfirmDialog' })
+	const confirmDialog = (wrapper) =>
+		wrapper.findComponent({ name: 'CnConfirmDialog' })
 
 	it('asks in a confirm dialog, not the native confirm, then deletes and reloads', async () => {
-		vi.stubGlobal('confirm', vi.fn(() => true))
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => true),
+		)
 		const wrapper = await mountPage()
 		expect(confirmDialog(wrapper).exists()).toBe(false)
 
@@ -237,7 +284,10 @@ describe('TemplatesPage delete', () => {
 		confirmDialog(wrapper).vm.$emit('confirm')
 		await flushPromises()
 
-		expect(logger.error).toHaveBeenCalledWith('Failed to delete template:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to delete template:',
+			expect.any(Error),
+		)
 		expect(api.getAdminTemplates).toHaveBeenCalledTimes(1)
 	})
 })
@@ -248,7 +298,9 @@ describe('TemplatesPage re-sync', () => {
 		const modal = () => wrapper.findComponent({ name: 'TemplateResyncModal' })
 		expect(modal().props('open')).toBe(false)
 
-		await wrapper.findAll('[data-testid="admin-resync-template"]')[0].trigger('click')
+		await wrapper
+			.findAll('[data-testid="admin-resync-template"]')[0]
+			.trigger('click')
 		expect(modal().props('open')).toBe(true)
 		expect(modal().props('template')).toEqual(TEMPLATES[0])
 
@@ -256,7 +308,9 @@ describe('TemplatesPage re-sync', () => {
 		await flushPromises()
 		expect(modal().props('open')).toBe(false)
 
-		await wrapper.findAll('[data-testid="admin-resync-template"]')[1].trigger('click')
+		await wrapper
+			.findAll('[data-testid="admin-resync-template"]')[1]
+			.trigger('click')
 		modal().vm.$emit('close')
 		await flushPromises()
 		expect(modal().props('template')).toBeNull()

@@ -37,10 +37,34 @@ const ADMIN = {
 
 const PACK = {
 	tiles: [
-		{ title: 'Word', linkType: 'url', linkValue: 'https://www.office.com/launch/word', icon: '', iconType: 'class' },
-		{ title: 'Excel', linkType: 'url', linkValue: 'https://www.office.com/launch/excel', icon: '', iconType: 'class' },
-		{ title: 'PowerPoint', linkType: 'url', linkValue: 'https://www.office.com/launch/powerpoint', icon: '', iconType: 'class' },
-		{ title: 'Outlook web', linkType: 'url', linkValue: 'https://outlook.office.com/mail/', icon: '', iconType: 'class' },
+		{
+			title: 'Word',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/word',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'Excel',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/excel',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'PowerPoint',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/powerpoint',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'Outlook web',
+			linkType: 'url',
+			linkValue: 'https://outlook.office.com/mail/',
+			icon: '',
+			iconType: 'class',
+		},
 	],
 }
 
@@ -65,7 +89,11 @@ test.afterAll(async () => {
 
 test('add Word and Excel from the Office section', async ({ page }) => {
 	await page.route('**/apps/launchpad/api/office-tiles', (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PACK) }),
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(PACK),
+		}),
 	)
 
 	await gotoLaunchPad(page)

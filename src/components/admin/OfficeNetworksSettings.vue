@@ -11,7 +11,12 @@
 		:name="t('launchpad', 'Office networks')"
 		data-testid="admin-office-networks">
 		<p class="office-networks__hint">
-			{{ t('launchpad', 'On these networks a tile with an address on the office network opens that address. One IPv4 or IPv6 range per line, such as 10.20.0.0/16.') }}
+			{{
+				t(
+					'launchpad',
+					'On these networks a tile with an address on the office network opens that address. One IPv4 or IPv6 range per line, such as 10.20.0.0/16.',
+				)
+			}}
 		</p>
 		<label class="office-networks__label" for="launchpad-office-networks">
 			{{ t('launchpad', 'Office network ranges') }}
@@ -34,7 +39,10 @@
 		<p class="office-networks__hint" data-testid="admin-office-networks-current">
 			{{ currentAddressLine }}
 		</p>
-		<AdminCardSave testid="admin-office-networks-save" :disabled="loading || saving" @save="save" />
+		<AdminCardSave
+			testid="admin-office-networks-save"
+			:disabled="loading || saving"
+			@save="save" />
 	</CnSettingsSection>
 </template>
 
@@ -82,9 +90,17 @@ export default {
 				return ''
 			}
 			if (this.inside) {
-				return t('launchpad', 'Your current address is {address}, which is inside the office networks.', { address })
+				return t(
+					'launchpad',
+					'Your current address is {address}, which is inside the office networks.',
+					{ address },
+				)
 			}
-			return t('launchpad', 'Your current address is {address}, which is outside the office networks.', { address })
+			return t(
+				'launchpad',
+				'Your current address is {address}, which is outside the office networks.',
+				{ address },
+			)
 		},
 	},
 
@@ -108,8 +124,13 @@ export default {
 			try {
 				const response = await api.getAdminSettings()
 				const data = response.data?.data ?? response.data ?? {}
-				this.text = (Array.isArray(data.officeNetworks) ? data.officeNetworks : []).join('\n')
-				this.currentAddress = typeof data.currentAddress === 'string' ? data.currentAddress : ''
+				this.text = (
+					Array.isArray(data.officeNetworks) ? data.officeNetworks : []
+				).join('\n')
+				this.currentAddress =
+					typeof data.currentAddress === 'string'
+						? data.currentAddress
+						: ''
 				this.inside = data.currentAddressInOfficeNetworks === true
 			} catch (error) {
 				logger.error('Failed to load the office networks:', error)
@@ -138,8 +159,12 @@ export default {
 				this.error = t('launchpad', 'This is not a valid network range')
 				// The server names the range it refused after a colon; keep the
 				// translated sentence and add that range to it.
-				const detail = error?.response?.data?.error || error?.response?.data?.message
-				const named = typeof detail === 'string' ? detail.match(/^This is not a valid network range: (.+)$/) : null
+				const detail =
+					error?.response?.data?.error || error?.response?.data?.message
+				const named =
+					typeof detail === 'string'
+						? detail.match(/^This is not a valid network range: (.+)$/)
+						: null
 				if (named) {
 					this.error += ': ' + named[1]
 				}

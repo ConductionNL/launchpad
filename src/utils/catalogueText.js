@@ -21,7 +21,11 @@ import { translate as t } from '@nextcloud/l10n'
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 export function catalogueText(text, content) {
-	if (typeof text !== 'string' || text === '' || content?.headerTextAsWritten === true) {
+	if (
+		typeof text !== 'string'
+		|| text === ''
+		|| content?.headerTextAsWritten === true
+	) {
 		return text
 	}
 	return t('launchpad', text)

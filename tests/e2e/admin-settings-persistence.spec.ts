@@ -212,8 +212,12 @@ test('an app update keeps every configured setting and gives a setting the old v
 		// The "new" setting: prove its row is read (a non-default value comes
 		// back), then remove the row, as a version that never knew the key
 		// would have left it.
-		await writeSettings(admin, { [NEW_SETTING.writeKey]: NEW_SETTING.nonDefault })
-		expect((await readSettings(admin))[NEW_SETTING.readKey]).toBe(NEW_SETTING.nonDefault)
+		await writeSettings(admin, {
+			[NEW_SETTING.writeKey]: NEW_SETTING.nonDefault,
+		})
+		expect((await readSettings(admin))[NEW_SETTING.readKey]).toBe(
+			NEW_SETTING.nonDefault,
+		)
 		await dropSettingRows(NEW_SETTING.rowKey)
 		expect(await settingRows(NEW_SETTING.rowKey)).toEqual([])
 
@@ -239,27 +243,44 @@ test('an app update keeps every configured setting and gives a setting the old v
 		expect(await storedValue('allow_user_dashboards')).toBe(false)
 		expect(await storedValue('default_grid_columns')).toBe(8)
 		expect(await storedValue('default_permission_level')).toBe('view_only')
-		expect(await storedValue('link_create_file_extensions')).toEqual(['txt', 'md'])
+		expect(await storedValue('link_create_file_extensions')).toEqual([
+			'txt',
+			'md',
+		])
 
 		// AND the setting the old version never stored answers its default.
 		expect(after[NEW_SETTING.readKey]).toBe(NEW_SETTING.defaultValue)
 		const newStored = await storedValue(NEW_SETTING.rowKey)
 		if (newStored !== undefined) {
-			expect(newStored, 'a row the update wrote must hold the default').toBe(NEW_SETTING.defaultValue)
+			expect(newStored, 'a row the update wrote must hold the default').toBe(
+				NEW_SETTING.defaultValue,
+			)
 		}
 	} finally {
 		if ((await appValue('installed_version')) !== installed) {
 			await runOcc('upgrade')
 		}
-		if ((await appValue('installed_version')) !== installed && installed !== null) {
-			await runOcc('config:app:set', 'launchpad', 'installed_version', `--value=${installed}`)
+		if (
+			(await appValue('installed_version')) !== installed
+			&& installed !== null
+		) {
+			await runOcc(
+				'config:app:set',
+				'launchpad',
+				'installed_version',
+				`--value=${installed}`,
+			)
 		}
 		await runOcc('maintenance:mode', '--off')
 		await putBackSettingRows(snapshot)
 		if (defaultAppBefore === null) {
 			await runOcc('config:system:delete', 'defaultapp')
 		} else {
-			await runOcc('config:system:set', 'defaultapp', `--value=${defaultAppBefore}`)
+			await runOcc(
+				'config:system:set',
+				'defaultapp',
+				`--value=${defaultAppBefore}`,
+			)
 		}
 		await restoreSettings(admin, baseline)
 	}

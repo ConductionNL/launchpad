@@ -218,7 +218,10 @@ async function fetchVersion(
  * @return the same state without the title placement.
  */
 function withoutTitle<T extends { placements: Placement[] }>(state: T): T {
-	return { ...state, placements: (state.placements ?? []).filter((p) => p.widgetId !== 'title') }
+	return {
+		...state,
+		placements: (state.placements ?? []).filter((p) => p.widgetId !== 'title'),
+	}
 }
 
 /**
@@ -294,9 +297,17 @@ async function serverNow(api: APIRequestContext): Promise<number> {
  * @param ms how far past it.
  * @param timeout how long to wait at most.
  */
-async function waitForServerClock(api: APIRequestContext, since: number, ms: number, timeout: number): Promise<void> {
+async function waitForServerClock(
+	api: APIRequestContext,
+	since: number,
+	ms: number,
+	timeout: number,
+): Promise<void> {
 	await expect
-		.poll(async () => (await serverNow(api)) - since, { timeout, intervals: [1_000] })
+		.poll(async () => (await serverNow(api)) - since, {
+			timeout,
+			intervals: [1_000],
+		})
 		.toBeGreaterThanOrEqual(ms)
 }
 
@@ -436,7 +447,9 @@ test.describe('REQ-VERS-010/011 versions taken by a save', () => {
 			data: { name: `${STAMP} failed put ok` },
 		})
 		expect(ok.status(), await ok.text()).toBe(200)
-		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([2, 1])
+		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([
+			2, 1,
+		])
 	})
 
 	test('the snapshot holds all four widgets and every field as they were before the PUT, and restores to that state', async () => {
@@ -486,7 +499,9 @@ test.describe('REQ-VERS-010/011 versions taken by a save', () => {
 		// the PUT: the old name and description, the widgets at their old places.
 		expect(snap.dashboard.uuid).toBe(dash.uuid)
 		expect(snap.dashboard.name).toBe(before.dashboard.name)
-		expect(snap.dashboard.description ?? null).toBe(before.dashboard.description ?? null)
+		expect(snap.dashboard.description ?? null).toBe(
+			before.dashboard.description ?? null,
+		)
 		expect(snap.placements).toHaveLength(4)
 		expect(grid(snap.placements)).toEqual(grid(before.placements))
 
@@ -535,14 +550,18 @@ test.describe('REQ-VERS-002 explicit snapshots', () => {
 			data: { name: `${STAMP} bypass saved` },
 		})
 		expect(put.status(), await put.text()).toBe(200)
-		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([2, 1])
+		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([
+			2, 1,
+		])
 
 		// A second save at once makes its own version (REQ-VERS-010) ...
 		const put2 = await admin.put(`${API}/dashboard/${dash.id}`, {
 			data: { name: `${STAMP} bypass saved again` },
 		})
 		expect(put2.status(), await put2.text()).toBe(200)
-		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([3, 2, 1])
+		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([
+			3, 2, 1,
+		])
 
 		// ... and an explicit snapshot right after takes the next number.
 		const res = await admin.post(`${API}/dashboards/${dash.uuid}/versions`, {
@@ -1032,7 +1051,9 @@ test.describe('REQ-VERS-007 activity', () => {
 
 		// The snapshots were taken (the first save keeps the state before and
 		// after it, REQ-VERS-011) ...
-		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([2, 1])
+		expect(numbers((await listVersions(admin, dash.uuid)).versions)).toEqual([
+			2, 1,
+		])
 		// ... and the stream did not grow, and holds no restore event.
 		const after = await launchpadActivity()
 		expect(after.length).toBe(before.length)

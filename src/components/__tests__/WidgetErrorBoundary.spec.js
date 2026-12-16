@@ -39,12 +39,16 @@ const Breaks = defineComponent({
 const ClickBreaks = defineComponent({
 	name: 'ClickBreaks',
 	render() {
-		return h('button', {
-			class: 'clicker',
-			onClick: () => {
-				throw new Error('click failed')
+		return h(
+			'button',
+			{
+				class: 'clicker',
+				onClick: () => {
+					throw new Error('click failed')
+				},
 			},
-		}, 'click')
+			'click',
+		)
 	},
 })
 
@@ -56,8 +60,13 @@ const global = {
 	mocks: { t: (_app, key) => key },
 	config: { errorHandler: () => {} },
 	stubs: {
-		NcEmptyContent: { template: '<div><slot name="icon" /><slot name="action" /></div>' },
-		NcButton: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
+		NcEmptyContent: {
+			template: '<div><slot name="icon" /><slot name="action" /></div>',
+		},
+		NcButton: {
+			emits: ['click'],
+			template: '<button @click="$emit(\'click\')"><slot /></button>',
+		},
 	},
 }
 
@@ -100,13 +109,27 @@ describe('LazyMount leaves the waiting state to the card', () => {
 
 describe('WidgetErrorBoundary', () => {
 	it('tells a failure to show from a failed event handler or watcher', () => {
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-0')).toBe(true)
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-1')).toBe(true)
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-m')).toBe(true)
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-bm')).toBe(true)
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-5')).toBe(false)
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-6')).toBe(false)
-		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-3')).toBe(false)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-0')).toBe(
+			true,
+		)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-1')).toBe(
+			true,
+		)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-m')).toBe(
+			true,
+		)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-bm')).toBe(
+			true,
+		)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-5')).toBe(
+			false,
+		)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-6')).toBe(
+			false,
+		)
+		expect(isShowFailure('https://vuejs.org/error-reference/#runtime-3')).toBe(
+			false,
+		)
 		expect(isShowFailure('render function')).toBe(true)
 		expect(isShowFailure('setup function')).toBe(true)
 		expect(isShowFailure('mounted hook')).toBe(true)
@@ -116,12 +139,18 @@ describe('WidgetErrorBoundary', () => {
 	})
 
 	it('keeps a widget that fails to render inside its card, beside a working one', async () => {
-		const page = mount({
-			render: () => h('div', [
-				h(WidgetErrorBoundary, null, { default: () => h(Breaks) }),
-				h(WidgetErrorBoundary, null, { default: () => h('p', { class: 'neighbour' }, 'fine') }),
-			]),
-		}, { global })
+		const page = mount(
+			{
+				render: () =>
+					h('div', [
+						h(WidgetErrorBoundary, null, { default: () => h(Breaks) }),
+						h(WidgetErrorBoundary, null, {
+							default: () => h('p', { class: 'neighbour' }, 'fine'),
+						}),
+					]),
+			},
+			{ global },
+		)
 		await nextTick()
 
 		expect(page.find('[data-testid="widget-error"]').exists()).toBe(true)
@@ -173,11 +202,21 @@ describe('WidgetWrapper puts its content inside the boundary', () => {
 				editMode: true,
 			},
 			mocks: { t: (_app, key) => key },
-			global: { stubs: { CnWidgetWrapper: { template: '<div><slot /></div>' }, LazyMount: { template: '<div><slot /></div>' } } },
+			global: {
+				stubs: {
+					CnWidgetWrapper: { template: '<div><slot /></div>' },
+					LazyMount: { template: '<div><slot /></div>' },
+				},
+			},
 		})
 
 		const boundary = wrapper.findComponent(WidgetErrorBoundary)
 		expect(boundary.exists()).toBe(true)
-		expect(wrapper.findComponent(LazyMount).findComponent(WidgetErrorBoundary).exists()).toBe(true)
+		expect(
+			wrapper
+				.findComponent(LazyMount)
+				.findComponent(WidgetErrorBoundary)
+				.exists(),
+		).toBe(true)
 	})
 })

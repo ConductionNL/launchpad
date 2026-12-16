@@ -11,29 +11,51 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../services/api.js', () => ({
-	api: { getVisibilityGroups: vi.fn(async () => ({ data: { groups: [{ id: 'editors', displayName: 'Editors' }, { id: 'writers', displayName: 'Writers' }] } })) },
+	api: {
+		getVisibilityGroups: vi.fn(async () => ({
+			data: {
+				groups: [
+					{ id: 'editors', displayName: 'Editors' },
+					{ id: 'writers', displayName: 'Writers' },
+				],
+			},
+		})),
+	},
 }))
 vi.mock('../../utils/widgetCatalogueNames.js', () => ({
-	loadWidgetCatalogueNames: vi.fn(async () => [{ id: 'a', name: 'Agenda' }, { id: 'c', name: 'Calendar' }]),
+	loadWidgetCatalogueNames: vi.fn(async () => [
+		{ id: 'a', name: 'Agenda' },
+		{ id: 'c', name: 'Calendar' },
+	]),
 }))
 
-const { default: RolePermissionEditorModal } = await import('../RolePermissionEditorModal.vue')
+const { default: RolePermissionEditorModal } =
+	await import('../RolePermissionEditorModal.vue')
 
 const TextFieldStub = {
 	props: ['modelValue', 'label', 'disabled'],
 	emits: ['update:modelValue'],
-	template: '<input class="field" :data-label="label" :disabled="disabled" :value="modelValue" />',
+	template:
+		'<input class="field" :data-label="label" :disabled="disabled" :value="modelValue" />',
 }
 
 const ButtonStub = {
 	props: ['disabled'],
 	emits: ['click'],
-	template: '<button class="btn" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	template:
+		'<button class="btn" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 
 const SelectStub = {
 	name: 'NcSelect',
-	props: ['modelValue', 'inputLabel', 'options', 'loading', 'multiple', 'disabled'],
+	props: [
+		'modelValue',
+		'inputLabel',
+		'options',
+		'loading',
+		'multiple',
+		'disabled',
+	],
 	emits: ['update:modelValue'],
 	template: '<div class="select" :data-label="inputLabel" />',
 }
@@ -44,7 +66,8 @@ const stubs = {
 		name: 'CnDialog',
 		props: ['name', 'size'],
 		emits: ['closing', 'update:open'],
-		template: '<div class="cn-dialog-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
+		template:
+			'<div class="cn-dialog-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcTextField: TextFieldStub,
 	NcButton: ButtonStub,
@@ -52,26 +75,37 @@ const stubs = {
 
 function mountModal(props = {}) {
 	return mount(RolePermissionEditorModal, {
-		propsData: { row: { name: 'Editors', groupId: 'editors', description: '' }, ...props },
+		propsData: {
+			row: { name: 'Editors', groupId: 'editors', description: '' },
+			...props,
+		},
 		stubs,
 	})
 }
 
-function field (wrapper, label) {
-  return wrapper.findAllComponents(TextFieldStub).find((f) => f.props('label') === label)
+function field(wrapper, label) {
+	return wrapper
+		.findAllComponents(TextFieldStub)
+		.find((f) => f.props('label') === label)
 }
-function select (wrapper, label) {
-  return wrapper.findAllComponents(SelectStub).find((f) => f.props('inputLabel') === label)
+function select(wrapper, label) {
+	return wrapper
+		.findAllComponents(SelectStub)
+		.find((f) => f.props('inputLabel') === label)
 }
-function button (wrapper, label) {
-  return wrapper.findAll('button.btn').find((b) => b.text() === label)
+function button(wrapper, label) {
+	return wrapper.findAll('button.btn').find((b) => b.text() === label)
 }
 
 describe('RolePermissionEditorModal', () => {
 	it('titles a new row "Add" and an existing one "Edit", in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
 		const shell = (wrapper) => wrapper.findComponent({ name: 'CnDialog' })
 		expect(shell(mountModal()).props('name')).toBe('Add role permission')
-		expect(shell(mountModal({ row: { id: 3, name: 'a', groupId: 'g' } })).props('name')).toBe('Edit role permission')
+		expect(
+			shell(mountModal({ row: { id: 3, name: 'a', groupId: 'g' } })).props(
+				'name',
+			),
+		).toBe('Edit role permission')
 		expect(mountModal().find('h3').exists()).toBe(false)
 	})
 
@@ -96,8 +130,14 @@ describe('RolePermissionEditorModal', () => {
 		const wrapper = mountModal({ row })
 
 		field(wrapper, 'Name').vm.$emit('update:modelValue', 'Writers')
-		select(wrapper, 'Group').vm.$emit('update:modelValue', { id: 'writers', label: 'Writers' })
-		field(wrapper, 'Description (optional)').vm.$emit('update:modelValue', 'Can write')
+		select(wrapper, 'Group').vm.$emit('update:modelValue', {
+			id: 'writers',
+			label: 'Writers',
+		})
+		field(wrapper, 'Description (optional)').vm.$emit(
+			'update:modelValue',
+			'Can write',
+		)
 
 		expect(wrapper.emitted('update:row')).toEqual([
 			[{ name: 'Writers', groupId: 'editors', description: '' }],
@@ -108,7 +148,10 @@ describe('RolePermissionEditorModal', () => {
 	})
 
 	it('offers the widgets by name and forwards the choice as comma-separated ids (#3467)', async () => {
-		const wrapper = mountModal({ allowedWidgetsCsv: 'a, gone', deniedWidgetsCsv: 'c' })
+		const wrapper = mountModal({
+			allowedWidgetsCsv: 'a, gone',
+			deniedWidgetsCsv: 'c',
+		})
 		await flushPromises()
 
 		expect(select(wrapper, 'Allowed widgets').props('options')).toEqual([
@@ -116,10 +159,21 @@ describe('RolePermissionEditorModal', () => {
 			{ id: 'c', label: 'Calendar' },
 			{ id: 'gone', label: 'gone' },
 		])
-		expect(select(wrapper, 'Allowed widgets').props('modelValue').map((o) => o.id)).toEqual(['a', 'gone'])
-		expect(select(wrapper, 'Denied widgets').props('modelValue').map((o) => o.id)).toEqual(['c'])
+		expect(
+			select(wrapper, 'Allowed widgets')
+				.props('modelValue')
+				.map((o) => o.id),
+		).toEqual(['a', 'gone'])
+		expect(
+			select(wrapper, 'Denied widgets')
+				.props('modelValue')
+				.map((o) => o.id),
+		).toEqual(['c'])
 
-		select(wrapper, 'Allowed widgets').vm.$emit('update:modelValue', [{ id: 'a' }, { id: 'c' }])
+		select(wrapper, 'Allowed widgets').vm.$emit('update:modelValue', [
+			{ id: 'a' },
+			{ id: 'c' },
+		])
 		select(wrapper, 'Denied widgets').vm.$emit('update:modelValue', [])
 
 		expect(wrapper.emitted('update:allowedWidgetsCsv')).toEqual([['a,c']])
@@ -130,13 +184,24 @@ describe('RolePermissionEditorModal', () => {
 	it('offers the groups that exist, by name', async () => {
 		const wrapper = mountModal()
 		await flushPromises()
-		expect(select(wrapper, 'Group').props('options')).toEqual([{ id: 'editors', label: 'Editors' }, { id: 'writers', label: 'Writers' }])
-		expect(select(wrapper, 'Group').props('modelValue')).toEqual({ id: 'editors', label: 'Editors' })
+		expect(select(wrapper, 'Group').props('options')).toEqual([
+			{ id: 'editors', label: 'Editors' },
+			{ id: 'writers', label: 'Writers' },
+		])
+		expect(select(wrapper, 'Group').props('modelValue')).toEqual({
+			id: 'editors',
+			label: 'Editors',
+		})
 	})
 
 	it('locks the group only when editing an existing row', () => {
 		expect(select(mountModal(), 'Group').props('disabled')).toBe(false)
-		expect(select(mountModal({ row: { id: 1, name: 'a', groupId: 'g' } }), 'Group').props('disabled')).toBe(true)
+		expect(
+			select(
+				mountModal({ row: { id: 1, name: 'a', groupId: 'g' } }),
+				'Group',
+			).props('disabled'),
+		).toBe(true)
 	})
 
 	it.each([

@@ -11,10 +11,14 @@
 	<CnSettingsSection
 		id="section-dashboard-registry"
 		:name="t('launchpad', 'Dashboard register')"
-		:description="t('launchpad', 'Connect a registry to install dashboards that other organisations published.')"
+		:description="
+			t(
+				'launchpad',
+				'Connect a registry to install dashboards that other organisations published.',
+			)
+		"
 		class="registry-settings"
 		data-test="dashboard-registry-settings">
-
 		<NcNoteCard
 			v-if="loaded && !available"
 			type="warning"
@@ -44,7 +48,12 @@
 				<NcTextField
 					v-model="registryName"
 					:label="t('launchpad', 'Register name')"
-					:helperText="t('launchpad', 'Shown on the marketplace. Leave empty to show the address.')"
+					:helperText="
+						t(
+							'launchpad',
+							'Shown on the marketplace. Leave empty to show the address.',
+						)
+					"
 					autocomplete="off"
 					:disabled="!loaded || saving"
 					data-test="registry-name" />

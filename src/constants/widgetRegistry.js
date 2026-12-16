@@ -66,74 +66,265 @@ registerBuiltinDashboardWidgets()
 // Renderers and forms load with the first widget of their type, not with the
 // dashboard bundle.
 // The library's people and spend-analytics forms load with their editor too.
-const PeopleForm = lazyComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnPeopleWidgetForm/CnPeopleWidgetForm.vue.js'), 'CnPeopleWidgetForm')
-const SpendAnalyticsForm = lazyComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnSpendAnalyticsWidgetForm/CnSpendAnalyticsWidgetForm.vue.js'), 'CnSpendAnalyticsWidgetForm')
-const ActivityReportWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActivityReportWidget.vue'), 'ActivityReportWidget')
-const ActivityReportWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActivityReportWidgetForm.vue'), 'ActivityReportWidgetForm')
-const AiAssistantWidget = lazyComponent(() => import('../components/Widgets/Renderers/AiAssistantWidget.vue'), 'AiAssistantWidget')
-const AiAssistantWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/AiAssistantWidgetForm.vue'), 'AiAssistantWidgetForm')
-const AnnouncementsWidget = lazyComponent(() => import('../components/Widgets/Renderers/AnnouncementsWidget.vue'), 'AnnouncementsWidget')
-const AnnouncementsWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/AnnouncementsWidgetForm.vue'), 'AnnouncementsWidgetForm')
-const AssignedCasesWidget = lazyComponent(() => import('../components/Widgets/Renderers/AssignedCasesWidget.vue'), 'AssignedCasesWidget')
-const AssignedCasesWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/AssignedCasesWidgetForm.vue'), 'AssignedCasesWidgetForm')
-const ConnectionsWidget = lazyComponent(() => import('../components/Widgets/Renderers/ConnectionsWidget.vue'), 'ConnectionsWidget')
-const ConnectionsWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ConnectionsWidgetForm.vue'), 'ConnectionsWidgetForm')
-const AttentionWidget = lazyComponent(() => import('../components/Widgets/Renderers/AttentionWidget.vue'), 'AttentionWidget')
-const AttentionWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/AttentionWidgetForm.vue'), 'AttentionWidgetForm')
-const ChartHost = lazyComponent(() => import('../components/Widgets/Renderers/ChartHost.vue'), 'ChartHost')
-const ChartSourceForm = lazyComponent(() => import('../components/Widgets/Renderers/ChartSourceForm.vue'), 'ChartSourceForm')
-const ClockWidget = lazyComponent(() => import('../components/Widgets/Renderers/ClockWidget.vue'), 'ClockWidget')
-const ClockWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ClockWidgetForm.vue'), 'ClockWidgetForm')
-const RecentWorkWidget = lazyComponent(() => import('../components/Widgets/Renderers/RecentWorkWidget.vue'), 'RecentWorkWidget')
-const RecentWorkWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/RecentWorkWidgetForm.vue'), 'RecentWorkWidgetForm')
-const ColleagueActivityWidget = lazyComponent(() => import('../components/Widgets/Renderers/ColleagueActivityWidget.vue'), 'ColleagueActivityWidget')
-const ColleagueActivityWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ColleagueActivityWidgetForm.vue'), 'ColleagueActivityWidgetForm')
-const CommunitiesWidget = lazyComponent(() => import('../components/Widgets/Renderers/CommunitiesWidget.vue'), 'CommunitiesWidget')
-const CommunitiesWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/CommunitiesWidgetForm.vue'), 'CommunitiesWidgetForm')
-const ContainerWidget = lazyComponent(() => import('../components/Widgets/Renderers/ContainerWidget.vue'), 'ContainerWidget')
-const ContainerWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ContainerWidgetForm.vue'), 'ContainerWidgetForm')
-const TabsWidget = lazyComponent(() => import('../components/Widgets/Renderers/TabsWidget.vue'), 'TabsWidget')
-const TabsWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TabsWidgetForm.vue'), 'TabsWidgetForm')
-const IframeWidget = lazyComponent(() => import('../components/Widgets/Renderers/IframeWidget.vue'), 'IframeWidget')
-const IframeWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/IframeWidgetForm.vue'), 'IframeWidgetForm')
-const LinkButtonWidget = lazyComponent(() => import('../components/Widgets/Renderers/LinkButtonHost.vue'), 'LinkButtonWidget')
-const LiveTileWidget = lazyComponent(() => import('../components/Widgets/Renderers/LiveTileWidget.vue'), 'LiveTileWidget')
-const CalendarWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/CalendarWidgetForm.vue'), 'CalendarWidgetForm')
-const ImageWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ImageWidgetForm.vue'), 'ImageWidgetForm')
-const LiveTileWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/LiveTileWidgetForm.vue'), 'LiveTileWidgetForm')
-const NewsWidget = lazyComponent(() => import('../components/Widgets/Renderers/NewsWidget.vue'), 'NewsWidget')
-const NewsWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/NewsWidgetForm.vue'), 'NewsWidgetForm')
-const SearchWidget = lazyComponent(() => import('../components/Widgets/Renderers/SearchWidget.vue'), 'SearchWidget')
-const SearchWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/SearchWidgetForm.vue'), 'SearchWidgetForm')
+const PeopleForm = lazyComponent(
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/components/CnPeopleWidgetForm/CnPeopleWidgetForm.vue.js'),
+	'CnPeopleWidgetForm',
+)
+const SpendAnalyticsForm = lazyComponent(
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/components/CnSpendAnalyticsWidgetForm/CnSpendAnalyticsWidgetForm.vue.js'),
+	'CnSpendAnalyticsWidgetForm',
+)
+const ActivityReportWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/ActivityReportWidget.vue'),
+	'ActivityReportWidget',
+)
+const ActivityReportWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ActivityReportWidgetForm.vue'),
+	'ActivityReportWidgetForm',
+)
+const AiAssistantWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/AiAssistantWidget.vue'),
+	'AiAssistantWidget',
+)
+const AiAssistantWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/AiAssistantWidgetForm.vue'),
+	'AiAssistantWidgetForm',
+)
+const AnnouncementsWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/AnnouncementsWidget.vue'),
+	'AnnouncementsWidget',
+)
+const AnnouncementsWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/AnnouncementsWidgetForm.vue'),
+	'AnnouncementsWidgetForm',
+)
+const AssignedCasesWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/AssignedCasesWidget.vue'),
+	'AssignedCasesWidget',
+)
+const AssignedCasesWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/AssignedCasesWidgetForm.vue'),
+	'AssignedCasesWidgetForm',
+)
+const ConnectionsWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/ConnectionsWidget.vue'),
+	'ConnectionsWidget',
+)
+const ConnectionsWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ConnectionsWidgetForm.vue'),
+	'ConnectionsWidgetForm',
+)
+const AttentionWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/AttentionWidget.vue'),
+	'AttentionWidget',
+)
+const AttentionWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/AttentionWidgetForm.vue'),
+	'AttentionWidgetForm',
+)
+const ChartHost = lazyComponent(
+	() => import('../components/Widgets/Renderers/ChartHost.vue'),
+	'ChartHost',
+)
+const ChartSourceForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ChartSourceForm.vue'),
+	'ChartSourceForm',
+)
+const ClockWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/ClockWidget.vue'),
+	'ClockWidget',
+)
+const ClockWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ClockWidgetForm.vue'),
+	'ClockWidgetForm',
+)
+const RecentWorkWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/RecentWorkWidget.vue'),
+	'RecentWorkWidget',
+)
+const RecentWorkWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/RecentWorkWidgetForm.vue'),
+	'RecentWorkWidgetForm',
+)
+const ColleagueActivityWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/ColleagueActivityWidget.vue'),
+	'ColleagueActivityWidget',
+)
+const ColleagueActivityWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ColleagueActivityWidgetForm.vue'),
+	'ColleagueActivityWidgetForm',
+)
+const CommunitiesWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/CommunitiesWidget.vue'),
+	'CommunitiesWidget',
+)
+const CommunitiesWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/CommunitiesWidgetForm.vue'),
+	'CommunitiesWidgetForm',
+)
+const ContainerWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/ContainerWidget.vue'),
+	'ContainerWidget',
+)
+const ContainerWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ContainerWidgetForm.vue'),
+	'ContainerWidgetForm',
+)
+const TabsWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/TabsWidget.vue'),
+	'TabsWidget',
+)
+const TabsWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/TabsWidgetForm.vue'),
+	'TabsWidgetForm',
+)
+const IframeWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/IframeWidget.vue'),
+	'IframeWidget',
+)
+const IframeWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/IframeWidgetForm.vue'),
+	'IframeWidgetForm',
+)
+const LinkButtonWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/LinkButtonHost.vue'),
+	'LinkButtonWidget',
+)
+const LiveTileWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/LiveTileWidget.vue'),
+	'LiveTileWidget',
+)
+const CalendarWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/CalendarWidgetForm.vue'),
+	'CalendarWidgetForm',
+)
+const ImageWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ImageWidgetForm.vue'),
+	'ImageWidgetForm',
+)
+const LiveTileWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/LiveTileWidgetForm.vue'),
+	'LiveTileWidgetForm',
+)
+const NewsWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/NewsWidget.vue'),
+	'NewsWidget',
+)
+const NewsWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/NewsWidgetForm.vue'),
+	'NewsWidgetForm',
+)
+const SearchWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/SearchWidget.vue'),
+	'SearchWidget',
+)
+const SearchWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/SearchWidgetForm.vue'),
+	'SearchWidgetForm',
+)
 // `active-filters`: the dashboard's active-filters panel as a card on the
 // grid (REQ-CWF-007, board LpDemoDrilldown).
-const ActiveFiltersWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidget.vue'), 'ActiveFiltersWidget')
-const ActiveFiltersWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue'), 'ActiveFiltersWidgetForm')
+const ActiveFiltersWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/ActiveFiltersWidget.vue'),
+	'ActiveFiltersWidget',
+)
+const ActiveFiltersWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue'),
+	'ActiveFiltersWidgetForm',
+)
 // `status-list`: rows with a coloured value, board LpManagement's Compliance card.
-const StatusListWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidget.vue'), 'StatusListWidget')
-const StatusListWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusListWidgetForm.vue'), 'StatusListWidgetForm')
+const StatusListWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/StatusListWidget.vue'),
+	'StatusListWidget',
+)
+const StatusListWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/StatusListWidgetForm.vue'),
+	'StatusListWidgetForm',
+)
 // `section-heading` — "Tussenkop": a full-width heading with one line of
 // explanation over the widgets or tiles that follow it (REQ-WDG-031).
-const SectionHeadingWidget = lazyComponent(() => import('../components/Widgets/Renderers/SectionHeadingWidget.vue'), 'SectionHeadingWidget')
-const SectionHeadingWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/SectionHeadingWidgetForm.vue'), 'SectionHeadingWidgetForm')
-const StatsBlockHost = lazyComponent(() => import('../components/Widgets/Renderers/StatsBlockHost.vue'), 'StatsBlockHost')
-const StatusReportWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusReportWidget.vue'), 'StatusReportWidget')
-const StatusReportWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusReportWidgetForm.vue'), 'StatusReportWidgetForm')
-const TodayFirstWidget = lazyComponent(() => import('../components/Widgets/Renderers/TodayFirstWidget.vue'), 'TodayFirstWidget')
-const TodayFirstWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TodayFirstWidgetForm.vue'), 'TodayFirstWidgetForm')
-const TitleWidget = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidget.vue'), 'TitleWidget')
-const TitleWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidgetForm.vue'), 'TitleWidgetForm')
-const TileHost = lazyComponent(() => import('../components/Widgets/Renderers/TileHost.vue'), 'TileHost')
-const VideoHost = lazyComponent(() => import('../components/Widgets/Renderers/VideoHost.vue'), 'VideoHost')
-const ImageHost = lazyComponent(() => import('../components/Widgets/Renderers/ImageHost.vue'), 'ImageHost')
-const ObjectListHost = lazyComponent(() => import('../components/Widgets/Renderers/ObjectListHost.vue'), 'ObjectListHost')
-const VideoWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/VideoWidgetForm.vue'), 'VideoWidgetForm')
-const WeatherWidget = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidget.vue'), 'WeatherWidget')
-const WeatherWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidgetForm.vue'), 'WeatherWidgetForm')
-const WikiPagesWidget = lazyComponent(() => import('../components/Widgets/Renderers/WikiPagesWidget.vue'), 'WikiPagesWidget')
-const WikiPagesWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/WikiPagesWidgetForm.vue'), 'WikiPagesWidgetForm')
-const WorkPackagesWidget = lazyComponent(() => import('../components/Widgets/Renderers/WorkPackagesWidget.vue'), 'WorkPackagesWidget')
-const WorkPackagesWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/WorkPackagesWidgetForm.vue'), 'WorkPackagesWidgetForm')
+const SectionHeadingWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/SectionHeadingWidget.vue'),
+	'SectionHeadingWidget',
+)
+const SectionHeadingWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/SectionHeadingWidgetForm.vue'),
+	'SectionHeadingWidgetForm',
+)
+const StatsBlockHost = lazyComponent(
+	() => import('../components/Widgets/Renderers/StatsBlockHost.vue'),
+	'StatsBlockHost',
+)
+const StatusReportWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/StatusReportWidget.vue'),
+	'StatusReportWidget',
+)
+const StatusReportWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/StatusReportWidgetForm.vue'),
+	'StatusReportWidgetForm',
+)
+const TodayFirstWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/TodayFirstWidget.vue'),
+	'TodayFirstWidget',
+)
+const TodayFirstWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/TodayFirstWidgetForm.vue'),
+	'TodayFirstWidgetForm',
+)
+const TitleWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/TitleWidget.vue'),
+	'TitleWidget',
+)
+const TitleWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/TitleWidgetForm.vue'),
+	'TitleWidgetForm',
+)
+const TileHost = lazyComponent(
+	() => import('../components/Widgets/Renderers/TileHost.vue'),
+	'TileHost',
+)
+const VideoHost = lazyComponent(
+	() => import('../components/Widgets/Renderers/VideoHost.vue'),
+	'VideoHost',
+)
+const ImageHost = lazyComponent(
+	() => import('../components/Widgets/Renderers/ImageHost.vue'),
+	'ImageHost',
+)
+const ObjectListHost = lazyComponent(
+	() => import('../components/Widgets/Renderers/ObjectListHost.vue'),
+	'ObjectListHost',
+)
+const VideoWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/VideoWidgetForm.vue'),
+	'VideoWidgetForm',
+)
+const WeatherWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/WeatherWidget.vue'),
+	'WeatherWidget',
+)
+const WeatherWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/WeatherWidgetForm.vue'),
+	'WeatherWidgetForm',
+)
+const WikiPagesWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/WikiPagesWidget.vue'),
+	'WikiPagesWidget',
+)
+const WikiPagesWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/WikiPagesWidgetForm.vue'),
+	'WikiPagesWidgetForm',
+)
+const WorkPackagesWidget = lazyComponent(
+	() => import('../components/Widgets/Renderers/WorkPackagesWidget.vue'),
+	'WorkPackagesWidget',
+)
+const WorkPackagesWidgetForm = lazyComponent(
+	() => import('../components/Widgets/Renderers/WorkPackagesWidgetForm.vue'),
+	'WorkPackagesWidgetForm',
+)
 // `clock` and `weather` — LaunchPad-only "ambient tile" widget types with no
 // communal nc-vue equivalent (openspec/specs/clock-weather-widgets/spec.md). Both
 // self-register into the shared `dashboardWidgetRegistry` below, exactly
@@ -277,7 +468,11 @@ if (cnGetWidgetTypeEntry('tile')) {
 	registerDashboardWidget('tile', {
 		...base,
 		displayName: 'App or link tile',
-		defaultContent: { ...(base.defaultContent || {}), mode: 'link', textColour: 'white' },
+		defaultContent: {
+			...(base.defaultContent || {}),
+			mode: 'link',
+			textColour: 'white',
+		},
 	})
 }
 
@@ -286,7 +481,20 @@ if (cnGetWidgetTypeEntry('tile')) {
 // refusal and series name; team lead start, REQ-TLS-001). They are reader
 // texts, so they are translatable like the communal ones and resolve in the
 // reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-export const CHART_HOST_TEXT_PATHS = ['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name']
+// Board conduction/LpCommercial adds the series names of a bucketed chart, the
+// weighted bar's label, the target lines' labels and the empty state's link.
+export const CHART_HOST_TEXT_PATHS = [
+	'footnote',
+	'barListTotal',
+	'headerLink.label',
+	'endpointSource.refusedLabel',
+	'endpointSource.series[].name',
+	'dataSource.bucket.name',
+	'dataSource.bucket.sources[].name',
+	'barListWeighted.label',
+	'referenceLines[].label',
+	'emptyAction.label',
+]
 if (cnGetWidgetTypeEntry('chart')) {
 	const base = cnGetWidgetTypeEntry('chart')
 	const declared = Array.isArray(base.translatable) ? base.translatable : []
@@ -295,21 +503,29 @@ if (cnGetWidgetTypeEntry('chart')) {
 		// The form of Graph and Pie chart: the period is explained once, by
 		// its "Date field for the period", not by the kit's date-chip hint (#3735).
 		form: ChartSourceForm,
-		translatable: [...declared, ...CHART_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+		translatable: [
+			...declared,
+			...CHART_HOST_TEXT_PATHS.filter((path) => !declared.includes(path)),
+		],
 	})
 }
 
 // The stat tile: the kit declares its label and caption as reader texts, but
 // the tile also draws a note line under the number (board LpStart's "Mijn
 // werk" tiles). That is a reader text too, so it resolves in the reader's
-// language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-export const STAT_HOST_TEXT_PATHS = ['note']
+// language (REQ-WTL-008); lib/widget-text-paths.json lists the same. So is the
+// empty text a tile without a source shows in place of a number ("Nog niet
+// gekoppeld", board conduction/LpToday).
+export const STAT_HOST_TEXT_PATHS = ['note', 'emptyText']
 if (cnGetWidgetTypeEntry('stat')) {
 	const base = cnGetWidgetTypeEntry('stat')
 	const declared = Array.isArray(base.translatable) ? base.translatable : []
 	registerDashboardWidget('stat', {
 		...base,
-		translatable: [...declared, ...STAT_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+		translatable: [
+			...declared,
+			...STAT_HOST_TEXT_PATHS.filter((path) => !declared.includes(path)),
+		],
 	})
 }
 
@@ -326,7 +542,10 @@ function addTranslatable(type, paths) {
 		const declared = Array.isArray(base.translatable) ? base.translatable : []
 		registerDashboardWidget(type, {
 			...base,
-			translatable: [...declared, ...paths.filter((path) => !declared.includes(path))],
+			translatable: [
+				...declared,
+				...paths.filter((path) => !declared.includes(path)),
+			],
 		})
 	}
 }
@@ -337,20 +556,51 @@ function addTranslatable(type, paths) {
 // badge draws that value; a date column's `due` labels word a deadline
 // ("vandaag", "nog {count} dagen"). They are reader texts, so they resolve in
 // the reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-const DUE_LABEL_PATHS = ['todayLabel', 'overdueLabel.one', 'overdueLabel.other', 'upcomingLabel.one', 'upcomingLabel.other']
-	.map((path) => `columns[].widgetProps.due.${path}`)
-export const ROW_LIST_HOST_TEXT_PATHS = ['columns[].secondary', 'columns[].valueWhen[].value', ...DUE_LABEL_PATHS]
+const DUE_LABEL_PATHS = [
+	'todayLabel',
+	'overdueLabel.one',
+	'overdueLabel.other',
+	'upcomingLabel.one',
+	'upcomingLabel.other',
+].map((path) => `columns[].widgetProps.due.${path}`)
+export const ROW_LIST_HOST_TEXT_PATHS = [
+	'columns[].secondary',
+	'columns[].valueWhen[].value',
+	...DUE_LABEL_PATHS,
+]
 // The object list's footer sum line and a next-step column's empty label
 // (ObjectListHost, REQ-WDG-075 and -081) are reader texts too.
-export const OBJECT_LIST_HOST_TEXT_PATHS = ['footerSum.text', 'columns[].nextStep.emptyLabel']
-addTranslatable('object-list', [...ROW_LIST_HOST_TEXT_PATHS, ...OBJECT_LIST_HOST_TEXT_PATHS])
+export const OBJECT_LIST_HOST_TEXT_PATHS = [
+	'footerSum.text',
+	'columns[].nextStep.emptyLabel',
+]
+addTranslatable('object-list', [
+	...ROW_LIST_HOST_TEXT_PATHS,
+	...OBJECT_LIST_HOST_TEXT_PATHS,
+])
 addTranslatable('table', ROW_LIST_HOST_TEXT_PATHS)
 
 // The people strip: its presence line ("{total} collega's, {present}
 // aanwezig") and its header link with the text before it are reader texts
 // (REQ-WTL-008); lib/widget-text-paths.json lists the same.
-export const PEOPLE_HOST_TEXT_PATHS = ['presenceSummaryText', 'headerLink.label', 'headerLink.lead']
+export const PEOPLE_HOST_TEXT_PATHS = [
+	'presenceSummaryText',
+	'headerLink.label',
+	'headerLink.lead',
+]
 addTranslatable('people', PEOPLE_HOST_TEXT_PATHS)
+
+// The meter's segment names and the object table's column heads, empty text
+// and empty-state link (board conduction/LpCommercial) are reader texts too;
+// lib/widget-text-paths.json lists the same.
+export const GAUGE_HOST_TEXT_PATHS = ['segments[].label']
+export const OBJECT_TABLE_HOST_TEXT_PATHS = [
+	'columns[].label',
+	'emptyText',
+	'emptyAction.label',
+]
+addTranslatable('gauge', GAUGE_HOST_TEXT_PATHS)
+addTranslatable('object-table', OBJECT_TABLE_HOST_TEXT_PATHS)
 
 // The shared bundle (beta.155) exports CnNcWidgetWidget but its self-
 // registration side-effect is absent from the published dist, so
@@ -434,7 +684,15 @@ registerDashboardWidget('attention', {
 	// The heading, its note and each own source's title, reason, per-record
 	// lines and action label are what the reader sees of a source (board
 	// LpStart "Vandaag eerst"), so they resolve in the reader's language (REQ-WTL-008).
-	translatable: ['title', 'headerNote', 'sources[].title', 'sources[].reason', 'sources[].recordTitle', 'sources[].recordReason', 'sources[].action.label'],
+	translatable: [
+		'title',
+		'headerNote',
+		'sources[].title',
+		'sources[].reason',
+		'sources[].recordTitle',
+		'sources[].recordReason',
+		'sources[].action.label',
+	],
 	icon: 'AlertCircleOutline',
 })
 
@@ -664,7 +922,16 @@ registerDashboardWidget('title', {
 	// REQ-TTL-010: the summary sentence and its count forms are reader texts,
 	// and so are the figures' labels, captions and notes and the date line's
 	// context (lib/widget-text-paths.json).
-	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'figures[].label', 'figures[].caption', 'figures[].note', 'dateLineContext', 'kindText'],
+	translatable: [
+		'summary.text',
+		'summary.counts[].one',
+		'summary.counts[].other',
+		'figures[].label',
+		'figures[].caption',
+		'figures[].note',
+		'dateLineContext',
+		'kindText',
+	],
 	defaultContent: {
 		subline: 'greeting',
 		greeting: true,
@@ -695,7 +962,18 @@ registerDashboardWidget('today-first', {
 		sources: [],
 	},
 	displayName: 'Today first',
-	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'actions[].label', 'firstTitle', 'sources[].title', 'sources[].reason', 'sources[].recordTitle', 'sources[].recordReason', 'sources[].action.label'],
+	translatable: [
+		'summary.text',
+		'summary.counts[].one',
+		'summary.counts[].other',
+		'actions[].label',
+		'firstTitle',
+		'sources[].title',
+		'sources[].reason',
+		'sources[].recordTitle',
+		'sources[].recordReason',
+		'sources[].action.label',
+	],
 	icon: 'WeatherSunny',
 	minWidth: 6,
 	minHeight: 3,
@@ -770,7 +1048,13 @@ registerDashboardWidget('pie-chart', {
 			register: '',
 			schema: '',
 			filter: {},
-			groupBy: { field: '', metric: 'count', metricField: '', sort: 'desc', limit: 8 },
+			groupBy: {
+				field: '',
+				metric: 'count',
+				metricField: '',
+				sort: 'desc',
+				limit: 8,
+			},
 		},
 		showTotal: true,
 		legendValues: true,
@@ -791,7 +1075,12 @@ registerDashboardWidget('graph', {
 			register: '',
 			schema: '',
 			filter: {},
-			bucket: { field: '', interval: 'month', metric: 'count', metricField: '' },
+			bucket: {
+				field: '',
+				interval: 'month',
+				metric: 'count',
+				metricField: '',
+			},
 		},
 		legendPosition: 'bottom',
 	},
@@ -848,7 +1137,11 @@ const REGISTRATION_OVERLAYS = { container: { ownsTitle: true } }
 for (const [type, form] of Object.entries(FORM_OVERRIDES)) {
 	const base = cnGetWidgetTypeEntry(type)
 	if (base) {
-		registerDashboardWidget(type, { ...base, form, ...REGISTRATION_OVERLAYS[type] })
+		registerDashboardWidget(type, {
+			...base,
+			form,
+			...REGISTRATION_OVERLAYS[type],
+		})
 	}
 }
 
@@ -903,7 +1196,10 @@ function offerableTypes() {
 for (const type of offerableTypes()) {
 	const entry = dashboardWidgetRegistry[type]
 	if (entry && typeof entry.displayName === 'string' && entry.displayName !== '') {
-		dashboardWidgetRegistry[type] = { ...entry, displayName: t('launchpad', entry.displayName) }
+		dashboardWidgetRegistry[type] = {
+			...entry,
+			displayName: t('launchpad', entry.displayName),
+		}
 	}
 }
 
@@ -933,7 +1229,9 @@ export const widgetRegistry = Object.fromEntries(
 export function listWidgetTypes() {
 	// REQ-APPTILE-001: a retired type renders but is not offered; REQ-TTL-002:
 	// nor is the title, which every dashboard already has.
-	return offerableTypes().filter((type) => !RETIRED_TYPES.includes(type) && !COMPULSORY_TYPES.includes(type))
+	return offerableTypes().filter(
+		(type) => !RETIRED_TYPES.includes(type) && !COMPULSORY_TYPES.includes(type),
+	)
 }
 
 /**
@@ -970,7 +1268,10 @@ export function getDefaultContent(type) {
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
  */
 export function offeredForViewer(entry, integrationApps) {
-	return requiredAppOn(entry?.requiresApp, integrationApps) && anyAppOn(entry?.requires?.graphql, integrationApps)
+	return (
+		requiredAppOn(entry?.requiresApp, integrationApps)
+		&& anyAppOn(entry?.requires?.graphql, integrationApps)
+	)
 }
 
 /**
@@ -988,7 +1289,10 @@ export function offeredForViewer(entry, integrationApps) {
  * @spec openspec/specs/communities-widget/spec.md
  */
 export function shownForViewer(entry, integrationApps) {
-	return entry?.explainsWithoutApp === true || offeredForViewer(entry, integrationApps)
+	return (
+		entry?.explainsWithoutApp === true
+		|| offeredForViewer(entry, integrationApps)
+	)
 }
 
 /**
@@ -1009,7 +1313,11 @@ function requiredAppOn(app, apps) {
  * @spec openspec/specs/launchpad-spend-analytics-widget/spec.md#requirement-req-saw-001-the-system-shall-register-a-launchpad_spend_analytics-widget-type-discoverable-via-the-unified-add-widget-modal
  */
 function anyAppOn(ids, apps) {
-	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, String(id).split(/[:.]/)[0]))
+	return (
+		!Array.isArray(ids)
+		|| ids.length === 0
+		|| ids.some((id) => appOn(apps, String(id).split(/[:.]/)[0]))
+	)
 }
 
 /**
@@ -1023,5 +1331,9 @@ function anyAppOn(ids, apps) {
  */
 function appOn(apps, id) {
 	const value = apps?.[id]
-	return value === true || (typeof value === 'string' && value !== '') || Object.values(apps ?? {}).includes(id)
+	return (
+		value === true
+		|| (typeof value === 'string' && value !== '')
+		|| Object.values(apps ?? {}).includes(id)
+	)
 }

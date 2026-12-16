@@ -87,7 +87,9 @@ function normalise(clause) {
 function levelOf(hierarchies, dimension) {
 	for (const hierarchy of Array.isArray(hierarchies) ? hierarchies : []) {
 		const levels = Array.isArray(hierarchy?.levels) ? hierarchy.levels : []
-		const index = levels.findIndex((level) => level && level.dimension === dimension)
+		const index = levels.findIndex(
+			(level) => level && level.dimension === dimension,
+		)
 		if (index !== -1) {
 			return { levels, index }
 		}
@@ -106,7 +108,9 @@ function levelOf(hierarchies, dimension) {
  */
 export function ancestorDimensions(hierarchies, dimension) {
 	const position = levelOf(hierarchies, dimension)
-	return position === null ? [] : position.levels.slice(0, position.index).map((level) => level.dimension)
+	return position === null
+		? []
+		: position.levels.slice(0, position.index).map((level) => level.dimension)
 }
 
 /**
@@ -124,8 +128,11 @@ export function resolveHierarchy(clause, hierarchies, row = {}) {
 	if (position === null) {
 		return { descendants: [], ancestors: [] }
 	}
-	const descendants = position.levels.slice(position.index + 1).map((level) => level.dimension)
-	const ancestors = position.levels.slice(0, position.index)
+	const descendants = position.levels
+		.slice(position.index + 1)
+		.map((level) => level.dimension)
+	const ancestors = position.levels
+		.slice(0, position.index)
 		.map((level) => ancestorOf(level, row))
 		.filter((ancestor) => ancestor !== null)
 	return { descendants, ancestors }
@@ -163,10 +170,19 @@ function isBlank(value) {
 function ancestorOf(level, row) {
 	const value = rowValue(row, level.dimension)
 	if (isBlank(value)) {
-		logger.warn(`[launchpad] no ${level.dimension} on the clicked row; the breadcrumb skips that level`)
+		logger.warn(
+			`[launchpad] no ${level.dimension} on the clicked row; the breadcrumb skips that level`,
+		)
 		return null
 	}
-	return { dimension: level.dimension, operator: 'eq', value, source: 'parentScope', sourceWidgetId: null, pinned: false }
+	return {
+		dimension: level.dimension,
+		operator: 'eq',
+		value,
+		source: 'parentScope',
+		sourceWidgetId: null,
+		pinned: false,
+	}
 }
 
 /**
@@ -180,14 +196,21 @@ function ancestorOf(level, row) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-004-drill-down-hierarchies-update-breadcrumb-and-descendant-filters
  */
 export function breadcrumbPath(hierarchies, clauses, hierarchyId) {
-	const hierarchy = (Array.isArray(hierarchies) ? hierarchies : []).find((entry) => entry && entry.id === hierarchyId)
+	const hierarchy = (Array.isArray(hierarchies) ? hierarchies : []).find(
+		(entry) => entry && entry.id === hierarchyId,
+	)
 	const levels = Array.isArray(hierarchy?.levels) ? hierarchy.levels : []
 	const list = Array.isArray(clauses) ? clauses : []
 	const path = []
 	for (const level of levels) {
 		const clause = list.find((entry) => entry.dimension === level.dimension)
 		if (clause) {
-			path.push({ dimension: level.dimension, label: level.label, value: clause.value, pinned: clause.pinned === true })
+			path.push({
+				dimension: level.dimension,
+				label: level.label,
+				value: clause.value,
+				pinned: clause.pinned === true,
+			})
 		}
 	}
 	return path
@@ -200,7 +223,11 @@ export function breadcrumbPath(hierarchies, clauses, hierarchyId) {
  * @return {boolean}
  */
 function hasDimension(clause) {
-	return Boolean(clause) && typeof clause.dimension === 'string' && clause.dimension !== ''
+	return (
+		Boolean(clause)
+		&& typeof clause.dimension === 'string'
+		&& clause.dimension !== ''
+	)
 }
 
 /**
@@ -211,11 +238,13 @@ function hasDimension(clause) {
  * @return {boolean}
  */
 function isSameClick(incoming, existing) {
-	return incoming.source === 'widgetClick'
+	return (
+		incoming.source === 'widgetClick'
 		&& existing.source === 'widgetClick'
 		&& existing.sourceWidgetId === incoming.sourceWidgetId
 		&& existing.operator === incoming.operator
 		&& sameValue(existing.value, incoming.value)
+	)
 }
 
 /**
@@ -232,7 +261,9 @@ function replaceAudit(incoming, existing) {
 		to: incoming.value,
 		fromSource: existing.source,
 		toSource: incoming.source,
-		silent: TRANSIENT_SOURCES.includes(existing.source) || sameValue(existing.value, incoming.value),
+		silent:
+			TRANSIENT_SOURCES.includes(existing.source)
+			|| sameValue(existing.value, incoming.value),
 	}
 }
 
@@ -246,7 +277,11 @@ function replaceAudit(incoming, existing) {
  * @return {object} The bus: `clauses` (a read-only ref), `hierarchies` (as given, for widget validation), `publish`, `remove`, `reset`, `hydrate`, `subscribe`, `clausesFor`, `breadcrumb`, `popTo`.
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-001-widget-click-publishes-to-the-filter-bus
  */
-export function useFilterBus({ hierarchies = [], canAccess = () => true, telemetry = null } = {}) {
+export function useFilterBus({
+	hierarchies = [],
+	canAccess = () => true,
+	telemetry = null,
+} = {}) {
 	const clauses = shallowRef([])
 	const subscribers = new Set()
 
@@ -276,8 +311,14 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 			if (position === null) {
 				return true
 			}
-			const below = position.levels.slice(position.index + 1).map((level) => level.dimension)
-			return list.some((other) => other.source !== 'parentScope' && below.includes(other.dimension))
+			const below = position.levels
+				.slice(position.index + 1)
+				.map((level) => level.dimension)
+			return list.some(
+				(other) =>
+					other.source !== 'parentScope'
+					&& below.includes(other.dimension),
+			)
 		})
 	}
 
@@ -331,14 +372,22 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 	 * @return {object} The publish answer.
 	 */
 	function settle(incoming, context) {
-		const existing = clauses.value.find((entry) => entry.dimension === incoming.dimension)
+		const existing = clauses.value.find(
+			(entry) => entry.dimension === incoming.dimension,
+		)
 		const decision = applyConflictResolution(incoming, existing)
 		if (decision.action === 'drop') {
-			logger.warn(`[launchpad] ${incoming.dimension} is pinned; the new filter was dropped`)
+			logger.warn(
+				`[launchpad] ${incoming.dimension} is pinned; the new filter was dropped`,
+			)
 			return { accepted: false, reason: 'pinned' }
 		}
 		if (decision.action === 'toggle') {
-			commit(pruneOrphanedAncestors(clauses.value.filter((entry) => entry !== existing)))
+			commit(
+				pruneOrphanedAncestors(
+					clauses.value.filter((entry) => entry !== existing),
+				),
+			)
 			return { accepted: true, toggled: true, audit: null }
 		}
 
@@ -356,23 +405,40 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 	 * @return {object} The publish answer.
 	 */
 	function drill(incoming, decision, context) {
-		const { descendants, ancestors } = resolveHierarchy(incoming, hierarchies, context.row)
-		const pinnedAncestor = ancestors.find((ancestor) => clauses.value.some(
-			(entry) => entry.dimension === ancestor.dimension && entry.pinned && !sameValue(entry.value, ancestor.value),
-		))
+		const { descendants, ancestors } = resolveHierarchy(
+			incoming,
+			hierarchies,
+			context.row,
+		)
+		const pinnedAncestor = ancestors.find((ancestor) =>
+			clauses.value.some(
+				(entry) =>
+					entry.dimension === ancestor.dimension
+					&& entry.pinned
+					&& !sameValue(entry.value, ancestor.value),
+			),
+		)
 		if (pinnedAncestor) {
-			logger.warn(`[launchpad] ${pinnedAncestor.dimension} is pinned to another value; the new filter was dropped`)
+			logger.warn(
+				`[launchpad] ${pinnedAncestor.dimension} is pinned to another value; the new filter was dropped`,
+			)
 			return { accepted: false, reason: 'pinned' }
 		}
 
-		const replaced = new Set([incoming.dimension, ...ancestors.map((ancestor) => ancestor.dimension)])
+		const replaced = new Set([
+			incoming.dimension,
+			...ancestors.map((ancestor) => ancestor.dimension),
+		])
 		const kept = clauses.value.filter((entry) => {
 			if (replaced.has(entry.dimension)) {
 				return entry.pinned
 			}
 			return entry.pinned || !descendants.includes(entry.dimension)
 		})
-		const inferred = ancestors.filter((ancestor) => !kept.some((entry) => entry.dimension === ancestor.dimension))
+		const inferred = ancestors.filter(
+			(ancestor) =>
+				!kept.some((entry) => entry.dimension === ancestor.dimension),
+		)
 		commit(pruneOrphanedAncestors([...kept, ...inferred, incoming]))
 		telemetry?.record('apply', [incoming], incoming.sourceWidgetId)
 		return { accepted: true, toggled: false, audit: decision.audit }
@@ -390,7 +456,11 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 		if (!existing || existing.pinned) {
 			return false
 		}
-		commit(pruneOrphanedAncestors(clauses.value.filter((entry) => entry !== existing)))
+		commit(
+			pruneOrphanedAncestors(
+				clauses.value.filter((entry) => entry !== existing),
+			),
+		)
 		return true
 	}
 
@@ -420,7 +490,11 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 	 * @return {boolean}
 	 */
 	function isRestorable(clause, next) {
-		return Boolean(clause) && typeof clause.dimension === 'string' && !next.some((entry) => entry.dimension === clause.dimension)
+		return (
+			Boolean(clause)
+			&& typeof clause.dimension === 'string'
+			&& !next.some((entry) => entry.dimension === clause.dimension)
+		)
 	}
 
 	/**
@@ -431,7 +505,10 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 	 * @return {object}
 	 */
 	function restoredClause(clause, source) {
-		return normalise({ ...clause, source: clause.pinned ? clause.source : source })
+		return normalise({
+			...clause,
+			source: clause.pinned ? clause.source : source,
+		})
 	}
 
 	/**
@@ -511,16 +588,36 @@ export function useFilterBus({ hierarchies = [], canAccess = () => true, telemet
 		if (position === null || !target) {
 			return false
 		}
-		const below = position.levels.slice(position.index + 1).map((level) => level.dimension)
+		const below = position.levels
+			.slice(position.index + 1)
+			.map((level) => level.dimension)
 		const next = clauses.value
 			.filter((entry) => entry.pinned || !below.includes(entry.dimension))
-			.map((entry) => (entry === target && entry.source === 'parentScope' ? { ...entry, source: 'userExplicit' } : entry))
-		if (next.length === clauses.value.length && next.every((entry, index) => entry === clauses.value[index])) {
+			.map((entry) =>
+				entry === target && entry.source === 'parentScope'
+					? { ...entry, source: 'userExplicit' }
+					: entry,
+			)
+		if (
+			next.length === clauses.value.length
+			&& next.every((entry, index) => entry === clauses.value[index])
+		) {
 			return false
 		}
 		commit(pruneOrphanedAncestors(next))
 		return true
 	}
 
-	return { clauses, hierarchies, publish, remove, reset, hydrate, subscribe, clausesFor, breadcrumb, popTo }
+	return {
+		clauses,
+		hierarchies,
+		publish,
+		remove,
+		reset,
+		hydrate,
+		subscribe,
+		clausesFor,
+		breadcrumb,
+		popTo,
+	}
 }

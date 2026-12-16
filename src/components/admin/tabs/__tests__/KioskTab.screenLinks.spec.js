@@ -23,7 +23,8 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
-	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	n: (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: {
@@ -40,7 +41,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'disabled'],
 		emits: ['update:modelValue'],
-		template: '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
+		template:
+			'<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
 	},
 	CnConfirmDialog: { name: 'CnConfirmDialog', template: '<div />' },
 	CnDialog: { name: 'CnDialog', template: '<div />' },
@@ -74,7 +76,12 @@ let settings
 function mountTab() {
 	return mount(KioskTab, {
 		global: {
-			stubs: { KioskPlaylistDialog: { name: 'KioskPlaylistDialog', template: '<div />' } },
+			stubs: {
+				KioskPlaylistDialog: {
+					name: 'KioskPlaylistDialog',
+					template: '<div />',
+				},
+			},
 		},
 	})
 }
@@ -100,17 +107,29 @@ describe('KioskTab screen links (REQ-KIOSK-007, REQ-KIOSK-008)', () => {
 		const wrapper = mountTab()
 		await flushPromises()
 
-		const playlists = wrapper.findAll('[data-testid="kiosk-playlists-table"] tbody tr')
-		const screenLinks = wrapper.findAll('[data-testid="kiosk-screen-links-table"] tbody tr')
+		const playlists = wrapper.findAll(
+			'[data-testid="kiosk-playlists-table"] tbody tr',
+		)
+		const screenLinks = wrapper.findAll(
+			'[data-testid="kiosk-screen-links-table"] tbody tr',
+		)
 		expect(playlists).toHaveLength(1)
 		expect(playlists[0].text()).toContain('Lobby')
 		expect(screenLinks).toHaveLength(1)
-		expect(screenLinks[0].attributes('data-testid')).toBe('kiosk-screen-link-row')
+		expect(screenLinks[0].attributes('data-testid')).toBe(
+			'kiosk-screen-link-row',
+		)
 		expect(screenLinks[0].text()).toContain('Kantine')
-		expect(screenLinks[0].find('[data-testid="kiosk-screen-link-maker"]').text()).toBe('Pieter Jansen')
+		expect(
+			screenLinks[0].find('[data-testid="kiosk-screen-link-maker"]').text(),
+		).toBe('Pieter Jansen')
 		expect(screenLinks[0].text()).not.toContain('dash-kantine')
-		expect(screenLinks[0].find('[data-testid="kiosk-edit"]').exists()).toBe(false)
-		expect(screenLinks[0].find('[data-testid="kiosk-revoke"]').exists()).toBe(true)
+		expect(screenLinks[0].find('[data-testid="kiosk-edit"]').exists()).toBe(
+			false,
+		)
+		expect(screenLinks[0].find('[data-testid="kiosk-revoke"]').exists()).toBe(
+			true,
+		)
 		expect(screenLinks[0].find('[data-testid="kiosk-copy"]').exists()).toBe(true)
 		expect(playlists[0].find('[data-testid="kiosk-edit"]').exists()).toBe(true)
 	})
@@ -118,14 +137,18 @@ describe('KioskTab screen links (REQ-KIOSK-007, REQ-KIOSK-008)', () => {
 	it('names the maker by user id when the payload has no name', async () => {
 		axios.get.mockImplementation((url) => {
 			if (url.includes('/api/kiosk/playlists')) {
-				return Promise.resolve({ data: [{ ...kantine, createdByName: undefined }] })
+				return Promise.resolve({
+					data: [{ ...kantine, createdByName: undefined }],
+				})
 			}
 			return Promise.resolve({ data: [] })
 		})
 		const wrapper = mountTab()
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="kiosk-screen-link-maker"]').text()).toBe('pieter')
+		expect(wrapper.find('[data-testid="kiosk-screen-link-maker"]').text()).toBe(
+			'pieter',
+		)
 	})
 
 	it('shows the date a screen link was made, not an ISO string', async () => {
@@ -133,7 +156,11 @@ describe('KioskTab screen links (REQ-KIOSK-007, REQ-KIOSK-008)', () => {
 		await flushPromises()
 
 		expect(wrapper.vm.sinceLabel('2020-10-12 09:30:00')).toBe(
-			new Date('2020-10-12T09:30:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }),
+			new Date('2020-10-12T09:30:00').toLocaleDateString(undefined, {
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+			}),
 		)
 		expect(wrapper.vm.sinceLabel(null)).toBe('')
 		expect(wrapper.vm.sinceLabel('not a date')).toBe('')
@@ -154,15 +181,19 @@ describe('KioskTab screen links (REQ-KIOSK-007, REQ-KIOSK-008)', () => {
 		expect(wrapper.vm.screenLinksAllowed).toBe(false)
 	})
 
-	it('holds the switch until the card\'s Save, then stores it', async () => {
+	it("holds the switch until the card's Save, then stores it", async () => {
 		const wrapper = mountTab()
 		await flushPromises()
 
-		await wrapper.find('[data-testid="kiosk-screen-links-allowed"] input').setValue(false)
+		await wrapper
+			.find('[data-testid="kiosk-screen-links-allowed"] input')
+			.setValue(false)
 		await flushPromises()
 		expect(axios.put).not.toHaveBeenCalled()
 
-		await wrapper.find('[data-testid="kiosk-screen-display-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="kiosk-screen-display-save"]')
+			.trigger('click')
 		await flushPromises()
 
 		expect(axios.put).toHaveBeenCalledWith(

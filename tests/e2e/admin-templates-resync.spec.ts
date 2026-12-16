@@ -177,7 +177,10 @@ async function memberRemoves(copy: Copy, title: string): Promise<void> {
 
 /** A member adds a widget of their own. */
 async function memberAdds(copy: Copy, title: string, gridY: number): Promise<void> {
-	const res = await addTitledTextWidget(copy.who.api, copy.dashboardId, title, { x: 0, y: gridY })
+	const res = await addTitledTextWidget(copy.who.api, copy.dashboardId, title, {
+		x: 0,
+		y: gridY,
+	})
 	expect(res, `adding ${title}`).toEqual({ created: 201, titled: 200 })
 }
 
@@ -504,7 +507,10 @@ test.describe('strategies (REQ-RESYNC-003, -004)', () => {
 		)
 		expect(restored.isCompulsory).toBe(1)
 		// The template position: row 1 moved down by the title (REQ-TTL-002).
-		const shipped = byTitle((await getTemplate(admin, template.id)).placements, news)
+		const shipped = byTitle(
+			(await getTemplate(admin, template.id)).placements,
+			news,
+		)
 		expect([shipped.gridX, shipped.gridY]).toEqual([2, 3])
 		expect([
 			restored.gridX,

@@ -82,7 +82,11 @@ async function openAdminPage(page: Page): Promise<void> {
  */
 async function openSecurityTab(page: Page): Promise<void> {
 	await page.goto(`${SETTINGS_PAGE}#security`)
-	await expect(adminTab(page, 'security')).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+	await expect(adminTab(page, 'security')).toHaveAttribute(
+		'aria-selected',
+		'true',
+		{ timeout: 30_000 },
+	)
 }
 
 /**
@@ -179,7 +183,9 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 	}) => {
 		await page.goto(`${BASE}/index.php/settings/admin`)
 		// The navigation entry; a LaunchPad notification links the same page.
-		const entry = page.locator('a[href*="/settings/admin/launchpad"]:visible').first()
+		const entry = page
+			.locator('a[href*="/settings/admin/launchpad"]:visible')
+			.first()
 		await expect(entry).toBeVisible({ timeout: 30_000 })
 		await expect(entry).toContainText('Launchpad')
 
@@ -188,7 +194,11 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 		// page of REQ-ADM-031 was removed).
 		await entry.click()
 		await expect(page).toHaveURL(/\/settings\/admin\/launchpad(#general)?$/)
-		await expect(adminTab(page, 'general')).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(adminTab(page, 'general')).toHaveAttribute(
+			'aria-selected',
+			'true',
+			{ timeout: 30_000 },
+		)
 		await expect(page.getByTestId('admin-default-settings')).toBeVisible({
 			timeout: 30_000,
 		})
@@ -260,7 +270,9 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 		// is a card of its own with its own Save (board LpAdminGeneral).
 		await expect(form.getByTestId('admin-default-settings-save')).toBeVisible()
 		const defaultApp = page.getByTestId('admin-default-app')
-		await expect(defaultApp.getByTestId('admin-default-app-enabled')).toBeVisible()
+		await expect(
+			defaultApp.getByTestId('admin-default-app-enabled'),
+		).toBeVisible()
 		await expect(defaultApp.getByTestId('admin-default-app-save')).toBeVisible()
 	})
 
@@ -278,8 +290,11 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 		).toBeChecked()
 
 		let early = false
-		const watch = (req: { url: () => string, method: () => string }) => {
-			if (req.url().includes('/api/admin/settings') && req.method() === 'PUT') {
+		const watch = (req: { url: () => string; method: () => string }) => {
+			if (
+				req.url().includes('/api/admin/settings')
+				&& req.method() === 'PUT'
+			) {
 				early = true
 			}
 		}
@@ -387,7 +402,9 @@ test.describe('REQ-ASET-015 and REQ-ASET-003 the switch as the pages carry it', 
 
 		expect(await initialStateFromPage(page, 'allowUserDashboards')).toBe(true)
 		// The value draws New dashboard at the foot of More's full list (REQ-SHELL-015).
-		await expect(page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')).toBeVisible()
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
+		).toBeVisible()
 	})
 
 	// @e2e admin-settings::frontend-hides-create-affordance-when-disabled
@@ -407,7 +424,9 @@ test.describe('REQ-ASET-015 and REQ-ASET-003 the switch as the pages carry it', 
 				.first(),
 		).toBeVisible()
 		// New dashboard (More's full list) is the create entry; Duplicate the fork.
-		await expect(page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')).toHaveCount(0)
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
+		).toHaveCount(0)
 		await expect(
 			page.getByRole('button', { name: /^Create (your first )?dashboard$/ }),
 		).toHaveCount(0)

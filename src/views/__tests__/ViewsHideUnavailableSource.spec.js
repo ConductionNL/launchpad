@@ -29,7 +29,12 @@ let resetSourceAvailability
  * @return {object} host with the real Views methods and computed.
  */
 function makeHost(placements, isEditMode = false) {
-	const host = { widgetPlacements: placements, isEditMode, unavailableSources: {}, answeredSources: {} }
+	const host = {
+		widgetPlacements: placements,
+		isEditMode,
+		unavailableSources: {},
+		answeredSources: {},
+	}
 	for (const [name, fn] of Object.entries(Views.methods)) {
 		host[name] = fn.bind(host)
 	}
@@ -137,7 +142,15 @@ describe('Views holds a hideable widget until its source is answered', () => {
 	})
 
 	it('lets a list read when its source could not be asked', async () => {
-		const broken = { id: 5, widgetId: 'object-list', content: { register: 'learniq', schema: 'pupil', hideWhenUnavailable: true } }
+		const broken = {
+			id: 5,
+			widgetId: 'object-list',
+			content: {
+				register: 'learniq',
+				schema: 'pupil',
+				hideWhenUnavailable: true,
+			},
+		}
 		const host = makeHost([broken])
 		await host.probeHideableSources()
 		expect(host.awaitsSourceAnswer(broken)).toBe(false)
@@ -186,9 +199,18 @@ describe('Views hides an app tile whose register is not here', () => {
 
 describe('Views never shows a placement with isVisible 0', () => {
 	it('leaves it out in view mode and in edit mode, and keeps the rest', () => {
-		const hidden = { id: 7, widgetId: 'files-favorites', isVisible: 0, content: {} }
+		const hidden = {
+			id: 7,
+			widgetId: 'files-favorites',
+			isVisible: 0,
+			content: {},
+		}
 		const shown = { ...header, isVisible: 1 }
-		expect(makeHost([shown, hidden]).shownPlacements.map((p) => p.id)).toEqual([1])
-		expect(makeHost([shown, hidden], true).shownPlacements.map((p) => p.id)).toEqual([1])
+		expect(makeHost([shown, hidden]).shownPlacements.map((p) => p.id)).toEqual([
+			1,
+		])
+		expect(
+			makeHost([shown, hidden], true).shownPlacements.map((p) => p.id),
+		).toEqual([1])
 	})
 })

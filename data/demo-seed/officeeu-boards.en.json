@@ -1,0 +1,33 @@
+{
+	"_comment": [
+		"English strings for the officeeu-boards demo seed, loaded by occ launchpad:demo:load --seed officeeu-boards --lang=en, and written beside the Dutch texts when demo:load runs without --lang.",
+		"Each key is a Dutch string of officeeu-boards.json and its value replaces that string wherever it is a whole text value."
+	],
+	"language": "en",
+	"strings": {
+		"Thuis": "Home",
+		"Startpagina van het huishouden Peeters": "Start page of the Peeters household",
+		"Vandaag bij Lindt": "Today at Lindt",
+		"Startpagina van Architectenbureau Lindt": "Start page of Architectenbureau Lindt",
+		"Utrecht": "Utrecht",
+		"Architectenbureau Lindt": "Architectenbureau Lindt",
+		"Snel aan de slag": "Get started",
+		"Maak iets nieuws of ga naar je bestanden": "Make something new or go to your files",
+		"Maak iets nieuws of ga naar de projectmappen": "Make something new or go to the project folders",
+		"Nieuw": "New",
+		"Nieuw document": "New document",
+		"Nieuwe spreadsheet": "New spreadsheet",
+		"Nieuwe presentatie": "New presentation",
+		"Kies Nieuw in Bestanden, het opent in Euro-Office": "Choose New in Files, it opens in Euro-Office",
+		"Je bestanden": "Your files",
+		"Alle bestanden": "All files",
+		"Je mappen en documenten": "Your folders and documents",
+		"Gedeeld met mij": "Shared with me",
+		"Wat anderen met je delen": "What others share with you",
+		"Favorieten": "Favourites",
+		"Mappen en bestanden met een ster": "Starred folders and files",
+		"Verder waar je was": "Pick up where you left off",
+		"Agenda": "Calendar",
+		"Open agenda": "Open calendar"
+	}
+}

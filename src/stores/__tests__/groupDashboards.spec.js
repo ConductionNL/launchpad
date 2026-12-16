@@ -139,7 +139,9 @@ describe('useGroupDashboardsStore — CRUD', () => {
 
 	it('delete surfaces the last-in-group refusal as the localized toast', async () => {
 		const err = new Error('last')
-		err.response = { data: { error: 'Cannot delete the only dashboard in the group' } }
+		err.response = {
+			data: { error: 'Cannot delete the only dashboard in the group' },
+		}
 		mockApi.deleteGroupDashboard.mockRejectedValueOnce(err)
 		const { useGroupDashboardsStore } = await import('../groupDashboards.js')
 		const store = useGroupDashboardsStore()

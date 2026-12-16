@@ -17,9 +17,15 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import * as fs from 'fs'
-import { deprovisionUser, provisionThrowawayUser } from './fixtures/secondary-user.ts'
+import {
+	deprovisionUser,
+	provisionThrowawayUser,
+} from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -29,7 +35,8 @@ const API = '/index.php/apps/launchpad/api'
 const STAMP = `${Date.now()}`
 const SSO_TITLE = `Salarisstrook ${STAMP}`
 const RDP_TITLE = `Belastingen (oud) ${STAMP}`
-const ENTRA = 'https://launcher.myapps.microsoft.com/api/signin/{appId}?tenantId=contoso'
+const ENTRA =
+	'https://launcher.myapps.microsoft.com/api/signin/{appId}?tenantId=contoso'
 
 async function apiAs(user: string, pass: string): Promise<APIRequestContext> {
 	return request.newContext({
@@ -63,41 +70,69 @@ test.beforeAll(async () => {
 	const current = await settings.json()
 	templatesBefore = (current.data ?? current).ssoLaunchTemplates ?? []
 	const set = await admin.put(`${API}/admin/settings`, {
-		data: { ssoLaunchTemplates: [{ key: 'entra', name: 'Microsoft Entra ID', urlTemplate: ENTRA }] },
+		data: {
+			ssoLaunchTemplates: [
+				{ key: 'entra', name: 'Microsoft Entra ID', urlTemplate: ENTRA },
+			],
+		},
 	})
 	expect(set.status(), await set.text()).toBeLessThan(300)
 
 	dashboard = await seedActiveDashboard(admin, `E2E launch types ${STAMP}`)
-	await addTile({ title: SSO_TITLE, linkType: 'sso', gridX: 0, content: { sso: { template: 'entra', appId: 'a1b2c3' } } })
+	await addTile({
+		title: SSO_TITLE,
+		linkType: 'sso',
+		gridX: 0,
+		content: { sso: { template: 'entra', appId: 'a1b2c3' } },
+	})
 	rdpTileId = await addTile({
 		title: RDP_TITLE,
 		linkType: 'remote-desktop',
 		gridX: 2,
-		content: { remote: { mode: 'rdp', host: 'rds01.gemeente.local', remoteApp: '||Belastingen', gateway: 'rdgw.gemeente.nl' } },
+		content: {
+			remote: {
+				mode: 'rdp',
+				host: 'rds01.gemeente.local',
+				remoteApp: '||Belastingen',
+				gateway: 'rdgw.gemeente.nl',
+			},
+		},
 	})
 })
 
 test.afterAll(async () => {
-	await admin.put(`${API}/admin/settings`, { data: { ssoLaunchTemplates: templatesBefore } })
+	await admin.put(`${API}/admin/settings`, {
+		data: { ssoLaunchTemplates: templatesBefore },
+	})
 	await removeSeededDashboard(admin, dashboard)
 	await admin.dispose()
 })
 
 // @e2e tiles::entra-id-app
-test('a single sign-on tile opens the launch template with its app id', async ({ page }) => {
+test('a single sign-on tile opens the launch template with its app id', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/')
 	const link = page.locator('.tile-widget__link').filter({ hasText: SSO_TITLE })
 	await expect(link).toBeVisible({ timeout: 30_000 })
-	await expect(link).toHaveAttribute('href', 'https://launcher.myapps.microsoft.com/api/signin/a1b2c3?tenantId=contoso')
+	await expect(link).toHaveAttribute(
+		'href',
+		'https://launcher.myapps.microsoft.com/api/signin/a1b2c3?tenantId=contoso',
+	)
 	await expect(link).toHaveAttribute('target', '_blank')
 })
 
 // @e2e tiles::published-windows-program-through-a-gateway
-test('an RDP tile downloads a connection file without credentials', async ({ page }) => {
+test('an RDP tile downloads a connection file without credentials', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/')
 	const link = page.locator('.tile-widget__link').filter({ hasText: RDP_TITLE })
 	await expect(link).toBeVisible({ timeout: 30_000 })
-	const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		link.click(),
+	])
 	expect(download.suggestedFilename()).toBe(`${RDP_TITLE}.rdp`)
 	const file = fs.readFileSync(await download.path(), 'utf-8')
 	expect(file).toContain('full address:s:rds01.gemeente.local')
@@ -112,7 +147,9 @@ test('someone who may not view the dashboard cannot fetch the file', async () =>
 	const outsider = await provisionThrowawayUser('e2e-rdp-outsider')
 	const api = await apiAs(outsider.username, outsider.password)
 	try {
-		const res = await api.get(`${API}/tiles/${rdpTileId}/rdp`, { timeout: 60_000 })
+		const res = await api.get(`${API}/tiles/${rdpTileId}/rdp`, {
+			timeout: 60_000,
+		})
 		expect(res.status()).toBe(403)
 	} finally {
 		await api.dispose()
@@ -124,7 +161,9 @@ test('someone who may not view the dashboard cannot fetch the file', async () =>
 // `tile` widget with its fields in content; the server checks it on that path
 // and the connection file is read from content.
 // @e2e tiles::new-tile-placement-uses-standard-content-shape
-test('a remote-desktop tile that keeps its link in content downloads its file, and a refused program link is not stored', async ({ page }) => {
+test('a remote-desktop tile that keeps its link in content downloads its file, and a refused program link is not stored', async ({
+	page,
+}) => {
 	const title = `Werkplek ${STAMP}`
 	const added = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, {
 		data: {
@@ -133,7 +172,13 @@ test('a remote-desktop tile that keeps its link in content downloads its file, a
 			gridY: 0,
 			gridWidth: 2,
 			gridHeight: 2,
-			content: { mode: 'link', title, linkType: 'remote-desktop', linkValue: '', remote: { mode: 'rdp', host: 'rds02.gemeente.local' } },
+			content: {
+				mode: 'link',
+				title,
+				linkType: 'remote-desktop',
+				linkValue: '',
+				remote: { mode: 'rdp', host: 'rds02.gemeente.local' },
+			},
 		},
 	})
 	expect(added.status(), await added.text()).toBe(201)
@@ -144,12 +189,29 @@ test('a remote-desktop tile that keeps its link in content downloads its file, a
 	await page.goto('/index.php/apps/launchpad/')
 	const link = page.locator('.tile-widget__link').filter({ hasText: title })
 	await expect(link).toBeVisible({ timeout: 30_000 })
-	const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		link.click(),
+	])
 	expect(download.suggestedFilename()).toBe(`${title}.rdp`)
-	expect(fs.readFileSync(await download.path(), 'utf-8')).toContain('full address:s:rds02.gemeente.local')
+	expect(fs.readFileSync(await download.path(), 'utf-8')).toContain(
+		'full address:s:rds02.gemeente.local',
+	)
 
 	const refused = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, {
-		data: { widgetId: 'tile', gridX: 6, gridY: 0, gridWidth: 2, gridHeight: 2, content: { mode: 'link', title: 'Bad', linkType: 'program', linkValue: 'javascript:alert(1)' } },
+		data: {
+			widgetId: 'tile',
+			gridX: 6,
+			gridY: 0,
+			gridWidth: 2,
+			gridHeight: 2,
+			content: {
+				mode: 'link',
+				title: 'Bad',
+				linkType: 'program',
+				linkValue: 'javascript:alert(1)',
+			},
+		},
 	})
 	expect(refused.status(), await refused.text()).toBe(400)
 })

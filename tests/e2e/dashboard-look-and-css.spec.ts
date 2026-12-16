@@ -27,7 +27,10 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -50,9 +53,12 @@ let plain: SeededDashboard | null = null
 async function activate(dashboard: SeededDashboard): Promise<void> {
 	const activated = await api.post(`${DASHBOARD}/${dashboard.id}/activate`)
 	expect(activated.status(), await activated.text()).toBeLessThan(300)
-	const preference = await api.post('/index.php/apps/launchpad/api/dashboards/default', {
-		data: { uuid: dashboard.uuid },
-	})
+	const preference = await api.post(
+		'/index.php/apps/launchpad/api/dashboards/default',
+		{
+			data: { uuid: dashboard.uuid },
+		},
+	)
 	expect(preference.status(), await preference.text()).toBeLessThan(300)
 }
 
@@ -64,16 +70,28 @@ async function activate(dashboard: SeededDashboard): Promise<void> {
  * @param uuid The dashboard expected on screen.
  * @return The region's accent variable and the header's background.
  */
-async function drawn(page: Page, uuid: string): Promise<{ accent: string; header: string }> {
+async function drawn(
+	page: Page,
+	uuid: string,
+): Promise<{ accent: string; header: string }> {
 	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
 	const region = page.getByTestId('launchpad-dashboard-region')
-	await expect(region).toHaveAttribute('data-dashboard-uuid', uuid, { timeout: 30_000 })
+	await expect(region).toHaveAttribute('data-dashboard-uuid', uuid, {
+		timeout: 30_000,
+	})
 
-	const accent = await region.evaluate((el) => el.style.getPropertyValue('--color-primary-element').trim())
+	const accent = await region.evaluate((el) =>
+		el.style.getPropertyValue('--color-primary-element').trim(),
+	)
 	const header = await page
 		.locator('#header, header.header')
 		.first()
-		.evaluate((el) => getComputedStyle(el).backgroundColor + ' ' + getComputedStyle(el).backgroundImage)
+		.evaluate(
+			(el) =>
+				getComputedStyle(el).backgroundColor
+				+ ' '
+				+ getComputedStyle(el).backgroundImage,
+		)
 
 	return { accent, header }
 }
@@ -98,7 +116,9 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 		await api?.dispose()
 	})
 
-	test('one dashboard\'s accent is drawn on that dashboard only', async ({ page }) => {
+	test("one dashboard's accent is drawn on that dashboard only", async ({
+		page,
+	}) => {
 		if (green === null || plain === null) {
 			throw new Error('the dashboards were not seeded')
 		}
@@ -109,10 +129,14 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 		expect(before.accent).toBe('')
 
 		// The Look tab's save: the accent on "Team Groen".
-		const saved = await api.put(`${DASHBOARD}/${green.id}`, { data: { themeAccent: GREEN } })
+		const saved = await api.put(`${DASHBOARD}/${green.id}`, {
+			data: { themeAccent: GREEN },
+		})
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
 		const body = await saved.json()
-		expect((body.dashboard ?? body.data?.dashboard ?? body).themeAccent).toBe(GREEN)
+		expect((body.dashboard ?? body.data?.dashboard ?? body).themeAccent).toBe(
+			GREEN,
+		)
 
 		await activate(green)
 		const themed = await drawn(page, green.uuid)
@@ -126,7 +150,9 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 		expect(after.header).toBe(before.header)
 	})
 
-	test('@import is dropped from custom CSS and the rest is kept scoped', async ({ page }) => {
+	test('@import is dropped from custom CSS and the rest is kept scoped', async ({
+		page,
+	}) => {
 		const previous = await api.get(CUSTOM_CSS)
 		expect(previous.ok(), `GET custom css -> ${previous.status()}`).toBeTruthy()
 		const original = String((await previous.json()).customCss ?? '')
@@ -134,7 +160,8 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 		try {
 			const saved = await api.put(CUSTOM_CSS, {
 				data: {
-					customCss: '@import url(https://evil.example/x.css); .tile-widget__title { font-weight: 700; }',
+					customCss:
+						'@import url(https://evil.example/x.css); .tile-widget__title { font-weight: 700; }',
 				},
 			})
 			expect(saved.status(), await saved.text()).toBe(200)
@@ -146,10 +173,16 @@ test.describe('a dashboard look and custom CSS stay where they belong', () => {
 			expect(String(result.customCss)).toMatch(/font-weight:\s*700/)
 
 			// What LaunchPad inserts on the page is the cleaned CSS, never the import.
-			await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
-			await expect(page.getByTestId('launchpad-dashboard-region')).toBeVisible({ timeout: 30_000 })
+			await page.goto('/index.php/apps/launchpad', {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(page.getByTestId('launchpad-dashboard-region')).toBeVisible(
+				{ timeout: 30_000 },
+			)
 			const inserted = await page.evaluate(
-				() => document.getElementById('launchpad-custom-css')?.textContent ?? '',
+				() =>
+					document.getElementById('launchpad-custom-css')?.textContent
+					?? '',
 			)
 			expect(inserted).not.toContain('@import')
 			expect(inserted).toContain('.tile-widget__title')

@@ -25,7 +25,10 @@
 			}}
 		</p>
 		<!-- REQ-ADM-037 / REQ-ASET-008: the switch is held until the card's Save. -->
-		<AdminCardSave testid="admin-legacy-bridge-save" :disabled="loading || saving" @save="save" />
+		<AdminCardSave
+			testid="admin-legacy-bridge-save"
+			:disabled="loading || saving"
+			@save="save" />
 	</CnSettingsSection>
 </template>
 
@@ -91,7 +94,10 @@ export default {
 		async save() {
 			this.saving = true
 			await saveWithNotice(
-				() => api.updateAdminSettings({ legacyWidgetBridgeEnabled: this.enabled }),
+				() =>
+					api.updateAdminSettings({
+						legacyWidgetBridgeEnabled: this.enabled,
+					}),
 				'Failed to save bridge setting:',
 			)
 			this.saving = false

@@ -12,7 +12,18 @@
 
 import { resolveWidgetTitle } from './widgetTitle.js'
 
-const GRID_FIELDS = new Set(['id', 'dashboardId', 'gridX', 'gridY', 'gridWidth', 'gridHeight', 'sortOrder', 'createdAt', 'updatedAt', 'version'])
+const GRID_FIELDS = new Set([
+	'id',
+	'dashboardId',
+	'gridX',
+	'gridY',
+	'gridWidth',
+	'gridHeight',
+	'sortOrder',
+	'createdAt',
+	'updatedAt',
+	'version',
+])
 
 /**
  * What a placement shows, without where it sits: two rows with the same key
@@ -22,7 +33,9 @@ const GRID_FIELDS = new Set(['id', 'dashboardId', 'gridX', 'gridY', 'gridWidth',
  * @return {string} The key.
  */
 function contentKey(placement) {
-	const fields = Object.keys(placement ?? {}).filter((key) => !GRID_FIELDS.has(key)).sort()
+	const fields = Object.keys(placement ?? {})
+		.filter((key) => !GRID_FIELDS.has(key))
+		.sort()
 	return JSON.stringify(fields.map((key) => [key, plain(placement[key])]))
 }
 
@@ -41,7 +54,9 @@ function plain(value) {
 		return value.length === 0 ? null : value.map(plain)
 	}
 	const keys = Object.keys(value).sort()
-	return keys.length === 0 ? null : Object.fromEntries(keys.map((key) => [key, plain(value[key])]))
+	return keys.length === 0
+		? null
+		: Object.fromEntries(keys.map((key) => [key, plain(value[key])]))
 }
 
 /**
@@ -56,7 +71,12 @@ function pair(version, current) {
 	const pairs = []
 	const unmatched = []
 	for (const placement of version) {
-		const index = left.findIndex((other) => other.id !== undefined && String(other.id) === String(placement.id) && contentKey(other) === contentKey(placement))
+		const index = left.findIndex(
+			(other) =>
+				other.id !== undefined
+				&& String(other.id) === String(placement.id)
+				&& contentKey(other) === contentKey(placement),
+		)
 		if (index === -1) {
 			unmatched.push(placement)
 			continue
@@ -65,7 +85,9 @@ function pair(version, current) {
 	}
 	const back = []
 	for (const placement of unmatched) {
-		const index = left.findIndex((other) => contentKey(other) === contentKey(placement))
+		const index = left.findIndex(
+			(other) => contentKey(other) === contentKey(placement),
+		)
 		if (index === -1) {
 			back.push(placement)
 			continue
@@ -85,14 +107,30 @@ function pair(version, current) {
  * @return {Array<{kind: ('back'|'gone'|'width'), name: string, width?: number}>} The changes.
  * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
  */
-export function restoreChanges(versionPlacements, currentPlacements, availableWidgets = []) {
-	const version = Array.isArray(versionPlacements) ? versionPlacements.filter(Boolean) : []
-	const current = Array.isArray(currentPlacements) ? currentPlacements.filter(Boolean) : []
+export function restoreChanges(
+	versionPlacements,
+	currentPlacements,
+	availableWidgets = [],
+) {
+	const version = Array.isArray(versionPlacements)
+		? versionPlacements.filter(Boolean)
+		: []
+	const current = Array.isArray(currentPlacements)
+		? currentPlacements.filter(Boolean)
+		: []
 	const { pairs, back, gone } = pair(version, current)
 	const name = (placement) => resolveWidgetTitle(placement, availableWidgets)
 	const widths = pairs
-		.filter(([then, now]) => Number(then.gridWidth) !== Number(now.gridWidth) && Number.isFinite(Number(then.gridWidth)))
-		.map(([then]) => ({ kind: 'width', name: name(then), width: Number(then.gridWidth) }))
+		.filter(
+			([then, now]) =>
+				Number(then.gridWidth) !== Number(now.gridWidth)
+				&& Number.isFinite(Number(then.gridWidth)),
+		)
+		.map(([then]) => ({
+			kind: 'width',
+			name: name(then),
+			width: Number(then.gridWidth),
+		}))
 	return [
 		...back.map((placement) => ({ kind: 'back', name: name(placement) })),
 		...gone.map((placement) => ({ kind: 'gone', name: name(placement) })),

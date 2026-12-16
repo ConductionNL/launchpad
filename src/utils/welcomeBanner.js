@@ -22,7 +22,9 @@ import { readerDateLocale } from './readerDateLocale.js'
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 export function isoWeek(date) {
-	const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+	const day = new Date(
+		Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+	)
 	const weekday = day.getUTCDay() || 7
 	day.setUTCDate(day.getUTCDate() + 4 - weekday)
 	const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1))
@@ -75,7 +77,12 @@ export function isPlainBanner(placement) {
 function dateLine(content, now) {
 	const parts = []
 	if (content.showDate === true) {
-		const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+		const options = {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+		}
 		parts.push(new Intl.DateTimeFormat(readerDateLocale(), options).format(now))
 	}
 	if (content.showWeek === true) {
@@ -97,11 +104,18 @@ function dateLine(content, now) {
  * @return {object} The header widget content.
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
-export function welcomeBannerContent(content, { now = new Date(), organisation = organisationName() } = {}) {
-	const kicker = typeof content.kicker === 'string' && content.kicker !== '' ? content.kicker : organisation
-	const subtitle = typeof content.subtitle === 'string' && content.subtitle.trim() !== ''
-		? content.subtitle
-		: dateLine(content, now)
+export function welcomeBannerContent(
+	content,
+	{ now = new Date(), organisation = organisationName() } = {},
+) {
+	const kicker =
+		typeof content.kicker === 'string' && content.kicker !== ''
+			? content.kicker
+			: organisation
+	const subtitle =
+		typeof content.subtitle === 'string' && content.subtitle.trim() !== ''
+			? content.subtitle
+			: dateLine(content, now)
 	return {
 		textAlign: 'left',
 		verticalAlign: 'bottom',

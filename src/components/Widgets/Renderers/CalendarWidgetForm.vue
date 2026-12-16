@@ -20,7 +20,9 @@
 				@update:modelValue="toggleCalendar(calendar.key, $event)">
 				<span
 					class="calendar-widget-form__swatch"
-					:style="{ background: calendar.color || 'var(--color-primary-element)' }"
+					:style="{
+						background: calendar.color || 'var(--color-primary-element)',
+					}"
 					aria-hidden="true" />
 				{{ calendar.name || calendar.key }}
 			</NcCheckboxRadioSwitch>
@@ -40,7 +42,10 @@
 				{{ t('launchpad', 'External calendar (ICS address)') }}
 			</legend>
 			<ul v-if="externalIcsUrls.length > 0" class="calendar-widget-form__urls">
-				<li v-for="(address, index) in externalIcsUrls" :key="address" class="calendar-widget-form__url">
+				<li
+					v-for="(address, index) in externalIcsUrls"
+					:key="address"
+					class="calendar-widget-form__url">
 					<span class="calendar-widget-form__url-text">{{ address }}</span>
 					<NcButton
 						variant="tertiary"
@@ -73,14 +78,17 @@
 				v-for="option in periodOptions"
 				:key="option.value"
 				class="calendar-widget-form__period"
-				:class="{ 'calendar-widget-form__period--selected': period === option.value }">
+				:class="{
+					'calendar-widget-form__period--selected':
+						period === option.value,
+				}">
 				<input
 					type="radio"
 					name="calendar-period"
 					:value="option.value"
 					:checked="period === option.value"
 					:data-testid="'calendar-period-' + option.value"
-					@change="onPeriodChange(option.value)">
+					@change="onPeriodChange(option.value)" />
 				{{ option.label }}
 			</label>
 		</fieldset>
@@ -90,8 +98,15 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
-import { contentForPeriod, isIcsAddress, periodOf } from '../../../utils/calendarPeriod.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
+import {
+	contentForPeriod,
+	isIcsAddress,
+	periodOf,
+} from '../../../utils/calendarPeriod.js'
 
 const DEFAULT_CONTENT = Object.freeze({
 	internalCalendars: [],
@@ -137,8 +152,14 @@ export default {
 	data() {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
-			internalCalendars: Array.isArray(initial.internalCalendars) ? [...initial.internalCalendars] : [],
-			externalIcsUrls: Array.isArray(initial.externalIcsUrls) ? [...initial.externalIcsUrls] : [],
+			internalCalendars: Array.isArray(initial.internalCalendars)
+				? [...initial.internalCalendars]
+				: [],
+
+			externalIcsUrls: Array.isArray(initial.externalIcsUrls)
+				? [...initial.externalIcsUrls]
+				: [],
+
 			period: periodOf(initial),
 			colorByCalendar: initial.colorByCalendar !== false,
 			availableCalendars: [],
@@ -169,8 +190,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-widget-content-forms-board-sync/specs/calendar-widget/spec.md#requirement-the-calendar-content-form-req-cal-020
 		 */
 		unlistedCalendars() {
-			const offered = new Set(this.availableCalendars.map((calendar) => calendar.key))
-			return this.loading ? [] : this.internalCalendars.filter((key) => !offered.has(key))
+			const offered = new Set(
+				this.availableCalendars.map((calendar) => calendar.key),
+			)
+			return this.loading
+				? []
+				: this.internalCalendars.filter((key) => !offered.has(key))
 		},
 
 		/**
@@ -182,7 +207,11 @@ export default {
 		 */
 		icsWithPending() {
 			const pending = this.newIcs.trim()
-			if (pending !== '' && isIcsAddress(pending) && !this.externalIcsUrls.includes(pending)) {
+			if (
+				pending !== ''
+				&& isIcsAddress(pending)
+				&& !this.externalIcsUrls.includes(pending)
+			) {
 				return [...this.externalIcsUrls, pending]
 			}
 			return [...this.externalIcsUrls]
@@ -233,7 +262,9 @@ export default {
 			this.loading = true
 			try {
 				const list = await this.calendarsFetcher()
-				this.availableCalendars = Array.isArray(list) ? list.filter((calendar) => calendar && calendar.key) : []
+				this.availableCalendars = Array.isArray(list)
+					? list.filter((calendar) => calendar && calendar.key)
+					: []
 			} catch {
 				this.availableCalendars = []
 			} finally {
@@ -294,7 +325,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-widget-content-forms-board-sync/specs/calendar-widget/spec.md#requirement-the-calendar-content-form-req-cal-020
 		 */
 		removeIcs(index) {
-			this.externalIcsUrls = this.externalIcsUrls.filter((_, at) => at !== index)
+			this.externalIcsUrls = this.externalIcsUrls.filter(
+				(_, at) => at !== index,
+			)
 			this.emitUpdate()
 		},
 
@@ -323,8 +356,16 @@ export default {
 			if (pending !== '' && !isIcsAddress(pending)) {
 				errors.push(t('launchpad', 'An ICS address starts with https://'))
 			}
-			if (this.internalCalendars.length === 0 && this.icsWithPending.length === 0) {
-				errors.push(t('launchpad', 'Choose at least one calendar or add an ICS address'))
+			if (
+				this.internalCalendars.length === 0
+				&& this.icsWithPending.length === 0
+			) {
+				errors.push(
+					t(
+						'launchpad',
+						'Choose at least one calendar or add an ICS address',
+					),
+				)
 			}
 			return errors
 		},

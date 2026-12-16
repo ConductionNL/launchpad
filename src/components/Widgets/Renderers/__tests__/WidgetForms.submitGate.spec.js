@@ -57,7 +57,10 @@ const WRAPPED = {
 	},
 }
 
-const entries = Object.entries(forms).map(([path, mod]) => [path.replace('../', ''), mod.default])
+const entries = Object.entries(forms).map(([path, mod]) => [
+	path.replace('../', ''),
+	mod.default,
+])
 
 /**
  * @param {string} file The form's file name.
@@ -84,15 +87,21 @@ describe('widget content forms and the add-widget submit gate', () => {
 		expect(Array.isArray(wrapper.vm.validate())).toBe(true)
 	})
 
-	it.each(entries.filter(([file]) => !(file in NEEDS_INPUT)))('%s can be added with its defaults', async (file, Form) => {
-		const wrapper = await mountForm(file, Form)
+	it.each(entries.filter(([file]) => !(file in NEEDS_INPUT)))(
+		'%s can be added with its defaults',
+		async (file, Form) => {
+			const wrapper = await mountForm(file, Form)
 
-		expect(wrapper.vm.validate()).toEqual([])
-	})
+			expect(wrapper.vm.validate()).toEqual([])
+		},
+	)
 
-	it.each(entries.filter(([file]) => file in NEEDS_INPUT))('%s asks for its required input first', async (file, Form) => {
-		const wrapper = await mountForm(file, Form)
+	it.each(entries.filter(([file]) => file in NEEDS_INPUT))(
+		'%s asks for its required input first',
+		async (file, Form) => {
+			const wrapper = await mountForm(file, Form)
 
-		expect(wrapper.vm.validate().length).toBeGreaterThan(0)
-	})
+			expect(wrapper.vm.validate().length).toBeGreaterThan(0)
+		},
+	)
 })

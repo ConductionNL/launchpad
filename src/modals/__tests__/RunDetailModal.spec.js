@@ -130,7 +130,9 @@ describe('RunDetailModal', () => {
 		expect(wrapper.findComponent({ name: 'CnDialog' }).props('kicker')).toBe(
 			'Weekly bezwaren',
 		)
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Run details')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Run details',
+		)
 		expect(wrapper.find('.launchpad-modal__kicker').exists()).toBe(false)
 		expect(wrapper.text()).toContain('By hand by sanne')
 

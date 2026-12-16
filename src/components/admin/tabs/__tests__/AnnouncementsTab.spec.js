@@ -20,12 +20,23 @@ const api = vi.hoisted(() => ({
 	acknowledgedWidgets: vi.fn(),
 }))
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
-vi.mock('../../../../services/announcementsApi.js', () => ({ announcementsApi: api }))
-vi.mock('../../../../dialogs/AnnouncementDialog.vue', () => ({ default: { name: 'AnnouncementDialog', render: () => null } }))
+vi.mock('../../../../services/announcementsApi.js', () => ({
+	announcementsApi: api,
+}))
+vi.mock('../../../../dialogs/AnnouncementDialog.vue', () => ({
+	default: { name: 'AnnouncementDialog', render: () => null },
+}))
 
-const { default: AnnouncementsTab, announcementStatus, announcementsFragment, filterAnnouncements } = await import('../AnnouncementsTab.vue')
+const {
+	default: AnnouncementsTab,
+	announcementStatus,
+	announcementsFragment,
+	filterAnnouncements,
+} = await import('../AnnouncementsTab.vue')
 
-const t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_m, key) => vars[key] ?? `{${key}}`)
+function t(_app, text, vars = {}) {
+	return text.replace(/{(\w+)}/g, (_m, key) => vars[key] ?? `{${key}}`)
+}
 
 /**
  * A `this` for the tab's methods.
@@ -33,7 +44,21 @@ const t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_m, key) => vars[
  * @return {object}
  */
 function context() {
-	const ctx = { t, filter: 'active', items: [], loading: false, error: '', editing: null, receiptsOf: null, receipts: null, widgets: [], widgetsError: '', openWidgetItem: null, deleteTarget: null, deleteAnswer: null }
+	const ctx = {
+		t,
+		filter: 'active',
+		items: [],
+		loading: false,
+		error: '',
+		editing: null,
+		receiptsOf: null,
+		receipts: null,
+		widgets: [],
+		widgetsError: '',
+		openWidgetItem: null,
+		deleteTarget: null,
+		deleteAnswer: null,
+	}
 	for (const [name, method] of Object.entries(AnnouncementsTab.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -48,27 +73,75 @@ describe('AnnouncementsTab', () => {
 	it('names each announcement draft, scheduled, active or ended', () => {
 		const now = new Date('2026-11-27T12:00:00Z')
 		expect(announcementStatus({ status: 'draft' }, now)).toBe('draft')
-		expect(announcementStatus({ status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T08:00:00Z' }, now)).toBe('scheduled')
-		expect(announcementStatus({ status: 'published', expiresAt: '2026-12-05T08:00:00Z' }, now)).toBe('active')
-		expect(announcementStatus({ status: 'published', expiresAt: '2026-11-27T11:00:00Z' }, now)).toBe('ended')
+		expect(
+			announcementStatus(
+				{
+					status: 'published',
+					publishAt: '2026-12-01T08:00:00Z',
+					expiresAt: '2026-12-05T08:00:00Z',
+				},
+				now,
+			),
+		).toBe('scheduled')
+		expect(
+			announcementStatus(
+				{ status: 'published', expiresAt: '2026-12-05T08:00:00Z' },
+				now,
+			),
+		).toBe('active')
+		expect(
+			announcementStatus(
+				{ status: 'published', expiresAt: '2026-11-27T11:00:00Z' },
+				now,
+			),
+		).toBe('ended')
 	})
 
 	it('reads its state from the fragment', () => {
-		expect(announcementsFragment('#announcements')).toEqual({ uuid: '', section: '' })
-		expect(announcementsFragment('#announcements/abc')).toEqual({ uuid: 'abc', section: 'edit' })
-		expect(announcementsFragment('#announcements/abc/receipts')).toEqual({ uuid: 'abc', section: 'receipts' })
-		expect(announcementsFragment('#sharing/abc')).toEqual({ uuid: '', section: '' })
+		expect(announcementsFragment('#announcements')).toEqual({
+			uuid: '',
+			section: '',
+		})
+		expect(announcementsFragment('#announcements/abc')).toEqual({
+			uuid: 'abc',
+			section: 'edit',
+		})
+		expect(announcementsFragment('#announcements/abc/receipts')).toEqual({
+			uuid: 'abc',
+			section: 'receipts',
+		})
+		expect(announcementsFragment('#sharing/abc')).toEqual({
+			uuid: '',
+			section: '',
+		})
 	})
 
 	it('loads every announcement for the list, with its seen and confirmed counts', async () => {
-		api.manageList.mockResolvedValue([{ uuid: 'a', title: 'Onderhoud' }, { uuid: 'b', title: 'Nieuw' }])
-		api.receiptCounts.mockResolvedValue({ a: { seen: 3, confirmed: 2, audience: 164 } })
+		api.manageList.mockResolvedValue([
+			{ uuid: 'a', title: 'Onderhoud' },
+			{ uuid: 'b', title: 'Nieuw' },
+		])
+		api.receiptCounts.mockResolvedValue({
+			a: { seen: 3, confirmed: 2, audience: 164 },
+		})
 		const ctx = context()
 		await ctx.load()
 		expect(api.receiptCounts).toHaveBeenCalledWith(['a', 'b'])
 		expect(ctx.items).toEqual([
-			{ uuid: 'a', title: 'Onderhoud', seenCount: 3, confirmedCount: 2, audienceCount: 164 },
-			{ uuid: 'b', title: 'Nieuw', seenCount: 0, confirmedCount: 0, audienceCount: null },
+			{
+				uuid: 'a',
+				title: 'Onderhoud',
+				seenCount: 3,
+				confirmedCount: 2,
+				audienceCount: 164,
+			},
+			{
+				uuid: 'b',
+				title: 'Nieuw',
+				seenCount: 0,
+				confirmedCount: 0,
+				audienceCount: null,
+			},
 		])
 		// Board LpAnnouncements: "151 of 164" once seen, the bare count before.
 		expect(ctx.seenOf(ctx.items[0])).toBe('3 of 164')
@@ -99,12 +172,16 @@ describe('AnnouncementsTab', () => {
 		api.manageList.mockResolvedValue([])
 		const ctx = context()
 		await ctx.endNow({ uuid: 'abc' })
-		expect(api.update).toHaveBeenCalledWith('abc', { expiresAt: expect.any(String) })
+		expect(api.update).toHaveBeenCalledWith('abc', {
+			expiresAt: expect.any(String),
+		})
 
 		globalThis.confirm = vi.fn(() => true)
 		let asked = ctx.remove({ uuid: 'abc', title: 'X' })
 		expect(ctx.deleteTarget).toEqual({ uuid: 'abc', title: 'X' })
-		expect(AnnouncementsTab.computed.deleteQuestion.call(ctx)).toBe('Delete the announcement "X"?')
+		expect(AnnouncementsTab.computed.deleteQuestion.call(ctx)).toBe(
+			'Delete the announcement "X"?',
+		)
 		ctx.answerDelete(false)
 		expect(await asked).toBe(false)
 		expect(ctx.deleteTarget).toBeNull()
@@ -132,12 +209,23 @@ describe('AnnouncementsTab', () => {
 	it('keeps active, scheduled, ended or all announcements under Show, a draft under All only (LpAnnouncements)', () => {
 		const now = new Date('2026-11-27T12:00:00Z')
 		const items = [
-			{ uuid: 'a', status: 'published', publishAt: '2026-11-20T08:00:00Z', expiresAt: '2026-11-30T17:00:00Z' },
-			{ uuid: 's', status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T17:00:00Z' },
+			{
+				uuid: 'a',
+				status: 'published',
+				publishAt: '2026-11-20T08:00:00Z',
+				expiresAt: '2026-11-30T17:00:00Z',
+			},
+			{
+				uuid: 's',
+				status: 'published',
+				publishAt: '2026-12-01T08:00:00Z',
+				expiresAt: '2026-12-05T17:00:00Z',
+			},
 			{ uuid: 'e', status: 'published', expiresAt: '2026-11-01T17:00:00Z' },
 			{ uuid: 'd', status: 'draft' },
 		]
-		const ids = (filter) => filterAnnouncements(items, filter, now).map((item) => item.uuid)
+		const ids = (filter) =>
+			filterAnnouncements(items, filter, now).map((item) => item.uuid)
 		expect(ids('active')).toEqual(['a'])
 		expect(ids('scheduled')).toEqual(['s'])
 		expect(ids('ended')).toEqual(['e'])
@@ -147,10 +235,32 @@ describe('AnnouncementsTab', () => {
 	it('writes the status pill with its period', () => {
 		const ctx = context()
 		ctx.now = () => new Date('2026-11-27T12:00:00Z')
-		expect(ctx.statusPill({ status: 'published', publishAt: '2026-11-20T08:00:00Z', expiresAt: '2026-11-30T17:00:00Z' })).toMatch(/^Active · .+ to .+$/)
-		expect(ctx.statusPill({ status: 'published', expiresAt: '2026-11-30T17:00:00Z' })).toMatch(/^Active · until .+$/)
-		expect(ctx.statusPill({ status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T17:00:00Z' })).toMatch(/^Scheduled · .+$/)
-		expect(ctx.statusPill({ status: 'published', expiresAt: '2026-11-01T17:00:00Z' })).toMatch(/^Ended · .+$/)
+		expect(
+			ctx.statusPill({
+				status: 'published',
+				publishAt: '2026-11-20T08:00:00Z',
+				expiresAt: '2026-11-30T17:00:00Z',
+			}),
+		).toMatch(/^Active · .+ to .+$/)
+		expect(
+			ctx.statusPill({
+				status: 'published',
+				expiresAt: '2026-11-30T17:00:00Z',
+			}),
+		).toMatch(/^Active · until .+$/)
+		expect(
+			ctx.statusPill({
+				status: 'published',
+				publishAt: '2026-12-01T08:00:00Z',
+				expiresAt: '2026-12-05T17:00:00Z',
+			}),
+		).toMatch(/^Scheduled · .+$/)
+		expect(
+			ctx.statusPill({
+				status: 'published',
+				expiresAt: '2026-11-01T17:00:00Z',
+			}),
+		).toMatch(/^Ended · .+$/)
 		expect(ctx.statusPill({ status: 'draft' })).toBe('Draft')
 	})
 
@@ -160,7 +270,9 @@ describe('AnnouncementsTab', () => {
 		ctx.now = () => new Date('2026-11-27T12:00:00Z')
 		ctx.editing = { uuid: 'abc', title: 'X' }
 		await ctx.endFromForm()
-		expect(api.update).toHaveBeenCalledWith('abc', { expiresAt: expect.any(String) })
+		expect(api.update).toHaveBeenCalledWith('abc', {
+			expiresAt: expect.any(String),
+		})
 		expect(ctx.editing).toBeNull()
 
 		ctx.editing = { uuid: 'abc', title: 'X' }
@@ -175,14 +287,22 @@ describe('AnnouncementsTab', () => {
 		expect(api.remove).toHaveBeenCalledWith('abc')
 		expect(ctx.editing).toBeNull()
 
-		await ctx.onSaved({ status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T17:00:00Z' })
+		await ctx.onSaved({
+			status: 'published',
+			publishAt: '2026-12-01T08:00:00Z',
+			expiresAt: '2026-12-05T17:00:00Z',
+		})
 		expect(ctx.filter).toBe('scheduled')
 		await ctx.onSaved({ status: 'draft' })
 		expect(ctx.filter).toBe('all')
 	})
 
 	it('shows who confirmed one announcement', async () => {
-		api.receipts.mockResolvedValue({ acknowledgedCount: 1, pendingCount: 1, rows: [] })
+		api.receipts.mockResolvedValue({
+			acknowledgedCount: 1,
+			pendingCount: 1,
+			rows: [],
+		})
 		const ctx = context()
 		await ctx.openReceipts({ uuid: 'abc', title: 'X' })
 		expect(ctx.receiptsOf.uuid).toBe('abc')
@@ -193,7 +313,13 @@ describe('AnnouncementsTab', () => {
 	})
 
 	it('lists the widgets that ask for confirmation and opens one (REQ-ACK-008)', async () => {
-		const row = { announcementKey: 'ak-1', title: 'New expense rules', dashboard: 'Intranet', acknowledgedCount: 3, pendingCount: 2 }
+		const row = {
+			announcementKey: 'ak-1',
+			title: 'New expense rules',
+			dashboard: 'Intranet',
+			acknowledgedCount: 3,
+			pendingCount: 2,
+		}
 		api.acknowledgedWidgets.mockResolvedValue([row])
 		const ctx = context()
 		await ctx.loadWidgets()
@@ -204,6 +330,8 @@ describe('AnnouncementsTab', () => {
 		api.acknowledgedWidgets.mockRejectedValue(new Error('403'))
 		await ctx.loadWidgets()
 		expect(ctx.widgets).toEqual([])
-		expect(ctx.widgetsError).toBe('The widgets that ask for confirmation could not be loaded.')
+		expect(ctx.widgetsError).toBe(
+			'The widgets that ask for confirmation could not be loaded.',
+		)
 	})
 })

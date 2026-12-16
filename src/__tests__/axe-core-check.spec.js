@@ -26,35 +26,121 @@ vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text }))
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 
 const context = vi.hoisted(() => ({ current: null }))
-vi.mock('../composables/useEmbedContext.js', () => ({ useEmbedContext: () => context.current }))
+vi.mock('../composables/useEmbedContext.js', () => ({
+	useEmbedContext: () => context.current,
+}))
 
 const REPORT = resolve(__dirname, '../../docs/accessibility/axe-results.json')
 
 const READ = { mode: 'read', allowedActions: [], allowedFilters: [] }
-const INTERACT = { mode: 'read-with-interactions', allowedActions: ['interact', 'drillDown'], allowedFilters: [] }
+const INTERACT = {
+	mode: 'read-with-interactions',
+	allowedActions: ['interact', 'drillDown'],
+	allowedFilters: [],
+}
 
-const placement = (id, widgetId, extra = {}) => ({ id, widgetId, gridX: id, gridY: 0, gridWidth: 4, ...extra })
+function placement(id, widgetId, extra = {}) {
+	return {
+		id,
+		widgetId,
+		gridX: id,
+		gridY: 0,
+		gridWidth: 4,
+		...extra,
+	}
+}
 
 const DASHBOARD = [
 	placement(1, 'chart', { customTitle: 'Requests per month' }),
 	placement(2, 'object-list', { customTitle: 'Open cases' }),
 	placement(3, 'header', { content: { text: 'Figures' } }),
-	placement(4, 'text', { customTitle: 'About', content: { text: 'Updated every night.' } }),
-	placement(5, 'image', { customTitle: 'Town hall', content: { url: 'https://www.example.com/hall.png' } }),
-	placement(6, 'link', { content: { url: 'https://www.example.com/report', label: 'Full report' } }),
+	placement(4, 'text', {
+		customTitle: 'About',
+		content: { text: 'Updated every night.' },
+	}),
+	placement(5, 'image', {
+		customTitle: 'Town hall',
+		content: { url: 'https://www.example.com/hall.png' },
+	}),
+	placement(6, 'link', {
+		content: { url: 'https://www.example.com/report', label: 'Full report' },
+	}),
 	placement(7, 'divider'),
-	placement(8, 'tile-mail', { tileType: 'app', tileTitle: 'Mail', tileLinkValue: '/apps/mail', tileIcon: '/apps/mail/img/mail.svg' }),
+	placement(8, 'tile-mail', {
+		tileType: 'app',
+		tileTitle: 'Mail',
+		tileLinkValue: '/apps/mail',
+		tileIcon: '/apps/mail/img/mail.svg',
+	}),
 ]
 
 const SHAPES = {
-	'dashboard, read only': { scope: READ, payload: { dashboard: { name: 'City dashboard' }, placements: DASHBOARD } },
-	'dashboard, with interactions': { scope: INTERACT, payload: { dashboard: { name: 'City dashboard' }, placements: DASHBOARD } },
-	'widget: chart': { scope: READ, payload: { placements: [placement(1, 'chart', { customTitle: 'Requests per month' })] } },
-	'widget: table': { scope: READ, payload: { placements: [placement(2, 'object-list', { customTitle: 'Open cases' })] } },
-	'widget: text': { scope: READ, payload: { placements: [placement(4, 'text', { customTitle: 'About', content: { text: 'Updated every night.' } })] } },
-	'widget: image': { scope: READ, payload: { placements: [placement(5, 'image', { customTitle: 'Town hall', content: { url: 'https://www.example.com/hall.png' } })] } },
-	'widget: untitled image': { scope: READ, payload: { placements: [placement(5, 'image', { content: { url: 'https://www.example.com/hall.png' } })] } },
-	'widget: icon-only tile': { scope: INTERACT, payload: { placements: [placement(8, 'tile-mail', { tileType: 'app', tileLinkValue: '/apps/mail', tileIcon: '/apps/mail/img/mail.svg' })] } },
+	'dashboard, read only': {
+		scope: READ,
+		payload: { dashboard: { name: 'City dashboard' }, placements: DASHBOARD },
+	},
+	'dashboard, with interactions': {
+		scope: INTERACT,
+		payload: { dashboard: { name: 'City dashboard' }, placements: DASHBOARD },
+	},
+	'widget: chart': {
+		scope: READ,
+		payload: {
+			placements: [
+				placement(1, 'chart', { customTitle: 'Requests per month' }),
+			],
+		},
+	},
+	'widget: table': {
+		scope: READ,
+		payload: {
+			placements: [placement(2, 'object-list', { customTitle: 'Open cases' })],
+		},
+	},
+	'widget: text': {
+		scope: READ,
+		payload: {
+			placements: [
+				placement(4, 'text', {
+					customTitle: 'About',
+					content: { text: 'Updated every night.' },
+				}),
+			],
+		},
+	},
+	'widget: image': {
+		scope: READ,
+		payload: {
+			placements: [
+				placement(5, 'image', {
+					customTitle: 'Town hall',
+					content: { url: 'https://www.example.com/hall.png' },
+				}),
+			],
+		},
+	},
+	'widget: untitled image': {
+		scope: READ,
+		payload: {
+			placements: [
+				placement(5, 'image', {
+					content: { url: 'https://www.example.com/hall.png' },
+				}),
+			],
+		},
+	},
+	'widget: icon-only tile': {
+		scope: INTERACT,
+		payload: {
+			placements: [
+				placement(8, 'tile-mail', {
+					tileType: 'app',
+					tileLinkValue: '/apps/mail',
+					tileIcon: '/apps/mail/img/mail.svg',
+				}),
+			],
+		},
+	},
 	loading: { scope: READ, loading: true, payload: null },
 	refused: { scope: READ, error: { error: 'token_revoked' }, payload: null },
 }
@@ -97,7 +183,11 @@ describe('the embed render passes axe-core', () => {
 
 	afterAll(() => {
 		mkdirSync(dirname(REPORT), { recursive: true })
-		writeFileSync(REPORT, JSON.stringify({ axeVersion: axe.version, shapes: report }, null, '\t') + '\n')
+		writeFileSync(
+			REPORT,
+			JSON.stringify({ axeVersion: axe.version, shapes: report }, null, '\t')
+				+ '\n',
+		)
 	})
 
 	it.each(Object.keys(SHAPES))('%s', async (name) => {
@@ -108,9 +198,13 @@ describe('the embed render passes axe-core', () => {
 		const { failures, warnings } = classify(await runAxe(wrapper.element))
 		report[name] = { failures, warnings }
 		if (warnings.length > 0) {
-			console.warn(`[axe] ${name}: ${warnings.map((warning) => `${warning.id} (${warning.impact})`).join(', ')}`)
+			console.warn(
+				`[axe] ${name}: ${warnings.map((warning) => `${warning.id} (${warning.impact})`).join(', ')}`,
+			)
 		}
 
-		expect(failures, `serious or critical axe violations in "${name}"`).toEqual([])
+		expect(failures, `serious or critical axe violations in "${name}"`).toEqual(
+			[],
+		)
 	})
 })

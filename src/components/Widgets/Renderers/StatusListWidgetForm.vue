@@ -36,7 +36,10 @@
 						:value="row.tone"
 						data-testid="status-list-form-tone"
 						@change="change(index, { tone: $event.target.value })">
-						<option v-for="tone in toneOptions" :key="tone.value" :value="tone.value">
+						<option
+							v-for="tone in toneOptions"
+							:key="tone.value"
+							:value="tone.value">
 							{{ tone.label }}
 						</option>
 					</select>
@@ -63,19 +66,23 @@
 				:modelValue="linkLabel"
 				:label="t('launchpad', 'Link text')"
 				data-testid="status-list-form-link-label"
-				@update:modelValue="linkLabel = $event; emitContent()" />
+				@update:modelValue="onLinkLabel" />
 			<NcTextField
 				:modelValue="linkHref"
 				:label="t('launchpad', 'Link address')"
 				data-testid="status-list-form-link-href"
-				@update:modelValue="linkHref = String($event); emitContent()" />
+				@update:modelValue="onLinkHref" />
 		</fieldset>
 	</div>
 </template>
 
 <script>
 import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
-import { asWidgetText, hasWidgetText, trimWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import {
+	asWidgetText,
+	hasWidgetText,
+	trimWidgetText,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { STATUS_TONES } from './StatusListWidget.vue'
@@ -139,7 +146,8 @@ export default {
 		return {
 			rows: rows.length > 0 ? rows : [formRow()],
 			linkLabel: asWidgetText(initial.link?.label),
-			linkHref: typeof initial.link?.href === 'string' ? initial.link.href : '',
+			linkHref:
+				typeof initial.link?.href === 'string' ? initial.link.href : '',
 		}
 	},
 
@@ -164,6 +172,30 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Store the link text and tell the modal.
+		 *
+		 * @param {string} value The typed link text.
+		 * @return {void}
+		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
+		 */
+		onLinkLabel(value) {
+			this.linkLabel = value
+			this.emitContent()
+		},
+
+		/**
+		 * Store the link address and tell the modal.
+		 *
+		 * @param {string} value The typed link address.
+		 * @return {void}
+		 * @spec openspec/specs/status-list-widget/spec.md#requirement-req-stl-002-the-rows-are-written-in-the-widget-settings
+		 */
+		onLinkHref(value) {
+			this.linkHref = String(value)
+			this.emitContent()
+		},
 
 		/**
 		 * Change one row.
@@ -215,7 +247,10 @@ export default {
 				}))
 			const content = { rows }
 			if (hasWidgetText(this.linkLabel) && this.linkHref.trim() !== '') {
-				content.link = { label: trimWidgetText(this.linkLabel), href: this.linkHref.trim() }
+				content.link = {
+					label: trimWidgetText(this.linkLabel),
+					href: this.linkHref.trim(),
+				}
 			}
 			this.$emit('update:content', content)
 		},

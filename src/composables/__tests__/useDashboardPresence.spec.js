@@ -33,7 +33,10 @@ afterEach(() => {
 
 describe('useDashboardPresence', () => {
 	it('announces, renews every beat with the latest colleagues, and withdraws on stop', async () => {
-		const marieke = { displayName: 'Marieke Jansen', since: '2026-11-14T10:42:00+01:00' }
+		const marieke = {
+			displayName: 'Marieke Jansen',
+			since: '2026-11-14T10:42:00+01:00',
+		}
 		api.joinPresence
 			.mockResolvedValueOnce({ data: { editors: [] } })
 			.mockResolvedValueOnce({ data: { editors: [marieke] } })
@@ -71,7 +74,9 @@ describe('useDashboardPresence', () => {
 
 	it('a refused renewal stops the heartbeat and calls onRefused once', async () => {
 		const onRefused = vi.fn()
-		api.joinPresence.mockResolvedValueOnce({ data: { editors: [] } }).mockRejectedValue(failure(404))
+		api.joinPresence
+			.mockResolvedValueOnce({ data: { editors: [] } })
+			.mockRejectedValue(failure(404))
 		const presence = useDashboardPresence({ onRefused })
 		await presence.start('d-1')
 

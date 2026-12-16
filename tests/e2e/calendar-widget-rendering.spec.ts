@@ -21,6 +21,7 @@
  *   @e2e calendar-widget::month-view-renders-grid
  *   @e2e calendar-widget::week-view-renders-7-column-day-view
  *   @e2e calendar-widget::agenda-view-renders-chronological-list-by-day
+ *   @e2e calendar-widget::default-stays-compact
  *   @e2e calendar-widget::empty-month-view-shows-all-day-event-space
  *   @e2e calendar-widget::failure-notice-in-ui
  *   @e2e calendar-widget::all-ics-urls-fail
@@ -243,6 +244,20 @@ test.describe('REQ-CAL-008 render modes', () => {
 		await expect(morning).toContainText(`E2E Agenda ${STAMP}`)
 		const accent = await morning.evaluate((el) => getComputedStyle(el).borderLeftColor)
 		expect(accent).toBe(RED.rgb)
+	})
+
+	// @e2e calendar-widget::default-stays-compact
+	test('without an agenda layout the rows keep day headers and the calendar name chip', async ({ page }) => {
+		const widget = await showCalendar(page, 'Compact', [
+			{ uid: `compact-${STAMP}`, summary: 'Compact row', start: '20260506T090000Z', end: '20260506T100000Z', location: 'kamer 1.01' },
+		], (key) => ({ internalCalendars: [key], viewMode: 'agenda' }))
+		await loaded(widget)
+
+		await expect(widget.locator('.cn-calendar-widget__agenda-header')).toHaveCount(1)
+		await expect(widget.locator('.cn-calendar-widget__agenda--list')).toHaveCount(0)
+		const row = widget.locator('.cn-calendar-widget__agenda-row')
+		await expect(row.locator('.cn-calendar-widget__agenda-cal')).toHaveText(`E2E Compact ${STAMP}`)
+		await expect(row.locator('.cn-calendar-widget__agenda-meta')).toHaveCount(0)
 	})
 
 	// @e2e calendar-widget::empty-month-view-shows-all-day-event-space

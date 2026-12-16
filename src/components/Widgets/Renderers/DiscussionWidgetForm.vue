@@ -42,7 +42,19 @@ export default {
 
 	emits: ['update:content'],
 
-	methods: { t },
+	methods: {
+		t,
+
+		/**
+		 * The widget has no settings, so it can always be added.
+		 *
+		 * @return {Array<string>} No errors.
+		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 */
+		validate() {
+			return []
+		},
+	},
 }
 </script>
 

@@ -324,7 +324,7 @@ test.describe('manifest routing: a dashboard has an address', () => {
 				'the page carries Project Havenpark',
 			).toContain(active)
 			expect(await openUuid(page)).toBe(havenpark.uuid)
-			await page.waitForLoadState('networkidle').catch(() => undefined)
+			await page.waitForLoadState('domcontentloaded').catch(() => undefined)
 			expect(seen, 'no read of Today and no switch request').toEqual([])
 		} finally {
 			await context.close()

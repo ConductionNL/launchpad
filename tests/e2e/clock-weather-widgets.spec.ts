@@ -557,6 +557,72 @@ test.describe('clock widget', () => {
 		await expect(time24).toHaveText(/^14:06:\d{2}$/)
 	})
 
+	// @e2e clock-weather-widgets::lpdemokcc-clock
+	test('a digital clock with a caption and no seconds reads "Nu · Europe/Amsterdam" above HH:MM and the date under it', async ({
+		page,
+	}) => {
+		const id = await addPlacement(
+			admin,
+			dashboard!.id,
+			'clock',
+			{
+				hourFormat: '24h',
+				timezone: 'Europe/Amsterdam',
+				caption: 'Nu',
+				showSeconds: false,
+			},
+			12,
+		)
+		await page.clock.setFixedTime(T0)
+		await gotoLaunchPad(page)
+		const tile = page.locator(`[data-placement-id="${id}"]`)
+		await tile.scrollIntoViewIfNeeded()
+		await expect(tile.locator('.clock-widget__caption')).toHaveText(
+			'Nu · Europe/Amsterdam',
+			{ timeout: 30_000 },
+		)
+		await expect(tile.locator('.clock-widget__time')).toHaveText(/^14:05$/)
+		await expect(tile.locator('.clock-widget__date')).toHaveText(
+			/^\S.*2026$/,
+		)
+		// The caption stands above the time, the date under it.
+		const y = async (selector: string) =>
+			(await tile.locator(selector).boundingBox())!.y
+		expect(await y('.clock-widget__caption')).toBeLessThan(
+			await y('.clock-widget__time'),
+		)
+		expect(await y('.clock-widget__time')).toBeLessThan(
+			await y('.clock-widget__date'),
+		)
+	})
+
+	// @e2e clock-weather-widgets::plain-digital-clock
+	test('a digital clock saved unchanged stores its four fields only and keeps the seconds on its face', async ({
+		page,
+	}) => {
+		await page.clock.setFixedTime(T0)
+		await gotoLaunchPad(page)
+		const before = (await placementsOf(admin, dashboard!.id)).map((p) => p.id)
+		const dialog = await openAddCustomWidget(page, 'clock')
+		const content = await submitClock(page, dialog, dashboard!.id)
+		expect(Object.keys(content).sort()).toEqual(
+			['hourFormat', 'showDate', 'style', 'timezone'],
+		)
+		expect(content).not.toHaveProperty('caption')
+		expect(content).not.toHaveProperty('showSeconds')
+
+		const added = (await placementsOf(admin, dashboard!.id)).find(
+			(p) => p.widgetId === 'clock' && !before.includes(p.id),
+		)!
+		await gotoLaunchPad(page)
+		const tile = page.locator(`[data-placement-id="${added.id}"]`)
+		await tile.scrollIntoViewIfNeeded()
+		await expect(tile.locator('.clock-widget__time')).toHaveText(
+			/^\d{1,2}:\d{2}:\d{2}(\s?[AP]M)?$/i,
+			{ timeout: 30_000 },
+		)
+	})
+
 	// @e2e clock-weather-widgets::locale-aware-date
 	test('a Dutch user’s clock writes the weekday and month in Dutch', async ({
 		browser,

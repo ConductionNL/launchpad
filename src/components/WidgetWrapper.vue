@@ -967,14 +967,18 @@ export default {
 
 	mounted() {
 		// The people list scrolls inside its card: keep it keyboard-reachable.
-		if (this.placement?.widgetId !== 'people' || typeof ResizeObserver === 'undefined') {
+		if (
+			this.placement?.widgetId !== 'people'
+			|| typeof ResizeObserver === 'undefined'
+		) {
 			return
 		}
-		const sync = () => syncScrollRegions(
-			this.$el,
-			'.cn-people-widget__items',
-			this.t('launchpad', 'People'),
-		)
+		const sync = () =>
+			syncScrollRegions(
+				this.$el,
+				'.cn-people-widget__items',
+				this.t('launchpad', 'People'),
+			)
 		this.scrollObserver = new ResizeObserver(sync)
 		this.scrollObserver.observe(this.$el)
 		this.$nextTick(sync)

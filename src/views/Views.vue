@@ -2080,7 +2080,8 @@ export default {
 					|| (this.phoneNoticesInTitle && isTitlePlacement(p))
 					// The today-first hero stacks its card under the greeting on a
 					// phone: its cell grows with it so the priorities stay visible.
-					|| (p?.widgetId === 'today-first' && isPhoneWidth(this.viewportWidth))
+					|| (p?.widgetId === 'today-first'
+						&& isPhoneWidth(this.viewportWidth))
 				) {
 					item = { ...item, sizeToContent: true }
 				}

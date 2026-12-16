@@ -34,11 +34,13 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 
-const { default: ShippedTemplateUpdateDialog } = await import('../ShippedTemplateUpdateDialog.vue')
+const { default: ShippedTemplateUpdateDialog } =
+	await import('../ShippedTemplateUpdateDialog.vue')
 
 const URL = '/index.php/apps/launchpad/api/admin/templates/shipped/7/update'
 const shipped = { id: 7, name: 'Intranet' }
@@ -85,20 +87,34 @@ describe('ShippedTemplateUpdateDialog — dry run', () => {
 				changed: [{ widget: 'weather' }],
 			}),
 		})
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
-		expect(wrapper.find('[data-testid="shipped-update-loading"]').exists()).toBe(true)
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
+		expect(wrapper.find('[data-testid="shipped-update-loading"]').exists()).toBe(
+			true,
+		)
 		await settle(wrapper)
 
 		expect(post).toHaveBeenCalledTimes(1)
 		expect(post).toHaveBeenCalledWith(URL, { dryRun: true })
-		expect(wrapper.find('[data-testid="shipped-update-loading"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="shipped-update-loading"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-testid="shipped-update-plan"]').text()).toContain(
 			'This brings "Intranet" from version 1.0 to version 1.2.',
 		)
-		expect(wrapper.find('[data-testid="shipped-update-added"]').text()).toBe('news')
-		expect(wrapper.find('[data-testid="shipped-update-removed"]').text()).toBe('clock')
-		expect(wrapper.find('[data-testid="shipped-update-changed"]').text()).toBe('weather')
-		expect(wrapper.find('[data-testid="shipped-update-nothing"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="shipped-update-added"]').text()).toBe(
+			'news',
+		)
+		expect(wrapper.find('[data-testid="shipped-update-removed"]').text()).toBe(
+			'clock',
+		)
+		expect(wrapper.find('[data-testid="shipped-update-changed"]').text()).toBe(
+			'weather',
+		)
+		expect(wrapper.find('[data-testid="shipped-update-nothing"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-testid="shipped-update-copies"]').text()).toBe(
 			'Members with a copy of this template: 3. Their copies follow. A widget a member added stays.',
 		)
@@ -107,23 +123,37 @@ describe('ShippedTemplateUpdateDialog — dry run', () => {
 
 	it('says the widgets stay when nothing is added, removed or changed', async () => {
 		post.mockResolvedValue({ data: plan() })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await settle(wrapper)
 		expect(wrapper.vm.hasChanges).toBe(false)
-		expect(wrapper.find('[data-testid="shipped-update-nothing"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="shipped-update-added"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="shipped-update-removed"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="shipped-update-changed"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="shipped-update-nothing"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.find('[data-testid="shipped-update-added"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="shipped-update-removed"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="shipped-update-changed"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('reports no changes before a plan is loaded', () => {
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: false, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: false, shipped },
+		})
 		expect(wrapper.vm.hasChanges).toBe(false)
 	})
 
 	it('does not ask while closed, and asks once it opens', async () => {
 		post.mockResolvedValue({ data: plan() })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: false, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: false, shipped },
+		})
 		await settle(wrapper)
 		expect(post).not.toHaveBeenCalled()
 		await wrapper.setProps({ open: true })
@@ -132,42 +162,62 @@ describe('ShippedTemplateUpdateDialog — dry run', () => {
 	})
 
 	it('does not ask without a template', async () => {
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped: null } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped: null },
+		})
 		await settle(wrapper)
 		expect(post).not.toHaveBeenCalled()
-		expect(wrapper.find('[data-testid="shipped-update-confirm"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper
+				.find('[data-testid="shipped-update-confirm"]')
+				.attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('shows an error and keeps Update disabled when the dry run fails', async () => {
 		post.mockRejectedValue(new Error('500'))
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await settle(wrapper)
 		expect(wrapper.find('[data-testid="shipped-update-error"]').text()).toBe(
 			'The changes could not be worked out. Nothing was updated.',
 		)
 		expect(wrapper.vm.plan).toBeNull()
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.find('[data-testid="shipped-update-confirm"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper
+				.find('[data-testid="shipped-update-confirm"]')
+				.attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('clears an earlier error when the plan is loaded again', async () => {
-		post.mockRejectedValueOnce(new Error('500')).mockResolvedValueOnce({ data: plan() })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		post.mockRejectedValueOnce(new Error('500')).mockResolvedValueOnce({
+			data: plan(),
+		})
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await settle(wrapper)
 		await wrapper.setProps({ open: false })
 		await wrapper.setProps({ open: true })
 		await settle(wrapper)
 		expect(wrapper.vm.errorMessage).toBe('')
-		expect(wrapper.find('[data-testid="shipped-update-plan"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="shipped-update-plan"]').exists()).toBe(
+			true,
+		)
 	})
 })
 
 describe('ShippedTemplateUpdateDialog — update', () => {
 	it('runs the real update and emits its result', async () => {
-		post
-			.mockResolvedValueOnce({ data: plan({ added: ['news'] }) })
-			.mockResolvedValueOnce({ data: { id: 7, version: '1.2' } })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		post.mockResolvedValueOnce({
+			data: plan({ added: ['news'] }),
+		}).mockResolvedValueOnce({ data: { id: 7, version: '1.2' } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await settle(wrapper)
 		const confirm = wrapper.find('[data-testid="shipped-update-confirm"]')
 		expect(confirm.attributes('disabled')).toBeUndefined()
@@ -179,10 +229,12 @@ describe('ShippedTemplateUpdateDialog — update', () => {
 	})
 
 	it('names the template and drops the plan when the update fails', async () => {
-		post
-			.mockResolvedValueOnce({ data: plan() })
-			.mockRejectedValueOnce(new Error('409'))
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		post.mockResolvedValueOnce({ data: plan() }).mockRejectedValueOnce(
+			new Error('409'),
+		)
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await settle(wrapper)
 		await wrapper.vm.confirm()
 		await settle(wrapper)
@@ -196,25 +248,35 @@ describe('ShippedTemplateUpdateDialog — update', () => {
 
 	it('disables Update while an update is in flight', async () => {
 		post.mockResolvedValueOnce({ data: plan() })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await settle(wrapper)
 		wrapper.vm.updating = true
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('[data-testid="shipped-update-confirm"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper
+				.find('[data-testid="shipped-update-confirm"]')
+				.attributes('disabled'),
+		).toBeDefined()
 	})
 })
 
 describe('ShippedTemplateUpdateDialog — closing', () => {
 	it('asks the parent to close on Cancel', async () => {
 		post.mockResolvedValue({ data: plan() })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		await wrapper.find('[data-testid="shipped-update-cancel"]').trigger('click')
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 	})
 
 	it('passes a close from the dialog chrome on to the parent', async () => {
 		post.mockResolvedValue({ data: plan() })
-		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
+		const wrapper = mount(ShippedTemplateUpdateDialog, {
+			props: { open: true, shipped },
+		})
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 	})

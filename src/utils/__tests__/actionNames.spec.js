@@ -7,7 +7,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { actionName, actionNames } from '../actionNames.js'
 
-const seed = JSON.parse(readFileSync(resolve(__dirname, '../../../lib/actions.seed.json'), 'utf8'))
+const seed = JSON.parse(
+	readFileSync(resolve(__dirname, '../../../lib/actions.seed.json'), 'utf8'),
+)
 
 describe('actionNames (#3467)', () => {
 	it('names every action the seed declares', () => {
@@ -17,7 +19,9 @@ describe('actionNames (#3467)', () => {
 	})
 
 	it('names no action the seed does not declare', () => {
-		const stale = Object.keys(actionNames()).filter((id) => !(id in seed.actions))
+		const stale = Object.keys(actionNames()).filter(
+			(id) => !(id in seed.actions),
+		)
 		expect(stale).toEqual([])
 	})
 

@@ -4,7 +4,10 @@
 -->
 
 <template>
-	<div class="chart-source-choice" role="radiogroup" :aria-label="t('launchpad', 'Data source')">
+	<div
+		class="chart-source-choice"
+		role="radiogroup"
+		:aria-label="t('launchpad', 'Data source')">
 		<NcCheckboxRadioSwitch
 			:modelValue="modelValue"
 			value="register"

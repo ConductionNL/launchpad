@@ -16,7 +16,7 @@ import TemplatesPage from '../tabs/TemplatesPage.vue'
 import { withTabCount } from '../../../utils/adminTabCounts.js'
 
 describe('AdminSettings tab numbers (#3463)', () => {
-	it('takes a list\'s new number for a tab the server counted, and none for another', () => {
+	it("takes a list's new number for a tab the server counted, and none for another", () => {
 		const ctx = { liveTabCounts: null, tabCounts: { kiosk: 0, templates: 2 } }
 		AdminSettings.methods.setTabCount.call(ctx, 'kiosk', 1)
 		expect(ctx.liveTabCounts).toEqual({ kiosk: 1, templates: 2 })
@@ -39,32 +39,79 @@ describe('AdminSettings tab numbers (#3463)', () => {
 describe('the lists report their number once loaded (#3463)', () => {
 	const report = (component, id, ctx) => {
 		const launchpadTabCount = vi.fn()
-		component.watch.tabCountReport.call({ launchpadTabCount }, component.computed.tabCountReport.call(ctx))
-		return launchpadTabCount.mock.calls.filter((call) => call[0] === id).map((call) => call[1])
+		component.watch.tabCountReport.call(
+			{ launchpadTabCount },
+			component.computed.tabCountReport.call(ctx),
+		)
+		return launchpadTabCount.mock.calls
+			.filter((call) => call[0] === id)
+			.map((call) => call[1])
 	}
 
 	it('Announcements counts the live ones, as the server does', () => {
 		const now = () => new Date('2026-12-08T12:00:00Z')
 		const items = [
-			{ status: 'published', publishAt: '2026-12-01T00:00:00Z', expiresAt: '2026-12-31T00:00:00Z' },
-			{ status: 'published', publishAt: '2026-12-20T00:00:00Z', expiresAt: '2026-12-31T00:00:00Z' },
+			{
+				status: 'published',
+				publishAt: '2026-12-01T00:00:00Z',
+				expiresAt: '2026-12-31T00:00:00Z',
+			},
+			{
+				status: 'published',
+				publishAt: '2026-12-20T00:00:00Z',
+				expiresAt: '2026-12-31T00:00:00Z',
+			},
 			{ status: 'draft', publishAt: null, expiresAt: '2026-12-31T00:00:00Z' },
 		]
-		expect(report(AnnouncementsTab, 'announcements', { loading: false, items, now })).toEqual([1])
-		expect(report(AnnouncementsTab, 'announcements', { loading: true, items, now })).toEqual([])
+		expect(
+			report(AnnouncementsTab, 'announcements', {
+				loading: false,
+				items,
+				now,
+			}),
+		).toEqual([1])
+		expect(
+			report(AnnouncementsTab, 'announcements', { loading: true, items, now }),
+		).toEqual([])
 	})
 
 	it('Templates, Kiosk and Roles count their rows, never before the first load', () => {
-		expect(report(TemplatesPage, 'templates', { templatesLoaded: true, templates: [{}, {}] })).toEqual([2])
-		expect(report(TemplatesPage, 'templates', { templatesLoaded: false, templates: [] })).toEqual([])
-		expect(report(KioskTab, 'kiosk', { playlistsLoaded: true, playlists: [{}] })).toEqual([1])
-		expect(report(KioskTab, 'kiosk', { playlistsLoaded: false, playlists: [] })).toEqual([])
-		expect(report(RolePermissionsSection, 'roles-permissions', { permissionsLoaded: true, store: { permissions: [{}, {}, {}] } })).toEqual([3])
-		expect(report(RolePermissionsSection, 'roles-permissions', { permissionsLoaded: false, store: { permissions: [] } })).toEqual([])
+		expect(
+			report(TemplatesPage, 'templates', {
+				templatesLoaded: true,
+				templates: [{}, {}],
+			}),
+		).toEqual([2])
+		expect(
+			report(TemplatesPage, 'templates', {
+				templatesLoaded: false,
+				templates: [],
+			}),
+		).toEqual([])
+		expect(
+			report(KioskTab, 'kiosk', { playlistsLoaded: true, playlists: [{}] }),
+		).toEqual([1])
+		expect(
+			report(KioskTab, 'kiosk', { playlistsLoaded: false, playlists: [] }),
+		).toEqual([])
+		expect(
+			report(RolePermissionsSection, 'roles-permissions', {
+				permissionsLoaded: true,
+				store: { permissions: [{}, {}, {}] },
+			}),
+		).toEqual([3])
+		expect(
+			report(RolePermissionsSection, 'roles-permissions', {
+				permissionsLoaded: false,
+				store: { permissions: [] },
+			}),
+		).toEqual([])
 	})
 
 	it('stays quiet outside the admin page, where nothing provides the callback', () => {
-		expect(() => KioskTab.watch.tabCountReport.call({ launchpadTabCount: null }, 2)).not.toThrow()
+		expect(() =>
+			KioskTab.watch.tabCountReport.call({ launchpadTabCount: null }, 2),
+		).not.toThrow()
 	})
 })
 

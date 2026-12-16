@@ -64,13 +64,22 @@ const STAMP = Date.now()
 const FAMILIES: Array<{ name: string; help: string; type: string }> = [
 	{ name: 'launchpad_info', help: 'Application information', type: 'gauge' },
 	{ name: 'launchpad_up', help: 'Whether the application is up', type: 'gauge' },
-	{ name: 'launchpad_dashboards_total', help: 'Total dashboards by type', type: 'gauge' },
-	{ name: 'launchpad_widgets_total', help: 'Total number of widget placements', type: 'gauge' },
+	{
+		name: 'launchpad_dashboards_total',
+		help: 'Total dashboards by type',
+		type: 'gauge',
+	},
+	{
+		name: 'launchpad_widgets_total',
+		help: 'Total number of widget placements',
+		type: 'gauge',
+	},
 	{ name: 'launchpad_tiles_total', help: 'Total number of tiles', type: 'gauge' },
 ]
 
 /** One sample line of the Prometheus 0.0.4 text format: name, optional labels, value. */
-const SAMPLE_LINE = /^([a-zA-Z_:][a-zA-Z0-9_:]*)(\{(?:[a-zA-Z_][a-zA-Z0-9_]*="(?:[^"\\]|\\.)*"(?:,[a-zA-Z_][a-zA-Z0-9_]*="(?:[^"\\]|\\.)*")*)?\})? (-?(?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|NaN|\+Inf|-Inf))$/
+const SAMPLE_LINE =
+	/^([a-zA-Z_:][a-zA-Z0-9_:]*)(\{(?:[a-zA-Z_][a-zA-Z0-9_]*="(?:[^"\\]|\\.)*"(?:,[a-zA-Z_][a-zA-Z0-9_]*="(?:[^"\\]|\\.)*")*)?\})? (-?(?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|NaN|\+Inf|-Inf))$/
 
 let admin: APIRequestContext
 let member: Principal | null = null
@@ -147,16 +156,28 @@ function assertExpositionFormat(body: string): string[] {
 			families.push(help[1])
 			continue
 		}
-		const type = /^# TYPE ([a-zA-Z_:][a-zA-Z0-9_:]*) (counter|gauge|histogram|summary|untyped)$/.exec(line)
+		const type =
+			/^# TYPE ([a-zA-Z_:][a-zA-Z0-9_:]*) (counter|gauge|histogram|summary|untyped)$/.exec(
+				line,
+			)
 		if (type) {
 			typed.add(type[1])
 			continue
 		}
 		const sample = SAMPLE_LINE.exec(line)
-		expect(sample, `not a Prometheus sample line: ${JSON.stringify(line)}`).not.toBeNull()
+		expect(
+			sample,
+			`not a Prometheus sample line: ${JSON.stringify(line)}`,
+		).not.toBeNull()
 		const family = sample![1]
-		expect(helped.has(family), `${family} has a sample before its HELP line`).toBe(true)
-		expect(typed.has(family), `${family} has a sample before its TYPE line`).toBe(true)
+		expect(
+			helped.has(family),
+			`${family} has a sample before its HELP line`,
+		).toBe(true)
+		expect(
+			typed.has(family),
+			`${family} has a sample before its TYPE line`,
+		).toBe(true)
 	}
 	for (const family of families) {
 		expect(typed.has(family), `${family} has HELP but no TYPE`).toBe(true)
@@ -192,14 +213,19 @@ test('an admin reads the metrics as Prometheus 0.0.4 text', async () => {
 	expect(result.status, result.body).toBe(200)
 	expect(result.contentType).toBe(CONTENT_TYPE)
 	const families = assertExpositionFormat(result.body)
-	expect(families.length, 'the body holds no metric family at all').toBeGreaterThan(0)
+	expect(
+		families.length,
+		'the body holds no metric family at all',
+	).toBeGreaterThan(0)
 })
 
 // @e2e prometheus-metrics::metrics-endpoint-requires-admin-authentication
 test('an ordinary logged-in account is refused the metrics and the admin is not', async () => {
 	const refused = await scrape(member!.api)
 	expect(refused.status, refused.body).toBe(403)
-	expect(refused.body, 'a refusal must expose no metric').not.toContain('launchpad_')
+	expect(refused.body, 'a refusal must expose no metric').not.toContain(
+		'launchpad_',
+	)
 	expect(refused.body).not.toContain('# HELP')
 	expect(refused.body).not.toContain('# TYPE')
 
@@ -210,7 +236,9 @@ test('an ordinary logged-in account is refused the metrics and the admin is not'
 })
 
 // @e2e prometheus-metrics::metrics-endpoint-accessible-without-csrf-token
-test('a session-authenticated read without a CSRF token still returns the metrics', async ({ page }) => {
+test('a session-authenticated read without a CSRF token still returns the metrics', async ({
+	page,
+}) => {
 	// `page.request` carries the admin's browser SESSION cookie (global setup)
 	// and nothing else: no requesttoken, no OCS-APIRequest header, no basic
 	// auth. That is the exact request Nextcloud's CSRF check would refuse on a
@@ -229,9 +257,13 @@ test('every metric keeps its name, HELP, TYPE and labels, and the body ends with
 	const body = await adminMetrics()
 
 	for (const family of FAMILIES) {
-		expect(body).toContain(`# HELP ${family.name} ${family.help}\n# TYPE ${family.name} ${family.type}\n`)
+		expect(body).toContain(
+			`# HELP ${family.name} ${family.help}\n# TYPE ${family.name} ${family.type}\n`,
+		)
 	}
-	expect(body).toMatch(/^launchpad_info\{version="[^"]*",php_version="[^"]*",nextcloud_version="[^"]*"\} 1$/m)
+	expect(body).toMatch(
+		/^launchpad_info\{version="[^"]*",php_version="[^"]*",nextcloud_version="[^"]*"\} 1$/m,
+	)
 	expect(body).toMatch(/^launchpad_up 1$/m)
 	expect(body).toMatch(/^launchpad_dashboards_total\{type="[^"]+"\} \d+$/m)
 	expect(body).toMatch(/^launchpad_widgets_total \d+$/m)
@@ -243,9 +275,17 @@ test('every metric keeps its name, HELP, TYPE and labels, and the body ends with
 test('the info metric reports the app, PHP and Nextcloud versions with value 1', async () => {
 	const body = await adminMetrics()
 
-	expect(body).toContain('# HELP launchpad_info Application information\n# TYPE launchpad_info gauge\n')
-	const info = /^launchpad_info\{version="([^"]*)",php_version="([^"]*)",nextcloud_version="([^"]*)"\} (\S+)$/m.exec(body)
-	expect(info, 'no launchpad_info sample with the three version labels').not.toBeNull()
+	expect(body).toContain(
+		'# HELP launchpad_info Application information\n# TYPE launchpad_info gauge\n',
+	)
+	const info =
+		/^launchpad_info\{version="([^"]*)",php_version="([^"]*)",nextcloud_version="([^"]*)"\} (\S+)$/m.exec(
+			body,
+		)
+	expect(
+		info,
+		'no launchpad_info sample with the three version labels',
+	).not.toBeNull()
 	const [, version, phpVersion, nextcloudVersion, value] = info!
 
 	const app = await admin.get('/ocs/v1.php/cloud/apps/launchpad?format=json')
@@ -262,7 +302,10 @@ test('the info metric reports the app, PHP and Nextcloud versions with value 1',
 // @e2e prometheus-metrics::info-metric-reads-app-version-from-config
 test('the info metric reads the installed app version and the system version', async () => {
 	const body = await adminMetrics()
-	const info = /^launchpad_info\{version="([^"]*)",php_version="([^"]*)",nextcloud_version="([^"]*)"\} 1$/m.exec(body)
+	const info =
+		/^launchpad_info\{version="([^"]*)",php_version="([^"]*)",nextcloud_version="([^"]*)"\} 1$/m.exec(
+			body,
+		)
 	expect(info, 'no launchpad_info sample').not.toBeNull()
 
 	// IConfig::getAppValue('launchpad', 'installed_version')
@@ -287,14 +330,18 @@ test('the up metric is a gauge with value 1 on a healthy app', async () => {
 	expect((await health.json()).status).toBe('ok')
 
 	const body = await adminMetrics()
-	expect(body).toContain('# HELP launchpad_up Whether the application is up\n# TYPE launchpad_up gauge\nlaunchpad_up 1\n')
+	expect(body).toContain(
+		'# HELP launchpad_up Whether the application is up\n# TYPE launchpad_up gauge\nlaunchpad_up 1\n',
+	)
 })
 
 // @e2e prometheus-metrics::up-metric-always-returns-1-if-endpoint-is-reachable
 test('every reachable scrape reports up as exactly 1', async () => {
 	for (let i = 0; i < 3; i++) {
 		const body = await adminMetrics()
-		const lines = body.split('\n').filter((line) => /^launchpad_up[ {]/.test(line))
+		const lines = body
+			.split('\n')
+			.filter((line) => /^launchpad_up[ {]/.test(line))
 		expect(lines).toEqual(['launchpad_up 1'])
 	}
 })
@@ -303,53 +350,79 @@ test('every reachable scrape reports up as exactly 1', async () => {
 test('a new personal dashboard and a new admin template each move their own type count by one', async () => {
 	await allowPersonalDashboards(admin, true)
 	const before = await adminMetrics()
-	expect(before).toContain('# HELP launchpad_dashboards_total Total dashboards by type\n# TYPE launchpad_dashboards_total gauge\n')
-	const usersBefore = sampleValue(before, 'launchpad_dashboards_total', '{type="user"}') ?? 0
-	const templatesBefore = sampleValue(before, 'launchpad_dashboards_total', '{type="admin_template"}') ?? 0
+	expect(before).toContain(
+		'# HELP launchpad_dashboards_total Total dashboards by type\n# TYPE launchpad_dashboards_total gauge\n',
+	)
+	const usersBefore =
+		sampleValue(before, 'launchpad_dashboards_total', '{type="user"}') ?? 0
+	const templatesBefore =
+		sampleValue(before, 'launchpad_dashboards_total', '{type="admin_template"}')
+		?? 0
 
-	const dash = await member!.api.post(`${API}/dashboard`, { data: { name: `E2E metrics dashboard ${STAMP}` } })
+	const dash = await member!.api.post(`${API}/dashboard`, {
+		data: { name: `E2E metrics dashboard ${STAMP}` },
+	})
 	expect(dash.status(), await dash.text()).toBeLessThan(300)
 	const dashBody = await dash.json()
-	createdDashboards.push(Number((dashBody.dashboard ?? dashBody.data?.dashboard ?? dashBody).id))
+	createdDashboards.push(
+		Number((dashBody.dashboard ?? dashBody.data?.dashboard ?? dashBody).id),
+	)
 
-	const template = await admin.post(`${API}/admin/templates`, { data: { name: `E2E metrics template ${STAMP}` } })
+	const template = await admin.post(`${API}/admin/templates`, {
+		data: { name: `E2E metrics template ${STAMP}` },
+	})
 	expect(template.status(), await template.text()).toBe(201)
 	const templateBody = await template.json()
 	createdTemplates.push(Number((templateBody.data ?? templateBody).id))
 
 	const after = await adminMetrics()
-	expect(after).toContain('# HELP launchpad_dashboards_total Total dashboards by type\n# TYPE launchpad_dashboards_total gauge\n')
-	expect(sampleValue(after, 'launchpad_dashboards_total', '{type="user"}')).toBe(usersBefore + 1)
-	expect(sampleValue(after, 'launchpad_dashboards_total', '{type="admin_template"}')).toBe(templatesBefore + 1)
+	expect(after).toContain(
+		'# HELP launchpad_dashboards_total Total dashboards by type\n# TYPE launchpad_dashboards_total gauge\n',
+	)
+	expect(sampleValue(after, 'launchpad_dashboards_total', '{type="user"}')).toBe(
+		usersBefore + 1,
+	)
+	expect(
+		sampleValue(after, 'launchpad_dashboards_total', '{type="admin_template"}'),
+	).toBe(templatesBefore + 1)
 })
 
 // @e2e prometheus-metrics::widget-placement-count
 test('a new widget placement moves the widget count by one', async () => {
 	await allowPersonalDashboards(admin, true)
-	const dash = await member!.api.post(`${API}/dashboard`, { data: { name: `E2E metrics widgets ${STAMP}` } })
+	const dash = await member!.api.post(`${API}/dashboard`, {
+		data: { name: `E2E metrics widgets ${STAMP}` },
+	})
 	expect(dash.status(), await dash.text()).toBeLessThan(300)
 	const dashBody = await dash.json()
-	const dashboardId = Number((dashBody.dashboard ?? dashBody.data?.dashboard ?? dashBody).id)
+	const dashboardId = Number(
+		(dashBody.dashboard ?? dashBody.data?.dashboard ?? dashBody).id,
+	)
 	createdDashboards.push(dashboardId)
 
 	const before = await adminMetrics()
 	const widgetsBefore = sampleValue(before, 'launchpad_widgets_total')
 	expect(widgetsBefore, 'no launchpad_widgets_total sample').not.toBeNull()
 
-	const widget = await member!.api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-		data: {
-			widgetId: 'text',
-			gridX: 0,
-			gridY: 0,
-			gridWidth: 4,
-			gridHeight: 2,
-			content: { text: 'metrics', contentMode: 'markdown' },
+	const widget = await member!.api.post(
+		`${API}/dashboard/${dashboardId}/widgets`,
+		{
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 4,
+				gridHeight: 2,
+				content: { text: 'metrics', contentMode: 'markdown' },
+			},
 		},
-	})
+	)
 	expect(widget.status(), await widget.text()).toBeLessThan(300)
 
 	const after = await adminMetrics()
-	expect(after).toContain('# HELP launchpad_widgets_total Total number of widget placements\n# TYPE launchpad_widgets_total gauge\n')
+	expect(after).toContain(
+		'# HELP launchpad_widgets_total Total number of widget placements\n# TYPE launchpad_widgets_total gauge\n',
+	)
 	expect(sampleValue(after, 'launchpad_widgets_total')).toBe(widgetsBefore! + 1)
 })
 
@@ -369,7 +442,10 @@ test('the health check answers 200 with the ADR-006 shape and a passing database
 
 // @e2e prometheus-metrics::health-check-is-reachable-without-a-login-session
 test('an anonymous probe with no session and no CSRF token gets an answer, not a login redirect', async () => {
-	const probe = await request.newContext({ baseURL: BASE_URL, storageState: undefined })
+	const probe = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: undefined,
+	})
 	try {
 		const res = await probe.get(HEALTH, { maxRedirects: 0 })
 		const text = await res.text()
@@ -403,7 +479,9 @@ test('overlapping scrapes all complete with the same metrics', async () => {
 })
 
 // @e2e prometheus-metrics::a-healthy-app
-test('the Health card shows the check time and the database in order', async ({ page }) => {
+test('the Health card shows the check time and the database in order', async ({
+	page,
+}) => {
 	const health = await admin.get(`${API}/admin/health`)
 	expect(health.status(), await health.text()).toBe(200)
 	expect((await health.json()).database).toBe(true)
@@ -412,8 +490,12 @@ test('the Health card shows the check time and the database in order', async ({ 
 	await adminTab(page, 'controls').click({ timeout: 30_000 })
 	const panel = page.locator('[data-test="health-panel"]')
 	await expect(panel).toContainText(/Checked today at /, { timeout: 30_000 })
-	await expect(panel.locator('[data-test="health-database"] dd')).toHaveText('in order')
-	await expect(panel.locator('[data-test="health-storage"] dt')).toHaveText('Widget file storage')
+	await expect(panel.locator('[data-test="health-database"] dd')).toHaveText(
+		'in order',
+	)
+	await expect(panel.locator('[data-test="health-storage"] dt')).toHaveText(
+		'Widget file storage',
+	)
 })
 
 // @e2e prometheus-metrics::a-degraded-app
@@ -425,13 +507,24 @@ test('the Health card says the database cannot be reached', async ({ page }) => 
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',
-			body: JSON.stringify({ checkedAt: Math.floor(Date.now() / 1000), database: false, lastCron: null, feeds: { total: 6, failing: 1 }, storageBytes: 0 }),
+			body: JSON.stringify({
+				checkedAt: Math.floor(Date.now() / 1000),
+				database: false,
+				lastCron: null,
+				feeds: { total: 6, failing: 1 },
+				storageBytes: 0,
+			}),
 		}),
 	)
 
 	await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
 	await adminTab(page, 'controls').click({ timeout: 30_000 })
 	const panel = page.locator('[data-test="health-panel"]')
-	await expect(panel.locator('[data-test="health-database"] dd')).toHaveText('cannot be reached', { timeout: 30_000 })
-	await expect(panel.locator('[data-test="health-feeds"] dd')).toHaveText('1 of 6 does not answer')
+	await expect(panel.locator('[data-test="health-database"] dd')).toHaveText(
+		'cannot be reached',
+		{ timeout: 30_000 },
+	)
+	await expect(panel.locator('[data-test="health-feeds"] dd')).toHaveText(
+		'1 of 6 does not answer',
+	)
 })

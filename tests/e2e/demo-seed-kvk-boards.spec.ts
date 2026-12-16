@@ -84,7 +84,13 @@ async function makeAccounts(): Promise<void> {
 	}
 	for (const [uid, [displayName, groups]] of Object.entries(USERS)) {
 		if (!(await userExists(uid))) {
-			const run = await runOcc('user:add', '--password-from-env', '--display-name', displayName, uid)
+			const run = await runOcc(
+				'user:add',
+				'--password-from-env',
+				'--display-name',
+				displayName,
+				uid,
+			)
 			expect(run.code, run.stderr).toBe(0)
 		}
 		await occ('user:resetpassword', '--password-from-env', uid)
@@ -125,7 +131,13 @@ async function openAs(
 		await session.page.setViewportSize({ width: options.width, height: 1000 })
 	}
 	await session.page.goto(APP)
-	await expect(session.page.locator('.lp-dashboard-grid, .grid-stack, [data-testid="dashboard-grid"]').first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		session.page
+			.locator(
+				'.lp-dashboard-grid, .grid-stack, [data-testid="dashboard-grid"]',
+			)
+			.first(),
+	).toBeVisible({ timeout: 30_000 })
 	return session
 }
 
@@ -157,15 +169,18 @@ function escape(text: string): string {
  * @return The CSS colour.
  */
 async function groundOf(page: Page): Promise<string> {
-	return page.locator('.grid-stack').first().evaluate((node) => {
-		let el: Element | null = node
-		while (el !== null) {
-			const bg = getComputedStyle(el).backgroundColor
-			if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
-			el = el.parentElement
-		}
-		return ''
-	})
+	return page
+		.locator('.grid-stack')
+		.first()
+		.evaluate((node) => {
+			let el: Element | null = node
+			while (el !== null) {
+				const bg = getComputedStyle(el).backgroundColor
+				if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
+				el = el.parentElement
+			}
+			return ''
+		})
 }
 
 /**
@@ -176,7 +191,11 @@ async function groundOf(page: Page): Promise<string> {
 async function expectNoCardMenu(page: Page): Promise<void> {
 	const cards = page.locator('.grid-stack-item')
 	expect(await cards.count()).toBeGreaterThan(0)
-	await expect(cards.locator('button[aria-label*="cties" i], button[aria-label*="ctions" i], button[aria-label*="menu" i]')).toHaveCount(0)
+	await expect(
+		cards.locator(
+			'button[aria-label*="cties" i], button[aria-label*="ctions" i], button[aria-label*="menu" i]',
+		),
+	).toHaveCount(0)
 }
 
 test.beforeAll(() => {
@@ -184,7 +203,9 @@ test.beforeAll(() => {
 })
 
 // @e2e demo-data-showcases::the-example-set-did-not-run
-test('without ruud.hofstede the seed refuses, names him, and Sanne\'s page stays as it was', async ({ browser }) => {
+test("without ruud.hofstede the seed refuses, names him, and Sanne's page stays as it was", async ({
+	browser,
+}) => {
 	await makeAccounts()
 	await occ('user:delete', 'ruud.hofstede')
 
@@ -201,7 +222,7 @@ test('without ruud.hofstede the seed refuses, names him, and Sanne\'s page stays
 		}
 	}
 	const before = await titlesOnSannesPage()
-	expect(before.length, 'Sanne\'s page shows cards to compare').toBeGreaterThan(0)
+	expect(before.length, "Sanne's page shows cards to compare").toBeGreaterThan(0)
 
 	const run = await loadKvk()
 	expect(run.code, 'the seed refuses').not.toBe(0)
@@ -211,7 +232,9 @@ test('without ruud.hofstede the seed refuses, names him, and Sanne\'s page stays
 })
 
 // @e2e demo-data-showcases::the-example-set-ran-first
-test('with the accounts in place the seed creates none, and Ruud opens his team page', async ({ browser }) => {
+test('with the accounts in place the seed creates none, and Ruud opens his team page', async ({
+	browser,
+}) => {
 	await makeAccounts()
 	const users = JSON.parse(await occ('user:list', '--output=json'))
 	const groups = JSON.parse(await occ('group:list', '--output=json'))
@@ -219,8 +242,14 @@ test('with the accounts in place the seed creates none, and Ruud opens his team 
 	const run = await loadKvk()
 	expect(run.code, `${run.stdout}\n${run.stderr}`).toBe(0)
 
-	expect(JSON.parse(await occ('user:list', '--output=json')), 'no user is created').toEqual(users)
-	expect(JSON.parse(await occ('group:list', '--output=json')), 'no group is created or changed').toEqual(groups)
+	expect(
+		JSON.parse(await occ('user:list', '--output=json')),
+		'no user is created',
+	).toEqual(users)
+	expect(
+		JSON.parse(await occ('group:list', '--output=json')),
+		'no group is created or changed',
+	).toEqual(groups)
 
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
@@ -241,7 +270,15 @@ test('Sanne reads the three kvk news items, newest first', async ({ browser }) =
 		for (const title of NEWS) {
 			await expect(news.getByText(title, { exact: true })).toBeVisible()
 		}
-		const order = await news.getByText(new RegExp(NEWS.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'))).allTextContents()
+		const order = await news
+			.getByText(
+				new RegExp(
+					NEWS.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(
+						'|',
+					),
+				),
+			)
+			.allTextContents()
 		expect(order.map((t) => t.trim())).toEqual(NEWS)
 	} finally {
 		await context.close()
@@ -249,41 +286,78 @@ test('Sanne reads the three kvk news items, newest first', async ({ browser }) =
 })
 
 // @e2e demo-data-showcases::a-registratie-colleague-reads-the-news
-test('news heads three cards side by side and Werkinstructies four rows, each with its header link', async ({ browser }) => {
-	const { context, page } = await openAs(browser, 'sanne.verhoeven', { width: 1440 })
+test('news heads three cards side by side and Werkinstructies four rows, each with its header link', async ({
+	browser,
+}) => {
+	const { context, page } = await openAs(browser, 'sanne.verhoeven', {
+		width: 1440,
+	})
 	try {
 		const news = card(page, 'Nieuws van KVK')
-		await expect(news.getByRole('link', { name: 'Alle berichten' })).toBeVisible()
+		await expect(
+			news.getByRole('link', { name: 'Alle berichten' }),
+		).toBeVisible()
 		const items = news.getByRole('listitem')
 		await expect(items).toHaveCount(3)
 		// Side by side: the three cards share one top once the grid has settled.
-		await expect.poll(async () => new Set(await items.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)))).size, {
-			message: 'the three cards stand in one row',
-			timeout: 15_000,
-		}).toBe(1)
+		await expect
+			.poll(
+				async () =>
+					new Set(
+						await items.evaluateAll((nodes) =>
+							nodes.map((n) =>
+								Math.round(n.getBoundingClientRect().top),
+							),
+						),
+					).size,
+				{
+					message: 'the three cards stand in one row',
+					timeout: 15_000,
+				},
+			)
+			.toBe(1)
 
 		const instructions = card(page, 'Werkinstructies')
-		await expect(instructions.getByRole('link', { name: 'Alle instructies' })).toBeVisible()
-		await expect(instructions.locator('a').filter({ hasNotText: 'Alle instructies' })).toHaveCount(4)
+		await expect(
+			instructions.getByRole('link', { name: 'Alle instructies' }),
+		).toBeVisible()
+		await expect(
+			instructions.locator('a').filter({ hasNotText: 'Alle instructies' }),
+		).toHaveCount(4)
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e demo-data-showcases::the-shortcut-row
-test('Snel naar shows eight shortcuts in one row, from Werkvoorraad to Verlof en rooster, each with an icon', async ({ browser }) => {
-	const { context, page } = await openAs(browser, 'sanne.verhoeven', { width: 1440 })
+test('Snel naar shows eight shortcuts in one row, from Werkvoorraad to Verlof en rooster, each with an icon', async ({
+	browser,
+}) => {
+	const { context, page } = await openAs(browser, 'sanne.verhoeven', {
+		width: 1440,
+	})
 	try {
-		const row = page.locator('.grid-stack-item').filter({ has: page.getByRole('link', { name: 'Werkvoorraad' }) }).filter({ has: page.getByRole('link', { name: 'Verlof en rooster' }) }).first()
+		const row = page
+			.locator('.grid-stack-item')
+			.filter({ has: page.getByRole('link', { name: 'Werkvoorraad' }) })
+			.filter({ has: page.getByRole('link', { name: 'Verlof en rooster' }) })
+			.first()
 		const links = row.getByRole('link')
 		await expect(links).toHaveCount(8)
 		await expect(links.first()).toHaveText(/Werkvoorraad/)
 		await expect(links.last()).toHaveText(/Verlof en rooster/)
-		const boxes = await links.evaluateAll((nodes) => nodes.map((n) => {
-			const r = n.getBoundingClientRect()
-			const icon = n.querySelector('svg')?.getBoundingClientRect()
-			return { top: Math.round(r.top), iconAbove: icon !== undefined && icon.bottom <= (n.textContent ? r.bottom : 0) }
-		}))
+		const boxes = await links.evaluateAll((nodes) =>
+			nodes.map((n) => {
+				const r = n.getBoundingClientRect()
+				const icon = n.querySelector('svg')?.getBoundingClientRect()
+				return {
+					top: Math.round(r.top),
+					iconAbove:
+						icon !== undefined
+						&& icon.bottom <= (n.textContent ? r.bottom : 0),
+				}
+			}),
+		)
 		expect(new Set(boxes.map((b) => b.top)).size, 'one row').toBe(1)
 		for (const b of boxes) {
 			expect(b.iconAbove, 'each shortcut draws an icon').toBe(true)
@@ -305,22 +379,33 @@ test('the registratie page draws no discussion section', async ({ browser }) => 
 })
 
 // @e2e demo-data-showcases::sanne-opens-her-start-page
-test('Sanne\'s start page sits on the KVK grey ground and shows all four Werkinstructies', async ({ browser }) => {
-	const { context, page } = await openAs(browser, 'sanne.verhoeven', { width: 1440 })
+test("Sanne's start page sits on the KVK grey ground and shows all four Werkinstructies", async ({
+	browser,
+}) => {
+	const { context, page } = await openAs(browser, 'sanne.verhoeven', {
+		width: 1440,
+	})
 	try {
-		const ground = await page.locator('.grid-stack').first().evaluate((node) => {
-			let el: Element | null = node
-			while (el !== null) {
-				const bg = getComputedStyle(el).backgroundColor
-				if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
-				el = el.parentElement
-			}
-			return ''
-		})
-		expect(ground, 'the page below the band is KVK grey').toBe('rgb(239, 239, 239)')
+		const ground = await page
+			.locator('.grid-stack')
+			.first()
+			.evaluate((node) => {
+				let el: Element | null = node
+				while (el !== null) {
+					const bg = getComputedStyle(el).backgroundColor
+					if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
+					el = el.parentElement
+				}
+				return ''
+			})
+		expect(ground, 'the page below the band is KVK grey').toBe(
+			'rgb(239, 239, 239)',
+		)
 
 		const instructions = card(page, 'Werkinstructies')
-		const rows = instructions.locator('a').filter({ hasNotText: 'Alle instructies' })
+		const rows = instructions
+			.locator('a')
+			.filter({ hasNotText: 'Alle instructies' })
 		await expect(rows).toHaveCount(4)
 		// In full: no card is clipped by the widget's own box.
 		await instructions.scrollIntoViewIfNeeded()
@@ -330,7 +415,10 @@ test('Sanne\'s start page sits on the KVK grey ground and shows all four Werkins
 			const box = await row.boundingBox()
 			expect(box, 'the card is drawn').not.toBeNull()
 			expect(box!.height, 'the card has height').toBeGreaterThan(0)
-			expect(box!.y + box!.height, 'the card ends inside the widget').toBeLessThanOrEqual(frame!.y + frame!.height + 1)
+			expect(
+				box!.y + box!.height,
+				'the card ends inside the widget',
+			).toBeLessThanOrEqual(frame!.y + frame!.height + 1)
 		}
 	} finally {
 		await context.close()
@@ -338,15 +426,21 @@ test('Sanne\'s start page sits on the KVK grey ground and shows all four Werkins
 })
 
 // @e2e demo-data-showcases::sanne-opens-the-kcc-dashboard
-test('on the KCC Dashboard shared with her, Sanne reads the three news rows newest first', async ({ browser }) => {
+test('on the KCC Dashboard shared with her, Sanne reads the three news rows newest first', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
 		// The registratie page draws no page controls (its title widget hides
 		// them, as board kvk/LpStart), so Sanne follows the KCC page's own address.
-		const visible = await page.request.get(`${APP}/api/dashboards/visible`, { headers: { 'OCS-APIRequest': 'true' } })
+		const visible = await page.request.get(`${APP}/api/dashboards/visible`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(visible.status(), await visible.text()).toBe(200)
 		const body = await visible.json()
-		const kcc = ((body.items ?? body) as Array<{ id: number; uuid: string }>).find((d) => d.uuid === KCC_UUID)
+		const kcc = (
+			(body.items ?? body) as Array<{ id: number; uuid: string }>
+		).find((d) => d.uuid === KCC_UUID)
 		expect(kcc, 'the KCC page is shared with Sanne').toBeDefined()
 		await page.goto(`${APP}/dashboards/${kcc!.id}`)
 		const news = card(page, 'Nieuws van KVK')
@@ -372,7 +466,9 @@ test('the KCC page region is #efefef', async ({ browser }) => {
 })
 
 // @e2e demo-data-showcases::a-kcc-colleague-opens-the-page
-test('outside edit mode no KCC card shows the overflow menu', async ({ browser }) => {
+test('outside edit mode no KCC card shows the overflow menu', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'esmee.vos')
 	try {
 		await expect(card(page, 'Nieuws van KVK')).toBeVisible()
@@ -383,22 +479,32 @@ test('outside edit mode no KCC card shows the overflow menu', async ({ browser }
 })
 
 // @e2e demo-data-showcases::the-team-lead-reads-the-news
-test('the team lead\'s news has no card frame and shows two announcement cards stacked', async ({ browser }) => {
+test("the team lead's news has no card frame and shows two announcement cards stacked", async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
 		const news = card(page, 'Nieuws van KVK')
 		await expect(news).toBeVisible()
 		const shown = news.getByText(new RegExp(NEWS.map(escape).join('|')))
 		await expect(shown).toHaveCount(2)
-		const [a, b] = await Promise.all([shown.nth(0).boundingBox(), shown.nth(1).boundingBox()])
-		expect((b?.y ?? 0) > (a?.y ?? 0) + (a?.height ?? 0), 'stacked, the second under the first').toBe(true)
+		const [a, b] = await Promise.all([
+			shown.nth(0).boundingBox(),
+			shown.nth(1).boundingBox(),
+		])
+		expect(
+			(b?.y ?? 0) > (a?.y ?? 0) + (a?.height ?? 0),
+			'stacked, the second under the first',
+		).toBe(true)
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e demo-data-showcases::the-team-lead-views-mijn-team
-test('outside edit mode no card on Mijn team shows the overflow menu', async ({ browser }) => {
+test('outside edit mode no card on Mijn team shows the overflow menu', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
 		await expect(card(page, 'Werkvoorraad per medewerker')).toBeVisible()
@@ -411,7 +517,9 @@ test('outside edit mode no card on Mijn team shows the overflow menu', async ({ 
 // Not claimed for demo-data-showcases::the-team-lead-opens-mijn-team: its
 // sentence "Het team heeft ..." counts dossiq cases and is only drawn where
 // the dossiq register answers, which this launchpad-only stack has not.
-test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in Dossiq on the workload card', async ({ browser }) => {
+test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in Dossiq on the workload card', async ({
+	browser,
+}) => {
 	const session = await loginAs(browser, 'ruud.hofstede', PASSWORD)
 	try {
 		const { page } = session
@@ -419,15 +527,23 @@ test('Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in 
 		morning.setHours(9, 0, 0, 0)
 		await page.clock.setFixedTime(morning)
 		await page.goto(APP)
-		await expect(page.getByRole('heading', { name: 'Goedemorgen, Ruud' })).toBeVisible({ timeout: 30_000 })
-		await expect(card(page, 'Werkvoorraad per medewerker').getByRole('link', { name: 'Herverdelen in Dossiq' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Goedemorgen, Ruud' }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			card(page, 'Werkvoorraad per medewerker').getByRole('link', {
+				name: 'Herverdelen in Dossiq',
+			}),
+		).toBeVisible()
 	} finally {
 		await session.context.close()
 	}
 })
 
 // @e2e demo-data-showcases::a-kcc-colleague-lands-on-the-kcc-dashboard
-test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie page or the default template', async ({ browser }) => {
+test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie page or the default template', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'esmee.vos')
 	try {
 		// The cards of board kvk/Dashboard that launchpad draws by itself; Mijn
@@ -438,10 +554,22 @@ test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie
 		}
 		// Exactly the cards of kvk/Dashboard that draw here (Mail needs the Mail
 		// app), none of another page's.
-		const titles = await page.getByRole('group', { name: /^Widget: / }).evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
-		expect(titles.sort()).toEqual(['Widget: Agenda', 'Widget: Nieuws van KVK', 'Widget: Recente bestanden', 'Widget: Titel'])
+		const titles = await page
+			.getByRole('group', { name: /^Widget: / })
+			.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
+		expect(titles.sort()).toEqual([
+			'Widget: Agenda',
+			'Widget: Nieuws van KVK',
+			'Widget: Recente bestanden',
+			'Widget: Titel',
+		])
 		// Not the registratie group page (its own cards) and not Ruud's team page.
-		for (const title of ['Werkinstructies', 'Snel naar', 'Team registratie Utrecht', 'Werkvoorraad per medewerker']) {
+		for (const title of [
+			'Werkinstructies',
+			'Snel naar',
+			'Team registratie Utrecht',
+			'Werkvoorraad per medewerker',
+		]) {
 			await expect(card(page, title)).toHaveCount(0)
 		}
 	} finally {
@@ -450,12 +578,20 @@ test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie
 })
 
 // @e2e demo-data-showcases::a-registratiemedewerker-opens-launchpad
-test('Sanne lands on the registratie group page, not the KCC Dashboard or the default template', async ({ browser }) => {
+test('Sanne lands on the registratie group page, not the KCC Dashboard or the default template', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
 		// The group page of kvk-registratie (board kvk/LpStart) and its own cards.
 		// Mijn werkvoorraad lists dossiq cases and is left out where dossiq is absent.
-		for (const title of ['Vandaag eerst', 'Agenda', 'Snel naar', 'Werkinstructies', 'Team registratie Utrecht']) {
+		for (const title of [
+			'Vandaag eerst',
+			'Agenda',
+			'Snel naar',
+			'Werkinstructies',
+			'Team registratie Utrecht',
+		]) {
 			await expect(card(page, title)).toBeVisible()
 		}
 		// Not the KCC Dashboard that is shared with her (its Recente bestanden
@@ -467,9 +603,13 @@ test('Sanne lands on the registratie group page, not the KCC Dashboard or the de
 	}
 })
 
-
 // Four files Esmée changed, oldest first: the card shows the newest three.
-const RECENT_FILES = ['kcc-notitie-1.txt', 'kcc-notitie-2.txt', 'kcc-notitie-3.txt', 'kcc-notitie-4.txt']
+const RECENT_FILES = [
+	'kcc-notitie-1.txt',
+	'kcc-notitie-2.txt',
+	'kcc-notitie-3.txt',
+	'kcc-notitie-4.txt',
+]
 
 /**
  * Put a file in a colleague's Files over WebDAV.
@@ -480,17 +620,25 @@ const RECENT_FILES = ['kcc-notitie-1.txt', 'kcc-notitie-2.txt', 'kcc-notitie-3.t
  */
 async function putFile(page: Page, uid: string, name: string): Promise<void> {
 	// Outside the browser: the page's session would make WebDAV ask for a CSRF token.
-	const res = await fetch(`${new URL(page.url()).origin}/remote.php/dav/files/${uid}/${name}`, {
-		method: 'PUT',
-		headers: { Authorization: 'Basic ' + Buffer.from(`${uid}:${PASSWORD}`).toString('base64') },
-		body: `${name}\n`,
-	})
+	const res = await fetch(
+		`${new URL(page.url()).origin}/remote.php/dav/files/${uid}/${name}`,
+		{
+			method: 'PUT',
+			headers: {
+				Authorization:
+					'Basic ' + Buffer.from(`${uid}:${PASSWORD}`).toString('base64'),
+			},
+			body: `${name}\n`,
+		},
+	)
 	expect(res.status, await res.text()).toBeLessThan(300)
 }
 
 // @e2e demo-data-showcases::three-recent-files
 // @e2e demo-data-showcases::recente-bestanden-on-the-kcc-page
-test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked rows, with no show-all link', async ({ browser }) => {
+test("Recente bestanden on the KCC page lists three of Esmée's files as marked rows, with no show-all link", async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'esmee.vos')
 	try {
 		for (const name of RECENT_FILES) {
@@ -505,8 +653,13 @@ test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked
 		await expect(rows).toHaveCount(3)
 		// showAll false: no "Show all" / "Alles weergeven" line under the rows;
 		// the only way on is the header link "Bestanden".
-		await expect(files.getByText(/^(Show all|Alles (weergeven|tonen)|Meer)/i)).toHaveCount(0)
-		await expect(files.getByRole('link', { name: 'Bestanden' })).toHaveAttribute('href', /\/apps\/files\/?$/)
+		await expect(
+			files.getByText(/^(Show all|Alles (weergeven|tonen)|Meer)/i),
+		).toHaveCount(0)
+		await expect(files.getByRole('link', { name: 'Bestanden' })).toHaveAttribute(
+			'href',
+			/\/apps\/files\/?$/,
+		)
 		// itemLayout marked: every row leads with a mark drawn in the placement's mark colour.
 		const items = files.locator('a.cn-nc-widget-widget__item')
 		await expect(items).toHaveCount(3)
@@ -519,9 +672,13 @@ test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked
 			probe.remove()
 			return colour
 		})
-		expect(wanted, 'the placement sets a mark colour').not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)?$/)
+		expect(wanted, 'the placement sets a mark colour').not.toMatch(
+			/^(rgba\(0, 0, 0, 0\)|transparent)?$/,
+		)
 		for (const mark of await items.getByTestId('nc-widget-item-mark').all()) {
-			expect(await mark.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(wanted)
+			expect(
+				await mark.evaluate((el) => getComputedStyle(el).backgroundColor),
+			).toBe(wanted)
 		}
 	} finally {
 		await context.close()
@@ -529,20 +686,27 @@ test('Recente bestanden on the KCC page lists three of Esmée\'s files as marked
 })
 
 // @e2e widgets::recommended-files-on-a-board
-test('the KCC page asks the Recommendations widget\'s items once, on the v1 items API and never on v2', async ({ browser }) => {
+test("the KCC page asks the Recommendations widget's items once, on the v1 items API and never on v2", async ({
+	browser,
+}) => {
 	const session = await loginAs(browser, 'esmee.vos', PASSWORD)
 	const { context, page } = session
 	try {
 		const asked: string[] = []
 		page.on('request', (req) => {
 			const url = req.url()
-			if (/\/apps\/dashboard\/api\/v\d+\/widget-items/.test(url) && /widgets(%5B%5D|\[\])=recommendations/.test(url)) {
+			if (
+				/\/apps\/dashboard\/api\/v\d+\/widget-items/.test(url)
+				&& /widgets(%5B%5D|\[\])=recommendations/.test(url)
+			) {
 				asked.push(url)
 			}
 		})
 		await page.goto(APP)
 		const files = card(page, 'Recente bestanden')
-		await expect(files.getByText(/kcc-notitie-\d\.txt/).first()).toBeVisible({ timeout: 30_000 })
+		await expect(files.getByText(/kcc-notitie-\d\.txt/).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		// Every other request of the first load has had its chance to go out.
 		await page.waitForLoadState('networkidle')
 		expect(asked, asked.join('\n')).toHaveLength(1)

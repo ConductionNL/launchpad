@@ -30,11 +30,7 @@ import type { FooterSettings } from './support/footerSettings.ts'
 import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
-import {
-	readFooter,
-	resetFooter,
-	restoreFooter,
-} from './support/footerSettings.ts'
+import { readFooter, resetFooter, restoreFooter } from './support/footerSettings.ts'
 import {
 	adminContext,
 	API,

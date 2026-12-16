@@ -23,7 +23,13 @@
  *
  * @type {string[]}
  */
-export const OUTAGE_REASONS = ['blocked', 'unreachable', 'timeout', 'error', 'unknown']
+export const OUTAGE_REASONS = [
+	'blocked',
+	'unreachable',
+	'timeout',
+	'error',
+	'unknown',
+]
 
 /**
  * Whether the content describes an embedded report rather than a page.
@@ -82,7 +88,9 @@ export function embedSourceLine(content, t) {
 		return ''
 	}
 	const parts = [
-		isReport(content) ? t('launchpad', 'Embedded report') : t('launchpad', 'Embedded page'),
+		isReport(content)
+			? t('launchpad', 'Embedded report')
+			: t('launchpad', 'Embedded page'),
 		host,
 	]
 	const account = connectionAccount(content)
@@ -102,16 +110,16 @@ export function embedSourceLine(content, t) {
  */
 export function ownCause(reason, t) {
 	switch (reason) {
-	case 'blocked':
-		return t('launchpad', 'the site refuses to be embedded')
-	case 'unreachable':
-		return t('launchpad', 'the site could not be reached')
-	case 'timeout':
-		return t('launchpad', 'the page did not finish loading')
-	case 'error':
-		return t('launchpad', 'a network error')
-	default:
-		return ''
+		case 'blocked':
+			return t('launchpad', 'the site refuses to be embedded')
+		case 'unreachable':
+			return t('launchpad', 'the site could not be reached')
+		case 'timeout':
+			return t('launchpad', 'the page did not finish loading')
+		case 'error':
+			return t('launchpad', 'a network error')
+		default:
+			return ''
 	}
 }
 
@@ -150,7 +158,10 @@ export function outageCauseLine({ content, reason, failedAt, now }, t) {
 		at = Number.isNaN(stamp.getTime()) ? null : stamp
 	} else {
 		cause = ownCause(reason, t)
-		at = failedAt instanceof Date && !Number.isNaN(failedAt.getTime()) ? failedAt : null
+		at =
+			failedAt instanceof Date && !Number.isNaN(failedAt.getTime())
+				? failedAt
+				: null
 	}
 	if (cause === '') {
 		return ''
@@ -159,7 +170,10 @@ export function outageCauseLine({ content, reason, failedAt, now }, t) {
 		return t('launchpad', 'Gave an error: {cause}', { cause })
 	}
 	if (at.toDateString() === now.toDateString()) {
-		return t('launchpad', 'Gave an error today at {time}: {cause}', { time: clockTime(at), cause })
+		return t('launchpad', 'Gave an error today at {time}: {cause}', {
+			time: clockTime(at),
+			cause,
+		})
 	}
 	return t('launchpad', 'Gave an error on {date} at {time}: {cause}', {
 		date: at.toLocaleDateString(),

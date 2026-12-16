@@ -130,9 +130,14 @@ test.describe('REQ-SHARE-003 loading a shared dashboard', () => {
 		await addWidgets(alice!.api, dash.id, 4)
 		// A reader gets the published version (publication-is-a-version): save
 		// the four widgets as a version and publish it.
-		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e four widgets' } })
+		const saved = await alice!.api.post(
+			`${API}/dashboards/${dash.uuid}/versions`,
+			{ data: { note: 'e2e four widgets' } },
+		)
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
-		const published = await alice!.api.post(`${API}/dashboards/${dash.uuid}/publish`)
+		const published = await alice!.api.post(
+			`${API}/dashboards/${dash.uuid}/publish`,
+		)
 		expect(published.status(), await published.text()).toBe(200)
 		await share(alice!.api, dash.id, 'user', bob!.username, 'view_only')
 		// A new dashboard starts with the default widget bundle, so the four
@@ -144,7 +149,12 @@ test.describe('REQ-SHARE-003 loading a shared dashboard', () => {
 		// placement. What every reader shares is the placements that render.
 		const asOwner = await readDashboard(alice!, dash.id)
 		expect(asOwner.status(), await asOwner.text()).toBe(200)
-		const ownerIds = ((await asOwner.json()).placements as Array<{ id: number, isVisible?: number | boolean }>)
+		const ownerIds = (
+			(await asOwner.json()).placements as Array<{
+				id: number
+				isVisible?: number | boolean
+			}>
+		)
 			.filter((p) => Number(p.isVisible ?? 1) !== 0)
 			.map((p) => Number(p.id))
 			.sort((a, b) => a - b)

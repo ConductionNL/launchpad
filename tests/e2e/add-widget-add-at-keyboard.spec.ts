@@ -21,11 +21,18 @@ const APP = '/index.php/apps/launchpad'
 const STAMP = Date.now()
 
 let admin: APIRequestContext
-let dashboard: { id: number, slug: string } | null = null
+let dashboard: { id: number; slug: string } | null = null
 
 test.setTimeout(120_000)
 
-interface Placement { id: number, widgetId: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number }
+interface Placement {
+	id: number
+	widgetId: string
+	gridX: number
+	gridY: number
+	gridWidth: number
+	gridHeight: number
+}
 
 /**
  * The dashboard's stored placements.
@@ -46,8 +53,19 @@ async function stored(): Promise<Placement[]> {
  * @param height the card's height in rows.
  * @return the spot.
  */
-function firstFreeSpot(others: Placement[], width: number, height: number): { x: number, y: number } {
-	const free = (x: number, y: number): boolean => others.every((o) => x + width <= o.gridX || o.gridX + o.gridWidth <= x || y + height <= o.gridY || o.gridY + o.gridHeight <= y)
+function firstFreeSpot(
+	others: Placement[],
+	width: number,
+	height: number,
+): { x: number; y: number } {
+	const free = (x: number, y: number): boolean =>
+		others.every(
+			(o) =>
+				x + width <= o.gridX
+				|| o.gridX + o.gridWidth <= x
+				|| y + height <= o.gridY
+				|| o.gridY + o.gridHeight <= y,
+		)
 	for (let y = 0; y < 500; y++) {
 		for (let x = 0; x + width <= 12; x++) {
 			if (free(x, y)) {
@@ -78,13 +96,18 @@ test.afterAll(async () => {
 })
 
 // @e2e widgets::add-at-by-keyboard-still-works
-test('Enter on the focused Calendar card opens the Add Calendar at menu, and its first item places Calendar at the first free spot', async ({ page }) => {
+test('Enter on the focused Calendar card opens the Add Calendar at menu, and its first item places Calendar at the first free spot', async ({
+	page,
+}) => {
 	const before = await stored()
 	expect(before.some((p) => p.widgetId === 'calendar')).toBe(false)
 
 	await page.goto(`${APP}/${dashboard!.slug}`)
 	await enterEditMode(page)
-	await page.getByRole('button', { name: /Add widget/ }).first().click()
+	await page
+		.getByRole('button', { name: /Add widget/ })
+		.first()
+		.click()
 	const card = page.locator('[data-testid="widget-picker-type-calendar"]')
 	await card.focus()
 	await page.keyboard.press('Enter')
@@ -110,11 +133,18 @@ test('Enter on the focused Calendar card opens the Add Calendar at menu, and its
 
 	// Save: the placement is stored at the first free spot for its size.
 	await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
-	await expect.poll(async () => (await stored()).some((p) => p.widgetId === 'calendar'), { timeout: 30_000 }).toBe(true)
+	await expect
+		.poll(async () => (await stored()).some((p) => p.widgetId === 'calendar'), {
+			timeout: 30_000,
+		})
+		.toBe(true)
 	const all = await stored()
 	const placed = all.find((p) => p.widgetId === 'calendar')!
 	const others = all.filter((p) => p !== placed && p.id !== placed.id)
 	expect(placed.gridWidth).toBeGreaterThan(0)
 	expect(placed.gridHeight).toBeGreaterThan(0)
-	expect(firstFreeSpot(others, placed.gridWidth, placed.gridHeight)).toEqual({ x: placed.gridX, y: placed.gridY })
+	expect(firstFreeSpot(others, placed.gridWidth, placed.gridHeight)).toEqual({
+		x: placed.gridX,
+		y: placed.gridY,
+	})
 })

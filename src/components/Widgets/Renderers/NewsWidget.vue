@@ -25,7 +25,9 @@
 
 		<div v-if="loading" class="news-widget__state news-widget__state--loading">
 			<CnWidgetPlaceholder shape="rows" :count="3" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading news…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading news…')
+			}}</span>
 		</div>
 
 		<div
@@ -67,7 +69,10 @@
 				</NcButton>
 			</div>
 			<ul ref="list" class="news-widget__list">
-				<li v-for="item in shownItems" :key="item.guid" class="news-widget__item">
+				<li
+					v-for="item in shownItems"
+					:key="item.guid"
+					class="news-widget__item">
 					<a
 						v-if="safeLink(item)"
 						:href="safeLink(item)"
@@ -323,7 +328,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md#requirement-req-dwms-008-search-inside-a-widgets-results
 		 */
 		shownItems() {
-			return filterRows(this.items, this.rowFilter, ['title', 'summary', 'sourceTitle'])
+			return filterRows(this.items, this.rowFilter, [
+				'title',
+				'summary',
+				'sourceTitle',
+			])
 		},
 
 		/** @spec openspec/specs/news-widget/spec.md */
@@ -399,17 +408,34 @@ export default {
 		 */
 		emptyState() {
 			if (this.feedUrls.length === 0) {
-				return { name: t('launchpad', 'No news yet.'), description: t('launchpad', 'Try adding feeds in the widget settings.') }
+				return {
+					name: t('launchpad', 'No news yet.'),
+					description: t(
+						'launchpad',
+						'Try adding feeds in the widget settings.',
+					),
+				}
 			}
 			if (this.failedCount >= this.feedUrls.length) {
-				return { name: t('launchpad', 'Unable to load news. Please try again later.'), description: this.failedBadgeLabel }
+				return {
+					name: t(
+						'launchpad',
+						'Unable to load news. Please try again later.',
+					),
+
+					description: this.failedBadgeLabel,
+				}
 			}
-			return { name: t('launchpad', 'No news articles right now.'), description: '' }
+			return {
+				name: t('launchpad', 'No news articles right now.'),
+				description: '',
+			}
 		},
 
 		/** @spec openspec/specs/news-widget/spec.md */
 		failedBadgeLabel() {
-			const allFailed = this.items.length === 0
+			const allFailed =
+				this.items.length === 0
 				&& this.feedUrls.length > 0
 				&& this.failedCount >= this.feedUrls.length
 			if (allFailed && this.failedCount > 1) {
@@ -463,7 +489,9 @@ export default {
 	created() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample headlines.
-			this.items = Array.isArray(this.content?.sampleItems) ? this.content.sampleItems : []
+			this.items = Array.isArray(this.content?.sampleItems)
+				? this.content.sampleItems
+				: []
 		}
 	},
 
@@ -477,7 +505,8 @@ export default {
 		 * @spec openspec/specs/news-widget/spec.md
 		 */
 		safeLink(item) {
-			const link = item && typeof item.link === 'string' ? item.link.trim() : ''
+			const link =
+				item && typeof item.link === 'string' ? item.link.trim() : ''
 			return /^https?:\/\//i.test(link) ? link : null
 		},
 
@@ -494,7 +523,10 @@ export default {
 			const list = this.$refs.list
 			const slide = list && list.children[this.carouselIndex]
 			if (slide) {
-				list.scrollTo({ left: slide.offsetLeft - list.offsetLeft, behavior: 'smooth' })
+				list.scrollTo({
+					left: slide.offsetLeft - list.offsetLeft,
+					behavior: 'smooth',
+				})
 			}
 		},
 
@@ -604,13 +636,19 @@ export default {
 			if (diffMinutes < 60) {
 				return diffMinutes === 1
 					? t('launchpad', '1 minute ago')
-					: t('launchpad', '{n} minutes ago').replace('{n}', String(diffMinutes))
+					: t('launchpad', '{n} minutes ago').replace(
+							'{n}',
+							String(diffMinutes),
+						)
 			}
 			const diffHours = Math.floor(diffMinutes / 60)
 			if (diffHours < 24) {
 				return diffHours === 1
 					? t('launchpad', '1 hour ago')
-					: t('launchpad', '{n} hours ago').replace('{n}', String(diffHours))
+					: t('launchpad', '{n} hours ago').replace(
+							'{n}',
+							String(diffHours),
+						)
 			}
 			const diffDays = Math.floor(diffHours / 24)
 			return diffDays === 1

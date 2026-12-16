@@ -30,14 +30,28 @@ export const PERF_GEMEENTE = 'GM0355'
 
 /** CBS province code and the number of gemeenten it holds. */
 const PROVINCES: Array<[string, number]> = [
-	['PV20', 10], ['PV21', 18], ['PV22', 12], ['PV23', 25],
-	['PV24', 6], ['PV25', 51], ['PV26', 26], ['PV27', 44],
-	['PV28', 50], ['PV29', 13], ['PV30', 56], ['PV31', 31],
+	['PV20', 10],
+	['PV21', 18],
+	['PV22', 12],
+	['PV23', 25],
+	['PV24', 6],
+	['PV25', 51],
+	['PV26', 26],
+	['PV27', 44],
+	['PV28', 50],
+	['PV29', 13],
+	['PV30', 56],
+	['PV31', 31],
 ]
 
 const STATUSES = ['open', 'in behandeling', 'afgehandeld', 'bezwaar']
 
-export type Gemeente = { code: string; provincie: string; weight: number; wijken: string[] }
+export type Gemeente = {
+	code: string
+	provincie: string
+	weight: number
+	wijken: string[]
+}
 
 /**
  * A small deterministic random generator (mulberry32).
@@ -77,9 +91,13 @@ export function hierarchy(): Gemeente[] {
 			}
 			const code = `GM${String(number).padStart(4, '0')}`
 			// A long-tailed size: a few large gemeenten, many small ones.
-			const weight = code === PERF_GEMEENTE ? 40 : 1 + Math.floor(30 * random() ** 3)
+			const weight =
+				code === PERF_GEMEENTE ? 40 : 1 + Math.floor(30 * random() ** 3)
 			const wijkCount = 3 + Math.floor(weight / 2) + Math.floor(random() * 6)
-			const wijken = Array.from({ length: wijkCount }, (_, w) => `WK${code.slice(2)}${String(w + 1).padStart(2, '0')}`)
+			const wijken = Array.from(
+				{ length: wijkCount },
+				(_, w) => `WK${code.slice(2)}${String(w + 1).padStart(2, '0')}`,
+			)
 			gemeenten.push({ code, provincie, weight, wijken })
 		}
 	}
@@ -92,7 +110,9 @@ export function hierarchy(): Gemeente[] {
  * @param count how many.
  * @return the objects.
  */
-export function objects(count: number = PERF_OBJECT_COUNT): Array<Record<string, unknown>> {
+export function objects(
+	count: number = PERF_OBJECT_COUNT,
+): Array<Record<string, unknown>> {
 	const gemeenten = hierarchy()
 	const total = gemeenten.reduce((sum, g) => sum + g.weight, 0)
 	const random = generator(42)
@@ -121,7 +141,8 @@ export function objects(count: number = PERF_OBJECT_COUNT): Array<Record<string,
 const SCHEMA_BODY = {
 	title: 'CWF melding',
 	slug: PERF_SCHEMA,
-	description: 'Drill-down performance data set (launchpad drill-down-cross-widget-filter, Tasks 10 and 35)',
+	description:
+		'Drill-down performance data set (launchpad drill-down-cross-widget-filter, Tasks 10 and 35)',
 	properties: {
 		provincieCode: { type: 'string', title: 'Provincie', facetable: true },
 		gemeenteCode: { type: 'string', title: 'Gemeente', facetable: true },
@@ -140,7 +161,11 @@ const SCHEMA_BODY = {
  * @param init the fetch options.
  * @return the parsed body and the status.
  */
-async function or(base: string, path: string, init: RequestInit = {}): Promise<{ status: number; body: any }> {
+async function or(
+	base: string,
+	path: string,
+	init: RequestInit = {},
+): Promise<{ status: number; body: any }> {
 	const user = process.env.NC_ADMIN_USER ?? 'admin'
 	const pass = process.env.NC_ADMIN_PASS ?? 'admin'
 	const res = await fetch(`${base}/index.php/apps/openregister/api${path}`, {
@@ -169,7 +194,11 @@ async function or(base: string, path: string, init: RequestInit = {}): Promise<{
  * @param slug the slug.
  * @return the id or null.
  */
-async function idOf(base: string, kind: 'registers' | 'schemas', slug: string): Promise<number | null> {
+async function idOf(
+	base: string,
+	kind: 'registers' | 'schemas',
+	slug: string,
+): Promise<number | null> {
 	const { body } = await or(base, `/${kind}?_limit=500`)
 	const found = (body?.results ?? []).find((entry: any) => entry.slug === slug)
 	return found ? Number(found.id) : null
@@ -182,7 +211,10 @@ async function idOf(base: string, kind: 'registers' | 'schemas', slug: string): 
  * @return the count.
  */
 export async function seededCount(base: string): Promise<number> {
-	const { status, body } = await or(base, `/objects/${PERF_REGISTER}/${PERF_SCHEMA}?_limit=1`)
+	const { status, body } = await or(
+		base,
+		`/objects/${PERF_REGISTER}/${PERF_SCHEMA}?_limit=1`,
+	)
 	return status === 200 ? Number(body?.total ?? 0) : 0
 }
 
@@ -194,21 +226,34 @@ export async function seededCount(base: string): Promise<number> {
  * @param batch objects per bulk save.
  * @return the timing per batch in ms.
  */
-export async function seed(base: string, count: number, batch = 1000): Promise<number[]> {
+export async function seed(
+	base: string,
+	count: number,
+	batch = 1000,
+): Promise<number[]> {
 	let schema = await idOf(base, 'schemas', PERF_SCHEMA)
 	if (schema === null) {
-		const created = await or(base, '/schemas', { method: 'POST', body: JSON.stringify(SCHEMA_BODY) })
+		const created = await or(base, '/schemas', {
+			method: 'POST',
+			body: JSON.stringify(SCHEMA_BODY),
+		})
 		schema = Number(created.body.id)
 	}
 	if ((await idOf(base, 'registers', PERF_REGISTER)) === null) {
 		await or(base, '/registers', {
 			method: 'POST',
-			body: JSON.stringify({ title: 'CWF performance', slug: PERF_REGISTER, schemas: [schema] }),
+			body: JSON.stringify({
+				title: 'CWF performance',
+				slug: PERF_REGISTER,
+				schemas: [schema],
+			}),
 		})
 	}
 	const existing = await seededCount(base)
 	if (existing > 0) {
-		throw new Error(`${PERF_REGISTER} already holds ${existing} objects; remove them first`)
+		throw new Error(
+			`${PERF_REGISTER} already holds ${existing} objects; remove them first`,
+		)
 	}
 	const all = objects(count)
 	const timings: number[] = []
@@ -219,10 +264,14 @@ export async function seed(base: string, count: number, batch = 1000): Promise<n
 			body: JSON.stringify({ objects: all.slice(start, start + batch) }),
 		})
 		if (res.status >= 300 || res.body?.failed_count > 0) {
-			throw new Error(`batch at ${start}: ${res.status} ${JSON.stringify(res.body).slice(0, 500)}`)
+			throw new Error(
+				`batch at ${start}: ${res.status} ${JSON.stringify(res.body).slice(0, 500)}`,
+			)
 		}
 		timings.push(Date.now() - began)
-		process.stdout.write(`batch ${start / batch + 1}: ${timings[timings.length - 1]} ms\n`)
+		process.stdout.write(
+			`batch ${start / batch + 1}: ${timings[timings.length - 1]} ms\n`,
+		)
 	}
 	return timings
 }
@@ -234,7 +283,10 @@ export async function seed(base: string, count: number, batch = 1000): Promise<n
  * @return nothing.
  */
 export async function remove(base: string): Promise<void> {
-	await or(base, `/bulk/${PERF_REGISTER}/${PERF_SCHEMA}/delete-objects`, { method: 'POST', body: JSON.stringify({ hardDelete: true }) })
+	await or(base, `/bulk/${PERF_REGISTER}/${PERF_SCHEMA}/delete-objects`, {
+		method: 'POST',
+		body: JSON.stringify({ hardDelete: true }),
+	})
 	const register = await idOf(base, 'registers', PERF_REGISTER)
 	if (register !== null) {
 		await or(base, `/registers/${register}`, { method: 'DELETE' })

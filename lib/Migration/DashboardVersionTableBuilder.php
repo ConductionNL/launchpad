@@ -111,7 +111,7 @@ class DashboardVersionTableBuilder {
 			]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_dash_vers_pk');
 		$table->addUniqueIndex(
 			['dashboard_uuid', 'version_number'],
 			'launchpad_dvers_uuid_num'

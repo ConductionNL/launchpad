@@ -14,8 +14,10 @@ describe('toGroupOptions', () => {
 		])
 	})
 
-	it('keeps a group\'s display name, and falls back to its id', () => {
-		expect(toGroupOptions([{ id: 'mkt', displayName: 'Marketing' }, { id: 'ops' }])).toEqual([
+	it("keeps a group's display name, and falls back to its id", () => {
+		expect(
+			toGroupOptions([{ id: 'mkt', displayName: 'Marketing' }, { id: 'ops' }]),
+		).toEqual([
 			{ id: 'mkt', displayName: 'Marketing' },
 			{ id: 'ops', displayName: 'ops' },
 		])

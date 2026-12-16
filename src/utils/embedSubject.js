@@ -62,7 +62,10 @@ export function embedWidgetOptions(placements, catalog = []) {
 		for (const { child, trail } of allChildren(placement.content)) {
 			const id = childSubjectId(placement.id, child)
 			if (id !== '') {
-				options.push({ id, label: [label, ...trail, childLabel(child)].join(' › ') })
+				options.push({
+					id,
+					label: [label, ...trail, childLabel(child)].join(' › '),
+				})
 			}
 		}
 	}
@@ -80,7 +83,9 @@ export function embedWidgetOptions(placements, catalog = []) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function embedWidgetName(subjectId, placements, catalog = []) {
-	const option = embedWidgetOptions(placements, catalog).find((item) => String(item.id) === String(subjectId))
+	const option = embedWidgetOptions(placements, catalog).find(
+		(item) => String(item.id) === String(subjectId),
+	)
 	return option?.label ?? ''
 }
 

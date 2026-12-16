@@ -130,22 +130,32 @@ async function expectPlaceholder(widget: Locator): Promise<void> {
 	}))
 	expect(style.fontStyle).toBe('italic')
 	expect(style.color).toBe('var(--color-text-maxcontrast)')
-	const wrapper = await widget.evaluate((el) => ({ width: el.style.width, height: el.style.height }))
+	const wrapper = await widget.evaluate((el) => ({
+		width: el.style.width,
+		height: el.style.height,
+	}))
 	expect(wrapper).toEqual({ width: '100%', height: '100%' })
 }
 
 test.describe('text widget — HTML sanitisation (REQ-TXT-001)', () => {
 	// @e2e text-display-widget::allow-safe-formatting
 	test('safe <b> survives as a real bold element', async ({ page }) => {
-		const { widget } = await render(page, { text: 'Hello <b>world</b>', contentMode: 'html' })
+		const { widget } = await render(page, {
+			text: 'Hello <b>world</b>',
+			contentMode: 'html',
+		})
 		const content = widget.locator('.cn-text-widget__content')
 		await expect(content).toHaveText('Hello world')
 		expect(await content.innerHTML()).toContain('<b>world</b>')
 		const bold = content.locator('b')
 		await expect(bold).toHaveCount(1)
 		await expect(bold).toHaveText('world')
-		const weight = await bold.evaluate((el) => Number(getComputedStyle(el).fontWeight))
-		expect(weight, 'the <b> must actually render bold').toBeGreaterThanOrEqual(600)
+		const weight = await bold.evaluate((el) =>
+			Number(getComputedStyle(el).fontWeight),
+		)
+		expect(weight, 'the <b> must actually render bold').toBeGreaterThanOrEqual(
+			600,
+		)
 	})
 
 	// @e2e text-display-widget::strip-script-tag
@@ -158,11 +168,15 @@ test.describe('text widget — HTML sanitisation (REQ-TXT-001)', () => {
 		await expect(content).toHaveText(/^Click\s+me$/)
 		await expect(widget.locator('script')).toHaveCount(0)
 		expect(await content.innerHTML()).not.toContain('__lpTextScript')
-		expect(await page.evaluate(() => (window as any).__lpTextScript)).toBeUndefined()
+		expect(
+			await page.evaluate(() => (window as any).__lpTextScript),
+		).toBeUndefined()
 	})
 
 	// @e2e text-display-widget::strip-event-handler-attribute
-	test('an onclick attribute is stripped while href survives', async ({ page }) => {
+	test('an onclick attribute is stripped while href survives', async ({
+		page,
+	}) => {
 		const { widget } = await render(page, {
 			text: '<a href="x" onclick="alert(1)">x</a>',
 			contentMode: 'html',
@@ -182,7 +196,9 @@ test.describe('text widget — HTML sanitisation (REQ-TXT-001)', () => {
 		const link = widget.locator('.cn-text-widget__content a')
 		await expect(link).toHaveCount(1)
 		const href = await link.getAttribute('href')
-		expect(href ?? '', 'the href must not start with javascript:').not.toMatch(/^\s*javascript:/i)
+		expect(href ?? '', 'the href must not start with javascript:').not.toMatch(
+			/^\s*javascript:/i,
+		)
 	})
 })
 
@@ -191,7 +207,11 @@ test.describe('text widget — styles with theme fallbacks (REQ-TXT-002)', () =>
 	test('custom font size and colour apply inline; background and alignment fall back', async ({
 		page,
 	}) => {
-		const { widget } = await render(page, { text: 'X', fontSize: '24px', color: '#ff0000' })
+		const { widget } = await render(page, {
+			text: 'X',
+			fontSize: '24px',
+			color: '#ff0000',
+		})
 		const content = widget.locator('.cn-text-widget__content')
 		const inline = await content.evaluate((el) => ({
 			fontSize: el.style.fontSize,
@@ -202,16 +222,26 @@ test.describe('text widget — styles with theme fallbacks (REQ-TXT-002)', () =>
 		// The browser normalises the inline #ff0000 to rgb().
 		expect(inline.color).toBe('rgb(255, 0, 0)')
 		expect(inline.textAlign).toBe('left')
-		expect(await widget.evaluate((el) => el.style.backgroundColor)).toBe('transparent')
-		expect(await content.evaluate((el) => getComputedStyle(el).fontSize)).toBe('24px')
-		expect(await content.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 0, 0)')
+		expect(await widget.evaluate((el) => el.style.backgroundColor)).toBe(
+			'transparent',
+		)
+		expect(await content.evaluate((el) => getComputedStyle(el).fontSize)).toBe(
+			'24px',
+		)
+		expect(await content.evaluate((el) => getComputedStyle(el).color)).toBe(
+			'rgb(255, 0, 0)',
+		)
 	})
 
 	// @e2e text-display-widget::theme-aware-default-colour
-	test('an empty colour falls back to the theme main-text variable', async ({ page }) => {
+	test('an empty colour falls back to the theme main-text variable', async ({
+		page,
+	}) => {
 		const { widget } = await render(page, { text: 'X', color: '' })
 		const content = widget.locator('.cn-text-widget__content')
-		expect(await content.evaluate((el) => el.style.color)).toBe('var(--color-main-text)')
+		expect(await content.evaluate((el) => el.style.color)).toBe(
+			'var(--color-main-text)',
+		)
 		// And the variable actually resolves to the theme's own text colour.
 		const [shown, theme] = await content.evaluate((el) => {
 			const probe = document.createElement('span')
@@ -253,8 +283,8 @@ test.describe('text widget — empty placeholder (REQ-TXT-003)', () => {
 				Math.round(el.getBoundingClientRect().height),
 				Math.round(
 					el.parentElement!.clientHeight
-					- Number.parseFloat(parent.paddingTop)
-					- Number.parseFloat(parent.paddingBottom),
+						- Number.parseFloat(parent.paddingTop)
+						- Number.parseFloat(parent.paddingBottom),
 				),
 			]
 		})
@@ -292,7 +322,9 @@ test.describe('text widget — add/edit sub-form (REQ-TXT-004)', () => {
 	})
 
 	// @e2e text-display-widget::form-pre-fills-in-edit-mode
-	test('edit mode pre-fills text, font size and colour from the placement', async ({ page }) => {
+	test('edit mode pre-fills text, font size and colour from the placement', async ({
+		page,
+	}) => {
 		const id = await seedText(api, dashboard!.id, {
 			text: 'Hi',
 			fontSize: '20px',
@@ -301,21 +333,33 @@ test.describe('text widget — add/edit sub-form (REQ-TXT-004)', () => {
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openEditTextForm(page, id)
 		// Editing opens the kit's "Widget settings" window, whose Save is cn-widget-style-save.
-		await expect(dialog.locator('[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]')).toHaveText(/save/i)
+		await expect(
+			dialog.locator(
+				'[data-testid="add-widget-save"], [data-testid="cn-widget-style-save"]',
+			),
+		).toHaveText(/save/i)
 		await expect(textArea(form)).toHaveValue('Hi')
-		await expect(form.getByLabel('Font size', { exact: true })).toHaveValue('20px')
+		await expect(form.getByLabel('Font size', { exact: true })).toHaveValue(
+			'20px',
+		)
 		// The colour control is CnColorPicker: a swatch painted with the value.
 		const swatch = form
 			.locator('.cn-text-widget-form__color-label')
 			.filter({ hasText: 'Text color' })
 			.locator('.cn-color-picker__swatch')
 		await expect(swatch).toBeVisible()
-		const paint = await swatch.evaluate((el) => getComputedStyle(el).backgroundImage)
-		expect(paint, 'the text-colour swatch must show #00ff00').toContain('rgb(0, 255, 0)')
+		const paint = await swatch.evaluate(
+			(el) => getComputedStyle(el).backgroundImage,
+		)
+		expect(paint, 'the text-colour swatch must show #00ff00').toContain(
+			'rgb(0, 255, 0)',
+		)
 	})
 
 	// @e2e text-display-widget::form-emits-content-updates-reactively
-	test('typing Hello updates the modal content and makes the form valid', async ({ page }) => {
+	test('typing Hello updates the modal content and makes the form valid', async ({
+		page,
+	}) => {
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openAddTextForm(page)
 		const add = dialog.getByTestId('add-widget-save')
@@ -350,56 +394,102 @@ test.describe('text widget — add/edit sub-form (REQ-TXT-004)', () => {
 
 test.describe('text widget — cell layout (REQ-TXT-005)', () => {
 	// @e2e text-display-widget::overflow-scrolls-within-the-cell
-	test('long text scrolls inside the cell and both ends are reachable', async ({ page }) => {
-		const lines = Array.from({ length: 60 }, (_, i) => `<p>line ${i + 1}</p>`).join('')
+	test('long text scrolls inside the cell and both ends are reachable', async ({
+		page,
+	}) => {
+		const lines = Array.from(
+			{ length: 60 },
+			(_, i) => `<p>line ${i + 1}</p>`,
+		).join('')
 		// Four rows: in two, the card's title row leaves the text a frame
 		// about one padded line tall, so no line fits inside it whole and
 		// "reachable" cannot be told apart from "clipped".
-		const { widget } = await render(page, { text: lines, contentMode: 'html' }, { w: 4, h: 4 })
+		const { widget } = await render(
+			page,
+			{ text: lines, contentMode: 'html' },
+			{ w: 4, h: 4 },
+		)
 		await widget.scrollIntoViewIfNeeded()
-		expect(await widget.evaluate((el) => getComputedStyle(el).overflowY)).toBe('auto')
-		const sizes = await widget.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }))
-		expect(sizes.scroll, 'the text must overflow the cell for this to mean anything').toBeGreaterThan(sizes.client)
+		expect(await widget.evaluate((el) => getComputedStyle(el).overflowY)).toBe(
+			'auto',
+		)
+		const sizes = await widget.evaluate((el) => ({
+			scroll: el.scrollHeight,
+			client: el.clientHeight,
+		}))
+		expect(
+			sizes.scroll,
+			'the text must overflow the cell for this to mean anything',
+		).toBeGreaterThan(sizes.client)
 
 		const first = widget.locator('p').first()
 		const last = widget.locator('p').last()
 		await widget.evaluate((el) => {
 			el.scrollTop = 0
 		})
-		expect(await insideWidget(first), 'the first line must be reachable at the top').toBe(true)
+		expect(
+			await insideWidget(first),
+			'the first line must be reachable at the top',
+		).toBe(true)
 		await widget.evaluate((el) => {
 			el.scrollTop = el.scrollHeight
 		})
 		expect(await widget.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
-		expect(await insideWidget(last), 'the last line must be reachable at the bottom').toBe(true)
+		expect(
+			await insideWidget(last),
+			'the last line must be reachable at the bottom',
+		).toBe(true)
 	})
 
 	// @e2e text-display-widget::short-content-vertically-centred
-	test('one short line sits vertically centred in a tall cell without a title', async ({ page }) => {
-		const { widget } = await render(page, { text: 'Short', contentMode: 'html' }, { w: 4, h: 4 }, { showTitle: 0 })
+	test('one short line sits vertically centred in a tall cell without a title', async ({
+		page,
+	}) => {
+		const { widget } = await render(
+			page,
+			{ text: 'Short', contentMode: 'html' },
+			{ w: 4, h: 4 },
+			{ showTitle: 0 },
+		)
 		await widget.scrollIntoViewIfNeeded()
 		const [frame, text] = await widget.evaluate((el) => {
 			const outer = el.getBoundingClientRect()
-			const inner = el.querySelector('.cn-text-widget__content')!.getBoundingClientRect()
+			const inner = el
+				.querySelector('.cn-text-widget__content')!
+				.getBoundingClientRect()
 			return [
 				{ top: outer.top, height: outer.height },
 				{ top: inner.top, height: inner.height },
 			]
 		})
-		expect(frame.height, 'the cell must be much taller than the line').toBeGreaterThan(text.height * 3)
+		expect(
+			frame.height,
+			'the cell must be much taller than the line',
+		).toBeGreaterThan(text.height * 3)
 		const frameMid = frame.top + frame.height / 2
 		const textMid = text.top + text.height / 2
 		expect(Math.abs(frameMid - textMid)).toBeLessThanOrEqual(3)
 	})
 
 	// @e2e text-display-widget::titled-card-reads-from-the-top
-	test('in a card with a title the text starts at the top left, under the title', async ({ page }) => {
-		const { widget } = await render(page, { text: 'Short', contentMode: 'html' }, { w: 4, h: 4 })
+	test('in a card with a title the text starts at the top left, under the title', async ({
+		page,
+	}) => {
+		const { widget } = await render(
+			page,
+			{ text: 'Short', contentMode: 'html' },
+			{ w: 4, h: 4 },
+		)
 		await widget.scrollIntoViewIfNeeded()
 		const [frame, text] = await widget.evaluate((el) => {
 			const outer = el.getBoundingClientRect()
-			const inner = el.querySelector('.cn-text-widget__content')!.getBoundingClientRect()
-			return [{ top: outer.top, left: outer.left }, { top: inner.top, left: inner.left }]
+			const inner = el
+				.querySelector('.cn-text-widget__content')!
+				.getBoundingClientRect()
+			return [
+				{ top: outer.top, left: outer.left },
+				{ top: inner.top, left: inner.left },
+			]
 		})
 		expect(text.top - frame.top).toBeLessThanOrEqual(2)
 		expect(text.left - frame.left).toBeLessThanOrEqual(2)

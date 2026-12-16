@@ -11,8 +11,14 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
-	n: (_app, one, many, count, vars = {}) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
+	n: (_app, one, many, count, vars = {}) =>
+		(count === 1 ? one : many).replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 	translate: (_app, text) => text,
 }))
 
@@ -20,52 +26,75 @@ const dialog = {
 	name: 'NcDialog',
 	props: ['open', 'name', 'noClose'],
 	emits: ['update:open'],
-	template: '<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+	template:
+		'<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
 }
 const button = {
 	name: 'NcButton',
 	props: ['variant', 'disabled'],
 	emits: ['click'],
-	template: '<button :class="variant" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	template:
+		'<button :class="variant" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 const field = {
 	name: 'NcTextField',
 	props: ['modelValue', 'label'],
 	emits: ['update:modelValue', 'keyup'],
-	template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup="$emit(\'keyup\', $event)" />',
+	template:
+		'<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup="$emit(\'keyup\', $event)" />',
 }
 
 const shellDialog = {
 	name: 'CnDialog',
 	props: ['open', 'name', 'noClose', 'variant', 'kicker'],
 	emits: ['update:open'],
-	template: '<div class="dialog" :data-name="name" :data-variant="variant" :data-kicker="kicker"><slot /><slot name="actions" /></div>',
+	template:
+		'<div class="dialog" :data-name="name" :data-variant="variant" :data-kicker="kicker"><slot /><slot name="actions" /></div>',
 }
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: shellDialog, NcDialog: dialog, NcButton: button, NcTextField: field }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: shellDialog,
+	NcDialog: dialog,
+	NcButton: button,
+	NcTextField: field,
+}))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: dialog }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: button }))
-vi.mock('@nextcloud/vue/components/NcPasswordField', () => ({ default: { ...field, name: 'NcPasswordField' } }))
+vi.mock('@nextcloud/vue/components/NcPasswordField', () => ({
+	default: { ...field, name: 'NcPasswordField' },
+}))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({
-	default: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
+	default: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note"><slot /></div>',
+	},
 }))
 
-const { default: GroupDashboardRenameDialog } = await import('../GroupDashboardRenameDialog.vue')
-const { default: DeleteDashboardDialog } = await import('../DeleteDashboardDialog.vue')
-const { default: PublicSharePasswordDialog } = await import('../PublicSharePasswordDialog.vue')
+const { default: GroupDashboardRenameDialog } =
+	await import('../GroupDashboardRenameDialog.vue')
+const { default: DeleteDashboardDialog } =
+	await import('../DeleteDashboardDialog.vue')
+const { default: PublicSharePasswordDialog } =
+	await import('../PublicSharePasswordDialog.vue')
 
 describe('GroupDashboardRenameDialog', () => {
-	const rename = (wrapper) => wrapper.findAll('button').find((b) => b.text() === 'Rename')
+	const rename = (wrapper) =>
+		wrapper.findAll('button').find((b) => b.text() === 'Rename')
 
 	it('starts from the current name with Rename disabled', () => {
-		const wrapper = mount(GroupDashboardRenameDialog, { props: { open: true, currentName: 'Team' } })
+		const wrapper = mount(GroupDashboardRenameDialog, {
+			props: { open: true, currentName: 'Team' },
+		})
 
 		expect(wrapper.find('input').element.value).toBe('Team')
 		expect(rename(wrapper).attributes('disabled')).toBeDefined()
 	})
 
 	it('confirms a changed name, trimmed', async () => {
-		const wrapper = mount(GroupDashboardRenameDialog, { props: { open: true, currentName: 'Team' } })
+		const wrapper = mount(GroupDashboardRenameDialog, {
+			props: { open: true, currentName: 'Team' },
+		})
 
 		await wrapper.find('input').setValue('  Sales  ')
 		await rename(wrapper).trigger('click')
@@ -74,7 +103,9 @@ describe('GroupDashboardRenameDialog', () => {
 	})
 
 	it('confirms on Enter too', async () => {
-		const wrapper = mount(GroupDashboardRenameDialog, { props: { open: true, currentName: 'Team' } })
+		const wrapper = mount(GroupDashboardRenameDialog, {
+			props: { open: true, currentName: 'Team' },
+		})
 
 		await wrapper.find('input').setValue('Ops')
 		await wrapper.find('input').trigger('keyup.enter')
@@ -83,7 +114,9 @@ describe('GroupDashboardRenameDialog', () => {
 	})
 
 	it('does not confirm a blank or unchanged name', async () => {
-		const wrapper = mount(GroupDashboardRenameDialog, { props: { open: true, currentName: 'Team' } })
+		const wrapper = mount(GroupDashboardRenameDialog, {
+			props: { open: true, currentName: 'Team' },
+		})
 
 		await wrapper.find('input').setValue('   ')
 		await wrapper.find('input').trigger('keyup.enter')
@@ -94,50 +127,77 @@ describe('GroupDashboardRenameDialog', () => {
 	})
 
 	it('resets the draft when reopened and closes on Cancel', async () => {
-		const wrapper = mount(GroupDashboardRenameDialog, { props: { open: true, currentName: 'Team' } })
+		const wrapper = mount(GroupDashboardRenameDialog, {
+			props: { open: true, currentName: 'Team' },
+		})
 		await wrapper.find('input').setValue('Draft')
 		await wrapper.setProps({ open: false, currentName: 'Renamed' })
 		await wrapper.setProps({ open: true })
 
 		expect(wrapper.find('input').element.value).toBe('Renamed')
 
-		await wrapper.findAll('button').find((b) => b.text() === 'Cancel').trigger('click')
+		await wrapper
+			.findAll('button')
+			.find((b) => b.text() === 'Cancel')
+			.trigger('click')
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 	})
 })
 
 describe('DeleteDashboardDialog', () => {
 	it('names the dashboard and confirms on Delete', async () => {
-		const wrapper = mount(DeleteDashboardDialog, { props: { open: true, name: 'Team' } })
+		const wrapper = mount(DeleteDashboardDialog, {
+			props: { open: true, name: 'Team' },
+		})
 
-		expect(wrapper.find('[data-testid="delete-dashboard-message"]').text()).toBe('Team disappears for everyone who sees it.')
+		expect(wrapper.find('[data-testid="delete-dashboard-message"]').text()).toBe(
+			'Team disappears for everyone who sees it.',
+		)
 		expect(wrapper.text()).toContain('This cannot be undone.')
-		expect(wrapper.find('[data-testid="delete-dashboard-confirm"]').text()).toBe('Delete')
-		expect(wrapper.find('[data-testid="delete-dashboard-children"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="delete-dashboard-confirm"]').text()).toBe(
+			'Delete',
+		)
+		expect(
+			wrapper.find('[data-testid="delete-dashboard-children"]').exists(),
+		).toBe(false)
 
-		await wrapper.find('[data-testid="delete-dashboard-confirm"]').trigger('click')
+		await wrapper
+			.find('[data-testid="delete-dashboard-confirm"]')
+			.trigger('click')
 		expect(wrapper.emitted('confirm')).toHaveLength(1)
 	})
 
 	it('names how many dashboards are deleted with it', () => {
-		const wrapper = mount(DeleteDashboardDialog, { props: { open: true, name: 'Team', childCount: 3 } })
+		const wrapper = mount(DeleteDashboardDialog, {
+			props: { open: true, name: 'Team', childCount: 3 },
+		})
 
-		expect(wrapper.find('[data-testid="delete-dashboard-children"]').text())
-			.toBe('Dashboards under Team: 3. They are deleted with it.')
-		expect(wrapper.find('[data-testid="delete-dashboard-confirm"]').text()).toBe('Delete with 3 dashboards')
+		expect(
+			wrapper.find('[data-testid="delete-dashboard-children"]').text(),
+		).toBe('Dashboards under Team: 3. They are deleted with it.')
+		expect(wrapper.find('[data-testid="delete-dashboard-confirm"]').text()).toBe(
+			'Delete with 3 dashboards',
+		)
 	})
 
 	it('closes on Cancel without confirming', async () => {
-		const wrapper = mount(DeleteDashboardDialog, { props: { open: true, name: 'Team' } })
+		const wrapper = mount(DeleteDashboardDialog, {
+			props: { open: true, name: 'Team' },
+		})
 
-		await wrapper.findAll('button').find((b) => b.text() === 'Cancel').trigger('click')
+		await wrapper
+			.findAll('button')
+			.find((b) => b.text() === 'Cancel')
+			.trigger('click')
 
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 		expect(wrapper.emitted('confirm')).toBeUndefined()
 	})
 
 	it('is a danger confirm in the dialog shell: kicker, secondary Cancel marked for the first focus (REVIEW-LAUNCHPAD 37)', () => {
-		const wrapper = mount(DeleteDashboardDialog, { props: { open: true, name: 'Team' } })
+		const wrapper = mount(DeleteDashboardDialog, {
+			props: { open: true, name: 'Team' },
+		})
 		const shell = wrapper.findComponent({ name: 'CnDialog' })
 
 		expect(shell.props('variant')).toBe('danger')
@@ -160,7 +220,9 @@ describe('PublicSharePasswordDialog', () => {
 	})
 
 	it('does not unlock while a check is running', async () => {
-		const wrapper = mount(PublicSharePasswordDialog, { props: { loading: true } })
+		const wrapper = mount(PublicSharePasswordDialog, {
+			props: { loading: true },
+		})
 
 		await wrapper.find('input').setValue('x')
 		await wrapper.find('input').trigger('keyup.enter')

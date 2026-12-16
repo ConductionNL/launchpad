@@ -1,0 +1,3435 @@
+{
+  "info": {
+    "name": "launchpad-api-group-translations-depth",
+    "description": "Depth for the group dashboard routes (list, create, get, update, delete, set default) and the per-language dashboard translation routes, which had one request each: shape, read-back, conflicts, primary rules, copyFrom, and refusals for a non-admin, a non-owner and anonymous callers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminUser",
+      "value": "admin"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin"
+    },
+    {
+      "key": "regularUser",
+      "value": "newman-regular"
+    },
+    {
+      "key": "regularPassword",
+      "value": "Newman-Regular-Pw-123"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 setup",
+      "item": [
+        {
+          "name": "OCS create the regular user (200 new, 102 exists)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ocs/v1.php/cloud/users?format=json",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userid\": \"{{regularUser}}\", \"password\": \"{{regularPassword}}\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"user exists after this\", function () {\n  pm.expect([100, 102]).to.include(pm.response.json().ocs.meta.statuscode);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "find the standing keeper dashboards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"remembers a keeper when one exists\", function () {\n  pm.collectionVariables.set('keeperDash', '');\n  pm.response.json().forEach(function (d) { if (d.name === 'Newman keeper') { pm.collectionVariables.set('keeperDash', d.uuid); } });\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "create the keeper of the depth group once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman keeper\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('keeperDash')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"is a dashboard of the group\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.groupId).to.equal('newman-depth-group');\n  pm.collectionVariables.set(\"keeperDash\", d.uuid);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "find the standing keeper of the other group",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-other-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"remembers it when one exists\", function () {\n  pm.collectionVariables.set('otherGroupDash', '');\n  pm.response.json().forEach(function (d) { if (d.name === 'Newman other keeper') { pm.collectionVariables.set('otherGroupDash', d.uuid); } });\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "create the keeper of the other group once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-other-group",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman other keeper\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('otherGroupDash')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"belongs to the other group\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.groupId).to.equal('newman-other-group');\n  pm.collectionVariables.set(\"otherGroupDash\", d.uuid);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "create the first group dashboard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman group one\", \"description\": \"first\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"returns the new group dashboard\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.name).to.equal('Newman group one');\n  pm.expect(d.type).to.equal('group_shared');\n  pm.expect(d.groupId).to.equal('newman-depth-group');\n  pm.expect(d.uuid).to.match(/^[0-9a-f-]{36}$/);\n  pm.expect(d.slug).to.equal('newman-group-one');\n  pm.expect(d.publicationStatus).to.equal('draft');\n  pm.collectionVariables.set(\"groupDash\", d.uuid);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "create a group dashboard without a name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\": \"no name given\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"falls back to the default name and keeps the description\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.name).to.equal('My Dashboard');\n  pm.expect(d.description).to.equal('no name given');\n  pm.expect(d.groupId).to.equal('newman-depth-group');\n  pm.collectionVariables.set(\"groupDash2\", d.uuid);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "create a personal dashboard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboard",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman personal\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"is owned by the caller\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.type).to.equal('user');\n  pm.expect(d.userId).to.equal('admin');\n  pm.expect(d.name).to.equal('Newman personal');\n  pm.collectionVariables.set(\"personalDash\", d.uuid);\n  pm.collectionVariables.set(\"personalId\", d.id);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 group dashboards",
+      "item": [
+        {
+          "name": "GET list shows both dashboards with the group shape",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"lists both created dashboards\", function () {\n  var l = pm.response.json();\n  pm.expect(l).to.be.an('array');\n  var by = {};\n  l.forEach(function (d) { by[d.uuid] = d; });\n  var one = by[pm.collectionVariables.get('groupDash')];\n  var two = by[pm.collectionVariables.get('groupDash2')];\n  pm.expect(one, 'first listed').to.be.an('object');\n  pm.expect(two, 'second listed').to.be.an('object');\n  pm.expect(one.name).to.equal('Newman group one');\n  pm.expect(one.type).to.equal('group_shared');\n  pm.expect(one.groupId).to.equal('newman-depth-group');\n  pm.expect(one.permissionLevel).to.equal('view_only');\n  pm.expect(one.gridColumns).to.equal(12);\n  l.forEach(function (d) { pm.expect(d.groupId).to.equal('newman-depth-group'); });\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list of a group nobody has dashboards for is empty",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-no-such-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"is an empty list\", function () {\n  pm.expect(pm.response.json()).to.deep.equal([]);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET one group dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"returns that dashboard\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.uuid).to.equal(pm.collectionVariables.get('groupDash'));\n  pm.expect(d.name).to.equal('Newman group one');\n  pm.expect(d.description).to.equal('first');\n  pm.expect(d.groupId).to.equal('newman-depth-group');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET a group dashboard under the wrong group is not found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-other-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('Dashboard not found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET an unknown group dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/00000000-0000-0000-0000-000000000000",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('Dashboard not found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT renames and re-describes the dashboard",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman group renamed\", \"description\": \"second\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"answers the updated dashboard as a new draft version\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.uuid).to.equal(pm.collectionVariables.get('groupDash'));\n  pm.expect(d.name).to.equal('Newman group renamed');\n  pm.expect(d.description).to.equal('second');\n  pm.expect(d.hasDraft).to.equal(true);\n  pm.expect(d.draftVersion.versionNumber).to.be.above(1);\n  pm.expect(d.draftVersion.createdBy).to.equal('admin');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET reads the rename back",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"shows the stored name\", function () {\n  var d = pm.response.json().dashboard;\n  pm.expect(d.name).to.equal('Newman group renamed');\n  pm.expect(d.description).to.equal('second');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT an unknown group dashboard",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/00000000-0000-0000-0000-000000000000",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"ghost\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('Dashboard not found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST default with an unknown dashboard is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/default",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uuid\": \"00000000-0000-0000-0000-000000000000\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('Dashboard not found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST default without a uuid is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/default",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+                  "pm.test(\"says the operation failed\", function () {\n  pm.expect(pm.response.json().error).to.equal('Operation failed');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST default marks the dashboard as the group default",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/default",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uuid\": \"{{groupDash}}\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"echoes the group and dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.status).to.equal('ok');\n  pm.expect(b.groupId).to.equal('newman-depth-group');\n  pm.expect(b.uuid).to.equal(pm.collectionVariables.get('groupDash'));\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list shows exactly one default",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"the chosen dashboard is the only default\", function () {\n  var l = pm.response.json();\n  var defaults = l.filter(function (d) { return d.isDefault == 1; });\n  pm.expect(defaults.length).to.equal(1);\n  pm.expect(defaults[0].uuid).to.equal(pm.collectionVariables.get('groupDash'));\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST default moves the default to the other dashboard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/default",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uuid\": \"{{groupDash2}}\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"echoes the other dashboard\", function () {\n  pm.expect(pm.response.json().uuid).to.equal(pm.collectionVariables.get('groupDash2'));\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST default cannot pick a dashboard of another group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/default",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uuid\": \"{{otherGroupDash}}\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"is refused as not in the group\", function () {\n  pm.expect(pm.response.json().error).to.contain('not');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list shows the default moved",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"only the second dashboard is default now, the refused call changed nothing\", function () {\n  var defaults = pm.response.json().filter(function (d) { return d.isDefault == 1; });\n  pm.expect(defaults.length).to.equal(1);\n  pm.expect(defaults[0].uuid).to.equal(pm.collectionVariables.get('groupDash2'));\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 group dashboards refuse non-admins and anonymous",
+      "item": [
+        {
+          "name": "regular user cannot list group dashboards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot read one",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot create one",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"x\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot update one",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"hack\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot delete one",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot set the default",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/default",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uuid\": \"{{groupDash}}\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "anonymous cannot list group dashboards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 401\", function () {\n  pm.response.to.have.status(401);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "the refused update changed nothing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"name is still the admin's\", function () {\n  pm.expect(pm.response.json().dashboard.name).to.equal('Newman group renamed');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 translations",
+      "item": [
+        {
+          "name": "GET list starts with the English primary variant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"a new personal dashboard has one primary en variant\", function () {\n  var l = pm.response.json().translations;\n  pm.expect(l.length).to.equal(1);\n  pm.expect(l[0].languageCode).to.equal('en');\n  pm.expect(l[0].isPrimary).to.equal(1);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST creates the nl variant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"languageCode\": \"nl\", \"name\": \"Nl naam\", \"description\": \"nl omschrijving\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"returns the stored variant\", function () {\n  var t = pm.response.json().translation;\n  pm.expect(t.languageCode).to.equal('nl');\n  pm.expect(t.name).to.equal('Nl naam');\n  pm.expect(t.description).to.equal('nl omschrijving');\n  pm.expect(t.dashboardUuid).to.equal(pm.collectionVariables.get('personalDash'));\n  pm.expect(t.isPrimary).to.equal(0);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST the same language again conflicts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"languageCode\": \"nl\", \"name\": \"dup\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 409\", function () {\n  pm.response.to.have.status(409);\n});",
+                  "pm.test(\"names the conflict\", function () {\n  var b = pm.response.json();\n  pm.expect(b.error).to.equal('language_exists');\n  pm.expect(b.message).to.equal('Language variant already exists');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST without a language code is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"no language\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+                  "pm.test(\"names the missing field\", function () {\n  var b = pm.response.json();\n  pm.expect(b.error).to.equal('invalid_argument');\n  pm.expect(b.message).to.equal('Language code is required');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST copyFrom copies name and description of an existing variant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"languageCode\": \"de\", \"copyFrom\": \"nl\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"carries the nl texts\", function () {\n  var t = pm.response.json().translation;\n  pm.expect(t.languageCode).to.equal('de');\n  pm.expect(t.name).to.equal('Nl naam');\n  pm.expect(t.description).to.equal('nl omschrijving');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST copyFrom an unknown language creates an empty variant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"languageCode\": \"fr\", \"copyFrom\": \"zz\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+                  "pm.test(\"has no texts\", function () {\n  var t = pm.response.json().translation;\n  pm.expect(t.languageCode).to.equal('fr');\n  pm.expect(t.name).to.equal(null);\n  pm.expect(t.description).to.equal(null);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list shows the four variants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"lists en, nl, de and fr with fill counters\", function () {\n  var l = pm.response.json().translations;\n  pm.expect(l.map(function (t) { return t.languageCode; }).sort()).to.deep.equal(['de', 'en', 'fr', 'nl']);\n  l.forEach(function (t) {\n    pm.expect(t.textsFilled).to.be.a('number');\n    pm.expect(t.textsTotal).to.be.a('number');\n    pm.expect(t.dashboardUuid).to.equal(pm.collectionVariables.get('personalDash'));\n  });\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT changes the name and keeps the description",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Nl naam 2\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"shows the new name only\", function () {\n  var t = pm.response.json().translation;\n  pm.expect(t.name).to.equal('Nl naam 2');\n  pm.expect(t.description).to.equal('nl omschrijving');\n  pm.expect(t.languageCode).to.equal('nl');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT an unknown language is not found",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/es",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"x\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('not_found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST set-primary on an unknown language is not found",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/es/set-primary",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('not_found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST set-primary makes nl the primary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl/set-primary",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"flags nl as primary\", function () {\n  var t = pm.response.json().translation;\n  pm.expect(t.languageCode).to.equal('nl');\n  pm.expect(t.isPrimary).to.equal(1);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the primary variant is refused",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+                  "pm.test(\"asks for another primary first\", function () {\n  var b = pm.response.json();\n  pm.expect(b.error).to.equal('primary_variant');\n  pm.expect(b.message).to.contain('promote another variant first');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE a non-primary variant",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/de",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the same variant again is not found",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/de",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('not_found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list keeps nl as the primary and no de",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"de is gone, nl is the only primary\", function () {\n  var l = pm.response.json().translations;\n  pm.expect(l.map(function (t) { return t.languageCode; }).sort()).to.deep.equal(['en', 'fr', 'nl']);\n  var nl = l.filter(function (t) { return t.languageCode === 'nl'; })[0];\n  pm.expect(nl.isPrimary).to.equal(1);\n  pm.expect(l.filter(function (t) { return t.isPrimary == 1; }).length).to.equal(1);\n  pm.expect(nl.name).to.equal('Nl naam 2');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the other non-primary variant",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/fr",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the former primary variant now that another is primary",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/en",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the only remaining variant is refused",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+                  "pm.test(\"is the last-variant refusal\", function () {\n  var b = pm.response.json();\n  pm.expect(b.status).to.equal('error');\n  pm.expect(b.error).to.equal('last_variant');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list still has the only variant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"only nl is left\", function () {\n  var l = pm.response.json().translations;\n  pm.expect(l.length).to.equal(1);\n  pm.expect(l[0].languageCode).to.equal('nl');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET list of an unknown dashboard is not found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/00000000-0000-0000-0000-000000000000/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('not_found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 translations refuse a user who does not own the dashboard",
+      "item": [
+        {
+          "name": "regular user cannot list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"languageCode\": \"it\", \"name\": \"x\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"hack\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot delete",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "regular user cannot set the primary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations/nl/set-primary",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{regularUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{regularPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "anonymous cannot list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 401\", function () {\n  pm.response.to.have.status(401);\n});",
+                  "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "admin does not own a group dashboard's translations either",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{groupDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+                  "pm.test(\"says access denied\", function () {\n  pm.expect(pm.response.json().error).to.equal('Access denied');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "the refused writes changed nothing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{personalDash}}/translations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"still only nl, unchanged\", function () {\n  var l = pm.response.json().translations;\n  pm.expect(l.map(function (t) { return t.languageCode; }).sort()).to.deep.equal(['nl']);\n  var nl = l.filter(function (t) { return t.languageCode === 'nl'; })[0];\n  pm.expect(nl.name).to.equal('Nl naam 2');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "90 cleanup",
+      "item": [
+        {
+          "name": "DELETE the second group dashboard",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash2}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the first group dashboard",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET the deleted dashboard is gone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('Dashboard not found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE it again is not found",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{groupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+                  "pm.test(\"says not found\", function () {\n  pm.expect(pm.response.json().error).to.equal('Dashboard not found');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the only dashboard left in the depth group is refused",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{keeperDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+                  "pm.test(\"names the rule\", function () {\n  pm.expect(pm.response.json().error).to.equal('Cannot delete the only dashboard in the group');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the only dashboard of the other group is refused",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-other-group/{{otherGroupDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+                  "pm.test(\"names the rule\", function () {\n  pm.expect(pm.response.json().error).to.equal('Cannot delete the only dashboard in the group');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "the keepers survive",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/group/newman-depth-group/{{keeperDash}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"is still there\", function () {\n  pm.expect(pm.response.json().dashboard.name).to.equal('Newman keeper');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE the personal dashboard",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboard/{{personalId}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+                  "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    }
+  ]
+}

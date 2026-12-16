@@ -22,13 +22,19 @@ describe('printDashboard', () => {
 		document.title = 'Launchpad - Nextcloud'
 		let seen = null
 		vi.spyOn(window, 'print').mockImplementation(() => {
-			seen = { title: document.title, printing: document.documentElement.classList.contains(PRINTING_CLASS) }
+			seen = {
+				title: document.title,
+				printing:
+					document.documentElement.classList.contains(PRINTING_CLASS),
+			}
 		})
 		expect(printDashboard('  Managementinformatie ')).toBe(true)
 		expect(seen).toEqual({ title: 'Managementinformatie', printing: true })
 		window.dispatchEvent(new Event('afterprint'))
 		expect(document.title).toBe('Launchpad - Nextcloud')
-		expect(document.documentElement.classList.contains(PRINTING_CLASS)).toBe(false)
+		expect(document.documentElement.classList.contains(PRINTING_CLASS)).toBe(
+			false,
+		)
 	})
 
 	it('keeps the page title for a dashboard without a name', () => {
@@ -41,14 +47,19 @@ describe('printDashboard', () => {
 	})
 
 	it('sends nothing to the server', () => {
-		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(new Response('')))
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(() => Promise.resolve(new Response('')))
 		vi.spyOn(window, 'print').mockImplementation(() => {})
 		printDashboard('Managementinformatie')
 		expect(fetchSpy).not.toHaveBeenCalled()
 	})
 
 	it('restores at once when the browser has no afterprint event', () => {
-		const doc = { title: 'Launchpad', documentElement: document.createElement('html') }
+		const doc = {
+			title: 'Launchpad',
+			documentElement: document.createElement('html'),
+		}
 		const win = { print: vi.fn() }
 		expect(printDashboard('Managementinformatie', { win, doc })).toBe(true)
 		expect(win.print).toHaveBeenCalledTimes(1)
@@ -57,6 +68,8 @@ describe('printDashboard', () => {
 	})
 
 	it('does nothing where the browser cannot print', () => {
-		expect(printDashboard('Managementinformatie', { win: {}, doc: document })).toBe(false)
+		expect(
+			printDashboard('Managementinformatie', { win: {}, doc: document }),
+		).toBe(false)
 	})
 })

@@ -30,8 +30,14 @@ afterEach(() => {
 
 describe('Views period', () => {
 	it('offers the period only when a shown placement names a period field', () => {
-		const dated = { shownPlacements: [{ content: { dataSource: { periodField: 'startDate' } } }] }
-		const plain = { shownPlacements: [{ content: { url: 'https://example.org' } }] }
+		const dated = {
+			shownPlacements: [
+				{ content: { dataSource: { periodField: 'startDate' } } },
+			],
+		}
+		const plain = {
+			shownPlacements: [{ content: { url: 'https://example.org' } }],
+		}
 		expect(Views.computed.showsPeriod.call(dated)).toBe(true)
 		expect(Views.computed.showsPeriod.call(plain)).toBe(false)
 	})
@@ -41,7 +47,9 @@ describe('Views period', () => {
 		const host = { dashboardPeriod: 'month' }
 		Views.methods.onPeriodChange.call(host, 'quarter')
 		expect(host.dashboardPeriod).toBe('quarter')
-		expect(window.location.pathname + window.location.search).toBe('/apps/launchpad/d/abc?edit=1&period=quarter')
+		expect(window.location.pathname + window.location.search).toBe(
+			'/apps/launchpad/d/abc?edit=1&period=quarter',
+		)
 	})
 
 	it('falls back to This month for an unknown choice', () => {
@@ -52,7 +60,9 @@ describe('Views period', () => {
 	})
 
 	it('logs, and keeps the choice, when the address cannot be rewritten', () => {
-		vi.spyOn(window.history, 'replaceState').mockImplementation(() => { throw new Error('SecurityError') })
+		vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+			throw new Error('SecurityError')
+		})
 		const host = { dashboardPeriod: 'month' }
 		Views.methods.onPeriodChange.call(host, 'year')
 		expect(host.dashboardPeriod).toBe('year')

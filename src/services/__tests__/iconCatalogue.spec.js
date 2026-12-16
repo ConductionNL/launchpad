@@ -6,7 +6,12 @@
 import { DASHBOARD_ICONS } from '@conduction/nextcloud-vue'
 import * as mdi from '@mdi/js'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { DASHBOARD_ICON_CATALOGUE, ICON_CATALOGUE, loadIconCatalogue, normaliseIconValue } from '../iconCatalogue.js'
+import {
+	DASHBOARD_ICON_CATALOGUE,
+	ICON_CATALOGUE,
+	loadIconCatalogue,
+	normaliseIconValue,
+} from '../iconCatalogue.js'
 
 describe('before @mdi/js has loaded', () => {
 	it('has an empty catalogue and leaves names unchanged', () => {
@@ -45,7 +50,9 @@ describe('ICON_CATALOGUE', () => {
 describe('DASHBOARD_ICON_CATALOGUE', () => {
 	it('offers exactly the shared registry names, stored as the name', () => {
 		expect(Object.isFrozen(DASHBOARD_ICON_CATALOGUE)).toBe(true)
-		expect(DASHBOARD_ICON_CATALOGUE.map((entry) => entry.key)).toEqual(Object.keys(DASHBOARD_ICONS))
+		expect(DASHBOARD_ICON_CATALOGUE.map((entry) => entry.key)).toEqual(
+			Object.keys(DASHBOARD_ICONS),
+		)
 		for (const entry of DASHBOARD_ICON_CATALOGUE) {
 			expect(entry.value).toBe(entry.key)
 			expect(entry.search).toBe(entry.key.toLowerCase())

@@ -28,8 +28,16 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { readAllowUserDashboards, setAllowUserDashboards } from './support/adminTemplates.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	readAllowUserDashboards,
+	setAllowUserDashboards,
+} from './support/adminTemplates.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
 const STAMP = Date.now()
@@ -56,9 +64,12 @@ test.setTimeout(120_000)
  * @return void
  */
 async function setReader(key: 'language' | 'locale', value: string): Promise<void> {
-	const res = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(reader.username)}`, {
-		form: { key, value },
-	})
+	const res = await admin.put(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(reader.username)}`,
+		{
+			form: { key, value },
+		},
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 }
 
@@ -69,7 +80,9 @@ async function setReader(key: 'language' | 'locale', value: string): Promise<voi
  * @return void
  */
 async function setTitle(content: Record<string, unknown>): Promise<void> {
-	const res = await reader.api.put(`${API}/widgets/${titleId}`, { data: { content } })
+	const res = await reader.api.put(`${API}/widgets/${titleId}`, {
+		data: { content },
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 }
 
@@ -82,7 +95,9 @@ async function setTitle(content: Record<string, unknown>): Promise<void> {
 async function open(page: Page): Promise<void> {
 	await page.clock.setFixedTime(MONDAY)
 	await page.goto(`${APP}/${dashboard!.slug}`)
-	await expect(page.locator('[data-testid="title-widget"]')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('[data-testid="title-widget"]')).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 test.beforeAll(async () => {
@@ -105,7 +120,9 @@ test.beforeAll(async () => {
 	const read = await reader.api.get(`${API}/dashboard/${dashboard.id}`)
 	expect(read.status(), await read.text()).toBe(200)
 	const stored = await read.json()
-	const placements = (stored.placements ?? stored.data?.placements ?? []) as Array<{ id: number; widgetId: string }>
+	const placements = (stored.placements
+		?? stored.data?.placements
+		?? []) as Array<{ id: number; widgetId: string }>
 	const title = placements.find((p) => p.widgetId === 'title')
 	expect(title, 'a new dashboard has its title widget').toBeDefined()
 	titleId = Number(title!.id)
@@ -114,7 +131,9 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
 	if (admin) {
 		if (dashboard !== null && reader) {
-			await reader.api.delete(`${API}/dashboard/${dashboard.id}`).catch(() => undefined)
+			await reader.api
+				.delete(`${API}/dashboard/${dashboard.id}`)
+				.catch(() => undefined)
 		}
 		if (reader) {
 			await reader.api.dispose().catch(() => undefined)
@@ -134,20 +153,42 @@ test.afterAll(async () => {
 // @e2e dashboard-title-widget::a-team-leads-date-line
 // @e2e dashboard-title-widget::nothing-asked
 // @e2e dashboard-title-widget::the-date-is-off
-test('the date line names the date, who the page is for and the week; the date alone without them; nothing with the date off', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, reader.username, reader.password)
+test('the date line names the date, who the page is for and the week; the date alone without them; nothing with the date off', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		reader.username,
+		reader.password,
+	)
 	try {
-		await setTitle({ heading: 'greeting', showDate: true, dateLineContext: CONTEXT.nl, dateLineWeek: true })
+		await setTitle({
+			heading: 'greeting',
+			showDate: true,
+			dateLineContext: CONTEXT.nl,
+			dateLineWeek: true,
+		})
 		await open(page)
-		await expect(page.locator(DATE_LINE)).toHaveText('maandag 30 november 2026 · team registratie Utrecht · week 49')
+		await expect(page.locator(DATE_LINE)).toHaveText(
+			'maandag 30 november 2026 · team registratie Utrecht · week 49',
+		)
 
 		await setTitle({ heading: 'greeting', showDate: true })
 		await open(page)
 		await expect(page.locator(DATE_LINE)).toHaveText('maandag 30 november 2026')
 
-		await setTitle({ heading: 'greeting', showDate: false, dateLineContext: CONTEXT.nl, dateLineWeek: true })
+		await setTitle({
+			heading: 'greeting',
+			showDate: false,
+			dateLineContext: CONTEXT.nl,
+			dateLineWeek: true,
+		})
 		await open(page)
-		await expect(page.locator('[data-testid="title-widget"]').getByRole('heading', { level: 1 })).toBeVisible()
+		await expect(
+			page
+				.locator('[data-testid="title-widget"]')
+				.getByRole('heading', { level: 1 }),
+		).toBeVisible()
 		await expect(page.locator(DATE_LINE)).toHaveCount(0)
 	} finally {
 		await context.close()
@@ -155,19 +196,34 @@ test('the date line names the date, who the page is for and the week; the date a
 })
 
 // @e2e dashboard-title-widget::the-context-part-in-the-readers-language
-test('the context part follows the reader\'s language, Dutch then English', async ({ browser }) => {
-	await setTitle({ heading: 'greeting', showDate: true, dateLineContext: CONTEXT, dateLineWeek: true })
-	const { context, page } = await loginAs(browser, reader.username, reader.password)
+test("the context part follows the reader's language, Dutch then English", async ({
+	browser,
+}) => {
+	await setTitle({
+		heading: 'greeting',
+		showDate: true,
+		dateLineContext: CONTEXT,
+		dateLineWeek: true,
+	})
+	const { context, page } = await loginAs(
+		browser,
+		reader.username,
+		reader.password,
+	)
 	try {
 		await open(page)
-		await expect(page.locator(DATE_LINE)).toHaveText('maandag 30 november 2026 · team registratie Utrecht · week 49')
+		await expect(page.locator(DATE_LINE)).toHaveText(
+			'maandag 30 november 2026 · team registratie Utrecht · week 49',
+		)
 
 		await setReader('language', 'en')
 		await setReader('locale', 'en_GB')
 		await open(page)
 		// The date is the browser's en-GB long date (ICU writes "Monday, 30 November 2026");
 		// the context part is the English variant.
-		await expect(page.locator(DATE_LINE)).toHaveText(/^Monday,? 30 November 2026 · registration team Utrecht · week 49$/)
+		await expect(page.locator(DATE_LINE)).toHaveText(
+			/^Monday,? 30 November 2026 · registration team Utrecht · week 49$/,
+		)
 	} finally {
 		await context.close()
 		await setReader('language', 'nl')

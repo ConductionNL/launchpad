@@ -154,7 +154,9 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 		dashboardId: number,
 		data: Record<string, unknown>,
 	): Promise<number> {
-		const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, { data })
+		const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
+			data,
+		})
 		expect(res.status(), await res.text()).toBe(201)
 		const body = await res.json()
 		return Number(body.id ?? body.placement?.id ?? body.data?.id)
@@ -209,7 +211,10 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 	test('on a 390 px phone the heading takes a row, its six tiles sit four and two under it, and the clock follows', async ({
 		browser,
 	}) => {
-		own = await setUpOwnDashboard('e2e-grid-phone', `E2E grid phone ${Date.now()}`)
+		own = await setUpOwnDashboard(
+			'e2e-grid-phone',
+			`E2E grid phone ${Date.now()}`,
+		)
 		const api = own.owner.api
 
 		// The desktop layout, in 12 columns: "My apps" over six one-cell tiles
@@ -229,7 +234,12 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 			gridY: TITLE_ROWS,
 			gridWidth: 4,
 			gridHeight: 4,
-			content: { style: 'digital', hourFormat: 'auto', timezone: '', showDate: false },
+			content: {
+				style: 'digital',
+				hourFormat: 'auto',
+				timezone: '',
+				showDate: false,
+			},
 		})
 		const tiles: number[] = []
 		for (let i = 0; i < 6; i++) {
@@ -250,9 +260,12 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 			await page.setViewportSize({ width: 390, height: 844 })
 			await page.reload()
 			// The eight and the dashboard's title (REQ-TTL-002).
-			await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(8 + 1, {
-				timeout: 30_000,
-			})
+			await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(
+				8 + 1,
+				{
+					timeout: 30_000,
+				},
+			)
 			expect(await readColumns(page)).toBe(4)
 
 			const expected = new Map<number, Rect>([
@@ -276,14 +289,21 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 					return {}
 				}
 				const row = first.h
-				return Object.fromEntries([...rects].map(([id, r]) => [id, {
-					x: r.x,
-					y: (r.y - first.y) / row,
-					w: r.w,
-					h: r.h / row,
-				}]))
+				return Object.fromEntries(
+					[...rects].map(([id, r]) => [
+						id,
+						{
+							x: r.x,
+							y: (r.y - first.y) / row,
+							w: r.w,
+							h: r.h / row,
+						},
+					]),
+				)
 			}
-			await expect.poll(inRows, { timeout: 10_000 }).toEqual(Object.fromEntries(expected))
+			await expect
+				.poll(inRows, { timeout: 10_000 })
+				.toEqual(Object.fromEntries(expected))
 
 			// The tiles are on screen four to a row, not merely in the
 			// attributes: the first four share a top edge, the fifth starts a

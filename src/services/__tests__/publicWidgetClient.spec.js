@@ -17,30 +17,44 @@ vi.mock('@nextcloud/router', () => ({
 
 beforeEach(() => {
 	axios.get.mockReset()
-	axios.get.mockResolvedValue({ data: { widget: 'weather', data: { tempValue: 12 } } })
+	axios.get.mockResolvedValue({
+		data: { widget: 'weather', data: { tempValue: 12 } },
+	})
 })
 
 describe('publicWidgetClient', () => {
 	it('reads a placement through the share token, with the password header', async () => {
 		const read = shareWidgetReader('abc', 'secret')
 		const result = await read(7)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/abc/placements/7', { headers: { 'X-Share-Password': 'secret' } })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/s/abc/placements/7',
+			{ headers: { 'X-Share-Password': 'secret' } },
+		)
 		expect(result).toEqual({ widget: 'weather', data: { tempValue: 12 } })
 	})
 
 	it('encodes the token', async () => {
 		await shareWidgetReader('a/b c')(7)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/a%2Fb%20c/placements/7', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/s/a%2Fb%20c/placements/7',
+			{ headers: {} },
+		)
 	})
 
 	it('sends no password header for an open link', async () => {
 		await shareWidgetReader('abc')(7)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/abc/placements/7', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/s/abc/placements/7',
+			{ headers: {} },
+		)
 	})
 
 	it('reads a placement through the kiosk playlist token', async () => {
 		await kioskWidgetReader('kiosk1')(9)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/kiosk/kiosk1/placements/9', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/kiosk/kiosk1/placements/9',
+			{ headers: {} },
+		)
 	})
 
 	it('answers an empty object when the response has no body', async () => {

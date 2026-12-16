@@ -34,8 +34,10 @@ function lastEmitted(wrapper) {
 
 function textField(wrapper, label) {
 	// The texts a reader sees are translatable fields (REQ-WTL-008); the rest are plain text fields.
-	return [...wrapper.findAllComponents(NcTextField), ...wrapper.findAllComponents({ name: 'CnTranslatableTextField' })]
-		.find((field) => field.props('label') === label)
+	return [
+		...wrapper.findAllComponents(NcTextField),
+		...wrapper.findAllComponents({ name: 'CnTranslatableTextField' }),
+	].find((field) => field.props('label') === label)
 }
 
 function select(wrapper, label) {
@@ -69,7 +71,10 @@ describe('LiveTileWidgetForm rendered controls', () => {
 
 	it('writes the value expression field', async () => {
 		const wrapper = await mountForm()
-		textField(wrapper, 'Path in the response').vm.$emit('update:modelValue', '$.data.total')
+		textField(wrapper, 'Path in the response').vm.$emit(
+			'update:modelValue',
+			'$.data.total',
+		)
 		await wrapper.vm.$nextTick()
 		expect(lastEmitted(wrapper).valueExpr).toBe('$.data.total')
 	})
@@ -78,7 +83,8 @@ describe('LiveTileWidgetForm rendered controls', () => {
 		const wrapper = await mountForm()
 		textField(wrapper, 'Prefix').vm.$emit('update:modelValue', '€ ')
 		textField(wrapper, 'Unit (optional)').vm.$emit('update:modelValue', 'items')
-		wrapper.findAllComponents(NcCheckboxRadioSwitch)
+		wrapper
+			.findAllComponents(NcCheckboxRadioSwitch)
 			.find((s) => s.text().includes('Thousands separator'))
 			.vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()
@@ -112,7 +118,10 @@ describe('LiveTileWidgetForm rendered controls', () => {
 	})
 
 	it('writes the connector source id from its field in connector mode', async () => {
-		const wrapper = await mountForm({ sourceMode: 'connector', valueExpr: '$.n' })
+		const wrapper = await mountForm({
+			sourceMode: 'connector',
+			valueExpr: '$.n',
+		})
 		expect(textField(wrapper, 'URL')).toBeUndefined()
 		const sourceField = textField(wrapper, 'Integriq source id')
 		expect(sourceField.props('disabled')).toBe(false)

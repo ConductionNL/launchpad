@@ -34,9 +34,13 @@ function toOption(group) {
  * @spec openspec/specs/conditional-visibility-editor/spec.md
  */
 export function toGroupOptions(groups, selected = []) {
-	const chosen = (Array.isArray(selected) ? selected : []).filter((id) => typeof id === 'string')
+	const chosen = (Array.isArray(selected) ? selected : []).filter(
+		(id) => typeof id === 'string',
+	)
 	const options = new Map()
-	for (const option of [...(Array.isArray(groups) ? groups : []), ...chosen].map(toOption)) {
+	for (const option of [...(Array.isArray(groups) ? groups : []), ...chosen].map(
+		toOption,
+	)) {
 		if (option.id !== '' && !options.has(option.id)) {
 			options.set(option.id, option)
 		}

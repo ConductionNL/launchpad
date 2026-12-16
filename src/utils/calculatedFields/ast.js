@@ -35,7 +35,21 @@ export const NODE_KEYS = Object.freeze({
 /**
  * The binary operators.
  */
-export const BINARY_OPS = Object.freeze(['+', '-', '*', '/', '%', '<', '<=', '>', '>=', '==', '!=', 'and', 'or'])
+export const BINARY_OPS = Object.freeze([
+	'+',
+	'-',
+	'*',
+	'/',
+	'%',
+	'<',
+	'<=',
+	'>',
+	'>=',
+	'==',
+	'!=',
+	'and',
+	'or',
+])
 
 /**
  * The literal value types.
@@ -46,13 +60,25 @@ const LITERAL_TYPES = Object.freeze(['number', 'string', 'boolean', 'null'])
  * The checks per node kind, beyond carrying exactly its keys.
  */
 const NODE_CHECKS = {
-	literal: (n) => LITERAL_TYPES.includes(n.valueType) && (n.valueType === 'null' ? n.value === null : typeof n.value === n.valueType),
-	fieldRef: (n) => typeof n.source === 'string' && (n.source === 'self' || n.source.startsWith('widget:')) && typeof n.path === 'string' && n.path !== '',
+	literal: (n) =>
+		LITERAL_TYPES.includes(n.valueType)
+		&& (n.valueType === 'null'
+			? n.value === null
+			: typeof n.value === n.valueType),
+	fieldRef: (n) =>
+		typeof n.source === 'string'
+		&& (n.source === 'self' || n.source.startsWith('widget:'))
+		&& typeof n.path === 'string'
+		&& n.path !== '',
 	calculatedRef: (n) => typeof n.name === 'string' && n.name !== '',
-	binary: (n) => BINARY_OPS.includes(n.op) && isAstNode(n.left) && isAstNode(n.right),
+	binary: (n) =>
+		BINARY_OPS.includes(n.op) && isAstNode(n.left) && isAstNode(n.right),
 	unary: (n) => (n.op === '-' || n.op === 'not') && isAstNode(n.operand),
 	if: (n) => isAstNode(n.cond) && isAstNode(n.then) && isAstNode(n.else),
-	call: (n) => typeof n.name === 'string' && Array.isArray(n.args) && n.args.every(isAstNode),
+	call: (n) =>
+		typeof n.name === 'string'
+		&& Array.isArray(n.args)
+		&& n.args.every(isAstNode),
 }
 
 /**
@@ -65,12 +91,22 @@ const NODE_CHECKS = {
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-001-formula-parser-produces-deterministic-ast
  */
 export function isAstNode(node) {
-	if (!node || typeof node !== 'object' || Array.isArray(node) || !Object.hasOwn(NODE_KEYS, node.type)) {
+	if (
+		!node
+		|| typeof node !== 'object'
+		|| Array.isArray(node)
+		|| !Object.hasOwn(NODE_KEYS, node.type)
+	) {
 		return false
 	}
-	const keys = Object.keys(node).filter((key) => key !== 'type').sort()
+	const keys = Object.keys(node)
+		.filter((key) => key !== 'type')
+		.sort()
 	const expected = [...NODE_KEYS[node.type]].sort()
-	if (keys.length !== expected.length || keys.some((key, i) => key !== expected[i])) {
+	if (
+		keys.length !== expected.length
+		|| keys.some((key, i) => key !== expected[i])
+	) {
 		return false
 	}
 	return NODE_CHECKS[node.type](node)
@@ -80,9 +116,13 @@ export function isAstNode(node) {
  * How each node type is named in an error message.
  */
 const NODE_DESCRIPTIONS = {
-	fieldRef: (node) => (node.source === 'self' ? node.path : `${node.source}.${node.path}`),
+	fieldRef: (node) =>
+		node.source === 'self' ? node.path : `${node.source}.${node.path}`,
 	calculatedRef: (node) => node.name,
-	literal: (node) => (node.valueType === 'string' ? JSON.stringify(node.value) : String(node.value)),
+	literal: (node) =>
+		node.valueType === 'string'
+			? JSON.stringify(node.value)
+			: String(node.value),
 	call: (node) => `${node.name}(…)`,
 	binary: (node) => `(… ${node.op} …)`,
 	unary: (node) => `${node.op} …`,
@@ -99,5 +139,7 @@ const NODE_DESCRIPTIONS = {
  */
 export function describeNode(node) {
 	const type = node?.type
-	return Object.hasOwn(NODE_DESCRIPTIONS, type) ? NODE_DESCRIPTIONS[type](node) : '?'
+	return Object.hasOwn(NODE_DESCRIPTIONS, type)
+		? NODE_DESCRIPTIONS[type](node)
+		: '?'
 }

@@ -109,7 +109,9 @@ function ctx(): TableContext {
 
 test.describe('text widget table — add row (REQ-TBLE-003)', () => {
 	// @e2e text-display-widget::add-row-below-current-row
-	test('Add row below on row 0 inserts three empty 1x1 cells at index 1', async ({ page }) => {
+	test('Add row below on row 0 inserts three empty 1x1 cells at index 1', async ({
+		page,
+	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 2, 3)
 		await cellInput(editor, 1, 2).click()
@@ -126,7 +128,9 @@ test.describe('text widget table — add row (REQ-TBLE-003)', () => {
 	})
 
 	// @e2e text-display-widget::add-row-above-current-row
-	test('Add row above on row 1 inserts at index 1 and shifts the old row to 2', async ({ page }) => {
+	test('Add row above on row 1 inserts at index 1 and shifts the old row to 2', async ({
+		page,
+	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 2, 3)
 		await cellInput(editor, 2, 1).click()
@@ -143,7 +147,9 @@ test.describe('text widget table — add row (REQ-TBLE-003)', () => {
 	})
 
 	// @e2e text-display-widget::add-row-with-default-alignment
-	test('a new row gets one cell per column and follows the column alignments', async ({ page }) => {
+	test('a new row gets one cell per column and follows the column alignments', async ({
+		page,
+	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 1, 3)
 		const aligns = editor.locator('.cn-text-table-editor__align-select')
@@ -189,7 +195,9 @@ test.describe('text widget table — add row (REQ-TBLE-003)', () => {
 		const shown = await editorGrid(editor)
 		expect(shown).toHaveLength(3)
 		// Columns 0 and 1 of the new row are two separate, visible 1x1 cells.
-		expect(shown[1].slice(0, 2).map((c) => [c.visible, c.colSpan, c.rowSpan])).toEqual([
+		expect(
+			shown[1].slice(0, 2).map((c) => [c.visible, c.colSpan, c.rowSpan]),
+		).toEqual([
 			[true, 1, 1],
 			[true, 1, 1],
 		])
@@ -200,7 +208,11 @@ test.describe('text widget table — add row (REQ-TBLE-003)', () => {
 		const stored = await storedTable(ctx(), id)
 		expect(stored.rows[0][0]).toEqual(cell('Merged', 1, 2))
 		expect(stored.rows[1].slice(0, 2)).toEqual([cell('n0'), cell('n1')])
-		expect(stored.rows.every((row) => row.length === stored.columnAlignments.length)).toBe(true)
+		expect(
+			stored.rows.every(
+				(row) => row.length === stored.columnAlignments.length,
+			),
+		).toBe(true)
 	})
 })
 
@@ -211,7 +223,10 @@ test.describe('text widget table — add column (REQ-TBLE-004)', () => {
 	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 2, 2)
-		await editor.locator('.cn-text-table-editor__align-select').nth(1).selectOption('right')
+		await editor
+			.locator('.cn-text-table-editor__align-select')
+			.nth(1)
+			.selectOption('right')
 		await cellInput(editor, 1, 1).click()
 		await editorButton(editor, 'Add column right').click()
 		expect(await editorTexts(editor)).toEqual([
@@ -253,13 +268,19 @@ test.describe('text widget table — add column (REQ-TBLE-004)', () => {
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
 		const stored = await storedTable(ctx(), id)
 		expect(stored.rows).toHaveLength(3)
-		expect(stored.rows.map((row) => row[1])).toEqual([cell(''), cell(''), cell('')])
+		expect(stored.rows.map((row) => row[1])).toEqual([
+			cell(''),
+			cell(''),
+			cell(''),
+		])
 	})
 })
 
 test.describe('text widget table — delete (REQ-TBLE-005)', () => {
 	// @e2e text-display-widget::delete-empty-row
-	test('an empty row is deleted without a confirmation prompt', async ({ page }) => {
+	test('an empty row is deleted without a confirmation prompt', async ({
+		page,
+	}) => {
 		const confirms = answerConfirms(page, true)
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 3, 2, false)
@@ -267,7 +288,10 @@ test.describe('text widget table — delete (REQ-TBLE-005)', () => {
 		await cellInput(editor, 3, 1).fill('bottom')
 		await cellInput(editor, 2, 1).click()
 		await editorButton(editor, 'Delete row').click()
-		expect(await editorTexts(editor)).toEqual([['top', ''], ['bottom', '']])
+		expect(await editorTexts(editor)).toEqual([
+			['top', ''],
+			['bottom', ''],
+		])
 		expect(confirms, 'an empty row must not ask for confirmation').toEqual([])
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
 		expect((await storedTable(ctx(), id)).rows).toHaveLength(2)
@@ -284,9 +308,14 @@ test.describe('text widget table — delete (REQ-TBLE-005)', () => {
 		await editorButton(editor, 'Delete row').click()
 		await expect.poll(() => confirms.length).toBe(1)
 		expect(confirms[0]).toBe('This row contains text. Delete?')
-		expect(await editorTexts(editor)).toEqual([['r0c0', 'r0c1'], ['r2c0', 'r2c1']])
+		expect(await editorTexts(editor)).toEqual([
+			['r0c0', 'r0c1'],
+			['r2c0', 'r2c1'],
+		])
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
-		expect((await storedTable(ctx(), id)).rows.map((row) => row.map((c) => c.text))).toEqual([
+		expect(
+			(await storedTable(ctx(), id)).rows.map((row) => row.map((c) => c.text)),
+		).toEqual([
 			['r0c0', 'r0c1'],
 			['r2c0', 'r2c1'],
 		])
@@ -305,7 +334,10 @@ test.describe('text widget table — delete (REQ-TBLE-005)', () => {
 		await cellInput(editor, 1, 2).click()
 		await editorButton(editor, 'Delete column').click()
 		await expect.poll(() => confirms.length).toBe(1)
-		expect(await editorTexts(editor)).toEqual([['r0c0', 'r0c2'], ['r1c0', 'r1c2']])
+		expect(await editorTexts(editor)).toEqual([
+			['r0c0', 'r0c2'],
+			['r1c0', 'r1c2'],
+		])
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
 		const stored = await storedTable(ctx(), id)
 		expect(stored.columnAlignments).toEqual(['left', 'right'])
@@ -386,7 +418,11 @@ test.describe('text widget table — merge and split (REQ-TBLE-006)', () => {
 		const id = await seedTable(ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: grid([['a', 'b'], ['c', 'd'], ['e', 'f']]),
+			rows: grid([
+				['a', 'b'],
+				['c', 'd'],
+				['e', 'f'],
+			]),
 		})
 		const { dialog, editor } = await editTable(page, id)
 		await selectRange(editor, [1, 1], [2, 1])
@@ -420,11 +456,16 @@ test.describe('text widget table — merge and split (REQ-TBLE-006)', () => {
 	})
 
 	// @e2e text-display-widget::split-merged-cell
-	test('Split cell resets a colSpan 2 cell and its placeholder to 1x1 each', async ({ page }) => {
+	test('Split cell resets a colSpan 2 cell and its placeholder to 1x1 each', async ({
+		page,
+	}) => {
 		const id = await seedTable(ctx(), {
 			headerRow: false,
 			columnAlignments: ['left', 'left'],
-			rows: [[cell('Wide', 1, 2), cell('')], [cell('A'), cell('B')]],
+			rows: [
+				[cell('Wide', 1, 2), cell('')],
+				[cell('A'), cell('B')],
+			],
 		})
 		const { dialog, editor } = await editTable(page, id)
 		await cellInput(editor, 1, 1).click()
@@ -468,9 +509,16 @@ test.describe('text widget table — alignment and header row (REQ-TBLE-007)', (
 	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 2, 3)
-		await editor.locator('.cn-text-table-editor__align-select').nth(1).selectOption('center')
+		await editor
+			.locator('.cn-text-table-editor__align-select')
+			.nth(1)
+			.selectOption('center')
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
-		expect((await storedTable(ctx(), id)).columnAlignments).toEqual(['left', 'center', 'left'])
+		expect((await storedTable(ctx(), id)).columnAlignments).toEqual([
+			'left',
+			'center',
+			'left',
+		])
 		await page.reload()
 		const table = await renderedTable(textWidget(page, id))
 		expect(table.map((row) => row[1].align)).toEqual(['center', 'center'])
@@ -488,7 +536,11 @@ test.describe('text widget table — alignment and header row (REQ-TBLE-007)', (
 		await aligns.nth(1).selectOption('center')
 		await aligns.nth(2).selectOption('right')
 		const { id } = await submitAdd(page, dialog, api, dashboard!.id)
-		expect((await storedTable(ctx(), id)).columnAlignments).toEqual(['left', 'center', 'right'])
+		expect((await storedTable(ctx(), id)).columnAlignments).toEqual([
+			'left',
+			'center',
+			'right',
+		])
 		await page.reload()
 		const table = await renderedTable(textWidget(page, id))
 		for (const row of table) {
@@ -497,7 +549,9 @@ test.describe('text widget table — alignment and header row (REQ-TBLE-007)', (
 	})
 
 	// @e2e text-display-widget::toggle-header-row-flag
-	test('ticking Header row stores headerRow true and renders row 0 as th', async ({ page }) => {
+	test('ticking Header row stores headerRow true and renders row 0 as th', async ({
+		page,
+	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 2, 2)
 		const header = editor.getByLabel('Header row')
@@ -512,7 +566,9 @@ test.describe('text widget table — alignment and header row (REQ-TBLE-007)', (
 	})
 
 	// @e2e text-display-widget::header-row-toggle-is-independent-of-content
-	test('toggling Header row on and off never touches the cell text', async ({ page }) => {
+	test('toggling Header row on and off never touches the cell text', async ({
+		page,
+	}) => {
 		const { dialog, editor } = await freshTable(page)
 		await buildTable(editor, 2, 2)
 		const texts = await editorTexts(editor)

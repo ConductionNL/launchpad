@@ -44,22 +44,45 @@ const bookmark = {
 	type: 'link',
 	gridX: 0,
 	gridY: 0,
-	content: { label: 'Intranet', url: 'https://intranet.example.org', actionType: 'external' },
+	content: {
+		label: 'Intranet',
+		url: 'https://intranet.example.org',
+		actionType: 'external',
+	},
 }
 
 describe('isGroupTileChild', () => {
 	it('takes a tile and a link that opens one address', () => {
 		expect(isGroupTileChild(caseSystem)).toBe(true)
 		expect(isGroupTileChild(bookmark)).toBe(true)
-		expect(isGroupTileChild({ type: 'link', content: { url: '/apps/files' } })).toBe(true)
+		expect(
+			isGroupTileChild({ type: 'link', content: { url: '/apps/files' } }),
+		).toBe(true)
 	})
 
 	it('leaves an office New tile, an action link, a link list and other widgets alone', () => {
-		expect(isGroupTileChild({ type: 'tile', content: { linkType: 'create', linkValue: 'docx' } })).toBe(false)
-		expect(isGroupTileChild({ type: 'link', content: { url: 'x', actionType: 'createFile' } })).toBe(false)
-		expect(isGroupTileChild({ type: 'link', content: { url: 'x', links: [{ url: 'y' }] } })).toBe(false)
+		expect(
+			isGroupTileChild({
+				type: 'tile',
+				content: { linkType: 'create', linkValue: 'docx' },
+			}),
+		).toBe(false)
+		expect(
+			isGroupTileChild({
+				type: 'link',
+				content: { url: 'x', actionType: 'createFile' },
+			}),
+		).toBe(false)
+		expect(
+			isGroupTileChild({
+				type: 'link',
+				content: { url: 'x', links: [{ url: 'y' }] },
+			}),
+		).toBe(false)
 		expect(isGroupTileChild({ type: 'link', content: { url: ' ' } })).toBe(false)
-		expect(isGroupTileChild({ type: 'label', content: { text: 'Hi' } })).toBe(false)
+		expect(isGroupTileChild({ type: 'label', content: { text: 'Hi' } })).toBe(
+			false,
+		)
 		expect(isGroupTileChild(null)).toBe(false)
 		expect(isGroupTileChild('tile')).toBe(false)
 	})
@@ -90,7 +113,11 @@ describe('groupChildToTile', () => {
 
 describe('groupChildFromTile', () => {
 	it('writes the form result and keeps every key the form does not edit, and the layout', () => {
-		const saved = groupChildFromTile(caseSystem, { ...groupChildToTile(caseSystem), title: 'Cases', healthPingEnabled: false })
+		const saved = groupChildFromTile(caseSystem, {
+			...groupChildToTile(caseSystem),
+			title: 'Cases',
+			healthPingEnabled: false,
+		})
 		expect(saved.type).toBe('tile')
 		expect(saved.gridX).toBe(2)
 		expect(saved.content.title).toBe('Cases')
@@ -101,7 +128,10 @@ describe('groupChildFromTile', () => {
 	})
 
 	it('turns a link child into a tile node without its link keys', () => {
-		const saved = groupChildFromTile(bookmark, { ...groupChildToTile(bookmark), icon: 'M2 2' })
+		const saved = groupChildFromTile(bookmark, {
+			...groupChildToTile(bookmark),
+			icon: 'M2 2',
+		})
 		expect(saved.type).toBe('tile')
 		expect(saved.gridX).toBe(0)
 		expect(saved.content).toEqual({
@@ -114,7 +144,11 @@ describe('groupChildFromTile', () => {
 	})
 
 	it('paints a theme colour as its CSS variable and drops an emptied field', () => {
-		const saved = groupChildFromTile(caseSystem, { ...groupChildToTile(caseSystem), colourToken: '--sc-primary', textColor: '' })
+		const saved = groupChildFromTile(caseSystem, {
+			...groupChildToTile(caseSystem),
+			colourToken: '--sc-primary',
+			textColor: '',
+		})
 		expect(saved.content.colourToken).toBe('--sc-primary')
 		expect(saved.content.backgroundColor).toBe('var(--sc-primary, #3669a5)')
 		expect('textColor' in saved.content).toBe(false)
@@ -122,10 +156,17 @@ describe('groupChildFromTile', () => {
 })
 
 describe('withGroupTileSaved', () => {
-	const group = { title: 'Work apps', sortBy: 'manual', placements: [bookmark, caseSystem] }
+	const group = {
+		title: 'Work apps',
+		sortBy: 'manual',
+		placements: [bookmark, caseSystem],
+	}
 
 	it('replaces the one child and writes the group sort order', () => {
-		const content = withGroupTileSaved(group, 1, { ...groupChildToTile(caseSystem), groupSortBy: 'last-used' })
+		const content = withGroupTileSaved(group, 1, {
+			...groupChildToTile(caseSystem),
+			groupSortBy: 'last-used',
+		})
 		expect(content.title).toBe('Work apps')
 		expect(content.sortBy).toBe('last-used')
 		expect(content.placements[0]).toBe(bookmark)
@@ -136,25 +177,39 @@ describe('withGroupTileSaved', () => {
 	})
 
 	it('keeps the sort order when the form carries none, and normalises an unknown one', () => {
-		expect(withGroupTileSaved(group, 0, groupChildToTile(bookmark)).sortBy).toBe('manual')
-		expect(withGroupTileSaved(group, 0, { ...groupChildToTile(bookmark), groupSortBy: 'sideways' }).sortBy).toBe('manual')
+		expect(withGroupTileSaved(group, 0, groupChildToTile(bookmark)).sortBy).toBe(
+			'manual',
+		)
+		expect(
+			withGroupTileSaved(group, 0, {
+				...groupChildToTile(bookmark),
+				groupSortBy: 'sideways',
+			}).sortBy,
+		).toBe('manual')
 	})
 
 	it('answers null for a child that is not there or not a tile', () => {
 		expect(withGroupTileSaved(group, 5, {})).toBeNull()
-		expect(withGroupTileSaved({ placements: [{ type: 'label' }] }, 0, {})).toBeNull()
+		expect(
+			withGroupTileSaved({ placements: [{ type: 'label' }] }, 0, {}),
+		).toBeNull()
 		expect(withGroupTileSaved({}, 0, {})).toBeNull()
 	})
 })
 
 describe('withGroupTileRemoved', () => {
 	it('removes the one child', () => {
-		const content = withGroupTileRemoved({ title: 'Work apps', placements: [bookmark, caseSystem] }, 0)
+		const content = withGroupTileRemoved(
+			{ title: 'Work apps', placements: [bookmark, caseSystem] },
+			0,
+		)
 		expect(content).toEqual({ title: 'Work apps', placements: [caseSystem] })
 	})
 
 	it('answers null for a child that is not a tile', () => {
-		expect(withGroupTileRemoved({ placements: [{ type: 'label' }] }, 0)).toBeNull()
+		expect(
+			withGroupTileRemoved({ placements: [{ type: 'label' }] }, 0),
+		).toBeNull()
 		expect(withGroupTileRemoved(null, 0)).toBeNull()
 	})
 })
@@ -179,27 +234,44 @@ describe('withTileMovedIn', () => {
 	}
 
 	it('adds the tile as a tile node at the bottom of the group, keeping its launch, availability and network settings', () => {
-		const content = withTileMovedIn({ title: 'Work apps', sortBy: 'manual', placements: [caseSystem, bookmark] }, tileContent, tileData)
+		const content = withTileMovedIn(
+			{
+				title: 'Work apps',
+				sortBy: 'manual',
+				placements: [caseSystem, bookmark],
+			},
+			tileContent,
+			tileData,
+		)
 		expect(content.title).toBe('Work apps')
 		expect(content.sortBy).toBe('manual')
 		expect(content.placements).toHaveLength(3)
 		expect(content.placements[0]).toBe(caseSystem)
 		const node = content.placements[2]
 		expect(node.type).toBe('tile')
-		expect([node.gridX, node.gridY, node.gridWidth, node.gridHeight]).toEqual([0, 2, 2, 2])
-		expect(node.content).toEqual({ ...tileContent, ...{
-			title: 'Case system',
-			icon: 'M1 1',
-			iconType: 'svg',
-			backgroundColor: '#123456',
-			textColor: '#ffffff',
-			linkType: 'url',
-			linkValue: 'https://cases.example.org',
-		} })
+		expect([node.gridX, node.gridY, node.gridWidth, node.gridHeight]).toEqual([
+			0, 2, 2, 2,
+		])
+		expect(node.content).toEqual({
+			...tileContent,
+			...{
+				title: 'Case system',
+				icon: 'M1 1',
+				iconType: 'svg',
+				backgroundColor: '#123456',
+				textColor: '#ffffff',
+				linkType: 'url',
+				linkValue: 'https://cases.example.org',
+			},
+		})
 	})
 
-	it('starts an empty group at the top and writes the form\'s sort order onto the group', () => {
-		const content = withTileMovedIn({ title: 'New' }, {}, { ...tileData, groupSortBy: 'alphabetical' })
+	it("starts an empty group at the top and writes the form's sort order onto the group", () => {
+		const content = withTileMovedIn(
+			{ title: 'New' },
+			{},
+			{ ...tileData, groupSortBy: 'alphabetical' },
+		)
 		expect(content.placements).toHaveLength(1)
 		expect(content.placements[0].gridY).toBe(0)
 		expect(content.sortBy).toBe('alphabetical')
@@ -213,7 +285,11 @@ describe('withTileMovedIn', () => {
 describe('dashboardGroups', () => {
 	it('lists the groups on a dashboard with their title and order', () => {
 		const groups = dashboardGroups([
-			{ id: 1, widgetId: 'container', content: { title: 'Work apps', sortBy: 'alphabetical' } },
+			{
+				id: 1,
+				widgetId: 'container',
+				content: { title: 'Work apps', sortBy: 'alphabetical' },
+			},
 			{ id: 2, widgetId: 'tile-9', content: {} },
 			{ id: 3, widgetId: 'container', content: null },
 			null,
@@ -233,7 +309,20 @@ describe('a tab as a group (REQ-TABS-002)', () => {
 		content: {
 			title: 'Werk',
 			tabs: [
-				{ id: 'tab-1', title: 'Team', placements: [{ type: 'tile', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { title: 'Mail' } }] },
+				{
+					id: 'tab-1',
+					title: 'Team',
+					placements: [
+						{
+							type: 'tile',
+							gridX: 0,
+							gridY: 0,
+							gridWidth: 2,
+							gridHeight: 2,
+							content: { title: 'Mail' },
+						},
+					],
+				},
 				{ id: 'tab-2', title: 'Samenwerken', placements: [] },
 				{ title: 'no id' },
 			],
@@ -242,9 +331,17 @@ describe('a tab as a group (REQ-TABS-002)', () => {
 
 	it('lists each tab of a Tabs widget beside the wells', () => {
 		const groups = dashboardGroups([
-			{ id: 30, widgetId: 'container', content: { title: 'Mijn apps', sortBy: 'manual' } },
+			{
+				id: 30,
+				widgetId: 'container',
+				content: { title: 'Mijn apps', sortBy: 'manual' },
+			},
 			TABS,
-			{ id: 32, widgetId: 'tabs', content: { tabs: [{ id: 'a', title: 'Alleen' }] } },
+			{
+				id: 32,
+				widgetId: 'tabs',
+				content: { tabs: [{ id: 'a', title: 'Alleen' }] },
+			},
 		])
 		expect(groups).toEqual([
 			{ id: 30, title: 'Mijn apps', sortBy: 'manual' },
@@ -256,7 +353,10 @@ describe('a tab as a group (REQ-TABS-002)', () => {
 
 	it('reads a tab group id back, and nothing from a well id', () => {
 		expect(tabGroupId(31, 'tab-2')).toBe('31:tab-2')
-		expect(parseTabGroupId('31:tab-2')).toEqual({ placementId: 31, tabId: 'tab-2' })
+		expect(parseTabGroupId('31:tab-2')).toEqual({
+			placementId: 31,
+			tabId: 'tab-2',
+		})
 		expect(parseTabGroupId(30)).toBeNull()
 		expect(parseTabGroupId(':tab')).toBeNull()
 		expect(parseTabGroupId('x:tab')).toBeNull()
@@ -264,9 +364,20 @@ describe('a tab as a group (REQ-TABS-002)', () => {
 	})
 
 	it('moves a tile into a tab at its bottom, leaving the other tabs alone', () => {
-		const moved = withTileMovedIntoTab(TABS.content, 'tab-1', { title: 'Files', linkType: 'url', linkValue: '/apps/files' }, {})
+		const moved = withTileMovedIntoTab(
+			TABS.content,
+			'tab-1',
+			{ title: 'Files', linkType: 'url', linkValue: '/apps/files' },
+			{},
+		)
 		expect(moved.tabs[0].placements).toHaveLength(2)
-		expect(moved.tabs[0].placements[1]).toMatchObject({ type: 'tile', gridX: 0, gridY: 2, gridWidth: 2, gridHeight: 2 })
+		expect(moved.tabs[0].placements[1]).toMatchObject({
+			type: 'tile',
+			gridX: 0,
+			gridY: 2,
+			gridWidth: 2,
+			gridHeight: 2,
+		})
 		expect(moved.tabs[1]).toBe(TABS.content.tabs[1])
 		expect(TABS.content.tabs[0].placements).toHaveLength(1)
 

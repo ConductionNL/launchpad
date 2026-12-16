@@ -74,7 +74,11 @@ describe('widgetRegistry completeness (REQ-WDG-023)', () => {
 		// A retired type (REQ-APPTILE-001: `app-tile`) still renders, so it
 		// stays registered, but the picker no longer offers it; nor does it
 		// offer the title, which every dashboard has (REQ-TTL-002).
-		const surfaced = [...listWidgetTypes(), ...RETIRED_TYPES, ...COMPULSORY_TYPES]
+		const surfaced = [
+			...listWidgetTypes(),
+			...RETIRED_TYPES,
+			...COMPULSORY_TYPES,
+		]
 
 		for (const type of EXPECTED_TYPES) {
 			const entry = widgetRegistry[type]

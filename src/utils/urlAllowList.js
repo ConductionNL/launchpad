@@ -29,7 +29,10 @@ export function allowListMessage(result, url = '', purpose = 'embed') {
 	}
 	const blocked = url ? blockedMessage(blockedReason(result), url, purpose) : null
 	if (blocked) {
-		return t('launchpad', '{sentence}. {line}.', { sentence: blocked.sentence, line: blocked.line })
+		return t('launchpad', '{sentence}. {line}.', {
+			sentence: blocked.sentence,
+			line: blocked.line,
+		})
 	}
 	if (result.errors.includes('host_not_allowed')) {
 		return t('launchpad', 'This host is not on the allow-list.')

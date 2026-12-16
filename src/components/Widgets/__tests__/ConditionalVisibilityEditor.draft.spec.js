@@ -41,7 +41,8 @@ const stubs = {
 	VisibilityRuleRow: RuleRowStub,
 	NcButton: {
 		emits: ['click'],
-		template: '<button :data-test="$attrs[\'data-test\']" :disabled="$attrs.disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :data-test="$attrs[\'data-test\']" :disabled="$attrs.disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelectTags: true,
 	NcTextField: true,
@@ -59,7 +60,10 @@ const stubs = {
  */
 function mountWithDraft(rules = null) {
 	const draft = { rules, setRules: vi.fn(), setMatch: vi.fn() }
-	const wrapper = mount(ConditionalVisibilityEditor, { props: { placementId: 10, draft }, global: { stubs } })
+	const wrapper = mount(ConditionalVisibilityEditor, {
+		props: { placementId: 10, draft },
+		global: { stubs },
+	})
 	return { wrapper, draft }
 }
 
@@ -67,7 +71,18 @@ describe('ConditionalVisibilityEditor in an edit-mode draft (REQ-EDIT-001)', () 
 	beforeEach(() => {
 		vi.clearAllMocks()
 		globalThis.t = (_app, s) => s
-		api.getWidgetRules.mockResolvedValue({ data: { rules: [{ id: 5, ruleType: 'group', ruleConfig: { groups: ['it'] }, isInclude: true }] } })
+		api.getWidgetRules.mockResolvedValue({
+			data: {
+				rules: [
+					{
+						id: 5,
+						ruleType: 'group',
+						ruleConfig: { groups: ['it'] },
+						isInclude: true,
+					},
+				],
+			},
+		})
 		api.previewVisibility.mockResolvedValue({ data: {} })
 	})
 
@@ -80,8 +95,18 @@ describe('ConditionalVisibilityEditor in an edit-mode draft (REQ-EDIT-001)', () 
 
 		expect(api.addWidgetRule).not.toHaveBeenCalled()
 		expect(draft.setRules).toHaveBeenLastCalledWith([
-			{ id: 5, ruleType: 'group', ruleConfig: { groups: ['it'] }, isInclude: true },
-			{ id: null, ruleType: 'group', ruleConfig: { groups: ['hr'] }, isInclude: true },
+			{
+				id: 5,
+				ruleType: 'group',
+				ruleConfig: { groups: ['it'] },
+				isInclude: true,
+			},
+			{
+				id: null,
+				ruleType: 'group',
+				ruleConfig: { groups: ['hr'] },
+				isInclude: true,
+			},
 		])
 		expect(wrapper.emitted('ruleAdded')).toHaveLength(1)
 	})
@@ -96,7 +121,14 @@ describe('ConditionalVisibilityEditor in an edit-mode draft (REQ-EDIT-001)', () 
 	})
 
 	it('shows the draft rules when opened again, without reading the stored ones', async () => {
-		const { wrapper } = mountWithDraft([{ id: null, ruleType: 'group', ruleConfig: { groups: ['hr'] }, isInclude: false }])
+		const { wrapper } = mountWithDraft([
+			{
+				id: null,
+				ruleType: 'group',
+				ruleConfig: { groups: ['hr'] },
+				isInclude: false,
+			},
+		])
 		await flushPromises()
 
 		expect(api.getWidgetRules).not.toHaveBeenCalled()

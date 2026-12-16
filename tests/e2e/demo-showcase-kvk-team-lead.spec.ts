@@ -30,8 +30,20 @@ import { runOcc } from './support/occ.ts'
 const APP = '/index.php/apps/launchpad'
 const PASSWORD = 'Kvk-demo-e2e-2026!'
 const LEAD = 'ruud.hofstede'
-const COLLEAGUES = ['ruud.hofstede', 'sanne.verhoeven', 'yusuf.demir', 'esmee.vos', 'bas.wolters', 'iris.brouwer']
-const PACKAGES = ['bezwaar-beroep', 'handelsregister-inschrijving', 'handelsregister-mutaties', 'handelsregister-kwaliteit']
+const COLLEAGUES = [
+	'ruud.hofstede',
+	'sanne.verhoeven',
+	'yusuf.demir',
+	'esmee.vos',
+	'bas.wolters',
+	'iris.brouwer',
+]
+const PACKAGES = [
+	'bezwaar-beroep',
+	'handelsregister-inschrijving',
+	'handelsregister-mutaties',
+	'handelsregister-kwaliteit',
+]
 
 test.describe.configure({ mode: 'serial' })
 
@@ -41,7 +53,8 @@ test.beforeAll(async () => {
 	test.setTimeout(600_000)
 	const apps = await runOcc('app:list', '--enabled', '--output=json')
 	if (apps.code !== 0 || !/"dossiq"/.test(apps.stdout)) {
-		unavailable = 'dossiq is not enabled: the band figures and the Doorlooptijd chart read its cases'
+		unavailable =
+			'dossiq is not enabled: the band figures and the Doorlooptijd chart read its cases'
 		return
 	}
 	const sets = await runOcc('openregister:example-set:list')
@@ -61,7 +74,13 @@ test.beforeAll(async () => {
 			return
 		}
 	}
-	const seed = await runOcc('launchpad:demo:load', '--seed', 'kvk-boards', '--lang', 'nl')
+	const seed = await runOcc(
+		'launchpad:demo:load',
+		'--seed',
+		'kvk-boards',
+		'--lang',
+		'nl',
+	)
 	expect(seed.code, seed.stdout + seed.stderr).toBe(0)
 	process.env.OC_PASS = PASSWORD
 	const reset = await runOcc('user:resetpassword', '--password-from-env', LEAD)
@@ -75,36 +94,56 @@ test.beforeAll(async () => {
  * @param browser The browser.
  * @return The session; the caller closes its context.
  */
-async function openLead(browser: Parameters<typeof loginAs>[0]): Promise<Awaited<ReturnType<typeof loginAs>>> {
+async function openLead(
+	browser: Parameters<typeof loginAs>[0],
+): Promise<Awaited<ReturnType<typeof loginAs>>> {
 	const session = await loginAs(browser, LEAD, PASSWORD)
 	await session.page.setViewportSize({ width: 1440, height: 1000 })
 	await session.page.goto(APP)
-	await expect(session.page.locator('.grid-stack-item').first()).toBeVisible({ timeout: 30_000 })
+	await expect(session.page.locator('.grid-stack-item').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	return session
 }
 
 // @e2e demo-data-showcases::doorlooptijd-notes
-test('Doorlooptijd per zaaktype shows its note beside the title and the board\'s footnote below', async ({ browser }) => {
+test("Doorlooptijd per zaaktype shows its note beside the title and the board's footnote below", async ({
+	browser,
+}) => {
 	test.skip(unavailable !== '', unavailable)
 	const { context, page } = await openLead(browser)
 	try {
-		const chart = page.locator('.grid-stack-item').filter({ hasText: 'Doorlooptijd per zaaktype' })
+		const chart = page
+			.locator('.grid-stack-item')
+			.filter({ hasText: 'Doorlooptijd per zaaktype' })
 		await expect(chart).toBeVisible({ timeout: 30_000 })
 		const title = chart.getByText('Doorlooptijd per zaaktype', { exact: true })
-		const note = chart.getByText('werkdagen, afgesloten in november', { exact: true })
+		const note = chart.getByText('werkdagen, afgesloten in november', {
+			exact: true,
+		})
 		await expect(note).toBeVisible()
 		const titleBox = (await title.boundingBox())!
 		const noteBox = (await note.boundingBox())!
 		// Beside the title: on the same line, to its right.
-		expect(Math.abs((noteBox.y + noteBox.height / 2) - (titleBox.y + titleBox.height / 2))).toBeLessThan(titleBox.height)
+		expect(
+			Math.abs(
+				noteBox.y + noteBox.height / 2 - (titleBox.y + titleBox.height / 2),
+			),
+		).toBeLessThan(titleBox.height)
 		expect(noteBox.x).toBeGreaterThan(titleBox.x + titleBox.width)
 
-		const footnote = chart.getByText(/^Gemeten van ontvangst tot bevestiging; de klok staat stil als de ondernemer aan zet is\./)
+		const footnote = chart.getByText(
+			/^Gemeten van ontvangst tot bevestiging; de klok staat stil als de ondernemer aan zet is\./,
+		)
 		await expect(footnote).toBeVisible({ timeout: 30_000 })
 		// Below the chart: under the last bar's label.
-		const lastBar = chart.getByText('Inschrijving bv via notaris', { exact: true })
+		const lastBar = chart.getByText('Inschrijving bv via notaris', {
+			exact: true,
+		})
 		await expect(lastBar).toBeVisible()
-		expect((await footnote.boundingBox())!.y).toBeGreaterThan((await lastBar.boundingBox())!.y)
+		expect((await footnote.boundingBox())!.y).toBeGreaterThan(
+			(await lastBar.boundingBox())!.y,
+		)
 	} finally {
 		await context.close()
 	}

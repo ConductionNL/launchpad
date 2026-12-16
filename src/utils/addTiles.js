@@ -45,11 +45,20 @@ export function tileKey(tile) {
 export function existingTileKeys(placements) {
 	const keys = new Set()
 	for (const placement of placements || []) {
-		const appMode = placement?.widgetId === 'app-tile' || (placement?.widgetId === 'tile' && placement.content?.mode === 'app')
+		const appMode =
+			placement?.widgetId === 'app-tile'
+			|| (placement?.widgetId === 'tile' && placement.content?.mode === 'app')
 		if (appMode && placement.content?.appId) {
-			keys.add(tileKey({ linkType: 'app', linkValue: placement.content.appId }))
+			keys.add(
+				tileKey({ linkType: 'app', linkValue: placement.content.appId }),
+			)
 		} else if (placement?.tileLinkType) {
-			keys.add(tileKey({ linkType: placement.tileLinkType, linkValue: placement.tileLinkValue }))
+			keys.add(
+				tileKey({
+					linkType: placement.tileLinkType,
+					linkValue: placement.tileLinkValue,
+				}),
+			)
 		}
 	}
 	return keys
@@ -162,15 +171,22 @@ export function signOnKind(app) {
  * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md#requirement-tiles-for-services-found-on-the-server-req-tile-044
  */
 export function foundServiceMeta(service) {
-	const state = service.state === 'running'
-		? t('launchpad', 'Running')
-		: t('launchpad', 'Not responding')
-	const parts = [state, t('launchpad', 'port {port}', { port: String(service.port) })]
+	const state =
+		service.state === 'running'
+			? t('launchpad', 'Running')
+			: t('launchpad', 'Not responding')
+	const parts = [
+		state,
+		t('launchpad', 'port {port}', { port: String(service.port) }),
+	]
 	if (Number(service.foundAt) > 0) {
-		const when = new Date(Number(service.foundAt) * 1000).toLocaleString(readerDateLocale(), {
-			dateStyle: 'short',
-			timeStyle: 'short',
-		})
+		const when = new Date(Number(service.foundAt) * 1000).toLocaleString(
+			readerDateLocale(),
+			{
+				dateStyle: 'short',
+				timeStyle: 'short',
+			},
+		)
 		parts.push(t('launchpad', 'found {time}', { time: when }))
 	}
 	return parts.join(' · ')

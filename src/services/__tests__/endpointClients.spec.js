@@ -9,7 +9,10 @@
 
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchHealthPingBadge, validateHealthPingConfig } from '../healthPingClient.js'
+import {
+	fetchHealthPingBadge,
+	validateHealthPingConfig,
+} from '../healthPingClient.js'
 import { checkIframeFramable, validateIframeUrl } from '../iframeClient.js'
 import {
 	fetchConnectorAvailability,
@@ -33,11 +36,18 @@ beforeEach(() => {
 
 describe('healthPingClient', () => {
 	it('fetches the badge of one placement and returns its data', async () => {
-		const badge = { state: 'up', checkedAt: '2026-01-01', latencyMs: 12, stale: false }
+		const badge = {
+			state: 'up',
+			checkedAt: '2026-01-01',
+			latencyMs: 12,
+			stale: false,
+		}
 		axios.get.mockResolvedValue({ data: badge })
 
 		await expect(fetchHealthPingBadge(42)).resolves.toBe(badge)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/health-ping/42')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/health-ping/42',
+		)
 	})
 
 	it('returns an empty object when the response carries no data', async () => {
@@ -66,7 +76,10 @@ describe('healthPingClient', () => {
 
 	it('treats an empty validation answer as valid', async () => {
 		axios.post.mockResolvedValue({ data: null })
-		await expect(validateHealthPingConfig({})).resolves.toEqual({ valid: true, errors: [] })
+		await expect(validateHealthPingConfig({})).resolves.toEqual({
+			valid: true,
+			errors: [],
+		})
 	})
 
 	it('fails closed when the validation endpoint errors', async () => {
@@ -93,7 +106,10 @@ describe('iframeClient', () => {
 
 	it('treats an empty validator answer as valid and an error as invalid', async () => {
 		axios.post.mockResolvedValueOnce({})
-		await expect(validateIframeUrl({})).resolves.toEqual({ valid: true, errors: [] })
+		await expect(validateIframeUrl({})).resolves.toEqual({
+			valid: true,
+			errors: [],
+		})
 
 		axios.post.mockRejectedValueOnce(new Error('network'))
 		await expect(validateIframeUrl({})).resolves.toEqual({
@@ -106,7 +122,9 @@ describe('iframeClient', () => {
 		const answer = { framable: true, reason: 'ok' }
 		axios.post.mockResolvedValue({ data: answer })
 
-		await expect(checkIframeFramable('https://embed.test/page')).resolves.toBe(answer)
+		await expect(checkIframeFramable('https://embed.test/page')).resolves.toBe(
+			answer,
+		)
 		expect(axios.post).toHaveBeenCalledWith(
 			'/index.php/apps/launchpad/api/iframe/framable',
 			{ url: 'https://embed.test/page' },
@@ -130,11 +148,19 @@ describe('iframeClient', () => {
 
 describe('liveTileClient', () => {
 	it('fetches the value of one placement', async () => {
-		const reading = { value: 7, formatted: '7', badge: null, fetchedAt: null, stale: true }
+		const reading = {
+			value: 7,
+			formatted: '7',
+			badge: null,
+			fetchedAt: null,
+			stale: true,
+		}
 		axios.get.mockResolvedValue({ data: reading })
 
 		await expect(fetchLiveTileValue('p-9')).resolves.toBe(reading)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/livetile/p-9')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/livetile/p-9',
+		)
 	})
 
 	it('returns an empty object for an empty value response and rejects on error', async () => {
@@ -167,7 +193,11 @@ describe('liveTileClient', () => {
 	it('validates a source config and fails closed on error', async () => {
 		const verdict = { valid: false, errors: ['bad_expr'] }
 		axios.post.mockResolvedValueOnce({ data: verdict })
-		const config = { sourceMode: 'url', url: 'https://src.test', valueExpr: '$.n' }
+		const config = {
+			sourceMode: 'url',
+			url: 'https://src.test',
+			valueExpr: '$.n',
+		}
 
 		await expect(validateLiveTileSource(config)).resolves.toBe(verdict)
 		expect(axios.post).toHaveBeenCalledWith(
@@ -176,7 +206,10 @@ describe('liveTileClient', () => {
 		)
 
 		axios.post.mockResolvedValueOnce(null)
-		await expect(validateLiveTileSource(config)).resolves.toEqual({ valid: true, errors: [] })
+		await expect(validateLiveTileSource(config)).resolves.toEqual({
+			valid: true,
+			errors: [],
+		})
 
 		axios.post.mockRejectedValueOnce(new Error('500'))
 		await expect(validateLiveTileSource(config)).resolves.toEqual({
@@ -188,11 +221,18 @@ describe('liveTileClient', () => {
 
 describe('weatherClient', () => {
 	it('fetches the reading of one placement', async () => {
-		const reading = { location: 'Amsterdam', tempValue: 11, units: 'metric', stale: false }
+		const reading = {
+			location: 'Amsterdam',
+			tempValue: 11,
+			units: 'metric',
+			stale: false,
+		}
 		axios.get.mockResolvedValue({ data: reading })
 
 		await expect(fetchWeatherReading(5)).resolves.toBe(reading)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/weather/5')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/weather/5',
+		)
 	})
 
 	it('returns an empty object without data and rejects on error', async () => {

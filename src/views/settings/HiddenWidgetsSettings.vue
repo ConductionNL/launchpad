@@ -21,10 +21,17 @@
 				v-else-if="loaded && hidden.length === 0"
 				class="hidden-widgets-settings__hint"
 				data-testid="launchpad-hidden-widgets-none">
-				{{ t('launchpad', 'You have not hidden any widgets on shared dashboards.') }}
+				{{
+					t(
+						'launchpad',
+						'You have not hidden any widgets on shared dashboards.',
+					)
+				}}
 			</p>
 			<template v-else-if="loaded">
-				<p class="hidden-widgets-settings__hint" data-testid="launchpad-hidden-widgets-count">
+				<p
+					class="hidden-widgets-settings__hint"
+					data-testid="launchpad-hidden-widgets-count">
 					{{
 						n(
 							'launchpad',
@@ -42,7 +49,9 @@
 						data-testid="launchpad-hidden-widget">
 						<span class="hidden-widgets-settings__name">
 							<strong>{{ titleOf(entry) }}</strong>
-							<span class="hidden-widgets-settings__dashboard">{{ entry.dashboardName }}</span>
+							<span class="hidden-widgets-settings__dashboard">{{
+								entry.dashboardName
+							}}</span>
 						</span>
 						<NcButton
 							variant="tertiary"
@@ -110,7 +119,11 @@ export default {
 		 */
 		url(placementId) {
 			const base = '/apps/launchpad/api/personal-layer/hidden'
-			return generateUrl(placementId === undefined ? base : `${base}/${encodeURIComponent(placementId)}`)
+			return generateUrl(
+				placementId === undefined
+					? base
+					: `${base}/${encodeURIComponent(placementId)}`,
+			)
 		},
 
 		/**
@@ -121,7 +134,9 @@ export default {
 		async load() {
 			try {
 				const response = await axios.get(this.url())
-				this.hidden = Array.isArray(response?.data?.hidden) ? response.data.hidden : []
+				this.hidden = Array.isArray(response?.data?.hidden)
+					? response.data.hidden
+					: []
 				this.loadError = false
 			} catch {
 				this.hidden = []
@@ -139,7 +154,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-personal-settings-dialog/specs/personal-settings/spec.md
 		 */
 		titleOf(entry) {
-			return resolveWidgetTitle(entry?.placement, []) || entry?.placement?.widgetId || ''
+			return (
+				resolveWidgetTitle(entry?.placement, [])
+				|| entry?.placement?.widgetId
+				|| ''
+			)
 		},
 
 		/**
@@ -151,7 +170,9 @@ export default {
 		async showAgain(entry) {
 			await this.change(async () => {
 				await axios.delete(this.url(entry.placementId))
-				this.hidden = this.hidden.filter((item) => item.placementId !== entry.placementId)
+				this.hidden = this.hidden.filter(
+					(item) => item.placementId !== entry.placementId,
+				)
 			})
 		},
 

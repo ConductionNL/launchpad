@@ -31,7 +31,11 @@ import type { Page } from '@playwright/test'
 export const FLOOR_MARKER = 'perf-floor=without-launchpad-assets'
 
 /** What launchpad ships to the browser: its scripts, styles and translations. */
-export const LAUNCHPAD_ASSETS = ['*/launchpad/js/*', '*/launchpad/css/*', '*/launchpad/l10n/*']
+export const LAUNCHPAD_ASSETS = [
+	'*/launchpad/js/*',
+	'*/launchpad/css/*',
+	'*/launchpad/l10n/*',
+]
 
 /**
  * The blocked URL patterns for a navigation to `url`.
@@ -52,13 +56,20 @@ export function blockedFor(url: string): string[] {
  * @param doc The document (the page's own in the browser).
  * @param href The page's address.
  */
-export function markFloorMain(marker: string, doc: Document = document, href: string = location.href): void {
+export function markFloorMain(
+	marker: string,
+	doc: Document = document,
+	href: string = location.href,
+): void {
 	if (!href.includes(marker)) {
 		return
 	}
 	const mark = () => {
 		if (doc.querySelector('main, [role="main"]') === null) {
-			(doc.getElementById('content') ?? doc.body)?.setAttribute('role', 'main')
+			;(doc.getElementById('content') ?? doc.body)?.setAttribute(
+				'role',
+				'main',
+			)
 		}
 	}
 	if (doc.readyState === 'loading') {

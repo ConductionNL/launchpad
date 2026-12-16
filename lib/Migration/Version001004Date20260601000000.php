@@ -152,7 +152,7 @@ class Version001004Date20260601000000 extends SimpleMigrationStep {
 				]
 			);
 
-			$table->setPrimaryKey(['id']);
+			$table->setPrimaryKey(['id'], 'launchpad_pub_shares_pk');
 			$table->addUniqueIndex(['token'], 'launchpad_pshares_token_unique');
 			$table->addIndex(
 				['dashboard_uuid', 'revoked_at'],

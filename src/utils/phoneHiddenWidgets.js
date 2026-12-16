@@ -87,15 +87,27 @@ export function namedList(titles) {
 		return list[0]
 	}
 	if (list.length <= NAMED_MAX) {
-		return t('launchpad', '{list} and {last}', {
-			list: list.slice(0, -1).join(', '),
-			last: list[list.length - 1],
-		}, undefined, { escape: false })
+		return t(
+			'launchpad',
+			'{list} and {last}',
+			{
+				list: list.slice(0, -1).join(', '),
+				last: list[list.length - 1],
+			},
+			undefined,
+			{ escape: false },
+		)
 	}
-	return t('launchpad', '{list} and {count} more', {
-		list: list.slice(0, NAMED_MAX).join(', '),
-		count: list.length - NAMED_MAX,
-	}, undefined, { escape: false })
+	return t(
+		'launchpad',
+		'{list} and {count} more',
+		{
+			list: list.slice(0, NAMED_MAX).join(', '),
+			count: list.length - NAMED_MAX,
+		},
+		undefined,
+		{ escape: false },
+	)
 }
 
 /**
@@ -112,7 +124,19 @@ export function phoneHiddenSentence(titles) {
 	}
 	const names = namedList(titles)
 	if (count === 1) {
-		return t('launchpad', 'One widget does not work on a phone and is hidden: {names}.', { names }, undefined, { escape: false })
+		return t(
+			'launchpad',
+			'One widget does not work on a phone and is hidden: {names}.',
+			{ names },
+			undefined,
+			{ escape: false },
+		)
 	}
-	return t('launchpad', '{count} widgets do not work on a phone and are hidden: {names}.', { count, names }, undefined, { escape: false })
+	return t(
+		'launchpad',
+		'{count} widgets do not work on a phone and are hidden: {names}.',
+		{ count, names },
+		undefined,
+		{ escape: false },
+	)
 }

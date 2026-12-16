@@ -15,7 +15,10 @@
 			{{ t('launchpad', 'Powered by') }}
 		</span>
 		<template v-for="(brand, index) in brands" :key="brand.id">
-			<span v-if="index > 0" class="lp-more-menu-footer__divider" aria-hidden="true" />
+			<span
+				v-if="index > 0"
+				class="lp-more-menu-footer__divider"
+				aria-hidden="true" />
 			<a
 				class="lp-more-menu-footer__link"
 				:href="brand.href"
@@ -28,24 +31,24 @@
 						alt=""
 						aria-hidden="true"
 						class="lp-more-menu-footer__image lp-more-menu-footer__image--on-light lp-more-menu-footer__mark"
-						:data-testid="`more-menu-footer-mark-${brand.id}`">
+						:data-testid="`more-menu-footer-mark-${brand.id}`" />
 					<img
 						:src="brand.mark.dark"
 						alt=""
 						aria-hidden="true"
-						class="lp-more-menu-footer__image lp-more-menu-footer__image--on-dark lp-more-menu-footer__mark">
+						class="lp-more-menu-footer__image lp-more-menu-footer__image--on-dark lp-more-menu-footer__mark" />
 				</template>
 				<img
 					:src="brand.light"
 					:alt="brand.name"
 					class="lp-more-menu-footer__image lp-more-menu-footer__image--on-light"
-					:class="`lp-more-menu-footer__image--${brand.id}`">
+					:class="`lp-more-menu-footer__image--${brand.id}`" />
 				<img
 					:src="brand.dark"
 					alt=""
 					aria-hidden="true"
 					class="lp-more-menu-footer__image lp-more-menu-footer__image--on-dark"
-					:class="`lp-more-menu-footer__image--${brand.id}`">
+					:class="`lp-more-menu-footer__image--${brand.id}`" />
 			</a>
 		</template>
 	</footer>
@@ -71,8 +74,21 @@ import sendentLogo from '../../../img/sendent-logo.png'
  * is its hex mark beside its wordmark.
  */
 const BRANDS = Object.freeze([
-	{ id: 'sendent', name: 'sendent', href: 'https://sendent.com', light: sendentLogo, dark: sendentLogoWhite },
-	{ id: 'conduction', name: 'Conduction', href: 'https://conduction.nl', light: conductionWordmark, dark: conductionWordmarkWhite, mark: { light: conductionAvatar, dark: conductionAvatarWhite } },
+	{
+		id: 'sendent',
+		name: 'sendent',
+		href: 'https://sendent.com',
+		light: sendentLogo,
+		dark: sendentLogoWhite,
+	},
+	{
+		id: 'conduction',
+		name: 'Conduction',
+		href: 'https://conduction.nl',
+		light: conductionWordmark,
+		dark: conductionWordmarkWhite,
+		mark: { light: conductionAvatar, dark: conductionAvatarWhite },
+	},
 ])
 
 export default {

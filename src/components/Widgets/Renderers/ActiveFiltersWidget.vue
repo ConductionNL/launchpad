@@ -28,7 +28,9 @@
 </template>
 
 <script>
-import ActiveFiltersPanel, { ACTIVE_FILTERS_LOOKS } from '../../Workspace/ActiveFiltersPanel.vue'
+import ActiveFiltersPanel, {
+	ACTIVE_FILTERS_LOOKS,
+} from '../../Workspace/ActiveFiltersPanel.vue'
 import FilterBreadcrumb from '../../Workspace/FilterBreadcrumb.vue'
 import { urlWithFilter } from '../../../composables/useFilterUrlSync.js'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -67,7 +69,9 @@ export default {
 		 * @return {string}
 		 */
 		look() {
-			return ACTIVE_FILTERS_LOOKS.includes(this.content?.display) ? this.content.display : 'drilldown'
+			return ACTIVE_FILTERS_LOOKS.includes(this.content?.display)
+				? this.content.display
+				: 'drilldown'
 		},
 
 		/**
@@ -78,14 +82,24 @@ export default {
 		 * @return {string}
 		 */
 		address() {
-			if (this.look !== 'management' || !this.panel || this.panel.clauses.length === 0) {
+			if (
+				this.look !== 'management'
+				|| !this.panel
+				|| this.panel.clauses.length === 0
+			) {
 				return ''
 			}
-			const href = typeof window !== 'undefined' ? String(window.location?.href ?? '') : ''
+			const href =
+				typeof window !== 'undefined'
+					? String(window.location?.href ?? '')
+					: ''
 			if (href === '') {
 				return ''
 			}
-			return urlWithFilter(href, this.panel.clauses).replace(/^[a-z]+:\/\//i, '')
+			return urlWithFilter(href, this.panel.clauses).replace(
+				/^[a-z]+:\/\//i,
+				'',
+			)
 		},
 	},
 }

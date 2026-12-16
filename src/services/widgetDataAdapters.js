@@ -99,7 +99,12 @@ function peoplePageOf(response) {
  * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-003-events-endpoint
  */
 export async function fetchCalendarEvents(placementId, args = {}) {
-	if (placementId === null || placementId === undefined || placementId === '' || isDraftPlacement({ id: placementId })) {
+	if (
+		placementId === null
+		|| placementId === undefined
+		|| placementId === ''
+		|| isDraftPlacement({ id: placementId })
+	) {
 		return { events: [], failures: [] }
 	}
 	const [{ default: axios }, { generateUrl: genUrl }] = await Promise.all([
@@ -195,10 +200,11 @@ export function buildPeopleSource() {
  * @spec openspec/specs/people-widget/spec.md
  */
 export function buildWidgetDataProvide(getPlacementId, getContent = () => ({})) {
-	const people = (args) => fetchPeoplePage({
-		...args,
-		showBirthdays: (getContent() || {}).showBirthdays !== false,
-	})
+	const people = (args) =>
+		fetchPeoplePage({
+			...args,
+			showBirthdays: (getContent() || {}).showBirthdays !== false,
+		})
 	return {
 		cnPeopleSource: {
 			fetchPeople: people,

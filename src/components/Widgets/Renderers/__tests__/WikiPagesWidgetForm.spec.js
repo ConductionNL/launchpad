@@ -8,11 +8,20 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/l10n', async (importOriginal) => ({ ...(await importOriginal()), translate: (_app, text) => text, t: (_app, text) => text }))
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	translate: (_app, text) => text,
+	t: (_app, text) => text,
+}))
 
 import WikiPagesWidgetForm from '../WikiPagesWidgetForm.vue'
 
-const NcTextField = { name: 'NcTextField', props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<input :value="modelValue">' }
+const NcTextField = {
+	name: 'NcTextField',
+	props: ['modelValue', 'label'],
+	emits: ['update:modelValue'],
+	template: '<input :value="modelValue">',
+}
 
 /**
  * Mount the form.
@@ -26,12 +35,17 @@ function mountForm(props = {}) {
 
 describe('WikiPagesWidgetForm', () => {
 	it('starts from the placement content and emits the trimmed space with the limit', async () => {
-		const wrapper = mountForm({ editingWidget: { content: { space: 'Vergunningen', limit: 5 } } })
+		const wrapper = mountForm({
+			editingWidget: { content: { space: 'Vergunningen', limit: 5 } },
+		})
 		const fields = wrapper.findAllComponents(NcTextField)
 		expect(fields[0].props('modelValue')).toBe('5')
 		expect(fields[1].props('modelValue')).toBe('Vergunningen')
 		fields[1].vm.$emit('update:modelValue', ' Kennisbank ')
-		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({ space: 'Kennisbank', limit: 5 })
+		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({
+			space: 'Kennisbank',
+			limit: 5,
+		})
 	})
 
 	it('accepts 1 to 20 pages per list', () => {

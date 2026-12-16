@@ -53,7 +53,11 @@ describe('IframeWidget — sizing', () => {
 	it('sizes the wrapper by aspect ratio with an automatic height', () => {
 		const wrapper = mount(IframeWidget, {
 			propsData: {
-				content: { url: 'https://a.example.com/', aspect: '16:9', height: 250 },
+				content: {
+					url: 'https://a.example.com/',
+					aspect: '16:9',
+					height: 250,
+				},
 			},
 		})
 		expect(wrapper.attributes('style')).toContain('aspect-ratio: 16 / 9')
@@ -73,7 +77,9 @@ describe('IframeWidget — REQ-IFRAME-003 re-check on URL change', () => {
 		const first = deferred()
 		checkIframeFramable.mockReturnValueOnce(first.promise)
 		const wrapper = mount(IframeWidget, {
-			propsData: { content: { url: 'https://old.example.com/', title: 'Old' } },
+			propsData: {
+				content: { url: 'https://old.example.com/', title: 'Old' },
+			},
 		})
 		expect(checkIframeFramable).toHaveBeenCalledWith('https://old.example.com/')
 

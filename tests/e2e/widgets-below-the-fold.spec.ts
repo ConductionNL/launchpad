@@ -93,9 +93,13 @@ async function openStartPage(page: Page): Promise<void> {
 }
 
 // @e2e widgets::the-case-list-below-the-fold-waits-for-the-reader
-test('the widget below the fold mounts when the reader scrolls to it', async ({ page }) => {
+test('the widget below the fold mounts when the reader scrolls to it', async ({
+	page,
+}) => {
 	await openStartPage(page)
-	await expect(page.locator(`[data-testid="widget-placement-${belowFold}"]`)).toHaveCount(1)
+	await expect(
+		page.locator(`[data-testid="widget-placement-${belowFold}"]`),
+	).toHaveCount(1)
 	await expect(lazyBox(page, belowFold)).toHaveAttribute('data-mounted', 'false')
 
 	await page.locator(`[data-placement-id="${belowFold}"]`).scrollIntoViewIfNeeded()
@@ -103,11 +107,15 @@ test('the widget below the fold mounts when the reader scrolls to it', async ({ 
 		timeout: 5_000,
 	})
 	// The text also appears in the card's title and notices; the mounted body is the one that counts.
-	await expect(lazyBox(page, belowFold).getByText(`below the fold ${RUN}`)).toBeVisible()
+	await expect(
+		lazyBox(page, belowFold).getByText(`below the fold ${RUN}`),
+	).toBeVisible()
 })
 
 // @e2e widgets::everything-has-loaded-before-a-download
-test('without scrolling, the widget below the fold mounts once the page has settled', async ({ page }) => {
+test('without scrolling, the widget below the fold mounts once the page has settled', async ({
+	page,
+}) => {
 	await openStartPage(page)
 	await expect(lazyBox(page, belowFold)).toHaveAttribute('data-mounted', 'true', {
 		timeout: 6_000,

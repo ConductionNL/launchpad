@@ -75,7 +75,7 @@ class Version002010Date20260918184500 extends SimpleMigrationStep {
 		$table->addColumn('hidden', Types::TEXT, ['notnull' => false]);
 		$table->addColumn('updated_at', Types::STRING, ['notnull' => false, 'length' => 32]);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_pers_layers_pk');
 		// One layer per person per dashboard. The uniqueness is the reason a
 		// save is an upsert and a reset is a single delete.
 		$table->addUniqueIndex(['user_id', 'dashboard_id'], 'lp_pers_layer_uniq');

@@ -6,7 +6,12 @@
 <template>
 	<div class="title-widget-form" data-testid="title-widget-form">
 		<p class="title-widget-form__note">
-			{{ t('launchpad', 'The title is the name of the dashboard, in the reader\'s language. You change it under Dashboard settings.') }}
+			{{
+				t(
+					'launchpad',
+					"The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.",
+				)
+			}}
 		</p>
 		<fieldset class="title-widget-form__group">
 			<legend class="title-widget-form__legend">
@@ -89,8 +94,17 @@ export default {
 		 */
 		sublineOptions() {
 			return [
-				{ value: 'greeting', label: t('launchpad', 'Greeting, date and week') },
-				{ value: 'description', label: t('launchpad', 'Description, kind of dashboard and last change') },
+				{
+					value: 'greeting',
+					label: t('launchpad', 'Greeting, date and week'),
+				},
+				{
+					value: 'description',
+					label: t(
+						'launchpad',
+						'Description, kind of dashboard and last change',
+					),
+				},
 				{ value: 'none', label: t('launchpad', 'Nothing') },
 			]
 		},
@@ -101,7 +115,10 @@ export default {
 		 */
 		switchOptions() {
 			return [
-				{ key: 'greeting', label: t('launchpad', 'Greeting with first name') },
+				{
+					key: 'greeting',
+					label: t('launchpad', 'Greeting with first name'),
+				},
 				{ key: 'showDate', label: t('launchpad', 'Date') },
 				{ key: 'showWeek', label: t('launchpad', 'Week number') },
 			]

@@ -23,7 +23,11 @@ let dialogs = null
  * @return {Promise<object>} The `@nextcloud/dialogs` module.
  */
 function load() {
-	dialogs = dialogs || import(/* webpackChunkName: "nextcloud-dialogs" */ '@nextcloud/dialogs-package')
+	dialogs =
+		dialogs
+		|| import(
+			/* webpackChunkName: "nextcloud-dialogs" */ '@nextcloud/dialogs-package'
+		)
 	return dialogs
 }
 
@@ -35,7 +39,9 @@ function load() {
  */
 function lazyToast(name) {
 	return (...args) => {
-		load().then((module) => module[name](...args)).catch(() => {})
+		load()
+			.then((module) => module[name](...args))
+			.catch(() => {})
 	}
 }
 
@@ -57,11 +63,13 @@ export const showUndo = lazyToast('showUndo')
 export function showLoading(...args) {
 	let toast = null
 	let hidden = false
-	load().then((module) => {
-		if (!hidden) {
-			toast = module.showLoading(...args)
-		}
-	}).catch(() => {})
+	load()
+		.then((module) => {
+			if (!hidden) {
+				toast = module.showLoading(...args)
+			}
+		})
+		.catch(() => {})
 	return {
 		hideToast() {
 			hidden = true

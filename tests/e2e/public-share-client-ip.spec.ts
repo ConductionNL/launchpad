@@ -112,7 +112,11 @@ async function pause(ms: number): Promise<void> {
  * @return the list.
  */
 async function readTrustedProxies(): Promise<string[] | null> {
-	const result = await runOcc('config:system:get', 'trusted_proxies', '--output=json')
+	const result = await runOcc(
+		'config:system:get',
+		'trusted_proxies',
+		'--output=json',
+	)
 	if (result.code !== 0) {
 		return null
 	}
@@ -164,7 +168,9 @@ async function linkedDashboard(
 	if (password !== undefined) {
 		data.password = password
 	}
-	const link = await admin.post(`${API}/dashboards/${dash.uuid}/public-share`, { data })
+	const link = await admin.post(`${API}/dashboards/${dash.uuid}/public-share`, {
+		data,
+	})
 	expect(link.status(), await link.text()).toBe(201)
 	const { id, token } = await link.json()
 	return { uuid: String(dash.uuid), id: Number(id), token: String(token) }
@@ -269,7 +275,10 @@ test('renders from two client addresses each count, while the same address insid
 	const first = freshAddress()
 	const second = freshAddress()
 
-	expect(await viewCount(uuid, id), 'CONTROL: a new link has not been viewed').toBe(0)
+	expect(
+		await viewCount(uuid, id),
+		'CONTROL: a new link has not been viewed',
+	).toBe(0)
 
 	await render(token, first)
 	expect(await viewCount(uuid, id), 'the first address counts').toBe(1)
@@ -324,7 +333,9 @@ test('ten wrong passwords from one address are answered 401, the eleventh 429 wi
 		).toBe(401)
 	}
 	const eleventh = await wrongUnlockResponse(token, ip)
-	expect(eleventh.status(), `attempt ${UNLOCK_LIMIT + 1} must be throttled`).toBe(429)
+	expect(eleventh.status(), `attempt ${UNLOCK_LIMIT + 1} must be throttled`).toBe(
+		429,
+	)
 	expect(
 		eleventh.headers()['retry-after'],
 		'the 429 must tell the client when to retry',
@@ -362,7 +373,10 @@ test('an address throttled on unlock is accepted again after 60 quiet seconds', 
 	for (let attempt = 1; attempt <= UNLOCK_LIMIT + 5 && !throttled; attempt++) {
 		throttled = (await wrongUnlock(token, ip)) === 429
 	}
-	expect(throttled, `CONTROL: the address must be throttled within ${UNLOCK_LIMIT + 5} failures`).toBe(true)
+	expect(
+		throttled,
+		`CONTROL: the address must be throttled within ${UNLOCK_LIMIT + 5} failures`,
+	).toBe(true)
 
 	await pause(61_000)
 	expect(

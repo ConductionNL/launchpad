@@ -204,7 +204,10 @@ describe('the shipped manifest, gated as a non-admin', () => {
 
 		// REQ-ADM-035: the admin page is no app route any more, so the shipped
 		// manifest may hold no gated page; the guard itself is pinned above.
-		expect(routes.some((r) => /admin/i.test(String(r.path ?? ''))), 'an admin page is an app route').toBe(false)
+		expect(
+			routes.some((r) => /admin/i.test(String(r.path ?? ''))),
+			'an admin page is an app route',
+		).toBe(false)
 
 		for (const route of gated) {
 			expect(

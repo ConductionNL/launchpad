@@ -19,10 +19,19 @@
 				data-testid="admin-analytics-retention-days"
 				@update:modelValue="days = $event" />
 			<p class="analytics-retention__hint">
-				{{ t('launchpad', 'Older counts are deleted every night. Between {min} and {max} days.', { min, max }) }}
+				{{
+					t(
+						'launchpad',
+						'Older counts are deleted every night. Between {min} and {max} days.',
+						{ min, max },
+					)
+				}}
 			</p>
 		</div>
-		<AdminCardSave testid="admin-analytics-retention-save" :disabled="loading || saving" @save="save" />
+		<AdminCardSave
+			testid="admin-analytics-retention-save"
+			:disabled="loading || saving"
+			@save="save" />
 	</CnSettingsSection>
 </template>
 
@@ -125,5 +134,4 @@ export default {
 	margin: 4px 0 0;
 	color: var(--color-text-maxcontrast);
 }
-
 </style>

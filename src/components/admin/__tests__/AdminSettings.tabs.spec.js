@@ -7,12 +7,19 @@
  * group-shared dashboards and the default-app note are cards of Algemeen.
  */
 
-import { readFileSync } from 'fs'
+import { readFileSync as readRaw } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
 import manifest from '../../../manifest.json'
-import { adminTourManifest, persistAdminTourPaused, restartAdminTour } from '../../../utils/adminWalkthrough.js'
+import { squash } from '../../../test-helpers/squash.js'
+import {
+	adminTourManifest,
+	persistAdminTourPaused,
+	restartAdminTour,
+} from '../../../utils/adminWalkthrough.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -61,7 +68,7 @@ describe('AdminSettings tabs', () => {
 		expect(tabs[1].id).toBe('announcements')
 	})
 
-	it('hands the drawn tabs to the admin shell in the boards\' order, Security after Sharing (REQ-ADM-032, REQ-ADM-039)', () => {
+	it("hands the drawn tabs to the admin shell in the boards' order, Security after Sharing (REQ-ADM-032, REQ-ADM-039)", () => {
 		expect(tabs.map((tab) => tab.id)).toEqual([
 			'general',
 			'announcements',
@@ -82,42 +89,89 @@ describe('AdminSettings tabs', () => {
 	})
 
 	it('shows only the tabs the viewer holds, and the version card only with General (REQ-ADM-034)', () => {
-		const held = AdminSettings.computed.beheerTabs.call({ t, heldTabs: ['announcements'] })
+		const held = AdminSettings.computed.beheerTabs.call({
+			t,
+			heldTabs: ['announcements'],
+		})
 		expect(held).toEqual([{ id: 'announcements', label: 'Announcements' }])
-		expect(AdminSettings.computed.showsVersionCard.call({ heldTabs: ['announcements'] })).toBe(false)
-		expect(AdminSettings.computed.showsVersionCard.call({ heldTabs: ['general', 'announcements'] })).toBe(true)
+		expect(
+			AdminSettings.computed.showsVersionCard.call({
+				heldTabs: ['announcements'],
+			}),
+		).toBe(false)
+		expect(
+			AdminSettings.computed.showsVersionCard.call({
+				heldTabs: ['general', 'announcements'],
+			}),
+		).toBe(true)
 		expect(source).toContain('v-if="showsVersionCard"')
 	})
 
 	it('puts the row count on the Announcements, Templates and Roles pills (board LpAdminGeneral)', () => {
-		const tabs = AdminSettings.computed.beheerTabs.call({ t, tabCounts: { announcements: 4, templates: 0, 'roles-permissions': 'x' } })
+		const tabs = AdminSettings.computed.beheerTabs.call({
+			t,
+			tabCounts: { announcements: 4, templates: 0, 'roles-permissions': 'x' },
+		})
 		expect(tabs.find((tab) => tab.id === 'announcements').count).toBe(4)
 		expect(tabs.find((tab) => tab.id === 'templates').count).toBe(0)
-		expect('count' in tabs.find((tab) => tab.id === 'roles-permissions')).toBe(false)
+		expect('count' in tabs.find((tab) => tab.id === 'roles-permissions')).toBe(
+			false,
+		)
 		expect('count' in tabs.find((tab) => tab.id === 'general')).toBe(false)
-		expect(AdminSettings.computed.beheerTabs.call({ t }).every((tab) => !('count' in tab))).toBe(true)
+		expect(
+			AdminSettings.computed.beheerTabs
+				.call({ t })
+				.every((tab) => !('count' in tab)),
+		).toBe(true)
 	})
 
 	it('opens the setup wizard once on a first visit while setup is not done (D6)', () => {
 		globalThis.sessionStorage.clear()
-		const ctx = { wizardState: { complete: false }, showsVersionCard: true, showWizard: false }
+		const ctx = {
+			wizardState: { complete: false },
+			showsVersionCard: true,
+			showWizard: false,
+		}
 		AdminSettings.methods.offerWizardOnce.call(ctx)
 		expect(ctx.showWizard).toBe(true)
 		ctx.showWizard = false
 		AdminSettings.methods.offerWizardOnce.call(ctx)
 		expect(ctx.showWizard).toBe(false)
 		globalThis.sessionStorage.clear()
-		const done = { wizardState: { complete: true }, showsVersionCard: true, showWizard: false }
+		const done = {
+			wizardState: { complete: true },
+			showsVersionCard: true,
+			showWizard: false,
+		}
 		AdminSettings.methods.offerWizardOnce.call(done)
 		expect(done.showWizard).toBe(false)
-		const manager = { wizardState: { complete: false }, showsVersionCard: false, showWizard: false }
+		const manager = {
+			wizardState: { complete: false },
+			showsVersionCard: false,
+			showWizard: false,
+		}
 		AdminSettings.methods.offerWizardOnce.call(manager)
 		expect(manager.showWizard).toBe(false)
-		expect(AdminSettings.computed.adminTourReady.call({ adminTour: {}, adminTourSeen: '', wizardStateLoaded: true, activeTab: 'general', showWizard: true })).toBe(false)
+		expect(
+			AdminSettings.computed.adminTourReady.call({
+				adminTour: {},
+				adminTourSeen: '',
+				wizardStateLoaded: true,
+				activeTab: 'general',
+				showWizard: true,
+			}),
+		).toBe(false)
 	})
 
 	it('mounts the admin tour only after the wizard state answered, whichever read is last (#3455)', () => {
-		const ready = (fields) => AdminSettings.computed.adminTourReady.call({ adminTour: {}, adminTourSeen: '', activeTab: 'general', showWizard: false, ...fields })
+		const ready = (fields) =>
+			AdminSettings.computed.adminTourReady.call({
+				adminTour: {},
+				adminTourSeen: '',
+				activeTab: 'general',
+				showWizard: false,
+				...fields,
+			})
 		expect(ready({ wizardStateLoaded: false })).toBe(false)
 		expect(ready({ wizardStateLoaded: true })).toBe(true)
 		expect(source).toContain('wizardStateLoaded: false,')
@@ -134,7 +188,16 @@ describe('AdminSettings tabs', () => {
 	})
 
 	it('opens the tab each admin tour stop talks about, and points each stop at the open tab (#3456)', () => {
-		const ctx = { activeTab: 'general', beheerTabs: [{ id: 'general' }, { id: 'templates' }, { id: 'roles-permissions' }], onTabChange: vi.fn(), showTab: vi.fn() }
+		const ctx = {
+			activeTab: 'general',
+			beheerTabs: [
+				{ id: 'general' },
+				{ id: 'templates' },
+				{ id: 'roles-permissions' },
+			],
+			onTabChange: vi.fn(),
+			showTab: vi.fn(),
+		}
 		AdminSettings.methods.onAdminTourStep.call(ctx, { stepId: 'roles' })
 		expect(ctx.onTabChange).toHaveBeenCalledWith('roles-permissions')
 		expect(ctx.showTab).toHaveBeenCalledWith('roles-permissions')
@@ -143,9 +206,16 @@ describe('AdminSettings tabs', () => {
 		expect(ctx.onTabChange).not.toHaveBeenCalled()
 
 		const tour = adminTourManifest(manifest).walkthrough.tours[0]
-		expect(tour.steps[0].target).toEqual({ kind: 'element', ref: 'admin-default-settings' })
+		expect(tour.steps[0].target).toEqual({
+			kind: 'element',
+			ref: 'admin-default-settings',
+		})
 		for (const step of tour.steps.slice(1)) {
-			expect(step.target).toEqual({ kind: 'selector', selector: '[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]' })
+			expect(step.target).toEqual({
+				kind: 'selector',
+				selector:
+					'[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]',
+			})
 		}
 		expect(source).toContain('@stepChange="onAdminTourStep"')
 	})
@@ -158,7 +228,11 @@ describe('AdminSettings tabs', () => {
 		expect(source).toContain(':autoStart="!adminTourPaused"')
 		expect(source).toContain('@pause="onAdminTourPause"')
 
-		const done = { adminTour: { version: '1.2.0' }, adminTourPaused: true, adminTourSeen: '' }
+		const done = {
+			adminTour: { version: '1.2.0' },
+			adminTourPaused: true,
+			adminTourSeen: '',
+		}
 		AdminSettings.methods.onAdminTourComplete.call(done)
 		expect(done.adminTourPaused).toBe(false)
 		expect(persistAdminTourPaused).toHaveBeenLastCalledWith('launchpad', '')
@@ -172,10 +246,12 @@ describe('AdminSettings tabs', () => {
 		expect(source).toContain('data-testid="admin-version-restart-hint"')
 		// The hint sits next to the Admin tour button, so it names no step count
 		// that could be read as the tour's.
-		const hint = source.match(/data-testid="admin-version-restart-hint">\s*\{\{ t\('launchpad', '([^']+)'\) \}\}/)
+		const hint = source.match(
+			/data-testid="admin-version-restart-hint">\s*\{\{ t\('launchpad', '([^']+)'\) \}\}/,
+		)
 		expect(hint).not.toBeNull()
 		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
-		expect(source).toMatch(/\n\t\t\tcompact\n/)
+		expect(source).toMatch(/\scompact\s/)
 		const ctx = {
 			adminTour: { walkthrough: {} },
 			activeTab: 'kiosk',
@@ -213,7 +289,7 @@ describe('AdminSettings tabs', () => {
 		expect(data('')).toBe('general')
 	})
 
-	it('opens the route\'s tab in the shell without a click', () => {
+	it("opens the route's tab in the shell without a click", () => {
 		const shell = { chosenTabId: '' }
 		const ctx = { activeTab: 'general', $refs: { shell } }
 		AdminSettings.methods.showTab.call(ctx, 'kiosk')
@@ -228,11 +304,18 @@ describe('AdminSettings tabs', () => {
 		}
 		expect(slot('controls')).not.toContain('<AppCatalogueTab')
 		expect(slot('security')).toContain('<AdminSecurityTab')
-		expect(slot('group-dashboards')).toContain('data-admin-section="communities"')
+		expect(slot('group-dashboards')).toContain(
+			'data-admin-section="communities"',
+		)
 		expect(slot('group-dashboards')).toContain('<CommunitiesTab')
 		expect(source).not.toContain('data-admin-section="embeds"')
 		expect(source).toContain('data-admin-section="search-shortcuts"')
-		for (const id of ['embeds', 'communities', 'search-shortcuts', 'app-catalogue']) {
+		for (const id of [
+			'embeds',
+			'communities',
+			'search-shortcuts',
+			'app-catalogue',
+		]) {
 			expect(source).not.toContain(`<template #tab-${id}>`)
 		}
 	})
@@ -244,7 +327,9 @@ describe('AdminSettings tabs', () => {
 			$nextTick: (fn) => fn(),
 		}
 		AdminSettings.methods.revealSection.call(ctx, 'embeds')
-		expect(ctx.$el.querySelector).toHaveBeenCalledWith('[data-admin-section="embeds"]')
+		expect(ctx.$el.querySelector).toHaveBeenCalledWith(
+			'[data-admin-section="embeds"]',
+		)
 		expect(target.scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
 
 		ctx.$el.querySelector.mockClear()
@@ -264,7 +349,9 @@ describe('AdminSettings tabs', () => {
 			// The tab's async content is not there at the first tick.
 			AdminSettings.methods.revealSection.call(ctx, 'app-catalogue')
 			target = {
-				scrollIntoView: vi.fn(() => { top = 0 }),
+				scrollIntoView: vi.fn(() => {
+					top = 0
+				}),
 				getBoundingClientRect: () => ({ top }),
 			}
 			vi.advanceTimersByTime(100)
@@ -291,7 +378,9 @@ describe('AdminSettings tabs', () => {
 		vi.useFakeTimers()
 		let top = 0
 		const target = {
-			scrollIntoView: vi.fn(() => { top = 0 }),
+			scrollIntoView: vi.fn(() => {
+				top = 0
+			}),
 			getBoundingClientRect: () => ({ top }),
 		}
 		const ctx = {
@@ -325,7 +414,7 @@ describe('AdminSettings tabs', () => {
 		}
 	})
 
-	it('lets the shell mount a tab\'s content only while that tab is open', () => {
+	it("lets the shell mount a tab's content only while that tab is open", () => {
 		expect(render).toContain('lazyTabs: ""')
 		for (const tab of tabs.slice(1)) {
 			const slot = new RegExp(`<template #tab-${tab.id}>\\s*<\\w+[^>]*>`)
@@ -353,7 +442,7 @@ describe('AdminSettings tabs', () => {
 		expect(banner).toBeLessThan(templates)
 	})
 
-	it('draws the version card and the defaults inside General\'s own panel (D8)', () => {
+	it("draws the version card and the defaults inside General's own panel (D8)", () => {
 		const general = source.indexOf('<template #tab-general>')
 		const card = source.indexOf('data-testid="admin-version-card"')
 		const defaults = source.indexOf('data-testid="admin-default-settings"')

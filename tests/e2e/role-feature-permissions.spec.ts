@@ -246,10 +246,15 @@ async function widgetIds(api: APIRequestContext): Promise<string[]> {
  * @param api The user's request context.
  * @return The registry entries Nextcloud's dashboard API lists for that user.
  */
-async function registryOfferedTo(api: APIRequestContext): Promise<{ id: string; title: string }[]> {
-	const res = await api.get('/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json', {
-		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
-	})
+async function registryOfferedTo(
+	api: APIRequestContext,
+): Promise<{ id: string; title: string }[]> {
+	const res = await api.get(
+		'/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json',
+		{
+			headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		},
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const offered = new Set(Object.keys((await res.json()).ocs.data))
 	return registry.filter((w) => offered.has(w.id))
@@ -260,13 +265,23 @@ async function registryOfferedTo(api: APIRequestContext): Promise<{ id: string; 
  * older-type widgets (no item API) the picker leaves out while the legacy
  * widget bridge is off, the default (#3781).
  */
-async function libraryOfferedTo(api: APIRequestContext): Promise<{ id: string; title: string }[]> {
-	const res = await api.get('/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json', {
-		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
-	})
+async function libraryOfferedTo(
+	api: APIRequestContext,
+): Promise<{ id: string; title: string }[]> {
+	const res = await api.get(
+		'/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json',
+		{
+			headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		},
+	)
 	expect(res.status(), await res.text()).toBe(200)
-	const data = (await res.json()).ocs.data as Record<string, { item_api_versions?: unknown }>
-	const olderType = (id: string) => Array.isArray(data[id]?.item_api_versions) && (data[id].item_api_versions as unknown[]).length === 0
+	const data = (await res.json()).ocs.data as Record<
+		string,
+		{ item_api_versions?: unknown }
+	>
+	const olderType = (id: string) =>
+		Array.isArray(data[id]?.item_api_versions)
+		&& (data[id].item_api_versions as unknown[]).length === 0
 	return (await registryOfferedTo(api)).filter((w) => !olderType(w.id))
 }
 
@@ -315,7 +330,10 @@ async function seededPlacements(p: Principal): Promise<any[]> {
  */
 function underTheTitle(placements: any[]): any[] {
 	const hasTitle = placements.some((pl) => pl.widgetId === 'title')
-	return withoutTitle(placements).map((pl) => ({ ...pl, gridY: Number(pl.gridY) - (hasTitle ? TITLE_ROWS : 0) }))
+	return withoutTitle(placements).map((pl) => ({
+		...pl,
+		gridY: Number(pl.gridY) - (hasTitle ? TITLE_ROWS : 0),
+	}))
 }
 
 /**
@@ -328,7 +346,10 @@ function underTheTitle(placements: any[]): any[] {
  */
 async function ownSeededPlacements(p: Principal): Promise<any[]> {
 	const id = seededDashboardIds.get(p.username)
-	expect(id, `${p.username} was seeded through seededPlacements() first`).toBeDefined()
+	expect(
+		id,
+		`${p.username} was seeded through seededPlacements() first`,
+	).toBeDefined()
 	const res = await p.api.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	return underTheTitle((await res.json()).placements ?? [])
@@ -598,7 +619,12 @@ test("changing role defaults never touches an existing user's customised placeme
 	// sem makes both placements their own: row 9 under the title.
 	for (const [index, pl] of seeded.entries()) {
 		const moved = await sem.api.put(`${API}/widgets/${pl.id}`, {
-			data: { gridX: 2 + index * 5, gridY: 9 + TITLE_ROWS, gridWidth: 3, gridHeight: 3 },
+			data: {
+				gridX: 2 + index * 5,
+				gridY: 9 + TITLE_ROWS,
+				gridWidth: 3,
+				gridHeight: 3,
+			},
 		})
 		expect(moved.status(), await moved.text()).toBe(200)
 	}
@@ -740,7 +766,10 @@ test("a dashboard someone else owns does not show its viewer a widget outside th
 		.filter((pl: any) => pl.isVisible !== 0)
 		.map((pl: any) => Number(pl.id))
 	expect(shown).toContain(shared)
-	expect(shown, 'the restricted widget reached a viewer whose role does not permit it').not.toContain(restricted)
+	expect(
+		shown,
+		'the restricted widget reached a viewer whose role does not permit it',
+	).not.toContain(restricted)
 
 	// Control: the owner, an admin, still gets it.
 	const own = await admin.get(`${API}/dashboard/${seeded.id}`)

@@ -20,8 +20,14 @@ import {
 
 describe('transitionPlan', () => {
 	it('fades over 400 ms and scrolls over 500 ms', () => {
-		expect(transitionPlan('fade', 6, 4)).toMatchObject({ kind: 'fade', durationMs: 400 })
-		expect(transitionPlan('scroll', 6, 4)).toMatchObject({ kind: 'scroll', durationMs: 500 })
+		expect(transitionPlan('fade', 6, 4)).toMatchObject({
+			kind: 'fade',
+			durationMs: 400,
+		})
+		expect(transitionPlan('scroll', 6, 4)).toMatchObject({
+			kind: 'scroll',
+			durationMs: 500,
+		})
 	})
 
 	it('instant, an unknown name and reduced motion switch in one frame', () => {
@@ -33,7 +39,13 @@ describe('transitionPlan', () => {
 			transitionPlan('scroll', 6, 4, true),
 			transitionPlan('build', 6, 4, true),
 		]) {
-			expect(plan).toEqual({ kind: 'instant', durationMs: 0, widgetMs: 0, outDelays: [], inDelays: [] })
+			expect(plan).toEqual({
+				kind: 'instant',
+				durationMs: 0,
+				widgetMs: 0,
+				outDelays: [],
+				inDelays: [],
+			})
 		}
 	})
 
@@ -59,18 +71,43 @@ describe('transitionPlan', () => {
 	})
 
 	it('builds a single widget or an empty side without a stagger', () => {
-		expect(transitionPlan('build', 1, 1)).toMatchObject({ durationMs: 500, outDelays: [0], inDelays: [250] })
-		expect(transitionPlan('build', 0, 2)).toMatchObject({ durationMs: 310, outDelays: [], inDelays: [0, 60] })
-		expect(transitionPlan('build', 0, 0)).toMatchObject({ kind: 'build', durationMs: 0 })
+		expect(transitionPlan('build', 1, 1)).toMatchObject({
+			durationMs: 500,
+			outDelays: [0],
+			inDelays: [250],
+		})
+		expect(transitionPlan('build', 0, 2)).toMatchObject({
+			durationMs: 310,
+			outDelays: [],
+			inDelays: [0, 60],
+		})
+		expect(transitionPlan('build', 0, 0)).toMatchObject({
+			kind: 'build',
+			durationMs: 0,
+		})
 	})
 })
 
 describe('prefersReducedMotion', () => {
 	it('asks the window, and says no when it cannot', () => {
-		expect(prefersReducedMotion({ matchMedia: (q) => ({ matches: q === '(prefers-reduced-motion: reduce)' }) })).toBe(true)
-		expect(prefersReducedMotion({ matchMedia: () => ({ matches: false }) })).toBe(false)
+		expect(
+			prefersReducedMotion({
+				matchMedia: (q) => ({
+					matches: q === '(prefers-reduced-motion: reduce)',
+				}),
+			}),
+		).toBe(true)
+		expect(
+			prefersReducedMotion({ matchMedia: () => ({ matches: false }) }),
+		).toBe(false)
 		expect(prefersReducedMotion({})).toBe(false)
-		expect(prefersReducedMotion({ matchMedia: () => { throw new Error('no') } })).toBe(false)
+		expect(
+			prefersReducedMotion({
+				matchMedia: () => {
+					throw new Error('no')
+				},
+			}),
+		).toBe(false)
 		expect(prefersReducedMotion(undefined)).toBe(false)
 	})
 })

@@ -34,7 +34,10 @@ import type { Principal } from './support/principals.ts'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { setTitleWidget } from './support/dashboardFixture.ts'
-import { openDashboardSettings, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	openDashboardSettings,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
 	API,
@@ -391,8 +394,12 @@ test.describe("REQ-LANGUI-002 the workspace page shows the reader's language", (
 			await page.goto('/index.php/apps/launchpad')
 			// The title widget carries the name, so no other heading repeats it.
 			const title = page.locator(TITLE)
-			await expect(title.locator('[data-testid="title-widget-title"]')).toHaveText(`Intranet NL ${RUN}`, { timeout: 30_000 })
-			await expect(title.locator('[data-testid="title-widget-subline"]')).toContainText('Het Nederlandse intranet')
+			await expect(
+				title.locator('[data-testid="title-widget-title"]'),
+			).toHaveText(`Intranet NL ${RUN}`, { timeout: 30_000 })
+			await expect(
+				title.locator('[data-testid="title-widget-subline"]'),
+			).toContainText('Het Nederlandse intranet')
 			await expect(
 				page.locator('[data-testid="dashboard-language-fallback"]'),
 			).toHaveCount(0)
@@ -423,8 +430,12 @@ test.describe("REQ-LANGUI-002 the workspace page shows the reader's language", (
 			await page.goto('/index.php/apps/launchpad')
 			await expect(region).toBeVisible({ timeout: 30_000 })
 			const title = page.locator(TITLE)
-			await expect(title.locator('[data-testid="title-widget-title"]')).toHaveText(dash.name)
-			await expect(title.locator('[data-testid="title-widget-subline"]')).toContainText(dash.description)
+			await expect(
+				title.locator('[data-testid="title-widget-title"]'),
+			).toHaveText(dash.name)
+			await expect(
+				title.locator('[data-testid="title-widget-subline"]'),
+			).toContainText(dash.description)
 			// The note is the string "Shown in the primary language", rendered in
 			// Petra's own language (l10n/de.js).
 			await expect(

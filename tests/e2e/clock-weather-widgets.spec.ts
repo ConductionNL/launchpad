@@ -263,9 +263,7 @@ async function openAddCustomWidget(page: Page, type = 'clock') {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-	await page
-		.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
-		.click()
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -365,15 +363,28 @@ test.describe('clock widget', () => {
 		await gotoLaunchPad(page)
 		// The type is picked in the widget picker (REQ-WDG-010); the window
 		// that opens names it and offers no type select.
-		await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
-		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+		await page
+			.locator(MORE_MENU)
+			.locator('[data-testid="launchpad-more-menu-trigger"]')
+			.click()
+		await page
+			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
+			.click()
 		const picker = page.getByRole('dialog', { name: /^add widget$/i })
-		await expect(picker.locator('[data-testid="widget-picker-type-clock"]')).toHaveCount(1)
-		await expect(picker.locator('[data-testid="widget-picker-type-weather"]')).toHaveCount(1)
-		await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-clock"]'))
+		await expect(
+			picker.locator('[data-testid="widget-picker-type-clock"]'),
+		).toHaveCount(1)
+		await expect(
+			picker.locator('[data-testid="widget-picker-type-weather"]'),
+		).toHaveCount(1)
+		await chooseAndAdd(
+			picker.locator('[data-testid="widget-picker-type-clock"]'),
+		)
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 		await expect(dialog.getByLabel('Timezone', { exact: true })).toBeVisible()
 		expect(
 			requested.filter((u) => /clock/i.test(new URL(u).pathname)),
@@ -555,6 +566,73 @@ test.describe('clock widget', () => {
 		await expect(time24).not.toHaveText(shown)
 		await page.clock.fastForward('01:00')
 		await expect(time24).toHaveText(/^14:06:\d{2}$/)
+	})
+
+	// @e2e clock-weather-widgets::lpdemokcc-clock
+	test('a digital clock with a caption and no seconds reads "Nu · Europe/Amsterdam" above HH:MM and the date under it', async ({
+		page,
+	}) => {
+		const id = await addPlacement(
+			admin,
+			dashboard!.id,
+			'clock',
+			{
+				hourFormat: '24h',
+				timezone: 'Europe/Amsterdam',
+				caption: 'Nu',
+				showSeconds: false,
+			},
+			12,
+		)
+		await page.clock.setFixedTime(T0)
+		await gotoLaunchPad(page)
+		const tile = page.locator(`[data-placement-id="${id}"]`)
+		await tile.scrollIntoViewIfNeeded()
+		await expect(tile.locator('.clock-widget__caption')).toHaveText(
+			'Nu · Europe/Amsterdam',
+			{ timeout: 30_000 },
+		)
+		await expect(tile.locator('.clock-widget__time')).toHaveText(/^14:05$/)
+		await expect(tile.locator('.clock-widget__date')).toHaveText(/^\S.*2026$/)
+		// The caption stands above the time, the date under it.
+		const y = async (selector: string) =>
+			(await tile.locator(selector).boundingBox())!.y
+		expect(await y('.clock-widget__caption')).toBeLessThan(
+			await y('.clock-widget__time'),
+		)
+		expect(await y('.clock-widget__time')).toBeLessThan(
+			await y('.clock-widget__date'),
+		)
+	})
+
+	// @e2e clock-weather-widgets::plain-digital-clock
+	test('a digital clock saved unchanged stores its four fields only and keeps the seconds on its face', async ({
+		page,
+	}) => {
+		await page.clock.setFixedTime(T0)
+		await gotoLaunchPad(page)
+		const before = (await placementsOf(admin, dashboard!.id)).map((p) => p.id)
+		const dialog = await openAddCustomWidget(page, 'clock')
+		const content = await submitClock(page, dialog, dashboard!.id)
+		expect(Object.keys(content).sort()).toEqual([
+			'hourFormat',
+			'showDate',
+			'style',
+			'timezone',
+		])
+		expect(content).not.toHaveProperty('caption')
+		expect(content).not.toHaveProperty('showSeconds')
+
+		const added = (await placementsOf(admin, dashboard!.id)).find(
+			(p) => p.widgetId === 'clock' && !before.includes(p.id),
+		)!
+		await gotoLaunchPad(page)
+		const tile = page.locator(`[data-placement-id="${added.id}"]`)
+		await tile.scrollIntoViewIfNeeded()
+		await expect(tile.locator('.clock-widget__time')).toHaveText(
+			/^\d{1,2}:\d{2}:\d{2}(\s?[AP]M)?$/i,
+			{ timeout: 30_000 },
+		)
 	})
 
 	// @e2e clock-weather-widgets::locale-aware-date
@@ -957,7 +1035,10 @@ test.describe('weather widget', () => {
 	}) => {
 		const failed: string[] = []
 		page.on('response', (r) => {
-			if (r.url().includes('/apps/launchpad/api/weather/') && r.status() >= 400) {
+			if (
+				r.url().includes('/apps/launchpad/api/weather/')
+				&& r.status() >= 400
+			) {
 				failed.push(`${r.status()} ${r.url()}`)
 			}
 		})
@@ -977,7 +1058,9 @@ test.describe('weather widget', () => {
 			await expect(tile.locator('.weather-widget__state--empty')).toBeVisible({
 				timeout: 30_000,
 			})
-			await expect(tile.locator('.weather-widget__state--error')).toHaveCount(0)
+			await expect(tile.locator('.weather-widget__state--error')).toHaveCount(
+				0,
+			)
 			expect(failed, 'no weather request failed in the console').toEqual([])
 		} finally {
 			await writeConfig(PROVIDER_URL_KEY, providerUrl)

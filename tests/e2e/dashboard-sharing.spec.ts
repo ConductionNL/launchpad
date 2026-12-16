@@ -60,7 +60,13 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { dashboardRow, MORE_MENU, openDashboardSettings, openDashboardSwitcher, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	dashboardRow,
+	MORE_MENU,
+	openDashboardSettings,
+	openDashboardSwitcher,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 
 // The recipient account the owner shares to. Overridable so the same spec
 // works against fixtures that seed a different second user.

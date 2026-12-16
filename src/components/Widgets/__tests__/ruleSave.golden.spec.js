@@ -64,7 +64,11 @@ describe('ConditionalVisibilityEditor.onRowSave', () => {
 		await wrapper.vm.onRowSave(wrapper.vm.rules[0], { isInclude: false })
 
 		expect(api.updateRule).toHaveBeenCalledWith(5, { isInclude: false })
-		expect(wrapper.vm.rules[0]).toMatchObject({ id: 5, ruleType: 'group', isInclude: false })
+		expect(wrapper.vm.rules[0]).toMatchObject({
+			id: 5,
+			ruleType: 'group',
+			isInclude: false,
+		})
 		expect(wrapper.emitted('ruleUpdated')).toHaveLength(1)
 		expect(wrapper.emitted('ruleAdded')).toBeFalsy()
 	})
@@ -81,12 +85,18 @@ describe('ConditionalVisibilityEditor.onRowSave', () => {
 	it('replaces a draft with the created rule and clears its local key', async () => {
 		const wrapper = await mountEditor()
 		wrapper.vm.rules.push({ id: null, _localKey: 'k1', ruleType: 'group' })
-		api.addWidgetRule.mockResolvedValue({ data: { data: { id: 77, ruleType: 'group' } } })
+		api.addWidgetRule.mockResolvedValue({
+			data: { data: { id: 77, ruleType: 'group' } },
+		})
 
 		await wrapper.vm.onRowSave(wrapper.vm.rules[0], { ruleType: 'group' })
 
 		expect(api.addWidgetRule).toHaveBeenCalledWith(10, { ruleType: 'group' })
-		expect(wrapper.vm.rules[0]).toEqual({ id: 77, ruleType: 'group', _localKey: undefined })
+		expect(wrapper.vm.rules[0]).toEqual({
+			id: 77,
+			ruleType: 'group',
+			_localKey: undefined,
+		})
 		expect(wrapper.emitted('ruleAdded')).toHaveLength(1)
 	})
 
@@ -111,15 +121,24 @@ describe('ConditionalVisibilityEditor.onRowSave', () => {
 
 		await wrapper.vm.onRowSave(row, {})
 
-		expect(logger.error).toHaveBeenCalledWith('Failed to save visibility rule:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to save visibility rule:',
+			error,
+		)
 		expect(wrapper.emitted('ruleAdded')).toBeFalsy()
-		expect(busy.mock.calls).toEqual([[row, true], [row, false]])
+		expect(busy.mock.calls).toEqual([
+			[row, true],
+			[row, false],
+		])
 	})
 })
 
 function ruleConfigFor(ruleType, ruleConfig) {
 	const wrapper = mount(VisibilityRuleRow, {
-		propsData: { rule: { ruleType: 'group', ruleConfig: { groups: [] }, isInclude: true }, availableGroups: [] },
+		propsData: {
+			rule: { ruleType: 'group', ruleConfig: { groups: [] }, isInclude: true },
+			availableGroups: [],
+		},
 		shallow: true,
 	})
 	wrapper.vm.local.ruleType = ruleType
@@ -131,14 +150,42 @@ describe('VisibilityRuleRow.buildRuleConfig', () => {
 	it.each([
 		['group', { groups: ['a'], extra: 1 }, { groups: ['a'] }],
 		['group', {}, { groups: [] }],
-		['time', { startTime: '08:00', endTime: '09:00', days: [] }, { startTime: '08:00', endTime: '09:00' }],
-		['time', { startTime: '08:00', days: 'mon' }, { startTime: '08:00', endTime: undefined }],
-		['time', { days: ['mon'] }, { startTime: undefined, endTime: undefined, days: ['mon'] }],
+		[
+			'time',
+			{ startTime: '08:00', endTime: '09:00', days: [] },
+			{ startTime: '08:00', endTime: '09:00' },
+		],
+		[
+			'time',
+			{ startTime: '08:00', days: 'mon' },
+			{ startTime: '08:00', endTime: undefined },
+		],
+		[
+			'time',
+			{ days: ['mon'] },
+			{ startTime: undefined, endTime: undefined, days: ['mon'] },
+		],
 		['date', {}, {}],
-		['date', { startDate: '', endDate: '2026-01-02' }, { endDate: '2026-01-02' }],
-		['date', { startDate: '2026-01-01', endDate: '2026-01-02' }, { startDate: '2026-01-01', endDate: '2026-01-02' }],
-		['attribute', { attribute: 'dept', value: 'x' }, { attribute: 'dept', operator: 'equals', value: 'x' }],
-		['attribute', { attribute: 'dept', operator: 'contains', value: 'x' }, { attribute: 'dept', operator: 'contains', value: 'x' }],
+		[
+			'date',
+			{ startDate: '', endDate: '2026-01-02' },
+			{ endDate: '2026-01-02' },
+		],
+		[
+			'date',
+			{ startDate: '2026-01-01', endDate: '2026-01-02' },
+			{ startDate: '2026-01-01', endDate: '2026-01-02' },
+		],
+		[
+			'attribute',
+			{ attribute: 'dept', value: 'x' },
+			{ attribute: 'dept', operator: 'equals', value: 'x' },
+		],
+		[
+			'attribute',
+			{ attribute: 'dept', operator: 'contains', value: 'x' },
+			{ attribute: 'dept', operator: 'contains', value: 'x' },
+		],
 		['unknown', { groups: ['a'] }, {}],
 		['constructor', {}, {}],
 	])('builds the %s config', (ruleType, ruleConfig, expected) => {
@@ -163,7 +210,10 @@ describe('ConditionalVisibilityEditor.load response shapes', () => {
 		[{ rules: 'x' }, []],
 	])('reads %j', async (data, expected) => {
 		api.getWidgetRules.mockResolvedValue({ data })
-		const wrapper = mount(ConditionalVisibilityEditor, { propsData: { placementId: 10 }, shallow: true })
+		const wrapper = mount(ConditionalVisibilityEditor, {
+			propsData: { placementId: 10 },
+			shallow: true,
+		})
 		await flush()
 		expect(wrapper.vm.rules).toEqual(expected)
 		expect(wrapper.vm.loading).toBe(false)
@@ -172,9 +222,15 @@ describe('ConditionalVisibilityEditor.load response shapes', () => {
 	it('logs a failed load and empties the list; skips the call without a placement', async () => {
 		const error = new Error('x')
 		api.getWidgetRules.mockRejectedValue(error)
-		const wrapper = mount(ConditionalVisibilityEditor, { propsData: { placementId: 10 }, shallow: true })
+		const wrapper = mount(ConditionalVisibilityEditor, {
+			propsData: { placementId: 10 },
+			shallow: true,
+		})
 		await flush()
-		expect(logger.error).toHaveBeenCalledWith('Failed to load visibility rules:', error)
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load visibility rules:',
+			error,
+		)
 		expect(wrapper.vm.rules).toEqual([])
 		api.getWidgetRules.mockClear()
 		await wrapper.setProps({ placementId: null })
@@ -197,7 +253,10 @@ describe('VisibilityRuleRow.hasAtLeastOneValidDate', () => {
 		[{ startDate: 5 }, false],
 	])('judges %j', (ruleConfig, expected) => {
 		const wrapper = mount(VisibilityRuleRow, {
-			propsData: { rule: { ruleType: 'date', ruleConfig: {}, isInclude: true }, availableGroups: [] },
+			propsData: {
+				rule: { ruleType: 'date', ruleConfig: {}, isInclude: true },
+				availableGroups: [],
+			},
 			shallow: true,
 		})
 		wrapper.vm.local.ruleConfig = ruleConfig

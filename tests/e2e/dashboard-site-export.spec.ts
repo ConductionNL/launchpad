@@ -36,6 +36,7 @@ import * as os from 'os'
 import * as path from 'path'
 import { adminTab } from './support/adminTab.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	buildZip,
 	dashboardEntries,
@@ -58,7 +59,7 @@ async function adminApi(playwright: {
 }): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }

@@ -27,6 +27,7 @@ import type { APIRequestContext, Page, request } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { adminTab } from './support/adminTab.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { buildZip, dashboardPayload, manifest } from './support/zipArchive.ts'
 
 const ADMIN = {
@@ -46,7 +47,7 @@ async function adminApi(playwright: {
 }): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }
@@ -61,7 +62,9 @@ async function openOperationsTab(page: Page): Promise<void> {
 		timeout: 60_000,
 	})
 	await adminTab(page, 'controls').click({ timeout: 30_000 })
-	await expect(page.locator('.launchpad-export-import [data-test="file-drop-zone-choose"]')).toBeVisible({
+	await expect(
+		page.locator('.launchpad-export-import [data-test="file-drop-zone-choose"]'),
+	).toBeVisible({
 		timeout: 20_000,
 	})
 }
@@ -322,12 +325,12 @@ test.describe('importing an archive through the admin page', () => {
 		expect(newer.status).toBe(400)
 		expect(newer.body?.error).toBe(
 			'Unsupported manifest schema version: 2. Only version 1 is supported. '
-				+ 'Upgrade LaunchPad to import archives of version 2.',
+				+ 'Upgrade Launchpad to import archives of version 2.',
 		)
 		// REQ-EXIM-009 asks for the admin to be TOLD to upgrade, which means on
 		// the page, not only in a response body they never see.
 		await expect(page.locator('.launchpad-export-import__error')).toContainText(
-			'Upgrade LaunchPad',
+			'Upgrade Launchpad',
 		)
 
 		const older = await importThroughThePage(

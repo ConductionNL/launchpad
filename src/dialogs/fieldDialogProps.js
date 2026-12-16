@@ -9,7 +9,11 @@
  * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
  */
 
-import { FLAG_PROP, REQUIRED_OBJECT_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	REQUIRED_OBJECT_PROP,
+	TEXT_PROP,
+} from '../constants/propDefinitions.js'
 
 export const FIELD_DIALOG_PROPS = Object.freeze({
 	/** The field as it is stored. */

@@ -101,7 +101,10 @@ describe('LiveTileWidgetForm field handlers', () => {
 	})
 
 	it('keeps connector mode when the probe reports OpenConnector present', async () => {
-		const wrapper = await mountForm({ sourceMode: 'connector', sourceId: 'src-1' })
+		const wrapper = await mountForm({
+			sourceMode: 'connector',
+			sourceId: 'src-1',
+		})
 		expect(wrapper.vm.connectorAvailable).toBe(true)
 		expect(wrapper.vm.sourceMode).toBe('connector')
 		expect(wrapper.emitted('update:content')).toBeUndefined()

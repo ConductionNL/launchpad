@@ -10,6 +10,14 @@ import { TITLE_WIDGET_ID } from './titleWidget.js'
 export const NARROW_COLUMNS = 4
 
 /**
+ * How many GridStack rows CnDashboardGrid draws one layout row as on a
+ * packing grid (`float: false`) with a size-to-content cell, in view mode
+ * (its ROW_SPLIT). The column layout then sees every `y` and `h` that many
+ * times larger.
+ */
+export const PACKED_ROW_SPLIT = 80
+
+/**
  * The breakpoints of the dashboard grid: nextcloud-vue's default table
  * (1400, 1100, 768) without its one-column phone step, so a phone keeps four
  * columns and app tiles sit four to a row (board LpMobile) instead of one tile
@@ -39,11 +47,12 @@ function isCell(node, fromColumns) {
  * Whether a node is a one-row heading (the section heading widget).
  *
  * @param {{h?: number}} node The GridStack node.
+ * @param {number} [rowSplit] GridStack rows per layout row.
  * @return {boolean}
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
-function isHeading(node) {
-	return (node.h ?? 1) === 1
+function isHeading(node, rowSplit = 1) {
+	return (node.h ?? rowSplit) === rowSplit
 }
 
 /**
@@ -54,8 +63,10 @@ function isHeading(node) {
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-on-a-narrow-screen-the-title-comes-first-req-ttl-006
  */
 function isTitleNode(node) {
-	return node.widgetId === TITLE_WIDGET_ID
+	return (
+		node.widgetId === TITLE_WIDGET_ID
 		|| Boolean(node.el?.querySelector?.(`[data-widget-id="${TITLE_WIDGET_ID}"]`))
+	)
 }
 
 /**
@@ -67,11 +78,14 @@ function isTitleNode(node) {
  *
  * @param {Array<{x?: number, y?: number, w?: number, h?: number}>} nodes The nodes in the wider layout.
  * @param {number} fromColumns The column count of that layout.
+ * @param {number} [rowSplit] GridStack rows per layout row.
  * @return {Array<object>} The nodes in reading order.
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
-export function readingOrder(nodes, fromColumns) {
-	const headings = nodes.filter((node) => isHeading(node) && !isCell(node, fromColumns))
+export function readingOrder(nodes, fromColumns, rowSplit = 1) {
+	const headings = nodes.filter(
+		(node) => isHeading(node, rowSplit) && !isCell(node, fromColumns),
+	)
 	const keyOf = (node) => {
 		if (isTitleNode(node)) {
 			return [-1, -1, -1, -1]
@@ -80,7 +94,12 @@ export function readingOrder(nodes, fromColumns) {
 		const x = node.x ?? 0
 		if (isCell(node, fromColumns)) {
 			const owner = headings
-				.filter((h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1))
+				.filter(
+					(h) =>
+						(h.y ?? 0) < y
+						&& x >= (h.x ?? 0)
+						&& x < (h.x ?? 0) + (h.w ?? 1),
+				)
 				.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
 			if (owner) {
 				return [owner.y ?? 0, owner.x ?? 0, y, x]
@@ -152,8 +171,119 @@ function ownerHeading(node, headings) {
 	const y = node.y ?? 0
 	const x = node.x ?? 0
 	return headings
-		.filter((h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1))
+		.filter(
+			(h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1),
+		)
 		.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
+}
+
+/**
+ * Widths for a row of widgets standing side by side on a medium grid, so
+ * that widgets of one width stay one width (#3436 recheck: the start page's
+ * top row, a 4-wide greeting and four 2-wide tiles, rounded to 3, 1, 1, 2, 1
+ * and pushed the last tile onto a row of its own).
+ *
+ * Every widget gets its scaled width rounded down, at least its own minimum
+ * (`min`); the columns left go first to widgets whose width and minimum no
+ * other widget in the row shares, then one more
+ * column to each widget of a shared width while the whole set fits. Null when
+ * the row cannot keep equal widths equal and still fill its columns: the
+ * caller then scales each edge as before.
+ *
+ * @param {Array<{x: number, w: number, min?: number}>} row The row, left to right, without gaps.
+ * @param {number} column The new column count.
+ * @param {number} fromColumns The column count the row comes from.
+ * @return {Array<{x: number, w: number}>|null}
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+export function shareRow(row, column, fromColumns) {
+	const ratio = column / fromColumns
+	const left = Math.min(Math.round(row[0].x * ratio), column - 1)
+	const end = row.at(-1).x + row.at(-1).w
+	const budget = Math.min(Math.round(end * ratio), column) - left
+	const widths = row.map((cell) =>
+		Math.max(Math.floor(cell.w * ratio), cell.min ?? 1, 1),
+	)
+	let rest = budget - widths.reduce((sum, w) => sum + w, 0)
+	if (rest < 0) {
+		return null
+	}
+	const groups = new Map()
+	row.forEach((cell, i) => {
+		const key = `${cell.w}/${cell.min ?? 1}`
+		groups.set(key, [...(groups.get(key) || []), i])
+	})
+	const byFraction = (indexes) =>
+		[...indexes].sort(
+			(a, b) => ((row[b].w * ratio) % 1) - ((row[a].w * ratio) % 1),
+		)
+	const single = byFraction(
+		[...groups.values()].filter((group) => group.length === 1).flat(),
+	)
+	for (let i = 0; rest > 0 && single.length > 0; i = (i + 1) % single.length) {
+		widths[single[i]] += 1
+		rest -= 1
+	}
+	const shared = [...groups.values()]
+		.filter((group) => group.length > 1)
+		.sort((a, b) => ((row[b[0]].w * ratio) % 1) - ((row[a[0]].w * ratio) % 1))
+	for (const group of shared) {
+		if (group.length <= rest) {
+			group.forEach((i) => {
+				widths[i] += 1
+			})
+			rest -= group.length
+		}
+	}
+	if (rest !== 0) {
+		return null
+	}
+	let x = left
+	return widths.map((w) => {
+		const cell = { x, w }
+		x += w
+		return cell
+	})
+}
+
+/**
+ * The shared widths of every row of side-by-side widgets (see {@link shareRow}),
+ * by node index. A row is the widgets that stood at one height, touching each
+ * other with no gap; app tiles that flow under a heading are left out.
+ *
+ * @param {Array<{x: number, y: number, w: number, min: number}>} from The wide-layout geometry and minimum width, in reading order.
+ * @param {Array<boolean>} owned Whether each node flows under a heading.
+ * @param {number} column The new column count.
+ * @param {number} fromColumns The column count the nodes come from.
+ * @return {Map<number, {x: number, w: number}>}
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+function sharedRows(from, owned, column, fromColumns) {
+	const rows = new Map()
+	from.forEach((was, i) => {
+		if (!owned[i]) {
+			rows.set(was.y, [...(rows.get(was.y) || []), i])
+		}
+	})
+	const shares = new Map()
+	for (const indexes of rows.values()) {
+		const sorted = [...indexes].sort((a, b) => from[a].x - from[b].x)
+		const touching = sorted.every(
+			(i, k) =>
+				k === 0
+				|| from[sorted[k - 1]].x + from[sorted[k - 1]].w === from[i].x,
+		)
+		if (sorted.length < 2 || !touching) {
+			continue
+		}
+		const shared = shareRow(
+			sorted.map((i) => from[i]),
+			column,
+			fromColumns,
+		)
+		shared?.forEach((cell, k) => shares.set(sorted[k], cell))
+	}
+	return shares
 }
 
 /**
@@ -161,7 +291,9 @@ function ownerHeading(node, headings) {
  * without moving any widget out of its section (#3436).
  *
  * Each widget keeps its share of the width by scaling its left and right
- * edges, so neighbours stay side by side without overlapping. Nothing moves
+ * edges, so neighbours stay side by side without overlapping; a row of
+ * widgets side by side shares its columns so equal widths stay equal
+ * ({@link shareRow}). Nothing moves
  * above where it stood or above a widget that stood over it, and nothing
  * lands on a widget placed before it in reading order: a widget that would
  * collide takes the highest free spot,
@@ -172,15 +304,22 @@ function ownerHeading(node, headings) {
  * @param {Array<object>} nodes The nodes, in reading order.
  * @param {number} column The new column count.
  * @param {number} fromColumns The column count the nodes come from.
+ * @param {number} [rowSplit] GridStack rows per layout row.
  * @return {void}
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
-export function flowScaled(nodes, column, fromColumns) {
+export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
 	const ratio = column / fromColumns
-	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1 }))
+	const from = nodes.map((node) => ({
+		x: node.x ?? 0,
+		y: node.y ?? 0,
+		w: node.w ?? 1,
+		h: node.h ?? 1,
+		min: node.minW ?? 1,
+	}))
 	const headings = nodes
 		.map((node, i) => ({ node, ...from[i] }))
-		.filter((entry) => isHeading(entry) && !isCell(entry, fromColumns))
+		.filter((entry) => isHeading(entry, rowSplit) && !isCell(entry, fromColumns))
 	const skyline = new Array(column).fill(0)
 	const bottom = (x, w) => Math.max(...skyline.slice(x, x + w))
 	const occupy = (node) => {
@@ -188,6 +327,10 @@ export function flowScaled(nodes, column, fromColumns) {
 			skyline[c] = Math.max(skyline[c], node.y + node.h)
 		}
 	}
+	const owners = nodes.map((node, i) =>
+		isCell(from[i], fromColumns) ? ownerHeading(from[i], headings) : undefined,
+	)
+	const shares = sharedRows(from, owners.map(Boolean), column, fromColumns)
 	const flows = new Map()
 	const placed = []
 	const floorOf = (was) => {
@@ -204,15 +347,22 @@ export function flowScaled(nodes, column, fromColumns) {
 
 	nodes.forEach((node, i) => {
 		const was = from[i]
-		const owner = isCell(was, fromColumns) ? ownerHeading(was, headings) : undefined
+		const owner = owners[i]
 		if (owner) {
-			const span = { x: owner.node.x, w: owner.node.w, top: owner.node.y + owner.node.h }
+			const span = {
+				x: owner.node.x,
+				w: owner.node.w,
+				top: owner.node.y + owner.node.h,
+			}
 			let flow = flows.get(owner.node)
 			if (!flow) {
 				flow = { x: span.x, y: span.top, rowHeight: 0, row: was.y }
 				flows.set(owner.node, flow)
 			}
-			if (flow.x > span.x && (was.y !== flow.row || flow.x + 1 > span.x + span.w)) {
+			if (
+				flow.x > span.x
+				&& (was.y !== flow.row || flow.x + 1 > span.x + span.w)
+			) {
 				flow.y += flow.rowHeight
 				flow.x = span.x
 				flow.rowHeight = 0
@@ -228,8 +378,13 @@ export function flowScaled(nodes, column, fromColumns) {
 			return
 		}
 
-		const left = Math.min(Math.round(was.x * ratio), column - 1)
-		const right = Math.min(Math.round((was.x + was.w) * ratio), column)
+		const share = shares.get(i)
+		const left = share
+			? share.x
+			: Math.min(Math.round(was.x * ratio), column - 1)
+		const right = share
+			? share.x + share.w
+			: Math.min(Math.round((was.x + was.w) * ratio), column)
 		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
 		const want = Math.min(left, column - w)
 		const floor = floorOf(was)
@@ -258,20 +413,27 @@ export function flowScaled(nodes, column, fromColumns) {
  * @param {number} oldColumn The previous column count.
  * @param {Array<object>} newNodes Where placed nodes go.
  * @param {Array<object>} nodes The nodes to place.
+ * @param {number} [rowSplit] GridStack rows per layout row.
  * @return {void}
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
-export function dashboardColumnLayout(column, oldColumn, newNodes, nodes) {
+export function dashboardColumnLayout(
+	column,
+	oldColumn,
+	newNodes,
+	nodes,
+	rowSplit = 1,
+) {
 	if (column <= NARROW_COLUMNS && oldColumn > column) {
-		const ordered = readingOrder(nodes, oldColumn)
+		const ordered = readingOrder(nodes, oldColumn, rowSplit)
 		flowNarrow(ordered, column, oldColumn)
 		newNodes.push(...ordered)
 		nodes.length = 0
 		return
 	}
 	if (oldColumn > column) {
-		const ordered = readingOrder(nodes, oldColumn)
-		flowScaled(ordered, column, oldColumn)
+		const ordered = readingOrder(nodes, oldColumn, rowSplit)
+		flowScaled(ordered, column, oldColumn, rowSplit)
 		newNodes.push(...ordered)
 		nodes.length = 0
 		return
@@ -297,11 +459,13 @@ export function dashboardColumnLayout(column, oldColumn, newNodes, nodes) {
  * further is left out.
  *
  * @param {number} [columns] The dashboard's column count (default 12).
+ * @param {number} [rowSplit] GridStack rows per layout row: 1, or
+ *   PACKED_ROW_SPLIT on a packing grid with a size-to-content cell.
  * @return {object}
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  * @spec openspec/specs/dashboards/spec.md#req-dash-038
  */
-export function dashboardGridColumnOpts(columns = 12) {
+export function dashboardGridColumnOpts(columns = 12, rowSplit = 1) {
 	const max = Number.isFinite(columns) && columns > 0 ? columns : 12
 	const breakpoints = []
 	for (const point of DASHBOARD_BREAKPOINTS) {
@@ -311,7 +475,19 @@ export function dashboardGridColumnOpts(columns = 12) {
 		}
 	}
 	return {
-		...getDashboardColumnOpts(breakpoints, dashboardColumnLayout),
+		...getDashboardColumnOpts(
+			breakpoints,
+			rowSplit === 1
+				? dashboardColumnLayout
+				: (column, oldColumn, newNodes, nodes) =>
+						dashboardColumnLayout(
+							column,
+							oldColumn,
+							newNodes,
+							nodes,
+							rowSplit,
+						),
+		),
 		columnMax: max,
 	}
 }

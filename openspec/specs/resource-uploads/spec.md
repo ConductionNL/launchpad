@@ -404,14 +404,14 @@ Uploaded resources are served by REQ-RES-006, which requires an authenticated us
 - AND a file MUST exist at the corresponding app-data path
 - AND the request body MUST NOT contain any base64 encoding
 
-#### Scenario: Non-admin rejected
+#### Scenario: Non-admin rejected (raw multipart upload endpoint)
 
 - GIVEN an authenticated non-admin user
 - WHEN they POST a file to `/api/resources/upload`
 - THEN the system MUST return Nextcloud's HTTP 403 with `{"message": "Logged in account must be an admin, a sub admin or gotten special right to access this setting"}`
 - AND no file MUST be written
 
-#### Scenario: Unauthenticated request rejected
+#### Scenario: Unauthenticated request rejected (raw multipart upload endpoint)
 
 - GIVEN no authenticated user
 - WHEN a request is POSTed to `/api/resources/upload`

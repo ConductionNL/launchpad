@@ -6,7 +6,7 @@
  * (adopt-shared-widget-gallery REQ-WDG-071): launchpad's own picker window,
  * drop outline, miniature and placement helpers are gone, and no source imports them.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -46,8 +46,11 @@ describe('the replaced picker parts', () => {
 	})
 
 	it('no source imports them', () => {
-		const pattern = /(WidgetPickerModal|widgetPickerIcons|Workspace\/DropOutline|addAtChoices|dropSpot|components\/WidgetMiniature)(\.vue|\.js)?['"]/
-		const importers = sources(SRC).filter((file) => pattern.test(readFileSync(file, 'utf8')))
+		const pattern =
+			/(WidgetPickerModal|widgetPickerIcons|Workspace\/DropOutline|addAtChoices|dropSpot|components\/WidgetMiniature)(\.vue|\.js)?['"]/
+		const importers = sources(SRC).filter((file) =>
+			pattern.test(readFileSync(file, 'utf8')),
+		)
 		expect(importers).toEqual([])
 	})
 })

@@ -533,7 +533,11 @@ class ManifestController extends Controller {
 
 		$entries = [];
 		foreach ($widgets as $widget) {
-			$entry = (is_array(value: $widget) === true) ? $this->widgetEntry(widget: $widget) : null;
+			if (is_array(value: $widget) === false) {
+				continue;
+			}
+
+			$entry = $this->widgetEntry(widget: $widget);
 			if ($entry !== null) {
 				$entries[] = $entry;
 			}

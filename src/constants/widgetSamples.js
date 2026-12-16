@@ -27,9 +27,30 @@ function sampleDate(days) {
 }
 
 const NEWS_ITEMS = [
-	{ guid: 'sample-hours', title: 'New opening hours of the town hall', summary: 'From January the desks open at eight.', sourceTitle: 'Town hall', pubDate: sampleDate(-1), link: '#' },
-	{ guid: 'sample-roads', title: 'Road works on the Dorpsstraat', summary: 'Two weeks of detours around the market.', sourceTitle: 'Town hall', pubDate: sampleDate(-2), link: '#' },
-	{ guid: 'sample-council', title: 'Council meeting moved', summary: 'The meeting is now on Thursday.', sourceTitle: 'Council', pubDate: sampleDate(-3), link: '#' },
+	{
+		guid: 'sample-hours',
+		title: 'New opening hours of the town hall',
+		summary: 'From January the desks open at eight.',
+		sourceTitle: 'Town hall',
+		pubDate: sampleDate(-1),
+		link: '#',
+	},
+	{
+		guid: 'sample-roads',
+		title: 'Road works on the Dorpsstraat',
+		summary: 'Two weeks of detours around the market.',
+		sourceTitle: 'Town hall',
+		pubDate: sampleDate(-2),
+		link: '#',
+	},
+	{
+		guid: 'sample-council',
+		title: 'Council meeting moved',
+		summary: 'The meeting is now on Thursday.',
+		sourceTitle: 'Council',
+		pubDate: sampleDate(-3),
+		link: '#',
+	},
 ]
 
 const PEOPLE = [
@@ -39,9 +60,24 @@ const PEOPLE = [
 ]
 
 const ROWS = [
-	{ id: 's1', title: 'Permit Dorpsstraat 12', status: 'Open', updated: sampleDate(-1) },
-	{ id: 's2', title: 'Objection parking fine', status: 'In progress', updated: sampleDate(-2) },
-	{ id: 's3', title: 'Subsidy sports club', status: 'Open', updated: sampleDate(-4) },
+	{
+		id: 's1',
+		title: 'Permit Dorpsstraat 12',
+		status: 'Open',
+		updated: sampleDate(-1),
+	},
+	{
+		id: 's2',
+		title: 'Objection parking fine',
+		status: 'In progress',
+		updated: sampleDate(-2),
+	},
+	{
+		id: 's3',
+		title: 'Subsidy sports club',
+		status: 'Open',
+		updated: sampleDate(-4),
+	},
 ]
 
 const BARS = [
@@ -53,13 +89,37 @@ const BARS = [
 
 /** @type {Record<string, object>} */
 export const SAMPLE_CONTENT = Object.freeze({
-	label: { text: 'Welcome', fontSize: '16px', fontWeight: 'bold', textAlign: 'center' },
-	text: { text: '**Today** the team meets at ten.\n\nBring the planning.', contentMode: 'markdown', textAlign: 'left' },
+	label: {
+		text: 'Welcome',
+		fontSize: '16px',
+		fontWeight: 'bold',
+		textAlign: 'center',
+	},
+	text: {
+		text: '**Today** the team meets at ten.\n\nBring the planning.',
+		contentMode: 'markdown',
+		textAlign: 'left',
+	},
 	image: { url: '', alt: 'A picture', fit: 'cover' },
-	link: { label: 'Create document', url: '#', actionType: 'external', displayMode: 'button' },
+	link: {
+		label: 'Create document',
+		url: '#',
+		actionType: 'external',
+		displayMode: 'button',
+	},
 	// #3484: thick enough to read as a line in a card's miniature.
-	divider: { style: 'line', lineThickness: 3, lineStyle: 'solid', whitespaceSize: 'medium', headingText: '' },
-	header: { title: 'Good morning', subtitle: 'Wednesday 2 December', greeting: false },
+	divider: {
+		style: 'line',
+		lineThickness: 3,
+		lineStyle: 'solid',
+		whitespaceSize: 'medium',
+		headingText: '',
+	},
+	header: {
+		title: 'Good morning',
+		subtitle: 'Wednesday 2 December',
+		greeting: false,
+	},
 	quicklinks: {
 		links: [
 			{ label: 'Intranet', url: '#', icon: 'Web' },
@@ -69,15 +129,53 @@ export const SAMPLE_CONTENT = Object.freeze({
 		showLabels: true,
 	},
 	video: { title: 'Welcome video', url: '', provider: 'file' },
-	news: { feedUrls: [], layout: 'list', itemLimit: 3, showThumbnails: false, showSummary: true, sampleItems: NEWS_ITEMS },
-	tile: { mode: 'link', title: 'Intranet', linkType: 'url', linkValue: '#', icon: 'Web', iconType: 'mdi', colourToken: '--sc-primary', textColour: 'white' },
+	news: {
+		feedUrls: [],
+		layout: 'list',
+		itemLimit: 3,
+		showThumbnails: false,
+		showSummary: true,
+		sampleItems: NEWS_ITEMS,
+	},
+	tile: {
+		mode: 'link',
+		title: 'Intranet',
+		linkType: 'url',
+		linkValue: '#',
+		icon: 'Web',
+		iconType: 'mdi',
+		colourToken: '--sc-primary',
+		textColour: 'white',
+	},
 	links: {
-		sections: [{ title: 'Work', links: [{ label: 'Intranet', url: '#' }, { label: 'Wiki', url: '#' }, { label: 'Rooms', url: '#' }] }],
+		sections: [
+			{
+				title: 'Work',
+				links: [
+					{ label: 'Intranet', url: '#' },
+					{ label: 'Wiki', url: '#' },
+					{ label: 'Rooms', url: '#' },
+				],
+			},
+		],
 		showSectionTitles: true,
 	},
-	menu: { items: [{ label: 'Home', url: '#' }, { label: 'News', url: '#' }, { label: 'Contact', url: '#' }] },
+	menu: {
+		items: [
+			{ label: 'Home', url: '#' },
+			{ label: 'News', url: '#' },
+			{ label: 'Contact', url: '#' },
+		],
+	},
 	container: { title: 'My apps', placements: [] },
-	files: { folderPath: '/', sampleFiles: [{ name: 'Planning.xlsx' }, { name: 'Minutes.docx' }, { name: 'Logo.png' }] },
+	files: {
+		folderPath: '/',
+		sampleFiles: [
+			{ name: 'Planning.xlsx' },
+			{ name: 'Minutes.docx' },
+			{ name: 'Logo.png' },
+		],
+	},
 	stat: { label: 'Open cases', sampleValue: 42 },
 	// Given `apps`, the shared app tiles draw them and do not read the app menu.
 	'app-tiles': {
@@ -93,12 +191,32 @@ export const SAMPLE_CONTENT = Object.freeze({
 		],
 	},
 	// Drawn as a link-mode tile: the app-mode renderer reads the viewer's app menu.
-	'app-tile': { mode: 'link', title: 'Files', linkType: 'url', linkValue: '#', icon: 'Folder', iconType: 'mdi', colourToken: '--sc-primary', textColour: 'white' },
+	'app-tile': {
+		mode: 'link',
+		title: 'Files',
+		linkType: 'url',
+		linkValue: '#',
+		icon: 'Folder',
+		iconType: 'mdi',
+		colourToken: '--sc-primary',
+		textColour: 'white',
+	},
 	delta: { label: 'Requests this week', sampleValue: 18, samplePrevious: 14 },
 	gauge: { label: 'Handled on time', sampleValue: 82, sampleTarget: 100 },
 	'object-list': { title: 'Open cases', sampleRows: ROWS },
-	chart: { chartType: 'bar', title: 'Requests per month', series: [{ name: 'Requests', data: BARS.map((bar) => bar.value) }], labels: BARS.map((bar) => bar.label) },
-	'stats-block': { items: [{ label: 'Open', value: 12 }, { label: 'Late', value: 3 }, { label: 'Done', value: 48 }] },
+	chart: {
+		chartType: 'bar',
+		title: 'Requests per month',
+		series: [{ name: 'Requests', data: BARS.map((bar) => bar.value) }],
+		labels: BARS.map((bar) => bar.label),
+	},
+	'stats-block': {
+		items: [
+			{ label: 'Open', value: 12 },
+			{ label: 'Late', value: 3 },
+			{ label: 'Done', value: 48 },
+		],
+	},
 	table: { title: 'Cases', sampleRows: ROWS },
 	calendar: { viewMode: 'agenda', daysAhead: 7, showViewModes: false },
 	people: { layout: 'list', samplePeople: PEOPLE },
@@ -111,9 +229,73 @@ export const SAMPLE_CONTENT = Object.freeze({
 		sampleData: {
 			sourceCount: 3,
 			items: [
-				{ key: 'a1', id: 'a1', appId: 'dossiq', appName: 'Cases', title: 'Permit Dorpsstraat 12', reason: 'Deadline today', severity: 'high', href: '#', actionLabel: 'Open' },
-				{ key: 'a2', id: 'a2', appId: 'mail', appName: 'Mail', title: 'Question about the subsidy', reason: 'Unanswered for 3 days', severity: 'medium', href: '#', actionLabel: 'Reply' },
-				{ key: 'a3', id: 'a3', appId: 'deck', appName: 'Deck', title: 'Plan the council meeting', reason: 'Assigned to you', severity: 'low', href: '#', actionLabel: 'Open' },
+				{
+					key: 'a1',
+					id: 'a1',
+					appId: 'dossiq',
+					appName: 'Cases',
+					title: 'Permit Dorpsstraat 12',
+					reason: 'Deadline today',
+					severity: 'high',
+					href: '#',
+					actionLabel: 'Open',
+				},
+				{
+					key: 'a2',
+					id: 'a2',
+					appId: 'mail',
+					appName: 'Mail',
+					title: 'Question about the subsidy',
+					reason: 'Unanswered for 3 days',
+					severity: 'medium',
+					href: '#',
+					actionLabel: 'Reply',
+				},
+				{
+					key: 'a3',
+					id: 'a3',
+					appId: 'deck',
+					appName: 'Deck',
+					title: 'Plan the council meeting',
+					reason: 'Assigned to you',
+					severity: 'low',
+					href: '#',
+					actionLabel: 'Open',
+				},
+			],
+		},
+	},
+	'today-first': {
+		limit: 3,
+		firstTitle: 'First today',
+		sampleSummary: 'You have 3 meetings and 2 cases with a deadline today.',
+		actions: [
+			{ label: 'My cases', href: '/apps/launchpad/', variant: 'primary' },
+			{ label: 'My calendar', href: '/apps/launchpad/', variant: 'secondary' },
+		],
+		sampleData: {
+			items: [
+				{
+					key: 't1',
+					title: 'Permit Dorpsstraat 12',
+					reason: 'Deadline today',
+					severity: 'error',
+					href: '#',
+				},
+				{
+					key: 't2',
+					title: 'Team meeting',
+					reason: '09:30',
+					severity: 'info',
+					href: '#',
+				},
+				{
+					key: 't3',
+					title: 'Question about the subsidy',
+					reason: 'Waiting on you',
+					severity: 'warning',
+					href: '#',
+				},
 			],
 		},
 	},
@@ -124,9 +306,30 @@ export const SAMPLE_CONTENT = Object.freeze({
 			total: 3,
 			actors: 3,
 			entries: [
-				{ id: 1, type: 'file_changed', actorDisplayName: 'Anna de Vries', title: 'changed Planning.xlsx', link: '#', timestamp: Date.UTC(2026, 11, 2, 8) / 1000 },
-				{ id: 2, type: 'file_created', actorDisplayName: 'Pieter Jansen', title: 'created Minutes.docx', link: '#', timestamp: Date.UTC(2026, 11, 2, 7) / 1000 },
-				{ id: 3, type: 'comments', actorDisplayName: 'Fatima El Amrani', title: 'commented on Budget 2027', link: '#', timestamp: Date.UTC(2026, 11, 1, 15) / 1000 },
+				{
+					id: 1,
+					type: 'file_changed',
+					actorDisplayName: 'Anna de Vries',
+					title: 'changed Planning.xlsx',
+					link: '#',
+					timestamp: Date.UTC(2026, 11, 2, 8) / 1000,
+				},
+				{
+					id: 2,
+					type: 'file_created',
+					actorDisplayName: 'Pieter Jansen',
+					title: 'created Minutes.docx',
+					link: '#',
+					timestamp: Date.UTC(2026, 11, 2, 7) / 1000,
+				},
+				{
+					id: 3,
+					type: 'comments',
+					actorDisplayName: 'Fatima El Amrani',
+					title: 'commented on Budget 2027',
+					link: '#',
+					timestamp: Date.UTC(2026, 11, 1, 15) / 1000,
+				},
 			],
 		},
 	},
@@ -134,9 +337,30 @@ export const SAMPLE_CONTENT = Object.freeze({
 		limit: 3,
 		sampleData: {
 			activities: [
-				{ app: 'files', type: 'file_changed', subject: 'You changed Planning.xlsx', object_name: 'Planning.xlsx', link: '#', datetime: sampleDate(-0.1) },
-				{ app: 'files', type: 'file_created', subject: 'You created Minutes.docx', object_name: 'Minutes.docx', link: '#', datetime: sampleDate(-0.5) },
-				{ app: 'deck', type: 'deck', subject: 'You moved Plan the council meeting', object_name: 'Plan the council meeting', link: '#', datetime: sampleDate(-1) },
+				{
+					app: 'files',
+					type: 'file_changed',
+					subject: 'You changed Planning.xlsx',
+					object_name: 'Planning.xlsx',
+					link: '#',
+					datetime: sampleDate(-0.1),
+				},
+				{
+					app: 'files',
+					type: 'file_created',
+					subject: 'You created Minutes.docx',
+					object_name: 'Minutes.docx',
+					link: '#',
+					datetime: sampleDate(-0.5),
+				},
+				{
+					app: 'deck',
+					type: 'deck',
+					subject: 'You moved Plan the council meeting',
+					object_name: 'Plan the council meeting',
+					link: '#',
+					datetime: sampleDate(-1),
+				},
 			],
 		},
 	},
@@ -151,27 +375,71 @@ export const SAMPLE_CONTENT = Object.freeze({
 				from: '2026-11-26',
 				to: '2026-12-02',
 				total: 23,
-				counts: { file_changed: 11, file_created: 5, comments: 4, calendar_event: 3 },
-				days: { '2026-11-26': 3, '2026-11-27': 5, '2026-11-30': 7, '2026-12-01': 2, '2026-12-02': 6 },
+				counts: {
+					file_changed: 11,
+					file_created: 5,
+					comments: 4,
+					calendar_event: 3,
+				},
+				days: {
+					'2026-11-26': 3,
+					'2026-11-27': 5,
+					'2026-11-30': 7,
+					'2026-12-01': 2,
+					'2026-12-02': 6,
+				},
 			},
 		},
 	},
 	'status-report': {},
-	clock: { style: 'digital', hourFormat: '24', timezone: 'Europe/Amsterdam', showDate: true, sampleTime: sampleDate(0) },
+	clock: {
+		style: 'digital',
+		hourFormat: '24',
+		timezone: 'Europe/Amsterdam',
+		showDate: true,
+		sampleTime: sampleDate(0),
+	},
 	communities: {
 		title: '',
 		onlyPinned: false,
 		sampleCommunities: [
-			{ token: 'sample-cycling', name: 'Cycling club', description: 'Rides on Friday afternoon', members: 18, pinned: false, joined: false },
-			{ token: 'sample-sustainable', name: 'Sustainable office', description: 'Ideas for a greener town hall', members: 42, pinned: true, joined: true },
+			{
+				token: 'sample-cycling',
+				name: 'Cycling club',
+				description: 'Rides on Friday afternoon',
+				members: 18,
+				pinned: false,
+				joined: false,
+			},
+			{
+				token: 'sample-sustainable',
+				name: 'Sustainable office',
+				description: 'Ideas for a greener town hall',
+				members: 42,
+				pinned: true,
+				joined: true,
+			},
 		],
 	},
 	weather: {
 		location: 'Utrecht',
 		unitsOverride: 'metric',
-		sampleReading: { location: 'Utrecht', tempValue: 7, units: 'metric', condition: 'rain', conditionCode: 'rain', conditionText: 'Light rain', stale: false },
+		sampleReading: {
+			location: 'Utrecht',
+			tempValue: 7,
+			units: 'metric',
+			condition: 'rain',
+			conditionCode: 'rain',
+			conditionText: 'Light rain',
+			stale: false,
+		},
 	},
-	livetile: { label: 'Visitors today', sourceMode: 'url', url: '', sampleData: { reading: { value: 128, stale: false } } },
+	livetile: {
+		label: 'Visitors today',
+		sourceMode: 'url',
+		url: '',
+		sampleData: { reading: { value: 128, stale: false } },
+	},
 	iframe: { url: '', title: 'A page from another site', height: 400 },
 	// No placeholder: the miniature shows the widget's own text, as the
 	// widget searches this dashboard's tiles only (#3773).
@@ -184,7 +452,31 @@ export const SAMPLE_CONTENT = Object.freeze({
 	connections: {},
 	// Draws the filter session the dashboard page provides; a miniature has none.
 	'active-filters': {},
-	'pie-chart': { chartKind: 'donut', source: 'values', values: [{ label: 'Open', value: 12 }, { label: 'In progress', value: 7 }, { label: 'Done', value: 21 }] },
+	'status-list': {
+		rows: [
+			{
+				label: 'MFA switched on',
+				note: '412 of 431 accounts',
+				value: '96%',
+				tone: 'ok',
+			},
+			{
+				label: 'Accounts without MFA',
+				note: '4 with admin rights',
+				value: '19',
+				tone: 'bad',
+			},
+		],
+	},
+	'pie-chart': {
+		chartKind: 'donut',
+		source: 'values',
+		values: [
+			{ label: 'Open', value: 12 },
+			{ label: 'In progress', value: 7 },
+			{ label: 'Done', value: 21 },
+		],
+	},
 	graph: { chartKind: 'bar', source: 'values', values: BARS },
 	// nextcloud-vue display types the picker offers; their renderers draw
 	// content only, so the sample needs no preview support there. The types
@@ -197,7 +489,11 @@ export const SAMPLE_CONTENT = Object.freeze({
 	'week-strip': {
 		days: 5,
 		items: [
-			{ title: 'Permit Dorpsstraat 12', meta: 'Deadline', date: sampleDate(0) },
+			{
+				title: 'Permit Dorpsstraat 12',
+				meta: 'Deadline',
+				date: sampleDate(0),
+			},
 			{ title: 'Council meeting', meta: 'Agenda', date: sampleDate(1) },
 			{ title: 'Subsidy sports club', meta: 'Decision', date: sampleDate(2) },
 		],
@@ -210,14 +506,31 @@ export const SAMPLE_CONTENT = Object.freeze({
 			{ key: 'done', label: 'Done', value: 21 },
 		],
 	},
-	markdown: { markdown: '### This week\n\n- Team meeting on Tuesday\n- Office hours on Thursday' },
+	markdown: {
+		markdown:
+			'### This week\n\n- Team meeting on Tuesday\n- Office hours on Thursday',
+	},
 	announcements: {
 		category: '',
 		limit: 3,
 		sampleData: {
 			announcements: [
-				{ uuid: 's-1', kind: 'news', category: '', title: 'New opening hours of the town hall', body: 'From January the desks open at eight.', publishAt: sampleDate(-1) },
-				{ uuid: 's-2', kind: 'news', category: '', title: 'Team outing on 12 December', body: 'Sign up with Fatima before Friday.', publishAt: sampleDate(-2) },
+				{
+					uuid: 's-1',
+					kind: 'news',
+					category: '',
+					title: 'New opening hours of the town hall',
+					body: 'From January the desks open at eight.',
+					publishAt: sampleDate(-1),
+				},
+				{
+					uuid: 's-2',
+					kind: 'news',
+					category: '',
+					title: 'Team outing on 12 December',
+					body: 'Sign up with Fatima before Friday.',
+					publishAt: sampleDate(-2),
+				},
 			],
 		},
 	},
@@ -248,12 +561,41 @@ export const SAMPLE_PROPS = Object.freeze({
 		dataSource: {
 			fetchEvents: async ({ from }) => {
 				const start = new Date(from)
-				const at = (days, hours) => new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + days, hours)).toISOString()
+				const at = (days, hours) =>
+					new Date(
+						Date.UTC(
+							start.getUTCFullYear(),
+							start.getUTCMonth(),
+							start.getUTCDate() + days,
+							hours,
+						),
+					).toISOString()
 				return {
 					events: [
-						{ uid: 'sample-team', title: 'Team meeting', start: at(0, 9), end: at(0, 10), allDay: false, calendarName: 'Work' },
-						{ uid: 'sample-hours', title: 'Office hours', start: at(1, 13), end: at(1, 15), allDay: false, calendarName: 'Work' },
-						{ uid: 'sample-council', title: 'Council meeting', start: at(2, 19), end: at(2, 21), allDay: false, calendarName: 'Council' },
+						{
+							uid: 'sample-team',
+							title: 'Team meeting',
+							start: at(0, 9),
+							end: at(0, 10),
+							allDay: false,
+							calendarName: 'Work',
+						},
+						{
+							uid: 'sample-hours',
+							title: 'Office hours',
+							start: at(1, 13),
+							end: at(1, 15),
+							allDay: false,
+							calendarName: 'Work',
+						},
+						{
+							uid: 'sample-council',
+							title: 'Council meeting',
+							start: at(2, 19),
+							end: at(2, 21),
+							allDay: false,
+							calendarName: 'Council',
+						},
 					],
 					failures: [],
 				}
@@ -263,7 +605,13 @@ export const SAMPLE_PROPS = Object.freeze({
 	people: {
 		dataSource: {
 			fetchPeople: async () => ({
-				users: PEOPLE.map((person, index) => ({ id: person.uid, uid: person.uid, displayName: person.displayName, role: person.title, department: index === 2 ? 'Social affairs' : 'Permits' })),
+				users: PEOPLE.map((person, index) => ({
+					id: person.uid,
+					uid: person.uid,
+					displayName: person.displayName,
+					role: person.title,
+					department: index === 2 ? 'Social affairs' : 'Permits',
+				})),
 				total: PEOPLE.length,
 				hasMore: false,
 			}),
@@ -286,7 +634,8 @@ export function sampleContentOf(type, entry = null) {
 	if (NOT_PREVIEW_SAFE.includes(type) && !entry?.sampleContent) {
 		return null
 	}
-	const pinned = SAMPLE_PROPS[type]?.now instanceof Date ? SAMPLE_CONTENT[type] : undefined
+	const pinned =
+		SAMPLE_PROPS[type]?.now instanceof Date ? SAMPLE_CONTENT[type] : undefined
 	const sample = pinned ?? entry?.sampleContent ?? SAMPLE_CONTENT[type] ?? null
 	return sample ? JSON.parse(JSON.stringify(sample)) : null
 }

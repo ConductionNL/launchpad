@@ -8,9 +8,14 @@
 		<!-- While loading, the reading waits as a counter (a number and its
 		     label in grey), the shape it loads into; no spinner. The words stay
 		     for assistive technology. -->
-		<div v-if="loading" class="weather-widget__state weather-widget__state--loading" data-testid="weather-widget-loading">
+		<div
+			v-if="loading"
+			class="weather-widget__state weather-widget__state--loading"
+			data-testid="weather-widget-loading">
 			<CnWidgetPlaceholder shape="counter" :count="1" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading weather…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading weather…')
+			}}</span>
 		</div>
 
 		<div
@@ -29,6 +34,14 @@
 			<WeatherPartlyCloudy :size="32" />
 			<span>{{ t('launchpad', 'Weather is not set up') }}</span>
 			<span class="weather-widget__hint">{{ notConfiguredHint }}</span>
+			<!-- #3790: an administrator goes straight to the setting. -->
+			<a
+				v-if="providerSettingsUrl"
+				class="weather-widget__settings-link"
+				:href="providerSettingsUrl"
+				data-testid="weather-widget-provider-link">
+				{{ t('launchpad', 'Open settings') }}
+			</a>
 		</div>
 
 		<!-- `content.layout: 'row'`: the icon at the start,
@@ -43,13 +56,22 @@
 				:title="reading.conditionText"
 				class="weather-widget__icon" />
 			<div class="weather-widget__details">
-				<span v-if="reading.stale" class="weather-widget__badge" role="status">
+				<span
+					v-if="reading.stale"
+					class="weather-widget__badge"
+					role="status">
 					{{ t('launchpad', 'Showing last known reading') }}
 				</span>
 				<span class="weather-widget__location">{{ reading.location }}</span>
 				<span class="weather-widget__line">
-					<strong class="weather-widget__temp" :aria-label="temperatureAriaLabel">{{ temperatureText }}</strong>
-					<span class="weather-widget__condition-text">{{ reading.conditionText }}</span>
+					<strong
+						class="weather-widget__temp"
+						:aria-label="temperatureAriaLabel"
+						>{{ temperatureText }}</strong
+					>
+					<span class="weather-widget__condition-text">{{
+						reading.conditionText
+					}}</span>
 				</span>
 			</div>
 		</div>
@@ -92,7 +114,9 @@
 
 <script>
 import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import WeatherCloudy from 'vue-material-design-icons/WeatherCloudy.vue'
 import WeatherFog from 'vue-material-design-icons/WeatherFog.vue'
@@ -237,9 +261,37 @@ export default {
 		 */
 		notConfiguredHint() {
 			if ((this.content?.location || '').trim() !== '') {
-				return t('launchpad', 'An administrator still has to choose a weather provider.')
+				return t(
+					'launchpad',
+					"An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.",
+				)
 			}
-			return t('launchpad', 'Set your location in the weather status, or give this widget a location.')
+			return t(
+				'launchpad',
+				'Set your location in the weather status, or give this widget a location.',
+			)
+		},
+
+		/**
+		 * Where an administrator sets the weather provider (#3790): the
+		 * Weather provider section on the Controls tab of Launchpad's admin
+		 * settings. Null for everyone else, and when the widget reads the
+		 * viewer's own weather status instead.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+		 * @return {string|null}
+		 */
+		providerSettingsUrl() {
+			if (
+				(this.content?.location || '').trim() === ''
+				|| getCurrentUser()?.isAdmin !== true
+			) {
+				return null
+			}
+			return (
+				generateUrl('/settings/admin/launchpad')
+				+ '#controls/section-weather-provider'
+			)
 		},
 
 		/**
@@ -351,6 +403,11 @@ export default {
 <style scoped src="./readingTile.css"></style>
 
 <style scoped>
+.weather-widget__settings-link {
+	color: var(--color-primary-element);
+	text-decoration: underline;
+}
+
 .weather-widget__location {
 	font-weight: 600;
 	color: var(--color-main-text);

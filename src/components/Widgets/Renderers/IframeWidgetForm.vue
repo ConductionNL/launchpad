@@ -35,7 +35,7 @@
 
 		<CnTranslatableTextField
 			:modelValue="title"
-			:label="t('launchpad', 'Title')"
+			:label="t('launchpad', 'Name')"
 			:placeholder="t('launchpad', 'e.g. Status page')"
 			@update:modelValue="updateField('title', $event)" />
 		<p class="iframe-widget-form__hint-small">
@@ -89,7 +89,10 @@
 
 <script>
 import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
-import { asWidgetText, hasWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import {
+	asWidgetText,
+	hasWidgetText,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
@@ -137,7 +140,12 @@ function sandboxTokenOptions() {
  * `validate()` the modal's submit gate calls.
  */
 /** Validation codes that mean the URL itself was not confirmed allow-listed. */
-const URL_CHECK_FAILURES = ['url_required', 'invalid_url', 'host_not_allowed', 'validation_unavailable']
+const URL_CHECK_FAILURES = [
+	'url_required',
+	'invalid_url',
+	'host_not_allowed',
+	'validation_unavailable',
+]
 
 export default {
 	name: 'IframeWidgetForm',
@@ -332,10 +340,17 @@ export default {
 			const result = await validateIframeUrl(this.assembledContent)
 			// The check runs on leaving the URL field, often before a title is
 			// typed: only errors about the URL itself decide the host's status.
-			this.allowListChecked = result.valid === true
+			this.allowListChecked =
+				result.valid === true
 				|| (Array.isArray(result.errors)
-					&& !result.errors.some((code) => URL_CHECK_FAILURES.includes(code)))
-			this.urlAllowListError = allowListMessage(result, this.url.trim(), 'embed')
+					&& !result.errors.some((code) =>
+						URL_CHECK_FAILURES.includes(code),
+					))
+			this.urlAllowListError = allowListMessage(
+				result,
+				this.url.trim(),
+				'embed',
+			)
 			this.emitUpdate()
 		},
 

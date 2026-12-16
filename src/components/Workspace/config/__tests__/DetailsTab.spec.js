@@ -138,13 +138,20 @@ describe('DetailsTab', () => {
 
 describe('Details spacing (#3492)', () => {
 	it('draws the empty line as a hint with room around it, and the Display heading with room above', () => {
-		const tab = readFileSync(join(__dirname, '../DetailsTab.vue'), 'utf8').split('<style')[1]
+		const tab = readFileSync(join(__dirname, '../DetailsTab.vue'), 'utf8').split(
+			'<style',
+		)[1]
 		const empty = tab.match(/\.details-tab__empty \{([^}]*)\}/)[1]
 		expect(empty).toContain('font-size: 12px')
 		expect(empty).toContain('color: var(--color-text-maxcontrast)')
 		expect(empty).toContain('margin: 4px 0 12px')
-		const modal = readFileSync(join(__dirname, '../../../../modals/DashboardConfigModal.vue'), 'utf8').split('<style')[1]
-		expect(modal.match(/\.dashboard-config__section-heading \{([^}]*)\}/)[1]).toContain('margin: 8px 0 0')
+		const modal = readFileSync(
+			join(__dirname, '../../../../modals/DashboardConfigModal.vue'),
+			'utf8',
+		).split('<style')[1]
+		expect(
+			modal.match(/\.dashboard-config__section-heading \{([^}]*)\}/)[1],
+		).toContain('margin: 8px 0 0')
 		expect(modal).not.toContain('.dashboard-config__textarea')
 	})
 })

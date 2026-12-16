@@ -22,15 +22,25 @@ import { generateUrl } from '@nextcloud/router'
  */
 export async function loadWorkPackages({ scope, project, limit }) {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/launchpad/api/work-packages'), {
-			params: { scope, project, limit },
-		})
+		const { data } = await axios.get(
+			generateUrl('/apps/launchpad/api/work-packages'),
+			{
+				params: { scope, project, limit },
+			},
+		)
 		return {
 			state: typeof data?.state === 'string' ? data.state : 'error',
 			workPackages: Array.isArray(data?.workPackages) ? data.workPackages : [],
-			connectUrl: typeof data?.connectUrl === 'string' ? generateUrl(data.connectUrl) : '',
+			connectUrl:
+				typeof data?.connectUrl === 'string'
+					? generateUrl(data.connectUrl)
+					: '',
 			// The list's own page in OpenProject (an absolute http(s) address), '' without one.
-			listUrl: typeof data?.listUrl === 'string' && /^https?:\/\//i.test(data.listUrl) ? data.listUrl : '',
+			listUrl:
+				typeof data?.listUrl === 'string'
+				&& /^https?:\/\//i.test(data.listUrl)
+					? data.listUrl
+					: '',
 		}
 	} catch {
 		return { state: 'error', workPackages: [], connectUrl: '', listUrl: '' }

@@ -95,6 +95,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  * @uses \OCA\LaunchPad\Controller\WorkspaceApiReads
+ * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
  */
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
@@ -352,6 +353,7 @@ class PageControllerIndexTest extends TestCase {
 				'activity'                => false,
 				'spreed'                  => false,
 				'financeq'                => false,
+				'hermiq'                  => false,
 			],
 			actual: $this->state['integrationApps']
 		);
@@ -936,6 +938,7 @@ class PageControllerIndexTest extends TestCase {
 				'activity'                => false,
 				'spreed'                  => true,
 				'financeq'                => false,
+				'hermiq'                  => false,
 			],
 			actual: $this->state['integrationApps']
 		);

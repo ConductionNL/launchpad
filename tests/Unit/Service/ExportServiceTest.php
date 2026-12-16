@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
@@ -432,4 +433,46 @@ class ExportServiceTest extends TestCase {
 		$dashboard->setType(Dashboard::TYPE_USER);
 		return $dashboard;
 	}
+
+	/**
+	 * An export whose temporary file cannot be allocated fails with the reason instead of streaming nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnExportWithoutATemporaryFileFails(): void {
+		$this->dashboardMapper->method('findAdminTemplates')->willReturn([]);
+		$this->groupManager->method('search')->willReturn([]);
+		FunctionShadow::override(name: 'tempnam', override: static fn (): bool => false);
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Could not allocate temporary file for export.');
+
+		try {
+			$this->service->exportSite(currentUserId: 'admin');
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAnExportWithoutATemporaryFileFails()
+
+	/**
+	 * A temporary file the ZIP library cannot open fails the export and removes the file.
+	 *
+	 * @return void
+	 */
+	public function testAnExportWhoseArchiveCannotBeOpenedFailsAndCleansUp(): void {
+		$this->dashboardMapper->method('findAdminTemplates')->willReturn([]);
+		$this->groupManager->method('search')->willReturn([]);
+		$path = sys_get_temp_dir() . '/launchpad-no-such-dir-' . bin2hex(random_bytes(4)) . '/export.zip';
+		FunctionShadow::override(name: 'tempnam', override: static fn (): string => $path);
+		FunctionShadow::override(name: 'unlink', override: static fn (): bool => true);
+
+		try {
+			$this->service->exportSite(currentUserId: 'admin');
+			$this->fail('The export must fail when its archive cannot be opened.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('Could not open ZIP archive for writing.', $e->getMessage());
+			$this->assertSame([['filename' => $path]], FunctionShadow::$calls['unlink']);
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAnExportWhoseArchiveCannotBeOpenedFailsAndCleansUp()
 }

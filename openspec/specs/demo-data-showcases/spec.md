@@ -200,7 +200,6 @@ the reader's language. The five organisation showcases stay NL-only.
 - **AND** `case-handler` MUST declare `showcaseLanguage: "en"`, because a role showcase places widgets whose labels are English
 
 #### Scenario: A Dutch reader sees the English case-handler showcase in Dutch
-@e2e exclude Pinned by DemoShowcasesServiceTest::testInstallWritesTheManifestTranslationsAsDashboardRows and the compdiff of board LpDemoCaseHandler as a Dutch reader (pixel/demo-showcases-2026-11-29.md on the state branch).
 
 - **GIVEN** showcase `case-handler` (`showcaseLanguage: "en"`) whose manifest names it "Zaakbehandelaar" in `nl`
 - **WHEN** an admin installs it
@@ -606,7 +605,6 @@ that type is registered, and SHALL otherwise be skipped and reported. A seed til
 enabled and the `app-tile` type is registered, and a launcher tile in the tile's colour otherwise.
 
 #### Scenario: The wiki widget is not built yet
-@e2e exclude its GIVEN (no `wiki` widget type registered) no longer holds on a running instance, since the wiki widget ships; the skip and the later placement are pinned by tests/Unit/Service/DemoSeedServiceTest.php::testUnregisteredWidgetsAreSkippedOrFallBack, and the e2e demo-seed-boards.spec.ts run shows other unregistered types listed as 'Not registered yet, skipped'
 
 - **GIVEN** no `wiki` widget type is registered
 - **WHEN** the seed runs
@@ -774,6 +772,48 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **GIVEN** learniq's `vo` set did not run
 - **WHEN** `occ launchpad:demo:load --seed zuiddrecht-college-boards` runs
 - **THEN** it stops and names the missing accounts, and writes nothing
+
+### Requirement: REQ-DEMO-041 The school's Mijn werk is a row of live count tiles
+
+The seed `zuiddrecht-college-boards` SHALL draw "Mijn werk" on the teachers' page and on the mentor's page as board
+vaartveld/LpStart does: a section heading without a rule and a row of stat tiles, each with the work's name, the app
+under it, a live number with a caption and one note, linking into learniq. The numbers come from learniq's own Today
+answers for the signed-in user (`/apps/learniq/api/today/lessons`, `/review`, `/absent`, `/mentor-signals`) or from a
+register count, never from a stored figure. A caption reads right for any number (the kit's caption has no plural
+form that survives the reader-language map), and the note under the number is a reader text like the label and
+caption. The title band keeps only the figures no tile shows.
+
+#### Scenario: The mentor opens launchpad
+
+- **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
+- **WHEN** `vo-docent-01` opens `/apps/launchpad/`
+- **THEN** "Mijn werk" shows four tiles: Lessen (vandaag), Nakijken (te beoordelen), Mentorklas 3HV-B (met een signaal)
+  and Mentorgesprekken (gepland), each with its note in the reader's language
+- **AND** the title band shows no figures
+
+#### Scenario: A teacher opens launchpad (school's Mijn werk is a row of live count)
+
+- **GIVEN** the same install
+- **WHEN** `vo-docent-03` opens `/apps/launchpad/`
+- **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (vandaag)
+
+### Requirement: REQ-DEMO-042 The school's Vandaag eerst lists one row per topic
+
+The seed `zuiddrecht-college-boards` SHALL draw "Vandaag eerst" on the teachers', the mentor's and the administration's
+page with one row per attention source (its title, its reason with the count, its action), as board vaartveld/LpStart
+draws "Leesverslag H4b: 19 stukken binnen", not one card per record: the school's records carry no reader-facing name.
+A source's title, reason and action label, and the widget's header note, are reader texts (REQ-WTL-008).
+
+#### Scenario: The mentor opens launchpad (school's Vandaag eerst lists one row per topic)
+
+- **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
+- **WHEN** `vo-docent-01` opens `/apps/launchpad/`
+- **THEN** "Vandaag eerst" shows "Nakijken" with "14 ingeleverde stukken wachten op nakijken", and no row titled by a uuid
+
+#### Scenario: An English reader
+
+- **GIVEN** the same install and `vo-docent-03` reads in English
+- **THEN** the rows read "Mark work" and "handed-in pieces wait to be marked"
 
 ### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
 The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its
@@ -1001,6 +1041,7 @@ The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWh
 - **GIVEN** a user who has seen tour 4
 - **WHEN** a seed for tour 3 is loaded
 - **THEN** the user keeps tour 4
+- @e2e exclude {no screen: a stored version above the manifest's shows the same closed tour as an equal one, so a browser cannot tell kept from lowered; asserted by DemoSeedTourSeenTest::testANewerVersionIsNeverLowered}
 
 ### Requirement: REQ-DEMO-016 A seed on existing accounts may choose their start dashboard
 
@@ -1013,11 +1054,11 @@ does, without creating or changing those accounts. Each `defaultFor` user SHALL 
 - **WHEN** `sanne.verhoeven` opens `/apps/launchpad/`
 - **THEN** she sees the group dashboard of `kvk-registratie` (board kvk/LpStart), not the default template or Vandaag
 
-#### Scenario: A KCC colleague opens launchpad
+#### Scenario: A KCC colleague lands on the KCC Dashboard
 
 - **GIVEN** the same install
 - **WHEN** `esmee.vos` opens `/apps/launchpad/`
-- **THEN** she sees the group dashboard of `kvk-kcc`
+- **THEN** she sees the KCC Dashboard (board kvk/Dashboard) that the seed shares with the group `kvk-kcc`, not the registratie page or the default template
 
 ### Requirement: The kvk Dashboard agenda colours appointments by kind
 The kvk seed SHALL colour the `kcc` Agenda bars by the event's place: "balie" magenta, "telefonisch" orange, others the
@@ -1049,7 +1090,7 @@ contact questions, the agenda, news, mail and recent files, three to a row.
 The `kcc` dashboard of the seed `kvk-boards` SHALL open with a header widget that greets the reader with today's date
 above the greeting, drawn on the page ground without a card or a page title.
 
-#### Scenario: A KCC colleague opens launchpad
+#### Scenario: A KCC colleague opens launchpad (kvk seed's KCC page greets on the page ground)
 
 - **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
 - **WHEN** `esmee.vos` opens `/apps/launchpad/`
@@ -1100,7 +1141,7 @@ row mark carries the due state.
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.allowCreate: false` on Mijn werk and Vragen van
 het KCC.
 
-#### Scenario: Sanne opens the KCC page
+#### Scenario: Sanne opens the KCC page (kvk KCC page lists draw no Add button)
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens the KCC page
 - THEN neither list shows an Add button
@@ -1138,7 +1179,7 @@ and "category · day".
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.showActions: false` on every card, so a card
 header holds only its title, icon and header link, as the board draws it.
 
-#### Scenario: a KCC colleague opens the page
+#### Scenario: a KCC colleague opens the page (kvk KCC page cards carry no overflow menu)
 - GIVEN the kvk-boards seed is loaded
 - WHEN esmee.vos opens her start page
 - THEN no card shows the overflow (three dots) menu outside edit mode
@@ -1224,7 +1265,7 @@ The kvk-boards seed's `registratie` title widget (board kvk/LpStart) MUST show t
 "afspraak balie", "termijnen deze week" and "vragen van het KCC" in that order, the balie figure counting today's
 Pipelinq appointment bookings, and its summary MUST name the balie appointments first.
 
-#### Scenario: Sanne opens her start page
+#### Scenario: Sanne opens her start page (kvk registratie start page counts the balie appointments of)
 - GIVEN the kvk-boards seed is loaded and one balie appointment is booked today
 - WHEN sanne.verhoeven opens her start page
 - THEN the second figure reads "1 afspraak balie"
@@ -1233,7 +1274,7 @@ Pipelinq appointment bookings, and its summary MUST name the balie appointments 
 ### Requirement: The kvk registratie greeting sits at the board's inset
 The kvk-boards seed's `registratie` title placement (board kvk/LpStart) MUST set `content.inlineInset` to 16.
 
-#### Scenario: Sanne opens her start page
+#### Scenario: Sanne opens her start page (kvk registratie greeting sits at the board's inset)
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN the greeting and the figures under it start 16px inside the band, as on the board
@@ -1241,7 +1282,7 @@ The kvk-boards seed's `registratie` title placement (board kvk/LpStart) MUST set
 ### Requirement: The kvk registratie start page sits on the KVK grey ground
 The kvk-boards seed's `registratie` dashboard (board kvk/LpStart) MUST set `themeBackgroundColor` to `#efefef`.
 
-#### Scenario: Sanne opens her start page
+#### Scenario: Sanne opens her start page (kvk registratie start page sits on the KVK grey)
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN the page below the band is KVK grey (rgb 239), as on the KCC dashboard
@@ -1259,7 +1300,7 @@ The kvk-boards seed's registratie page (board kvk/LpStart) MUST set `content.row
 The kvk-boards seed's `registratie` page (board kvk/LpStart) MUST draw "Mijn werkvoorraad" with `rowTitle: "plain"`,
 one column whose secondary line is the row's meta line, at most four rows, no pager and no create button.
 
-#### Scenario: Sanne opens her start page
+#### Scenario: Sanne opens her start page (kvk registratie work list draws the board's plain rows)
 - GIVEN the kvk-boards seed is loaded and sanne.verhoeven has open cases with a deadline
 - WHEN she opens her start page
 - THEN "Mijn werkvoorraad" shows at most four rows, each with a dark title and under it "<identifier> · termijn <date>"
@@ -1293,7 +1334,7 @@ The kvk-boards seed SHALL give the teamleider "Agenda" card `agendaLayout: 'star
 The kvk-boards seed SHALL configure the teamleider title widget with `figuresWrap: true` and gridHeight 4, and caption
 the lead-time figure "werkdagen doorlooptijd".
 
-#### Scenario: The team lead views Mijn team in the kvk set
+#### Scenario: The team lead views Mijn team in the kvk set (team lead's greeting band wraps its figures under the)
 
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1347,7 +1388,7 @@ The kvk-boards seed SHALL set `--cn-widget-header-gap` on the teamleider cards: 
 and "Doorlooptijd per zaaktype", 12px on "Termijnen in gevaar", 9px on "Team vandaag" (its title row carries the
 presence count).
 
-#### Scenario: The team lead views Mijn team in the kvk set
+#### Scenario: The team lead views Mijn team in the kvk set (team lead's cards open their body at the board's)
 
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1364,7 +1405,7 @@ The seed `kvk-boards` SHALL open the team lead start page (board kvk/LpTeamLead)
 - **THEN** the first widget greets him by name under the date line, with tiles for "open zaken", "dagen doorlooptijd", "termijnen deze week" and "over tijd" beside the greeting
 - **AND** no separate row of stat widgets follows it
 
-#### Scenario: A figure caption in English
+#### Scenario: A figure caption in English (kvk team lead start page opens with a greeting)
 - **GIVEN** the same install loaded without `--lang`
 - **WHEN** an English reader opens the page
 - **THEN** the figure captions read in English
@@ -1393,7 +1434,7 @@ ground, showing two announcements as stacked cards with an 18px heading and an "
 
 The kvk-boards seed SHALL set `allowCreate: false` on the teamleider "Termijnen in gevaar" object-list placement.
 
-#### Scenario: The team lead views Mijn team in the kvk set
+#### Scenario: The team lead views Mijn team in the kvk set (team lead's deadlines list is read-only)
 
 - **GIVEN** the kvk-boards seed is loaded
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1429,7 +1470,7 @@ Card links on that dashboard SHALL sit in the card header.
 The kvk-boards seed's registratie "Werkinstructies" placement MUST set the text-card line height to `normal` and the
 label colour to the main text colour.
 
-#### Scenario: Sanne opens her start page
+#### Scenario: Sanne opens her start page (kvk registratie Werkinstructies are compact cards with dark titles)
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN all four Werkinstructies cards show in full, with dark titles
@@ -1655,3 +1696,17 @@ Continue where you were, From the organisation and the section "All apps" with t
 - GIVEN the zuiddrecht seed is loaded
 - WHEN Pieter opens `/apps/launchpad/dashboards/8a3e5c10-1f2b-4c3d-9e4f-00000000000a`
 - THEN the Start dashboard is shown in a 1216 px column, and `/apps/launchpad/` still opens Today
+
+### Requirement: A demo seed can delegate the announcements setting
+A seed MAY carry `delegations` with `announcements`, a list of group ids. `demo:load` MUST delegate Launchpad's
+announcements setting to each listed group that exists and does not hold it yet, through Nextcloud's admin
+delegation (as an administrator would in Administration privileges), so that group's members see the managers'
+confirmed count and Manage on an announcement card. A re-run MUST NOT add a delegation twice. No endpoint is widened.
+The zuiddrecht seed delegates it to group `communicatie`, as board LpIntranet draws the communications persona.
+
+#### Scenario: The communications persona manages announcements on the intranet
+@e2e exclude Unit: phpunit tests/Unit/Service/AnnouncementDelegationTest.php, DemoSeedPublishingTest, DemoSeedIntegrityTest
+- GIVEN the zuiddrecht seed is loaded
+- WHEN user communicatie opens the Zuiddrecht intranet
+- THEN the Woo announcement card shows "N of M colleagues confirmed" and Manage, and `/settings/admin/launchpad` opens
+- AND user pieter, who is not delegated, still gets 403 on the receipt counts

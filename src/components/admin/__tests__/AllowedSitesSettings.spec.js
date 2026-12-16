@@ -23,30 +23,38 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 const { default: AllowedSitesSettings } = await import('../AllowedSitesSettings.vue')
 
 const stubs = {
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name"><slot /></section>' },
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name'],
+		template: '<section :data-name="name"><slot /></section>',
+	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input class="text-field" :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input class="text-field" :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	NcSelect: {
 		name: 'NcSelect',
 		props: ['modelValue', 'options'],
 		emits: ['update:modelValue'],
-		template: '<select class="select" :value="modelValue && modelValue.id" @change="$emit(\'update:modelValue\', options.find((o) => o.id === $event.target.value))"><option v-for="o in options" :key="o.id" :value="o.id">{{ o.label }}</option></select>',
+		template:
+			'<select class="select" :value="modelValue && modelValue.id" @change="$emit(\'update:modelValue\', options.find((o) => o.id === $event.target.value))"><option v-for="o in options" :key="o.id" :value="o.id">{{ o.label }}</option></select>',
 	},
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'value', 'type', 'name', 'disabled'],
 		emits: ['update:modelValue'],
-		template: '<label><input type="radio" :checked="modelValue === value" @change="$emit(\'update:modelValue\', value)" /><slot /></label>',
+		template:
+			'<label><input type="radio" :checked="modelValue === value" @change="$emit(\'update:modelValue\', value)" /><slot /></label>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['type', 'disabled', 'ariaLabel'],
 		emits: ['click'],
-		template: '<button class="button" :type="type || \'button\'" :disabled="disabled" :aria-label="ariaLabel" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="button" :type="type || \'button\'" :disabled="disabled" :aria-label="ariaLabel" @click="$emit(\'click\')"><slot /></button>',
 	},
 }
 
@@ -69,7 +77,9 @@ describe('AllowedSitesSettings', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		api.getAllowedSites.mockResolvedValue(board)
-		api.updateAllowedSites.mockImplementation(async (sites, mode) => ({ data: { mode, sites } }))
+		api.updateAllowedSites.mockImplementation(async (sites, mode) => ({
+			data: { mode, sites },
+		}))
 	})
 
 	it('lists every host with its purpose', async () => {
@@ -83,73 +93,128 @@ describe('AllowedSitesSettings', () => {
 
 	it('adds a website for Fetch, changes a purpose, removes one and saves the list', async () => {
 		const wrapper = await mountSettings()
-		await wrapper.find('[data-testid="admin-allowed-site-input"]').setValue('kcc-api.zuiddrecht.nl')
-		await wrapper.find('[data-testid="admin-allowed-site-purpose"]').setValue('fetch')
+		await wrapper
+			.find('[data-testid="admin-allowed-site-input"]')
+			.setValue('kcc-api.zuiddrecht.nl')
+		await wrapper
+			.find('[data-testid="admin-allowed-site-purpose"]')
+			.setValue('fetch')
 		await wrapper.find('form').trigger('submit')
-		await wrapper.findAll('[data-testid="admin-allowed-site"]')[1].find('select').setValue('both')
-		await wrapper.findAll('[data-testid="admin-allowed-site"]')[0].find('button').trigger('click')
-		await wrapper.find('[data-testid="admin-allowed-sites-save"]').trigger('click')
+		await wrapper
+			.findAll('[data-testid="admin-allowed-site"]')[1]
+			.find('select')
+			.setValue('both')
+		await wrapper
+			.findAll('[data-testid="admin-allowed-site"]')[0]
+			.find('button')
+			.trigger('click')
+		await wrapper
+			.find('[data-testid="admin-allowed-sites-save"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(api.updateAllowedSites).toHaveBeenCalledWith([
-			{ host: 'app.powerbi.com', embed: true, fetch: true },
-			{ host: 'kcc-api.zuiddrecht.nl', embed: false, fetch: true },
-		], 'list')
+		expect(api.updateAllowedSites).toHaveBeenCalledWith(
+			[
+				{ host: 'app.powerbi.com', embed: true, fetch: true },
+				{ host: 'kcc-api.zuiddrecht.nl', embed: false, fetch: true },
+			],
+			'list',
+		)
 		expect(wrapper.findAll('[data-testid="admin-allowed-site"]')).toHaveLength(2)
-		expect(wrapper.find('[data-testid="admin-allowed-site-input"]').element.value).toBe('')
+		expect(
+			wrapper.find('[data-testid="admin-allowed-site-input"]').element.value,
+		).toBe('')
 	})
 
 	it('shows the server refusal and keeps the rows', async () => {
-		api.updateAllowedSites.mockRejectedValue({ response: { data: { message: '"*.zuiddrecht.nl" is not a host name.' } } })
+		api.updateAllowedSites.mockRejectedValue({
+			response: { data: { message: '"*.zuiddrecht.nl" is not a host name.' } },
+		})
 		const wrapper = await mountSettings()
-		await wrapper.find('[data-testid="admin-allowed-site-input"]').setValue('*.zuiddrecht.nl')
+		await wrapper
+			.find('[data-testid="admin-allowed-site-input"]')
+			.setValue('*.zuiddrecht.nl')
 		await wrapper.find('form').trigger('submit')
-		await wrapper.find('[data-testid="admin-allowed-sites-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-allowed-sites-save"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="admin-allowed-sites-error"]').text()).toBe('"*.zuiddrecht.nl" is not a host name.')
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-error"]').text(),
+		).toBe('"*.zuiddrecht.nl" is not a host name.')
 		expect(wrapper.findAll('[data-testid="admin-allowed-site"]')).toHaveLength(3)
 	})
 
 	it('reads an answer without a mode as Only this list, the behaviour before the mode', async () => {
 		const wrapper = await mountSettings()
 		expect(wrapper.vm.mode).toBe('list')
-		expect(wrapper.find('[data-testid="admin-allowed-sites-mode-list"] input').element.checked).toBe(true)
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-mode-list"] input')
+				.element.checked,
+		).toBe(true)
 	})
 
 	it('shows the list only in list mode and saves the mode with the kept list', async () => {
-		api.getAllowedSites.mockResolvedValue({ data: { ...board.data, mode: 'all' } })
+		api.getAllowedSites.mockResolvedValue({
+			data: { ...board.data, mode: 'all' },
+		})
 		const wrapper = await mountSettings()
-		expect(wrapper.find('[data-testid="admin-allowed-sites-mode-all"] input').element.checked).toBe(true)
-		expect(wrapper.find('[data-testid="admin-allowed-sites-list"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-mode-all"] input')
+				.element.checked,
+		).toBe(true)
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-list"]').exists(),
+		).toBe(false)
 		expect(wrapper.find('form').exists()).toBe(false)
 
-		await wrapper.find('[data-testid="admin-allowed-sites-mode-none"] input').trigger('change')
-		await wrapper.find('[data-testid="admin-allowed-sites-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="admin-allowed-sites-mode-none"] input')
+			.trigger('change')
+		await wrapper
+			.find('[data-testid="admin-allowed-sites-save"]')
+			.trigger('click')
 		await flushPromises()
-		expect(api.updateAllowedSites).toHaveBeenLastCalledWith([
-			{ host: 'www.zuiddrecht.nl', embed: true, fetch: true },
-			{ host: 'app.powerbi.com', embed: true, fetch: false },
-		], 'none')
+		expect(api.updateAllowedSites).toHaveBeenLastCalledWith(
+			[
+				{ host: 'www.zuiddrecht.nl', embed: true, fetch: true },
+				{ host: 'app.powerbi.com', embed: true, fetch: false },
+			],
+			'none',
+		)
 
-		await wrapper.find('[data-testid="admin-allowed-sites-mode-list"] input').trigger('change')
+		await wrapper
+			.find('[data-testid="admin-allowed-sites-mode-list"] input')
+			.trigger('change')
 		expect(wrapper.findAll('[data-testid="admin-allowed-site"]')).toHaveLength(2)
 	})
 
 	it('says when the list is empty, also when it cannot be read', async () => {
 		api.getAllowedSites.mockRejectedValue(new Error('offline'))
 		const wrapper = await mountSettings()
-		expect(wrapper.find('[data-testid="admin-allowed-sites-empty"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-empty"]').exists(),
+		).toBe(true)
 	})
 
 	it('shows no mode chosen before the stored one is read (#3472)', async () => {
 		let answer
-		api.getAllowedSites.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		api.getAllowedSites.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const wrapper = mount(AllowedSitesSettings, { global: { stubs } })
 		await wrapper.vm.$nextTick()
 		expect(wrapper.vm.mode).toBeNull()
-		expect(wrapper.find('[data-testid="admin-allowed-sites-mode-list"] input').element.checked).toBe(false)
-		expect(wrapper.find('[data-testid="admin-allowed-sites-list"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-mode-list"] input')
+				.element.checked,
+		).toBe(false)
+		expect(
+			wrapper.find('[data-testid="admin-allowed-sites-list"]').exists(),
+		).toBe(false)
 		answer({ data: { ...board.data, mode: 'all' } })
 		await flushPromises()
 		expect(wrapper.vm.mode).toBe('all')

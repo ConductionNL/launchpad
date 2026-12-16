@@ -45,9 +45,12 @@ test('every AdminSettingKey case is in its docblock, and no other deployed lib/ 
 	const source = await readOnInstance(`${appPath}/${KEY_FILE}`)
 
 	// GIVEN the AdminSettingKey const-list: a backed enum of string cases.
-	expect(source, 'AdminSettingKey is a string-backed enum').toMatch(/\benum\s+AdminSettingKey\s*:\s*string\b/)
-	const cases = [...source.matchAll(/^\s*case\s+(\w+)\s*=\s*'([^']+)'\s*;/gm)]
-		.map((match) => ({ name: match[1], value: match[2] }))
+	expect(source, 'AdminSettingKey is a string-backed enum').toMatch(
+		/\benum\s+AdminSettingKey\s*:\s*string\b/,
+	)
+	const cases = [...source.matchAll(/^\s*case\s+(\w+)\s*=\s*'([^']+)'\s*;/gm)].map(
+		(match) => ({ name: match[1], value: match[2] }),
+	)
 	expect(cases.length, 'the enum carries its cases').toBeGreaterThan(30)
 	expect(
 		new Set(cases.map((entry) => entry.value)).size,
@@ -57,20 +60,36 @@ test('every AdminSettingKey case is in its docblock, and no other deployed lib/ 
 	// THEN every key is in the list AND in the docblock: the doc comments that
 	// precede the enum declaration name each case.
 	const declaration = source.search(/\benum\s+AdminSettingKey\b/)
-	const docblocks = [...source.slice(0, declaration).matchAll(/\/\*\*[\s\S]*?\*\//g)]
+	const docblocks = [
+		...source.slice(0, declaration).matchAll(/\/\*\*[\s\S]*?\*\//g),
+	]
 		.map((match) => match[0])
 		.join('\n')
 	expect(docblocks, 'the enum has a docblock').not.toBe('')
-	expect.soft(
-		cases.filter((entry) => !new RegExp(`\\b${entry.name}\\b`).test(docblocks)).map((entry) => entry.name),
-		'every AdminSettingKey case is named in the enum\'s docblock',
-	).toEqual([])
+	expect
+		.soft(
+			cases
+				.filter(
+					(entry) => !new RegExp(`\\b${entry.name}\\b`).test(docblocks),
+				)
+				.map((entry) => entry.name),
+			"every AdminSettingKey case is named in the enum's docblock",
+		)
+		.toEqual([])
 
 	// AND no other file in lib/ defines a duplicate string literal for the same
 	// logical key: a class constant (typed or not) whose value is a key string.
-	const values = cases.map((entry) => entry.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+	const values = cases.map((entry) =>
+		entry.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+	)
 	const pattern = `const\\s+(\\w+\\s+)?\\w+\\s*=\\s*['"](${values.join('|')})['"]`
-	const listing = await onInstance('grep', '-rnE', '--include=*.php', pattern, `${appPath}/lib`)
+	const listing = await onInstance(
+		'grep',
+		'-rnE',
+		'--include=*.php',
+		pattern,
+		`${appPath}/lib`,
+	)
 	// grep exits 1 for "no match"; anything above that is a failed run.
 	expect(listing.code, describeRun(listing)).toBeLessThan(2)
 	const duplicates = listing.stdout
@@ -79,5 +98,10 @@ test('every AdminSettingKey case is in its docblock, and no other deployed lib/ 
 		.filter(Boolean)
 		.map((line) => line.slice(appPath.length + 1))
 		.filter((line) => !line.startsWith(`${KEY_FILE}:`))
-	expect.soft(duplicates, 'no other lib/ file declares a constant holding an AdminSettingKey string').toEqual([])
+	expect
+		.soft(
+			duplicates,
+			'no other lib/ file declares a constant holding an AdminSettingKey string',
+		)
+		.toEqual([])
 })

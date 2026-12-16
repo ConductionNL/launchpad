@@ -16,7 +16,10 @@
 			<p :id="textId" class="file-drop-zone__text">
 				{{ text }}
 			</p>
-			<p v-if="file" class="file-drop-zone__name" data-test="file-drop-zone-name">
+			<p
+				v-if="file"
+				class="file-drop-zone__name"
+				data-test="file-drop-zone-name">
 				{{ file.name }}
 			</p>
 		</div>
@@ -29,7 +32,7 @@
 			aria-hidden="true"
 			:accept="accept"
 			:data-test="inputTest"
-			@change="onChange">
+			@change="onChange" />
 		<div class="file-drop-zone__actions">
 			<NcButton
 				variant="secondary"

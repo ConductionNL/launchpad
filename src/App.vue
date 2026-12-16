@@ -57,11 +57,7 @@
 <script>
 import { CnAppRoot } from '@conduction/nextcloud-vue'
 import { translate as ncTranslate } from '@nextcloud/l10n'
-import { computed } from 'vue'
-import AnalyticsOptOutSettings from './views/settings/AnalyticsOptOutSettings.vue'
-import DigestSettings from './views/settings/DigestSettings.vue'
-import HiddenWidgetsSettings from './views/settings/HiddenWidgetsSettings.vue'
-import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
 import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
@@ -70,6 +66,21 @@ import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
 import { readerLanguage } from './utils/readerLanguage.js'
 import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
+
+// The app's sections of the user settings dialog render only once that dialog
+// opens, so they load then instead of with the workspace (WSP2, launchpad-main split).
+const AnalyticsOptOutSettings = defineAsyncComponent(
+	() => import('./views/settings/AnalyticsOptOutSettings.vue'),
+)
+const DigestSettings = defineAsyncComponent(
+	() => import('./views/settings/DigestSettings.vue'),
+)
+const HiddenWidgetsSettings = defineAsyncComponent(
+	() => import('./views/settings/HiddenWidgetsSettings.vue'),
+)
+const ProfileFieldsSettings = defineAsyncComponent(
+	() => import('./views/settings/ProfileFieldsSettings.vue'),
+)
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own
@@ -236,6 +247,13 @@ export default {
 		},
 	},
 
+	data() {
+		return {
+			/** The first navigation threw or was aborted, so the start location stays. */
+			firstRouteFailed: false,
+		}
+	},
+
 	computed: {
 		/**
 		 * The sections of the user settings dialog, in board LpPersonal's
@@ -246,7 +264,13 @@ export default {
 		 * @spec openspec/specs/people-widget/spec.md
 		 */
 		userSettingsSections() {
-			return ['app', 'credentials', 'notifications', 'walkthrough', 'integrations']
+			return [
+				'app',
+				'credentials',
+				'notifications',
+				'walkthrough',
+				'integrations',
+			]
 		},
 
 		/**
@@ -254,8 +278,12 @@ export default {
 		 * canvas (`Workspace`, `dashboard-detail`), whose workspace carries
 		 * the destinations in its own More menu as core's Dashboard has no
 		 * navigation either, and in a kiosk view (`?kiosk=1`,
-		 * REQ-KIOSK-001), which has no chrome. Every other page of the app
-		 * renders the standard app navigation (REQ-SHELL-020).
+		 * REQ-KIOSK-001), which has no chrome. Also hidden until the first
+		 * route has resolved (vue-router's start location matches nothing),
+		 * so a dashboard never mounts it for a moment (#3435), unless that
+		 * first navigation failed: then the navigation is the way out. Every
+		 * other page of the app renders the standard app navigation
+		 * (REQ-SHELL-020).
 		 *
 		 * @return {boolean} True to hide the navigation on this route.
 		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
@@ -265,7 +293,17 @@ export default {
 			if (isKioskMode()) {
 				return true
 			}
-			return DASHBOARD_ROUTES.includes(this.$route?.name)
+			const route = this.$route
+			if (
+				!this.firstRouteFailed
+				&& route
+				&& !route.name
+				&& Array.isArray(route.matched)
+				&& route.matched.length === 0
+			) {
+				return true
+			}
+			return DASHBOARD_ROUTES.includes(route?.name)
 		},
 
 		/**
@@ -395,10 +433,26 @@ export default {
 				// entry links to `/dashboards/:id`, not to its own page id.
 				menu: byId([
 					...(this.manifest.menu ?? []),
-					...linkRuntimeMenu(runtime.menu, runtime.pages, this.manifest.pages),
+					...linkRuntimeMenu(
+						runtime.menu,
+						runtime.pages,
+						this.manifest.pages,
+					),
 				]),
 			}
 		},
+	},
+
+	/**
+	 * Registered before the first navigation can settle: `isReady()` called
+	 * after a failure would never settle.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+	 */
+	created() {
+		this.$router?.isReady?.().catch(() => {
+			this.firstRouteFailed = true
+		})
 	},
 
 	/**

@@ -9,14 +9,23 @@
  * @spec openspec/specs/widgets/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync as readRaw } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { squash } from '../../test-helpers/squash.js'
+
+const readFileSync = (...args) => squash(readRaw(...args))
 
 const bridge = vi.hoisted(() => ({ on: true, callback: false }))
-vi.mock('../../utils/loadInitialState.js', () => ({ isLegacyWidgetBridgeOn: () => bridge.on }))
-vi.mock('../../services/widgetBridge.js', () => ({ widgetBridge: { hasWidgetCallback: () => bridge.callback } }))
-vi.mock('../../utils/logger.js', () => ({ logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn() } }))
+vi.mock('../../utils/loadInitialState.js', () => ({
+	isLegacyWidgetBridgeOn: () => bridge.on,
+}))
+vi.mock('../../services/widgetBridge.js', () => ({
+	widgetBridge: { hasWidgetCallback: () => bridge.callback },
+}))
+vi.mock('../../utils/logger.js', () => ({
+	logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn() },
+}))
 
 const { default: WidgetRenderer } = await import('../WidgetRenderer.vue')
 
@@ -31,6 +40,7 @@ function instance() {
 		legacyUnavailable: false,
 		settle: vi.fn(),
 		mountLegacyWidget: vi.fn(),
+		$emit: vi.fn(),
 		$nextTick: (cb) => {
 			if (cb) {
 				cb()
@@ -55,6 +65,13 @@ describe('WidgetRenderer: older-type widget and the legacy widget bridge (#3781)
 		expect(ctx.legacyUnavailable).toBe(true)
 		expect(ctx.settle).toHaveBeenCalled()
 		expect(ctx.mountLegacyWidget).not.toHaveBeenCalled()
+	})
+
+	it('with the bridge off tells the card it is unavailable, so the card drops its footer links (#3781 recheck)', async () => {
+		bridge.on = false
+		const ctx = instance()
+		await ctx.initLegacyWidget()
+		expect(ctx.$emit).toHaveBeenCalledWith('unavailable')
 	})
 
 	it('with the bridge on tries to mount as before', async () => {
@@ -85,7 +102,11 @@ describe('WidgetRenderer: older-type widget and the legacy widget bridge (#3781)
 		const source = readFileSync(join(__dirname, '../WidgetRenderer.vue'), 'utf8')
 		const unavailable = source.indexOf('v-else-if="legacyUnavailable"')
 		expect(unavailable).toBeGreaterThan(-1)
-		expect(unavailable).toBeLessThan(source.indexOf('ref="legacyWidgetContainer"'))
-		expect(source).toContain("t('launchpad', 'An administrator has switched off the legacy widget bridge that this widget needs.')")
+		expect(unavailable).toBeLessThan(
+			source.indexOf('ref="legacyWidgetContainer"'),
+		)
+		expect(source).toContain(
+			"t('launchpad', 'An administrator has switched off the legacy widget bridge that this widget needs.')",
+		)
 	})
 })

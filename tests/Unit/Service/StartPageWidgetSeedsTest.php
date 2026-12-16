@@ -185,7 +185,8 @@ class StartPageWidgetSeedsTest extends TestCase {
 	}//end testWithTheMailAppUnreadMailIsSeeded()
 
 	/**
-	 * The calendar card shows its header only, not the widget's own title (#3441).
+	 * The calendar card shows its header, and the card alone decides the
+	 * calendar's own title: the content stores no `showTitle` (#3441).
 	 *
 	 * @return void
 	 */
@@ -193,7 +194,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 		$calendar = array_column($this->seeds(), null, 'widgetId')['calendar'];
 
 		$this->assertSame(expected: 1, actual: $calendar['showTitle']);
-		$this->assertFalse(condition: $calendar['content']['showTitle']);
+		$this->assertArrayNotHasKey(key: 'showTitle', array: $calendar['content']);
 	}//end testTheCalendarShowsOneTitle()
 
 	/**

@@ -88,15 +88,11 @@ the next call SHALL fetch again.
 - **WHEN** the reader opens the page again
 - **THEN** `GET /api/livetile/{placementId}` MUST answer `{ value: null, stale: true }` without contacting the source
 
-@e2e exclude pinned by PHPUnit LiveTileServiceTest::testAFailedFetchIsRememberedForTheBackoff
-
 #### Scenario: The source is back after the backoff
 
 - **GIVEN** the same tile, its failure remembered 61 seconds ago, and the source answering again
 - **WHEN** the endpoint is called
 - **THEN** the system MUST fetch the source and return the new value with `stale = false`
-
-@e2e exclude pinned by PHPUnit LiveTileServiceTest::testAFailedFetchIsRememberedForTheBackoff
 
 ### Requirement: REQ-LIVETILE-004 Render the tile with formatting and badge
 

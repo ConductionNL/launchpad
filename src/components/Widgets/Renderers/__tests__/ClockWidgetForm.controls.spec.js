@@ -46,7 +46,9 @@ describe('ClockWidgetForm rendered controls', () => {
 			.findAllComponents(NcSelect)
 			.map((select) => select.props('inputLabel'))
 		expect(labels).toEqual(['Style', 'Hour format', 'Timezone'])
-		expect(wrapper.findComponent(NcCheckboxRadioSwitch).text()).toContain('Show date')
+		expect(wrapper.findComponent(NcCheckboxRadioSwitch).text()).toContain(
+			'Show date',
+		)
 	})
 
 	it('hides the hour format and show-date controls for an analog clock', () => {
@@ -80,7 +82,9 @@ describe('ClockWidgetForm rendered controls', () => {
 
 	it('writes the show-date switch', async () => {
 		const wrapper = mount(ClockWidgetForm, { props: { value: { ...DIGITAL } } })
-		wrapper.findComponent(NcCheckboxRadioSwitch).vm.$emit('update:modelValue', false)
+		wrapper
+			.findComponent(NcCheckboxRadioSwitch)
+			.vm.$emit('update:modelValue', false)
 		await wrapper.vm.$nextTick()
 		expect(lastEmitted(wrapper)).toEqual({ ...DIGITAL, showDate: false })
 	})
@@ -122,7 +126,10 @@ describe('ClockWidgetForm timezone fallback', () => {
 			const zones = wrapper.vm.timezoneOptions.map((o) => o.value)
 			expect(zones).toHaveLength(18)
 			expect(zones.slice(0, 3)).toEqual(CURATED_FIRST)
-			expect(wrapper.vm.timezoneOptions[0]).toEqual({ value: 'UTC', label: 'UTC' })
+			expect(wrapper.vm.timezoneOptions[0]).toEqual({
+				value: 'UTC',
+				label: 'UTC',
+			})
 		} finally {
 			Intl.supportedValuesOf = original
 		}

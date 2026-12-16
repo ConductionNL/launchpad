@@ -457,7 +457,7 @@ The widget MUST provide a search input that filters displayed users by substring
 
 ### Requirement: Client-side caching and refresh (REQ-PPL-012)
 
-The widget MUST cache results in memory for 60 seconds per placement configuration (two placements with the same filters, sort and switches share their pages), and the cache MUST survive the widget being unmounted and mounted again in the same page. A force-refresh button MUST clear the cache and immediately re-fetch user list from the backend.
+The widget MUST cache results in memory for 60 seconds per placement configuration (two placements with the same filters, sort and switches share their pages), and the cache MUST survive the widget being unmounted and mounted again in the same page. A Refresh item in the card's Actions menu MUST clear the cache and immediately re-fetch the user list from the backend (the board look draws the search field without an inline refresh button, so the force refresh lives in the card's menu; coordinator decision 11 Dec 2026).
 
 #### Scenario: Results cached for 60 seconds
 - **GIVEN** user fetches the people list (first load)
@@ -473,7 +473,7 @@ The widget MUST cache results in memory for 60 seconds per placement configurati
 
 #### Scenario: Force-refresh clears cache
 - **GIVEN** cached results are displayed
-- **WHEN** user clicks "Refresh" button in widget header
+- **WHEN** user opens the card's Actions menu and clicks "Refresh"
 - **THEN** cache MUST be cleared immediately
 - **AND** new API call MUST be made to backend
 - **AND** results MUST update to latest state
@@ -490,7 +490,6 @@ The widget MUST cache results in memory for 60 seconds per placement configurati
 An administrator MUST be able to define up to 10 custom profile fields, each with a label, a type (text or tags), a source (filled by the person, or read from an LDAP attribute), whether it is searchable, whether it shows in the people widget, and who may see it (everyone, or members of the person's groups).
 
 #### Scenario: Office location from LDAP
-@e2e exclude needs an LDAP directory server and the user_ldap app, which the CI fixture does not provide; pinned by tests/Unit/Service/ProfileFieldServiceTest.php::testLdapFieldsSyncForLdapAccountsOnly and ::testPieterAddsHisSubjectsAndLdapFieldsStayReadOnly
 
 - **GIVEN** Noor is an administrator and accounts come from LDAP
 - **WHEN** she adds the field "Kantoorlocatie" of type text, source LDAP attribute `physicalDeliveryOfficeName`, shown in the widget

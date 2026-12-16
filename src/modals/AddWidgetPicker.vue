@@ -19,6 +19,7 @@
 		:placements="placements"
 		:columns="columns"
 		:titleOf="titleOf"
+		:resume="resume"
 		@add="onAdd"
 		@dragStart="onDragStart"
 		@dragEnd="onDragEnd"
@@ -53,7 +54,9 @@
 					role="status">
 					<p class="add-widget-picker__assistant-text">
 						<strong>{{ assistantProposal.card.title }}</strong>
-						<span v-if="assistantProposal.reason">&#32;{{ assistantProposal.reason }}</span>
+						<span v-if="assistantProposal.reason"
+							>&#32;{{ assistantProposal.reason }}</span
+						>
 					</p>
 					<NcButton
 						variant="primary"
@@ -75,7 +78,9 @@
 		<!-- REQ-WDG-040 (board LpAddTile): the App or link tile's form, under a
 		     way back to Tiles and links. -->
 		<template #card-form="{ back }">
-			<div class="add-widget-picker__tile-form" data-testid="widget-picker-tile-form">
+			<div
+				class="add-widget-picker__tile-form"
+				data-testid="widget-picker-tile-form">
 				<p class="add-widget-picker__crumbs">
 					<NcButton
 						variant="tertiary"
@@ -85,10 +90,16 @@
 					</NcButton>
 					<span aria-hidden="true">/</span>
 					<strong>{{ t('launchpad', 'App or link tile') }}</strong>
-					<span class="add-widget-picker__crumbs-line">{{ t('launchpad', 'One tile of one cell, moved on its own and grouped in a Container or Tabs.') }}</span>
+					<span class="add-widget-picker__crumbs-line">{{
+						t(
+							'launchpad',
+							'One tile of one cell, moved on its own and grouped in a Container or Tabs.',
+						)
+					}}</span>
 				</p>
 				<TileEditor
 					embedded
+					:actionsTo="`#${tileActionsId}`"
 					:open="true"
 					:tile="null"
 					:preselectedApp="tileFormApp"
@@ -104,6 +115,15 @@
 					@addApps="$emit('addApps', $event)"
 					@importBookmarks="$emit('importBookmarks', $event)" />
 			</div>
+		</template>
+
+		<!-- #3497: the tile form's Cancel and Save sit in the window's footer,
+		     where every Set up widget form has them, not under the scrolling form. -->
+		<template #card-form-actions>
+			<div
+				:id="tileActionsId"
+				class="add-widget-picker__tile-actions"
+				data-testid="widget-picker-tile-actions" />
 		</template>
 
 		<!-- REQ-WDG-048: each card's miniature is the shared CnWidgetMiniature
@@ -122,7 +142,7 @@
 					v-if="!requestFormOpen"
 					variant="tertiary"
 					@click="openRequestForm">
-					{{ t('launchpad', 'Can\'t find your app?') }}
+					{{ t('launchpad', "Can't find your app?") }}
 				</NcButton>
 				<form
 					v-else
@@ -142,7 +162,10 @@
 					<p
 						v-if="requestMessage"
 						class="add-widget-picker__request-message"
-						:class="{ 'add-widget-picker__request-message--error': requestFailed }"
+						:class="{
+							'add-widget-picker__request-message--error':
+								requestFailed,
+						}"
 						role="status">
 						{{ requestMessage }}
 					</p>
@@ -174,8 +197,18 @@ import { assistantAvailable, proposeWidget } from '../services/widgetAssistant.j
 import { sharedPickerCard, toPickerEvents } from '../utils/addWidgetPickerAdapter.js'
 import { isLegacyWidgetBridgeOn } from '../utils/loadInitialState.js'
 import { miniatureProps } from '../utils/widgetMiniatureProps.js'
-import { assistantOnlyCards, kindLabel, KINDS, pickerCards, sectionHint, sectionLabel, SECTIONS } from '../utils/widgetPickerCards.js'
+import {
+	assistantOnlyCards,
+	kindLabel,
+	KINDS,
+	pickerCards,
+	sectionHint,
+	sectionLabel,
+	SECTIONS,
+} from '../utils/widgetPickerCards.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
+
+let tileActionsUid = 0
 
 /**
  * Launchpad's Add widget window on nextcloud-vue's shared `CnWidgetPicker`
@@ -189,7 +222,7 @@ import { resolveWidgetTitle } from '../utils/widgetTitle.js'
  * The workspace calls `placeAt(card, spot, true)` after its drop outline's
  * drop and `endDrag()` after its cancel.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
+ * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export default {
 	name: 'AddWidgetPicker',
@@ -231,12 +264,32 @@ export default {
 		requestAppFn: { type: Function, default: null },
 		/** The grid's column count. */
 		columns: { type: Number, default: 12 },
+		/** Open where it was left (kind, search, chosen card), as after Cancel in a set-up form (#3500). */
+		resume: FLAG_PROP,
 	},
 
-	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'tileForm', 'tileSave', 'addApps', 'importBookmarks', 'spot', 'dragCard', 'dragEnd', 'chooseSpot', 'trayOpen'],
+	emits: [
+		'close',
+		'add',
+		'addApp',
+		'addCatalogueApp',
+		'addCustom',
+		'tileForm',
+		'tileSave',
+		'addApps',
+		'importBookmarks',
+		'spot',
+		'dragCard',
+		'dragEnd',
+		'chooseSpot',
+		'trayOpen',
+	],
 
 	data() {
+		tileActionsUid++
 		return {
+			// The footer the tile form's buttons are drawn into (#3497).
+			tileActionsId: `add-widget-picker-tile-actions-${tileActionsUid}`,
 			searchQuery: '',
 			requestFormOpen: false,
 			requestAppName: '',
@@ -258,17 +311,20 @@ export default {
 
 	computed: {
 		cards() {
-			return pickerCards({
-				customTypes: this.customTypes,
-				catalogueApps: this.catalogueApps,
-				discoveredApps: this.discoveredApps,
-				widgets: this.widgets,
-				allowedWidgets: this.allowedWidgets,
-				placedWidgetIds: this.placedWidgetIds,
-				placedAppIds: this.placedAppIds,
-				columns: this.columns,
-				legacyBridge: isLegacyWidgetBridgeOn(),
-			}, t)
+			return pickerCards(
+				{
+					customTypes: this.customTypes,
+					catalogueApps: this.catalogueApps,
+					discoveredApps: this.discoveredApps,
+					widgets: this.widgets,
+					allowedWidgets: this.allowedWidgets,
+					placedWidgetIds: this.placedWidgetIds,
+					placedAppIds: this.placedAppIds,
+					columns: this.columns,
+					legacyBridge: isLegacyWidgetBridgeOn(),
+				},
+				t,
+			)
 		},
 
 		sharedCards() {
@@ -276,19 +332,32 @@ export default {
 		},
 
 		assistantCards() {
-			return [...this.cards, ...assistantOnlyCards({
-				catalogueApps: this.catalogueApps,
-				allowedWidgets: this.allowedWidgets,
-				columns: this.columns,
-			}, t)]
+			return [
+				...this.cards,
+				...assistantOnlyCards(
+					{
+						catalogueApps: this.catalogueApps,
+						allowedWidgets: this.allowedWidgets,
+						columns: this.columns,
+					},
+					t,
+				),
+			]
 		},
 
 		shownKinds() {
-			return KINDS.filter((kind) => kind !== 'all').map((id) => ({ id, label: kindLabel(id, t) }))
+			return KINDS.filter((kind) => kind !== 'all').map((id) => ({
+				id,
+				label: kindLabel(id, t),
+			}))
 		},
 
 		shownSections() {
-			return SECTIONS.map((id) => ({ id, label: sectionLabel(id, t), hint: sectionHint(id, t) }))
+			return SECTIONS.map((id) => ({
+				id,
+				label: sectionLabel(id, t),
+				hint: sectionHint(id, t),
+			}))
 		},
 	},
 
@@ -297,6 +366,14 @@ export default {
 			immediate: true,
 			handler(isOpen) {
 				if (isOpen) {
+					// The shared picker kept its search: mirror it for the request form (#3500).
+					if (
+						this.resume
+						&& this.$refs.picker
+						&& typeof this.$refs.picker.query === 'string'
+					) {
+						this.searchQuery = this.$refs.picker.query
+					}
 					this.checkAssistant()
 					return
 				}
@@ -358,7 +435,9 @@ export default {
 
 		onDragStart({ card, size, keyboard, start }) {
 			this.keyboardDrag = keyboard === true
-			this.emitAll(toPickerEvents({ type: 'drag-start', card, size, keyboard, start }))
+			this.emitAll(
+				toPickerEvents({ type: 'drag-start', card, size, keyboard, start }),
+			)
 		},
 
 		onDragEnd() {
@@ -369,7 +448,8 @@ export default {
 
 		onCardForm({ card }) {
 			const events = toPickerEvents({ type: 'card-form', card })
-			this.tileFormApp = card?.action?.event === 'tileForm' ? card.action.arg : null
+			this.tileFormApp =
+				card?.action?.event === 'tileForm' ? card.action.arg : null
 			this.emitAll(events)
 		},
 
@@ -410,12 +490,19 @@ export default {
 			const outcome = await proposeWidget(need, this.assistantCards)
 			this.assistantBusy = false
 			if (outcome.status === 'proposed') {
-				this.assistantProposal = { card: outcome.card, reason: outcome.reason }
+				this.assistantProposal = {
+					card: outcome.card,
+					reason: outcome.reason,
+				}
 				return
 			}
-			this.assistantMessage = outcome.status === 'none'
-				? t('launchpad', 'No widget fits; choose one below')
-				: t('launchpad', 'The assistant could not answer; choose a widget below')
+			this.assistantMessage =
+				outcome.status === 'none'
+					? t('launchpad', 'No widget fits; choose one below')
+					: t(
+							'launchpad',
+							'The assistant could not answer; choose a widget below',
+						)
 		},
 
 		/**
@@ -469,16 +556,26 @@ export default {
 			this.requestBusy = true
 			this.requestMessage = ''
 			try {
-				await this.requestAppFn({ appName, purpose: this.requestPurpose.trim() })
+				await this.requestAppFn({
+					appName,
+					purpose: this.requestPurpose.trim(),
+				})
 				this.requestFailed = false
 				this.requestMessage = t('launchpad', 'Your request was sent to IT')
 				this.requestAppName = ''
 				this.requestPurpose = ''
 			} catch (error) {
 				this.requestFailed = true
-				this.requestMessage = error?.response?.data?.code === 'request_limit'
-					? t('launchpad', 'You have 10 open requests. Wait for an answer first.')
-					: t('launchpad', 'Your request could not be sent. Try again later.')
+				this.requestMessage =
+					error?.response?.data?.code === 'request_limit'
+						? t(
+								'launchpad',
+								'You have 10 open requests. Wait for an answer first.',
+							)
+						: t(
+								'launchpad',
+								'Your request could not be sent. Try again later.',
+							)
 			} finally {
 				this.requestBusy = false
 			}
@@ -488,6 +585,12 @@ export default {
 </script>
 
 <style scoped>
+/* #3497: the tile form's Cancel and Save fill the window's footer row. */
+.add-widget-picker__tile-actions {
+	display: flex;
+	flex: 1 1 auto;
+}
+
 .add-widget-picker__assistant {
 	display: flex;
 	flex-direction: column;

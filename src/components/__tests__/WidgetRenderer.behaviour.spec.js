@@ -61,80 +61,239 @@ afterEach(() => {
 
 describe('WidgetRenderer dispatch computeds', () => {
 	it('reads the placement content as an object, empty when unset', () => {
-		expect(computed.normalizedContent.call({ placement: { content: { a: 1 } } })).toEqual({ a: 1 })
-		expect(computed.normalizedContent.call({ placement: { content: null } })).toEqual({})
+		expect(
+			computed.normalizedContent.call({ placement: { content: { a: 1 } } }),
+		).toEqual({ a: 1 })
+		expect(
+			computed.normalizedContent.call({ placement: { content: null } }),
+		).toEqual({})
 		expect(computed.normalizedContent.call({ placement: undefined })).toEqual({})
 	})
 
 	it('gives a registry renderer its content with the dashboard period on a dated source (REQ-DPD-002)', () => {
-		const content = { label: 'Zaken', source: { register: 'zaken', schema: 'zaak', periodField: 'startDate' } }
-		const dated = computed.periodContent.call({ readerContent: content, dashboardPeriod: ref('year') })
-		expect(Object.keys(dated.source.filter)).toEqual(['startDate[gte]', 'startDate[lte]'])
-		expect(dated.source.filter['startDate[gte]']).toBe(`${new Date().getFullYear()}-01-01`)
+		const content = {
+			label: 'Zaken',
+			source: { register: 'zaken', schema: 'zaak', periodField: 'startDate' },
+		}
+		const dated = computed.periodContent.call({
+			readerContent: content,
+			dashboardPeriod: ref('year'),
+		})
+		expect(Object.keys(dated.source.filter)).toEqual([
+			'startDate[gte]',
+			'startDate[lte]',
+		])
+		expect(dated.source.filter['startDate[gte]']).toBe(
+			`${new Date().getFullYear()}-01-01`,
+		)
 
-		expect(computed.periodContent.call({ readerContent: content, dashboardPeriod: null })).toBe(content)
+		expect(
+			computed.periodContent.call({
+				readerContent: content,
+				dashboardPeriod: null,
+			}),
+		).toBe(content)
 		const embed = { url: 'https://app.powerbi.com/x' }
-		expect(computed.periodContent.call({ readerContent: embed, dashboardPeriod: ref('quarter') })).toBe(embed)
+		expect(
+			computed.periodContent.call({
+				readerContent: embed,
+				dashboardPeriod: ref('quarter'),
+			}),
+		).toBe(embed)
+	})
+
+	it('gives a container its children with the period in view, and leaves it off in edit mode so a move never stores it', () => {
+		const container = {
+			placements: [
+				{
+					type: 'stat',
+					content: {
+						source: {
+							register: 'zaken',
+							schema: 'zaak',
+							periodField: 'startDate',
+						},
+					},
+				},
+			],
+		}
+		const dated = computed.periodContent.call({
+			readerContent: container,
+			dashboardPeriod: ref('year'),
+			editMode: false,
+		})
+		expect(Object.keys(dated.placements[0].content.source.filter)).toEqual([
+			'startDate[gte]',
+			'startDate[lte]',
+		])
+		expect(
+			computed.periodContent.call({
+				readerContent: container,
+				dashboardPeriod: ref('year'),
+				editMode: true,
+			}),
+		).toBe(container)
+	})
+
+	it('gives a Calendar under its card title no title of its own (#3441)', () => {
+		const content = { viewMode: 'agenda' }
+		expect(
+			computed.periodContent.call({
+				placement: { widgetId: 'calendar', showTitle: 1 },
+				readerContent: content,
+				dashboardPeriod: null,
+			}),
+		).toEqual({ viewMode: 'agenda', showTitle: false })
+		expect(
+			computed.periodContent.call({
+				placement: { widgetId: 'calendar', showTitle: 0 },
+				readerContent: content,
+				dashboardPeriod: null,
+			}),
+		).toEqual({ viewMode: 'agenda', showTitle: true })
 	})
 
 	it('finds a registry renderer only for a known, non-empty string widget id', () => {
-		const entry = computed.registryEntry.call({ placement: { widgetId: 'label' } })
+		const entry = computed.registryEntry.call({
+			placement: { widgetId: 'label' },
+		})
 		expect(entry).not.toBeNull()
 		expect(entry.renderer).toBeTruthy()
 
-		expect(computed.registryEntry.call({ placement: { widgetId: 'no-such-widget' } })).toBeNull()
-		expect(computed.registryEntry.call({ placement: { widgetId: '' } })).toBeNull()
-		expect(computed.registryEntry.call({ placement: { widgetId: 42 } })).toBeNull()
+		expect(
+			computed.registryEntry.call({
+				placement: { widgetId: 'no-such-widget' },
+			}),
+		).toBeNull()
+		expect(
+			computed.registryEntry.call({ placement: { widgetId: '' } }),
+		).toBeNull()
+		expect(
+			computed.registryEntry.call({ placement: { widgetId: 42 } }),
+		).toBeNull()
 		expect(computed.registryEntry.call({ placement: null })).toBeNull()
 	})
 
-	it('renders only header, image, divider and section heading edge-to-edge', () => {
-		for (const widgetId of ['header', 'image', 'divider', 'section-heading']) {
+	it('renders only header, image, divider, section heading and the today-first hero edge-to-edge', () => {
+		for (const widgetId of [
+			'header',
+			'image',
+			'divider',
+			'section-heading',
+			'today-first',
+		]) {
 			expect(computed.isFullBleed.call({ placement: { widgetId } })).toBe(true)
 		}
-		expect(computed.isFullBleed.call({ placement: { widgetId: 'label' } })).toBe(false)
+		expect(computed.isFullBleed.call({ placement: { widgetId: 'label' } })).toBe(
+			false,
+		)
+		expect(computed.isFullBleed.call({ placement: { widgetId: 'stat' } })).toBe(
+			false,
+		)
 		expect(computed.isFullBleed.call({ placement: null })).toBe(false)
 	})
 
 	it('binds the files backend only onto the files renderer', () => {
-		expect(computed.rendererProps.call({ placement: { widgetId: 'files' } })).toEqual({ apiBase: '/apps/launchpad' })
-		expect(computed.rendererProps.call({ placement: { widgetId: 'label' } })).toEqual({})
+		expect(
+			computed.rendererProps.call({ placement: { widgetId: 'files' } }),
+		).toEqual({ apiBase: '/apps/launchpad' })
+		expect(
+			computed.rendererProps.call({ placement: { widgetId: 'label' } }),
+		).toEqual({})
 	})
 
 	it('lets the menu offer its editor only in edit mode', () => {
-		expect(computed.rendererProps.call({ placement: { widgetId: 'menu' }, editMode: true }))
-			.toEqual({ isAdmin: true, canEdit: true })
-		expect(computed.rendererProps.call({ placement: { widgetId: 'menu' }, editMode: false }))
-			.toEqual({ isAdmin: false, canEdit: false })
-		expect(computed.rendererProps.call({ placement: { widgetId: 'label' }, editMode: true })).toEqual({})
+		expect(
+			computed.rendererProps.call({
+				placement: { widgetId: 'menu' },
+				editMode: true,
+			}),
+		).toEqual({ isAdmin: true, canEdit: true })
+		expect(
+			computed.rendererProps.call({
+				placement: { widgetId: 'menu' },
+				editMode: false,
+			}),
+		).toEqual({ isAdmin: false, canEdit: false })
+		expect(
+			computed.rendererProps.call({
+				placement: { widgetId: 'label' },
+				editMode: true,
+			}),
+		).toEqual({})
 	})
 
 	it('tells the link, links, quicklinks, tile and video widgets when the dashboard is in edit mode', () => {
 		for (const widgetId of ['link', 'links', 'quicklinks', 'tile', 'video']) {
-			expect(computed.rendererProps.call({ placement: { widgetId }, editMode: true }))
-				.toEqual({ isAdmin: true, canEdit: true })
-			expect(computed.rendererProps.call({ placement: { widgetId }, editMode: false }))
-				.toEqual({ isAdmin: false, canEdit: false })
+			expect(
+				computed.rendererProps.call({
+					placement: { widgetId },
+					editMode: true,
+				}),
+			).toEqual({ isAdmin: true, canEdit: true })
+			expect(
+				computed.rendererProps.call({
+					placement: { widgetId },
+					editMode: false,
+				}),
+			).toEqual({ isAdmin: false, canEdit: false })
 		}
 	})
 
 	it('tells a group when the dashboard is in edit mode, so its tiles offer their menu', () => {
-		expect(computed.rendererProps.call({ placement: { widgetId: 'container' }, editMode: true })).toEqual({ editMode: true, addable: true })
+		expect(
+			computed.rendererProps.call({
+				placement: { widgetId: 'container' },
+				editMode: true,
+			}),
+		).toEqual({ editMode: true, addable: true })
 		// REQ-TABS-006: a tabs widget too, so its open tab offers Add widget here.
-		expect(computed.rendererProps.call({ placement: { widgetId: 'tabs' }, editMode: true })).toEqual({ editMode: true, addable: true })
-		expect(computed.rendererProps.call({ placement: { widgetId: 'container' }, editMode: false })).toEqual({ editMode: false, addable: false })
+		expect(
+			computed.rendererProps.call({
+				placement: { widgetId: 'tabs' },
+				editMode: true,
+			}),
+		).toEqual({ editMode: true, addable: true })
+		expect(
+			computed.rendererProps.call({
+				placement: { widgetId: 'container' },
+				editMode: false,
+			}),
+		).toEqual({ editMode: false, addable: false })
 	})
 
 	it('treats a tile- widget id or a tileType as a tile', () => {
-		expect(computed.isTileWidget.call({ placement: { widgetId: 'tile-3' } })).toBe(true)
-		expect(computed.isTileWidget.call({ placement: { widgetId: 'mydash-tile', tileType: 'link' } })).toBe(true)
-		expect(computed.isTileWidget.call({ placement: { widgetId: 'recommendations' } })).toBe(false)
-		expect(computed.isTileWidget.call({ placement: { widgetId: null } })).toBe(false)
+		expect(
+			computed.isTileWidget.call({ placement: { widgetId: 'tile-3' } }),
+		).toBe(true)
+		expect(
+			computed.isTileWidget.call({
+				placement: { widgetId: 'mydash-tile', tileType: 'link' },
+			}),
+		).toBe(true)
+		expect(
+			computed.isTileWidget.call({
+				placement: { widgetId: 'recommendations' },
+			}),
+		).toBe(false)
+		expect(computed.isTileWidget.call({ placement: { widgetId: null } })).toBe(
+			false,
+		)
 	})
 
 	it('parses the tile id from the widget id, null for a non-tile', () => {
-		expect(computed.tileId.call({ isTileWidget: true, placement: { widgetId: 'tile-17' } })).toBe(17)
-		expect(computed.tileId.call({ isTileWidget: false, placement: { widgetId: 'tile-17' } })).toBeNull()
+		expect(
+			computed.tileId.call({
+				isTileWidget: true,
+				placement: { widgetId: 'tile-17' },
+			}),
+		).toBe(17)
+		expect(
+			computed.tileId.call({
+				isTileWidget: false,
+				placement: { widgetId: 'tile-17' },
+			}),
+		).toBeNull()
 	})
 
 	it('builds an inline tile from the placement', () => {
@@ -164,16 +323,42 @@ describe('WidgetRenderer dispatch computeds', () => {
 
 	// lp-tile-label-langs, REQ-WTL-003: the tileTitle column arrives as a language map.
 	it('builds an inline tile whose title is a language map as text', () => {
-		const placement = { id: 10, tileType: 'custom', tileTitle: { en: 'Element' } }
-		expect(computed.tileData.call({ isTileWidget: true, placement }).title).toBe('Element')
+		const placement = {
+			id: 10,
+			tileType: 'custom',
+			tileTitle: { en: 'Element' },
+		}
+		expect(computed.tileData.call({ isTileWidget: true, placement }).title).toBe(
+			'Element',
+		)
 	})
 
 	it('resolves a referenced tile from the tile store, and none for a non-tile', () => {
-		useTileStore().tiles = [{ id: 3, title: 'Three' }, { id: 4, title: 'Four' }]
+		useTileStore().tiles = [
+			{ id: 3, title: 'Three' },
+			{ id: 4, title: 'Four' },
+		]
 
-		expect(computed.tileData.call({ isTileWidget: true, tileId: 4, placement: { widgetId: 'tile-4' } })).toEqual({ id: 4, title: 'Four' })
-		expect(computed.tileData.call({ isTileWidget: true, tileId: 5, placement: { widgetId: 'tile-5' } })).toBeUndefined()
-		expect(computed.tileData.call({ isTileWidget: false, placement: { widgetId: 'x' } })).toBeNull()
+		expect(
+			computed.tileData.call({
+				isTileWidget: true,
+				tileId: 4,
+				placement: { widgetId: 'tile-4' },
+			}),
+		).toEqual({ id: 4, title: 'Four' })
+		expect(
+			computed.tileData.call({
+				isTileWidget: true,
+				tileId: 5,
+				placement: { widgetId: 'tile-5' },
+			}),
+		).toBeUndefined()
+		expect(
+			computed.tileData.call({
+				isTileWidget: false,
+				placement: { widgetId: 'x' },
+			}),
+		).toBeNull()
 	})
 
 	it('flags API widgets by their item API versions', () => {
@@ -184,15 +369,28 @@ describe('WidgetRenderer dispatch computeds', () => {
 		expect(computed.isApiWidgetV2.call(v2)).toBe(true)
 		expect(computed.isApiWidgetV1.call({ widget: null })).toBeUndefined()
 
-		expect(computed.isApiWidget.call({ isApiWidgetV1: false, isApiWidgetV2: true })).toBe(true)
-		expect(computed.isApiWidget.call({ isApiWidgetV1: undefined, isApiWidgetV2: undefined })).toBeUndefined()
+		expect(
+			computed.isApiWidget.call({ isApiWidgetV1: false, isApiWidgetV2: true }),
+		).toBe(true)
+		expect(
+			computed.isApiWidget.call({
+				isApiWidgetV1: undefined,
+				isApiWidgetV2: undefined,
+			}),
+		).toBeUndefined()
 	})
 
 	it('answers the local items data and its empty message', () => {
 		const data = { items: [1], emptyContentMessage: 'Nothing here' }
-		expect(computed.widgetItemsData.call({ localWidgetItemsData: data })).toBe(data)
-		expect(computed.emptyContentMessage.call({ widgetItemsData: data })).toBe('Nothing here')
-		expect(computed.emptyContentMessage.call({ widgetItemsData: { items: [] } })).toBe('')
+		expect(computed.widgetItemsData.call({ localWidgetItemsData: data })).toBe(
+			data,
+		)
+		expect(computed.emptyContentMessage.call({ widgetItemsData: data })).toBe(
+			'Nothing here',
+		)
+		expect(
+			computed.emptyContentMessage.call({ widgetItemsData: { items: [] } }),
+		).toBe('')
 	})
 })
 
@@ -221,14 +419,27 @@ describe('WidgetRenderer watchers and lifecycle', () => {
 	})
 
 	it('subscribes on mount and initialises a widget or tile, but never a registry widget', () => {
-		const make = (state) => instance({ setupStoreSubscription: vi.fn(), initWidget: vi.fn(), ...state })
+		const make = (state) =>
+			instance({
+				setupStoreSubscription: vi.fn(),
+				initWidget: vi.fn(),
+				...state,
+			})
 
-		const registry = make({ registryEntry: { renderer: {} }, widget: { id: 'w' }, isTileWidget: false })
+		const registry = make({
+			registryEntry: { renderer: {} },
+			widget: { id: 'w' },
+			isTileWidget: false,
+		})
 		WidgetRenderer.mounted.call(registry)
 		expect(registry.setupStoreSubscription).toHaveBeenCalledTimes(1)
 		expect(registry.initWidget).not.toHaveBeenCalled()
 
-		const api = make({ registryEntry: null, widget: { id: 'w' }, isTileWidget: false })
+		const api = make({
+			registryEntry: null,
+			widget: { id: 'w' },
+			isTileWidget: false,
+		})
 		WidgetRenderer.mounted.call(api)
 		expect(api.initWidget).toHaveBeenCalledTimes(1)
 
@@ -236,26 +447,43 @@ describe('WidgetRenderer watchers and lifecycle', () => {
 		WidgetRenderer.mounted.call(tile)
 		expect(tile.initWidget).toHaveBeenCalledTimes(1)
 
-		const nothing = make({ registryEntry: null, widget: null, isTileWidget: false })
+		const nothing = make({
+			registryEntry: null,
+			widget: null,
+			isTileWidget: false,
+		})
 		WidgetRenderer.mounted.call(nothing)
 		expect(nothing.setupStoreSubscription).toHaveBeenCalledTimes(1)
 		expect(nothing.initWidget).not.toHaveBeenCalled()
 	})
 
 	it('counts a renderer without a loaded event as loaded after its first render, once (REQ-FPS-004)', () => {
-		const make = (state) => instance({ setupStoreSubscription: vi.fn(), initWidget: vi.fn(), ...state })
+		const make = (state) =>
+			instance({
+				setupStoreSubscription: vi.fn(),
+				initWidget: vi.fn(),
+				...state,
+			})
 
 		const plain = make({ registryEntry: { renderer: { name: 'Plain' } } })
 		WidgetRenderer.mounted.call(plain)
 		expect(plain.$emit).toHaveBeenCalledWith('loaded')
 		plain.settle()
-		expect(plain.$emit.mock.calls.filter(([event]) => event === 'loaded')).toHaveLength(1)
+		expect(
+			plain.$emit.mock.calls.filter(([event]) => event === 'loaded'),
+		).toHaveLength(1)
 
-		const fetching = make({ registryEntry: { renderer: { name: 'Fetching', emits: ['loaded'] } } })
+		const fetching = make({
+			registryEntry: { renderer: { name: 'Fetching', emits: ['loaded'] } },
+		})
 		WidgetRenderer.mounted.call(fetching)
 		expect(fetching.$emit).not.toHaveBeenCalledWith('loaded')
 
-		const nothing = make({ registryEntry: null, widget: null, isTileWidget: false })
+		const nothing = make({
+			registryEntry: null,
+			widget: null,
+			isTileWidget: false,
+		})
 		WidgetRenderer.mounted.call(nothing)
 		expect(nothing.$emit).toHaveBeenCalledWith('loaded')
 	})
@@ -268,7 +496,9 @@ describe('WidgetRenderer watchers and lifecycle', () => {
 		expect(ctx.unsubscribe).toHaveBeenCalledTimes(1)
 
 		clear.mockClear()
-		WidgetRenderer.beforeUnmount.call(instance({ refreshInterval: null, unsubscribe: undefined }))
+		WidgetRenderer.beforeUnmount.call(
+			instance({ refreshInterval: null, unsubscribe: undefined }),
+		)
 		expect(clear).not.toHaveBeenCalled()
 	})
 })
@@ -280,7 +510,10 @@ describe('WidgetRenderer widget-store sync', () => {
 		ctx.setupStoreSubscription()
 
 		store.$patch((state) => {
-			state.widgetItems.other = { items: [{ title: 'not mine' }], loading: false }
+			state.widgetItems.other = {
+				items: [{ title: 'not mine' }],
+				loading: false,
+			}
 		})
 		await nextTick()
 		expect(ctx.localWidgetItemsData).toEqual({ items: [], loading: false })
@@ -308,9 +541,17 @@ describe('WidgetRenderer widget-store sync', () => {
 		ctx.updateLocalWidgetItems()
 		expect(ctx.localWidgetItemsData).toEqual({ items: [], loading: false })
 
-		store.widgetItems.w1 = { items: [{ title: 'a' }], loading: false, emptyContentMessage: 'none' }
+		store.widgetItems.w1 = {
+			items: [{ title: 'a' }],
+			loading: false,
+			emptyContentMessage: 'none',
+		}
 		ctx.updateLocalWidgetItems()
-		expect(ctx.localWidgetItemsData).toEqual({ items: [{ title: 'a' }], loading: false, emptyContentMessage: 'none' })
+		expect(ctx.localWidgetItemsData).toEqual({
+			items: [{ title: 'a' }],
+			loading: false,
+			emptyContentMessage: 'none',
+		})
 
 		const noWidget = instance({ widget: null })
 		noWidget.updateLocalWidgetItems()
@@ -324,9 +565,12 @@ describe('WidgetRenderer.setupAutoRefresh', () => {
 		let settle
 		const ctx = instance({
 			widget: { id: 'w1' },
-			refreshWidgetItems: vi.fn(() => new Promise((resolve) => {
-				settle = resolve
-			})),
+			refreshWidgetItems: vi.fn(
+				() =>
+					new Promise((resolve) => {
+						settle = resolve
+					}),
+			),
 		})
 
 		ctx.setupAutoRefresh(30)
@@ -346,7 +590,10 @@ describe('WidgetRenderer.setupAutoRefresh', () => {
 
 	it('replaces an existing timer instead of stacking a second one', async () => {
 		vi.useFakeTimers()
-		const ctx = instance({ widget: { id: 'w1' }, refreshWidgetItems: vi.fn(() => Promise.resolve()) })
+		const ctx = instance({
+			widget: { id: 'w1' },
+			refreshWidgetItems: vi.fn(() => Promise.resolve()),
+		})
 
 		ctx.setupAutoRefresh(10)
 		const first = ctx.refreshInterval

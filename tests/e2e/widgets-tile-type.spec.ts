@@ -17,7 +17,6 @@
 
 import { expect, test } from '@playwright/test'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
-import { chooseAndAdd } from './support/widgetPicker.ts'
 import {
 	adminApi,
 	gridItem,
@@ -54,7 +53,8 @@ test.describe('tile widget type (REQ-WDG-022)', () => {
 			.click()
 		const card = page.locator('[data-testid="widget-picker-type-tile"]')
 		await expect(card).toContainText('App or link tile')
-		await chooseAndAdd(card)
+		// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
+		await card.click()
 
 		// app-link-tile-widget REQ-APPTILE-004: choosing the tile opens its form
 		// inside Add widget, starting with the choice An app or A link.
@@ -62,8 +62,12 @@ test.describe('tile widget type (REQ-WDG-022)', () => {
 		await expect(mode).toBeVisible({ timeout: 10_000 })
 		await expect(mode.getByText('An app', { exact: true })).toBeVisible()
 		await mode.getByText('A link', { exact: true }).click()
-		await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible()
-		await expect(page.getByRole('textbox', { name: 'Web address', exact: true })).toBeVisible()
+		await expect(
+			page.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('textbox', { name: 'Web address', exact: true }),
+		).toBeVisible()
 	})
 
 	// @e2e widgets::tile-renders-with-content-from-placement

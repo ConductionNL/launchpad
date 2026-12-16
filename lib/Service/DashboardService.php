@@ -3161,6 +3161,8 @@ class DashboardService {
 			$fork->setIsDefault(0);
 			// REQ-CWF-011: the copy's filter bus joins widgets as the source's does.
 			$fork->setHierarchiesArray($source->getHierarchiesArray());
+			// REQ-DCA-001: the copy offers what the source's start page offers.
+			$fork->setCreateActionArray($source->getCreateActionArray());
 
 			// REQ-DASH-020: deactivate every other personal dashboard
 			// for this user before persisting the fork — mirrors

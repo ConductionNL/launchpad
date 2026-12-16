@@ -578,7 +578,7 @@ card's 18px inset. A placement without the option, or with any other value, MUST
 - THEN each group heading shows its chevron at the start, pointing down
 - AND the group's links stand 22px in from a 2px rule
 
-#### Scenario: The organisation menu keeps its look
+#### Scenario: The organisation menu keeps its look (menu placement can draw its groups as headings over)
 - GIVEN a menu placement without `groupRows`
 - WHEN the dashboard renders
 - THEN the placement is not marked `launchpad-widget--menu-group-rows`

@@ -5,6 +5,10 @@
 	],
 	"language": "en",
 	"strings": {
+		"{description}": "{description}",
+		"{subjectLabel}": "{subjectLabel}",
+		"{objectTitle}": "{objectTitle}",
+		"{caseType.title}": "{caseType.title}",
 		"Team Woo": "Woo team",
 		"Juridische Zaken": "Legal Affairs",
 		"Communicatie": "Communications",

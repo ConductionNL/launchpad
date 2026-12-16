@@ -11,7 +11,8 @@ describe('applyCustomCss (REQ-THM-003)', () => {
 	})
 
 	it('inserts the CSS as text, never as markup', () => {
-		const css = '.launchpad-workspace p { content: "</style><img src=x onerror=alert(1)>"; }'
+		const css =
+			'.launchpad-workspace p { content: "</style><img src=x onerror=alert(1)>"; }'
 		const style = applyCustomCss(GLOBAL_STYLE_ID, css)
 
 		expect(style.tagName).toBe('STYLE')
@@ -42,7 +43,10 @@ describe('applyCustomCss (REQ-THM-003)', () => {
 		div.id = GLOBAL_STYLE_ID
 		document.head.appendChild(div)
 
-		const style = applyCustomCss(GLOBAL_STYLE_ID, '.launchpad-workspace a { color: red; }')
+		const style = applyCustomCss(
+			GLOBAL_STYLE_ID,
+			'.launchpad-workspace a { color: red; }',
+		)
 
 		expect(style.tagName).toBe('STYLE')
 		expect(document.head.querySelectorAll(`#${GLOBAL_STYLE_ID}`)).toHaveLength(1)

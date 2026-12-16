@@ -30,10 +30,16 @@ const DASHBOARD_DETAIL = 'dashboard-detail'
  * @spec openspec/specs/runtime-or-consumption/spec.md
  */
 export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
-	const routeNames = new Set((bundledPages ?? []).map((page) => page?.id).filter(Boolean))
+	const routeNames = new Set(
+		(bundledPages ?? []).map((page) => page?.id).filter(Boolean),
+	)
 	const dashboardSlugs = new Map()
 	for (const page of runtimePages ?? []) {
-		if (page?.type === 'dashboard' && typeof page.id === 'string' && typeof page.route === 'string') {
+		if (
+			page?.type === 'dashboard'
+			&& typeof page.id === 'string'
+			&& typeof page.route === 'string'
+		) {
 			const slug = page.route.replace(/^\/+/, '')
 			if (slug !== '' && !slug.includes('/') && !slug.includes(':')) {
 				dashboardSlugs.set(page.id, slug)
@@ -46,7 +52,12 @@ export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
 		if (!entry) {
 			continue
 		}
-		if (!entry.route || entry.href || entry.action || routeNames.has(entry.route)) {
+		if (
+			!entry.route
+			|| entry.href
+			|| entry.action
+			|| routeNames.has(entry.route)
+		) {
 			linked.push(entry)
 			continue
 		}

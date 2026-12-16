@@ -407,4 +407,58 @@ class FooterServiceTest extends TestCase {
 		$enabled = false;
 		$this->assertNull(actual: $this->service->resolveGlobalFooter());
 	}//end testTheGlobalFooterIsWhatAnInheritDashboardShows()
+	/**
+	 * Run a callable with the PCRE engine limited to the given backtrack
+	 * budget (and no JIT), so a regex pass fails the way a hostile input
+	 * makes it fail; the previous settings are restored afterwards.
+	 *
+	 * @param int      $limit The backtrack limit.
+	 * @param callable $work  The work to run.
+	 *
+	 * @return mixed What the work returned.
+	 */
+	private static function withRegexBudget(int $limit, callable $work): mixed {
+		$jit       = ini_get('pcre.jit');
+		$backtrack = ini_get('pcre.backtrack_limit');
+		ini_set('pcre.jit', '0');
+		ini_set('pcre.backtrack_limit', (string) $limit);
+		try {
+			return $work();
+		} finally {
+			ini_set('pcre.jit', (string) $jit);
+			ini_set('pcre.backtrack_limit', (string) $backtrack);
+		}
+	}//end withRegexBudget()
+
+	/**
+	 * REQ-FTR-005: when the script-stripping pass fails, the footer is
+	 * empty, never the unsanitised input.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	public function testAFailedScriptStripFailsClosed(): void {
+		$html = '<script>alert(1)</script><p>Hi</p>';
+
+		$out = self::withRegexBudget(limit: 1, work: fn (): string => $this->service->sanitiseHtml(html: $html));
+
+		$this->assertSame(expected: '', actual: $out);
+		$this->assertSame(expected: '<p>Hi</p>', actual: $this->service->sanitiseHtml(html: $html));
+	}//end testAFailedScriptStripFailsClosed()
+
+	/**
+	 * REQ-FTR-005: when the tag-sanitising pass fails after the scripts
+	 * were stripped, the footer is empty, never the unsanitised input.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	public function testAFailedTagPassFailsClosed(): void {
+		$html = '<p onclick="evil()">Hello <b>world</b></p>';
+
+		$out = self::withRegexBudget(limit: 2, work: fn (): string => $this->service->sanitiseHtml(html: $html));
+
+		$this->assertSame(expected: '', actual: $out);
+		$this->assertSame(expected: '<p>Hello world</p>', actual: $this->service->sanitiseHtml(html: $html));
+	}//end testAFailedTagPassFailsClosed()
 }

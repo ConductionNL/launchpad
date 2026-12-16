@@ -51,7 +51,10 @@ import type { Person } from './support/peopleWidget.ts'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { gotoLaunchPad, openAddWidgetModal } from './fixtures/widget-flow.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import {
 	addPeoplePlacement,
 	grantPeopleListing,
@@ -114,7 +117,10 @@ function isoFromToday(days: number): string {
  */
 function weekdayOf(iso: string): string {
 	const date = new Date(`${iso}T12:00:00Z`)
-	const name = (locale: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(date)
+	const name = (locale: string) =>
+		new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(
+			date,
+		)
 	return `${name('en')}|${name('nl')}`
 }
 
@@ -137,7 +143,9 @@ async function useDefinitions(fields: unknown[]): Promise<void> {
  * @return nothing.
  */
 async function saveStartDate(person: Person, date: string): Promise<void> {
-	const res = await person.api.put(OWN, { data: { values: { [START_FIELD.key]: date } } })
+	const res = await person.api.put(OWN, {
+		data: { values: { [START_FIELD.key]: date } },
+	})
 	expect(res.status(), await res.text()).toBe(200)
 }
 
@@ -160,7 +168,9 @@ test.beforeAll(async () => {
 	definitionsBefore = ((await current.json()).fields ?? []) as unknown[]
 	await useDefinitions([START_FIELD])
 
-	who.pieter = await provisionPerson(admin, 'e2e-pnc-pieter', { displayName: `Pieter Postma ${STAMP}` })
+	who.pieter = await provisionPerson(admin, 'e2e-pnc-pieter', {
+		displayName: `Pieter Postma ${STAMP}`,
+	})
 	who.thomas = await provisionPerson(admin, 'e2e-pnc-thomas', {
 		displayName: `Thomas Brouwer ${STAMP}`,
 		self: { role: 'Jurist', organisation: 'Team Vergunningen' },
@@ -173,8 +183,12 @@ test.beforeAll(async () => {
 		displayName: `Yasmina El Amrani ${STAMP}`,
 		self: { role: 'Beleidsadviseur', organisation: 'Team Wonen' },
 	})
-	who.longAgo = await provisionPerson(admin, 'e2e-pnc-old', { displayName: `Gert Langgeleden ${STAMP}` })
-	who.farAhead = await provisionPerson(admin, 'e2e-pnc-later', { displayName: `Femke Laterdan ${STAMP}` })
+	who.longAgo = await provisionPerson(admin, 'e2e-pnc-old', {
+		displayName: `Gert Langgeleden ${STAMP}`,
+	})
+	who.farAhead = await provisionPerson(admin, 'e2e-pnc-later', {
+		displayName: `Femke Laterdan ${STAMP}`,
+	})
 
 	for (const key of Object.keys(STARTS) as Array<keyof typeof STARTS>) {
 		await saveStartDate(who[key], STARTS[key])
@@ -213,9 +227,14 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 		expect(body.until).toBe(14)
 
 		const users = body.users as Array<Record<string, unknown>>
-		expect(ours(users)).toEqual([who.yasmina.username, who.lotte.username, who.thomas.username])
+		expect(ours(users)).toEqual([
+			who.yasmina.username,
+			who.lotte.username,
+			who.thomas.username,
+		])
 
-		const entry = (person: Person) => users.find((user) => user.id === person.username)!
+		const entry = (person: Person) =>
+			users.find((user) => user.id === person.username)!
 		expect(entry(who.yasmina).startDate).toBe(STARTS.yasmina)
 		expect(entry(who.yasmina).starts, 'Yasmina has not started yet').toBe(true)
 		expect(entry(who.lotte).starts).toBe(false)
@@ -228,14 +247,25 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 		browser,
 	}) => {
 		await useDefinitions([START_FIELD])
-		const dashboard = await seedActiveDashboard(admin, `Intranet Zuiddrecht ${STAMP}`)
+		const dashboard = await seedActiveDashboard(
+			admin,
+			`Intranet Zuiddrecht ${STAMP}`,
+		)
 		dashboards.push(dashboard)
 		await addPeoplePlacement(admin, dashboard.id, {
-			content: { layout: 'list', selectionMode: 'new', showFields: ['role', 'organisation'] },
+			content: {
+				layout: 'list',
+				selectionMode: 'new',
+				showFields: ['role', 'organisation'],
+			},
 		})
 		await publishForRecipients(admin, dashboard.id)
 		const share = await admin.post(`${API}/dashboard/${dashboard.id}/shares`, {
-			data: { shareType: 'user', shareWith: who.pieter.username, permissionLevel: 'view_only' },
+			data: {
+				shareType: 'user',
+				shareWith: who.pieter.username,
+				permissionLevel: 'view_only',
+			},
 		})
 		expect(share.status(), await share.text()).toBeLessThan(300)
 		const active = await who.pieter.api.post(`${API}/dashboards/default`, {
@@ -244,12 +274,18 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 		})
 		expect(active.status(), await active.text()).toBeLessThan(300)
 
-		const { context, page } = await loginAs(browser, who.pieter.username, who.pieter.password)
+		const { context, page } = await loginAs(
+			browser,
+			who.pieter.username,
+			who.pieter.password,
+		)
 		try {
 			await gotoLaunchPad(page)
 			const widget = peopleWidget(page)
 			await expect(widget).toBeVisible({ timeout: 30_000 })
-			await expect(page.getByText(NEW_LABEL).first()).toBeVisible({ timeout: 15_000 })
+			await expect(page.getByText(NEW_LABEL).first()).toBeVisible({
+				timeout: 15_000,
+			})
 
 			const yasmina = personItem(widget, who.yasmina.displayName)
 			const lotte = personItem(widget, who.lotte.displayName)
@@ -266,12 +302,21 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 
 			// Newest start first.
 			const order = (await personItems(widget).allInnerTexts())
-				.map((text) => [who.yasmina, who.lotte, who.thomas].findIndex((p) => text.includes(p.displayName)))
+				.map((text) =>
+					[who.yasmina, who.lotte, who.thomas].findIndex((p) =>
+						text.includes(p.displayName),
+					),
+				)
 				.filter((index) => index >= 0)
 			expect(order).toEqual([0, 1, 2])
 
 			// Yasmina is marked with the day she starts; the others have started.
-			await expect(yasmina).toContainText(new RegExp(`(begint|starts)\\s+(on\\s+)?(${weekdayOf(STARTS.yasmina)})`, 'i'))
+			await expect(yasmina).toContainText(
+				new RegExp(
+					`(begint|starts)\\s+(on\\s+)?(${weekdayOf(STARTS.yasmina)})`,
+					'i',
+				),
+			)
 			await expect(lotte).not.toContainText(/begint|starts/i)
 			await expect(thomas).not.toContainText(/begint|starts/i)
 
@@ -288,11 +333,15 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 	})
 
 	// @e2e people-widget::no-start-date-field
-	test('with no field marked as the start date, the people form offers no "New colleagues"', async ({ page }) => {
+	test('with no field marked as the start date, the people form offers no "New colleagues"', async ({
+		page,
+	}) => {
 		// A date field exists, but none is the start date.
 		await useDefinitions([PLAIN_DATE_FIELD])
 		const read = await admin.get(DEFINITIONS)
-		const fields = ((await read.json()).fields ?? []) as Array<Record<string, unknown>>
+		const fields = ((await read.json()).fields ?? []) as Array<
+			Record<string, unknown>
+		>
 		expect(fields.filter((field) => field.startDate === true)).toHaveLength(0)
 
 		// The server agrees there is no start date field.
@@ -303,21 +352,29 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 		expect(body.users).toEqual([])
 
 		// The modal is reached through a personal dashboard's row menu.
-		dashboards.push(await seedActiveDashboard(admin, `E2E People new form ${STAMP}`))
+		dashboards.push(
+			await seedActiveDashboard(admin, `E2E People new form ${STAMP}`),
+		)
 		await gotoLaunchPad(page)
 		const dialog = await openPeopleForm(page)
 
 		// Nothing in the form names the mode...
 		await expect(dialog.getByText(NEW_LABEL)).toHaveCount(0)
 		// ...and no option of any of its selects does.
-		await expect(dialog.locator('option').filter({ hasText: NEW_LABEL })).toHaveCount(0)
+		await expect(
+			dialog.locator('option').filter({ hasText: NEW_LABEL }),
+		).toHaveCount(0)
 		const selects = dialog.locator('.cn-people-widget-form .v-select')
 		const count = await selects.count()
 		expect(count, 'the people form renders its selects').toBeGreaterThan(0)
 		for (let index = 0; index < count; index++) {
 			await selects.nth(index).locator('.vs__dropdown-toggle').click()
-			await expect(page.locator('.vs__dropdown-option').first()).toBeVisible({ timeout: 5_000 })
-			await expect(page.locator('.vs__dropdown-option').filter({ hasText: NEW_LABEL })).toHaveCount(0)
+			await expect(page.locator('.vs__dropdown-option').first()).toBeVisible({
+				timeout: 5_000,
+			})
+			await expect(
+				page.locator('.vs__dropdown-option').filter({ hasText: NEW_LABEL }),
+			).toHaveCount(0)
 			await page.keyboard.press('Escape')
 		}
 		await expect(page.getByRole('radio', { name: NEW_LABEL })).toHaveCount(0)

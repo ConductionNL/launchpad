@@ -163,4 +163,17 @@ class LinksWidgetTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $this->widget->getItemsV2(userId: 'alice')->getItems());
 	}//end testOrderAndSectionsThatAreNotAList()
+	/**
+	 * The widget is fetched over the API only: loading the dashboard page
+	 * registers no scripts and reads no placements.
+	 *
+	 * @return void
+	 */
+	public function testLoadingTheDashboardPageQueriesNothing(): void {
+		$this->mapper->expects($this->never())->method($this->anything());
+
+		$this->widget->load();
+
+		$this->assertSame('', $this->widget->getIconClass());
+	}//end testLoadingTheDashboardPageQueriesNothing()
 }//end class

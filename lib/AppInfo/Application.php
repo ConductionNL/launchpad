@@ -46,6 +46,7 @@ use OCA\LaunchPad\Listener\WidgetPlacementsListener;
 use OCA\LaunchPad\Listener\PublicStartRedirectListener;
 use OCA\LaunchPad\Middleware\ApiContractMiddleware;
 use OCA\LaunchPad\Middleware\EmbedTokenMiddleware;
+use OCA\LaunchPad\Middleware\ParameterRangeMiddleware;
 use OCA\LaunchPad\Middleware\RetryAfterMiddleware;
 use OCA\LaunchPad\Notification\Notifier;
 use OCA\LaunchPad\Search\LaunchPadSearchProvider;
@@ -110,6 +111,9 @@ class Application extends App implements IBootstrap {
 		// REQ-PSHR-009: a throttled request (Nextcloud answers it before any
 		// controller runs) still tells the client when to retry.
 		$context->registerMiddleware(class: RetryAfterMiddleware::class);
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(class: ParameterRangeMiddleware::class);
 
 		(new ContractBindings())->register(context: $context);
 		$this->registerUserLifecycle(context: $context);

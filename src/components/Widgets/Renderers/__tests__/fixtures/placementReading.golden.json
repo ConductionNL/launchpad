@@ -501,6 +501,13 @@
 				"color": "var(--color-main-text)"
 			}
 		},
+		".weather-widget__settings-link": {
+			"scoped": true,
+			"props": {
+				"color": "var(--color-primary-element)",
+				"text-decoration": "underline"
+			}
+		},
 		".weather-widget__state": {
 			"scoped": true,
 			"props": {

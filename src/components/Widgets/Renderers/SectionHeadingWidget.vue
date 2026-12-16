@@ -16,7 +16,9 @@
 				v-if="link"
 				class="lp-section-heading__link"
 				:href="link.href"
-				data-testid="section-heading-link">{{ link.label }}</a>
+				data-testid="section-heading-link"
+				>{{ link.label }}</a
+			>
 		</div>
 		<p v-if="description" class="lp-section-heading__description">
 			{{ description }}
@@ -27,6 +29,7 @@
 <script>
 import { t } from '@nextcloud/l10n'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { catalogueText } from '../../../utils/catalogueText.js'
 
 /**
  * SectionHeadingWidget: the `section-heading` widget ("Tussenkop", boards
@@ -57,8 +60,15 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		title() {
-			const value = typeof this.content?.title === 'string' ? this.content.title.trim() : ''
-			return value || t('launchpad', 'Section heading')
+			const value =
+				typeof this.content?.title === 'string'
+					? this.content.title.trim()
+					: ''
+			// The seeded start page's "At work today" reads in the reader's language.
+			return (
+				catalogueText(value, this.content)
+				|| t('launchpad', 'Section heading')
+			)
 		},
 
 		/**
@@ -68,7 +78,11 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		description() {
-			return typeof this.content?.description === 'string' ? this.content.description.trim() : ''
+			const value =
+				typeof this.content?.description === 'string'
+					? this.content.description.trim()
+					: ''
+			return catalogueText(value, this.content)
 		},
 
 		/**
@@ -79,8 +93,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-section-heading-link-rule/specs/widgets/spec.md
 		 */
 		link() {
-			const label = typeof this.content?.link?.label === 'string' ? this.content.link.label.trim() : ''
-			const href = typeof this.content?.link?.href === 'string' ? this.content.link.href.trim() : ''
+			const label =
+				typeof this.content?.link?.label === 'string'
+					? this.content.link.label.trim()
+					: ''
+			const href =
+				typeof this.content?.link?.href === 'string'
+					? this.content.link.href.trim()
+					: ''
 			return label !== '' && href !== '' ? { label, href } : null
 		},
 

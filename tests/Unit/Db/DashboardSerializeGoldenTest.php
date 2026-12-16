@@ -45,8 +45,8 @@ class DashboardSerializeGoldenTest extends TestCase {
 				'id', 'uuid', 'name', 'description', 'icon', 'type', 'userId', 'groupId', 'basedOnTemplate', 'gridColumns',
 				'permissionLevel', 'targetGroups', 'isDefault', 'isActive', 'commentsEnabled', 'reactionsEnabled', 'conversationEnabled',
 				'createdAt', 'updatedAt', 'parentUuid', 'slug', 'sortOrder', 'publicationStatus', 'publishAt',
-				'publishedAt', 'unpublishAt', 'dashboardFooterMode', 'dashboardFooterHtml', 'defaultLinkTarget', 'hierarchies', 'templateCategory',
-				'templateDescription', 'templatePreviewImage', 'themeAccent', 'themeBackgroundColor',
+				'publishedAt', 'unpublishAt', 'dashboardFooterMode', 'dashboardFooterHtml', 'defaultLinkTarget', 'hierarchies', 'createAction',
+				'templateCategory', 'templateDescription', 'templatePreviewImage', 'themeAccent', 'themeBackgroundColor',
 				'themeBackgroundResource', 'themeTextColor', 'customCss',
 			],
 			array_keys($data)
@@ -54,7 +54,7 @@ class DashboardSerializeGoldenTest extends TestCase {
 		$this->assertSame(
 			json_encode([
 				3, 'u-3', 'Home', null, null, 'user', 'alice', null, null, 12, 'full', ['staff'], 0, 0, null, null, null,
-				null, null, null, 'home', 0, 'published', null, null, null, 'custom', null, null, [], 'team', null, null,
+				null, null, null, 'home', 0, 'published', null, null, null, 'custom', null, null, [], null, 'team', null, null,
 				null, null, null, null, null,
 			]),
 			json_encode(array_values($data))
@@ -65,9 +65,31 @@ class DashboardSerializeGoldenTest extends TestCase {
 		$data = self::dashboard()->toViewerArray();
 		$this->assertArrayNotHasKey('userId', $data);
 		$this->assertArrayNotHasKey('templateCategory', $data);
-		$this->assertCount(expectedCount: 34, haystack: $data);
+		$this->assertCount(expectedCount: 35, haystack: $data);
 		$this->assertArrayHasKey('defaultLinkTarget', $data);
 		$this->assertSame(expected: [], actual: $data['hierarchies']);
+		$this->assertNull(actual: $data['createAction']);
+	}
+
+	/**
+	 * A stored create action reaches every reader as `{label, href}`, its
+	 * label still a language map (REQ-DCA-001).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-001-a-dashboard-may-name-one-create-action
+	 */
+	public function testTheViewerViewCarriesTheCreateAction(): void {
+		$dashboard = self::dashboard();
+		$action    = ['label' => ['nl' => 'Nieuwe lead', 'en' => 'New lead'], 'href' => '/index.php/apps/pipelinq/leads?action=create'];
+		$dashboard->setCreateActionArray($action);
+
+		$this->assertSame(expected: $action, actual: $dashboard->toViewerArray()['createAction']);
+		$this->assertSame(expected: $action, actual: $dashboard->jsonSerialize()['createAction']);
+
+		$dashboard->setCreateActionArray(null);
+		$this->assertNull(actual: $dashboard->getCreateAction());
+		$this->assertNull(actual: $dashboard->toViewerArray()['createAction']);
 	}
 
 	public function testALookSerialisesWithItsDerivedTextColour(): void {

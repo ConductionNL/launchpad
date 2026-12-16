@@ -42,6 +42,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
 
 const ADMIN = {
@@ -74,7 +75,7 @@ const PROBE_SLUG = 'sales-overview'
 async function adminApi(): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }
@@ -257,7 +258,11 @@ test.describe('dashboard store', () => {
 		// The board banner (store-page-board-sync REQ-STORE-010) says it in
 		// place of the plain note once nextcloud-vue carries the banner.
 		await expect(
-			page.locator('[data-testid="store-not-configured"], [data-testid="store-banner-not-connected"]').first(),
+			page
+				.locator(
+					'[data-testid="store-not-configured"], [data-testid="store-banner-not-connected"]',
+				)
+				.first(),
 		).toBeVisible()
 		await expect(page.locator('[data-testid="store-unreachable"]')).toHaveCount(
 			0,
@@ -266,11 +271,15 @@ test.describe('dashboard store', () => {
 
 		// REQ-STORE-010 no-register-connected: the banner says no register is
 		// connected and points to the Sharing tab of the admin settings.
-		await expect(page.locator('[data-testid="store-banner-not-connected"]')).toBeVisible()
+		await expect(
+			page.locator('[data-testid="store-banner-not-connected"]'),
+		).toBeVisible()
 		const settings = page.locator('[data-testid="store-banner-settings"]')
 		await expect(settings).toBeVisible()
 		// The admin page lives in Nextcloud's settings (REQ-ADM-036).
-		expect(await settings.getAttribute('href')).toMatch(/\/settings\/admin\/launchpad#sharing$/)
+		expect(await settings.getAttribute('href')).toMatch(
+			/\/settings\/admin\/launchpad#sharing$/,
+		)
 	})
 
 	/*
@@ -506,14 +515,22 @@ test.describe('dashboard store', () => {
 				// REQ-STORE-013: no publish action on the page, and a publish
 				// request sent anyway is refused.
 				await page.goto(STORE_URL, { waitUntil: 'domcontentloaded' })
-				await expect(page.locator('[data-testid="store-banner"]')).toBeVisible({ timeout: 60_000 })
-				await expect(page.locator('[data-testid="store-publish"]')).toHaveCount(0)
+				await expect(
+					page.locator('[data-testid="store-banner"]'),
+				).toBeVisible({ timeout: 60_000 })
+				await expect(
+					page.locator('[data-testid="store-publish"]'),
+				).toHaveCount(0)
 				const publish = await callFromPage(
 					page,
 					'POST',
 					`${APP_BASE}/api/store/publish`,
 					{
-						item: { slug: 'raads-en-collegewerk', title: 'Raads- en collegewerk', version: '0.9.0' },
+						item: {
+							slug: 'raads-en-collegewerk',
+							title: 'Raads- en collegewerk',
+							version: '0.9.0',
+						},
 						objects: [{ schema: 'dashboard', id: 'uuid-raad' }],
 					},
 				)

@@ -86,6 +86,41 @@ class StatusReportStore {
 	}//end __construct()
 
 	/**
+	 * The report without the optional values it has none of (#3731).
+	 *
+	 * OpenRegister refuses a typed property that is null or an empty object:
+	 * a report without a deadline has no `subject.deadline` and no
+	 * `figures.daysToDeadline`, and one without filters no `subject.filters`.
+	 *
+	 * @param array<string,mixed> $report The report.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.1
+	 */
+	public static function withoutEmptyOptionals(array $report): array {
+		$empty = [
+			'subject' => ['deadline', 'filters'],
+			'figures' => ['daysToDeadline'],
+		];
+		foreach ($empty as $part => $keys) {
+			if (is_array($report[$part] ?? null) === false) {
+				continue;
+			}
+
+			foreach ($keys as $key) {
+				if (array_key_exists($key, $report[$part]) === true
+					&& ($report[$part][$key] === null || $report[$part][$key] === [])
+				) {
+					unset($report[$part][$key]);
+				}
+			}
+		}
+
+		return $report;
+	}//end withoutEmptyOptionals()
+
+	/**
 	 * Store the report; the stored object as an array, or null when it could not be stored.
 	 *
 	 * @param array<string,mixed> $report The report.
@@ -103,6 +138,8 @@ class StatusReportStore {
 		if ($service === null) {
 			return null;
 		}
+
+		$report = self::withoutEmptyOptionals(report: $report);
 
 		try {
 			$target  = new (self::FIND_TARGET)(register: self::REGISTER, schema: self::SCHEMA);
@@ -122,6 +159,19 @@ class StatusReportStore {
 
 		return $stored;
 	}//end save()
+
+	/**
+	 * Whether OpenRegister is there to keep a report, so a failed save can say why it failed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.1
+	 */
+	public function available(): bool {
+		return class_exists(self::SAVE_OPTIONS) === true
+			&& class_exists(self::FIND_TARGET) === true
+			&& $this->service() !== null;
+	}//end available()
 
 	/**
 	 * The object service, or null without OpenRegister.

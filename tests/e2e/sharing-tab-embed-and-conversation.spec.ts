@@ -26,8 +26,15 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
-import { openDashboardSettings, switchToDashboard } from './support/dashboardSwitcher.ts'
+import { basicAuth } from './support/basicAuth.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
+import {
+	openDashboardSettings,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -48,12 +55,16 @@ const issued: string[] = []
  */
 async function openSharingTab(page: Page): Promise<Locator> {
 	if (seeded === null) {
-		throw new Error('sharing-tab-embed-and-conversation: beforeAll did not seed a dashboard')
+		throw new Error(
+			'sharing-tab-embed-and-conversation: beforeAll did not seed a dashboard',
+		)
 	}
 	await page.goto('/index.php/apps/launchpad')
 	await switchToDashboard(page, seeded.name)
 	await openDashboardSettings(page)
-	await page.locator('[data-testid="dashboard-name-input"]').waitFor({ state: 'visible', timeout: 8_000 })
+	await page
+		.locator('[data-testid="dashboard-name-input"]')
+		.waitFor({ state: 'visible', timeout: 8_000 })
 	await page.locator('[data-test="config-tab-sharing"]').click()
 	const panel = page.locator('[data-test="config-panel-sharing"]')
 	await expect(panel).toBeVisible({ timeout: 5_000 })
@@ -64,7 +75,7 @@ test.describe('Sharing tab: embed tokens and the conversation (REQ-EMB-011, REQ-
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
-			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			...basicAuth(ADMIN.user, ADMIN.pass),
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		seeded = await seedActiveDashboard(api, `E2E Sharing embed ${Date.now()}`)
@@ -72,24 +83,34 @@ test.describe('Sharing tab: embed tokens and the conversation (REQ-EMB-011, REQ-
 
 	test.afterAll(async () => {
 		for (const id of issued) {
-			await api.post(`${TOKENS}/${encodeURIComponent(id)}/revoke`, { data: { reason: 'no_longer_needed' } })
+			await api.post(`${TOKENS}/${encodeURIComponent(id)}/revoke`, {
+				data: { reason: 'no_longer_needed' },
+			})
 		}
 		await removeSeededDashboard(api, seeded)
 		seeded = null
 		await api?.dispose()
 	})
 
-	test('a personal dashboard says the conversation appears once it is shared', async ({ page }) => {
+	test('a personal dashboard says the conversation appears once it is shared', async ({
+		page,
+	}) => {
 		const panel = await openSharingTab(page)
 		const part = panel.locator('[data-test="sharing-conversation"]')
 		await expect(part).toContainText('Conversation beside this dashboard')
-		await expect(part.locator('[data-test="sharing-conversation-unshared"]')).toHaveText(
+		await expect(
+			part.locator('[data-test="sharing-conversation-unshared"]'),
+		).toHaveText(
 			'This dashboard is yours alone. Share it with people or a group and the conversation appears here too.',
 		)
-		await expect(part.locator('[data-test="sharing-conversation-switch"]')).toHaveCount(0)
+		await expect(
+			part.locator('[data-test="sharing-conversation-switch"]'),
+		).toHaveCount(0)
 	})
 
-	test('create a token: shown once, listed as Active, with the iframe code; Withdraw revokes it', async ({ page }) => {
+	test('create a token: shown once, listed as Active, with the iframe code; Withdraw revokes it', async ({
+		page,
+	}) => {
 		test.setTimeout(90_000)
 		const panel = await openSharingTab(page)
 		const part = panel.locator('[data-test="sharing-embed"]')
@@ -99,20 +120,44 @@ test.describe('Sharing tab: embed tokens and the conversation (REQ-EMB-011, REQ-
 		const form = part.locator('[data-test="embed-token-form"]')
 		await expect(form).toBeVisible({ timeout: 8_000 })
 		// NcTextField hands data-test to the <input> itself.
-		await form.locator('input[data-test="embed-token-name"], [data-test="embed-token-name"] input').first().fill('Website Zuiddrecht')
-		await form.locator('input[data-test="embed-token-new-origin"], [data-test="embed-token-new-origin"] input').first().fill(SITE)
+		await form
+			.locator(
+				'input[data-test="embed-token-name"], [data-test="embed-token-name"] input',
+			)
+			.first()
+			.fill('Website Zuiddrecht')
+		await form
+			.locator(
+				'input[data-test="embed-token-new-origin"], [data-test="embed-token-new-origin"] input',
+			)
+			.first()
+			.fill(SITE)
 		await form.locator('[data-test="embed-token-add-origin"]').click()
-		const created = page.waitForResponse((response) => response.url().endsWith('/api/embed-tokens') && response.request().method() === 'POST')
+		const created = page.waitForResponse(
+			(response) =>
+				response.url().endsWith('/api/embed-tokens')
+				&& response.request().method() === 'POST',
+		)
 		await form.locator('[data-test="embed-token-submit"]').click()
 		const body = await (await created).json()
 		issued.push(body.id)
 
 		const note = part.locator('[data-test="sharing-embed-issued"]')
-		await expect(note).toContainText('Token Website Zuiddrecht has been created. Copy it now: it is not shown again.')
-		await expect(part.locator('[data-test="sharing-embed-jwt"]')).toHaveText(body.jwt)
-		await expect(part.locator(`[data-test="sharing-embed-state-${body.id}"]`)).toHaveText('Active')
-		await expect(part.locator(`[data-test="sharing-embed-row-${body.id}"]`)).toContainText(SITE)
-		const code = await part.locator('[data-test="sharing-embed-code"] textarea').inputValue()
+		await expect(note).toContainText(
+			'Token Website Zuiddrecht has been created. Copy it now: it is not shown again.',
+		)
+		await expect(part.locator('[data-test="sharing-embed-jwt"]')).toHaveText(
+			body.jwt,
+		)
+		await expect(
+			part.locator(`[data-test="sharing-embed-state-${body.id}"]`),
+		).toHaveText('Active')
+		await expect(
+			part.locator(`[data-test="sharing-embed-row-${body.id}"]`),
+		).toContainText(SITE)
+		const code = await part
+			.locator('[data-test="sharing-embed-code"] textarea')
+			.inputValue()
 		expect(code).toContain('<iframe src="')
 		expect(code).toContain(`/embed/dashboard/${seeded?.uuid}?token=`)
 
@@ -120,8 +165,16 @@ test.describe('Sharing tab: embed tokens and the conversation (REQ-EMB-011, REQ-
 		await expect(part.locator('[data-test="sharing-embed-jwt"]')).toHaveCount(0)
 
 		await part.locator(`[data-test="sharing-embed-withdraw-${body.id}"]`).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: 'Website Zuiddrecht' }).last()
-		await dialog.getByRole('button', { name: /revoke/i }).last().click()
-		await expect(part.locator(`[data-test="sharing-embed-state-${body.id}"]`)).toContainText('Revoked on', { timeout: 8_000 })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Website Zuiddrecht' })
+			.last()
+		await dialog
+			.getByRole('button', { name: /revoke/i })
+			.last()
+			.click()
+		await expect(
+			part.locator(`[data-test="sharing-embed-state-${body.id}"]`),
+		).toContainText('Revoked on', { timeout: 8_000 })
 	})
 })

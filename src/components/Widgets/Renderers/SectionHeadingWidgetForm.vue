@@ -14,7 +14,9 @@
 		<CnTranslatableTextField
 			:modelValue="description"
 			:label="t('launchpad', 'Explanation')"
-			:helperText="t('launchpad', 'One line under the heading. Leave empty for none.')"
+			:helperText="
+				t('launchpad', 'One line under the heading. Leave empty for none.')
+			"
 			data-testid="section-heading-form-description"
 			@update:modelValue="update({ description: String($event) })" />
 	</fieldset>
@@ -22,7 +24,11 @@
 
 <script>
 import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
-import { asWidgetText, hasWidgetText, trimWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import {
+	asWidgetText,
+	hasWidgetText,
+	trimWidgetText,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import { objectProp } from '../../../constants/propDefinitions.js'
 
@@ -78,7 +84,10 @@ export default {
 		 */
 		update(change) {
 			Object.assign(this, change)
-			this.$emit('update:content', { title: trimWidgetText(this.title), description: trimWidgetText(this.description) })
+			this.$emit('update:content', {
+				title: trimWidgetText(this.title),
+				description: trimWidgetText(this.description),
+			})
 		},
 
 		/**
@@ -88,7 +97,9 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		validate() {
-			return hasWidgetText(this.title) ? [] : [t('launchpad', 'Give the heading a title')]
+			return hasWidgetText(this.title)
+				? []
+				: [t('launchpad', 'Give the heading a title')]
 		},
 	},
 }

@@ -26,7 +26,15 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { clickedRow, missingAncestors } from '../../../utils/clickedRow.js'
 import { periodFieldOf, withPeriod } from '../../../utils/dashboardPeriod.js'
 import { logger } from '../../../utils/logger.js'
-import { busDeclarationsOf, chosenKeys, consumedFilter, filterBusOf, publishedClauses, refetchClock, withBusFilter } from '../../../utils/widgetBusConsumption.js'
+import {
+	busDeclarationsOf,
+	chosenKeys,
+	consumedFilter,
+	filterBusOf,
+	publishedClauses,
+	refetchClock,
+	withBusFilter,
+} from '../../../utils/widgetBusConsumption.js'
 import { validateBusDeclarations } from '../../../utils/widgetBusDeclarations.js'
 
 // Chart config keys that a content-based placement may carry through to
@@ -61,6 +69,12 @@ const CHART_PROP_KEYS = [
 	'barNorm',
 	// An initials avatar before each bar-list row (nextcloud-vue barListAvatars).
 	'barListAvatars',
+	// Board conduction/LpCommercial: a weighted second bar per bar-list row,
+	// target lines (one value, or one per category) and a link under the
+	// empty state (nextcloud-vue barListWeighted, referenceLines, emptyAction).
+	'barListWeighted',
+	'referenceLines',
+	'emptyAction',
 ]
 
 /**
@@ -73,7 +87,10 @@ const CHART_PROP_KEYS = [
  * @spec openspec/changes/chart-presets/specs/chart-presets/spec.md#requirement-a-graph-draws-bars-and-lines-req-chartp-002
  */
 export function isMixedSeries(content) {
-	const series = content?.source === 'manual' && Array.isArray(content.series) ? content.series : []
+	const series =
+		content?.source === 'manual' && Array.isArray(content.series)
+			? content.series
+			: []
 	const types = new Set(series.map((entry) => entry?.type).filter(Boolean))
 	return types.has('line') && types.has('column')
 }
@@ -98,7 +115,11 @@ export function withDonutTotal(options, label) {
 				...pie,
 				donut: {
 					...donut,
-					labels: { show: true, ...donut.labels, total: { show: true, label, ...donut.labels?.total } },
+					labels: {
+						show: true,
+						...donut.labels,
+						total: { show: true, label, ...donut.labels?.total },
+					},
 				},
 			},
 		},
@@ -117,7 +138,12 @@ export function withDonutTotal(options, label) {
  */
 export function withOtherSlice(source, chartType) {
 	const groupBy = source?.groupBy
-	if (!['donut', 'pie'].includes(chartType) || !groupBy || typeof groupBy !== 'object' || groupBy.otherBucket !== undefined) {
+	if (
+		!['donut', 'pie'].includes(chartType)
+		|| !groupBy
+		|| typeof groupBy !== 'object'
+		|| groupBy.otherBucket !== undefined
+	) {
 		return source
 	}
 	return { ...source, groupBy: { ...groupBy, otherBucket: true } }
@@ -205,9 +231,19 @@ export default {
 			if (this.content.source === 'manual') {
 				return null
 			}
-			const own = withOtherSlice(withBusFilter(this.content.dataSource || this.content.props?.dataSource || null, this.busFilter), this.chartType)
+			const own = withOtherSlice(
+				withBusFilter(
+					this.content.dataSource
+						|| this.content.props?.dataSource
+						|| null,
+					this.busFilter,
+				),
+				this.chartType,
+			)
 			const period = unref(this.dashboardPeriod)
-			return period ? withPeriod(own, periodFieldOf(this.content), period, new Date()) : own
+			return period
+				? withPeriod(own, periodFieldOf(this.content), period, new Date())
+				: own
 		},
 
 		/**
@@ -220,7 +256,10 @@ export default {
 			if (this.bus === null || !this.busCheck.participates) {
 				return {}
 			}
-			return consumedFilter(this.bus.clauses.value, this.busDeclarations.consumes)
+			return consumedFilter(
+				this.bus.clauses.value,
+				this.busDeclarations.consumes,
+			)
 		},
 
 		/**
@@ -259,10 +298,55 @@ export default {
 		 */
 		busCheck() {
 			const { publishes, consumes } = this.busDeclarations
-			if (this.bus === null || (publishes.length === 0 && consumes.length === 0)) {
+			if (
+				this.bus === null
+				|| (publishes.length === 0 && consumes.length === 0)
+			) {
 				return { participates: false, findings: [] }
 			}
-			return validateBusDeclarations({ widget: { publishes, consumes }, hierarchies: this.bus.hierarchies })
+			return validateBusDeclarations({
+				widget: { publishes, consumes },
+				hierarchies: this.bus.hierarchies,
+				sampleRow: this.dataShapeRow,
+			})
+		},
+
+		/**
+		 * The shape of one row of the chart's data, for the `fromField` check
+		 * (REQ-CWF-008 "Publishing from missing field"): a chart that reads a
+		 * data source groups its rows by one field, and a pick publishes that
+		 * field's value. A declaration without `fromField` publishes whatever
+		 * field is picked, so its dimension counts as present. Null when the
+		 * chart names no grouping (fixed categories): then nothing is checked.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-008-widget-manifest-declares-publishesconsumes-dashboard-validates-compatibility
+		 */
+		dataShapeRow() {
+			// The chart's own source, before the bus filter: the bus filter itself waits on this check.
+			const source =
+				this.content.source === 'manual'
+					? null
+					: this.content.dataSource
+						|| this.content.props?.dataSource
+						|| null
+			const groupBy = source?.groupBy
+			const field =
+				typeof groupBy === 'string'
+					? groupBy
+					: typeof groupBy?.field === 'string'
+						? groupBy.field
+						: ''
+			if (field === '') {
+				return null
+			}
+			const row = { [field]: null }
+			for (const entry of this.busDeclarations.publishes) {
+				if (typeof entry?.fromField !== 'string' || entry.fromField === '') {
+					row[entry?.dimension ?? entry] = null
+				}
+			}
+			return row
 		},
 
 		/**
@@ -272,7 +356,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-7
 		 */
 		publishing() {
-			return this.busCheck.participates && this.busDeclarations.publishes.length > 0
+			return (
+				this.busCheck.participates
+				&& this.busDeclarations.publishes.length > 0
+			)
 		},
 
 		/**
@@ -349,14 +436,26 @@ export default {
 			 */
 			handler(check) {
 				for (const finding of check.findings) {
-					logger.warn(`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension})`)
+					if (finding.level === 'error') {
+						// A manifest-validation error: the chart publishes a field its data does not have (REQ-CWF-008).
+						logger.error(
+							`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension} from ${finding.field})`,
+						)
+						continue
+					}
+					logger.warn(
+						`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension})`,
+					)
 				}
 			},
 		},
 	},
 
 	created() {
-		this.refetchClock = refetchClock({ widgetId: () => this.widgetId, warn: (message) => logger.warn(message) })
+		this.refetchClock = refetchClock({
+			widgetId: () => this.widgetId,
+			warn: (message) => logger.warn(message),
+		})
 	},
 
 	methods: {
@@ -384,14 +483,25 @@ export default {
 			if (!this.publishing) {
 				return
 			}
-			const clauses = publishedClauses(this.busDeclarations.publishes, selection, this.widgetId)
+			const clauses = publishedClauses(
+				this.busDeclarations.publishes,
+				selection,
+				this.widgetId,
+			)
 			const row = { [selection.field]: selection.value }
-			if (missingAncestors(this.bus.hierarchies || [], clauses, row).length === 0) {
+			if (
+				missingAncestors(this.bus.hierarchies || [], clauses, row).length
+				=== 0
+			) {
 				this.publishPick(clauses, row)
 				return
 			}
-			clickedRow({ selection, clauses, hierarchies: this.bus.hierarchies || [], dataSource: this.dataSource })
-				.then((completed) => this.publishPick(clauses, completed))
+			clickedRow({
+				selection,
+				clauses,
+				hierarchies: this.bus.hierarchies || [],
+				dataSource: this.dataSource,
+			}).then((completed) => this.publishPick(clauses, completed))
 		},
 
 		/**
@@ -409,9 +519,19 @@ export default {
 				const answer = this.bus.publish(clause, { row })
 				const name = labels[clause.dimension] || clause.dimension
 				if (answer.reason === 'forbidden') {
-					showWarning(t('launchpad', 'You have no access to this scope: {name}', { name }))
+					showWarning(
+						t('launchpad', 'You have no access to this scope: {name}', {
+							name,
+						}),
+					)
 				} else if (answer.audit && answer.audit.silent === false) {
-					showInfo(t('launchpad', '{name} filter changed: {from} → {to}', { name, from: String(answer.audit.from), to: String(answer.audit.to) }))
+					showInfo(
+						t('launchpad', '{name} filter changed: {from} → {to}', {
+							name,
+							from: String(answer.audit.from),
+							to: String(answer.audit.to),
+						}),
+					)
 				}
 			}
 		},

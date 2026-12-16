@@ -63,4 +63,24 @@ class AdminPageStateBuilder extends InitialStateBuilder {
 		$this->values['adminTabCounts'] = $counts;
 		return $this;
 	}//end setAdminTabCounts()
+
+	/**
+	 * The API reads the page makes as it mounts, as `[{path, params, data}]`
+	 * (see {@see \OCA\LaunchPad\Settings\AdminApiReads}): the browser answers
+	 * each of those GETs once from the page instead of asking. Optional key;
+	 * left out when there is none.
+	 *
+	 * @param list<array{path: string, params: array<string, mixed>, data: mixed}> $reads The reads.
+	 *
+	 * @return self For chaining.
+	 *
+	 * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
+	 */
+	public function setAdminApiReads(array $reads): self {
+		if ($reads !== []) {
+			$this->values['adminApiReads'] = $reads;
+		}
+
+		return $this;
+	}//end setAdminApiReads()
 }//end class

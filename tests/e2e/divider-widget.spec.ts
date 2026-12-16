@@ -35,11 +35,16 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { closeSidebar, gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addWidgetFromMore, enterEditMode as enterEditModeFromMore, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	enterEditMode as enterEditModeFromMore,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -113,7 +118,7 @@ test.describe.configure({ timeout: 90_000 })
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	dashboard = await seedActiveDashboard(admin, DASHBOARD_NAME)
@@ -351,7 +356,9 @@ async function saveEdit(page: Page, dialog: Locator, id: number): Promise<void> 
 		(res) =>
 			res.request().method() === 'PUT'
 			&& res.url().includes(`/api/dashboard/${dashboard!.id}`)
-			&& (res.request().postDataJSON()?.placements ?? []).some((p: { id?: number }) => Number(p.id) === id),
+			&& (res.request().postDataJSON()?.placements ?? []).some(
+				(p: { id?: number }) => Number(p.id) === id,
+			),
 		{ timeout: 10_000 },
 	)
 	await page.getByTestId('cn-page-edit-bar-save').click()
@@ -464,8 +471,14 @@ test.describe('REQ-DIV-002 the divider edit form', () => {
 		const heading = form.getByLabel(/heading text/i)
 		await expect(heading).toBeVisible()
 		await expect(heading).toHaveAttribute('required', /.*/)
-		// Required: an empty heading cannot be saved.
-		await expect(dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
+		// Required: an empty heading cannot be saved. The kit's Widget settings
+		// window (#3902) validates on Save: the window stays open and lists the
+		// form's errors.
+		await dialog.getByRole('button', { name: /^save$/i }).click()
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('.cn-widget-style-editor__errors')).toBeVisible({
+			timeout: 5_000,
+		})
 		// Optional lineColor and lineStyle for the flanking lines.
 		await expect(form.getByText('Line color').first()).toBeVisible()
 		await expect(combo(dialog, /^line style$/i)).toBeVisible()
@@ -816,7 +829,9 @@ async function addDividerThroughModal(
 
 	// REQ-EDIT-001/002: the divider joins the draft; the edit-mode Save
 	// creates it, in the one dashboard request.
-	const before = new Set((await placementsOf(dashboard!.id)).map((p) => Number(p.id)))
+	const before = new Set(
+		(await placementsOf(dashboard!.id)).map((p) => Number(p.id)),
+	)
 	await dialog.getByRole('button', { name: /^save$/i }).click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })
 	await closeSidebar(page)
@@ -830,11 +845,14 @@ async function addDividerThroughModal(
 	await page.getByTestId('cn-page-edit-bar-save').click()
 	const res = await put
 	expect(res.status(), await res.text()).toBeLessThan(300)
-	const added = (await placementsOf(dashboard!.id)).find((p) => !before.has(Number(p.id)) && p.widgetId === 'divider')
+	const added = (await placementsOf(dashboard!.id)).find(
+		(p) => !before.has(Number(p.id)) && p.widgetId === 'divider',
+	)
 	const id = Number(added.id)
 	extraPlacements.push(id)
-	const body = (res.request().postDataJSON().placements as Array<Record<string, unknown>>)
-		.find((p) => p.id === undefined && p.widgetId === 'divider')
+	const body = (
+		res.request().postDataJSON().placements as Array<Record<string, unknown>>
+	).find((p) => p.id === undefined && p.widgetId === 'divider')
 	return { body, id }
 }
 
@@ -897,7 +915,9 @@ test.describe('REQ-DIV-006 sizing', () => {
 		}
 		await expect(readout).toContainText('8 wide by 1 tall')
 		// Confirm sits in the dialog shell's footer, outside the keyboard panel.
-		await page.locator('[data-test="widget-move-dialog"] [data-test="move-save"]').click()
+		await page
+			.locator('[data-test="widget-move-dialog"] [data-test="move-save"]')
+			.click()
 		await expect(panel).not.toBeVisible({ timeout: 5_000 })
 		// REQ-EDIT-002: the resize is in the draft until Save.
 		await page.getByTestId('cn-page-edit-bar-save').click()

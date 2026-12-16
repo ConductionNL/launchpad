@@ -19,6 +19,7 @@ import type { ConsoleMessage, Page, Response } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
 import { API } from './support/principals.ts'
 
@@ -27,10 +28,7 @@ const ADMIN = {
 	pass: process.env.NC_ADMIN_PASSWORD ?? 'admin',
 }
 
-const OURS = [
-	/customComponents.* prop is deprecated/,
-	/\[CnStatsBlockWidget\]/,
-]
+const OURS = [/customComponents.* prop is deprecated/, /\[CnStatsBlockWidget\]/]
 
 /**
  * Collect console errors and warnings, and failed weather requests.
@@ -38,7 +36,7 @@ const OURS = [
  * @param page the page.
  * @return the live lists.
  */
-function watch(page: Page): { messages: string[], weather: string[] } {
+function watch(page: Page): { messages: string[]; weather: string[] } {
 	const messages: string[] = []
 	const weather: string[] = []
 	page.on('console', (message: ConsoleMessage) => {
@@ -47,26 +45,37 @@ function watch(page: Page): { messages: string[], weather: string[] } {
 		}
 	})
 	page.on('response', (response: Response) => {
-		if (/\/apps\/launchpad\/api\/weather\//.test(response.url()) && response.status() >= 400) {
+		if (
+			/\/apps\/launchpad\/api\/weather\//.test(response.url())
+			&& response.status() >= 400
+		) {
 			weather.push(`${response.status()} ${response.url()}`)
 		}
 	})
 	return { messages, weather }
 }
 
-test('the start page and the Add widget dialog log none of launchpad\'s own console messages (review item 30)', async ({ page }) => {
+test("the start page and the Add widget dialog log none of launchpad's own console messages (review item 30)", async ({
+	page,
+}) => {
 	const api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
-	const created = await api.post(`${API}/dashboard`, { data: { name: `Console check ${Date.now()}` } })
+	const created = await api.post(`${API}/dashboard`, {
+		data: { name: `Console check ${Date.now()}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dashboard = (await created.json()).dashboard
 	try {
 		const seen = watch(page)
-		await page.goto('/index.php/apps/launchpad/start', { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="launchpad-more-menu-trigger"]')).toBeVisible({ timeout: 30_000 })
+		await page.goto('/index.php/apps/launchpad/start', {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-trigger"]'),
+		).toBeVisible({ timeout: 30_000 })
 		// Give the widgets' first requests time to answer (weather, E1).
 		await page.waitForTimeout(3_000)
 
@@ -76,13 +85,15 @@ test('the start page and the Add widget dialog log none of launchpad\'s own cons
 		await page.getByTestId('cn-page-edit-bar-add-widget').click()
 		const kinds = page.locator('[data-testid^="cn-widget-picker-kind-"]')
 		await expect(kinds.first()).toBeVisible({ timeout: 15_000 })
-		for (let i = 0; i < await kinds.count(); i++) {
+		for (let i = 0; i < (await kinds.count()); i++) {
 			await kinds.nth(i).click()
 			await page.waitForTimeout(400)
 		}
 		await page.getByTestId('cn-widget-picker-cancel').click()
 
-		const ours = seen.messages.filter((text) => OURS.some((pattern) => pattern.test(text)))
+		const ours = seen.messages.filter((text) =>
+			OURS.some((pattern) => pattern.test(text)),
+		)
 		expect(ours, ours.join('\n')).toEqual([])
 		expect(seen.weather, seen.weather.join('\n')).toEqual([])
 	} finally {

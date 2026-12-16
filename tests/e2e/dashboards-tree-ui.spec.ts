@@ -22,10 +22,12 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e dashboards::nested-onboarding-pages
+ *   @e2e runtime-shell::children-under-their-parent
  *   @e2e dashboards::no-parents
  *   @e2e dashboards::breadcrumb
  *   @e2e dashboards::cycle-refused
  *   @e2e dashboards::the-hint-names-where-the-tree-appears
+ *   @e2e dashboards::two-child-pages-made-in-one-go
  *
  * @spec openspec/specs/dashboards/spec.md
  */
@@ -42,7 +44,11 @@ import {
 	readDashboard,
 	removeTree,
 } from './support/dashboardHierarchy.ts'
-import { MORE_MENU, openDashboardSettings, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import {
+	MORE_MENU,
+	openDashboardSettings,
+	openDashboardSwitcher,
+} from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
 	API,
@@ -149,6 +155,7 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 	})
 
 	// @e2e dashboards::nested-onboarding-pages
+	// @e2e runtime-shell::children-under-their-parent
 	test('a parent shows an expand control and, expanded, lists its children indented under it', async ({
 		browser,
 	}) => {
@@ -175,7 +182,9 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 			}
 
 			// Listed right under HR, in order.
-			const names = (await page.locator(`${ROW} ${LABEL}`).allTextContents()).map((n) => n.trim())
+			const names = (
+				await page.locator(`${ROW} ${LABEL}`).allTextContents()
+			).map((n) => n.trim())
 			const at = names.indexOf(HR)
 			expect(names.slice(at, at + 3)).toEqual([
 				HR,
@@ -183,19 +192,59 @@ test.describe('dashboards — tree in the interface (REQ-TREEUI-001..003)', () =
 				'Vacation rules',
 			])
 			expect(names.filter((name) => name === 'Onboarding')).toHaveLength(1)
+
+			// The same control hides them again.
+			await expander.click()
+			await expect(expander).toHaveAttribute('aria-expanded', 'false')
+			await expect(row(page, 'Onboarding')).toHaveCount(0)
+			await expect(row(page, 'Vacation rules')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboards::two-child-pages-made-in-one-go
+	test('two children made back to back keep their creation order on every load', async ({
+		browser,
+	}) => {
+		// beforeAll creates Onboarding and Vacation rules one call after the
+		// other, within the same second on this stack (created timestamps have
+		// second precision), so only the tie-break decides their order.
+		expect(onboarding.id).toBeLessThan(vacation.id)
+		const { context, page } = await openAs(browser, sanne!, hr)
+		try {
+			for (let load = 1; load <= 3; load++) {
+				if (load > 1) {
+					await page.reload()
+				}
+				await openDashboardSwitcher(page)
+				const expander = row(page, HR).getByTestId(`tree-expand-${hr.uuid}`)
+				if ((await expander.getAttribute('aria-expanded')) !== 'true') {
+					await expander.click()
+				}
+				await expect(row(page, 'Vacation rules')).toBeVisible()
+				const names = (
+					await page.locator(`${ROW} ${LABEL}`).allTextContents()
+				).map((n) => n.trim())
+				const at = names.indexOf(HR)
+				expect(names.slice(at + 1, at + 3), `load ${load}`).toEqual([
+					'Onboarding',
+					'Vacation rules',
+				])
+			}
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e dashboards::no-parents
-	test('without any parent the full list in More is flat', async ({
-		browser,
-	}) => {
+	test('without any parent the full list in More is flat', async ({ browser }) => {
 		const { context, page } = await openAs(browser, pieter!, pieterA)
 		try {
 			await openDashboardSwitcher(page)
-			const sidebar = page.locator('[data-testid="launchpad-more-menu-dashboard-list"]')
+			const sidebar = page.locator(
+				'[data-testid="launchpad-more-menu-dashboard-list"]',
+			)
 			await expect(row(page, pieterA.name)).toBeVisible()
 			await expect(row(page, pieterB.name)).toBeVisible()
 

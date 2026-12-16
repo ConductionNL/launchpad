@@ -23,21 +23,24 @@
  * Every write here is LaunchPad's `registry_url`, read first and put back in a
  * `finally`. The URL saved is an `.invalid` host, which no search can reach.
  *
- * Written, not yet run: the CI instance needs integriq with hydra#674 first
- * (tasks.md 5.1).
+ * Needs integriq installed beside LaunchPad; without it every test reds on
+ * `list integriq/app_connection -> 404`, which is the instance, not the app.
+ * Run live with integriq: 1 Nov 2026 (tasks.md 5.1, 4 passed) and
+ * 11 Dec 2026 (launchpad main 99359825, integriq development fed5729, 4 passed).
  *
  * Locale: nothing forces the E2E language, so statuses are read from the API
  * and rows are found by their declared titles, which are not translated.
  *
- * @e2e openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#the-page-lists-only-the-rows-of-launchpad
- * @e2e openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#add-integration-goes-to-integriq
- * @e2e openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#a-saved-registry-url-reads-configured
- * @e2e openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#a-registry-that-cannot-be-reached-reads-error
+ * @e2e app-connections::the-page-lists-only-the-rows-of-launchpad
+ * @e2e app-connections::add-integration-goes-to-integriq
+ * @e2e app-connections::a-saved-registry-url-reads-configured
+ * @e2e app-connections::a-registry-that-cannot-be-reached-reads-error
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 
 /** LaunchPad's app root, relative to the base URL. */
 const APP = '/index.php/apps/launchpad'
@@ -79,7 +82,7 @@ const UNREACHABLE_REGISTRY = 'https://registry.example.invalid/index.php'
 async function adminApi(): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 }

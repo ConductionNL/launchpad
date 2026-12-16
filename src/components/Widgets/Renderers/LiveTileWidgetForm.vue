@@ -16,7 +16,8 @@
 				:key="card.value"
 				class="live-tile-widget-form__choice"
 				:class="{
-					'live-tile-widget-form__choice--selected': sourceMode === card.value,
+					'live-tile-widget-form__choice--selected':
+						sourceMode === card.value,
 					'live-tile-widget-form__choice--disabled': card.disabled,
 				}">
 				<input
@@ -27,9 +28,13 @@
 					:checked="sourceMode === card.value"
 					:disabled="card.disabled"
 					:data-testid="'live-tile-source-' + card.value"
-					@change="onSourceModeChange(card.value)">
-				<span class="live-tile-widget-form__choice-title">{{ card.title }}</span>
-				<span class="live-tile-widget-form__choice-text">{{ card.text }}</span>
+					@change="onSourceModeChange(card.value)" />
+				<span class="live-tile-widget-form__choice-title">{{
+					card.title
+				}}</span>
+				<span class="live-tile-widget-form__choice-text">{{
+					card.text
+				}}</span>
 			</label>
 		</fieldset>
 
@@ -58,7 +63,9 @@
 				v-if="selectedConnection"
 				class="live-tile-widget-form__hint-small"
 				data-testid="live-tile-last-success">
-				{{ t('launchpad', 'Last success: {time}', { time: lastSuccessText }) }}
+				{{
+					t('launchpad', 'Last success: {time}', { time: lastSuccessText })
+				}}
 			</p>
 		</template>
 
@@ -98,14 +105,17 @@
 				v-for="option in displayOptions"
 				:key="option.value"
 				class="live-tile-widget-form__view"
-				:class="{ 'live-tile-widget-form__view--selected': display === option.value }">
+				:class="{
+					'live-tile-widget-form__view--selected':
+						display === option.value,
+				}">
 				<input
 					type="radio"
 					name="live-tile-view"
 					:value="option.value"
 					:checked="display === option.value"
 					:data-testid="'live-tile-view-' + option.value"
-					@change="onDisplayChange(option.value)">
+					@change="onDisplayChange(option.value)" />
 				{{ option.label }}
 			</label>
 		</fieldset>
@@ -147,7 +157,9 @@
 						:inputLabel="t('launchpad', 'Field role')"
 						:reduce="(option) => option.value"
 						label="label"
-						@update:modelValue="updateMapping(index, 'role', $event || 'field')" />
+						@update:modelValue="
+							updateMapping(index, 'role', $event || 'field')
+						" />
 					<NcButton
 						variant="tertiary"
 						:aria-label="t('launchpad', 'Remove field')"
@@ -251,7 +263,9 @@
 			:class="previewClasses"
 			:aria-label="t('launchpad', 'Preview')"
 			data-testid="live-tile-preview">
-			<div v-if="showTitle && label" class="live-tile-widget-form__preview-title">
+			<div
+				v-if="showTitle && label"
+				class="live-tile-widget-form__preview-title">
 				{{ label }}
 			</div>
 			<div class="live-tile-widget-form__preview-value">
@@ -268,7 +282,12 @@
 import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
 import { asWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	objectProp,
@@ -315,8 +334,19 @@ const DEFAULT_LIMIT = 10
  * @type {Record<string, {valueExpr: string, paths: string[]}>}
  */
 const DOCUMENT_PRESETS = Object.freeze({
-	sharepoint: { valueExpr: '$.value', paths: ['name', 'webUrl', 'lastModifiedDateTime', 'lastModifiedBy.user.displayName'] },
-	confluence: { valueExpr: '$.results', paths: ['title', '_links.webui', 'version.when', 'version.by.displayName'] },
+	sharepoint: {
+		valueExpr: '$.value',
+		paths: [
+			'name',
+			'webUrl',
+			'lastModifiedDateTime',
+			'lastModifiedBy.user.displayName',
+		],
+	},
+	confluence: {
+		valueExpr: '$.results',
+		paths: ['title', '_links.webui', 'version.when', 'version.by.displayName'],
+	},
 })
 
 /**
@@ -332,11 +362,20 @@ function mappingRows(stored) {
 	return stored.slice(0, MAX_FIELDS).map((field) => ({
 		label: asWidgetText(field?.label),
 		path: typeof field?.path === 'string' ? field.path : '',
-		role: ['title', 'link', 'date', 'field'].includes(field?.role) ? field.role : 'field',
+		role: ['title', 'link', 'date', 'field'].includes(field?.role)
+			? field.role
+			: 'field',
 	}))
 }
 
-const SOURCE_FIELDS = Object.freeze(['label', 'sourceMode', 'url', 'sourceId', 'valueExpr', 'refresh'])
+const SOURCE_FIELDS = Object.freeze([
+	'label',
+	'sourceMode',
+	'url',
+	'sourceId',
+	'valueExpr',
+	'refresh',
+])
 const LINK_FIELDS = Object.freeze(['linkUrl', 'linkTarget'])
 
 /**
@@ -421,8 +460,15 @@ export default {
 			caption: initial.caption === true,
 			connections: [],
 			reading: null,
-			display: ['list', 'table', 'keyvalue'].includes(initial.display) ? initial.display : 'value',
-			limit: Number.isInteger(Number(initial.limit)) && Number(initial.limit) > 0 ? Number(initial.limit) : DEFAULT_LIMIT,
+			display: ['list', 'table', 'keyvalue'].includes(initial.display)
+				? initial.display
+				: 'value',
+
+			limit:
+				Number.isInteger(Number(initial.limit)) && Number(initial.limit) > 0
+					? Number(initial.limit)
+					: DEFAULT_LIMIT,
+
 			mapping: mappingRows(initial.mapping),
 			MAX_FIELDS,
 			connectorAvailable: false,
@@ -463,7 +509,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-widget-content-forms-board-sync/specs/live-data-tile-widget/spec.md#requirement-the-live-data-form-as-lpwidgetinstellen-draws-it-req-livetile-020
 		 */
 		selectedConnection() {
-			return this.connections.find((option) => option.value === this.sourceId) || null
+			return (
+				this.connections.find((option) => option.value === this.sourceId)
+				|| null
+			)
 		},
 
 		/**
@@ -478,7 +527,10 @@ export default {
 			if (!date || Number.isNaN(date.getTime())) {
 				return t('launchpad', 'Not yet')
 			}
-			return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+			return date.toLocaleString([], {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+			})
 		},
 
 		/**
@@ -606,8 +658,14 @@ export default {
 		 */
 		presetOptions() {
 			return [
-				{ value: 'sharepoint', label: t('launchpad', 'Latest documents (SharePoint)') },
-				{ value: 'confluence', label: t('launchpad', 'Latest documents (Confluence)') },
+				{
+					value: 'sharepoint',
+					label: t('launchpad', 'Latest documents (SharePoint)'),
+				},
+				{
+					value: 'confluence',
+					label: t('launchpad', 'Latest documents (Confluence)'),
+				},
 			]
 		},
 
@@ -885,7 +943,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-show-a-list-a-table-or-key-value-pairs-req-ltc-001
 		 */
 		updateMapping(index, key, val) {
-			this.mapping = this.mapping.map((field, at) => (at === index ? { ...field, [key]: val } : field))
+			this.mapping = this.mapping.map((field, at) =>
+				at === index ? { ...field, [key]: val } : field,
+			)
 			this.emitUpdate()
 		},
 
@@ -932,8 +992,16 @@ export default {
 			this.mapping = [
 				{ label: t('launchpad', 'Document'), path: title, role: 'title' },
 				{ label: t('launchpad', 'Open'), path: link, role: 'link' },
-				{ label: t('launchpad', 'Last modified'), path: modified, role: 'date' },
-				{ label: t('launchpad', 'Modified by'), path: editor, role: 'field' },
+				{
+					label: t('launchpad', 'Last modified'),
+					path: modified,
+					role: 'date',
+				},
+				{
+					label: t('launchpad', 'Modified by'),
+					path: editor,
+					role: 'field',
+				},
 			]
 			this.emitUpdate()
 		},
@@ -959,7 +1027,11 @@ export default {
 				return
 			}
 			const result = await validateLiveTileSource(this.assembledContent)
-			this.urlAllowListError = allowListMessage(result, this.url.trim(), 'fetch')
+			this.urlAllowListError = allowListMessage(
+				result,
+				this.url.trim(),
+				'fetch',
+			)
 		},
 
 		/**
@@ -996,11 +1068,19 @@ export default {
 			const mapping = Array.isArray(this.mapping) ? this.mapping : []
 			if (mapping.length === 0) {
 				errors.push(t('launchpad', 'Add at least one field'))
-			} else if (mapping.some((field) => typeof field.path !== 'string' || field.path.trim() === '')) {
+			} else if (
+				mapping.some(
+					(field) =>
+						typeof field.path !== 'string' || field.path.trim() === '',
+				)
+			) {
 				errors.push(t('launchpad', 'Every field needs a path'))
 			}
 			const limit = Number(this.limit)
-			if (this.display !== 'keyvalue' && (!Number.isInteger(limit) || limit < 1 || limit > 50)) {
+			if (
+				this.display !== 'keyvalue'
+				&& (!Number.isInteger(limit) || limit < 1 || limit > 50)
+			) {
 				errors.push(t('launchpad', 'The number of rows is from 1 to 50'))
 			}
 			return errors
@@ -1033,10 +1113,7 @@ export default {
 			if (!this.connectorAvailable) {
 				errors.push(t('launchpad', 'Integriq is not available.'))
 			}
-			if (
-				typeof this.sourceId !== 'string'
-				|| this.sourceId.trim() === ''
-			) {
+			if (typeof this.sourceId !== 'string' || this.sourceId.trim() === '') {
 				errors.push(t('launchpad', 'Source id is required'))
 			}
 			return errors

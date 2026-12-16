@@ -7,34 +7,35 @@
 	<CnSettingsSection
 		:name="t('launchpad', 'Import from Confluence')"
 		class="launchpad-confluence-import">
-
 		<div
 			class="launchpad-confluence-import__row launchpad-confluence-import__row--column">
 			<FileDropZone
-				:text="t('launchpad', 'Drop the HTML export of a Confluence space (.zip) here. Each page becomes a dashboard with a text widget.')"
+				:text="
+					t(
+						'launchpad',
+						'Drop the HTML export of a Confluence space (.zip) here. Each page becomes a dashboard with a text widget.',
+					)
+				"
 				accept=".zip,application/zip"
 				inputId="launchpad-cfli-file"
 				inputTest="confluence-import-file"
 				@select="onFileSelected" />
 
-			<label
-				for="launchpad-cfli-parent"
-				class="launchpad-confluence-import__label">
-				{{
-					t(
-						'launchpad',
-						'Optional parent dashboard UUID (root pages will be slotted under this dashboard)',
-					)
-				}}
-			</label>
-			<input
-				id="launchpad-cfli-parent"
-				v-model="parentUuid"
-				type="text"
-				class="launchpad-confluence-import__text-input"
+			<!-- The parent is chosen from the dashboards, not typed as a
+			     UUID (#3467). Empty imports the pages as root dashboards. -->
+			<NcSelect
+				v-model="parent"
+				class="launchpad-confluence-import__parent"
+				:inputLabel="t('launchpad', 'Parent dashboard')"
 				:placeholder="
 					t('launchpad', 'Leave empty to import as root dashboards')
-				" />
+				"
+				:options="dashboardOptions"
+				:loading="loadingDashboards"
+				label="name"
+				trackBy="uuid"
+				inputId="launchpad-cfli-parent"
+				data-test="confluence-import-parent" />
 
 			<div class="launchpad-confluence-import__actions">
 				<NcButton
@@ -140,7 +141,7 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcButton, NcSelect } from '@conduction/nextcloud-vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import FileDropZone from './FileDropZone.vue'
@@ -154,6 +155,7 @@ export default {
 		FileDropZone,
 		CnSettingsSection,
 		NcButton,
+		NcSelect,
 		Upload,
 		Eye,
 	},
@@ -161,11 +163,43 @@ export default {
 	data() {
 		return {
 			selectedFile: null,
-			parentUuid: '',
+			parent: null,
+			dashboards: [],
+			loadingDashboards: false,
 			running: '',
 			errorMessage: '',
 			dryRunResult: null,
 			importResult: null,
+		}
+	},
+
+	computed: {
+		/**
+		 * The dashboards the pages can go under, by name.
+		 *
+		 * @return {Array<{uuid: string, name: string}>}
+		 * @spec openspec/specs/confluence-html-import/spec.md
+		 */
+		dashboardOptions() {
+			return this.dashboards
+				.filter((dashboard) => dashboard?.uuid)
+				.map((dashboard) => ({
+					uuid: dashboard.uuid,
+					name: dashboard.name || dashboard.uuid,
+				}))
+		},
+	},
+
+	/** @spec openspec/specs/confluence-html-import/spec.md */
+	async mounted() {
+		this.loadingDashboards = true
+		try {
+			const { data } = await api.getVisibleDashboards()
+			this.dashboards = Array.isArray(data) ? data : (data?.items ?? [])
+		} catch (err) {
+			logger.error('launchpad confluence import: dashboards not loaded', err)
+		} finally {
+			this.loadingDashboards = false
 		}
 	},
 
@@ -213,7 +247,7 @@ export default {
 			this.dryRunResult = null
 			try {
 				const response = await api.confluenceImport(this.selectedFile, {
-					parentUuid: this.parentUuid || null,
+					parentUuid: this.parent?.uuid || null,
 				})
 				this.importResult = response.data
 			} catch (err) {
@@ -254,18 +288,9 @@ export default {
 		}
 	}
 
-	&__label {
-		font-weight: 600;
-	}
-
-	&__text-input {
+	&__parent {
 		width: 100%;
 		max-width: 480px;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--border-radius);
-		border: 1px solid var(--color-border);
-		background: var(--color-main-background);
-		color: var(--color-main-text);
 	}
 
 	&__actions {

@@ -52,7 +52,12 @@
 							{{ t('launchpad', 'Sign in to see this') }}
 						</strong>
 						<span class="public-share-view__widget-signin-text">
-							{{ t('launchpad', 'This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.') }}
+							{{
+								t(
+									'launchpad',
+									'This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.',
+								)
+							}}
 						</span>
 					</div>
 				</CnWidgetWrapper>
@@ -99,6 +104,11 @@
 						class="public-share-view__widget-heading">
 						{{ item.text || item.title }}
 					</h3>
+					<!-- A section heading holds no one's data (board LpKiosk's
+					     'Today's work' above the signed-in cards). -->
+					<SectionHeadingWidget
+						v-else-if="item.kind === 'section-heading'"
+						:content="placementOf(item).content || {}" />
 					<WeatherWidget
 						v-else-if="item.kind === 'weather'"
 						:content="placementOf(item).content || {}"
@@ -146,7 +156,11 @@
 </template>
 
 <script>
-import { CnDashTileWidget, CnTextWidget, CnWidgetWrapper } from '@conduction/nextcloud-vue'
+import {
+	CnDashTileWidget,
+	CnTextWidget,
+	CnWidgetWrapper,
+} from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { computed, defineAsyncComponent } from 'vue'
 import AccountIcon from 'vue-material-design-icons/Account.vue'
@@ -157,11 +171,27 @@ import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
 // The live widgets load only when a shared dashboard has one, so a public
 // page without them does not download their code (ADR-124).
-const LiveTileWidget = defineAsyncComponent(() => import('./Widgets/Renderers/LiveTileWidget.vue'))
+const LiveTileWidget = defineAsyncComponent(
+	() => import('./Widgets/Renderers/LiveTileWidget.vue'),
+)
 const PublicNewsWidget = defineAsyncComponent(() => import('./PublicNewsWidget.vue'))
-const WeatherWidget = defineAsyncComponent(() => import('./Widgets/Renderers/WeatherWidget.vue'))
+const WeatherWidget = defineAsyncComponent(
+	() => import('./Widgets/Renderers/WeatherWidget.vue'),
+)
+const SectionHeadingWidget = defineAsyncComponent(
+	() => import('./Widgets/Renderers/SectionHeadingWidget.vue'),
+)
 
-const STATIC_WIDGET_KINDS = ['title', 'label', 'header', 'text', 'image', 'link', 'divider']
+const STATIC_WIDGET_KINDS = [
+	'title',
+	'label',
+	'header',
+	'section-heading',
+	'text',
+	'image',
+	'link',
+	'divider',
+]
 
 /** The live widgets that read their data through the link's or playlist's token (REQ-PSHR-011). */
 const LIVE_WIDGET_KINDS = ['announcements', 'weather', 'livetile']
@@ -268,14 +298,28 @@ function displayItem(p, live) {
 export default {
 	name: 'PublicDashboardGrid',
 
-	components: { AccountIcon, CnDashTileWidget, CnTextWidget, CnWidgetWrapper, LiveTileWidget, PublicNewsWidget, TitleWidget, WeatherWidget },
+	components: {
+		AccountIcon,
+		CnDashTileWidget,
+		CnTextWidget,
+		CnWidgetWrapper,
+		LiveTileWidget,
+		PublicNewsWidget,
+		SectionHeadingWidget,
+		TitleWidget,
+		WeatherWidget,
+	},
 
 	/** @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	provide() {
 		return {
 			// The title widget names the shown dashboard; a visitor has no
 			// rights or kind of their own to read.
-			dashboardTitleContext: computed(() => ({ dashboard: this.dashboard ?? {}, source: 'default', permissionLevel: 'full' })),
+			dashboardTitleContext: computed(() => ({
+				dashboard: this.dashboard ?? {},
+				source: 'default',
+				permissionLevel: 'full',
+			})),
 		}
 	},
 
@@ -328,7 +372,9 @@ export default {
 		 * @spec openspec/changes/embedded-analytics/tasks.md#task-13
 		 */
 		embedMode() {
-			return this.embedContext?.scope?.mode === 'read-with-interactions' ? 'read-with-interactions' : 'read'
+			return this.embedContext?.scope?.mode === 'read-with-interactions'
+				? 'read-with-interactions'
+				: 'read'
 		},
 
 		/**
@@ -428,12 +474,15 @@ export default {
 			const width = Math.min(item.gridWidth, 12)
 			if (item.gridX === null || item.gridY === null) {
 				return this.screen
-					? { gridColumn: 'span ' + width, gridRow: 'span ' + item.gridHeight }
+					? {
+							gridColumn: 'span ' + width,
+							gridRow: 'span ' + item.gridHeight,
+						}
 					: { gridColumn: 'span ' + width }
 			}
 			return {
-				gridColumn: (Math.min(item.gridX, 11) + 1) + ' / span ' + width,
-				gridRow: (item.gridY + 1) + ' / span ' + item.gridHeight,
+				gridColumn: Math.min(item.gridX, 11) + 1 + ' / span ' + width,
+				gridRow: item.gridY + 1 + ' / span ' + item.gridHeight,
 			}
 		},
 
@@ -485,7 +534,10 @@ export default {
 		 */
 		embedAllows(action) {
 			const scope = this.embedContext?.scope ?? {}
-			return scope.mode === 'read-with-interactions' && (scope.allowedActions ?? []).includes(action)
+			return (
+				scope.mode === 'read-with-interactions'
+				&& (scope.allowedActions ?? []).includes(action)
+			)
 		},
 	},
 }

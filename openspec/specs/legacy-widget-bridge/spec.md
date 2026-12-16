@@ -189,61 +189,6 @@ This helper exists to support the `nc-widget` renderer (REQ-WDG-019), which need
 
 @e2e exclude `pollForCallback` has no caller in src/ (only its definition in src/services/widgetBridge.js; the nc-widget renderer, CnNcWidgetWidget in @conduction/nextcloud-vue, reads `OCA.Dashboard.callbacks` itself), and the bridge singleton is module-private, so no browser path reaches it; it also needs fake timers to pin interval ticks. Pinned by vitest src/services/__tests__/widgetBridge.spec.js 'REQ-LWB-006: pollForCallback uses hasWidgetCallback as single source of truth'.
 
-### Requirement: REQ-LWB-005 Polling helper for late callback registration
-
-The bridge singleton MUST expose `pollForCallback(widgetId: string, options?: {intervalMs?: number, maxRetries?: number, signal?: AbortSignal}): Promise<boolean>` that periodically checks whether a callback has been registered for the given `widgetId`. Defaults: `intervalMs = 200`, `maxRetries = 15` (~3 s total). The promise MUST resolve to `true` as soon as a callback is detected, OR to `false` after the max retries are exhausted. Each call MUST be cancellable via the AbortSignal of an `AbortController` passed in `options.signal` (so callers can abort polling on unmount).
-
-This helper exists to support the `nc-widget` renderer (REQ-WDG-019), which needs to fall through to API rendering immediately while still upgrading to native-callback rendering when the widget bundle finishes loading later.
-
-#### Scenario: Resolve true when callback registers mid-poll
-
-- GIVEN no callback for `'notes'` is currently registered
-- WHEN a caller invokes `pollForCallback('notes')` (defaults)
-- AND a `OCA.Dashboard.register('notes', cb)` call happens 600 ms later
-- THEN the promise MUST resolve `true` within ~800 ms (next poll tick after registration)
-
-@e2e exclude `pollForCallback` has no caller in src/ (only its definition in src/services/widgetBridge.js; the nc-widget renderer, CnNcWidgetWidget in @conduction/nextcloud-vue, reads `OCA.Dashboard.callbacks` itself), and the bridge singleton is module-private, so no browser path reaches it; it also needs fake timers to pin interval ticks. Pinned by vitest src/services/__tests__/widgetBridge.spec.js 'REQ-LWB-005: resolves true when callback registers mid-poll'.
-
-#### Scenario: Resolve false on timeout
-
-- GIVEN no callback for `'fictional_widget'` is ever registered
-- WHEN `pollForCallback('fictional_widget')` is invoked
-- THEN after ~3 seconds (15 x 200 ms) the promise MUST resolve `false`
-- AND no further interval ticks MUST fire
-
-@e2e exclude `pollForCallback` has no caller in src/ (only its definition in src/services/widgetBridge.js; the nc-widget renderer, CnNcWidgetWidget in @conduction/nextcloud-vue, reads `OCA.Dashboard.callbacks` itself), and the bridge singleton is module-private, so no browser path reaches it; it also needs fake timers to pin interval ticks. Pinned by vitest src/services/__tests__/widgetBridge.spec.js 'REQ-LWB-005: resolves false after timeout when nothing registers'; the no-further-ticks clause is asserted only by src/__tests__/widgetBridge.test.js 'stops polling after timeout — no further interval ticks fire', which tests an inline copy of the class, not the shipped module.
-
-#### Scenario: Abort cancels polling
-
-- GIVEN a poll is in progress for `'notes'`
-- WHEN the caller aborts via `AbortController.abort()`
-- THEN the promise MUST resolve `false` immediately
-- AND the underlying `setInterval` MUST be cleared
-- AND no further poll ticks MUST run
-
-@e2e exclude `pollForCallback` has no caller in src/ (only its definition in src/services/widgetBridge.js; the nc-widget renderer, CnNcWidgetWidget in @conduction/nextcloud-vue, reads `OCA.Dashboard.callbacks` itself), and the bridge singleton is module-private, so no browser path reaches it; it also needs fake timers to pin interval ticks. Pinned by vitest src/services/__tests__/widgetBridge.spec.js 'REQ-LWB-005: aborts immediately when the signal fires'; the interval-cleared clause is asserted only by src/__tests__/widgetBridge.test.js 'resolves false and clears interval when signal is aborted mid-poll', against an inline copy of the class.
-
-#### Scenario: Already-registered callback resolves immediately
-
-- GIVEN a callback for `'notes'` IS already in the bridge map
-- WHEN `pollForCallback('notes')` is invoked
-- THEN the promise MUST resolve `true` synchronously (or on the very next microtask)
-- AND no `setInterval` MUST be scheduled
-
-@e2e exclude `pollForCallback` has no caller in src/ (only its definition in src/services/widgetBridge.js; the nc-widget renderer, CnNcWidgetWidget in @conduction/nextcloud-vue, reads `OCA.Dashboard.callbacks` itself), and the bridge singleton is module-private, so no browser path reaches it; it also needs fake timers to pin interval ticks. Pinned by vitest src/services/__tests__/widgetBridge.spec.js 'REQ-LWB-006: synchronously resolves true when callback already registered'; the no-setInterval clause is asserted only by src/__tests__/widgetBridge.test.js 'does NOT start a setInterval when callback is already registered', against an inline copy of the class.
-
-### Requirement: REQ-LWB-006 hasWidgetCallback consistency
-
-`hasWidgetCallback(widgetId)` (already declared in REQ-LWB-004) MUST return `true` if and only if `pollForCallback` would resolve `true` immediately. The polling helper MUST use `hasWidgetCallback` internally as its check function — there MUST NOT be two parallel "is registered" code paths.
-
-#### Scenario: Single source of truth
-
-- WHEN the polling helper checks for registration
-- THEN it MUST call `this.hasWidgetCallback(widgetId)`
-- AND the result of `hasWidgetCallback` and the poll's first synchronous check MUST agree
-
-@e2e exclude `pollForCallback` has no caller in src/ (only its definition in src/services/widgetBridge.js; the nc-widget renderer, CnNcWidgetWidget in @conduction/nextcloud-vue, reads `OCA.Dashboard.callbacks` itself), and the bridge singleton is module-private, so no browser path reaches it; it also needs fake timers to pin interval ticks. Pinned by vitest src/services/__tests__/widgetBridge.spec.js 'REQ-LWB-006: pollForCallback uses hasWidgetCallback as single source of truth'.
-
 ### Requirement: A card of a widget the server does not have asks no items API
 
 The widget catalogue the Workspace page carries SHALL be on `OCA.Dashboard`
@@ -255,10 +200,11 @@ SHALL answer a widget id outside the catalogue as serving no items API
 
 - **GIVEN** a board with a Nextcloud widget card for `mail-unread`, the Mail app not installed, and no role allow-list for the reader
 - **WHEN** the Workspace loads
-- **THEN** no `/apps/dashboard/api/v1/widget-items` or `/api/v2/widget-items` request is sent for `mail-unread` and the card shows its unavailable state
+- **THEN** no `/apps/dashboard/api/v1/widget-items` or `/api/v2/widget-items` request is sent for `mail-unread`
+- **AND** the card is left out outside edit mode (widgets REQ-WDG-074), and in edit mode it shows its unavailable state
 
 #### Scenario: Reader with a role allow-list
 
 - **GIVEN** the reader's role allows only some widgets (`allowedWidgets` is a list)
-- **WHEN** a card shows a widget outside the page's catalogue
+- **WHEN** a card shows a widget outside the page's catalogue, which is in edit mode only (widgets REQ-WDG-074)
 - **THEN** `getWidget` answers null for it and the card asks the items API as before

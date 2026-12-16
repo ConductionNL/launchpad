@@ -216,6 +216,7 @@ class DemoSeedDashboards {
 
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$this->applyHierarchies(dashboard: $dashboard, definition: $definition);
+		$this->applyCreateAction(dashboard: $dashboard, definition: $definition);
 	}//end applyFields()
 
 	/**
@@ -245,6 +246,34 @@ class DemoSeedDashboards {
 			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
 		}
 	}//end applyHierarchies()
+
+	/**
+	 * Write the seed's create action onto a dashboard: what its start page
+	 * lets the reader create (REQ-DCA-002). Only an explicit value is
+	 * written; null clears it.
+	 *
+	 * @param Dashboard            $dashboard  The dashboard.
+	 * @param array<string, mixed> $definition The seed dashboard.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the seed's create action is not valid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardCreateAction is a stateless validator.
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
+	 */
+	private function applyCreateAction(Dashboard $dashboard, array $definition): void {
+		if (array_key_exists(key: 'createAction', array: $definition) === false) {
+			return;
+		}
+
+		try {
+			$dashboard->setCreateActionArray(DashboardCreateAction::validated(value: $definition['createAction']));
+		} catch (InvalidArgumentException $e) {
+			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
+		}
+	}//end applyCreateAction()
 
 	/**
 	 * Write who a dashboard belongs to and what its audience may do: a

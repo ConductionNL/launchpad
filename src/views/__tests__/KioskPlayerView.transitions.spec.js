@@ -19,7 +19,11 @@ import KioskPlayerView from '../KioskPlayerView.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text, t: (_app, text) => text, getCanonicalLocale: () => 'en-US' }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (_app, text) => text,
+	t: (_app, text) => text,
+	getCanonicalLocale: () => 'en-US',
+}))
 
 const PLAYLIST_URL = '/index.php/apps/launchpad/kiosk/tok'
 
@@ -35,7 +39,10 @@ function entry(uuid, name, widgets) {
 	return {
 		dwellSeconds: 30,
 		dashboard: { uuid, name },
-		placements: Array.from({ length: widgets }, (_, i) => ({ id: `${uuid}${i}`, widgetId: 'text' })),
+		placements: Array.from({ length: widgets }, (_, i) => ({
+			id: `${uuid}${i}`,
+			widgetId: 'text',
+		})),
 	}
 }
 
@@ -54,10 +61,17 @@ function serve(transitions) {
 		if (url === PLAYLIST_URL) {
 			const transition = transitions[Math.min(reads, transitions.length - 1)]
 			reads += 1
-			return Promise.resolve({ data: { playlist: { refreshSeconds: 60, transition }, entries: [A, B] } })
+			return Promise.resolve({
+				data: {
+					playlist: { refreshSeconds: 60, transition },
+					entries: [A, B],
+				},
+			})
 		}
 		const uuid = url.split('/').pop()
-		return Promise.resolve({ data: [A, B].find((e) => e.dashboard.uuid === uuid) })
+		return Promise.resolve({
+			data: [A, B].find((e) => e.dashboard.uuid === uuid),
+		})
 	})
 }
 
@@ -74,13 +88,18 @@ function mountPlayer() {
 		props: { token: 'tok' },
 		global: {
 			stubs: {
-				DashboardPageHeader: { props: ['dashboard'], template: '<header class="page-header"><h1>{{ dashboard.name }}</h1></header>' },
+				DashboardPageHeader: {
+					props: ['dashboard'],
+					template:
+						'<header class="page-header"><h1>{{ dashboard.name }}</h1></header>',
+				},
 				PublicDashboardGrid: {
 					props: ['placements'],
 					mounted() {
 						mounts += 1
 					},
-					template: '<div class="grid kiosk-player__grid"><div v-for="p in placements" :key="p.id" :data-placement-id="p.id" /></div>',
+					template:
+						'<div class="grid kiosk-player__grid"><div v-for="p in placements" :key="p.id" :data-placement-id="p.id" /></div>',
 				},
 			},
 		},
@@ -96,7 +115,9 @@ const layer = (wrapper, role) => wrapper.find(`[data-testid="kiosk-layer-${role}
  * @return {void}
  */
 function reducedMotion(reduce) {
-	window.matchMedia = vi.fn((query) => ({ matches: reduce && query === '(prefers-reduced-motion: reduce)' }))
+	window.matchMedia = vi.fn((query) => ({
+		matches: reduce && query === '(prefers-reduced-motion: reduce)',
+	}))
 }
 
 beforeEach(() => {
@@ -132,7 +153,9 @@ describe('KioskPlayerView preloads the next dashboard (REQ-KIOSK-004)', () => {
 		await vi.advanceTimersByTimeAsync(5_000)
 		await flushPromises()
 		const current = layer(wrapper, 'current')
-		expect(current.element, 'the preloaded layer itself is now on screen').toBe(element)
+		expect(current.element, 'the preloaded layer itself is now on screen').toBe(
+			element,
+		)
 		expect(current.find('h1').text()).toBe('Kantine')
 		expect(current.attributes('aria-hidden')).toBeUndefined()
 		expect(current.attributes('inert')).toBeUndefined()
@@ -151,19 +174,27 @@ describe('KioskPlayerView transitions (REQ-KIOSK-010)', () => {
 		await flushPromises()
 
 		expect(layer(wrapper, 'current').find('h1').text()).toBe('Kantine')
-		expect(layer(wrapper, 'current').classes()).toContain('kiosk-player__layer--fade-in')
+		expect(layer(wrapper, 'current').classes()).toContain(
+			'kiosk-player__layer--fade-in',
+		)
 		const outgoing = layer(wrapper, 'outgoing')
 		expect(outgoing.find('h1').text()).toBe('Nieuws')
 		expect(outgoing.classes()).toContain('kiosk-player__layer--fade-out')
 		expect(outgoing.attributes('style')).toContain('--kiosk-switch-ms: 400ms')
-		expect(wrapper.find('[data-testid="kiosk-dashboard"]').classes()).toContain('kiosk-player__dashboard--switching')
+		expect(wrapper.find('[data-testid="kiosk-dashboard"]').classes()).toContain(
+			'kiosk-player__dashboard--switching',
+		)
 
 		await vi.advanceTimersByTimeAsync(399)
 		expect(layer(wrapper, 'outgoing').exists()).toBe(true)
 		await vi.advanceTimersByTimeAsync(1)
 		expect(layer(wrapper, 'outgoing').exists()).toBe(false)
-		expect(layer(wrapper, 'current').classes()).not.toContain('kiosk-player__layer--fade-in')
-		expect(wrapper.find('[data-testid="kiosk-dashboard"]').classes()).not.toContain('kiosk-player__dashboard--switching')
+		expect(layer(wrapper, 'current').classes()).not.toContain(
+			'kiosk-player__layer--fade-in',
+		)
+		expect(
+			wrapper.find('[data-testid="kiosk-dashboard"]').classes(),
+		).not.toContain('kiosk-player__dashboard--switching')
 		wrapper.unmount()
 	})
 
@@ -177,11 +208,25 @@ describe('KioskPlayerView transitions (REQ-KIOSK-010)', () => {
 		const outgoing = layer(wrapper, 'outgoing')
 		expect(outgoing.classes()).toContain('kiosk-player__layer--build-out')
 		// The header row and the six cells, in order.
-		const outDelays = [outgoing.find('header'), ...outgoing.findAll('[data-placement-id]')].map((p) => p.element.style.animationDelay)
-		expect(outDelays).toEqual(['0ms', '60ms', '120ms', '180ms', '240ms', '300ms', '360ms'])
+		const outDelays = [
+			outgoing.find('header'),
+			...outgoing.findAll('[data-placement-id]'),
+		].map((p) => p.element.style.animationDelay)
+		expect(outDelays).toEqual([
+			'0ms',
+			'60ms',
+			'120ms',
+			'180ms',
+			'240ms',
+			'300ms',
+			'360ms',
+		])
 		const current = layer(wrapper, 'current')
 		expect(current.classes()).toContain('kiosk-player__layer--build-in')
-		const inDelays = [current.find('header'), ...current.findAll('[data-placement-id]')].map((p) => p.element.style.animationDelay)
+		const inDelays = [
+			current.find('header'),
+			...current.findAll('[data-placement-id]'),
+		].map((p) => p.element.style.animationDelay)
 		expect(inDelays).toEqual(['610ms', '670ms', '730ms', '790ms', '850ms'])
 
 		// 850 + 250 ms: the whole switch, well under 3 s.
@@ -189,7 +234,11 @@ describe('KioskPlayerView transitions (REQ-KIOSK-010)', () => {
 		expect(layer(wrapper, 'outgoing').exists()).toBe(true)
 		await vi.advanceTimersByTimeAsync(1)
 		expect(layer(wrapper, 'outgoing').exists()).toBe(false)
-		expect(current.findAll('[data-placement-id]').map((p) => p.element.style.animationDelay)).toEqual(['', '', '', ''])
+		expect(
+			current
+				.findAll('[data-placement-id]')
+				.map((p) => p.element.style.animationDelay),
+		).toEqual(['', '', '', ''])
 		wrapper.unmount()
 	})
 
@@ -202,7 +251,11 @@ describe('KioskPlayerView transitions (REQ-KIOSK-010)', () => {
 		await flushPromises()
 		expect(layer(wrapper, 'current').find('h1').text()).toBe('Kantine')
 		expect(layer(wrapper, 'outgoing').exists()).toBe(false)
-		expect(layer(wrapper, 'current').classes().filter((c) => c.endsWith('-in'))).toEqual([])
+		expect(
+			layer(wrapper, 'current')
+				.classes()
+				.filter((c) => c.endsWith('-in')),
+		).toEqual([])
 		wrapper.unmount()
 	})
 
@@ -213,15 +266,22 @@ describe('KioskPlayerView transitions (REQ-KIOSK-010)', () => {
 		expect(wrapper.vm.transition).toBe('instant')
 		await vi.advanceTimersByTimeAsync(30_000)
 		await flushPromises()
-		expect(layer(wrapper, 'outgoing').exists(), 'instant leaves nothing behind').toBe(false)
+		expect(
+			layer(wrapper, 'outgoing').exists(),
+			'instant leaves nothing behind',
+		).toBe(false)
 
 		// The 60 s re-read brings scroll: the next switch slides.
 		await vi.advanceTimersByTimeAsync(30_000)
 		await flushPromises()
 		expect(wrapper.vm.transition).toBe('scroll')
 		expect(layer(wrapper, 'current').find('h1').text()).toBe('Nieuws')
-		expect(layer(wrapper, 'outgoing').classes()).toContain('kiosk-player__layer--scroll-out')
-		expect(layer(wrapper, 'current').classes()).toContain('kiosk-player__layer--scroll-in')
+		expect(layer(wrapper, 'outgoing').classes()).toContain(
+			'kiosk-player__layer--scroll-out',
+		)
+		expect(layer(wrapper, 'current').classes()).toContain(
+			'kiosk-player__layer--scroll-in',
+		)
 
 		await vi.advanceTimersByTimeAsync(60_000)
 		await flushPromises()
@@ -235,8 +295,17 @@ describe('KioskPlayerView transitions (REQ-KIOSK-010)', () => {
 			if (url === PLAYLIST_URL) {
 				reads += 1
 				return reads === 1
-					? Promise.resolve({ data: { playlist: { refreshSeconds: 30, transition: 'fade' }, entries: [A, B] } })
-					: Promise.reject(Object.assign(new Error('gone'), { response: { status: 404 } }))
+					? Promise.resolve({
+							data: {
+								playlist: { refreshSeconds: 30, transition: 'fade' },
+								entries: [A, B],
+							},
+						})
+					: Promise.reject(
+							Object.assign(new Error('gone'), {
+								response: { status: 404 },
+							}),
+						)
 			}
 			return Promise.resolve({ data: B })
 		})

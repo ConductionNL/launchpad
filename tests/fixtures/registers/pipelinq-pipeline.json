@@ -1,0 +1,29 @@
+{
+	"_comment": [
+		"Property names of pipelinq's `pipeline` schema and of one item of its `stages` list (lib/Settings/pipelinq_register.json),",
+		"copied from ConductionNL/pipelinq at 49a0082 on 2026-12-13. ShippedTemplateServiceTest holds the fields a footer weight reads through a",
+		"lead's `pipeline` against this list. It is a COPY: refresh it when the template changes."
+	],
+	"register": "pipelinq",
+	"schema": "pipeline",
+	"properties": [
+		"deckBoardId",
+		"description",
+		"isDefault",
+		"propertyMappings",
+		"stages",
+		"title"
+	],
+	"items": {
+		"stages": [
+			"deckStackId",
+			"isClosed",
+			"isDefault",
+			"isWon",
+			"maxItems",
+			"name",
+			"order",
+			"probability"
+		]
+	}
+}

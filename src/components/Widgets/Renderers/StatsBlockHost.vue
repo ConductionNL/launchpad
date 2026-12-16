@@ -36,7 +36,13 @@
 import { CnStatsBlock, CnStatsBlockWidget } from '@conduction/nextcloud-vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { logger } from '../../../utils/logger.js'
-import { busDeclarationsOf, consumedFilter, filterBusOf, refetchClock, withBusFilter } from '../../../utils/widgetBusConsumption.js'
+import {
+	busDeclarationsOf,
+	consumedFilter,
+	filterBusOf,
+	refetchClock,
+	withBusFilter,
+} from '../../../utils/widgetBusConsumption.js'
 import { validateBusDeclarations } from '../../../utils/widgetBusDeclarations.js'
 
 /**
@@ -118,7 +124,10 @@ export default {
 			if (this.bus === null || this.consumes.length === 0) {
 				return { participates: false, findings: [] }
 			}
-			return validateBusDeclarations({ widget: { consumes: this.consumes }, hierarchies: this.bus.hierarchies })
+			return validateBusDeclarations({
+				widget: { consumes: this.consumes },
+				hierarchies: this.bus.hierarchies,
+			})
 		},
 
 		/**
@@ -146,7 +155,9 @@ export default {
 
 		/** The widget's name in a warning. */
 		widgetId() {
-			return String(this.placement?.id ?? this.placement?.widgetId ?? 'stats-block')
+			return String(
+				this.placement?.id ?? this.placement?.widgetId ?? 'stats-block',
+			)
 		},
 
 		/**
@@ -160,7 +171,12 @@ export default {
 			if (items.length === 0) {
 				return null
 			}
-			return Object.fromEntries(items.map((item) => [String(item.label ?? ''), Number(item.value) || 0]))
+			return Object.fromEntries(
+				items.map((item) => [
+					String(item.label ?? ''),
+					Number(item.value) || 0,
+				]),
+			)
 		},
 
 		/**
@@ -170,7 +186,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md
 		 */
 		sampleCount() {
-			return Object.values(this.sampleBreakdown ?? {}).reduce((sum, value) => sum + value, 0)
+			return Object.values(this.sampleBreakdown ?? {}).reduce(
+				(sum, value) => sum + value,
+				0,
+			)
 		},
 
 		/** Presentation props (count label, variant, icon, …). */
@@ -201,14 +220,19 @@ export default {
 			 */
 			handler(check) {
 				for (const finding of check.findings) {
-					logger.warn(`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension})`)
+					logger.warn(
+						`[launchpad] widget ${this.widgetId} is not on the filter bus: ${finding.code} (${finding.dimension})`,
+					)
 				}
 			},
 		},
 	},
 
 	created() {
-		this.refetchClock = refetchClock({ widgetId: () => this.widgetId, warn: (message) => logger.warn(message) })
+		this.refetchClock = refetchClock({
+			widgetId: () => this.widgetId,
+			warn: (message) => logger.warn(message),
+		})
 	},
 
 	/**

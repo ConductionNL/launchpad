@@ -11,7 +11,8 @@
 			'attention-widget--list': isList,
 			'attention-widget--rows': isRows,
 			'attention-widget--plain-rows': isList && content?.plainRows === true,
-			'attention-widget--rows-centred': isList && content?.rowAlign === 'center',
+			'attention-widget--rows-centred':
+				isList && content?.rowAlign === 'center',
 		}"
 		:style="isColumns ? { '--attention-columns': columns } : undefined"
 		data-testid="attention-widget">
@@ -40,8 +41,12 @@
 			v-if="state === 'loading'"
 			class="attention-widget__state attention-widget__state--loading"
 			data-testid="attention-loading">
-			<CnWidgetPlaceholder :shape="isList ? 'dated' : 'rows'" :count="loadingRows" />
-			<span class="attention-widget__sr">{{ t('launchpad', 'Checking your apps…') }}</span>
+			<CnWidgetPlaceholder
+				:shape="isList ? 'dated' : 'rows'"
+				:count="loadingRows" />
+			<span class="attention-widget__sr">{{
+				t('launchpad', 'Checking your apps…')
+			}}</span>
 		</div>
 
 		<div
@@ -60,7 +65,9 @@
 		<template v-else>
 			<!-- The columns layout shows at most a handful of items side by side and
 			     draws no filter field (LpToday "Vandaag eerst"). -->
-			<WidgetRowFilter v-if="items.length > 0 && !isColumns && !isList && !isRows" v-model="rowFilter" />
+			<WidgetRowFilter
+				v-if="items.length > 0 && !isColumns && !isList && !isRows"
+				v-model="rowFilter" />
 			<ul
 				v-if="visibleItems.length > 0"
 				class="attention-widget__list"
@@ -74,7 +81,11 @@
 					<!-- `layout: "list"`: one ruled row that is itself the link, a
 					     short "when" column before the text and a chevron after it. -->
 					<a v-if="isList" class="attention-widget__row" :href="item.href">
-						<span class="attention-widget__when" data-testid="attention-when">{{ whenLabel(item) }}</span>
+						<span
+							class="attention-widget__when"
+							data-testid="attention-when"
+							>{{ whenLabel(item) }}</span
+						>
 						<span class="attention-widget__text">
 							<strong class="attention-widget__title">
 								<span class="attention-widget__sr">{{
@@ -92,13 +103,17 @@
 							height="16"
 							viewBox="0 0 24 24"
 							aria-hidden="true">
-							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
 						</svg>
 					</a>
 					<template v-else>
 						<!-- `layout: "rows"`: the severity is a mark the height of the
 						     row's text, not the item's whole edge. -->
-						<span v-if="isRows" class="attention-widget__mark" aria-hidden="true" />
+						<span
+							v-if="isRows"
+							class="attention-widget__mark"
+							aria-hidden="true" />
 						<span class="attention-widget__text">
 							<strong class="attention-widget__title">
 								<span class="attention-widget__sr">{{
@@ -163,7 +178,13 @@ import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
+import {
+	expandToRecords,
+	loadAttentionFeed,
+	orderByWhen,
+	whenDate,
+} from '../../../services/attentionFeed.js'
+import { catalogueText } from '../../../utils/catalogueText.js'
 import { logger } from '../../../utils/logger.js'
 import { filterRows } from '../../../utils/rowFilter.js'
 
@@ -251,7 +272,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md#requirement-req-dwms-008-search-inside-a-widgets-results
 		 */
 		filteredItems() {
-			return filterRows(this.items, this.rowFilter, ['title', 'reason', 'appName'])
+			return filterRows(this.items, this.rowFilter, [
+				'title',
+				'reason',
+				'appName',
+			])
 		},
 
 		/** @spec openspec/specs/attention-feed/spec.md#req-att-004 */
@@ -315,7 +340,10 @@ export default {
 		 */
 		heading() {
 			const title = this.content?.title
-			return typeof title === 'string' ? title : ''
+			// The seeded start page's "First thing today" reads in the reader's language.
+			return typeof title === 'string'
+				? catalogueText(title, this.content)
+				: ''
 		},
 
 		visibleItems() {
@@ -357,7 +385,10 @@ export default {
 	async created() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample state.
-			Object.assign(this.$data, { loading: false, ...(this.content?.sampleData || {}) })
+			Object.assign(this.$data, {
+				loading: false,
+				...(this.content?.sampleData || {}),
+			})
 			return
 		}
 		await this.load()
@@ -380,12 +411,26 @@ export default {
 			this.loadFailed = false
 			try {
 				const perRecord = this.content?.itemCards === true
-				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1, sources: this.content?.sources, placementId: this.placement?.id, ...(this.content?.appSources === false ? { appSources: false } : {}) })
+				const feed = await loadAttentionFeed({
+					perSource: perRecord ? this.limit : 1,
+					sources: this.content?.sources,
+					placementId: this.placement?.id,
+					...(this.content?.appSources === false
+						? { appSources: false }
+						: {}),
+				})
 				const items = perRecord
-					? expandToRecords(feed.items, (schema) => t('launchpad', 'Open {item}', { item: schema || t('launchpad', 'item') }))
+					? expandToRecords(feed.items, (schema) =>
+							t('launchpad', 'Open {item}', {
+								item: schema || t('launchpad', 'item'),
+							}),
+						)
 					: feed.items
 				// `content.order: "when"` (REQ-ATT-ORDER-WHEN-001): earliest first.
-				this.items = this.content?.order === 'when' ? orderByWhen(items, this.content?.whenField) : items
+				this.items =
+					this.content?.order === 'when'
+						? orderByWhen(items, this.content?.whenField)
+						: items
 				this.failedApps = feed.failedApps
 				this.sourceCount = feed.sourceCount
 			} catch (error) {
@@ -409,7 +454,10 @@ export default {
 		 */
 		whenLabel(item) {
 			const field = item.whenField || this.content?.whenField
-			const raw = typeof field === 'string' && field !== '' ? item.record?.[field] : undefined
+			const raw =
+				typeof field === 'string' && field !== ''
+					? item.record?.[field]
+					: undefined
 			const date = whenDate(item, this.content?.whenField)
 			if (!date) {
 				return ''
@@ -418,15 +466,23 @@ export default {
 			const sameDay = date.toDateString() === now.toDateString()
 			// A date-only value, or a source that asks for the day only
 			// (`whenPrecision: "day"`, REQ-ATT-WHEN-SOURCE-001), reads "today".
-			const dateOnly = item.whenPrecision === 'day' || (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw))
+			const dateOnly =
+				item.whenPrecision === 'day'
+				|| (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw))
 			if (sameDay) {
 				return dateOnly || (date.getHours() === 0 && date.getMinutes() === 0)
 					? t('launchpad', 'today')
-					// 24-hour, as the calendar widget: "03:30 PM" (en) does not
-					// fit the narrow when column and wraps to two lines.
-					: date.toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+					: // 24-hour, as the calendar widget: "03:30 PM" (en) does not
+						// fit the narrow when column and wraps to two lines.
+						date.toLocaleTimeString(this.locale, {
+							hour: '2-digit',
+							minute: '2-digit',
+							hourCycle: 'h23',
+						})
 			}
-			return date.toLocaleDateString(this.locale, { day: 'numeric', month: 'short' }).replace('.', '')
+			return date
+				.toLocaleDateString(this.locale, { day: 'numeric', month: 'short' })
+				.replace('.', '')
 		},
 
 		/**
@@ -631,14 +687,25 @@ export default {
  * titles and reasons link blue and underlined; the two `:not(#…)` raise
  * these rules above that one, as for `.attention-widget__action` below.
  */
-.attention-widget--plain-rows .attention-widget__row.attention-widget__row:not(#attention-a):not(#attention-b),
-.attention-widget--plain-rows .attention-widget__row:not(#attention-a):not(#attention-b) .attention-widget__title {
-	color: var(--cn-attention-title-color, var(--launchpad-attention-title-color, var(--color-main-text))) !important;
+.attention-widget--plain-rows
+	.attention-widget__row.attention-widget__row:not(#attention-a):not(#attention-b),
+.attention-widget--plain-rows
+	.attention-widget__row:not(#attention-a):not(#attention-b)
+	.attention-widget__title {
+	color: var(
+		--cn-attention-title-color,
+		var(--launchpad-attention-title-color, var(--color-main-text))
+	) !important;
 	text-decoration: none !important;
 }
 
-.attention-widget--plain-rows .attention-widget__row:not(#attention-a):not(#attention-b) .attention-widget__reason {
-	color: var(--launchpad-attention-reason-color, var(--color-text-maxcontrast)) !important;
+.attention-widget--plain-rows
+	.attention-widget__row:not(#attention-a):not(#attention-b)
+	.attention-widget__reason {
+	color: var(
+		--launchpad-attention-reason-color,
+		var(--color-text-maxcontrast)
+	) !important;
 	text-decoration: none !important;
 }
 
@@ -685,7 +752,7 @@ export default {
 }
 
 .attention-widget__item--error .attention-widget__mark {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 }
 
 .attention-widget__item--warning .attention-widget__mark {
@@ -718,7 +785,7 @@ export default {
 }
 
 .attention-widget__item--error {
-	border-inline-start-color: var(--color-error);
+	border-inline-start-color: var(--color-element-error, var(--color-error));
 }
 
 .attention-widget__item--warning {

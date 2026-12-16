@@ -124,7 +124,8 @@ const ERROR_ENUM = [
 ]
 
 /** What Nextcloud answers a non-admin on an `AuthorizedAdminSetting` route. */
-const NOT_ADMIN = 'Logged in account must be an admin, a sub admin or gotten special right to access this setting'
+const NOT_ADMIN =
+	'Logged in account must be an admin, a sub admin or gotten special right to access this setting'
 /** What Nextcloud answers a request without a session. */
 const NOT_LOGGED_IN = 'Current user is not logged in'
 
@@ -373,7 +374,7 @@ test.describe('resource-uploads: base64 upload (REQ-RES-001..005)', () => {
 		expect(Buffer.compare(await served.body(), png)).toBe(0)
 	})
 
-	test('a signed-in non-admin is refused with Nextcloud\'s 403 and writes nothing', async () => {
+	test("a signed-in non-admin is refused with Nextcloud's 403 and writes nothing", async () => {
 		// @e2e resource-uploads::non-admin-rejected
 		test.setTimeout(120_000)
 		let user: Principal | null = null
@@ -383,7 +384,11 @@ test.describe('resource-uploads: base64 upload (REQ-RES-001..005)', () => {
 			const body = dataUrl('png', makePng(8, 8))
 			const before = await resourceNames(admin)
 
-			await expectNextcloudRefusal(await postBase64(user.api, body), 403, NOT_ADMIN)
+			await expectNextcloudRefusal(
+				await postBase64(user.api, body),
+				403,
+				NOT_ADMIN,
+			)
 			await expectNothingWritten(admin, before)
 
 			// The allowed principal succeeds with the same body.
@@ -570,11 +575,7 @@ test.describe('resource-uploads: base64 upload (REQ-RES-001..005)', () => {
 				postBase64(admin, dataUrl('png', garbage(MAX_BYTES + 1))),
 			],
 			['mime_mismatch', 400, postBase64(admin, dataUrl('gif', JPEG))],
-			[
-				'corrupt_image',
-				400,
-				postBase64(admin, dataUrl('webp', garbage(256))),
-			],
+			['corrupt_image', 400, postBase64(admin, dataUrl('webp', garbage(256)))],
 			[
 				'invalid_svg',
 				400,
@@ -1019,7 +1020,9 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 			await gotoLaunchPad(page)
 			await switchToDashboard(page, (seeded as SeededDashboard).name)
 			await addWidgetFromMore(page)
-			await chooseAndAdd(page.locator('[data-testid="widget-picker-type-image"]'))
+			await chooseAndAdd(
+				page.locator('[data-testid="widget-picker-type-image"]'),
+			)
 			const dialog = page.getByRole('dialog', { name: /set up widget/i })
 			await expect(dialog).toBeVisible({ timeout: 10_000 })
 			// The drawn Image form (REQ-IMG-020) opens on Upload file and
@@ -1029,7 +1032,9 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 				mimeType: 'image/png',
 				buffer: png,
 			})
-			await dialog.getByLabel(/text for who does not see the image/i).fill('A square')
+			await dialog
+				.getByLabel(/text for who does not see the image/i)
+				.fill('A square')
 
 			const uploadRequest = page.waitForRequest(
 				(req) =>
@@ -1073,8 +1078,8 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 		})
 	})
 
-	test('a signed-in non-admin posting a file is refused with Nextcloud\'s 403 and writes nothing', async () => {
-		// @e2e resource-uploads::non-admin-rejected
+	test("a signed-in non-admin posting a file is refused with Nextcloud's 403 and writes nothing", async () => {
+		// @e2e resource-uploads::non-admin-rejected-raw-multipart-upload-endpoint
 		test.setTimeout(120_000)
 		let user: Principal | null = null
 		try {
@@ -1096,8 +1101,8 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 		}
 	})
 
-	test('an anonymous file post is refused with Nextcloud\'s 401 and writes nothing', async () => {
-		// @e2e resource-uploads::unauthenticated-request-rejected
+	test("an anonymous file post is refused with Nextcloud's 401 and writes nothing", async () => {
+		// @e2e resource-uploads::unauthenticated-request-rejected-raw-multipart-upload-endpoint
 		const anonymous = await pwRequest.newContext({
 			baseURL: BASE_URL,
 			storageState: { cookies: [], origins: [] },

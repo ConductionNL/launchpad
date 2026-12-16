@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
@@ -717,4 +718,44 @@ class StoreServiceTest extends TestCase {
 
 		return $this->service(discovery: $discovery);
 	}//end serviceResolving()
+
+	/**
+	 * A store install whose archive cannot be allocated answers a failure and imports nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallWithoutATemporaryFileFailsWithoutImporting(): void {
+		$this->importService->expects($this->never())->method('import');
+		FunctionShadow::override(name: 'tempnam', override: static fn (): bool => false);
+
+		try {
+			$result = $this->serviceResolving(item: self::ITEM)->install(slug: 'sales-overview', userId: 'alice');
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(['success' => false, 'message' => 'That template could not be prepared for import.', 'components' => []], $result);
+	}//end testAnInstallWithoutATemporaryFileFailsWithoutImporting()
+
+	/**
+	 * A temporary file the ZIP library cannot open fails the install, removes the file and imports nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallWhoseArchiveCannotBeOpenedFailsWithoutImporting(): void {
+		$this->importService->expects($this->never())->method('import');
+		$path = sys_get_temp_dir() . '/launchpad-no-such-dir-' . bin2hex(random_bytes(4)) . '/store.zip';
+		FunctionShadow::override(name: 'tempnam', override: static fn (): string => $path);
+		FunctionShadow::override(name: 'unlink', override: static fn (): bool => true);
+
+		try {
+			$result = $this->serviceResolving(item: self::ITEM)->install(slug: 'sales-overview', userId: 'alice');
+			$unlinked = FunctionShadow::$calls['unlink'];
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(['success' => false, 'message' => 'That template could not be prepared for import.', 'components' => []], $result);
+		$this->assertSame([['filename' => $path]], $unlinked);
+	}//end testAnInstallWhoseArchiveCannotBeOpenedFailsWithoutImporting()
 }//end class

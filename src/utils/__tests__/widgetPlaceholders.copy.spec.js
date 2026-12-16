@@ -21,17 +21,32 @@ const require = createRequire(import.meta.url)
 
 describe('lib/Service/widget-placeholders.json', () => {
 	it('equals the installed package file (run `npm run prebuild` after a library upgrade)', () => {
-		const installed = JSON.parse(readFileSync(require.resolve('@conduction/nextcloud-vue/widget-placeholders.json'), 'utf8'))
+		const installed = JSON.parse(
+			readFileSync(
+				require.resolve('@conduction/nextcloud-vue/widget-placeholders.json'),
+				'utf8',
+			),
+		)
 		expect(copy).toEqual(installed)
 	})
 
-	it('has the installed package\'s placeholder CSS next to it (inlined by the first-paint shell)', () => {
-		const installed = readFileSync(require.resolve('@conduction/nextcloud-vue/css/widget-placeholder.css'), 'utf8')
-		expect(readFileSync(join(__dirname, '../../../lib/Service/widget-placeholder.css'), 'utf8')).toBe(installed)
+	it("has the installed package's placeholder CSS next to it (inlined by the first-paint shell)", () => {
+		const installed = readFileSync(
+			require.resolve('@conduction/nextcloud-vue/css/widget-placeholder.css'),
+			'utf8',
+		)
+		expect(
+			readFileSync(
+				join(__dirname, '../../../lib/Service/widget-placeholder.css'),
+				'utf8',
+			),
+		).toBe(installed)
 	})
 
 	it('leaves no fallback entry for a declared type', () => {
-		const shadowed = Object.keys(kinds.kinds).filter((type) => Object.hasOwn(copy, type))
+		const shadowed = Object.keys(kinds.kinds).filter((type) =>
+			Object.hasOwn(copy, type),
+		)
 		expect(shadowed).toEqual([])
 		expect(kinds.default).toBe('rows')
 	})

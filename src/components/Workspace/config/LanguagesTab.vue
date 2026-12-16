@@ -28,14 +28,22 @@
 				class="languages-tab__language"
 				data-testid="language-row">
 				<div class="languages-tab__head">
-					<strong class="languages-tab__name">{{ languageName(variant.languageCode) }}</strong>
-					<span v-if="isPrimary(variant)" class="languages-tab__badge">{{ t('launchpad', 'Primary language') }}</span>
-					<span class="languages-tab__completeness" data-testid="language-completeness">
+					<strong class="languages-tab__name">{{
+						languageName(variant.languageCode)
+					}}</strong>
+					<span v-if="isPrimary(variant)" class="languages-tab__badge">{{
+						t('launchpad', 'Primary language')
+					}}</span>
+					<span
+						class="languages-tab__completeness"
+						data-testid="language-completeness">
 						<span
 							v-if="!isPrimary(variant)"
 							class="languages-tab__bar"
 							aria-hidden="true">
-							<span class="languages-tab__bar-fill" :style="{ width: completePercent(variant) + '%' }" />
+							<span
+								class="languages-tab__bar-fill"
+								:style="{ width: completePercent(variant) + '%' }" />
 						</span>
 						{{ completeness(variant) }}
 					</span>
@@ -44,14 +52,24 @@
 					<NcTextField
 						:modelValue="drafts[variant.languageCode]?.name ?? ''"
 						:label="t('launchpad', 'Name')"
-						:placeholder="isPrimary(variant) ? '' : primaryVariant?.name || ''"
-						@update:modelValue="setDraft(variant.languageCode, 'name', $event)"
+						:placeholder="
+							isPrimary(variant) ? '' : primaryVariant?.name || ''
+						"
+						@update:modelValue="
+							setDraft(variant.languageCode, 'name', $event)
+						"
 						@blur="save(variant)" />
 					<NcTextField
 						:modelValue="drafts[variant.languageCode]?.description ?? ''"
 						:label="t('launchpad', 'Description')"
-						:placeholder="isPrimary(variant) ? '' : primaryVariant?.description || ''"
-						@update:modelValue="setDraft(variant.languageCode, 'description', $event)"
+						:placeholder="
+							isPrimary(variant)
+								? ''
+								: primaryVariant?.description || ''
+						"
+						@update:modelValue="
+							setDraft(variant.languageCode, 'description', $event)
+						"
 						@blur="save(variant)" />
 				</div>
 				<div v-if="!isPrimary(variant)" class="languages-tab__actions">
@@ -69,7 +87,13 @@
 					</NcButton>
 				</div>
 				<p v-if="!isPrimary(variant)" class="languages-tab__hint">
-					{{ t('launchpad', 'Removing also removes the {language} widget texts, after a confirmation.', { language: languageName(variant.languageCode) }) }}
+					{{
+						t(
+							'launchpad',
+							'Removing also removes the {language} widget texts, after a confirmation.',
+							{ language: languageName(variant.languageCode) },
+						)
+					}}
 				</p>
 			</li>
 		</ul>
@@ -92,14 +116,29 @@
 				</NcButton>
 			</div>
 			<p class="languages-tab__hint">
-				{{ t('launchpad', 'A new language starts empty: readers in that language see the primary language until you fill in the texts.') }}
+				{{
+					t(
+						'launchpad',
+						'A new language starts empty: readers in that language see the primary language until you fill in the texts.',
+					)
+				}}
 			</p>
 		</fieldset>
 
 		<CnConfirmDialog
 			v-if="removing"
-			:dialogTitle="t('launchpad', 'Remove {language}?', { language: languageName(removing.languageCode) })"
-			:message="t('launchpad', 'The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.', { language: languageName(removing.languageCode) })"
+			:dialogTitle="
+				t('launchpad', 'Remove {language}?', {
+					language: languageName(removing.languageCode),
+				})
+			"
+			:message="
+				t(
+					'launchpad',
+					'The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.',
+					{ language: languageName(removing.languageCode) },
+				)
+			"
 			:confirmLabel="t('launchpad', 'Remove language')"
 			variant="error"
 			data-testid="language-remove-confirm"
@@ -109,7 +148,12 @@
 </template>
 
 <script>
-import { CnConfirmDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	NcButton,
+	NcSelect,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { getLanguage, t } from '@nextcloud/l10n'
 import { LANGUAGE_CODES } from '../../../constants/languageCodes.js'
 import { REQUIRED_TEXT_PROP } from '../../../constants/propDefinitions.js'
@@ -222,12 +266,18 @@ export default {
 			if (this.isPrimary(variant)) {
 				return t('launchpad', 'All {total} widget texts filled', { total })
 			}
-			return t('launchpad', '{filled} of {total} widget texts, {missing} fall back to {primary}', {
-				filled,
-				total,
-				missing: total - filled,
-				primary: this.languageName(this.primaryVariant?.languageCode || ''),
-			})
+			return t(
+				'launchpad',
+				'{filled} of {total} widget texts, {missing} fall back to {primary}',
+				{
+					filled,
+					total,
+					missing: total - filled,
+					primary: this.languageName(
+						this.primaryVariant?.languageCode || '',
+					),
+				},
+			)
 		},
 
 		/**
@@ -237,7 +287,12 @@ export default {
 		 */
 		completePercent(variant) {
 			const total = Number(variant.textsTotal) || 0
-			return total === 0 ? 0 : Math.round(Math.min(Number(variant.textsFilled) || 0, total) / total * 100)
+			return total === 0
+				? 0
+				: Math.round(
+						(Math.min(Number(variant.textsFilled) || 0, total) / total)
+							* 100,
+					)
 		},
 
 		/**
@@ -346,7 +401,11 @@ export default {
 		 */
 		async save(variant) {
 			const draft = this.drafts[variant.languageCode]
-			if (!draft || (draft.name === (variant.name ?? '') && draft.description === (variant.description ?? ''))) {
+			if (
+				!draft
+				|| (draft.name === (variant.name ?? '')
+					&& draft.description === (variant.description ?? ''))
+			) {
 				return
 			}
 			try {

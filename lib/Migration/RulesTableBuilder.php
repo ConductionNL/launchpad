@@ -114,7 +114,7 @@ class RulesTableBuilder {
 	 * @return void
 	 */
 	private static function addIndexes($table): void {
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_rule_pk');
 		$table->addIndex(
 			['widget_placement_id'],
 			'launchpad_rule_placement'

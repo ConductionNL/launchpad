@@ -17,9 +17,11 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
-import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -73,26 +75,35 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('"Add widget" in the More menu opens the picker without an office pack, and the catalogue in the tile form', async ({ page }) => {
+test('"Add widget" in the More menu opens the picker without an office pack, and the catalogue in the tile form', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/')
 	await page.locator(`${MORE_MENU} button`).first().click()
 	await page.getByText('Add widget', { exact: true }).first().click()
 
-	const picker = page.locator('.widget-picker')
+	const picker = page.getByTestId('cn-widget-picker')
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	// app-link-tile-widget REQ-WDG-042: the picker has no Tiles section any
 	// more, and the catalogue's apps are offered inside the App or link tile's
 	// form (board LpAddTile). REQ-OFT-001 (#2580, review item 34): no
 	// Office kind and no "Office tiles" card either; an office tile is an App or
 	// link tile.
-	await expect(picker.locator('[data-testid="widget-picker-office-pack"]')).toHaveCount(0)
-	await expect(picker.locator('[data-testid="cn-widget-picker-section-tiles"]')).toHaveCount(0)
+	await expect(
+		picker.locator('[data-testid="widget-picker-office-pack"]'),
+	).toHaveCount(0)
+	await expect(
+		picker.locator('[data-testid="cn-widget-picker-section-tiles"]'),
+	).toHaveCount(0)
 
-	// "Add widget" sits in the dialog's footer, outside .widget-picker.
-	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-tile"]'))
+	// App or link tile opens its form inside the window on a click
+	// (REQ-WDG-072, "The tile form opens inside the window").
+	await picker.locator('[data-testid="widget-picker-type-tile"]').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
-	await chooser.getByRole('textbox', { name: 'Search apps', exact: true }).fill(STAMP)
+	await chooser
+		.getByRole('textbox', { name: 'Search apps', exact: true })
+		.fill(STAMP)
 	await expect(chooser.getByText(ENTRY, { exact: true }).first()).toBeVisible()
 })

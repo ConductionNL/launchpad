@@ -11,7 +11,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars) => text.replace(/{(\w+)}/g, (m, k) => vars?.[k] ?? m),
-	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	n: (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (tpl, vars) => tpl.replace('{appId}', vars?.appId),
@@ -29,13 +30,33 @@ import {
 
 const ENTRIES = [
 	{ id: 'dashboards', label: 'Dashboards', route: 'Workspace' },
-	{ id: 'admin-templates', label: 'Templates', href: '/index.php/settings/admin/launchpad#templates', section: 'settings' },
+	{
+		id: 'admin-templates',
+		label: 'Templates',
+		href: '/index.php/settings/admin/launchpad#templates',
+		section: 'settings',
+	},
 	{ id: 'FlowsMenu', label: 'Flows', route: 'Flows', section: 'settings' },
-	{ id: 'Documentation', label: 'Documentation', href: 'https://launchpad.conduction.nl', section: 'footer' },
+	{
+		id: 'Documentation',
+		label: 'Documentation',
+		href: 'https://launchpad.conduction.nl',
+		section: 'footer',
+	},
 	{ id: 'StoreMenu', label: 'Marketplace', route: 'Store', section: 'footer' },
 	{ id: 'ReportsMenu', label: 'Reports', route: 'Reports', section: 'settings' },
-	{ id: 'FeaturesRoadmapMenu', label: 'Features & roadmap', route: 'FeaturesRoadmap', section: 'footer' },
-	{ id: 'IntegrationsMenu', label: 'Integrations', route: 'Integrations', section: 'settings' },
+	{
+		id: 'FeaturesRoadmapMenu',
+		label: 'Features & roadmap',
+		route: 'FeaturesRoadmap',
+		section: 'footer',
+	},
+	{
+		id: 'IntegrationsMenu',
+		label: 'Integrations',
+		route: 'Integrations',
+		section: 'settings',
+	},
 ]
 
 /**
@@ -45,8 +66,15 @@ const ENTRIES = [
  * @return {string[]}
  */
 function settingsLabels(isAdmin) {
-	const chrome = { railSuppressed: true, entries: ENTRIES, isAdmin, includePersonalSettings: true }
-	return settingsMenuItems(startPageSections(chrome, () => {})).map((item) => item.label)
+	const chrome = {
+		railSuppressed: true,
+		entries: ENTRIES,
+		isAdmin,
+		includePersonalSettings: true,
+	}
+	return settingsMenuItems(startPageSections(chrome, () => {})).map(
+		(item) => item.label,
+	)
 }
 
 describe('dashboardItems', () => {
@@ -54,8 +82,15 @@ describe('dashboardItems', () => {
 	const onToggleExpanded = vi.fn()
 	const onToggleFavourite = vi.fn()
 	const base = {
-		userDashboards: [{ id: 1, uuid: 'u-1', name: 'Vandaag' }, { id: 4, uuid: 'u-4', name: 'Mijn werkplek' }],
-		groupDashboards: [{ id: 2, uuid: 'u-2', name: 'Team Vergunningen' }, { id: 3, uuid: 'u-3', name: 'Intranet Zuiddrecht' }, { id: 1, name: 'Vandaag' }],
+		userDashboards: [
+			{ id: 1, uuid: 'u-1', name: 'Vandaag' },
+			{ id: 4, uuid: 'u-4', name: 'Mijn werkplek' },
+		],
+		groupDashboards: [
+			{ id: 2, uuid: 'u-2', name: 'Team Vergunningen' },
+			{ id: 3, uuid: 'u-3', name: 'Intranet Zuiddrecht' },
+			{ id: 1, name: 'Vandaag' },
+		],
 		sharedDashboards: [{ id: 2 }],
 		activeId: 4,
 		defaultUuid: 'u-1',
@@ -66,8 +101,15 @@ describe('dashboardItems', () => {
 	const items = dashboardItems(base)
 
 	it('without favourites lists the open dashboard, a line about starring, and More', () => {
-		expect(items.map((i) => i.id)).toEqual(['dashboard-4', 'favourites-hint', 'all-dashboards'])
-		expect(items[1]).toMatchObject({ hint: true, label: 'Star a dashboard to keep it here' })
+		expect(items.map((i) => i.id)).toEqual([
+			'dashboard-4',
+			'favourites-hint',
+			'all-dashboards',
+		])
+		expect(items[1]).toMatchObject({
+			hint: true,
+			label: 'Star a dashboard to keep it here',
+		})
 		expect(items[0].checked).toBe(true)
 		// REQ-SHELL-016: the open dashboard's row carries its (empty) star.
 		expect(items[0].favourite).toBe(false)
@@ -82,15 +124,43 @@ describe('dashboardItems', () => {
 
 	it('unfolded, lists own, then shared and group dashboards once, marked, the open one checked', () => {
 		const all = dashboardItems({ ...base, expanded: true })
-		expect(all.map((i) => i.label)).toEqual(['Vandaag', 'Mijn werkplek', 'Team Vergunningen', 'Intranet Zuiddrecht', 'Less'])
-		expect(all.map((i) => i.meta)).toEqual([undefined, undefined, 'shared', 'group', 'favourites only'])
+		expect(all.map((i) => i.label)).toEqual([
+			'Vandaag',
+			'Mijn werkplek',
+			'Team Vergunningen',
+			'Intranet Zuiddrecht',
+			'Less',
+		])
+		expect(all.map((i) => i.meta)).toEqual([
+			undefined,
+			undefined,
+			'shared',
+			'group',
+			'favourites only',
+		])
 		// REQ-SHELL-018: the default carries the Default pill, no other row does.
-		expect(all.map((i) => i.pill?.label)).toEqual(['Default', undefined, undefined, undefined, undefined])
-		expect(all[0].pill).toEqual({ label: 'Default', title: 'Opens automatically', ariaLabel: 'Default dashboard' })
-		expect(all.map((i) => i.checked)).toEqual([false, true, false, false, undefined])
+		expect(all.map((i) => i.pill?.label)).toEqual([
+			'Default',
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+		])
+		expect(all[0].pill).toEqual({
+			label: 'Default',
+			title: 'Opens automatically',
+			ariaLabel: 'Default dashboard',
+		})
+		expect(all.map((i) => i.checked)).toEqual([
+			false,
+			true,
+			false,
+			false,
+			undefined,
+		])
 	})
 
-	it('switches with the dashboard\'s source, and More unfolds the column and keeps the menu open', () => {
+	it("switches with the dashboard's source, and More unfolds the column and keeps the menu open", () => {
 		const all = dashboardItems({ ...base, expanded: true })
 		all[2].onClick()
 		expect(onSwitch).toHaveBeenCalledWith(2, 'shared')
@@ -102,49 +172,112 @@ describe('dashboardItems', () => {
 
 	it('folded, lists only the favourites, in starring order, each with a filled star', () => {
 		const list = dashboardItems({ ...base, favourites: ['u-3', 'u-1', 'gone'] })
-		expect(list.map((i) => i.label)).toEqual(['Intranet Zuiddrecht', 'Vandaag', 'More'])
+		expect(list.map((i) => i.label)).toEqual([
+			'Intranet Zuiddrecht',
+			'Vandaag',
+			'More',
+		])
 		expect(list.slice(0, -1).map((i) => i.favourite)).toEqual([true, true])
 		expect(list.at(-1).meta).toBe('2 more dashboards')
 	})
 
 	it('unfolded, lists the favourites first in starring order, then the others', () => {
-		const list = dashboardItems({ ...base, favourites: ['u-3', 'u-1'], expanded: true })
-		expect(list.map((i) => i.label)).toEqual(['Intranet Zuiddrecht', 'Vandaag', 'Mijn werkplek', 'Team Vergunningen', 'Less'])
-		expect(list.map((i) => i.favourite)).toEqual([true, true, false, false, undefined])
+		const list = dashboardItems({
+			...base,
+			favourites: ['u-3', 'u-1'],
+			expanded: true,
+		})
+		expect(list.map((i) => i.label)).toEqual([
+			'Intranet Zuiddrecht',
+			'Vandaag',
+			'Mijn werkplek',
+			'Team Vergunningen',
+			'Less',
+		])
+		expect(list.map((i) => i.favourite)).toEqual([
+			true,
+			true,
+			false,
+			false,
+			undefined,
+		])
 	})
 
 	it('unfolded, offers New dashboard above Less only when creating is allowed', () => {
 		const onNewDashboard = vi.fn()
-		const withCreate = dashboardItems({ ...base, expanded: true, onNewDashboard })
-		expect(withCreate.slice(-2).map((i) => i.id)).toEqual(['new-dashboard', 'all-dashboards'])
+		const withCreate = dashboardItems({
+			...base,
+			expanded: true,
+			onNewDashboard,
+		})
+		expect(withCreate.slice(-2).map((i) => i.id)).toEqual([
+			'new-dashboard',
+			'all-dashboards',
+		])
 		expect(withCreate.at(-2).label).toBe('New dashboard')
 		withCreate.at(-2).onClick()
 		expect(onNewDashboard).toHaveBeenCalled()
-		expect(dashboardItems({ ...base, expanded: true }).some((i) => i.id === 'new-dashboard')).toBe(false)
-		expect(dashboardItems({ ...base, onNewDashboard }).some((i) => i.id === 'new-dashboard')).toBe(false)
+		expect(
+			dashboardItems({ ...base, expanded: true }).some(
+				(i) => i.id === 'new-dashboard',
+			),
+		).toBe(false)
+		expect(
+			dashboardItems({ ...base, onNewDashboard }).some(
+				(i) => i.id === 'new-dashboard',
+			),
+		).toBe(false)
 	})
 
 	it('offers no More when nothing is hidden and unfolding offers nothing else (#3442)', () => {
-		const only = { userDashboards: [{ id: 1, uuid: 'only', name: 'Today' }], activeId: 1 }
-		expect(dashboardItems(only).some((i) => i.id === 'all-dashboards')).toBe(false)
-		// Unfolding still offers New dashboard, so the toggle stays.
-		expect(dashboardItems({ ...only, onNewDashboard: vi.fn() }).at(-1).id).toBe('all-dashboards')
+		const only = {
+			userDashboards: [{ id: 1, uuid: 'only', name: 'Today' }],
+			activeId: 1,
+		}
+		expect(dashboardItems(only).some((i) => i.id === 'all-dashboards')).toBe(
+			false,
+		)
+		// With nothing hidden, New dashboard stands in the folded column itself: no "0 more dashboards".
+		const folded = dashboardItems({ ...only, onNewDashboard: vi.fn() })
+		expect(folded.some((i) => i.id === 'all-dashboards')).toBe(false)
+		expect(folded.at(-1).id).toBe('new-dashboard')
 		// Unfolded, Less is always there to fold again.
 		expect(dashboardItems({ ...only, expanded: true }).at(-1).label).toBe('Less')
-		const two = { userDashboards: [...only.userDashboards, { id: 2, uuid: 'two', name: 'Two' }], activeId: 1 }
+		const two = {
+			userDashboards: [
+				...only.userDashboards,
+				{ id: 2, uuid: 'two', name: 'Two' },
+			],
+			activeId: 1,
+		}
 		expect(dashboardItems(two).at(-1).meta).toBe('1 more dashboard')
 	})
 
 	it('draws More folded with a chevron down and Less with a chevron up (boards LpMore, LpMoreAll)', () => {
 		expect(dashboardItems(base).at(-1).icon.name).toMatch(/ChevronDown/)
-		expect(dashboardItems({ ...base, expanded: true }).at(-1).icon.name).toMatch(/ChevronUp/)
+		expect(dashboardItems({ ...base, expanded: true }).at(-1).icon.name).toMatch(
+			/ChevronUp/,
+		)
 	})
 
 	it('unfolded, lists every dashboard, each with its star, ending in Less', () => {
-		const many = Array.from({ length: 11 }, (_, i) => ({ id: i + 1, uuid: `m-${i}`, name: `D${i}` }))
-		const list = dashboardItems({ userDashboards: many, favourites: ['m-2'], expanded: true, onSwitch, onToggleFavourite })
+		const many = Array.from({ length: 11 }, (_, i) => ({
+			id: i + 1,
+			uuid: `m-${i}`,
+			name: `D${i}`,
+		}))
+		const list = dashboardItems({
+			userDashboards: many,
+			favourites: ['m-2'],
+			expanded: true,
+			onSwitch,
+			onToggleFavourite,
+		})
 		expect(list).toHaveLength(12)
-		expect(list.slice(0, -1).map((i) => i.favourite)).toEqual([true, ...Array(10).fill(false)])
+		expect(list.slice(0, -1).map((i) => i.favourite)).toEqual([
+			true,
+			...Array(10).fill(false),
+		])
 		expect(list.at(-1).label).toBe('Less')
 		expect(list.at(-1).expanded).toBe(true)
 		list[5].onToggleFavourite()
@@ -177,12 +310,19 @@ describe('dashboardItems tree (REQ-SHELL-019, REQ-TREEUI-001)', () => {
 
 	it('open, the children follow their parent one level deeper', () => {
 		const list = rows(dashboardItems({ ...tree, openTrees: ['hr'] }))
-		expect(list.map((i) => [i.label, i.depth])).toEqual([['HR', 0], ['Onboarding', 1], ['Vacation rules', 1], ['Loose', 0]])
+		expect(list.map((i) => [i.label, i.depth])).toEqual([
+			['HR', 0],
+			['Onboarding', 1],
+			['Vacation rules', 1],
+			['Loose', 0],
+		])
 		expect(list[0].tree.open).toBe(true)
 	})
 
 	it('the folded column has no tree', () => {
-		const list = rows(dashboardItems({ ...tree, expanded: false, favourites: ['on'] }))
+		const list = rows(
+			dashboardItems({ ...tree, expanded: false, favourites: ['on'] }),
+		)
 		expect(list.map((i) => i.label)).toEqual(['Onboarding'])
 		expect(list[0].depth).toBeUndefined()
 	})
@@ -203,13 +343,32 @@ describe('effectiveDefaultUuid', () => {
 
 	it('falls back to the flagged primary-group, then the flagged default-group dashboard', () => {
 		expect(effectiveDefaultUuid('', groups)).toBe('g-2')
-		expect(effectiveDefaultUuid('', groups.filter((d) => d.uuid !== 'g-2'))).toBe('d-2')
+		expect(
+			effectiveDefaultUuid(
+				'',
+				groups.filter((d) => d.uuid !== 'g-2'),
+			),
+		).toBe('d-2')
 	})
 
 	it('then to the first primary-group and the first default-group dashboard, never a shared one', () => {
-		expect(effectiveDefaultUuid('', [{ uuid: 'g-1', source: 'group' }, { uuid: 'd-1', source: 'default' }])).toBe('g-1')
-		expect(effectiveDefaultUuid('', [{ uuid: 's-1', source: 'shared' }, { uuid: 'd-1', source: 'default' }])).toBe('d-1')
-		expect(effectiveDefaultUuid('', [{ uuid: 's-1', source: 'shared', isDefault: 1 }])).toBe('')
+		expect(
+			effectiveDefaultUuid('', [
+				{ uuid: 'g-1', source: 'group' },
+				{ uuid: 'd-1', source: 'default' },
+			]),
+		).toBe('g-1')
+		expect(
+			effectiveDefaultUuid('', [
+				{ uuid: 's-1', source: 'shared' },
+				{ uuid: 'd-1', source: 'default' },
+			]),
+		).toBe('d-1')
+		expect(
+			effectiveDefaultUuid('', [
+				{ uuid: 's-1', source: 'shared', isDefault: 1 },
+			]),
+		).toBe('')
 		expect(effectiveDefaultUuid('', [])).toBe('')
 	})
 })
@@ -236,7 +395,7 @@ describe('toggleFavourite and parseFavourites', () => {
 })
 
 describe('settingsMenuItems', () => {
-	it('lists, for an administrator, the board\'s nine destinations in its order', () => {
+	it("lists, for an administrator, the board's nine destinations in its order", () => {
 		expect(settingsLabels(true)).toEqual([
 			'Personal settings',
 			'Admin settings',
@@ -257,15 +416,32 @@ describe('settingsMenuItems', () => {
 	// more-menu-favourites task 10: Announcements after Admin settings for
 	// whoever may manage announcements.
 	it('offers Announcements after Admin settings to whoever may manage announcements', () => {
-		const items = (isAdmin) => settingsMenuItems(startPageSections(
-			{ railSuppressed: true, entries: ENTRIES, isAdmin, canManageAnnouncements: true, includePersonalSettings: true },
-			() => {},
-		))
+		const items = (isAdmin) =>
+			settingsMenuItems(
+				startPageSections(
+					{
+						railSuppressed: true,
+						entries: ENTRIES,
+						isAdmin,
+						canManageAnnouncements: true,
+						includePersonalSettings: true,
+					},
+					() => {},
+				),
+			)
 		const admin = items(true)
-		expect(admin.map((i) => i.label).slice(0, 3)).toEqual(['Personal settings', 'Admin settings', 'Announcements'])
+		expect(admin.map((i) => i.label).slice(0, 3)).toEqual([
+			'Personal settings',
+			'Admin settings',
+			'Announcements',
+		])
 		expect(admin[2].href).toMatch(/\/settings\/admin\/launchpad#announcements$/)
 		// A delegated manager who is not an administrator gets it too.
-		expect(items(false).map((i) => i.label).slice(0, 2)).toEqual(['Personal settings', 'Announcements'])
+		expect(
+			items(false)
+				.map((i) => i.label)
+				.slice(0, 2),
+		).toEqual(['Personal settings', 'Announcements'])
 	})
 
 	it('leaves Announcements out for anyone who may not manage them', () => {
@@ -275,7 +451,9 @@ describe('settingsMenuItems', () => {
 
 	it('opens an external destination in a new tab', () => {
 		const chrome = { railSuppressed: true, entries: ENTRIES, isAdmin: false }
-		const docs = settingsMenuItems(startPageSections(chrome, null)).find((i) => i.id === 'Documentation')
+		const docs = settingsMenuItems(startPageSections(chrome, null)).find(
+			(i) => i.id === 'Documentation',
+		)
 		expect(docs.target).toBe('_blank')
 		expect(docs.icon).toBeTruthy()
 	})
@@ -283,10 +461,17 @@ describe('settingsMenuItems', () => {
 
 describe('dashboardActionItems', () => {
 	const dashboard = { id: 1, uuid: 'u-1', name: 'Vandaag' }
-	const all = { dashboard, isOwner: true, canEdit: true, canShare: true, canDuplicate: true, emit: vi.fn() }
+	const all = {
+		dashboard,
+		isOwner: true,
+		canEdit: true,
+		canShare: true,
+		canDuplicate: true,
+		emit: vi.fn(),
+	}
 	const ids = (options) => dashboardActionItems(options).map((i) => i.id)
 
-	it('offers the board\'s eight actions to the owner, Download between Duplicate and Set as default, Delete last and destructive', () => {
+	it("offers the board's eight actions to the owner, Download between Duplicate and Set as default, Delete last and destructive", () => {
 		const items = dashboardActionItems(all)
 		expect(items.map((i) => i.label)).toEqual([
 			'Edit',
@@ -307,8 +492,15 @@ describe('dashboardActionItems', () => {
 	})
 
 	it('lists only Copy link, Duplicate and Download on a dashboard the person cannot change, whatever else they may (REQ-SHELL-021)', () => {
-		expect(ids({ ...all, canEdit: false })).toEqual(['copy-link', 'duplicate', 'download'])
-		expect(ids({ ...all, canEdit: false, canDuplicate: false })).toEqual(['copy-link', 'download'])
+		expect(ids({ ...all, canEdit: false })).toEqual([
+			'copy-link',
+			'duplicate',
+			'download',
+		])
+		expect(ids({ ...all, canEdit: false, canDuplicate: false })).toEqual([
+			'copy-link',
+			'download',
+		])
 	})
 
 	it('keeps Edit and Add widget behind canEdit, Share behind canShare, Delete behind ownership', () => {
@@ -326,9 +518,15 @@ describe('dashboardActionItems', () => {
 	})
 
 	it('names Save dashboard while editing and Set as default also for the default (LpMore)', () => {
-		const items = dashboardActionItems({ ...all, isEditMode: true, isDefault: true })
+		const items = dashboardActionItems({
+			...all,
+			isEditMode: true,
+			isDefault: true,
+		})
 		expect(items.find((i) => i.id === 'edit').label).toBe('Save dashboard')
-		expect(items.find((i) => i.id === 'set-default').label).toBe('Set as default')
+		expect(items.find((i) => i.id === 'set-default').label).toBe(
+			'Set as default',
+		)
 	})
 
 	it('reports each chosen action by its event', () => {
@@ -337,7 +535,14 @@ describe('dashboardActionItems', () => {
 			item.onClick()
 		}
 		expect(emit.mock.calls.map(([event]) => event)).toEqual([
-			'toggleEdit', 'addWidget', 'share', 'copyLink', 'duplicate', 'download', 'setDefault', 'delete',
+			'toggleEdit',
+			'addWidget',
+			'share',
+			'copyLink',
+			'duplicate',
+			'download',
+			'setDefault',
+			'delete',
 		])
 	})
 })
@@ -363,28 +568,41 @@ describe('readOnlyReason', () => {
 		[false, 'user', 'view_only', true, 'screen'],
 	]
 
-	it.each(cases)('canEdit %s, source %s, level %s, screen %s gives %s', async (canEdit, source, permissionLevel, screenView, reason) => {
-		const { readOnlyReason } = await import('../moreMenuItems.js')
-		expect(readOnlyReason({ canEdit, source, permissionLevel, screenView })).toBe(reason)
-	})
+	it.each(cases)(
+		'canEdit %s, source %s, level %s, screen %s gives %s',
+		async (canEdit, source, permissionLevel, screenView, reason) => {
+			const { readOnlyReason } = await import('../moreMenuItems.js')
+			expect(
+				readOnlyReason({ canEdit, source, permissionLevel, screenView }),
+			).toBe(reason)
+		},
+	)
 
 	it('gives an administrator, who may edit every dashboard, no reason', async () => {
 		const { readOnlyReason } = await import('../moreMenuItems.js')
 		for (const source of ['user', 'group', 'default', 'shared']) {
-			expect(readOnlyReason({ canEdit: true, source, permissionLevel: 'full' })).toBeNull()
+			expect(
+				readOnlyReason({ canEdit: true, source, permissionLevel: 'full' }),
+			).toBeNull()
 		}
 	})
 })
 
 describe('readOnlyNotice', () => {
-	const LEAD = 'You don\'t have permission to change this dashboard.'
+	const LEAD = "You don't have permission to change this dashboard."
 
 	it('leads every reason with the permission sentence, then says why (REVIEW-LAUNCHPAD 47)', async () => {
 		const { readOnlyNotice } = await import('../moreMenuItems.js')
 		expect(readOnlyNotice('screen')).toBe(`${LEAD} It is open in screen view.`)
-		expect(readOnlyNotice('shared')).toBe(`${LEAD} It was shared with you to view.`)
-		expect(readOnlyNotice('pinned')).toBe(`${LEAD} Your administrator provides it for everyone.`)
-		expect(readOnlyNotice('group')).toBe(`${LEAD} Only the group's managers can change it.`)
+		expect(readOnlyNotice('shared')).toBe(
+			`${LEAD} It was shared with you to view.`,
+		)
+		expect(readOnlyNotice('pinned')).toBe(
+			`${LEAD} Your administrator provides it for everyone.`,
+		)
+		expect(readOnlyNotice('group')).toBe(
+			`${LEAD} Only the group's managers can change it.`,
+		)
 		expect(readOnlyNotice(null)).toBe('')
 		expect(readOnlyNotice(null, { canDuplicate: true })).toBe('')
 	})
@@ -397,14 +615,18 @@ describe('readOnlyNotice', () => {
 			expect(text.startsWith(LEAD)).toBe(true)
 			expect(text.endsWith(hint)).toBe(true)
 		}
-		expect(readOnlyNotice('screen', { canDuplicate: true })).toBe(`${LEAD} It is open in screen view.`)
+		expect(readOnlyNotice('screen', { canDuplicate: true })).toBe(
+			`${LEAD} It is open in screen view.`,
+		)
 	})
 })
 
 describe('dashboardIcon', () => {
-	it('draws the dashboard\'s own icon by name, the house for the default, else the renderer\'s default', async () => {
+	it("draws the dashboard's own icon by name, the house for the default, else the renderer's default", async () => {
 		const { dashboardIcon } = await import('../moreMenuItems.js')
-		expect(dashboardIcon({ icon: 'Bullhorn' }, false).name).toBe('DashboardMenuIcon')
+		expect(dashboardIcon({ icon: 'Bullhorn' }, false).name).toBe(
+			'DashboardMenuIcon',
+		)
 		expect(dashboardIcon({ icon: '' }, true).name).toMatch(/Home/)
 		// dashboard-icons: no icon goes through the shared renderer, which draws its default.
 		expect(dashboardIcon({}, false).name).toBe('DashboardMenuIcon')
@@ -421,17 +643,36 @@ describe('More on the canvas after Marketplace moved into the Settings section (
 	 * @return {string[]}
 	 */
 	function settingsIds(entries, isAdmin) {
-		const chrome = { railSuppressed: true, entries, isAdmin, canManageAnnouncements: false, includePersonalSettings: true }
-		return settingsMenuItems(startPageSections(chrome, () => {})).map((item) => item.id)
+		const chrome = {
+			railSuppressed: true,
+			entries,
+			isAdmin,
+			canManageAnnouncements: false,
+			includePersonalSettings: true,
+		}
+		return settingsMenuItems(startPageSections(chrome, () => {})).map(
+			(item) => item.id,
+		)
 	}
 
-	it.each([false, true])('keeps the item list unchanged (admin: %s)', (isAdmin) => {
-		const moved = ENTRIES.map((entry) => (entry.id === 'StoreMenu' ? { ...entry, section: 'settings' } : entry))
-		expect(settingsIds(moved, isAdmin)).toEqual(settingsIds(ENTRIES, isAdmin))
-	})
+	it.each([false, true])(
+		'keeps the item list unchanged (admin: %s)',
+		(isAdmin) => {
+			const moved = ENTRIES.map((entry) =>
+				entry.id === 'StoreMenu' ? { ...entry, section: 'settings' } : entry,
+			)
+			expect(settingsIds(moved, isAdmin)).toEqual(
+				settingsIds(ENTRIES, isAdmin),
+			)
+		},
+	)
 
 	it('keeps the board order of the Settings group', () => {
-		const moved = ENTRIES.map((entry) => (entry.id === 'StoreMenu' ? { ...entry, section: 'settings', order: 92 } : entry))
+		const moved = ENTRIES.map((entry) =>
+			entry.id === 'StoreMenu'
+				? { ...entry, section: 'settings', order: 92 }
+				: entry,
+		)
 		expect(settingsIds(moved, true)).toEqual([
 			'personal-settings',
 			'admin-settings-link',

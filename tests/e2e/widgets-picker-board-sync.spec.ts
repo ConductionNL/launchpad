@@ -40,17 +40,27 @@
  * Gate-19 @e2e traceability:
  *   @e2e widgets::open-the-picker
  *   @e2e widgets::filter-by-kind
- *   @e2e widgets::place-an-app-tile
  *   @e2e widgets::embedded-page-not-allowed
+ *   @e2e widgets::a-role-still-cannot-add-what-it-may-not
+ *   @e2e widgets::the-window-is-the-shared-component
+ *   @e2e widgets::the-tile-form-opens-inside-the-window
  *
  * @spec openspec/specs/widgets/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 import type { RoleFeaturePermissionRow } from './fixtures/role-feature-permissions.ts'
 import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, test } from '@playwright/test'
+import { readdirSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import {
 	deleteRoleFeaturePermission,
 	listRoleFeaturePermissions,
@@ -60,8 +70,20 @@ import {
 } from './fixtures/role-feature-permissions.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { setLanguage } from './support/orWidget.ts'
-import { openOwnDashboard, placedWidgetCount, readPlacements, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
-import { addToGroup, adminContext, API, createGroup, removeGroup } from './support/principals.ts'
+import {
+	openOwnDashboard,
+	placedWidgetCount,
+	readPlacements,
+	setUpOwnDashboard,
+	tearDownOwnDashboard,
+} from './support/ownDashboard.ts'
+import {
+	addToGroup,
+	adminContext,
+	API,
+	createGroup,
+	removeGroup,
+} from './support/principals.ts'
 
 const STAMP = `${Date.now()}`
 const DASHBOARD = `My workspace ${STAMP}`
@@ -69,7 +91,14 @@ const EMPLOYEE = `e2e-employee-${STAMP}`
 const CASE_SYSTEM = 'Case system'
 // REQ-OFT-001 (#2580, review item 34): no Office kind; an office tile is an
 // App or link tile.
-const KINDS = ['All', 'Content', 'Tiles and links', 'People', 'Data and charts', 'From other apps']
+const KINDS = [
+	'All',
+	'Content',
+	'Tiles and links',
+	'People',
+	'Data and charts',
+	'From other apps',
+]
 // add-widget-dialog-with-miniatures REQ-WDG-040: two card sections; apps are
 // picked in the App or link tile's form (app-link-tile-widget REQ-APPTILE-001).
 const SECTIONS = ['Widgets from Launchpad', 'From other Nextcloud apps']
@@ -88,11 +117,17 @@ test.setTimeout(120_000)
  * @param browser The browser.
  * @return The context, page and picker.
  */
-async function openPicker(browser: Browser): Promise<{ context: BrowserContext; page: Page; picker: Locator }> {
+async function openPicker(
+	browser: Browser,
+): Promise<{ context: BrowserContext; page: Page; picker: Locator }> {
 	const count = await placedWidgetCount(own.owner.api, own.id)
 	const { context, page } = await openOwnDashboard(browser, own, count)
 	await enterEditMode(page)
-	await page.locator('.launchpad-edit-mode').getByRole('button', { name: 'Add widget', exact: true }).first().click()
+	await page
+		.locator('.launchpad-edit-mode')
+		.getByRole('button', { name: 'Add widget', exact: true })
+		.first()
+		.click()
 	const picker = page.getByRole('dialog').filter({ hasText: 'Add widget' }).last()
 	await expect(picker).toBeVisible({ timeout: 10_000 })
 	return { context, page, picker }
@@ -105,7 +140,11 @@ async function openPicker(browser: Browser): Promise<{ context: BrowserContext; 
  * @return The list of kinds (a tab list or a navigation list).
  */
 function kinds(picker: Locator): Locator {
-	return picker.getByRole('tablist').or(picker.getByRole('navigation')).or(picker.getByRole('list', { name: /kind/i })).first()
+	return picker
+		.getByRole('tablist')
+		.or(picker.getByRole('navigation'))
+		.or(picker.getByRole('list', { name: /kind/i }))
+		.first()
 }
 
 /**
@@ -117,7 +156,10 @@ function kinds(picker: Locator): Locator {
  */
 function kind(picker: Locator, name: string): Locator {
 	const label = new RegExp(`^${name}\\s*\\(?\\d+\\)?$`)
-	return kinds(picker).getByRole('tab', { name: label }).or(kinds(picker).getByRole('button', { name: label })).first()
+	return kinds(picker)
+		.getByRole('tab', { name: label })
+		.or(kinds(picker).getByRole('button', { name: label }))
+		.first()
 }
 
 /**
@@ -166,7 +208,8 @@ test.beforeAll(async () => {
 	// default rule) except Embedded page. An empty allow-list would allow
 	// nothing at all, and a rule is only read for a group in group_order.
 	const shipped = await listRoleFeaturePermissions(admin)
-	const base = shipped.find((row) => row.groupId === 'medewerkers')
+	const base =
+		shipped.find((row) => row.groupId === 'medewerkers')
 		?? own.defaultRuleBefore
 		?? shipped.find((row) => row.groupId === 'default')
 	// The board draws "From other Nextcloud apps" with cards in it, so the
@@ -178,9 +221,24 @@ test.beforeAll(async () => {
 	const ncWidgets = ((await offered.json()) as Array<{ id: string }>)
 		.map((widget) => widget.id)
 		.filter((id) => !id.startsWith('launchpad_'))
-	expect(ncWidgets.length, 'this instance offers no Nextcloud dashboard widget').toBeGreaterThan(0)
-	const allowedWidgets = [...new Set([...(base?.allowedWidgets ?? ['clock', 'graph', 'pie-chart', 'section-heading', 'tile', 'app-tile', 'text']), ncWidgets[0]])]
-		.filter((id) => id !== 'iframe')
+	expect(
+		ncWidgets.length,
+		'this instance offers no Nextcloud dashboard widget',
+	).toBeGreaterThan(0)
+	const allowedWidgets = [
+		...new Set([
+			...(base?.allowedWidgets ?? [
+				'clock',
+				'graph',
+				'pie-chart',
+				'section-heading',
+				'tile',
+				'app-tile',
+				'text',
+			]),
+			ncWidgets[0],
+		]),
+	].filter((id) => id !== 'iframe')
 	rule = await saveRoleFeaturePermission(admin, {
 		groupId: EMPLOYEE,
 		name: `Employee ${STAMP}`,
@@ -188,7 +246,10 @@ test.beforeAll(async () => {
 		deniedWidgets: ['iframe'],
 	})
 	groupOrderBefore = await readGroupOrder(admin)
-	await writeGroupOrder(admin, [EMPLOYEE, ...groupOrderBefore.filter((g) => g !== EMPLOYEE)])
+	await writeGroupOrder(admin, [
+		EMPLOYEE,
+		...groupOrderBefore.filter((g) => g !== EMPLOYEE),
+	])
 })
 
 test.afterAll(async () => {
@@ -216,16 +277,30 @@ test('Add widget on My workspace opens one dialog with the search, the kinds and
 	try {
 		// Titled with the dashboard name over "Add widget", 1120 px wide (REQ-WDG-040).
 		const dashboardName = picker.getByText(DASHBOARD, { exact: true }).first()
-		const title = picker.getByRole('heading', { name: 'Add widget', exact: true })
+		const title = picker.getByRole('heading', {
+			name: 'Add widget',
+			exact: true,
+		})
 		await expect(dashboardName).toBeVisible()
 		await expect(title).toBeVisible()
-		expect((await dashboardName.boundingBox())!.y).toBeLessThan((await title.boundingBox())!.y)
+		expect((await dashboardName.boundingBox())!.y).toBeLessThan(
+			(await title.boundingBox())!.y,
+		)
 		// The dialog role sits on the full-screen mask; the dialog box is its .modal-container.
-		const width = (await picker.locator('.modal-container').first().boundingBox())!.width
-		expect(Math.abs(width - 1120), `the dialog is ${width} px wide`).toBeLessThanOrEqual(24)
+		const width = (await picker
+			.locator('.modal-container')
+			.first()
+			.boundingBox())!.width
+		expect(
+			Math.abs(width - 1120),
+			`the dialog is ${width} px wide`,
+		).toBeLessThanOrEqual(24)
 
 		// The search, then the kinds, with the cards to their right.
-		const search = picker.getByRole('textbox', { name: /search/i }).or(picker.getByRole('searchbox')).first()
+		const search = picker
+			.getByRole('textbox', { name: /search/i })
+			.or(picker.getByRole('searchbox'))
+			.first()
 		await expect(search).toBeVisible()
 		const column = kinds(picker)
 		await expect(column).toBeVisible()
@@ -235,10 +310,16 @@ test('Add widget on My workspace opens one dialog with the search, the kinds and
 
 		const tops: number[] = []
 		for (const section of SECTIONS) {
-			const heading = picker.getByRole('heading', { name: section, exact: true })
+			const heading = picker.getByRole('heading', {
+				name: section,
+				exact: true,
+			})
 			await expect(heading, `no section ${section}`).toBeVisible()
 			const box = (await heading.boundingBox())!
-			expect(box.x, `${section} is not to the right of the kinds`).toBeGreaterThan(columnBox.x + columnBox.width - 1)
+			expect(
+				box.x,
+				`${section} is not to the right of the kinds`,
+			).toBeGreaterThan(columnBox.x + columnBox.width - 1)
 			tops.push(box.y)
 		}
 		expect([...tops].sort((a, b) => a - b)).toEqual(tops)
@@ -259,8 +340,13 @@ test('Add widget on My workspace opens one dialog with the search, the kinds and
 		await expect(cancel).toBeVisible()
 		await expect(add).toBeVisible()
 		// The card list scrolls; the footer stays under it, at the dialog's bottom.
-		const body = (await picker.locator('.cn-widget-picker__body').first().boundingBox())!
-		expect((await add.boundingBox())!.y).toBeGreaterThanOrEqual(body.y + body.height - 1)
+		const body = (await picker
+			.locator('.cn-widget-picker__body')
+			.first()
+			.boundingBox())!
+		expect((await add.boundingBox())!.y).toBeGreaterThanOrEqual(
+			body.y + body.height - 1,
+		)
 	} finally {
 		await context.close()
 	}
@@ -273,20 +359,36 @@ test('choosing Data and charts shows only the data and chart widgets, and the ki
 	const { context, picker } = await openPicker(browser)
 	try {
 		for (const name of KINDS) {
-			await expect(kind(picker, name), `no kind ${name} with a count`).toBeVisible()
+			await expect(
+				kind(picker, name),
+				`no kind ${name} with a count`,
+			).toBeVisible()
 		}
 		const all = await countOf(kind(picker, 'All'))
 
 		const data = kind(picker, 'Data and charts')
 		await data.click()
-		await expect.poll(() => data.evaluate((el) => ['aria-selected', 'aria-current', 'aria-pressed']
-			.some((name) => ['true', 'page'].includes(el.getAttribute(name) ?? '')))).toBe(true)
+		await expect
+			.poll(() =>
+				data.evaluate((el) =>
+					['aria-selected', 'aria-current', 'aria-pressed'].some((name) =>
+						['true', 'page'].includes(el.getAttribute(name) ?? ''),
+					),
+				),
+			)
+			.toBe(true)
 
 		for (const name of ['Pie chart', 'Graph']) {
-			await expect(picker.getByText(name, { exact: true }).first(), `${name} is a chart`).toBeVisible()
+			await expect(
+				picker.getByText(name, { exact: true }).first(),
+				`${name} is a chart`,
+			).toBeVisible()
 		}
 		for (const name of ['Clock', 'Section heading', 'Embedded page']) {
-			await expect(picker.getByText(name, { exact: true }), `${name} is not a chart`).toBeHidden()
+			await expect(
+				picker.getByText(name, { exact: true }),
+				`${name} is not a chart`,
+			).toBeHidden()
 		}
 		const shown = await cards(picker).count()
 		expect(await countOf(data)).toBe(shown)
@@ -296,11 +398,13 @@ test('choosing Data and charts shows only the data and chart widgets, and the ki
 	}
 })
 
-// @e2e widgets::place-an-app-tile
+// @e2e app-tile-widget::add-one-app-from-the-catalogue
 test('choosing Case system in the App or link tile form and Add widget places a tile for Case system', async ({
 	browser,
 }) => {
-	const before = new Set((await readPlacements(own.owner.api, own.id)).map((p) => Number(p.id)))
+	const before = new Set(
+		(await readPlacements(own.owner.api, own.id)).map((p) => Number(p.id)),
+	)
 	const { context, page, picker } = await openPicker(browser)
 	try {
 		// app-link-tile-widget REQ-APPTILE-001/004: the App tiles gallery became
@@ -308,23 +412,40 @@ test('choosing Case system in the App or link tile form and Add widget places a 
 		// catalogue entries the admin approved for the reader's group.
 		// The tile card opens its form in the window as soon as it is chosen.
 		await picker.getByTestId('widget-picker-type-tile').click()
-		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
+		await page
+			.getByTestId('tile-mode')
+			.getByText('An app', { exact: true })
+			.click()
 		const chooser = page.getByTestId('tile-app-chooser')
-		const row = chooser.getByRole('checkbox', { name: new RegExp(CASE_SYSTEM) }).first()
+		const row = chooser
+			.getByRole('checkbox', { name: new RegExp(CASE_SYSTEM) })
+			.first()
 		await expect(row).toBeVisible()
 		await row.check()
 		// Chosen, not yet placed.
-		expect((await readPlacements(own.owner.api, own.id)).length).toBe(before.size)
+		expect((await readPlacements(own.owner.api, own.id)).length).toBe(
+			before.size,
+		)
 		await page.getByTestId('tile-editor-save').click()
 		// The tile lands in the edit-mode draft; the edit bar's Save stores it
 		// (edit-mode-draft-and-save REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBe(200)
 
-		await expect.poll(async () => (await readPlacements(own.owner.api, own.id)).length, { timeout: 15_000 })
+		await expect
+			.poll(async () => (await readPlacements(own.owner.api, own.id)).length, {
+				timeout: 15_000,
+			})
 			.toBe(before.size + 1)
-		const placed = (await readPlacements(own.owner.api, own.id)).find((p) => !before.has(Number(p.id)))!
-		const content = typeof placed.content === 'string' ? JSON.parse(placed.content) : (placed.content ?? {})
-		const name = String(placed.tileTitle ?? placed.customTitle ?? content.title ?? '')
+		const placed = (await readPlacements(own.owner.api, own.id)).find(
+			(p) => !before.has(Number(p.id)),
+		)!
+		const content =
+			typeof placed.content === 'string'
+				? JSON.parse(placed.content)
+				: (placed.content ?? {})
+		const name = String(
+			placed.tileTitle ?? placed.customTitle ?? content.title ?? '',
+		)
 		expect(name).toBe(CASE_SYSTEM)
 	} finally {
 		await context.close()
@@ -332,18 +453,31 @@ test('choosing Case system in the App or link tile form and Add widget places a 
 })
 
 // @e2e widgets::embedded-page-not-allowed
-test('for a role that may not add Embedded page its card is grey, says "Not allowed for your role" and cannot be chosen', async ({
+// @e2e widgets::a-role-still-cannot-add-what-it-may-not
+test('for a role that may not add Embedded page its card is grey, says "Not allowed for your role" and cannot be chosen or dragged', async ({
 	browser,
 }) => {
 	const before = (await readPlacements(own.owner.api, own.id)).length
 	const { context, page, picker } = await openPicker(browser)
 	try {
-		const card = picker.getByRole('button', { name: /^Embedded page/ })
-			.or(picker.locator('.cn-widget-picker__card').filter({ hasText: 'Embedded page' }))
+		const card = picker
+			.getByRole('button', { name: /^Embedded page/ })
+			.or(
+				picker
+					.locator('.cn-widget-picker__card')
+					.filter({ hasText: 'Embedded page' }),
+			)
 			.first()
 		await expect(card, 'Embedded page is not shown at all').toBeVisible()
 		await expect(card).toContainText('Not allowed for your role')
-		expect(await card.evaluate((el) => el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('disabled')), 'the card is not disabled').toBe(true)
+		expect(
+			await card.evaluate(
+				(el) =>
+					el.getAttribute('aria-disabled') === 'true'
+					|| el.hasAttribute('disabled'),
+			),
+			'the card is not disabled',
+		).toBe(true)
 
 		// Grey: the card is visibly dimmed or desaturated against an allowed one.
 		const allowed = picker.getByRole('button', { name: /^Clock/ }).first()
@@ -363,6 +497,89 @@ test('for a role that may not add Embedded page its card is grey, says "Not allo
 		}
 		await page.waitForTimeout(1_000)
 		expect((await readPlacements(own.owner.api, own.id)).length).toBe(before)
+
+		// It cannot be dragged: the card is not draggable, and a drag onto the
+		// grid leaves no drop outline and adds nothing to the draft.
+		await expect(card).toHaveAttribute('draggable', 'false')
+		if (await picker.isVisible()) {
+			await card
+				.dragTo(page.locator('.grid-stack').first(), { force: true })
+				.catch(() => undefined)
+		}
+		await expect(page.getByText(/Embedded page goes here/i)).toHaveCount(0)
+		const save = page.getByTestId('cn-page-edit-bar-save')
+		if ((await save.isVisible()) && (await save.isEnabled())) {
+			expect(await saveEditDraft(page)).toBeLessThan(300)
+		}
+		const after = await readPlacements(own.owner.api, own.id)
+		expect(after.length).toBe(before)
+		expect(after.some((p) => p.widgetId === 'iframe')).toBe(false)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e widgets::the-window-is-the-shared-component
+test('Add widget on My workspace is the shared CnWidgetPicker with the dashboard as its kicker', async ({
+	browser,
+}) => {
+	const { context, picker } = await openPicker(browser)
+	try {
+		await expect(picker).toHaveAttribute('data-testid', 'cn-widget-picker')
+		await expect(picker.locator('.cn-dialog-header__kicker')).toHaveText(
+			DASHBOARD,
+		)
+		await expect(
+			picker.getByRole('heading', { name: 'Add widget' }).first(),
+		).toBeVisible()
+		// Launchpad ships none of the parts the shared component replaced.
+		const replaced = ['WidgetPickerModal', 'DropOutline', 'WidgetMiniature']
+		const vueFiles = readdirSync(join(process.cwd(), 'src'), {
+			recursive: true,
+		}) as string[]
+		for (const name of replaced) {
+			expect(
+				vueFiles.filter((file) => basename(String(file)) === `${name}.vue`),
+				name,
+			).toEqual([])
+		}
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e widgets::the-tile-form-opens-inside-the-window
+test('App or link tile opens its form inside Add widget under Tiles and links, and the way back shows the cards', async ({
+	browser,
+}) => {
+	const { context, picker } = await openPicker(browser)
+	try {
+		await kind(picker, 'Tiles and links').click()
+		const tileCard = cards(picker)
+			.filter({ hasText: 'App or link tile' })
+			.first()
+		await expect(tileCard).toBeVisible()
+		await tileCard.click()
+		const add = picker.getByRole('button', { name: 'Add widget', exact: true })
+		const form = picker.getByTestId('widget-picker-tile-form')
+		await expect(form.or(add).first()).toBeVisible()
+		if (!(await form.isVisible())) {
+			await add.click()
+		}
+		// The form is inside the same window, under its crumbs.
+		await expect(form).toBeVisible({ timeout: 10_000 })
+		await expect(picker.getByTestId('tile-mode')).toBeVisible()
+		const crumbs = form.locator('.add-widget-picker__crumbs')
+		await expect(crumbs).toContainText(/Tiles and links\s*\/\s*App or link tile/)
+		await expect(cards(picker)).toHaveCount(0)
+
+		// Its back button shows the cards again.
+		await form.getByTestId('widget-picker-tile-back').click()
+		await expect(form).toHaveCount(0)
+		await expect(
+			cards(picker).filter({ hasText: 'App or link tile' }).first(),
+		).toBeVisible()
+		await expect(picker).toBeVisible()
 	} finally {
 		await context.close()
 	}

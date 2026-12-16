@@ -350,13 +350,24 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 - **AND** a user whose language is English or German MUST get "Today" and "Team"
 
 #### Scenario: The organisation's start page in the reader's language
-@e2e exclude a server payload shape; pinned by tests/Unit/Controller/DashboardPayloadsTest.php::testVisibleListNamesTheStartPageInTheReadersLanguage and ::testAReaderOfTheStartPageGetsItsTextsInTheirLanguage
 
 - **GIVEN** the start page the app creates (slug `start`, the `default` group) named "Today" with its English description and no translations
 - **WHEN** a user whose Nextcloud language is Dutch reads the dashboard list, or opens the start page without the right to change it
 - **THEN** the start page MUST be named "Vandaag" and carry its Dutch description
 - **AND** someone who may change it MUST get the stored "Today", so a save does not write the translation over it
 - **AND** once an administrator renames it, every reader MUST get the administrator's name
+
+#### Scenario: The start page's seeded widget texts in the reader's language
+
+- **GIVEN** the start page as the app seeds it (REQ-DWB-008) on an English instance, with "First thing today", the
+  heading "At work today" over "Calendar and where you left off", "News and colleagues" and "Find a colleague"
+- **WHEN** a user whose Nextcloud language is Dutch opens it without the right to change it, in the workspace, on its
+  address or in the first paint
+- **THEN** each of those widget titles and heading descriptions MUST show in Dutch ("Vandaag eerst", "Vandaag aan het
+  werk", "Agenda en waar je gebleven was", "Nieuws en collega's", "Vind een collega"), as the page's name does
+- **AND** a start page seeded on a Dutch instance MUST read in English for an English reader
+- **AND** someone who may change it MUST get the stored texts, so a save does not write the translation over them
+- **AND** a title or description an administrator changed MUST show as written for every reader
 
 ### Requirement: A dashboard owner manages language versions in the settings dialog (REQ-LANGUI-001)
 
@@ -405,7 +416,6 @@ publication, one draft and one published version cover every language.
 - **WHEN** Jan opens it before she publishes
 - **THEN** he sees the published Dutch name, and the new name after she publishes
 
-@e2e exclude a reader page in another language needs a second dashboard language set up through the language tabs; pinned by PHPUnit on PlacementReader::languagesForViewer and DashboardPayloads
 
 ## Non-Functional Requirements
 

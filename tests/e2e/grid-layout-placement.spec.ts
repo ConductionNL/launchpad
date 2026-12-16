@@ -6,14 +6,14 @@
  * removed while the page is open (grid-layout REQ-GRID-006, REQ-GRID-011).
  *
  * Each test gives a fresh throwaway account one dashboard with text widgets at
- * exact coordinates (seeded through the API), then adds a Label through the
+ * exact coordinates (seeded through the API), then adds a Text widget (the 4x4 default) through the
  * product's own "Add widget" → "Custom widget" flow, or removes one through the widget
  * menu. The add flow sends no size, so the new widget takes the 4x4 default.
  * The test reads the created placement from the server's answer, the rendered
  * `gs-*` attributes, every save the page sends, and the stored layout.
  *
  * Gate-19 @e2e traceability:
- *   @e2e grid-layout::append-below-the-only-existing-widget
+ *   @e2e grid-layout::beside-the-only-existing-widget
  *   @e2e grid-layout::append-below-the-lowest-widget-regardless-of-array-order
  *   @e2e grid-layout::first-widget-on-an-empty-dashboard
  *   @e2e grid-layout::existing-widgets-are-never-pushed-when-the-top-region-is-full
@@ -96,14 +96,15 @@ function recordWrites(page: Page): Request[] {
 }
 
 /**
- * Add a Label through More menu → "Add widget" → "Custom widget" and return the
- * placement the server created.
+ * Add a Text widget through More menu → "Add widget" and return the placement
+ * the server created. Text takes the 4x4 default the scenarios name; a Label
+ * starts two rows tall since #4223, so it no longer stands for "a 4x4 widget".
  *
  * @param page The page.
- * @param text The label text.
+ * @param text The widget's text.
  * @return The created placement's id and rectangle.
  */
-async function addLabel(
+async function addText(
 	page: Page,
 	text: string,
 ): Promise<{ id: number; rect: Rect }> {
@@ -111,14 +112,15 @@ async function addLabel(
 		.locator(MORE_MENU)
 		.locator('[data-testid="launchpad-more-menu-trigger"]')
 		.click()
-	await page
-		.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
-		.click()
-	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-label"]'))
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
+	// The plain textarea of HTML mode (CnTextWidgetForm), as widgets-picker.spec.ts.
+	await dialog.getByLabel('Mode', { exact: true }).click()
+	await page.getByRole('option', { name: 'HTML', exact: true }).click()
 	await dialog
-		.getByLabel(/label text/i)
+		.getByRole('textbox', { name: 'Text', exact: true })
 		.first()
 		.fill(text)
 
@@ -135,16 +137,24 @@ async function addLabel(
 	await page.getByTestId('cn-page-edit-bar-save').click()
 	const response = await created
 	expect(response.status(), await response.text()).toBe(200)
-	const sent = (response.request().postDataJSON() as { placements: Array<Record<string, unknown>> })
-		.placements.find((p) => p.id === undefined)!
+	const sent = (
+		response.request().postDataJSON() as {
+			placements: Array<Record<string, unknown>>
+		}
+	).placements.find((p) => p.id === undefined)!
 	expect(sent.gridWidth ?? sent.w, 'the add flow sends the default width').toBe(4)
 	expect(sent.gridHeight ?? sent.h, 'the add flow sends the default height').toBe(
 		4,
 	)
 	const body = await response.json()
-	const stored = ((body.data ?? body).placements ?? []) as Array<Record<string, unknown>>
-	const placement = stored.find((p) => (p.content as { text?: string } | null)?.text === text
-		|| JSON.stringify(p.content ?? '').includes(text))!
+	const stored = ((body.data ?? body).placements ?? []) as Array<
+		Record<string, unknown>
+	>
+	const placement = stored.find(
+		(p) =>
+			(p.content as { text?: string } | null)?.text === text
+			|| JSON.stringify(p.content ?? '').includes(text),
+	)!
 	return {
 		id: Number(placement.id),
 		rect: {
@@ -180,29 +190,34 @@ function assertNothingMoved(writes: Request[], before: Map<number, Rect>): void 
 			const old = before.get(Number(p.id))
 			if (old) {
 				// A draft Save sends only the fields that changed (REQ-EDIT-002).
-				const moved = { x: p.gridX ?? old.x, y: p.gridY !== undefined ? p.gridY - TITLE_ROWS : old.y, w: p.gridWidth ?? old.w, h: p.gridHeight ?? old.h }
+				const moved = {
+					x: p.gridX ?? old.x,
+					y: p.gridY !== undefined ? p.gridY - TITLE_ROWS : old.y,
+					w: p.gridWidth ?? old.w,
+					h: p.gridHeight ?? old.h,
+				}
 				expect(moved).toEqual(old)
 			}
 		}
 	}
 }
 
-// @e2e grid-layout::append-below-the-only-existing-widget
+// @e2e grid-layout::beside-the-only-existing-widget
 // @e2e grid-layout::persistence-after-placement
-test('a new widget goes in a fresh row under the only widget, which is not moved or rewritten', async ({
+test('a new widget goes in the first free spot beside the only widget, which is not moved or rewritten', async ({
 	browser,
 }) => {
 	const [existing] = await seed([{ x: 0, y: 0, w: 6, h: 4 }])
 	const { context, page } = await openOwnDashboard(browser, own!, 1)
 	try {
 		const writes = recordWrites(page)
-		const added = await addLabel(page, `Below ${Date.now()}`)
-		expect(added.rect).toEqual({ x: 0, y: 4, w: 4, h: 4 })
+		const added = await addText(page, `Beside ${Date.now()}`)
+		expect(added.rect).toEqual({ x: 6, y: 0, w: 4, h: 4 })
 
 		await expect(page.locator(WIDGET_ITEMS)).toHaveCount(2)
 		await expect
 			.poll(async () => (await renderedRects(page)).get(added.id))
-			.toEqual({ x: 0, y: 4, w: 4, h: 4 })
+			.toEqual({ x: 6, y: 0, w: 4, h: 4 })
 		expect((await renderedRects(page)).get(existing)).toEqual({
 			x: 0,
 			y: 0,
@@ -216,7 +231,7 @@ test('a new widget goes in a fresh row under the only widget, which is not moved
 		// Persisted: the server holds the new widget where it was placed.
 		const stored = await placementRects(own!.owner.api, own!.id)
 		expect(stored.get(existing)).toEqual({ x: 0, y: 0, w: 6, h: 4 })
-		expect(stored.get(added.id)).toEqual({ x: 0, y: 4, w: 4, h: 4 })
+		expect(stored.get(added.id)).toEqual({ x: 6, y: 0, w: 4, h: 4 })
 
 		// And it is still there after a reload.
 		await page.reload()
@@ -224,8 +239,8 @@ test('a new widget goes in a fresh row under the only widget, which is not moved
 			timeout: 30_000,
 		})
 		expect((await renderedRects(page)).get(added.id)).toEqual({
-			x: 0,
-			y: 4,
+			x: 6,
+			y: 0,
 			w: 4,
 			h: 4,
 		})
@@ -239,20 +254,22 @@ test('the new widget goes under the lowest bottom edge, not under the last widge
 	browser,
 }) => {
 	// The lower widget is created first, so it comes first in the placements.
+	// Both are full width, as in the scenario: the 3-row gap between them is
+	// no hole for a 4x4 (REQ-GRID-006 first free spot), so it goes below.
 	const [lower, upper] = await seed([
-		{ x: 0, y: 5, w: 6, h: 3 },
-		{ x: 6, y: 0, w: 6, h: 2 },
+		{ x: 0, y: 5, w: 12, h: 3 },
+		{ x: 0, y: 0, w: 12, h: 2 },
 	])
 	const { context, page } = await openOwnDashboard(browser, own!, 2)
 	try {
 		const writes = recordWrites(page)
-		const added = await addLabel(page, `Lowest ${Date.now()}`)
+		const added = await addText(page, `Lowest ${Date.now()}`)
 		expect({ x: added.rect.x, y: added.rect.y }).toEqual({ x: 0, y: 8 })
 
 		await page.waitForTimeout(1_000)
 		const before = new Map([
-			[lower, { x: 0, y: 5, w: 6, h: 3 }],
-			[upper, { x: 6, y: 0, w: 6, h: 2 }],
+			[lower, { x: 0, y: 5, w: 12, h: 3 }],
+			[upper, { x: 0, y: 0, w: 12, h: 2 }],
 		])
 		assertNothingMoved(writes, before)
 		const stored = await placementRects(own!.owner.api, own!.id)
@@ -273,7 +290,7 @@ test('on an empty dashboard the first widget takes the 4x4 default at the top-le
 	const session = await openOwnDashboard(browser, own!, 0)
 	const { context, page } = session
 	try {
-		const added = await addLabel(page, `First ${Date.now()}`)
+		const added = await addText(page, `First ${Date.now()}`)
 		expect(added.rect).toEqual({ x: 0, y: 0, w: 4, h: 4 })
 		await expect
 			.poll(async () => (await renderedRects(page)).get(added.id))
@@ -299,7 +316,7 @@ test('with the top four rows full the new widget goes below them and nothing is 
 	const { context, page } = await openOwnDashboard(browser, own!, 3)
 	try {
 		const writes = recordWrites(page)
-		const added = await addLabel(page, `Full ${Date.now()}`)
+		const added = await addText(page, `Full ${Date.now()}`)
 		expect(added.rect).toEqual({ x: 0, y: 4, w: 4, h: 4 })
 
 		await page.waitForTimeout(1_000)
@@ -334,15 +351,16 @@ test('an added widget appears on the open grid as a GridStack item, without a re
 				navigations++
 			}
 		})
-		const added = await addLabel(page, `Incremental ${Date.now()}`)
-		expect(added.rect).toEqual({ x: 0, y: 3, w: 4, h: 4 })
+		const added = await addText(page, `Incremental ${Date.now()}`)
+		// The first free spot (REQ-GRID-006), as the scenario says: (8, 0).
+		expect(added.rect).toEqual({ x: 8, y: 0, w: 4, h: 4 })
 
 		const node = page.locator(
 			`.grid-stack > .grid-stack-item[gs-id="${added.id}"]`,
 		)
 		await expect(node).toHaveCount(1)
-		await expect(node).toHaveAttribute('gs-x', '0')
-		await expect(node).toHaveAttribute('gs-y', String(3 + TITLE_ROWS))
+		await expect(node).toHaveAttribute('gs-x', '8')
+		await expect(node).toHaveAttribute('gs-y', String(0 + TITLE_ROWS))
 		// GridStack took the element on: it carries an engine node.
 		await expect
 			.poll(() =>
@@ -398,7 +416,9 @@ test('a widget removed from the widget menu leaves the grid and the rest stays p
 		const writes = recordWrites(page)
 		await page.locator('[data-testid="ctx-remove"]').click()
 		await page.getByTestId('cn-remove-widget-confirm').click()
-		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText(
+			'Draft · 1 change',
+		)
 		expect(writes).toHaveLength(0)
 
 		await expect(

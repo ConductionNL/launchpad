@@ -24,7 +24,11 @@ describe('saveWithNotice', () => {
 
 	it('logs and says so after a save that fails', async () => {
 		const error = new Error('nope')
-		expect(await saveWithNotice(async () => { throw error }, 'Failed to save it')).toBe(false)
+		expect(
+			await saveWithNotice(async () => {
+				throw error
+			}, 'Failed to save it'),
+		).toBe(false)
 		expect(logger.error).toHaveBeenCalledWith('Failed to save it', error)
 		expect(showError).toHaveBeenCalledWith('The settings could not be saved')
 	})

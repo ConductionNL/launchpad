@@ -41,7 +41,11 @@ beforeEach(() => {
 
 describe('DashboardPublicShareView error icon', () => {
 	it('renders the alert icon in the empty-content icon slot for a missing share', async () => {
-		axios.get.mockRejectedValue(Object.assign(new Error('HTTP 404'), { response: { status: 404, data: {} } }))
+		axios.get.mockRejectedValue(
+			Object.assign(new Error('HTTP 404'), {
+				response: { status: 404, data: {} },
+			}),
+		)
 		const wrapper = mount(DashboardPublicShareView, {
 			props: { token: 'tok' },
 			global: {
@@ -54,9 +58,17 @@ describe('DashboardPublicShareView error icon', () => {
 						props: ['name', 'description'],
 						render() {
 							return h('div', { class: 'empty' }, [
-								h('span', { class: 'empty__icon' }, this.$slots.icon?.()),
+								h(
+									'span',
+									{ class: 'empty__icon' },
+									this.$slots.icon?.(),
+								),
 								h('span', { class: 'empty__name' }, this.name),
-								h('span', { class: 'empty__description' }, this.description),
+								h(
+									'span',
+									{ class: 'empty__description' },
+									this.description,
+								),
 							])
 						},
 					},
@@ -65,10 +77,17 @@ describe('DashboardPublicShareView error icon', () => {
 		})
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/tok/data', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/s/tok/data',
+			{ headers: {}, params: {} },
+		)
 		expect(wrapper.find('.public-share-view__error').exists()).toBe(true)
-		expect(wrapper.find('.empty__icon .alert-circle-icon svg').exists()).toBe(true)
+		expect(wrapper.find('.empty__icon .alert-circle-icon svg').exists()).toBe(
+			true,
+		)
 		expect(wrapper.find('.empty__name').text()).toBe('Not found')
-		expect(wrapper.find('.empty__description').text()).toBe('This shared dashboard does not exist or has expired.')
+		expect(wrapper.find('.empty__description').text()).toBe(
+			'This shared dashboard does not exist or has expired.',
+		)
 	})
 })

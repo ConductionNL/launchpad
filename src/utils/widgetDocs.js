@@ -9,17 +9,40 @@
  */
 
 /** Launchpad's widget documentation page. */
-export const WIDGET_DOCS_URL = 'https://launchpad.conduction.nl/docs/features/widgets'
+export const WIDGET_DOCS_URL =
+	'https://launchpad.conduction.nl/docs/features/widgets'
 
 /**
  * The widget types with a section of their own on the widget page, as its
  * `## <type>` headings name them. widgetDocs.spec.js keeps the two equal.
  */
 export const DOCUMENTED_WIDGET_TYPES = Object.freeze([
-	'label', 'text', 'image', 'link', 'nc-widget', 'header', 'divider', 'files',
-	'people', 'quicklinks', 'news', 'video', 'calendar', 'links', 'menu',
-	'container', 'tile', 'stat', 'delta', 'gauge', 'stats-block', 'chart',
-	'object-list', 'map', 'table', 'spend-analytics',
+	'label',
+	'text',
+	'image',
+	'link',
+	'nc-widget',
+	'header',
+	'divider',
+	'files',
+	'people',
+	'quicklinks',
+	'news',
+	'video',
+	'calendar',
+	'links',
+	'menu',
+	'container',
+	'tile',
+	'stat',
+	'delta',
+	'gauge',
+	'stats-block',
+	'chart',
+	'object-list',
+	'map',
+	'table',
+	'spend-analytics',
 ])
 
 /**

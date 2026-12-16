@@ -174,13 +174,22 @@ describe('useDashboardStore — createDashboard widgets choice (REQ-SHELL-005)',
 	it('sends the widgets choice only when one is given', async () => {
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
-		mockApi.createDashboard.mockResolvedValue({ data: { dashboard: { id: 1 }, placements: [] } })
+		mockApi.createDashboard.mockResolvedValue({
+			data: { dashboard: { id: 1 }, placements: [] },
+		})
 
 		await store.createDashboard({ name: 'Mine', widgets: 'starters' })
 		await store.createDashboard({ name: 'Plain' })
 
-		expect(mockApi.createDashboard.mock.calls[0][0]).toEqual({ name: 'Mine', description: undefined, icon: null, widgets: 'starters' })
-		expect(mockApi.createDashboard.mock.calls[1][0]).not.toHaveProperty('widgets')
+		expect(mockApi.createDashboard.mock.calls[0][0]).toEqual({
+			name: 'Mine',
+			description: undefined,
+			icon: null,
+			widgets: 'starters',
+		})
+		expect(mockApi.createDashboard.mock.calls[1][0]).not.toHaveProperty(
+			'widgets',
+		)
 	})
 })
 
@@ -188,14 +197,26 @@ describe('useDashboardStore — createDashboard opens the new dashboard (#3482)'
 	it('opens it owned with full rights, dropping the read-only level and the draft of the shared one before', async () => {
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
-		store.activeDashboard = { id: 4, uuid: 'shared', isOwner: false, sharedBy: 'hr' }
+		store.activeDashboard = {
+			id: 4,
+			uuid: 'shared',
+			isOwner: false,
+			sharedBy: 'hr',
+		}
 		store.permissionLevel = 'view'
 		store.draft = { dashboardId: 4, placements: [] }
-		mockApi.createDashboard.mockResolvedValue({ data: { dashboard: { id: 9, uuid: 'mine' }, placements: [] } })
+		mockApi.createDashboard.mockResolvedValue({
+			data: { dashboard: { id: 9, uuid: 'mine' }, placements: [] },
+		})
 
 		await store.createDashboard('My workspace')
 
-		expect(store.activeDashboard).toEqual({ id: 9, uuid: 'mine', isOwner: true, sharedBy: null })
+		expect(store.activeDashboard).toEqual({
+			id: 9,
+			uuid: 'mine',
+			isOwner: true,
+			sharedBy: null,
+		})
 		expect(store.permissionLevel).toBe('full')
 		expect(store.draft).toBeNull()
 	})
@@ -229,7 +250,7 @@ describe('useDashboardStore — createDashboard gating (REQ-ASET-003 extended)',
 		)
 	})
 
-	it('does not show the toast for unrelated errors', async () => {
+	it('shows a generic message for any other failure, never silence (#3482)', async () => {
 		const { showError } = await import('@nextcloud/dialogs')
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
@@ -239,7 +260,40 @@ describe('useDashboardStore — createDashboard gating (REQ-ASET-003 extended)',
 		mockApi.createDashboard.mockRejectedValue(err)
 
 		await expect(store.createDashboard('Try it')).rejects.toBe(err)
-		expect(showError).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalledTimes(1)
+		expect(showError).toHaveBeenCalledWith(
+			'The dashboard could not be made. Try again.',
+		)
+	})
+
+	it('shows the generic message when the request never reached the server (#3482)', async () => {
+		const { showError } = await import('@nextcloud/dialogs')
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+
+		const err = new Error('Network Error')
+		mockApi.createDashboard.mockRejectedValue(err)
+
+		await expect(store.createDashboard('Try it')).rejects.toBe(err)
+		expect(showError).toHaveBeenCalledWith(
+			'The dashboard could not be made. Try again.',
+		)
+	})
+
+	it('shows only the personal-dashboards message on that 403 (#3482)', async () => {
+		const { showError } = await import('@nextcloud/dialogs')
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+
+		const err = new Error('Forbidden')
+		err.response = {
+			status: 403,
+			data: { error: 'personal_dashboards_disabled' },
+		}
+		mockApi.createDashboard.mockRejectedValue(err)
+
+		await expect(store.createDashboard('Try it')).rejects.toBe(err)
+		expect(showError).toHaveBeenCalledTimes(1)
 	})
 })
 
@@ -322,11 +376,23 @@ describe('useDashboardStore — forkDashboard (REQ-DASH-020)', () => {
 		const err = new Error('Conflict')
 		err.response = {
 			status: 409,
-			data: { error: 'quota_exceeded', quota: 'dashboards', limit: 5, current: 5 },
+			data: {
+				error: 'quota_exceeded',
+				quota: 'dashboards',
+				limit: 5,
+				current: 5,
+			},
 		}
 		mockApi.forkDashboard.mockRejectedValue(err)
 		mockApi.getVisibleDashboards.mockResolvedValue({
-			data: { items: [], quota: { maxDashboards: 5, dashboardsUsed: 5, maxWidgetsPerDashboard: 0 } },
+			data: {
+				items: [],
+				quota: {
+					maxDashboards: 5,
+					dashboardsUsed: 5,
+					maxWidgetsPerDashboard: 0,
+				},
+			},
 		})
 
 		await expect(store.forkDashboard('src-uuid')).rejects.toBe(err)
@@ -393,10 +459,14 @@ describe('useDashboardStore — loadDashboards source plumbing', () => {
 		const store = useDashboardStore()
 
 		let answerList
-		mockApi.getVisibleDashboards.mockReturnValue(new Promise((resolve) => {
-			answerList = resolve
-		}))
-		mockApi.getActiveDashboard.mockResolvedValue({ data: { dashboard: { id: 1, uuid: 'a' }, placements: [{ id: 9 }] } })
+		mockApi.getVisibleDashboards.mockReturnValue(
+			new Promise((resolve) => {
+				answerList = resolve
+			}),
+		)
+		mockApi.getActiveDashboard.mockResolvedValue({
+			data: { dashboard: { id: 1, uuid: 'a' }, placements: [{ id: 9 }] },
+		})
 
 		const load = store.loadDashboards()
 		await Promise.resolve()
@@ -465,7 +535,12 @@ describe('useDashboardStore — resolveActive (REQ-DASH-018)', () => {
 		const store = useDashboardStore()
 		store.dashboards = [
 			make({ uuid: 'team', source: 'group', groupId: 'eng' }),
-			make({ uuid: 'vandaag', source: 'default', groupId: 'default', isDefault: 1 }),
+			make({
+				uuid: 'vandaag',
+				source: 'default',
+				groupId: 'default',
+				isDefault: 1,
+			}),
 		]
 		store.activeDashboard = { id: 'team' }
 		store.primaryGroup = 'support'
@@ -476,7 +551,12 @@ describe('useDashboardStore — resolveActive (REQ-DASH-018)', () => {
 		const { useDashboardStore } = await import('../dashboard.js')
 		const store = useDashboardStore()
 		store.dashboards = [
-			make({ uuid: 'vandaag', source: 'default', groupId: 'default', isDefault: 1 }),
+			make({
+				uuid: 'vandaag',
+				source: 'default',
+				groupId: 'default',
+				isDefault: 1,
+			}),
 		]
 		store.startDashboardUuid = 'deleted'
 		expect(store.resolveActive.uuid).toBe('vandaag')
@@ -594,10 +674,19 @@ describe('useDashboardStore — a dashboard the address names', () => {
 			],
 		})
 		mockApi.getActiveDashboard.mockResolvedValue({
-			data: { dashboard: { id: 36, uuid: 'stored' }, placements: [{ id: 9 }], permissionLevel: 'full' },
+			data: {
+				dashboard: { id: 36, uuid: 'stored' },
+				placements: [{ id: 9 }],
+				permissionLevel: 'full',
+			},
 		})
 		mockApi.getDashboardById.mockResolvedValue({
-			data: { dashboard: { id: 35, uuid: 'linked' }, placements: [], permissionLevel: 'full', isOwner: true },
+			data: {
+				dashboard: { id: 35, uuid: 'linked' },
+				placements: [],
+				permissionLevel: 'full',
+				isOwner: true,
+			},
 		})
 		mockApi.activateDashboard.mockResolvedValue({ data: {} })
 		mockApi.setActiveDashboardPreference.mockResolvedValue({ data: {} })
@@ -616,7 +705,12 @@ describe('useDashboardStore — a dashboard the address names', () => {
 		const store = useDashboardStore()
 		store.loadedOnce = true
 		mockApi.getDashboardById.mockResolvedValue({
-			data: { dashboard: { id: 35, uuid: 'linked' }, placements: [], permissionLevel: 'full', isOwner: true },
+			data: {
+				dashboard: { id: 35, uuid: 'linked' },
+				placements: [],
+				permissionLevel: 'full',
+				isOwner: true,
+			},
 		})
 		mockApi.setActiveDashboardPreference.mockResolvedValue({ data: {} })
 
@@ -635,7 +729,12 @@ describe('useDashboardStore — a dashboard the address names', () => {
 			{ id: 41, uuid: '3f6b2d84-0d03', source: 'shared' },
 		]
 		mockApi.getDashboardById.mockResolvedValue({
-			data: { dashboard: { id: 41, uuid: '3f6b2d84-0d03' }, placements: [], permissionLevel: 'view_only', isOwner: false },
+			data: {
+				dashboard: { id: 41, uuid: '3f6b2d84-0d03' },
+				placements: [],
+				permissionLevel: 'view_only',
+				isOwner: false,
+			},
 		})
 		mockApi.setActiveDashboardPreference.mockResolvedValue({ data: {} })
 
@@ -706,11 +805,23 @@ describe('useDashboardStore — switchDashboard wires the active-pref POST', () 
 		]
 
 		let releaseActivate
-		mockApi.activateDashboard.mockReturnValue(new Promise((resolve) => { releaseActivate = resolve }))
+		mockApi.activateDashboard.mockReturnValue(
+			new Promise((resolve) => {
+				releaseActivate = resolve
+			}),
+		)
 		mockApi.getDashboardById.mockResolvedValue({
-			data: { dashboard: { id: 'd-2', uuid: 'uuid-2' }, placements: [{ id: 7 }], permissionLevel: 'full', isOwner: true, sharedBy: null },
+			data: {
+				dashboard: { id: 'd-2', uuid: 'uuid-2' },
+				placements: [{ id: 7 }],
+				permissionLevel: 'full',
+				isOwner: true,
+				sharedBy: null,
+			},
 		})
-		mockApi.setActiveDashboardPreference.mockResolvedValue({ data: { status: 'success' } })
+		mockApi.setActiveDashboardPreference.mockResolvedValue({
+			data: { status: 'success' },
+		})
 
 		const switching = store.switchDashboard('d-2')
 		await Promise.resolve()
@@ -734,7 +845,13 @@ describe('useDashboardStore — switchDashboard wires the active-pref POST', () 
 
 		mockApi.activateDashboard.mockRejectedValue(new Error('500'))
 		mockApi.getDashboardById.mockResolvedValue({
-			data: { dashboard: { id: 'd-3', uuid: 'uuid-3' }, placements: [], permissionLevel: 'full', isOwner: true, sharedBy: null },
+			data: {
+				dashboard: { id: 'd-3', uuid: 'uuid-3' },
+				placements: [],
+				permissionLevel: 'full',
+				isOwner: true,
+				sharedBy: null,
+			},
 		})
 		mockApi.setActiveDashboardPreference.mockClear()
 

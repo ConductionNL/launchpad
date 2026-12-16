@@ -791,7 +791,6 @@ action as the app-menu discovery.
 - **WHEN** Pieter opens the form on "An app"
 - **THEN** launchpad asked those two addresses and no other
 - **AND** Grafana is listed with port 3000 and the time it was found, and Uptime Kuma is not listed
-@e2e exclude a browser test cannot observe which addresses the Nextcloud server asked, so "no other" has nothing to assert on; pinned by tests/Unit/Service/FoundServicesServiceTest.php testAServiceThatAnswersIsFound; the Grafana row is cited by tiles::grafana-found
 
 #### Scenario: The list lives on the Security tab
 

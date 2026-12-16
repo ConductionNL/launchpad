@@ -23,7 +23,9 @@ start page (`startPage`) it carries a bar with the organisation's name and a
 				:src="emblem"
 				:alt="organisationName" />
 			<span class="public-share-view__brand">
-				<span class="public-share-view__organisation">{{ organisationName }}</span>
+				<span class="public-share-view__organisation">{{
+					organisationName
+				}}</span>
 				<strong v-if="dashboard" class="public-share-view__brand-name">
 					{{ dashboard.name || dashboard.title }}
 				</strong>
@@ -68,13 +70,25 @@ start page (`startPage`) it carries a bar with the organisation's name and a
 						<EyeOutlineIcon :size="16" />
 						{{ t('launchpad', 'Read-only view') }}
 					</span>
-					<span v-if="dashboard.description && !titleInGrid" class="public-share-view__description">
+					<span
+						v-if="dashboard.description && !titleInGrid"
+						class="public-share-view__description">
 						{{ dashboard.description }}
+					</span>
+					<!-- REQ-WTL-003: the visitor's language has no text here at all. -->
+					<span
+						v-if="languages && languages.isFallback === true"
+						class="public-share-view__language-fallback"
+						data-testid="dashboard-language-fallback">
+						{{ t('launchpad', 'Shown in the primary language') }}
 					</span>
 				</p>
 			</header>
 
-			<PublicDashboardGrid :placements="placements" :dashboard="dashboard" :readWidget="readWidget" />
+			<PublicDashboardGrid
+				:placements="placements"
+				:dashboard="dashboard"
+				:readWidget="readWidget" />
 		</div>
 	</div>
 </template>
@@ -96,6 +110,7 @@ import { usePublicShareStore } from '../stores/publicShares.js'
 import { houseEmblem } from '../utils/houseEmblem.js'
 import { isKioskMode } from '../utils/kioskMode.js'
 import { signInUrl } from '../utils/publicStart.js'
+import { pageLanguageParams } from '../utils/readerLanguage.js'
 import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 const baseUrl = generateUrl('/apps/launchpad')
@@ -144,6 +159,8 @@ export default defineComponent({
 		const dashboard = ref(null)
 		const share = ref(null)
 		const placements = ref([])
+		// The payload's language fields: primary, available, the visitor's, fallback (REQ-WTL-003).
+		const languages = ref(null)
 		// REQ-TTL-007: the title widget names the dashboard in the grid.
 		const titleInGrid = computed(() => hasTitlePlacement(placements.value))
 		const error = ref(null)
@@ -153,7 +170,9 @@ export default defineComponent({
 		// The password the link opened with: the live widgets' reads pass
 		// it too, behind the same gate (REQ-PSHR-011).
 		const sharePassword = ref(null)
-		const readWidget = computed(() => shareWidgetReader(props.token, sharePassword.value))
+		const readWidget = computed(() =>
+			shareWidgetReader(props.token, sharePassword.value),
+		)
 
 		const errorTitle = ref(t('launchpad', 'Not available'))
 		const errorDescription = ref(
@@ -170,10 +189,11 @@ export default defineComponent({
 
 				const { data } = await axios.get(
 					`${baseUrl}/s/${encodeURIComponent(props.token)}/data`,
-					{ headers },
+					{ headers, params: pageLanguageParams() },
 				)
 				dashboard.value = data.dashboard
 				share.value = data.share
+				languages.value = data.languages ?? null
 				placements.value = Array.isArray(data.placements)
 					? data.placements
 					: []
@@ -266,6 +286,7 @@ export default defineComponent({
 			loading,
 			dashboard,
 			share,
+			languages,
 			placements,
 			titleInGrid,
 			readWidget,

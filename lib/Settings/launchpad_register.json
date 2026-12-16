@@ -420,7 +420,8 @@
                     "csv",
                     "xlsx"
                   ],
-                  "title": "Format"
+                  "title": "Format",
+                  "description": "The file type the export is rendered as."
                 },
                 "formatOptions": {
                   "type": "object",
@@ -449,7 +450,8 @@
                 "enabled": {
                   "type": "boolean",
                   "default": true,
-                  "title": "Enabled"
+                  "title": "Enabled",
+                  "description": "Off pauses delivery to this recipient without removing it."
                 },
                 "channel": {
                   "type": "string",
@@ -459,7 +461,8 @@
                     "webhook",
                     "sftp"
                   ],
-                  "title": "Channel"
+                  "title": "Channel",
+                  "description": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP."
                 },
                 "filterContext": {
                   "type": "object",
@@ -477,19 +480,27 @@
                   "description": "Overrides the default retry policy {maxAttempts: 5, initialBackoffSeconds: 60, maxBackoffSeconds: 3600, jitter: true}.",
                   "properties": {
                     "maxAttempts": {
+                      "title": "Maximum attempts",
+                      "description": "How often a delivery is tried before it counts as failed.",
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 20
                     },
                     "initialBackoffSeconds": {
+                      "title": "Initial backoff (seconds)",
+                      "description": "The wait before the first retry; each next retry waits longer.",
                       "type": "integer",
                       "minimum": 1
                     },
                     "maxBackoffSeconds": {
+                      "title": "Maximum backoff (seconds)",
+                      "description": "The longest wait between two retries.",
                       "type": "integer",
                       "minimum": 1
                     },
                     "jitter": {
+                      "title": "Jitter",
+                      "description": "Varies each wait a little, so retries do not all fire at once.",
                       "type": "boolean"
                     }
                   }
@@ -579,7 +590,8 @@
               "csv",
               "xlsx"
             ],
-            "title": "Format"
+            "title": "Format",
+            "description": "The file type the export is rendered as."
           },
           "formatOptions": {
             "type": "object",
@@ -614,7 +626,8 @@
           "enabled": {
             "type": "boolean",
             "default": true,
-            "title": "Enabled"
+            "title": "Enabled",
+            "description": "Off pauses delivery to this recipient without removing it."
           },
           "channel": {
             "type": "string",
@@ -624,7 +637,8 @@
               "webhook",
               "sftp"
             ],
-            "title": "Channel"
+            "title": "Channel",
+            "description": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP."
           },
           "filterContext": {
             "type": "object",
@@ -642,19 +656,27 @@
             "description": "Overrides the default retry policy {maxAttempts: 5, initialBackoffSeconds: 60, maxBackoffSeconds: 3600, jitter: true}.",
             "properties": {
               "maxAttempts": {
+                "title": "Maximum attempts",
+                "description": "How often a delivery is tried before it counts as failed.",
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 20
               },
               "initialBackoffSeconds": {
+                "title": "Initial backoff (seconds)",
+                "description": "The wait before the first retry; each next retry waits longer.",
                 "type": "integer",
                 "minimum": 1
               },
               "maxBackoffSeconds": {
+                "title": "Maximum backoff (seconds)",
+                "description": "The longest wait between two retries.",
                 "type": "integer",
                 "minimum": 1
               },
               "jitter": {
+                "title": "Jitter",
+                "description": "Varies each wait a little, so retries do not all fire at once.",
                 "type": "boolean"
               }
             }
@@ -682,19 +704,26 @@
         ],
         "properties": {
           "exportId": {
+            "description": "The scheduled export this run belongs to.",
             "type": "string",
             "format": "uuid",
             "title": "Export"
           },
           "startedAt": {
+            "title": "Started",
+            "description": "When the run began.",
             "type": "string",
             "format": "date-time"
           },
           "finishedAt": {
+            "title": "Finished",
+            "description": "When the run ended; empty while it runs.",
             "type": "string",
             "format": "date-time"
           },
           "status": {
+            "title": "Status",
+            "description": "How the run went.",
             "type": "string",
             "enum": [
               "running",
@@ -704,6 +733,8 @@
             ]
           },
           "triggeredBy": {
+            "title": "Triggered by",
+            "description": "Whether the schedule or a person started the run.",
             "type": "string",
             "enum": [
               "schedule",
@@ -711,14 +742,20 @@
             ]
           },
           "triggeredByUser": {
+            "title": "Triggered by user",
+            "description": "The user who started a manual run.",
             "type": "string"
           },
           "renderArtefacts": {
+            "title": "Rendered files",
+            "description": "The files this run rendered.",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "format": {
+                  "title": "Format",
+                  "description": "The file type the export is rendered as.",
                   "type": "string",
                   "enum": [
                     "pdf",
@@ -728,23 +765,31 @@
                   ]
                 },
                 "sizeBytes": {
+                  "title": "Size",
+                  "description": "The size of the file in bytes.",
                   "type": "integer",
                   "minimum": 0
                 },
                 "sha256": {
+                  "title": "SHA-256",
+                  "description": "The file's hash, to prove what was sent.",
                   "type": "string",
                   "pattern": "^[a-f0-9]{64}$"
                 },
                 "storagePath": {
+                  "title": "Storage path",
                   "type": "string",
                   "nullable": true,
                   "description": "Null once the retention period removed the file."
                 },
                 "filename": {
+                  "title": "File name",
                   "type": "string",
                   "description": "The name recipients get; the archived copy may carry a (2) suffix."
                 },
                 "expiresAt": {
+                  "title": "Expires at",
+                  "description": "When the retention period removes the file.",
                   "type": "string",
                   "format": "date-time"
                 }
@@ -752,14 +797,20 @@
             }
           },
           "deliveries": {
+            "title": "Deliveries",
+            "description": "How each delivery of this run went.",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "recipientId": {
+                  "title": "Recipient",
+                  "description": "The recipient this delivery went to.",
                   "type": "string"
                 },
                 "channel": {
+                  "title": "Channel",
+                  "description": "How the export reaches this recipient: email, Nextcloud Files, webhook or SFTP.",
                   "type": "string",
                   "enum": [
                     "email",
@@ -769,10 +820,14 @@
                   ]
                 },
                 "attemptCount": {
+                  "title": "Attempts",
+                  "description": "How often this delivery was tried.",
                   "type": "integer",
                   "minimum": 0
                 },
                 "status": {
+                  "title": "Status",
+                  "description": "The state of this delivery.",
                   "type": "string",
                   "enum": [
                     "pending",
@@ -782,12 +837,15 @@
                   ]
                 },
                 "nextAttemptAt": {
+                  "title": "Next attempt",
                   "type": "string",
                   "format": "date-time",
                   "nullable": true,
                   "description": "Null once nothing is left to attempt."
                 },
                 "deliveredAt": {
+                  "title": "Delivered at",
+                  "description": "When the delivery arrived.",
                   "type": "string",
                   "format": "date-time"
                 },
@@ -798,9 +856,12 @@
                   "description": "Which renderArtefacts this recipient was sent, so a retry resends the same files."
                 },
                 "providerMessageId": {
+                  "title": "Provider message ID",
+                  "description": "The message ID the receiving service returned.",
                   "type": "string"
                 },
                 "error": {
+                  "title": "Error",
                   "type": "string",
                   "nullable": true,
                   "description": "Null once the delivery succeeded."
@@ -809,6 +870,8 @@
             }
           },
           "correlationId": {
+            "title": "Correlation ID",
+            "description": "Ties together the log lines of this run.",
             "type": "string",
             "format": "uuid"
           },

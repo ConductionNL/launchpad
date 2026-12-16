@@ -183,6 +183,23 @@
 	padding-inline: 20px;
 }
 
+/* Board LpMobile: the phone's hidden-widgets notice is a plain white card
+   with the set's hairline edge, not the board look's tinted info note
+   (nextcloud-vue look-board.css paints that with !important). */
+#content.app-launchpad .launchpad-phone-hidden .notecard.notecard--info {
+	margin: 0;
+	padding: 10px 12px;
+	gap: 10px;
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: 10px;
+	background-color: var(--color-main-background, #fff) !important;
+	color: var(--color-main-text) !important;
+}
+
+#content.app-launchpad .launchpad-phone-hidden .notecard.notecard--info p {
+	color: var(--color-main-text) !important;
+}
+
 /* On a phone the page runs 16px in from the window: 8px here and the
    grid's 8px item margin (LpMobile). */
 @media (max-width: 640px) {
@@ -196,6 +213,13 @@
 	#content.app-launchpad .launchpad-phone-hidden {
 		margin-inline: 8px;
 	}
+
+	/* Board LpMobile: under the title widget, inside its cell, the notices
+	   run the cell's width with the grid's 16px gap above each. */
+	#content.app-launchpad .launchpad-grid-item > .launchpad-install-banner,
+	#content.app-launchpad .launchpad-grid-item > .launchpad-phone-hidden {
+		margin: 16px 0 0;
+	}
 }
 
 /* =========================================================
@@ -204,7 +228,9 @@
    top and 18px in, its content on that same inset, and no title icon. The
    Nextcloud look keeps the native dashboard panel (chrome="nc-dashboard").
    ========================================================= */
-.cn-look-board .launchpad-container .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
 	border: 1px solid var(--cn-board-hairline, var(--color-border));
 	border-radius: var(--cn-board-card-radius, 12px);
 	background: var(--color-main-background);
@@ -212,7 +238,10 @@
 	backdrop-filter: none;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__header {
 	padding: 16px 18px 8px;
 }
 
@@ -225,14 +254,32 @@
    padding follows it, as the boards draw it. */
 /* The type's class (WidgetWrapper `drawsListHead`) draws it while the card
    still waits, so the rows do not drop when the renderer arrives. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content :is(.cn-files-widget, .cn-calendar-widget, .announcements-widget, .status-report)) > .cn-widget-wrapper__header,
-.cn-look-board .launchpad-container .launchpad-widget--list-head > .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard:has(
+		> .cn-widget-wrapper__content
+			:is(
+				.cn-files-widget,
+				.cn-calendar-widget,
+				.announcements-widget,
+				.status-report
+			)
+	)
+	> .cn-widget-wrapper__header,
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	> .cn-widget-wrapper--nc-dashboard
+	> .cn-widget-wrapper__header {
 	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
 }
 
 /* LpEdit: in edit mode every card carries the field border and a light
    shadow, so what can be moved reads apart from the page ground. */
-.cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--editing
+	.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
 	border-color: var(--sc-work-field, var(--color-border-maxcontrast));
 	box-shadow: 0 1px 2px rgba(27, 28, 29, 0.06);
 }
@@ -240,21 +287,34 @@
 /* LpEdit: in edit mode the drag grip sits at the card's top left and the
    title starts right of it. This rule outranks the header padding above, which
    otherwise kept the title at 18px under the grip. */
-.cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--editing
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__header {
 	padding-inline-start: 46px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__icon {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__icon {
 	display: none;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title {
 	font-size: 16px;
 	font-weight: 700;
 	line-height: 1.2;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content {
 	padding: 0 18px 12px;
 }
 
@@ -262,7 +322,11 @@
    inset: the card padding above outranked the wrapper's flush, so its items
    started 18px in from the column (board kvk/LpTeamLead "Nieuws van KVK": 355
    wide cards in a 392 column). Edit mode keeps the card look. */
-.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--ground:not(.launchpad-widget--editing)
+	.cn-widget-wrapper--nc-dashboard
+	> .cn-widget-wrapper__content {
 	padding-inline: 0;
 }
 
@@ -272,7 +336,10 @@
    KVK": a 1px hairline with rounded corners stood around its cards).
    Edit mode keeps the card, so the widget stays findable while arranging.
    @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/widgets/spec.md */
-.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--ground:not(.launchpad-widget--editing)
+	.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -281,11 +348,17 @@
 
 /* The card's link to its app sits at its foot under the rows' soft rule, on
    the card's 18px inset (LpToday "Agenda openen", LpDemo "Mail openen"). */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__link-footer {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__link-footer {
 	padding: 0 18px 12px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header-link--footer {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__header-link--footer {
 	border-top-color: var(--sc-work-soft, var(--color-border));
 }
 
@@ -296,16 +369,31 @@
    8px, the status report's 12px and spend analytics' 8px: LpManagement
    "Compliance", "Uitgaven per afdeling") added a second inset. The text widget sets its padding inline, hence
    the !important on its own rule. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .widget-renderer,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.widget-renderer,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget,
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-people-widget,
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .status-report,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-spend-analytics-widget {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-spend-analytics-widget {
 	padding: 0;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-text-widget {
 	padding: 0 !important;
 }
 
@@ -314,11 +402,19 @@
    8px, the title). The dashboard chrome's 16px header gap and the icon's own
    8px margin put the title 16px further right (live-launchpad-1, 5 Dec 2026:
    titleInsetLeft 61 vs 45). A set that draws its own gap (kvk) keeps it. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__header-left:has(
+		> .cn-widget-wrapper__title-icon:first-child
+	) {
 	gap: 8px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title-icon:first-child {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title-icon:first-child {
 	margin-inline: 0;
 }
 
@@ -327,28 +423,45 @@
    LpWorkspace "Notities"). The text widget centres its text inline in both
    directions, which left 27-86px between the title and the first line; the
    boards draw 12-14px. A text card without a title keeps the centring. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__header .cn-widget-wrapper__title) .cn-text-widget {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard:has(
+		> .cn-widget-wrapper__header .cn-widget-wrapper__title
+	)
+	.cn-text-widget {
 	align-items: flex-start !important;
 	justify-content: flex-start !important;
 }
 
 /* The first line stands 10px under the title, as LpIntranet draws its text
    cards: the header's 8px and 2px here, not the paragraph's 4px margin. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget__content > :first-child {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-text-widget__content
+	> :first-child {
 	margin-top: 2px;
 }
 
 /* A table in a text card is the boards' table (LpToday, LpIntranet
    "Werken op het stadskantoor"): 13px, cells 6px 8px with only a rule under
    each row, the head row semibold and muted, no box around it. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget table {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-text-widget
+	table {
 	width: 100%;
 	border: 0;
 	border-collapse: collapse;
 	font-size: 13px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget :is(th, td) {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-text-widget
+	:is(th, td) {
 	padding: 6px 8px;
 	border: 0;
 	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
@@ -357,7 +470,20 @@
 	vertical-align: top;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget th {
+/* The cells in the boards' soft text (#3d4047 on LpIntranet), not the ink. */
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-text-widget
+	td {
+	color: var(--cn-board-text-soft, var(--color-main-text));
+}
+
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-text-widget
+	th {
 	background: none;
 	color: var(--color-text-maxcontrast);
 	font-weight: 600;
@@ -368,30 +494,53 @@
    LpToday, LpIntranet "Nieuwe werkwijze Woo-verzoeken"): a 4px bar in the
    primary colour on its left edge, 24px in on the left and 20px on the
    right, a 17px title. */
-.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement
+	.cn-widget-wrapper--nc-dashboard {
 	box-shadow: inset 4px 0 0 var(--color-primary-element);
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__header {
 	padding: 16px 20px 8px 24px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--editing.launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--editing.launchpad-widget--announcement
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__header {
 	padding-inline-start: 46px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content {
 	padding: 0 20px 16px 24px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title {
 	font-size: 17px;
 	line-height: 1.3;
 }
 
 /* Its read confirmation is the card's foot row (REQ-ACK-002, LpIntranet): on
    the content's 24px/20px inset under a soft rule, 12px above the buttons. */
-.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__footer {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__footer {
 	margin: 0 20px 0 24px;
 	padding: 12px 0 16px;
 	border-top-color: var(--color-border-dark, var(--color-border));
@@ -402,51 +551,96 @@
    announcement inside draws no box of its own, starts 16px from the top, its
    category is a chip in the primary tint with the date beside it, and its
    title takes the frame's 17px with 11px to the 14px body below it. */
-.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content {
 	padding-top: 16px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card {
+/* LpIntranet's Woo card (REQ-ANN-014, display `single`): 18px from the top. */
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content:has(.announcement-feature) {
+	padding-top: 18px;
+}
+
+/* LpToday's small card (REQ-ANN-016) keeps 14px above and 12px below, so
+   its read row fits a three-row card. */
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content:has(.announcement-feature--small) {
+	padding-top: 14px;
+	padding-bottom: 12px;
+}
+
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.announcement-card {
 	padding: 0;
 	border: 0;
 	border-radius: 0;
 	background: none;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__header {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.announcement-card__header {
 	justify-content: flex-start;
 	align-items: center;
 	font-size: 13px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__category {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.announcement-card__category {
 	padding: 2px 8px;
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text);
 	font-weight: 600;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__title {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.announcement-card__title {
 	margin: 8px 0;
 	font-size: 17px;
 	line-height: 1.3;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__body {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--announcement-flat
+	.announcement-card__body {
 	font-size: 14px;
 	line-height: 1.5;
 }
 
 /* "Vandaag eerst" draws its own heading inside the card, 14px from the top
    (LpToday); the card's title row is not shown for it. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .widget-renderer:has(> .attention-widget) {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.widget-renderer:has(> .attention-widget) {
 	padding: 14px 0 4px;
 }
 
 /* Bookmark groups are headed by a small uppercase label (LpWorkspace). The
    grey needs !important: thematiq paints every h3 in the text colour with
    !important (element-overrides.css). */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget__section-title {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget__section-title {
 	margin: 0;
 	color: var(--color-text-maxcontrast) !important;
 	font-size: 12px;
@@ -455,20 +649,97 @@
 	text-transform: uppercase;
 }
 
+/* A people card's search is the boards' search field (LpIntranet, LpToday
+   "Find a colleague by expertise"): 38px high, a magnifier 10px in, no
+   refresh button beside it. The magnifier is a mask in the muted text colour,
+   so it follows the theme. */
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-people-widget__header {
+	position: relative;
+}
+
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-people-widget__header::before {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 10px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--color-text-maxcontrast);
+	content: '';
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-people-widget__search {
+	box-sizing: border-box;
+	height: 38px;
+	padding-block: 0;
+	padding-inline: 34px 10px;
+	border-color: var(--color-border-maxcontrast);
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-people-widget__refresh {
+	display: none;
+}
+
+/* Recent work's first row rule sits 4px under the title (LpToday "Continue
+   where you were"), not the header's usual 8px. */
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard:has(
+		> .cn-widget-wrapper__content .recent-work__list
+	)
+	> .cn-widget-wrapper__header {
+	padding-bottom: 4px;
+}
+
 /* A list in a card starts with a rule under the title, as the boards draw
    the rows of recent work, mail, the agenda and status lists. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__item--vertical:first-child,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-calendar-widget__list-row:first-child,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-status-list__item:first-child {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-nc-widget-widget__item--vertical:first-child,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-calendar-widget__list-row:first-child,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-status-list__item:first-child {
 	border-top: 1px solid var(--color-border);
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-calendar-widget__body,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__body {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-calendar-widget__body,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-nc-widget-widget__body {
 	padding: 0;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__body--vertical {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-nc-widget-widget__body--vertical {
 	gap: 0;
 }
 
@@ -549,12 +820,18 @@
    from the placement's edge). The block paddings of `content.blockOffset`
    (--lp-title-block-*-padding) stay: without them the offset did nothing
    outside edit mode (title-block-offset-applies). */
-.launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer {
+.launchpad-container
+	.launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget)
+	.widget-renderer {
 	padding: 0;
 }
 
-.launchpad-container .launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget {
-	padding: var(--lp-title-block-start-padding, 0) max(0px, calc(var(--lp-title-inline-padding, 8px) - 8px)) var(--lp-title-block-end-padding, 0);
+.launchpad-container
+	.launchpad-widget:not(.launchpad-widget--editing)
+	.lp-title-widget {
+	padding: var(--lp-title-block-start-padding, 0)
+		max(0px, calc(var(--lp-title-inline-padding, 8px) - 8px))
+		var(--lp-title-block-end-padding, 0);
 }
 
 /* A greeting's call to action at the right of the greeting row, as a plain
@@ -580,8 +857,12 @@
 	min-height: 0;
 }
 
-.launchpad-container .launchpad-widget[data-widget-id='header'] .cn-widget-wrapper__content,
-.launchpad-container .launchpad-widget[data-widget-id='weather'] .cn-widget-wrapper__content {
+.launchpad-container
+	.launchpad-widget[data-widget-id='header']
+	.cn-widget-wrapper__content,
+.launchpad-container
+	.launchpad-widget[data-widget-id='weather']
+	.cn-widget-wrapper__content {
 	overflow: hidden;
 }
 
@@ -594,20 +875,57 @@
 	overflow: hidden;
 }
 
+/* #3437: the text is the primary colour's text token (white on the light
+   theme, black on the dark one), so the deep end sits under the text and is
+   the primary colour mixed away from that text colour; the light end lies
+   away from the text (top right, top left in a right-to-left language) and
+   the skyline is faint. Every line then reaches 4.5:1 on both themes from
+   1024 px up. A browser without relative colours gets the plain gradient. */
 .launchpad-container .launchpad-widget--banner .cn-header-widget {
+	--lp-band-angle: 60deg;
+	--lp-band-skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E");
 	border-radius: 12px;
 	background-color: var(--color-primary-element) !important;
 	background-image:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.22' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E"),
+		var(--lp-band-skyline),
 		linear-gradient(
-			120deg,
-			color-mix(in srgb, var(--color-primary-element) 65%, #000000) 0%,
+			var(--lp-band-angle),
 			var(--color-primary-element) 70%,
 			var(--color-primary-element-light) 140%
 		) !important;
 	background-repeat: no-repeat !important;
-	background-position: left bottom, center !important;
-	background-size: 100% 60%, cover !important;
+	background-position:
+		left bottom,
+		center !important;
+	background-size:
+		100% 60%,
+		cover !important;
+}
+
+/* The text sits on the right in a right-to-left language. */
+.launchpad-container .launchpad-widget--banner .cn-header-widget:dir(rtl) {
+	--lp-band-angle: -60deg;
+}
+
+@supports (color: rgb(from red r g b)) {
+	.launchpad-container .launchpad-widget--banner .cn-header-widget {
+		background-image:
+			var(--lp-band-skyline),
+			linear-gradient(
+				var(--lp-band-angle),
+				color-mix(
+						in srgb,
+						var(--color-primary-element) 65%,
+						rgb(
+							from var(--color-primary-element-text) calc(255 - r)
+								calc(255 - g) calc(255 - b)
+						)
+					)
+					0%,
+				var(--color-primary-element) 70%,
+				var(--color-primary-element-light) 140%
+			) !important;
+	}
 }
 
 .launchpad-container .launchpad-widget--banner .cn-header-widget__content {
@@ -619,7 +937,11 @@
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+	color: color-mix(
+		in srgb,
+		var(--color-primary-element-text) 85%,
+		transparent
+	) !important;
 }
 
 .launchpad-container .launchpad-widget--banner .cn-header-widget__title {
@@ -633,7 +955,58 @@
 .launchpad-container .launchpad-widget--banner .cn-header-widget__subtitle {
 	margin: 0;
 	font-size: 16px;
-	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+	color: color-mix(
+		in srgb,
+		var(--color-primary-element-text) 85%,
+		transparent
+	) !important;
+}
+
+/* The plain look (board LpToday "Welkom", `content.bannerLook: "plain"`):
+   one deep brand colour with an edge of the same colour, no skyline, the
+   text 20px in, a 13px kicker and a 24px greeting 6px apart. */
+.launchpad-container .launchpad-widget--banner-plain .cn-widget-wrapper {
+	border: 1px solid
+		var(
+			--sc-primary-deep,
+			var(--nldesign-color-primary-hover, var(--color-primary-element))
+		);
+	background: var(
+		--sc-primary-deep,
+		var(--nldesign-color-primary-hover, var(--color-primary-element))
+	);
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget {
+	display: flex !important;
+	flex-direction: column;
+	justify-content: center;
+	background-color: var(
+		--sc-primary-deep,
+		var(--nldesign-color-primary-hover, var(--color-primary-element))
+	) !important;
+	background-image: none !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__content {
+	box-sizing: border-box;
+	justify-content: center !important;
+	gap: 6px;
+	height: 100%;
+	/* The library sets 16px 24px on the banner's content. */
+	padding: 18px 20px !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__date {
+	font-size: 13px;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__title {
+	font-size: 24px;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget__subtitle {
+	font-size: 14px;
 }
 
 .launchpad-container .cn-header-widget--ground .cn-header-widget__cta {
@@ -751,7 +1124,10 @@
 	text-decoration: none !important;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__body {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__body {
 	display: grid;
 	grid-template-columns: 36px minmax(0, 1fr);
 	column-gap: 12px;
@@ -759,11 +1135,17 @@
 	align-items: center;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__title {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__title {
 	display: contents;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__glyph {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__glyph {
 	display: flex;
 	grid-row: 1 / span 2;
 	grid-column: 1;
@@ -776,7 +1158,10 @@
 	color: var(--color-primary-element-light-text, #234a78);
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__title-text {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__title-text {
 	grid-column: 2;
 	overflow: hidden;
 	color: var(--color-text-maxcontrast);
@@ -787,21 +1172,30 @@
 	white-space: nowrap;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__value-row {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__value-row {
 	display: flex;
 	grid-column: 2;
 	align-items: baseline;
 	gap: 6px;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__value {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__value {
 	color: var(--color-main-text);
 	font-size: 26px;
 	font-weight: 700;
 	line-height: 1.1;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__label {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board
+	.cn-kpi-card__label {
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
 }
@@ -809,11 +1203,16 @@
 /* A counter with its icon in a 40px square at the start (`iconPlacement:
    "start"`, the LpDemo boards): the square is the card's own, so the body is
    one column of label and number, the card padded 14px 18px, the number 28px. */
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) {
 	padding: 14px 18px !important;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__body {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start)
+	.cn-kpi-card__body {
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
@@ -821,19 +1220,28 @@
 	gap: 2px;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__title {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start)
+	.cn-kpi-card__title {
 	display: flex;
 	min-width: 0;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start)
+	.cn-kpi-card__value {
 	font-size: 28px;
 }
 
 /* The caption beside the number wraps when the card is narrow (the LpDemo
    boards at 1440 px, up to three lines beside "6/10"), instead of ending in
    an ellipsis. */
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__label {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start)
+	.cn-kpi-card__label {
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 3;
@@ -843,12 +1251,19 @@
 
 /* A caption whose longest word does not fit beside the number goes under it
    (LpDemoDrilldown1440 "50.000 / meldingen"), never broken inside a word. */
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value-row {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start)
+	.cn-kpi-card__value-row {
 	flex-wrap: wrap;
 	gap: 0 6px;
 }
 
-.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value-row .cn-kpi-card__label {
+.cn-look-board
+	.launchpad-container
+	.cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start)
+	.cn-kpi-card__value-row
+	.cn-kpi-card__label {
 	flex: 1 1 0;
 	min-width: min-content;
 }
@@ -856,7 +1271,9 @@
 /* The active-filters panel is the card itself (LpDemoDrilldown, a section
    named "Actieve filters"): the wrapper around it draws no frame and no inset. */
 .launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper,
-.launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper__content,
+.launchpad-container
+	.launchpad-widget:has(.active-filters--card)
+	.cn-widget-wrapper__content,
 .launchpad-container .launchpad-widget:has(.active-filters--card) .widget-renderer {
 	padding: 0;
 	border: 0;
@@ -878,10 +1295,17 @@
 .cn-look-board .launchpad-container .cn-links-widget__link--card-row {
 	border-color: var(--cn-board-hairline, var(--color-border));
 	border-radius: 8px;
-	background-color: color-mix(in srgb, var(--color-background-hover) 30%, var(--color-main-background));
+	background-color: color-mix(
+		in srgb,
+		var(--color-background-hover) 30%,
+		var(--color-main-background)
+	);
 }
 
-.cn-look-board .launchpad-container .cn-links-widget__link--card-row .cn-links-widget__label {
+.cn-look-board
+	.launchpad-container
+	.cn-links-widget__link--card-row
+	.cn-links-widget__label {
 	color: var(--color-main-text);
 	line-height: 1.2;
 }
@@ -889,35 +1313,56 @@
 /* Link-card sections as LpDemoKcc "Kennisbank" draws them: the label padded
    8px over and 4px under on a normal line, 2px between label, cards and the
    next section, 10px between cards. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__section {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget--card-row,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget--card-row
+	.cn-links-widget__section {
 	gap: 2px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__section-title {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget--card-row
+	.cn-links-widget__section-title {
 	padding: 8px 0 4px;
 	line-height: normal;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__items {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget--card-row
+	.cn-links-widget__items {
 	gap: 10px;
 }
 
 /* The counter pads itself; its card adds no inset. */
-.cn-look-board .launchpad-container .launchpad-widget:has(.cn-stat-widget) .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget:has(.cn-stat-widget)
+	.cn-widget-wrapper__content {
 	padding: 0;
 }
 
 /* A tile on a dashboard that fills the screen is square: its rows take the
    tile's own size (fitRows) and the cards beside it take the rest of the
    height (LpToday). The square comes from the cell's width. */
-.launchpad-container--fill .grid-stack-item:is([data-cn-widget-id='tile'], [data-cn-widget-id='app-tile']) {
+.launchpad-container--fill
+	.grid-stack-item:is([data-cn-widget-id='tile'], [data-cn-widget-id='app-tile']) {
 	aspect-ratio: 1 / 1;
 }
 
 /* An app tile fills its cell like a launcher tile: the renderer's 16px
    padding made it a 68px square in a 100px cell. */
-.launchpad-container .launchpad-widget:has(.cn-app-tile-widget) .cn-widget-wrapper__content,
+.launchpad-container
+	.launchpad-widget:has(.cn-app-tile-widget)
+	.cn-widget-wrapper__content,
 .launchpad-container .launchpad-widget:has(.cn-app-tile-widget) .widget-renderer {
 	padding: 0;
 }
@@ -928,7 +1373,9 @@
    renderer's 16px padding, so two tiles side by side stood 48px apart
    ('Working together') and were 32px smaller than their cell; and its 4px
    corners differed from the app tiles' 8px, which the board draws. */
-.launchpad-container .launchpad-widget:has(.cn-dash-tile-widget) .cn-widget-wrapper__content,
+.launchpad-container
+	.launchpad-widget:has(.cn-dash-tile-widget)
+	.cn-widget-wrapper__content,
 .launchpad-container .launchpad-widget:has(.cn-dash-tile-widget) .widget-renderer {
 	padding: 0;
 }
@@ -940,7 +1387,9 @@
 
 /* A horizontal menu bar wraps its items onto the next line when the card is
    narrower than the bar (LpMenuWidget), instead of running out of the card. */
-.cn-look-board .launchpad-container .cn-menu-widget__bar:not(.cn-menu-widget__bar--vertical) {
+.cn-look-board
+	.launchpad-container
+	.cn-menu-widget__bar:not(.cn-menu-widget__bar--vertical) {
 	flex-wrap: wrap;
 }
 
@@ -949,15 +1398,34 @@
    no carets. The
    board's menu opens fully (expandedByDefault); a tree that starts closed
    keeps its carets, or its children could never be opened (REQ-MENU-005). */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row {
 	padding: 6px 0 2px !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(
+		:has(.cn-menu-tree-node__icon)
+	).cn-menu-widget--expanded
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row
+	:is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
 	display: none;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__label {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__label {
 	color: var(--color-text-maxcontrast);
 	font-size: 12px;
 	font-weight: 600;
@@ -965,22 +1433,44 @@
 	text-transform: uppercase;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row {
 	padding-inline-start: 0 !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node__label-button {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node__label-button {
 	min-height: 0;
 	margin: 0;
 	padding-inline: 0;
 }
 
 /* The first group label stands 14px under the title (LpWorkspace). */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1:first-child > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1:first-child
+	> .cn-menu-tree-node__row {
 	padding-top: 6px !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(
+		:has(.cn-menu-tree-node__icon)
+	).cn-menu-widget--expanded
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row
+	:is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
 	display: none;
 }
 
@@ -989,23 +1479,50 @@
    own 18px inset, 34px rows 8px in with the link in ink at 14px and a muted
    chevron at the end, rows 2px apart, each group 4px under the last with its
    caption 4px above its rows. Without the option the flat list stays. */
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content {
 	padding-inline: 18px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) :is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	:is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
 	gap: 2px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row {
 	padding: 4px 0 4px !important;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 + .cn-menu-tree-node--depth-1 {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	+ .cn-menu-tree-node--depth-1 {
 	margin-top: 8px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row {
 	--nldesign-color-on-surface: var(--color-main-text);
 	--nldesign-component-link-color: var(--color-main-text);
 	display: flex;
@@ -1017,18 +1534,32 @@
 	font-weight: 400;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row .cn-menu-tree-node__label-button {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__label-button {
 	flex: 1 1 auto;
 	min-width: 0;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row::after {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-link-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row::after {
 	content: '';
 	flex: none;
 	width: 14px;
 	height: 14px;
 	background: var(--color-text-maxcontrast);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 /* A menu placement with `content.groupRows: true` (REQ-MENU-015) draws each
@@ -1037,29 +1568,66 @@
    closed) and the label in ink at 15px 600, its links under it in the link
    colour at 14px, 22px in, along a straight 2px rule 7px in. Groups stand
    4px apart. Without the option the flat list stays. */
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__content {
 	padding-inline: 18px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-widget__tree {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-widget__tree {
 	display: flex;
 	flex-direction: column;
 	gap: 7px;
 	padding-top: 2px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row,
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1:first-child > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row,
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1:first-child
+	> .cn-menu-tree-node__row {
 	gap: 6px;
 	min-height: 34px;
 	padding: 0 !important;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(
+		:has(.cn-menu-tree-node__icon)
+	).cn-menu-widget--expanded
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__caret {
 	display: inline-flex;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__caret {
 	width: 16px;
 	height: 16px;
 	/* Nextcloud's button margin made the heading row 40px; the board's is 34. */
@@ -1067,7 +1635,14 @@
 	color: var(--color-main-text);
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__label {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__label {
 	color: var(--color-main-text);
 	font-size: 15px;
 	font-weight: 600;
@@ -1075,7 +1650,13 @@
 	text-transform: none;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__children {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__children {
 	display: flex;
 	flex-direction: column;
 	margin: 0;
@@ -1084,7 +1665,13 @@
 	border-inline-start: 2px solid var(--color-border);
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row {
 	/* The board look mutes the link colour on second-level rows; group rows draw their links in the primary colour, as LpToday. */
 	--nldesign-component-link-color: var(--color-primary-element);
 	padding: 6px 0 6px 22px !important;
@@ -1092,7 +1679,14 @@
 	font-size: 14px;
 }
 
-.cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row .cn-menu-tree-node__label {
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--menu-group-rows
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon))
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__label {
 	color: var(--nldesign-component-link-color, var(--color-primary-element));
 	font-size: 14px;
 }
@@ -1102,17 +1696,29 @@
    items under it 36px in, the third level 52px in, the new-tab icon at the
    row's end, the active item on the primary tint. A second level with
    children in a tree that opens fully draws no chevron. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) :is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	:is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-widget__tree {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-widget__tree {
 	gap: 10px;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__row {
 	--nldesign-color-on-surface: var(--color-main-text);
 	--nldesign-component-link-color: var(--color-main-text);
 	min-height: 34px;
@@ -1123,21 +1729,40 @@
 	font-weight: 400;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row {
 	min-height: 36px;
 	font-weight: 600;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node--depth-2
+	> .cn-menu-tree-node__row {
 	padding-inline-start: 36px !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-3 > .cn-menu-tree-node__row {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node--depth-3
+	> .cn-menu-tree-node__row {
 	min-height: 32px;
 	padding-inline-start: 52px !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__label-button {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__label-button {
 	gap: 10px;
 	min-height: 0;
 	margin: 0;
@@ -1147,39 +1772,85 @@
 	font-weight: inherit;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__icon {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node--depth-1
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__icon {
 	color: var(--color-primary-element);
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__icon--hidden,
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret-spacer {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__icon--hidden,
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__caret-spacer {
 	display: none !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__new-tab {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__new-tab {
 	margin-inline-start: auto;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__caret {
 	display: inline-flex !important;
 	order: 2;
 	margin-inline-start: auto;
 	color: var(--color-text-maxcontrast);
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon).cn-menu-widget--expanded .cn-menu-tree-node:not(.cn-menu-tree-node--depth-1) > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(
+		.cn-menu-tree-node__icon
+	).cn-menu-widget--expanded
+	.cn-menu-tree-node:not(.cn-menu-tree-node--depth-1)
+	> .cn-menu-tree-node__row
+	.cn-menu-tree-node__caret {
 	display: none !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret .material-design-icon {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__caret
+	.material-design-icon {
 	transform: none;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret--open .material-design-icon {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-tree-node__caret--open
+	.material-design-icon {
 	transform: rotate(180deg);
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon).cn-menu-widget--highlight-background .cn-menu-tree-node__row.cn-menu-widget__item--active {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(
+		.cn-menu-tree-node__icon
+	).cn-menu-widget--highlight-background
+	.cn-menu-tree-node__row.cn-menu-widget__item--active {
 	--nldesign-color-on-surface: var(--color-primary-element-light-text);
 	--nldesign-component-link-color: var(--color-primary-element-light-text);
 	background: var(--color-primary-element-light);
@@ -1187,7 +1858,11 @@
 	font-weight: 600;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-widget__groups-line {
+.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon)
+	.cn-menu-widget__groups-line {
 	margin: 0;
 	padding: 4px 8px 0;
 }
@@ -1199,7 +1874,10 @@
    dashboard's 20px inset and 8px top padding, hence the negative margins.
    ========================================================= */
 .launchpad-dashboard {
-	--cn-page-edit-bar-background: var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element)));
+	--cn-page-edit-bar-background: var(
+		--sc-primary-deep,
+		var(--nldesign-color-primary-hover, var(--color-primary-element))
+	);
 	--cn-page-edit-bar-margin: -8px -20px 16px;
 }
 

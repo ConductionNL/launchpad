@@ -6,10 +6,14 @@
 <template>
 	<CnSettingsSection
 		:name="t('launchpad', 'Widgets with visibility rules')"
-		:description="t('launchpad', 'Every widget placement that has at least one conditional visibility rule, across all dashboards.')"
+		:description="
+			t(
+				'launchpad',
+				'Every widget placement that has at least one conditional visibility rule, across all dashboards.',
+			)
+		"
 		class="cv-overview"
 		data-test="conditional-visibility-overview">
-
 		<div v-if="loading" class="cv-overview__loading">
 			<NcLoadingIcon :size="32" />
 		</div>
@@ -59,7 +63,11 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcEmptyContent, NcLoadingIcon } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcEmptyContent,
+	NcLoadingIcon,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import { api } from '../../services/api.js'

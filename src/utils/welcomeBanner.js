@@ -11,7 +11,8 @@
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { translate as t } from '@nextcloud/l10n'
+import { readerDateLocale } from './readerDateLocale.js'
 
 /**
  * The ISO 8601 week number of a date.
@@ -21,7 +22,9 @@ import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 export function isoWeek(date) {
-	const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+	const day = new Date(
+		Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+	)
 	const weekday = day.getUTCDay() || 7
 	day.setUTCDate(day.getUTCDate() + 4 - weekday)
 	const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1))
@@ -51,6 +54,19 @@ export function isWelcomeBanner(placement) {
 }
 
 /**
+ * Whether a welcome banner wears the plain look (`content.bannerLook:
+ * "plain"`, board LpToday): one deep brand colour with its own edge, no
+ * skyline, a 24px greeting. Without it the banner keeps LpIntranet's look.
+ *
+ * @param {object|null} placement The placement.
+ * @return {boolean}
+ * @spec openspec/specs/default-widget-bundle/spec.md
+ */
+export function isPlainBanner(placement) {
+	return isWelcomeBanner(placement) && placement?.content?.bannerLook === 'plain'
+}
+
+/**
  * Today's date written out with the week, as the banner's line: "Sunday 29
  * November 2026 · week 48". Each part only when the content asks for it.
  *
@@ -61,14 +77,13 @@ export function isWelcomeBanner(placement) {
 function dateLine(content, now) {
 	const parts = []
 	if (content.showDate === true) {
-		const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-		let locale
-		try {
-			locale = getCanonicalLocale()
-		} catch {
-			locale = undefined
+		const options = {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
 		}
-		parts.push(new Intl.DateTimeFormat(locale || undefined, options).format(now))
+		parts.push(new Intl.DateTimeFormat(readerDateLocale(), options).format(now))
 	}
 	if (content.showWeek === true) {
 		parts.push(t('launchpad', 'week {number}', { number: isoWeek(now) }))
@@ -89,11 +104,18 @@ function dateLine(content, now) {
  * @return {object} The header widget content.
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
-export function welcomeBannerContent(content, { now = new Date(), organisation = organisationName() } = {}) {
-	const kicker = typeof content.kicker === 'string' && content.kicker !== '' ? content.kicker : organisation
-	const subtitle = typeof content.subtitle === 'string' && content.subtitle.trim() !== ''
-		? content.subtitle
-		: dateLine(content, now)
+export function welcomeBannerContent(
+	content,
+	{ now = new Date(), organisation = organisationName() } = {},
+) {
+	const kicker =
+		typeof content.kicker === 'string' && content.kicker !== ''
+			? content.kicker
+			: organisation
+	const subtitle =
+		typeof content.subtitle === 'string' && content.subtitle.trim() !== ''
+			? content.subtitle
+			: dateLine(content, now)
 	return {
 		textAlign: 'left',
 		verticalAlign: 'bottom',

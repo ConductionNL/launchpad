@@ -9,43 +9,48 @@
 		class="dashboard-reactions"
 		:aria-label="t('launchpad', 'Reactions')"
 		data-testid="dashboard-reactions">
-		<p class="dashboard-reactions__question" data-testid="dashboard-reactions-question">
+		<p
+			class="dashboard-reactions__question"
+			data-testid="dashboard-reactions-question">
 			{{ t('launchpad', 'What do you think of this dashboard?') }}
 		</p>
-		<div class="dashboard-reactions__chips" role="group" :aria-label="t('launchpad', 'Reactions')">
-		<button
-			v-for="emoji in shown"
-			:key="emoji"
-			type="button"
-			class="dashboard-reactions__chip"
-			:class="{ 'dashboard-reactions__chip--mine': isMine(emoji) }"
-			:aria-pressed="isMine(emoji) ? 'true' : 'false'"
-			:aria-label="
-				countOf(emoji) === 1
-					? t('launchpad', '{emoji}: 1 reaction', { emoji })
-					: t('launchpad', '{emoji}: {count} reactions', {
-						emoji,
-						count: countOf(emoji),
-					})
-			"
-			:title="reactorNames[emoji] || ''"
-			:data-testid="`reaction-${emoji}`"
-			@click="toggle(emoji)"
-			@mouseenter="loadReactors(emoji)"
-			@focus="loadReactors(emoji)">
-			<span aria-hidden="true">{{ emoji }}</span>
-			<span class="dashboard-reactions__count">{{ countOf(emoji) }}</span>
-		</button>
-		<button
-			v-for="emoji in unused"
-			:key="`add-${emoji}`"
-			type="button"
-			class="dashboard-reactions__chip dashboard-reactions__chip--add"
-			:aria-label="t('launchpad', 'React with {emoji}', { emoji })"
-			:data-testid="`reaction-add-${emoji}`"
-			@click="toggle(emoji)">
-			<span aria-hidden="true">{{ emoji }}</span>
-		</button>
+		<div
+			class="dashboard-reactions__chips"
+			role="group"
+			:aria-label="t('launchpad', 'Reactions')">
+			<button
+				v-for="emoji in shown"
+				:key="emoji"
+				type="button"
+				class="dashboard-reactions__chip"
+				:class="{ 'dashboard-reactions__chip--mine': isMine(emoji) }"
+				:aria-pressed="isMine(emoji) ? 'true' : 'false'"
+				:aria-label="
+					countOf(emoji) === 1
+						? t('launchpad', '{emoji}: 1 reaction', { emoji })
+						: t('launchpad', '{emoji}: {count} reactions', {
+								emoji,
+								count: countOf(emoji),
+							})
+				"
+				:title="reactorNames[emoji] || ''"
+				:data-testid="`reaction-${emoji}`"
+				@click="toggle(emoji)"
+				@mouseenter="loadReactors(emoji)"
+				@focus="loadReactors(emoji)">
+				<span aria-hidden="true">{{ emoji }}</span>
+				<span class="dashboard-reactions__count">{{ countOf(emoji) }}</span>
+			</button>
+			<button
+				v-for="emoji in unused"
+				:key="`add-${emoji}`"
+				type="button"
+				class="dashboard-reactions__chip dashboard-reactions__chip--add"
+				:aria-label="t('launchpad', 'React with {emoji}', { emoji })"
+				:data-testid="`reaction-add-${emoji}`"
+				@click="toggle(emoji)">
+				<span aria-hidden="true">{{ emoji }}</span>
+			</button>
 		</div>
 		<p
 			v-if="lastChangeLine"
@@ -57,11 +62,12 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { mapActions, mapState } from 'pinia'
 import { TEXT_PROP } from '../../constants/propDefinitions.js'
 import { api } from '../../services/api.js'
 import { useDashboardStore } from '../../stores/dashboard.js'
+import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /** Milliseconds in a day. */
 const DAY_MS = 86400000
@@ -77,10 +83,17 @@ const DAY_MS = 86400000
  * @spec openspec/changes/archive/2026-11-24-reactions-bar-at-the-foot/specs/dashboard-reactions/spec.md#requirement-req-rxn-010-a-viewer-can-react-from-the-dashboard
  */
 function whenText(changed, now, locale) {
-	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+	const startOfToday = new Date(
+		now.getFullYear(),
+		now.getMonth(),
+		now.getDate(),
+	).getTime()
 	if (changed.getTime() >= startOfToday) {
 		return t('launchpad', 'today {time}', {
-			time: changed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+			time: changed.toLocaleTimeString(locale, {
+				hour: '2-digit',
+				minute: '2-digit',
+			}),
 		})
 	}
 	if (changed.getTime() >= startOfToday - 6 * DAY_MS) {
@@ -107,9 +120,17 @@ export function lastChangeText(lastChange, now, locale) {
 	const when = whenText(changed, now, locale)
 	const name = typeof lastChange.name === 'string' ? lastChange.name.trim() : ''
 	if (name === '') {
-		return t('launchpad', 'Last updated {when}', { when }, undefined, { escape: false })
+		return t('launchpad', 'Last updated {when}', { when }, undefined, {
+			escape: false,
+		})
 	}
-	return t('launchpad', 'Last updated by {name}, {when}', { name, when }, undefined, { escape: false })
+	return t(
+		'launchpad',
+		'Last updated by {name}, {when}',
+		{ name, when },
+		undefined,
+		{ escape: false },
+	)
 }
 
 /**
@@ -176,7 +197,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-reactions-bar-at-the-foot/specs/dashboard-reactions/spec.md#requirement-req-rxn-010-a-viewer-can-react-from-the-dashboard
 		 */
 		lastChangeLine() {
-			return lastChangeText(this.summary?.lastChange, new Date(), getCanonicalLocale())
+			return lastChangeText(
+				this.summary?.lastChange,
+				new Date(),
+				readerDateLocale(),
+			)
 		},
 	},
 

@@ -31,7 +31,12 @@ function entriesOf(list) {
 	}
 	return list
 		.map((entry) => (typeof entry === 'string' ? { dimension: entry } : entry))
-		.filter((entry) => entry && typeof entry.dimension === 'string' && entry.dimension !== '')
+		.filter(
+			(entry) =>
+				entry
+				&& typeof entry.dimension === 'string'
+				&& entry.dimension !== '',
+		)
 }
 
 /**
@@ -43,7 +48,8 @@ function entriesOf(list) {
  */
 export function busDeclarationsOf(content) {
 	const source = content && typeof content === 'object' ? content : {}
-	const props = source.props && typeof source.props === 'object' ? source.props : {}
+	const props =
+		source.props && typeof source.props === 'object' ? source.props : {}
 	return {
 		publishes: entriesOf(source.publishes ?? props.publishes),
 		consumes: entriesOf(source.consumes ?? props.consumes),
@@ -65,7 +71,9 @@ export function consumedFilter(clauses, consumes) {
 	const filter = {}
 	const list = Array.isArray(clauses) ? clauses : []
 	for (const entry of entriesOf(consumes)) {
-		const clause = list.find((candidate) => candidate?.dimension === entry.dimension)
+		const clause = list.find(
+			(candidate) => candidate?.dimension === entry.dimension,
+		)
 		if (isConsumable(clause)) {
 			filter[fieldOf(entry)] = clause.value
 		}
@@ -86,7 +94,10 @@ function isConsumable(clause) {
 		return false
 	}
 	const operator = clause.operator ?? 'eq'
-	return CONSUMABLE_OPERATORS.includes(operator) && (operator !== 'in' || Array.isArray(clause.value))
+	return (
+		CONSUMABLE_OPERATORS.includes(operator)
+		&& (operator !== 'in' || Array.isArray(clause.value))
+	)
 }
 
 /**
@@ -97,7 +108,9 @@ function isConsumable(clause) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-10
  */
 function fieldOf(entry) {
-	return typeof entry.field === 'string' && entry.field !== '' ? entry.field : entry.dimension
+	return typeof entry.field === 'string' && entry.field !== ''
+		? entry.field
+		: entry.dimension
 }
 
 /**
@@ -110,10 +123,17 @@ function fieldOf(entry) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-10
  */
 export function withBusFilter(dataSource, busFilter) {
-	if (!dataSource || typeof dataSource !== 'object' || Object.keys(busFilter).length === 0) {
+	if (
+		!dataSource
+		|| typeof dataSource !== 'object'
+		|| Object.keys(busFilter).length === 0
+	) {
 		return dataSource
 	}
-	const declared = dataSource.filter && typeof dataSource.filter === 'object' ? dataSource.filter : {}
+	const declared =
+		dataSource.filter && typeof dataSource.filter === 'object'
+			? dataSource.filter
+			: {}
 	return { ...dataSource, filter: { ...declared, ...busFilter } }
 }
 
@@ -130,11 +150,21 @@ export function withBusFilter(dataSource, busFilter) {
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-7
  */
 export function publishedClauses(publishes, selection, widgetId) {
-	if (!selection || selection.value === undefined || selection.value === null || selection.value === '') {
+	if (
+		!selection
+		|| selection.value === undefined
+		|| selection.value === null
+		|| selection.value === ''
+	) {
 		return []
 	}
 	return entriesOf(publishes)
-		.filter((entry) => typeof entry.fromField !== 'string' || entry.fromField === '' || entry.fromField === selection.field)
+		.filter(
+			(entry) =>
+				typeof entry.fromField !== 'string'
+				|| entry.fromField === ''
+				|| entry.fromField === selection.field,
+		)
 		.map((entry) => ({
 			dimension: entry.dimension,
 			operator: 'eq',
@@ -157,7 +187,10 @@ export function publishedClauses(publishes, selection, widgetId) {
 export function chosenKeys(clauses, publishes) {
 	const dimensions = entriesOf(publishes).map((entry) => entry.dimension)
 	return (Array.isArray(clauses) ? clauses : [])
-		.filter((clause) => clause?.operator === 'eq' && dimensions.includes(clause.dimension))
+		.filter(
+			(clause) =>
+				clause?.operator === 'eq' && dimensions.includes(clause.dimension),
+		)
 		.map((clause) => clause.value)
 		.filter((value) => typeof value === 'string' || typeof value === 'number')
 }
@@ -174,7 +207,10 @@ export const SLOW_REFETCH_MS = 200
  * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-10
  */
 export function filterBusOf(injected) {
-	const bus = injected && typeof injected.publish !== 'function' && 'value' in injected ? injected.value : injected
+	const bus =
+		injected && typeof injected.publish !== 'function' && 'value' in injected
+			? injected.value
+			: injected
 	return bus && typeof bus.publish === 'function' ? bus : null
 }
 
@@ -205,17 +241,67 @@ export function refetchClock({ widgetId, warn, now = () => performance.now() }) 
 			const { at, filter } = pending
 			pending = null
 			const elapsed = Math.round(now() - at)
-			if (typeof performance !== 'undefined' && typeof performance.measure === 'function') {
+			if (
+				typeof performance !== 'undefined'
+				&& typeof performance.measure === 'function'
+			) {
 				try {
-					performance.measure('launchpad:filter-refetch', { start: at, duration: elapsed, detail: { widget: widgetId(), filter } })
+					performance.measure('launchpad:filter-refetch', {
+						start: at,
+						duration: elapsed,
+						detail: { widget: widgetId(), filter },
+					})
 				} catch {
 					// a clock that is not performance.now() cannot place the measure
 				}
 			}
 			if (elapsed > SLOW_REFETCH_MS) {
-				warn(`[launchpad] widget ${widgetId()} took ${elapsed} ms to show its data after a filter change (over ${SLOW_REFETCH_MS} ms): ${JSON.stringify(filter)}`)
+				warn(
+					`[launchpad] widget ${widgetId()} took ${elapsed} ms to show its data after a filter change (over ${SLOW_REFETCH_MS} ms): ${JSON.stringify(filter)}`,
+				)
 			}
 			return elapsed
 		},
 	}
+}
+
+/**
+ * How many widgets consume each dimension: the placements and the widgets
+ * inside a well or tabs widget (`content.placements`, `content.children`,
+ * `content.tabs[].placements`). The active-filters card's Management look
+ * says "N widgets follow the filter" from it, so it counts only widgets that
+ * really narrow their data by the filter (REQ-CWF-007).
+ *
+ * @param {Array<object>} placements The dashboard's placements.
+ * @return {{[dimension: string]: number}}
+ * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+ */
+export function consumersPerDimension(placements) {
+	const counts = {}
+	const visit = (list, depth) => {
+		if (!Array.isArray(list) || depth > 4) {
+			return
+		}
+		for (const placement of list) {
+			const content =
+				placement
+				&& typeof placement.content === 'object'
+				&& placement.content !== null
+					? placement.content
+					: {}
+			const dimensions = new Set(
+				busDeclarationsOf(content).consumes.map((entry) => entry.dimension),
+			)
+			for (const dimension of dimensions) {
+				counts[dimension] = (counts[dimension] ?? 0) + 1
+			}
+			visit(content.placements, depth + 1)
+			visit(content.children, depth + 1)
+			for (const tab of Array.isArray(content.tabs) ? content.tabs : []) {
+				visit(tab?.placements, depth + 1)
+			}
+		}
+	}
+	visit(placements, 0)
+	return counts
 }

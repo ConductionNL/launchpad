@@ -33,22 +33,22 @@ export const WIDGET_MENU_ACTIONS = Object.freeze([
  */
 export function widgetMenuLabel(id) {
 	switch (id) {
-	case 'edit':
-		return t('launchpad', 'Edit widget')
-	case 'move':
-		return t('launchpad', 'Move')
-	case 'whoSees':
-		return t('launchpad', 'Who sees this widget?')
-	case 'readConfirmation':
-		return t('launchpad', 'Read confirmation…')
-	case 'duplicate':
-		return t('launchpad', 'Duplicate')
-	case 'embed':
-		return t('launchpad', 'Create embed token')
-	case 'remove':
-		return t('launchpad', 'Delete widget')
-	default:
-		return ''
+		case 'edit':
+			return t('launchpad', 'Edit widget')
+		case 'move':
+			return t('launchpad', 'Move')
+		case 'whoSees':
+			return t('launchpad', 'Who sees this widget?')
+		case 'readConfirmation':
+			return t('launchpad', 'Read confirmation…')
+		case 'duplicate':
+			return t('launchpad', 'Duplicate')
+		case 'embed':
+			return t('launchpad', 'Create embed token')
+		case 'remove':
+			return t('launchpad', 'Remove widget')
+		default:
+			return ''
 	}
 }
 

@@ -40,7 +40,10 @@ import type { APIRequestContext, Request } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
 import {
 	adminApi,
@@ -105,7 +108,11 @@ test.describe('link button: actions (REQ-LBN-001)', () => {
 		page,
 	}) => {
 		await stubHost(context, 'https://example.com')
-		const id = await place({ actionType: 'external', url: 'https://example.com', label: 'Docs' })
+		const id = await place({
+			actionType: 'external',
+			url: 'https://example.com',
+			label: 'Docs',
+		})
 		const widget = await openWithWidget(page, id)
 		const button = widget.locator(BUTTON)
 		await expect(button).toHaveText('Docs')
@@ -131,13 +138,19 @@ test.describe('link button: actions (REQ-LBN-001)', () => {
 		page,
 	}) => {
 		await stubHost(context, 'https://example.com')
-		const external = await place({ actionType: 'external', url: 'https://example.com', label: 'Docs' })
+		const external = await place({
+			actionType: 'external',
+			url: 'https://example.com',
+			label: 'Docs',
+		})
 		const createFile = await place(
 			{ actionType: 'createFile', url: 'docx', label: 'New report' },
 			{ gridX: 6 },
 		)
 		await openWithWidget(page, external)
-		await expect(page.locator(`[data-placement-id="${createFile}"] ${BUTTON}`)).toBeVisible()
+		await expect(
+			page.locator(`[data-placement-id="${createFile}"] ${BUTTON}`),
+		).toBeVisible()
 		await enterEditMode(page)
 
 		const popups = collectPopups(context)
@@ -153,7 +166,10 @@ test.describe('link button: actions (REQ-LBN-001)', () => {
 		// Give a popup or a modal the time it would take to appear.
 		await page.waitForTimeout(1_500)
 
-		expect(popups.map((p) => p.url()), 'no tab may open in edit mode').toEqual([])
+		expect(
+			popups.map((p) => p.url()),
+			'no tab may open in edit mode',
+		).toEqual([])
 		expect(creates.length, 'no file-create call may fire in edit mode').toBe(0)
 		await expect(page.locator(MODAL)).toHaveCount(0)
 		// Still in edit mode: the clicks were absorbed, not acted on.
@@ -166,7 +182,11 @@ test.describe('link button: actions (REQ-LBN-001)', () => {
 		page,
 	}) => {
 		await stubHost(context, 'https://nc')
-		const id = await place({ actionType: 'createFile', url: 'docx', label: 'New report' })
+		const id = await place({
+			actionType: 'createFile',
+			url: 'docx',
+			label: 'New report',
+		})
 
 		let release!: () => void
 		const held = new Promise<void>((resolve) => {
@@ -177,7 +197,11 @@ test.describe('link button: actions (REQ-LBN-001)', () => {
 			calls += 1
 			await held
 			await route.fulfill({
-				json: { status: 'success', fileId: 1, url: 'https://nc/index.php/apps/files/?openfile=1' },
+				json: {
+					status: 'success',
+					fileId: 1,
+					url: 'https://nc/index.php/apps/files/?openfile=1',
+				},
 			})
 		})
 
@@ -212,7 +236,9 @@ test.describe('link button: actions (REQ-LBN-001)', () => {
 
 test.describe('link button: icon (REQ-LBN-002)', () => {
 	// @e2e link-button-widget::custom-url-icon
-	test('a custom URL icon renders as a 48 px image with the label below it', async ({ page }) => {
+	test('a custom URL icon renders as a 48 px image with the label below it', async ({
+		page,
+	}) => {
 		const id = await place({
 			actionType: 'external',
 			url: 'https://example.com',
@@ -239,7 +265,12 @@ test.describe('link button: icon (REQ-LBN-002)', () => {
 
 	// @e2e link-button-widget::no-icon
 	test('an empty icon renders the label alone', async ({ page }) => {
-		const id = await place({ actionType: 'external', url: 'https://example.com', icon: '', label: 'Click me' })
+		const id = await place({
+			actionType: 'external',
+			url: 'https://example.com',
+			icon: '',
+			label: 'Click me',
+		})
 		const widget = await openWithWidget(page, id)
 		const button = widget.locator(BUTTON)
 		await expect(button.locator('img')).toHaveCount(0)
@@ -254,7 +285,11 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 	test('clicking a createFile button opens the modal with the extension and a timestamped name', async ({
 		page,
 	}) => {
-		const id = await place({ actionType: 'createFile', url: 'docx', label: 'New report' })
+		const id = await place({
+			actionType: 'createFile',
+			url: 'docx',
+			label: 'New report',
+		})
 		const widget = await openWithWidget(page, id)
 		await expect(page.locator(MODAL)).toHaveCount(0)
 
@@ -264,11 +299,18 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 
 		const modal = page.locator(MODAL)
 		await expect(modal).toBeVisible()
-		await expect(modal.locator('.link-button-host__modal-extension')).toHaveText('.docx')
+		await expect(modal.locator('.link-button-host__modal-extension')).toHaveText(
+			'.docx',
+		)
 
-		const name = await modal.locator('.link-button-host__modal-input').inputValue()
+		const name = await modal
+			.locator('.link-button-host__modal-input')
+			.inputValue()
 		const match = /^document_(\d+)$/.exec(name)
-		expect(match, `prefilled name "${name}" is not document_<timestamp>`).not.toBeNull()
+		expect(
+			match,
+			`prefilled name "${name}" is not document_<timestamp>`,
+		).not.toBeNull()
 		// A unix timestamp of the moment of the click, in seconds or in ms.
 		const stamp = Number(match![1])
 		const ms = stamp < 1e11 ? stamp * 1000 : stamp
@@ -284,7 +326,11 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 		page,
 	}) => {
 		await stubHost(context, 'https://nc')
-		const id = await place({ actionType: 'createFile', url: 'docx', label: 'New report' })
+		const id = await place({
+			actionType: 'createFile',
+			url: 'docx',
+			label: 'New report',
+		})
 		const bodies: unknown[] = []
 		await page.route(CREATE, async (route) => {
 			bodies.push(route.request().postDataJSON())
@@ -323,7 +369,11 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 		const file = `${base}.docx`
 		await davPut(api, file, 'original content')
 		try {
-			const id = await place({ actionType: 'createFile', url: 'docx', label: 'New report' })
+			const id = await place({
+				actionType: 'createFile',
+				url: 'docx',
+				label: 'New report',
+			})
 			const sent: Array<Record<string, unknown>> = []
 			page.on('request', (r) => {
 				if (r.url().includes('/api/files/create') && r.method() === 'POST') {
@@ -338,7 +388,9 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 			const create = modal.locator('.link-button-host__modal-create')
 			await expect(create).toHaveText('Create')
 
-			const refused = page.waitForResponse((r) => r.url().includes('/api/files/create'))
+			const refused = page.waitForResponse((r) =>
+				r.url().includes('/api/files/create'),
+			)
 			await create.click()
 			const conflict = await refused
 			expect(conflict.status()).toBe(409)
@@ -347,15 +399,22 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 			expect(sent[0].overwrite).toBe(false)
 
 			// Left unchanged on disk.
-			expect(await davGet(api, file)).toEqual({ status: 200, body: 'original content' })
+			expect(await davGet(api, file)).toEqual({
+				status: 200,
+				body: 'original content',
+			})
 
 			// The modal warns, naming the file, and Create became Replace.
-			await expect(modal.getByRole('alert')).toContainText(`${file} already exists`)
+			await expect(modal.getByRole('alert')).toContainText(
+				`${file} already exists`,
+			)
 			await expect(create).toHaveText('Replace')
 			await expect(modal).toBeVisible()
 
 			// Changing the name returns to a normal Create; restoring it is Replace again.
-			await modal.locator('.link-button-host__modal-input').fill(`${base}-other`)
+			await modal
+				.locator('.link-button-host__modal-input')
+				.fill(`${base}-other`)
 			await expect(create).toHaveText('Create')
 			await modal.locator('.link-button-host__modal-input').fill(base)
 			await expect(create).toHaveText('Replace')
@@ -363,11 +422,18 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 
 			// Only the click on Replace sends overwrite: true.
 			const popupPromise = page.context().waitForEvent('page')
-			const replaced = page.waitForResponse((r) => r.url().includes('/api/files/create'))
+			const replaced = page.waitForResponse((r) =>
+				r.url().includes('/api/files/create'),
+			)
 			await create.click()
 			expect((await replaced).status()).toBe(200)
 			expect(sent).toHaveLength(2)
-			expect(sent[1]).toEqual({ filename: file, dir: '/', content: '', overwrite: true })
+			expect(sent[1]).toEqual({
+				filename: file,
+				dir: '/',
+				content: '',
+				overwrite: true,
+			})
 			const popup = await popupPromise
 			await popup.close()
 
@@ -379,7 +445,11 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 
 	// @e2e link-button-widget::empty-filename-disables-create
 	test('clearing the filename disables Create', async ({ page }) => {
-		const id = await place({ actionType: 'createFile', url: 'docx', label: 'New report' })
+		const id = await place({
+			actionType: 'createFile',
+			url: 'docx',
+			label: 'New report',
+		})
 		const widget = await openWithWidget(page, id)
 		await widget.locator(BUTTON).click()
 		const modal = page.locator(MODAL)
@@ -400,7 +470,9 @@ test.describe('link button: createFile (REQ-LBN-003)', () => {
 test.describe('link button: file-creation endpoint (REQ-LBN-004)', () => {
 	// @e2e link-button-widget::path-traversal-rejected
 	test('a traversing filename is refused with 400 invalid_filename and nothing is written', async () => {
-		const res = await api.post(`${API}/files/create`, { data: { filename: '../../etc/passwd' } })
+		const res = await api.post(`${API}/files/create`, {
+			data: { filename: '../../etc/passwd' },
+		})
 		expect(res.status()).toBe(400)
 		const body = await res.json()
 		expect(body.error).toBe('invalid_filename')
@@ -414,7 +486,9 @@ test.describe('link button: file-creation endpoint (REQ-LBN-004)', () => {
 		// validator's and not a broken route.
 		const ok = `traversal-control-${RUN}.txt`
 		try {
-			const created = await api.post(`${API}/files/create`, { data: { filename: ok } })
+			const created = await api.post(`${API}/files/create`, {
+				data: { filename: ok },
+			})
 			expect(created.status(), await created.text()).toBe(200)
 			expect(await davFileId(api, ok)).not.toBeNull()
 		} finally {
@@ -428,15 +502,23 @@ test.describe('link button: file-creation endpoint (REQ-LBN-004)', () => {
 		expect(current.status()).toBe(200)
 		const settings = await current.json()
 		const previous: string[] = settings.linkCreateFileExtensions
-			?? settings.data?.linkCreateFileExtensions
-			?? ['txt', 'md', 'docx', 'xlsx', 'csv', 'odt']
+			?? settings.data?.linkCreateFileExtensions ?? [
+				'txt',
+				'md',
+				'docx',
+				'xlsx',
+				'csv',
+				'odt',
+			]
 		const narrowed = await api.put(`${API}/admin/settings`, {
 			data: { linkCreateFileExts: ['txt', 'md', 'docx'] },
 		})
 		expect(narrowed.status(), await narrowed.text()).toBeLessThan(300)
 		const allowed = `allowed-${RUN}.txt`
 		try {
-			const exe = await api.post(`${API}/files/create`, { data: { filename: `foo-${RUN}.exe` } })
+			const exe = await api.post(`${API}/files/create`, {
+				data: { filename: `foo-${RUN}.exe` },
+			})
 			expect(exe.status()).toBe(400)
 			const body = await exe.json()
 			expect(body.error).toBe('file_type_not_allowed')
@@ -444,16 +526,22 @@ test.describe('link button: file-creation endpoint (REQ-LBN-004)', () => {
 			expect(await davFileId(api, `foo-${RUN}.exe`)).toBeNull()
 
 			// The narrowed list is the one applied: xlsx is a default but is now out.
-			const xlsx = await api.post(`${API}/files/create`, { data: { filename: `foo-${RUN}.xlsx` } })
+			const xlsx = await api.post(`${API}/files/create`, {
+				data: { filename: `foo-${RUN}.xlsx` },
+			})
 			expect(xlsx.status()).toBe(400)
 			expect((await xlsx.json()).error).toBe('file_type_not_allowed')
 
 			// And a listed type still goes through.
-			const txt = await api.post(`${API}/files/create`, { data: { filename: allowed } })
+			const txt = await api.post(`${API}/files/create`, {
+				data: { filename: allowed },
+			})
 			expect(txt.status(), await txt.text()).toBe(200)
 		} finally {
 			await davDelete(api, allowed)
-			await api.put(`${API}/admin/settings`, { data: { linkCreateFileExts: previous } })
+			await api.put(`${API}/admin/settings`, {
+				data: { linkCreateFileExts: previous },
+			})
 		}
 	})
 
@@ -465,7 +553,9 @@ test.describe('link button: file-creation endpoint (REQ-LBN-004)', () => {
 			const existingId = await davFileId(api, file)
 			expect(existingId).not.toBeNull()
 
-			const res = await api.post(`${API}/files/create`, { data: { filename: file, content: '' } })
+			const res = await api.post(`${API}/files/create`, {
+				data: { filename: file, content: '' },
+			})
 			expect(res.status(), await res.text()).toBe(200)
 			const body = await res.json()
 			expect(body.status).toBe('success')
@@ -488,7 +578,11 @@ test.describe('link button: internal actions (REQ-LBN-005)', () => {
 	test('an unknown internal action warns on the console and the page keeps working', async ({
 		page,
 	}) => {
-		const id = await place({ actionType: 'internal', url: 'does-not-exist', label: 'Mystery' })
+		const id = await place({
+			actionType: 'internal',
+			url: 'does-not-exist',
+			label: 'Mystery',
+		})
 		const warnings: string[] = []
 		const errors: string[] = []
 		page.on('console', (m) => {
@@ -504,13 +598,20 @@ test.describe('link button: internal actions (REQ-LBN-005)', () => {
 		await expect(button).toHaveJSProperty('tagName', 'BUTTON')
 		await button.click()
 
-		await expect.poll(() => warnings).toContain('Unknown internal action: does-not-exist')
+		await expect
+			.poll(() => warnings)
+			.toContain('Unknown internal action: does-not-exist')
 		expect(errors).toEqual([])
 		expect(page.url()).toContain('/apps/launchpad')
 		// Still usable: the same button can be clicked again, warning again.
 		await button.click()
 		await expect
-			.poll(() => warnings.filter((w) => w === 'Unknown internal action: does-not-exist').length)
+			.poll(
+				() =>
+					warnings.filter(
+						(w) => w === 'Unknown internal action: does-not-exist',
+					).length,
+			)
 			.toBe(2)
 		expect(errors).toEqual([])
 	})
@@ -518,7 +619,9 @@ test.describe('link button: internal actions (REQ-LBN-005)', () => {
 
 test.describe('link button: default styling (REQ-LBN-007)', () => {
 	// @e2e link-button-widget::theme-defaults
-	test('empty colours fall back to the theme primary and primary-text variables', async ({ page }) => {
+	test('empty colours fall back to the theme primary and primary-text variables', async ({
+		page,
+	}) => {
 		const id = await place({
 			label: 'X',
 			url: 'y',
@@ -533,7 +636,10 @@ test.describe('link button: default styling (REQ-LBN-007)', () => {
 			bg: (el as HTMLElement).style.getPropertyValue('background-color'),
 			fg: (el as HTMLElement).style.getPropertyValue('color'),
 		}))
-		expect(inline).toEqual({ bg: 'var(--color-primary)', fg: 'var(--color-primary-text)' })
+		expect(inline).toEqual({
+			bg: 'var(--color-primary)',
+			fg: 'var(--color-primary-text)',
+		})
 
 		const [actual, expected] = await button.evaluate((el) => {
 			const probe = document.createElement('span')
@@ -566,8 +672,14 @@ test.describe('link button: default styling (REQ-LBN-007)', () => {
 	})
 
 	// @e2e link-button-widget::hover-lift-effect
-	test('hovering lifts the button by 2 px and adds a drop shadow', async ({ page }) => {
-		const id = await place({ label: 'Lift', url: 'https://example.com', actionType: 'external' })
+	test('hovering lifts the button by 2 px and adds a drop shadow', async ({
+		page,
+	}) => {
+		const id = await place({
+			label: 'Lift',
+			url: 'https://example.com',
+			actionType: 'external',
+		})
 		const widget = await openWithWidget(page, id)
 		const button = widget.locator(BUTTON)
 
@@ -577,7 +689,9 @@ test.describe('link button: default styling (REQ-LBN-007)', () => {
 		expect(rest.shadow).toBe('none')
 
 		await button.hover()
-		await expect.poll(async () => (await liftOf(button)).transform).toBe('matrix(1, 0, 0, 1, 0, -2)')
+		await expect
+			.poll(async () => (await liftOf(button)).transform)
+			.toBe('matrix(1, 0, 0, 1, 0, -2)')
 		const lifted = await liftOf(button)
 		expect(lifted.shadow).not.toBe('none')
 		expect(lifted.shadow).toMatch(/rgba\(0, 0, 0, 0\.\d+\)/)

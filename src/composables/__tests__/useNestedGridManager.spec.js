@@ -41,30 +41,19 @@ describe('useNestedGridManager — REQ-CONT-002 inner-grid constants', () => {
 		expect(opts.column).toBe(4)
 		expect(opts.cellHeight).toBe(40)
 		expect(opts.margin).toBe(4)
-		expect(typeof opts.acceptWidgets).toBe('function')
+		expect(opts.acceptWidgets).toBe(false)
 		expect(opts.disableOneColumnMode).toBe(true)
 	})
 
-	it('refuses the container that holds the inner grid, and its ancestors (#3480)', () => {
-		const outer = document.createElement('div')
-		const container = document.createElement('div')
-		const inner = document.createElement('div')
-		outer.appendChild(container)
-		container.appendChild(inner)
-		const accepts = getNestedGridOptions(inner).acceptWidgets
-		expect(accepts(container)).toBe(false)
-		expect(accepts(outer)).toBe(false)
-		expect(accepts(document.createElement('div'))).toBe(true)
+	it('takes no dragged widget: neither the container itself nor a dashboard widget (#3480)', () => {
+		expect(getNestedGridOptions().acceptWidgets).toBe(false)
 	})
 
 	it('getNestedGridOptions returns a fresh copy each call', () => {
 		const a = getNestedGridOptions()
 		const b = getNestedGridOptions()
 		expect(a).not.toBe(b)
-		const { acceptWidgets: acceptA, ...restA } = a
-		const { acceptWidgets: acceptB, ...restB } = b
-		expect(restA).toEqual(restB)
-		expect(typeof acceptA).toBe(typeof acceptB)
+		expect(a).toEqual(b)
 	})
 })
 

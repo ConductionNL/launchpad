@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
  * @uses \OCA\LaunchPad\Service\FirstPaintLayout
  * @uses \OCA\LaunchPad\Service\FirstPaintProse
+ * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
  */
 class FirstPaintShellPlaceholderTest extends TestCase {
 

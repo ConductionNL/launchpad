@@ -157,9 +157,11 @@ export default defineConfig({
 	// run you most need to read is the one that leaves nothing behind — and it
 	// still renders as "fail" in `gh pr checks` while carrying no information.
 	// Measured overhead before `Run Playwright tests` starts in that job is
-	// 2.0-2.4 min and the uploads after it take seconds, so 38m keeps ~7 min of
-	// margin while guaranteeing a tally and its artifacts.
-	globalTimeout: 38 * 60_000,
+	// up to 8 min since integriq's frontend is built there (run 48535603453),
+	// and the uploads after it take seconds, so 33m keeps ~4 min of margin
+	// while guaranteeing a tally and its artifacts. The limit is per process,
+	// so in CI it applies to each shard (`e2e-shards`).
+	globalTimeout: 33 * 60_000,
 	reporter: process.env.CI
 		? [['list'], ['github'], ['html', { open: 'never' }]]
 		: 'list',

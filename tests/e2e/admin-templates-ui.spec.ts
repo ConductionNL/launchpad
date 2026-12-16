@@ -28,7 +28,6 @@
  *   @e2e admin-templates::configured-group-that-no-longer-exists-in-nextcloud-is-harmless
  *   @e2e admin-templates::a-list-whose-source-could-not-be-asked-still-shows
  *   @e2e admin-templates::in-edit-mode-the-list-is-there
- *   @e2e admin-templates::delete-widget-on-a-compulsory-widget
  *   @e2e admin-templates::a-widget-that-is-not-compulsory-is-deleted-as-before
  *
  * @spec openspec/specs/admin-templates/spec.md
@@ -397,7 +396,11 @@ function withoutSourceAnswers(html: string): string {
 				return whole
 			}
 			delete load.sourceAnswers
-			return before + Buffer.from(JSON.stringify(load), 'utf8').toString('base64') + after
+			return (
+				before
+				+ Buffer.from(JSON.stringify(load), 'utf8').toString('base64')
+				+ after
+			)
 		},
 	)
 }
@@ -443,7 +446,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 							return
 						}
 						const response = await route.fetch()
-						await route.fulfill({ response, body: withoutSourceAnswers(await response.text()) })
+						await route.fulfill({
+							response,
+							body: withoutSourceAnswers(await response.text()),
+						})
 					},
 				)
 				await context.route(
@@ -469,9 +475,9 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 			// The list's own error line: for a 5xx the object list says
 			// "Temporarily unavailable" (nextcloud-vue loadErrorLabel, ADR-062);
 			// "Could not load these records" is its line for other failures.
-			await expect(list.getByText('Temporarily unavailable', { exact: true })).toBeVisible(
-				{ timeout: 20_000 },
-			)
+			await expect(
+				list.getByText('Temporarily unavailable', { exact: true }),
+			).toBeVisible({ timeout: 20_000 })
 		} finally {
 			await session.context.close()
 		}
@@ -546,11 +552,11 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 
 	async function chooseDelete(title: string): Promise<void> {
 		await openWidgetMenu(title)
-		await session!.page.getByRole('menuitem', { name: 'Delete widget' }).click()
+		await session!.page.getByRole('menuitem', { name: 'Remove widget' }).click()
 		await session!.page.getByTestId('cn-remove-widget-confirm').click()
 	}
 
-	// @e2e admin-templates::delete-widget-on-a-compulsory-widget
+	// @e2e admin-templates::remove-widget-on-a-compulsory-widget
 	test('the widget menu offers no delete on a compulsory widget, and nothing is sent or removed', async () => {
 		const { page, who, copyId } = session!
 		const deletes: string[] = []
@@ -562,8 +568,12 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 
 		await openWidgetMenu(COMPULSORY)
 		// CONTROL: the menu is open.
-		await expect(page.getByRole('menuitem', { name: 'Edit widget' })).toBeVisible()
-		await expect(page.getByRole('menuitem', { name: 'Delete widget' })).toHaveCount(0)
+		await expect(
+			page.getByRole('menuitem', { name: 'Edit widget' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('menuitem', { name: 'Remove widget' }),
+		).toHaveCount(0)
 		await page.keyboard.press('Escape')
 		await page.waitForTimeout(1_000)
 		expect(deletes).toEqual([])

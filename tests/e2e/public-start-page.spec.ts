@@ -36,10 +36,13 @@ const OPENING_HOURS = '- Monday 9:00 to 17:00\n- Tuesday *closed*'
 
 let admin: APIRequestContext
 let dashboardId = 0
-let before: { enabled: boolean, token: string } | null = null
+let before: { enabled: boolean; token: string } | null = null
 
 async function visitor(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	return context.newPage()
 }
 
@@ -66,7 +69,9 @@ test.beforeAll(async () => {
 	const body = await current.json()
 	before = { enabled: body.enabled === true, token: String(body.token ?? '') }
 
-	const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const enable = await admin.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(enable.status(), await enable.text()).toBeLessThan(300)
 	const created = await admin.post(`${API}/dashboard`, { data: { name: NAME } })
 	expect(created.status(), await created.text()).toBeLessThan(300)
@@ -80,17 +85,25 @@ test.beforeAll(async () => {
 			gridWidth: 4,
 			gridHeight: 3,
 			customTitle: 'Opening hours',
-			content: { title: 'Opening hours', text: OPENING_HOURS, contentMode: 'markdown' },
+			content: {
+				title: 'Opening hours',
+				text: OPENING_HOURS,
+				contentMode: 'markdown',
+			},
 		},
 	})
 	expect(text.status(), await text.text()).toBeLessThan(300)
 	// Viewers without a login see the published version, so publish what was placed (publication-is-a-version).
 	await publishWorkingCopy(admin, dash.uuid)
-	const share = await admin.post(`${API}/dashboards/${dash.uuid}/public-share`, { data: { expiresAt: '2099-12-31T23:59:59Z' } })
+	const share = await admin.post(`${API}/dashboards/${dash.uuid}/public-share`, {
+		data: { expiresAt: '2099-12-31T23:59:59Z' },
+	})
 	expect(share.status(), await share.text()).toBe(201)
 	const token = (await share.json()).token as string
 
-	const on = await admin.put(`${API}/admin/public-start`, { data: { enabled: true, token } })
+	const on = await admin.put(`${API}/admin/public-start`, {
+		data: { enabled: true, token },
+	})
 	expect(on.status(), await on.text()).toBe(200)
 })
 
@@ -99,9 +112,13 @@ test.afterAll(async () => {
 		// The link chosen before can be gone (a run that stopped early deleted
 		// its dashboard), and the API refuses it; then the page goes off, so it
 		// is never left on for the rest of the suite.
-		const restored = await admin.put(`${API}/admin/public-start`, { data: before })
+		const restored = await admin.put(`${API}/admin/public-start`, {
+			data: before,
+		})
 		if (restored.ok() === false) {
-			await admin.put(`${API}/admin/public-start`, { data: { enabled: false, token: '' } })
+			await admin.put(`${API}/admin/public-start`, {
+				data: { enabled: false, token: '' },
+			})
 		}
 	}
 	if (dashboardId !== 0) {
@@ -111,7 +128,9 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-public-share::visitor-opens-the-address
-test('a signed-out visitor of the plain address lands on the start page', async ({ browser }) => {
+test('a signed-out visitor of the plain address lands on the start page', async ({
+	browser,
+}) => {
 	const page = await visitor(browser)
 	try {
 		await page.goto('/')
@@ -125,7 +144,9 @@ test('a signed-out visitor of the plain address lands on the start page', async 
 })
 
 // @e2e dashboard-public-share::opening-hours-as-a-list
-test('the public start page shows the Opening hours Markdown as a list', async ({ browser }) => {
+test('the public start page shows the Opening hours Markdown as a list', async ({
+	browser,
+}) => {
 	const page = await visitor(browser)
 	try {
 		await page.goto('/')
@@ -145,7 +166,9 @@ test('the public start page shows the Opening hours Markdown as a list', async (
 })
 
 // @e2e dashboard-public-share::staff-member-signs-in
-test('"Sign in" opens the login form, which signs the staff member in', async ({ browser }) => {
+test('"Sign in" opens the login form, which signs the staff member in', async ({
+	browser,
+}) => {
 	const page = await visitor(browser)
 	try {
 		await page.goto('/')
@@ -165,11 +188,15 @@ test('"Sign in" opens the login form, which signs the staff member in', async ({
 })
 
 // @e2e dashboard-public-share::deep-link-keeps-the-login-form
-test('a deep link still gets the login form and lands where it pointed', async ({ browser }) => {
+test('a deep link still gets the login form and lands where it pointed', async ({
+	browser,
+}) => {
 	const page = await visitor(browser)
 	try {
 		await page.goto('/index.php/apps/files/')
-		await expect(page.locator('input[name="user"]')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('input[name="user"]')).toBeVisible({
+			timeout: 30_000,
+		})
 		expect(page.url()).toContain('redirect_url=')
 		await signIn(page)
 		await expect(page).toHaveURL(/\/apps\/files/, { timeout: 60_000 })
@@ -179,7 +206,9 @@ test('a deep link still gets the login form and lands where it pointed', async (
 })
 
 // @e2e dashboard-public-share::staff-member-signs-in
-test('a signed-in staff member who reloads /apps/launchpad/start stays in the workspace', async ({ browser }) => {
+test('a signed-in staff member who reloads /apps/launchpad/start stays in the workspace', async ({
+	browser,
+}) => {
 	// `/start` is also the address of the dashboard with the slug `start` (the
 	// default group's start page), which the workspace writes into the address
 	// bar; a reload there must not open the public page for somebody signed in.

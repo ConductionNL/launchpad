@@ -14,10 +14,14 @@
  * `widgetId` (the seeds, an export of `/api/dashboards`, a database dump
  * turned into JSON). `gridColumns` is the column count.
  *
- * @spec openspec/changes/adopt-shared-widget-gallery (launchpad); hydra openspec/changes/shared-page-editor-kit task 2.4
+ * @spec openspec/specs/widgets/spec.md (launchpad, archived change adopt-shared-widget-gallery); hydra openspec/changes/shared-page-editor-kit task 2.4
  */
 
-import { fromCnPage, migrateCnPages, toCnPage } from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'
+import {
+	fromCnPage,
+	migrateCnPages,
+	toCnPage,
+} from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'
 
 /**
  * A seed file's tile shorthand `{ tile: '<key>', gridX, ... }` is stored with
@@ -28,7 +32,12 @@ import { fromCnPage, migrateCnPages, toCnPage } from '@conduction/nextcloud-vue/
  * @return {object} The placement as stored.
  */
 export function asStored(entry) {
-	if (entry && typeof entry === 'object' && !('widgetId' in entry) && typeof entry.tile === 'string') {
+	if (
+		entry
+		&& typeof entry === 'object'
+		&& !('widgetId' in entry)
+		&& typeof entry.tile === 'string'
+	) {
 		return { widgetId: 'tile', ...entry }
 	}
 	return entry
@@ -41,9 +50,15 @@ export function asStored(entry) {
  * @return {string} Canonical JSON.
  */
 function canonical(value) {
-	return JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
-		? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-		: item))
+	return JSON.stringify(value, (key, item) =>
+		item && typeof item === 'object' && !Array.isArray(item)
+			? Object.fromEntries(
+					Object.entries(item).sort(([a], [b]) =>
+						a < b ? -1 : a > b ? 1 : 0,
+					),
+				)
+			: item,
+	)
 }
 
 /**
@@ -51,7 +66,15 @@ function canonical(value) {
  * @return {boolean} Whether it holds launchpad placements.
  */
 function isPlacementList(value) {
-	return Array.isArray(value) && value.some((entry) => entry && typeof entry === 'object' && ('widgetId' in entry || typeof entry.tile === 'string'))
+	return (
+		Array.isArray(value)
+		&& value.some(
+			(entry) =>
+				entry
+				&& typeof entry === 'object'
+				&& ('widgetId' in entry || typeof entry.tile === 'string'),
+		)
+	)
 }
 
 /**
@@ -88,7 +111,14 @@ export function findDashboards(document) {
  * @return {string} Its name.
  */
 function dashboardId(dashboard, index) {
-	return String(dashboard.uuid || dashboard.id || dashboard.key || dashboard.slug || dashboard.name || index)
+	return String(
+		dashboard.uuid
+			|| dashboard.id
+			|| dashboard.key
+			|| dashboard.slug
+			|| dashboard.name
+			|| index,
+	)
 }
 
 /**
@@ -101,7 +131,10 @@ export function dryRunCnPages(dashboards) {
 	const list = Array.isArray(dashboards) ? dashboards : []
 	const pages = list.map((dashboard, index) => ({
 		id: dashboardId(dashboard, index),
-		columns: Number(dashboard.gridColumns) > 0 ? Number(dashboard.gridColumns) : undefined,
+		columns:
+			Number(dashboard.gridColumns) > 0
+				? Number(dashboard.gridColumns)
+				: undefined,
 		widgets: dashboard.widgets.map(asStored),
 	}))
 	const report = migrateCnPages(pages, 'launchpad', { dryRun: true })
@@ -116,7 +149,9 @@ export function dryRunCnPages(dashboards) {
 		dashboards: report.pages.length,
 		widgets: report.pages.reduce((sum, page) => sum + page.widgets, 0),
 		ok: report.pages.filter((page) => page.ok).length,
-		problems: report.pages.filter((page) => !page.ok).map((page) => ({ id: page.id, problems: page.problems })),
+		problems: report.pages
+			.filter((page) => !page.ok)
+			.map((page) => ({ id: page.id, problems: page.problems })),
 		lossy,
 	}
 }

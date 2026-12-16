@@ -6,10 +6,14 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { WIDGET_MENU_ACTIONS, widgetMenuActions, widgetMenuLabel } from '../widgetMenuActions.js'
+import {
+	WIDGET_MENU_ACTIONS,
+	widgetMenuActions,
+	widgetMenuLabel,
+} from '../widgetMenuActions.js'
 
 describe('widgetMenuActions', () => {
-	it('names every action once, as board LpEdit\'s ⋮ menu does', () => {
+	it("names every action once, as board LpEdit's ⋮ menu does", () => {
 		expect(WIDGET_MENU_ACTIONS.map(widgetMenuLabel)).toEqual([
 			'Edit widget',
 			'Move',
@@ -17,18 +21,31 @@ describe('widgetMenuActions', () => {
 			'Read confirmation…',
 			'Duplicate',
 			'Create embed token',
-			'Delete widget',
+			'Remove widget',
 		])
 		expect(widgetMenuLabel('unknown')).toBe('')
 	})
 
 	it('offers Edit, Duplicate and Delete by default and the rest on request', () => {
 		expect(widgetMenuActions()).toEqual(['edit', 'duplicate', 'remove'])
-		expect(widgetMenuActions({ showMove: true, showWhoSees: true, showReadConfirmation: true, showEmbed: true }))
-			.toEqual(WIDGET_MENU_ACTIONS)
+		expect(
+			widgetMenuActions({
+				showMove: true,
+				showWhoSees: true,
+				showReadConfirmation: true,
+				showEmbed: true,
+			}),
+		).toEqual(WIDGET_MENU_ACTIONS)
 	})
 
 	it('leaves out what the widget does not allow, keeping the order', () => {
-		expect(widgetMenuActions({ showMove: true, hideDuplicate: true, removeLocked: true, hideEdit: true })).toEqual(['move'])
+		expect(
+			widgetMenuActions({
+				showMove: true,
+				hideDuplicate: true,
+				removeLocked: true,
+				hideEdit: true,
+			}),
+		).toEqual(['move'])
 	})
 })

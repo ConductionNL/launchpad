@@ -27,7 +27,12 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}`
 
 import { announcementsApi, forgetList, LIST_SHARE_MS } from '../announcementsApi.js'
 
-const LIST = { announcements: [{ uuid: 'a', kind: 'notice' }], reactions: {}, followedCategories: [], canAuthor: false }
+const LIST = {
+	announcements: [{ uuid: 'a', kind: 'notice' }],
+	reactions: {},
+	followedCategories: [],
+	canAuthor: false,
+}
 
 beforeEach(() => {
 	for (const fn of [get, post, del, put]) {
@@ -43,14 +48,19 @@ afterEach(() => {
 describe('announcementsApi.list', () => {
 	it('asks the server once for the banner and the widget, each with its own copy', async () => {
 		get.mockResolvedValue({ data: LIST })
-		const [banner, widget] = await Promise.all([announcementsApi.list(), announcementsApi.list()])
+		const [banner, widget] = await Promise.all([
+			announcementsApi.list(),
+			announcementsApi.list(),
+		])
 		expect(banner).toEqual(LIST)
 		expect(widget).toEqual(LIST)
 		expect(banner).not.toBe(widget)
 		banner.announcements.push({ uuid: 'b' })
 		expect((await announcementsApi.list()).announcements).toHaveLength(1)
 		expect(get).toHaveBeenCalledTimes(1)
-		expect(get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/announcements')
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/announcements',
+		)
 	})
 
 	it('asks again once the page has loaded', async () => {

@@ -16,8 +16,10 @@ const schema = {
 	notes: 'object',
 }
 
-const typeOf = (expression, options) => inferType(parse(expression, options), schema, options)
-function refusal (expression, options) {
+function typeOf(expression, options) {
+	return inferType(parse(expression, options), schema, options)
+}
+function refusal(expression, options) {
 	try {
 		typeOf(expression, options)
 	} catch (e) {
@@ -58,11 +60,15 @@ describe('inferType (REQ-CALC-002)', () => {
 	it('refuses a binary operator on mismatched operands, naming both', () => {
 		expect(refusal('revenue + customerName')).toEqual({
 			error: 'typeError',
-			message: "Cannot apply '+' to revenue (number) and customerName (string)",
+			message:
+				"Cannot apply '+' to revenue (number) and customerName (string)",
 			operands: ['revenue', 'customerName'],
 		})
 		expect(refusal('active and revenue').error).toBe('typeError')
-		expect(refusal('customerName == revenue').operands).toEqual(['customerName', 'revenue'])
+		expect(refusal('customerName == revenue').operands).toEqual([
+			'customerName',
+			'revenue',
+		])
 		expect(refusal('active < active').error).toBe('typeError')
 		expect(refusal('-customerName').operands).toEqual(['customerName'])
 		expect(refusal('not revenue').error).toBe('typeError')
@@ -73,7 +79,7 @@ describe('inferType (REQ-CALC-002)', () => {
 			error: 'functionSignature',
 			name: 'round',
 			argument: 2,
-			message: "'round' argument 2 must be number, got \"two\" (string)",
+			message: '\'round\' argument 2 must be number, got "two" (string)',
 		})
 		expect(refusal('abs("hello")').name).toBe('abs')
 		expect(refusal('upper(revenue)').argument).toBe(1)
@@ -84,33 +90,55 @@ describe('inferType (REQ-CALC-002)', () => {
 
 	it('refuses branches and coalesce values of different types', () => {
 		expect(refusal('if(active, 1, "one")').error).toBe('typeError')
-		expect(refusal('coalesce(revenue, customerName)').operands).toEqual(['revenue', 'customerName'])
+		expect(refusal('coalesce(revenue, customerName)').operands).toEqual([
+			'revenue',
+			'customerName',
+		])
 		expect(refusal('if(revenue, 1, 2)').error).toBe('typeError')
 	})
 
 	it('uses the types of other calculated fields and other widgets', () => {
-		const options = { calculatedNames: ['profit'], calculatedTypes: { profit: 'string' }, widgetSchemas: { w2: { total: 'number' } } }
+		const options = {
+			calculatedNames: ['profit'],
+			calculatedTypes: { profit: 'string' },
+			widgetSchemas: { w2: { total: 'number' } },
+		}
 		expect(refusal('profit + 1', options).operands).toEqual(['profit', '1'])
 		expect(typeOf('widget:w2.total * 2', options)).toBe('number')
-		expect(refusal('widget:w2.total + "x"', options).operands).toEqual(['widget:w2.total', '"x"'])
+		expect(refusal('widget:w2.total + "x"', options).operands).toEqual([
+			'widget:w2.total',
+			'"x"',
+		])
 		expect(typeOf('widget:w3.anything', options)).toBe('any')
 	})
 
 	it('refuses a function it has no signature for', () => {
-		expect(() => inferType({ type: 'call', name: 'nope', args: [] }, schema)).toThrow("Unknown function 'nope'")
+		expect(() =>
+			inferType({ type: 'call', name: 'nope', args: [] }, schema),
+		).toThrow("Unknown function 'nope'")
 	})
 })
 
 describe('schema types', () => {
 	it('maps JSON-schema properties to calculated-field types', () => {
 		expect(typeOfProperty({ type: ['null', 'integer'] })).toBe('number')
-		expect(typeOfProperty({ type: 'string', format: 'duration' })).toBe('duration')
+		expect(typeOfProperty({ type: 'string', format: 'duration' })).toBe(
+			'duration',
+		)
 		expect(typeOfProperty('date')).toBe('date')
 		expect(typeOfProperty(null)).toBe('any')
 	})
 
 	it('reads dotted paths in a nested schema, through arrays', () => {
-		const nested = { properties: { order: { type: 'object', properties: { total: { type: 'number' } } }, lines: { type: 'array', items: { properties: { kind: { type: 'string' } } } } } }
+		const nested = {
+			properties: {
+				order: { type: 'object', properties: { total: { type: 'number' } } },
+				lines: {
+					type: 'array',
+					items: { properties: { kind: { type: 'string' } } },
+				},
+			},
+		}
 		expect(typeOfPath(nested, 'order.total')).toBe('number')
 		expect(typeOfPath(nested, 'lines.kind')).toBe('string')
 		expect(typeOfPath(nested, 'order.missing')).toBe('any')

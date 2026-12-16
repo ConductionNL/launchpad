@@ -220,11 +220,23 @@ export async function checkSource(source, ctx) {
 		actionLabel: source.action.label,
 		href: generateUrl(actionPath(source)),
 	}
+	if (Number.isInteger(source.position)) {
+		entry.position = source.position
+	}
 	if (source.kind === 'calendar') {
 		return checkCalendarSource(source, ctx, entry)
 	}
 	try {
-		const { data } = await axios.get(generateUrl(countPath(source, ctx)))
+		const read = Number.isInteger(source.perSource)
+			? {
+					...ctx,
+					perSource: Math.max(
+						Number(ctx?.perSource) || 1,
+						source.perSource,
+					),
+				}
+			: ctx
+		const { data } = await axios.get(generateUrl(countPath(source, read)))
 		const total = data?.total
 		if (typeof total !== 'number' || !Number.isFinite(total)) {
 			throw new Error('the answer has no numeric total')
@@ -235,11 +247,15 @@ export async function checkSource(source, ctx) {
 			count: total,
 			attention: needsAttention(total, source.op, source.value),
 			reason: source.reason.replace(/\{value\}/g, String(total)),
-			recordReason: typeof source.recordReason === 'string' ? source.recordReason : '',
-			recordTitle: typeof source.recordTitle === 'string' ? source.recordTitle : '',
+			recordReason:
+				typeof source.recordReason === 'string' ? source.recordReason : '',
+			recordTitle:
+				typeof source.recordTitle === 'string' ? source.recordTitle : '',
 			whenField: typeof source.whenField === 'string' ? source.whenField : '',
 			whenPrecision: source.whenPrecision === 'day' ? 'day' : '',
-			recordPath: typeof source.recordPath === 'string' ? source.recordPath : '',
+			dueField: typeof source.dueField === 'string' ? source.dueField : '',
+			recordPath:
+				typeof source.recordPath === 'string' ? source.recordPath : '',
 			objects: Array.isArray(data?.results) ? data.results : [],
 			itemPath: source.action.path,
 			schema: source.source.schema,
@@ -293,34 +309,59 @@ async function checkCalendarSource(source, ctx, entry) {
  * @return {string} The line, or '' without a template or text.
  * @spec openspec/changes/archive/2026-12-04-attention-row-meta/specs/attention-feed/spec.md
  */
-export function recordLine(template, record, locale = (typeof document !== 'undefined' && document.documentElement.lang) || undefined) {
-	if (typeof template !== 'string' || template.trim() === '' || !record || typeof record !== 'object') {
+export function recordLine(
+	template,
+	record,
+	locale = (typeof document !== 'undefined' && document.documentElement.lang)
+		|| undefined,
+) {
+	if (
+		typeof template !== 'string'
+		|| template.trim() === ''
+		|| !record
+		|| typeof record !== 'object'
+	) {
 		return ''
 	}
 	let filled = false
-	const line = template.replace(/\{([A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
-		const value = path.split('.').reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), record)
-		if (value === undefined || value === null || value === '') {
-			return ''
-		}
-		if (format === 'longdate') {
-			const date = new Date(value)
-			if (Number.isNaN(date.getTime())) {
+	const line = template.replace(
+		/\{([A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g,
+		(whole, path, format) => {
+			const value = path
+				.split('.')
+				.reduce(
+					(at, key) =>
+						at && typeof at === 'object' ? at[key] : undefined,
+					record,
+				)
+			if (value === undefined || value === null || value === '') {
+				return ''
+			}
+			if (format === 'longdate') {
+				const date = new Date(value)
+				if (Number.isNaN(date.getTime())) {
+					return ''
+				}
+				filled = true
+				try {
+					return new Intl.DateTimeFormat(locale, {
+						day: 'numeric',
+						month: 'long',
+					}).format(date)
+				} catch {
+					return new Intl.DateTimeFormat(undefined, {
+						day: 'numeric',
+						month: 'long',
+					}).format(date)
+				}
+			}
+			if (typeof value === 'object') {
 				return ''
 			}
 			filled = true
-			try {
-				return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(date)
-			} catch {
-				return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' }).format(date)
-			}
-		}
-		if (typeof value === 'object') {
-			return ''
-		}
-		filled = true
-		return String(value)
-	})
+			return String(value)
+		},
+	)
 	return filled ? line.trim() : ''
 }
 
@@ -337,14 +378,28 @@ export function recordLine(template, record, locale = (typeof document !== 'unde
 function recordHref(entry, record, id) {
 	if (entry.recordPath) {
 		let complete = true
-		const path = entry.recordPath.replace(/\{([A-Za-z0-9_.]+)\}/g, (whole, field) => {
-			const value = field.split('.').reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), record)
-			if (value === undefined || value === null || value === '' || typeof value === 'object') {
-				complete = false
-				return ''
-			}
-			return encodeURIComponent(String(value))
-		})
+		const path = entry.recordPath.replace(
+			/\{([A-Za-z0-9_.]+)\}/g,
+			(whole, field) => {
+				const value = field
+					.split('.')
+					.reduce(
+						(at, key) =>
+							at && typeof at === 'object' ? at[key] : undefined,
+						record,
+					)
+				if (
+					value === undefined
+					|| value === null
+					|| value === ''
+					|| typeof value === 'object'
+				) {
+					complete = false
+					return ''
+				}
+				return encodeURIComponent(String(value))
+			},
+		)
 		if (complete) {
 			return path
 		}
@@ -368,7 +423,9 @@ function recordHref(entry, record, id) {
 export function expandToRecords(entries, label) {
 	const items = []
 	for (const entry of entries) {
-		const records = (entry.objects || []).filter((record) => record && (record.id || record.uuid))
+		const records = (entry.objects || []).filter(
+			(record) => record && (record.id || record.uuid),
+		)
 		if (records.length === 0) {
 			items.push(entry)
 			continue
@@ -380,7 +437,9 @@ export function expandToRecords(entries, label) {
 				key: `${entry.key}/${id}`,
 				id: `${entry.id}/${id}`,
 				// The source's title line ("{subject}") when it sets one.
-				title: recordLine(entry.recordTitle, record) || String(record.title || record.name || id),
+				title:
+					recordLine(entry.recordTitle, record)
+					|| String(record.title || record.name || id),
 				// The source's per-record line ("{identifier} · termijn
 				// {deadline|longdate}") when it sets one, else its title.
 				reason: recordLine(entry.recordReason, record) || entry.title,
@@ -398,9 +457,12 @@ export function expandToRecords(entries, label) {
 const APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const ITEM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/
-const APP_PATH = /^(\/[A-Za-z0-9._~-]+)+\/?$/
+// "/" is the app's own start page; any other path stays below it.
+const APP_PATH = /^(?:\/|(\/[A-Za-z0-9._~-]+)+\/?)$/
 const FIELD = /^[A-Za-z0-9_.]{1,128}$/
-const RECORD_PATH = /^(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?$/
+// "/" links every row to the app's start page (Tasks has no page per task id).
+const RECORD_PATH = /^(?:\/|(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?)$/
+const MAX_PER_SOURCE = 100
 
 /**
  * Whether a filter value is flat: a text, number or boolean, or a non-empty
@@ -411,7 +473,10 @@ const RECORD_PATH = /^(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?$/
  */
 function isFlat(value) {
 	const scalar = (entry) => ['string', 'number', 'boolean'].includes(typeof entry)
-	return scalar(value) || (Array.isArray(value) && value.length > 0 && value.every(scalar))
+	return (
+		scalar(value)
+		|| (Array.isArray(value) && value.length > 0 && value.every(scalar))
+	)
 }
 
 /**
@@ -436,7 +501,11 @@ export function widgetSource(raw) {
 	if (typeof item.id !== 'string' || !ITEM_ID.test(item.id)) {
 		throw new Error('"id" must be lower-case letters, digits and hyphens')
 	}
-	for (const [name, text] of [['title', item.title], ['reason', item.reason], ['action.label', item.action?.label]]) {
+	for (const [name, text] of [
+		['title', item.title],
+		['reason', item.reason],
+		['action.label', item.action?.label],
+	]) {
 		if (typeof text !== 'string' || text.trim() === '') {
 			throw new Error(`"${name}" must be a text`)
 		}
@@ -465,28 +534,53 @@ export function widgetSource(raw) {
 	}
 	for (const [key, entry] of Object.entries(filter)) {
 		if (!isFlat(entry)) {
-			throw new Error(`filter "${key}" must be a text, number, boolean or a list of those`)
+			throw new Error(
+				`filter "${key}" must be a text, number, boolean or a list of those`,
+			)
 		}
 	}
 	const path = item.action.path
 	if (typeof path !== 'string' || !APP_PATH.test(path) || path.includes('..')) {
-		throw new Error('"action.path" must be a path inside the app, such as "/cases"')
+		throw new Error(
+			'"action.path" must be a path inside the app, such as "/cases"',
+		)
 	}
 	return {
 		appId: item.appId,
-		appName: typeof item.appName === 'string' && item.appName.trim() !== '' ? item.appName : item.appId,
+		appName:
+			typeof item.appName === 'string' && item.appName.trim() !== ''
+				? item.appName
+				: item.appId,
 		id: item.id,
 		title: item.title,
 		reason: item.reason,
-		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
+		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== ''
+			? { recordReason: item.recordReason }
+			: {}),
 		// A row's own title from the record (REQ-ATT-RECORD-TITLE-001) and the
 		// date its "when" column reads (REQ-ATT-WHEN-SOURCE-001).
-		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
-		...(typeof item.whenField === 'string' && FIELD.test(item.whenField) ? { whenField: item.whenField } : {}),
+		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== ''
+			? { recordTitle: item.recordTitle }
+			: {}),
+		...(typeof item.whenField === 'string' && FIELD.test(item.whenField)
+			? { whenField: item.whenField }
+			: {}),
 		...(item.whenPrecision === 'day' ? { whenPrecision: 'day' } : {}),
+		// The record's due date for `order: "first"` (overdue, due today, undated),
+		// and how many records the source reads so the pick sees past one page.
+		...(typeof item.dueField === 'string' && FIELD.test(item.dueField)
+			? { dueField: item.dueField }
+			: {}),
+		...(Number.isInteger(item.perSource) && item.perSource >= 1
+			? { perSource: Math.min(item.perSource, MAX_PER_SOURCE) }
+			: {}),
 		// Where a record's row links to, inside the app (REQ-ATT-RECORD-PATH-001):
 		// "/clients/{customerId}" for a record without a page of its own.
-		...(typeof item.recordPath === 'string' && RECORD_PATH.test(item.recordPath) && !item.recordPath.includes('..') ? { recordPath: `/apps/${item.appId}${item.recordPath}` } : {}),
+		...(typeof item.recordPath === 'string'
+		&& RECORD_PATH.test(item.recordPath)
+		&& !item.recordPath.includes('..')
+			? { recordPath: `/apps/${item.appId}${item.recordPath}` }
+			: {}),
 		severity,
 		source: { register: source.register, schema: source.schema, filter },
 		op,
@@ -512,7 +606,11 @@ export function calendarSource(item) {
 	if (typeof item.id !== 'string' || !ITEM_ID.test(item.id)) {
 		throw new Error('"id" must be lower-case letters, digits and hyphens')
 	}
-	for (const [name, text] of [['title', item.title], ['reason', item.reason], ['action.label', item.action?.label]]) {
+	for (const [name, text] of [
+		['title', item.title],
+		['reason', item.reason],
+		['action.label', item.action?.label],
+	]) {
 		if (typeof text !== 'string' || text.trim() === '') {
 			throw new Error(`"${name}" must be a text`)
 		}
@@ -531,30 +629,54 @@ export function calendarSource(item) {
 	}
 	const from = item.from ?? '@now'
 	const to = item.to ?? '@today+1d'
-	for (const [name, token] of [['from', from], ['to', to]]) {
+	for (const [name, token] of [
+		['from', from],
+		['to', to],
+	]) {
 		if (typeof token !== 'string' || !WINDOW_TOKEN.test(token)) {
 			throw new Error(`"${name}" must be @now, @today or @today+Nd`)
 		}
 	}
-	if (item.titleContains !== undefined && (typeof item.titleContains !== 'string' || item.titleContains.trim() === '')) {
+	if (
+		item.titleContains !== undefined
+		&& (typeof item.titleContains !== 'string'
+			|| item.titleContains.trim() === '')
+	) {
 		throw new Error('"titleContains" must be a text')
 	}
 	const path = item.action.path ?? '/'
-	if (typeof path !== 'string' || (path !== '/' && (!APP_PATH.test(path) || path.includes('..')))) {
-		throw new Error('"action.path" must be a path inside the Calendar app, such as "/"')
+	if (
+		typeof path !== 'string'
+		|| (path !== '/' && (!APP_PATH.test(path) || path.includes('..')))
+	) {
+		throw new Error(
+			'"action.path" must be a path inside the Calendar app, such as "/"',
+		)
 	}
 	const href = `/apps/${CALENDAR_APP}${path === '/' ? '' : path}`
 	return {
 		kind: 'calendar',
 		appId: CALENDAR_APP,
-		appName: typeof item.appName === 'string' && item.appName.trim() !== '' ? item.appName : CALENDAR_APP,
+		appName:
+			typeof item.appName === 'string' && item.appName.trim() !== ''
+				? item.appName
+				: CALENDAR_APP,
 		id: item.id,
 		title: item.title,
 		reason: item.reason,
-		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
-		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
-		whenField: typeof item.whenField === 'string' && FIELD.test(item.whenField) ? item.whenField : 'start',
-		...(typeof item.titleContains === 'string' ? { titleContains: item.titleContains } : {}),
+		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== ''
+			? { recordReason: item.recordReason }
+			: {}),
+		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== ''
+			? { recordTitle: item.recordTitle }
+			: {}),
+		whenField:
+			typeof item.whenField === 'string' && FIELD.test(item.whenField)
+				? item.whenField
+				: 'start',
+		...(typeof item.titleContains === 'string'
+			? { titleContains: item.titleContains }
+			: {}),
 		recordPath: href,
 		severity,
 		op,
@@ -592,13 +714,19 @@ function windowBound(token, ctx) {
  * @throws {Error} When the placement is unknown or the endpoint fails.
  */
 async function calendarEvents(source, ctx) {
-	if (ctx.placementId === undefined || ctx.placementId === null || ctx.placementId === '') {
+	if (
+		ctx.placementId === undefined
+		|| ctx.placementId === null
+		|| ctx.placementId === ''
+	) {
 		throw new Error('a calendar source needs its placement')
 	}
 	const from = windowBound(source.from, ctx)
 	const to = windowBound(source.to, ctx)
 	const { data } = await axios.get(
-		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', { placementId: ctx.placementId }),
+		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
+			placementId: ctx.placementId,
+		}),
 		{ params: { from, to } },
 	)
 	const events = data?.events
@@ -606,12 +734,24 @@ async function calendarEvents(source, ctx) {
 		throw new Error('the answer has no events')
 	}
 	const opened = new Date(from).getTime()
-	const needle = typeof source.titleContains === 'string' ? source.titleContains.toLocaleLowerCase() : ''
+	const needle =
+		typeof source.titleContains === 'string'
+			? source.titleContains.toLocaleLowerCase()
+			: ''
 	return events
 		.filter((event) => event && typeof event === 'object')
-		.filter((event) => needle === '' || String(event.title || '').toLocaleLowerCase().includes(needle))
+		.filter(
+			(event) =>
+				needle === ''
+				|| String(event.title || '')
+					.toLocaleLowerCase()
+					.includes(needle),
+		)
 		.filter((event) => !(new Date(event.end || event.start).getTime() < opened))
-		.map((event, index) => ({ ...event, id: String(event.uid || `${event.start}/${index}`) }))
+		.map((event, index) => ({
+			...event,
+			id: String(event.uid || `${event.start}/${index}`),
+		}))
 }
 
 /**
@@ -628,7 +768,12 @@ export async function loadAttentionFeed(ctx = {}) {
 	const { data } = await axios.get(
 		generateUrl('/apps/launchpad/api/attention/sources'),
 	)
-	const context = { userId: data?.userId || '', now: ctx.now || new Date(), perSource: ctx.perSource || 1, placementId: ctx.placementId }
+	const context = {
+		userId: data?.userId || '',
+		now: ctx.now || new Date(),
+		perSource: ctx.perSource || 1,
+		placementId: ctx.placementId,
+	}
 	// `appSources: false` (REQ-ATT-WIDGET-ONLY-001): only the widget's own
 	// sources count; the apps' declarations are left out, not failed.
 	const withApps = ctx.appSources !== false
@@ -636,12 +781,18 @@ export async function loadAttentionFeed(ctx = {}) {
 	const invalid = withApps && Array.isArray(data?.invalid) ? [...data.invalid] : []
 	// The widget's own sources (content.sources): checked by the same rules,
 	// an invalid one named as failed like an invalid app declaration.
-	for (const raw of Array.isArray(ctx.sources) ? ctx.sources : []) {
+	const declared = Array.isArray(ctx.sources) ? ctx.sources : []
+	for (const [position, raw] of declared.entries()) {
 		try {
-			sources.push(widgetSource(raw))
+			// The declared order is the tier order of `order: "first"`.
+			sources.push({ ...widgetSource(raw), position })
 		} catch (error) {
 			const appId = typeof raw?.appId === 'string' ? raw.appId : ''
-			invalid.push({ appId, appName: raw?.appName || appId || 'launchpad', message: error.message })
+			invalid.push({
+				appId,
+				appName: raw?.appName || appId || 'launchpad',
+				message: error.message,
+			})
 		}
 	}
 
@@ -671,7 +822,8 @@ export async function loadAttentionFeed(ctx = {}) {
  */
 export function whenDate(item, fallback = '') {
 	const field = item?.whenField || fallback
-	const raw = typeof field === 'string' && field !== '' ? item?.record?.[field] : undefined
+	const raw =
+		typeof field === 'string' && field !== '' ? item?.record?.[field] : undefined
 	if (!raw) {
 		return null
 	}
@@ -689,7 +841,102 @@ export function whenDate(item, fallback = '') {
  */
 export function orderByWhen(items, fallback = '') {
 	return items
-		.map((item, index) => ({ item, index, at: whenDate(item, fallback)?.getTime() ?? Infinity }))
+		.map((item, index) => ({
+			item,
+			index,
+			at: whenDate(item, fallback)?.getTime() ?? Infinity,
+		}))
 		.sort((a, b) => a.at - b.at || a.index - b.index)
 		.map(({ item }) => item)
+}
+
+const UNDATED_TIER = 1000
+
+/**
+ * The local midnight of a date, `days` later.
+ *
+ * @param {Date} date The date.
+ * @param {number} days Days to add.
+ * @return {number} Milliseconds.
+ */
+function midnight(date, days) {
+	return new Date(
+		date.getFullYear(),
+		date.getMonth(),
+		date.getDate() + days,
+	).getTime()
+}
+
+/**
+ * The moment a record was made, for "oldest first": `created`, else its
+ * `@self.created`, else none.
+ *
+ * @param {object} record The record.
+ * @return {number} Milliseconds, Infinity without one.
+ */
+function createdAt(record) {
+	const raw = record?.created ?? record?.['@self']?.created
+	const at = raw ? new Date(raw).getTime() : NaN
+	return Number.isNaN(at) ? Infinity : at
+}
+
+/**
+ * Where an item stands in the pick, or null when it does not belong today.
+ * A record of a source with a `dueField`: overdue (tier 0), due today (1),
+ * no due date (last, oldest first), due later (left out). Every other item:
+ * the tier of its source's declared position, after the due tiers.
+ *
+ * @param {object} item A feed item.
+ * @param {Date} now Now.
+ * @return {{tier: number, at: number, overdue: boolean}|null} Its place.
+ */
+function firstPlace(item, now) {
+	if (item?.dueField && item.record) {
+		const raw = item.record[item.dueField]
+		const due = raw ? new Date(raw) : null
+		if (!due || Number.isNaN(due.getTime())) {
+			return { tier: UNDATED_TIER, at: createdAt(item.record), overdue: false }
+		}
+		const at = due.getTime()
+		if (at < midnight(now, 0)) {
+			return { tier: 0, at, overdue: true }
+		}
+		return at < midnight(now, 1) ? { tier: 1, at, overdue: false } : null
+	}
+	const position = Number.isInteger(item?.position)
+		? item.position
+		: UNDATED_TIER - 2
+	return {
+		tier: 2 + position,
+		at: whenDate(item)?.getTime() ?? Infinity,
+		overdue: false,
+	}
+}
+
+/**
+ * The "Vandaag eerst" pick (`content.order: "first"`): overdue and due-today
+ * records first, then the other sources in the order the widget declares them
+ * (tickets waiting on you, today's agenda), earliest first within each; a
+ * record without a due date only fills what is left, oldest first. A record
+ * due on a later day is not for today and is left out. An overdue record is
+ * marked urgent.
+ *
+ * @param {Array<object>} items The expanded feed items.
+ * @param {Date} [now] Now.
+ * @return {Array<object>} A new, ordered list.
+ * @spec openspec/changes/today-first-pick/specs/today-first-widget/spec.md
+ */
+export function orderFirst(items, now = new Date()) {
+	return items
+		.map((item, index) => ({ item, index, place: firstPlace(item, now) }))
+		.filter(({ place }) => place !== null)
+		.sort(
+			(a, b) =>
+				a.place.tier - b.place.tier
+				|| a.place.at - b.place.at
+				|| a.index - b.index,
+		)
+		.map(({ item, place }) =>
+			place.overdue ? { ...item, severity: 'error' } : item,
+		)
 }

@@ -28,7 +28,12 @@
 
 		<template v-else>
 			<p class="launchpad-versions__intro">
-				{{ t('launchpad', 'Every saved version of this dashboard. One version is published; newer work is a draft until you publish it. Restoring an older version makes a draft of it.') }}
+				{{
+					t(
+						'launchpad',
+						'Every saved version of this dashboard. One version is published; newer work is a draft until you publish it. Restoring an older version makes a draft of it.',
+					)
+				}}
 			</p>
 
 			<p v-if="sortedVersions.length === 0">
@@ -41,7 +46,9 @@
 							{{ heading }}
 						</th>
 						<th v-if="canView" scope="col">
-							<span class="hidden-visually">{{ t('launchpad', 'View') }}</span>
+							<span class="hidden-visually">{{
+								t('launchpad', 'View')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
@@ -50,8 +57,17 @@
 						v-for="version in sortedVersions"
 						:key="version.versionNumber"
 						class="launchpad-versions__row"
-						:class="{ 'launchpad-versions__row--selected': selected && selected.versionNumber === version.versionNumber }"
-						:aria-selected="selected && selected.versionNumber === version.versionNumber ? 'true' : 'false'"
+						:class="{
+							'launchpad-versions__row--selected':
+								selected
+								&& selected.versionNumber === version.versionNumber,
+						}"
+						:aria-selected="
+							selected
+							&& selected.versionNumber === version.versionNumber
+								? 'true'
+								: 'false'
+						"
 						tabindex="0"
 						data-testid="version-row"
 						@click="select(version)"
@@ -59,7 +75,9 @@
 						<td>{{ whenText(version.createdAt) }}</td>
 						<td>{{ version.createdByName || version.createdBy }}</td>
 						<td>{{ noteLabel(version.note) }}</td>
-						<td class="launchpad-versions__status" data-testid="version-status">
+						<td
+							class="launchpad-versions__status"
+							data-testid="version-status">
 							<span
 								v-if="stateOf(version) === 'published'"
 								class="launchpad-versions__badge launchpad-versions__badge--published"
@@ -67,7 +85,10 @@
 								{{ t('launchpad', 'Published') }}
 							</span>
 							<span
-								v-else-if="stateOf(version) === 'draft' || stateOf(version) === 'scheduled'"
+								v-else-if="
+									stateOf(version) === 'draft'
+									|| stateOf(version) === 'scheduled'
+								"
 								class="launchpad-versions__badge launchpad-versions__badge--draft"
 								data-testid="version-draft">
 								{{ t('launchpad', 'Draft') }}
@@ -76,7 +97,11 @@
 								v-if="goesLive(version)"
 								class="launchpad-versions__badge launchpad-versions__badge--scheduled"
 								data-testid="version-goes-live">
-								{{ t('launchpad', 'Goes live {when}', { when: goesLive(version) }) }}
+								{{
+									t('launchpad', 'Goes live {when}', {
+										when: goesLive(version),
+									})
+								}}
 							</span>
 						</td>
 						<td v-if="canView" class="launchpad-versions__view">
@@ -99,17 +124,32 @@
 				<!-- A fixed sketch of a dashboard as LpVersions draws it; the tinted
 				     block stands for what restoring changes. -->
 				<span class="launchpad-versions__thumb" aria-hidden="true">
-					<span class="launchpad-versions__block launchpad-versions__block--wide" />
-					<span class="launchpad-versions__block launchpad-versions__block--two launchpad-versions__block--tall" />
-					<span class="launchpad-versions__block launchpad-versions__block--tall" />
+					<span
+						class="launchpad-versions__block launchpad-versions__block--wide" />
+					<span
+						class="launchpad-versions__block launchpad-versions__block--two launchpad-versions__block--tall" />
+					<span
+						class="launchpad-versions__block launchpad-versions__block--tall" />
 					<span class="launchpad-versions__block" />
-					<span class="launchpad-versions__block launchpad-versions__block--two launchpad-versions__block--change" />
-					<span class="launchpad-versions__block launchpad-versions__block--wide launchpad-versions__block--low" />
+					<span
+						class="launchpad-versions__block launchpad-versions__block--two launchpad-versions__block--change" />
+					<span
+						class="launchpad-versions__block launchpad-versions__block--wide launchpad-versions__block--low" />
 				</span>
 				<span class="launchpad-versions__preview-text">
-					<strong>{{ t('launchpad', 'Version of {date}', { date: whenText(selected.createdAt) }) }}</strong>
+					<strong>{{
+						t('launchpad', 'Version of {date}', {
+							date: whenText(selected.createdAt),
+						})
+					}}</strong>
 					<span>
-						{{ selected.note ? noteLabel(selected.note) + '. ' : '' }}{{ t('launchpad', 'Restoring makes a draft of it: colleagues see the published version until you publish. The current draft stays in this list.') }}
+						{{ selected.note ? noteLabel(selected.note) + '. ' : ''
+						}}{{
+							t(
+								'launchpad',
+								'Restoring makes a draft of it: colleagues see the published version until you publish. The current draft stays in this list.',
+							)
+						}}
 					</span>
 				</span>
 			</div>
@@ -117,9 +157,7 @@
 			<div class="launchpad-versions__save">
 				<NcTextField
 					v-model="note"
-					:label="
-						t('launchpad', 'Note for this version (optional)')
-					" />
+					:label="t('launchpad', 'Note for this version (optional)')" />
 				<!-- #3495: the one action of an empty tab reads as a button. -->
 				<NcButton
 					variant="secondary"
@@ -130,7 +168,7 @@
 				</NcButton>
 			</div>
 
-			<div class="launchpad-versions__actions">
+			<div v-if="!actionsInFooter" class="launchpad-versions__actions">
 				<NcButton
 					variant="secondary"
 					data-testid="version-close"
@@ -164,24 +202,27 @@
 			v-if="restoreTarget !== null"
 			:open="true"
 			:version="restoreTarget"
+			:dashboardUuid="dashboardUuid"
+			:unsavedChanges="unsavedChanges"
 			@confirm="confirmRestore"
+			@saveFirst="saveFirst"
 			@update:open="restoreTarget = null" />
 	</div>
 </template>
 
 <script>
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcTextField,
-} from '@conduction/nextcloud-vue'
-import { showSuccess } from '@nextcloud/dialogs'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { NcButton, NcLoadingIcon, NcTextField } from '@conduction/nextcloud-vue'
+import { t } from '@nextcloud/l10n'
 import Restore from 'vue-material-design-icons/Restore.vue'
 import RestoreVersionDialog from '../../../dialogs/RestoreVersionDialog.vue'
-import { NULLABLE_OBJECT_PROP, TEXT_PROP } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	TEXT_PROP,
+} from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { versionMoment, versionState } from '../../../utils/publication.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
+import { showRestored } from '../../../utils/restoredToast.js'
 import { parseServerStamp } from '../../../utils/serverStamp.js'
 
 /**
@@ -213,9 +254,27 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+
+		/**
+		 * The host dialog draws Close, View this version and Restore this
+		 * version in its own footer (board LpVersions), from the `footer` event.
+		 */
+		actionsInFooter: {
+			type: Boolean,
+			default: false,
+		},
+
+		/**
+		 * Unsaved changes in the dashboard's open draft. Above 0 the restore
+		 * question offers Save first (board LpRestoreVersion, draft variant).
+		 */
+		unsavedChanges: {
+			type: Number,
+			default: 0,
+		},
 	},
 
-	emits: ['restored', 'close', 'view'],
+	emits: ['restored', 'close', 'view', 'footer', 'saveFirst'],
 
 	/** @spec openspec/specs/dashboard-versioning/spec.md */
 	data() {
@@ -254,7 +313,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-version-change-notes/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 		 */
 		currentNumber() {
-			return this.sortedVersions.length > 0 ? this.sortedVersions[0].versionNumber : null
+			return this.sortedVersions.length > 0
+				? this.sortedVersions[0].versionNumber
+				: null
 		},
 
 		/**
@@ -262,7 +323,25 @@ export default {
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
 		selected() {
-			return this.sortedVersions.find((version) => version.versionNumber === this.selectedNumber) ?? null
+			return (
+				this.sortedVersions.find(
+					(version) => version.versionNumber === this.selectedNumber,
+				) ?? null
+			)
+		},
+
+		/**
+		 * @return {{count: number, canViewSelected: boolean, canRestore: boolean}} What a host footer shows.
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		footerState() {
+			return {
+				count: this.sortedVersions.length,
+				canViewSelected: this.canView && this.selected !== null,
+				canRestore:
+					this.selected !== null
+					&& this.selected.versionNumber !== this.currentNumber,
+			}
 		},
 
 		/**
@@ -277,6 +356,32 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A draft saved through Save first made a version: read the list again.
+		 *
+		 * @param {number} now The unsaved changes now.
+		 * @param {number} before The unsaved changes before.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		unsavedChanges(now, before) {
+			if (before > 0 && now === 0) {
+				this.load()
+			}
+		},
+
+		footerState: {
+			immediate: true,
+			/**
+			 * Tell a host footer what to show (`actionsInFooter`).
+			 *
+			 * @param {object} state The footer state.
+			 * @return {void}
+			 */
+			handler(state) {
+				this.$emit('footer', state)
+			},
+		},
+
 		dashboardUuid: {
 			immediate: true,
 			/**
@@ -371,13 +476,20 @@ export default {
 			if (parsed === null) {
 				return value ? String(value) : ''
 			}
-			const locale = getCanonicalLocale()
-			const time = parsed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+			const locale = readerDateLocale()
+			const time = parsed.toLocaleTimeString(locale, {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 			const now = new Date()
 			if (parsed.toDateString() === now.toDateString()) {
 				return t('launchpad', 'today {time}', { time })
 			}
-			const day = parsed.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+			const day = parsed.toLocaleDateString(locale, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+			})
 			return `${day}, ${time}`
 		},
 
@@ -399,8 +511,35 @@ export default {
 			if (this.stateOf(version) !== 'scheduled') {
 				return ''
 			}
-			const at = version.publishAt ?? this.dashboard?.scheduledVersion?.publishAt ?? this.dashboard?.publishAt
+			const at =
+				version.publishAt
+				?? this.dashboard?.scheduledVersion?.publishAt
+				?? this.dashboard?.publishAt
 			return versionMoment(at)
+		},
+
+		/**
+		 * Show the version picked in the list (a host footer's View this version).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		viewSelected() {
+			if (this.selected) {
+				this.$emit('view', this.selected.versionNumber)
+			}
+		},
+
+		/**
+		 * Ask to restore the version picked in the list (a host footer's Restore this version).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		restoreSelected() {
+			if (this.selected) {
+				this.askRestore(this.selected)
+			}
 		},
 
 		askRestore(version) {
@@ -410,24 +549,68 @@ export default {
 		/**
 		 * Restore the chosen version, read the list again and tell the page.
 		 *
+		 * @param {{keptAs?: (number|null)}} [answer] The dialog's answer: the version the current layout stays as.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/dashboard-versioning/spec.md
 		 */
-		async confirmRestore() {
+		async confirmRestore({ keptAs = null } = {}) {
 			const target = this.restoreTarget
 			this.restoreTarget = null
 			if (!target) {
 				return
 			}
-			try {
-				await api.restoreVersion(this.dashboardUuid, target.versionNumber)
-			} catch {
-				this.error = t('launchpad', 'The version could not be restored.')
+			if (!(await this.restore(target.versionNumber))) {
 				return
 			}
-			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: target.versionNumber }))
+			showRestored(target.versionNumber, keptAs, (previous) =>
+				this.undoRestore(previous),
+			)
 			this.$emit('restored', target)
 			await this.load()
+		},
+
+		/**
+		 * Restore one version; a refusal says so in the tab.
+		 *
+		 * @param {number} versionNumber The version.
+		 * @return {Promise<boolean>} Whether it was restored.
+		 * @spec openspec/specs/dashboard-versioning/spec.md
+		 */
+		async restore(versionNumber) {
+			try {
+				await api.restoreVersion(this.dashboardUuid, versionNumber)
+				return true
+			} catch {
+				this.error = t('launchpad', 'The version could not be restored.')
+				return false
+			}
+		},
+
+		/**
+		 * Undo in the message after a restore: restore the version that holds
+		 * the layout from before it.
+		 *
+		 * @param {number} previous The version the earlier layout was kept as.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		async undoRestore(previous) {
+			if (!(await this.restore(previous))) {
+				return
+			}
+			this.$emit('restored', { versionNumber: previous })
+			await this.load()
+		},
+
+		/**
+		 * Save first: the page stores the draft; the question closes, and the
+		 * version can be restored afterwards.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 */
+		saveFirst() {
+			this.restoreTarget = null
+			this.$emit('saveFirst')
 		},
 
 		/**
@@ -551,7 +734,10 @@ export default {
 }
 
 .launchpad-versions__badge--published {
-	background: var(--color-success-light, color-mix(in srgb, var(--color-success) 14%, transparent));
+	background: var(
+		--color-success-light,
+		color-mix(in srgb, var(--color-success) 14%, transparent)
+	);
 	color: var(--color-success-text, var(--color-success));
 }
 

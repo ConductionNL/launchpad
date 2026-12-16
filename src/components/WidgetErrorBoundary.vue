@@ -14,7 +14,10 @@
 
 <template>
 	<div class="launchpad-widget-boundary" :data-failed="failed ? 'true' : 'false'">
-		<div v-if="!failed" :key="attempt" class="launchpad-widget-boundary__content">
+		<div
+			v-if="!failed"
+			:key="attempt"
+			class="launchpad-widget-boundary__content">
 			<slot />
 		</div>
 		<NcEmptyContent

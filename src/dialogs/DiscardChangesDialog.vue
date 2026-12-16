@@ -12,8 +12,12 @@
 		@closing="$emit('keep')">
 		<p>{{ t('launchpad', 'Your changes are not saved yet.') }}</p>
 		<template #actions>
+			<!-- REQ-DG-026 (board LpWijzigingenWeggooien): Keep editing is the
+			     primary; Discard is outlined in the danger colour, as the
+			     kit's CnPageLeaveDialog draws it. -->
 			<NcButton
-				variant="tertiary"
+				variant="secondary"
+				class="cn-dialog__danger-outline"
 				data-testid="discard-changes-discard"
 				@click="$emit('discard')">
 				{{ t('launchpad', 'Discard') }}

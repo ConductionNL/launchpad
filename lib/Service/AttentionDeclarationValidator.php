@@ -330,7 +330,7 @@ class AttentionDeclarationValidator {
 	}//end isFlatValue()
 
 	/**
-	 * Check that a link path stays inside the declaring app.
+	 * Check that a link path stays inside the declaring app; "/" is the app's start page.
 	 *
 	 * @param string $label How to name the item in an error.
 	 * @param mixed  $path  The decoded `action.path`.
@@ -341,7 +341,7 @@ class AttentionDeclarationValidator {
 	 */
 	private function checkPath(string $label, mixed $path): string {
 		if (is_string($path) === false
-			|| preg_match(pattern: '#^(/[A-Za-z0-9._~-]+)+/?$#', subject: $path) !== 1
+			|| preg_match(pattern: '#^(?:/|(/[A-Za-z0-9._~-]+)+/?)$#', subject: $path) !== 1
 			|| str_contains(haystack: $path, needle: '..') === true
 		) {
 			throw new InvalidArgumentException(

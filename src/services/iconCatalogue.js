@@ -39,7 +39,11 @@ export function loadIconCatalogue() {
 		catalogueLoad = import(/* webpackChunkName: "mdi-icons" */ '@mdi/js')
 			.then((mdi) => {
 				const icons = markRaw({ ...mdi })
-				ICON_CATALOGUE.splice(0, ICON_CATALOGUE.length, ...mdiCatalogue(icons))
+				ICON_CATALOGUE.splice(
+					0,
+					ICON_CATALOGUE.length,
+					...mdiCatalogue(icons),
+				)
 				mdiIcons.value = icons
 				return ICON_CATALOGUE
 			})

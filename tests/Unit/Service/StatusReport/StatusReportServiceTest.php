@@ -198,9 +198,25 @@ class StatusReportServiceTest extends TestCase {
 		$this->service()->draft(self::SUBJECT);
 	}
 
+	public function testAFailedSaveWithOpenRegisterThereDoesNotBlameOpenRegister(): void {
+		// #3731: OpenRegister refused the object; saying it is missing sent people the wrong way.
+		$this->rows->method('rows')->willReturn([]);
+		$this->store->method('save')->willReturn(null);
+		$this->store->method('available')->willReturn(true);
+
+		try {
+			$this->service()->keep('anna', self::SUBJECT);
+			$this->fail('Kept although the store refused it');
+		} catch (StatusReportRefusedException $refused) {
+			$this->assertSame(500, $refused->statusCode);
+			$this->assertStringNotContainsString('OpenRegister', $refused->getMessage());
+		}
+	}
+
 	public function testWithoutAStoreTheReportIsNotKeptAndSaysWhy(): void {
 		$this->rows->method('rows')->willReturn([]);
 		$this->store->method('save')->willReturn(null);
+		$this->store->method('available')->willReturn(false);
 
 		try {
 			$this->service()->keep('anna', self::SUBJECT);

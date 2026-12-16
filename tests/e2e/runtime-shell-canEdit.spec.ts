@@ -12,10 +12,9 @@
  * run against a live Nextcloud instance with the launchpad app enabled.
  *
  * Gate-19 @e2e traceability:
- *   @e2e runtime-shell::no-sidebar-toggle
- *   @e2e runtime-shell::all-dashboards-opens-the-switcher
- *   @e2e runtime-shell::no-active-dashboard-select-control
- *   @e2e action-authorization::fresh-install-is-usable-by-non-admins
+ *   @e2e runtime-shell::no-route-renders-the-panel
+ *   @e2e runtime-shell::the-full-list-marks-the-open-dashboard
+ *   @e2e action-authorization::an-ordinary-user-may-use-dashboards-but-not-the-admin-surfaces
  *
  * @spec openspec/changes/runtime-shell/tasks.md#task-9
  * @spec openspec/changes/runtime-shell/tasks.md#task-10
@@ -29,6 +28,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
 import { contextFor } from './support/principals.ts'
 
@@ -58,7 +58,7 @@ const SETTINGS_URL = `${BASE}/index.php/apps/launchpad/api/admin/settings`
 async function setAllowUserDashboards(enabled: boolean): Promise<void> {
 	const api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	try {
@@ -82,66 +82,113 @@ async function waitForShell(page: ReturnType<typeof test.extend>['page']) {
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 }
 
+/**
+ * A fresh member without favourites, with a dashboard of their own beside the
+ * shipped default one, and that one open.
+ *
+ * @param prefix The account name's prefix.
+ * @return The account and the id of the open dashboard; the caller deprovisions it.
+ */
+async function memberWithASecondDashboard(
+	prefix: string,
+): Promise<{ username: string; password: string; openId: number }> {
+	const { username, password } = await provisionThrowawayUser(prefix)
+	await setAllowUserDashboards(true)
+	const api = await contextFor(username, password)
+	try {
+		const created = await api.post('/index.php/apps/launchpad/api/dashboard', {
+			data: { name: `E2E ${prefix} ${Date.now()}` },
+		})
+		expect(created.status(), await created.text()).toBeLessThan(300)
+		const body = await created.json()
+		const dash = body.dashboard ?? body.data?.dashboard ?? body
+		const active = await api.post(
+			'/index.php/apps/launchpad/api/dashboards/default',
+			{
+				data: { uuid: dash.uuid },
+			},
+		)
+		expect(active.status(), await active.text()).toBeLessThan(300)
+		return { username, password, openId: Number(dash.id) }
+	} finally {
+		await api.dispose()
+	}
+}
+
 test.describe('REQ-SHELL-014: the dashboards are reached through More', () => {
 	test.beforeEach(async ({ page }) => {
 		await waitForShell(page)
 	})
 
-	// @e2e runtime-shell::no-sidebar-toggle
-	test('the page has no sidebar toggle, and More is its one menu', async ({ page }) => {
+	// @e2e runtime-shell::no-route-renders-the-panel
+	test('the page has no sidebar toggle, and More is its one menu', async ({
+		page,
+	}) => {
 		await expect(page.locator(MORE_MENU)).toHaveCount(1)
 		await expect(page.locator(MORE_MENU)).toBeVisible()
 		await expect(page.locator('.launchpad-sidebar-toggle')).toHaveCount(0)
 		await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
 	})
 
-	// @e2e runtime-shell::more-unfolds-in-place
-	test('More in the Dashboards column unfolds it in place, and Less folds it, without a sidebar', async ({ page }) => {
-		await openDashboardSwitcher(page)
-		await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
-		const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-		await unfold.click()
-		await expect(unfold).toHaveAttribute('aria-expanded', 'false')
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
-	})
-
-	// @e2e runtime-shell::no-active-dashboard-select-control
-	test('More marks the open dashboard and the page has no dashboard select', async ({ browser }) => {
-		// A fresh member without favourites: More's expanded list holds every
-		// dashboard they can open (REQ-SHELL-015).
-		const { username, password } = await provisionThrowawayUser('e2e-more-mark')
-		// Seed a second dashboard beside the shipped default one and make it
-		// the open one, so "the open dashboard is the marked one" is checked
-		// by id with more than one entry listed, not as "some row is checked".
-		await setAllowUserDashboards(true)
-		const api = await contextFor(username, password)
-		let openId: number
-		try {
-			const created = await api.post('/index.php/apps/launchpad/api/dashboard', {
-				data: { name: `E2E More mark ${Date.now()}` },
-			})
-			expect(created.status(), await created.text()).toBeLessThan(300)
-			const body = await created.json()
-			const dash = body.dashboard ?? body.data?.dashboard ?? body
-			openId = Number(dash.id)
-			const active = await api.post('/index.php/apps/launchpad/api/dashboards/default', {
-				data: { uuid: dash.uuid },
-			})
-			expect(active.status(), await active.text()).toBeLessThan(300)
-		} finally {
-			await api.dispose()
-		}
+	// @e2e runtime-shell::expand-and-collapse
+	test('More in the Dashboards column unfolds it in place, and Less folds it, without a sidebar', async ({
+		browser,
+	}) => {
+		// More shows only when the folded column leaves dashboards out (#3442):
+		// a member without favourites and two dashboards has one left out.
+		const { username, password } =
+			await memberWithASecondDashboard('e2e-more-unfold')
 		const { context, page } = await loginAs(browser, username, password)
 		try {
 			await waitForShell(page)
-			await expect(page.locator('select[name="activeDashboard"]')).toHaveCount(0)
 			await openDashboardSwitcher(page)
-			const rows = page.locator('[data-testid^="launchpad-more-menu-item-dashboard-"]')
+			await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
+			const unfold = page.locator(
+				'[data-testid="launchpad-more-menu-item-all-dashboards"]',
+			)
+			await expect(unfold).toHaveAttribute('aria-expanded', 'true')
+			await unfold.click()
+			await expect(unfold).toHaveAttribute('aria-expanded', 'false')
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-panel"]'),
+			).toBeVisible()
+		} finally {
+			await context.close()
+			await deprovisionUser(username)
+		}
+	})
+
+	// @e2e runtime-shell::the-full-list-marks-the-open-dashboard
+	test('More marks the open dashboard and the page has no dashboard select', async ({
+		browser,
+	}) => {
+		// A fresh member without favourites: More's expanded list holds every
+		// dashboard they can open (REQ-SHELL-015). The second dashboard is the
+		// open one, so "the open dashboard is the marked one" is checked by id
+		// with more than one entry listed, not as "some row is checked".
+		const { username, password, openId } =
+			await memberWithASecondDashboard('e2e-more-mark')
+		const { context, page } = await loginAs(browser, username, password)
+		try {
+			await waitForShell(page)
+			await expect(page.locator('select[name="activeDashboard"]')).toHaveCount(
+				0,
+			)
+			await openDashboardSwitcher(page)
+			const rows = page.locator(
+				'[data-testid^="launchpad-more-menu-item-dashboard-"]',
+			)
 			await expect(rows.first()).toBeVisible()
-			expect(await rows.count(), 'more than one dashboard is listed').toBeGreaterThan(1)
+			expect(
+				await rows.count(),
+				'more than one dashboard is listed',
+			).toBeGreaterThan(1)
 			const marked = rows.and(page.locator('[aria-checked="true"]'))
 			await expect(marked).toHaveCount(1)
-			await expect(marked).toHaveAttribute('data-testid', `launchpad-more-menu-item-dashboard-${openId}`)
+			await expect(marked).toHaveAttribute(
+				'data-testid',
+				`launchpad-more-menu-item-dashboard-${openId}`,
+			)
 		} finally {
 			await context.close()
 			await deprovisionUser(username)
@@ -291,7 +338,7 @@ test.describe('ADR-023: fresh install is usable by non-admins', () => {
 		})
 	}
 
-	// @e2e action-authorization::fresh-install-is-usable-by-non-admins
+	// @e2e action-authorization::an-ordinary-user-may-use-dashboards-but-not-the-admin-surfaces
 	test('an ordinary user may list and read dashboards, but not touch admin surfaces', async () => {
 		test.setTimeout(90_000)
 
@@ -338,8 +385,7 @@ test.describe('ADR-023: fresh install is usable by non-admins', () => {
 		}
 	})
 
-	// @e2e action-authorization::fresh-install-is-usable-by-non-admins
-	// @e2e action-authorization::fresh-install-is-usable-by-non-admins
+	// @e2e action-authorization::an-ordinary-user-may-use-dashboards-but-not-the-admin-surfaces
 	test('an ordinary user may create a dashboard (REQ-ASET-003)', async () => {
 		test.setTimeout(90_000)
 

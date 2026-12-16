@@ -17,8 +17,9 @@ name: Release
 
 on:
   push:
-    branches: [main, beta, development]
-  workflow_dispatch:
+    branches: [main]
+  release:
+    types: [published]
 
 # Releases publish artifacts. A cancelled release is neither a success nor a
 # rollback — it is a half-published version — so queued runs wait rather than
@@ -34,37 +35,30 @@ permissions:
 # shipped templates under data/ are read at runtime, so each job ships them.
 jobs:
   unstable:
-    if: github.ref == 'refs/heads/development'
+    if: github.event_name == 'push'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
       release-type: unstable
+      branch-model: main
       app-name: launchpad
       extra-rsync-includes: "--include='/data/' --include='/data/demo-seed/***' --include='/data/demo-showcases/***' --include='/data/templates/***'"
     secrets: inherit
 
-  beta:
-    if: github.ref == 'refs/heads/beta'
+  release:
+    if: github.event_name == 'release'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
-      release-type: beta
-      app-name: launchpad
-      extra-rsync-includes: "--include='/data/' --include='/data/demo-seed/***' --include='/data/demo-showcases/***' --include='/data/templates/***'"
-    secrets: inherit
-
-  stable:
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
-    with:
-      release-type: stable
+      release-type: >-
+        ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
+        || contains(github.event.release.tag_name, '-rc.') && 'rc'
+        || 'stable' }}
+      branch-model: main
       app-name: launchpad
       extra-rsync-includes: "--include='/data/' --include='/data/demo-seed/***' --include='/data/demo-showcases/***' --include='/data/templates/***'"
     secrets: inherit

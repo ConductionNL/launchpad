@@ -208,6 +208,12 @@ an entry of the playlist; an unknown or revoked token answers 404 and counts aga
 throttle bucket, and a dashboard that is not an entry, or was deleted, answers the same 404 without a throttle
 attempt (Ruben, 21 Nov 2026).
 
+#### Scenario: The next dashboard is preloaded
+- GIVEN a playlist of dashboards A and B with the fade transition, showing A
+- WHEN about 5 seconds remain before B's turn
+- THEN the player MUST have mounted B hidden and inert beside A
+- AND at the switch B MUST appear complete, with no loading state, spinner or empty widget
+
 #### Scenario: Widget data refreshes without page reload
 - GIVEN a kiosk view displaying a dashboard with `refreshSeconds: 300`
 - WHEN 300 seconds elapse
@@ -526,7 +532,9 @@ any `nc-widget` that reads the viewer's own data) SHALL keep its place, size and
 heading and meta line as on the dashboard page, and SHALL show in its body a calm sign-in state: a muted person icon,
 the line "Meld je aan om dit te zien" ("Sign in to see this") and one line that says the widget shows the data of
 whoever is signed in. It SHALL NOT show an error, a login form, a button or the data of any other person, and it SHALL
-NOT be left out of the grid or collapsed, so the layout of the screen is the layout of the dashboard page. The text
+NOT be left out of the grid or collapsed, so the layout of the screen is the layout of the dashboard page. A Nextcloud
+widget whose app the instance does not have is not such a widget: the screen leaves it out and widens its row, as the
+dashboard page does (widgets REQ-WDG-074). The text
 SHALL be in the dashboard's language. A widget that does not need a login (news, weather, text, live data, tiles,
 announcements for everyone; dashboard-public-share REQ-PSHR-011, REQ-PSHR-012) SHALL show its content as on the
 dashboard page.

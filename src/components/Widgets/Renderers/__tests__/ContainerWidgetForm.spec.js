@@ -22,7 +22,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 
 vi.mock('@nextcloud/vue', () => ({
-	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue'], template: '<label />' },
+	NcCheckboxRadioSwitch: {
+		name: 'NcCheckboxRadioSwitch',
+		props: ['modelValue'],
+		template: '<label />',
+	},
 	NcSelect: {
 		name: 'NcSelect',
 		props: ['modelValue', 'options', 'inputLabel'],
@@ -39,25 +43,64 @@ describe('ContainerWidgetForm', () => {
 		expect(selects).toHaveLength(1)
 		expect(selects[0].props('inputLabel')).toBe('Sort tiles')
 		expect(selects[0].props('modelValue')).toBe('manual')
-		expect(selects[0].props('options').map((o) => o.value)).toEqual(['manual', 'alphabetical', 'most-used', 'last-used', 'random'])
+		expect(selects[0].props('options').map((o) => o.value)).toEqual([
+			'manual',
+			'alphabetical',
+			'most-used',
+			'last-used',
+			'random',
+		])
 	})
 
 	it('seeds the sort from the widget being edited, and an unknown one as by hand', () => {
-		const edited = mount(ContainerWidgetForm, { props: { editingWidget: { content: { title: 'Apps', sortBy: 'most-used' } } } })
+		const edited = mount(ContainerWidgetForm, {
+			props: {
+				editingWidget: { content: { title: 'Apps', sortBy: 'most-used' } },
+			},
+		})
 		expect(edited.vm.sortBy).toBe('most-used')
-		const unknown = mount(ContainerWidgetForm, { props: { value: { sortBy: 'colour' } } })
+		const unknown = mount(ContainerWidgetForm, {
+			props: { value: { sortBy: 'colour' } },
+		})
 		expect(unknown.vm.sortBy).toBe('manual')
 	})
 
 	it('emits the communal fields together with the sort', async () => {
 		const placements = [{ id: 1 }]
-		const wrapper = mount(ContainerWidgetForm, { props: { editingWidget: { content: { placements, title: 'Apps', sortBy: 'random' } } } })
+		const wrapper = mount(ContainerWidgetForm, {
+			props: {
+				editingWidget: {
+					content: { placements, title: 'Apps', sortBy: 'random' },
+				},
+			},
+		})
 
-		wrapper.findComponent({ name: 'CnContainerWidgetForm' }).vm.$emit('update:content', { placements, backgroundColor: '#fff', padding: 'small', title: 'Applicaties' })
-		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({ placements, backgroundColor: '#fff', padding: 'small', title: 'Applicaties', sortBy: 'random' })
+		wrapper
+			.findComponent({ name: 'CnContainerWidgetForm' })
+			.vm.$emit('update:content', {
+				placements,
+				backgroundColor: '#fff',
+				padding: 'small',
+				title: 'Applicaties',
+			})
+		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({
+			placements,
+			backgroundColor: '#fff',
+			padding: 'small',
+			title: 'Applicaties',
+			sortBy: 'random',
+		})
 
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', 'alphabetical')
-		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({ placements, backgroundColor: '#fff', padding: 'small', title: 'Applicaties', sortBy: 'alphabetical' })
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', 'alphabetical')
+		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({
+			placements,
+			backgroundColor: '#fff',
+			padding: 'small',
+			title: 'Applicaties',
+			sortBy: 'alphabetical',
+		})
 		expect(wrapper.vm.validate()).toEqual([])
 	})
 })

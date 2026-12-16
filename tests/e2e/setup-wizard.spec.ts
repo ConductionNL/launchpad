@@ -424,13 +424,7 @@ function expectStateShape(state: WizardState): void {
 	expect(Number.isInteger(state.currentRecommendedStep)).toBe(true)
 	expect(state.currentRecommendedStep).toBeGreaterThanOrEqual(1)
 	expect(state.currentRecommendedStep).toBeLessThanOrEqual(TOTAL)
-	expect(Object.keys(state.stepStatuses).sort()).toEqual([
-		'1',
-		'2',
-		'3',
-		'4',
-		'5',
-	])
+	expect(Object.keys(state.stepStatuses).sort()).toEqual(['1', '2', '3', '4', '5'])
 	for (const status of Object.values(state.stepStatuses)) {
 		expect(STEP_STATUSES).toContain(status)
 	}
@@ -471,7 +465,9 @@ function samplesOf(showcases: Showcase[]): Showcase[] {
  */
 function oneUnloadedSample(showcases: Showcase[]): Showcase {
 	const free = samplesOf(showcases).filter((s) => !s.isInstalled)
-	expect(free.length, 'a wizard sample that is not installed yet').toBeGreaterThan(0)
+	expect(free.length, 'a wizard sample that is not installed yet').toBeGreaterThan(
+		0,
+	)
 	return free[0]
 }
 
@@ -578,16 +574,16 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 		await expectStep(root, 1)
 	})
 
-	test('the wizard starts at Step 1 with counter 1 / 5', async ({
-		page,
-	}) => {
+	test('the wizard starts at Step 1 with counter 1 / 5', async ({ page }) => {
 		// @e2e setup-wizard::wizard-starts-at-step-1
 
 		const root = await openWizard(page, 'banner')
 		await expect(root.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText(
 			'Set up Launchpad, step 1 of 5',
 		)
-		await expect(root.locator('[data-testid="cn-dialog-title"]')).toHaveText('Welcome')
+		await expect(root.locator('[data-testid="cn-dialog-title"]')).toHaveText(
+			'Welcome',
+		)
 	})
 
 	test('a dismissed banner comes back while the wizard is not finished', async ({
@@ -631,7 +627,7 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 	test('Finish completes the wizard, and a non-admin cannot', async ({ page }) => {
 		// @e2e setup-wizard::finish-button-completes-wizard
 		// @e2e setup-wizard::endpoint-sets-complete-flag
-		// @e2e setup-wizard::non-admin-requests-receive-403
+		// @e2e setup-wizard::non-admin-requests-receive-403-mark-wizard-complete-via-api-endpoint
 
 		const probe = await provisionThrowawayUser('e2e-wizard-probe')
 		const probeApi = await contextFor(probe.username, probe.password)
@@ -769,6 +765,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 
 	test('a non-admin gets 403 from both wizard endpoints', async () => {
 		// @e2e setup-wizard::non-admin-requests-receive-403
+		// @e2e setup-wizard::non-admin-requests-receive-403-mark-wizard-complete-via-api-endpoint
 		const probe = await provisionThrowawayUser('e2e-wizard-probe')
 		const probeApi = await contextFor(probe.username, probe.password)
 		try {
@@ -834,7 +831,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(
 				`[data-test="group-priority-inactive"] li[data-test-id="${GROUP_B}"]`,
 			)
-			.getByRole('button', { name: 'Move to active' })
+			.getByRole('button', { name: /^Move .+ to active$/ })
 			.click()
 		expect((await saved).status()).toBe(200)
 		expect(await readGroupOrder()).toEqual([GROUP_A, GROUP_B])
@@ -844,7 +841,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		for (const sample of samplesOf(await readJson<Showcase[]>(SHOWCASES_API))) {
 			const card = sampleCard(root, sample)
 			await expect(card).toBeVisible()
-			await expect(card.locator('[data-test="wizard-sample-loaded"]')).toHaveCount(sample.isInstalled ? 1 : 0)
+			await expect(
+				card.locator('[data-test="wizard-sample-loaded"]'),
+			).toHaveCount(sample.isInstalled ? 1 : 0)
 		}
 	})
 
@@ -916,9 +915,12 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 2)
 		const component = root.locator('.group-priority')
 		await expect(component).toBeVisible()
-		await expect(component.locator('.group-priority__header h3')).toHaveText(
-			'Order of groups',
-		)
+		// #3846: in the wizard the step's own heading names the component, so
+		// the component's "Order of groups" heading is hidden there.
+		await expect(
+			root.getByRole('heading', { name: 'Group priority order', level: 2 }),
+		).toBeVisible()
+		await expect(component.locator('.group-priority__header')).toHaveCount(0)
 		await expect(
 			root.locator('[data-test="group-priority-active"]'),
 		).toBeVisible()
@@ -931,7 +933,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(
 				`[data-test="group-priority-inactive"] li[data-test-id="${GROUP_B}"]`,
 			)
-			.getByRole('button', { name: 'Move to active' })
+			.getByRole('button', { name: /^Move .+ to active$/ })
 			.click()
 		expect((await saved).status()).toBe(200)
 		expect(await columnIds(root, 'active')).toEqual([GROUP_A, GROUP_B])
@@ -1021,7 +1023,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(
 				`[data-test="group-priority-inactive"] li[data-test-id="${GROUP_B}"]`,
 			)
-			.getByRole('button', { name: 'Move to active' })
+			.getByRole('button', { name: /^Move .+ to active$/ })
 			.click()
 		expect((await saved).status()).toBe(200)
 
@@ -1074,7 +1076,22 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 	test('Step 3 shows the sample cards as drawn', async ({ page }) => {
 		// @e2e setup-wizard::step-3-shows-the-sample-cards-as-drawn
 		// @e2e setup-wizard::the-card-shows-what-the-board-draws
-		const samples = samplesOf(await readJson<Showcase[]>(SHOWCASES_API))
+		// @e2e demo-data-showcases::the-three-samples-are-flagged-and-ordered
+		const all = await readJson<Showcase[]>(SHOWCASES_API)
+		// The list puts the three samples first, flagged; nothing after them is a sample.
+		expect(all.slice(0, 3).map((s) => [s.id, s.wizardSample])).toEqual([
+			['zuiddrecht-intranet', true],
+			['zuiddrecht-kcc', true],
+			['zuiddrecht-management', true],
+		])
+		expect(all.length).toBeGreaterThan(3)
+		expect(
+			all
+				.slice(3)
+				.filter((s) => s.wizardSample !== false)
+				.map((s) => s.id),
+		).toEqual([])
+		const samples = samplesOf(all)
 		expect(samples.map((s) => s.id)).toEqual([
 			'zuiddrecht-intranet',
 			'zuiddrecht-kcc',
@@ -1086,25 +1103,39 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await expect(step).toContainText(
 			'Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.',
 		)
-		await expect(step.locator('li[data-test^="wizard-sample-"]')).toHaveCount(samples.length)
+		await expect(step.locator('li[data-test^="wizard-sample-"]')).toHaveCount(
+			samples.length,
+		)
 		expect(
-			await step.locator('li[data-test^="wizard-sample-"]').evaluateAll(
-				(cards) => cards.map((c) => c.getAttribute('data-test')),
-			),
+			await step
+				.locator('li[data-test^="wizard-sample-"]')
+				.evaluateAll((cards) =>
+					cards.map((c) => c.getAttribute('data-test')),
+				),
 		).toEqual(samples.map((s) => `wizard-sample-${s.id}`))
 		for (const sample of samples) {
 			const card = sampleCard(root, sample)
 			await expect(card).toContainText(sample.name)
 			await expect(card).toContainText(sample.description)
-			await expect(card.locator('[data-test="wizard-sample-count"]')).toHaveText(
-				new RegExp(`^${sample.dashboardCount} dashboards? · ${sample.widgetCount} widgets?$`),
+			await expect(
+				card.locator('[data-test="wizard-sample-count"]'),
+			).toHaveText(
+				new RegExp(
+					`^${sample.dashboardCount} dashboards? · ${sample.widgetCount} widgets?$`,
+				),
 			)
-			expect((await card.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(190)
+			expect((await card.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(
+				190,
+			)
 			if (sample.isInstalled) {
 				await expect(card).toHaveClass(/wizard-samples__card--loaded/)
-				await expect(card.locator('[data-test="wizard-sample-loaded"]')).toHaveText('Loaded')
+				await expect(
+					card.locator('[data-test="wizard-sample-loaded"]'),
+				).toHaveText('Loaded')
 			} else {
-				await expect(card.locator('[data-test="wizard-sample-load"]')).toBeVisible()
+				await expect(
+					card.locator('[data-test="wizard-sample-load"]'),
+				).toBeVisible()
 			}
 		}
 		await expect(step.getByRole('checkbox')).toHaveCount(0)
@@ -1140,16 +1171,21 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			await goToStep(root, 3)
 			const card = sampleCard(root, sample)
 			const installed = page.waitForResponse(
-				(r) => r.request().method() === 'POST'
+				(r) =>
+					r.request().method() === 'POST'
 					&& r.url().includes(`/demo-showcases/${sample.id}/install`),
 			)
 			await card.locator('[data-test="wizard-sample-load"]').click()
 			expect((await installed).status()).toBe(201)
-			await expect(card.locator('[data-test="wizard-sample-loaded"]')).toBeVisible({ timeout: 60_000 })
+			await expect(
+				card.locator('[data-test="wizard-sample-loaded"]'),
+			).toBeVisible({ timeout: 60_000 })
 			await expect(card).toHaveClass(/wizard-samples__card--loaded/)
 			await expectStep(root, 3)
 			expect(
-				(await readJson<Showcase[]>(SHOWCASES_API)).find((s) => s.id === sample.id)?.isInstalled,
+				(await readJson<Showcase[]>(SHOWCASES_API)).find(
+					(s) => s.id === sample.id,
+				)?.isInstalled,
 			).toBe(true)
 
 			const writes = await writesDuring(page, async () => {
@@ -1158,7 +1194,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 				await root.locator('[data-testid="cn-wizard-next"]').click()
 				await expectStep(root, 3)
 			})
-			await expect(sampleCard(root, sample).locator('[data-test="wizard-sample-loaded"]')).toBeVisible()
+			await expect(
+				sampleCard(root, sample).locator(
+					'[data-test="wizard-sample-loaded"]',
+				),
+			).toBeVisible()
 			expect(writes.filter((w) => w.endsWith('/install'))).toEqual([])
 		} finally {
 			await uninstallNewShowcases(before)
@@ -1172,7 +1212,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		const before = await readJson<Showcase[]>(SHOWCASES_API)
 		const sample = oneUnloadedSample(before)
 		await page.route(`**/demo-showcases/${sample.id}/install**`, (route) =>
-			route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"failed"}' }),
+			route.fulfill({
+				status: 500,
+				contentType: 'application/json',
+				body: '{"message":"failed"}',
+			}),
 		)
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, 3)
@@ -1181,7 +1225,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await expect(card.locator('[data-test="wizard-sample-error"]')).toBeVisible()
 		await expect(card.locator('[data-test="wizard-sample-load"]')).toBeVisible()
 		for (const other of samplesOf(before).filter((s) => s.id !== sample.id)) {
-			await expect(sampleCard(root, other).locator('[data-test="wizard-sample-error"]')).toHaveCount(0)
+			await expect(
+				sampleCard(root, other).locator('[data-test="wizard-sample-error"]'),
+			).toHaveCount(0)
 		}
 		await expectStep(root, 3)
 		expect(await readJson<Showcase[]>(SHOWCASES_API)).toEqual(before)
@@ -1217,7 +1263,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 3)
-			await expect(sampleCard(root, installed).locator('[data-test="wizard-sample-loaded"]')).toBeVisible()
+			await expect(
+				sampleCard(root, installed).locator(
+					'[data-test="wizard-sample-loaded"]',
+				),
+			).toBeVisible()
 			const writes = await writesDuring(page, async () => {
 				await root.locator('[data-testid="cn-wizard-next"]').click()
 				await expectStep(root, 4)
@@ -1258,7 +1308,10 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		try {
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 4)
-			await root.locator('.cn-wizard-dialog__step-body').getByRole('combobox').click()
+			await root
+				.locator('.cn-wizard-dialog__step-body')
+				.getByRole('combobox')
+				.click()
 			await groupOption(page, GROUP_A).click()
 			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 5)
@@ -1284,7 +1337,10 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		try {
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 4)
-			await root.locator('.cn-wizard-dialog__step-body').getByRole('combobox').click()
+			await root
+				.locator('.cn-wizard-dialog__step-body')
+				.getByRole('combobox')
+				.click()
 			await groupOption(page, GROUP_A).click()
 			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 5)
@@ -1379,7 +1435,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			for (let step = 1; step <= TOTAL; step++) {
 				await expectStep(root, step)
 				await expect(root).not.toContainText('Footer configuration')
-				await expect(root.locator('[data-test="footer-stub"]')).toHaveCount(0)
+				await expect(root.locator('[data-test="footer-stub"]')).toHaveCount(
+					0,
+				)
 				if (step < TOTAL) {
 					await expect(
 						root.locator('[data-testid="cn-wizard-next"]'),

@@ -708,6 +708,19 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** the widget saves and renders
 - **AND** a live tile with a URL on `app.powerbi.com` is refused at save time
 
+#### Scenario: The KCC API may be called, not embedded
+
+- **GIVEN** the list holds `kcc-api.zuiddrecht.nl` with purpose Fetch
+- **WHEN** an author configures a live tile on `https://kcc-api.zuiddrecht.nl/wachttijd`
+- **THEN** the tile fetches its value
+- **AND** an embedded page on that host is refused
+
+#### Scenario: Existing per-feature lists survive the upgrade
+
+- **GIVEN** before the upgrade `livetile_allowed_hosts` held `kcc-api.zuiddrecht.nl` and the embed list held `app.powerbi.com`, and the merge had not run
+- **WHEN** the app is upgraded
+- **THEN** the Allowed websites block lists `kcc-api.zuiddrecht.nl` with Fetch and `app.powerbi.com` with Embed
+
 #### Scenario: The list survives a switch of mode
 
 - **GIVEN** the list holds four hosts
@@ -733,10 +746,11 @@ that the reader is a (delegated) administrator SHALL come before that redirect.
   without Organisation menu
 - **AND** General holds the Search shortcuts card and no Allowed websites or Embeds card
 
-#### Scenario: An old address opens its section on Security
+#### Scenario: An old address opens its section
 
 - **WHEN** an administrator opens `/apps/launchpad/admin/app-catalogue`
-- **THEN** the address becomes `/settings/admin/launchpad#security` with the App catalogue card in view
+- **THEN** the address becomes `/settings/admin/launchpad#app-catalogue`, the Security tab is selected and the App
+  catalogue card is in view
 
 #### Scenario: A link into the embeds keeps its pre-selection
 
@@ -901,7 +915,6 @@ and Revoke on an active token and Restore on a revoked one, followed by New embe
 details.
 
 #### Scenario: The token table as drawn
-@e2e exclude embed tokens need OpenRegister, which the e2e sandbox lacks; the columns, Edit/Revoke and Restore are pinned by src/components/admin/embed/__tests__/EmbedTokenManager.spec.js
 
 - GIVEN an active token "Website Zuiddrecht" for `https://www.zuiddrecht.nl` without an expiry and a revoked token
 - WHEN an administrator opens the Security tab
@@ -1106,7 +1119,6 @@ fetched without redirects; every other server-side request stays guarded.
 - **GIVEN** the mode is Allow all and Services to discover lists Grafana at `http://localhost:3000`
 - **WHEN** the Add tiles dialog asks which services answer
 - **THEN** launchpad asks `http://localhost:3000`, and a live tile on the same address is still refused with blocked-private
-@e2e exclude a browser test cannot see which addresses the Nextcloud server asked; pinned by tests/Unit/Service/FoundServicesServiceTest.php testAServiceThatAnswersIsFound and testAnAddressNotOnTheListIsNeverAsked
 
 #### Scenario: A listed intranet host needs the escape hatch
 
@@ -1141,3 +1153,30 @@ The reason SHALL travel in the error payload of the refusing endpoint as `reason
 - **WHEN** an author enters `https://app.powerbi.com/view` in the embedded page form
 - **THEN** the form shows "Your organisation allows no websites in widgets" and Save is refused with `reason`
   `blocked-none`
+
+### Requirement: The admin page carries its first reads (REQ-ADM-040)
+
+The admin settings page SHALL carry, in its initial state, the answers of the reads it makes as it mounts: the admin
+settings, the setup wizard's state, the footer settings, where the former organisation menu went, the dashboards of
+every group the page lists and the admin tour's completed and paused preferences. Each SHALL be the answer the endpoint
+gives the viewer, with its status, made through the same controller action. The settings, the wizard state and the
+footer settings SHALL be carried only for a viewer who holds the Launchpad admin setting. A read the
+endpoint refuses or that fails SHALL be left out, so the page asks for it. The page SHALL answer the first matching
+request of each from what it carries, once; every later request SHALL ask the server.
+
+#### Scenario: An administrator opens the admin page
+
+- **GIVEN** Noor is an administrator
+- **WHEN** she opens `/settings/admin/launchpad`
+- **THEN** the page sends none of `GET /api/admin/settings`, `GET /api/admin/setup-wizard/state`,
+  `GET /api/admin/footer-settings`, `GET /api/admin/org-navigation`, `GET /api/dashboards/group/default` and the two
+  `GET /api/preferences/admin-walkthrough-*` requests, and shows the settings it carries
+
+#### Scenario: A delegate without the admin setting
+
+@e2e exclude the suite has no delegated-admin account; which reads a viewer without the admin setting carries is asserted by AdminApiReadsTest::testWithoutTheAdminSettingTheSettingsAndWizardStayOut
+
+- **GIVEN** Pieter may manage announcements only
+- **WHEN** he opens the admin page
+- **THEN** the page carries neither the settings, the wizard state nor the footer settings, and asking for them is
+  refused as before

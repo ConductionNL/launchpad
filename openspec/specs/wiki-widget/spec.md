@@ -116,7 +116,7 @@ field.
 - AND its label "Search the wiki" is linked to the field and visually hidden
 - AND typing "leges" searches the wiki for "leges"
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (compact layout draws a compact search field)
 - GIVEN a placement without a layout
 - WHEN the widget loads
 - THEN the search field is the labelled text field

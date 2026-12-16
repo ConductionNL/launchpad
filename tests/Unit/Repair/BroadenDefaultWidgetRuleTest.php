@@ -176,4 +176,54 @@ class BroadenDefaultWidgetRuleTest extends TestCase {
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'read-only'));
 		(new BroadenDefaultWidgetRule($mapper, $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
 	}//end testFailuresAreWarnings()
+	/**
+	 * A rule an older version widened to its own-type list gains the types
+	 * added since; one that already holds them all is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnOlderWidenedRuleGainsTheNewTypes(): void {
+		$list = new WidgetTypeList();
+		$rule = self::rule(allowed: array_merge(WidgetTypeList::DEFAULT_RULE_DASHBOARD_WIDGETS, $list->shippedLists()[0]));
+		$this->mapper->method('findByGroupId')->willReturn($rule);
+		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$this->step()->run($this->output);
+
+		$this->assertSame(expected: $list->defaultRuleWidgets(), actual: $rule->getAllowedWidgetsDecoded());
+	}//end testAnOlderWidenedRuleGainsTheNewTypes()
+
+	/**
+	 * A rule that already allows every type is not written again.
+	 *
+	 * @return void
+	 */
+	public function testACurrentRuleIsNotWrittenAgain(): void {
+		$this->mapper->method('findByGroupId')->willReturn(self::rule(allowed: (new WidgetTypeList())->defaultRuleWidgets()));
+		$this->mapper->expects($this->never())->method('update');
+		$this->output->expects($this->once())->method('info')->with($this->stringContains(string: 'already'));
+
+		$this->step()->run($this->output);
+	}//end testACurrentRuleIsNotWrittenAgain()
+
+	/**
+	 * A widget type list that cannot be read (missing or malformed shipped
+	 * JSON) is a logged warning and leaves the rule unwritten.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTypeListIsAWarning(): void {
+		$rule = $this->createMock(originalClassName: RoleFeaturePermission::class);
+		$rule->method('getAllowedWidgetsDecoded')->willThrowException(new RuntimeException('widget type list malformed'));
+		$this->mapper->method('findByGroupId')->willReturn($rule);
+		$this->mapper->expects($this->never())->method('update');
+		$this->output->expects($this->never())->method('info');
+		$this->output->expects($this->once())->method('warning')
+			->with('The default widget rule was not widened: widget type list malformed');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with(message: '[BroadenDefaultWidgetRule] could not read the widget type lists: widget type list malformed');
+
+		(new BroadenDefaultWidgetRule($this->mapper, $logger))->run($this->output);
+	}//end testAnUnreadableTypeListIsAWarning()
 }//end class

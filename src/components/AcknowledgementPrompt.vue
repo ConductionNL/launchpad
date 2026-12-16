@@ -144,7 +144,12 @@ export default {
 			if (date === null || Number.isNaN(date.getTime())) {
 				return ''
 			}
-			return t('launchpad', 'Confirm before {date}', { date: date.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'long' }) })
+			return t('launchpad', 'Confirm before {date}', {
+				date: date.toLocaleDateString(getLanguage(), {
+					day: 'numeric',
+					month: 'long',
+				}),
+			})
 		},
 	},
 

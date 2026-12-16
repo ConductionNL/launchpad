@@ -20,7 +20,10 @@ import { parse } from '../../../../utils/calculatedFields/parser.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	getLanguage: () => 'nl-NL',
-	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => (key in vars ? vars[key] : `{${key}}`)),
+	translate: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, key) =>
+			key in vars ? vars[key] : `{${key}}`,
+		),
 }))
 
 /**
@@ -34,7 +37,10 @@ function placement(id, fields) {
 	const names = fields.map((field) => field.name)
 	return {
 		id,
-		calculatedFields: fields.map((field) => ({ ...field, compiledExpression: parse(field.expression, { calculatedNames: names }) })),
+		calculatedFields: fields.map((field) => ({
+			...field,
+			compiledExpression: parse(field.expression, { calculatedNames: names }),
+		})),
 	}
 }
 
@@ -44,7 +50,15 @@ beforeEach(() => {
 
 describe('CalculatedValues', () => {
 	it('shows each field with its value formatted at display time, and keeps the native value', async () => {
-		const place = placement('7', [{ name: 'share', label: 'Share closed', expression: 'closed / total', returnType: 'number', formatOptions: { style: 'percent', maximumFractionDigits: 0 } }])
+		const place = placement('7', [
+			{
+				name: 'share',
+				label: 'Share closed',
+				expression: 'closed / total',
+				returnType: 'number',
+				formatOptions: { style: 'percent', maximumFractionDigits: 0 },
+			},
+		])
 		const store = useCalculatedFieldsStore()
 		store.setWidgets([place])
 		store.setWidgetData('7', { closed: 3, total: 4 })
@@ -67,15 +81,25 @@ describe('CalculatedValues', () => {
 		const wrapper = mount(CalculatedValues, { props: { placement: place } })
 		await nextTick()
 
-		const error = wrapper.find('[data-field="ratio"] [data-testid="calculated-value-error"]')
+		const error = wrapper.find(
+			'[data-field="ratio"] [data-testid="calculated-value-error"]',
+		)
 		expect(error.exists()).toBe(true)
 		expect(error.attributes('title')).toContain('Formula: a / b')
 		expect(error.attributes('title')).toContain('b = 0')
-		expect(wrapper.find('[data-field="sum"] [data-testid="calculated-value"]').text()).toBe('4')
+		expect(
+			wrapper
+				.find('[data-field="sum"] [data-testid="calculated-value"]')
+				.text(),
+		).toBe('4')
 	})
 
 	it('renders nothing for a widget without calculated fields', () => {
-		const wrapper = mount(CalculatedValues, { props: { placement: { id: '9' } } })
-		expect(wrapper.find('[data-testid="calculated-values"]').exists()).toBe(false)
+		const wrapper = mount(CalculatedValues, {
+			props: { placement: { id: '9' } },
+		})
+		expect(wrapper.find('[data-testid="calculated-values"]').exists()).toBe(
+			false,
+		)
 	})
 })

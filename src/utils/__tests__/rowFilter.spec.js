@@ -22,11 +22,12 @@ describe('filterRows', () => {
 	})
 
 	it('matches case-insensitively on any named field, in the original order', () => {
-		expect(filterRows(ROWS, 'VERGUNNING', ['title']).map((r) => r.title)).toEqual([
-			'Bouwvergunning Dorpsstraat',
-			'Kapvergunning',
-		])
-		expect(filterRows(ROWS, 'advies', ['title', 'reason']).map((r) => r.title)).toEqual(['Kapvergunning'])
+		expect(
+			filterRows(ROWS, 'VERGUNNING', ['title']).map((r) => r.title),
+		).toEqual(['Bouwvergunning Dorpsstraat', 'Kapvergunning'])
+		expect(
+			filterRows(ROWS, 'advies', ['title', 'reason']).map((r) => r.title),
+		).toEqual(['Kapvergunning'])
 	})
 
 	it('skips missing values and never mutates the rows', () => {

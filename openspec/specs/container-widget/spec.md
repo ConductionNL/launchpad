@@ -103,6 +103,15 @@ In edit mode, the container's inner grid MUST become editable independently of t
 - **AND** the outer grid's other widgets (siblings of the container) MUST NOT change position
 - **AND** the container placement's `content.placements[]` array MUST be persisted with the new entry
 
+#### Scenario: A dashboard widget dropped onto a container stays on the dashboard
+
+@e2e tests/e2e/container-add-child.spec.ts (launchpad#3480).
+
+- **GIVEN** a dashboard in edit mode with a container and a tile beside it
+- **WHEN** the user drags the tile by its header onto the container and lets go
+- **THEN** the container's inner grid MUST NOT take the tile (a child enters a container only through its own add-widget affordance)
+- **AND** the tile MUST stay drawn on the dashboard grid, and no placement MUST be lost after save and reload
+
 ### Requirement: REQ-CONT-006 Maximum nesting depth of 3
 
 Containers MAY hold containers, but the maximum nesting depth is **3 levels**. The server MUST validate placement payloads on `POST /api/dashboards/{uuid}/widgets` and `PUT /api/dashboards/{uuid}/widgets/{id}`, rejecting any payload whose `content.placements[]` (recursively) exceeds depth 3 with HTTP 400 and envelope `{status: 'error', error: 'container_depth_exceeded', maxDepth: 3}`.
@@ -228,3 +237,32 @@ four under "Apps from the app menu" (board LpConfigureWell, design-system#1214).
 - **GIVEN** a well whose app list has `mostUsedLimit: 3` and `showFilter: true`, for a viewer with eight apps
 - **WHEN** the viewer opens the dashboard and types "ag" in the well's search field
 - **THEN** the well first showed three apps, and now shows only the apps whose name contains "ag"
+
+### Requirement: REQ-CONT-010 Add widget here
+
+In edit mode a Container SHALL offer **Add widget here**: as an empty state when it holds no widget, and as an action in its header when it does. The action SHALL open the shared Add widget picker (REQ-WDG-071) scoped to that Container, titled "Add to: <container title>" (or "Add to: Container" without a title). The chosen widget SHALL go through the same set-up flow as a widget added to the page, and SHALL be placed at the first free spot of the Container's inner grid (REQ-CONT-002) in the edit draft (REQ-EDIT-001). Nothing SHALL be stored until Save, and Cancel SHALL add nothing. Outside edit mode an empty Container SHALL show neither the empty state nor the action.
+
+#### Scenario: Fill an empty container
+- **GIVEN** Pieter edits My workspace, which has an empty Container titled "Werk"
+- **WHEN** he chooses Add widget here in it and adds a Label widget
+- **THEN** the Container shows the Label at column 1, row 1 of its inner grid
+- **AND** no other widget on the page moves
+- **AND** after Save the Container's `content.placements[]` holds the Label
+
+#### Scenario: Cancel adds nothing
+- **GIVEN** Pieter has opened Add widget here on the "Werk" Container
+- **WHEN** he chooses Cancel in the picker
+- **THEN** the Container is unchanged and the draft has no change
+
+#### Scenario: No action outside edit mode
+- **GIVEN** My workspace has an empty Container and is not in edit mode
+- **THEN** the Container shows no Add widget here
+
+### Requirement: REQ-CONT-011 The picker respects the nesting limit
+
+The picker opened by Add widget here SHALL NOT offer a Container or Tabs when the holder already sits at the nesting limit of REQ-CONT-006, so a child that the server would refuse cannot be chosen.
+
+#### Scenario: A third-level container offers no container
+- **GIVEN** a Container inside a Container inside a Container
+- **WHEN** Pieter chooses Add widget here in the innermost one
+- **THEN** the picker shows no Container and no Tabs card

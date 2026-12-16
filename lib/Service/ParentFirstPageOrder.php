@@ -47,6 +47,13 @@ final class ParentFirstPageOrder {
 	private array $ordered = [];
 
 	/**
+	 * Lower-cased pageIds on the current visit chain, so a parent cycle stops instead of recursing forever.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $visiting = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, ParsedPage> $byPageId Every page, keyed by lower-cased pageId.
@@ -86,29 +93,31 @@ final class ParentFirstPageOrder {
 			return;
 		}
 
-		$parentKey = $this->pendingParentKey(page: $page, key: $key);
+		$this->visiting[$key] = true;
+		$parentKey            = $this->pendingParentKey(page: $page);
 		if ($parentKey !== null) {
 			$this->visit(page: $this->byPageId[$parentKey]);
 		}
+
+		unset($this->visiting[$key]);
 
 		$this->emit(page: $page);
 	}//end visit()
 
 	/**
-	 * The parent's key when that parent is known, is not the page itself and is not emitted yet.
+	 * The parent's key when that parent is known, is not on the current visit chain (the page itself or a cycle) and is not emitted yet.
 	 *
 	 * @param ParsedPage $page The page.
-	 * @param string     $key  The page's lower-cased pageId.
 	 *
 	 * @return string|null The parent key to visit first, or null.
 	 */
-	private function pendingParentKey(ParsedPage $page, string $key): ?string {
+	private function pendingParentKey(ParsedPage $page): ?string {
 		if ($page->parentPageId === null) {
 			return null;
 		}
 
 		$parentKey = strtolower(string: $page->parentPageId);
-		if ($parentKey === $key || $this->isKnownAndNotEmitted(key: $parentKey) === false) {
+		if (isset($this->visiting[$parentKey]) === true || $this->isKnownAndNotEmitted(key: $parentKey) === false) {
 			return null;
 		}
 

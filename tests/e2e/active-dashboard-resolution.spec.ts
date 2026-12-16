@@ -6,9 +6,9 @@
  * (REQ-DASH-018) and the persist-active-preference endpoint (REQ-DASH-019).
  *
  * Covered scenarios:
- *   @e2e active-dashboard-resolution::empty-state-renders-for-fresh-user
- *   @e2e active-dashboard-resolution::switch-dashboard-posts-active-preference
- *   @e2e active-dashboard-resolution::stale-preference-falls-through-silently
+ *   @e2e dashboards::empty-state-when-no-dashboards-exist-anywhere
+ *   @e2e dashboards::choosing-a-dashboard-in-more-activates-it
+ *   @e2e dashboards::stale-preference-is-silently-cleared
  *
  * The three cases map 1:1 to the Playwright task listed in
  * openspec/changes/active-dashboard-resolution/tasks.md#task-12.
@@ -24,6 +24,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -72,7 +73,7 @@ const seeded: SeededDashboard[] = []
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	const stamp = Date.now()
@@ -88,7 +89,7 @@ test.afterAll(async () => {
 })
 
 test.describe('active-dashboard-resolution — empty state', () => {
-	// @e2e active-dashboard-resolution::empty-state-renders-for-fresh-user
+	// @e2e dashboards::empty-state-when-no-dashboards-exist-anywhere
 	test('empty state renders when GET /api/dashboard returns no active dashboard', async ({
 		browser,
 	}) => {
@@ -136,7 +137,7 @@ test.describe('active-dashboard-resolution — empty state', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('active-dashboard-resolution — switchDashboard wires the POST', () => {
-	// @e2e active-dashboard-resolution::switch-dashboard-posts-active-preference
+	// @e2e dashboards::choosing-a-dashboard-in-more-activates-it
 	test('choosing a dashboard in More activates it server-side', async ({
 		page,
 	}) => {
@@ -145,7 +146,9 @@ test.describe('active-dashboard-resolution — switchDashboard wires the POST', 
 		// Open More with every dashboard listed.
 		await openDashboardSwitcher(page)
 
-		const rows = page.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]')
+		const rows = page.locator(
+			'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]',
+		)
 		const rowCount = await rows.count()
 		if (rowCount < 2) {
 			test.skip(true, 'Need at least 2 dashboards to test switching')
@@ -167,7 +170,9 @@ test.describe('active-dashboard-resolution — switchDashboard wires the POST', 
 		// an active flag, so this exercises the real switch + persistence path.
 		// A personal row carries no shared/group marker.
 		const ownedInactiveRow = page
-			.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"][aria-checked="false"]:not(:has(.lp-more-menu__meta))')
+			.locator(
+				'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"][aria-checked="false"]:not(:has(.lp-more-menu__meta))',
+			)
 			.first()
 		await expect(ownedInactiveRow).toBeVisible({ timeout: 5_000 })
 		await ownedInactiveRow.click()
@@ -183,7 +188,7 @@ test.describe('active-dashboard-resolution — switchDashboard wires the POST', 
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('active-dashboard-resolution — stale preference', () => {
-	// @e2e active-dashboard-resolution::stale-preference-falls-through-silently
+	// @e2e dashboards::stale-preference-is-silently-cleared
 	test('a stale saved UUID is silently discarded — no error toast shown', async ({
 		page,
 	}) => {

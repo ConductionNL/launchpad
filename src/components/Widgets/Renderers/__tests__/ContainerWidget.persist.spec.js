@@ -13,8 +13,24 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import ContainerWidget from '../ContainerWidget.vue'
 
 const PLACEMENTS = [
-	{ id: 1, type: 'label', content: { text: 'A' }, gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 },
-	{ id: 2, type: 'label', content: { text: 'B' }, gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2 },
+	{
+		id: 1,
+		type: 'label',
+		content: { text: 'A' },
+		gridX: 0,
+		gridY: 0,
+		gridWidth: 2,
+		gridHeight: 2,
+	},
+	{
+		id: 2,
+		type: 'label',
+		content: { text: 'B' },
+		gridX: 2,
+		gridY: 0,
+		gridWidth: 2,
+		gridHeight: 2,
+	},
 ]
 
 function mountContainer(content = { title: 'Box', placements: PLACEMENTS }) {
@@ -24,33 +40,57 @@ function mountContainer(content = { title: 'Box', placements: PLACEMENTS }) {
 	})
 }
 
-const node = (index, x, y, w, h) => ({ el: { dataset: { launchpadIndex: String(index) } }, x, y, w, h })
+function node(index, x, y, w, h) {
+	return {
+		el: { dataset: { launchpadChild: String(index) } },
+		x,
+		y,
+		w,
+		h,
+	}
+}
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
 })
 
 describe('ContainerWidget persistence', () => {
-	it('writes a moved node\'s position onto its placement and keeps the rest', () => {
+	it("writes a moved node's position onto its placement and keeps the rest", () => {
 		const wrapper = mountContainer()
 
 		wrapper.vm.onGridChange({}, [node(1, 4, 3, 1, 5)])
 
-		expect(wrapper.emitted('update:content')).toEqual([[{
-			title: 'Box',
-			placements: [
-				PLACEMENTS[0],
-				{ ...PLACEMENTS[1], gridX: 4, gridY: 3, gridWidth: 1, gridHeight: 5 },
+		expect(wrapper.emitted('update:content')).toEqual([
+			[
+				{
+					title: 'Box',
+					placements: [
+						PLACEMENTS[0],
+						{
+							...PLACEMENTS[1],
+							gridX: 4,
+							gridY: 3,
+							gridWidth: 1,
+							gridHeight: 5,
+						},
+					],
+				},
 			],
-		}]])
+		])
 	})
 
 	it('ignores nodes without an element or with an unknown index', () => {
 		const wrapper = mountContainer()
 
-		wrapper.vm.onGridChange({}, [{ x: 9, y: 9, w: 9, h: 9 }, node(7, 1, 1, 1, 1), { el: {}, x: 0 }])
+		wrapper.vm.onGridChange({}, [
+			{ x: 9, y: 9, w: 9, h: 9 },
+			node(7, 1, 1, 1, 1),
+			{ el: {}, x: 0 },
+		])
 
-		expect(wrapper.emitted('update:content')[0][0].placements).toEqual(PLACEMENTS)
+		expect(wrapper.emitted('update:content')[0][0].placements).toEqual(
+			PLACEMENTS,
+		)
 	})
 
 	it('emits nothing for an empty or missing node list', () => {

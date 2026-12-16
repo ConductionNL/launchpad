@@ -23,8 +23,12 @@
  * PRECONDITIONS
  * =============
  * - Nextcloud must reach this runner: LIVE_TILE_FIXTURE_HOST (default
- *   127.0.0.1) and `allow_local_remote_servers`. A probe tile checks it in
- *   beforeAll; tests fed by the fixture skip and say so when it cannot.
+ *   127.0.0.1) and `allow_local_remote_servers`. LaunchPad itself refuses
+ *   private and loopback addresses (EgressGuard, REQ-ASET-022) unless the
+ *   deployment opens `allowed_sites_reach_private` with a mode other than
+ *   Allow all; beforeAll opens both for the run, as an intranet deployment
+ *   would, and afterAll puts them back. A probe tile checks the fixture is
+ *   reached; tests fed by the fixture skip and say so when it cannot.
  * - The caching scenarios need a distributed memcache (APCu/Redis). Without
  *   one Nextcloud hands out a null cache and they go red, which is right: the
  *   product then does not cache.
@@ -47,13 +51,19 @@ import {
 } from './fixtures/secondary-user.ts'
 import { closeSidebar, gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addWidgetFromMore, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	saveEditDraft,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { orApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
+import { readAppValue, writeAppValue } from './support/scheduledExports.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -64,6 +74,8 @@ const ADMIN = {
 	pass: process.env.NC_ADMIN_PASS ?? process.env.NEXTCLOUD_PASS ?? 'admin',
 }
 const FIXTURE_HOST = process.env.LIVE_TILE_FIXTURE_HOST || '127.0.0.1'
+const SITES = `${API}/admin/allowed-sites`
+const REACH_PRIVATE = 'allowed_sites_reach_private'
 const STAMP = Date.now().toString(36)
 const SECRET = `tok${STAMP}secret`
 /** A host only the allow-list knows; nothing is ever fetched from it. */
@@ -88,6 +100,8 @@ let admin: APIRequestContext
 let apiDash: SeededDashboard | null = null
 let shownDash: SeededDashboard | null = null
 let previousHosts: string | null = null
+let previousHatch: string | null = null
+let previousSites: { mode?: string; sites?: unknown[] } | null = null
 let fixtureBase = ''
 let reachable = false
 
@@ -328,10 +342,22 @@ test.beforeAll(async () => {
 
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	previousHosts = await readHosts()
+	// The fixture listens on a loopback address, which the egress guard refuses
+	// ('blocked-private', REQ-ASET-022) unless the hatch is open and the mode
+	// is not Allow all. Open both for the run; afterAll restores them.
+	previousHatch = await readAppValue(REACH_PRIVATE)
+	previousSites = await (await admin.get(SITES)).json()
+	await writeAppValue(REACH_PRIVATE, 'yes')
+	if (previousSites?.mode === 'all') {
+		const listed = await admin.put(SITES, {
+			data: { sites: previousSites.sites ?? [], mode: 'list' },
+		})
+		expect(listed.status(), await listed.text()).toBeLessThan(300)
+	}
 	await writeHosts([FIXTURE_HOST, ALLOWED_HOST])
 
 	// `api` first, so `shown` ends up the active dashboard.
@@ -426,6 +452,17 @@ test.afterAll(async () => {
 		await removeSeededDashboard(admin, shownDash)
 		await removeSeededDashboard(admin, apiDash)
 		await writeHosts(previousHosts ?? '[]').catch(() => undefined)
+		if (previousSites?.mode) {
+			await admin
+				.put(SITES, {
+					data: {
+						sites: previousSites.sites ?? [],
+						mode: previousSites.mode,
+					},
+				})
+				.catch(() => undefined)
+		}
+		await writeAppValue(REACH_PRIVATE, previousHatch).catch(() => undefined)
 		await admin.dispose()
 	}
 	await new Promise<void>((resolve) => server?.close(() => resolve()))
@@ -441,7 +478,9 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 	const before = await shownIds()
 	const { dialog, form } = await openTileForm(page)
 
-	await form.getByLabel('Path in the response', { exact: true }).fill('$.data.count')
+	await form
+		.getByLabel('Path in the response', { exact: true })
+		.fill('$.data.count')
 	const url = form.getByLabel('URL', { exact: true })
 
 	// A host that is NOT on the allow-list: the server refuses it and the
@@ -458,7 +497,9 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 	// changes that (allowedSites.blockedMessage). Why depends on the host's
 	// lookup (off the list, or private when it does not resolve), so the
 	// shared second line is what is pinned.
-	const refusedLine = new RegExp(`^${BLOCKED_HOST.replace(/\./g, '\\.')} .*\\. An administrator changes this under Security\\.$`)
+	const refusedLine = new RegExp(
+		`^${BLOCKED_HOST.replace(/\./g, '\\.')} .*\\. An administrator changes this under Security\\.$`,
+	)
 	await expect(form.getByText(refusedLine)).toBeVisible()
 	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add, 'an off-list URL cannot be saved').toBeDisabled()
@@ -504,9 +545,9 @@ test('REQ-LIVETILE-002: the refresh offers nothing below 30 s, and an unset one 
 		const { dialog, form } = await openTileForm(page)
 		const refresh = form.getByRole('combobox', { name: 'Refresh' })
 		await expect(refresh).toBeVisible()
-		await expect(form.locator('.live-tile-widget-form__row .v-select')).toContainText(
-			'Every 5 minutes',
-		)
+		await expect(
+			form.locator('.live-tile-widget-form__row .v-select'),
+		).toContainText('Every 5 minutes')
 
 		await refresh.click()
 		// NcSelect renders its list outside the modal.
@@ -760,7 +801,9 @@ test('REQ-LIVETILE-003: a host removed from the allow-list after configuration i
 		await gotoLaunchPad(page)
 		const tile = tileOf(page, id)
 		await expect(tile).toBeVisible({ timeout: 30_000 })
-		await expect(tile.locator('.live-tile-widget__state--error')).toBeVisible({
+		// A host the list no longer allows is a blocked site: the tile says so
+		// with the REQ-ASET-023 notice, not the generic error state.
+		await expect(tile.getByTestId('blocked-site-notice')).toBeVisible({
 			timeout: 30_000,
 		})
 		expect(hitsOn('/removed.json')).toBe(0)
@@ -909,9 +952,9 @@ test('REQ-LTC-004: the SharePoint "Latest documents" preset lists ten documents 
 
 	await form.getByTestId('live-tile-view-list').check()
 	await choosePreset(page, form, 0) // Latest documents (SharePoint)
-	await expect(form.getByLabel('Path in the response', { exact: true })).toHaveValue(
-		'$.value',
-	)
+	await expect(
+		form.getByLabel('Path in the response', { exact: true }),
+	).toHaveValue('$.value')
 	await expect(form.getByLabel('Number of rows (1 to 50)')).toHaveValue('10')
 	const paths = form.getByLabel('Field path')
 	await expect(paths).toHaveCount(4)

@@ -36,7 +36,10 @@ export function readPeriod(search) {
  */
 export function addressWithPeriod(href, period) {
 	const url = new URL(href)
-	url.searchParams.set('period', PERIODS.includes(period) ? period : DEFAULT_PERIOD)
+	url.searchParams.set(
+		'period',
+		PERIODS.includes(period) ? period : DEFAULT_PERIOD,
+	)
 	return url.pathname + url.search + url.hash
 }
 
@@ -86,7 +89,32 @@ export function periodFieldOf(content) {
 			return field
 		}
 	}
+	for (const child of childPlacementsOf(content)) {
+		const field = periodFieldOf(child?.content)
+		if (field !== '') {
+			return field
+		}
+	}
 	return ''
+}
+
+/**
+ * The widgets a container holds in its own content (`content.placements`),
+ * so a container of stat cards follows the period like the cards would on
+ * their own.
+ *
+ * @param {object|null} content The placement content.
+ * @return {Array<object>} The child placements, objects only.
+ */
+function childPlacementsOf(content) {
+	if (
+		!content
+		|| typeof content !== 'object'
+		|| !Array.isArray(content.placements)
+	) {
+		return []
+	}
+	return content.placements.filter((child) => child && typeof child === 'object')
 }
 
 /**
@@ -96,7 +124,11 @@ export function periodFieldOf(content) {
  * @return {string} The field name, or ''.
  */
 function ownPeriodField(source) {
-	if (source && typeof source === 'object' && typeof source.periodField === 'string') {
+	if (
+		source
+		&& typeof source === 'object'
+		&& typeof source.periodField === 'string'
+	) {
 		return source.periodField.trim()
 	}
 	return ''
@@ -124,8 +156,8 @@ function registerSourcesOf(content) {
 
 /**
  * A widget's content with the period added to every register source that
- * names a period field: the stat card's, the stats block's, the chart's and
- * the table's (REQ-DPD-002). Content without one is returned as it is, so a
+ * names a period field: the stat card's, the stats block's, the chart's, the
+ * table's and those of the widgets a container holds (REQ-DPD-002). Content without one is returned as it is, so a
  * widget that does not follow the period never claims to.
  *
  * @param {object} content The placement content.
@@ -140,16 +172,64 @@ export function contentWithPeriod(content, period, now) {
 	}
 	let next = content
 	if (ownPeriodField(content.source) !== '') {
-		next = { ...next, source: withPeriod(content.source, ownPeriodField(content.source), period, now) }
+		next = {
+			...next,
+			source: withPeriod(
+				content.source,
+				ownPeriodField(content.source),
+				period,
+				now,
+			),
+		}
 	}
 	if (ownPeriodField(content.dataSource) !== '') {
-		next = { ...next, dataSource: withPeriod(content.dataSource, ownPeriodField(content.dataSource), period, now) }
+		next = {
+			...next,
+			dataSource: withPeriod(
+				content.dataSource,
+				ownPeriodField(content.dataSource),
+				period,
+				now,
+			),
+		}
 	}
 	if (ownPeriodField(content.props?.dataSource) !== '') {
-		next = { ...next, props: { ...content.props, dataSource: withPeriod(content.props.dataSource, ownPeriodField(content.props.dataSource), period, now) } }
+		next = {
+			...next,
+			props: {
+				...content.props,
+				dataSource: withPeriod(
+					content.props.dataSource,
+					ownPeriodField(content.props.dataSource),
+					period,
+					now,
+				),
+			},
+		}
 	}
 	if (typeof content.register === 'string' && ownPeriodField(content) !== '') {
-		next = { ...next, filter: withPeriod(content, ownPeriodField(content), period, now).filter }
+		next = {
+			...next,
+			filter: withPeriod(content, ownPeriodField(content), period, now).filter,
+		}
+	}
+	if (
+		childPlacementsOf(content).some(
+			(child) => periodFieldOf(child.content) !== '',
+		)
+	) {
+		next = {
+			...next,
+			placements: content.placements.map((child) => {
+				const dated =
+					child && typeof child === 'object'
+						? contentWithPeriod(child.content, period, now)
+						: child?.content
+				return dated === child?.content
+					? child
+					: { ...child, content: dated }
+			}),
+		}
 	}
 	return next
 }
@@ -163,7 +243,9 @@ export function contentWithPeriod(content, period, now) {
  * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
  */
 export function namesPeriod(placements) {
-	return (Array.isArray(placements) ? placements : []).some((placement) => periodFieldOf(placement?.content) !== '')
+	return (Array.isArray(placements) ? placements : []).some(
+		(placement) => periodFieldOf(placement?.content) !== '',
+	)
 }
 
 /**
@@ -182,7 +264,10 @@ export function withPeriod(dataSource, field, period, now) {
 	if (!dataSource || typeof dataSource !== 'object' || field === '') {
 		return dataSource
 	}
-	const declared = dataSource.filter && typeof dataSource.filter === 'object' ? dataSource.filter : {}
+	const declared =
+		dataSource.filter && typeof dataSource.filter === 'object'
+			? dataSource.filter
+			: {}
 	return {
 		...dataSource,
 		filter: {

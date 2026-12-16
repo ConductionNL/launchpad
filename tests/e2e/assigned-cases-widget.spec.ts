@@ -42,9 +42,27 @@ const IN_BEHANDELING = { id: 's1', name: 'In behandeling', colour: 'purple' }
 const WACHT = { id: 's2', name: 'Wacht op aanvrager', colour: 'orange' }
 
 const CASES = [
-	{ id: 'c1', title: 'Kapvergunning Molenweg 4', identifier: 'Z-2026-0412', deadline: TODAY, status: IN_BEHANDELING },
-	{ id: 'c2', title: 'Dakkapel Kerkstraat 12', identifier: 'Z-2026-0440', deadline: LATER, status: WACHT },
-	{ id: 'c3', title: 'Evenement Stadshaven', identifier: 'Z-2026-0431', deadline: LATER, status: IN_BEHANDELING },
+	{
+		id: 'c1',
+		title: 'Kapvergunning Molenweg 4',
+		identifier: 'Z-2026-0412',
+		deadline: TODAY,
+		status: IN_BEHANDELING,
+	},
+	{
+		id: 'c2',
+		title: 'Dakkapel Kerkstraat 12',
+		identifier: 'Z-2026-0440',
+		deadline: LATER,
+		status: WACHT,
+	},
+	{
+		id: 'c3',
+		title: 'Evenement Stadshaven',
+		identifier: 'Z-2026-0431',
+		deadline: LATER,
+		status: IN_BEHANDELING,
+	},
 ]
 
 type Account = { username: string; password: string }
@@ -62,16 +80,57 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
 	return contextFor(who?.username ?? ADMIN.user, who?.password ?? ADMIN.pass)
 }
 
+/**
+ * The titles OpenRegister gives a register and one of its schemas, by slug:
+ * what CnRegisterSchemaSelect shows for the chosen options.
+ *
+ * @param register The register slug.
+ * @param schema The schema slug.
+ * @return Both titles, each falling back to its slug as the select does.
+ */
+async function titlesOf(
+	register: string,
+	schema: string,
+): Promise<{ registerTitle: string; schemaTitle: string }> {
+	const admin = await apiAs()
+	try {
+		const res = await admin.get(
+			'/index.php/apps/openregister/api/registers?_extend[]=schemas&_limit=100',
+		)
+		expect(res.status(), await res.text()).toBeLessThan(300)
+		const body = await res.json()
+		const rows: Array<Record<string, unknown>> = body.results ?? body
+		const found = rows.find((row) => row.slug === register)
+		expect(found, `register ${register} on this instance`).toBeTruthy()
+		const schemas = (found!.schemas ?? []) as Array<Record<string, unknown>>
+		const match = schemas.find((row) => row?.slug === schema)
+		return {
+			registerTitle: String(found!.title || register),
+			schemaTitle: String(match?.title || schema),
+		}
+	} finally {
+		await admin.dispose()
+	}
+}
+
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 		// The app-info endpoint answers for an installed but disabled app too and
 		// carries no `active` field, so ask for the list of enabled apps instead.
-		const enabled = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: { 'OCS-APIRequest': 'true' } })
-		const apps: string[] = enabled.ok() ? ((await enabled.json())?.ocs?.data?.apps ?? []) : []
-		dossiqId = ['dossiq', 'procest'].find((candidate) => apps.includes(candidate)) ?? ''
+		const enabled = await admin.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		const apps: string[] = enabled.ok()
+			? ((await enabled.json())?.ocs?.data?.apps ?? [])
+			: []
+		dossiqId =
+			['dossiq', 'procest'].find((candidate) => apps.includes(candidate)) ?? ''
 	} finally {
 		await admin.dispose()
 	}
@@ -79,12 +138,21 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-cases')
 	const api = await apiAs(account)
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E zaken', widgets: 'none' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E zaken', widgets: 'none' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
 		const widget = await api.post(`${API}/dashboard/${dash.id}/widgets`, {
-			data: { widgetId: 'assigned-cases', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 8, content: { register: 'dossiq', schema: 'case', limit: 2 } },
+			data: {
+				widgetId: 'assigned-cases',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 6,
+				gridHeight: 8,
+				content: { register: 'dossiq', schema: 'case', limit: 2 },
+			},
 		})
 		expect(widget.status(), await widget.text()).toBeLessThan(300)
 		await api.post(`${API}/dashboard/${dash.id}/activate`)
@@ -102,9 +170,18 @@ test.afterAll(async () => {
 
 // @e2e assigned-cases-widget::pieters-cases
 // @e2e assigned-cases-widget::counts
-test('the viewer\'s cases show with counts per status, deadline and status', async ({ browser }) => {
-	test.skip(dossiqId === '', 'dossiq is not on this instance; the no-dossiq test covers it')
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+test("the viewer's cases show with counts per status, deadline and status", async ({
+	browser,
+}) => {
+	test.skip(
+		dossiqId === '',
+		'dossiq is not on this instance; the no-dossiq test covers it',
+	)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		let asked = ''
 		await page.route(OBJECTS, (route) => {
@@ -113,12 +190,22 @@ test('the viewer\'s cases show with counts per status, deadline and status', asy
 		})
 		await page.goto('/index.php/apps/launchpad')
 		const widget = page.locator('[data-testid="assigned-cases-widget"]')
-		await expect(widget.getByRole('link', { name: 'Kapvergunning Molenweg 4' })).toHaveAttribute('href', new RegExp(`/apps/${dossiqId}/cases/c1$`))
-		await expect(widget.locator('[data-testid="cn-status-list-item"]')).toHaveCount(2)
-		await expect(widget.locator('[data-testid="cn-status-list-count-s1"]')).toContainText('2')
-		await expect(widget.locator('[data-testid="cn-status-list-count-s2"]')).toContainText('1')
+		await expect(
+			widget.getByRole('link', { name: 'Kapvergunning Molenweg 4' }),
+		).toHaveAttribute('href', new RegExp(`/apps/${dossiqId}/cases/c1$`))
+		await expect(
+			widget.locator('[data-testid="cn-status-list-item"]'),
+		).toHaveCount(2)
+		await expect(
+			widget.locator('[data-testid="cn-status-list-count-s1"]'),
+		).toContainText('2')
+		await expect(
+			widget.locator('[data-testid="cn-status-list-count-s2"]'),
+		).toContainText('1')
 		await expect(widget).toContainText('Z-2026-0412')
-		await expect(widget.locator('[data-testid="assigned-cases-all"]')).toHaveText('All 3 open cases')
+		await expect(
+			widget.locator('[data-testid="assigned-cases-all"]'),
+		).toHaveText('All 3 open cases')
 		expect(decodeURIComponent(asked)).toContain(`assignee=${account!.username}`)
 		expect(decodeURIComponent(asked)).toContain('_order[deadline]=asc')
 	} finally {
@@ -127,34 +214,73 @@ test('the viewer\'s cases show with counts per status, deadline and status', asy
 })
 
 // @e2e assigned-cases-widget::default-source
-test('the form names dossiq\'s register and schema', async ({ browser }) => {
-	test.skip(dossiqId === '', 'dossiq is not on this instance, so the picker does not offer the widget')
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+test("the form names dossiq's register and schema", async ({ browser }) => {
+	test.skip(
+		dossiqId === '',
+		'dossiq is not on this instance, so the picker does not offer the widget',
+	)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad')
-		await page.locator('[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]').click()
-		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-assigned-cases"]'))
-		// NcTextField carries the test id on the input itself, so the field is found by its label.
-		await expect(page.getByRole('textbox', { name: 'Register', exact: true })).toHaveValue('dossiq')
-		await expect(page.getByRole('textbox', { name: 'Schema', exact: true })).toHaveValue('case')
+		await page
+			.locator(
+				'[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]',
+			)
+			.click()
+		await page
+			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
+			.click()
+		await chooseAndAdd(
+			page.locator('[data-testid="widget-picker-type-assigned-cases"]'),
+		)
+		// The form picks register and schema with CnRegisterSchemaSelect: each
+		// dropdown shows the chosen option's title, so read the titles of the
+		// slugs dossiq and case from OpenRegister and expect those.
+		const { registerTitle, schemaTitle } = await titlesOf('dossiq', 'case')
+		const chosen = page.locator('.cn-register-schema-select .vs__selected')
+		await expect(chosen.nth(0)).toHaveText(registerTitle)
+		await expect(chosen.nth(1)).toHaveText(schemaTitle)
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e assigned-cases-widget::no-dossiq
-test('without dossiq the widget is not shown and not offered', async ({ browser }) => {
+test('without dossiq the widget is not shown and not offered', async ({
+	browser,
+}) => {
 	test.skip(dossiqId !== '', 'dossiq is on this instance')
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad')
-		await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator('[data-testid="assigned-cases-widget"]')).toHaveCount(0)
-		await page.locator('[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]').click()
-		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-		await expect(page.locator('[data-testid="cn-widget-picker-section-launchpad"]')).toBeVisible()
-		await expect(page.locator('[data-testid="widget-picker-type-assigned-cases"]')).toHaveCount(0)
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu"]'),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.locator('[data-testid="assigned-cases-widget"]'),
+		).toHaveCount(0)
+		await page
+			.locator(
+				'[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]',
+			)
+			.click()
+		await page
+			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
+			.click()
+		await expect(
+			page.locator('[data-testid="cn-widget-picker-section-launchpad"]'),
+		).toBeVisible()
+		await expect(
+			page.locator('[data-testid="widget-picker-type-assigned-cases"]'),
+		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}

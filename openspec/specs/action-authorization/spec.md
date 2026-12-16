@@ -87,7 +87,6 @@ A label cell MUST be ticked when the group holds every id of the row, half-ticke
 - THEN the request MUST carry `dashboard.publish: ["admin", "redactie"]`
 - AND the table MUST redraw from the matrix the server returns
 - AND the message "Action matrix saved." MUST appear
-@e2e exclude would widen an administrative action on the shared instance; pinned by src/components/admin/__tests__/ActionAuthMatrix.spec.js ('persists the sentinel through a save round-trip') and tests/Unit/Controller/ActionMatrixControllerTest.php::testSetMatrixWritesTheSubmittedMatrixAndReturnsTheStoredOne
 
 #### Scenario: A drawn label grants its actions together
 - GIVEN Fatima is an administrator on the Roles and permissions tab
@@ -116,6 +115,13 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - WHEN the install repair steps run
 - THEN the matrix MUST equal the seed file's actions
 - AND a non-admin user MUST be able to list their dashboards
+
+#### Scenario: An ordinary user may use dashboards but not the admin surfaces
+
+- GIVEN the seeded action matrix and a user in no admin group
+- WHEN that user calls the dashboard API
+- THEN they MUST be able to list and read their dashboards and create one
+- AND the admin surfaces MUST answer 403
 
 #### Scenario: An administrator's narrowing survives the upgrade
 - GIVEN an administrator set `dashboard.list` to `["admin", "medewerkers"]`

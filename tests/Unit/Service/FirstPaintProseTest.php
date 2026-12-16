@@ -69,4 +69,28 @@ class FirstPaintProseTest extends TestCase {
 		$this->assertSame(expected: '', actual: (new FirstPaintProse())->html(widgetId: 'text', content: $md + ['text' => "- Soep\n- 3 * 4"]));
 		$this->assertSame(expected: '<ul><li><em>Soep</em></li></ul>', actual: (new FirstPaintProse())->html(widgetId: 'text', content: $md + ['text' => '- *Soep*']));
 	}//end testAListItemWithAStrayStarIsLeftToThePlaceholder()
+	/**
+	 * When the paragraph split fails the widget is left to the placeholder
+	 * instead of drawing half its text.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	public function testAFailedParagraphSplitIsLeftToThePlaceholder(): void {
+		$md        = ['contentMode' => 'markdown', 'fontSize' => '14px', 'textAlign' => 'left', 'text' => "Eerst\n\nDan"];
+		$jit       = ini_get('pcre.jit');
+		$backtrack = ini_get('pcre.backtrack_limit');
+		ini_set('pcre.jit', '0');
+		ini_set('pcre.backtrack_limit', '1');
+		try {
+			$html = (new FirstPaintProse())->html(widgetId: 'text', content: $md);
+		} finally {
+			ini_set('pcre.jit', (string) $jit);
+			ini_set('pcre.backtrack_limit', (string) $backtrack);
+		}
+
+		$this->assertSame(expected: '', actual: $html);
+		$this->assertSame(expected: '<p>Eerst</p><p>Dan</p>', actual: (new FirstPaintProse())->html(widgetId: 'text', content: $md));
+	}//end testAFailedParagraphSplitIsLeftToThePlaceholder()
 }//end class
+

@@ -34,7 +34,6 @@
  *   @e2e menu-widget::depth-validation-prevents-overly-nested-drops
  *   @e2e menu-widget::icon-picker-per-item
  *   @e2e menu-widget::empty-menu-shows-placeholder
- *   @e2e menu-widget::edit-mode-enables-gear-icon-click
  *   @e2e menu-widget::non-empty-menu-hides-placeholder
  *
  * @spec openspec/specs/menu-widget/spec.md
@@ -125,7 +124,9 @@ async function seedEmptyActive(name: string): Promise<void> {
 
 test.describe('menu widget — registration and structure (REQ-MENU-001)', () => {
 	// @e2e menu-widget::widget-registers-with-default-config
-	test('the picker offers Menu, and picking it saves the six-field default content', async ({ page }) => {
+	test('the picker offers Menu, and picking it saves the six-field default content', async ({
+		page,
+	}) => {
 		await seedEmptyActive('Defaults')
 		await gotoLaunchPad(page)
 		const dialog = await openMenuForm(page)
@@ -140,9 +141,17 @@ test.describe('menu widget — registration and structure (REQ-MENU-001)', () =>
 	})
 
 	// @e2e menu-widget::hierarchical-item-structure
-	test('a parent and its child both render, the child nested under the parent', async ({ page }) => {
+	test('a parent and its child both render, the child nested under the parent', async ({
+		page,
+	}) => {
 		const dash = await seed('Hierarchy', {
-			items: [{ label: 'Parent', url: 'https://example.com', children: [{ label: 'Child', url: '/route' }] }],
+			items: [
+				{
+					label: 'Parent',
+					url: 'https://example.com',
+					children: [{ label: 'Child', url: '/route' }],
+				},
+			],
 		})
 		const widget = await openMenuDashboard(page, dash)
 
@@ -154,10 +163,12 @@ test.describe('menu widget — registration and structure (REQ-MENU-001)', () =>
 
 		// In the DOM: the child sits inside the parent's own list item.
 		// `has` is matched inside each <li>, so it takes a locator without the widget root.
-		const parentItem = widget
-			.locator('li.cn-menu-widget__bar-item')
-			.filter({ has: page.getByRole('menuitem', { name: 'Parent', exact: true }) })
-		await expect(parentItem.getByRole('menuitem', { name: 'Child', exact: true })).toBeVisible()
+		const parentItem = widget.locator('li.cn-menu-widget__bar-item').filter({
+			has: page.getByRole('menuitem', { name: 'Parent', exact: true }),
+		})
+		await expect(
+			parentItem.getByRole('menuitem', { name: 'Child', exact: true }),
+		).toBeVisible()
 
 		// Visually: the child is drawn below the parent.
 		const p = (await parent.boundingBox())!
@@ -175,17 +186,33 @@ test.describe('menu widget — save-time depth validation (REQ-MENU-002)', () =>
 		dashboards.push(dash.id)
 
 		const res = await postMenuPlacement(api, dash.id, {
-			items: [{ label: 'L1', children: [{ label: 'L2', children: [{ label: 'L3', children: [{ label: 'L4' }] }] }] }],
+			items: [
+				{
+					label: 'L1',
+					children: [
+						{
+							label: 'L2',
+							children: [{ label: 'L3', children: [{ label: 'L4' }] }],
+						},
+					],
+				},
+			],
 		})
 		expect(res.status(), await res.text()).toBe(400)
-		expect((await res.json()).error).toBe('Menu items can nest at most 3 levels deep')
+		expect((await res.json()).error).toBe(
+			'Menu items can nest at most 3 levels deep',
+		)
 
-		const menus = (await readPlacements(api, dash.id)).filter((p) => p.widgetId === 'menu')
+		const menus = (await readPlacements(api, dash.id)).filter(
+			(p) => p.widgetId === 'menu',
+		)
 		expect(menus, 'a refused placement must not be stored').toHaveLength(0)
 	})
 
 	// @e2e menu-widget::three-level-nesting-is-valid
-	test('a three-level tree built with the keyboard only saves', async ({ page }) => {
+	test('a three-level tree built with the keyboard only saves', async ({
+		page,
+	}) => {
 		await seedEmptyActive('Depth3')
 		await gotoLaunchPad(page)
 		const dialog = await openMenuForm(page)
@@ -194,12 +221,24 @@ test.describe('menu widget — save-time depth validation (REQ-MENU-002)', () =>
 		await addItemByKeyboard(form, 'L1')
 		await addItemByKeyboard(form, 'L2')
 		await addItemByKeyboard(form, 'L3')
-		expect(await moveRow(form, 'L2', 'ArrowRight')).toBe('Moved to position 1 of 1 under L1')
-		expect(await moveRow(form, 'L3', 'ArrowRight')).toBe('Moved to position 2 of 2 under L1')
-		expect(await moveRow(form, 'L3', 'ArrowRight')).toBe('Moved to position 1 of 1 under L2')
-		await expect(form.getByRole('treeitem', { name: 'L1', exact: true })).toHaveAttribute('aria-level', '1')
-		await expect(form.getByRole('treeitem', { name: 'L2', exact: true })).toHaveAttribute('aria-level', '2')
-		await expect(form.getByRole('treeitem', { name: 'L3', exact: true })).toHaveAttribute('aria-level', '3')
+		expect(await moveRow(form, 'L2', 'ArrowRight')).toBe(
+			'Moved to position 1 of 1 under L1',
+		)
+		expect(await moveRow(form, 'L3', 'ArrowRight')).toBe(
+			'Moved to position 2 of 2 under L1',
+		)
+		expect(await moveRow(form, 'L3', 'ArrowRight')).toBe(
+			'Moved to position 1 of 1 under L2',
+		)
+		await expect(
+			form.getByRole('treeitem', { name: 'L1', exact: true }),
+		).toHaveAttribute('aria-level', '1')
+		await expect(
+			form.getByRole('treeitem', { name: 'L2', exact: true }),
+		).toHaveAttribute('aria-level', '2')
+		await expect(
+			form.getByRole('treeitem', { name: 'L3', exact: true }),
+		).toHaveAttribute('aria-level', '3')
 
 		const saved = await submitMenuForm(page, dialog, api)
 		placements.push(saved.placementId)
@@ -213,7 +252,9 @@ test.describe('menu widget — save-time depth validation (REQ-MENU-002)', () =>
 
 test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 	// @e2e menu-widget::config-section-controls-all-fields
-	test('Content and Appearance hold every field, and every change is saved', async ({ page }) => {
+	test('Content and Appearance hold every field, and every change is saved', async ({
+		page,
+	}) => {
 		await seedEmptyActive('Config')
 		await gotoLaunchPad(page)
 		const dialog = await openMenuForm(page)
@@ -222,10 +263,18 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		const appearance = form.getByTestId('cn-menu-form-appearance')
 
 		// One Content and one Appearance part: the form owns the window's Appearance.
-		await expect(dialog.getByRole('heading', { name: 'Content', exact: true })).toHaveCount(1)
-		await expect(dialog.getByRole('heading', { name: 'Appearance', exact: true })).toHaveCount(1)
-		await expect(appearance.getByRole('heading', { name: 'Appearance' })).toBeVisible()
-		await expect(dialog.getByTestId('cn-add-widget-modal-appearance')).toHaveCount(0)
+		await expect(
+			dialog.getByRole('heading', { name: 'Content', exact: true }),
+		).toHaveCount(1)
+		await expect(
+			dialog.getByRole('heading', { name: 'Appearance', exact: true }),
+		).toHaveCount(1)
+		await expect(
+			appearance.getByRole('heading', { name: 'Appearance' }),
+		).toBeVisible()
+		await expect(
+			dialog.getByTestId('cn-add-widget-modal-appearance'),
+		).toHaveCount(0)
 		await expect(content.getByText(/^Up to three levels\./)).toBeVisible()
 		const styles = appearance.getByRole('radiogroup', { name: 'Style' })
 		await expect(styles.getByRole('radio')).toHaveCount(3)
@@ -234,20 +283,33 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		}
 		await expect(styles.getByRole('radio', { name: /^Tree/ })).toBeChecked()
 		await expect(appearance.getByText('Mark the active item')).toBeVisible()
-		await expect(appearance.getByRole('switch', { name: 'Show icons' })).toBeChecked()
+		await expect(
+			appearance.getByRole('switch', { name: 'Show icons' }),
+		).toBeChecked()
 		// "Show headings open" is a tree-only switch.
-		await expect(appearance.getByRole('switch', { name: 'Show headings open' })).toBeChecked()
+		await expect(
+			appearance.getByRole('switch', { name: 'Show headings open' }),
+		).toBeChecked()
 		await styles.getByText('Bar', { exact: true }).click()
-		await expect(appearance.getByRole('switch', { name: 'Show headings open' })).toHaveCount(0)
+		await expect(
+			appearance.getByRole('switch', { name: 'Show headings open' }),
+		).toHaveCount(0)
 		await styles.getByText('Tree', { exact: true }).click()
-		await appearance.getByRole('switch', { name: 'Show headings open' }).uncheck({ force: true })
+		await appearance
+			.getByRole('switch', { name: 'Show headings open' })
+			.uncheck({ force: true })
 
 		await chooseOption(page, appearance.locator('.v-select'), 2)
-		await appearance.getByRole('switch', { name: 'Show icons' }).uncheck({ force: true })
+		await appearance
+			.getByRole('switch', { name: 'Show icons' })
+			.uncheck({ force: true })
 		const title = content.getByLabel('Widget title').first()
 		await title.fill('Snel naar')
 		await addItemByKeyboard(form, 'Only')
-		await formRows(form).first().getByPlaceholder('Address, empty for a heading').fill('/apps/files')
+		await formRows(form)
+			.first()
+			.getByPlaceholder('Address, empty for a heading')
+			.fill('/apps/files')
 
 		const saved = await submitMenuForm(page, dialog, api)
 		placements.push(saved.placementId)
@@ -256,11 +318,18 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		expect(saved.content.activeItemHighlight).toBe('left-bar')
 		expect(saved.content.showIcons).toBe(false)
 		expect(saved.content.expandedByDefault).toBe(false)
-		expect(saved.content.items?.map((i: { label: string, url: string }) => [i.label, i.url])).toEqual([['Only', '/apps/files']])
+		expect(
+			saved.content.items?.map((i: { label: string; url: string }) => [
+				i.label,
+				i.url,
+			]),
+		).toEqual([['Only', '/apps/files']])
 	})
 
 	// @e2e menu-widget::nest-with-the-keyboard
-	test('Alt+ArrowRight nests B under A with the announcement, Alt+ArrowLeft lifts it back after A', async ({ page }) => {
+	test('Alt+ArrowRight nests B under A with the announcement, Alt+ArrowLeft lifts it back after A', async ({
+		page,
+	}) => {
 		await seedEmptyActive('Nest')
 		await gotoLaunchPad(page)
 		const dialog = await openMenuForm(page)
@@ -268,12 +337,22 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		await addItemByKeyboard(form, 'A')
 		await addItemByKeyboard(form, 'B')
 
-		expect(await moveRow(form, 'B', 'ArrowRight')).toBe('Moved to position 1 of 1 under A')
-		await expect(form.getByRole('treeitem', { name: 'B', exact: true })).toHaveAttribute('aria-level', '2')
+		expect(await moveRow(form, 'B', 'ArrowRight')).toBe(
+			'Moved to position 1 of 1 under A',
+		)
+		await expect(
+			form.getByRole('treeitem', { name: 'B', exact: true }),
+		).toHaveAttribute('aria-level', '2')
 		const lifted = await moveRow(form, 'B', 'ArrowLeft')
 		expect(lifted).toMatch(/^Moved to position 2 of 2/)
-		await expect(form.getByRole('treeitem', { name: 'B', exact: true })).toHaveAttribute('aria-level', '1')
-		expect(await formRows(form).evaluateAll((rows) => rows.map((r) => r.getAttribute('aria-label')))).toEqual(['A', 'B'])
+		await expect(
+			form.getByRole('treeitem', { name: 'B', exact: true }),
+		).toHaveAttribute('aria-level', '1')
+		expect(
+			await formRows(form).evaluateAll((rows) =>
+				rows.map((r) => r.getAttribute('aria-label')),
+			),
+		).toEqual(['A', 'B'])
 	})
 
 	// @e2e menu-widget::drag-and-drop-reorders-items
@@ -285,17 +364,28 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		await addItemByKeyboard(form, 'A')
 		await addItemByKeyboard(form, 'B')
 
-		const handleA = form.getByRole('treeitem', { name: 'A', exact: true }).locator('.cn-menu-form__handle')
+		const handleA = form
+			.getByRole('treeitem', { name: 'A', exact: true })
+			.locator('.cn-menu-form__handle')
 		await handleA.dragTo(form.getByRole('treeitem', { name: 'B', exact: true }))
-		expect(await formRows(form).evaluateAll((rows) => rows.map((r) => r.getAttribute('aria-label')))).toEqual(['B', 'A'])
+		expect(
+			await formRows(form).evaluateAll((rows) =>
+				rows.map((r) => r.getAttribute('aria-label')),
+			),
+		).toEqual(['B', 'A'])
 
 		const saved = await submitMenuForm(page, dialog, api)
 		placements.push(saved.placementId)
-		expect(saved.content.items?.map((i: { label: string }) => i.label)).toEqual(['B', 'A'])
+		expect(saved.content.items?.map((i: { label: string }) => i.label)).toEqual([
+			'B',
+			'A',
+		])
 	})
 
 	// @e2e menu-widget::depth-validation-prevents-overly-nested-drops
-	test('a row with two ancestors offers no Level down or Add item below, and a fourth level is refused', async ({ page }) => {
+	test('a row with two ancestors offers no Level down or Add item below, and a fourth level is refused', async ({
+		page,
+	}) => {
 		await seedEmptyActive('MaxDepth')
 		await gotoLaunchPad(page)
 		const dialog = await openMenuForm(page)
@@ -306,26 +396,43 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		await moveRow(form, 'L2', 'ArrowRight')
 		await moveRow(form, 'L3', 'ArrowRight')
 		await moveRow(form, 'L3', 'ArrowRight')
-		await expect(form.getByRole('treeitem', { name: 'L3', exact: true })).toHaveAttribute('aria-level', '3')
+		await expect(
+			form.getByRole('treeitem', { name: 'L3', exact: true }),
+		).toHaveAttribute('aria-level', '3')
 
 		const menu = await openRowMenu(page, form, 'L3')
-		await expect(menu.getByRole('menuitem', { name: 'Level down' })).toBeDisabled()
-		await expect(menu.getByRole('menuitem', { name: 'Add item below' })).toBeDisabled()
+		await expect(
+			menu.getByRole('menuitem', { name: 'Level down' }),
+		).toBeDisabled()
+		await expect(
+			menu.getByRole('menuitem', { name: 'Add item below' }),
+		).toBeDisabled()
 		// Close the row menu with its own toggle: Escape would close the window.
-		await form.getByRole('treeitem', { name: 'L3', exact: true }).getByRole('button', { name: 'Item actions' }).click()
+		await form
+			.getByRole('treeitem', { name: 'L3', exact: true })
+			.getByRole('button', { name: 'Item actions' })
+			.click()
 		await expect(menu).toBeHidden()
 
 		// L4 under L1 (after L2), then under L2, then a fourth level is refused.
 		await moveRow(form, 'L4', 'ArrowRight')
 		await moveRow(form, 'L4', 'ArrowRight')
-		await expect(form.getByRole('treeitem', { name: 'L4', exact: true })).toHaveAttribute('aria-level', '3')
+		await expect(
+			form.getByRole('treeitem', { name: 'L4', exact: true }),
+		).toHaveAttribute('aria-level', '3')
 		await moveRow(form, 'L4', 'ArrowRight')
-		await expect(form.getByRole('treeitem', { name: 'L4', exact: true })).toHaveAttribute('aria-level', '3')
-		await expect(form.getByTestId('cn-menu-form-depth-hint')).toHaveText('Three levels is the maximum')
+		await expect(
+			form.getByRole('treeitem', { name: 'L4', exact: true }),
+		).toHaveAttribute('aria-level', '3')
+		await expect(form.getByTestId('cn-menu-form-depth-hint')).toHaveText(
+			'Three levels is the maximum',
+		)
 	})
 
 	// @e2e menu-widget::groups-per-item
-	test('picking a group in a row\'s groups select saves it as the item\'s groupVisibility', async ({ page }) => {
+	test("picking a group in a row's groups select saves it as the item's groupVisibility", async ({
+		page,
+	}) => {
 		const group = `e2e-team-informatie-${RUN}`
 		await createGroup(api, group)
 		try {
@@ -340,7 +447,9 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 			await expect(groups).toContainText('Everyone')
 			await groups.locator('.vs__dropdown-toggle').click()
 			await groups.locator('input').pressSequentially(group)
-			const option = page.locator('.vs__dropdown-menu .vs__dropdown-option').filter({ hasText: group })
+			const option = page
+				.locator('.vs__dropdown-menu .vs__dropdown-option')
+				.filter({ hasText: group })
 			await expect(option).toBeVisible({ timeout: 10_000 })
 			await option.click()
 			await row.getByPlaceholder('Label', { exact: true }).click()
@@ -354,13 +463,17 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 	})
 
 	// @e2e menu-widget::icon-picker-per-item
-	test('an item\'s icon button opens the icon picker, and the picked icon is saved and drawn', async ({ page }) => {
+	test("an item's icon button opens the icon picker, and the picked icon is saved and drawn", async ({
+		page,
+	}) => {
 		await seedEmptyActive('IconPick')
 		await gotoLaunchPad(page)
 		const dialog = await openMenuForm(page)
 		const form = dialog.locator('.cn-menu-form')
 		const row = await addItemByKeyboard(form, 'With icon')
-		await row.getByPlaceholder('Address, empty for a heading').fill('/apps/files')
+		await row
+			.getByPlaceholder('Address, empty for a heading')
+			.fill('/apps/files')
 
 		await row.locator('.cn-icon-browser__trigger').click()
 		const picker = page.getByRole('dialog', { name: 'Icon browser' })
@@ -368,23 +481,32 @@ test.describe('menu widget — add/edit form (REQ-MENU-009)', () => {
 		const cell = picker.locator('.cn-icon-browser-panel__cell').first()
 		await expect(cell).toBeVisible({ timeout: 10_000 })
 		await cell.click()
-		await expect(row.locator('.cn-icon-browser__trigger-placeholder')).toHaveCount(0)
+		await expect(
+			row.locator('.cn-icon-browser__trigger-placeholder'),
+		).toHaveCount(0)
 
 		const saved = await submitMenuForm(page, dialog, api)
 		placements.push(saved.placementId)
 		const icon = saved.content.items?.[0]?.icon
-		expect(typeof icon === 'string' && icon !== '', `saved icon: ${JSON.stringify(icon)}`).toBe(true)
+		expect(
+			typeof icon === 'string' && icon !== '',
+			`saved icon: ${JSON.stringify(icon)}`,
+		).toBe(true)
 
 		// And the tree draws it next to the label.
 		const label = menuWidget(page).getByText('With icon', { exact: true })
 		await expect(label).toBeVisible({ timeout: 10_000 })
-		await expect(menuWidget(page).locator('.cn-menu-tree-node__icon').locator('svg, img')).toHaveCount(1)
+		await expect(
+			menuWidget(page).locator('.cn-menu-tree-node__icon').locator('svg, img'),
+		).toHaveCount(1)
 	})
 })
 
 test.describe('menu widget — empty state (REQ-MENU-011)', () => {
 	// @e2e menu-widget::empty-menu-shows-placeholder
-	test('an empty menu shows the shared empty state, with no action for a viewer', async ({ page }) => {
+	test('an empty menu shows the shared empty state, with no action for a viewer', async ({
+		page,
+	}) => {
 		const dash = await seed('Empty', { items: [] })
 		const widget = await openMenuDashboard(page, dash)
 
@@ -396,16 +518,21 @@ test.describe('menu widget — empty state (REQ-MENU-011)', () => {
 	})
 
 	// @e2e menu-widget::edit-mode-offers-add-menu-items
-	test('in edit mode Add menu items opens the edit form, where items can be added', async ({ page }) => {
+	test('in edit mode Add menu items opens the edit form, where items can be added', async ({
+		page,
+	}) => {
 		const dash = await seed('EmptyEdit', { items: [] })
 		await openMenuDashboard(page, dash)
 		await enterEditMode(page)
 
-		const add = menuWidget(page).locator('.cn-menu-widget__empty').getByRole('button', { name: 'Add menu items' })
+		const add = menuWidget(page)
+			.locator('.cn-menu-widget__empty')
+			.getByRole('button', { name: 'Add menu items' })
 		await expect(add).toBeVisible()
 		await add.click()
 
-		const dialog = page.getByRole('dialog', { name: /set up widget/i })
+		// The edit form is the kit's Widget settings window since #3902.
+		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 8_000 })
 		const form = dialog.locator('.cn-menu-form')
 		await form.locator('.cn-menu-form__add-top').click()
@@ -413,12 +540,18 @@ test.describe('menu widget — empty state (REQ-MENU-011)', () => {
 	})
 
 	// @e2e menu-widget::non-empty-menu-hides-placeholder
-	test('a menu with an item renders the item and no placeholder', async ({ page }) => {
-		const dash = await seed('NonEmpty', { items: [{ label: 'Item', url: '/path' }] })
+	test('a menu with an item renders the item and no placeholder', async ({
+		page,
+	}) => {
+		const dash = await seed('NonEmpty', {
+			items: [{ label: 'Item', url: '/path' }],
+		})
 		const widget = await openMenuDashboard(page, dash)
 
 		await expect(widget.getByRole('menubar')).toBeVisible()
-		await expect(widget.getByRole('menuitem', { name: 'Item', exact: true })).toBeVisible()
+		await expect(
+			widget.getByRole('menuitem', { name: 'Item', exact: true }),
+		).toBeVisible()
 		await expect(widget.locator('.cn-menu-widget__empty')).toHaveCount(0)
 		await expect(widget.getByText(EMPTY_TEXT)).toHaveCount(0)
 	})

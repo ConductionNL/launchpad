@@ -671,6 +671,10 @@ export default {
    context; the card stays a white surface on top. */
 .today-first--hexwave {
 	isolation: isolate;
+	/* The heartbeat fades out with the distance from the emblem (design-system
+	   #1559/#1562): unitless px, inherited by CnHexWaveBackground's grid; a
+	   nextcloud-vue without the fade ignores it. */
+	--cn-hex-wave-fade-radius: 900;
 }
 
 .today-first--hexwave .today-first__intro {
@@ -679,6 +683,10 @@ export default {
 }
 
 @media (max-width: 720px) {
+	.today-first--hexwave {
+		--cn-hex-wave-fade-radius: 480;
+	}
+
 	.today-first--hexwave .today-first__intro {
 		padding-inline-start: 0;
 		padding-top: 76px;

@@ -14,6 +14,7 @@
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { holdsFor } from './support/quietWindow.ts'
 
 const ADMIN_URL = `${BASE}/index.php/settings/admin/launchpad`
 
@@ -44,9 +45,10 @@ test('the admin page sends none of the reads it carries', async ({ page }) => {
 	await expect(page.getByTestId('cn-admin-settings-tabs')).toBeVisible({
 		timeout: 30_000,
 	})
-	// The version card reads the carried settings; the page is idle once it shows.
-	await page.waitForLoadState('networkidle')
-
-	expect(asked).toEqual([])
+	// The tabs show before every mount-time read would have gone out, so the
+	// absence of the carried reads is held over a window, not sampled once.
+	await holdsFor(page, () => {
+		expect(asked).toEqual([])
+	})
 	await expect(page.getByText('Default permission level')).toBeVisible()
 })

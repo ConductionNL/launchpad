@@ -30,6 +30,7 @@ import {
 	publishForRecipients,
 	removeGroup,
 } from './support/principals.ts'
+import { holdsFor } from './support/quietWindow.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -240,8 +241,9 @@ test("news for one group shows in a member's widget; a non-member does not see i
 		await expect(
 			page.locator('[data-test="announcements-category"]'),
 		).toBeVisible({ timeout: 30_000 })
-		await page.waitForLoadState('networkidle')
-		await expect(page.getByText(GROUP_TITLE)).toHaveCount(0)
+		await holdsFor(page, async () => {
+			expect(await page.getByText(GROUP_TITLE).count()).toBe(0)
+		})
 	})
 
 	const asSanne = await apiAs(sanne!.username, sanne!.password)
@@ -294,8 +296,9 @@ test('an announcement shows until its end time and is gone from the widget after
 		await expect(
 			page.locator('[data-test="announcements-category"]'),
 		).toBeVisible({ timeout: 30_000 })
-		await page.waitForLoadState('networkidle')
-		await expect(page.getByText(title)).toHaveCount(0)
+		await holdsFor(page, async () => {
+			expect(await page.getByText(title).count()).toBe(0)
+		})
 	} finally {
 		await context.close()
 	}

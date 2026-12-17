@@ -1435,6 +1435,10 @@ class DashboardApiController extends Controller {
 	 *                      client-side). A dashboard the caller may not
 	 *                      view answers an empty path too.
 	 *
+	 * @no-admin-idor-exempt canViewDashboard is checked for the session user ($this->context->userId)
+	 * before the path is computed, and a refusal answers the same empty path as an unknown UUID,
+	 * so another user's slug chain never leaks.
+	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */

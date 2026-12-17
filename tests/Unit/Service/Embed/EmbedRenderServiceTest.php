@@ -45,6 +45,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(ScopeEnforcementService::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\TenantTheme::class)]
 class EmbedRenderServiceTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboards;

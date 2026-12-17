@@ -524,7 +524,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
-		 * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 		 */
 		mountsAtOnce() {
 			return this.editMode || isExportRender() || inFirstReach(this.placement)

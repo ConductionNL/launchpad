@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
  * @uses \OCA\LaunchPad\Support\AnnouncementTexts
  * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
  */
 class AnnouncementControllerTest extends TestCase {
 

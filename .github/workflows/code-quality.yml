@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -151,11 +152,13 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: launchpad
-      php-version: "8.3"
+      # PHP 8.4 is the fleet minimum (16 Dec 2026); the shared default is still 8.3.
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # nextcloud-test-refs is deliberately not set: the shared quality.yml
       # derives the Nextcloud matrix from appinfo/info.xml (min-version 32 to
       # max-version 35), so the tested range follows the declared range.
@@ -416,6 +419,7 @@ jobs:
   #
   # Dependency-free Node, so it needs no `npm ci`.
   l10n-parity:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: l10n parity (warning only)
     runs-on: ubuntu-latest
     permissions:

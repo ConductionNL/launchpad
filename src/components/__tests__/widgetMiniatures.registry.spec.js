@@ -41,6 +41,7 @@ const SAMPLE_TEXT = {
 	attention: 'Permit Dorpsstraat 12',
 	'colleague-activity': 'Anna de Vries',
 	communities: 'Cycling club',
+	discussion: 'Agenda for Thursday',
 	livetile: '128',
 	news: 'Road works on the Dorpsstraat',
 	'recent-work': 'Planning.xlsx',

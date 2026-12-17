@@ -345,13 +345,17 @@ test("Task 11: a member of a group dashboard's group sees its discussion", async
 	groups.push(group)
 	const member = await principal('e2e-leaf-member')
 	await addToGroup(admin, member.username, group)
+	// Members read the published version, so the widget goes on before publishing.
 	const dashboard: DashboardRow = await createGroupDashboard(
 		admin,
 		group,
 		`E2E Leaf Group ${RUN}`,
+		false,
 	)
 	groupDashboards.push({ groupId: group, uuid: dashboard.uuid })
 	await placeDiscussion(admin, Number(dashboard.id))
+	const published = await admin.post(`${API}/dashboards/${dashboard.uuid}/publish`)
+	expect(published.status(), await published.text()).toBe(200)
 
 	const session = await openWithTalk(browser, member, dashboard.uuid)
 	try {

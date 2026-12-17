@@ -228,14 +228,6 @@
 				@publish="onDraftPublish"
 				@schedule="openPublicationTab"
 				@saveAndPublish="onSaveEdit({ publish: true })" />
-			<!-- openregister-leaf-integrations REQ-LEAF-002: the Talk
-			     discussion of a shared or group dashboard; the access chain
-			     is documented in DashboardDiscussion. -->
-			<DashboardDiscussion
-				v-if="activeDashboard?.uuid && !isEditMode"
-				:dashboard="activeDashboard"
-				:sharedWithMe="sharedWithMeDashboards"
-				:currentUserId="currentUserId" />
 			<!-- A dashboard without a title widget or greeting row opens with
 			     its name and the "Meer" menu (LpWorkspace, LpIntranet). With the
 			     title widget, More is in it (REQ-TTL-007) and this row shows
@@ -737,7 +729,6 @@ import WidgetWrapper from '../components/WidgetWrapper.vue'
 import ActiveFiltersPanel from '../components/Workspace/ActiveFiltersPanel.vue'
 import CoEditorsBanner from '../components/Workspace/CoEditorsBanner.vue'
 import DashboardBreadcrumb from '../components/Workspace/DashboardBreadcrumb.vue'
-import DashboardDiscussion from '../components/Workspace/DashboardDiscussion.vue'
 import DashboardLanguageHeading from '../components/Workspace/DashboardLanguageHeading.vue'
 import DashboardMoreMenu from '../components/Workspace/DashboardMoreMenu.vue'
 import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue'
@@ -1219,7 +1210,6 @@ export default {
 		RestoreVersionDialog,
 		VersionViewBar,
 		DashboardMoreMenu,
-		DashboardDiscussion,
 		DashboardReactions,
 		ReadConfirmationDialog,
 		DashboardLanguageHeading,
@@ -1304,6 +1294,15 @@ export default {
 				source: this.activeDashboardSource,
 				isDefault: this.activeDashboard?.uuid === this.defaultDashboardUuid,
 				permissionLevel: this.permissionLevel,
+			})),
+
+			// dashboard-discussion-widget REQ-LEAF-002: the discussion widget
+			// shows the open dashboard's conversation; the access chain is
+			// documented in DiscussionWidget.
+			dashboardDiscussionContext: computed(() => ({
+				dashboard: this.activeDashboard,
+				sharedWithMe: this.sharedWithMeDashboards,
+				currentUserId: this.currentUserId,
 			})),
 
 			// REQ-WDG-050: the edit menu of a widget inside a well or tabs widget.
@@ -1776,10 +1775,10 @@ export default {
 		},
 
 		/**
-		 * The signed-in user's id, for the dashboard discussion.
+		 * The signed-in user's id, for the discussion widget.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/openregister-leaf-integrations/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-discussion-surface-renders-only-on-shared-dashboards
+		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 */
 		currentUserId() {
 			return typeof window.OC?.currentUser === 'string'
@@ -2064,6 +2063,9 @@ export default {
 			return this.isEditMode ? new Map() : entranceSteps(this.gridLayout)
 		},
 
+		/**
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -5273,6 +5275,15 @@ export default {
 			await store.updateWidgetPlacement(owner.id, { content })
 		},
 
+		/**
+		 * Apply a change to one child of a well or tabs widget and save the holder.
+		 *
+		 * @param {number|string} ownerId The widget on the dashboard that holds the child.
+		 * @param {string} key The child's key.
+		 * @param {function(object, string): (object|null)} change Takes the holder's content and the key, returns the new content or null.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find(

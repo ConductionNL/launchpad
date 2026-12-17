@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 11,
+	"seedVersion": 12,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -158,6 +158,8 @@
 					"gridHeight": 5,
 					"content": {
 						"showDate": true,
+						"hexWave": true,
+						"hexWaveEmblem": "/apps/launchpad/img/conduction-logo-white.svg",
 						"dateLineWeek": true,
 						"summary": {
 							"text": "Je hebt {tasks} en {tickets}.",

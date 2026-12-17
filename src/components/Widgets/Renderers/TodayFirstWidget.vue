@@ -6,12 +6,24 @@
 <template>
 	<section
 		class="today-first"
-		:class="{ 'today-first--card-light': lightCard }"
+		:class="{
+			'today-first--card-light': lightCard,
+			'today-first--hexwave': hexWave,
+		}"
 		:style="accentStyle"
 		:aria-labelledby="headingId"
 		data-testid="today-first-widget">
+		<!-- The heartbeat hex grid behind the whole banner (board
+		     conduction/LpTodayAnimated), behind the `hexWave` setting. -->
+		<CnHexWaveBackground
+			v-if="hexWave"
+			:cell="34"
+			:originX="hexWaveOrigin.x"
+			:originY="hexWaveOrigin.y"
+			:emblem="hexWaveEmblem"
+			data-testid="today-first-hexwave" />
 		<svg
-			v-if="content?.mesh === true"
+			v-else-if="content?.mesh === true"
 			class="today-first__mesh"
 			aria-hidden="true"
 			focusable="false"
@@ -134,10 +146,10 @@
 </template>
 
 <script>
-import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { CnHexWaveBackground, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { generateUrl, imagePath } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import {
 	expandToRecords,
@@ -252,7 +264,7 @@ export function heroActions(raw) {
 export default {
 	name: 'TodayFirstWidget',
 
-	components: { CnWidgetPlaceholder },
+	components: { CnHexWaveBackground, CnWidgetPlaceholder },
 
 	props: {
 		/** The widget is a miniature in Add widget: it draws its sample content and sends no request. */
@@ -261,7 +273,8 @@ export default {
 		placement: { type: Object, default: null },
 		/**
 		 * Persisted content: `{showDate, dateLineWeek, summary, actions, firstTitle,
-		 * limit, sources, appSources, order, whenField, internalCalendars, mesh, card}`.
+		 * limit, sources, appSources, order, whenField, internalCalendars, mesh, card,
+		 * hexWave, hexWaveEmblem}`. `hexWave: true` draws the animated hex grid instead of the mesh.
 		 */
 		content: OBJECT_PROP,
 		/** The moment the greeting and the date are written for; now when left out. */
@@ -275,6 +288,7 @@ export default {
 			items: [],
 			summaryValues: null,
 			dockClass: HERO_DOCK_CLASS,
+			narrow: false,
 		}
 	},
 
@@ -283,6 +297,7 @@ export default {
 		 * The id that ties the section to its greeting.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		headingId() {
 			return `today-first-${this.placement?.id ?? 'preview'}`
@@ -311,6 +326,7 @@ export default {
 		 * opposite, such as orange on cobalt. The label turns white on it.
 		 *
 		 * @return {object} Custom properties for the hero, or none.
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		accentStyle() {
 			const accent = this.content?.accent
@@ -326,8 +342,49 @@ export default {
 			}
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		lightCard() {
 			return this.content?.card === 'light'
+		},
+
+		/**
+		 * Whether the banner draws the heartbeat hex grid (setting `hexWave`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md
+		 */
+		hexWave() {
+			return this.content?.hexWave === true
+		},
+
+		/**
+		 * The grid's origin cell, leading the greeting as the board draws it:
+		 * at the left, mid-height; above the greeting on a narrow screen.
+		 *
+		 * @return {{x: string, y: string}}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 */
+		hexWaveOrigin() {
+			return this.narrow ? { x: '50px', y: '54px' } : { x: '62px', y: '50%' }
+		},
+
+		/**
+		 * The image in the origin cell: an app image (`/apps/<app>/img/<file>`, resolved to the app's
+		 * web root), another root-relative path or an https address, else none.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 */
+		hexWaveEmblem() {
+			const emblem = String(this.content?.hexWaveEmblem ?? '').trim()
+			// An app image resolves through the app's real web root (custom_apps, apps-extra).
+			const appImage = emblem.match(/^\/apps\/([a-z0-9_]+)\/img\/([\w./-]+)$/)
+			if (appImage && !appImage[2].includes('..')) {
+				return imagePath(appImage[1], appImage[2])
+			}
+			return /^(\/(?!\/)|https:\/\/)/.test(emblem) ? emblem : ''
 		},
 
 		/**
@@ -348,10 +405,16 @@ export default {
 			})
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		greeting() {
 			return this.greetingParts.heading
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		dateLine() {
 			return this.greetingParts.dateLine
 		},
@@ -373,10 +436,16 @@ export default {
 			)
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		actions() {
 			return heroActions(this.content?.actions)
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		firstTitle() {
 			const title = this.content?.firstTitle
 			return typeof title === 'string' && title.trim() !== ''
@@ -388,6 +457,7 @@ export default {
 		 * How many rows the card shows: the content's limit, 1 to 5, 3 by default.
 		 *
 		 * @return {number}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		limit() {
 			const asked = Number(this.content?.limit)
@@ -396,6 +466,9 @@ export default {
 				: DEFAULT_LIMIT
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		visibleItems() {
 			return this.items.slice(0, this.limit)
 		},
@@ -423,6 +496,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the summary counts and the first things, or the sample in a preview.
+	 *
+	 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
+	 */
 	async created() {
 		if (this.preview) {
 			Object.assign(this.$data, {
@@ -432,6 +510,29 @@ export default {
 			return
 		}
 		await Promise.all([this.loadSummary(), this.loadItems()])
+	},
+
+	/**
+	 * Follow the narrow layout, where the origin cell moves above the greeting.
+	 *
+	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 */
+	mounted() {
+		if (
+			typeof window !== 'undefined'
+			&& typeof window.matchMedia === 'function'
+		) {
+			this.narrowQuery = window.matchMedia('(max-width: 720px)')
+			this.narrow = this.narrowQuery.matches
+			this.onNarrow = (event) => {
+				this.narrow = event.matches
+			}
+			this.narrowQuery.addEventListener?.('change', this.onNarrow)
+		}
+	},
+
+	beforeUnmount() {
+		this.narrowQuery?.removeEventListener?.('change', this.onNarrow)
 	},
 
 	methods: {
@@ -503,6 +604,7 @@ export default {
 		 *
 		 * @param {object} item The row.
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		severityOf(item) {
 			return SEVERITIES.includes(item?.severity) ? item.severity : 'info'
@@ -513,6 +615,7 @@ export default {
 		 *
 		 * @param {object} item The row.
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		severityLabel(item) {
 			const labels = {
@@ -583,6 +686,34 @@ export default {
 	border-radius: var(--border-radius-container-large, 12px);
 	background: var(--today-first-ground);
 	color: var(--today-first-text);
+}
+
+/* With the hex grid the greeting makes room for the origin cell that leads
+   it (board conduction/LpTodayAnimated): 84px at the left, 76px above it on a
+   narrow screen. The grid lies under the content in the banner's own stacking
+   context; the card stays a white surface on top. */
+.today-first--hexwave {
+	isolation: isolate;
+	/* The heartbeat fades out with the distance from the emblem (design-system
+	   #1559/#1562): unitless px, inherited by CnHexWaveBackground's grid; a
+	   nextcloud-vue without the fade ignores it. */
+	--cn-hex-wave-fade-radius: 900;
+}
+
+.today-first--hexwave .today-first__intro {
+	position: relative;
+	padding-inline-start: 84px;
+}
+
+@media (max-width: 720px) {
+	.today-first--hexwave {
+		--cn-hex-wave-fade-radius: 480;
+	}
+
+	.today-first--hexwave .today-first__intro {
+		padding-inline-start: 0;
+		padding-top: 76px;
+	}
 }
 
 /* The mesh: hex outlines that stay still and three solid hexes that drift

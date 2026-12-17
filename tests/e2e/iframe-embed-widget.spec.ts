@@ -1036,3 +1036,92 @@ test('a refused frame shows the outage state with its cause, Reload and Open in 
 		await removeSeededDashboard(admin, dashboard)
 	}
 })
+
+// ---------------------------------------------------------------------------
+// REQ-IFRAME-002 / REQ-IFRAME-003 in the Allow all and Allow none modes
+// ---------------------------------------------------------------------------
+
+/**
+ * Put the allowed websites in a mode that ignores the list.
+ *
+ * @param mode The mode, `all` or `none`.
+ */
+async function setMode(mode: 'all' | 'none'): Promise<void> {
+	const res = await admin.put(SITES, { data: { mode, sites: [] } })
+	expect(res.status(), `set the mode to ${mode} -> ${await res.text()}`).toBe(200)
+}
+
+// @e2e iframe-embed-widget::allow-all-saves-any-https-host
+test('in Allow all mode an https host that is not listed saves through the modal', async ({
+	page,
+}) => {
+	await setMode('all')
+	const dashboard = await seedActiveDashboard(admin, `Iframe allow all ${STAMP}`)
+	const url = 'https://status.example.net/board'
+	try {
+		// The server's verdict passes: no allow-list or egress refusal.
+		const res = await admin.post(`${API}/iframe/validate-url`, {
+			data: { config: { url, title: 'Any' } },
+		})
+		expect(res.status()).toBe(200)
+		const verdict = await res.json()
+		expect(verdict.errors ?? [], JSON.stringify(verdict)).not.toContain(
+			'host_not_allowed',
+		)
+
+		await gotoLaunchPad(page)
+		const dialog = await openIframeForm(page, dashboard)
+		const form = dialog.locator('.iframe-widget-form')
+		await form.getByLabel('URL', { exact: true }).fill(url)
+		await form.getByLabel('Name', { exact: true }).fill(`Any ${STAMP}`)
+		await expect(form.locator('.iframe-widget-form__warning')).toHaveCount(0)
+		const add = dialog.getByRole('button', { name: /^save$/i })
+		await expect(add).toBeEnabled({ timeout: 10_000 })
+		await add.click()
+		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
+		await closeSidebar(page)
+		expect(await saveEditDraft(page)).toBe(200)
+
+		const placements = await iframePlacements(dashboard)
+		expect(placements, JSON.stringify(placements)).toHaveLength(1)
+		expect(placements[0].content.url).toBe(url)
+	} finally {
+		await removeSeededDashboard(admin, dashboard)
+	}
+})
+
+// @e2e iframe-embed-widget::allow-all-opens-frame-src-to-https
+test('in Allow all mode frame-src holds https: and no wildcard', async ({
+	page,
+}) => {
+	await setMode('none')
+	const none = await frameSrcOf(page, '/index.php/apps/launchpad/')
+	expect(none).not.toContain('https:')
+
+	await setMode('all')
+	const all = await frameSrcOf(page, '/index.php/apps/launchpad/')
+	expect(all).toContain('https:')
+	expect(all.filter((source) => source.includes('*'))).toEqual([])
+})
+
+// @e2e iframe-embed-widget::allow-none-adds-nothing
+test('in Allow none mode the allow-list adds no frame-src source, whatever it lists', async ({
+	page,
+}) => {
+	// A listed host would be added in "Only this list" mode; Allow none ignores it.
+	await setHosts([STATUS_HOST])
+	const listed = await frameSrcOf(page, '/index.php/apps/launchpad/')
+	expect(listed).toContain(`https://${STATUS_HOST}`)
+
+	const res = await admin.put(SITES, {
+		data: {
+			mode: 'none',
+			sites: [{ host: STATUS_HOST, embed: true, fetch: false }],
+		},
+	})
+	expect(res.status(), await res.text()).toBe(200)
+	const none = await frameSrcOf(page, '/index.php/apps/launchpad/')
+	expect(none).not.toContain(`https://${STATUS_HOST}`)
+	expect(none).not.toContain('https:')
+	expect(none.filter((source) => source.includes('*'))).toEqual([])
+})

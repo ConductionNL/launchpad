@@ -35,6 +35,7 @@ use RuntimeException;
  * @uses \OCA\LaunchPad\Service\AllowedSitesService
  * @uses \OCA\LaunchPad\Service\BlockedSiteReason
  * @uses \OCA\LaunchPad\Service\SiteRefusal
+ * @uses \OCA\LaunchPad\Service\CalendarScope
  */
 class CalendarWidgetServiceSourcesTest extends TestCase {
 

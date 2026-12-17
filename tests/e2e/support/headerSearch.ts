@@ -66,3 +66,27 @@ export async function searchFromHeader(page: Page, term: string): Promise<Locato
 	await dialog.getByRole('textbox').first().fill(term)
 	return dialog
 }
+
+/**
+ * One result row in a provider group of the search results.
+ *
+ * Nextcloud 35 (stable35 since December 2026) draws each result as a listbox
+ * option whose anchor has no `href`: it opens `resourceUrl` from a click
+ * handler. Earlier builds put the URL on the anchor. The row is therefore found
+ * by its link where there is one, and otherwise by its visible text.
+ *
+ * @param section a provider group (`.result`) of the results.
+ * @param urlPart a fragment of the result's resourceUrl (a uuid, `widget=<id>`).
+ * @param text text the row shows, unique to the result (its title).
+ * @return the row, or its link on builds that render one.
+ */
+export function searchResultRow(
+	section: Locator,
+	urlPart: string,
+	text: string,
+): Locator {
+	return section
+		.locator(`a[href*="${urlPart}"]`)
+		.or(section.getByRole('option').filter({ hasText: text }))
+		.first()
+}

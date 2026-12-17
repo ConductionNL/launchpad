@@ -532,7 +532,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
-		 * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 		 */
 		mountsAtOnce() {
 			return this.editMode || isExportRender() || inFirstReach(this.placement)
@@ -630,6 +630,7 @@ export default {
 		 * conduction/LpToday "Team"). Any other value keeps the round badge.
 		 *
 		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		drawsPeopleHex() {
 			return (
@@ -910,6 +911,9 @@ export default {
 			return this.placement?.content?.singleRow === true
 		},
 
+		/**
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		headerLink() {
 			// The placement's own link wins; else the one the widget reports (REQ-WDG-060).
 			const link = this.placement?.content?.headerLink || this.headLink
@@ -979,6 +983,9 @@ export default {
 		},
 	},
 
+	/**
+	 * @spec openspec/specs/widgets/spec.md
+	 */
 	mounted() {
 		// The people list scrolls inside its card: keep it keyboard-reachable.
 		if (

@@ -336,9 +336,22 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 	await sortBy('most-used')
 	closePopups(context)
 	await page.goto('/index.php/apps/launchpad/')
+	// Click only once the container is drawn (as the test above does), and see
+	// the three clicks counted before reloading, so a miss names its step.
+	await drawnOrder(page)
 	await openTile(page, 'Zaaksysteem', 3)
+	await expect
+		.poll(() =>
+			page.evaluate(
+				([key, child]) =>
+					JSON.parse(window.localStorage.getItem(key) ?? '{}')[child]
+						?.count ?? 0,
+				[TILE_USE_KEY, childKey(0)],
+			),
+		)
+		.toBe(3)
 	await page.reload()
-	expect((await drawnOrder(page))[0]).toBe('Zaaksysteem')
+	await expect.poll(async () => (await drawnOrder(page))[0]).toBe('Zaaksysteem')
 
 	const container = page
 		.locator('.container-widget')

@@ -122,7 +122,12 @@ test('Enter on the focused Calendar card opens the Add Calendar at menu, and its
 	const setup = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(setup).toBeVisible({ timeout: 10_000 })
 	await setup.getByText('Personal', { exact: true }).click()
-	await expect(setup.getByRole('checkbox').first()).toBeChecked()
+	await expect(
+		setup
+			.getByRole('group', { name: 'Calendars' })
+			.getByRole('checkbox')
+			.first(),
+	).toBeChecked()
 	await setup.getByRole('button', { name: 'Save' }).click()
 	await expect(setup).toHaveCount(0)
 

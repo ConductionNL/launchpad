@@ -145,12 +145,11 @@ export function isExternal(href) {
  * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
  */
 export function resolveMenuItem(item, openUserSettings) {
-	const label = t('launchpad', String(item.label ?? item.id ?? ''))
+	const label = menuLabel(item)
 	if (item.action === 'user-settings') {
-		if (typeof openUserSettings !== 'function') {
-			return null
-		}
-		return { id: item.id, label, onClick: openUserSettings }
+		return typeof openUserSettings === 'function'
+			? { id: item.id, label, onClick: openUserSettings }
+			: null
 	}
 	if (item.href) {
 		return {
@@ -160,16 +159,29 @@ export function resolveMenuItem(item, openUserSettings) {
 			external: isExternal(item.href),
 		}
 	}
-	if (item.route) {
-		return {
-			id: item.id,
-			label,
-			to: item.query
-				? { name: item.route, query: item.query }
-				: { name: item.route },
-		}
-	}
-	return null
+	return item.route ? { id: item.id, label, to: routeTarget(item) } : null
+}
+
+/**
+ * A menu entry's label, translated: its `label`, else its `id`.
+ *
+ * @param {object} item The manifest menu entry.
+ * @return {string}
+ */
+function menuLabel(item) {
+	return t('launchpad', String(item.label ?? item.id ?? ''))
+}
+
+/**
+ * The router target of a menu entry with a `route`, with its `query` when set.
+ *
+ * @param {object} item The manifest menu entry.
+ * @return {object}
+ */
+function routeTarget(item) {
+	return item.query
+		? { name: item.route, query: item.query }
+		: { name: item.route }
 }
 
 /**
@@ -188,44 +200,91 @@ export function resolveMenuItem(item, openUserSettings) {
 export function startPageSections(chrome, openUserSettings) {
 	const bySection = Object.fromEntries(SECTIONS.map((s) => [s, []]))
 	for (const entry of chrome.entries) {
-		const section = entry.section ?? 'main'
-		if (!(section in bySection)) {
-			continue
-		}
-		const item = resolveMenuItem(entry, openUserSettings)
-		if (item) {
-			bySection[section].push(item)
+		const placed = sectionItem(entry, openUserSettings)
+		if (placed && placed.section in bySection) {
+			bySection[placed.section].push(placed.item)
 		}
 	}
-	const settings = []
-	if (chrome.includePersonalSettings && typeof openUserSettings === 'function') {
-		settings.push({
-			id: 'personal-settings',
-			label: t('launchpad', 'Personal settings'),
-			onClick: openUserSettings,
-		})
-	}
-	if (chrome.isAdmin) {
-		settings.push({
-			id: 'admin-settings-link',
-			label: t('launchpad', 'Admin settings'),
-			// The admin settings page in Nextcloud's settings (REQ-ADM-032).
-			href: adminPageUrl(),
-			external: false,
-		})
-	}
-	if (chrome.canManageAnnouncements) {
+	bySection.settings = [
+		...settingsSectionHead(chrome, openUserSettings),
+		...bySection.settings,
+	]
+	return bySection
+}
+
+/**
+ * A panel entry's menu item with the section it goes in, or null when the
+ * entry has no destination.
+ *
+ * @param {object} entry The manifest menu entry.
+ * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
+ * @return {{section: string, item: object}|null}
+ */
+function sectionItem(entry, openUserSettings) {
+	const item = resolveMenuItem(entry, openUserSettings)
+	return item ? { section: entry.section ?? 'main', item } : null
+}
+
+/**
+ * The items the settings section opens with: personal settings, the admin
+ * settings for an administrator, announcements for whoever may manage them.
+ *
+ * @param {{ isAdmin: boolean, canManageAnnouncements?: boolean, includePersonalSettings: boolean }} chrome The chrome decision.
+ * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
+ * @return {object[]}
+ */
+function settingsSectionHead(chrome, openUserSettings) {
+	const personal =
+		chrome.includePersonalSettings && typeof openUserSettings === 'function'
+	return [
+		personal ? personalSettingsItem(openUserSettings) : null,
+		chrome.isAdmin ? adminSettingsItem() : null,
 		// After Admin settings, for whoever may manage announcements: an
 		// administrator or a delegated manager (more-menu-favourites task 10).
-		settings.push({
-			id: 'announcements-link',
-			label: t('launchpad', 'Announcements'),
-			href: adminPageUrl('announcements'),
-			external: false,
-		})
+		chrome.canManageAnnouncements ? announcementsItem() : null,
+	].filter(Boolean)
+}
+
+/**
+ * The Personal settings item.
+ *
+ * @param {() => void} openUserSettings The injected personal-settings opener.
+ * @return {object}
+ */
+function personalSettingsItem(openUserSettings) {
+	return {
+		id: 'personal-settings',
+		label: t('launchpad', 'Personal settings'),
+		onClick: openUserSettings,
 	}
-	bySection.settings = [...settings, ...bySection.settings]
-	return bySection
+}
+
+/**
+ * The Admin settings item: the admin page in Nextcloud's settings (REQ-ADM-032).
+ *
+ * @return {object}
+ */
+function adminSettingsItem() {
+	return {
+		id: 'admin-settings-link',
+		label: t('launchpad', 'Admin settings'),
+		href: adminPageUrl(),
+		external: false,
+	}
+}
+
+/**
+ * The Announcements item.
+ *
+ * @return {object}
+ */
+function announcementsItem() {
+	return {
+		id: 'announcements-link',
+		label: t('launchpad', 'Announcements'),
+		href: adminPageUrl('announcements'),
+		external: false,
+	}
 }
 
 /**
@@ -430,6 +489,41 @@ export function dashboardItems(options) {
 }
 
 /**
+ * Whether a row's parent is another listed dashboard.
+ *
+ * @param {object} row The `{d, source}` row.
+ * @param {Set<string>} listed The uuids of the listed dashboards.
+ * @return {boolean}
+ */
+function hasListedParent(row, listed) {
+	const parent = row.d.parentUuid
+	return Boolean(parent) && parent !== row.d.uuid && listed.has(parent)
+}
+
+/**
+ * The rows under their listed parent, and the rows without one.
+ *
+ * @param {object[]} rows The `{d, source}` rows, in list order.
+ * @return {{children: Map<string, object[]>, roots: object[]}}
+ */
+function nestRows(rows) {
+	const listed = new Set(
+		rows.filter(({ d }) => Boolean(d.uuid)).map(({ d }) => d.uuid),
+	)
+	const children = new Map()
+	const roots = []
+	for (const row of rows) {
+		if (hasListedParent(row, listed)) {
+			const parent = row.d.parentUuid
+			children.set(parent, [...(children.get(parent) ?? []), row])
+		} else {
+			roots.push(row)
+		}
+	}
+	return { children, roots }
+}
+
+/**
  * The rows of the expanded list as a tree (REQ-TREEUI-001, REQ-SHELL-019):
  * every dashboard whose parent is listed goes under that parent, depth-first,
  * and a parent's children show only while it is open. A parent outside the
@@ -441,20 +535,7 @@ export function dashboardItems(options) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
  */
 function treeRows(rows, open) {
-	const byUuid = new Map(
-		rows.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]),
-	)
-	const children = new Map()
-	const roots = []
-	for (const row of rows) {
-		const parent = row.d.parentUuid
-		const nested = Boolean(parent) && parent !== row.d.uuid && byUuid.has(parent)
-		if (nested) {
-			children.set(parent, [...(children.get(parent) ?? []), row])
-		} else {
-			roots.push(row)
-		}
-	}
+	const { children, roots } = nestRows(rows)
 	const out = []
 	const seen = new Set()
 	const walk = (row, depth) => {
@@ -745,12 +826,11 @@ function dashboardRows(userDashboards, groupDashboards, sharedDashboards) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
  */
 export function destinationItem(item) {
+	const icon = DESTINATION_ICONS[item.id]
 	return {
 		id: item.id,
 		label: item.label,
-		icon: DESTINATION_ICONS[item.id]
-			? markRaw(DESTINATION_ICONS[item.id])
-			: undefined,
+		icon: icon ? markRaw(icon) : undefined,
 		href: item.href,
 		target: item.href && item.external ? '_blank' : undefined,
 		to: item.to,
@@ -814,6 +894,28 @@ export function dashboardActionItems(options) {
 		}))
 }
 
+/** The read-only reason of a dashboard by its section, where the section alone decides. */
+const SOURCE_REASONS = new Map([
+	['default', 'pinned'],
+	['group', 'group'],
+])
+
+/**
+ * The explanation of a read-only reason.
+ *
+ * @param {string|null} reason A reason from {@link readOnlyReason}.
+ * @return {string|undefined} The text, or undefined for no reason.
+ */
+function readOnlyWhy(reason) {
+	const why = {
+		screen: t('launchpad', 'It is open in screen view.'),
+		shared: t('launchpad', 'It was shared with you to view.'),
+		pinned: t('launchpad', 'Your administrator provides it for everyone.'),
+		group: t('launchpad', "Only the group's managers can change it."),
+	}
+	return Object.hasOwn(why, reason) ? why[reason] : undefined
+}
+
 /**
  * Why the person cannot change the open dashboard (REQ-SHELL-021), from
  * what the page already holds, in the spec's precedence: the screen view,
@@ -829,28 +931,26 @@ export function dashboardActionItems(options) {
  * @return {'screen'|'shared'|'pinned'|'group'|null} The reason, or null.
  * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
-export function readOnlyReason({
-	canEdit,
-	source,
-	permissionLevel,
-	screenView = false,
-}) {
+export function readOnlyReason({ canEdit, source, permissionLevel, screenView }) {
 	if (canEdit === true) {
 		return null
 	}
 	if (screenView === true) {
 		return 'screen'
 	}
-	if (source === 'shared' && (permissionLevel ?? 'view_only') === 'view_only') {
-		return 'shared'
-	}
-	if (source === 'default') {
-		return 'pinned'
-	}
-	if (source === 'group') {
-		return 'group'
-	}
-	return null
+	return source === 'shared'
+		? sharedReason(permissionLevel)
+		: (SOURCE_REASONS.get(source) ?? null)
+}
+
+/**
+ * The read-only reason of a shared dashboard: `shared` when the reader may only view it.
+ *
+ * @param {string} [permissionLevel] The reader's level; none reads as `view_only`.
+ * @return {'shared'|null}
+ */
+function sharedReason(permissionLevel) {
+	return (permissionLevel ?? 'view_only') === 'view_only' ? 'shared' : null
 }
 
 /**
@@ -864,29 +964,16 @@ export function readOnlyReason({
  * @return {string} The text, or '' for no reason.
  * @spec openspec/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
-export function readOnlyNotice(reason, { canDuplicate = false } = {}) {
-	let why
-	switch (reason) {
-		case 'screen':
-			why = t('launchpad', 'It is open in screen view.')
-			break
-		case 'shared':
-			why = t('launchpad', 'It was shared with you to view.')
-			break
-		case 'pinned':
-			why = t('launchpad', 'Your administrator provides it for everyone.')
-			break
-		case 'group':
-			why = t('launchpad', "Only the group's managers can change it.")
-			break
-		default:
-			return ''
+export function readOnlyNotice(reason, options = {}) {
+	const why = readOnlyWhy(reason)
+	if (why === undefined) {
+		return ''
 	}
 	const parts = [
 		t('launchpad', "You don't have permission to change this dashboard."),
 		why,
 	]
-	if (canDuplicate === true && reason !== 'screen') {
+	if (options.canDuplicate === true && reason !== 'screen') {
 		parts.push(t('launchpad', 'Make a copy to create your own version.'))
 	}
 	return parts.join(' ')

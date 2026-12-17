@@ -58,14 +58,33 @@ export function recordId(record) {
  * @return {number|null}
  */
 function toNumber(raw) {
-	if (typeof raw === 'number') {
-		return Number.isFinite(raw) ? raw : null
-	}
-	if (typeof raw === 'string' && raw.trim() !== '') {
-		const parsed = Number(raw)
-		return Number.isFinite(parsed) ? parsed : null
-	}
-	return null
+	const value = typeof raw === 'number' ? raw : numericText(raw)
+	return Number.isFinite(value) ? value : null
+}
+
+/**
+ * The number a non-empty text spells, else NaN.
+ *
+ * @param {unknown} raw The value.
+ * @return {number}
+ */
+function numericText(raw) {
+	return typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
+}
+
+/**
+ * Whether a field value is empty for a link: missing, null, '' or an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isEmptyValue(value) {
+	return (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| typeof value === 'object'
+	)
 }
 
 /**
@@ -79,38 +98,88 @@ function toNumber(raw) {
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-the-footer-sum-can-be-weighted-through-a-relation-req-wdg-079
  */
 export function weightOf(record, weight) {
-	if (!weight || typeof weight.field !== 'string' || weight.field === '') {
+	if (!hasWeightField(weight)) {
 		return 0
 	}
-	let source = weight.relation ? readField(record, weight.relation) : record
-	if (typeof weight.list === 'string' && weight.list !== '') {
-		const list = readField(source, weight.list)
-		const match =
-			weight.match && typeof weight.match === 'object'
-				? Object.entries(weight.match)
-				: []
-		source = Array.isArray(list)
-			? list.find(
-					(item) =>
-						item
-						&& match.length > 0
-						&& match.every(([itemKey, rowKey]) => {
-							const want = readField(record, rowKey)
-							return (
-								want !== undefined
-								&& want !== null
-								&& String(item[itemKey]) === String(want)
-							)
-						}),
-				)
-			: undefined
-	}
-	const value = toNumber(readField(source, weight.field))
+	const value = toNumber(readField(weightSource(record, weight), weight.field))
 	if (value === null) {
 		return 0
 	}
 	const scale = toNumber(weight.scale)
 	return scale ? value / scale : value
+}
+
+/**
+ * Whether a weight config names the field it reads.
+ *
+ * @param {object} [weight] The weight config.
+ * @return {boolean}
+ */
+function hasWeightField(weight) {
+	return Boolean(weight) && typeof weight.field === 'string' && weight.field !== ''
+}
+
+/**
+ * What a weight is read on: the record, its extended `relation`, or the item
+ * of `list` on that relation that `match` picks.
+ *
+ * @param {object} record The record.
+ * @param {{relation?: string, list?: string, match?: object}} weight The weight config.
+ * @return {unknown} The object to read the weight field on.
+ */
+function weightSource(record, weight) {
+	const source = weight.relation ? readField(record, weight.relation) : record
+	if (typeof weight.list !== 'string' || weight.list === '') {
+		return source
+	}
+	return matchingItem(readField(source, weight.list), {
+		record,
+		match: weight.match,
+	})
+}
+
+/**
+ * The item of a list whose fields equal the record's fields named in `match`.
+ *
+ * @param {unknown} list The list.
+ * @param {{record: object, match?: object}} wanted The record, and item field → record field.
+ * @return {object|undefined} The item.
+ */
+function matchingItem(list, wanted) {
+	const { record, match } = wanted
+	const pairs = match && typeof match === 'object' ? Object.entries(match) : []
+	if (!Array.isArray(list) || pairs.length === 0) {
+		return undefined
+	}
+	return list.find((item) => itemMatches(item, { pairs, record }))
+}
+
+/**
+ * Whether a list item's fields equal the record's for every match pair.
+ *
+ * @param {unknown} item The item.
+ * @param {{pairs: Array<[string, string]>, record: object}} wanted Item field and record field pairs, and the record.
+ * @return {boolean}
+ */
+function itemMatches(item, wanted) {
+	const { pairs, record } = wanted
+	return (
+		Boolean(item)
+		&& pairs.every(([itemKey, rowKey]) =>
+			sameValue(item[itemKey], readField(record, rowKey)),
+		)
+	)
+}
+
+/**
+ * Whether an item's value equals the record's, as text; a missing record value never does.
+ *
+ * @param {unknown} value The item's value.
+ * @param {unknown} want The record's value.
+ * @return {boolean}
+ */
+function sameValue(value, want) {
+	return want !== undefined && want !== null && String(value) === String(want)
 }
 
 /**
@@ -122,28 +191,30 @@ export function weightOf(record, weight) {
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-an-object-list-can-close-with-the-sum-of-a-field-req-wdg-075
  */
 export function footerTotals(records, config) {
-	const rows = Array.isArray(records) ? records : []
 	const field = config?.field
-	let sum = 0
-	let weighted = 0
-	for (const row of rows) {
-		const value = toNumber(readField(row, field))
-		if (value === null) {
-			continue
-		}
-		sum += value
-		if (config.weight) {
-			weighted += value * weightOf(row, config.weight)
-		}
-	}
+	const values = (Array.isArray(records) ? records : [])
+		.map((row) => ({ row, value: toNumber(readField(row, field)) }))
+		.filter(({ value }) => value !== null)
+	const sum = values.reduce((total, { value }) => total + value, 0)
 	if (!config?.weight) {
 		return { sum, weighted: null }
 	}
-	const step = toNumber(config.roundTo)
-	return {
-		sum,
-		weighted: step && step > 0 ? Math.round(weighted / step) * step : weighted,
-	}
+	const weighted = values.reduce(
+		(total, { row, value }) => total + value * weightOf(row, config.weight),
+		0,
+	)
+	return { sum, weighted: roundedTo(weighted, toNumber(config.roundTo)) }
+}
+
+/**
+ * A figure rounded to a step (`roundTo`), unchanged without a positive step.
+ *
+ * @param {number} value The figure.
+ * @param {number|null} step The step.
+ * @return {number}
+ */
+function roundedTo(value, step) {
+	return step && step > 0 ? Math.round(value / step) * step : value
 }
 
 /**
@@ -157,24 +228,41 @@ export function footerTotals(records, config) {
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-the-footer-figures-follow-the-readers-locale-req-wdg-080
  */
 export function formatFigure(value, format, locale) {
-	const decimals = Number.isInteger(format?.decimals) ? format.decimals : undefined
-	const options =
-		decimals === undefined
-			? {}
-			: { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
-	if (
-		format?.style === 'currency'
-		&& typeof format.currency === 'string'
-		&& format.currency !== ''
-	) {
-		options.style = 'currency'
-		options.currency = format.currency
+	const options = {
+		...fractionOptions(format?.decimals),
+		...currencyOptions(format),
 	}
 	try {
 		return new Intl.NumberFormat(locale, options).format(value)
 	} catch {
 		return new Intl.NumberFormat(undefined, options).format(value)
 	}
+}
+
+/**
+ * The fraction digits a figure is written with, or {} for the default.
+ *
+ * @param {unknown} decimals The configured `decimals`.
+ * @return {object}
+ */
+function fractionOptions(decimals) {
+	return Number.isInteger(decimals)
+		? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+		: {}
+}
+
+/**
+ * The currency a figure is written in, or {} for a plain number.
+ *
+ * @param {{style?: string, currency?: string}} [format] The format.
+ * @return {object}
+ */
+function currencyOptions(format) {
+	return format?.style === 'currency'
+		&& typeof format.currency === 'string'
+		&& format.currency !== ''
+		? { style: 'currency', currency: format.currency }
+		: {}
 }
 
 /**
@@ -244,30 +332,60 @@ function timeOf(raw) {
 export function pickNextSteps(records, config) {
 	const picked = new Map()
 	for (const record of Array.isArray(records) ? records : []) {
-		if (!record || !isOpen(record, config.open)) {
-			continue
-		}
-		const raw = readField(record, config.relation)
-		const owner =
-			raw && typeof raw === 'object'
-				? recordId(raw)
-				: raw === null || raw === undefined
-					? ''
-					: String(raw)
-		if (owner === '') {
-			continue
-		}
-		const current = picked.get(owner)
-		const time = timeOf(readField(record, config.date))
-		const currentTime = current ? timeOf(readField(current, config.date)) : null
+		const owner = ownerOf(record, config)
 		if (
-			!current
-			|| (time !== null && (currentTime === null || time < currentTime))
+			owner !== ''
+			&& isEarlier({ record, current: picked.get(owner) }, config.date)
 		) {
 			picked.set(owner, record)
 		}
 	}
 	return picked
+}
+
+/**
+ * The row id an open related record belongs to, or ''.
+ *
+ * @param {object} record The related record.
+ * @param {{relation: string, open?: object}} config The column's `nextStep`.
+ * @return {string}
+ */
+function ownerOf(record, config) {
+	if (!record || !isOpen(record, config.open)) {
+		return ''
+	}
+	return ownerId(readField(record, config.relation))
+}
+
+/**
+ * A relation value as a row id: an object's record id, else the value as text.
+ *
+ * @param {unknown} raw The relation value.
+ * @return {string}
+ */
+function ownerId(raw) {
+	if (raw && typeof raw === 'object') {
+		return recordId(raw)
+	}
+	return raw === null || raw === undefined ? '' : String(raw)
+}
+
+/**
+ * Whether a record goes before the one picked so far: there is none, or it
+ * has a date and the picked one has none or a later one.
+ *
+ * @param {{record: object, current: object|undefined}} pair The record, and the record picked so far.
+ * @param {string} [dateField] The date field.
+ * @return {boolean}
+ */
+function isEarlier(pair, dateField) {
+	const { record, current } = pair
+	if (!current) {
+		return true
+	}
+	const time = timeOf(readField(record, dateField))
+	const currentTime = timeOf(readField(current, dateField))
+	return time !== null && (currentTime === null || time < currentTime)
 }
 
 /**
@@ -285,20 +403,44 @@ export function nextStepText(record, config, locale) {
 		return ''
 	}
 	const title = String(readField(record, config.title || 'title') ?? '').trim()
+	return [title, stepWhen(record, { ...config, locale })]
+		.filter((part) => part !== '')
+		.join(' · ')
+}
+
+/**
+ * When a next step is: its date short, else its `dateFallback` field, else ''.
+ *
+ * @param {object} record The picked record.
+ * @param {{date?: string, dateFallback?: string, locale?: string}} config The column's `nextStep`, with the reader's locale.
+ * @return {string}
+ */
+function stepWhen(record, config) {
 	const time = timeOf(readField(record, config.date))
-	let when = ''
 	if (time !== null) {
-		const options = { weekday: 'short', day: 'numeric', month: 'short' }
-		try {
-			when = new Intl.DateTimeFormat(locale, options).format(new Date(time))
-		} catch {
-			when = new Intl.DateTimeFormat(undefined, options).format(new Date(time))
-		}
-		when = when.replace(/\./g, '').replace(/,/g, '')
-	} else if (config.dateFallback) {
-		when = String(readField(record, config.dateFallback) ?? '').trim()
+		return shortDate(time, config.locale)
 	}
-	return [title, when].filter((part) => part !== '').join(' · ')
+	return config.dateFallback
+		? String(readField(record, config.dateFallback) ?? '').trim()
+		: ''
+}
+
+/**
+ * A date short in the reader's locale, without dots and commas ("ma 3 dec").
+ *
+ * @param {number} time The time.
+ * @param {string} [locale] The reader's locale.
+ * @return {string}
+ */
+function shortDate(time, locale) {
+	const options = { weekday: 'short', day: 'numeric', month: 'short' }
+	let when
+	try {
+		when = new Intl.DateTimeFormat(locale, options).format(new Date(time))
+	} catch {
+		when = new Intl.DateTimeFormat(undefined, options).format(new Date(time))
+	}
+	return when.replace(/\./g, '').replace(/,/g, '')
 }
 
 /**
@@ -315,22 +457,27 @@ export function fillPath(template, row) {
 	}
 	let missing = false
 	const filled = template.replace(/\{([\w.@-]+)\}/g, (match, path) => {
-		const value =
-			path === 'id'
-				? (readField(row, 'id') ?? recordId(row))
-				: readField(row, path)
-		if (
-			value === null
-			|| value === undefined
-			|| value === ''
-			|| typeof value === 'object'
-		) {
+		const value = tokenValue(row, path)
+		if (isEmptyValue(value)) {
 			missing = true
 			return ''
 		}
 		return encodeURIComponent(String(value))
 	})
 	return missing ? null : filled
+}
+
+/**
+ * A path token's value on a row; `id` falls back to the record id.
+ *
+ * @param {object} row The row.
+ * @param {string} path The token.
+ * @return {unknown}
+ */
+function tokenValue(row, path) {
+	return path === 'id'
+		? (readField(row, 'id') ?? recordId(row))
+		: readField(row, path)
 }
 
 /**
@@ -364,24 +511,36 @@ export function rowLinkPath(rowLink, row) {
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-a-widgets-header-link-can-carry-query-parameters-req-wdg-078
  */
 export function withQuery(href, query) {
-	if (typeof href !== 'string' || !query || typeof query !== 'object') {
-		return href
+	const pairs = typeof href === 'string' ? queryPairs(query) : []
+	return pairs.length === 0 ? href : appendQuery(href, pairs)
+}
+
+/**
+ * The `key=value` pairs of the non-empty query parameters, encoded.
+ *
+ * @param {object} [query] The parameters.
+ * @return {Array<string>}
+ */
+function queryPairs(query) {
+	if (!query || typeof query !== 'object') {
+		return []
 	}
-	const pairs = Object.entries(query)
-		.filter(
-			([, value]) =>
-				value !== null
-				&& value !== undefined
-				&& value !== ''
-				&& typeof value !== 'object',
-		)
+	return Object.entries(query)
+		.filter(([, value]) => !isEmptyValue(value))
 		.map(
 			([key, value]) =>
 				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
 		)
-	if (pairs.length === 0) {
-		return href
-	}
+}
+
+/**
+ * An href with encoded pairs added to its query, before its hash.
+ *
+ * @param {string} href The link.
+ * @param {Array<string>} pairs The pairs.
+ * @return {string}
+ */
+function appendQuery(href, pairs) {
 	const hashAt = href.indexOf('#')
 	const base = hashAt >= 0 ? href.slice(0, hashAt) : href
 	const hash = hashAt >= 0 ? href.slice(hashAt) : ''
@@ -396,12 +555,25 @@ export function withQuery(href, query) {
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 export function wantsNewTab(event) {
-	return Boolean(
-		event
-		&& (event.ctrlKey
-			|| event.metaKey
-			|| event.shiftKey
-			|| event.button === 1
-			|| event.type === 'auxclick'),
-	)
+	return Boolean(event) && (hasModifier(event) || isMiddleClick(event))
+}
+
+/**
+ * Whether ctrl, cmd or shift is held.
+ *
+ * @param {MouseEvent} event The event.
+ * @return {boolean}
+ */
+function hasModifier(event) {
+	return Boolean(event.ctrlKey || event.metaKey || event.shiftKey)
+}
+
+/**
+ * Whether the click is a middle click.
+ *
+ * @param {MouseEvent} event The event.
+ * @return {boolean}
+ */
+function isMiddleClick(event) {
+	return event.button === 1 || event.type === 'auxclick'
 }

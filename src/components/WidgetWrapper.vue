@@ -1277,6 +1277,14 @@ export default {
 	padding-inline-start: 42px;
 }
 
+/* So does the label of a statistic tile without a card title (Statistic / KPI,
+   Statistic card, Comparison / delta, Gauge): it starts where a card's title
+   does (#3496). The number below is clear of the grip and stays put. */
+.launchpad-widget--editing:not(:has(.cn-widget-wrapper__header-left))
+	:deep(.cn-kpi-card--board.cn-kpi-card--stacked .cn-kpi-card__title) {
+	padding-inline-start: 24px;
+}
+
 /* REQ-PERM-004: the compulsory lock sits left of the menu in edit mode. */
 .launchpad-widget__compulsory {
 	position: absolute;

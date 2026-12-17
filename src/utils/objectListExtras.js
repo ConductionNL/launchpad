@@ -24,6 +24,7 @@ export const FOOTER_SUM_LIMIT = 200
  * @param {unknown} value The value.
  * @param {string} path The path (`client.name`).
  * @return {unknown}
+ * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 export function readField(value, path) {
 	if (typeof path !== 'string' || path === '') {
@@ -43,6 +44,7 @@ export function readField(value, path) {
  *
  * @param {object} record The record.
  * @return {string}
+ * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 export function recordId(record) {
 	const raw = record ? (record.id ?? record['@self']?.id) : undefined
@@ -183,6 +185,7 @@ export function formatFigure(value, format, locale) {
  * @param {object} [format] The figure format.
  * @param {string} [locale] The reader's locale.
  * @return {string}
+ * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 export function footerLine(text, totals, format, locale) {
 	if (typeof text !== 'string' || text === '' || !totals) {
@@ -337,6 +340,7 @@ export function fillPath(template, row) {
  * @param {{app?: string, path?: string}} rowLink The row link config.
  * @param {object} row The row.
  * @return {string|null}
+ * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 export function rowLinkPath(rowLink, row) {
 	const app = typeof rowLink?.app === 'string' ? rowLink.app.trim() : ''
@@ -389,6 +393,7 @@ export function withQuery(href, query) {
  *
  * @param {MouseEvent} [event] The event.
  * @return {boolean}
+ * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md
  */
 export function wantsNewTab(event) {
 	return Boolean(

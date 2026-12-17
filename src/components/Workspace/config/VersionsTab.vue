@@ -376,6 +376,7 @@ export default {
 			 *
 			 * @param {object} state The footer state.
 			 * @return {void}
+			 * @spec openspec/specs/dashboard-versioning/spec.md
 			 */
 			handler(state) {
 				this.$emit('footer', state)

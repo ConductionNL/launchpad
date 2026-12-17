@@ -154,7 +154,11 @@ export default {
 			return choiceOptions(this.groups, this.row.groupId)
 		},
 
-		/** @return {object|null} The chosen group option. */
+		/**
+		 * @return {object|null} The chosen group option.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		groupOption() {
 			return choiceOption(this.groupOptions, this.row.groupId)
 		},
@@ -173,12 +177,20 @@ export default {
 			])
 		},
 
-		/** @return {Array<object>} The allowed widgets as options. */
+		/**
+		 * @return {Array<object>} The allowed widgets as options.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		allowedOptions() {
 			return csvOptions(this.widgetOptions, this.allowedWidgetsCsv)
 		},
 
-		/** @return {Array<object>} The denied widgets as options. */
+		/**
+		 * @return {Array<object>} The denied widgets as options.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		deniedOptions() {
 			return csvOptions(this.widgetOptions, this.deniedWidgetsCsv)
 		},

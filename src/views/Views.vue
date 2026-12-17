@@ -2063,6 +2063,9 @@ export default {
 			return this.isEditMode ? new Map() : entranceSteps(this.gridLayout)
 		},
 
+		/**
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -5272,6 +5275,15 @@ export default {
 			await store.updateWidgetPlacement(owner.id, { content })
 		},
 
+		/**
+		 * Apply a change to one child of a well or tabs widget and save the holder.
+		 *
+		 * @param {number|string} ownerId The widget on the dashboard that holds the child.
+		 * @param {string} key The child's key.
+		 * @param {function(object, string): (object|null)} change Takes the holder's content and the key, returns the new content or null.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find(

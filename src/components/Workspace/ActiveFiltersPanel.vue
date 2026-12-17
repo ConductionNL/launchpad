@@ -196,6 +196,7 @@ export default {
 		 * line never claims a filter no widget applies.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md
 		 */
 		sourceLine() {
 			const parts = []

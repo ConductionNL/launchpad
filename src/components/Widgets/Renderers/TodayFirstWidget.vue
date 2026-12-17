@@ -297,6 +297,7 @@ export default {
 		 * The id that ties the section to its greeting.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		headingId() {
 			return `today-first-${this.placement?.id ?? 'preview'}`
@@ -325,6 +326,7 @@ export default {
 		 * opposite, such as orange on cobalt. The label turns white on it.
 		 *
 		 * @return {object} Custom properties for the hero, or none.
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		accentStyle() {
 			const accent = this.content?.accent
@@ -340,6 +342,9 @@ export default {
 			}
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		lightCard() {
 			return this.content?.card === 'light'
 		},
@@ -400,10 +405,16 @@ export default {
 			})
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		greeting() {
 			return this.greetingParts.heading
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		dateLine() {
 			return this.greetingParts.dateLine
 		},
@@ -425,10 +436,16 @@ export default {
 			)
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		actions() {
 			return heroActions(this.content?.actions)
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		firstTitle() {
 			const title = this.content?.firstTitle
 			return typeof title === 'string' && title.trim() !== ''
@@ -440,6 +457,7 @@ export default {
 		 * How many rows the card shows: the content's limit, 1 to 5, 3 by default.
 		 *
 		 * @return {number}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		limit() {
 			const asked = Number(this.content?.limit)
@@ -448,6 +466,9 @@ export default {
 				: DEFAULT_LIMIT
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		visibleItems() {
 			return this.items.slice(0, this.limit)
 		},
@@ -583,6 +604,7 @@ export default {
 		 *
 		 * @param {object} item The row.
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		severityOf(item) {
 			return SEVERITIES.includes(item?.severity) ? item.severity : 'info'
@@ -593,6 +615,7 @@ export default {
 		 *
 		 * @param {object} item The row.
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		severityLabel(item) {
 			const labels = {

@@ -27,7 +27,11 @@ import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
-import { headerSearchControl, searchFromHeader } from './support/headerSearch.ts'
+import {
+	headerSearchControl,
+	searchFromHeader,
+	searchResultRow,
+} from './support/headerSearch.ts'
 import { setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 
 const ADMIN = {
@@ -115,14 +119,15 @@ async function fieldLook(page: Page): Promise<Record<string, unknown>> {
  * @return The matching result links.
  */
 function seededResult(dialog: Locator): Locator {
-	return dialog
-		.locator('.result')
-		.filter({
+	return searchResultRow(
+		dialog.locator('.result').filter({
 			has: dialog
 				.page()
 				.locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }),
-		})
-		.locator(`a[href*="${dashboard?.uuid}"]`)
+		}),
+		String(dashboard?.uuid),
+		NAME,
+	)
 }
 
 test.describe("the top bar search field is Nextcloud's on every page (REQ-SRCH-014)", () => {
@@ -221,17 +226,19 @@ test.describe('a dashboard someone may not see stays out of the search (REQ-SRCH
 	 *
 	 * @param dialog The search dialog.
 	 * @param uuid The dashboard's uuid.
+	 * @param name The dashboard's name, for builds whose rows carry no link.
 	 * @return The matching links.
 	 */
-	function dashboardResult(dialog: Locator, uuid: string): Locator {
-		return dialog
-			.locator('.result')
-			.filter({
+	function dashboardResult(dialog: Locator, uuid: string, name: string): Locator {
+		return searchResultRow(
+			dialog.locator('.result').filter({
 				has: dialog
 					.page()
 					.locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }),
-			})
-			.locator(`a[href*="${uuid}"]`)
+			}),
+			uuid,
+			name,
+		)
 	}
 
 	// @e2e nc-unified-search-integration::a-dashboard-someone-may-not-see-stays-out
@@ -244,7 +251,9 @@ test.describe('a dashboard someone may not see stays out of the search (REQ-SRCH
 		// The same search as the owner does find it: the term matches.
 		await page.goto(LAUNCHPAD)
 		const asOwner = await searchFromHeader(page, `minutes ${STAMP}`)
-		await expect(dashboardResult(asOwner, hidden!.uuid).first()).toBeVisible({
+		await expect(
+			dashboardResult(asOwner, hidden!.uuid, HIDDEN).first(),
+		).toBeVisible({
 			timeout: 20_000,
 		})
 
@@ -259,11 +268,11 @@ test.describe('a dashboard someone may not see stays out of the search (REQ-SRCH
 				await his.goto(from)
 				const dialog = await searchFromHeader(his, `minutes ${STAMP}`)
 				await expect(
-					dashboardResult(dialog, pieter!.uuid).first(),
+					dashboardResult(dialog, pieter!.uuid, OWN).first(),
 					`his own dashboard is found on ${from}`,
 				).toBeVisible({ timeout: 20_000 })
 				await expect(
-					dashboardResult(dialog, hidden!.uuid),
+					dashboardResult(dialog, hidden!.uuid, HIDDEN),
 					`Board minutes stays out on ${from}`,
 				).toHaveCount(0)
 				await expect(dialog).not.toContainText(HIDDEN)

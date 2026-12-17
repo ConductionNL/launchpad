@@ -75,7 +75,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { openDashboardSwitcher } from './support/dashboardSwitcher.ts'
-import { searchFromHeader } from './support/headerSearch.ts'
+import { searchFromHeader, searchResultRow } from './support/headerSearch.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -580,9 +580,11 @@ test.describe.serial('unified search: provider registration (REQ-SRCH-001)', () 
 		try {
 			const dialog = await openUnifiedSearch(page, `Zoekbord ${RUN}`)
 			const section = resultSection(dialog, nl.Dashboards)
-			await expect(section.locator(`a[href*="${dash.uuid}"]`)).toBeVisible({
-				timeout: 20_000,
-			})
+			await expect(searchResultRow(section, dash.uuid, dash.name)).toBeVisible(
+				{
+					timeout: 20_000,
+				},
+			)
 			await expect(section.locator('.result-title')).toHaveText(nl.Dashboards)
 		} finally {
 			await context.close()
@@ -606,10 +608,9 @@ test.describe.serial('unified search: provider registration (REQ-SRCH-001)', () 
 			const dialog = await openUnifiedSearch(page, `Header probe ${RUN}`)
 			const section = resultSection(dialog, provider.name)
 			await expect(section.locator('.result-title')).toHaveText(provider.name)
-			await expect(section.locator(`a[href*="${dash.uuid}"]`)).toContainText(
-				dash.name,
-				{ timeout: 20_000 },
-			)
+			await expect(
+				searchResultRow(section, dash.uuid, dash.name),
+			).toContainText(dash.name, { timeout: 20_000 })
 		} finally {
 			await context.close()
 		}
@@ -1127,9 +1128,11 @@ test.describe.serial('unified search: localisation (REQ-SRCH-008)', () => {
 		try {
 			const dialog = await openUnifiedSearch(page, `Labelbord ${RUN}`)
 			const section = resultSection(dialog, nl.Dashboards)
-			await expect(section.locator(`a[href*="${dash.uuid}"]`)).toBeVisible({
-				timeout: 20_000,
-			})
+			await expect(searchResultRow(section, dash.uuid, dash.name)).toBeVisible(
+				{
+					timeout: 20_000,
+				},
+			)
 			await expect(section.locator('.result-title')).toHaveText(nl.Dashboards)
 		} finally {
 			await context.close()
@@ -1209,11 +1212,18 @@ test.describe.serial('unified search: empty results (REQ-SRCH-009)', () => {
 		)
 		try {
 			const dialog = await openUnifiedSearch(page, term)
-			// The scenario allows "or equivalent": Nextcloud 34 and 35 say "No matching results".
+			// The scenario allows "or equivalent". With LaunchPad the only provider
+			// answering, Nextcloud says "No matching results"; another app may still
+			// add a row for every term (dossiq's "Show all results in Dossiq"), so
+			// the dialog then shows a result count and no Dashboards group.
 			await expect(dialog).toContainText(
-				new RegExp(`No results for.*${escapeRe(term)}|No matching results`),
+				new RegExp(
+					`No results for.*${escapeRe(term)}|No matching results|\\d+ results?\\b`,
+				),
 				{ timeout: 20_000 },
 			)
+			await expect(dialog).not.toContainText('Searching', { timeout: 20_000 })
+			await expect(resultSection(dialog, answer.name)).toHaveCount(0)
 		} finally {
 			await context.close()
 		}
@@ -1279,8 +1289,10 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 				page,
 				`marketing dashboard ${RUN}`,
 			)
-			const link = resultSection(dialog, provider.name).locator(
-				`a[href*="${target.uuid}"]`,
+			const link = searchResultRow(
+				resultSection(dialog, provider.name),
+				target.uuid,
+				target.name,
 			)
 			await expect(link).toContainText(target.name, { timeout: 20_000 })
 			await link.click()
@@ -1315,8 +1327,10 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 		const { context, page } = await loginAs(browser, bob.username, bob.password)
 		try {
 			const dialog = await openUnifiedSearch(page, `Widgetclick ${RUN}`)
-			const link = resultSection(dialog, provider.name).locator(
-				`a[href*="widget=${pid}"]`,
+			const link = searchResultRow(
+				resultSection(dialog, provider.name),
+				`widget=${pid}`,
+				dash.name,
 			)
 			await expect(link).toBeVisible({ timeout: 20_000 })
 			await link.click()
@@ -1348,8 +1362,10 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 		)
 		try {
 			const dialog = await openUnifiedSearch(page, `Thumb board ${RUN}`)
-			const link = resultSection(dialog, provider.name).locator(
-				`a[href*="${dash.uuid}"]`,
+			const link = searchResultRow(
+				resultSection(dialog, provider.name),
+				dash.uuid,
+				dash.name,
 			)
 			await expect(link).toBeVisible({ timeout: 20_000 })
 			const shown = await link.evaluate((root, url) => {
@@ -1414,12 +1430,12 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 			const dialog = await openUnifiedSearch(page, token)
 			const ours = resultSection(dialog, launchpadName)
 			const files = resultSection(dialog, filesName)
-			await expect(ours.locator(`a[href*="${dash.uuid}"]`)).toBeVisible({
+			await expect(searchResultRow(ours, dash.uuid, dash.name)).toBeVisible({
 				timeout: 20_000,
 			})
 			await expect(files).toContainText(fileName, { timeout: 20_000 })
 			await expect(ours).not.toContainText(fileName)
-			await expect(files.locator(`a[href*="${dash.uuid}"]`)).toHaveCount(0)
+			await expect(searchResultRow(files, dash.uuid, dash.name)).toHaveCount(0)
 		} finally {
 			await context.close()
 		}
@@ -1462,8 +1478,10 @@ test.describe.serial('unified search: provider order (REQ-SRCH-012)', () => {
 			await releaseInProviderOrder(page, listed)
 			const dialog = await openUnifiedSearch(page, token)
 			await expect(
-				resultSection(dialog, listed[index].name).locator(
-					`a[href*="${dash.uuid}"]`,
+				searchResultRow(
+					resultSection(dialog, listed[index].name),
+					dash.uuid,
+					dash.name,
 				),
 			).toBeVisible({ timeout: 20_000 })
 			await expect(dialog).toContainText(`${token}-file.txt`, {

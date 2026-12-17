@@ -70,6 +70,33 @@ function isTitleNode(node) {
 }
 
 /**
+ * A node's row and column, 0 where it has none.
+ *
+ * @param {{x?: number, y?: number}} node The node.
+ * @return {Array<number>} `[y, x]`.
+ */
+function yx(node) {
+	return [node.y ?? 0, node.x ?? 0]
+}
+
+/**
+ * A node's reading-order key: the title first, a tile under its heading's
+ * place, every other node by its own row and column.
+ *
+ * @param {object} node The node.
+ * @param {Array<object>} headings The headings of the wider layout.
+ * @param {number} fromColumns The column count of that layout.
+ * @return {Array<number>} The key, compared element by element.
+ */
+function readingKey(node, headings, fromColumns) {
+	if (isTitleNode(node)) {
+		return [-1, -1, -1, -1]
+	}
+	const owner = isCell(node, fromColumns) ? ownerHeading(node, headings) : undefined
+	return owner ? [...yx(owner), ...yx(node)] : [...yx(node), -1, -1]
+}
+
+/**
  * Reading order on a narrow grid. The title widget comes first wherever it
  * stands on the wide grid (REQ-TTL-006); every other widget is read top to
  * bottom, left to right, except that a tile belongs to the nearest heading
@@ -86,33 +113,12 @@ export function readingOrder(nodes, fromColumns, rowSplit = 1) {
 	const headings = nodes.filter(
 		(node) => isHeading(node, rowSplit) && !isCell(node, fromColumns),
 	)
-	const keyOf = (node) => {
-		if (isTitleNode(node)) {
-			return [-1, -1, -1, -1]
-		}
-		const y = node.y ?? 0
-		const x = node.x ?? 0
-		if (isCell(node, fromColumns)) {
-			const owner = headings
-				.filter(
-					(h) =>
-						(h.y ?? 0) < y
-						&& x >= (h.x ?? 0)
-						&& x < (h.x ?? 0) + (h.w ?? 1),
-				)
-				.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
-			if (owner) {
-				return [owner.y ?? 0, owner.x ?? 0, y, x]
-			}
-		}
-		return [y, x, -1, -1]
-	}
 	const compare = (a, b) => {
 		const at = a.findIndex((value, i) => value !== b[i])
 		return at === -1 ? 0 : a[at] - b[at]
 	}
 	return nodes
-		.map((node) => ({ node, key: keyOf(node) }))
+		.map((node) => ({ node, key: readingKey(node, headings, fromColumns) }))
 		.sort((a, b) => compare(a.key, b.key))
 		.map((entry) => entry.node)
 }
@@ -128,34 +134,63 @@ export function readingOrder(nodes, fromColumns, rowSplit = 1) {
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
 export function flowNarrow(nodes, column, fromColumns) {
-	let x = 0
-	let y = 0
-	let rowHeight = 0
-	const newRow = () => {
-		if (x > 0) {
-			y += rowHeight
-		}
-		x = 0
-		rowHeight = 0
-	}
+	const flow = { x: 0, y: 0, rowHeight: 0 }
 	for (const node of nodes) {
 		if (isCell(node, fromColumns)) {
-			if (x + 1 > column) {
-				newRow()
-			}
-			node.x = x
-			node.y = y
-			node.w = 1
-			x += 1
-			rowHeight = Math.max(rowHeight, node.h ?? 1)
-			continue
+			placeNarrowCell(node, flow, column)
+		} else {
+			placeNarrowRow(node, flow, column)
 		}
-		newRow()
-		node.x = 0
-		node.y = y
-		node.w = column
-		y += node.h ?? 1
 	}
+}
+
+/**
+ * Start a new row of the narrow flow, below the row so far when it holds a tile.
+ *
+ * @param {{x: number, y: number, rowHeight: number}} flow The flow.
+ * @return {void}
+ */
+function newNarrowRow(flow) {
+	if (flow.x > 0) {
+		flow.y += flow.rowHeight
+	}
+	flow.x = 0
+	flow.rowHeight = 0
+}
+
+/**
+ * Place a tile one cell wide on the narrow flow, wrapping when the row is full.
+ *
+ * @param {object} node The tile.
+ * @param {{x: number, y: number, rowHeight: number}} flow The flow.
+ * @param {number} column The narrow column count.
+ * @return {void}
+ */
+function placeNarrowCell(node, flow, column) {
+	if (flow.x + 1 > column) {
+		newNarrowRow(flow)
+	}
+	node.x = flow.x
+	node.y = flow.y
+	node.w = 1
+	flow.x += 1
+	flow.rowHeight = Math.max(flow.rowHeight, node.h ?? 1)
+}
+
+/**
+ * Place a widget on a full row of its own on the narrow flow.
+ *
+ * @param {object} node The widget.
+ * @param {{x: number, y: number, rowHeight: number}} flow The flow.
+ * @param {number} column The narrow column count.
+ * @return {void}
+ */
+function placeNarrowRow(node, flow, column) {
+	newNarrowRow(flow)
+	node.x = 0
+	node.y = flow.y
+	node.w = column
+	flow.y += node.h ?? 1
 }
 
 /**
@@ -168,13 +203,23 @@ export function flowNarrow(nodes, column, fromColumns) {
  * @spec openspec/specs/grid-layout/spec.md#req-grid-007
  */
 function ownerHeading(node, headings) {
-	const y = node.y ?? 0
-	const x = node.x ?? 0
+	const [y, x] = yx(node)
 	return headings
-		.filter(
-			(h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1),
-		)
+		.filter((h) => headingCovers(h, y, x))
 		.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
+}
+
+/**
+ * Whether a heading stands above a place and its columns hold it.
+ *
+ * @param {object} heading The heading.
+ * @param {number} y The place's row.
+ * @param {number} x The place's column.
+ * @return {boolean}
+ */
+function headingCovers(heading, y, x) {
+	const [hy, hx] = yx(heading)
+	return hy < y && x >= hx && x < hx + (heading.w ?? 1)
 }
 
 /**
@@ -310,98 +355,225 @@ function sharedRows(from, owned, column, fromColumns) {
  */
 export function flowScaled(nodes, column, fromColumns, rowSplit = 1) {
 	const ratio = column / fromColumns
-	const from = nodes.map((node) => ({
-		x: node.x ?? 0,
-		y: node.y ?? 0,
-		w: node.w ?? 1,
-		h: node.h ?? 1,
-		min: node.minW ?? 1,
-	}))
+	const from = nodes.map(geometryOf)
 	const headings = nodes
 		.map((node, i) => ({ node, ...from[i] }))
 		.filter((entry) => isHeading(entry, rowSplit) && !isCell(entry, fromColumns))
-	const skyline = new Array(column).fill(0)
-	const bottom = (x, w) => Math.max(...skyline.slice(x, x + w))
-	const occupy = (node) => {
-		for (let c = node.x; c < node.x + node.w; c++) {
-			skyline[c] = Math.max(skyline[c], node.y + node.h)
-		}
-	}
 	const owners = nodes.map((node, i) =>
 		isCell(from[i], fromColumns) ? ownerHeading(from[i], headings) : undefined,
 	)
 	const shares = sharedRows(from, owners.map(Boolean), column, fromColumns)
-	const flows = new Map()
-	const placed = []
-	const floorOf = (was) => {
-		let floor = was.y
-		for (const { node, was: other } of placed) {
-			const above = other.y + other.h <= was.y
-			const overlaps = other.x < was.x + was.w && was.x < other.x + other.w
-			if (above && overlaps) {
-				floor = Math.max(floor, node.y + node.h)
-			}
-		}
-		return floor
-	}
-
+	const board = { column, skyline: new Array(column).fill(0), placed: [], flows: new Map() }
 	nodes.forEach((node, i) => {
-		const was = from[i]
-		const owner = owners[i]
-		if (owner) {
-			const span = {
-				x: owner.node.x,
-				w: owner.node.w,
-				top: owner.node.y + owner.node.h,
-			}
-			let flow = flows.get(owner.node)
-			if (!flow) {
-				flow = { x: span.x, y: span.top, rowHeight: 0, row: was.y }
-				flows.set(owner.node, flow)
-			}
-			if (
-				flow.x > span.x
-				&& (was.y !== flow.row || flow.x + 1 > span.x + span.w)
-			) {
-				flow.y += flow.rowHeight
-				flow.x = span.x
-				flow.rowHeight = 0
-			}
-			flow.row = was.y
-			node.x = Math.min(flow.x, column - 1)
-			node.w = 1
-			node.y = Math.max(flow.y, skyline[node.x])
-			flow.x += 1
-			flow.rowHeight = Math.max(flow.rowHeight, node.y + node.h - flow.y)
-			occupy(node)
-			placed.push({ node, was })
-			return
+		if (owners[i]) {
+			placeInSection(board, node, from[i], owners[i])
+		} else {
+			placeScaled(board, node, from[i], shares.get(i), ratio)
 		}
-
-		const share = shares.get(i)
-		const left = share
-			? share.x
-			: Math.min(Math.round(was.x * ratio), column - 1)
-		const right = share
-			? share.x + share.w
-			: Math.min(Math.round((was.x + was.w) * ratio), column)
-		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
-		const want = Math.min(left, column - w)
-		const floor = floorOf(was)
-		let best = null
-		for (let x = 0; x + w <= column; x++) {
-			const y = Math.max(floor, bottom(x, w))
-			const distance = Math.abs(x - want)
-			if (!best || y < best.y || (y === best.y && distance < best.distance)) {
-				best = { x, y, distance }
-			}
-		}
-		node.x = best.x
-		node.y = best.y
-		node.w = w
-		occupy(node)
-		placed.push({ node, was })
 	})
+}
+
+/**
+ * A node's wide-layout geometry and minimum width, defaults filled in.
+ *
+ * @param {object} node The node.
+ * @return {{x: number, y: number, w: number, h: number, min: number}}
+ */
+function geometryOf(node) {
+	const [y, x] = yx(node)
+	return { x, y, w: node.w ?? 1, h: node.h ?? 1, min: node.minW ?? 1 }
+}
+
+/**
+ * Mark a placed node on the board: its columns' skyline rises to its bottom.
+ *
+ * @param {{skyline: Array<number>, placed: Array<object>}} board The board.
+ * @param {object} node The placed node.
+ * @param {object} was Its wide-layout geometry.
+ * @return {void}
+ */
+function occupy(board, node, was) {
+	for (let c = node.x; c < node.x + node.w; c++) {
+		board.skyline[c] = Math.max(board.skyline[c], node.y + node.h)
+	}
+	board.placed.push({ node, was })
+}
+
+/**
+ * The lowest skyline over a span of columns.
+ *
+ * @param {{skyline: Array<number>}} board The board.
+ * @param {number} x The first column.
+ * @param {number} w The width.
+ * @return {number}
+ */
+function bottomOf(board, x, w) {
+	return Math.max(...board.skyline.slice(x, x + w))
+}
+
+/**
+ * Whether one wide-layout box stood wholly above another and shared a column.
+ *
+ * @param {object} other The box placed before.
+ * @param {object} was The box being placed.
+ * @return {boolean}
+ */
+function stoodAbove(other, was) {
+	return (
+		other.y + other.h <= was.y
+		&& other.x < was.x + was.w
+		&& was.x < other.x + other.w
+	)
+}
+
+/**
+ * How high a widget may go: not above where it stood, nor above a widget
+ * that stood over it.
+ *
+ * @param {{placed: Array<object>}} board The board.
+ * @param {object} was The widget's wide-layout geometry.
+ * @return {number}
+ */
+function floorOf(board, was) {
+	let floor = was.y
+	for (const { node, was: other } of board.placed) {
+		if (stoodAbove(other, was)) {
+			floor = Math.max(floor, node.y + node.h)
+		}
+	}
+	return floor
+}
+
+/**
+ * The flow of tiles under a heading, started below the heading on first use.
+ *
+ * @param {Map<object, object>} flows The flows by heading node.
+ * @param {object} owner The heading entry.
+ * @param {object} was The tile's wide-layout geometry.
+ * @return {{x: number, y: number, rowHeight: number, row: number}}
+ */
+function sectionFlow(flows, owner, was) {
+	if (!flows.has(owner.node)) {
+		flows.set(owner.node, {
+			x: owner.node.x,
+			y: owner.node.y + owner.node.h,
+			rowHeight: 0,
+			row: was.y,
+		})
+	}
+	return flows.get(owner.node)
+}
+
+/**
+ * Whether a tile starts a new row in its section: it stood on another row,
+ * or the section's columns are full.
+ *
+ * @param {object} flow The section's flow.
+ * @param {{x: number, w: number}} span The heading's columns.
+ * @param {object} was The tile's wide-layout geometry.
+ * @return {boolean}
+ */
+function startsSectionRow(flow, span, was) {
+	return flow.x > span.x && (was.y !== flow.row || flow.x + 1 > span.x + span.w)
+}
+
+/**
+ * Place an app tile one cell wide inside the columns of its own heading.
+ *
+ * @param {object} board The board.
+ * @param {object} node The tile.
+ * @param {object} was Its wide-layout geometry.
+ * @param {object} owner Its heading entry.
+ * @return {void}
+ */
+function placeInSection(board, node, was, owner) {
+	const span = { x: owner.node.x, w: owner.node.w }
+	const flow = sectionFlow(board.flows, owner, was)
+	if (startsSectionRow(flow, span, was)) {
+		flow.y += flow.rowHeight
+		flow.x = span.x
+		flow.rowHeight = 0
+	}
+	flow.row = was.y
+	node.x = Math.min(flow.x, board.column - 1)
+	node.w = 1
+	node.y = Math.max(flow.y, board.skyline[node.x])
+	flow.x += 1
+	flow.rowHeight = Math.max(flow.rowHeight, node.y + node.h - flow.y)
+	occupy(board, node, was)
+}
+
+/**
+ * A widget's left and right edge on the new grid: its row's shared columns,
+ * else its own edges scaled.
+ *
+ * @param {object} was The widget's wide-layout geometry.
+ * @param {{x: number, w: number}|undefined} share Its shared columns.
+ * @param {number} ratio New columns per old column.
+ * @param {number} column The new column count.
+ * @return {{left: number, right: number}}
+ */
+function scaledEdges(was, share, ratio, column) {
+	if (share) {
+		return { left: share.x, right: share.x + share.w }
+	}
+	return {
+		left: Math.min(Math.round(was.x * ratio), column - 1),
+		right: Math.min(Math.round((was.x + was.w) * ratio), column),
+	}
+}
+
+/**
+ * Whether a free spot beats the best so far: higher, or as high and nearer.
+ *
+ * @param {{y: number, distance: number}|null} best The best so far.
+ * @param {number} y The spot's row.
+ * @param {number} distance Its distance to the wanted column.
+ * @return {boolean}
+ */
+function isBetterSpot(best, y, distance) {
+	return !best || y < best.y || (y === best.y && distance < best.distance)
+}
+
+/**
+ * The highest free spot for a width, nearest the wanted column.
+ *
+ * @param {object} board The board.
+ * @param {number} w The width.
+ * @param {number} want The wanted column.
+ * @param {number} floor The highest row allowed.
+ * @return {{x: number, y: number, distance: number}}
+ */
+function bestSpot(board, w, want, floor) {
+	let best = null
+	for (let x = 0; x + w <= board.column; x++) {
+		const y = Math.max(floor, bottomOf(board, x, w))
+		const distance = Math.abs(x - want)
+		if (isBetterSpot(best, y, distance)) {
+			best = { x, y, distance }
+		}
+	}
+	return best
+}
+
+/**
+ * Place a widget at its scaled width in the highest free spot nearest its column.
+ *
+ * @param {object} board The board.
+ * @param {object} node The widget.
+ * @param {object} was Its wide-layout geometry.
+ * @param {{x: number, w: number}|undefined} share Its row's shared columns.
+ * @param {number} ratio New columns per old column.
+ * @return {void}
+ */
+function placeScaled(board, node, was, share, ratio) {
+	const { left, right } = scaledEdges(was, share, ratio, board.column)
+	const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), board.column)
+	const best = bestSpot(board, w, Math.min(left, board.column - w), floorOf(board, was))
+	node.x = best.x
+	node.y = best.y
+	node.w = w
+	occupy(board, node, was)
 }
 
 /**
@@ -424,27 +596,34 @@ export function dashboardColumnLayout(
 	nodes,
 	rowSplit = 1,
 ) {
-	if (column <= NARROW_COLUMNS && oldColumn > column) {
-		const ordered = readingOrder(nodes, oldColumn, rowSplit)
-		flowNarrow(ordered, column, oldColumn)
-		newNodes.push(...ordered)
-		nodes.length = 0
-		return
-	}
 	if (oldColumn > column) {
 		const ordered = readingOrder(nodes, oldColumn, rowSplit)
-		flowScaled(ordered, column, oldColumn, rowSplit)
+		if (column <= NARROW_COLUMNS) {
+			flowNarrow(ordered, column, oldColumn)
+		} else {
+			flowScaled(ordered, column, oldColumn, rowSplit)
+		}
 		newNodes.push(...ordered)
-		nodes.length = 0
-		return
+	} else {
+		widenNodes(nodes, column / oldColumn, column)
+		newNodes.push(...nodes)
 	}
-	const ratio = column / oldColumn
+	nodes.length = 0
+}
+
+/**
+ * Move and scale nodes onto a wider grid.
+ *
+ * @param {Array<object>} nodes The nodes.
+ * @param {number} ratio New columns per old column.
+ * @param {number} column The new column count.
+ * @return {void}
+ */
+function widenNodes(nodes, ratio, column) {
 	for (const node of nodes) {
 		node.x = Math.min(Math.round((node.x ?? 0) * ratio), column - 1)
 		node.w = Math.min(Math.round((node.w ?? 1) * ratio) || 1, column)
-		newNodes.push(node)
 	}
-	nodes.length = 0
 }
 
 /**
@@ -467,6 +646,19 @@ export function dashboardColumnLayout(
  */
 export function dashboardGridColumnOpts(columns = 12, rowSplit = 1) {
 	const max = Number.isFinite(columns) && columns > 0 ? columns : 12
+	return {
+		...getDashboardColumnOpts(cappedBreakpoints(max), layoutFor(rowSplit)),
+		columnMax: max,
+	}
+}
+
+/**
+ * The dashboard breakpoints capped at a column count, each step narrowing.
+ *
+ * @param {number} max The dashboard's column count.
+ * @return {Array<{w: number, c: number}>}
+ */
+function cappedBreakpoints(max) {
 	const breakpoints = []
 	for (const point of DASHBOARD_BREAKPOINTS) {
 		const c = Math.min(point.c, max)
@@ -474,20 +666,18 @@ export function dashboardGridColumnOpts(columns = 12, rowSplit = 1) {
 			breakpoints.push({ ...point, c })
 		}
 	}
-	return {
-		...getDashboardColumnOpts(
-			breakpoints,
-			rowSplit === 1
-				? dashboardColumnLayout
-				: (column, oldColumn, newNodes, nodes) =>
-						dashboardColumnLayout(
-							column,
-							oldColumn,
-							newNodes,
-							nodes,
-							rowSplit,
-						),
-		),
-		columnMax: max,
-	}
+	return breakpoints
+}
+
+/**
+ * The column-change layout for a row split.
+ *
+ * @param {number} rowSplit GridStack rows per layout row.
+ * @return {(column: number, oldColumn: number, newNodes: Array<object>, nodes: Array<object>) => void}
+ */
+function layoutFor(rowSplit) {
+	return rowSplit === 1
+		? dashboardColumnLayout
+		: (column, oldColumn, newNodes, nodes) =>
+				dashboardColumnLayout(column, oldColumn, newNodes, nodes, rowSplit)
 }

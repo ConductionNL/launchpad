@@ -427,4 +427,44 @@ test.describe('dashboard-view-analytics: the unique-viewer dedup cache', () => {
 			'and the entry was written back',
 		).toBe(true)
 	})
+
+	// @e2e dashboard-view-analytics::hash-stored-in-cache-not-in-database
+	// The database half of that scenario needs no cache probe, so it runs on
+	// every instance, including one whose distributed cache is per-process
+	// (where the two tests above skip): a recorded view leaves a row that holds
+	// neither the raw user id, nor any form of the viewer hash, nor the salt.
+	test('a recorded view stores no user id, viewer hash or salt in the database, on any cache backend', async () => {
+		const d = await newDashboard('row')
+
+		await viewOk(d.uuid)
+		const { salt, hashes } = await candidateKeys(d.uuid)
+
+		const row = await todaysRow(d.uuid)
+		expect(
+			[Number(row.view_count), Number(row.unique_viewer_count)],
+			'first view counted, and counted as unique',
+		).toEqual([1, 1])
+
+		for (const [column, value] of Object.entries(row)) {
+			const text = String(value ?? '')
+			for (const hash of hashes) {
+				expect(
+					text.includes(hash),
+					`column ${column} holds no viewer hash`,
+				).toBe(false)
+			}
+			expect(text.includes(salt), `column ${column} holds no salt`).toBe(false)
+			expect(text, `column ${column} holds no raw user id`).not.toBe(adminId)
+		}
+		expect(
+			Object.keys(row)
+				.map((c) => c.toLowerCase())
+				.filter(
+					(c) =>
+						/user|hash|viewer_id|actor/.test(c)
+						&& c !== 'unique_viewer_count',
+				),
+			'the views table has no per-user column',
+		).toEqual([])
+	})
 })

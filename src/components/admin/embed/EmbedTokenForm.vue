@@ -438,9 +438,9 @@ export default {
 					? theme.cssVariables
 					: {}
 			const labels = {
-				'--c-primary': t('launchpad', 'Primary colour'),
-				'--c-surface': t('launchpad', 'Surface colour'),
-				'--c-text': t('launchpad', 'Text colour'),
+				'--c-primary': t('launchpad', 'Primary color'),
+				'--c-surface': t('launchpad', 'Surface color'),
+				'--c-text': t('launchpad', 'Text color'),
 			}
 			return {
 				name: theme.name,
@@ -510,9 +510,10 @@ export default {
 		 */
 		async loadPlacements(dashboardId) {
 			this.loadingPlacements = true
-			ensureWidgetCatalog()
+			const names = ensureWidgetCatalog()
 			try {
 				const { data } = await api.getDashboardById(dashboardId)
+				await names
 				this.placements = Array.isArray(data?.placements)
 					? data.placements
 					: []

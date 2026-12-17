@@ -970,7 +970,7 @@ class FooterService implements FooterServiceInterface {
 			|| preg_match(pattern: '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', subject: $value) !== 1
 		) {
 			throw new InvalidArgumentException(
-				message: $fieldName . ' must be a hex colour string (e.g. #1a1a1a)'
+				message: $fieldName . ' must be a hex color string (e.g. #1a1a1a)'
 			);
 		}
 	}//end assertHexColour()

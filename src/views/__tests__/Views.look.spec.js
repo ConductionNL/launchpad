@@ -136,7 +136,7 @@ describe('Views dashboard look', () => {
 		}
 
 		expect(Views.methods.treeSaveMessage.call({}, error)).toBe(
-			'Buttons in this colour are hard to see (contrast 1.1 to 1, needs 3 to 1)',
+			'Buttons in this color are hard to see (contrast 1.1 to 1, needs 3 to 1)',
 		)
 	})
 

@@ -133,7 +133,7 @@ class DashboardServiceLookTest extends TestCase {
 			$this->fail('A pale accent was saved.');
 		} catch (ContrastTooLowException $refusal) {
 			$this->assertSame(1.1, $refusal->getRatio());
-			$this->assertSame('Buttons in this colour are hard to see (contrast 1.1 to 1, needs 3 to 1)', $refusal->getMessage());
+			$this->assertSame('Buttons in this color are hard to see (contrast 1.1 to 1, needs 3 to 1)', $refusal->getMessage());
 		}
 
 		$this->assertNull($dashboard->getThemeAccent(), 'nothing was set');

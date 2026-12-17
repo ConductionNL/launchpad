@@ -59,7 +59,7 @@ const T = Date.now()
 const GREEN = '#1f5c3a'
 const PALE = '#f5f5dc'
 const PALE_MESSAGE =
-	'Buttons in this colour are hard to see (contrast 1.1 to 1, needs 3 to 1)'
+	'Buttons in this color are hard to see (contrast 1.1 to 1, needs 3 to 1)'
 const TINY_PNG = path.resolve(__dirname, 'fixtures/tiny.png')
 
 let admin: APIRequestContext

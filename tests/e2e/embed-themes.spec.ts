@@ -204,7 +204,7 @@ test('two tokens on one theme show the same brand, and an edit of the theme reac
 	await row.locator(`[data-test="tenant-theme-edit-${themeId}"]`).click()
 	const form = page.locator('[data-test="tenant-theme-form"]')
 	await expect(form).toBeVisible()
-	const primary = form.getByLabel('Primary colour (--c-primary)')
+	const primary = form.getByLabel('Primary color (--c-primary)')
 	await primary.fill(NEW_PRIMARY)
 	const saved = page.waitForResponse(
 		(res) =>
@@ -355,9 +355,9 @@ test('choosing a theme in the new-token form previews its name, colours, logo an
 			preview.locator('[data-test="embed-token-theme-preview-name"]'),
 		).toHaveText(name)
 		for (const [variable, label] of [
-			['--c-primary', 'Primary colour'],
-			['--c-surface', 'Surface colour'],
-			['--c-text', 'Text colour'],
+			['--c-primary', 'Primary color'],
+			['--c-surface', 'Surface color'],
+			['--c-text', 'Text color'],
 		]) {
 			const swatch = preview.locator(
 				`[data-test="embed-token-theme-swatch-${variable}"]`,

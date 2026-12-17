@@ -57,7 +57,7 @@
 					alt=""
 					class="tenant-theme-manager__preview-logo" />
 				<strong>{{ t('launchpad', 'Sample widget') }}</strong>
-				<p>{{ t('launchpad', 'Text on the surface colour.') }}</p>
+				<p>{{ t('launchpad', 'Text on the surface color.') }}</p>
 				<span class="tenant-theme-manager__preview-button">{{
 					t('launchpad', 'Primary action')
 				}}</span>
@@ -100,7 +100,7 @@
 				<thead>
 					<tr>
 						<th scope="col">{{ t('launchpad', 'Name') }}</th>
-						<th scope="col">{{ t('launchpad', 'Primary colour') }}</th>
+						<th scope="col">{{ t('launchpad', 'Primary color') }}</th>
 						<th scope="col">{{ t('launchpad', 'Logo') }}</th>
 						<th scope="col">{{ t('launchpad', 'Created') }}</th>
 						<th scope="col">{{ t('launchpad', 'Tokens') }}</th>
@@ -232,10 +232,10 @@ export default {
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		variables() {
 			const labels = {
-				'--c-primary': t('launchpad', 'Primary colour'),
-				'--c-surface': t('launchpad', 'Surface colour'),
-				'--c-text': t('launchpad', 'Text colour'),
-				'--c-border': t('launchpad', 'Border colour'),
+				'--c-primary': t('launchpad', 'Primary color'),
+				'--c-surface': t('launchpad', 'Surface color'),
+				'--c-text': t('launchpad', 'Text color'),
+				'--c-border': t('launchpad', 'Border color'),
 			}
 			return VARIABLES.map((variable) => ({
 				...variable,

@@ -289,7 +289,7 @@
 							{{
 								t(
 									'launchpad',
-									"The theme is the same for every dashboard. Set this dashboard's own colours under Own look.",
+									"The theme is the same for every dashboard. Set this dashboard's own colors under Own look.",
 								)
 							}}
 						</p>
@@ -348,7 +348,7 @@
 							{{
 								t(
 									'launchpad',
-									'Only this dashboard gets these colours. The header and the navigation follow the theme.',
+									'Only this dashboard gets these colors. The header and the navigation follow the theme.',
 								)
 							}}
 						</p>
@@ -467,7 +467,7 @@
 						{{
 							t(
 								'launchpad',
-								'Buttons in this colour are hard to see (contrast {ratio} to 1, needs 3 to 1)',
+								'Buttons in this color are hard to see (contrast {ratio} to 1, needs 3 to 1)',
 								{ ratio: lookAccentCheck.ratio.toFixed(1) },
 							)
 						}}
@@ -479,7 +479,7 @@
 						{{
 							t(
 								'launchpad',
-								'Contrast of the accent colour on the background: {ratio} to 1. At least 3 to 1.',
+								'Contrast of the accent color on the background: {ratio} to 1. At least 3 to 1.',
 								{ ratio: lookAccentCheck.ratio.toFixed(1) },
 							)
 						}}

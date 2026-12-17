@@ -30,6 +30,7 @@ vi.mock('../../../../services/embedApi.js', async (importOriginal) => ({
 	embedApi: embed,
 }))
 vi.mock('../../../../services/api.js', () => ({ api: dashboards }))
+vi.mock('../../../../constants/widgetRegistry.js', () => ({}))
 vi.mock('@nextcloud/dialogs', () => toasts)
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>

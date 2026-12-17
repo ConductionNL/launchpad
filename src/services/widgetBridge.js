@@ -16,9 +16,10 @@ import { logger } from '../utils/logger.js'
 /**
  * One widget's registry entry: what was registered before (its render
  * `callback`), with the descriptor's id, title and icon over it, and the
- * items API versions it serves when the descriptor names them.
+ * items API versions and buttons (such as Favorite files' "More favorites")
+ * when the descriptor names them.
  *
- * @param {{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}} w The available-widget descriptor.
+ * @param {{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[], buttons?: Array<{type: string, text: string, link: string}>}} w The available-widget descriptor.
  * @param {object|undefined} previous The entry registered before, if any.
  * @return {object} The merged entry.
  * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
@@ -33,6 +34,9 @@ function widgetMetadata(w, previous) {
 	}
 	if (Array.isArray(w.itemApiVersions)) {
 		entry.itemApiVersions = w.itemApiVersions
+	}
+	if (Array.isArray(w.buttons)) {
+		entry.buttons = w.buttons
 	}
 	return entry
 }
@@ -147,16 +151,17 @@ class WidgetBridge {
 
 	/**
 	 * The entry for a widget the complete catalogue does not hold: no items
-	 * API, so the card shows its unavailable state without asking the
-	 * widget-items API twice. Null while the catalogue is not known complete.
+	 * API, so the card asks nothing, and `registered: false`, so it says the
+	 * widget's app is missing or disabled (nextcloud-vue#2803). Null while the
+	 * catalogue is not known complete.
 	 *
 	 * @param {string} id The widget id.
-	 * @return {{id: string, itemApiVersions: number[]}|null} The entry, or null.
+	 * @return {{id: string, itemApiVersions: number[], registered: boolean}|null} The entry, or null.
 	 * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
 	 */
 	absentWidget(id) {
 		return this.catalogueComplete === true && id
-			? { id, itemApiVersions: [] }
+			? { id, itemApiVersions: [], registered: false }
 			: null
 	}
 

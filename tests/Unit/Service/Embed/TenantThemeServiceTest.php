@@ -95,7 +95,7 @@ class TenantThemeServiceTest extends TestCase {
 			[
 				'status'      => 'error',
 				'error'       => 'insufficient_contrast',
-				'message'     => 'Primary colour #0099CC against surface #FFFFFF has contrast ratio 3.2:1. WCAG AA requires 4.5:1 for text.',
+				'message'     => 'Primary color #0099CC against surface #FFFFFF has contrast ratio 3.2:1. WCAG AA requires 4.5:1 for text.',
 				'fieldErrors' => ['cssVariables.--c-primary' => 'insufficient_contrast'],
 			],
 			$primary

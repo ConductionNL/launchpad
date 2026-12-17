@@ -52,7 +52,7 @@ import { readerText } from './readerLanguage.js'
  *
  * Order, most specific first:
  *  1. a launcher tile's own title
- *  2. the author's explicit per-placement override
+ *  2. the author's explicit per-placement override, else a Menu's own title
  *  3. the Nextcloud Dashboard widget the placement IS
  *  4. the Nextcloud Dashboard widget an `nc-widget` placement PROXIES
  *  5. the name of the placement's mode, where a type has one: a people
@@ -94,8 +94,25 @@ export function resolveWidgetTitle(placement, availableWidgets) {
 function ownTitle(placement) {
 	return (
 		launcherTitle(placement)
-		?? (presetTitle(placement) || readerText(placement.customTitle) || null)
+		?? (presetTitle(placement)
+			|| readerText(placement.customTitle)
+			|| menuTitle(placement)
+			|| null)
 	)
+}
+
+/**
+ * A Menu's own title (`content.title`), which its card shows (#3498).
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The title, or '' for another widget or an untitled menu.
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
+ */
+export function menuTitle(placement) {
+	if (placement.widgetId !== 'menu') {
+		return ''
+	}
+	return String(readerText(placement.content?.title) || '').trim()
 }
 
 /**

@@ -47,4 +47,12 @@ describe('fetchFieldNames', () => {
 		expect(await fetchFieldNames('r2', 's2')).toEqual([])
 		expect(await fetchFieldNames('r2', 's2')).toEqual(['a'])
 	})
+
+	it('does not keep an empty sample, so a later form asks again (#3736)', async () => {
+		get.mockResolvedValueOnce({ data: { results: [] } }).mockResolvedValueOnce({
+			data: { results: [{ status: 'open' }] },
+		})
+		expect(await fetchFieldNames('r3', 's3')).toEqual([])
+		expect(await fetchFieldNames('r3', 's3')).toEqual(['status'])
+	})
 })

@@ -201,7 +201,7 @@ export function typeLine(type, t) {
 		'activity-report': () => t('launchpad', 'Activity per month.'),
 		'status-report': () => t('launchpad', 'The status of a set of items.'),
 		'status-list': () =>
-			t('launchpad', 'A few states you write, each with a coloured value.'),
+			t('launchpad', 'A few states you write, each with a colored value.'),
 		clock: () => t('launchpad', 'The time, here or elsewhere.'),
 		communities: () => t('launchpad', 'The communities you are in.'),
 		discussion: () =>
@@ -222,7 +222,7 @@ export function typeLine(type, t) {
 		announcements: () => t('launchpad', 'News and notices for your group.'),
 		// #3483: the types the placeholder line stood in for.
 		banner: () =>
-			t('launchpad', 'A coloured band with a title and a short line.'),
+			t('launchpad', 'A colored band with a title and a short line.'),
 		'flow-runs': () => t('launchpad', 'The flows running for you right now.'),
 		markdown: () => t('launchpad', 'Text written in Markdown.'),
 		notepad: () => t('launchpad', 'Your own notes, kept on the dashboard.'),

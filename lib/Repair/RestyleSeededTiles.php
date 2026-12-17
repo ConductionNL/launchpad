@@ -64,7 +64,7 @@ class RestyleSeededTiles implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Show the seeded brand tiles as a white logo on the brand colour';
+		return 'Show the seeded brand tiles as a white logo on the brand color';
 	}//end getName()
 
 	/**

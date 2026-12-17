@@ -55,8 +55,13 @@ import {
 	dashboardWidgetRegistry,
 	lazyComponent,
 	CnNcDashboardWidgetForm as NcDashboardForm,
+	registerBuiltinDashboardWidgets,
 	registerDashboardWidget,
 } from '@conduction/nextcloud-vue'
+
+// The kit's own types, so a page that loads only this registry (admin
+// settings, #3863) knows their names too.
+registerBuiltinDashboardWidgets()
 
 // Renderers and forms load with the first widget of their type, not with the
 // dashboard bundle.
@@ -504,6 +509,9 @@ if (cnGetWidgetTypeEntry('chart')) {
 	const declared = Array.isArray(base.translatable) ? base.translatable : []
 	registerDashboardWidget('chart', {
 		...base,
+		// The form of Graph and Pie chart: the period is explained once, by
+		// its "Date field for the period", not by the kit's date-chip hint (#3735).
+		form: ChartSourceForm,
 		translatable: [
 			...declared,
 			...CHART_HOST_TEXT_PATHS.filter((path) => !declared.includes(path)),

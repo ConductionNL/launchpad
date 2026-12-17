@@ -427,11 +427,12 @@ export default {
 	white-space: nowrap;
 }
 
-/* The Add button sits level with the address field, not its label (#3746). */
+/* The Add button's text lines up with the address typed in the field, so
+   both share a middle whatever the label above or a message below (#3746). */
 .calendar-widget-form__add {
 	display: flex;
 	gap: 8px;
-	align-items: flex-end;
+	align-items: baseline;
 }
 
 .calendar-widget-form__add > :first-child {

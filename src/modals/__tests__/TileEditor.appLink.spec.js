@@ -308,7 +308,7 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(own.find('[data-testid="tile-editor-text-picker"]').exists()).toBe(
 			true,
 		)
-		expect(own.find('.text-field[data-label="Own text colour"]').exists()).toBe(
+		expect(own.find('.text-field[data-label="Own text color"]').exists()).toBe(
 			true,
 		)
 		expect(wrapper.vm.form.textColour).toBe('#ffffff')
@@ -323,11 +323,11 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(line.attributes('role')).toBe('alert')
 
 		await own
-			.find('.text-field[data-label="Own text colour"] input')
+			.find('.text-field[data-label="Own text color"] input')
 			.setValue('#ffff')
 		expect(wrapper.vm.form.textColour).toBe('#3669a5')
 		await own
-			.find('.text-field[data-label="Own text colour"] input')
+			.find('.text-field[data-label="Own text color"] input')
 			.setValue('#FFFFFF')
 		expect(wrapper.vm.form.textColour).toBe('#FFFFFF')
 		expect(
@@ -354,7 +354,7 @@ describe('TileEditor as the App or link tile form', () => {
 			wrapper.find('[data-testid="tile-editor-text-white"]').element.checked,
 		).toBe(false)
 		expect(
-			wrapper.find('.text-field[data-label="Own text colour"] input').element
+			wrapper.find('.text-field[data-label="Own text color"] input').element
 				.value,
 		).toBe('#ff8800')
 	})
@@ -388,7 +388,7 @@ describe('TileEditor as the App or link tile form', () => {
 
 		const line = wrapper.find('[data-testid="tile-editor-contrast"]')
 		expect(line.text()).toContain(
-			'below WCAG AA (4.5:1). Choose white or a lighter tile colour.',
+			'below WCAG AA (4.5:1). Choose white or a lighter tile color.',
 		)
 		expect(line.attributes('role')).toBe('alert')
 		expect(line.find('svg, .material-design-icon').exists()).toBe(true)
@@ -420,7 +420,7 @@ describe('TileEditor as the App or link tile form', () => {
 			textColour: 'white',
 		})
 		expect(wrapper.find('[data-testid="tile-editor-brand"]').text()).toBe(
-			'The Nextcloud tile shows its white logo, without payoff, on the brand colour.',
+			'The Nextcloud tile shows its white logo, without payoff, on the brand color.',
 		)
 
 		await wrapper
@@ -511,6 +511,31 @@ describe('TileEditor as the App or link tile form', () => {
 		wrapper.vm.form.linkValue = 'https://intranet.example.com'
 		await wrapper.vm.$nextTick()
 		expect(saveButton(wrapper).element.disabled).toBe(false)
+	})
+
+	it('says what is missing once an empty Name or Web address is left (#3486)', async () => {
+		const wrapper = mountEditor()
+		const name = () => wrapper.find('[data-testid="tile-editor-name"]')
+		const field = (label) =>
+			wrapper
+				.findAllComponents({ name: 'NcTextField' })
+				.find((f) => f.props('label') === label)
+		expect(name().attributes('aria-invalid')).toBeUndefined()
+		expect(name().attributes('helpertext')).toBe('')
+
+		await name().trigger('blur')
+		await field('Web address').trigger('blur')
+		expect(name().attributes('aria-invalid')).toBe('true')
+		expect(name().attributes('helpertext')).toBe('Give the tile a name.')
+		expect(field('Web address').attributes('aria-invalid')).toBe('true')
+		expect(field('Web address').vm.$attrs.helperText).toBe(
+			'Enter the web address the tile opens.',
+		)
+
+		wrapper.vm.form.linkValue = 'https://intranet.example.com'
+		await wrapper.vm.$nextTick()
+		expect(field('Web address').vm.$attrs.helperText).toBe('')
+		expect(field('Web address').attributes('aria-invalid')).toBeUndefined()
 	})
 
 	it('starts a new link tile on the theme primary colour, not an own hex (#3487)', () => {

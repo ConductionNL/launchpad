@@ -45,6 +45,7 @@ require_once __DIR__.'/fixtures/template-functions.php';
  * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
+ * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
 class FirstPaintTemplateTest extends TestCase {
 

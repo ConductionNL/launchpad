@@ -40,6 +40,109 @@ export function subjectOf(pathname) {
 }
 
 /**
+ * A query parameter of the page's address, '' without one.
+ *
+ * @param {Window} win The iframe's window.
+ * @param {string} name The parameter.
+ * @return {string}
+ */
+function queryParam(win, name) {
+	return new URLSearchParams(win.location.search).get(name) || ''
+}
+
+/**
+ * The load parameters of the page's `?viewport=`, {} without one.
+ *
+ * @param {Window} win The iframe's window.
+ * @return {object}
+ */
+function viewportParams(win) {
+	const viewport = queryParam(win, 'viewport')
+	return viewport ? { viewport } : {}
+}
+
+/**
+ * An origin as compared with the token's host origins: lower case.
+ *
+ * @param {unknown} origin The origin.
+ * @return {string}
+ */
+function lowerOrigin(origin) {
+	return String(origin || '').toLowerCase()
+}
+
+/**
+ * The host origins a token's claims list, without trailing slashes, lower case.
+ *
+ * @param {object} claims The token's claims.
+ * @return {Array<string>}
+ */
+function hostOriginsOf(claims) {
+	return (Array.isArray(claims.hostOrigins) ? claims.hostOrigins : []).map(
+		(origin) => String(origin).replace(/\/+$/, '').toLowerCase(),
+	)
+}
+
+/**
+ * The error a failed subject load shows: the server's own, else "unavailable".
+ *
+ * @param {unknown} failure The rejection.
+ * @return {{error: string, message: string}}
+ */
+function loadFailure(failure) {
+	return failure?.response?.data?.error
+		? failure.response.data
+		: {
+				error: 'unavailable',
+				message: 'The embed could not be loaded.',
+			}
+}
+
+/**
+ * Whether a message comes from the parent window of an embedded page and names its type.
+ *
+ * @param {MessageEvent} event The message.
+ * @param {Window} win The iframe's window.
+ * @return {boolean}
+ */
+function isFromParent(event, win) {
+	return (
+		event?.source === win.parent
+		&& win.parent !== win
+		&& typeof event?.data?.type === 'string'
+	)
+}
+
+/**
+ * Take the token from the SDK's `init` message when the URL carried none.
+ *
+ * @param {object} data The message data.
+ * @param {{value: string}} token The token ref.
+ * @return {void}
+ */
+function adoptInitToken(data, token) {
+	if (data.type === MESSAGES.init && !token.value && typeof data.token === 'string') {
+		token.value = data.token
+	}
+}
+
+/**
+ * The answer to a resize request: the page's size, the asked size as fallback.
+ *
+ * @param {Window} win The iframe's window.
+ * @param {object} data The message data.
+ * @return {{nonce: unknown, width: number, height: number}}
+ */
+function resizeAnswer(win, data) {
+	const root = win.document.documentElement
+	return {
+		nonce: data.nonce,
+		width: Math.round(Number(data.width) || root.scrollWidth || 0),
+		height: Math.round(root.scrollHeight || Number(data.height) || 0),
+	}
+}
+
+/**
  * The embed context of this page.
  *
  * @param {object} options The environment.
@@ -50,8 +153,8 @@ export function subjectOf(pathname) {
  */
 export function useEmbedContext({ win, load }) {
 	const subject = subjectOf(win.location.pathname)
-	const token = ref(new URLSearchParams(win.location.search).get('token') || '')
-	const viewport = new URLSearchParams(win.location.search).get('viewport') || ''
+	const token = ref(queryParam(win, 'token'))
+	const loadParams = viewportParams(win)
 	const parentOrigin = ref('')
 	const payload = ref(null)
 	const error = ref(null)
@@ -59,12 +162,7 @@ export function useEmbedContext({ win, load }) {
 	let loaded = null
 
 	const claims = computed(() => decodeClaims(token.value))
-	const hostOrigins = computed(() =>
-		(Array.isArray(claims.value.hostOrigins)
-			? claims.value.hostOrigins
-			: []
-		).map((origin) => String(origin).replace(/\/+$/, '').toLowerCase()),
-	)
+	const hostOrigins = computed(() => hostOriginsOf(claims.value))
 	const scope = computed(
 		() =>
 			payload.value?.scope || {
@@ -105,18 +203,13 @@ export function useEmbedContext({ win, load }) {
 		}
 		loading.value = true
 		const url = `${subject.base}/embed/${encodeURIComponent(subject.subjectType)}/${encodeURIComponent(subject.subjectId)}/data`
-		loaded = load(url, token.value, viewport ? { viewport } : {})
+		loaded = load(url, token.value, loadParams)
 			.then((data) => {
 				payload.value = data
 				error.value = null
 			})
 			.catch((failure) => {
-				error.value = failure?.response?.data?.error
-					? failure.response.data
-					: {
-							error: 'unavailable',
-							message: 'The embed could not be loaded.',
-						}
+				error.value = loadFailure(failure)
 			})
 			.finally(() => {
 				loading.value = false
@@ -143,28 +236,37 @@ export function useEmbedContext({ win, load }) {
 	}
 
 	/**
+	 * Answer the init handshake: ready once the subject loaded, else its error.
+	 *
+	 * @param {object} data The message data.
+	 * @param {string} origin The host page's origin.
+	 * @return {Promise<void>}
+	 */
+	const answerInit = async (data, origin) => {
+		await fetchSubject()
+		if (error.value) {
+			post(win.parent, origin, MESSAGES.error, {
+				nonce: data.nonce,
+				...error.value,
+			})
+		} else {
+			post(win.parent, origin, MESSAGES.ready, { nonce: data.nonce })
+		}
+	}
+
+	/**
 	 * Answer the SDK: the init handshake and resize requests.
 	 *
 	 * @param {MessageEvent} event The message.
 	 * @return {Promise<void>}
 	 */
 	const onMessage = async (event) => {
-		const data = event?.data
-		if (
-			event?.source !== win.parent
-			|| win.parent === win
-			|| typeof data?.type !== 'string'
-		) {
+		if (!isFromParent(event, win)) {
 			return
 		}
-		if (
-			data.type === MESSAGES.init
-			&& !token.value
-			&& typeof data.token === 'string'
-		) {
-			token.value = data.token
-		}
-		const origin = String(event.origin || '').toLowerCase()
+		const data = event.data
+		adoptInitToken(data, token)
+		const origin = lowerOrigin(event.origin)
 		if (!hostOrigins.value.includes(origin)) {
 			// Not one of the token's pages: no answer at all, so nothing leaks.
 			return
@@ -172,22 +274,9 @@ export function useEmbedContext({ win, load }) {
 		parentOrigin.value = origin
 
 		if (data.type === MESSAGES.init) {
-			await fetchSubject()
-			if (error.value) {
-				post(win.parent, origin, MESSAGES.error, {
-					nonce: data.nonce,
-					...error.value,
-				})
-			} else {
-				post(win.parent, origin, MESSAGES.ready, { nonce: data.nonce })
-			}
+			await answerInit(data, origin)
 		} else if (data.type === MESSAGES.resize) {
-			const root = win.document.documentElement
-			post(win.parent, origin, MESSAGES.resized, {
-				nonce: data.nonce,
-				width: Math.round(Number(data.width) || root.scrollWidth || 0),
-				height: Math.round(root.scrollHeight || Number(data.height) || 0),
-			})
+			post(win.parent, origin, MESSAGES.resized, resizeAnswer(win, data))
 		}
 	}
 

@@ -503,7 +503,7 @@ test('REQ-SAW-005: financeq data with procest absent keeps the cards and empties
 		})
 		await expect(
 			panel.locator('.cn-spend-analytics-widget__inline-empty'),
-		).toHaveText(/No vendor data — procest is not installed/)
+		).toHaveText(/No vendor data: procest is not installed/)
 		await expect(panel.locator('.cn-spend-analytics-widget__row')).toHaveCount(0)
 
 		// The rest of the widget is not disabled: the period still re-queries.

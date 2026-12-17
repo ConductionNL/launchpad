@@ -430,7 +430,7 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 		expect(unplaced.vm.mountsAtOnce).toBe(false)
 	})
 
-	// @spec openspec/changes/widgets-within-reach-mount-at-once/tasks.md#task-2
+	// @spec openspec/changes/archive/2026-12-16-widgets-within-reach-mount-at-once/tasks.md#task-2
 	it('mounts a widget one screen below at once, where the observer would mount it on its first report', () => {
 		const rows = Math.floor((1.5 * window.innerHeight) / 68)
 		const near = mountWrapper({

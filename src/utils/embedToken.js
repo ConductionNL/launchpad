@@ -88,8 +88,49 @@ export function tokenStatus(token, now = Date.now()) {
 	if (token?.revokedAt) {
 		return 'revoked'
 	}
-	const expires = token?.tokenExpiresAt ? Date.parse(token.tokenExpiresAt) : NaN
-	return !Number.isNaN(expires) && expires <= now ? 'expired' : 'active'
+	return expiredBy(token?.tokenExpiresAt, now) ? 'expired' : 'active'
+}
+
+/**
+ * Whether an expiry moment has passed.
+ *
+ * @param {string|undefined} at The expiry, ISO 8601, or none.
+ * @param {number} now Milliseconds since the epoch.
+ * @return {boolean}
+ */
+function expiredBy(at, now) {
+	const expires = at ? Date.parse(at) : NaN
+	return !Number.isNaN(expires) && expires <= now
+}
+
+/**
+ * Whether a form value is left empty: '', null or undefined.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isUnset(value) {
+	return value === '' || value === null || value === undefined
+}
+
+/**
+ * The first value that is not null or undefined.
+ *
+ * @param {...unknown} values The values, the last one the default.
+ * @return {unknown}
+ */
+function firstSet(...values) {
+	return values.find((value) => value !== null && value !== undefined)
+}
+
+/**
+ * A form text, trimmed; '' without one.
+ *
+ * @param {unknown} value The value.
+ * @return {string}
+ */
+function trimmed(value) {
+	return String(value ?? '').trim()
 }
 
 /**
@@ -151,18 +192,11 @@ export function splitList(text) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function rateLimitPolicy(requestsPerMinute, burstSize) {
-	if (
-		requestsPerMinute === ''
-		|| requestsPerMinute === null
-		|| requestsPerMinute === undefined
-	) {
+	if (isUnset(requestsPerMinute)) {
 		return null
 	}
 	const perMinute = Number(requestsPerMinute)
-	const burst =
-		burstSize === '' || burstSize === null || burstSize === undefined
-			? perMinute
-			: Number(burstSize)
+	const burst = isUnset(burstSize) ? perMinute : Number(burstSize)
 	return { requestsPerMinute: perMinute, burstSize: burst }
 }
 
@@ -174,35 +208,63 @@ export function rateLimitPolicy(requestsPerMinute, burstSize) {
  * @spec openspec/changes/embedded-analytics/tasks.md#task-18
  */
 export function createPayload(form) {
-	const filterContext = parseFilterContext(form.filterContext)
-	const interactive = form.mode === 'read-with-interactions'
-	const payload = {
-		name: String(form.name ?? '').trim(),
-		description: String(form.description ?? '').trim(),
-		subject: {
-			type: form.subjectType,
-			id: String(form.subjectId ?? ''),
-			...(Object.keys(filterContext).length > 0 ? { filterContext } : {}),
-		},
-		scope: {
-			mode: form.mode,
-			allowedFilters: interactive ? splitList(form.allowedFilters) : [],
-			allowedActions: interactive
-				? SCOPE_ACTIONS.filter((action) =>
-						(form.allowedActions ?? []).includes(action),
-					)
-				: [],
-		},
+	return {
+		name: trimmed(form.name),
+		description: trimmed(form.description),
+		subject: payloadSubject(form),
+		scope: payloadScope(form),
 		hostOrigins: (form.hostOrigins ?? [])
 			.map(normaliseOrigin)
 			.filter((origin) => origin !== ''),
 		tenantThemeId: form.tenantThemeId || null,
-		tokenExpiresAt: form.tokenExpiresAt
-			? new Date(form.tokenExpiresAt).toISOString().replace(/\.\d{3}Z$/, 'Z')
-			: null,
+		tokenExpiresAt: expiryIso(form.tokenExpiresAt),
 		rateLimitPolicy: rateLimitPolicy(form.requestsPerMinute, form.burstSize),
 	}
-	return payload
+}
+
+/**
+ * The subject of a create payload: type, id and, when set, the filter context.
+ *
+ * @param {object} form The form state.
+ * @return {object}
+ */
+function payloadSubject(form) {
+	const filterContext = parseFilterContext(form.filterContext)
+	return {
+		type: form.subjectType,
+		id: String(form.subjectId ?? ''),
+		...(Object.keys(filterContext).length > 0 ? { filterContext } : {}),
+	}
+}
+
+/**
+ * The scope of a create payload; filters and actions only for an interactive mode.
+ *
+ * @param {object} form The form state.
+ * @return {object}
+ */
+function payloadScope(form) {
+	const interactive = form.mode === 'read-with-interactions'
+	const allowed = form.allowedActions ?? []
+	return {
+		mode: form.mode,
+		allowedFilters: interactive ? splitList(form.allowedFilters) : [],
+		allowedActions: interactive
+			? SCOPE_ACTIONS.filter((action) => allowed.includes(action))
+			: [],
+	}
+}
+
+/**
+ * A form's expiry date as an ISO 8601 moment without milliseconds, or null.
+ *
+ * @param {string} value The date.
+ * @return {string|null}
+ */
+function expiryIso(value) {
+	return value
+		? new Date(value).toISOString().replace(/\.\d{3}Z$/, 'Z')
+		: null
 }
 
 /**
@@ -214,8 +276,8 @@ export function createPayload(form) {
  */
 export function updatePayload(form) {
 	return {
-		name: String(form.name ?? '').trim(),
-		description: String(form.description ?? '').trim(),
+		name: trimmed(form.name),
+		description: trimmed(form.description),
 		rateLimitPolicy: rateLimitPolicy(form.requestsPerMinute, form.burstSize),
 	}
 }
@@ -229,24 +291,61 @@ export function updatePayload(form) {
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
  */
 export function formFromToken(token = null, defaults = {}) {
-	const policy = token?.rateLimitPolicy ?? null
+	const stored = token ?? {}
 	return {
-		name: token?.name ?? '',
-		description: token?.description ?? '',
-		subjectType: token?.subject?.type ?? defaults.subjectType ?? 'dashboard',
-		subjectId: token?.subject?.id ?? defaults.subjectId ?? '',
-		dashboardId: defaults.dashboardId ?? null,
-		filterContext: formatFilterContext(token?.subject?.filterContext),
-		mode: token?.scope?.mode ?? 'read',
-		allowedActions: [...(token?.scope?.allowedActions ?? [])],
-		allowedFilters: (token?.scope?.allowedFilters ?? []).join(', '),
-		hostOrigins: [...(token?.hostOrigins ?? [])],
-		tenantThemeId: token?.tenantThemeId ?? null,
-		tokenExpiresAt: token?.tokenExpiresAt
-			? token.tokenExpiresAt.slice(0, 10)
-			: '',
-		requestsPerMinute: policy?.requestsPerMinute ?? '',
-		burstSize: policy?.burstSize ?? '',
+		name: firstSet(stored.name, ''),
+		description: firstSet(stored.description, ''),
+		...formSubject(stored.subject ?? {}, defaults),
+		...formScope(stored),
+		...formLimits(stored),
+	}
+}
+
+/**
+ * The subject fields of the form: the token's subject, else the defaults.
+ *
+ * @param {object} subject The token's subject, or {}.
+ * @param {object} defaults {subjectType, subjectId, dashboardId} for a new token.
+ * @return {object}
+ */
+function formSubject(subject, defaults) {
+	return {
+		subjectType: firstSet(subject.type, defaults.subjectType, 'dashboard'),
+		subjectId: firstSet(subject.id, defaults.subjectId, ''),
+		dashboardId: firstSet(defaults.dashboardId, null),
+		filterContext: formatFilterContext(subject.filterContext),
+	}
+}
+
+/**
+ * The scope fields of the form: mode, actions, filters, origins and theme.
+ *
+ * @param {object} token The token's metadata, or {}.
+ * @return {object}
+ */
+function formScope(token) {
+	const scope = token.scope ?? {}
+	return {
+		mode: firstSet(scope.mode, 'read'),
+		allowedActions: [...firstSet(scope.allowedActions, [])],
+		allowedFilters: firstSet(scope.allowedFilters, []).join(', '),
+		hostOrigins: [...firstSet(token.hostOrigins, [])],
+		tenantThemeId: firstSet(token.tenantThemeId, null),
+	}
+}
+
+/**
+ * The expiry and rate-limit fields of the form, '' where the token sets none.
+ *
+ * @param {object} token The token's metadata, or {}.
+ * @return {object}
+ */
+function formLimits(token) {
+	const policy = token.rateLimitPolicy ?? {}
+	return {
+		tokenExpiresAt: token.tokenExpiresAt ? token.tokenExpiresAt.slice(0, 10) : '',
+		requestsPerMinute: firstSet(policy.requestsPerMinute, ''),
+		burstSize: firstSet(policy.burstSize, ''),
 	}
 }
 
@@ -279,15 +378,36 @@ export function embedDefaultsFrom(search) {
 	const params = new URLSearchParams(search)
 	const type = params.get('embedType')
 	const id = params.get('embedId') ?? ''
-	if (!['dashboard', 'widget'].includes(type) || id === '') {
+	if (!isEmbedSubject(type, id)) {
 		return {}
 	}
-	const dashboard = Number.parseInt(params.get('embedDashboard') ?? '', 10)
 	return {
 		subjectType: type,
 		subjectId: id,
-		dashboardId: Number.isNaN(dashboard) ? null : dashboard,
+		dashboardId: dashboardNumber(params.get('embedDashboard')),
 	}
+}
+
+/**
+ * Whether a type and id name a subject an embed token can be issued for.
+ *
+ * @param {unknown} type 'dashboard' or 'widget'.
+ * @param {string} id The subject's id.
+ * @return {boolean}
+ */
+function isEmbedSubject(type, id) {
+	return ['dashboard', 'widget'].includes(type) && id !== ''
+}
+
+/**
+ * A dashboard's numeric id from a query value, or null.
+ *
+ * @param {string|null} raw The value.
+ * @return {number|null}
+ */
+function dashboardNumber(raw) {
+	const dashboard = Number.parseInt(raw ?? '', 10)
+	return Number.isNaN(dashboard) ? null : dashboard
 }
 
 /**
@@ -302,7 +422,7 @@ export function embedDefaultsFrom(search) {
  */
 export function embedAdminSearch(subjectType, subjectId, dashboardId = null) {
 	const id = String(subjectId ?? '')
-	if (!['dashboard', 'widget'].includes(subjectType) || id === '') {
+	if (!isEmbedSubject(subjectType, id)) {
 		return ''
 	}
 	return new URLSearchParams({
@@ -325,14 +445,26 @@ export function embedAdminSearch(subjectType, subjectId, dashboardId = null) {
  */
 export function tokensForDashboard(tokens, dashboardUuid, placementIds = []) {
 	const placements = new Set((placementIds ?? []).map((id) => String(id)))
-	return (tokens ?? []).filter((token) => {
-		const type = token?.subject?.type
-		const id = String(token?.subject?.id ?? '')
-		if (type === 'dashboard') {
-			return id !== '' && id === String(dashboardUuid ?? '')
-		}
-		return type === 'widget' && placements.has(id)
-	})
+	const uuid = String(dashboardUuid ?? '')
+	return (tokens ?? []).filter((token) =>
+		isDashboardToken(token?.subject, uuid, placements),
+	)
+}
+
+/**
+ * Whether a token's subject is the dashboard or one of its placements.
+ *
+ * @param {object|undefined} subject The token's subject.
+ * @param {string} uuid The dashboard's uuid.
+ * @param {Set<string>} placements The ids of its widget placements.
+ * @return {boolean}
+ */
+function isDashboardToken(subject, uuid, placements) {
+	const id = String(subject?.id ?? '')
+	if (subject?.type === 'dashboard') {
+		return id !== '' && id === uuid
+	}
+	return subject?.type === 'widget' && placements.has(id)
 }
 
 /**

@@ -103,6 +103,7 @@ export default {
 		 * Validate the form. Both settings always have a usable value.
 		 *
 		 * @return {string[]} The validation errors (always empty).
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		validate() {
 			return []

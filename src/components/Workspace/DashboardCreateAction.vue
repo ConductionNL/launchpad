@@ -48,6 +48,8 @@ export default {
 		 * The action to declare, or null without a usable one.
 		 *
 		 * @return {{label: string, href: string}|null}
+		 *
+		 * @spec openspec/specs/dashboard-create-action/spec.md#requirement-req-dca-001-a-dashboard-may-name-one-create-action
 		 */
 		action() {
 			const stored = this.dashboard?.createAction

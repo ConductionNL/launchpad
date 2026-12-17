@@ -63,6 +63,7 @@ export default {
 		 * Whether this placement plays a Nextcloud file.
 		 *
 		 * @return {boolean}
+		 * @spec openspec/specs/video-widget/spec.md
 		 */
 		isFileSource() {
 			return (

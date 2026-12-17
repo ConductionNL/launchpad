@@ -622,6 +622,7 @@ export default {
 		 * conduction/LpToday "Team"). Any other value keeps the round badge.
 		 *
 		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		drawsPeopleHex() {
 			return (
@@ -896,6 +897,9 @@ export default {
 			return this.placement?.content?.singleRow === true
 		},
 
+		/**
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		headerLink() {
 			// The placement's own link wins; else the one the widget reports (REQ-WDG-060).
 			const link = this.placement?.content?.headerLink || this.headLink
@@ -965,6 +969,9 @@ export default {
 		},
 	},
 
+	/**
+	 * @spec openspec/specs/widgets/spec.md
+	 */
 	mounted() {
 		// The people list scrolls inside its card: keep it keyboard-reachable.
 		if (

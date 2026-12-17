@@ -36,7 +36,7 @@ export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
 	const dashboardSlugs = runtimeDashboardSlugs(runtimePages ?? [])
 	return (runtimeMenu ?? [])
 		.filter(Boolean)
-		.map((entry) => linkedEntry(entry, routeNames, dashboardSlugs))
+		.map((entry) => linkedEntry(entry, { routeNames, dashboardSlugs }))
 		.filter(Boolean)
 }
 
@@ -94,11 +94,11 @@ function followsAsIs(entry, routeNames) {
  * A runtime menu entry linked to a known route, or null when it cannot be followed.
  *
  * @param {object} entry The menu entry.
- * @param {Set<string>} routeNames The router's route names.
- * @param {Map<string, string>} dashboardSlugs The runtime dashboards' slugs, by page id.
+ * @param {{routeNames: Set<string>, dashboardSlugs: Map<string, string>}} known The router's route names, and the runtime dashboards' slugs by page id.
  * @return {object|null}
  */
-function linkedEntry(entry, routeNames, dashboardSlugs) {
+function linkedEntry(entry, known) {
+	const { routeNames, dashboardSlugs } = known
 	if (followsAsIs(entry, routeNames)) {
 		return entry
 	}

@@ -263,7 +263,7 @@ function numericTotal(data) {
  * @return {object} The entry's identity, title, severity and link.
  */
 function sourceEntry(source) {
-	const entry = {
+	return {
 		key: `${source.appId}/${source.id}`,
 		id: source.id,
 		appId: source.appId,
@@ -272,11 +272,8 @@ function sourceEntry(source) {
 		severity: source.severity,
 		actionLabel: source.action.label,
 		href: generateUrl(actionPath(source)),
+		...(Number.isInteger(source.position) ? { position: source.position } : {}),
 	}
-	if (Number.isInteger(source.position)) {
-		entry.position = source.position
-	}
-	return entry
 }
 
 /**
@@ -405,23 +402,24 @@ export function recordLine(
 	if (!isTemplate(template) || !record || typeof record !== 'object') {
 		return ''
 	}
-	return filledLine(template, record, locale)
+	return filledLine(template, (path, format) =>
+		tokenText(fieldAt(record, path), { format, locale }),
+	)
 }
 
 /**
- * A record line with its tokens filled from the record.
+ * A record line with its tokens filled.
  *
  * @param {string} template The line.
- * @param {object} record The record.
- * @param {string|undefined} locale The language for dates.
+ * @param {function(string, string|undefined): string} fill The text of a token, given its path and format.
  * @return {string} The line, or '' when no token was filled.
  */
-function filledLine(template, record, locale) {
+function filledLine(template, fill) {
 	let filled = false
 	const line = template.replace(
 		/\{([A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g,
-		(whole, path, format) => {
-			const text = tokenText(fieldAt(record, path), format, locale)
+		(...match) => {
+			const text = fill(match[1], match[2])
 			filled = filled || text !== ''
 			return text
 		},
@@ -480,16 +478,15 @@ function isBlank(value) {
  * `longdate`. '' for an empty value, an invalid date or an object.
  *
  * @param {unknown} value The field's value.
- * @param {string|undefined} format The token's format, `longdate` or none.
- * @param {string|undefined} locale The language for dates.
+ * @param {{format: string|undefined, locale: string|undefined}} how The token's format (`longdate` or none) and the language for dates.
  * @return {string} The text, or ''.
  */
-function tokenText(value, format, locale) {
+function tokenText(value, how) {
 	if (isBlank(value)) {
 		return ''
 	}
-	if (format === 'longdate') {
-		return longDate(new Date(value), locale)
+	if (how.format === 'longdate') {
+		return longDate(new Date(value), how.locale)
 	}
 	return typeof value === 'object' ? '' : String(value)
 }
@@ -573,7 +570,7 @@ export function expandToRecords(entries, label) {
 			continue
 		}
 		for (const record of records) {
-			items.push(recordItem(entry, record, label))
+			items.push(recordItem({ entry, label }, record))
 		}
 	}
 	return items
@@ -582,12 +579,12 @@ export function expandToRecords(entries, label) {
 /**
  * The item of one record a source counted.
  *
- * @param {object} entry The source's entry.
+ * @param {{entry: object, label: function(string, object): string}} source The source's entry, and what names the action when the source names none.
  * @param {object} record The record.
- * @param {function(string, object): string} label Names the action when the source names none.
  * @return {object} The item.
  */
-function recordItem(entry, record, label) {
+function recordItem(source, record) {
+	const { entry, label } = source
 	const id = String(record.id || record.uuid)
 	return {
 		...entry,
@@ -649,7 +646,7 @@ export function widgetSource(raw) {
 	if (item.kind === 'calendar') {
 		return calendarSource(item)
 	}
-	requireMatch(item.appId, APP_ID, '"appId" must be an app id')
+	requireMatch(item.appId, { pattern: APP_ID, message: '"appId" must be an app id' })
 	requireTexts(item)
 	const rule = sourceRule(item)
 	const source = sourceRef(item.source)
@@ -697,13 +694,12 @@ function asObject(raw) {
  * Throw unless a declared value is a text the pattern accepts.
  *
  * @param {unknown} value The value.
- * @param {RegExp} pattern The pattern.
- * @param {string} message The error message.
+ * @param {{pattern: RegExp, message: string}} rule The pattern, and the error message.
  * @throws {Error} When it is not a matching text.
  */
-function requireMatch(value, pattern, message) {
-	if (typeof value !== 'string' || !pattern.test(value)) {
-		throw new Error(message)
+function requireMatch(value, rule) {
+	if (typeof value !== 'string' || !rule.pattern.test(value)) {
+		throw new Error(rule.message)
 	}
 }
 
@@ -715,7 +711,7 @@ function requireMatch(value, pattern, message) {
  * @throws {Error} When it is not a path inside the app.
  */
 function requireAppPath(path, message) {
-	requireMatch(path, APP_PATH, message)
+	requireMatch(path, { pattern: APP_PATH, message })
 	if (path.includes('..')) {
 		throw new Error(message)
 	}
@@ -751,11 +747,10 @@ function requireText(name, text) {
  * @throws {Error} With the reason when it breaks a rule.
  */
 function requireTexts(item) {
-	requireMatch(
-		item.id,
-		ITEM_ID,
-		'"id" must be lower-case letters, digits and hyphens',
-	)
+	requireMatch(item.id, {
+		pattern: ITEM_ID,
+		message: '"id" must be lower-case letters, digits and hyphens',
+	})
 	requireText('title', item.title)
 	requireText('reason', item.reason)
 	requireText('action.label', item.action?.label)
@@ -814,7 +809,10 @@ function ruleValue(value) {
 function sourceRef(declared) {
 	const source = declared && typeof declared === 'object' ? declared : {}
 	for (const field of ['register', 'schema']) {
-		requireMatch(source[field], SLUG, `"source.${field}" must be a slug`)
+		requireMatch(source[field], {
+			pattern: SLUG,
+			message: `"source.${field}" must be a slug`,
+		})
 	}
 	return { register: source.register, schema: source.schema, filter: flatFilter(source.filter ?? {}) }
 }
@@ -1038,23 +1036,34 @@ async function calendarEvents(source, ctx) {
 	if (!Array.isArray(events)) {
 		throw new Error('the answer has no events')
 	}
-	return windowEvents(events, source, new Date(from).getTime())
+	return windowEvents(events, {
+		needle: titleNeedle(source),
+		opened: new Date(from).getTime(),
+	})
 }
 
 /**
- * The events a calendar source counts: objects, with `titleContains` in their
+ * The lower-cased text a calendar source's event titles must hold, '' for any.
+ *
+ * @param {object} source The calendar source.
+ * @return {string} The text.
+ */
+function titleNeedle(source) {
+	return typeof source.titleContains === 'string'
+		? source.titleContains.toLocaleLowerCase()
+		: ''
+}
+
+/**
+ * The events a calendar source counts: objects, with the needle in their
  * title, not ended before the window opened, each with an `id`.
  *
  * @param {Array<unknown>} events The endpoint's events.
- * @param {object} source The calendar source.
- * @param {number} opened When the window opened, in milliseconds.
+ * @param {{needle: string, opened: number}} range The lower-cased title text, and when the window opened in milliseconds.
  * @return {Array<object>} The events.
  */
-function windowEvents(events, source, opened) {
-	const needle =
-		typeof source.titleContains === 'string'
-			? source.titleContains.toLocaleLowerCase()
-			: ''
+function windowEvents(events, range) {
+	const { needle, opened } = range
 	return events
 		.filter((event) => event && typeof event === 'object')
 		.filter((event) => titleHolds(event, needle))
@@ -1104,9 +1113,9 @@ export async function loadAttentionFeed(ctx = {}) {
 	// The widget's own sources (content.sources): checked by the same rules,
 	// an invalid one named as failed like an invalid app declaration.
 	const declared = Array.isArray(ctx.sources) ? ctx.sources : []
-	for (const [position, raw] of declared.entries()) {
-		addDeclared(raw, position, sources, invalid)
-	}
+	const checked = declared.map(declaredSource)
+	sources.push(...checked.filter((c) => c.source).map((c) => c.source))
+	invalid.push(...checked.filter((c) => c.invalid).map((c) => c.invalid))
 
 	const entries = await Promise.all(
 		sources.map((source) => checkSource(source, context)),
@@ -1153,24 +1162,25 @@ function appList(withApps, list) {
 }
 
 /**
- * Add one source the widget declares: to `sources` when it is valid, with its
- * declared position (the tier order of `order: "first"`), else to `invalid`.
+ * Check one source the widget declares: the source with its declared
+ * position (the tier order of `order: "first"`), or why it is invalid.
  *
  * @param {unknown} raw The declared source.
  * @param {number} position Its place in `content.sources`.
- * @param {Array<object>} sources The sources to count.
- * @param {Array<object>} invalid The declarations that failed.
+ * @return {{source: object}|{invalid: object}} The checked source, or the failed declaration.
  */
-function addDeclared(raw, position, sources, invalid) {
+function declaredSource(raw, position) {
 	try {
-		sources.push({ ...widgetSource(raw), position })
+		return { source: { ...widgetSource(raw), position } }
 	} catch (error) {
 		const appId = typeof raw?.appId === 'string' ? raw.appId : ''
-		invalid.push({
-			appId,
-			appName: raw?.appName || appId || 'launchpad',
-			message: error.message,
-		})
+		return {
+			invalid: {
+				appId,
+				appName: raw?.appName || appId || 'launchpad',
+				message: error.message,
+			},
+		}
 	}
 }
 
@@ -1262,15 +1272,15 @@ function createdAt(record) {
  * Where a record with a due date stands in the pick: overdue (tier 0), due
  * today (1), no due date (last, oldest first), due later (null).
  *
- * @param {object} record The record.
- * @param {unknown} raw Its due date.
+ * @param {{record: object, dueField: string}} item A feed item of a source with a `dueField`.
  * @param {Date} now Now.
  * @return {{tier: number, at: number, overdue: boolean}|null} Its place.
  */
-function duePlace(record, raw, now) {
+function duePlace(item, now) {
+	const raw = item.record[item.dueField]
 	const at = raw ? new Date(raw).getTime() : NaN
 	if (Number.isNaN(at)) {
-		return { tier: UNDATED_TIER, at: createdAt(record), overdue: false }
+		return { tier: UNDATED_TIER, at: createdAt(item.record), overdue: false }
 	}
 	if (at < midnight(now, 0)) {
 		return { tier: 0, at, overdue: true }
@@ -1290,7 +1300,7 @@ function duePlace(record, raw, now) {
  */
 function firstPlace(item, now) {
 	if (item?.dueField && item.record) {
-		return duePlace(item.record, item.record[item.dueField], now)
+		return duePlace(item, now)
 	}
 	const position = Number.isInteger(item?.position)
 		? item.position

@@ -447,7 +447,7 @@ export function tokensForDashboard(tokens, dashboardUuid, placementIds = []) {
 	const placements = new Set((placementIds ?? []).map((id) => String(id)))
 	const uuid = String(dashboardUuid ?? '')
 	return (tokens ?? []).filter((token) =>
-		isDashboardToken(token?.subject, uuid, placements),
+		isDashboardToken(token?.subject, { uuid, placements }),
 	)
 }
 
@@ -455,11 +455,11 @@ export function tokensForDashboard(tokens, dashboardUuid, placementIds = []) {
  * Whether a token's subject is the dashboard or one of its placements.
  *
  * @param {object|undefined} subject The token's subject.
- * @param {string} uuid The dashboard's uuid.
- * @param {Set<string>} placements The ids of its widget placements.
+ * @param {{uuid: string, placements: Set<string>}} dashboard The dashboard's uuid and the ids of its widget placements.
  * @return {boolean}
  */
-function isDashboardToken(subject, uuid, placements) {
+function isDashboardToken(subject, dashboard) {
+	const { uuid, placements } = dashboard
 	const id = String(subject?.id ?? '')
 	if (subject?.type === 'dashboard') {
 		return id !== '' && id === uuid

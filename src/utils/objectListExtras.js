@@ -132,34 +132,34 @@ function weightSource(record, weight) {
 	if (typeof weight.list !== 'string' || weight.list === '') {
 		return source
 	}
-	return matchingItem(readField(source, weight.list), record, weight.match)
+	return matchingItem(readField(source, weight.list), { record, match: weight.match })
 }
 
 /**
  * The item of a list whose fields equal the record's fields named in `match`.
  *
  * @param {unknown} list The list.
- * @param {object} record The record.
- * @param {object} [match] Item field → record field.
+ * @param {{record: object, match?: object}} wanted The record, and item field → record field.
  * @return {object|undefined} The item.
  */
-function matchingItem(list, record, match) {
+function matchingItem(list, wanted) {
+	const { record, match } = wanted
 	const pairs = match && typeof match === 'object' ? Object.entries(match) : []
 	if (!Array.isArray(list) || pairs.length === 0) {
 		return undefined
 	}
-	return list.find((item) => itemMatches(item, pairs, record))
+	return list.find((item) => itemMatches(item, { pairs, record }))
 }
 
 /**
  * Whether a list item's fields equal the record's for every match pair.
  *
  * @param {unknown} item The item.
- * @param {Array<[string, string]>} pairs Item field, record field.
- * @param {object} record The record.
+ * @param {{pairs: Array<[string, string]>, record: object}} wanted Item field and record field pairs, and the record.
  * @return {boolean}
  */
-function itemMatches(item, pairs, record) {
+function itemMatches(item, wanted) {
+	const { pairs, record } = wanted
 	return Boolean(item) && pairs.every(([itemKey, rowKey]) =>
 		sameValue(item[itemKey], readField(record, rowKey)),
 	)
@@ -324,7 +324,7 @@ export function pickNextSteps(records, config) {
 	const picked = new Map()
 	for (const record of Array.isArray(records) ? records : []) {
 		const owner = ownerOf(record, config)
-		if (owner !== '' && isEarlier(record, picked.get(owner), config.date)) {
+		if (owner !== '' && isEarlier({ record, current: picked.get(owner) }, config.date)) {
 			picked.set(owner, record)
 		}
 	}
@@ -362,12 +362,12 @@ function ownerId(raw) {
  * Whether a record goes before the one picked so far: there is none, or it
  * has a date and the picked one has none or a later one.
  *
- * @param {object} record The record.
- * @param {object|undefined} current The record picked so far.
+ * @param {{record: object, current: object|undefined}} pair The record, and the record picked so far.
  * @param {string} [dateField] The date field.
  * @return {boolean}
  */
-function isEarlier(record, current, dateField) {
+function isEarlier(pair, dateField) {
+	const { record, current } = pair
 	if (!current) {
 		return true
 	}
@@ -391,7 +391,7 @@ export function nextStepText(record, config, locale) {
 		return ''
 	}
 	const title = String(readField(record, config.title || 'title') ?? '').trim()
-	return [title, stepWhen(record, config, locale)]
+	return [title, stepWhen(record, { ...config, locale })]
 		.filter((part) => part !== '')
 		.join(' · ')
 }
@@ -400,14 +400,13 @@ export function nextStepText(record, config, locale) {
  * When a next step is: its date short, else its `dateFallback` field, else ''.
  *
  * @param {object} record The picked record.
- * @param {{date?: string, dateFallback?: string}} config The column's `nextStep`.
- * @param {string} [locale] The reader's locale.
+ * @param {{date?: string, dateFallback?: string, locale?: string}} config The column's `nextStep`, with the reader's locale.
  * @return {string}
  */
-function stepWhen(record, config, locale) {
+function stepWhen(record, config) {
 	const time = timeOf(readField(record, config.date))
 	if (time !== null) {
-		return shortDate(time, locale)
+		return shortDate(time, config.locale)
 	}
 	return config.dateFallback
 		? String(readField(record, config.dateFallback) ?? '').trim()

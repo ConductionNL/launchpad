@@ -200,7 +200,10 @@ function routeTarget(item) {
 export function startPageSections(chrome, openUserSettings) {
 	const bySection = Object.fromEntries(SECTIONS.map((s) => [s, []]))
 	for (const entry of chrome.entries) {
-		addSectionItem(bySection, entry, openUserSettings)
+		const placed = sectionItem(entry, openUserSettings)
+		if (placed && placed.section in bySection) {
+			bySection[placed.section].push(placed.item)
+		}
 	}
 	bySection.settings = [
 		...settingsSectionHead(chrome, openUserSettings),
@@ -210,20 +213,16 @@ export function startPageSections(chrome, openUserSettings) {
 }
 
 /**
- * Add a panel entry's menu item to its section; an entry of an unknown
- * section, or without a destination, is left out.
+ * A panel entry's menu item with the section it goes in, or null when the
+ * entry has no destination.
  *
- * @param {Record<string, object[]>} bySection The menu items by section.
  * @param {object} entry The manifest menu entry.
  * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
- * @return {void}
+ * @return {{section: string, item: object}|null}
  */
-function addSectionItem(bySection, entry, openUserSettings) {
-	const section = entry.section ?? 'main'
-	const item = section in bySection ? resolveMenuItem(entry, openUserSettings) : null
-	if (item) {
-		bySection[section].push(item)
-	}
+function sectionItem(entry, openUserSettings) {
+	const item = resolveMenuItem(entry, openUserSettings)
+	return item ? { section: entry.section ?? 'main', item } : null
 }
 
 /**
@@ -235,34 +234,56 @@ function addSectionItem(bySection, entry, openUserSettings) {
  * @return {object[]}
  */
 function settingsSectionHead(chrome, openUserSettings) {
-	const settings = []
-	if (chrome.includePersonalSettings && typeof openUserSettings === 'function') {
-		settings.push({
-			id: 'personal-settings',
-			label: t('launchpad', 'Personal settings'),
-			onClick: openUserSettings,
-		})
-	}
-	if (chrome.isAdmin) {
-		settings.push({
-			id: 'admin-settings-link',
-			label: t('launchpad', 'Admin settings'),
-			// The admin settings page in Nextcloud's settings (REQ-ADM-032).
-			href: adminPageUrl(),
-			external: false,
-		})
-	}
-	if (chrome.canManageAnnouncements) {
+	const personal = chrome.includePersonalSettings && typeof openUserSettings === 'function'
+	return [
+		personal ? personalSettingsItem(openUserSettings) : null,
+		chrome.isAdmin ? adminSettingsItem() : null,
 		// After Admin settings, for whoever may manage announcements: an
 		// administrator or a delegated manager (more-menu-favourites task 10).
-		settings.push({
-			id: 'announcements-link',
-			label: t('launchpad', 'Announcements'),
-			href: adminPageUrl('announcements'),
-			external: false,
-		})
+		chrome.canManageAnnouncements ? announcementsItem() : null,
+	].filter(Boolean)
+}
+
+/**
+ * The Personal settings item.
+ *
+ * @param {() => void} openUserSettings The injected personal-settings opener.
+ * @return {object}
+ */
+function personalSettingsItem(openUserSettings) {
+	return {
+		id: 'personal-settings',
+		label: t('launchpad', 'Personal settings'),
+		onClick: openUserSettings,
 	}
-	return settings
+}
+
+/**
+ * The Admin settings item: the admin page in Nextcloud's settings (REQ-ADM-032).
+ *
+ * @return {object}
+ */
+function adminSettingsItem() {
+	return {
+		id: 'admin-settings-link',
+		label: t('launchpad', 'Admin settings'),
+		href: adminPageUrl(),
+		external: false,
+	}
+}
+
+/**
+ * The Announcements item.
+ *
+ * @return {object}
+ */
+function announcementsItem() {
+	return {
+		id: 'announcements-link',
+		label: t('launchpad', 'Announcements'),
+		href: adminPageUrl('announcements'),
+		external: false,
+	}
 }
 
 /**
@@ -802,12 +823,11 @@ function dashboardRows(userDashboards, groupDashboards, sharedDashboards) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
  */
 export function destinationItem(item) {
+	const icon = DESTINATION_ICONS[item.id]
 	return {
 		id: item.id,
 		label: item.label,
-		icon: DESTINATION_ICONS[item.id]
-			? markRaw(DESTINATION_ICONS[item.id])
-			: undefined,
+		icon: icon ? markRaw(icon) : undefined,
 		href: item.href,
 		target: item.href && item.external ? '_blank' : undefined,
 		to: item.to,
@@ -877,13 +897,21 @@ const SOURCE_REASONS = new Map([
 	['group', 'group'],
 ])
 
-/** The explanation of each read-only reason, translated when it is read. */
-const READ_ONLY_WHY = new Map([
-	['screen', () => t('launchpad', 'It is open in screen view.')],
-	['shared', () => t('launchpad', 'It was shared with you to view.')],
-	['pinned', () => t('launchpad', 'Your administrator provides it for everyone.')],
-	['group', () => t('launchpad', "Only the group's managers can change it.")],
-])
+/**
+ * The explanation of a read-only reason.
+ *
+ * @param {string|null} reason A reason from {@link readOnlyReason}.
+ * @return {string|undefined} The text, or undefined for no reason.
+ */
+function readOnlyWhy(reason) {
+	const why = {
+		screen: t('launchpad', 'It is open in screen view.'),
+		shared: t('launchpad', 'It was shared with you to view.'),
+		pinned: t('launchpad', 'Your administrator provides it for everyone.'),
+		group: t('launchpad', "Only the group's managers can change it."),
+	}
+	return Object.hasOwn(why, reason) ? why[reason] : undefined
+}
 
 /**
  * Why the person cannot change the open dashboard (REQ-SHELL-021), from
@@ -935,12 +963,13 @@ function sharedReason(permissionLevel) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
 export function readOnlyNotice(reason, options = {}) {
-	if (!READ_ONLY_WHY.has(reason)) {
+	const why = readOnlyWhy(reason)
+	if (why === undefined) {
 		return ''
 	}
 	const parts = [
 		t('launchpad', "You don't have permission to change this dashboard."),
-		READ_ONLY_WHY.get(reason)(),
+		why,
 	]
 	if (options.canDuplicate === true && reason !== 'screen') {
 		parts.push(t('launchpad', 'Make a copy to create your own version.'))

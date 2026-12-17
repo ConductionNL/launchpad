@@ -23,6 +23,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { runOcc } from './support/occ.ts'
+import { holdsFor } from './support/quietWindow.ts'
 
 const APP = '/index.php/apps/launchpad'
 const PASSWORD = 'Kvk-demo-e2e-2026!'
@@ -707,9 +708,10 @@ test("the KCC page asks the Recommendations widget's items once, on the v1 items
 		await expect(files.getByText(/kcc-notitie-\d\.txt/).first()).toBeVisible({
 			timeout: 30_000,
 		})
-		// Every other request of the first load has had its chance to go out.
-		await page.waitForLoadState('networkidle')
-		expect(asked, asked.join('\n')).toHaveLength(1)
+		// Every other request of the first load gets a window to go out.
+		await holdsFor(page, () => {
+			expect(asked, asked.join('\n')).toHaveLength(1)
+		})
 		expect(asked[0]).toContain('/apps/dashboard/api/v1/widget-items')
 		expect(asked.filter((url) => url.includes('/api/v2/'))).toEqual([])
 	} finally {

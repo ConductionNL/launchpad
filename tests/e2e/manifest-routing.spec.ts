@@ -50,6 +50,7 @@ import {
 } from './fixtures/secondary-user.ts'
 import { allowManyPersonalDashboards } from './support/dashboardHierarchy.ts'
 import { adminContext, contextFor } from './support/principals.ts'
+import { holdsFor } from './support/quietWindow.ts'
 
 const APP = '/index.php/apps/launchpad'
 const PRETTY = '/apps/launchpad'
@@ -324,8 +325,9 @@ test.describe('manifest routing: a dashboard has an address', () => {
 				'the page carries Project Havenpark',
 			).toContain(active)
 			expect(await openUuid(page)).toBe(havenpark.uuid)
-			await page.waitForLoadState('networkidle').catch(() => undefined)
-			expect(seen, 'no read of Today and no switch request').toEqual([])
+			await holdsFor(page, () => {
+				expect(seen, 'no read of Today and no switch request').toEqual([])
+			})
 		} finally {
 			await context.close()
 		}

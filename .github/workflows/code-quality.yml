@@ -275,6 +275,13 @@ jobs:
       # about 330 tests, some 23 minutes. Nothing is left out: every leg proves
       # the shards together cover the unsharded suite before it runs.
       e2e-shards: 8
+      # Per-leg job cap (shared default 45). Shard 7 of 8 has the slowest
+      # specs: in run 49966279863 it ran 309 of its 365 tests in 32.6 min after
+      # 12.5 min of setup and was cancelled by the 45-min cap with no tally,
+      # so its last 56 tests (tabs, templates, text-display widgets) never ran.
+      # 60 leaves room for ~39 min of tests; playwright.config.ts stops the run
+      # itself at 45 min of tests so a slow leg still reports what it ran.
+      e2e-timeout-minutes: 60
       # The grant spec needs a second, non-admin account to be the share
       # recipient; a grant to yourself proves nothing.
       #

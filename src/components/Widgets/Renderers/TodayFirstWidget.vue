@@ -859,8 +859,11 @@ export default {
    transparent fill, a white edge and its label in white. The label colour
    is set here, past the shared rule above, so a theme's link colour cannot
    leave the button empty-looking (pixel round 2). */
+/* The fill is the hero's ground, not transparent: over the hex mesh a
+   transparent button gave the contrast check no single background to measure
+   the label against (axe color-contrast, light and dark). */
 .today-first__action--secondary {
-	background: transparent !important;
+	background: var(--today-first-ground) !important;
 	border-color: var(--today-first-ghost-text, var(--today-first-text));
 	color: var(--today-first-ghost-text, var(--today-first-text)) !important;
 	/* Not currentcolor: when a theme's rule wins `color`, currentcolor

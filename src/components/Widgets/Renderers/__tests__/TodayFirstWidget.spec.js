@@ -440,7 +440,7 @@ describe('TodayFirstWidget motion styles', () => {
 	it('keeps the secondary action a ghost button with its label, whatever a theme fills buttons with', () => {
 		// Pixel round 3: a theme painted the box white under the white label.
 		expect(css).toMatch(
-			/\.today-first__action--secondary \{[^}]*background: transparent !important;[^}]*color: var\(--today-first-ghost-text, var\(--today-first-text\)\) !important;/,
+			/\.today-first__action--secondary \{[^}]*background: var\(--today-first-ground\) !important;[^}]*color: var\(--today-first-ghost-text, var\(--today-first-text\)\) !important;/,
 		)
 		expect(css).toMatch(
 			/\.today-first__action--secondary:hover,\s*\.today-first__action--secondary:focus-visible \{[^}]*background: var\(--today-first-card\) !important;/,

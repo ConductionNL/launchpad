@@ -1191,6 +1191,7 @@ function declaredSource(raw, position) {
  * @param {object} item A feed item; a per-record item carries `record`.
  * @param {string} [fallback] The widget's `content.whenField`.
  * @return {Date|null} The date, or null without one.
+ * @spec openspec/specs/attention-feed/spec.md#req-att-when-source-001
  */
 export function whenDate(item, fallback = '') {
 	const raw = whenRaw(item, item?.whenField || fallback)

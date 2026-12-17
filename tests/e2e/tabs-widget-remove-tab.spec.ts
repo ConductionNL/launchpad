@@ -63,7 +63,10 @@ test.beforeAll(async () => {
 								gridY: 0,
 								gridWidth: 2,
 								gridHeight: 2,
-								content: { text: 'een tegel', contentMode: 'markdown' },
+								content: {
+									text: 'een tegel',
+									contentMode: 'markdown',
+								},
 							},
 						],
 					},
@@ -74,7 +77,9 @@ test.beforeAll(async () => {
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
-	placementId = Number(body.widget?.id ?? body.placement?.id ?? body.data?.id ?? body.id)
+	placementId = Number(
+		body.widget?.id ?? body.placement?.id ?? body.data?.id ?? body.id,
+	)
 	expect(placementId).toBeGreaterThan(0)
 })
 
@@ -97,19 +102,25 @@ test('removing a tab with a widget asks first, Cancel keeps it, Remove takes it 
 	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	const form = dialog.locator('[data-testid="tabs-widget-form"]')
 	await expect(form).toBeVisible({ timeout: 10_000 })
-	await expect(form.locator('[data-testid^="tabs-widget-form-name-"]')).toHaveCount(2)
+	await expect(
+		form.locator('[data-testid^="tabs-widget-form-name-"]'),
+	).toHaveCount(2)
 
 	// The tab with a widget asks before it goes.
 	await form.locator('[data-testid="tabs-widget-form-remove-0"]').click()
 	const ask = page.getByRole('dialog', { name: 'Remove this tab?' })
 	await expect(ask).toBeVisible()
 	await expect(ask).toContainText('The tab Samenwerken holds 1 widget.')
-	await expect(form.locator('[data-testid^="tabs-widget-form-name-"]')).toHaveCount(2)
+	await expect(
+		form.locator('[data-testid^="tabs-widget-form-name-"]'),
+	).toHaveCount(2)
 
 	// Cancel keeps both tabs.
 	await ask.getByRole('button', { name: /cancel/i }).click()
 	await expect(ask).toBeHidden()
-	await expect(form.locator('[data-testid^="tabs-widget-form-name-"]')).toHaveCount(2)
+	await expect(
+		form.locator('[data-testid^="tabs-widget-form-name-"]'),
+	).toHaveCount(2)
 
 	// Remove takes it out, leaving the empty tab.
 	await form.locator('[data-testid="tabs-widget-form-remove-0"]').click()
@@ -117,10 +128,16 @@ test('removing a tab with a widget asks first, Cancel keeps it, Remove takes it 
 		.getByRole('dialog', { name: 'Remove this tab?' })
 		.getByRole('button', { name: 'Remove', exact: true })
 		.click()
-	await expect(form.locator('[data-testid^="tabs-widget-form-name-"]')).toHaveCount(1)
-	await expect(form.locator('[data-testid="tabs-widget-form-name-0"]')).toHaveValue('Leeg')
+	await expect(
+		form.locator('[data-testid^="tabs-widget-form-name-"]'),
+	).toHaveCount(1)
+	await expect(
+		form.locator('[data-testid="tabs-widget-form-name-0"]'),
+	).toHaveValue('Leeg')
 
 	// The tab that holds nothing goes without asking.
 	await form.locator('[data-testid="tabs-widget-form-remove-0"]').click()
-	await expect(page.getByRole('dialog', { name: 'Remove this tab?' })).toHaveCount(0)
+	await expect(page.getByRole('dialog', { name: 'Remove this tab?' })).toHaveCount(
+		0,
+	)
 })

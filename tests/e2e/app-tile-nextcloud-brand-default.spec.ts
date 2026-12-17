@@ -71,7 +71,9 @@ test('a link to https://nextcloud.com previews the white Nextcloud logo on #0082
 		// Another site: no brand.
 		await address.fill('https://example.org')
 		await expect(page.getByTestId('tile-editor-brand')).toHaveCount(0)
-		const plain = await preview.evaluate((el) => getComputedStyle(el).backgroundColor)
+		const plain = await preview.evaluate(
+			(el) => getComputedStyle(el).backgroundColor,
+		)
 		expect(plain, 'an unknown site must not take the Nextcloud blue').not.toBe(
 			'rgb(0, 130, 201)',
 		)

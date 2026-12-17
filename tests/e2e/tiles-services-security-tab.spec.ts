@@ -43,7 +43,11 @@ test.describe('REQ-TILE-044 the Services to discover list lives on the Security 
 		const security = await openTab(page, 'security')
 		const card = security.locator(CARD)
 		await expect(
-			card.getByRole('heading', { level: 2, name: 'Services to discover', exact: true }),
+			card.getByRole('heading', {
+				level: 2,
+				name: 'Services to discover',
+				exact: true,
+			}),
 		).toBeVisible({ timeout: 60_000 })
 		// The list (or its empty message once loaded), the add form and Save.
 		await expect(
@@ -51,18 +55,34 @@ test.describe('REQ-TILE-044 the Services to discover list lives on the Security 
 				'[data-testid="admin-discoverable-services-list"], [data-testid="admin-discoverable-services-empty"]',
 			),
 		).toBeVisible()
-		await expect(card.locator('[data-testid="admin-discoverable-service-name"]')).toBeVisible()
-		await expect(card.locator('[data-testid="admin-discoverable-service-url"]')).toBeVisible()
-		await expect(card.locator('[data-testid="admin-discoverable-service-add"]')).toBeVisible()
-		await expect(card.locator('[data-testid="admin-discoverable-services-save"]')).toBeVisible()
+		await expect(
+			card.locator('[data-testid="admin-discoverable-service-name"]'),
+		).toBeVisible()
+		await expect(
+			card.locator('[data-testid="admin-discoverable-service-url"]'),
+		).toBeVisible()
+		await expect(
+			card.locator('[data-testid="admin-discoverable-service-add"]'),
+		).toBeVisible()
+		await expect(
+			card.locator('[data-testid="admin-discoverable-services-save"]'),
+		).toBeVisible()
 
 		const general = await openTab(page, 'general')
 		await expect(
-			general.getByRole('heading', { level: 2, name: 'Default settings', exact: true }),
+			general.getByRole('heading', {
+				level: 2,
+				name: 'Default settings',
+				exact: true,
+			}),
 		).toBeVisible({ timeout: 60_000 })
 		await expect(general.locator(CARD)).toHaveCount(0)
 		await expect(
-			general.getByRole('heading', { level: 2, name: 'Services to discover', exact: true }),
+			general.getByRole('heading', {
+				level: 2,
+				name: 'Services to discover',
+				exact: true,
+			}),
 		).toHaveCount(0)
 	})
 })

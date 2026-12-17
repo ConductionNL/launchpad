@@ -1065,7 +1065,9 @@ test('in Allow all mode an https host that is not listed saves through the modal
 		})
 		expect(res.status()).toBe(200)
 		const verdict = await res.json()
-		expect(verdict.errors ?? [], JSON.stringify(verdict)).not.toContain('host_not_allowed')
+		expect(verdict.errors ?? [], JSON.stringify(verdict)).not.toContain(
+			'host_not_allowed',
+		)
 
 		await gotoLaunchPad(page)
 		const dialog = await openIframeForm(page, dashboard)
@@ -1089,7 +1091,9 @@ test('in Allow all mode an https host that is not listed saves through the modal
 })
 
 // @e2e iframe-embed-widget::allow-all-opens-frame-src-to-https
-test('in Allow all mode frame-src holds https: and no wildcard', async ({ page }) => {
+test('in Allow all mode frame-src holds https: and no wildcard', async ({
+	page,
+}) => {
 	await setMode('none')
 	const none = await frameSrcOf(page, '/index.php/apps/launchpad/')
 	expect(none).not.toContain('https:')
@@ -1110,7 +1114,10 @@ test('in Allow none mode the allow-list adds no frame-src source, whatever it li
 	expect(listed).toContain(`https://${STATUS_HOST}`)
 
 	const res = await admin.put(SITES, {
-		data: { mode: 'none', sites: [{ host: STATUS_HOST, embed: true, fetch: false }] },
+		data: {
+			mode: 'none',
+			sites: [{ host: STATUS_HOST, embed: true, fetch: false }],
+		},
 	})
 	expect(res.status(), await res.text()).toBe(200)
 	const none = await frameSrcOf(page, '/index.php/apps/launchpad/')

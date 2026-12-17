@@ -37,11 +37,21 @@ test.beforeAll(async () => {
 	api = await apiAs()
 	const talk = await api.get(`${TALK}/listed-room`)
 	test.skip(talk.status() !== 404, 'Talk (spreed) is enabled on this instance')
-	dashboard = await seedActiveDashboard(api, `E2E Communities no Talk ${Date.now()}`)
+	dashboard = await seedActiveDashboard(
+		api,
+		`E2E Communities no Talk ${Date.now()}`,
+	)
 	await clearSeededWidgets(api, dashboard.id)
 	// GIVEN a dashboard with a Communities widget.
 	const res = await api.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'communities', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 6, content: {} },
+		data: {
+			widgetId: 'communities',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 6,
+			content: {},
+		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 })

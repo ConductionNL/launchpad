@@ -51,15 +51,27 @@ test.beforeAll(async () => {
 			customTitle: 'Security and access',
 			content: {
 				rows: [
-					{ label: 'MFA switched on', note: '412 of 431', value: '96%', tone: 'ok' },
-					{ label: 'Accounts without MFA', note: 'four with admin rights', value: '19', tone: 'bad' },
+					{
+						label: 'MFA switched on',
+						note: '412 of 431',
+						value: '96%',
+						tone: 'ok',
+					},
+					{
+						label: 'Accounts without MFA',
+						note: 'four with admin rights',
+						value: '19',
+						tone: 'bad',
+					},
 				],
 			},
 		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
-	placementId = Number(body.widget?.id ?? body.placement?.id ?? body.data?.id ?? body.id)
+	placementId = Number(
+		body.widget?.id ?? body.placement?.id ?? body.data?.id ?? body.id,
+	)
 	expect(placementId).toBeGreaterThan(0)
 })
 
@@ -103,7 +115,10 @@ test('adding a row, leaving it empty and removing the first row stores the secon
 	const placement = (stored.placements ?? []).find(
 		(row: { id: number }) => Number(row.id) === placementId,
 	)
-	expect(placement?.content?.rows, JSON.stringify(placement?.content)).toHaveLength(1)
+	expect(
+		placement?.content?.rows,
+		JSON.stringify(placement?.content),
+	).toHaveLength(1)
 	expect(placement.content.rows[0]).toMatchObject({
 		label: 'Accounts without MFA',
 		value: '19',

@@ -58,7 +58,12 @@ test.beforeAll(async () => {
 		await putFile(api, ADMIN.user, `${FOLDER}/${name}.png`, PNG)
 	}
 	for (let i = 1; i <= 7; i++) {
-		await putFile(api, ADMIN.user, `${FOLDER}/document-${i}.txt`, `document ${i}`)
+		await putFile(
+			api,
+			ADMIN.user,
+			`${FOLDER}/document-${i}.txt`,
+			`document ${i}`,
+		)
 	}
 })
 
@@ -77,7 +82,9 @@ test.afterAll(async () => {
  */
 async function openPicker(page: Page): Promise<Locator> {
 	const dialog = await openAddWidgetDialog(page, 'image')
-	await dialog.locator('[data-testid="image-source-upload"]').check({ force: true })
+	await dialog
+		.locator('[data-testid="image-source-upload"]')
+		.check({ force: true })
 	await dialog.getByRole('button', { name: 'Pick from Files' }).click()
 	const picker = page.getByRole('dialog', { name: 'Pick from Files' })
 	await expect(picker).toBeVisible({ timeout: 15_000 })

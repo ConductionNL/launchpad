@@ -46,7 +46,11 @@ test.describe.configure({ timeout: 120_000 })
  * @param row The grid row.
  * @param content The placement content.
  */
-async function place(key: string, row: number, content: Record<string, unknown>): Promise<void> {
+async function place(
+	key: string,
+	row: number,
+	content: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${API}/dashboard/${dashboard!.id}/widgets`, {
 		data: {
 			widgetId: 'weather',
@@ -59,7 +63,9 @@ async function place(key: string, row: number, content: Record<string, unknown>)
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
-	ids[key] = Number(body.widget?.id ?? body.placement?.id ?? body.data?.id ?? body.id)
+	ids[key] = Number(
+		body.widget?.id ?? body.placement?.id ?? body.data?.id ?? body.id,
+	)
 	expect(ids[key]).toBeGreaterThan(0)
 }
 
@@ -97,7 +103,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 // @e2e clock-weather-widgets::default
-test('a weather placement without a layout draws the centred column', async ({ page }) => {
+test('a weather placement without a layout draws the centred column', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/')
 	const cell = page.locator(`[data-placement-id="${ids.column}"]`)
 	const reading = cell.locator('.weather-widget__reading')
@@ -107,7 +115,9 @@ test('a weather placement without a layout draws the centred column', async ({ p
 	const location = await cell.locator('.weather-widget__location').boundingBox()
 	const temp = await cell.locator('.weather-widget__temp').boundingBox()
 	const card = await cell.boundingBox()
-	expect(location!.y, 'the location stands above the temperature').toBeLessThan(temp!.y)
+	expect(location!.y, 'the location stands above the temperature').toBeLessThan(
+		temp!.y,
+	)
 	// The reading is centred in the card, not at its start.
 	const centre = card!.x + card!.width / 2
 	const readingBox = await reading.boundingBox()
@@ -126,16 +136,28 @@ test('a weather placement with layout row puts the icon first, the location abov
 	const icon = await reading.locator('.weather-widget__icon').boundingBox()
 	const location = await reading.locator('.weather-widget__location').boundingBox()
 	const temp = await reading.locator('.weather-widget__temp').boundingBox()
-	const condition = await reading.locator('.weather-widget__condition-text').boundingBox()
-	await expect(reading.locator('.weather-widget__location')).toHaveText('Zuiddrecht')
+	const condition = await reading
+		.locator('.weather-widget__condition-text')
+		.boundingBox()
+	await expect(reading.locator('.weather-widget__location')).toHaveText(
+		'Zuiddrecht',
+	)
 	await expect(reading.locator('.weather-widget__temp')).toContainText('-1')
-	await expect(reading.locator('.weather-widget__condition-text')).toHaveText('Clear')
+	await expect(reading.locator('.weather-widget__condition-text')).toHaveText(
+		'Clear',
+	)
 
-	expect(icon!.x, 'the icon stands at the start of the card').toBeLessThan(location!.x)
+	expect(icon!.x, 'the icon stands at the start of the card').toBeLessThan(
+		location!.x,
+	)
 	expect(icon!.x + icon!.width).toBeLessThanOrEqual(temp!.x + 1)
-	expect(location!.y, 'Zuiddrecht stands above the temperature').toBeLessThan(temp!.y)
+	expect(location!.y, 'Zuiddrecht stands above the temperature').toBeLessThan(
+		temp!.y,
+	)
 	expect(
-		Math.abs(condition!.y + condition!.height / 2 - (temp!.y + temp!.height / 2)),
+		Math.abs(
+			condition!.y + condition!.height / 2 - (temp!.y + temp!.height / 2),
+		),
 		'Clear stands on the temperature line',
 	).toBeLessThan(12)
 })

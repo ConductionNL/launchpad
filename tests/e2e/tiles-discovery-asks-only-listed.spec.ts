@@ -67,11 +67,15 @@ async function standIn(port: number, grafana: boolean): Promise<boolean> {
 		}
 		if ((req.url ?? '').startsWith('/api/health')) {
 			res.writeHead(200, { 'Content-Type': 'application/json' })
-			res.end(JSON.stringify({ commit: 'e2e', database: 'ok', version: '10.4.0' }))
+			res.end(
+				JSON.stringify({ commit: 'e2e', database: 'ok', version: '10.4.0' }),
+			)
 			return
 		}
 		res.writeHead(200, { 'Content-Type': 'text/html' })
-		res.end('<!doctype html><html><head><title>Grafana</title></head><body>Grafana</body></html>')
+		res.end(
+			'<!doctype html><html><head><title>Grafana</title></head><body>Grafana</body></html>',
+		)
 	})
 	const up = await new Promise<boolean>((resolve) => {
 		server.once('error', () => resolve(false))
@@ -175,7 +179,9 @@ test('opening the form asks Grafana and Uptime Kuma, never an unlisted address, 
 		await expect(meta).toContainText('Running')
 		await expect(meta).toContainText(`port ${GRAFANA_PORT}`)
 		await expect(
-			chooser.getByTestId('tile-app-row-found').filter({ hasText: 'Uptime Kuma' }),
+			chooser
+				.getByTestId('tile-app-row-found')
+				.filter({ hasText: 'Uptime Kuma' }),
 			'Uptime Kuma does not answer and must not be listed',
 		).toHaveCount(0)
 

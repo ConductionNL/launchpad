@@ -146,10 +146,7 @@
 </template>
 
 <script>
-import {
-	CnHexWaveBackground,
-	CnWidgetPlaceholder,
-} from '@conduction/nextcloud-vue'
+import { CnHexWaveBackground, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl, imagePath } from '@nextcloud/router'
@@ -500,7 +497,10 @@ export default {
 	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	mounted() {
-		if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+		if (
+			typeof window !== 'undefined'
+			&& typeof window.matchMedia === 'function'
+		) {
 			this.narrowQuery = window.matchMedia('(max-width: 720px)')
 			this.narrow = this.narrowQuery.matches
 			this.onNarrow = (event) => {

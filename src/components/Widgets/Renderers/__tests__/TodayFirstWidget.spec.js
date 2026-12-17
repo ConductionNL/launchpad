@@ -338,12 +338,19 @@ describe('TodayFirstWidget', () => {
 
 	it('draws the heartbeat hex grid instead of the mesh only with the hexWave setting', async () => {
 		const plain = await mountWith({ items: [] }, { ...CONTENT, mesh: true })
-		expect(plain.find('[data-testid="today-first-hexwave"]').exists()).toBe(false)
+		expect(plain.find('[data-testid="today-first-hexwave"]').exists()).toBe(
+			false,
+		)
 		expect(plain.classes()).not.toContain('today-first--hexwave')
 
 		const wrapper = await mountWith(
 			{ items: [] },
-			{ ...CONTENT, mesh: true, hexWave: true, hexWaveEmblem: '/apps/theming/favicon' },
+			{
+				...CONTENT,
+				mesh: true,
+				hexWave: true,
+				hexWaveEmblem: '/apps/theming/favicon',
+			},
 		)
 		const grid = wrapper.getComponent({ name: 'CnHexWaveBackground' })
 		expect(wrapper.find('[data-testid="today-first-mesh"]').exists()).toBe(false)
@@ -354,21 +361,35 @@ describe('TodayFirstWidget', () => {
 		expect(grid.props('emblem')).toBe('/apps/theming/favicon')
 	})
 
-	it('resolves an app image emblem through the app\'s web root', async () => {
+	it("resolves an app image emblem through the app's web root", async () => {
 		const wrapper = await mountWith(
 			{ items: [] },
-			{ ...CONTENT, hexWave: true, hexWaveEmblem: '/apps/launchpad/img/conduction-logo-white.svg' },
+			{
+				...CONTENT,
+				hexWave: true,
+				hexWaveEmblem: '/apps/launchpad/img/conduction-logo-white.svg',
+			},
 		)
-		expect(wrapper.getComponent({ name: 'CnHexWaveBackground' }).props('emblem')).toBe('/custom_apps/launchpad/img/conduction-logo-white.svg')
+		expect(
+			wrapper.getComponent({ name: 'CnHexWaveBackground' }).props('emblem'),
+		).toBe('/custom_apps/launchpad/img/conduction-logo-white.svg')
 	})
 
 	it('leaves out an emblem that is neither an app path nor an https address', async () => {
-		for (const emblem of ['javascript:alert(1)', '//evil.example/x.svg', 'http://x/y.svg']) {
+		for (const emblem of [
+			'javascript:alert(1)',
+			'//evil.example/x.svg',
+			'http://x/y.svg',
+		]) {
 			const wrapper = await mountWith(
 				{ items: [] },
 				{ ...CONTENT, hexWave: true, hexWaveEmblem: emblem },
 			)
-			expect(wrapper.getComponent({ name: 'CnHexWaveBackground' }).props('emblem')).toBe('')
+			expect(
+				wrapper
+					.getComponent({ name: 'CnHexWaveBackground' })
+					.props('emblem'),
+			).toBe('')
 		}
 	})
 

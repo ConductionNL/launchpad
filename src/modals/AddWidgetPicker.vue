@@ -364,6 +364,10 @@ export default {
 	watch: {
 		open: {
 			immediate: true,
+			/**
+			 * @param {boolean} isOpen Whether the picker is open.
+			 * @spec openspec/specs/widgets/spec.md
+			 */
 			handler(isOpen) {
 				if (isOpen) {
 					// The shared picker kept its search: mirror it for the request form (#3500).

@@ -48,6 +48,7 @@ export default {
 		 * The action to declare, or null without a usable one.
 		 *
 		 * @return {{label: string, href: string}|null}
+		 * @spec openspec/specs/dashboard-create-action/spec.md
 		 */
 		action() {
 			const stored = this.dashboard?.createAction

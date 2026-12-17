@@ -2063,6 +2063,7 @@ export default {
 			return this.isEditMode ? new Map() : entranceSteps(this.gridLayout)
 		},
 
+		/** @spec openspec/specs/grid-layout/spec.md */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -5272,6 +5273,12 @@ export default {
 			await store.updateWidgetPlacement(owner.id, { content })
 		},
 
+		/**
+		 * @param {string} ownerId The owner of the changed layout.
+		 * @param {string} key The layout key.
+		 * @param {object} change The layout change.
+		 * @spec openspec/specs/grid-layout/spec.md
+		 */
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find(

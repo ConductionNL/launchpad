@@ -112,6 +112,7 @@ export default {
 		cnTranslate: { default: () => (key) => key },
 	},
 
+	/** @spec openspec/specs/widgets/spec.md */
 	provide() {
 		return {
 			cnFormatters: {
@@ -138,7 +139,10 @@ export default {
 	},
 
 	computed: {
-		/** @return {object|null} The footer config, null without one. */
+		/**
+		 * @return {object|null} The footer config, null without one.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		footerSum() {
 			const config = this.content?.footerSum
 			return config
@@ -159,6 +163,7 @@ export default {
 		 * `href`. The others (a route, a group) stay with the library list.
 		 *
 		 * @return {Array<{key: string, label: string, href: string}>}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		footLinks() {
 			if (!this.hasFooter) {
@@ -181,7 +186,10 @@ export default {
 				}))
 		},
 
-		/** @return {Array<object>} The next-step columns, by key. */
+		/**
+		 * @return {Array<object>} The next-step columns, by key.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		nextStepColumns() {
 			const columns = Array.isArray(this.content?.columns)
 				? this.content.columns
@@ -203,6 +211,7 @@ export default {
 		 * host formatter, the footer links the host draws taken out.
 		 *
 		 * @return {object}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		listContent() {
 			const content = this.content || {}
@@ -228,7 +237,10 @@ export default {
 			return out
 		},
 
-		/** @return {string} The footer line, '' while the figures are not read. */
+		/**
+		 * @return {string} The footer line, '' while the figures are not read.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		footerText() {
 			if (!this.footerSum || !this.totals) {
 				return ''
@@ -241,7 +253,10 @@ export default {
 			)
 		},
 
-		/** @return {string} What the footer read depends on, to read it again when it changes. */
+		/**
+		 * @return {string} What the footer read depends on, to read it again when it changes.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		footerKey() {
 			if (!this.footerSum) {
 				return ''
@@ -260,6 +275,7 @@ export default {
 
 	watch: {
 		footerKey: {
+			/** @spec openspec/specs/widgets/spec.md */
 			handler() {
 				this.readTotals()
 			},
@@ -267,11 +283,13 @@ export default {
 			immediate: true,
 		},
 
+		/** @spec openspec/specs/widgets/spec.md */
 		nextStepColumns() {
 			this.nextSteps = {}
 		},
 	},
 
+	/** @spec openspec/specs/widgets/spec.md */
 	created() {
 		/** Row ids waiting for their next step, per column key. */
 		this.pendingSteps = {}
@@ -288,6 +306,7 @@ export default {
 		 *
 		 * @param {object} link The footer link.
 		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		isPlainLink(link) {
 			return Boolean(
@@ -384,6 +403,7 @@ export default {
 		 * @param {string} columnKey The column.
 		 * @param {string} id The row id.
 		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		askNextStep(columnKey, id) {
 			const pending =
@@ -399,6 +419,7 @@ export default {
 		 * Read the queued rows' next steps, one request per column.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		async readNextSteps() {
 			this.stepTimer = null
@@ -418,6 +439,7 @@ export default {
 		 * @param {string} columnKey The column.
 		 * @param {Array<string>} ids The row ids.
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		async readColumnSteps(columnKey, ids) {
 			const column = this.nextStepColumns.find(

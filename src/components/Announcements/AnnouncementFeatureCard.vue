@@ -181,19 +181,28 @@ export default {
 	emits: ['confirm', 'open'],
 
 	computed: {
-		/** @return {string} The category's name in the reader's language. */
+		/**
+		 * @return {string} The category's name in the reader's language.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
 		categoryName() {
 			return categoryLabel(this.announcement)
 		},
 
-		/** @return {string} "Team informatie · today 08:30". */
+		/**
+		 * @return {string} "Team informatie · today 08:30".
+		 * @spec openspec/specs/announcements/spec.md
+		 */
 		meta() {
 			return [this.announcement.authorName, this.dayLabel]
 				.filter(Boolean)
 				.join(' · ')
 		},
 
-		/** @return {string} The deadline and, for a manager, the confirmed count. */
+		/**
+		 * @return {string} The deadline and, for a manager, the confirmed count.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
 		note() {
 			const deadline = this.announcement.requiresConfirmation
 				? confirmBeforeLabel(

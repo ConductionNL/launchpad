@@ -376,6 +376,7 @@ export default {
 			 *
 			 * @param {object} state The footer state.
 			 * @return {void}
+			 * @spec openspec/specs/dashboard-versioning/spec.md
 			 */
 			handler(state) {
 				this.$emit('footer', state)
@@ -388,6 +389,7 @@ export default {
 			 * Read the list when the tab opens and for another dashboard.
 			 *
 			 * @param {string} uuid The dashboard's uuid.
+			 * @spec openspec/specs/dashboard-versioning/spec.md
 			 * @spec openspec/specs/dashboard-versioning/spec.md
 			 */
 			handler(uuid) {

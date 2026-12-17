@@ -103,6 +103,7 @@ export default {
 		 * Validate the form. Both settings always have a usable value.
 		 *
 		 * @return {string[]} The validation errors (always empty).
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		validate() {
 			return []

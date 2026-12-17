@@ -206,12 +206,18 @@ export default {
 			return choiceOptions(this.widgets, this.row.widgetId)
 		},
 
-		/** @return {object|null} The chosen group option. */
+		/**
+		 * @return {object|null} The chosen group option.
+		 * @spec openspec/specs/role-feature-permissions/spec.md
+		 */
 		groupOption() {
 			return choiceOption(this.groupOptions, this.row.groupId)
 		},
 
-		/** @return {object|null} The chosen widget option. */
+		/**
+		 * @return {object|null} The chosen widget option.
+		 * @spec openspec/specs/role-feature-permissions/spec.md
+		 */
 		widgetOption() {
 			return choiceOption(this.widgetOptions, this.row.widgetId)
 		},
@@ -220,6 +226,10 @@ export default {
 	watch: {
 		open: {
 			immediate: true,
+			/**
+			 * @param {boolean} open Whether the dialog is open.
+			 * @spec openspec/specs/role-feature-permissions/spec.md
+			 */
 			handler(open) {
 				if (open) {
 					this.loadChoices()

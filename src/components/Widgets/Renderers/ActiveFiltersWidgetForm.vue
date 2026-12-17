@@ -63,7 +63,10 @@ export default {
 	},
 
 	computed: {
-		/** @return {Array<{value: string, label: string}>} The look choices. */
+		/**
+		 * @return {Array<{value: string, label: string}>} The look choices.
+		 * @spec openspec/specs/cross-widget-filter/spec.md
+		 */
 		displayOptions() {
 			return [
 				{ value: 'drilldown', label: t('launchpad', 'Drilldown') },

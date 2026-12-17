@@ -13,6 +13,7 @@
  * @param {string} selector The scrolling region's selector.
  * @param {string} label The accessible name for the region.
  * @return {void}
+ * @spec openspec/specs/widgets/spec.md
  */
 export function syncScrollRegions(root, selector, label) {
 	if (!root || typeof root.querySelectorAll !== 'function') {

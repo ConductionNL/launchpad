@@ -19,6 +19,7 @@ const SQRT3 = Math.sqrt(3)
  * @param {number} col The grid column.
  * @param {number} seed The seed of the pattern.
  * @return {number}
+ * @spec openspec/specs/widgets/spec.md
  */
 export function cellNoise(row, col, seed = 0) {
 	let h =
@@ -38,6 +39,7 @@ export function cellNoise(row, col, seed = 0) {
  * @param {number} denseFrom From this position on every cell is kept.
  * @param {number} exponent How steeply the density falls towards the sparse end.
  * @return {number} A number in [0, 1].
+ * @spec openspec/specs/widgets/spec.md
  */
 export function keepShare(t, denseFrom = 0.7, exponent = 1.6) {
 	if (t >= denseFrom) {
@@ -63,6 +65,7 @@ export function keepShare(t, denseFrom = 0.7, exponent = 1.6) {
  * @param {number} [options.seed] Seed of the omission pattern.
  * @param {boolean} [options.denseAtEnd] Dense side is the right (true) or the left.
  * @return {Array<{x: number, y: number}>}
+ * @spec openspec/specs/widgets/spec.md
  */
 export function meshHexCentres({
 	width,
@@ -110,6 +113,7 @@ export function meshHexCentres({
  *
  * @param {object} options See meshHexCentres.
  * @return {string}
+ * @spec openspec/specs/widgets/spec.md
  */
 export function meshHexPath(options) {
 	const radius = options.radius ?? 32

@@ -410,7 +410,7 @@ test('REQ-SAW-005: with financeq not installed the widget shows its empty state 
 		expect(status, 'the GraphQL call returns 404').toBe(404)
 		const widget = spendWidget(page, id)
 		await expect(
-			widget.getByText('No spend data — financeq is not installed'),
+			widget.getByText('No spend data: financeq is not installed'),
 		).toBeVisible({ timeout: 15_000 })
 		// Not an error panel: no cards, no thrown red state.
 		await expect(widget.locator('.cn-spend-analytics-widget__card')).toHaveCount(

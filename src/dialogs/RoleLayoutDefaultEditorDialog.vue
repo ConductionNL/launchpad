@@ -206,12 +206,20 @@ export default {
 			return choiceOptions(this.widgets, this.row.widgetId)
 		},
 
-		/** @return {object|null} The chosen group option. */
+		/**
+		 * @return {object|null} The chosen group option.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		groupOption() {
 			return choiceOption(this.groupOptions, this.row.groupId)
 		},
 
-		/** @return {object|null} The chosen widget option. */
+		/**
+		 * @return {object|null} The chosen widget option.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		widgetOption() {
 			return choiceOption(this.widgetOptions, this.row.widgetId)
 		},
@@ -220,6 +228,12 @@ export default {
 	watch: {
 		open: {
 			immediate: true,
+			/**
+			 * Load the choices when the dialog opens.
+			 *
+			 * @param {boolean} open Whether the dialog is open.
+			 * @spec openspec/specs/admin-roles/spec.md
+			 */
 			handler(open) {
 				if (open) {
 					this.loadChoices()

@@ -63,7 +63,11 @@ export default {
 	},
 
 	computed: {
-		/** @return {Array<{value: string, label: string}>} The look choices. */
+		/**
+		 * @return {Array<{value: string, label: string}>} The look choices.
+		 *
+		 * @spec openspec/specs/cross-widget-filter/spec.md
+		 */
 		displayOptions() {
 			return [
 				{ value: 'drilldown', label: t('launchpad', 'Drilldown') },
@@ -92,6 +96,7 @@ export default {
 		 * Every look is valid, so the widget can always be added.
 		 *
 		 * @return {Array<string>} No errors.
+		 * @spec openspec/specs/cross-widget-filter/spec.md
 		 */
 		validate() {
 			return []

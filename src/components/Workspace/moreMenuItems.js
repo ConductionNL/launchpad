@@ -234,7 +234,8 @@ function sectionItem(entry, openUserSettings) {
  * @return {object[]}
  */
 function settingsSectionHead(chrome, openUserSettings) {
-	const personal = chrome.includePersonalSettings && typeof openUserSettings === 'function'
+	const personal =
+		chrome.includePersonalSettings && typeof openUserSettings === 'function'
 	return [
 		personal ? personalSettingsItem(openUserSettings) : null,
 		chrome.isAdmin ? adminSettingsItem() : null,
@@ -506,7 +507,9 @@ function hasListedParent(row, listed) {
  * @return {{children: Map<string, object[]>, roots: object[]}}
  */
 function nestRows(rows) {
-	const listed = new Set(rows.filter(({ d }) => Boolean(d.uuid)).map(({ d }) => d.uuid))
+	const listed = new Set(
+		rows.filter(({ d }) => Boolean(d.uuid)).map(({ d }) => d.uuid),
+	)
 	const children = new Map()
 	const roots = []
 	for (const row of rows) {
@@ -949,7 +952,6 @@ export function readOnlyReason({ canEdit, source, permissionLevel, screenView })
 function sharedReason(permissionLevel) {
 	return (permissionLevel ?? 'view_only') === 'view_only' ? 'shared' : null
 }
-
 
 /**
  * The notice text for a read-only reason (board LpMoreReadOnly): it leads

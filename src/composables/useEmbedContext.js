@@ -121,7 +121,11 @@ function isFromParent(event, win) {
  * @return {void}
  */
 function adoptInitToken(data, token) {
-	if (data.type === MESSAGES.init && !token.value && typeof data.token === 'string') {
+	if (
+		data.type === MESSAGES.init
+		&& !token.value
+		&& typeof data.token === 'string'
+	) {
 		token.value = data.token
 	}
 }

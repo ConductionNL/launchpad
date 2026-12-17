@@ -132,7 +132,10 @@ function weightSource(record, weight) {
 	if (typeof weight.list !== 'string' || weight.list === '') {
 		return source
 	}
-	return matchingItem(readField(source, weight.list), { record, match: weight.match })
+	return matchingItem(readField(source, weight.list), {
+		record,
+		match: weight.match,
+	})
 }
 
 /**
@@ -160,8 +163,11 @@ function matchingItem(list, wanted) {
  */
 function itemMatches(item, wanted) {
 	const { pairs, record } = wanted
-	return Boolean(item) && pairs.every(([itemKey, rowKey]) =>
-		sameValue(item[itemKey], readField(record, rowKey)),
+	return (
+		Boolean(item)
+		&& pairs.every(([itemKey, rowKey]) =>
+			sameValue(item[itemKey], readField(record, rowKey)),
+		)
 	)
 }
 
@@ -222,7 +228,10 @@ function roundedTo(value, step) {
  * @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-the-footer-figures-follow-the-readers-locale-req-wdg-080
  */
 export function formatFigure(value, format, locale) {
-	const options = { ...fractionOptions(format?.decimals), ...currencyOptions(format) }
+	const options = {
+		...fractionOptions(format?.decimals),
+		...currencyOptions(format),
+	}
 	try {
 		return new Intl.NumberFormat(locale, options).format(value)
 	} catch {
@@ -324,7 +333,10 @@ export function pickNextSteps(records, config) {
 	const picked = new Map()
 	for (const record of Array.isArray(records) ? records : []) {
 		const owner = ownerOf(record, config)
-		if (owner !== '' && isEarlier({ record, current: picked.get(owner) }, config.date)) {
+		if (
+			owner !== ''
+			&& isEarlier({ record, current: picked.get(owner) }, config.date)
+		) {
 			picked.set(owner, record)
 		}
 	}

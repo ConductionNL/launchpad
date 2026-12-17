@@ -98,7 +98,6 @@ function shiftedDay(now, delta) {
 	return ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days))
 }
 
-
 /**
  * Write a flat filter as query pairs, in the filter's own key order. A list
  * becomes repeated `key[]` pairs, the form OpenRegister reads as an IN-list.
@@ -394,11 +393,7 @@ async function checkCalendarSource(source, ctx, entry) {
  * @return {string} The line, or '' without a template or text.
  * @spec openspec/changes/archive/2026-12-04-attention-row-meta/specs/attention-feed/spec.md
  */
-export function recordLine(
-	template,
-	record,
-	locale = pageLocale(),
-) {
+export function recordLine(template, record, locale = pageLocale()) {
 	if (!isTemplate(template) || !record || typeof record !== 'object') {
 		return ''
 	}
@@ -433,8 +428,10 @@ function filledLine(template, fill) {
  * @return {string|undefined} The language.
  */
 function pageLocale() {
-	return (typeof document !== 'undefined' && document.documentElement.lang)
+	return (
+		(typeof document !== 'undefined' && document.documentElement.lang)
 		|| undefined
+	)
 }
 
 /**
@@ -646,7 +643,10 @@ export function widgetSource(raw) {
 	if (item.kind === 'calendar') {
 		return calendarSource(item)
 	}
-	requireMatch(item.appId, { pattern: APP_ID, message: '"appId" must be an app id' })
+	requireMatch(item.appId, {
+		pattern: APP_ID,
+		message: '"appId" must be an app id',
+	})
 	requireTexts(item)
 	const rule = sourceRule(item)
 	const source = sourceRef(item.source)
@@ -768,7 +768,11 @@ function sourceRule(item) {
 	if (!SEVERITIES.includes(severity)) {
 		throw new Error('"severity" must be error, warning or info')
 	}
-	return { severity, op: ruleOperator(item.op ?? 'gt'), value: ruleValue(item.value ?? 0) }
+	return {
+		severity,
+		op: ruleOperator(item.op ?? 'gt'),
+		value: ruleValue(item.value ?? 0),
+	}
 }
 
 /**
@@ -814,7 +818,11 @@ function sourceRef(declared) {
 			message: `"source.${field}" must be a slug`,
 		})
 	}
-	return { register: source.register, schema: source.schema, filter: flatFilter(source.filter ?? {}) }
+	return {
+		register: source.register,
+		schema: source.schema,
+		filter: flatFilter(source.filter ?? {}),
+	}
 }
 
 /**
@@ -1206,7 +1214,9 @@ export function whenDate(item, fallback = '') {
  * @return {unknown} The value, or undefined without a field name.
  */
 function whenRaw(item, field) {
-	return typeof field === 'string' && field !== '' ? item?.record?.[field] : undefined
+	return typeof field === 'string' && field !== ''
+		? item?.record?.[field]
+		: undefined
 }
 
 /**

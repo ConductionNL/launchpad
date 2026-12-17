@@ -262,9 +262,7 @@ function payloadScope(form) {
  * @return {string|null}
  */
 function expiryIso(value) {
-	return value
-		? new Date(value).toISOString().replace(/\.\d{3}Z$/, 'Z')
-		: null
+	return value ? new Date(value).toISOString().replace(/\.\d{3}Z$/, 'Z') : null
 }
 
 /**
@@ -343,7 +341,9 @@ function formScope(token) {
 function formLimits(token) {
 	const policy = token.rateLimitPolicy ?? {}
 	return {
-		tokenExpiresAt: token.tokenExpiresAt ? token.tokenExpiresAt.slice(0, 10) : '',
+		tokenExpiresAt: token.tokenExpiresAt
+			? token.tokenExpiresAt.slice(0, 10)
+			: '',
 		requestsPerMinute: firstSet(policy.requestsPerMinute, ''),
 		burstSize: firstSet(policy.burstSize, ''),
 	}

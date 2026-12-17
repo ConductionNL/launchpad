@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Состояние этой доставки.",
     "When the delivery arrived." : "Когда доставка пришла.",
     "The message ID the receiving service returned." : "ID сообщения, возвращённый принимающим сервисом.",
-    "Ties together the log lines of this run." : "Связывает между собой строки журнала этого запуска."
+    "Ties together the log lines of this run." : "Связывает между собой строки журнала этого запуска.",
+    "Days of the week" : "Дни недели",
+    "Last day of the month" : "Последний день месяца",
+    "Keep files for (days)" : "Хранить файлы (дней)",
+    "Keep run records for (days)" : "Хранить записи запусков (дней)",
+    "A name to recognise this export by." : "Название, по которому вы узнаете этот экспорт.",
+    "Whether a whole dashboard or one widget is exported." : "Экспортируется ли вся панель или один виджет.",
+    "The dashboard or widget that is exported." : "Панель или виджет, который экспортируется.",
+    "Off pauses the schedule without deleting the export." : "Выключено приостанавливает расписание, не удаляя экспорт.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Как часто выполняется экспорт: еженедельно, ежемесячно, ежедневно или по выражению cron.",
+    "For a weekly export, the days it runs on." : "Для еженедельного экспорта — дни, когда он выполняется.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Для ежемесячного экспорта — день, когда он выполняется; более короткий месяц использует свой последний день.",
+    "For a monthly export, run on the last day of every month." : "Для ежемесячного экспорта — выполнять в последний день каждого месяца.",
+    "The time the export runs, as HH:MM." : "Время, когда выполняется экспорт, в формате ЧЧ:ММ.",
+    "For a cron export, the five-field cron expression." : "Для экспорта cron — выражение cron из пяти полей.",
+    "The file formats the export is rendered as." : "Форматы файлов, в которых создаётся экспорт.",
+    "Who receives the export, and how." : "Кто получает экспорт и как.",
+    "How long rendered files and run records are kept." : "Как долго хранятся созданные файлы и записи запусков.",
+    "When the export runs next." : "Когда экспорт выполнится в следующий раз.",
+    "When the export last ran." : "Когда экспорт выполнялся в последний раз.",
+    "How the last run went." : "Как прошёл последний запуск."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

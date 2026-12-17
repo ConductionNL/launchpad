@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Състоянието на тази доставка.",
     "When the delivery arrived." : "Кога пристигна доставката.",
     "The message ID the receiving service returned." : "ID на съобщението, върнат от получаващата услуга.",
-    "Ties together the log lines of this run." : "Свързва редовете в журнала на това изпълнение."
+    "Ties together the log lines of this run." : "Свързва редовете в журнала на това изпълнение.",
+    "Days of the week" : "Дни от седмицата",
+    "Last day of the month" : "Последен ден от месеца",
+    "Keep files for (days)" : "Пазене на файловете (дни)",
+    "Keep run records for (days)" : "Пазене на записите за изпълнения (дни)",
+    "A name to recognise this export by." : "Име, по което да разпознавате този експорт.",
+    "Whether a whole dashboard or one widget is exported." : "Дали се експортира цяло табло или една джаджа.",
+    "The dashboard or widget that is exported." : "Таблото или джаджата, която се експортира.",
+    "Off pauses the schedule without deleting the export." : "Изключено спира графика, без да изтрива експорта.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Колко често се изпълнява експортът: седмично, месечно, ежедневно или по cron израз.",
+    "For a weekly export, the days it runs on." : "При седмичен експорт – дните, в които се изпълнява.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "При месечен експорт – денят, в който се изпълнява; по-кратък месец използва последния си ден.",
+    "For a monthly export, run on the last day of every month." : "При месечен експорт – изпълнение в последния ден на всеки месец.",
+    "The time the export runs, as HH:MM." : "Часът, в който се изпълнява експортът, като ЧЧ:ММ.",
+    "For a cron export, the five-field cron expression." : "При cron експорт – cron изразът с пет полета.",
+    "The file formats the export is rendered as." : "Файловите формати, в които се създава експортът.",
+    "Who receives the export, and how." : "Кой получава експорта и как.",
+    "How long rendered files and run records are kept." : "Колко дълго се пазят създадените файлове и записите за изпълнения.",
+    "When the export runs next." : "Кога ще се изпълни експортът следващия път.",
+    "When the export last ran." : "Кога експортът се изпълни за последно.",
+    "How the last run went." : "Как премина последното изпълнение."
 },
 "nplurals=2; plural=(n != 1);"
 );

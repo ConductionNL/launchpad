@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Šio pristatymo būsena.",
     "When the delivery arrived." : "Kada pristatymas atkeliavo.",
     "The message ID the receiving service returned." : "Pranešimo ID, kurį grąžino gaunančioji paslauga.",
-    "Ties together the log lines of this run." : "Susieja šio vykdymo žurnalo eilutes."
+    "Ties together the log lines of this run." : "Susieja šio vykdymo žurnalo eilutes.",
+    "Days of the week" : "Savaitės dienos",
+    "Last day of the month" : "Paskutinė mėnesio diena",
+    "Keep files for (days)" : "Saugoti failus (dienomis)",
+    "Keep run records for (days)" : "Saugoti vykdymo įrašus (dienomis)",
+    "A name to recognise this export by." : "Pavadinimas, pagal kurį atpažinsite šį eksportą.",
+    "Whether a whole dashboard or one widget is exported." : "Ar eksportuojama visa skydelio lenta, ar vienas valdiklis.",
+    "The dashboard or widget that is exported." : "Eksportuojama skydelio lenta arba valdiklis.",
+    "Off pauses the schedule without deleting the export." : "Išjungta pristabdo tvarkaraštį neištrinant eksporto.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Kaip dažnai vykdomas eksportas: kas savaitę, kas mėnesį, kasdien ar pagal cron išraišką.",
+    "For a weekly export, the days it runs on." : "Savaitiniam eksportui – dienos, kuriomis jis vykdomas.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Mėnesiniam eksportui – diena, kurią jis vykdomas; trumpesnis mėnuo naudoja savo paskutinę dieną.",
+    "For a monthly export, run on the last day of every month." : "Mėnesiniam eksportui – vykdyti paskutinę kiekvieno mėnesio dieną.",
+    "The time the export runs, as HH:MM." : "Laikas, kada vykdomas eksportas, formatu HH:MM.",
+    "For a cron export, the five-field cron expression." : "Cron eksportui – penkių laukų cron išraiška.",
+    "The file formats the export is rendered as." : "Failų formatai, kuriais sukuriamas eksportas.",
+    "Who receives the export, and how." : "Kas gauna eksportą ir kaip.",
+    "How long rendered files and run records are kept." : "Kiek laiko saugomi sukurti failai ir vykdymo įrašai.",
+    "When the export runs next." : "Kada eksportas bus vykdomas kitą kartą.",
+    "When the export last ran." : "Kada eksportas buvo vykdytas paskutinį kartą.",
+    "How the last run went." : "Kaip vyko paskutinis vykdymas."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

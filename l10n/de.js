@@ -3716,7 +3716,27 @@ OC.L10N.register(
     "The state of this delivery." : "Der Status dieser Zustellung.",
     "When the delivery arrived." : "Wann die Zustellung ankam.",
     "The message ID the receiving service returned." : "Die Nachrichten-ID, die der empfangende Dienst zurückgab.",
-    "Ties together the log lines of this run." : "Verknüpft die Protokollzeilen dieses Laufs."
+    "Ties together the log lines of this run." : "Verknüpft die Protokollzeilen dieses Laufs.",
+    "Days of the week" : "Wochentage",
+    "Last day of the month" : "Letzter Tag des Monats",
+    "Keep files for (days)" : "Dateien aufbewahren (Tage)",
+    "Keep run records for (days)" : "Laufprotokolle aufbewahren (Tage)",
+    "A name to recognise this export by." : "Ein Name, an dem Sie diesen Export erkennen.",
+    "Whether a whole dashboard or one widget is exported." : "Ob ein ganzes Dashboard oder ein Widget exportiert wird.",
+    "The dashboard or widget that is exported." : "Das Dashboard oder Widget, das exportiert wird.",
+    "Off pauses the schedule without deleting the export." : "Aus pausiert den Zeitplan, ohne den Export zu löschen.",
+    "How often the export runs: weekly, monthly, daily or by a cron expression." : "Wie oft der Export läuft: wöchentlich, monatlich, täglich oder per Cron-Ausdruck.",
+    "For a weekly export, the days it runs on." : "Bei einem wöchentlichen Export die Tage, an denen er läuft.",
+    "For a monthly export, the day it runs on; a shorter month uses its last day." : "Bei einem monatlichen Export der Tag, an dem er läuft; ein kürzerer Monat nimmt seinen letzten Tag.",
+    "For a monthly export, run on the last day of every month." : "Bei einem monatlichen Export am letzten Tag jedes Monats laufen.",
+    "The time the export runs, as HH:MM." : "Die Uhrzeit, zu der der Export läuft, als HH:MM.",
+    "For a cron export, the five-field cron expression." : "Bei einem Cron-Export der Cron-Ausdruck mit fünf Feldern.",
+    "The file formats the export is rendered as." : "Die Dateiformate, in denen der Export erstellt wird.",
+    "Who receives the export, and how." : "Wer den Export erhält und wie.",
+    "How long rendered files and run records are kept." : "Wie lange erstellte Dateien und Laufprotokolle aufbewahrt werden.",
+    "When the export runs next." : "Wann der Export das nächste Mal läuft.",
+    "When the export last ran." : "Wann der Export zuletzt lief.",
+    "How the last run went." : "Wie der letzte Lauf verlief."
 },
 "nplurals=2; plural=(n != 1);"
 );

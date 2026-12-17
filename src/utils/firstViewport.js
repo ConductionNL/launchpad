@@ -51,7 +51,7 @@ export function inFirstViewport(placement, viewportHeight) {
  * @param {object} placement The placement (`gridY` in rows).
  * @param {number} [viewportHeight] The screen height in pixels; the window's by default.
  * @return {boolean} True when its top row is within two screen heights of the top.
- * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 export function inFirstReach(placement, viewportHeight) {
 	const y = Number(placement ? placement.gridY : NaN)
@@ -66,7 +66,7 @@ export function inFirstReach(placement, viewportHeight) {
  * @param {object[]} placements The placements.
  * @param {number} [viewportHeight] The screen height in pixels.
  * @return {string[]} The types.
- * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 function firstScreenTypes(placements, viewportHeight) {
 	const onScreen = (placements || []).filter(
@@ -96,7 +96,7 @@ function rendererLoad(entry) {
  * @param {number} [viewportHeight] The screen height in pixels.
  * @return {number} How many renderer loads were started (or were already done).
  * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
- * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 export function preloadFirstViewportRenderers(
 	placements,

@@ -3730,6 +3730,26 @@
         "The state of this delivery.": "L-istat ta' din il-kunsinna.",
         "When the delivery arrived.": "Meta waslet il-kunsinna.",
         "The message ID the receiving service returned.": "L-ID tal-messaġġ li rritorna s-servizz li rċieva.",
-        "Ties together the log lines of this run.": "Jgħaqqad flimkien il-linji tal-log ta' din il-ġirja."
+        "Ties together the log lines of this run.": "Jgħaqqad flimkien il-linji tal-log ta' din il-ġirja.",
+        "Days of the week": "Jiem tal-ġimgħa",
+        "Last day of the month": "L-aħħar jum tax-xahar",
+        "Keep files for (days)": "Żomm il-fajls (jiem)",
+        "Keep run records for (days)": "Żomm ir-rekords tal-ġirjiet (jiem)",
+        "A name to recognise this export by.": "Isem biex tagħraf din l-esportazzjoni.",
+        "Whether a whole dashboard or one widget is exported.": "Jekk jiġix esportat dashboard sħiħ jew widget wieħed.",
+        "The dashboard or widget that is exported.": "Id-dashboard jew il-widget li jiġi esportat.",
+        "Off pauses the schedule without deleting the export.": "Mitfi jissospendi l-iskeda mingħajr ma jħassar l-esportazzjoni.",
+        "How often the export runs: weekly, monthly, daily or by a cron expression.": "Kemm-il darba ssir l-esportazzjoni: kull ġimgħa, kull xahar, kuljum jew skont espressjoni cron.",
+        "For a weekly export, the days it runs on.": "Għal esportazzjoni ta' kull ġimgħa, il-jiem li fihom issir.",
+        "For a monthly export, the day it runs on; a shorter month uses its last day.": "Għal esportazzjoni ta' kull xahar, il-jum li fih issir; xahar iqsar juża l-aħħar jum tiegħu.",
+        "For a monthly export, run on the last day of every month.": "Għal esportazzjoni ta' kull xahar, agħmilha fl-aħħar jum ta' kull xahar.",
+        "The time the export runs, as HH:MM.": "Il-ħin li fih issir l-esportazzjoni, bħala SS:MM.",
+        "For a cron export, the five-field cron expression.": "Għal esportazzjoni cron, l-espressjoni cron b'ħames oqsma.",
+        "The file formats the export is rendered as.": "Il-formati tal-fajls li fihom issir l-esportazzjoni.",
+        "Who receives the export, and how.": "Min jirċievi l-esportazzjoni, u kif.",
+        "How long rendered files and run records are kept.": "Kemm jinżammu l-fajls maħluqa u r-rekords tal-ġirjiet.",
+        "When the export runs next.": "Meta ssir l-esportazzjoni li jmiss.",
+        "When the export last ran.": "Meta saret l-aħħar esportazzjoni.",
+        "How the last run went.": "Kif marret l-aħħar ġirja."
     }
 }

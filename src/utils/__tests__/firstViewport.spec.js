@@ -36,7 +36,7 @@ describe('inFirstViewport', () => {
 	})
 })
 
-// @spec openspec/changes/widgets-within-reach-mount-at-once/tasks.md#task-1
+// @spec openspec/changes/archive/2026-12-16-widgets-within-reach-mount-at-once/tasks.md#task-1
 describe('inFirstReach', () => {
 	it('is true for a placement whose top row starts within two screen heights', () => {
 		expect(inFirstReach({ gridY: 0 }, 1000)).toBe(true)
@@ -57,7 +57,7 @@ describe('inFirstReach', () => {
 })
 
 describe('preloadFirstViewportRenderers', () => {
-	// @spec openspec/changes/widgets-within-reach-mount-at-once/tasks.md#task-1
+	// @spec openspec/changes/archive/2026-12-16-widgets-within-reach-mount-at-once/tasks.md#task-1
 	it('also starts the renderer of a widget one screen below, within the observer reach', () => {
 		const near = vi.fn(() => Promise.resolve({}))
 		const far = vi.fn(() => Promise.resolve({}))

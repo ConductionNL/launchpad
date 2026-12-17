@@ -374,8 +374,22 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 
 	// Until he clicks one again: that tile leads after the next load.
 	await openTile(page, 'Mail', 1)
+	// Reload only once the click is counted, as after the three clicks above:
+	// reloading first drops the count and the order stays alphabetical.
+	await expect
+		.poll(() =>
+			page.evaluate(
+				([key, child]) =>
+					JSON.parse(window.localStorage.getItem(key) ?? '{}')[child]
+						?.count ?? 0,
+				[TILE_USE_KEY, childKey(2)],
+			),
+		)
+		.toBe(1)
 	await page.reload()
-	expect(await drawnOrder(page)).toEqual(['Mail', 'Agenda', 'Zaaksysteem'])
+	await expect
+		.poll(() => drawnOrder(page))
+		.toEqual(['Mail', 'Agenda', 'Zaaksysteem'])
 })
 
 // @e2e container-widget::no-jumping-tiles

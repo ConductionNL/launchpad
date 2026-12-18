@@ -155,7 +155,7 @@ export default defineConfig({
 	// `if: always()` report upload does not run on a cancelled job either. The
 	// run you most need to read is the one that leaves nothing behind, and it
 	// still renders as "fail" while carrying no information.
-	// .github/workflows/code-quality.yml sets that cap to 60 minutes
+	// .github/workflow-sync.yml sets that cap to 60 minutes
 	// (`e2e-timeout-minutes`). Setup before `Run Playwright tests` took
 	// 7 to 12.5 min per shard in run 49966279863, and shard 7 of 8 needs about
 	// 39 min of tests (309 of its 365 in 32.6 min before the old 45-min cap

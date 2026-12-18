@@ -49,42 +49,65 @@ export async function loadActivityReport(request) {
 		const { data } = await axios.get(generateUrl(REPORT_URL), {
 			params: queryOf(request),
 		})
-		return {
-			refused: false,
-			subject: String(data?.subject ?? ''),
-			self: data?.self === true,
-			from: String(data?.from ?? ''),
-			to: String(data?.to ?? ''),
-			purpose:
-				typeof data?.purpose === 'string' && data.purpose !== ''
-					? data.purpose
-					: null,
-			available: data?.available === true,
-			counts:
-				data?.counts
-				&& typeof data.counts === 'object'
-				&& !Array.isArray(data.counts)
-					? data.counts
-					: {},
-			days:
-				data?.days
-				&& typeof data.days === 'object'
-				&& !Array.isArray(data.days)
-					? data.days
-					: {},
-			total: Number(data?.total) || 0,
-		}
+		return reportOf(data)
 	} catch (error) {
-		const status = error?.response?.status
-		if (status === 400 || status === 403) {
-			return {
-				refused: true,
-				status,
-				message: String(error.response.data?.error ?? ''),
-				enabled: error.response.data?.activityReportingEnabled === true,
-			}
+		const refusal = refusalOf(error)
+		if (refusal) {
+			return refusal
 		}
 		throw error
+	}
+}
+
+/**
+ * A plain object as it is; anything else (null, an array, a scalar) as {}.
+ *
+ * @param {object|Array|string|number|boolean|null|undefined} value The value.
+ * @return {object}
+ */
+function plainObject(value) {
+	return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+}
+
+/**
+ * The report screen's fields from the API's answer.
+ *
+ * @param {object|undefined} data The answer body.
+ * @return {object} The report.
+ */
+function reportOf(data) {
+	const purpose = data?.purpose
+	return {
+		refused: false,
+		subject: String(data?.subject ?? ''),
+		self: data?.self === true,
+		from: String(data?.from ?? ''),
+		to: String(data?.to ?? ''),
+		purpose: typeof purpose === 'string' && purpose !== '' ? purpose : null,
+		available: data?.available === true,
+		counts: plainObject(data?.counts),
+		days: plainObject(data?.days),
+		total: Number(data?.total) || 0,
+	}
+}
+
+/**
+ * A 400 or 403 answer as a refusal the screen explains; null for any other
+ * failure.
+ *
+ * @param {object} error The request error.
+ * @return {object|null} The refusal, or null.
+ */
+function refusalOf(error) {
+	const status = error?.response?.status
+	if (status !== 400 && status !== 403) {
+		return null
+	}
+	return {
+		refused: true,
+		status,
+		message: String(error.response.data?.error ?? ''),
+		enabled: error.response.data?.activityReportingEnabled === true,
 	}
 }
 

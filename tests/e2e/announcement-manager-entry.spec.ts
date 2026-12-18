@@ -155,6 +155,66 @@ test('a delegated manager who is not an administrator opens the Announcements ta
 	}
 })
 
+// @e2e runtime-shell::announcements-for-a-manager-only
+test('a delegated manager sees Announcements and no Admin settings under Settings, a member who may not manage sees neither', async ({
+	browser,
+}) => {
+	/**
+	 * The Settings entries More offers a person.
+	 *
+	 * @param who the person.
+	 * @return whether Announcements and Admin settings are offered.
+	 */
+	async function settingsEntries(who: Principal): Promise<{
+		announcements: number
+		adminSettings: number
+	}> {
+		const { context, page } = await loginAs(browser, who.username, who.password)
+		try {
+			await page.goto('/index.php/apps/launchpad/')
+			await page
+				.locator('[data-testid="launchpad-more-menu-trigger"]')
+				.first()
+				.click({ timeout: 60_000 })
+			const settings = page.getByRole('menuitem', {
+				name: 'Settings',
+				exact: true,
+			})
+			await expect(settings).toBeVisible({ timeout: 30_000 })
+			await settings.click()
+			// Whoever has a Settings fold sees Personal settings in it: wait for it, so
+			// the count below is of an unfolded, rendered fold.
+			await expect(
+				page.getByRole('menuitem', { name: 'Personal settings' }),
+			).toBeVisible({ timeout: 30_000 })
+			return {
+				announcements: await page
+					.getByRole('menuitem', { name: 'Announcements' })
+					.count(),
+				adminSettings: await page
+					.getByRole('menuitem', { name: 'Admin settings' })
+					.count(),
+			}
+		} finally {
+			await context.close()
+		}
+	}
+
+	const pieter = await createPrincipal(admin, 'e2e-ann-pieter')
+	try {
+		expect(await settingsEntries(femke!), 'Femke manages announcements').toEqual({
+			announcements: 1,
+			adminSettings: 0,
+		})
+		expect(await settingsEntries(pieter), 'Pieter does not').toEqual({
+			announcements: 0,
+			adminSettings: 0,
+		})
+	} finally {
+		await removePrincipal(admin, pieter).catch(() => undefined)
+	}
+})
+
 // @e2e announcements::femke-manages-from-the-widget
 test('Manage on a widget item opens the Announcements tab on that announcement', async ({
 	browser,

@@ -398,44 +398,83 @@ function appWidgetCards(input, t) {
 	// show content, so it is not offered.
 	return [...widgets]
 		.filter((widget) => legacyBridge !== false || !isLegacyWidget(widget))
-		.sort((a, b) =>
-			placed(a) === placed(b)
-				? (a.order || 0) - (b.order || 0)
-				: placed(a)
-					? 1
-					: -1,
-		)
+		.sort((a, b) => notPlacedFirst(placed(a), placed(b)) || byOrder(a, b))
 		.map((widget) =>
 			card(
-				{
-					key: `widget:${widget.id}`,
-					kind: 'apps',
-					section: 'apps',
-					title: widget.title,
-					line: t('launchpad', 'A widget from another Nextcloud app.'),
-					icon: {
-						kind: 'image',
-						url: widget.iconUrl || '',
-						className: widget.iconClass || '',
-					},
-					miniature: {
-						ncWidget: {
-							iconUrl: widget.iconUrl || '',
-							iconClass: widget.iconClass || '',
-							title: widget.title || '',
-							placeholder: widget.placeholder ?? null,
-						},
-					},
-					disabled: !roleAllows(widget.id, allowedWidgets),
-					legacy: isLegacyWidget(widget),
-					badge: placed(widget) ? t('launchpad', 'Already added') : '',
-					action: { event: 'add', arg: widget.id },
-					testid: `widget-picker-widget-${widget.id}`,
-				},
+				appWidgetCard(widget, {
+					placed: placed(widget),
+					allowedWidgets,
+					t,
+				}),
 				columns,
 				t,
 			),
 		)
+}
+
+/**
+ * Sort order on whether a widget is on the dashboard: those not on it first.
+ *
+ * @param {boolean} a Whether the first widget is placed.
+ * @param {boolean} b Whether the second widget is placed.
+ * @return {number} Negative, zero or positive.
+ */
+function notPlacedFirst(a, b) {
+	return Number(a) - Number(b)
+}
+
+/**
+ * Sort order on the widgets' own order (0 when left out).
+ *
+ * @param {object} a The first widget.
+ * @param {object} b The second widget.
+ * @return {number} Negative, zero or positive.
+ */
+function byOrder(a, b) {
+	return (a.order || 0) - (b.order || 0)
+}
+
+/**
+ * The card fields of one Nextcloud widget under "From other Nextcloud apps".
+ *
+ * @param {object} widget The Nextcloud widget.
+ * @param {{placed: boolean, allowedWidgets: Array<string>|null, t: function(string, string, object=): string}} context
+ *   Whether it is on the dashboard, the role's allowed widget ids (null for
+ *   all) and the translate function.
+ * @return {object} The card fields.
+ * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
+ */
+function appWidgetCard(widget, { placed, allowedWidgets, t }) {
+	return {
+		key: `widget:${widget.id}`,
+		kind: 'apps',
+		section: 'apps',
+		title: widget.title,
+		line: t('launchpad', 'A widget from another Nextcloud app.'),
+		...appWidgetLook(widget),
+		disabled: !roleAllows(widget.id, allowedWidgets),
+		legacy: isLegacyWidget(widget),
+		badge: placed ? t('launchpad', 'Already added') : '',
+		action: { event: 'add', arg: widget.id },
+		testid: `widget-picker-widget-${widget.id}`,
+	}
+}
+
+/**
+ * The icon and miniature of a Nextcloud widget's card.
+ *
+ * @param {object} widget The Nextcloud widget.
+ * @return {{icon: object, miniature: object}}
+ */
+function appWidgetLook(widget) {
+	const iconUrl = widget.iconUrl || ''
+	const iconClass = widget.iconClass || ''
+	const title = widget.title || ''
+	const placeholder = widget.placeholder ?? null
+	return {
+		icon: { kind: 'image', url: iconUrl, className: iconClass },
+		miniature: { ncWidget: { iconUrl, iconClass, title, placeholder } },
+	}
 }
 
 /**

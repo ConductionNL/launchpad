@@ -138,6 +138,20 @@ function readerLocale() {
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
+
+/**
+ * A content value as a number inside [min, max], or null when it is left out
+ * (null or ''), not a number or out of range.
+ *
+ * @param {number|string|null|undefined} value The stored value.
+ * @param {Array<number>} range The lowest and highest allowed number.
+ * @return {number|null}
+ */
+function numberInRange(value, [min, max]) {
+	const number = value === null || value === '' ? NaN : Number(value)
+	return number >= min && number <= max ? number : null
+}
+
 export default {
 	name: 'TitleWidget',
 
@@ -194,42 +208,22 @@ export default {
 		 */
 		insetStyle() {
 			const style = {}
-			const inset = Number(this.content?.inlineInset)
-			if (
-				Number.isFinite(inset)
-				&& inset >= 0
-				&& inset <= 64
-				&& this.content?.inlineInset !== null
-				&& this.content?.inlineInset !== ''
-			) {
+			const inset = numberInRange(this.content?.inlineInset, [0, 64])
+			if (inset !== null) {
 				style['--lp-title-inline-padding'] = `${inset}px`
 			}
 			// content.blockOffset: moves the centred text and figures up (negative) or down by padding the other end twice the offset.
-			const offset = Number(this.content?.blockOffset)
-			if (
-				Number.isFinite(offset)
-				&& offset !== 0
-				&& offset >= -32
-				&& offset <= 32
-				&& this.content?.blockOffset !== null
-				&& this.content?.blockOffset !== ''
-			) {
-				style[
-					offset < 0
-						? '--lp-title-block-end-padding'
-						: '--lp-title-block-start-padding'
-				] = `${Math.abs(offset) * 2}px`
+			const offset = numberInRange(this.content?.blockOffset, [-32, 32])
+			if (offset) {
+				const side = offset < 0 ? 'end' : 'start'
+				style[`--lp-title-block-${side}-padding`] =
+					`${Math.abs(offset) * 2}px`
 			}
 			// content.textGap: the space between the title and its line (REQ-TTL-018), px 0 to 48.
-			const gap = Number(this.content?.textGap)
-			if (
-				Number.isFinite(gap)
-				&& gap >= 0
-				&& gap <= 48
-				&& this.content?.textGap !== null
-				&& this.content?.textGap !== ''
-				&& typeof this.content?.textGap !== 'boolean'
-			) {
+			const textGap = this.content?.textGap
+			const gap =
+				typeof textGap === 'boolean' ? null : numberInRange(textGap, [0, 48])
+			if (gap !== null) {
 				style['--lp-title-text-gap'] = `${gap}px`
 			}
 			if (this.figureNoteSize !== null) {

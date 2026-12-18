@@ -1210,6 +1210,48 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
+		 * Takes the list and the active dashboard of the first load into the store.
+		 *
+		 * @param {object} visibleResponse The list response.
+		 * @param {object} activeResponse The active dashboard's response.
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		takeFirstResponses(visibleResponse, activeResponse) {
+			const payload = visibleResponse.data
+			const quota = quotaOf(payload)
+			if (quota !== null) {
+				this.quota = quota
+			}
+			this.dashboards = dashboardRowsOf(payload)
+
+			if (activeResponse.data) {
+				this.activeDashboard = activeDashboardOf(activeResponse.data)
+				this.widgetPlacements = activeResponse.data.placements || []
+				this.permissionLevel = activeResponse.data.permissionLevel || 'full'
+			}
+		},
+
+		/**
+		 * Opens the dashboard the address asked for, when it is not the open one.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async openRequestedDashboard() {
+			const requested = dashboardIdForAddress(
+				this.dashboards,
+				this.requestedDashboardId,
+			)
+			this.requestedDashboardId = null
+			if (
+				requested !== null
+				&& String(this.activeDashboardId) !== String(requested)
+			) {
+				await this.switchDashboard(requested)
+			}
+		},
+
+		/**
 		 * @spec openspec/specs/dashboards/spec.md
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-3
 		 */
@@ -1224,19 +1266,7 @@ export const useDashboardStore = defineStore('dashboard', {
 				// other, so they are asked for together: one round trip, not two.
 				const [visibleResponse, activeResponse] =
 					await firstDashboardResponses()
-				const payload = visibleResponse.data
-				const quota = quotaOf(payload)
-				if (quota !== null) {
-					this.quota = quota
-				}
-				this.dashboards = dashboardRowsOf(payload)
-
-				if (activeResponse.data) {
-					this.activeDashboard = activeDashboardOf(activeResponse.data)
-					this.widgetPlacements = activeResponse.data.placements || []
-					this.permissionLevel =
-						activeResponse.data.permissionLevel || 'full'
-				}
+				this.takeFirstResponses(visibleResponse, activeResponse)
 			} catch (error) {
 				logger.error('Failed to load dashboards:', error)
 			} finally {
@@ -1244,17 +1274,7 @@ export const useDashboardStore = defineStore('dashboard', {
 				this.loadedOnce = true
 			}
 
-			const requested = dashboardIdForAddress(
-				this.dashboards,
-				this.requestedDashboardId,
-			)
-			this.requestedDashboardId = null
-			if (
-				requested !== null
-				&& String(this.activeDashboardId) !== String(requested)
-			) {
-				await this.switchDashboard(requested)
-			}
+			await this.openRequestedDashboard()
 		},
 
 		/**
@@ -1989,6 +2009,34 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
+		 * Stores a new column count with its converted placements; a refused save
+		 * puts the old count and placements back.
+		 *
+		 * @param {object} active The active dashboard.
+		 * @param {number} columns The new column count.
+		 * @param {Array<object>} converted The placements converted to the new count.
+		 * @param {{placementsBefore: Array<object>, previous: number}} before What to put back.
+		 * @return {Promise<boolean>} Whether the server stored it.
+		 * @spec openspec/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
+		 */
+		async saveConvertedColumns(active, columns, converted, before) {
+			try {
+				await this.saveGridColumns(active, columns)
+				// #3856: the converted positions are stored with the count.
+				await this.updatePlacements(converted)
+				return true
+			} catch (error) {
+				logger.error('Failed to save the grid columns:', error)
+				this.widgetPlacements = before.placementsBefore
+				this.applyGridColumns(active.id, before.previous)
+				showError(
+					t('launchpad', 'The number of columns could not be saved.'),
+				)
+				return false
+			}
+		},
+
+		/**
 		 * Give the active dashboard 6, 8 or 12 grid columns (the edit bar's
 		 * Columns), through the personal or the group endpoint like the
 		 * placements. The grid follows at once; a refused save puts the old
@@ -2005,15 +2053,6 @@ export const useDashboardStore = defineStore('dashboard', {
 			}
 			const previous = active.gridColumns
 			const from = Number(previous) || 12
-			const apply = (value) => {
-				this.activeDashboard = {
-					...this.activeDashboard,
-					gridColumns: value,
-				}
-				this.dashboards = this.dashboards.map((d) =>
-					d.id === active.id ? { ...d, gridColumns: value } : d,
-				)
-			}
 			// #3856: the layout is converted to the new count (no holes, no
 			// widget wider than the grid); a count visited before in this
 			// edit gets its own layout back, as GridStack keeps it.
@@ -2022,40 +2061,73 @@ export const useDashboardStore = defineStore('dashboard', {
 				...(this.draft?.layouts ?? {}),
 				[from]: layoutSnapshot(placementsBefore),
 			}
-			const snapshot = this.draft?.layouts?.[columns]
-			const converted = snapshot
-				? restoreLayout(placementsBefore, snapshot, from, columns)
-				: convertPlacementsToColumns(placementsBefore, from, columns)
+			const converted = this.layoutForColumns(placementsBefore, {
+				from,
+				to: columns,
+			})
 			this.widgetPlacements = converted
-			apply(columns)
+			this.applyGridColumns(active.id, columns)
 			// REQ-EDIT-001: in a draft the columns change the draft only.
 			if (this.draft !== null) {
 				this.draft = { ...this.draft, layouts }
 				return true
 			}
-			try {
-				if (
-					active.source === SOURCE_GROUP
-					|| active.source === SOURCE_DEFAULT
-				) {
-					await api.updateGroupDashboard(active.groupId, active.uuid, {
-						gridColumns: columns,
-					})
-				} else {
-					await api.updateDashboard(active.id, { gridColumns: columns })
-				}
-				// #3856: the converted positions are stored with the count.
-				await this.updatePlacements(converted)
-				return true
-			} catch (error) {
-				logger.error('Failed to save the grid columns:', error)
-				this.widgetPlacements = placementsBefore
-				apply(previous)
-				showError(
-					t('launchpad', 'The number of columns could not be saved.'),
-				)
-				return false
+			return this.saveConvertedColumns(active, columns, converted, {
+				placementsBefore,
+				previous,
+			})
+		},
+
+		/**
+		 * The placements for a new column count: the layout this edit kept for
+		 * that count, or the current one converted.
+		 *
+		 * @param {Array<object>} placements The current placements.
+		 * @param {{from: number, to: number}} counts The current and the new column count.
+		 * @return {Array<object>} The placements for the new count.
+		 * @spec openspec/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
+		 */
+		layoutForColumns(placements, { from, to }) {
+			const snapshot = this.draft?.layouts?.[to]
+			return snapshot
+				? restoreLayout(placements, snapshot, from, to)
+				: convertPlacementsToColumns(placements, from, to)
+		},
+
+		/**
+		 * Show a column count on the active dashboard and in the list.
+		 *
+		 * @param {number} id The dashboard id.
+		 * @param {number} value The column count.
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
+		 */
+		applyGridColumns(id, value) {
+			this.activeDashboard = {
+				...this.activeDashboard,
+				gridColumns: value,
 			}
+			this.dashboards = this.dashboards.map((d) =>
+				d.id === id ? { ...d, gridColumns: value } : d,
+			)
+		},
+
+		/**
+		 * Store the column count through the personal or the group endpoint.
+		 *
+		 * @param {object} active The active dashboard.
+		 * @param {number} columns The column count.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
+		 */
+		async saveGridColumns(active, columns) {
+			if (active.source === SOURCE_GROUP || active.source === SOURCE_DEFAULT) {
+				await api.updateGroupDashboard(active.groupId, active.uuid, {
+					gridColumns: columns,
+				})
+				return
+			}
+			await api.updateDashboard(active.id, { gridColumns: columns })
 		},
 
 		/**

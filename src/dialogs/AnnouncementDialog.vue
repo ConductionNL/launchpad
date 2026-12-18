@@ -762,6 +762,10 @@ export default {
 		 */
 		payload() {
 			const isNotice = this.form.kind === 'notice'
+			const asksConfirmation = !isNotice && this.form.requiresConfirmation
+			const confirmBefore = asksConfirmation
+				? confirmBeforeIso(this.form.confirmBefore)
+				: null
 			return {
 				kind: this.form.kind,
 				title: trimWidgetText(this.form.title),
@@ -774,11 +778,8 @@ export default {
 				allowComments: isNotice ? false : this.form.allowComments,
 				publishAt: toIso(this.form.publishAt),
 				expiresAt: toIso(this.form.expiresAt),
-				requiresConfirmation: !isNotice && this.form.requiresConfirmation,
-				confirmBefore:
-					!isNotice && this.form.requiresConfirmation
-						? confirmBeforeIso(this.form.confirmBefore)
-						: null,
+				requiresConfirmation: asksConfirmation,
+				confirmBefore,
 			}
 		},
 

@@ -201,7 +201,10 @@ export default {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	color: var(--cn-widget-section-heading-eyebrow-color, var(--color-text-maxcontrast));
+	color: var(
+		--cn-widget-section-heading-eyebrow-color,
+		var(--color-text-maxcontrast)
+	);
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.12em;
@@ -214,7 +217,10 @@ export default {
 	flex: none;
 	width: 10px;
 	height: 11px;
-	background: var(--cn-widget-section-heading-bullet-color, var(--color-primary-element));
+	background: var(
+		--cn-widget-section-heading-bullet-color,
+		var(--color-primary-element)
+	);
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 </style>

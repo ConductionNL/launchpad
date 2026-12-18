@@ -36,7 +36,7 @@ describe('configureNcWidgetSource', () => {
 		expect(typeof config.items).toBe('function')
 	})
 
-	it('lists widgets through Launchpad\'s own route', async () => {
+	it("lists widgets through Launchpad's own route", async () => {
 		getAvailableWidgets.mockResolvedValue({ data: [{ id: 'weather_status' }] })
 		configureNcWidgetSource()
 
@@ -46,11 +46,15 @@ describe('configureNcWidgetSource', () => {
 		expect(list).toEqual([{ id: 'weather_status' }])
 	})
 
-	it('reads items through Launchpad\'s own route with ids and limit', async () => {
+	it("reads items through Launchpad's own route with ids and limit", async () => {
 		getWidgetItems.mockResolvedValue({ data: { notes: { items: [] } } })
 		configureNcWidgetSource()
 
-		const items = await setNcWidgetSource.mock.calls[0][0].items({ ids: ['notes'], limit: 5, version: 1 })
+		const items = await setNcWidgetSource.mock.calls[0][0].items({
+			ids: ['notes'],
+			limit: 5,
+			version: 1,
+		})
 
 		expect(getWidgetItems).toHaveBeenCalledWith(['notes'], 5)
 		expect(items).toEqual({ notes: { items: [] } })

@@ -557,7 +557,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
 		// REQ-TMPL-024, REQ-TMPL-025: the Conduction start and the Common Ground workspace.
 		self::assertSame(['conduction', 'Vandaag'], [$listing[2]['id'], $listing[2]['name']]);
-		self::assertSame(['pipelinq', 'stackiq', 'dossiq', 'tasks'], $listing[2]['registers']);
+		self::assertSame(['pipelinq', 'dossiq', 'tasks', 'stackiq'], $listing[2]['registers']);
 		self::assertSame([], $listing[2]['missingWidgets']);
 		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
 		self::assertSame(['dossiq'], $listing[3]['registers']);
@@ -700,7 +700,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(18, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the four figures and two lists of Vandaag (tasks, tickets); the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads)');
+		self::assertSame(19, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the five figures and two lists of Vandaag (tasks, tickets); the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads)');
 	}
 
 	/**

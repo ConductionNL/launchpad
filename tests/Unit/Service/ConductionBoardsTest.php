@@ -204,8 +204,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 14, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 12, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 15, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 13, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
@@ -228,18 +228,33 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionHeroDrawsTheHexWave()
 
 	/**
-	 * Board conduction/LpToday's KPI row for Conduction staff: four counted tiles across the full
-	 * width (Klanttickets, Leads, Omgevingen, Issues), none with an icon, each hidden where its
-	 * app is not installed (REQ-TMPL-022).
+	 * Board conduction/LpToday's KPI rows for Conduction staff under "Mijn werkplek", each under its
+	 * eyebrow label as on the board: "Voor jou" (Klanttickets, Issues, Mijn taken) and "Voor Conduction" (Omgevingen, Leads). Every
+	 * tile is counted, none has an icon, each is hidden where its app is not installed (REQ-TMPL-022).
+	 * The board's Uren geboekt, Strategie and Kwaliteit en veiligheid have no data source yet, so they
+	 * are not placed with made-up numbers.
 	 *
 	 * @return void
 	 */
-	public function testTheKpiRowIsFourTilesAcrossTheWidth(): void {
-		$tiles = array_values(array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => $w['widgetId'] === 'stat'));
-		$this->assertSame(expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
-		$this->assertSame(expected: [0, 3, 6, 9], actual: array_column(array: $tiles, column_key: 'gridX'));
+	public function testTheKpiRowsSitUnderTheirHeadings(): void {
+		$widgets  = self::templateWidgets(templateId: 'conduction');
+		$headings = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'section-heading'));
+		$this->assertSame(
+			expected: [['Mijn werkplek', null], ['Voor jou', 'eyebrow'], ['Voor Conduction', 'eyebrow']],
+			actual: array_map(static fn (array $h): array => [$h['content']['title'], $h['content']['style'] ?? null], $headings)
+		);
+		$this->assertSame(expected: [5, 6, 9], actual: array_column(array: $headings, column_key: 'gridY'));
+
+		$tiles = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'stat'));
+		$this->assertSame(
+			expected: ['Klanttickets', 'Issues', 'Mijn taken', 'Omgevingen', 'Leads'],
+			actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label')
+		);
+		$this->assertSame(
+			expected: [[0, 7, 4], [4, 7, 4], [8, 7, 4], [0, 10, 6], [6, 10, 6]],
+			actual: array_map(static fn (array $t): array => [$t['gridX'], $t['gridY'], $t['gridWidth']], $tiles)
+		);
 		foreach ($tiles as $tile) {
-			$this->assertSame(expected: 3, actual: $tile['gridWidth']);
 			$this->assertTrue(condition: $tile['content']['hideWhenUnavailable']);
 			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);
 			$this->assertArrayNotHasKey(key: 'staticValue', array: $tile['content']);
@@ -249,7 +264,7 @@ class ConductionBoardsTest extends TestCase {
 		// One caption line under the number (stacked), never a second note line that clips. Omgevingen
 		// is the exception: its red fault count stands AFTER the green number, beside it (round 6 (c)).
 		foreach ($tiles as $index => $tile) {
-			if ($index === 2) {
+			if ($index === 3) {
 				$this->assertArrayNotHasKey(key: 'layout', array: $tile['content']);
 			} else {
 				$this->assertSame(expected: 'stacked', actual: $tile['content']['layout']);
@@ -269,19 +284,20 @@ class ConductionBoardsTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
-				['pipelinq', 'lead', ['status' => ['open']]],
-				['stackiq', 'environment', ['status' => ['active']]],
 				['dossiq', 'case', ['caseTypeIdentifier' => 'conduction-issue', 'isFinalStatus' => false, 'isDraft' => false]],
+				['tasks', 'nc-task', ['status' => ['needs-action', 'in-process']]],
+				['stackiq', 'environment', ['status' => ['active']]],
+				['pipelinq', 'lead', ['status' => ['open']]],
 			],
 			actual: $sources
 		);
 		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue"; the card
 		// opens dossiq's case list with the same filter (its index page reads filters from the query).
-		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
+		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[1]['content']['caption'], $tiles[1]['content']['link']]);
 
 		// Omgevingen: the active environments as a green number, then the environments with a
 		// fault (latest check warning or failed) as a red figure after the count; none, no figure.
-		$omgevingen = $tiles[2]['content'];
+		$omgevingen = $tiles[3]['content'];
 		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
 		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
 		// The fault count stands as a smaller red figure after the green one (nextcloud-vue captionFigure).
@@ -291,7 +307,7 @@ class ConductionBoardsTest extends TestCase {
 			actual: $omgevingen['captionSource']
 		);
 		$this->assertSame(expected: [['op' => 'gt', 'value' => 0, 'variant' => 'error']], actual: $omgevingen['captionVariantWhen']);
-	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
+	}//end testTheKpiRowsSitUnderTheirHeadings()
 
 	/**
 	 * The Common Ground workspace names no operator or hosting partner.

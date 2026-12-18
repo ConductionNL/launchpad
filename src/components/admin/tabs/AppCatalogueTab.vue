@@ -444,54 +444,17 @@ export default {
 			if (!this.form) {
 				return
 			}
-			const body = {
-				name: this.form.name.trim(),
-				description: this.form.description.trim(),
-				icon: this.form.icon.trim(),
-				iconType: /^https?:\/\//i.test(this.form.icon.trim())
-					? 'url'
-					: 'class',
-
-				linkType: this.form.linkType,
-				linkValue: this.form.linkValue.trim(),
-				targetGroups: this.form.targetGroups,
-			}
+			const body = this.formBody()
 			this.busy = true
 			this.error = ''
 			this.notice = ''
 			try {
 				if (this.formMode === 'approve') {
-					const response = await axios.post(
-						generateUrl(`${BASE}/requests/${this.formUuid}/approve`),
-						body,
-					)
-					this.requests = this.requests.filter(
-						(request) => request.uuid !== this.formUuid,
-					)
-					if (response?.data?.app) {
-						this.apps.push(response.data.app)
-					}
-					this.notice = t(
-						'launchpad',
-						'{name} is now in the app catalogue',
-						{ name: body.name },
-					)
+					await this.submitApproval(body)
 				} else if (this.formMode === 'edit') {
-					const response = await axios.put(
-						generateUrl(`${BASE}/${this.formUuid}`),
-						body,
-					)
-					const saved = response?.data?.app
-					this.apps = this.apps.map((app) =>
-						app.uuid === this.formUuid && saved ? saved : app,
-					)
-					this.notice = t('launchpad', 'App saved.')
+					await this.submitEdit(body)
 				} else {
-					const response = await axios.post(generateUrl(BASE), body)
-					if (response?.data?.app) {
-						this.apps.push(response.data.app)
-					}
-					this.notice = t('launchpad', 'App saved.')
+					await this.submitCreate(body)
 				}
 				this.closeForm()
 			} catch (err) {
@@ -502,6 +465,83 @@ export default {
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * The open form as the API takes it.
+		 *
+		 * @return {object} The request body.
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		formBody() {
+			const icon = this.form.icon.trim()
+			const iconType = /^https?:\/\//i.test(icon) ? 'url' : 'class'
+			return {
+				name: this.form.name.trim(),
+				description: this.form.description.trim(),
+				icon,
+				iconType,
+				linkType: this.form.linkType,
+				linkValue: this.form.linkValue.trim(),
+				targetGroups: this.form.targetGroups,
+			}
+		},
+
+		/**
+		 * Approve the open request into the catalogue.
+		 *
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		async submitApproval(body) {
+			const response = await axios.post(
+				generateUrl(`${BASE}/requests/${this.formUuid}/approve`),
+				body,
+			)
+			this.requests = this.requests.filter(
+				(request) => request.uuid !== this.formUuid,
+			)
+			if (response?.data?.app) {
+				this.apps.push(response.data.app)
+			}
+			this.notice = t('launchpad', '{name} is now in the app catalogue', {
+				name: body.name,
+			})
+		},
+
+		/**
+		 * Save the edited app.
+		 *
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		async submitEdit(body) {
+			const response = await axios.put(
+				generateUrl(`${BASE}/${this.formUuid}`),
+				body,
+			)
+			const saved = response?.data?.app
+			this.apps = this.apps.map((app) =>
+				app.uuid === this.formUuid && saved ? saved : app,
+			)
+			this.notice = t('launchpad', 'App saved.')
+		},
+
+		/**
+		 * Add a new app to the catalogue.
+		 *
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		async submitCreate(body) {
+			const response = await axios.post(generateUrl(BASE), body)
+			if (response?.data?.app) {
+				this.apps.push(response.data.app)
+			}
+			this.notice = t('launchpad', 'App saved.')
 		},
 
 		/**

@@ -170,68 +170,85 @@ export function contentWithPeriod(content, period, now) {
 	if (!content || typeof content !== 'object' || !PERIODS.includes(period)) {
 		return content
 	}
-	let next = content
-	if (ownPeriodField(content.source) !== '') {
-		next = {
-			...next,
-			source: withPeriod(
-				content.source,
-				ownPeriodField(content.source),
-				period,
-				now,
-			),
-		}
-	}
-	if (ownPeriodField(content.dataSource) !== '') {
-		next = {
-			...next,
-			dataSource: withPeriod(
-				content.dataSource,
-				ownPeriodField(content.dataSource),
-				period,
-				now,
-			),
-		}
-	}
-	if (ownPeriodField(content.props?.dataSource) !== '') {
-		next = {
-			...next,
-			props: {
-				...content.props,
-				dataSource: withPeriod(
-					content.props.dataSource,
-					ownPeriodField(content.props.dataSource),
-					period,
-					now,
-				),
-			},
-		}
-	}
-	if (typeof content.register === 'string' && ownPeriodField(content) !== '') {
-		next = {
-			...next,
-			filter: withPeriod(content, ownPeriodField(content), period, now).filter,
-		}
-	}
+	const next = withDatedSources(content, period, now)
 	if (
-		childPlacementsOf(content).some(
+		!childPlacementsOf(content).some(
 			(child) => periodFieldOf(child.content) !== '',
 		)
 	) {
-		next = {
-			...next,
-			placements: content.placements.map((child) => {
-				const dated =
-					child && typeof child === 'object'
-						? contentWithPeriod(child.content, period, now)
-						: child?.content
-				return dated === child?.content
-					? child
-					: { ...child, content: dated }
-			}),
-		}
+		return next
+	}
+	return {
+		...next,
+		placements: content.placements.map((child) =>
+			datedPlacement(child, period, now),
+		),
+	}
+}
+
+/**
+ * One register source with the period added, or null when it names no
+ * period field.
+ *
+ * @param {object|undefined} source The register source.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object|null} The dated source, or null.
+ */
+function datedSource(source, period, now) {
+	const field = ownPeriodField(source)
+	return field === '' ? null : withPeriod(source, field, period, now)
+}
+
+/**
+ * The content with the period added to its own sources: source, dataSource,
+ * props.dataSource and, for a content that is itself a register source, its
+ * filter.
+ *
+ * @param {object} content The placement content.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The content, a copy when a source changed.
+ */
+function withDatedSources(content, period, now) {
+	let next = content
+	const source = datedSource(content.source, period, now)
+	if (source) {
+		next = { ...next, source }
+	}
+	const dataSource = datedSource(content.dataSource, period, now)
+	if (dataSource) {
+		next = { ...next, dataSource }
+	}
+	const propsSource = datedSource(content.props?.dataSource, period, now)
+	if (propsSource) {
+		next = { ...next, props: { ...content.props, dataSource: propsSource } }
+	}
+	const own =
+		typeof content.register === 'string'
+			? datedSource(content, period, now)
+			: null
+	if (own) {
+		next = { ...next, filter: own.filter }
 	}
 	return next
+}
+
+/**
+ * A container's child placement with the period added to its content; the
+ * same placement when nothing changed.
+ *
+ * @param {object} child The child placement.
+ * @param {string} period The chosen period.
+ * @param {Date} now The current moment.
+ * @return {object} The placement, a copy when its content changed.
+ */
+function datedPlacement(child, period, now) {
+	const dated =
+		child && typeof child === 'object'
+			? contentWithPeriod(child.content, period, now)
+			: child?.content
+	return dated === child?.content ? child : { ...child, content: dated }
 }
 
 /**

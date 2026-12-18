@@ -1279,9 +1279,16 @@ export default {
 
 /* So does the label of a statistic tile without a card title (Statistic / KPI,
    Statistic card, Comparison / delta, Gauge): it starts where a card's title
-   does (#3496). The number below is clear of the grip and stays put. */
-.launchpad-widget--editing:not(:has(.cn-widget-wrapper__header-left))
-	:deep(.cn-kpi-card--board.cn-kpi-card--stacked .cn-kpi-card__title) {
+   does (#3496). Only the top tile moves: the later tiles of a Figures grid and
+   the children of a Container or Tabs widget (below its header in edit mode)
+   are clear of the grip, and so is the number below. */
+.launchpad-widget--editing:not(
+		:has(.cn-widget-wrapper__header-left, .container-widget)
+	)
+	:deep(
+		.cn-kpi-card--board.cn-kpi-card--stacked:not(.cn-kpi-card ~ .cn-kpi-card)
+			.cn-kpi-card__title
+	) {
 	padding-inline-start: 24px;
 }
 

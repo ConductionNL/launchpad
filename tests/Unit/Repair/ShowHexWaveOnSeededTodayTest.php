@@ -31,6 +31,9 @@ use RuntimeException;
  * The seeded Today banner gets the hex wave; what a user set is kept.
  *
  * @covers \OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
 class ShowHexWaveOnSeededTodayTest extends TestCase {
 

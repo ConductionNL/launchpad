@@ -83,7 +83,10 @@ describe('TodayFirstWidgetForm', () => {
 		const wrapper = mount(TodayFirstWidgetForm, {
 			props: {
 				editingWidget: {
-					content: { hexWave: true, hexWaveEmblem: '/apps/launchpad/img/a.svg' },
+					content: {
+						hexWave: true,
+						hexWaveEmblem: '/apps/launchpad/img/a.svg',
+					},
 				},
 			},
 			global: { stubs: STUBS },

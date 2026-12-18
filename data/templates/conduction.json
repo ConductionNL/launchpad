@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 14,
+	"templateVersion": 15,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -16,7 +16,7 @@
 		"sortOrder": 0,
 		"publicationStatus": "published",
 		"templateCategory": "Werkplek",
-		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder vier cijfers (je klanttickets, de open leads, de actieve omgevingen en de open issues), taken, agenda, klanttickets, het team en het laatste bericht. Elk cijfer opent zijn eigen overzicht; leads en omgevingen hebben hun eigen dashboard en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest pipelinq, stackiq, dossiq, Taken en Agenda.",
+		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder twee rijen cijfers: voor jou (je klanttickets, de open issues en je open taken) en voor Conduction (de actieve omgevingen en de open leads). Dan taken, agenda, klanttickets, het team en het laatste bericht. Elk cijfer opent zijn eigen overzicht; leads en omgevingen hebben hun eigen dashboard en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest pipelinq, stackiq, dossiq, Taken en Agenda.",
 		"widgets": [
 			{
 				"widgetId": "today-first",
@@ -172,10 +172,30 @@
 				"sortOrder": 0
 			},
 			{
-				"widgetId": "stat",
+				"widgetId": "section-heading",
 				"gridX": 0,
 				"gridY": 5,
-				"gridWidth": 3,
+				"gridWidth": 12,
+				"gridHeight": 1,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"title": "Voor jou",
+					"description": "",
+					"showRule": false,
+					"clear": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 6,
+				"gridWidth": 4,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -208,13 +228,13 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 1
+				"sortOrder": 2
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 3,
-				"gridY": 5,
-				"gridWidth": 3,
+				"gridX": 4,
+				"gridY": 6,
+				"gridWidth": 4,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -222,35 +242,92 @@
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"label": "Leads",
-					"caption": "open in de pijplijn",
+					"label": "Issues",
+					"caption": "open issues",
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
 						"decimals": 0
 					},
 					"source": {
-						"register": "pipelinq",
-						"schema": "lead",
+						"register": "dossiq",
+						"schema": "case",
 						"metric": "count",
 						"filter": {
-							"status": [
-								"open"
-							]
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false
 						}
 					},
-					"link": "/index.php/apps/pipelinq/leads",
+					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
 					"hideWhenUnavailable": true,
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 2
+				"sortOrder": 3
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 6,
-				"gridY": 5,
-				"gridWidth": 3,
+				"gridX": 8,
+				"gridY": 6,
+				"gridWidth": 4,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Mijn taken",
+					"caption": "open op jouw naam",
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "tasks",
+						"schema": "nc-task",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"needs-action",
+								"in-process"
+							]
+						}
+					},
+					"link": "/index.php/apps/tasks/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 4
+			},
+			{
+				"widgetId": "section-heading",
+				"gridX": 0,
+				"gridY": 8,
+				"gridWidth": 12,
+				"gridHeight": 1,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"title": "Voor Conduction",
+					"description": "",
+					"showRule": false,
+					"clear": true
+				},
+				"showTitle": 0,
+				"sortOrder": 5
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 9,
+				"gridWidth": 6,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -299,13 +376,13 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 3
+				"sortOrder": 6
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 9,
-				"gridY": 5,
-				"gridWidth": 3,
+				"gridX": 6,
+				"gridY": 9,
+				"gridWidth": 6,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -313,34 +390,34 @@
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"label": "Issues",
-					"caption": "open issues",
+					"label": "Leads",
+					"caption": "open in de pijplijn",
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
 						"decimals": 0
 					},
 					"source": {
-						"register": "dossiq",
-						"schema": "case",
+						"register": "pipelinq",
+						"schema": "lead",
 						"metric": "count",
 						"filter": {
-							"caseTypeIdentifier": "conduction-issue",
-							"isFinalStatus": false,
-							"isDraft": false
+							"status": [
+								"open"
+							]
 						}
 					},
-					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
+					"link": "/index.php/apps/pipelinq/leads",
 					"hideWhenUnavailable": true,
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 4
+				"sortOrder": 7
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 7,
+				"gridY": 11,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -406,12 +483,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 5
+				"sortOrder": 8
 			},
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 7,
+				"gridY": 11,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -439,12 +516,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 6
+				"sortOrder": 9
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 8,
-				"gridY": 7,
+				"gridY": 11,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -529,12 +606,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 7
+				"sortOrder": 10
 			},
 			{
 				"widgetId": "people",
 				"gridX": 0,
-				"gridY": 13,
+				"gridY": 17,
 				"gridWidth": 12,
 				"gridHeight": 5,
 				"isCompulsory": 0,
@@ -566,12 +643,12 @@
 					"profileLinks": false
 				},
 				"showTitle": 1,
-				"sortOrder": 8
+				"sortOrder": 11
 			},
 			{
 				"widgetId": "announcements",
 				"gridX": 0,
-				"gridY": 18,
+				"gridY": 22,
 				"gridWidth": 12,
 				"gridHeight": 4,
 				"isCompulsory": 0,
@@ -595,7 +672,7 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 9
+				"sortOrder": 12
 			}
 		]
 	}

@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 12,
+	"seedVersion": 13,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -298,10 +298,24 @@
 					"showTitle": 0
 				},
 				{
-					"widgetId": "stat",
+					"widgetId": "section-heading",
 					"gridX": 0,
 					"gridY": 5,
-					"gridWidth": 3,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"content": {
+						"title": "Voor jou",
+						"description": "",
+						"showRule": false,
+						"clear": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 4,
 					"gridHeight": 2,
 					"content": {
 						"label": "Klanttickets",
@@ -332,29 +346,29 @@
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 3,
-					"gridY": 5,
-					"gridWidth": 3,
+					"gridX": 4,
+					"gridY": 6,
+					"gridWidth": 4,
 					"gridHeight": 2,
 					"content": {
-						"label": "Leads",
-						"caption": "open in de pijplijn",
+						"label": "Issues",
+						"caption": "open issues",
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
 						"source": {
-							"register": "pipelinq",
-							"schema": "lead",
+							"register": "dossiq",
+							"schema": "case",
 							"metric": "count",
 							"filter": {
-								"status": [
-									"open"
-								]
+								"caseTypeIdentifier": "conduction-issue",
+								"isFinalStatus": false,
+								"isDraft": false
 							}
 						},
-						"link": "/index.php/apps/pipelinq/leads",
+						"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
 						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
@@ -362,9 +376,54 @@
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 6,
-					"gridY": 5,
-					"gridWidth": 3,
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"content": {
+						"label": "Mijn taken",
+						"caption": "open op jouw naam",
+						"layout": "stacked",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "tasks",
+							"schema": "nc-task",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"needs-action",
+									"in-process"
+								]
+							}
+						},
+						"link": "/index.php/apps/tasks/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"content": {
+						"title": "Voor Conduction",
+						"description": "",
+						"showRule": false,
+						"clear": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 6,
 					"gridHeight": 2,
 					"content": {
 						"label": "Omgevingen",
@@ -411,29 +470,29 @@
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 9,
-					"gridY": 5,
-					"gridWidth": 3,
+					"gridX": 6,
+					"gridY": 9,
+					"gridWidth": 6,
 					"gridHeight": 2,
 					"content": {
-						"label": "Issues",
-						"caption": "open issues",
+						"label": "Leads",
+						"caption": "open in de pijplijn",
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
 						"source": {
-							"register": "dossiq",
-							"schema": "case",
+							"register": "pipelinq",
+							"schema": "lead",
 							"metric": "count",
 							"filter": {
-								"caseTypeIdentifier": "conduction-issue",
-								"isFinalStatus": false,
-								"isDraft": false
+								"status": [
+									"open"
+								]
 							}
 						},
-						"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
+						"link": "/index.php/apps/pipelinq/leads",
 						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
@@ -442,7 +501,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 7,
+					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mijn taken",
@@ -508,7 +567,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 7,
+					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Vandaag",
@@ -536,7 +595,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 7,
+					"gridY": 11,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Klanttickets",
@@ -621,7 +680,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 13,
+					"gridY": 17,
 					"gridWidth": 12,
 					"gridHeight": 5,
 					"customTitle": "Team Dienstverlening",
@@ -653,7 +712,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 22,
 					"gridWidth": 12,
 					"gridHeight": 4,
 					"customTitle": "Van Conduction",

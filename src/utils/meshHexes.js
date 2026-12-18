@@ -78,34 +78,81 @@ export function meshHexCentres({
 	seed = 7,
 	denseAtEnd = true,
 }) {
-	const colWidth = radius * SQRT3
-	const rowHeight = radius * 1.5
+	const grid = {
+		radius,
+		colWidth: radius * SQRT3,
+		rowHeight: radius * 1.5,
+		originX,
+		originY,
+	}
+	const density = { width, denseFrom, exponent, seed, denseAtEnd }
 	const centres = []
-	const rows = Math.ceil((height + radius) / rowHeight) + 1
-	const cols = Math.ceil(width / colWidth) + 1
+	const rows = Math.ceil((height + radius) / grid.rowHeight) + 1
+	const cols = Math.ceil(width / grid.colWidth) + 1
 	for (let row = -1; row <= rows; row++) {
 		for (let col = -1; col <= cols; col++) {
-			const x =
-				originX
-				+ col * colWidth
-				+ (Math.abs(row) % 2 === 1 ? colWidth / 2 : 0)
-			const y = originY + row * rowHeight
+			const point = cellCentre(row, col, grid)
 			if (
-				x < -colWidth / 2
-				|| x > width + colWidth / 2
-				|| y < -radius
-				|| y > height + radius
+				insideArea(point, { width, height }, grid)
+				&& kept(point, row, col, density)
 			) {
-				continue
-			}
-			const along = Math.min(1, Math.max(0, x / width))
-			const t = denseAtEnd ? along : 1 - along
-			if (cellNoise(row, col, seed) < keepShare(t, denseFrom, exponent)) {
-				centres.push({ x: round(x), y: round(y) })
+				centres.push({ x: round(point.x), y: round(point.y) })
 			}
 		}
 	}
 	return centres
+}
+
+/**
+ * The centre of one grid cell; odd rows shift half a column.
+ *
+ * @param {number} row The row.
+ * @param {number} col The column.
+ * @param {{colWidth: number, rowHeight: number, originX: number, originY: number}} grid The grid.
+ * @return {{x: number, y: number}}
+ */
+function cellCentre(row, col, grid) {
+	const shift = Math.abs(row) % 2 === 1 ? grid.colWidth / 2 : 0
+	return {
+		x: grid.originX + col * grid.colWidth + shift,
+		y: grid.originY + row * grid.rowHeight,
+	}
+}
+
+/**
+ * Whether a centre lies inside the area plus half a hexagon around it.
+ *
+ * @param {{x: number, y: number}} point The centre.
+ * @param {{width: number, height: number}} area The area.
+ * @param {{colWidth: number, radius: number}} grid The grid.
+ * @return {boolean}
+ */
+function insideArea(point, area, grid) {
+	const half = grid.colWidth / 2
+	return (
+		point.x >= -half
+		&& point.x <= area.width + half
+		&& point.y >= -grid.radius
+		&& point.y <= area.height + grid.radius
+	)
+}
+
+/**
+ * Whether the noise keeps the hexagon at this point: denser towards one end.
+ *
+ * @param {{x: number}} point The centre.
+ * @param {number} row The row.
+ * @param {number} col The column.
+ * @param {{width: number, denseFrom: number, exponent: number, seed: number, denseAtEnd: boolean}} density The density options.
+ * @return {boolean}
+ */
+function kept(point, row, col, density) {
+	const along = Math.min(1, Math.max(0, point.x / density.width))
+	const t = density.denseAtEnd ? along : 1 - along
+	return (
+		cellNoise(row, col, density.seed)
+		< keepShare(t, density.denseFrom, density.exponent)
+	)
 }
 
 /**

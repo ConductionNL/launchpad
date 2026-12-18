@@ -53,9 +53,13 @@ test.describe('summary mail default (REQ-PSET-002)', () => {
 					'[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]',
 				)
 				.click()
-			await page.locator('[data-testid="launchpad-more-menu-settings"]').click()
 			await page
-				.locator('[data-testid="launchpad-more-menu-item-personal-settings"]')
+				.locator('[data-testid="launchpad-more-menu-settings"]')
+				.click()
+			await page
+				.locator(
+					'[data-testid="launchpad-more-menu-item-personal-settings"]',
+				)
 				.click()
 
 			await expect(page.getByTestId('launchpad-summary-mail')).toBeVisible({
@@ -65,8 +69,12 @@ test.describe('summary mail default (REQ-PSET-002)', () => {
 				timeout: 15_000,
 			})
 			await expect(page.getByRole('radio', { name: /^Off/ })).toBeChecked()
-			await expect(page.getByRole('radio', { name: /^Daily/ })).not.toBeChecked()
-			await expect(page.getByRole('radio', { name: /^Weekly/ })).not.toBeChecked()
+			await expect(
+				page.getByRole('radio', { name: /^Daily/ }),
+			).not.toBeChecked()
+			await expect(
+				page.getByRole('radio', { name: /^Weekly/ }),
+			).not.toBeChecked()
 		} finally {
 			await session.context.close()
 		}

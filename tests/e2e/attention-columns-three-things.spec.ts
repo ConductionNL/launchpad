@@ -62,14 +62,18 @@ test.beforeAll(async () => {
 			content: { title: 'Vandaag eerst', layout: 'columns', limit: 3 },
 		})
 	).id
-	const sources = APPS.map(([appId, appName], index) => ({
+	const sources = APPS.map(([appId, appName]) => ({
 		appId,
 		appName,
 		id: 'open-cases',
 		title: `${appName} cases`,
 		reason: `{value} things wait in ${appName}.`,
 		severity: 'warning',
-		source: { register: `e2e-${appId}-${STAMP}`, schema: 'case', filter: { assignee: '@me' } },
+		source: {
+			register: `e2e-${appId}-${STAMP}`,
+			schema: 'case',
+			filter: { assignee: '@me' },
+		},
 		action: { label: `Open ${appName}`, path: '/cases' },
 	}))
 	const put = await admin.put(`${API}/widgets/${placementId}`, {
@@ -127,7 +131,9 @@ test('three apps report something: the heading counts three and the three items 
 	const widget = page.locator(WIDGET)
 	await expect(widget).toBeVisible({ timeout: 60_000 })
 	await expect(widget).toHaveClass(/attention-widget--columns/)
-	await expect(widget.getByRole('heading', { name: 'Vandaag eerst' })).toBeVisible()
+	await expect(
+		widget.getByRole('heading', { name: 'Vandaag eerst' }),
+	).toBeVisible()
 	await expect(page.locator('[data-testid="attention-summary"]')).toHaveText(
 		'3 things from all your apps that need attention today',
 		{ timeout: 30_000 },

@@ -82,12 +82,10 @@ test('a member with full rights opens More on a shared dashboard: Set as default
 		await expect(
 			group.getByRole('menuitem', { name: 'Set as default' }),
 		).toBeVisible()
-		await expect(
-			group.getByRole('menuitem', { name: /^Delete/ }),
-		).toHaveCount(0)
-		await expect(
-			group.getByRole('menuitem', { name: /Versions/ }),
-		).toHaveCount(0)
+		await expect(group.getByRole('menuitem', { name: /^Delete/ })).toHaveCount(0)
+		await expect(group.getByRole('menuitem', { name: /Versions/ })).toHaveCount(
+			0,
+		)
 		await expect(
 			page.locator('[data-testid="launchpad-more-menu-item-delete"]'),
 		).toHaveCount(0)

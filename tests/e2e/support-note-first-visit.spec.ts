@@ -117,7 +117,9 @@ test('an administrator who never opened LaunchPad sees the Support LaunchPad dia
 			page.locator('[data-testid="launchpad-more-menu-trigger"]'),
 		).toBeVisible({ timeout: 60_000 })
 		await page.waitForTimeout(3000)
-		await expect(page.getByRole('dialog', { name: /Support Launch\s?Pad/i })).toHaveCount(0)
+		await expect(
+			page.getByRole('dialog', { name: /Support Launch\s?Pad/i }),
+		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}

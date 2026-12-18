@@ -263,12 +263,24 @@ function dateReason(matched, vars) {
  */
 function attributeReason(matched, vars) {
 	return matched
-		? t('launchpad', 'the profile field {field} of {name} matches', vars, undefined, {
-				escape: false,
-			})
-		: t('launchpad', 'the profile field {field} of {name} does not match', vars, undefined, {
-				escape: false,
-			})
+		? t(
+				'launchpad',
+				'the profile field {field} of {name} matches',
+				vars,
+				undefined,
+				{
+					escape: false,
+				},
+			)
+		: t(
+				'launchpad',
+				'the profile field {field} of {name} does not match',
+				vars,
+				undefined,
+				{
+					escape: false,
+				},
+			)
 }
 
 const REASONS = {

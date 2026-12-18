@@ -3680,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Un salut cu ziua ta într-o singură propoziție și cu ceea ce urmează mai întâi.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Salută cititorul și enumeră primele lucruri de azi. Numărătorile și sursele vin împreună cu tabloul de bord.",
         "Title of the card": "Titlul cardului",
+        "Hex wave background": "Fundal cu val de hexagoane",
+        "Image in the hex wave": "Imagine în valul de hexagoane",
         "Today first": "Azi mai întâi",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Un container grupează plăci. Plăcile vin din meniul de aplicații, dintr-o listă pe care o alcătuiți singur sau din ambele.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "O listă dinamică: containerul urmează meniul de aplicații al celui care îl vede, astfel încât fiecare își vede propriile aplicații.",

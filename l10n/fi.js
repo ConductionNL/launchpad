@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Tervehdys, joka kertoo päiväsi yhdellä lauseella ja sen, mikä on ensin.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Tervehtii lukijaa ja luettelee tämän päivän ensimmäiset asiat. Määrät ja lähteet tulevat koontinäytön mukana.",
     "Title of the card" : "Kortin otsikko",
+    "Hex wave background" : "Kuusikulmioaallon tausta",
+    "Image in the hex wave" : "Kuva kuusikulmioaallossa",
     "Today first" : "Tänään ensin",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Säiliö kokoaa ruutuja yhteen. Ruudut tulevat sovellusvalikosta, itse kokoamastasi luettelosta tai molemmista.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Dynaaminen luettelo: säiliö seuraa katsojan sovellusvalikkoa, joten jokainen katsoja näkee omat sovelluksensa.",

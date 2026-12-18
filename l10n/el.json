@@ -3677,6 +3677,8 @@
         "A greeting with today in one sentence and what comes first.": "Ένας χαιρετισμός με τη σημερινή σας ημέρα σε μία πρόταση και με ό,τι προηγείται.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Χαιρετά τον αναγνώστη και απαριθμεί τα πρώτα πράγματα της ημέρας. Οι αριθμοί και οι πηγές έρχονται με τον πίνακα.",
         "Title of the card": "Τίτλος της κάρτας",
+        "Hex wave background": "Φόντο με κύμα εξαγώνων",
+        "Image in the hex wave": "Εικόνα στο κύμα εξαγώνων",
         "Today first": "Σήμερα πρώτα",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Ένας περιέκτης συγκεντρώνει πλακίδια. Τα πλακίδια προέρχονται από το μενού εφαρμογών, από μια λίστα που φτιάχνετε εσείς ή και από τα δύο.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Δυναμική λίστα: ο περιέκτης ακολουθεί το μενού εφαρμογών του θεατή, ώστε κάθε θεατής να βλέπει τις δικές του εφαρμογές.",

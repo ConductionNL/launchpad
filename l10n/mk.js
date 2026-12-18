@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Поздрав со вашиот ден во една реченица и со она што е прво на ред.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Го поздравува читателот и ги наведува првите работи за денес. Броевите и изворите доаѓаат со контролната табла.",
     "Title of the card" : "Наслов на картичката",
+    "Hex wave background" : "Позадина со бран од шестоаголници",
+    "Image in the hex wave" : "Слика во браната од шестоаголници",
     "Today first" : "Денес прво",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Контејнерот ги собира плочките заедно. Плочките доаѓаат од менито на апликации, од список што сами го составувате или од двете.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Динамичен список: контејнерот го следи менито на апликации на гледачот, па секој гледач ги гледа своите апликации.",

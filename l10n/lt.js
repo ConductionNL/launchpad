@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Pasveikinimas su jūsų diena vienu sakiniu ir tuo, kas svarbiausia pirmiausia.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Pasveikina skaitytoją ir išvardija, kas šiandien svarbiausia pirmiausia. Skaičiai ir šaltiniai ateina kartu su skydeliu.",
     "Title of the card" : "Kortelės pavadinimas",
+    "Hex wave background" : "Šešiakampių bangos fonas",
+    "Image in the hex wave" : "Vaizdas šešiakampių bangoje",
     "Today first" : "Šiandien pirmiausia",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Talpykla sujungia plyteles. Plytelės ateina iš programų meniu, iš jūsų pačių sudaryto sąrašo arba iš abiejų.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Dinaminis sąrašas: talpykla seka žiūrinčiojo programų meniu, todėl kiekvienas mato savo programas.",

@@ -13,8 +13,7 @@
  * registers these scenarios as covered.
  *
  * Scenarios covered:
- *   @e2e role-based-content::employee-role-does-not-see-manager-widget
- *   @e2e role-based-content::widget-absent-from-dom-not-just-hidden
+ *   @e2e role-feature-permissions::manager-only-card-is-hidden-for-employee-role-user
  *
  * @spec openspec/changes/role-based-content/tasks.md#task-10
  */
@@ -35,7 +34,7 @@ const WIDGETS_URL = `${BASE}/index.php/apps/launchpad/api/widgets`
  * Employee-role restriction: seeding a role permission succeeds and the
  * widgets endpoint stays reachable while role config is in force.
  *
- * @e2e role-based-content::employee-role-does-not-see-manager-widget
+ * @e2e role-feature-permissions::manager-only-card-is-hidden-for-employee-role-user
  */
 test('employee-role user: restricted widget absent from API response', async () => {
 	const api = await pwRequest.newContext({
@@ -74,8 +73,6 @@ test('employee-role user: restricted widget absent from API response', async () 
 /**
  * Smoke: GET /api/role-feature-permissions is reachable by admin and
  * returns a JSON array.
- *
- * @e2e role-based-content::widget-absent-from-dom-not-just-hidden
  */
 test('GET /api/role-feature-permissions accessible by admin (smoke)', async () => {
 	const api = await pwRequest.newContext({

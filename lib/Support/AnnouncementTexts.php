@@ -33,7 +33,7 @@ use OCA\LaunchPad\Db\Announcement;
 /**
  * Reads and writes an announcement's texts per language.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts and AnnouncementCategoryTexts are stateless helpers of pure functions over the text value shape.
  *
  * @spec openspec/specs/announcement-texts-per-language/spec.md
  */
@@ -44,6 +44,14 @@ final class AnnouncementTexts {
 	 * @var list<string>
 	 */
 	public const FIELDS = ['title', 'body'];
+
+	/**
+	 * The `text_translations` key of the category's names per language. The category column stays the key a
+	 * reader filters and follows by; the names are only what a reader sees.
+	 *
+	 * @var string
+	 */
+	public const CATEGORY = 'category';
 
 	/**
 	 * The language an announcement without one is read in.
@@ -161,9 +169,10 @@ final class AnnouncementTexts {
 
 	/**
 	 * The announcement as a reader's payload: every field of the API, with
-	 * the title and body in the reader's language, the `language` the title
-	 * is shown in and `isFallback` when a text is not in the reader's
-	 * language. No other language is in it.
+	 * the title and body in the reader's language, the category's name in it
+	 * as `categoryLabel`, the `language` the title is shown in and
+	 * `isFallback` when a text is not in the reader's language. No other
+	 * language is in it.
 	 *
 	 * @param Announcement $announcement The announcement.
 	 * @param string       $language     The reader's language.
@@ -191,7 +200,8 @@ final class AnnouncementTexts {
 			$out['body'] = null;
 		}
 
-		$out['language']   = $shown['title'] ?? self::primary(announcement: $announcement);
+		$out['categoryLabel'] = AnnouncementCategoryTexts::categoryLabel(announcement: $announcement, language: $reader);
+		$out['language']      = $shown['title'] ?? self::primary(announcement: $announcement);
 		$out['isFallback'] = array_filter($shown, static fn (string $code): bool => $code !== $reader) !== [];
 		unset($out['languages']);
 
@@ -224,9 +234,36 @@ final class AnnouncementTexts {
 		$announcement->setLanguage($primary);
 		$announcement->setTitle((string)($maps['title'][$primary] ?? ''));
 		$announcement->setBody($maps['body'][$primary] ?? null);
+		$category = AnnouncementCategoryTexts::names(announcement: $announcement);
+		if ($category !== []) {
+			$stored[self::CATEGORY] = $category;
+		}
+
 		$announcement->setTextTranslations(WidgetTexts::encodeColumnMaps(maps: $stored));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end write()
+
+	/**
+	 * Write the category's names per language beside the title and body maps; a map with one language or none
+	 * removes them. The category column is not changed.
+	 *
+	 * @param Announcement          $announcement The announcement.
+	 * @param array<string, string> $names        The category's name per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
+	 */
+	public static function writeCategoryNames(Announcement $announcement, array $names): void {
+		$stored = self::stored(announcement: $announcement);
+		$names  = WidgetTexts::normaliseMap(map: $names);
+		if (count($names) > 1) {
+			$stored[self::CATEGORY] = $names;
+		}
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$announcement->setTextTranslations(WidgetTexts::encodeColumnMaps(maps: $stored));
+	}//end writeCategoryNames()
 
 	/**
 	 * One text as a language map: a plain string is the primary language's

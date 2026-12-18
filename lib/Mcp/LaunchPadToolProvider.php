@@ -374,7 +374,7 @@ class LaunchPadToolProvider implements IMcpToolProvider {
 		[
 			'id' => 'launchpad.updateTile',
 			'name' => 'Update tile',
-			'description' => 'Change the title, link, icon, colours or position of a tile you may change.',
+			'description' => 'Change the title, link, icon, colors or position of a tile you may change.',
 			'scope' => 'update', 'reach' => 'self', 'readOnlyHint' => false,
 			'inputSchema' => [
 				'type' => 'object',

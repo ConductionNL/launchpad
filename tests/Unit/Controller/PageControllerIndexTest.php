@@ -95,6 +95,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  * @uses \OCA\LaunchPad\Controller\WorkspaceApiReads
+ * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
+ * @uses \OCA\LaunchPad\Controller\CarriedApiRead
+ * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */

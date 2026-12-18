@@ -20,9 +20,33 @@ let Views
 function makeHost(isEditMode) {
 	const host = {
 		widgetPlacements: [
-			{ id: 2, widgetId: 'nc-widget', gridX: 0, gridY: 7, gridWidth: 4, gridHeight: 7, content: { widgetId: 'mail-unread' } },
-			{ id: 3, widgetId: 'calendar', gridX: 4, gridY: 7, gridWidth: 4, gridHeight: 7, content: {} },
-			{ id: 4, widgetId: 'recent-work', gridX: 8, gridY: 7, gridWidth: 4, gridHeight: 7, content: {} },
+			{
+				id: 2,
+				widgetId: 'nc-widget',
+				gridX: 0,
+				gridY: 7,
+				gridWidth: 4,
+				gridHeight: 7,
+				content: { widgetId: 'mail-unread' },
+			},
+			{
+				id: 3,
+				widgetId: 'calendar',
+				gridX: 4,
+				gridY: 7,
+				gridWidth: 4,
+				gridHeight: 7,
+				content: {},
+			},
+			{
+				id: 4,
+				widgetId: 'recent-work',
+				gridX: 8,
+				gridY: 7,
+				gridWidth: 4,
+				gridHeight: 7,
+				content: {},
+			},
 		],
 		availableWidgets: [{ id: 'recommendations' }],
 		isEditMode,
@@ -42,11 +66,18 @@ beforeEach(async () => {
 describe('Views leaves out a Nextcloud widget whose app is missing (#3439)', () => {
 	it('outside edit mode: no Unread mail, Calendar and Recent work take 6 columns each', () => {
 		const shown = Views.computed.shownPlacements.call(makeHost(false))
-		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([[3, 0, 6], [4, 6, 6]])
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([
+			[3, 0, 6],
+			[4, 6, 6],
+		])
 	})
 
 	it('in edit mode: Unread mail stays where it was', () => {
 		const shown = Views.computed.shownPlacements.call(makeHost(true))
-		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([[2, 0, 4], [3, 4, 4], [4, 8, 4]])
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([
+			[2, 0, 4],
+			[3, 4, 4],
+			[4, 8, 4],
+		])
 	})
 })

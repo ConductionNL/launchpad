@@ -57,11 +57,7 @@
 <script>
 import { CnAppRoot } from '@conduction/nextcloud-vue'
 import { translate as ncTranslate } from '@nextcloud/l10n'
-import { computed } from 'vue'
-import AnalyticsOptOutSettings from './views/settings/AnalyticsOptOutSettings.vue'
-import DigestSettings from './views/settings/DigestSettings.vue'
-import HiddenWidgetsSettings from './views/settings/HiddenWidgetsSettings.vue'
-import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
 import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
@@ -70,6 +66,21 @@ import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
 import { readerLanguage } from './utils/readerLanguage.js'
 import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
+
+// The app's sections of the user settings dialog render only once that dialog
+// opens, so they load then instead of with the workspace (WSP2, launchpad-main split).
+const AnalyticsOptOutSettings = defineAsyncComponent(
+	() => import('./views/settings/AnalyticsOptOutSettings.vue'),
+)
+const DigestSettings = defineAsyncComponent(
+	() => import('./views/settings/DigestSettings.vue'),
+)
+const HiddenWidgetsSettings = defineAsyncComponent(
+	() => import('./views/settings/HiddenWidgetsSettings.vue'),
+)
+const ProfileFieldsSettings = defineAsyncComponent(
+	() => import('./views/settings/ProfileFieldsSettings.vue'),
+)
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own
@@ -253,7 +264,13 @@ export default {
 		 * @spec openspec/specs/people-widget/spec.md
 		 */
 		userSettingsSections() {
-			return ['app', 'credentials', 'notifications', 'walkthrough', 'integrations']
+			return [
+				'app',
+				'credentials',
+				'notifications',
+				'walkthrough',
+				'integrations',
+			]
 		},
 
 		/**
@@ -277,7 +294,13 @@ export default {
 				return true
 			}
 			const route = this.$route
-			if (!this.firstRouteFailed && route && !route.name && Array.isArray(route.matched) && route.matched.length === 0) {
+			if (
+				!this.firstRouteFailed
+				&& route
+				&& !route.name
+				&& Array.isArray(route.matched)
+				&& route.matched.length === 0
+			) {
 				return true
 			}
 			return DASHBOARD_ROUTES.includes(route?.name)
@@ -410,7 +433,11 @@ export default {
 				// entry links to `/dashboards/:id`, not to its own page id.
 				menu: byId([
 					...(this.manifest.menu ?? []),
-					...linkRuntimeMenu(runtime.menu, runtime.pages, this.manifest.pages),
+					...linkRuntimeMenu(
+						runtime.menu,
+						runtime.pages,
+						this.manifest.pages,
+					),
 				]),
 			}
 		},

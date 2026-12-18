@@ -16,10 +16,18 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const STAMP = Date.now()
-const TITLE = { en: `Case system maintenance ${STAMP}`, nl: `Onderhoud zaaksysteem ${STAMP}` }
+const TITLE = {
+	en: `Case system maintenance ${STAMP}`,
+	nl: `Onderhoud zaaksysteem ${STAMP}`,
+}
 const BODY = { en: 'You cannot open cases then.' }
 
 let admin: APIRequestContext
@@ -33,9 +41,12 @@ let uuid = ''
  * @param language the language code.
  */
 async function setLanguage(username: string, language: string): Promise<void> {
-	const res = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(username)}`, {
-		form: { key: 'language', value: language },
-	})
+	const res = await admin.put(
+		`/ocs/v1.php/cloud/users/${encodeURIComponent(username)}`,
+		{
+			form: { key: 'language', value: language },
+		},
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 }
 
@@ -45,7 +56,15 @@ test.beforeAll(async () => {
 	await setLanguage(reader.username, 'en')
 	const until = new Date(Date.now() + 86_400_000).toISOString()
 	const created = await admin.post(`${API}/announcements`, {
-		data: { kind: 'notice', level: 'warning', language: 'en', title: TITLE, body: BODY, expiresAt: until, targetGroups: [] },
+		data: {
+			kind: 'notice',
+			level: 'warning',
+			language: 'en',
+			title: TITLE,
+			body: BODY,
+			expiresAt: until,
+			targetGroups: [],
+		},
 	})
 	expect(created.status(), await created.text()).toBe(201)
 	uuid = (await created.json()).uuid
@@ -65,17 +84,27 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e announcement-texts-per-language::a-reader-sees-their-language
-test('a reader sees the notice in English, then in Dutch after changing their language', async ({ browser }) => {
+// @e2e announcement-texts-per-language::a-missing-translation-falls-back-per-field
+test('a reader sees the notice in English, then in Dutch after changing their language', async ({
+	browser,
+}) => {
 	const manage = await admin.get(`${API}/announcements/manage`)
-	const stored = (await manage.json()).announcements.find((item: { uuid: string }) => item.uuid === uuid)
+	const stored = (await manage.json()).announcements.find(
+		(item: { uuid: string }) => item.uuid === uuid,
+	)
 	expect(stored.title).toEqual(TITLE)
 	expect(stored.language).toBe('en')
 
-	const { context, page } = await loginAs(browser, reader.username, reader.password)
+	const { context, page } = await loginAs(
+		browser,
+		reader.username,
+		reader.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad/')
-		const banner = page.locator('[data-test="notice-banner"]').filter({ hasText: String(STAMP) })
+		const banner = page
+			.locator('[data-test="notice-banner"]')
+			.filter({ hasText: String(STAMP) })
 		await expect(banner).toContainText(TITLE.en, { timeout: 60_000 })
 
 		await setLanguage(reader.username, 'nl')

@@ -88,7 +88,10 @@ export function childAppId(child) {
  */
 function isAppTile(child) {
 	const type = child?.type ?? child?.widgetId
-	return type === RETIRED_APP_TILE || (type === 'tile' && tileMode(child.content) === 'app')
+	return (
+		type === RETIRED_APP_TILE
+		|| (type === 'tile' && tileMode(child.content) === 'app')
+	)
 }
 
 /**
@@ -184,9 +187,16 @@ export function listedApps(menu, list, options = {}) {
 	const { pinned, others } = splitPinned(menu, list)
 	const text = searchText(options.query)
 	if (text !== '') {
-		return [...pinned, ...others].filter((app) => app.label.toLocaleLowerCase().includes(text))
+		return [...pinned, ...others].filter((app) =>
+			app.label.toLocaleLowerCase().includes(text),
+		)
 	}
-	return [...pinned, ...mostUsedFirst(others, list.mostUsedLimit, (app) => useCount(options.use, options.owner, app.id))]
+	return [
+		...pinned,
+		...mostUsedFirst(others, list.mostUsedLimit, (app) =>
+			useCount(options.use, options.owner, app.id),
+		),
+	]
 }
 
 /**
@@ -215,7 +225,9 @@ function splitPinned(menu, list) {
 			.map((id) => apps.find((app) => app.id === id))
 			.filter(Boolean)
 			.map((app) => ({ ...app, pinned: true })),
-		others: apps.filter((app) => !list.pinned.includes(app.id)).map((app) => ({ ...app, pinned: false })),
+		others: apps
+			.filter((app) => !list.pinned.includes(app.id))
+			.map((app) => ({ ...app, pinned: false })),
 	}
 }
 
@@ -267,7 +279,10 @@ export function appTilePlacements(apps, owner) {
 		gridWidth: 1,
 		gridHeight: 2,
 		dynamic: true,
-		content: { ...appTileContent(app.id, { pinned: app.pinned }), title: app.label },
+		content: {
+			...appTileContent(app.id, { pinned: app.pinned }),
+			title: app.label,
+		},
 	}))
 }
 
@@ -281,7 +296,10 @@ export function appTilePlacements(apps, owner) {
  */
 export function childLabel(child, menu) {
 	const appId = childAppId(child)
-	const app = appId !== '' && Array.isArray(menu) ? menu.find((entry) => entry.id === appId) : null
+	const app =
+		appId !== '' && Array.isArray(menu)
+			? menu.find((entry) => entry.id === appId)
+			: null
 	return app ? app.label : placedTitle(child)
 }
 

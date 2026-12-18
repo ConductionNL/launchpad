@@ -212,18 +212,28 @@ test.describe('REQ-VIS-001 create a conditional rule', () => {
 			expect(added.status(), await added.text()).toBe(201)
 			const ruleId = Number((await added.json()).id)
 
-			const updated = await alice!.api.put(`/index.php/apps/launchpad/api/rules/${ruleId}`, {
-				data: { ruleConfig: { groups: ['marketing', 'sales'] } },
-			})
+			const updated = await alice!.api.put(
+				`/index.php/apps/launchpad/api/rules/${ruleId}`,
+				{
+					data: { ruleConfig: { groups: ['marketing', 'sales'] } },
+				},
+			)
 			expect(updated.status(), await updated.text()).toBe(200)
-			expect((await readRules(alice!.api, pid)).rules[0].ruleConfig).toEqual({ groups: ['marketing', 'sales'] })
+			expect((await readRules(alice!.api, pid)).rules[0].ruleConfig).toEqual({
+				groups: ['marketing', 'sales'],
+			})
 
-			const removed = await alice!.api.delete(`/index.php/apps/launchpad/api/rules/${ruleId}`)
+			const removed = await alice!.api.delete(
+				`/index.php/apps/launchpad/api/rules/${ruleId}`,
+			)
 			expect(removed.status(), await removed.text()).toBeLessThan(300)
 		} finally {
 			await writeActionMatrix(admin, granted)
 		}
-		expect((await readRules(alice!.api, pid)).rules, 'the removed rule is gone').toHaveLength(0)
+		expect(
+			(await readRules(alice!.api, pid)).rules,
+			'the removed rule is gone',
+		).toHaveLength(0)
 	})
 
 	// @e2e conditional-visibility::create-a-time-based-exclusion-rule
@@ -252,15 +262,21 @@ test.describe('REQ-VIS-001 create a conditional rule', () => {
 			isInclude: rule.isInclude,
 		}
 		expect(
-			await previewVisible(alice!.api, [asStored], { datetime: '2026-12-15T12:00:00' }),
+			await previewVisible(alice!.api, [asStored], {
+				datetime: '2026-12-15T12:00:00',
+			}),
 			'at noon the 18:00-08:00 exclusion does not match',
 		).toBe(true)
 		expect(
-			await previewVisible(alice!.api, [asStored], { datetime: '2026-12-15T22:00:00' }),
+			await previewVisible(alice!.api, [asStored], {
+				datetime: '2026-12-15T22:00:00',
+			}),
 			'at 22:00 the exclusion matches and hides the widget',
 		).toBe(false)
 		expect(
-			await previewVisible(alice!.api, [asStored], { datetime: '2026-12-16T07:30:00' }),
+			await previewVisible(alice!.api, [asStored], {
+				datetime: '2026-12-16T07:30:00',
+			}),
 			'after midnight the window still runs until 08:00',
 		).toBe(false)
 
@@ -742,10 +758,7 @@ test.describe('REQ-VIS-011 rules go with their placement', () => {
 		const gone = await alice!.api.get(`${API}/dashboard/${dashId}`)
 		// A deleted dashboard no longer exists, so the read is a 404, not
 		// the 403 of an existing dashboard the caller cannot see.
-		expect(
-			gone.status(),
-			'CONTROL: the dashboard is gone',
-		).toBe(404)
+		expect(gone.status(), 'CONTROL: the dashboard is gone').toBe(404)
 
 		expect(
 			await orphanedRuleCount(admin),
@@ -798,7 +811,9 @@ test.describe('REQ-VIS-012 admin overview of widgets with visibility rules', () 
 		}
 		const widgetType = String(
 			// Not the title every dashboard gets (REQ-TTL-002), which carries no rules.
-			(await readPlacements(alice!.api, dashId)).find((p) => p.widgetId !== 'title')?.widgetId ?? '',
+			(await readPlacements(alice!.api, dashId)).find(
+				(p) => p.widgetId !== 'title',
+			)?.widgetId ?? '',
 		)
 		expect(widgetType, 'CONTROL: the tiles have a widget type').not.toBe('')
 

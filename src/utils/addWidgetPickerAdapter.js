@@ -40,12 +40,66 @@ export function sharedPickerCard(card) {
 	return {
 		...card,
 		type: card.key,
-		icon: icon.kind === 'type' ? (icon.name || '') : '',
+		icon: icon.kind === 'type' ? icon.name || '' : '',
 		iconUrl: icon.url || '',
 		launchpadMiniature: card.miniature || null,
 		miniature: card.miniature ? 'launchpad' : '',
 		opensForm: opensTileForm(card),
 	}
+}
+
+/**
+ * The workspace events of an `add` picker event.
+ *
+ * @param {object} event The picker event.
+ * @return {Array<Array>} The workspace events, in order.
+ */
+function addEvents(event) {
+	const { card } = event
+	if (!card || card.disabled || opensTileForm(card) || !card.action) {
+		return []
+	}
+	const { event: name, arg } = card.action
+	const events = []
+	if (event.spot) {
+		events.push(['spot', event.spot])
+	}
+	events.push(arg === undefined ? [name] : [name, arg])
+	if (!event.keepOpen && CLOSING_EVENTS.includes(name)) {
+		events.push(['close'])
+	}
+	return events
+}
+
+/**
+ * The workspace events of a `drag-start` picker event.
+ *
+ * @param {object} event The picker event.
+ * @return {Array<Array>} The workspace events.
+ */
+function dragStartEvents(event) {
+	const { card } = event
+	const payload = { card, title: card?.title || '', size: event.size }
+	return event.keyboard
+		? [['chooseSpot', { ...payload, start: event.start || null }]]
+		: [['dragCard', payload]]
+}
+
+/**
+ * The workspace events of a `drag-end` picker event.
+ *
+ * @param {object} event The picker event.
+ * @return {Array<Array>} The workspace events.
+ */
+function dragEndEvents(event) {
+	return event.keyboard ? [['dragEnd'], ['trayOpen']] : [['dragEnd']]
+}
+
+const PICKER_HANDLERS = {
+	add: addEvents,
+	'drag-start': dragStartEvents,
+	'drag-end': dragEndEvents,
+	'card-form': () => [['tileForm']],
 }
 
 /**
@@ -64,33 +118,6 @@ export function sharedPickerCard(card) {
  * @spec openspec/changes/archive/2026-12-10-adopt-shared-widget-gallery/design.md
  */
 export function toPickerEvents(event) {
-	const { type, card } = event
-	if (type === 'add') {
-		if (!card || card.disabled || opensTileForm(card) || !card.action) {
-			return []
-		}
-		const { event: name, arg } = card.action
-		const events = []
-		if (event.spot) {
-			events.push(['spot', event.spot])
-		}
-		events.push(arg === undefined ? [name] : [name, arg])
-		if (!event.keepOpen && CLOSING_EVENTS.includes(name)) {
-			events.push(['close'])
-		}
-		return events
-	}
-	if (type === 'drag-start') {
-		const payload = { card, title: card?.title || '', size: event.size }
-		return event.keyboard
-			? [['chooseSpot', { ...payload, start: event.start || null }]]
-			: [['dragCard', payload]]
-	}
-	if (type === 'drag-end') {
-		return event.keyboard ? [['dragEnd'], ['trayOpen']] : [['dragEnd']]
-	}
-	if (type === 'card-form') {
-		return [['tileForm']]
-	}
-	return []
+	const handle = PICKER_HANDLERS[event.type]
+	return handle ? handle(event) : []
 }

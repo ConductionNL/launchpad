@@ -38,12 +38,27 @@ export class CalculatedFieldError extends Error {
 }
 
 const COMPARISON = ['<=', '>=', '==', '!=', '<', '>']
-const KEYWORDS = { and: 'and', or: 'or', not: 'not', true: 'true', false: 'false', null: 'null', if: 'if' }
+const KEYWORDS = {
+	and: 'and',
+	or: 'or',
+	not: 'not',
+	true: 'true',
+	false: 'false',
+	null: 'null',
+	if: 'if',
+}
 
 /**
  * The token readers, tried in this order at each position.
  */
-const READERS = [readWhitespace, readComparison, readPunctuation, readString, readNumber, readWord]
+const READERS = [
+	readWhitespace,
+	readComparison,
+	readPunctuation,
+	readString,
+	readNumber,
+	readWord,
+]
 
 /**
  * Split an expression into tokens, each with its 1-based column.
@@ -103,7 +118,9 @@ function readWhitespace(source, i) {
  */
 function readComparison(source, i) {
 	const two = source.slice(i, i + 2)
-	return COMPARISON.includes(two) ? { token: { kind: 'op', value: two, column: i + 1 }, next: i + 2 } : null
+	return COMPARISON.includes(two)
+		? { token: { kind: 'op', value: two, column: i + 1 }, next: i + 2 }
+		: null
 }
 
 /**
@@ -118,7 +135,10 @@ function readPunctuation(source, i) {
 	if (!'+-*/%<>(),'.includes(ch)) {
 		return null
 	}
-	return { token: { kind: '(),'.includes(ch) ? ch : 'op', value: ch, column: i + 1 }, next: i + 1 }
+	return {
+		token: { kind: '(),'.includes(ch) ? ch : 'op', value: ch, column: i + 1 },
+		next: i + 1,
+	}
 }
 
 /**
@@ -170,14 +190,21 @@ function scanString(source, start, quote) {
  */
 function readNumber(source, i) {
 	const number = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(i))
-	return number ? { token: { kind: 'number', value: Number(number[0]), column: i + 1 }, next: i + number[0].length } : null
+	return number
+		? {
+				token: { kind: 'number', value: Number(number[0]), column: i + 1 },
+				next: i + number[0].length,
+			}
+		: null
 }
 
 /**
  * A keyword or a name: letters, digits and underscores, an optional
  * `:source` part, and dotted parts.
  */
-const WORD_PATTERN = new RegExp(String.raw`^[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_-]+)?(?:\.[A-Za-z_][A-Za-z0-9_]*)*`)
+const WORD_PATTERN = new RegExp(
+	String.raw`^[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_-]+)?(?:\.[A-Za-z_][A-Za-z0-9_]*)*`,
+)
 
 /**
  * A keyword or a (dotted, optionally source-prefixed) name.
@@ -191,7 +218,15 @@ function readWord(source, i) {
 	if (!word) {
 		return null
 	}
-	return { token: { kind: Object.hasOwn(KEYWORDS, word[0]) ? KEYWORDS[word[0]] : 'name', value: word[0], column: i + 1 }, next: i + word[0].length }
+	const kind = Object.hasOwn(KEYWORDS, word[0]) ? KEYWORDS[word[0]] : 'name'
+	return {
+		token: {
+			kind,
+			value: word[0],
+			column: i + 1,
+		},
+		next: i + word[0].length,
+	}
 }
 
 /**
@@ -205,10 +240,20 @@ function readWord(source, i) {
 function assertCallable(token, allowed) {
 	const name = token.value
 	if (!isBuiltIn(name)) {
-		throw new CalculatedFieldError({ error: 'unknownFunction', name, message: `Unknown function '${name}'`, column: token.column })
+		throw new CalculatedFieldError({
+			error: 'unknownFunction',
+			name,
+			message: `Unknown function '${name}'`,
+			column: token.column,
+		})
 	}
 	if (allowed !== null && !allowed.has(name)) {
-		throw new CalculatedFieldError({ error: 'functionNotAllowed', name, message: `The function '${name}' is not allowed on this instance`, column: token.column })
+		throw new CalculatedFieldError({
+			error: 'functionNotAllowed',
+			name,
+			message: `The function '${name}' is not allowed on this instance`,
+			column: token.column,
+		})
 	}
 }
 
@@ -252,8 +297,16 @@ function arityText(min, max) {
  * Literal builders by token kind.
  */
 const LITERALS = {
-	number: (token) => ({ type: 'literal', valueType: 'number', value: token.value }),
-	string: (token) => ({ type: 'literal', valueType: 'string', value: token.value }),
+	number: (token) => ({
+		type: 'literal',
+		valueType: 'number',
+		value: token.value,
+	}),
+	string: (token) => ({
+		type: 'literal',
+		valueType: 'string',
+		value: token.value,
+	}),
 	true: () => ({ type: 'literal', valueType: 'boolean', value: true }),
 	false: () => ({ type: 'literal', valueType: 'boolean', value: false }),
 	null: () => ({ type: 'literal', valueType: 'null', value: null }),
@@ -276,7 +329,12 @@ function literalOf(token) {
  * @return {CalculatedFieldError}
  */
 function unexpected(token) {
-	return parseError(token.kind === 'end' ? 'Unexpected end of expression' : `Unexpected '${token.value}'`, token.column)
+	return parseError(
+		token.kind === 'end'
+			? 'Unexpected end of expression'
+			: `Unexpected '${token.value}'`,
+		token.column,
+	)
 }
 
 /**
@@ -287,7 +345,11 @@ function unexpected(token) {
  * @return {CalculatedFieldError}
  */
 function parseError(message, column) {
-	return new CalculatedFieldError({ error: 'parseError', message: `${message} at column ${column}`, column })
+	return new CalculatedFieldError({
+		error: 'parseError',
+		message: `${message} at column ${column}`,
+		column,
+	})
 }
 
 /**
@@ -298,7 +360,9 @@ function parseError(message, column) {
  * @return {object} A `calculatedRef` or a `fieldRef` on `self`.
  */
 function selfReference(path, calculatedNames) {
-	return calculatedNames.has(path) ? { type: 'calculatedRef', name: path } : { type: 'fieldRef', source: 'self', path }
+	return calculatedNames.has(path)
+		? { type: 'calculatedRef', name: path }
+		: { type: 'fieldRef', source: 'self', path }
 }
 
 /**
@@ -313,11 +377,16 @@ function widgetReference(token, calculatedNames) {
 	const text = token.value
 	const dot = text.indexOf('.')
 	if (dot === -1) {
-		throw parseError('A widget reference needs a field, e.g. widget:<id>.<field>', token.column)
+		throw parseError(
+			'A widget reference needs a field, e.g. widget:<id>.<field>',
+			token.column,
+		)
 	}
 	const source = text.slice(0, dot)
 	const path = text.slice(dot + 1)
-	return source === 'widget:self' ? selfReference(path, calculatedNames) : { type: 'fieldRef', source, path }
+	return source === 'widget:self'
+		? selfReference(path, calculatedNames)
+		: { type: 'fieldRef', source, path }
 }
 
 /**
@@ -522,14 +591,16 @@ class Parser {
 	 */
 	nonLiteral(token) {
 		switch (token.kind) {
-		case '(':
-			return this.parenthesised()
-		case 'if':
-			return this.ifCall(token)
-		case 'name':
-			return this.peek().kind === '(' ? this.call(token) : referenceOf(token, this.calculatedNames)
-		default:
-			throw unexpected(token)
+			case '(':
+				return this.parenthesised()
+			case 'if':
+				return this.ifCall(token)
+			case 'name':
+				return this.peek().kind === '('
+					? this.call(token)
+					: referenceOf(token, this.calculatedNames)
+			default:
+				throw unexpected(token)
 		}
 	}
 
@@ -584,7 +655,12 @@ class Parser {
 	ifCall(token) {
 		const list = this.args()
 		if (list.length !== 3) {
-			throw new CalculatedFieldError({ error: 'arityMismatch', name: 'if', message: `'if' takes 3 arguments, got ${list.length}`, column: token.column })
+			throw new CalculatedFieldError({
+				error: 'arityMismatch',
+				name: 'if',
+				message: `'if' takes 3 arguments, got ${list.length}`,
+				column: token.column,
+			})
 		}
 		return { type: 'if', cond: list[0], then: list[1], else: list[2] }
 	}
@@ -603,8 +679,14 @@ class Parser {
  */
 export function parse(expression, options = {}) {
 	const calculatedNames = new Set(options.calculatedNames || [])
-	const allowed = Array.isArray(options.allowedFunctions) ? new Set(options.allowedFunctions) : null
-	return new Parser(tokenize(String(expression ?? '')), calculatedNames, allowed).parseAll()
+	const allowed = Array.isArray(options.allowedFunctions)
+		? new Set(options.allowedFunctions)
+		: null
+	return new Parser(
+		tokenize(String(expression ?? '')),
+		calculatedNames,
+		allowed,
+	).parseAll()
 }
 
 /**
@@ -614,7 +696,15 @@ export function parse(expression, options = {}) {
  * @return {Array<object|undefined>} Its children, possibly undefined.
  */
 function childrenOf(node) {
-	return [node.left, node.right, node.operand, node.cond, node.then, node.else, ...(node.args || [])]
+	return [
+		node.left,
+		node.right,
+		node.operand,
+		node.cond,
+		node.then,
+		node.else,
+		...(node.args || []),
+	]
 }
 
 /**

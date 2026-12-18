@@ -98,7 +98,11 @@ function recordApiCalls(page: Page): Request[] {
 		const url = req.url()
 		// Presence pings and the dashboard view beacon (view analytics) run on
 		// their own clock; they are not a reaction to the menu.
-		if (url.includes('/apps/launchpad/api/') && !url.includes('/presence') && !url.endsWith('/view-event')) {
+		if (
+			url.includes('/apps/launchpad/api/')
+			&& !url.includes('/presence')
+			&& !url.endsWith('/view-event')
+		) {
 			seen.push(req)
 		}
 	})
@@ -156,7 +160,7 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 			menu.getByRole('menuitem', { name: 'Edit widget', exact: true }),
 		).toBeVisible()
 		await expect(
-			menu.getByRole('menuitem', { name: 'Delete widget', exact: true }),
+			menu.getByRole('menuitem', { name: 'Remove widget', exact: true }),
 		).toBeVisible()
 		await expect(
 			menu.getByRole('menuitem', { name: 'Cancel', exact: true }),
@@ -202,9 +206,9 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 			dialog.locator('[data-testid="widget-type-select"]'),
 		).toHaveCount(0)
 		// The kit's Widget settings window (#3902): its primary button is Save.
-		await expect(dialog.locator('[data-testid="cn-widget-style-save"]')).toHaveText(
-			/save/i,
-		)
+		await expect(
+			dialog.locator('[data-testid="cn-widget-style-save"]'),
+		).toHaveText(/save/i)
 	})
 
 	// @e2e widgets::remove-click-deletes-the-placement

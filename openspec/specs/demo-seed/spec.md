@@ -82,7 +82,7 @@ recently viewed pages (board LpToday), each translated in the nl strings.
 
 The zuiddrecht seed's Today dashboard SHALL configure its Unread mail placement with `itemIcon: "initials"`.
 
-#### Scenario: Seeded Today
+#### Scenario: Seeded Today (today's unread mail shows initials tiles)
 - **GIVEN** the zuiddrecht-boards seed is loaded
 - **THEN** the Today dashboard's `mail-unread` placement carries `itemIcon` `initials`
 
@@ -161,7 +161,7 @@ The zuiddrecht demo seed's Start dashboard MUST draw the "My work" heading witho
 The zuiddrecht demo seed's Start dashboard MUST draw the "Today first" title on a 27px line, 9px above the rule of the
 first row, with no extra list padding.
 
-#### Scenario: Pieter opens Start
+#### Scenario: Pieter opens Start (start page's Today first rows follow the title as)
 - GIVEN the zuiddrecht demo seed
 - WHEN Pieter opens the Start dashboard
 - THEN the first attention row's text starts about 30px below the "Today first" title
@@ -174,3 +174,41 @@ identifier `zuiddrecht`, the one project the demo's OpenProject seed creates.
 - GIVEN the zuiddrecht demo with its OpenProject seeded
 - WHEN Pieter opens the Permits team page
 - THEN "Team work packages" lists the open work packages of project `zuiddrecht`, not a load failure
+
+### Requirement: Recente bestanden shows the board's three files
+
+The kvk-boards seed SHALL configure the Dashboard's Recente bestanden widget to show at most three items and no
+"Show all" link, so the card lists the three files board kvk/Dashboard draws under its "Bestanden" header link.
+
+#### Scenario: Three recent files
+- **GIVEN** the kvk-boards seed
+- **THEN** the Recente bestanden widget's content has `limit` 3 and `showAll` false
+
+### Requirement: The kvk registratie team strip starts its initials after the presence line
+The kvk-boards seed SHALL configure "Team registratie Utrecht" with `--cn-widget-single-row-title-grow` 0,
+`--cn-widget-single-row-body-offset` -6px, `--cn-widget-single-row-padding` 18px 22px and
+`--cn-widget-head-note-font-size` 14px.
+
+#### Scenario: Board spacing
+- **GIVEN** the kvk-boards seed
+- **THEN** the team strip's style variables hold those four values
+
+### Requirement: The kvk team lead's Team vandaag list draws initials rows
+The kvk example set's teamleider page SHALL configure "Team vandaag" with `listAvatar: "initials"` and the board's
+row variables, so each row is a 32px initials badge, a 14px name at weight 500 over a 12px role, and the presence,
+with 9px above and below.
+
+#### Scenario: Seeded placement
+- **GIVEN** the kvk example set is installed
+- **WHEN** the teamleider page is read
+- **THEN** its "Team vandaag" placement has `content.listAvatar` "initials" and `--cn-people-list-row-padding` "9px 0"
+
+### Requirement: Team vandaag lists team registratie in the board's order
+
+The kvk-boards seed SHALL configure Team vandaag to show Sanne Verhoeven, Yusuf Demir, Iris Brouwer, Petra Kwakman,
+Lotte de Graaf, Noor El Idrissi and Thomas Akkerman, in that order, each with their organisation line and status.
+
+#### Scenario: Seven in order
+- **GIVEN** the kvk-boards seed
+- **THEN** Team vandaag's `order` names those seven uids in that order and its `limit` is seven
+- **AND** its `showFields` are organisation and status

@@ -5,6 +5,11 @@
 	],
 	"language": "en",
 	"strings": {
+		"{stage} · € {value}": "{stage} · € {value}",
+		"{deadline|soon}": "{deadline|soon}",
+		"{dueDate|soon}": "{dueDate|soon}",
+		"{dueDate|longdate}": "{dueDate|longdate}",
+		"{description}": "{description}",
 		"Nieuwe subsidieregels voor warmtepompen in 2027": "New subsidy rules for heat pumps in 2027",
 		"Vanaf 1 januari gelden andere bedragen. Joost zet op een rij wat dat betekent voor de offertes die nu uitstaan.": "From 1 January other amounts apply. Joost lists what that means for the quotes that are out now.",
 		"Werken op hoogte alleen met certificaat": "Working at height only with a certificate",
@@ -118,6 +123,7 @@
 		"Inplannen": "Plan",
 		"Nieuwe lead": "New lead",
 		"Nieuwe klus": "New job",
-		"Nieuwe factuur": "New invoice"
+		"Nieuwe factuur": "New invoice",
+		"{total} collega's, {present} aanwezig": "{total} colleagues, {present} present"
 	}
 }

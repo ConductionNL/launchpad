@@ -1,0 +1,40 @@
+{
+	"_comment": [
+		"Property names of stackiq's `environmentCheck` schema (lib/Settings/register.d/environment-health-and-backups.json plus the other register.d fragments),",
+		"copied from ConductionNL/stackiq at e9d4dad on 2026-12-14. ShippedTemplateServiceTest holds every",
+		"field a shipped template's list names on register `stackiq`, schema `environmentCheck`, against this list. It is a COPY: refresh it when the template changes."
+	],
+	"register": "stackiq",
+	"schema": "environmentCheck",
+	"enums": {
+		"service": [
+			"workplace",
+			"sign-in",
+			"mail",
+			"backup",
+			"test-environment",
+			"certificate"
+		],
+		"state": [
+			"ok",
+			"warning",
+			"failed",
+			"unknown"
+		]
+	},
+	"properties": [
+		"checkedAt",
+		"client",
+		"dayDate",
+		"dayFailedSamples",
+		"daySamples",
+		"environment",
+		"expectedIntervalMinutes",
+		"failingSince",
+		"incidentEvent",
+		"latencyMs",
+		"service",
+		"state",
+		"text"
+	]
+}

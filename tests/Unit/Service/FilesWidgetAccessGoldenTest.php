@@ -39,6 +39,7 @@ namespace Unit\Service {
 	use OCA\LaunchPad\Exception\FolderNotFoundException;
 	use OCA\LaunchPad\Exception\NoAccessException;
 	use OCA\LaunchPad\Service\FilesWidgetService;
+	use OCA\LaunchPad\Tests\Support\FunctionShadow;
 	use OCP\Files\File;
 	use OCP\Files\Folder;
 	use OCP\Files\IRootFolder;
@@ -101,6 +102,7 @@ namespace Unit\Service {
 			}
 
 			$GLOBALS['launchpadTestUploads'] = [];
+			FunctionShadow::reset();
 		}
 
 		private function folder(int $id, string $path = '/x', bool $readable = true, bool $updateable = true): Folder {
@@ -456,6 +458,39 @@ namespace Unit\Service {
 
 			$this->assertSame([['name' => 'cut.txt', 'error' => 'storage_failed']], $result['errors']);
 			$this->assertSame([], $result['uploaded']);
+		}
+
+		public function testADestinationThatCannotBeOpenedIsAStorageFailure(): void {
+			$this->userFolder->method('nodeExists')->willReturn(false);
+			$file = $this->file(5, 'shut.txt');
+			$file->method('fopen')->willReturn(false);
+			$this->userFolder->method('newFile')->willReturn($file);
+
+			$result = $this->service->uploadFiles('alice', ['allowUpload' => true], null, [$this->upload('shut.txt')]);
+
+			$this->assertSame([['name' => 'shut.txt', 'error' => 'storage_failed']], $result['errors']);
+			$this->assertSame([], $result['uploaded']);
+		}
+
+		public function testATemporaryFileThatCannotBeOpenedIsAStorageFailureBeforeAnyWrite(): void {
+			$this->userFolder->method('nodeExists')->willReturn(false);
+			$this->userFolder->expects($this->never())->method('newFile');
+			$upload = $this->upload('gone.txt');
+			FunctionShadow::override('fopen', static fn (array $args, callable $real): mixed => (array_values($args)[0] === $upload['tmp_name']) ? false : $real(...$args));
+
+			$result = $this->service->uploadFiles('alice', ['allowUpload' => true], null, [$upload]);
+
+			$this->assertSame([['name' => 'gone.txt', 'error' => 'storage_failed']], $result['errors']);
+			$this->assertSame([['filename' => $upload['tmp_name'], 'mode' => 'rb']], FunctionShadow::$calls['fopen']);
+		}
+
+		public function testAnUndetectableTypeIsOctetStreamAndRefusedByATextFilter(): void {
+			$this->userFolder->method('nodeExists')->willReturn(false);
+			$this->userFolder->expects($this->never())->method('newFile');
+			FunctionShadow::override('finfo_file', static fn (): bool => false);
+
+			$text = $this->service->uploadFiles('alice', ['allowUpload' => true, 'mimeTypeFilter' => ['text/*']], null, [$this->upload('plain.txt')]);
+			$this->assertSame([['name' => 'plain.txt', 'error' => 'file_type_not_allowed']], $text['errors']);
 		}
 
 		public function testUploadWithoutFilterAcceptsAnyType(): void {

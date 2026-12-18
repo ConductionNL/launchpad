@@ -32,20 +32,32 @@
 				{{ notice }}
 			</p>
 
-			<section class="app-catalogue-tab__section" data-testid="app-catalogue-entries">
+			<section
+				class="app-catalogue-tab__section"
+				data-testid="app-catalogue-entries">
 				<p v-if="apps.length === 0" class="app-catalogue-tab__empty">
 					{{ t('launchpad', 'The catalogue is empty.') }}
 				</p>
 				<AdminTable
 					v-else
-					:columns="[t('launchpad', 'App'), t('launchpad', 'Address'), t('launchpad', 'Visible to')]">
+					:columns="[
+						t('launchpad', 'App'),
+						t('launchpad', 'Address'),
+						t('launchpad', 'Visible to'),
+					]">
 					<tr
 						v-for="app in apps"
 						:key="app.uuid"
 						data-testid="app-catalogue-entry">
-						<td><strong>{{ app.name }}</strong></td>
-						<td class="app-catalogue-tab__address">{{ app.linkValue }}</td>
-						<td data-testid="app-catalogue-entry-groups">{{ groupNames(app.targetGroups) }}</td>
+						<td>
+							<strong>{{ app.name }}</strong>
+						</td>
+						<td class="app-catalogue-tab__address">
+							{{ app.linkValue }}
+						</td>
+						<td data-testid="app-catalogue-entry-groups">
+							{{ groupNames(app.targetGroups) }}
+						</td>
 						<td class="app-catalogue-tab__row-actions">
 							<div class="app-catalogue-tab__actions">
 								<NcButton :disabled="busy" @click="startEdit(app)">
@@ -68,20 +80,30 @@
 					{{ t('launchpad', 'Add app') }}
 				</NcButton>
 			</section>
-			<section class="app-catalogue-tab__section" data-testid="app-catalogue-requests">
-				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Open requests') }}</h3>
+			<section
+				class="app-catalogue-tab__section"
+				data-testid="app-catalogue-requests">
+				<h3 class="app-catalogue-tab__heading">
+					{{ t('launchpad', 'Open requests') }}
+				</h3>
 				<p v-if="requests.length === 0" class="app-catalogue-tab__empty">
 					{{ t('launchpad', 'There are no open requests.') }}
 				</p>
 				<AdminTable
 					v-else
-					:columns="[t('launchpad', 'Asked by'), t('launchpad', 'App'), t('launchpad', 'Note')]">
+					:columns="[
+						t('launchpad', 'Asked by'),
+						t('launchpad', 'App'),
+						t('launchpad', 'Note'),
+					]">
 					<tr
 						v-for="request in requests"
 						:key="request.uuid"
 						data-testid="app-catalogue-request">
 						<td>{{ request.requestedBy }}</td>
-						<td><strong>{{ request.appName }}</strong></td>
+						<td>
+							<strong>{{ request.appName }}</strong>
+						</td>
 						<td>{{ request.purpose }}</td>
 						<td class="app-catalogue-tab__row-actions">
 							<form
@@ -96,10 +118,14 @@
 									<NcButton
 										type="submit"
 										variant="error"
-										:disabled="busy || declineNote.trim() === ''">
+										:disabled="
+											busy || declineNote.trim() === ''
+										">
 										{{ t('launchpad', 'Decline request') }}
 									</NcButton>
-									<NcButton variant="tertiary" @click="cancelDecline">
+									<NcButton
+										variant="tertiary"
+										@click="cancelDecline">
 										{{ t('launchpad', 'Cancel') }}
 									</NcButton>
 								</div>
@@ -111,7 +137,9 @@
 									@click="startApprove(request)">
 									{{ t('launchpad', 'Approve') }}
 								</NcButton>
-								<NcButton :disabled="busy" @click="startDecline(request)">
+								<NcButton
+									:disabled="busy"
+									@click="startDecline(request)">
 									{{ t('launchpad', 'Decline') }}
 								</NcButton>
 							</div>
@@ -163,7 +191,11 @@
 					<NcButton
 						type="submit"
 						variant="primary"
-						:disabled="busy || form.name.trim() === '' || form.linkValue.trim() === ''">
+						:disabled="
+							busy
+							|| form.name.trim() === ''
+							|| form.linkValue.trim() === ''
+						">
 						{{ t('launchpad', 'Save app') }}
 					</NcButton>
 					<NcButton variant="tertiary" @click="closeForm">
@@ -172,8 +204,12 @@
 				</div>
 			</form>
 
-			<section class="app-catalogue-tab__section" data-testid="app-catalogue-manager">
-				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Who decides on requests') }}</h3>
+			<section
+				class="app-catalogue-tab__section"
+				data-testid="app-catalogue-manager">
+				<h3 class="app-catalogue-tab__heading">
+					{{ t('launchpad', 'Who decides on requests') }}
+				</h3>
 				<p class="app-catalogue-tab__empty">
 					{{
 						t(
@@ -341,7 +377,11 @@ export default {
 				return t('launchpad', 'Everyone')
 			}
 			return ids
-				.map((id) => this.groupOptions.find((group) => group.id === id)?.displayName || id)
+				.map(
+					(id) =>
+						this.groupOptions.find((group) => group.id === id)
+							?.displayName || id,
+				)
 				.join(', ')
 		},
 
@@ -404,49 +444,104 @@ export default {
 			if (!this.form) {
 				return
 			}
-			const body = {
-				name: this.form.name.trim(),
-				description: this.form.description.trim(),
-				icon: this.form.icon.trim(),
-				iconType: /^https?:\/\//i.test(this.form.icon.trim()) ? 'url' : 'class',
-				linkType: this.form.linkType,
-				linkValue: this.form.linkValue.trim(),
-				targetGroups: this.form.targetGroups,
-			}
+			const body = this.formBody()
 			this.busy = true
 			this.error = ''
 			this.notice = ''
 			try {
 				if (this.formMode === 'approve') {
-					const response = await axios.post(
-						generateUrl(`${BASE}/requests/${this.formUuid}/approve`),
-						body,
-					)
-					this.requests = this.requests.filter((request) => request.uuid !== this.formUuid)
-					if (response?.data?.app) {
-						this.apps.push(response.data.app)
-					}
-					this.notice = t('launchpad', '{name} is now in the app catalogue', { name: body.name })
+					await this.submitApproval(body)
 				} else if (this.formMode === 'edit') {
-					const response = await axios.put(generateUrl(`${BASE}/${this.formUuid}`), body)
-					const saved = response?.data?.app
-					this.apps = this.apps.map((app) =>
-						app.uuid === this.formUuid && saved ? saved : app,
-					)
-					this.notice = t('launchpad', 'App saved.')
+					await this.submitEdit(body)
 				} else {
-					const response = await axios.post(generateUrl(BASE), body)
-					if (response?.data?.app) {
-						this.apps.push(response.data.app)
-					}
-					this.notice = t('launchpad', 'App saved.')
+					await this.submitCreate(body)
 				}
 				this.closeForm()
 			} catch (err) {
-				this.error = this.failure(err, t('launchpad', 'The app could not be saved.'))
+				this.error = this.failure(
+					err,
+					t('launchpad', 'The app could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * The open form as the API takes it.
+		 *
+		 * @return {object} The request body.
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		formBody() {
+			const icon = this.form.icon.trim()
+			const iconType = /^https?:\/\//i.test(icon) ? 'url' : 'class'
+			return {
+				name: this.form.name.trim(),
+				description: this.form.description.trim(),
+				icon,
+				iconType,
+				linkType: this.form.linkType,
+				linkValue: this.form.linkValue.trim(),
+				targetGroups: this.form.targetGroups,
+			}
+		},
+
+		/**
+		 * Approve the open request into the catalogue.
+		 *
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		async submitApproval(body) {
+			const response = await axios.post(
+				generateUrl(`${BASE}/requests/${this.formUuid}/approve`),
+				body,
+			)
+			this.requests = this.requests.filter(
+				(request) => request.uuid !== this.formUuid,
+			)
+			if (response?.data?.app) {
+				this.apps.push(response.data.app)
+			}
+			this.notice = t('launchpad', '{name} is now in the app catalogue', {
+				name: body.name,
+			})
+		},
+
+		/**
+		 * Save the edited app.
+		 *
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		async submitEdit(body) {
+			const response = await axios.put(
+				generateUrl(`${BASE}/${this.formUuid}`),
+				body,
+			)
+			const saved = response?.data?.app
+			this.apps = this.apps.map((app) =>
+				app.uuid === this.formUuid && saved ? saved : app,
+			)
+			this.notice = t('launchpad', 'App saved.')
+		},
+
+		/**
+		 * Add a new app to the catalogue.
+		 *
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+		 */
+		async submitCreate(body) {
+			const response = await axios.post(generateUrl(BASE), body)
+			if (response?.data?.app) {
+				this.apps.push(response.data.app)
+			}
+			this.notice = t('launchpad', 'App saved.')
 		},
 
 		/**
@@ -464,7 +559,10 @@ export default {
 					this.closeForm()
 				}
 			} catch (err) {
-				this.error = this.failure(err, t('launchpad', 'The app could not be removed.'))
+				this.error = this.failure(
+					err,
+					t('launchpad', 'The app could not be removed.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -503,12 +601,20 @@ export default {
 			this.error = ''
 			this.notice = ''
 			try {
-				await axios.post(generateUrl(`${BASE}/requests/${request.uuid}/decline`), { note })
-				this.requests = this.requests.filter((entry) => entry.uuid !== request.uuid)
+				await axios.post(
+					generateUrl(`${BASE}/requests/${request.uuid}/decline`),
+					{ note },
+				)
+				this.requests = this.requests.filter(
+					(entry) => entry.uuid !== request.uuid,
+				)
 				this.cancelDecline()
 				this.notice = t('launchpad', 'The request was declined.')
 			} catch (err) {
-				this.error = this.failure(err, t('launchpad', 'The request could not be declined.'))
+				this.error = this.failure(
+					err,
+					t('launchpad', 'The request could not be declined.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -528,7 +634,10 @@ export default {
 				})
 				this.managerGroup = response?.data?.managerGroup || null
 			} catch (err) {
-				this.error = this.failure(err, t('launchpad', 'The manager group could not be saved.'))
+				this.error = this.failure(
+					err,
+					t('launchpad', 'The manager group could not be saved.'),
+				)
 			}
 		},
 

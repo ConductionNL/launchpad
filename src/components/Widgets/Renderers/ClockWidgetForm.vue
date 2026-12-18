@@ -53,7 +53,12 @@
 			<NcTextField
 				:modelValue="caption"
 				:label="t('launchpad', 'Caption above the time')"
-				:helperText="t('launchpad', 'Shown with the timezone, for a card without a title.')"
+				:helperText="
+					t(
+						'launchpad',
+						'Shown with the timezone, for a card without a title.',
+					)
+				"
 				@update:modelValue="updateField('caption', $event)" />
 		</template>
 

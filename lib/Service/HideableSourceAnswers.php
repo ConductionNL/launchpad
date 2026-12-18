@@ -55,7 +55,7 @@ class HideableSourceAnswers {
 	 *
 	 * @var list<string>
 	 */
-	private const HIDEABLE_TYPES = ['object-list', 'stat'];
+	private const HIDEABLE_TYPES = ['object-list', 'stat', 'chart', 'gauge', 'object-table'];
 
 	/**
 	 * Constructor.
@@ -129,13 +129,40 @@ class HideableSourceAnswers {
 		}
 
 		// The same key the calculated fields use: a list names its source at the top of its content, a number under `source`.
-		$parts = explode('/', (new CalculatedFieldSources())->sourceKey(content: $content));
+		// A chart names it under `dataSource`, a meter that sums segments under its first segment.
+		$parts = explode('/', (new CalculatedFieldSources())->sourceKey(content: self::sourceContent(content: $content)));
 		if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
 			return null;
 		}
 
 		return [$parts[0], $parts[1]];
 	}//end sourceOf()
+
+	/**
+	 * The content whose top or `source` names the register and schema:
+	 * itself, a chart's `dataSource`, or a meter's first segment (mirrors
+	 * sourceOf() in src/services/sourceAvailability.js).
+	 *
+	 * @param array $content The placement content.
+	 *
+	 * @return array The content to read the source key from.
+	 */
+	private static function sourceContent(array $content): array {
+		if (empty($content['register']) === false || is_array($content['source'] ?? null) === true) {
+			return $content;
+		}
+
+		if (is_array($content['dataSource'] ?? null) === true) {
+			return $content['dataSource'];
+		}
+
+		$first = $content['segments'][0] ?? null;
+		if (is_array($first) === true && is_array($first['source'] ?? null) === true) {
+			return $first['source'];
+		}
+
+		return $content;
+	}//end sourceContent()
 
 
 	/**

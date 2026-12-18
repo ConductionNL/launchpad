@@ -12,7 +12,7 @@
  * tile API on a seeded dashboard, which the spec removes afterwards.
  *
  * Gate-19 @e2e traceability:
- *   @e2e tiles::add-office-tiles
+ *   @e2e app-tile-widget::add-three-office-tiles
  *
  * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
@@ -37,10 +37,34 @@ const ADMIN = {
 
 const PACK = {
 	tiles: [
-		{ title: 'Word', linkType: 'url', linkValue: 'https://www.office.com/launch/word', icon: '', iconType: 'class' },
-		{ title: 'Excel', linkType: 'url', linkValue: 'https://www.office.com/launch/excel', icon: '', iconType: 'class' },
-		{ title: 'PowerPoint', linkType: 'url', linkValue: 'https://www.office.com/launch/powerpoint', icon: '', iconType: 'class' },
-		{ title: 'Outlook web', linkType: 'url', linkValue: 'https://outlook.office.com/mail/', icon: '', iconType: 'class' },
+		{
+			title: 'Word',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/word',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'Excel',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/excel',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'PowerPoint',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/powerpoint',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'Outlook web',
+			linkType: 'url',
+			linkValue: 'https://outlook.office.com/mail/',
+			icon: '',
+			iconType: 'class',
+		},
 	],
 }
 
@@ -65,7 +89,11 @@ test.afterAll(async () => {
 
 test('add Word and Excel from the Office section', async ({ page }) => {
 	await page.route('**/apps/launchpad/api/office-tiles', (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PACK) }),
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(PACK),
+		}),
 	)
 
 	await gotoLaunchPad(page)

@@ -51,16 +51,20 @@ async function apiAs(user: string, pass: string): Promise<APIRequestContext> {
 }
 
 let admin: APIRequestContext
-let member: { username: string, password: string } | null = null
+let member: { username: string; password: string } | null = null
 let dashboardId = 0
 let pinnedBefore: string[] = []
 const rooms: Record<string, string> = {}
 
 async function createListedRoom(name: string): Promise<string> {
-	const created = await admin.post(`${TALK}/room`, { data: { roomType: 3, roomName: name } })
+	const created = await admin.post(`${TALK}/room`, {
+		data: { roomType: 3, roomName: name },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const token = (await created.json()).ocs.data.token as string
-	const listable = await admin.put(`${TALK}/room/${token}/listable`, { data: { scope: 1 } })
+	const listable = await admin.put(`${TALK}/room/${token}/listable`, {
+		data: { scope: 1 },
+	})
 	expect(listable.status(), await listable.text()).toBeLessThan(300)
 	return token
 }
@@ -85,24 +89,40 @@ test.beforeAll(async () => {
 	expect(pin.status(), await pin.text()).toBeLessThan(300)
 
 	member = await provisionThrowawayUser('e2e-community')
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `Gemeenschap ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `Gemeenschap ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	dashboardId = Number(dash.id)
 	const widget = await admin.post(`${API}/dashboard/${dash.id}/widgets`, {
-		data: { widgetId: 'communities', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 6, content: {} },
+		data: {
+			widgetId: 'communities',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 6,
+			content: {},
+		},
 	})
 	expect(widget.status(), await widget.text()).toBeLessThan(300)
 	await publishForRecipients(admin, Number(dash.id))
 	const share = await admin.post(`${API}/dashboard/${dash.id}/shares`, {
-		data: { shareType: 'user', shareWith: member.username, permissionLevel: 'view_only' },
+		data: {
+			shareType: 'user',
+			shareWith: member.username,
+			permissionLevel: 'view_only',
+		},
 	})
 	expect(share.status(), await share.text()).toBeLessThan(300)
 
 	const reader = await apiAs(member.username, member.password)
 	try {
 		// A new account's first request also sets up its home folder, which takes a while.
-		const active = await reader.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid }, timeout: 60_000 })
+		const active = await reader.post(`${API}/dashboards/default`, {
+			data: { uuid: dash.uuid },
+			timeout: 60_000,
+		})
 		expect(active.status(), await active.text()).toBeLessThan(300)
 	} finally {
 		await reader.dispose()
@@ -110,7 +130,9 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-	await admin.put(`${API}/admin/settings`, { data: { pinnedCommunities: pinnedBefore } })
+	await admin.put(`${API}/admin/settings`, {
+		data: { pinnedCommunities: pinnedBefore },
+	})
 	for (const token of Object.values(rooms)) {
 		await admin.delete(`${TALK}/room/${token}`)
 	}
@@ -126,21 +148,32 @@ test.afterAll(async () => {
 // @e2e communities-widget::pieter-finds-a-community
 // @e2e communities-widget::pinned-first
 // @e2e communities-widget::join-and-open
-test('the reader sees the pinned community first and joins an open one', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, member!.username, member!.password)
+test('the reader sees the pinned community first and joins an open one', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		member!.username,
+		member!.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad/')
 		const list = page.locator('[data-testid="communities-list"]')
 		await expect(list).toBeVisible({ timeout: 30_000 })
 
 		const first = list.locator('[data-testid^="community-"]').first()
-		await expect(first).toHaveAttribute('data-testid', `community-${rooms.pinned}`)
+		await expect(first).toHaveAttribute(
+			'data-testid',
+			`community-${rooms.pinned}`,
+		)
 		await expect(first.locator('[data-testid="community-pinned"]')).toBeVisible()
 
 		const open = list.locator(`[data-testid="community-${rooms.open}"]`)
 		await expect(open).toContainText(OPEN_ROOM)
 		await open.locator('[data-testid="community-join"]').click()
-		await expect(open.locator('[data-testid="community-open"]')).toBeVisible({ timeout: 15_000 })
+		await expect(open.locator('[data-testid="community-open"]')).toBeVisible({
+			timeout: 15_000,
+		})
 	} finally {
 		await context.close()
 	}

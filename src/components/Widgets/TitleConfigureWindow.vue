@@ -60,7 +60,7 @@ const EDGE = 16
  * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
 export function titleWindowPosition(anchor, grid, viewportWidth) {
-	const right = grid ? grid.right : (anchor ? anchor.right : viewportWidth - EDGE)
+	const right = grid ? grid.right : anchor ? anchor.right : viewportWidth - EDGE
 	const maxLeft = Math.max(EDGE, viewportWidth - TITLE_WINDOW_WIDTH - EDGE)
 	const left = Math.min(Math.max(EDGE, right - TITLE_WINDOW_WIDTH), maxLeft)
 	const top = anchor ? Math.max(EDGE, anchor.bottom - 6) : EDGE + 50
@@ -121,14 +121,23 @@ export default {
 		position() {
 			const width = typeof window === 'undefined' ? 1440 : window.innerWidth
 			const { top, left } = titleWindowPosition(this.anchor, this.grid, width)
-			return { top: `${top}px`, left: `${left}px`, width: `${TITLE_WINDOW_WIDTH}px` }
+			return {
+				top: `${top}px`,
+				left: `${left}px`,
+				width: `${TITLE_WINDOW_WIDTH}px`,
+			}
 		},
 	},
 
+	/**
+	 * @spec openspec/specs/dashboard-title-widget/spec.md
+	 */
 	mounted() {
 		// Keyboard users land in the window, on the chosen subline.
 		this.$nextTick(() => {
-			const first = this.$refs.window?.querySelector('input:checked, input, button')
+			const first = this.$refs.window?.querySelector(
+				'input:checked, input, button',
+			)
 			first?.focus?.()
 		})
 	},

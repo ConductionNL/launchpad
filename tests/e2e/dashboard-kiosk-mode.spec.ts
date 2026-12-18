@@ -124,7 +124,11 @@ type Playlist = {
 	name: string
 	token: string
 	url: string | null
-	entries: Array<{ dashboardUuid: string; dwellSeconds: number; title?: string | null }>
+	entries: Array<{
+		dashboardUuid: string
+		dwellSeconds: number
+		title?: string | null
+	}>
 	refreshSeconds: number
 	transition?: string
 	createdBy?: string
@@ -233,7 +237,9 @@ async function setWidgetText(
  * @return nothing.
  */
 async function publish(api: APIRequestContext, uuid: string): Promise<void> {
-	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, { data: { note: 'e2e kiosk' } })
+	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, {
+		data: { note: 'e2e kiosk' },
+	})
 	expect(saved.status(), await saved.text()).toBeLessThan(300)
 	const res = await api.post(`${API}/dashboards/${uuid}/publish`)
 	expect(res.status(), await res.text()).toBeLessThan(300)
@@ -489,7 +495,10 @@ async function cursorAt(page: Page, x: number, y: number): Promise<string> {
  * @param target an element of the rendered dashboard to point at (kept inside the viewport).
  * @return nothing.
  */
-async function expectCursorHidesWhenIdle(page: Page, target: Locator): Promise<void> {
+async function expectCursorHidesWhenIdle(
+	page: Page,
+	target: Locator,
+): Promise<void> {
 	await expect(target).toBeVisible({ timeout: 30_000 })
 	// Point inside the viewport: a new dashboard's starter tiles can push the
 	// target below the fold, the kiosk clips that overflow, and Chromium sends
@@ -500,11 +509,19 @@ async function expectCursorHidesWhenIdle(page: Page, target: Locator): Promise<v
 	const y = Math.min(box.y + box.height / 2, viewport.height - 20)
 	await page.mouse.move(x, y)
 	await page.mouse.move(x + 1, y)
-	expect(await cursorAt(page, x + 1, y), 'CONTROL: the cursor shows while moving').not.toBe('none')
+	expect(
+		await cursorAt(page, x + 1, y),
+		'CONTROL: the cursor shows while moving',
+	).not.toBe('none')
 	// Not yet hidden well before the 10 seconds are up.
 	await page.waitForTimeout(5_000)
-	expect(await cursorAt(page, x + 1, y), 'still shown 5 s after the last movement').not.toBe('none')
-	await expect.poll(() => cursorAt(page, x + 1, y), { timeout: 10_000 }).toBe('none')
+	expect(
+		await cursorAt(page, x + 1, y),
+		'still shown 5 s after the last movement',
+	).not.toBe('none')
+	await expect
+		.poll(() => cursorAt(page, x + 1, y), { timeout: 10_000 })
+		.toBe('none')
 	await page.mouse.move(x + 3, y)
 	await expect.poll(() => cursorAt(page, x + 3, y)).not.toBe('none')
 }
@@ -755,8 +772,11 @@ test.describe('REQ-KIOSK-001 chrome-less kiosk render flag', () => {
 				.toBeNull()
 			// The same route with or without the `/index.php` front controller:
 			// the app writes its addresses the way Nextcloud generates them.
-			const bare = (path: string) => path.replace(/^\/index\.php(?=\/)/, '').replace(/\/+$/, '')
-			expect(bare(new URL(page.url()).pathname)).toBe(bare(`${APP}/${lobby.slug}`))
+			const bare = (path: string) =>
+				path.replace(/^\/index\.php(?=\/)/, '').replace(/\/+$/, '')
+			expect(bare(new URL(page.url()).pathname)).toBe(
+				bare(`${APP}/${lobby.slug}`),
+			)
 			await expect(page.locator(NC_HEADER).first()).toBeVisible()
 			await expect(page.locator(SIDEBAR_TOGGLE).first()).toBeVisible()
 			await expect(page.getByText(lobby.text).first()).toBeVisible()
@@ -870,19 +890,28 @@ test.describe('REQ-KIOSK-001 chrome-less kiosk render flag', () => {
 		const session = await loginAs(browser, alice!.username, alice!.password)
 		try {
 			await session.page.goto(`${APP}/${flagged.slug}?kiosk=1`)
-			await expectCursorHidesWhenIdle(session.page, session.page.getByText(flagged.text).first())
+			await expectCursorHidesWhenIdle(
+				session.page,
+				session.page.getByText(flagged.text).first(),
+			)
 		} finally {
 			await session.context.close()
 		}
 
 		const shared = await createDashboard(admin, 'CursorShare')
-		const share = await admin.post(`${API}/dashboards/${shared.uuid}/public-share`, { data: { expiresAt: '2099-12-31T23:59:59Z' } })
+		const share = await admin.post(
+			`${API}/dashboards/${shared.uuid}/public-share`,
+			{ data: { expiresAt: '2099-12-31T23:59:59Z' } },
+		)
 		expect(share.status(), await share.text()).toBe(201)
 		const visitor = await screenContext(browser)
 		try {
 			const page = await visitor.newPage()
 			await page.goto(`${APP}/s/${(await share.json()).token}?kiosk=1`)
-			await expectCursorHidesWhenIdle(page, page.locator(PUBLIC_WIDGET_TEXT).first())
+			await expectCursorHidesWhenIdle(
+				page,
+				page.locator(PUBLIC_WIDGET_TEXT).first(),
+			)
 		} finally {
 			await visitor.close()
 		}
@@ -1147,7 +1176,9 @@ test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => 
 		})
 		expect(res.status(), await res.text()).toBe(400)
 		expect(await res.text()).toContain('transition')
-		expect((await listPlaylists(alice!.api)).filter((p) => p.name === name)).toHaveLength(0)
+		expect(
+			(await listPlaylists(alice!.api)).filter((p) => p.name === name),
+		).toHaveLength(0)
 
 		// CONTROL: the same body with build is created with build.
 		const ok = await postPlaylist(alice!.api, {
@@ -1187,9 +1218,14 @@ test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => 
 			},
 		})
 		expect(put.status(), await put.text()).toBe(200)
-		const listed = (await listPlaylists(alice!.api)).find((p) => p.id === playlist.id)
+		const listed = (await listPlaylists(alice!.api)).find(
+			(p) => p.id === playlist.id,
+		)
 		expect(listed?.entries.map((e) => e.dashboardUuid)).toEqual([b.uuid, a.uuid])
-		expect(listed?.transition, 'no transition in the PUT keeps the stored one').toBe('scroll')
+		expect(
+			listed?.transition,
+			'no transition in the PUT keeps the stored one',
+		).toBe('scroll')
 
 		// The screen plays B first.
 		const anon = await anonymousApi()
@@ -1197,7 +1233,11 @@ test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => 
 			const screen = await kioskJson(anon, playlist.token)
 			expect(screen.status()).toBe(200)
 			const rendered = await screen.json()
-			expect(rendered.entries.map((e: { dashboard: { uuid: string } }) => e.dashboard.uuid)).toEqual([b.uuid, a.uuid])
+			expect(
+				rendered.entries.map(
+					(e: { dashboard: { uuid: string } }) => e.dashboard.uuid,
+				),
+			).toEqual([b.uuid, a.uuid])
 		} finally {
 			await anon.dispose()
 		}
@@ -1411,10 +1451,14 @@ test.describe('REQ-KIOSK-004 in-place refresh', () => {
 			// Only B's own entry read counts: the playlist poll shares the
 			// `/kiosk/{token}` prefix and would satisfy a plain read count.
 			const readsOfB = () =>
-				reads.filter((req) => req.url().includes(`/dashboards/${b.uuid}`)).length
+				reads.filter((req) => req.url().includes(`/dashboards/${b.uuid}`))
+					.length
 
 			await page.clock.runFor(20_000)
-			expect(readsOfB(), 'B is not read 10 s before its turn: just-in-time, not up front').toBe(0)
+			expect(
+				readsOfB(),
+				'B is not read 10 s before its turn: just-in-time, not up front',
+			).toBe(0)
 
 			// The window around "5 seconds left on A".
 			await page.clock.runFor(8_000)
@@ -1461,7 +1505,7 @@ test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition
 		return { a, b, playlist: (await res.json()) as Playlist }
 	}
 
-	// @e2e kiosk-playlist-transitions::the-next-dashboard-is-preloaded
+	// @e2e dashboard-kiosk-mode::the-next-dashboard-is-preloaded
 	test('B is mounted hidden before its turn and appears complete at the switch, with no loading state', async ({
 		browser,
 	}) => {
@@ -1486,7 +1530,10 @@ test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition
 			await page.clock.runFor(3_000)
 			const current = page.getByTestId('kiosk-layer-current')
 			await expect(onScreen(page)).toHaveText(b.name)
-			await expect(current, 'the preloaded layer itself came in').toHaveAttribute('data-e2e-preloaded', 'yes')
+			await expect(
+				current,
+				'the preloaded layer itself came in',
+			).toHaveAttribute('data-e2e-preloaded', 'yes')
 			await expect(current.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
 			await expect(current.locator('.loading-icon')).toHaveCount(0)
 		} finally {
@@ -1507,14 +1554,18 @@ test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition
 			await page.clock.runFor(30_000)
 			await expect(onScreen(page)).toHaveText(b.name)
 			await expect(page.getByTestId('kiosk-layer-outgoing')).toHaveCount(0)
-			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(/build-in/)
+			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(
+				/build-in/,
+			)
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e dashboard-kiosk-mode::build-staggers-the-widgets
-	test('build fades A out and B in and is done within 3 s', async ({ browser }) => {
+	test('build fades A out and B in and is done within 3 s', async ({
+		browser,
+	}) => {
 		const { a, b, playlist } = await twoEntryPlaylist('Build', 'build')
 		const { context, page } = await openPlayer(browser, playlist.token)
 		try {
@@ -1523,10 +1574,14 @@ test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition
 			await expect(onScreen(page)).toHaveText(b.name)
 			const outgoing = page.getByTestId('kiosk-layer-outgoing')
 			await expect(outgoing).toHaveClass(/kiosk-player__layer--build-out/)
-			await expect(page.getByTestId('kiosk-layer-current')).toHaveClass(/kiosk-player__layer--build-in/)
+			await expect(page.getByTestId('kiosk-layer-current')).toHaveClass(
+				/kiosk-player__layer--build-in/,
+			)
 			await page.clock.runFor(3_000)
 			await expect(outgoing).toHaveCount(0)
-			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(/build-in/)
+			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(
+				/build-in/,
+			)
 		} finally {
 			await context.close()
 		}
@@ -1576,7 +1631,10 @@ test.describe('REQ-KIOSK-005 unattended resilience', () => {
 			// answer. Step the clock instead and give each step real time.
 			await page.clock.runFor(30_000)
 			let elapsed = 30_000
-			while (elapsed < 42_000 && (await onScreen(page).textContent())?.trim() !== c.name) {
+			while (
+				elapsed < 42_000
+				&& (await onScreen(page).textContent())?.trim() !== c.name
+			) {
 				await page.clock.runFor(500)
 				elapsed += 500
 				await page.waitForTimeout(250)
@@ -1750,9 +1808,13 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 	async function rowOrder(dialog: Locator): Promise<string[]> {
 		const rows = dialog.getByTestId('kiosk-entry')
 		const out: string[] = []
-		for (let i = 0; i < await rows.count(); i++) {
-			const position = (await rows.nth(i).getByTestId('kiosk-entry-position').textContent())?.trim()
-			const title = (await rows.nth(i).locator('.vs__selected').textContent())?.trim()
+		for (let i = 0; i < (await rows.count()); i++) {
+			const position = (
+				await rows.nth(i).getByTestId('kiosk-entry-position').textContent()
+			)?.trim()
+			const title = (
+				await rows.nth(i).locator('.vs__selected').textContent()
+			)?.trim()
 			out.push(`${position} ${title}`)
 		}
 		return out
@@ -1844,12 +1906,18 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await chooseDashboard(page, rows.nth(1), kantine)
 		await rows.nth(1).getByTestId('kiosk-dwell').fill('20')
 		// Page refresh is a select that starts at every 5 minutes; Build is a card.
-		await expect(dialog.getByTestId('kiosk-refresh')).toContainText('Every 5 minutes')
+		await expect(dialog.getByTestId('kiosk-refresh')).toContainText(
+			'Every 5 minutes',
+		)
 		// The card is a label around a visually hidden radio (ChoiceCards): click the card, as a user does.
 		const build = dialog.getByRole('radio', { name: /Build/ })
-		await dialog.locator('label', { has: page.getByRole('radio', { name: /Build/ }) }).click()
+		await dialog
+			.locator('label', { has: page.getByRole('radio', { name: /Build/ }) })
+			.click()
 		await expect(build).toBeChecked()
-		await expect(dialog.getByTestId('kiosk-round')).toHaveText('One round takes 50 seconds')
+		await expect(dialog.getByTestId('kiosk-round')).toHaveText(
+			'One round takes 50 seconds',
+		)
 		await expect(dialog.getByTestId('kiosk-problem')).toHaveCount(0)
 
 		const posted = page.waitForResponse(
@@ -1874,9 +1942,13 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await expect(row).toHaveCount(1)
 		// Board LpAdminKiosk: the dashboards by title, joined by " · ", and the
 		// transition and refresh by name; never a uuid.
-		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
+		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(
+			`${nieuws.name} · ${kantine.name}`,
+		)
 		await expect(row.getByTestId('kiosk-row-transition')).toHaveText('Build')
-		await expect(row.getByTestId('kiosk-row-refresh')).toHaveText('Every 5 minutes')
+		await expect(row.getByTestId('kiosk-row-refresh')).toHaveText(
+			'Every 5 minutes',
+		)
 		await expect(row).not.toContainText(nieuws.uuid)
 		// The link is the instance's own URL for the kiosk route: with pretty
 		// URLs on, Nextcloud leaves `/index.php` out of it.
@@ -1892,7 +1964,9 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		)
 		expect(link).toMatch(new RegExp(`/apps/launchpad/kiosk/${created.token}$`))
 		// Board LpAdminKiosk: the cell shows launchpad/kiosk/<first 4>…; the full link is its tooltip.
-		await expect(row.locator('.kiosk-tab__link')).toHaveText(`launchpad/kiosk/${created.token.slice(0, 4)}…`)
+		await expect(row.locator('.kiosk-tab__link')).toHaveText(
+			`launchpad/kiosk/${created.token.slice(0, 4)}…`,
+		)
 		await expect(row.locator('.kiosk-tab__link')).toHaveAttribute('title', link)
 
 		await row.getByTestId('kiosk-copy').click()
@@ -1911,19 +1985,32 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		page,
 	}) => {
 		const four = [vandaag, nieuws, kantine, vacatures]
-		const playlist = await createPlaylist(admin, `Names ${stamp()}`, four.map((d) => [d, 30] as [Dashboard, number]), 300)
+		const playlist = await createPlaylist(
+			admin,
+			`Names ${stamp()}`,
+			four.map((d) => [d, 30] as [Dashboard, number]),
+			300,
+		)
 		const dialog = await openEditDialog(page, playlist.name)
 		const rows = dialog.getByTestId('kiosk-entry')
 		await expect(rows).toHaveCount(4)
 		for (const [index, dashboard] of four.entries()) {
-			await expect(rows.nth(index).locator('.vs__selected')).toHaveText(dashboard.name)
-			await expect(rows.nth(index).getByRole('combobox', { name: `Dashboard ${index + 1}` })).toHaveCount(1)
+			await expect(rows.nth(index).locator('.vs__selected')).toHaveText(
+				dashboard.name,
+			)
+			await expect(
+				rows
+					.nth(index)
+					.getByRole('combobox', { name: `Dashboard ${index + 1}` }),
+			).toHaveCount(1)
 		}
 		const text = await dialog.innerText()
 		for (const dashboard of four) {
 			expect(text).not.toContain(dashboard.uuid)
 		}
-		expect(text).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)
+		expect(text).not.toMatch(
+			/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+		)
 	})
 
 	// @e2e dashboard-kiosk-mode::reorder-without-a-mouse
@@ -1931,21 +2018,34 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		page,
 	}) => {
 		const four = [vandaag, nieuws, kantine, vacatures]
-		const playlist = await createPlaylist(admin, `Keys ${stamp()}`, four.map((d) => [d, 30] as [Dashboard, number]), 300)
+		const playlist = await createPlaylist(
+			admin,
+			`Keys ${stamp()}`,
+			four.map((d) => [d, 30] as [Dashboard, number]),
+			300,
+		)
 		const dialog = await openEditDialog(page, playlist.name)
 		const rows = dialog.getByTestId('kiosk-entry')
-		expect(await rowOrder(dialog)).toEqual(four.map((d, i) => `${i + 1} ${d.name}`))
+		expect(await rowOrder(dialog)).toEqual(
+			four.map((d, i) => `${i + 1} ${d.name}`),
+		)
 
 		await rows.nth(2).focus()
 		await page.keyboard.press('Alt+ArrowUp')
 		expect(await rowOrder(dialog)).toEqual(
-			[vandaag, kantine, nieuws, vacatures].map((d, i) => `${i + 1} ${d.name}`),
+			[vandaag, kantine, nieuws, vacatures].map(
+				(d, i) => `${i + 1} ${d.name}`,
+			),
 		)
 		await expect(rows.nth(1)).toBeFocused()
-		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 2 of 4')
+		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText(
+			'Moved to position 2 of 4',
+		)
 
 		const saved = page.waitForResponse(
-			(r) => r.url().includes(`/api/kiosk/playlists/${playlist.id}`) && r.request().method() === 'PUT',
+			(r) =>
+				r.url().includes(`/api/kiosk/playlists/${playlist.id}`)
+				&& r.request().method() === 'PUT',
 		)
 		await dialog.getByTestId('kiosk-save').focus()
 		await page.keyboard.press('Enter')
@@ -1961,19 +2061,32 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		page,
 	}) => {
 		const four = [vandaag, nieuws, kantine, vacatures]
-		const playlist = await createPlaylist(admin, `Drag ${stamp()}`, four.map((d) => [d, 30] as [Dashboard, number]), 300)
+		const playlist = await createPlaylist(
+			admin,
+			`Drag ${stamp()}`,
+			four.map((d) => [d, 30] as [Dashboard, number]),
+			300,
+		)
 		const dialog = await openEditDialog(page, playlist.name)
 		const rows = dialog.getByTestId('kiosk-entry')
-		expect(await rowOrder(dialog)).toEqual(four.map((d, i) => `${i + 1} ${d.name}`))
+		expect(await rowOrder(dialog)).toEqual(
+			four.map((d, i) => `${i + 1} ${d.name}`),
+		)
 
 		await rows.nth(3).getByTestId('kiosk-entry-handle').dragTo(rows.nth(0))
 		expect(await rowOrder(dialog)).toEqual(
-			[vacatures, vandaag, nieuws, kantine].map((d, i) => `${i + 1} ${d.name}`),
+			[vacatures, vandaag, nieuws, kantine].map(
+				(d, i) => `${i + 1} ${d.name}`,
+			),
 		)
-		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 1 of 4')
+		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText(
+			'Moved to position 1 of 4',
+		)
 
 		const saved = page.waitForResponse(
-			(r) => r.url().includes(`/api/kiosk/playlists/${playlist.id}`) && r.request().method() === 'PUT',
+			(r) =>
+				r.url().includes(`/api/kiosk/playlists/${playlist.id}`)
+				&& r.request().method() === 'PUT',
 		)
 		await dialog.getByTestId('kiosk-save').click()
 		expect((await saved).status()).toBe(200)

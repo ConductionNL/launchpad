@@ -8,13 +8,25 @@
 		<h3 v-if="!hideHeading">{{ t('launchpad', 'Embed tokens') }}</h3>
 
 		<NcNoteCard v-if="issued" type="warning" data-test="embed-token-issued">
-			<p>{{ t('launchpad', 'Copy this token now. It is shown only once and cannot be retrieved later; keep it safe.') }}</p>
-			<code class="embed-token-manager__jwt" data-test="embed-token-jwt">{{ issued.jwt }}</code>
+			<p>
+				{{
+					t(
+						'launchpad',
+						'Copy this token now. It is shown only once and cannot be retrieved later; keep it safe.',
+					)
+				}}
+			</p>
+			<code class="embed-token-manager__jwt" data-test="embed-token-jwt">{{
+				issued.jwt
+			}}</code>
 			<div class="embed-token-manager__row">
 				<NcButton data-test="embed-token-copy" @click="copyJwt">
 					{{ copied ? t('launchpad', 'Copied') : t('launchpad', 'Copy') }}
 				</NcButton>
-				<NcButton variant="tertiary" data-test="embed-token-issued-done" @click="issued = null">
+				<NcButton
+					variant="tertiary"
+					data-test="embed-token-issued-done"
+					@click="issued = null">
 					{{ t('launchpad', 'Done') }}
 				</NcButton>
 			</div>
@@ -35,8 +47,14 @@
 			@submit="save"
 			@cancel="view = selected ? 'detail' : 'list'" />
 
-		<div v-else-if="view === 'detail' && selected" class="embed-token-manager__detail" data-test="embed-token-detail">
-			<NcButton variant="tertiary" data-test="embed-token-back" @click="backToList">
+		<div
+			v-else-if="view === 'detail' && selected"
+			class="embed-token-manager__detail"
+			data-test="embed-token-detail">
+			<NcButton
+				variant="tertiary"
+				data-test="embed-token-back"
+				@click="backToList">
 				{{ t('launchpad', 'Back to all tokens') }}
 			</NcButton>
 			<h4>{{ selected.name }}</h4>
@@ -57,14 +75,21 @@
 				<dd>{{ selected.createdAt }}</dd>
 				<template v-if="selected.revokedAt">
 					<dt>{{ t('launchpad', 'Revoked') }}</dt>
-					<dd>{{ selected.revokedAt }} ({{ revokeReasonLabel(selected.revocationReason) }})</dd>
+					<dd>
+						{{ selected.revokedAt }} ({{
+							revokeReasonLabel(selected.revocationReason)
+						}})
+					</dd>
 				</template>
 			</dl>
 			<div class="embed-token-manager__row">
 				<NcButton data-test="embed-token-edit" @click="view = 'edit'">
 					{{ t('launchpad', 'Edit') }}
 				</NcButton>
-				<NcButton data-test="embed-token-reissue" :disabled="saving" @click="reissue(selected)">
+				<NcButton
+					data-test="embed-token-reissue"
+					:disabled="saving"
+					@click="reissue(selected)">
 					{{ t('launchpad', 'Re-issue') }}
 				</NcButton>
 				<NcButton
@@ -82,17 +107,26 @@
 					{{ t('launchpad', 'Restore') }}
 				</NcButton>
 			</div>
-			<EmbedUsageReport :key="'usage-' + selected.id" :tokenId="selected.id" :tokenName="selected.name" />
+			<EmbedUsageReport
+				:key="'usage-' + selected.id"
+				:tokenId="selected.id"
+				:tokenName="selected.name" />
 		</div>
 
 		<template v-else>
 			<NcLoadingIcon v-if="loading" />
-			<p v-else-if="tokens.length === 0" class="embed-token-manager__empty" data-test="embed-token-empty">
+			<p
+				v-else-if="tokens.length === 0"
+				class="embed-token-manager__empty"
+				data-test="embed-token-empty">
 				{{ t('launchpad', 'No embed tokens yet.') }}
 			</p>
 			<!-- Board LpAdminSecurity: name, what it shows, website, expiry
 			     and status, with Edit and Revoke (or Restore) per row. -->
-			<table v-else class="embed-token-manager__table" data-test="embed-token-table">
+			<table
+				v-else
+				class="embed-token-manager__table"
+				data-test="embed-token-table">
 				<thead>
 					<tr>
 						<th scope="col">{{ t('launchpad', 'Name') }}</th>
@@ -100,33 +134,57 @@
 						<th scope="col">{{ t('launchpad', 'Website') }}</th>
 						<th scope="col">{{ t('launchpad', 'Expires') }}</th>
 						<th scope="col">{{ t('launchpad', 'Status') }}</th>
-						<th scope="col"><span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span></th>
+						<th scope="col">
+							<span class="hidden-visually">{{
+								t('launchpad', 'Actions')
+							}}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="token in tokens" :key="token.id" :data-test="'embed-token-row-' + token.id">
+					<tr
+						v-for="token in tokens"
+						:key="token.id"
+						:data-test="'embed-token-row-' + token.id">
 						<td>
 							<NcButton
 								variant="tertiary-no-background"
 								class="embed-token-manager__name"
-								:aria-label="t('launchpad', 'Open {name}', { name: token.name })"
+								:aria-label="
+									t('launchpad', 'Open {name}', {
+										name: token.name,
+									})
+								"
 								:data-test="'embed-token-open-' + token.id"
 								@click="open(token)">
 								{{ token.name }}
 							</NcButton>
 						</td>
 						<td>{{ subjectLabel(token) }}</td>
-						<td class="embed-token-manager__sites">{{ sitesLabel(token) }}</td>
-						<td>{{ token.tokenExpiresAt || t('launchpad', 'Never') }}</td>
+						<td class="embed-token-manager__sites">
+							{{ sitesLabel(token) }}
+						</td>
 						<td>
-							<span :class="'embed-token-manager__status--' + statusOf(token)">{{ statusLabel(token) }}</span>
+							{{ token.tokenExpiresAt || t('launchpad', 'Never') }}
+						</td>
+						<td>
+							<span
+								:class="
+									'embed-token-manager__status--' + statusOf(token)
+								"
+								>{{ statusLabel(token) }}</span
+							>
 						</td>
 						<td class="embed-token-manager__row-actions">
 							<template v-if="!token.revokedAt">
-								<NcButton :data-test="'embed-token-row-edit-' + token.id" @click="editToken(token)">
+								<NcButton
+									:data-test="'embed-token-row-edit-' + token.id"
+									@click="editToken(token)">
 									{{ t('launchpad', 'Edit') }}
 								</NcButton>
-								<NcButton :data-test="'embed-token-row-revoke-' + token.id" @click="revoking = token">
+								<NcButton
+									:data-test="'embed-token-row-revoke-' + token.id"
+									@click="revoking = token">
 									{{ t('launchpad', 'Revoke') }}
 								</NcButton>
 							</template>
@@ -166,7 +224,12 @@ import EmbedTokenForm from './EmbedTokenForm.vue'
 import EmbedUsageReport from './EmbedUsageReport.vue'
 import { api } from '../../../services/api.js'
 import { embedApi, embedLoadError } from '../../../services/embedApi.js'
-import { embedWidgetName, ensureWidgetCatalog, revokeReasonLabel, widgetCatalog } from '../../../utils/embedSubject.js'
+import {
+	embedWidgetName,
+	ensureWidgetCatalog,
+	revokeReasonLabel,
+	widgetCatalog,
+} from '../../../utils/embedSubject.js'
 import { tokenStatus } from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
 
@@ -250,10 +313,26 @@ export default {
 			} else {
 				this.error = embedLoadError(tokens.reason)
 			}
-			const dashboardList = dashboards.status === 'fulfilled' ? dashboards.value?.data : null
-			this.dashboards = (Array.isArray(dashboardList) ? dashboardList : (dashboardList?.items ?? dashboardList?.results ?? []))
-				.map((dashboard) => ({ id: dashboard.id, uuid: dashboard.uuid, name: dashboard.name }))
-			this.themes = themes.status === 'fulfilled' ? themes.value.map((theme) => ({ id: theme.id, name: theme.name })) : []
+			const dashboardList =
+				dashboards.status === 'fulfilled' ? dashboards.value?.data : null
+			this.dashboards = (
+				Array.isArray(dashboardList)
+					? dashboardList
+					: (dashboardList?.items ?? dashboardList?.results ?? [])
+			).map((dashboard) => ({
+				id: dashboard.id,
+				uuid: dashboard.uuid,
+				name: dashboard.name,
+			}))
+			this.themes =
+				themes.status === 'fulfilled'
+					? themes.value.map((theme) => ({
+							id: theme.id,
+							name: theme.name,
+							cssVariables: theme.cssVariables ?? {},
+							logoUrl: theme.logoUrl ?? '',
+						}))
+					: []
 			this.loading = false
 			this.loadWidgetNames()
 		},
@@ -270,10 +349,18 @@ export default {
 			if (!this.tokens.some((token) => token?.subject?.type === 'widget')) {
 				return
 			}
-			ensureWidgetCatalog()
-			const details = await Promise.allSettled(this.dashboards.map((dashboard) => api.getDashboardById(dashboard.id)))
+			const names = ensureWidgetCatalog()
+			const details = await Promise.allSettled(
+				this.dashboards.map((dashboard) =>
+					api.getDashboardById(dashboard.id),
+				),
+			)
+			await names
 			this.placements = details.flatMap((detail) => {
-				const placements = detail.status === 'fulfilled' ? detail.value?.data?.placements : null
+				const placements =
+					detail.status === 'fulfilled'
+						? detail.value?.data?.placements
+						: null
 				return Array.isArray(placements) ? placements : []
 			})
 		},
@@ -318,7 +405,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		sitesLabel(token) {
-			return (token.hostOrigins || []).map((origin) => String(origin).replace(/^https?:\/\//, '')).join(', ')
+			return (token.hostOrigins || [])
+				.map((origin) => String(origin).replace(/^https?:\/\//, ''))
+				.join(', ')
 		},
 
 		/**
@@ -342,7 +431,10 @@ export default {
 			this.error = ''
 			try {
 				if (this.view === 'edit') {
-					this.selected = await embedApi.updateToken(this.selected.id, payload)
+					this.selected = await embedApi.updateToken(
+						this.selected.id,
+						payload,
+					)
 					this.replace(this.selected)
 					this.view = 'detail'
 				} else {
@@ -351,7 +443,10 @@ export default {
 					this.view = 'list'
 				}
 			} catch (error) {
-				this.error = this.messageOf(error, t('launchpad', 'The embed token could not be saved.'))
+				this.error = this.messageOf(
+					error,
+					t('launchpad', 'The embed token could not be saved.'),
+				)
 				logger.error('Failed to save embed token:', error)
 			} finally {
 				this.saving = false
@@ -372,7 +467,10 @@ export default {
 				this.tokens = await embedApi.listTokens()
 				this.backToList()
 			} catch (error) {
-				this.error = this.messageOf(error, t('launchpad', 'The embed token could not be re-issued.'))
+				this.error = this.messageOf(
+					error,
+					t('launchpad', 'The embed token could not be re-issued.'),
+				)
 				logger.error('Failed to re-issue embed token:', error)
 			} finally {
 				this.saving = false
@@ -397,7 +495,10 @@ export default {
 				}
 				showSuccess(t('launchpad', 'Token revoked.'))
 			} catch (error) {
-				this.error = this.messageOf(error, t('launchpad', 'The embed token could not be revoked.'))
+				this.error = this.messageOf(
+					error,
+					t('launchpad', 'The embed token could not be revoked.'),
+				)
 				logger.error('Failed to revoke embed token:', error)
 			}
 		},
@@ -417,7 +518,10 @@ export default {
 				this.selected = updated
 				showSuccess(t('launchpad', 'Token restored.'))
 			} catch (error) {
-				this.error = this.messageOf(error, t('launchpad', 'The embed token could not be restored.'))
+				this.error = this.messageOf(
+					error,
+					t('launchpad', 'The embed token could not be restored.'),
+				)
 				logger.error('Failed to restore embed token:', error)
 			} finally {
 				this.saving = false
@@ -456,7 +560,9 @@ export default {
 		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
 		 */
 		replace(token) {
-			this.tokens = this.tokens.map((item) => (item.id === token.id ? token : item))
+			this.tokens = this.tokens.map((item) =>
+				item.id === token.id ? token : item,
+			)
 		},
 
 		/**
@@ -502,10 +608,17 @@ export default {
 			const subject = token.subject ?? {}
 			if (subject.type === 'widget') {
 				// #3863: the title the dashboard shows, as in the form and on Sharing.
-				return embedWidgetName(subject.id, this.placements, widgetCatalog()) || t('launchpad', 'Widget')
+				return (
+					embedWidgetName(subject.id, this.placements, widgetCatalog())
+					|| t('launchpad', 'Widget')
+				)
 			}
-			const dashboard = this.dashboards.find((item) => item.uuid === subject.id)
-			return t('launchpad', 'Dashboard {name}', { name: dashboard?.name ?? subject.id })
+			const dashboard = this.dashboards.find(
+				(item) => item.uuid === subject.id,
+			)
+			return t('launchpad', 'Dashboard {name}', {
+				name: dashboard?.name ?? subject.id,
+			})
 		},
 
 		/**
@@ -518,7 +631,9 @@ export default {
 				return t('launchpad', 'Read only')
 			}
 			const actions = (token.scope.allowedActions ?? []).join(', ')
-			return actions === '' ? t('launchpad', 'Read with interactions') : t('launchpad', 'Read with interactions: {actions}', { actions })
+			return actions === ''
+				? t('launchpad', 'Read with interactions')
+				: t('launchpad', 'Read with interactions: {actions}', { actions })
 		},
 	},
 }

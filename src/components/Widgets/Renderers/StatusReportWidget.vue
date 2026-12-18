@@ -9,7 +9,12 @@
 			v-if="!configured"
 			class="status-report__state"
 			data-testid="status-report-unconfigured">
-			{{ t('launchpad', 'Choose the register and schema of the body of work in this widget\'s settings.') }}
+			{{
+				t(
+					'launchpad',
+					"Choose the register and schema of the body of work in this widget's settings.",
+				)
+			}}
 		</p>
 
 		<template v-else>
@@ -22,7 +27,11 @@
 				:disabled="busy"
 				data-testid="status-report-prepare"
 				@click="prepare">
-				{{ draft ? t('launchpad', 'Prepare again') : t('launchpad', 'Prepare report') }}
+				{{
+					draft
+						? t('launchpad', 'Prepare again')
+						: t('launchpad', 'Prepare report')
+				}}
 			</NcButton>
 
 			<p
@@ -38,7 +47,9 @@
 				class="status-report__draft"
 				data-testid="status-report-draft"
 				@submit.prevent="keep">
-				<dl class="status-report__figures" data-testid="status-report-figures">
+				<dl
+					class="status-report__figures"
+					data-testid="status-report-figures">
 					<template v-for="figure in figures" :key="figure.key">
 						<dt>{{ figure.label }}</dt>
 						<dd :data-testid="`status-report-figure-${figure.key}`">
@@ -47,7 +58,12 @@
 					</template>
 				</dl>
 				<p class="status-report__hint">
-					{{ t('launchpad', 'The figures are computed from the body of work and cannot be changed. The rating and the summary are a proposal: change them if they do not fit.') }}
+					{{
+						t(
+							'launchpad',
+							'The figures are computed from the body of work and cannot be changed. The rating and the summary are a proposal: change them if they do not fit.',
+						)
+					}}
 				</p>
 
 				<NcSelect
@@ -75,22 +91,35 @@
 				</NcButton>
 			</form>
 
-			<div v-if="kept" class="status-report__kept" data-testid="status-report-kept">
+			<div
+				v-if="kept"
+				class="status-report__kept"
+				data-testid="status-report-kept">
 				<p>
 					<strong>{{ healthLabel(kept.health) }}</strong>
-					— {{ t('launchpad', 'Kept report of {date}', { date: kept.date }) }}
+					—
+					{{
+						t('launchpad', 'Kept report of {date}', { date: kept.date })
+					}}
 				</p>
 				<p class="status-report__kept-summary">
 					{{ kept.summary }}
 				</p>
-				<ul class="status-report__provenance" data-testid="status-report-provenance">
+				<ul
+					class="status-report__provenance"
+					data-testid="status-report-provenance">
 					<li data-testid="status-report-provenance-health">
-						{{ t('launchpad', 'Health rating') }}: {{ originLabel(kept.provenance?.health) }}
+						{{ t('launchpad', 'Health rating') }}:
+						{{ originLabel(kept.provenance?.health) }}
 					</li>
 					<li data-testid="status-report-provenance-summary">
-						{{ t('launchpad', 'Summary') }}: {{ originLabel(kept.provenance?.summary) }}
+						{{ t('launchpad', 'Summary') }}:
+						{{ originLabel(kept.provenance?.summary) }}
 					</li>
-					<li>{{ t('launchpad', 'Figures') }}: {{ originLabel('computed') }}</li>
+					<li>
+						{{ t('launchpad', 'Figures') }}:
+						{{ originLabel('computed') }}
+					</li>
 				</ul>
 				<NcButton data-testid="status-report-new" @click="reset">
 					{{ t('launchpad', 'New report') }}
@@ -104,7 +133,11 @@
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextArea } from '@nextcloud/vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { draftStatusReport, keepStatusReport, subjectOf } from '../../../services/statusReport.js'
+import {
+	draftStatusReport,
+	keepStatusReport,
+	subjectOf,
+} from '../../../services/statusReport.js'
 import { logger } from '../../../utils/logger.js'
 
 /** The summary length the server accepts. */
@@ -156,15 +189,23 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3 */
 		subjectLine() {
-			const name = this.subject.title || `${this.subject.register}/${this.subject.schema}`
+			const name =
+				this.subject.title
+				|| `${this.subject.register}/${this.subject.schema}`
 			return this.subject.deadline
-				? t('launchpad', 'Status of {name}, deadline {deadline}', { name, deadline: this.subject.deadline })
+				? t('launchpad', 'Status of {name}, deadline {deadline}', {
+						name,
+						deadline: this.subject.deadline,
+					})
 				: t('launchpad', 'Status of {name}', { name })
 		},
 
 		/** @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3 */
 		healthOptions() {
-			return ['on-track', 'at-risk', 'off-track'].map((id) => ({ id, label: this.healthLabel(id) }))
+			return ['on-track', 'at-risk', 'off-track'].map((id) => ({
+				id,
+				label: this.healthLabel(id),
+			}))
 		},
 
 		/**
@@ -184,8 +225,15 @@ export default {
 				['daysToDeadline', t('launchpad', 'Days to the deadline')],
 			]
 			return rows
-				.filter(([key]) => figures[key] !== undefined && figures[key] !== null)
-				.map(([key, label]) => ({ key, label, value: key === 'percentClosed' ? `${figures[key]}%` : figures[key] }))
+				.filter(
+					([key]) => figures[key] !== undefined && figures[key] !== null,
+				)
+				.map(([key, label]) => ({
+					key,
+					label,
+					value:
+						key === 'percentClosed' ? `${figures[key]}%` : figures[key],
+				}))
 		},
 	},
 
@@ -198,11 +246,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
 		healthLabel(health) {
-			return {
-				'on-track': t('launchpad', 'On track'),
-				'at-risk': t('launchpad', 'At risk'),
-				'off-track': t('launchpad', 'Off track'),
-			}[health] ?? String(health ?? '')
+			return (
+				{
+					'on-track': t('launchpad', 'On track'),
+					'at-risk': t('launchpad', 'At risk'),
+					'off-track': t('launchpad', 'Off track'),
+				}[health] ?? String(health ?? '')
+			)
 		},
 
 		/**
@@ -211,26 +261,41 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
 		originLabel(origin) {
-			return origin === 'written' ? t('launchpad', 'written by a person') : t('launchpad', 'computed by Launchpad')
+			return origin === 'written'
+				? t('launchpad', 'written by a person')
+				: t('launchpad', 'computed by Launchpad')
 		},
 
 		/**
 		 * Why the server refused, in the reader's language.
 		 *
 		 * @param {number} status the HTTP status
+		 * @param {boolean} [keeping] true when keeping a report failed, not making one (#3731)
 		 * @return {string}
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
-		refusalText(status) {
+		refusalText(status, keeping = false) {
 			if (status === 503) {
-				return t('launchpad', 'Status reports need OpenRegister, which is not available.')
+				return t(
+					'launchpad',
+					'Status reports need OpenRegister, which is not available.',
+				)
 			}
 			// 409: the objects of this register/schema could not be read, almost always a wrong slug (#3731).
 			if (status === 400 || status === 409) {
-				return t('launchpad', 'The report could not be made: check the register, the schema and the deadline in this widget\'s settings.')
+				return t(
+					'launchpad',
+					"The report could not be made: check the register, the schema and the deadline in this widget's settings.",
+				)
 			}
 			if (status === 403 || status === 404) {
-				return t('launchpad', 'The items of this body of work cannot be read with your account.')
+				return t(
+					'launchpad',
+					'The items of this body of work cannot be read with your account.',
+				)
+			}
+			if (keeping) {
+				return t('launchpad', 'The report could not be kept. Try again.')
 			}
 			return t('launchpad', 'The report could not be made. Try again.')
 		},
@@ -255,29 +320,34 @@ export default {
 				return
 			}
 			await this.run(async () => {
-				const answer = await keepStatusReport(this.subject, this.health, this.summary)
+				const answer = await keepStatusReport(
+					this.subject,
+					this.health,
+					this.summary,
+				)
 				if (answer.refused) {
-					this.refusal = this.refusalText(answer.status)
+					this.refusal = this.refusalText(answer.status, true)
 					return
 				}
 				this.kept = answer.report
-			})
+			}, true)
 		},
 
 		/**
 		 * Run one request with the busy flag and the refusal cleared.
 		 *
 		 * @param {function(): Promise<void>} step the request
+		 * @param {boolean} [keeping] true for the Keep request
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
-		async run(step) {
+		async run(step, keeping = false) {
 			this.busy = true
 			this.refusal = ''
 			try {
 				await step()
 			} catch (error) {
 				logger.error('Status report request failed:', error)
-				this.refusal = this.refusalText(0)
+				this.refusal = this.refusalText(0, keeping)
 			} finally {
 				this.busy = false
 			}

@@ -142,11 +142,16 @@ let containerContent: Record<string, unknown> = {}
  * @return The child's usage key.
  */
 function childKey(index: number): string {
-	const child = ((containerContent.placements ?? []) as { id?: unknown, uuid?: unknown }[])[index] ?? {}
+	const child =
+		((containerContent.placements ?? []) as { id?: unknown; uuid?: unknown }[])[
+			index
+		] ?? {}
 	if (child.id !== undefined && child.id !== null) {
 		return String(child.id)
 	}
-	return typeof child.uuid === 'string' && child.uuid !== '' ? child.uuid : `${containerId}-${index}`
+	return typeof child.uuid === 'string' && child.uuid !== ''
+		? child.uuid
+		: `${containerId}-${index}`
 }
 
 async function sortBy(mode: string): Promise<void> {
@@ -256,7 +261,9 @@ test('most used: the counts stay in the browser, a click sends nothing but the t
 	// the page has loaded. It is not caused by a click, so it is waited for
 	// before listening; with analytics off it never comes.
 	const viewed = page
-		.waitForRequest((req) => req.url().includes('/view-event'), { timeout: 15_000 })
+		.waitForRequest((req) => req.url().includes('/view-event'), {
+			timeout: 15_000,
+		})
 		.catch(() => null)
 	await page.goto('/index.php/apps/launchpad/')
 	await drawnOrder(page)
@@ -329,9 +336,22 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 	await sortBy('most-used')
 	closePopups(context)
 	await page.goto('/index.php/apps/launchpad/')
+	// Click only once the container is drawn (as the test above does), and see
+	// the three clicks counted before reloading, so a miss names its step.
+	await drawnOrder(page)
 	await openTile(page, 'Zaaksysteem', 3)
+	await expect
+		.poll(() =>
+			page.evaluate(
+				([key, child]) =>
+					JSON.parse(window.localStorage.getItem(key) ?? '{}')[child]
+						?.count ?? 0,
+				[TILE_USE_KEY, childKey(0)],
+			),
+		)
+		.toBe(3)
 	await page.reload()
-	expect((await drawnOrder(page))[0]).toBe('Zaaksysteem')
+	await expect.poll(async () => (await drawnOrder(page))[0]).toBe('Zaaksysteem')
 
 	const container = page
 		.locator('.container-widget')
@@ -354,8 +374,22 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 
 	// Until he clicks one again: that tile leads after the next load.
 	await openTile(page, 'Mail', 1)
+	// Reload only once the click is counted, as after the three clicks above:
+	// reloading first drops the count and the order stays alphabetical.
+	await expect
+		.poll(() =>
+			page.evaluate(
+				([key, child]) =>
+					JSON.parse(window.localStorage.getItem(key) ?? '{}')[child]
+						?.count ?? 0,
+				[TILE_USE_KEY, childKey(2)],
+			),
+		)
+		.toBe(1)
 	await page.reload()
-	expect(await drawnOrder(page)).toEqual(['Mail', 'Agenda', 'Zaaksysteem'])
+	await expect
+		.poll(() => drawnOrder(page))
+		.toEqual(['Mail', 'Agenda', 'Zaaksysteem'])
 })
 
 // @e2e container-widget::no-jumping-tiles

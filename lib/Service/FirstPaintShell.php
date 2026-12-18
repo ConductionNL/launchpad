@@ -108,6 +108,8 @@ class FirstPaintShell {
 	 *
 	 * @return array{header: array<string, mixed>, columns: list<int>, frames: list<array<string, mixed>>, fill: bool, tracks: list<string>}
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UnavailableNcWidgets is a stateless filter of pure functions over the placements.
+	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
 	 */
@@ -377,6 +379,8 @@ class FirstPaintShell {
 			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
 			'positions'    => $byColumns,
 			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
+			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).
+			'phoneTitle'   => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
 			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
 			'tile'         => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.

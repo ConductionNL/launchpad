@@ -95,7 +95,7 @@ class AnnouncementTablesBuilder {
 		$table->addColumn('created_at', Types::DATETIME, ['notnull' => false]);
 		$table->addColumn('updated_at', Types::DATETIME, ['notnull' => false]);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_ann_pk');
 		$table->addUniqueIndex(['uuid'], 'launchpad_ann_uuid');
 		$table->addIndex(['status', 'publish_at'], 'launchpad_ann_status_pub');
 		$table->addIndex(['category'], 'launchpad_ann_category');
@@ -117,7 +117,7 @@ class AnnouncementTablesBuilder {
 		$table->addColumn('category', Types::STRING, ['notnull' => true, 'length' => 64]);
 		$table->addColumn('created_at', Types::DATETIME, ['notnull' => false]);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_ann_follow_pk');
 		$table->addUniqueIndex(['user_id', 'category'], 'launchpad_ann_follow_uc');
 		$table->addIndex(['category'], 'launchpad_ann_follow_cat');
 	}//end createFollows()

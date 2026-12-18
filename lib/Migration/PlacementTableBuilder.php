@@ -237,7 +237,7 @@ class PlacementTableBuilder {
 	 * @return void
 	 */
 	private static function addIndexes($table): void {
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_placement_pk');
 		$table->addIndex(
 			['dashboard_id'],
 			'launchpad_placement_dash'

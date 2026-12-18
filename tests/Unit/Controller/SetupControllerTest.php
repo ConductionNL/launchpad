@@ -373,4 +373,52 @@ class SetupControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 	}
+
+	public function testASeedCardLoadsThatSeedAndShowsItsPasswordsOnce(): void {
+		// example-set-wizard-step: a seed card posts `seed:<id>`; the load
+		// receives that id, and the generated password reaches the response.
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->demoData->method('listChoices')->willReturn([
+			['id' => 'none', 'label' => 'None', 'description' => '', 'objectCount' => 0, 'icon' => ''],
+			['id' => 'seed:kvk-boards', 'label' => 'KvK', 'description' => '', 'objectCount' => 0, 'icon' => ''],
+		]);
+		$this->demoData->expects($this->once())->method('install')
+			->with('seed:kvk-boards')
+			->willReturn([
+				'objects' => 0, 'registers' => 0, 'schemas' => 0,
+				'message' => 'The demo organisation is loaded.',
+				'passwords' => ['annie' => 'secret-Aa1'],
+			]);
+
+		$written = [];
+		$this->appConfig->method('setValueString')
+			->willReturnCallback(static function (string $app, string $key, string $value) use (&$written): bool {
+				$written[$key] = $value;
+
+				return true;
+			});
+
+		$data = $this->controllerPosting(['dataset' => 'seed:kvk-boards'])->runAction('load-demo-data')->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertSame('The demo organisation is loaded.', $data['message']);
+		$this->assertSame(['annie' => 'secret-Aa1'], $data['passwords']);
+		$this->assertSame('seed:kvk-boards', $written['demo_dataset']);
+		// The password is shown, never stored.
+		$this->assertNotContains('secret-Aa1', $written);
+	}
+
+	public function testALoadWithoutCreatedAccountsCarriesNoPasswords(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->demoData->method('listChoices')->willReturn([
+			['id' => 'template:conduction', 'label' => 'Conduction', 'description' => '', 'objectCount' => 0, 'icon' => ''],
+		]);
+		$this->demoData->method('install')->with('template:conduction')
+			->willReturn(['objects' => 0, 'registers' => 0, 'schemas' => 0, 'message' => 'Installed.', 'passwords' => []]);
+
+		$data = $this->controllerPosting(['dataset' => 'template:conduction'])->runAction('load-demo-data')->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertArrayNotHasKey('passwords', $data);
+	}
 }

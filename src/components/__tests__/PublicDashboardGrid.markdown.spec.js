@@ -15,7 +15,9 @@ import PublicDashboardGrid from '../PublicDashboardGrid.vue'
 // The dashboard's own text widget, not the library stub, so the grid's text is real (REQ-PSHR-012).
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
-	CnTextWidget: (await import('@conduction/nextcloud-vue/src/components/CnTextWidget/CnTextWidget.vue')).default,
+	CnTextWidget: (
+		await import('@conduction/nextcloud-vue/src/components/CnTextWidget/CnTextWidget.vue')
+	).default,
 }))
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
@@ -31,13 +33,18 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
  */
 function mountText(content) {
 	return mount(PublicDashboardGrid, {
-		props: { placements: [{ id: 1, widgetId: 'text', gridX: 0, gridY: 0, content }] },
+		props: {
+			placements: [{ id: 1, widgetId: 'text', gridX: 0, gridY: 0, content }],
+		},
 	})
 }
 
 describe('PublicDashboardGrid text widgets', () => {
 	it('shows a Markdown list as a list, not as raw text', () => {
-		const wrapper = mountText({ contentMode: 'markdown', text: '- Monday 9:00 to 17:00\n- Tuesday *closed*' })
+		const wrapper = mountText({
+			contentMode: 'markdown',
+			text: '- Monday 9:00 to 17:00\n- Tuesday *closed*',
+		})
 		const items = wrapper.findAll('li')
 		expect(items).toHaveLength(2)
 		expect(items[0].text()).toBe('Monday 9:00 to 17:00')
@@ -46,12 +53,18 @@ describe('PublicDashboardGrid text widgets', () => {
 	})
 
 	it('renders a Markdown link', () => {
-		const wrapper = mountText({ contentMode: 'markdown', text: 'See [the city](https://example.org)' })
+		const wrapper = mountText({
+			contentMode: 'markdown',
+			text: 'See [the city](https://example.org)',
+		})
 		expect(wrapper.find('a[href="https://example.org"]').text()).toBe('the city')
 	})
 
 	it('strips scripts and event handlers', () => {
-		const wrapper = mountText({ contentMode: 'markdown', text: 'Hi <img src="x" onerror="alert(1)"><script>alert(2)</script>' })
+		const wrapper = mountText({
+			contentMode: 'markdown',
+			text: 'Hi <img src="x" onerror="alert(1)"><script>alert(2)</script>',
+		})
 		expect(wrapper.html()).not.toContain('onerror')
 		expect(wrapper.html()).not.toContain('<script')
 		expect(wrapper.text()).toContain('Hi')

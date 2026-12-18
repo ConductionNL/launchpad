@@ -15,9 +15,7 @@
  *  - the empty-list response shows the translated "No items available" string
  *
  * Gate traceability:
- *   @e2e nc-dashboard-widget::native-render-when-bundle-present
- *   @e2e nc-dashboard-widget::api-fallback-when-bundle-absent
- *   @e2e nc-dashboard-widget::empty-list-state
+ *   @e2e widgets::empty-list-state
  *
  * @spec openspec/changes/nc-dashboard-widget-proxy/tasks.md#task-8
  */
@@ -92,7 +90,7 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 		await gotoLaunchPad(page)
 	})
 
-	// @e2e nc-dashboard-widget::native-render-when-bundle-present
+	// @e2e widgets::an-added-nextcloud-widget-settles-in-a-final-state
 	test('REQ-WDG-019: an added nc-widget renders its proxy cell', async ({
 		page,
 	}) => {
@@ -128,7 +126,7 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 			.toBe(true)
 	})
 
-	// @e2e nc-dashboard-widget::api-fallback-when-bundle-absent
+	// @e2e widgets::callback-never-registers-full-api-fallback
 	test('REQ-WDG-019: widget falls back to the API list when no native bundle registers', async ({
 		page,
 	}) => {
@@ -178,7 +176,7 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 		await expect(apiState.first()).toBeVisible({ timeout: 10_000 })
 	})
 
-	// @e2e nc-dashboard-widget::empty-list-state
+	// @e2e widgets::empty-list-state
 	test('REQ-WDG-021: empty-list state shows the translated string', async ({
 		page,
 	}) => {
@@ -186,23 +184,35 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 		// Every requested widget answers an empty list WITHOUT its own
 		// emptyContentMessage, so the library's translated fallback shows
 		// (nc-widget spec: a widget's own words win when it has them).
-		await page.route('**/apps/dashboard/api/v*/widget-items**', async (route) => {
-			const url = new URL(route.request().url())
-			const ids = [...url.searchParams.entries()]
-				.filter(([key]) => key.startsWith('widgets'))
-				.map(([, value]) => value)
-			const data = Object.fromEntries(ids.map((id) => [
-				id,
-				{ items: [], emptyContentMessage: '', halfEmptyContentMessage: '' },
-			]))
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					ocs: { meta: { status: 'ok', statuscode: 200, message: 'OK' }, data },
-				}),
-			})
-		})
+		await page.route(
+			'**/apps/dashboard/api/v*/widget-items**',
+			async (route) => {
+				const url = new URL(route.request().url())
+				const ids = [...url.searchParams.entries()]
+					.filter(([key]) => key.startsWith('widgets'))
+					.map(([, value]) => value)
+				const data = Object.fromEntries(
+					ids.map((id) => [
+						id,
+						{
+							items: [],
+							emptyContentMessage: '',
+							halfEmptyContentMessage: '',
+						},
+					]),
+				)
+				await route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						ocs: {
+							meta: { status: 'ok', statuscode: 200, message: 'OK' },
+							data,
+						},
+					}),
+				})
+			},
+		)
 
 		const placed = await addNcWidget(page)
 		test.skip(

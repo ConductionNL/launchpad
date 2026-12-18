@@ -29,7 +29,11 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	translate: (_app, text) => text,
 }))
 vi.mock('../../stores/publicShares.js', () => ({
-	usePublicShareStore: () => ({ isUnlocked: vi.fn(), clearUnlocked: vi.fn(), markUnlocked: vi.fn() }),
+	usePublicShareStore: () => ({
+		isUnlocked: vi.fn(),
+		clearUnlocked: vi.fn(),
+		markUnlocked: vi.fn(),
+	}),
 }))
 
 /**
@@ -44,9 +48,18 @@ async function mountView(props) {
 		global: {
 			stubs: {
 				PublicSharePasswordDialog: true,
-				PublicDashboardGrid: { name: 'PublicDashboardGrid', render: () => h('div', { class: 'grid' }) },
+				PublicDashboardGrid: {
+					name: 'PublicDashboardGrid',
+					render: () => h('div', { class: 'grid' }),
+				},
 				NcLoadingIcon: true,
-				NcEmptyContent: { name: 'NcEmptyContent', props: ['name'], render() { return h('div', { class: 'empty' }, this.name) } },
+				NcEmptyContent: {
+					name: 'NcEmptyContent',
+					props: ['name'],
+					render() {
+						return h('div', { class: 'empty' }, this.name)
+					},
+				},
 				AlertCircleIcon: true,
 			},
 		},
@@ -58,7 +71,13 @@ async function mountView(props) {
 beforeEach(() => {
 	vi.clearAllMocks()
 	window.OC = { ...(window.OC || {}), theme: { name: 'Bibliotheek Noord' } }
-	axios.get.mockResolvedValue({ data: { dashboard: { name: 'Bibliotheek Noord' }, share: {}, placements: [] } })
+	axios.get.mockResolvedValue({
+		data: {
+			dashboard: { name: 'Bibliotheek Noord' },
+			share: {},
+			placements: [],
+		},
+	})
 })
 
 afterEach(() => {
@@ -72,7 +91,9 @@ describe('DashboardPublicShareView as the public start page', () => {
 		const bar = wrapper.find('nav.public-share-view__start-bar')
 		expect(bar.exists()).toBe(true)
 		expect(bar.attributes('aria-label')).toBe('Sign in')
-		expect(bar.find('.public-share-view__organisation').text()).toBe('Bibliotheek Noord')
+		expect(bar.find('.public-share-view__organisation').text()).toBe(
+			'Bibliotheek Noord',
+		)
 		const link = bar.find('a.public-share-view__sign-in')
 		expect(link.text()).toBe('Sign in for employees')
 		expect(link.attributes('href')).toBe('/index.php/login?direct=1')
@@ -81,11 +102,18 @@ describe('DashboardPublicShareView as the public start page', () => {
 	it('reads the chosen link through the share data endpoint', async () => {
 		await mountView({ token: 'Bib1Noord', startPage: true })
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/s/Bib1Noord/data', { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/s/Bib1Noord/data',
+			{ headers: {}, params: {} },
+		)
 	})
 
 	it('keeps the way in when the link cannot be loaded', async () => {
-		axios.get.mockRejectedValue(Object.assign(new Error('HTTP 404'), { response: { status: 404, data: {} } }))
+		axios.get.mockRejectedValue(
+			Object.assign(new Error('HTTP 404'), {
+				response: { status: 404, data: {} },
+			}),
+		)
 		const wrapper = await mountView({ token: 'Bib1Noord', startPage: true })
 
 		expect(wrapper.find('.empty').text()).toBe('Not found')

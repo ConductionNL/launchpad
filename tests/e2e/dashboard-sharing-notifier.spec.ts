@@ -70,8 +70,13 @@ try {
 // @e2e dashboard-sharing::unknown-subject-throws
 test('the installed notifier refuses an unknown subject with UnknownNotificationException', async () => {
 	const known = await prepare('dashboard_shared', ['alice', 'Q3 Plan', 'full'])
-	expect(known.threw, `CONTROL: a known subject must render (${known.text})`).toBeNull()
-	expect(known.text, 'CONTROL: the known subject names the dashboard').toContain('Q3 Plan')
+	expect(
+		known.threw,
+		`CONTROL: a known subject must render (${known.text})`,
+	).toBeNull()
+	expect(known.text, 'CONTROL: the known subject names the dashboard').toContain(
+		'Q3 Plan',
+	)
 
 	const unknown = await prepare('something_else', [])
 	expect(

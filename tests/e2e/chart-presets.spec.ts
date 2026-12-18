@@ -49,7 +49,9 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -58,7 +60,9 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-charts')
 	const api = await apiAs(account)
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E grafieken', widgets: 'none' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E grafieken', widgets: 'none' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
@@ -72,7 +76,12 @@ test.beforeAll(async () => {
 				content: {
 					chartKind: 'donut',
 					source: 'manual',
-					labels: ['In behandeling', 'Wacht op aanvrager', 'Wacht op advies', 'Afgerond deze maand'],
+					labels: [
+						'In behandeling',
+						'Wacht op aanvrager',
+						'Wacht op advies',
+						'Afgerond deze maand',
+					],
 					series: [138, 74, 46, 54],
 					showTotal: true,
 					legendValues: true,
@@ -93,8 +102,16 @@ test.beforeAll(async () => {
 					source: 'manual',
 					categories: ['apr', 'mei', 'jun', 'jul', 'aug', 'sep'],
 					series: [
-						{ name: 'Aanvragen', type: 'column', data: [112, 98, 130, 121, 142, 136] },
-						{ name: 'Besluiten', type: 'line', data: [95, 104, 118, 110, 125, 140] },
+						{
+							name: 'Aanvragen',
+							type: 'column',
+							data: [112, 98, 130, 121, 142, 136],
+						},
+						{
+							name: 'Besluiten',
+							type: 'line',
+							data: [95, 104, 118, 110, 125, 140],
+						},
 					],
 					legendPosition: 'bottom',
 				},
@@ -117,8 +134,14 @@ test.afterAll(async () => {
 // @e2e chart-presets::cases-per-status
 // @e2e chart-presets::applications-and-decisions-per-month
 // @e2e chart-presets::entered-values
-test('entered values draw a donut with its total and a graph with bars and a line, without reading a register', async ({ browser }) => {
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+test('entered values draw a donut with its total and a graph with bars and a line, without reading a register', async ({
+	browser,
+}) => {
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		const registerReads: string[] = []
 		page.on('request', (request) => {
@@ -130,15 +153,25 @@ test('entered values draw a donut with its total and a graph with bars and a lin
 
 		const charts = page.locator('.apexcharts-canvas')
 		await expect(charts).toHaveCount(2, { timeout: 30_000 })
-		const donut = page.locator('.apexcharts-canvas').filter({ has: page.locator('.apexcharts-pie') })
+		const donut = page
+			.locator('.apexcharts-canvas')
+			.filter({ has: page.locator('.apexcharts-pie') })
 		await expect(donut.locator('.apexcharts-pie-series path')).toHaveCount(4)
 		// ApexCharts draws a second, empty data-labels group; the total sits in the one that has text.
-		await expect(donut.locator('.apexcharts-datalabels-group', { hasText: '312' })).toHaveCount(1)
-		await expect(donut.locator('.apexcharts-legend')).toContainText('In behandeling')
+		await expect(
+			donut.locator('.apexcharts-datalabels-group', { hasText: '312' }),
+		).toHaveCount(1)
+		await expect(donut.locator('.apexcharts-legend')).toContainText(
+			'In behandeling',
+		)
 
-		const graph = page.locator('.apexcharts-canvas').filter({ hasNot: page.locator('.apexcharts-pie') })
+		const graph = page
+			.locator('.apexcharts-canvas')
+			.filter({ hasNot: page.locator('.apexcharts-pie') })
 		await expect(graph.locator('.apexcharts-bar-series path')).toHaveCount(6)
-		await expect(graph.locator('.apexcharts-line-series path').first()).toBeVisible()
+		await expect(
+			graph.locator('.apexcharts-line-series path').first(),
+		).toBeVisible()
 		await expect(graph.locator('.apexcharts-legend')).toContainText('Aanvragen')
 		await expect(graph.locator('.apexcharts-legend')).toContainText('Besluiten')
 		await expect(graph.locator('.apexcharts-xaxis')).toContainText('apr')

@@ -16,8 +16,6 @@
  * (measured, see serverClockOffset) and poll Bob's listing until it passes.
  *
  * Gate-19 @e2e traceability:
- *   @e2e dashboards::timestamp-formats
- *   @e2e dashboards::scheduled-state-requires-publishat
  *   @e2e dashboards::publish-a-draft-dashboard
  *   @e2e dashboards::publish-is-idempotent
  *   @e2e dashboards::only-owner-or-admin-can-publish
@@ -29,10 +27,6 @@
  *   @e2e dashboards::cannot-schedule-with-empty-unparseable-publishat
  *   @e2e dashboards::scheduled-dashboard-becomes-visible-when-publishat-passes-lazy-materialisation
  *   @e2e dashboards::future-scheduled-dashboard-hidden-from-non-owners
- *   @e2e dashboards::new-dashboards-default-to-draft-despite-the-column-default
- *   @e2e dashboards::draft-dashboard-hidden-from-other-users
- *   @e2e dashboards::draft-dashboard-visible-to-owner
- *   @e2e dashboards::admin-can-see-draft-dashboards-of-other-users
  *   @e2e dashboards::publish-unpublish-schedule-actions-patch-local-state
  *   @e2e dashboards::schedule-go-live
  *   @e2e dashboards::past-time-refused
@@ -520,7 +514,6 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 
 	// ── REQ-DASH-035 ────────────────────────────────────────────────────
 
-	// @e2e dashboards::new-dashboards-default-to-draft-despite-the-column-default
 	// @e2e dashboard-sharing::a-shared-draft-stays-hidden-until-it-is-published
 	test('a new dashboard is a draft, hidden from a colleague until it is published', async () => {
 		const dash = await aliceDashboard('Born draft')
@@ -576,7 +569,10 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 		// A person's Save writes a version; the Publication tab offers Publish
 		// for that draft (publication-is-a-version). A dashboard made through
 		// the API has none yet, so one is saved here.
-		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e' } })
+		const saved = await alice!.api.post(
+			`${API}/dashboards/${dash.uuid}/versions`,
+			{ data: { note: 'e2e' } },
+		)
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
 		const { context, page } = await openAs(browser, dash)
 		try {
@@ -621,16 +617,24 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 			// A schedule leads the tab with its own card, which says when it goes
 			// live (board LpPublication, scheduled state); the page-level note is
 			// for a legacy publication only.
-			await expect(panel.getByTestId('publication-scheduled')).toContainText('Scheduled')
-			await expect(panel.getByTestId('publication-scheduled')).toContainText('Goes live on')
+			await expect(panel.getByTestId('publication-scheduled')).toContainText(
+				'Scheduled',
+			)
+			await expect(panel.getByTestId('publication-scheduled')).toContainText(
+				'Goes live on',
+			)
 			await page.keyboard.press('Escape')
 
 			// The Meer menu offers none of it any more (and no Settings to the
 			// owner either: that is an administrator's way in, REQ-SCHEDUI-001).
 			await expect(await moreItem(page, 'copy-link')).toBeVisible()
-			await expect(page.locator('[data-testid="launchpad-more-menu-item-config"]')).toHaveCount(0)
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-item-config"]'),
+			).toHaveCount(0)
 			for (const id of ['publish', 'unpublish', 'schedule']) {
-				await expect(page.locator(`[data-testid="launchpad-more-menu-item-${id}"]`)).toHaveCount(0)
+				await expect(
+					page.locator(`[data-testid="launchpad-more-menu-item-${id}"]`),
+				).toHaveCount(0)
 			}
 			await page.keyboard.press('Escape')
 
@@ -649,27 +653,51 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 	}) => {
 		const dash = await createDashboard(alice!.api, { name: `Offline ${T}` })
 		created.push(dash.id)
-		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e' } })
+		const saved = await alice!.api.post(
+			`${API}/dashboards/${dash.uuid}/versions`,
+			{ data: { note: 'e2e' } },
+		)
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
 		const { context, page } = await openAs(browser, dash)
 		try {
 			let panel = await openPublicationTab(page)
-			await expect(panel.getByTestId('publication-nothing')).toHaveText('This dashboard has never been published. Only you and administrators see it.')
-			await expect(panel.getByTestId('publication-no-draft')).toHaveText('Nothing to publish yet. What you save next becomes a draft you can publish.')
+			await expect(panel.getByTestId('publication-nothing')).toHaveText(
+				'This dashboard has never been published. Only you and administrators see it.',
+			)
+			// Nobody else reads Alice's dashboard, so a Save goes live at once (REQ-PUB-002, #4198).
+			await expect(panel.getByTestId('publication-no-draft')).toHaveText(
+				'Nobody else sees this dashboard, so what you save next goes live at once.',
+			)
 			await page.keyboard.press('Escape')
 
-			expect((await alice!.api.post(`${API}/dashboards/${dash.uuid}/publish`)).status()).toBe(200)
-			const off = await alice!.api.post(`${API}/dashboards/${dash.uuid}/unpublish`)
+			expect(
+				(
+					await alice!.api.post(`${API}/dashboards/${dash.uuid}/publish`)
+				).status(),
+			).toBe(200)
+			const off = await alice!.api.post(
+				`${API}/dashboards/${dash.uuid}/unpublish`,
+			)
 			expect(off.status(), await off.text()).toBe(200)
 
 			await page.reload()
-			await expect(page.getByTestId('launchpad-dashboard-region')).toHaveAttribute('data-dashboard-uuid', dash.uuid, { timeout: 30_000 })
+			await expect(
+				page.getByTestId('launchpad-dashboard-region'),
+			).toHaveAttribute('data-dashboard-uuid', dash.uuid, { timeout: 30_000 })
 			panel = await openPublicationTab(page)
-			await expect(panel.getByTestId('publication-nothing')).toHaveText('This dashboard is offline. Only you and administrators see it.')
+			await expect(panel.getByTestId('publication-nothing')).toHaveText(
+				'This dashboard is offline. Only you and administrators see it.',
+			)
 			await expect(panel.getByTestId('publication-no-draft')).toHaveCount(0)
-			await expect(panel.getByTestId('publication-draft').getByTestId('publication-publish')).toBeVisible()
+			await expect(
+				panel
+					.getByTestId('publication-draft')
+					.getByTestId('publication-publish'),
+			).toBeVisible()
 
-			const again = page.waitForResponse((res) => res.url().endsWith(`/dashboards/${dash.uuid}/publish`))
+			const again = page.waitForResponse((res) =>
+				res.url().endsWith(`/dashboards/${dash.uuid}/publish`),
+			)
 			await panel.getByTestId('publication-publish').click()
 			expect((await again).status()).toBe(200)
 			await expect(panel.getByTestId('publication-status')).toHaveText('Live')
@@ -688,7 +716,10 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 		// colleagues until it goes live. (Over a live version, a schedule keeps
 		// the live one up: publication-is-a-version REQ-PUB-004.)
 		const dash = await aliceDashboard('Open day')
-		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e' } })
+		const saved = await alice!.api.post(
+			`${API}/dashboards/${dash.uuid}/versions`,
+			{ data: { note: 'e2e' } },
+		)
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
 		expect(await visibleRow(bob!.api, dash.uuid)).toBeUndefined()
 
@@ -705,9 +736,13 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 			await panel.getByTestId('schedule-go-live').fill(local)
 			await panel.getByTestId('schedule-save').click()
 			// A schedule leads the tab with its own card (board LpPublication, scheduled state).
-			await expect(panel.getByTestId('publication-scheduled')).toContainText('Scheduled')
+			await expect(panel.getByTestId('publication-scheduled')).toContainText(
+				'Scheduled',
+			)
 			// The card names the moment in its own words (weekday, date, time).
-			await expect(panel.getByTestId('publication-scheduled')).toContainText(/Goes live on .*\b0?9[:.]00\b/)
+			await expect(panel.getByTestId('publication-scheduled')).toContainText(
+				/Goes live on .*\b0?9[:.]00\b/,
+			)
 			await page.keyboard.press('Escape')
 			expect((await reread(dash)).publicationStatus).toBe('scheduled')
 			expect(await visibleRow(bob!.api, dash.uuid)).toBeUndefined()

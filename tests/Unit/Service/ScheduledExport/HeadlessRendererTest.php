@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service\ScheduledExport;
 
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ScheduledExport\HeadlessRenderer;
 use OCA\LaunchPad\Service\ScheduledExport\RenderException;
 use OCP\IAppConfig;
@@ -93,4 +94,39 @@ class HeadlessRendererTest extends TestCase {
 			unlink($script);
 		}
 	}//end testCaptureReturnsTheBrowsersBytes()
+
+	/**
+	 * A render whose output file cannot be allocated is refused before the browser starts.
+	 *
+	 * @return void
+	 */
+	public function testARenderWithoutATemporaryFileIsRefusedBeforeTheBrowserStarts(): void {
+		FunctionShadow::override(name: 'tempnam', override: static fn (): bool => false);
+		FunctionShadow::override(name: 'proc_open', override: static fn (): bool => throw new \LogicException('the browser must not start'));
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The render could not be written');
+
+		try {
+			$this->renderer(binary: '/bin/true')->capture(url: 'https://nc/p', format: 'pdf');
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testARenderWithoutATemporaryFileIsRefusedBeforeTheBrowserStarts()
+
+	/**
+	 * A browser that cannot be started is refused with the reason.
+	 *
+	 * @return void
+	 */
+	public function testABrowserThatCannotBeStartedIsRefused(): void {
+		FunctionShadow::override(name: 'proc_open', override: static fn (): bool => false);
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The headless browser could not be started');
+
+		try {
+			$this->renderer(binary: '/bin/true')->capture(url: 'https://nc/p', format: 'png');
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testABrowserThatCannotBeStartedIsRefused()
 }//end class

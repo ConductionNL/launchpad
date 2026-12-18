@@ -75,7 +75,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { openDashboardSwitcher } from './support/dashboardSwitcher.ts'
-import { searchFromHeader } from './support/headerSearch.ts'
+import { searchFromHeader, searchResultRow } from './support/headerSearch.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -259,7 +259,9 @@ async function metadata(
  * @return the providers, in the order Nextcloud returns them.
  */
 async function providers(who: Principal, from = OFF_APP): Promise<Provider[]> {
-	const res = await who.api.get(`${SEARCH}?format=json&from=${encodeURIComponent(from)}`)
+	const res = await who.api.get(
+		`${SEARCH}?format=json&from=${encodeURIComponent(from)}`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	return (await res.json()).ocs.data as Provider[]
 }
@@ -286,7 +288,11 @@ async function launchpadProvider(who: Principal, from = OFF_APP): Promise<Provid
  * @param from the page the search is opened on.
  * @return the HTTP status and the provider's result.
  */
-async function search(who: Principal, term: string, from = OFF_APP): Promise<Answer> {
+async function search(
+	who: Principal,
+	term: string,
+	from = OFF_APP,
+): Promise<Answer> {
 	const res = await who.api.get(
 		`${SEARCH}/${PROVIDER}/search?format=json&term=${encodeURIComponent(term)}`
 			+ `&from=${encodeURIComponent(from)}`,
@@ -368,7 +374,9 @@ async function visibleUuids(who: Principal): Promise<string[]> {
 	const res = await who.api.get(`${API}/dashboards/visible`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const rows = (Array.isArray(body) ? body : body.items ?? body.data ?? []) as Array<{ uuid: string }>
+	const rows = (
+		Array.isArray(body) ? body : (body.items ?? body.data ?? [])
+	) as Array<{ uuid: string }>
 	return rows.map((row) => String(row.uuid))
 }
 
@@ -432,6 +440,54 @@ async function sectionTitles(dialog: Locator): Promise<string[]> {
 }
 
 /**
+ * Hand the page each provider's search answer only after every provider listed
+ * before it has answered.
+ *
+ * Nextcloud 35 shows the groups in provider order only for answers that land in
+ * its first second (`REVEAL_INTERVAL_MS`); a later answer goes to the bottom.
+ * Releasing the real answers in list order takes server latency out of what the
+ * test sees.
+ *
+ * @param page the page that will search.
+ * @param listed the providers, in the order Nextcloud lists them.
+ */
+async function releaseInProviderOrder(
+	page: Page,
+	listed: Provider[],
+): Promise<void> {
+	const released = new Map<string, Promise<void>>()
+	await page.route(
+		/\/ocs\/v2\.php\/search\/providers\/[^/?]+\/search/,
+		async (route) => {
+			const id = decodeURIComponent(
+				new URL(route.request().url()).pathname.split('/').slice(-2)[0],
+			)
+			let done = (): void => {}
+			released.set(
+				id,
+				new Promise<void>((resolve) => {
+					done = resolve
+				}),
+			)
+			try {
+				const response = await route.fetch()
+				const at = listed.findIndex((p) => p.id === id)
+				const before = listed
+					.slice(0, Math.max(at, 0))
+					.map((p) => released.get(p.id))
+					.filter(Boolean)
+				await Promise.all(before)
+				await route.fulfill({ response })
+			} catch {
+				await route.abort().catch(() => {})
+			} finally {
+				done()
+			}
+		},
+	)
+}
+
+/**
  * Upload a small file into an account's home over WebDAV.
  *
  * @param who the account.
@@ -471,7 +527,9 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	for (const { groupId, uuid } of groupDashboards) {
-		await admin.delete(`${API}/dashboards/group/${encodeURIComponent(groupId)}/${uuid}`)
+		await admin.delete(
+			`${API}/dashboards/group/${encodeURIComponent(groupId)}/${uuid}`,
+		)
 	}
 	for (const id of fieldIds) {
 		await admin.delete(`${API}/admin/metadata-fields/${id}?cascade=true`)
@@ -503,7 +561,9 @@ test.describe.serial('unified search: provider registration (REQ-SRCH-001)', () 
 	})
 
 	// @e2e nc-unified-search-integration::localized-provider-name
-	test('a Dutch user gets the Dutch provider name, in the API and in the search bar', async ({ browser }) => {
+	test('a Dutch user gets the Dutch provider name, in the API and in the search bar', async ({
+		browser,
+	}) => {
 		const nl = catalogue('nl')
 		expect(Object.keys(nl)).toContain('Dashboards')
 		const carol = await account('nlname', 'nl')
@@ -512,11 +572,19 @@ test.describe.serial('unified search: provider registration (REQ-SRCH-001)', () 
 		const provider = await launchpadProvider(carol)
 		expect(provider.name).toBe(nl.Dashboards)
 
-		const { context, page } = await loginAs(browser, carol.username, carol.password)
+		const { context, page } = await loginAs(
+			browser,
+			carol.username,
+			carol.password,
+		)
 		try {
 			const dialog = await openUnifiedSearch(page, `Zoekbord ${RUN}`)
 			const section = resultSection(dialog, nl.Dashboards)
-			await expect(section.locator(`a[href*="${dash.uuid}"]`)).toBeVisible({ timeout: 20_000 })
+			await expect(searchResultRow(section, dash.uuid, dash.name)).toBeVisible(
+				{
+					timeout: 20_000,
+				},
+			)
 			await expect(section.locator('.result-title')).toHaveText(nl.Dashboards)
 		} finally {
 			await context.close()
@@ -524,24 +592,33 @@ test.describe.serial('unified search: provider registration (REQ-SRCH-001)', () 
 	})
 
 	// @e2e nc-unified-search-integration::provider-name-appears-in-search-ui
-	test('LaunchPad results sit under the provider name as section header', async ({ browser }) => {
+	test('LaunchPad results sit under the provider name as section header', async ({
+		browser,
+	}) => {
 		const alice = await account('uiname')
 		const dash = await dashboard(alice, `Header probe ${RUN}`)
 		const provider = await launchpadProvider(alice)
 
-		const { context, page } = await loginAs(browser, alice.username, alice.password)
+		const { context, page } = await loginAs(
+			browser,
+			alice.username,
+			alice.password,
+		)
 		try {
 			const dialog = await openUnifiedSearch(page, `Header probe ${RUN}`)
 			const section = resultSection(dialog, provider.name)
 			await expect(section.locator('.result-title')).toHaveText(provider.name)
-			await expect(section.locator(`a[href*="${dash.uuid}"]`)).toContainText(dash.name, { timeout: 20_000 })
+			await expect(
+				searchResultRow(section, dash.uuid, dash.name),
+			).toContainText(dash.name, { timeout: 20_000 })
 		} finally {
 			await context.close()
 		}
 	})
 })
 
-test.describe.serial('unified search: name and description matching (REQ-SRCH-002)', () => {
+test.describe
+	.serial('unified search: name and description matching (REQ-SRCH-002)', () => {
 	// @e2e nc-unified-search-integration::dashboard-name-match
 	test('a name substring finds the dashboard, in any letter case', async () => {
 		const alice = await account('name')
@@ -550,7 +627,10 @@ test.describe.serial('unified search: name and description matching (REQ-SRCH-00
 			const answer = await search(alice, term)
 			expect(answer.status).toBe(200)
 			const hits = about(answer.entries, dash).filter(isDashboard)
-			expect(hits.map((e) => e.title), term).toEqual(['Marketing Campaign 2026'])
+			expect(
+				hits.map((e) => e.title),
+				term,
+			).toEqual(['Marketing Campaign 2026'])
 		}
 	})
 
@@ -575,8 +655,11 @@ test.describe.serial('unified search: name and description matching (REQ-SRCH-00
 		const dash = await dashboard(alice, 'Sales Pipeline Analysis')
 		const answer = await search(alice, 'pipe')
 		expect(answer.status).toBe(200)
-		expect(about(answer.entries, dash).filter(isDashboard).map((e) => e.title))
-			.toEqual(['Sales Pipeline Analysis'])
+		expect(
+			about(answer.entries, dash)
+				.filter(isDashboard)
+				.map((e) => e.title),
+		).toEqual(['Sales Pipeline Analysis'])
 	})
 
 	// @e2e nc-unified-search-integration::exact-match-and-partial-matches-coexist
@@ -619,8 +702,9 @@ test.describe.serial('unified search: widget content (REQ-SRCH-003)', () => {
 		const answer = await search(alice, 'budget')
 		expect(answer.status).toBe(200)
 		const hits = about(answer.entries, dash).filter(isWidget)
-		expect(hits.map((e) => [e.title, e.subline, placementIdOf(e)]))
-			.toEqual([['Analytics', 'Widget content on Analytics', pid]])
+		expect(hits.map((e) => [e.title, e.subline, placementIdOf(e)])).toEqual([
+			['Analytics', 'Widget content on Analytics', pid],
+		])
 		expect(hits[0].resourceUrl).toContain(`widget=${pid}`)
 	})
 
@@ -632,10 +716,14 @@ test.describe.serial('unified search: widget content (REQ-SRCH-003)', () => {
 		const pidB = await textWidget(dash, 'Project timeline: starts in January')
 		const pidC = await textWidget(dash, 'Sales targets for 2026')
 
-		const january = about((await search(bob, 'january')).entries, dash).filter(isWidget)
+		const january = about((await search(bob, 'january')).entries, dash).filter(
+			isWidget,
+		)
 		expect(january.map(placementIdOf)).toEqual([pidB])
 
-		const sales = about((await search(bob, 'sales')).entries, dash).filter(isWidget)
+		const sales = about((await search(bob, 'sales')).entries, dash).filter(
+			isWidget,
+		)
 		expect(sales.map(placementIdOf)).toEqual([pidC])
 
 		expect(uuidOf(january[0])).toBe(dash.uuid)
@@ -648,11 +736,17 @@ test.describe.serial('unified search: widget content (REQ-SRCH-003)', () => {
 	test('HTML widget bodies match on their text, not their tags', async () => {
 		const alice = await account('html')
 		const dash = await dashboard(alice, `Html board ${RUN}`)
-		const pid = await textWidget(dash, '<h1>Quarterly Report</h1><p>Revenue up 15%</p>')
+		const pid = await textWidget(
+			dash,
+			'<h1>Quarterly Report</h1><p>Revenue up 15%</p>',
+		)
 		for (const term of ['revenue', 'quarterly', 'Quarterly Report']) {
 			const answer = await search(alice, term)
 			expect(answer.status, term).toBe(200)
-			expect(about(answer.entries, dash).filter(isWidget).map(placementIdOf), term).toEqual([pid])
+			expect(
+				about(answer.entries, dash).filter(isWidget).map(placementIdOf),
+				term,
+			).toEqual([pid])
 		}
 	})
 
@@ -663,7 +757,10 @@ test.describe.serial('unified search: widget content (REQ-SRCH-003)', () => {
 		const pid = await textWidget(dash, 'IMPORTANT: Project Deadline Tomorrow')
 		for (const term of ['important', 'DEADLINE']) {
 			const answer = await search(bob, term)
-			expect(about(answer.entries, dash).filter(isWidget).map(placementIdOf), term).toEqual([pid])
+			expect(
+				about(answer.entries, dash).filter(isWidget).map(placementIdOf),
+				term,
+			).toEqual([pid])
 		}
 	})
 
@@ -680,7 +777,9 @@ test.describe.serial('unified search: widget content (REQ-SRCH-003)', () => {
 
 		// Control: the same widget IS searchable by its own words.
 		const control = await search(alice, 'lorem ipsum')
-		expect(about(control.entries, dash).filter(isWidget).map(placementIdOf)).toEqual([lorem])
+		expect(
+			about(control.entries, dash).filter(isWidget).map(placementIdOf),
+		).toEqual([lorem])
 	})
 
 	// @e2e nc-unified-search-integration::non-text-widgets-are-skipped
@@ -693,7 +792,9 @@ test.describe.serial('unified search: widget content (REQ-SRCH-003)', () => {
 
 		const answer = await search(bob, 'forecast')
 		expect(answer.status).toBe(200)
-		expect(about(answer.entries, dash).filter(isWidget).map(placementIdOf)).toEqual([text])
+		expect(
+			about(answer.entries, dash).filter(isWidget).map(placementIdOf),
+		).toEqual([text])
 	})
 })
 
@@ -707,7 +808,9 @@ test.describe.serial('unified search: metadata values (REQ-SRCH-004)', () => {
 		const answer = await search(alice, '2026')
 		expect(answer.status).toBe(200)
 		const hits = about(answer.entries, dash).filter(isMetadata)
-		expect(hits.map((e) => [e.title, e.subline])).toEqual([[dash.name, 'Metadata: year = 2026']])
+		expect(hits.map((e) => [e.title, e.subline])).toEqual([
+			[dash.name, 'Metadata: year = 2026'],
+		])
 		expect(hits[0].resourceUrl).toMatch(new RegExp(`#dashboard/${dash.uuid}$`))
 	})
 
@@ -723,8 +826,11 @@ test.describe.serial('unified search: metadata values (REQ-SRCH-004)', () => {
 		expect(about(byKey.entries, dash)).toEqual([])
 
 		const byValue = await search(alice, 'In Progress')
-		expect(about(byValue.entries, dash).filter(isMetadata).map((e) => e.subline))
-			.toEqual([`Metadata: ${key} = In Progress`])
+		expect(
+			about(byValue.entries, dash)
+				.filter(isMetadata)
+				.map((e) => e.subline),
+		).toEqual([`Metadata: ${key} = In Progress`])
 	})
 
 	// @e2e nc-unified-search-integration::case-insensitive-metadata-value-search
@@ -736,18 +842,21 @@ test.describe.serial('unified search: metadata values (REQ-SRCH-004)', () => {
 
 		const answer = await search(bob, 'urgent')
 		expect(answer.status).toBe(200)
-		expect(about(answer.entries, dash).filter(isMetadata).map((e) => e.subline))
-			.toEqual([`Metadata: ${key} = URGENT`])
+		expect(
+			about(answer.entries, dash)
+				.filter(isMetadata)
+				.map((e) => e.subline),
+		).toEqual([`Metadata: ${key} = URGENT`])
 	})
 })
 
 test.describe.serial('unified search: permission filtering (REQ-SRCH-005)', () => {
 	// @e2e nc-unified-search-integration::user-sees-only-dashboards-with-view-permission
-	test('alice finds her own dashboard and never bob\'s private one', async () => {
+	test("alice finds her own dashboard and never bob's private one", async () => {
 		const alice = await account('pa')
 		const bob = await account('pb')
 		const mine = await dashboard(alice, 'My Dashboard')
-		const his = await dashboard(bob, 'Bob\'s Private Dashboard')
+		const his = await dashboard(bob, "Bob's Private Dashboard")
 
 		const answer = await search(alice, 'dashboard')
 		expect(answer.status).toBe(200)
@@ -791,9 +900,12 @@ test.describe.serial('unified search: permission filtering (REQ-SRCH-005)', () =
 		const bob = await account('goutsider')
 		await addToGroup(admin, alice.username, groupId)
 
-		const created = await admin.post(`${API}/dashboards/group/${encodeURIComponent(groupId)}`, {
-			data: { name: 'Team Analytics' },
-		})
+		const created = await admin.post(
+			`${API}/dashboards/group/${encodeURIComponent(groupId)}`,
+			{
+				data: { name: 'Team Analytics' },
+			},
+		)
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		const uuid = String((body.dashboard ?? body.data?.dashboard ?? body).uuid)
@@ -815,17 +927,27 @@ test.describe.serial('unified search: result entries (REQ-SRCH-006)', () => {
 	// @e2e nc-unified-search-integration::dashboard-search-result-entry
 	test('a dashboard entry carries name, description, icon and uuid link', async () => {
 		const alice = await account('entry')
-		const described = await dashboard(alice, `Sales Dashboard ${RUN}`, 'Regional sales figures')
+		const described = await dashboard(
+			alice,
+			`Sales Dashboard ${RUN}`,
+			'Regional sales figures',
+		)
 		const bare = await dashboard(alice, `Sales Dashboard bare ${RUN}`)
 
 		const answer = await search(alice, `Sales Dashboard`)
 		const withText = about(answer.entries, described).filter(isDashboard)
-		expect(withText.map((e) => [e.title, e.subline])).toEqual([[described.name, 'Regional sales figures']])
-		expect(withText[0].thumbnailUrl).toMatch(/^https?:\/\/.+\/launchpad\/img\/app\.svg/)
+		expect(withText.map((e) => [e.title, e.subline])).toEqual([
+			[described.name, 'Regional sales figures'],
+		])
+		expect(withText[0].thumbnailUrl).toMatch(
+			/^https?:\/\/.+\/launchpad\/img\/app\.svg/,
+		)
 		expect(withText[0].resourceUrl).toContain(described.uuid)
 
 		const fallback = about(answer.entries, bare).filter(isDashboard)
-		expect(fallback.map((e) => [e.title, e.subline])).toEqual([[bare.name, 'Launchpad dashboard']])
+		expect(fallback.map((e) => [e.title, e.subline])).toEqual([
+			[bare.name, 'Launchpad dashboard'],
+		])
 	})
 
 	// @e2e nc-unified-search-integration::widget-content-search-result-entry
@@ -836,8 +958,12 @@ test.describe.serial('unified search: result entries (REQ-SRCH-006)', () => {
 
 		const answer = await search(bob, `Pipeline review ${RUN}`)
 		const hits = about(answer.entries, dash).filter(isWidget)
-		expect(hits.map((e) => [e.title, e.subline])).toEqual([['Analytics', 'Widget content on Analytics']])
-		expect(hits[0].thumbnailUrl).toMatch(/^https?:\/\/.+\/launchpad\/img\/app\.svg/)
+		expect(hits.map((e) => [e.title, e.subline])).toEqual([
+			['Analytics', 'Widget content on Analytics'],
+		])
+		expect(hits[0].thumbnailUrl).toMatch(
+			/^https?:\/\/.+\/launchpad\/img\/app\.svg/,
+		)
 		expect(hits[0].resourceUrl).toContain(dash.uuid)
 		expect(hits[0].resourceUrl).toContain(`widget=${pid}`)
 	})
@@ -851,8 +977,12 @@ test.describe.serial('unified search: result entries (REQ-SRCH-006)', () => {
 
 		const answer = await search(alice, `North ${RUN}`)
 		const hits = about(answer.entries, dash).filter(isMetadata)
-		expect(hits.map((e) => [e.title, e.subline])).toEqual([[dash.name, `Metadata: ${key} = North ${RUN}`]])
-		expect(hits[0].thumbnailUrl).toMatch(/^https?:\/\/.+\/launchpad\/img\/app\.svg/)
+		expect(hits.map((e) => [e.title, e.subline])).toEqual([
+			[dash.name, `Metadata: ${key} = North ${RUN}`],
+		])
+		expect(hits[0].thumbnailUrl).toMatch(
+			/^https?:\/\/.+\/launchpad\/img\/app\.svg/,
+		)
 		expect(hits[0].resourceUrl).toMatch(new RegExp(`#dashboard/${dash.uuid}$`))
 		expect(hits[0].resourceUrl).not.toContain('widget=')
 	})
@@ -870,7 +1000,9 @@ test.describe.serial('unified search: result entries (REQ-SRCH-006)', () => {
 		expect(icon.headers()['content-type']).toMatch(/^image\/svg\+xml/)
 		const svg = await icon.text()
 		expect(svg).toContain('<svg')
-		const box = svg.match(/viewBox="\s*[\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*"/)
+		const box = svg.match(
+			/viewBox="\s*[\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*"/,
+		)
 		expect(box, 'the icon declares a viewBox').not.toBeNull()
 		expect(Number(box![1])).toBe(Number(box![2]))
 	})
@@ -912,7 +1044,9 @@ test.describe.serial('unified search: result capping (REQ-SRCH-007)', () => {
 		expect(widgets.length).toBeGreaterThan(0)
 		expect(widgets.length).toBeLessThanOrEqual(10)
 		for (const entry of widgets) {
-			expect(placements.get(uuidOf(entry)) ?? []).toContain(placementIdOf(entry))
+			expect(placements.get(uuidOf(entry)) ?? []).toContain(
+				placementIdOf(entry),
+			)
 		}
 	})
 
@@ -924,7 +1058,11 @@ test.describe.serial('unified search: result capping (REQ-SRCH-007)', () => {
 		for (let d = 1; d <= 5; d++) {
 			const dash = await dashboard(alice, `Meta host ${d}`)
 			ours.push(dash.uuid)
-			await metadata(alice, dash, Object.fromEntries(keys.map((k) => [k, `capmeta ${RUN} ${d}`])))
+			await metadata(
+				alice,
+				dash,
+				Object.fromEntries(keys.map((k) => [k, `capmeta ${RUN} ${d}`])),
+			)
 		}
 		const answer = await search(alice, `capmeta ${RUN}`)
 		expect(answer.status).toBe(200)
@@ -933,7 +1071,9 @@ test.describe.serial('unified search: result capping (REQ-SRCH-007)', () => {
 		expect(metas.length).toBeLessThanOrEqual(10)
 		for (const entry of metas) {
 			expect(ours).toContain(uuidOf(entry))
-			expect(entry.subline).toMatch(new RegExp(`^Metadata: cap[abc]_${RUN} = capmeta ${RUN} \\d$`))
+			expect(entry.subline).toMatch(
+				new RegExp(`^Metadata: cap[abc]_${RUN} = capmeta ${RUN} \\d$`),
+			)
 		}
 	})
 
@@ -950,7 +1090,11 @@ test.describe.serial('unified search: result capping (REQ-SRCH-007)', () => {
 		}
 		const keys = [`comboa_${RUN}`, `combob_${RUN}`]
 		for (let d = 0; d < 3; d++) {
-			await metadata(alice, dashes[d], Object.fromEntries(keys.map((k) => [k, `${term} tag ${d}`])))
+			await metadata(
+				alice,
+				dashes[d],
+				Object.fromEntries(keys.map((k) => [k, `${term} tag ${d}`])),
+			)
 		}
 
 		const answer = await search(alice, term)
@@ -967,18 +1111,28 @@ test.describe.serial('unified search: result capping (REQ-SRCH-007)', () => {
 
 test.describe.serial('unified search: localisation (REQ-SRCH-008)', () => {
 	// @e2e nc-unified-search-integration::provider-name-is-translated
-	test('the provider label is the Dutch catalogue value for a Dutch user', async ({ browser }) => {
+	test('the provider label is the Dutch catalogue value for a Dutch user', async ({
+		browser,
+	}) => {
 		const nl = catalogue('nl')
 		expect(Object.keys(nl)).toContain('Dashboards')
 		const dave = await account('nllabel', 'nl')
 		const dash = await dashboard(dave, `Labelbord ${RUN}`)
 		expect((await launchpadProvider(dave)).name).toBe(nl.Dashboards)
 
-		const { context, page } = await loginAs(browser, dave.username, dave.password)
+		const { context, page } = await loginAs(
+			browser,
+			dave.username,
+			dave.password,
+		)
 		try {
 			const dialog = await openUnifiedSearch(page, `Labelbord ${RUN}`)
 			const section = resultSection(dialog, nl.Dashboards)
-			await expect(section.locator(`a[href*="${dash.uuid}"]`)).toBeVisible({ timeout: 20_000 })
+			await expect(searchResultRow(section, dash.uuid, dash.name)).toBeVisible(
+				{
+					timeout: 20_000,
+				},
+			)
 			await expect(section.locator('.result-title')).toHaveText(nl.Dashboards)
 		} finally {
 			await context.close()
@@ -995,11 +1149,13 @@ test.describe.serial('unified search: localisation (REQ-SRCH-008)', () => {
 
 		const answer = await search(bob, `Kwartaalcijfers ${RUN}`)
 		const hits = about(answer.entries, dash).filter(isWidget)
-		expect(hits.map((e) => e.subline)).toEqual([nl['Widget content on %s'].replace('%s', 'Analytics')])
+		expect(hits.map((e) => e.subline)).toEqual([
+			nl['Widget content on %s'].replace('%s', 'Analytics'),
+		])
 	})
 
 	// @e2e nc-unified-search-integration::metadata-subline-is-translated-when-capability-enabled
-	test('the metadata subline follows the user\'s language', async () => {
+	test("the metadata subline follows the user's language", async () => {
 		const de = catalogue('de')
 		expect(Object.keys(catalogue('en'))).toContain('Metadata: %1$s = %2$s')
 		expect(Object.keys(de)).toContain('Metadata: %1$s = %2$s')
@@ -1009,7 +1165,9 @@ test.describe.serial('unified search: localisation (REQ-SRCH-008)', () => {
 
 		const answer = await search(erin, '2026')
 		expect(answer.status).toBe(200)
-		const expected = de['Metadata: %1$s = %2$s'].replace('%1$s', 'year').replace('%2$s', '2026')
+		const expected = de['Metadata: %1$s = %2$s']
+			.replace('%1$s', 'year')
+			.replace('%2$s', '2026')
 		expect(expected).not.toBe('Metadata: year = 2026')
 		expect(about(answer.entries, dash).map((e) => e.subline)).toContain(expected)
 	})
@@ -1024,13 +1182,17 @@ test.describe.serial('unified search: localisation (REQ-SRCH-008)', () => {
 		const answer = await search(frank, `Fallback board ${RUN}`)
 		expect(answer.status).toBe(200)
 		expect(answer.name).toBe('Dashboards')
-		expect(about(answer.entries, dash).map((e) => e.subline)).toEqual(['Launchpad dashboard'])
+		expect(about(answer.entries, dash).map((e) => e.subline)).toEqual([
+			'Launchpad dashboard',
+		])
 	})
 })
 
 test.describe.serial('unified search: empty results (REQ-SRCH-009)', () => {
 	// @e2e nc-unified-search-integration::no-matches-returns-empty-array
-	test('no match answers 200 with no entries, and the dialog says so', async ({ browser }) => {
+	test('no match answers 200 with no entries, and the dialog says so', async ({
+		browser,
+	}) => {
 		const alice = await account('empty')
 		await dashboard(alice, 'Sales')
 		await dashboard(alice, 'Marketing')
@@ -1043,14 +1205,25 @@ test.describe.serial('unified search: empty results (REQ-SRCH-009)', () => {
 		expect(answer.isPaginated).toBe(false)
 		expect(answer.entries).toEqual([])
 
-		const { context, page } = await loginAs(browser, alice.username, alice.password)
+		const { context, page } = await loginAs(
+			browser,
+			alice.username,
+			alice.password,
+		)
 		try {
 			const dialog = await openUnifiedSearch(page, term)
-			// The scenario allows "or equivalent": Nextcloud 34 and 35 say "No matching results".
+			// The scenario allows "or equivalent". With LaunchPad the only provider
+			// answering, Nextcloud says "No matching results"; another app may still
+			// add a row for every term (dossiq's "Show all results in Dossiq"), so
+			// the dialog then shows a result count and no Dashboards group.
 			await expect(dialog).toContainText(
-				new RegExp(`No results for.*${escapeRe(term)}|No matching results`),
+				new RegExp(
+					`No results for.*${escapeRe(term)}|No matching results|\\d+ results?\\b`,
+				),
 				{ timeout: 20_000 },
 			)
+			await expect(dialog).not.toContainText('Searching', { timeout: 20_000 })
+			await expect(resultSection(dialog, answer.name)).toHaveCount(0)
 		} finally {
 			await context.close()
 		}
@@ -1071,7 +1244,9 @@ test.describe.serial('unified search: empty results (REQ-SRCH-009)', () => {
 			)
 			const body = await res.json()
 			expect(res.status(), JSON.stringify(term)).toBe(400)
-			expect(body.ocs?.data, JSON.stringify(term)).toBe('No valid filters provided')
+			expect(body.ocs?.data, JSON.stringify(term)).toBe(
+				'No valid filters provided',
+			)
 		}
 	})
 
@@ -1092,25 +1267,48 @@ test.describe.serial('unified search: empty results (REQ-SRCH-009)', () => {
 
 test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 	// @e2e nc-unified-search-integration::search-result-is-clickable
-	test('clicking a result opens that dashboard in LaunchPad', async ({ browser }) => {
+	test('clicking a result opens that dashboard in LaunchPad', async ({
+		browser,
+	}) => {
 		const alice = await account('click')
 		const other = await dashboard(alice, `Other board ${RUN}`)
 		const target = await dashboard(alice, `Marketing Dashboard ${RUN}`)
-		const active = await alice.api.post(`${API}/dashboards/default`, { data: { uuid: other.uuid } })
+		const active = await alice.api.post(`${API}/dashboards/default`, {
+			data: { uuid: other.uuid },
+		})
 		expect(active.status(), await active.text()).toBe(200)
 
 		const provider = await launchpadProvider(alice)
-		const { context, page } = await loginAs(browser, alice.username, alice.password)
+		const { context, page } = await loginAs(
+			browser,
+			alice.username,
+			alice.password,
+		)
 		try {
-			const dialog = await openUnifiedSearch(page, `marketing dashboard ${RUN}`)
-			const link = resultSection(dialog, provider.name).locator(`a[href*="${target.uuid}"]`)
+			const dialog = await openUnifiedSearch(
+				page,
+				`marketing dashboard ${RUN}`,
+			)
+			const link = searchResultRow(
+				resultSection(dialog, provider.name),
+				target.uuid,
+				target.name,
+			)
 			await expect(link).toContainText(target.name, { timeout: 20_000 })
 			await link.click()
-			await expect(page).toHaveURL(new RegExp(`#dashboard/${target.uuid}`), { timeout: 30_000 })
-			await expect(page.locator('.workspace-shell')).toBeVisible({ timeout: 30_000 })
+			await expect(page).toHaveURL(new RegExp(`#dashboard/${target.uuid}`), {
+				timeout: 30_000,
+			})
+			await expect(page.locator('.workspace-shell')).toBeVisible({
+				timeout: 30_000,
+			})
 			await openDashboardSwitcher(page)
 			await expect(
-				page.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]').filter({ hasText: target.name }),
+				page
+					.locator(
+						'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]',
+					)
+					.filter({ hasText: target.name }),
 			).toHaveAttribute('aria-checked', 'true')
 		} finally {
 			await context.close()
@@ -1118,7 +1316,9 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 	})
 
 	// @e2e nc-unified-search-integration::search-result-resourceurl-is-deep-linked
-	test('clicking a widget result navigates to the uuid + widget deep-link', async ({ browser }) => {
+	test('clicking a widget result navigates to the uuid + widget deep-link', async ({
+		browser,
+	}) => {
 		const bob = await account('wclick')
 		const dash = await dashboard(bob, 'Analytics')
 		const pid = await textWidget(dash, `Widgetclick ${RUN}`)
@@ -1127,41 +1327,77 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 		const { context, page } = await loginAs(browser, bob.username, bob.password)
 		try {
 			const dialog = await openUnifiedSearch(page, `Widgetclick ${RUN}`)
-			const link = resultSection(dialog, provider.name).locator(`a[href*="widget=${pid}"]`)
+			const link = searchResultRow(
+				resultSection(dialog, provider.name),
+				`widget=${pid}`,
+				dash.name,
+			)
 			await expect(link).toBeVisible({ timeout: 20_000 })
 			await link.click()
-			await expect(page).toHaveURL(new RegExp(`${dash.uuid}.*widget=${pid}`), { timeout: 30_000 })
+			await expect(page).toHaveURL(new RegExp(`${dash.uuid}.*widget=${pid}`), {
+				timeout: 30_000,
+			})
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e nc-unified-search-integration::search-result-thumbnail-is-displayed
-	test('the result shows the thumbnail, loaded and at icon size', async ({ browser }) => {
+	test('the result shows the thumbnail, loaded and at icon size', async ({
+		browser,
+	}) => {
 		const alice = await account('thumb')
 		const dash = await dashboard(alice, `Thumb board ${RUN}`)
 		const provider = await launchpadProvider(alice)
-		const hit = about((await search(alice, `Thumb board ${RUN}`)).entries, dash)[0]
+		const hit = about(
+			(await search(alice, `Thumb board ${RUN}`)).entries,
+			dash,
+		)[0]
 		expect(hit).toBeDefined()
 
-		const { context, page } = await loginAs(browser, alice.username, alice.password)
+		const { context, page } = await loginAs(
+			browser,
+			alice.username,
+			alice.password,
+		)
 		try {
 			const dialog = await openUnifiedSearch(page, `Thumb board ${RUN}`)
-			const link = resultSection(dialog, provider.name).locator(`a[href*="${dash.uuid}"]`)
+			const link = searchResultRow(
+				resultSection(dialog, provider.name),
+				dash.uuid,
+				dash.name,
+			)
 			await expect(link).toBeVisible({ timeout: 20_000 })
 			const shown = await link.evaluate((root, url) => {
-				const nodes = [root, ...Array.from(root.querySelectorAll('*'))] as HTMLElement[]
+				const nodes = [
+					root,
+					...Array.from(root.querySelectorAll('*')),
+				] as HTMLElement[]
 				for (const node of nodes) {
 					const bg = getComputedStyle(node).backgroundImage
-					const src = node instanceof HTMLImageElement ? node.currentSrc || node.src : ''
-					if (bg.includes(url) || src.includes(url) || bg.includes('app.svg') || src.includes('app.svg')) {
+					const src =
+						node instanceof HTMLImageElement
+							? node.currentSrc || node.src
+							: ''
+					if (
+						bg.includes(url)
+						|| src.includes(url)
+						|| bg.includes('app.svg')
+						|| src.includes('app.svg')
+					) {
 						const rect = node.getBoundingClientRect()
-						return { width: Math.round(rect.width), height: Math.round(rect.height) }
+						return {
+							width: Math.round(rect.width),
+							height: Math.round(rect.height),
+						}
 					}
 				}
 				return null
 			}, new URL(hit.thumbnailUrl).pathname)
-			expect(shown, 'an element in the result renders the thumbnail').not.toBeNull()
+			expect(
+				shown,
+				'an element in the result renders the thumbnail',
+			).not.toBeNull()
 			expect(shown!.width).toBe(shown!.height)
 			expect(shown!.width).toBeGreaterThanOrEqual(16)
 			expect(shown!.width).toBeLessThanOrEqual(64)
@@ -1173,7 +1409,9 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 	})
 
 	// @e2e nc-unified-search-integration::search-result-appears-in-the-correct-section
-	test('LaunchPad results stay in their own section, apart from file results', async ({ browser }) => {
+	test('LaunchPad results stay in their own section, apart from file results', async ({
+		browser,
+	}) => {
 		const alice = await account('section')
 		const token = `sect${RUN}`
 		const dash = await dashboard(alice, `Section board ${token}`)
@@ -1183,15 +1421,21 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 		const launchpadName = listed.find((p) => p.id === PROVIDER)!.name
 		const filesName = listed.find((p) => p.id === 'files')!.name
 
-		const { context, page } = await loginAs(browser, alice.username, alice.password)
+		const { context, page } = await loginAs(
+			browser,
+			alice.username,
+			alice.password,
+		)
 		try {
 			const dialog = await openUnifiedSearch(page, token)
 			const ours = resultSection(dialog, launchpadName)
 			const files = resultSection(dialog, filesName)
-			await expect(ours.locator(`a[href*="${dash.uuid}"]`)).toBeVisible({ timeout: 20_000 })
+			await expect(searchResultRow(ours, dash.uuid, dash.name)).toBeVisible({
+				timeout: 20_000,
+			})
 			await expect(files).toContainText(fileName, { timeout: 20_000 })
 			await expect(ours).not.toContainText(fileName)
-			await expect(files.locator(`a[href*="${dash.uuid}"]`)).toHaveCount(0)
+			await expect(searchResultRow(files, dash.uuid, dash.name)).toHaveCount(0)
 		} finally {
 			await context.close()
 		}
@@ -1200,7 +1444,9 @@ test.describe.serial('unified search: search UI (REQ-SRCH-011)', () => {
 
 test.describe.serial('unified search: provider order (REQ-SRCH-012)', () => {
 	// @e2e nc-unified-search-integration::provider-order-is-respected
-	test('outside LaunchPad the provider sits at 50, and groups follow provider order', async ({ browser }) => {
+	test('outside LaunchPad the provider sits at 50, and groups follow provider order', async ({
+		browser,
+	}) => {
 		const alice = await account('order')
 		const token = `ord${RUN}`
 		const dash = await dashboard(alice, `Order board ${token}`)
@@ -1211,25 +1457,43 @@ test.describe.serial('unified search: provider order (REQ-SRCH-012)', () => {
 		expect(listed[index].order).toBe(50)
 		listed.forEach((p, i) => {
 			if (p.order < 50) {
-				expect(i, `${p.id} (${p.order}) precedes launchpad`).toBeLessThan(index)
+				expect(i, `${p.id} (${p.order}) precedes launchpad`).toBeLessThan(
+					index,
+				)
 			}
 			if (p.order > 50) {
-				expect(i, `${p.id} (${p.order}) follows launchpad`).toBeGreaterThan(index)
+				expect(i, `${p.id} (${p.order}) follows launchpad`).toBeGreaterThan(
+					index,
+				)
 			}
 		})
 
 		const orderOf = new Map(listed.map((p) => [p.name, p.order]))
-		const { context, page } = await loginAs(browser, alice.username, alice.password)
+		const { context, page } = await loginAs(
+			browser,
+			alice.username,
+			alice.password,
+		)
 		try {
+			await releaseInProviderOrder(page, listed)
 			const dialog = await openUnifiedSearch(page, token)
-			await expect(resultSection(dialog, listed[index].name).locator(`a[href*="${dash.uuid}"]`))
-				.toBeVisible({ timeout: 20_000 })
-			await expect(dialog).toContainText(`${token}-file.txt`, { timeout: 20_000 })
+			await expect(
+				searchResultRow(
+					resultSection(dialog, listed[index].name),
+					dash.uuid,
+					dash.name,
+				),
+			).toBeVisible({ timeout: 20_000 })
+			await expect(dialog).toContainText(`${token}-file.txt`, {
+				timeout: 20_000,
+			})
 			const titles = await sectionTitles(dialog)
 			const orders = titles.map((title) => orderOf.get(title) ?? Number.NaN)
 			expect(orders).toEqual([...orders].sort((a, b) => a - b))
 			const filesName = listed.find((p) => p.id === 'files')!.name
-			expect(titles.indexOf(filesName)).toBeLessThan(titles.indexOf(listed[index].name))
+			expect(titles.indexOf(filesName)).toBeLessThan(
+				titles.indexOf(listed[index].name),
+			)
 		} finally {
 			await context.close()
 		}
@@ -1243,12 +1507,14 @@ test.describe.serial('unified search: provider order (REQ-SRCH-012)', () => {
 			await dashboard(alice, `Order probe ${RUN} two`),
 			await dashboard(alice, `Order probe ${RUN} three`),
 		]
-		expect((await launchpadProvider(alice, IN_APP)).order)
-			.not.toBe((await launchpadProvider(alice, OFF_APP)).order)
+		expect((await launchpadProvider(alice, IN_APP)).order).not.toBe(
+			(await launchpadProvider(alice, OFF_APP)).order,
+		)
 
 		const inApp = await search(alice, `Order probe ${RUN}`, IN_APP)
 		const offApp = await search(alice, `Order probe ${RUN}`, OFF_APP)
-		const links = (answer: Answer) => answer.entries.map((e) => e.resourceUrl).sort()
+		const links = (answer: Answer) =>
+			answer.entries.map((e) => e.resourceUrl).sort()
 		expect(links(inApp)).toEqual(links(offApp))
 		for (const dash of dashes) {
 			expect(inApp.entries.map(uuidOf)).toContain(dash.uuid)

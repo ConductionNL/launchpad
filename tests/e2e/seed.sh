@@ -116,6 +116,16 @@ ${OCC} app:disable firstrunwizard >/dev/null 2>&1 \
 	&& echo "disabled firstrunwizard" \
 	|| echo "firstrunwizard not present or already disabled — continuing"
 
+# Run background jobs from system cron, not from page loads (WSP4, coordinator
+# decision 15 Dec 2026). In the default AJAX mode every page load may fire
+# GET /cron.php, and the ADR-124 performance specs measured three of them
+# (389-496 ms each) inside the Workspace and floor loads of run 49285436103.
+# Nothing in the e2e stack runs cron, so background jobs simply do not run
+# during the suite; no spec relies on them. Best-effort, like the wizard.
+${OCC} background:cron >/dev/null 2>&1 \
+	&& echo "background jobs set to cron (no cron.php in page loads)" \
+	|| echo "could not set background jobs to cron; continuing" >&2
+
 rc=0
 for entry in "${SEED_ACCOUNTS[@]}"; do
 	uid="${entry%%:*}"

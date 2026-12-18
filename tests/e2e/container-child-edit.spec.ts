@@ -18,7 +18,10 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
@@ -31,8 +34,25 @@ const SIBLING = `Buur ${STAMP}`
 const EMPTY = `Leeg ${STAMP}`
 const TABS = `Werk ${STAMP}`
 
-type Child = { id?: string, type?: string, widgetId?: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number, content: Record<string, any> }
-type Row = { id: number, widgetId: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number, content: Record<string, any> }
+type Child = {
+	id?: string
+	type?: string
+	widgetId?: string
+	gridX: number
+	gridY: number
+	gridWidth: number
+	gridHeight: number
+	content: Record<string, any>
+}
+type Row = {
+	id: number
+	widgetId: string
+	gridX: number
+	gridY: number
+	gridWidth: number
+	gridHeight: number
+	content: Record<string, any>
+}
 
 let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -70,8 +90,14 @@ async function storedChildren(): Promise<Child[]> {
  * @param content Its content.
  * @param grid Its outer-grid spot.
  */
-async function place(widgetId: string, content: Record<string, unknown>, grid: Record<string, number>): Promise<void> {
-	const res = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, { data: { widgetId, ...grid, content } })
+async function place(
+	widgetId: string,
+	content: Record<string, unknown>,
+	grid: Record<string, number>,
+): Promise<void> {
+	const res = await admin.post(`${API}/dashboard/${dashboard!.id}/widgets`, {
+		data: { widgetId, ...grid, content },
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 }
 
@@ -85,7 +111,9 @@ async function open(page: Page, edit = true): Promise<void> {
 	await admin.post(`${API}/dashboards/active`, { data: { uuid: dashboard!.uuid } })
 	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
 	await expect(
-		page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`),
+		page.locator(
+			`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`,
+		),
 	).toBeVisible({ timeout: 30_000 })
 	if (edit) {
 		await enterEditMode(page)
@@ -100,7 +128,9 @@ async function open(page: Page, edit = true): Promise<void> {
  * @return the cell.
  */
 function childCell(page: Page, text: string): Locator {
-	return page.locator('.launchpad-container-grid > .grid-stack-item').filter({ has: page.getByText(text, { exact: true }) })
+	return page
+		.locator('.launchpad-container-grid > .grid-stack-item')
+		.filter({ has: page.getByText(text, { exact: true }) })
 }
 
 /**
@@ -113,11 +143,18 @@ function childCell(page: Page, text: string): Locator {
  * @param dx Horizontal distance.
  * @param dy Vertical distance.
  */
-async function drag(page: Page, from: { x: number, y: number }, dx: number, dy: number): Promise<void> {
+async function drag(
+	page: Page,
+	from: { x: number; y: number },
+	dx: number,
+	dy: number,
+): Promise<void> {
 	await page.mouse.move(from.x, from.y)
 	await page.mouse.down()
 	for (let step = 1; step <= 10; step++) {
-		await page.mouse.move(from.x + (dx * step) / 10, from.y + (dy * step) / 10, { steps: 2 })
+		await page.mouse.move(from.x + (dx * step) / 10, from.y + (dy * step) / 10, {
+			steps: 2,
+		})
 	}
 	await page.mouse.up()
 }
@@ -125,20 +162,55 @@ async function drag(page: Page, from: { x: number, y: number }, dx: number, dy: 
 test.beforeAll(async () => {
 	admin = await adminContext()
 	dashboard = await seedActiveDashboard(admin, `E2E container children ${STAMP}`)
-	await place('container', {
-		title: HOLDER,
-		backgroundColor: 'transparent',
-		padding: 'medium',
-		placements: [
-			{ id: `a-${STAMP}`, type: 'label', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { text: FIRST } },
-			{ id: `b-${STAMP}`, type: 'label', gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2, content: { text: SECOND } },
-		],
-	}, { gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 8 })
-	await place('label', { text: SIBLING }, { gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 2 })
-	await place('container', { title: EMPTY, placements: [], backgroundColor: 'transparent', padding: 'medium' },
-		{ gridX: 6, gridY: 2, gridWidth: 6, gridHeight: 3 })
-	await place('tabs', { title: TABS, tabs: [{ id: 'team', title: 'Team', placements: [] }] },
-		{ gridX: 6, gridY: 5, gridWidth: 6, gridHeight: 3 })
+	await place(
+		'container',
+		{
+			title: HOLDER,
+			backgroundColor: 'transparent',
+			padding: 'medium',
+			placements: [
+				{
+					id: `a-${STAMP}`,
+					type: 'label',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 2,
+					gridHeight: 2,
+					content: { text: FIRST },
+				},
+				{
+					id: `b-${STAMP}`,
+					type: 'label',
+					gridX: 2,
+					gridY: 0,
+					gridWidth: 2,
+					gridHeight: 2,
+					content: { text: SECOND },
+				},
+			],
+		},
+		{ gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 8 },
+	)
+	await place(
+		'label',
+		{ text: SIBLING },
+		{ gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 2 },
+	)
+	await place(
+		'container',
+		{
+			title: EMPTY,
+			placements: [],
+			backgroundColor: 'transparent',
+			padding: 'medium',
+		},
+		{ gridX: 6, gridY: 2, gridWidth: 6, gridHeight: 3 },
+	)
+	await place(
+		'tabs',
+		{ title: TABS, tabs: [{ id: 'team', title: 'Team', placements: [] }] },
+		{ gridX: 6, gridY: 5, gridWidth: 6, gridHeight: 3 },
+	)
 })
 
 test.afterAll(async () => {
@@ -146,7 +218,9 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('a child moved inside the container is stored there, the widgets around it stay put', async ({ page }) => {
+test('a child moved inside the container is stored there, the widgets around it stay put', async ({
+	page,
+}) => {
 	const sibling = (await stored()).find((row) => row.content?.text === SIBLING)!
 	await open(page)
 	const cell = childCell(page, FIRST)
@@ -157,18 +231,32 @@ test('a child moved inside the container is stored there, the widgets around it 
 	// inner grid packs upwards, so where the child lands is read back from the
 	// grid; it is grabbed by its edge (not the label text).
 	const second = (await childCell(page, SECOND).boundingBox())!
-	await drag(page, { x: box.x + 12, y: box.y + 12 }, second.x - box.x, box.height * 0.6)
+	await drag(
+		page,
+		{ x: box.x + 12, y: box.y + 12 },
+		second.x - box.x,
+		box.height * 0.6,
+	)
 	await expect(cell).not.toHaveAttribute('gs-x', '0')
-	const landed = [Number(await cell.getAttribute('gs-x')), Number(await cell.getAttribute('gs-y'))]
+	const landed = [
+		Number(await cell.getAttribute('gs-x')),
+		Number(await cell.getAttribute('gs-y')),
+	]
 	expect(await saveEditDraft(page)).toBeLessThan(300)
 
-	const first = (await storedChildren()).find((child) => child.content?.text === FIRST)!
+	const first = (await storedChildren()).find(
+		(child) => child.content?.text === FIRST,
+	)!
 	expect([first.gridX, first.gridY]).toEqual(landed)
 	// Still a child: not a dashboard placement of its own.
 	expect((await stored()).some((row) => row.content?.text === FIRST)).toBe(false)
 	const siblingAfter = (await stored()).find((row) => row.id === sibling.id)!
-	expect([siblingAfter.gridX, siblingAfter.gridY, siblingAfter.gridWidth, siblingAfter.gridHeight])
-		.toEqual([sibling.gridX, sibling.gridY, sibling.gridWidth, sibling.gridHeight])
+	expect([
+		siblingAfter.gridX,
+		siblingAfter.gridY,
+		siblingAfter.gridWidth,
+		siblingAfter.gridHeight,
+	]).toEqual([sibling.gridX, sibling.gridY, sibling.gridWidth, sibling.gridHeight])
 
 	// It stays there after a reload.
 	await page.reload()
@@ -178,8 +266,12 @@ test('a child moved inside the container is stored there, the widgets around it 
 })
 
 test('a child resized inside the container keeps its new size', async ({ page }) => {
-	const before = (await storedChildren()).find((child) => child.content?.text === SECOND)!
-	const holderBefore = (await stored()).find((row) => row.content?.title === HOLDER)!
+	const before = (await storedChildren()).find(
+		(child) => child.content?.text === SECOND,
+	)!
+	const holderBefore = (await stored()).find(
+		(row) => row.content?.title === HOLDER,
+	)!
 	await open(page)
 	const cell = childCell(page, SECOND)
 	await expect(cell).toBeVisible({ timeout: 15_000 })
@@ -189,23 +281,35 @@ test('a child resized inside the container keeps its new size', async ({ page })
 	await expect(handle).toBeVisible({ timeout: 5_000 })
 	const box = (await handle.boundingBox())!
 	const cellBox = (await cell.boundingBox())!
-	await drag(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, 0, cellBox.height)
+	await drag(
+		page,
+		{ x: box.x + box.width / 2, y: box.y + box.height / 2 },
+		0,
+		cellBox.height,
+	)
 	expect(await saveEditDraft(page)).toBeLessThan(300)
 
-	const after = (await storedChildren()).find((child) => child.content?.text === SECOND)!
+	const after = (await storedChildren()).find(
+		(child) => child.content?.text === SECOND,
+	)!
 	expect(after.gridHeight).toBeGreaterThan(before.gridHeight)
 	const holderAfter = (await stored()).find((row) => row.id === holderBefore.id)!
-	expect([holderAfter.gridX, holderAfter.gridY]).toEqual([holderBefore.gridX, holderBefore.gridY])
+	expect([holderAfter.gridX, holderAfter.gridY]).toEqual([
+		holderBefore.gridX,
+		holderBefore.gridY,
+	])
 })
 
-test('a child removed from its menu is gone from the container after Save', async ({ page }) => {
+test('a child removed from its menu is gone from the container after Save', async ({
+	page,
+}) => {
 	await open(page)
 	const cell = childCell(page, SECOND)
 	await expect(cell).toBeVisible({ timeout: 15_000 })
 	await cell.scrollIntoViewIfNeeded()
 	await cell.hover()
 	await cell.getByRole('button', { name: /widget menu/i }).click()
-	await page.getByRole('menuitem', { name: /delete widget/i }).click()
+	await page.getByRole('menuitem', { name: /remove widget/i }).click()
 	// Deleting may ask first (the kit's remove dialog); confirm when it does.
 	const ask = page.getByRole('dialog', { name: /remove|delete/i })
 	if (await ask.isVisible({ timeout: 2_000 }).catch(() => false)) {
@@ -218,18 +322,34 @@ test('a child removed from its menu is gone from the container after Save', asyn
 	expect(children.map((child) => child.content?.text)).toEqual([FIRST])
 })
 
-test('an empty container and an empty tab say how to fill them in edit mode only', async ({ page }) => {
+test('an empty container and an empty tab say how to fill them in edit mode only', async ({
+	page,
+}) => {
 	await open(page, false)
-	const empty = page.locator('.container-widget').filter({ has: page.getByText(EMPTY, { exact: true }) })
+	const empty = page
+		.locator('.container-widget')
+		.filter({ has: page.getByText(EMPTY, { exact: true }) })
 	await expect(empty).toBeVisible({ timeout: 15_000 })
 	await expect(empty.getByTestId('container-empty')).toHaveCount(0)
-	await expect(page.getByRole('button', { name: /add widget here/i })).toHaveCount(0)
+	await expect(page.getByRole('button', { name: /add widget here/i })).toHaveCount(
+		0,
+	)
 
 	await enterEditMode(page)
-	await expect(empty.getByTestId('container-empty')).toBeVisible({ timeout: 15_000 })
-	await expect(empty.getByTestId('container-empty')).toContainText(/nothing in this container yet/i)
+	await expect(empty.getByTestId('container-empty')).toBeVisible({
+		timeout: 15_000,
+	})
+	await expect(empty.getByTestId('container-empty')).toContainText(
+		/nothing in this container yet/i,
+	)
 	await expect(empty.getByTestId('container-add-here-empty')).toBeVisible()
-	const tabs = page.getByTestId('tabs-widget').filter({ has: page.getByRole('tablist', { name: TABS }) })
-	await expect(tabs.getByRole('tabpanel').getByTestId('container-empty')).toBeVisible()
-	await expect(tabs.getByRole('tabpanel').getByRole('button', { name: /add widget here/i })).toBeVisible()
+	const tabs = page
+		.getByTestId('tabs-widget')
+		.filter({ has: page.getByRole('tablist', { name: TABS }) })
+	await expect(
+		tabs.getByRole('tabpanel').getByTestId('container-empty'),
+	).toBeVisible()
+	await expect(
+		tabs.getByRole('tabpanel').getByRole('button', { name: /add widget here/i }),
+	).toBeVisible()
 })

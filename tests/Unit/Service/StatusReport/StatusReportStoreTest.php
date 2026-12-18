@@ -102,6 +102,37 @@ class StatusReportStoreTest extends TestCase {
 		$this->assertSame([['subject' => ['title' => 'Programme']], ['subject' => ['title' => 'Programme', 'deadline' => '2026-12-15']]], $service->objects);
 	}
 
+	public function testAReportWithoutFiltersOrDeadlineIsStoredWithoutThoseKeys(): void {
+		// #3731 recheck: OpenRegister refused subject.filters as an empty object and
+		// figures.daysToDeadline as null, so every Keep failed.
+		$service = new class {
+			public array $objects = [];
+
+			public function saveObject(array $object, object $options): array {
+				$this->objects[] = $object;
+				return $object;
+			}
+		};
+
+		$store = new StatusReportStore($this->container($service), $this->createMock(LoggerInterface::class));
+		$store->save([
+			'subject' => ['title' => 'Programme', 'deadline' => null, 'filters' => []],
+			'figures' => ['total' => 7, 'daysToDeadline' => null],
+		]);
+		$store->save([
+			'subject' => ['title' => 'Programme', 'deadline' => '2026-12-31', 'filters' => ['status' => 'open']],
+			'figures' => ['total' => 7, 'daysToDeadline' => 20],
+		]);
+
+		$this->assertSame([
+			['subject' => ['title' => 'Programme'], 'figures' => ['total' => 7]],
+			[
+				'subject' => ['title' => 'Programme', 'deadline' => '2026-12-31', 'filters' => ['status' => 'open']],
+				'figures' => ['total' => 7, 'daysToDeadline' => 20],
+			],
+		], $service->objects);
+	}
+
 	public function testItIsAvailableOnlyWithAnObjectService(): void {
 		$service = new class {
 		};

@@ -13,8 +13,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const network = vi.hoisted(() => ({ office: false }))
 
-vi.mock('../../services/healthPingClient.js', () => ({ validateHealthPingConfig: vi.fn() }))
-vi.mock('../../utils/loadInitialState.js', () => ({ isOnOfficeNetwork: () => network.office, loadInitialState: () => ({ tileAllowedSchemes: [], ssoLaunchTemplates: [] }) }))
+vi.mock('../../services/healthPingClient.js', () => ({
+	validateHealthPingConfig: vi.fn(),
+}))
+vi.mock('../../utils/loadInitialState.js', () => ({
+	isOnOfficeNetwork: () => network.office,
+	loadInitialState: () => ({ tileAllowedSchemes: [], ssoLaunchTemplates: [] }),
+}))
 
 const { default: TileEditor } = await import('../TileEditor.vue')
 
@@ -34,11 +39,20 @@ describe('TileEditor office-network address', () => {
 	})
 
 	it('pre-fills the internal address and saves it with the tile', () => {
-		const wrapper = mountEditor({ id: 1, title: 'Zaaksysteem', linkType: 'url', linkValue: 'https://zaken.gemeente.nl', internalUrl: 'http://zaken.intern' })
+		const wrapper = mountEditor({
+			id: 1,
+			title: 'Zaaksysteem',
+			linkType: 'url',
+			linkValue: 'https://zaken.gemeente.nl',
+			internalUrl: 'http://zaken.intern',
+		})
 		expect(wrapper.vm.form.internalUrl).toBe('http://zaken.intern')
 
 		wrapper.vm.saveTile()
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ linkValue: 'https://zaken.gemeente.nl', internalUrl: 'http://zaken.intern' })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			linkValue: 'https://zaken.gemeente.nl',
+			internalUrl: 'http://zaken.intern',
+		})
 	})
 
 	it('starts empty for a new tile and for a tile without one', () => {
@@ -49,11 +63,15 @@ describe('TileEditor office-network address', () => {
 	it('says the tile opens the internal address on the office network', () => {
 		network.office = true
 		const wrapper = mountEditor({ id: 3, title: 'Zaaksysteem' })
-		expect(wrapper.vm.addressInEffect).toBe('You are on the office network: this tile opens the internal address')
+		expect(wrapper.vm.addressInEffect).toBe(
+			'You are on the office network: this tile opens the internal address',
+		)
 	})
 
 	it('says the tile opens the main address elsewhere', () => {
 		const wrapper = mountEditor({ id: 4, title: 'Zaaksysteem' })
-		expect(wrapper.vm.addressInEffect).toBe('You are not on the office network: this tile opens the main address')
+		expect(wrapper.vm.addressInEffect).toBe(
+			'You are not on the office network: this tile opens the main address',
+		)
 	})
 })

@@ -54,7 +54,11 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
-import { openOwnDashboard, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
+import {
+	openOwnDashboard,
+	setUpOwnDashboard,
+	tearDownOwnDashboard,
+} from './support/ownDashboard.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -342,16 +346,21 @@ test.describe('admin settings — the keys GET publishes are the keys PUT accept
 		 * already sit where the test wanted it, a write that did nothing would
 		 * still show the expected UI.
 		 */
-		const own = await setUpOwnDashboard('e2e-keyrt', `E2E KeyRT own ${Date.now()}`)
-		const control = async (): Promise<{ count: number, visible: boolean }> => {
+		const own = await setUpOwnDashboard(
+			'e2e-keyrt',
+			`E2E KeyRT own ${Date.now()}`,
+		)
+		const control = async (): Promise<{ count: number; visible: boolean }> => {
 			// A fresh login per read, so the server pushes the flag in the
 			// initial state again.
 			const { context, page } = await openOwnDashboard(browser, own, 0)
 			try {
 				await openSidebar(page)
 				// New dashboard at the foot of More's full list (REQ-SHELL-015).
-				const add = page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')
-				if (await add.count() > 0) {
+				const add = page.locator(
+					'[data-testid="launchpad-more-menu-item-new-dashboard"]',
+				)
+				if ((await add.count()) > 0) {
 					await expect(add).toBeVisible({ timeout: 8_000 })
 					return { count: await add.count(), visible: true }
 				}

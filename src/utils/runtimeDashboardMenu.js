@@ -30,30 +30,81 @@ const DASHBOARD_DETAIL = 'dashboard-detail'
  * @spec openspec/specs/runtime-or-consumption/spec.md
  */
 export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
-	const routeNames = new Set((bundledPages ?? []).map((page) => page?.id).filter(Boolean))
-	const dashboardSlugs = new Map()
-	for (const page of runtimePages ?? []) {
-		if (page?.type === 'dashboard' && typeof page.id === 'string' && typeof page.route === 'string') {
-			const slug = page.route.replace(/^\/+/, '')
-			if (slug !== '' && !slug.includes('/') && !slug.includes(':')) {
-				dashboardSlugs.set(page.id, slug)
-			}
-		}
-	}
+	const routeNames = new Set(
+		(bundledPages ?? []).map((page) => page?.id).filter(Boolean),
+	)
+	const dashboardSlugs = runtimeDashboardSlugs(runtimePages ?? [])
+	return (runtimeMenu ?? [])
+		.filter(Boolean)
+		.map((entry) => linkedEntry(entry, { routeNames, dashboardSlugs }))
+		.filter(Boolean)
+}
 
-	const linked = []
-	for (const entry of runtimeMenu ?? []) {
-		if (!entry) {
-			continue
-		}
-		if (!entry.route || entry.href || entry.action || routeNames.has(entry.route)) {
-			linked.push(entry)
-			continue
-		}
-		const slug = dashboardSlugs.get(entry.route)
-		if (slug !== undefined && routeNames.has(DASHBOARD_DETAIL)) {
-			linked.push({ ...entry, route: DASHBOARD_DETAIL, params: { id: slug } })
+/**
+ * The slug of every runtime dashboard page, by page id.
+ *
+ * @param {object[]} pages The runtime manifest's pages.
+ * @return {Map<string, string>}
+ */
+function runtimeDashboardSlugs(pages) {
+	const slugs = new Map()
+	for (const page of pages) {
+		const slug = dashboardSlug(page)
+		if (slug !== '') {
+			slugs.set(page.id, slug)
 		}
 	}
-	return linked
+	return slugs
+}
+
+/**
+ * A runtime dashboard page's slug: its route without the leading slash, ''
+ * for any other page or a route with more than one segment or a parameter.
+ *
+ * @param {object} page The page.
+ * @return {string}
+ */
+function dashboardSlug(page) {
+	if (
+		page?.type !== 'dashboard'
+		|| typeof page.id !== 'string'
+		|| typeof page.route !== 'string'
+	) {
+		return ''
+	}
+	const slug = page.route.replace(/^\/+/, '')
+	return /[/:]/.test(slug) ? '' : slug
+}
+
+/**
+ * Whether a menu entry can be followed as it is: no route, a link, an action,
+ * or a route the router has.
+ *
+ * @param {object} entry The menu entry.
+ * @param {Set<string>} routeNames The router's route names.
+ * @return {boolean}
+ */
+function followsAsIs(entry, routeNames) {
+	return Boolean(
+		!entry.route || entry.href || entry.action || routeNames.has(entry.route),
+	)
+}
+
+/**
+ * A runtime menu entry linked to a known route, or null when it cannot be followed.
+ *
+ * @param {object} entry The menu entry.
+ * @param {{routeNames: Set<string>, dashboardSlugs: Map<string, string>}} known The router's route names, and the runtime dashboards' slugs by page id.
+ * @return {object|null}
+ */
+function linkedEntry(entry, known) {
+	const { routeNames, dashboardSlugs } = known
+	if (followsAsIs(entry, routeNames)) {
+		return entry
+	}
+	const slug = dashboardSlugs.get(entry.route)
+	if (slug === undefined || !routeNames.has(DASHBOARD_DETAIL)) {
+		return null
+	}
+	return { ...entry, route: DASHBOARD_DETAIL, params: { id: slug } }
 }

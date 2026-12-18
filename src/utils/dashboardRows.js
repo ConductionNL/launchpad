@@ -43,4 +43,3 @@ export function isOwnedDashboard(dashboard, source) {
 	}
 	return dashboard?.isOwner === true
 }
-

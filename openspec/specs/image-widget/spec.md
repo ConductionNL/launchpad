@@ -261,7 +261,6 @@ The image widget placement MUST store a `sourceType` field (ENUM: `'url'`, `'upl
 When the image widget edit form has `sourceType = 'files'`, the form MUST display a "Pick from Files" button that opens Nextcloud's native file picker. The file picker MUST be restricted to image MIME types: `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/svg+xml`. The picker MUST support only single-file selection, not multi-select.
 
 #### Scenario: File picker button visible for files source
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); there is no "Pick from Files" control in src/ or in CnImageWidgetForm (the string exists only in the l10n catalogues). No unit test exists
 
 - GIVEN the user selects `sourceType: 'files'` in the image widget form
 - WHEN the form renders
@@ -269,7 +268,6 @@ When the image widget edit form has `sourceType = 'files'`, the form MUST displa
 - AND the URL input field MUST be hidden (only the file picker UI is shown for this source type)
 
 #### Scenario: File picker opens on button click
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); there is no "Pick from Files" button to click and no file-picker call for the image widget anywhere in src/. No unit test exists
 
 - GIVEN the user clicks the "Pick from Files" button
 - WHEN the file picker opens
@@ -277,7 +275,6 @@ When the image widget edit form has `sourceType = 'files'`, the form MUST displa
 - AND MIME type filtering MUST be applied (only image files visible)
 
 #### Scenario: File picker filters to image MIME types
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); no image-widget file picker is ever opened, so there is no MIME filter to observe. No unit test exists
 
 - GIVEN the file picker is open
 - WHEN the user navigates to a folder containing 10 files (3 images, 7 documents)
@@ -285,7 +282,6 @@ When the image widget edit form has `sourceType = 'files'`, the form MUST displa
 - AND the 7 documents MUST appear disabled or hidden
 
 #### Scenario: Single-file selection only
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); no image-widget file picker is ever opened, so there is no selection mode to observe. No unit test exists
 
 - GIVEN the file picker is open
 - WHEN the user attempts to select multiple files (shift-click, Ctrl+click)
@@ -297,7 +293,7 @@ When the image widget edit form has `sourceType = 'files'`, the form MUST displa
 When a file is selected via the file picker, the placement MUST store two fields: `fileId` (BIGINT) and `filePath` (VARCHAR, max 2048 bytes). Both MUST be persisted on the placement record in the database. The `filePath` MUST be the display path shown to the user (e.g. `/Photos/vacation.jpg`), suitable for human reading in edit forms and error messages.
 
 #### Scenario: Selected file stores both ID and path
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); with no picker nothing ever sets `fileId`/`filePath` (they survive only as opaque content, which file-path-survives-widget-title-and-style-updates covers). No unit test exists
+@e2e exclude nothing ever stores `fileId`/`filePath`: Pick from Files (src/components/Widgets/Renderers/ImageWidgetForm.vue pickFromFiles) copies the picked file as an upload and the form emits only {url, alt, link, fit} (they survive only as opaque content, which file-path-survives-widget-title-and-style-updates covers). No unit test exists
 
 - GIVEN the user selects `/Photos/sunset.png` from the file picker
 - WHEN the widget is saved
@@ -392,7 +388,7 @@ When the referenced Nextcloud file is deleted, the widget MUST retain its `fileI
 - AND the widget MUST render the broken-image fallback on next page load
 
 #### Scenario: Admin can clear orphaned reference manually
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); the form has neither a "Pick from Files" button nor a sourceType switch, and nothing clears `fileId`/`filePath` on save. No unit test exists
+@e2e exclude no orphaned reference exists to clear: Pick from Files (src/components/Widgets/Renderers/ImageWidgetForm.vue pickFromFiles) copies the picked file as an upload and stores only its url, never fileId/filePath. No unit test exists
 
 - GIVEN a placement with a deleted file's orphaned reference
 - WHEN the widget editor form opens
@@ -405,7 +401,7 @@ When the referenced Nextcloud file is deleted, the widget MUST retain its `fileI
 The image widget edit form MUST display a "Source Type" radio group with three mutually exclusive options: "URL/Link", "Upload", and "Pick from Files". Only the input fields relevant to the selected source type MUST be visible. Switching between source types MUST NOT erase previously entered values for other source types (values MUST be retained in component state, allowing the user to switch back without re-entering).
 
 #### Scenario: Radio group shows all three source options
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); CnImageWidgetForm has no source-type radio group, only an always-present file input next to the URL field. No unit test exists
+@e2e exclude contradicts the shipped design: the shipped form (src/components/Widgets/Renderers/ImageWidgetForm.vue, REQ-IMG-020) has two sources, "Upload file" (Pick from Files and Upload together) and "Web address", stored as content {url, alt, link, fit} with no sourceType; there is no third option to show. No unit test exists
 
 - GIVEN the image widget edit form opens
 - WHEN the form renders
@@ -413,7 +409,6 @@ The image widget edit form MUST display a "Source Type" radio group with three m
 - AND one option MUST be pre-selected based on the current placement's `sourceType`
 
 #### Scenario: URL form fields shown only for URL source
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); there is no source-type control, so no field is ever shown or hidden by it. No unit test exists
 
 - GIVEN the user selects the "URL/Link" radio option
 - WHEN the form updates
@@ -421,7 +416,6 @@ The image widget edit form MUST display a "Source Type" radio group with three m
 - AND the file upload input and file picker button MUST be hidden
 
 #### Scenario: Upload form fields shown only for upload source
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); there is no source-type control, so no field is ever shown or hidden by it. No unit test exists
 
 - GIVEN the user selects the "Upload" radio option
 - WHEN the form updates
@@ -429,7 +423,7 @@ The image widget edit form MUST display a "Source Type" radio group with three m
 - AND the URL/link inputs and file picker button MUST be hidden
 
 #### Scenario: File picker shown only for files source
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); there is no source-type control and no file picker button. No unit test exists
+@e2e exclude contradicts the shipped design: the shipped form (src/components/Widgets/Renderers/ImageWidgetForm.vue, REQ-IMG-020) has two sources, "Upload file" (Pick from Files and Upload together) and "Web address", stored as content {url, alt, link, fit} with no sourceType; Pick from Files never appears without Upload, so a files-only source cannot be shown. No unit test exists
 
 - GIVEN the user selects the "Pick from Files" radio option
 - WHEN the form updates
@@ -437,7 +431,7 @@ The image widget edit form MUST display a "Source Type" radio group with three m
 - AND the URL input and file upload input MUST be hidden
 
 #### Scenario: Switching sources retains previous values
-@e2e exclude feature never built: the image-widget-media-picker change was archived with every task unchecked (openspec/changes/archive/2026-05-03-image-widget-media-picker/tasks.md); there is no source-type control to switch. No unit test exists
+@e2e exclude contradicts the shipped design: the shipped form (src/components/Widgets/Renderers/ImageWidgetForm.vue, REQ-IMG-020) has two sources, "Upload file" (Pick from Files and Upload together) and "Web address", stored as content {url, alt, link, fit} with no sourceType, and switching sources deliberately drops what the other source held (onSourceChange) so a stale upload never saves under a web address. No unit test exists
 
 - GIVEN the user enters a URL in the URL field, then switches to "Upload"
 - WHEN the user switches back to "URL/Link"

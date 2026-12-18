@@ -44,7 +44,9 @@ export function favouriteDashboards() {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-4
  */
 export function setFavouriteDashboards(uuids) {
-	state.favourites = Array.isArray(uuids) ? uuids.filter((u) => typeof u === 'string' && u !== '') : null
+	state.favourites = Array.isArray(uuids)
+		? uuids.filter((u) => typeof u === 'string' && u !== '')
+		: null
 }
 
 /**
@@ -79,9 +81,14 @@ export async function toggleDashboardFavourite(uuid) {
 		return true
 	} catch {
 		state.favourites = before
-		showError(starring
-			? t('launchpad', 'Could not add the dashboard to your favourites')
-			: t('launchpad', 'Could not remove the dashboard from your favourites'))
+		showError(
+			starring
+				? t('launchpad', 'Could not add the dashboard to your favourites')
+				: t(
+						'launchpad',
+						'Could not remove the dashboard from your favourites',
+					),
+		)
 		return false
 	}
 }

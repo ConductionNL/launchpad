@@ -259,12 +259,14 @@ class DemoSeedContent {
 	 *                                                    each, the first is primary (REQ-ATL-005); null for the
 	 *                                                    entries as they are, in English.
 	 * @param array<string, string>            $display   The strings of the language single texts are written in:
-	 *                                                    the category is one text, so it takes that language.
+	 *                                                    the category column takes that language, and its names
+	 *                                                    per language are written beside it.
 	 *
 	 * @return integer The number of announcements written.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
 	 */
 	public function seedAnnouncements(array $entries, ?DemoSeedLanguages $languages=null, array $display=[]): int {
 		$now      = new DateTime();
@@ -280,8 +282,11 @@ class DemoSeedContent {
 					}
 
 					$category = $entry['category'] ?? null;
-					if (is_string(value: $category) === true && isset($display[$category]) === true) {
-						$entry['category'] = $display[$category];
+					if (is_string(value: $category) === true) {
+						$entry['categoryNames'] = $languages->text(value: $category);
+						if (isset($display[$category]) === true) {
+							$entry['category'] = $display[$category];
+						}
 					}
 
 					return $entry;
@@ -336,6 +341,7 @@ class DemoSeedContent {
 		}
 
 		$announcement->setCategory((string)($entry['category'] ?? ''));
+		AnnouncementTexts::writeCategoryNames(announcement: $announcement, names: (array)($entry['categoryNames'] ?? []));
 		$announcement->setLevel((string)($entry['level'] ?? 'info'));
 		$announcement->setDismissible((int)($entry['dismissible'] ?? 1));
 		$announcement->setTargetGroups((string)json_encode(value: array_values(array: (array)($entry['targetGroups'] ?? []))));

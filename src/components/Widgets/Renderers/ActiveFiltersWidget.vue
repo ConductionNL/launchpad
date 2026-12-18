@@ -28,7 +28,9 @@
 </template>
 
 <script>
-import ActiveFiltersPanel, { ACTIVE_FILTERS_LOOKS } from '../../Workspace/ActiveFiltersPanel.vue'
+import ActiveFiltersPanel, {
+	ACTIVE_FILTERS_LOOKS,
+} from '../../Workspace/ActiveFiltersPanel.vue'
 import FilterBreadcrumb from '../../Workspace/FilterBreadcrumb.vue'
 import { urlWithFilter } from '../../../composables/useFilterUrlSync.js'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -65,9 +67,12 @@ export default {
 		 * The card's look; anything unknown draws the Drilldown look.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/cross-widget-filter/spec.md
 		 */
 		look() {
-			return ACTIVE_FILTERS_LOOKS.includes(this.content?.display) ? this.content.display : 'drilldown'
+			return ACTIVE_FILTERS_LOOKS.includes(this.content?.display)
+				? this.content.display
+				: 'drilldown'
 		},
 
 		/**
@@ -76,16 +81,27 @@ export default {
 		 * clauses, so the card shows it at once.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/cross-widget-filter/spec.md
 		 */
 		address() {
-			if (this.look !== 'management' || !this.panel || this.panel.clauses.length === 0) {
+			if (
+				this.look !== 'management'
+				|| !this.panel
+				|| this.panel.clauses.length === 0
+			) {
 				return ''
 			}
-			const href = typeof window !== 'undefined' ? String(window.location?.href ?? '') : ''
+			const href =
+				typeof window !== 'undefined'
+					? String(window.location?.href ?? '')
+					: ''
 			if (href === '') {
 				return ''
 			}
-			return urlWithFilter(href, this.panel.clauses).replace(/^[a-z]+:\/\//i, '')
+			return urlWithFilter(href, this.panel.clauses).replace(
+				/^[a-z]+:\/\//i,
+				'',
+			)
 		},
 	},
 }

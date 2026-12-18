@@ -81,8 +81,23 @@ SHALL NOT read anything the page does not already read.
 - **WHEN** he opens it
 - **THEN** the first paint has no frame for the payroll widget and none for the news widget
 
+#### Scenario: A view-only share draws only the widgets the viewer gets
+
+- **GIVEN** a dashboard shared view-only with Olga, holding an app tile, a widget a visibility rule hides from her and
+  Nextcloud widgets of which only some are in her catalogue
+- **WHEN** she opens it before the page's scripts run
+- **THEN** the shell has a block frame for the tile, no frame for the hidden widget, and a frame in its declared shape for
+  each Nextcloud widget in her catalogue and none for the others
+- **AND** once the scripts run the page takes over
+
+#### Scenario: A group template dashboard draws its frames
+
+- **GIVEN** a group template dashboard with an app tile and a Nextcloud widget
+- **WHEN** a member of the group opens it before the page's scripts run
+- **THEN** the shell has a block frame for the tile and a rows frame for the Nextcloud widget
+- **AND** once the scripts run the page takes over
+
 #### Scenario: The shell and the initial state name the same widgets
-@e2e exclude a server-side equality; pinned by tests/Unit/Controller/PageControllerIndexTest.php::testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads (same placement ids, same order, for an owned and a group dashboard) and ::testTheShellDrawsWhatThePageDrawsFirst (a deep-linked dashboard)
 
 - **GIVEN** any dashboard the workspace opens on
 - **WHEN** the page renders
@@ -188,16 +203,24 @@ mount as before (its empty state, REQ-SHELL-005). The shell SHALL never draw wid
 
 The performance suite SHALL measure on the reference stack, warm, before and after this change: first paint, first
 useful content (the header text and every first-screen frame with its title painted), total (the status line emptied,
-every first-screen widget loaded) and the Nextcloud floor (the bare Nextcloud Dashboard with no Conduction app enabled, on the same reference stack, warm, in the same run), and
+every first-screen widget loaded) and the Nextcloud floor (the workspace page itself with every script, style and translation bundle launchpad ships to the browser blocked, on the same reference stack, warm, in the same run), and
 the layout shift from first paint to total. The workspace SHALL show its first useful content within 300 ms, SHALL be
 complete within the Nextcloud floor plus 150 ms, and SHALL have a layout shift of 0 between the shell and the mounted
 page.
+
+The floor carries the same core Nextcloud scripts as the workspace page (core-main, core-common, the unsupported-browser
+check and its parser chunk, notifications, user_status), so floor and workspace differ only by launchpad's own browser
+work (Ruben, 13 Dec 2026). The bare Dashboard floor it replaces runs a different set of core work, so the budget could carry up to about
+250 ms of core script time on launchpad's side of the budget. The document response, launchpad's server-rendered shell
+included, is in both floor and workspace, so the budget judges launchpad's browser cost.
+The floor page is named in tests/performance/budget.json (`floor`) and blocked by
+tests/e2e/support/launchpadFreeFloor.ts.
 
 #### Scenario: The start page meets the speed rule
 @e2e exclude a timing budget on the reference stack, not a pass or fail in a shared CI runner; measured by tests/e2e/performance.spec.ts (budget entry `workspace-first-paint` in tests/performance/budget.json) in the nightly sweep, and before and after in the PR on the reference stack
 
 - **GIVEN** the reference stack, warm, with Mijn werkdag as the start page, and the floor measured in the same run on
-  the bare Nextcloud Dashboard with no Conduction app enabled
+  the workspace page with launchpad's own browser bundles blocked
 - **WHEN** the start page is opened ten times
 - **THEN** the median first useful content is at most 300 ms
 - **AND** the median total is at most the Nextcloud floor plus 150 ms, and the layout shift is 0
@@ -214,7 +237,6 @@ paint (REQ-FPS-007).
 - **WHEN** the page loads and the title widget mounts over the shell
 - **THEN** the heading MUST keep its weight, and the page's largest contentful paint MUST remain the shell's heading
 
-@e2e exclude pinned by Vitest TitleWidget.firstContent.style.spec (the shell's and the widget's title weights are equal)
 
 ### Requirement: The shell says when the page could not load (REQ-FPS-008)
 
@@ -275,11 +297,16 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **THEN** the frame shows one block, both times
 
 #### Scenario: An invalid declaration falls back to rows
-@e2e exclude a server-side validation of a widget class's return value; pinned by tests/Unit/Service/WidgetFormatterTest.php::testInvalidPlaceholderIsDropped (a widget returning `spinner` gets no placeholder in its descriptor and draws rows)
 
 - **GIVEN** a Nextcloud widget whose class returns `spinner` from `getPlaceholder()`
 - **WHEN** the catalogue is built
 - **THEN** its descriptor carries no placeholder and its frame shows rows
+
+#### Scenario: The mounted card keeps the shell's shape
+
+- **GIVEN** a dashboard with widgets that wait as rows, lines, a block and squares
+- **WHEN** it is opened once with the scripts held back and once normally
+- **THEN** every widget's frame in the shell and its card on the mounted page carry the same placeholder shape
 
 #### Scenario: The shell and the mounted page agree
 @e2e exclude a parity property of two resolvers; pinned by the shared fixture tests/fixtures/widget-placeholders.json in tests/Unit/Service/FirstPaintShellPlaceholderTest.php and src/utils/__tests__/widgetPlaceholder.fixture.spec.js
@@ -342,7 +369,6 @@ without a content surface white) repaints the shell the same way.
 - **WHEN** a start page loads and the shell shows
 - **THEN** the shell's region MUST carry `app-content` and draw the same ground as the loaded page's `#app-content-vue`, so the page does not change colour at hand-over
 
-@e2e exclude pinned by Vitest firstPaintShellGround.spec (the shell's ground equals CnAppRoot's page ground; option defaults)
 
 ### Requirement: REQ-FPS-012 The shell draws an announcement card's text
 
@@ -367,4 +393,19 @@ keeps its placeholder.
 - **WHEN** the page loads
 - **THEN** the frame MUST show its placeholder rows, as the widget will show no card
 
-@e2e exclude pinned by PHPUnit FirstPaintAnnouncementTest and FirstPaintShellTest; the paint itself is measured on the reference stack (REQ-FPS-007)
+### Requirement: REQ-FPS-013 On a phone the shell draws the notices in the title's frame
+
+On a screen narrower than 768 px, on a dashboard with a title widget, the first-paint shell SHALL draw the install
+offer (REQ-PLB-009) and the hidden-widgets notice (REQ-MRA-007) inside the title widget's frame, under the title, as
+the mounted page does (board LpMobile). The title's frame SHALL keep the height of its content, in the grid's rows,
+and every frame under it SHALL move by what the title's frame grows or shrinks against its authored rows, so each frame
+sits where the mounted grid puts its card. The page SHALL take over from the shell only once the title's cell has its
+content's height. On a wider screen nothing changes.
+
+#### Scenario: The install offer on a phone
+
+- **GIVEN** Pieter opens his dashboard with a title widget at 390 px in a browser tab
+- **WHEN** the page paints before its scripts arrive
+- **THEN** the offer to put Launchpad on the home screen is drawn under the title, inside the title's frame
+- **AND** every other frame sits within 1 px of where the mounted page draws its card, and nothing moves at the
+  hand-over

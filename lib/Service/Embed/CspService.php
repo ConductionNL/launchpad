@@ -25,7 +25,9 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service\Embed;
 
 /**
- * Validates host origins and builds the frame-ancestors header.
+ * Validates the host origins an embed token may be framed by. The
+ * frame-ancestors header itself is built by EmbedRenderService::page()
+ * through Nextcloud's ContentSecurityPolicy.
  *
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
  */
@@ -37,32 +39,6 @@ final class CspService {
 	 * @var string
 	 */
 	public const HEADER = 'Content-Security-Policy';
-
-	/**
-	 * The value of the CSP header for a token's host origins. Without a valid
-	 * origin the embed may be framed by nobody (`'none'`).
-	 *
-	 * @param array<int, mixed> $hostOrigins The token's host origins.
-	 *
-	 * @return string The header value, e.g. `frame-ancestors https://www.zeist.nl`.
-	 *
-	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
-	 */
-	public function generateCspHeader(array $hostOrigins): string {
-		$valid = [];
-		foreach ($hostOrigins as $origin) {
-			if (is_string($origin) === true && $this->validateOriginFormat(origin: $origin) === true) {
-				$valid[] = $this->normalise(origin: $origin);
-			}
-		}
-
-		$valid = array_values(array_unique($valid));
-		if ($valid === []) {
-			return "frame-ancestors 'none'";
-		}
-
-		return 'frame-ancestors ' . implode(' ', $valid);
-	}//end generateCspHeader()
 
 	/**
 	 * Why a list of host origins is refused, or null when it is accepted.
@@ -115,17 +91,6 @@ final class CspService {
 
 		return preg_match($pattern, $origin) === 1;
 	}//end validateOriginFormat()
-
-	/**
-	 * An origin as it goes into the header: lower case, no trailing slash.
-	 *
-	 * @param string $origin The origin.
-	 *
-	 * @return string
-	 */
-	private function normalise(string $origin): string {
-		return strtolower(rtrim(trim($origin), '/'));
-	}//end normalise()
 
 	/**
 	 * The validation refusal body.

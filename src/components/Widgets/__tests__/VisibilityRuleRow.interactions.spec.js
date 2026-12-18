@@ -69,18 +69,38 @@ beforeEach(() => {
 
 describe('VisibilityRuleRow — rule type select', () => {
 	it('switches to the date type from the select and emits the new empty shape', async () => {
-		const wrapper = mountRow({ ruleType: 'group', ruleConfig: { groups: ['sales'] }, isInclude: true })
-		await wrapper.find('[data-test="rule-type-select"] .opt[data-id="date"]').trigger('click')
+		const wrapper = mountRow({
+			ruleType: 'group',
+			ruleConfig: { groups: ['sales'] },
+			isInclude: true,
+		})
+		await wrapper
+			.find('[data-test="rule-type-select"] .opt[data-id="date"]')
+			.trigger('click')
 
-		expect(wrapper.find('[data-test="rule-type-select"]').attributes('data-selected')).toBe('date')
-		expect(lastUpdate(wrapper)).toEqual({ ruleType: 'date', ruleConfig: {}, isInclude: true })
+		expect(
+			wrapper
+				.find('[data-test="rule-type-select"]')
+				.attributes('data-selected'),
+		).toBe('date')
+		expect(lastUpdate(wrapper)).toEqual({
+			ruleType: 'date',
+			ruleConfig: {},
+			isInclude: true,
+		})
 		expect(wrapper.find('[data-test="rule-start-date"]').exists()).toBe(true)
 		expect(wrapper.find('[data-test="rule-groups"]').exists()).toBe(false)
 	})
 
 	it('ignores re-selecting the current type and a cleared selection', async () => {
-		const wrapper = mountRow({ ruleType: 'group', ruleConfig: { groups: ['sales'] }, isInclude: true })
-		await wrapper.find('[data-test="rule-type-select"] .opt[data-id="group"]').trigger('click')
+		const wrapper = mountRow({
+			ruleType: 'group',
+			ruleConfig: { groups: ['sales'] },
+			isInclude: true,
+		})
+		await wrapper
+			.find('[data-test="rule-type-select"] .opt[data-id="group"]')
+			.trigger('click')
 		await wrapper.find('[data-test="rule-type-select"] .clear').trigger('click')
 
 		expect(wrapper.emitted('update:rule')).toBeUndefined()
@@ -90,7 +110,10 @@ describe('VisibilityRuleRow — rule type select', () => {
 
 describe('VisibilityRuleRow — group fields', () => {
 	it('picking a group updates the config, emits it live and enables Save', async () => {
-		const wrapper = mountRow({ ruleType: 'group', ruleConfig: { groups: [] }, isInclude: true }, { isNew: true })
+		const wrapper = mountRow(
+			{ ruleType: 'group', ruleConfig: { groups: [] }, isInclude: true },
+			{ isNew: true },
+		)
 		const saveBtn = wrapper.find('[data-test="rule-save"]')
 		expect(saveBtn.attributes('disabled')).toBeDefined()
 		expect(saveBtn.text()).toBe('Add rule')
@@ -108,29 +131,60 @@ describe('VisibilityRuleRow — group fields', () => {
 	})
 
 	it('labels the actions Save / Remove for a persisted rule and disables them while busy', () => {
-		const wrapper = mountRow({ id: 4, ruleType: 'group', ruleConfig: { groups: ['sales'] }, isInclude: true }, { busy: true })
+		const wrapper = mountRow(
+			{
+				id: 4,
+				ruleType: 'group',
+				ruleConfig: { groups: ['sales'] },
+				isInclude: true,
+			},
+			{ busy: true },
+		)
 		expect(wrapper.find('[data-test="rule-save"]').text()).toBe('Save')
 		expect(wrapper.find('[data-test="rule-remove"]').text()).toBe('Remove')
-		expect(wrapper.find('[data-test="rule-save"]').attributes('disabled')).toBeDefined()
-		expect(wrapper.find('[data-test="rule-remove"]').attributes('disabled')).toBeDefined()
-		expect(wrapper.find('[data-test="rule-mode-include"] input').attributes('name')).toBe('rule-mode-4')
+		expect(
+			wrapper.find('[data-test="rule-save"]').attributes('disabled'),
+		).toBeDefined()
+		expect(
+			wrapper.find('[data-test="rule-remove"]').attributes('disabled'),
+		).toBeDefined()
+		expect(
+			wrapper.find('[data-test="rule-mode-include"] input').attributes('name'),
+		).toBe('rule-mode-4')
 	})
 })
 
 describe('VisibilityRuleRow — time fields', () => {
 	it('typing start/end times emits them and flags a malformed time inline', async () => {
-		const wrapper = mountRow({ ruleType: 'time', ruleConfig: {}, isInclude: true })
+		const wrapper = mountRow({
+			ruleType: 'time',
+			ruleConfig: {},
+			isInclude: true,
+		})
 		await wrapper.find('[data-test="rule-start-time"] input').setValue('9am')
 		await wrapper.find('[data-test="rule-end-time"] input').setValue('17:00')
 
-		expect(wrapper.find('[data-test="rule-start-time"]').attributes('data-error')).toBe('true')
-		expect(wrapper.find('[data-test="rule-start-time"] .helper').text()).toBe('Use HH:MM, e.g. 09:00')
-		expect(wrapper.find('[data-test="rule-end-time"]').attributes('data-error')).toBe('false')
-		expect(wrapper.find('[data-test="rule-save"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-test="rule-start-time"]').attributes('data-error'),
+		).toBe('true')
+		expect(wrapper.find('[data-test="rule-start-time"] .helper').text()).toBe(
+			'Use HH:MM, e.g. 09:00',
+		)
+		expect(
+			wrapper.find('[data-test="rule-end-time"]').attributes('data-error'),
+		).toBe('false')
+		expect(
+			wrapper.find('[data-test="rule-save"]').attributes('disabled'),
+		).toBeDefined()
 
 		await wrapper.find('[data-test="rule-start-time"] input').setValue('09:00')
-		expect(lastUpdate(wrapper).ruleConfig).toEqual({ startTime: '09:00', endTime: '17:00' })
-		expect(wrapper.find('[data-test="rule-save"]').attributes('disabled')).toBeUndefined()
+		expect(lastUpdate(wrapper).ruleConfig).toEqual({
+			startTime: '09:00',
+			endTime: '17:00',
+		})
+		expect(
+			wrapper.find('[data-test="rule-save"]').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('toggling a day on and off again drops it from the emitted days', async () => {
@@ -157,11 +211,22 @@ describe('VisibilityRuleRow — time fields', () => {
 
 describe('VisibilityRuleRow — date fields', () => {
 	it('emits both bounds when start and end dates are entered', async () => {
-		const wrapper = mountRow({ ruleType: 'date', ruleConfig: {}, isInclude: true })
-		await wrapper.find('[data-test="rule-start-date"] input').setValue('2026-12-01')
-		await wrapper.find('[data-test="rule-end-date"] input').setValue('2026-12-31')
+		const wrapper = mountRow({
+			ruleType: 'date',
+			ruleConfig: {},
+			isInclude: true,
+		})
+		await wrapper
+			.find('[data-test="rule-start-date"] input')
+			.setValue('2026-12-01')
+		await wrapper
+			.find('[data-test="rule-end-date"] input')
+			.setValue('2026-12-31')
 
-		expect(lastUpdate(wrapper).ruleConfig).toEqual({ startDate: '2026-12-01', endDate: '2026-12-31' })
+		expect(lastUpdate(wrapper).ruleConfig).toEqual({
+			startDate: '2026-12-01',
+			endDate: '2026-12-31',
+		})
 		await wrapper.find('[data-test="rule-save"]').trigger('click')
 		expect(wrapper.emitted('save')[0][0].ruleConfig).toEqual({
 			startDate: '2026-12-01',
@@ -170,32 +235,54 @@ describe('VisibilityRuleRow — date fields', () => {
 	})
 
 	it('emits an end-only range and blocks Save on a malformed end date', async () => {
-		const wrapper = mountRow({ ruleType: 'date', ruleConfig: {}, isInclude: true })
-		await wrapper.find('[data-test="rule-end-date"] input').setValue('2026-12-31')
+		const wrapper = mountRow({
+			ruleType: 'date',
+			ruleConfig: {},
+			isInclude: true,
+		})
+		await wrapper
+			.find('[data-test="rule-end-date"] input')
+			.setValue('2026-12-31')
 		expect(lastUpdate(wrapper).ruleConfig).toEqual({ endDate: '2026-12-31' })
 		expect(wrapper.vm.isValid).toBe(true)
 
-		await wrapper.find('[data-test="rule-end-date"] input').setValue('31/12/2026')
-		expect(wrapper.find('[data-test="rule-end-date"] .helper').text()).toBe('Use YYYY-MM-DD')
+		await wrapper
+			.find('[data-test="rule-end-date"] input')
+			.setValue('31/12/2026')
+		expect(wrapper.find('[data-test="rule-end-date"] .helper').text()).toBe(
+			'Use YYYY-MM-DD',
+		)
 		expect(wrapper.vm.isValid).toBe(false)
 		await wrapper.find('[data-test="rule-save"]').trigger('click')
 		expect(wrapper.emitted('save')).toBeUndefined()
 	})
 
 	it('is invalid with neither bound set', () => {
-		const wrapper = mountRow({ ruleType: 'date', ruleConfig: {}, isInclude: true })
+		const wrapper = mountRow({
+			ruleType: 'date',
+			ruleConfig: {},
+			isInclude: true,
+		})
 		expect(wrapper.vm.isValid).toBe(false)
 	})
 })
 
 describe('VisibilityRuleRow — attribute fields', () => {
 	it('typing attribute and value and choosing an operator emits the full config', async () => {
-		const wrapper = mountRow({ ruleType: 'attribute', ruleConfig: {}, isInclude: true })
+		const wrapper = mountRow({
+			ruleType: 'attribute',
+			ruleConfig: {},
+			isInclude: true,
+		})
 		await wrapper.find('[data-test="rule-attribute"] input').setValue('language')
 		await wrapper.find('[data-test="rule-value"] input').setValue('nl')
-		await wrapper.find('[data-test="rule-operator"] .opt[data-id="starts_with"]').trigger('click')
+		await wrapper
+			.find('[data-test="rule-operator"] .opt[data-id="starts_with"]')
+			.trigger('click')
 
-		expect(wrapper.find('[data-test="rule-operator"]').attributes('data-selected')).toBe('starts_with')
+		expect(
+			wrapper.find('[data-test="rule-operator"]').attributes('data-selected'),
+		).toBe('starts_with')
 		expect(lastUpdate(wrapper).ruleConfig).toEqual({
 			attribute: 'language',
 			operator: 'starts_with',
@@ -209,21 +296,33 @@ describe('VisibilityRuleRow — attribute fields', () => {
 			ruleConfig: { attribute: 'dept', operator: 'contains', value: 'IT' },
 			isInclude: true,
 		})
-		expect(wrapper.find('[data-test="rule-operator"]').attributes('data-selected')).toBe('contains')
+		expect(
+			wrapper.find('[data-test="rule-operator"]').attributes('data-selected'),
+		).toBe('contains')
 
 		await wrapper.find('[data-test="rule-operator"] .clear').trigger('click')
 
 		expect(wrapper.vm.local.ruleConfig.operator).toBe('equals')
-		expect(lastUpdate(wrapper).ruleConfig).toEqual({ attribute: 'dept', operator: 'equals', value: 'IT' })
+		expect(lastUpdate(wrapper).ruleConfig).toEqual({
+			attribute: 'dept',
+			operator: 'equals',
+			value: 'IT',
+		})
 	})
 })
 
 describe('VisibilityRuleRow — include/exclude radios', () => {
 	it('emits isInclude false then true from the exclude and include radios', async () => {
-		const wrapper = mountRow({ ruleType: 'group', ruleConfig: { groups: ['sales'] }, isInclude: true })
+		const wrapper = mountRow({
+			ruleType: 'group',
+			ruleConfig: { groups: ['sales'] },
+			isInclude: true,
+		})
 		await wrapper.find('[data-test="rule-mode-exclude"] input').setValue(true)
 		expect(lastUpdate(wrapper).isInclude).toBe(false)
-		expect(wrapper.find('[data-test="rule-mode-exclude"] input').element.checked).toBe(true)
+		expect(
+			wrapper.find('[data-test="rule-mode-exclude"] input').element.checked,
+		).toBe(true)
 
 		await wrapper.find('[data-test="rule-mode-include"] input').setValue(true)
 		expect(lastUpdate(wrapper).isInclude).toBe(true)
@@ -233,14 +332,26 @@ describe('VisibilityRuleRow — include/exclude radios', () => {
 
 describe('VisibilityRuleRow — unknown rule type', () => {
 	it('keeps the given config, is never valid and emits an empty ruleConfig', async () => {
-		const wrapper = mountRow({ ruleType: 'weather', ruleConfig: { sunny: true }, isInclude: false })
+		const wrapper = mountRow({
+			ruleType: 'weather',
+			ruleConfig: { sunny: true },
+			isInclude: false,
+		})
 
 		expect(wrapper.vm.local.ruleConfig).toEqual({ sunny: true })
 		expect(wrapper.vm.isValid).toBe(false)
-		expect(wrapper.find('[data-test="rule-type-select"]').attributes('data-selected')).toBe('group')
+		expect(
+			wrapper
+				.find('[data-test="rule-type-select"]')
+				.attributes('data-selected'),
+		).toBe('group')
 
 		await wrapper.find('[data-test="rule-mode-include"] input').setValue(true)
-		expect(lastUpdate(wrapper)).toEqual({ ruleType: 'weather', ruleConfig: {}, isInclude: true })
+		expect(lastUpdate(wrapper)).toEqual({
+			ruleType: 'weather',
+			ruleConfig: {},
+			isInclude: true,
+		})
 		await wrapper.find('[data-test="rule-save"]').trigger('click')
 		expect(wrapper.emitted('save')).toBeUndefined()
 	})

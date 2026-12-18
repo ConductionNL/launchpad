@@ -39,28 +39,40 @@ function walk(dir) {
  * @return {string} Its style blocks, joined.
  */
 function styleBlocks(source) {
-	return [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
+	return [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+		.map((m) => m[1])
+		.join('\n')
 }
 
 describe('no header search override (REQ-SRCH-014)', () => {
 	it('the entry point mounts no header search', () => {
 		const main = fs.readFileSync(path.join(SRC, 'main.js'), 'utf8')
 		expect(main).not.toMatch(/headerSearch/i)
-		expect(fs.existsSync(path.join(SRC, 'utils/headerSearchMount.js'))).toBe(false)
-		expect(fs.existsSync(path.join(SRC, 'utils/headerSearchField.js'))).toBe(false)
+		expect(fs.existsSync(path.join(SRC, 'utils/headerSearchMount.js'))).toBe(
+			false,
+		)
+		expect(fs.existsSync(path.join(SRC, 'utils/headerSearchField.js'))).toBe(
+			false,
+		)
 	})
 
-	it('no component style matches core\'s search parts', () => {
+	it("no component style matches core's search parts", () => {
 		const offenders = walk(SRC)
 			.filter((file) => file.endsWith('.vue'))
-			.filter((file) => CORE_SEARCH_PARTS.test(styleBlocks(fs.readFileSync(file, 'utf8'))))
+			.filter((file) =>
+				CORE_SEARCH_PARTS.test(styleBlocks(fs.readFileSync(file, 'utf8'))),
+			)
 		expect(offenders).toEqual([])
 	})
 
-	it('no stylesheet matches core\'s search parts', () => {
+	it("no stylesheet matches core's search parts", () => {
 		const dir = path.join(SRC, 'styles')
-		const sheets = fs.existsSync(dir) ? walk(dir).filter((file) => file.endsWith('.css')) : []
-		const offenders = sheets.filter((file) => CORE_SEARCH_PARTS.test(fs.readFileSync(file, 'utf8')))
+		const sheets = fs.existsSync(dir)
+			? walk(dir).filter((file) => file.endsWith('.css'))
+			: []
+		const offenders = sheets.filter((file) =>
+			CORE_SEARCH_PARTS.test(fs.readFileSync(file, 'utf8')),
+		)
 		expect(offenders).toEqual([])
 	})
 })

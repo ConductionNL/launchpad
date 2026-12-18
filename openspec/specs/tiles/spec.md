@@ -242,7 +242,7 @@ Tile colors MUST be validated to ensure proper display and accessibility.
 #### Scenario: Default colors when not specified
 - GIVEN a tile creation request without `backgroundColor` or `textColor`
 - WHEN the tile is created
-- THEN `backgroundColor` MUST default to `'#0082c9'` (Nextcloud primary) and `textColor` MUST default to `'#ffffff'` (white)
+- THEN `backgroundColor` MUST default to an empty value, which the tile draws in the theme's primary colour, and `textColor` MUST default to `'#ffffff'` (white)
 
 ### Requirement: Tile Link Navigation (REQ-TILE-008)
 
@@ -791,7 +791,6 @@ action as the app-menu discovery.
 - **WHEN** Pieter opens the form on "An app"
 - **THEN** launchpad asked those two addresses and no other
 - **AND** Grafana is listed with port 3000 and the time it was found, and Uptime Kuma is not listed
-@e2e exclude a browser test cannot observe which addresses the Nextcloud server asked, so "no other" has nothing to assert on; pinned by tests/Unit/Service/FoundServicesServiceTest.php testAServiceThatAnswersIsFound; the Grafana row is cited by tiles::grafana-found
 
 #### Scenario: The list lives on the Security tab
 
@@ -814,7 +813,7 @@ action as the app-menu discovery.
 ### Current Implementation Status
 
 **Fully implemented:**
-- REQ-TILE-001 (Create Custom Tile): `TileService::createTile()` with defaults: `iconType: 'class'`, `backgroundColor: '#0082c9'`, `textColor: '#ffffff'`, `linkType: 'url'`, `linkValue: '#'`.
+- REQ-TILE-001 (Create Custom Tile): `TileService::createTile()` with defaults: `iconType: 'class'`, `backgroundColor: ''` (the theme's primary colour), `textColor: '#ffffff'`, `linkType: 'url'`, `linkValue: '#'`.
 - REQ-TILE-002 (List User Tiles): `TileService::getUserTiles()` via `TileMapper::findByUserId()`.
 - REQ-TILE-003 (Update Custom Tile): `TileService::updateTile()` with `findByIdAndUser()` ownership check.
 - REQ-TILE-004 (Delete Custom Tile): `TileService::deleteTile()` with `findByIdAndUser()`.

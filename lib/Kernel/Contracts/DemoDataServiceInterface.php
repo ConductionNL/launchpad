@@ -71,17 +71,21 @@ interface DemoDataServiceInterface {
 	public function listChoices(): array;
 
 	/**
-	 * Import the demo dataset.
+	 * Import a dataset: the shipped demo dataset, or another choice that
+	 * listChoices() offers.
 	 *
 	 * 🔴 THROWS RATHER THAN RETURNING A QUIET FAILURE. The caller reports the
 	 * outcome to an operator who just asked for this, so "nothing happened" must
 	 * not be presentable as success.
 	 *
-	 * @return array{objects: integer, registers: integer, schemas: integer} What was imported.
+	 * @param string $dataset The dataset id; DEMO_DATASET for the shipped one.
+	 *
+	 * @return array{objects: integer, registers: integer, schemas: integer, message?: string, passwords?: array<string, string>} What was imported;
+	 *         `passwords` maps accounts the load created to their password, shown once.
 	 *
 	 * @throws \RuntimeException When the descriptor is missing, unreadable, or OpenRegister is absent.
 	 *
 	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
-	public function install(): array;
+	public function install(string $dataset = self::DEMO_DATASET): array;
 }//end interface

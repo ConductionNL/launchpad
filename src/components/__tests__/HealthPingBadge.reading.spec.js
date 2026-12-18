@@ -26,28 +26,52 @@ beforeEach(() => {
 
 describe('HealthPingBadge reading', () => {
 	it('reports an offline reading with since when, and draws nothing when hidden', async () => {
-		fetchHealthPingBadge.mockResolvedValue({ state: 'offline', checkedAt: '2026-11-25T09:20:00Z', latencyMs: null, stale: false, downSince: '2026-11-25T09:12:00Z' })
-		const wrapper = mount(HealthPingBadge, { props: { placementId: 4, interval: 60, hidden: true } })
+		fetchHealthPingBadge.mockResolvedValue({
+			state: 'offline',
+			checkedAt: '2026-11-25T09:20:00Z',
+			latencyMs: null,
+			stale: false,
+			downSince: '2026-11-25T09:12:00Z',
+		})
+		const wrapper = mount(HealthPingBadge, {
+			props: { placementId: 4, interval: 60, hidden: true },
+		})
 		await flush()
-		expect(wrapper.emitted('reading').at(-1)).toEqual([{ state: 'offline', downSince: '2026-11-25T09:12:00Z' }])
+		expect(wrapper.emitted('reading').at(-1)).toEqual([
+			{ state: 'offline', downSince: '2026-11-25T09:12:00Z' },
+		])
 		expect(wrapper.find('.health-ping-badge').exists()).toBe(false)
 		wrapper.unmount()
 	})
 
 	it('reports no outage time for an online service, and draws the badge when not hidden', async () => {
-		fetchHealthPingBadge.mockResolvedValue({ state: 'online', checkedAt: '2026-11-25T09:20:00Z', latencyMs: 40, stale: false, downSince: null })
-		const wrapper = mount(HealthPingBadge, { props: { placementId: 4, interval: 60 } })
+		fetchHealthPingBadge.mockResolvedValue({
+			state: 'online',
+			checkedAt: '2026-11-25T09:20:00Z',
+			latencyMs: 40,
+			stale: false,
+			downSince: null,
+		})
+		const wrapper = mount(HealthPingBadge, {
+			props: { placementId: 4, interval: 60 },
+		})
 		await flush()
-		expect(wrapper.emitted('reading').at(-1)).toEqual([{ state: 'online', downSince: null }])
+		expect(wrapper.emitted('reading').at(-1)).toEqual([
+			{ state: 'online', downSince: null },
+		])
 		expect(wrapper.find('.health-ping-badge').exists()).toBe(true)
 		wrapper.unmount()
 	})
 
 	it('reports no state when the badge cannot be read', async () => {
 		fetchHealthPingBadge.mockRejectedValue(new Error('403'))
-		const wrapper = mount(HealthPingBadge, { props: { placementId: 4, interval: 60 } })
+		const wrapper = mount(HealthPingBadge, {
+			props: { placementId: 4, interval: 60 },
+		})
 		await flush()
-		expect(wrapper.emitted('reading').at(-1)).toEqual([{ state: null, downSince: null }])
+		expect(wrapper.emitted('reading').at(-1)).toEqual([
+			{ state: null, downSince: null },
+		])
 		wrapper.unmount()
 	})
 })

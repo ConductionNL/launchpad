@@ -49,6 +49,7 @@ use OCP\AppFramework\Http\Response;
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(ScopeEnforcementService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedRefusalPage::class)]
 class EmbedTokenMiddlewareTest extends TestCase {
 
 	private EmbedTokenService&MockObject $tokens;

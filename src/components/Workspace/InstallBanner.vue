@@ -19,8 +19,15 @@
 				<CellphoneArrowDown :size="22" />
 			</span>
 			<span class="launchpad-install-banner__text">
-				<strong class="launchpad-install-banner__title">{{ t('launchpad', 'Put Launchpad on your home screen') }}</strong>
-				<span>{{ t('launchpad', 'Then your workplace opens with one tap, like an app') }}</span>
+				<strong class="launchpad-install-banner__title">{{
+					t('launchpad', 'Put Launchpad on your home screen')
+				}}</strong>
+				<span>{{
+					t(
+						'launchpad',
+						'Then your workplace opens with one tap, like an app',
+					)
+				}}</span>
 			</span>
 		</div>
 		<p
@@ -28,7 +35,12 @@
 			class="launchpad-install-banner__steps"
 			role="status"
 			data-testid="install-banner-steps">
-			{{ t('launchpad', 'In your browser, choose Share and then Add to Home Screen.') }}
+			{{
+				t(
+					'launchpad',
+					'In your browser, choose Share and then Add to Home Screen.',
+				)
+			}}
 		</p>
 		<div class="launchpad-install-banner__actions">
 			<button
@@ -220,7 +232,10 @@ export default {
 	/* LpMobile: the deep brand colour and the card corners of the set
 	   (square in zuiddrecht), as the edit bar takes them. */
 	border-radius: var(--cn-board-card-radius, 12px);
-	background: var(--sc-primary-deep, var(--nldesign-color-primary-hover, var(--color-primary-element)));
+	background: var(
+		--sc-primary-deep,
+		var(--nldesign-color-primary-hover, var(--color-primary-element))
+	);
 	color: var(--color-primary-element-text);
 	font-size: 14px;
 	line-height: 19.6px;

@@ -56,7 +56,11 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addWidgetFromMore, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	saveEditDraft,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { orApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
 import { readAppValue, writeAppValue } from './support/scheduledExports.ts'
@@ -97,7 +101,7 @@ let apiDash: SeededDashboard | null = null
 let shownDash: SeededDashboard | null = null
 let previousHosts: string | null = null
 let previousHatch: string | null = null
-let previousSites: { mode?: string, sites?: unknown[] } | null = null
+let previousSites: { mode?: string; sites?: unknown[] } | null = null
 let fixtureBase = ''
 let reachable = false
 
@@ -349,7 +353,9 @@ test.beforeAll(async () => {
 	previousSites = await (await admin.get(SITES)).json()
 	await writeAppValue(REACH_PRIVATE, 'yes')
 	if (previousSites?.mode === 'all') {
-		const listed = await admin.put(SITES, { data: { sites: previousSites.sites ?? [], mode: 'list' } })
+		const listed = await admin.put(SITES, {
+			data: { sites: previousSites.sites ?? [], mode: 'list' },
+		})
 		expect(listed.status(), await listed.text()).toBeLessThan(300)
 	}
 	await writeHosts([FIXTURE_HOST, ALLOWED_HOST])
@@ -447,7 +453,14 @@ test.afterAll(async () => {
 		await removeSeededDashboard(admin, apiDash)
 		await writeHosts(previousHosts ?? '[]').catch(() => undefined)
 		if (previousSites?.mode) {
-			await admin.put(SITES, { data: { sites: previousSites.sites ?? [], mode: previousSites.mode } }).catch(() => undefined)
+			await admin
+				.put(SITES, {
+					data: {
+						sites: previousSites.sites ?? [],
+						mode: previousSites.mode,
+					},
+				})
+				.catch(() => undefined)
 		}
 		await writeAppValue(REACH_PRIVATE, previousHatch).catch(() => undefined)
 		await admin.dispose()
@@ -465,7 +478,9 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 	const before = await shownIds()
 	const { dialog, form } = await openTileForm(page)
 
-	await form.getByLabel('Path in the response', { exact: true }).fill('$.data.count')
+	await form
+		.getByLabel('Path in the response', { exact: true })
+		.fill('$.data.count')
 	const url = form.getByLabel('URL', { exact: true })
 
 	// A host that is NOT on the allow-list: the server refuses it and the
@@ -482,7 +497,9 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 	// changes that (allowedSites.blockedMessage). Why depends on the host's
 	// lookup (off the list, or private when it does not resolve), so the
 	// shared second line is what is pinned.
-	const refusedLine = new RegExp(`^${BLOCKED_HOST.replace(/\./g, '\\.')} .*\\. An administrator changes this under Security\\.$`)
+	const refusedLine = new RegExp(
+		`^${BLOCKED_HOST.replace(/\./g, '\\.')} .*\\. An administrator changes this under Security\\.$`,
+	)
 	await expect(form.getByText(refusedLine)).toBeVisible()
 	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add, 'an off-list URL cannot be saved').toBeDisabled()
@@ -528,9 +545,9 @@ test('REQ-LIVETILE-002: the refresh offers nothing below 30 s, and an unset one 
 		const { dialog, form } = await openTileForm(page)
 		const refresh = form.getByRole('combobox', { name: 'Refresh' })
 		await expect(refresh).toBeVisible()
-		await expect(form.locator('.live-tile-widget-form__row .v-select')).toContainText(
-			'Every 5 minutes',
-		)
+		await expect(
+			form.locator('.live-tile-widget-form__row .v-select'),
+		).toContainText('Every 5 minutes')
 
 		await refresh.click()
 		// NcSelect renders its list outside the modal.
@@ -935,9 +952,9 @@ test('REQ-LTC-004: the SharePoint "Latest documents" preset lists ten documents 
 
 	await form.getByTestId('live-tile-view-list').check()
 	await choosePreset(page, form, 0) // Latest documents (SharePoint)
-	await expect(form.getByLabel('Path in the response', { exact: true })).toHaveValue(
-		'$.value',
-	)
+	await expect(
+		form.getByLabel('Path in the response', { exact: true }),
+	).toHaveValue('$.value')
 	await expect(form.getByLabel('Number of rows (1 to 50)')).toHaveValue('10')
 	const paths = form.getByLabel('Field path')
 	await expect(paths).toHaveCount(4)

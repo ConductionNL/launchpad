@@ -25,7 +25,8 @@ function mountWrapper(placement, props = {}) {
 
 describe('WidgetWrapper — header visibility', () => {
 	it('treats 0, "0", false and "" as hidden and an absent flag as shown', () => {
-		const shown = (showTitle) => mountWrapper({ id: 1, widgetId: 'data', showTitle }).vm.showHeader
+		const shown = (showTitle) =>
+			mountWrapper({ id: 1, widgetId: 'data', showTitle }).vm.showHeader
 		expect(shown(undefined)).toBe(true)
 		expect(shown(null)).toBe(true)
 		expect(shown(true)).toBe(true)
@@ -38,50 +39,144 @@ describe('WidgetWrapper — header visibility', () => {
 	})
 
 	it('never shows a header on a tile or an NC widget, which paint their own', () => {
-		expect(mountWrapper({ id: 1, widgetId: 'tile-42', showTitle: true }).vm.showHeader).toBe(false)
-		expect(mountWrapper({ id: 1, widgetId: 'nc-widget', showTitle: true }).vm.showHeader).toBe(false)
+		expect(
+			mountWrapper({ id: 1, widgetId: 'tile-42', showTitle: true }).vm
+				.showHeader,
+		).toBe(false)
+		expect(
+			mountWrapper({ id: 1, widgetId: 'nc-widget', showTitle: true }).vm
+				.showHeader,
+		).toBe(false)
 	})
 
-	it('leaves a titled menu\'s heading to the menu (LpMenuWidget); an untitled one keeps the card title', () => {
-		const menu = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: 'Organisatiemenu', style: 'tree' } })
-		expect(menu.vm.showHeader).toBe(false)
-		expect(menu.vm.rendersOwnHeader).toBe(true)
-		const copied = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Organisatiemenu', showTitle: true, content: { title: 'Organisatiemenu' } })
-		expect(copied.vm.showHeader).toBe(false)
-		const custom = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Intranetmenu', showTitle: true, content: { style: 'tree' } })
-		expect(custom.vm.showHeader).toBe(true)
-		const untitled = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: ' ', style: 'tree' } })
+	it('heads a titled menu with the card, with its title and Actions like other cards (#3498)', () => {
+		const menu = mountWrapper({
+			id: 1,
+			widgetId: 'menu',
+			showTitle: true,
+			content: { title: 'Organisatiemenu', style: 'tree' },
+		})
+		expect(menu.vm.showHeader).toBe(true)
+		expect(menu.vm.rendersOwnHeader).toBe(false)
+		expect(menu.vm.widgetTitle).toBe('Organisatiemenu')
+		expect(menu.vm.showActionsMenu).toBe(true)
+		expect(menu.classes()).toContain('launchpad-widget--menu-titled')
+		expect(menu.classes()).not.toContain('launchpad-widget--menu-title-unseen')
+
+		const bar = mountWrapper({
+			id: 1,
+			widgetId: 'menu',
+			showTitle: true,
+			content: { title: 'Organisatiemenu', style: 'bar' },
+		})
+		expect(bar.vm.showHeader).toBe(true)
+		expect(bar.classes()).toContain('launchpad-widget--menu-title-unseen')
+
+		const custom = mountWrapper({
+			id: 1,
+			widgetId: 'menu',
+			customTitle: 'Intranetmenu',
+			showTitle: true,
+			content: { title: 'Organisatiemenu', style: 'tree' },
+		})
+		expect(custom.vm.widgetTitle).toBe('Intranetmenu')
+		const untitled = mountWrapper({
+			id: 1,
+			widgetId: 'menu',
+			showTitle: true,
+			content: { title: ' ', style: 'tree' },
+		})
 		expect(untitled.vm.showHeader).toBe(true)
+		expect(untitled.classes()).not.toContain('launchpad-widget--menu-titled')
+	})
+
+	it('leaves a titled menu its own heading when the card title is off', () => {
+		for (const style of ['tree', 'bar', 'mega']) {
+			const menu = mountWrapper({
+				id: 1,
+				widgetId: 'menu',
+				showTitle: false,
+				content: { title: 'Organisatiemenu', style },
+			})
+			expect(menu.vm.showHeader).toBe(false)
+			expect(menu.classes()).not.toContain('launchpad-widget--menu-titled')
+			expect(menu.classes()).not.toContain(
+				'launchpad-widget--menu-title-unseen',
+			)
+		}
 	})
 
 	it('shows a chromeless widget header only with a custom title', () => {
-		expect(mountWrapper({ id: 1, widgetId: 'divider', showTitle: true }).vm.showHeader).toBe(false)
-		expect(mountWrapper({ id: 1, widgetId: 'label', customTitle: 'Section', showTitle: true }).vm.showHeader).toBe(true)
-		expect(mountWrapper({ id: 1, widgetId: 'label', customTitle: 'Section', showTitle: 0 }).vm.showHeader).toBe(false)
+		expect(
+			mountWrapper({ id: 1, widgetId: 'divider', showTitle: true }).vm
+				.showHeader,
+		).toBe(false)
+		expect(
+			mountWrapper({
+				id: 1,
+				widgetId: 'label',
+				customTitle: 'Section',
+				showTitle: true,
+			}).vm.showHeader,
+		).toBe(true)
+		expect(
+			mountWrapper({
+				id: 1,
+				widgetId: 'label',
+				customTitle: 'Section',
+				showTitle: 0,
+			}).vm.showHeader,
+		).toBe(false)
 	})
 })
 
 describe('WidgetWrapper — chrome and frame', () => {
 	it('marks a list card by its type, so its title hairline is there while it waits (REQ-FPS-003)', () => {
-		for (const widgetId of ['files', 'calendar', 'announcements', 'status-report']) {
+		for (const widgetId of [
+			'files',
+			'calendar',
+			'announcements',
+			'status-report',
+		]) {
 			const wrapper = mountWrapper({ id: 1, widgetId })
-			expect(wrapper.classes(), widgetId).toContain('launchpad-widget--list-head')
+			expect(wrapper.classes(), widgetId).toContain(
+				'launchpad-widget--list-head',
+			)
 		}
-		expect(mountWrapper({ id: 1, widgetId: 'data' }).classes()).not.toContain('launchpad-widget--list-head')
+		expect(mountWrapper({ id: 1, widgetId: 'data' }).classes()).not.toContain(
+			'launchpad-widget--list-head',
+		)
 	})
 
 	it('gives cards the dashboard chrome and chromeless surfaces the default frame', () => {
 		const card = mountWrapper({ id: 1, widgetId: 'data' }).vm
-		expect([card.wrapperChrome, card.isChromelessFrame, card.isTileWidget]).toEqual(['nc-dashboard', false, false])
+		expect([
+			card.wrapperChrome,
+			card.isChromelessFrame,
+			card.isTileWidget,
+		]).toEqual(['nc-dashboard', false, false])
 
-		for (const widgetId of ['tile-7', 'tile', 'header', 'label', 'divider']) {
+		for (const widgetId of [
+			'tile-7',
+			'tile',
+			'header',
+			'label',
+			'divider',
+			'today-first',
+		]) {
 			const vm = mountWrapper({ id: 1, widgetId }).vm
-			expect([vm.wrapperChrome, vm.isChromelessFrame], widgetId).toEqual(['default', true])
+			expect([vm.wrapperChrome, vm.isChromelessFrame], widgetId).toEqual([
+				'default',
+				true,
+			])
 		}
 	})
 
 	it('uses the widget icon and buttons when present', () => {
-		const vm = mountWrapper({ id: 1, widgetId: 'data' }, { widget: { iconUrl: '/i.svg', buttons: [{ text: 'Open' }] } }).vm
+		const vm = mountWrapper(
+			{ id: 1, widgetId: 'data' },
+			{ widget: { iconUrl: '/i.svg', buttons: [{ text: 'Open' }] } },
+		).vm
 		expect(vm.widgetIconUrl).toBe('/i.svg')
 		expect(vm.widgetButtons).toEqual([{ text: 'Open' }])
 		const bare = mountWrapper({ id: 1, widgetId: 'data' }, { widget: null }).vm
@@ -90,13 +185,28 @@ describe('WidgetWrapper — chrome and frame', () => {
 	})
 
 	it('hides the actions menu when the content opts out, and in edit mode, where the three-dot menu takes its place', () => {
-		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showActionsMenu).toBe(true)
-		expect(mountWrapper({ id: 1, widgetId: 'data', content: { showActions: false } }).vm.showActionsMenu).toBe(false)
-		expect(mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm.showActionsMenu).toBe(false)
+		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showActionsMenu).toBe(
+			true,
+		)
+		expect(
+			mountWrapper({
+				id: 1,
+				widgetId: 'data',
+				content: { showActions: false },
+			}).vm.showActionsMenu,
+		).toBe(false)
+		expect(
+			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm
+				.showActionsMenu,
+		).toBe(false)
 	})
 
 	it('puts Upload in the title row of a compact Files card that allows uploads, and asks the widget', () => {
-		const files = { id: 9, widgetId: 'files', content: { layout: 'compact', allowUpload: true } }
+		const files = {
+			id: 9,
+			widgetId: 'files',
+			content: { layout: 'compact', allowUpload: true },
+		}
 		const actions = mountWrapper(files).vm.headerActions
 		expect(actions.map((a) => a.label)).toEqual(['Upload'])
 		const heard = vi.fn()
@@ -105,27 +215,53 @@ describe('WidgetWrapper — chrome and frame', () => {
 		window.removeEventListener('cn-files-widget:upload', heard)
 		expect(heard.mock.calls[0][0].detail).toEqual({ placementId: 9 })
 
-		expect(mountWrapper({ ...files, content: { layout: 'compact' } }).vm.headerActions).toEqual([])
+		expect(
+			mountWrapper({ ...files, content: { layout: 'compact' } }).vm
+				.headerActions,
+		).toEqual([])
 		expect(mountWrapper(files, { editMode: true }).vm.headerActions).toEqual([])
 	})
 
 	it('shows a drag grip in edit mode only (LpEdit)', () => {
-		expect(mountWrapper({ id: 1, widgetId: 'data' }).find('[data-testid="widget-drag-grip"]').exists()).toBe(false)
-		expect(mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).find('[data-testid="widget-drag-grip"]').exists()).toBe(true)
+		expect(
+			mountWrapper({ id: 1, widgetId: 'data' })
+				.find('[data-testid="widget-drag-grip"]')
+				.exists(),
+		).toBe(false)
+		expect(
+			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true })
+				.find('[data-testid="widget-drag-grip"]')
+				.exists(),
+		).toBe(true)
 	})
 
 	it('offers removal unless the host locks it', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.canRemove).toBe(true)
-		expect(mountWrapper({ id: 1, widgetId: 'data', isCompulsory: true }, { removeLocked: true }).vm.canRemove).toBe(false)
+		expect(
+			mountWrapper(
+				{ id: 1, widgetId: 'data', isCompulsory: true },
+				{ removeLocked: true },
+			).vm.canRemove,
+		).toBe(false)
 	})
 
 	it('tells the edit cog to leave Delete out when removal is locked', () => {
-		const CogStub = { name: 'WidgetEditMenu', props: ['removeLocked'], template: '<div />' }
-		const cog = (props) => shallowMount(WidgetWrapper, {
-			propsData: { placement: { id: 1, widgetId: 'data', isCompulsory: 1 }, widget: { title: 'Widget' }, editMode: true, ...props },
-			mocks: { t: (_app, key) => key },
-			global: { stubs: { WidgetEditMenu: CogStub } },
-		}).findComponent(CogStub)
+		const CogStub = {
+			name: 'WidgetEditMenu',
+			props: ['removeLocked'],
+			template: '<div />',
+		}
+		const cog = (props) =>
+			shallowMount(WidgetWrapper, {
+				propsData: {
+					placement: { id: 1, widgetId: 'data', isCompulsory: 1 },
+					widget: { title: 'Widget' },
+					editMode: true,
+					...props,
+				},
+				mocks: { t: (_app, key) => key },
+				global: { stubs: { WidgetEditMenu: CogStub } },
+			}).findComponent(CogStub)
 		expect(cog({}).props('removeLocked')).toBe(false)
 		expect(cog({ removeLocked: true }).props('removeLocked')).toBe(true)
 	})
@@ -134,27 +270,60 @@ describe('WidgetWrapper — chrome and frame', () => {
 describe('WidgetWrapper — acknowledgement gate', () => {
 	it('gates only an owed, required acknowledgement outside edit mode', () => {
 		const placement = { id: 3, widgetId: 'data', requiresAcknowledgement: '1' }
-		expect(mountWrapper(placement, { outstandingAcknowledgement: true }).vm.showAcknowledgementGate).toBe(true)
-		expect(mountWrapper(placement, { outstandingAcknowledgement: false }).vm.showAcknowledgementGate).toBe(false)
-		expect(mountWrapper(placement, { outstandingAcknowledgement: true, editMode: true }).vm.showAcknowledgementGate).toBe(false)
-		expect(mountWrapper({ ...placement, requiresAcknowledgement: 0 }, { outstandingAcknowledgement: true }).vm.showAcknowledgementGate).toBe(false)
+		expect(
+			mountWrapper(placement, { outstandingAcknowledgement: true }).vm
+				.showAcknowledgementGate,
+		).toBe(true)
+		expect(
+			mountWrapper(placement, { outstandingAcknowledgement: false }).vm
+				.showAcknowledgementGate,
+		).toBe(false)
+		expect(
+			mountWrapper(placement, {
+				outstandingAcknowledgement: true,
+				editMode: true,
+			}).vm.showAcknowledgementGate,
+		).toBe(false)
+		expect(
+			mountWrapper(
+				{ ...placement, requiresAcknowledgement: 0 },
+				{ outstandingAcknowledgement: true },
+			).vm.showAcknowledgementGate,
+		).toBe(false)
 	})
 
-	it('re-emits the prompt\'s acknowledgement with the placement, from the card\'s foot row', async () => {
+	it("re-emits the prompt's acknowledgement with the placement, from the card's foot row", async () => {
 		const placement = { id: 3, widgetId: 'data', requiresAcknowledgement: 1 }
 		const wrapper = shallowMount(WidgetWrapper, {
-			propsData: { placement, widget: { title: 'Widget' }, outstandingAcknowledgement: true },
+			propsData: {
+				placement,
+				widget: { title: 'Widget' },
+				outstandingAcknowledgement: true,
+			},
 			mocks: { t: (_app, key) => key },
-			global: { stubs: { CnWidgetWrapper: { name: 'CnWidgetWrapper', template: '<div><slot /><footer><slot name="footer" /></footer></div>' } } },
+			global: {
+				stubs: {
+					CnWidgetWrapper: {
+						name: 'CnWidgetWrapper',
+						template:
+							'<div><slot /><footer><slot name="footer" /></footer></div>',
+					},
+				},
+			},
 		})
-		expect(wrapper.find('footer').findComponent({ name: 'AcknowledgementPrompt' }).exists()).toBe(true)
+		expect(
+			wrapper
+				.find('footer')
+				.findComponent({ name: 'AcknowledgementPrompt' })
+				.exists(),
+		).toBe(true)
 		const prompt = wrapper.findComponent({ name: 'AcknowledgementPrompt' })
 		expect(prompt.exists()).toBe(true)
 		prompt.vm.$emit('acknowledged')
 		expect(wrapper.emitted('acknowledged')).toEqual([[placement]])
 	})
 
-	it('forwards the edit menu\'s edit, who-sees and remove with the placement and its id', () => {
+	it("forwards the edit menu's edit, who-sees and remove with the placement and its id", () => {
 		const placement = { id: 9, widgetId: 'data' }
 		const wrapper = mountWrapper(placement, { editMode: true })
 		const cog = wrapper.findComponent({ name: 'WidgetEditMenu' })
@@ -170,7 +339,12 @@ describe('WidgetWrapper — acknowledgement gate', () => {
 
 describe('WidgetWrapper — a widget on the page ground', () => {
 	it('drops the frame and body padding but keeps the title for styleConfig.surface "ground"', () => {
-		const wrapper = mountWrapper({ id: 1, widgetId: 'announcements', customTitle: 'Nieuws', styleConfig: { surface: 'ground' } })
+		const wrapper = mountWrapper({
+			id: 1,
+			widgetId: 'announcements',
+			customTitle: 'Nieuws',
+			styleConfig: { surface: 'ground' },
+		})
 		expect(wrapper.vm.onGround).toBe(true)
 		expect(wrapper.classes()).toContain('launchpad-widget--ground')
 		const card = wrapper.find('.launchpad-widget__wrapper')
@@ -180,7 +354,11 @@ describe('WidgetWrapper — a widget on the page ground', () => {
 	})
 
 	it('keeps the card frame without it', () => {
-		const wrapper = mountWrapper({ id: 1, widgetId: 'announcements', styleConfig: { surface: 'card' } })
+		const wrapper = mountWrapper({
+			id: 1,
+			widgetId: 'announcements',
+			styleConfig: { surface: 'card' },
+		})
 		expect(wrapper.vm.onGround).toBe(false)
 		expect(wrapper.classes()).not.toContain('launchpad-widget--ground')
 	})

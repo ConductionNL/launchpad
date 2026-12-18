@@ -205,4 +205,25 @@ class BroadenDefaultWidgetRuleTest extends TestCase {
 
 		$this->step()->run($this->output);
 	}//end testACurrentRuleIsNotWrittenAgain()
+
+	/**
+	 * A widget type list that cannot be read (missing or malformed shipped
+	 * JSON) is a logged warning and leaves the rule unwritten.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTypeListIsAWarning(): void {
+		$rule = $this->createMock(originalClassName: RoleFeaturePermission::class);
+		$rule->method('getAllowedWidgetsDecoded')->willThrowException(new RuntimeException('widget type list malformed'));
+		$this->mapper->method('findByGroupId')->willReturn($rule);
+		$this->mapper->expects($this->never())->method('update');
+		$this->output->expects($this->never())->method('info');
+		$this->output->expects($this->once())->method('warning')
+			->with('The default widget rule was not widened: widget type list malformed');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with(message: '[BroadenDefaultWidgetRule] could not read the widget type lists: widget type list malformed');
+
+		(new BroadenDefaultWidgetRule($this->mapper, $logger))->run($this->output);
+	}//end testAnUnreadableTypeListIsAWarning()
 }//end class

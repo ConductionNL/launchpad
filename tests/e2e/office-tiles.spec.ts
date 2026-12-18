@@ -16,7 +16,6 @@
  * state.
  *
  * Gate-19 @e2e traceability:
- *   @e2e office-tiles::pack-placed-and-document-created-twice
  *   @e2e office-tiles::office-tiles-on-a-server-with-nextcloud-office
  *   @e2e office-tiles::unknown-creator-refused
  *
@@ -31,7 +30,11 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
-import { enterEditMode, MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	enterEditMode,
+	MORE_MENU,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 import { contextFor } from './support/principals.ts'
 
 const ADMIN = {
@@ -113,8 +116,14 @@ async function etagOf(path: string): Promise<string | null> {
 async function createFromTile(page: Page, title: string): Promise<string> {
 	await page.goto('/index.php/apps/launchpad')
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
-	await page.locator('.launchpad-grid-item').getByText(title, { exact: true }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: 'File name' }) })
+	await page
+		.locator('.launchpad-grid-item')
+		.getByText(title, { exact: true })
+		.first()
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.getByRole('textbox', { name: 'File name' }) })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await dialog.getByRole('textbox', { name: 'File name' }).fill(FILE_NAME)
 	// The new file opens in its editor, which navigates away and drops the
@@ -140,7 +149,9 @@ async function createFromTile(page: Page, title: string): Promise<string> {
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -148,13 +159,17 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-office')
 	const api = await apiAs(account)
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E Mijn werkplek' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E Mijn werkplek' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
 		const activate = await api.post(`${API}/dashboard/${dash.id}/activate`)
 		expect(activate.status(), await activate.text()).toBeLessThan(300)
-		const preference = await api.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid } })
+		const preference = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: dash.uuid },
+		})
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 	} finally {
 		await api.dispose()
@@ -167,20 +182,33 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e office-tiles::pack-placed-and-document-created-twice
 // @e2e office-tiles::office-tiles-on-a-server-with-nextcloud-office
 test('a New document tile is placed through the App or link tile form and a document created twice gives two files', async ({
 	browser,
 }) => {
 	const tiles = await packTiles()
 	const creators = tiles.filter((tile) => tile.linkType === 'create')
-	test.skip(creators.length === 0, 'no office app on this instance registers a file creator')
+	test.skip(
+		creators.length === 0,
+		'no office app on this instance registers a file creator',
+	)
 	// Nextcloud Text registers a "Text document" creator too; the task is about the office app's.
-	const officeCreators = creators.filter((tile) => !tile.linkValue.startsWith('text:'))
-	test.skip(officeCreators.length === 0, 'no office app on this instance registers a file creator')
-	const newDocument = officeCreators.find((tile) => /document/i.test(tile.title)) ?? officeCreators[0]
+	const officeCreators = creators.filter(
+		(tile) => !tile.linkValue.startsWith('text:'),
+	)
+	test.skip(
+		officeCreators.length === 0,
+		'no office app on this instance registers a file creator',
+	)
+	const newDocument =
+		officeCreators.find((tile) => /document/i.test(tile.title))
+		?? officeCreators[0]
 
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		// Office documents are App or link tiles: the Add widget dialog has no
 		// Office card, and the "New document" tile is ticked in the tile form.
@@ -191,14 +219,24 @@ test('a New document tile is placed through the App or link tile form and a docu
 		await expect(page.getByTestId('widget-picker-office-pack')).toHaveCount(0)
 		// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
 		await page.getByTestId('widget-picker-type-tile').click()
-		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
+		await page
+			.getByTestId('tile-mode')
+			.getByText('An app', { exact: true })
+			.click()
 		const chooser = page.getByTestId('tile-app-chooser')
 		await expect(chooser).toBeVisible()
-		await chooser.getByTestId(`tile-app-tick-create:${newDocument.linkValue}`).check()
+		await chooser
+			.getByTestId(`tile-app-tick-create:${newDocument.linkValue}`)
+			.check()
 		await page.getByTestId('tile-editor-save').click()
 		await expect(chooser).toBeHidden({ timeout: 15_000 })
 		expect(await saveEditDraft(page)).toBeLessThan(300)
-		await expect(page.locator('.launchpad-grid-item').getByText(newDocument.title, { exact: true }).first()).toBeVisible({ timeout: 10_000 })
+		await expect(
+			page
+				.locator('.launchpad-grid-item')
+				.getByText(newDocument.title, { exact: true })
+				.first(),
+		).toBeVisible({ timeout: 10_000 })
 
 		// Create the same document twice: the second one gets a free name.
 		const first = await createFromTile(page, newDocument.title)
@@ -227,7 +265,16 @@ test('an unknown creator is refused with 400 and creates nothing', async () => {
 	} finally {
 		await api.dispose()
 	}
-	for (const extension of ['docx', 'odt', 'xlsx', 'ods', 'pptx', 'odp', 'md', 'txt']) {
+	for (const extension of [
+		'docx',
+		'odt',
+		'xlsx',
+		'ods',
+		'pptx',
+		'odp',
+		'md',
+		'txt',
+	]) {
 		expect(await etagOf(`Documents/${name}.${extension}`)).toBeNull()
 	}
 })

@@ -16,9 +16,7 @@
 	     "<group> · <dashboard>" as the kicker above the title and Delete
 	     tile, Cancel and Save as the footer. Embedded, a plain block draws
 	     the same footer under the form. -->
-	<component
-		:is="embedded ? 'TileEditorBlock' : 'CnDialog'"
-		v-bind="frameProps">
+	<component :is="embedded ? 'TileEditorBlock' : 'CnDialog'" v-bind="frameProps">
 		<!-- tile-form-board-sync REQ-TILE-040: one 640 px form, in the board's order. -->
 		<div class="tile-editor">
 			<div class="tile-editor__form">
@@ -48,8 +46,15 @@
 							:preselectedKeys="preselectedKeys"
 							@update:chosen="chosenApps = $event"
 							@importBookmarks="$emit('importBookmarks', $event)" />
-						<p v-else-if="isAppMode" class="tile-editor__hint" data-testid="tile-editor-app">
-							{{ t('launchpad', 'Opens the app {app}.', { app: readerText(tile.title) || tile.appId || '' }) }}
+						<p
+							v-else-if="isAppMode"
+							class="tile-editor__hint"
+							data-testid="tile-editor-app">
+							{{
+								t('launchpad', 'Opens the app {app}.', {
+									app: readerText(tile.title) || tile.appId || '',
+								})
+							}}
 						</p>
 
 						<div v-if="!isAppMode" class="form-row">
@@ -59,7 +64,12 @@
 									:modelValue="form.title"
 									:label="t('launchpad', 'Name')"
 									:placeholder="t('launchpad', 'Enter tile name')"
+									:required="form.linkType === 'url'"
+									:error="titleError !== ''"
+									:helperText="titleError"
+									:aria-invalid="titleError !== '' ? 'true' : null"
 									data-testid="tile-editor-name"
+									@blur="leftFields.title = true"
 									@update:modelValue="form.title = $event" />
 							</div>
 							<div class="form-row__item">
@@ -79,7 +89,14 @@
 									v-else
 									:modelValue="groupLabel"
 									:label="t('launchpad', 'Group')"
-									:helperText="groupName ? '' : t('launchpad', 'Tiles in a group share its sort order.')"
+									:helperText="
+										groupName
+											? ''
+											: t(
+													'launchpad',
+													'Tiles in a group share its sort order.',
+												)
+									"
 									disabled
 									data-testid="tile-group" />
 							</div>
@@ -133,7 +150,12 @@
 								v-if="form.remoteMode === 'gateway'"
 								v-model="form.remoteUrl"
 								:label="t('launchpad', 'Gateway address')"
-								:helperText="t('launchpad', 'An https address, such as your Guacamole, Citrix or Azure Virtual Desktop web page.')"
+								:helperText="
+									t(
+										'launchpad',
+										'An https address, such as your Guacamole, Citrix or Azure Virtual Desktop web page.',
+									)
+								"
 								type="text"
 								data-testid="tile-remote-url" />
 							<template v-else>
@@ -141,7 +163,9 @@
 									<div class="form-row__item">
 										<NcTextField
 											v-model="form.rdpHost"
-											:label="t('launchpad', 'Computer or server')"
+											:label="
+												t('launchpad', 'Computer or server')
+											"
 											type="text"
 											data-testid="tile-rdp-host" />
 									</div>
@@ -149,20 +173,41 @@
 										<NcTextField
 											v-model="form.rdpPort"
 											:label="t('launchpad', 'Port')"
-											:helperText="t('launchpad', 'Leave empty for {port}.', { port: DEFAULT_RDP_PORT })"
+											:helperText="
+												t(
+													'launchpad',
+													'Leave empty for {port}.',
+													{ port: DEFAULT_RDP_PORT },
+												)
+											"
 											type="number"
 											data-testid="tile-rdp-port" />
 									</div>
 								</div>
 								<NcTextField
 									v-model="form.rdpRemoteApp"
-									:label="t('launchpad', 'Published program (optional)')"
-									:helperText="t('launchpad', 'The RemoteApp name, such as ||Belastingen. Leave empty for the whole desktop.')"
+									:label="
+										t(
+											'launchpad',
+											'Published program (optional)',
+										)
+									"
+									:helperText="
+										t(
+											'launchpad',
+											'The RemoteApp name, such as ||Belastingen. Leave empty for the whole desktop.',
+										)
+									"
 									type="text"
 									data-testid="tile-rdp-program" />
 								<NcTextField
 									v-model="form.rdpGateway"
-									:label="t('launchpad', 'Remote desktop gateway (optional)')"
+									:label="
+										t(
+											'launchpad',
+											'Remote desktop gateway (optional)',
+										)
+									"
 									type="text"
 									data-testid="tile-rdp-gateway" />
 							</template>
@@ -178,13 +223,25 @@
 								label="label"
 								data-testid="tile-sso-template"
 								@update:modelValue="form.ssoTemplate = $event" />
-							<p v-if="ssoTemplateOptions.length === 0" class="tile-editor__hint-small">
-								{{ t('launchpad', 'No sign-on templates yet. An administrator adds them on the Launchpad admin page.') }}
+							<p
+								v-if="ssoTemplateOptions.length === 0"
+								class="tile-editor__hint-small">
+								{{
+									t(
+										'launchpad',
+										'No sign-on templates yet. An administrator adds them on the Launchpad admin page.',
+									)
+								}}
 							</p>
 							<NcTextField
 								v-model="form.ssoAppId"
 								:label="t('launchpad', 'App id')"
-								:helperText="t('launchpad', 'The id the identity provider gives this app.')"
+								:helperText="
+									t(
+										'launchpad',
+										'The id the identity provider gives this app.',
+									)
+								"
 								type="text"
 								data-testid="tile-sso-app-id" />
 						</template>
@@ -195,33 +252,66 @@
 								<NcTextField
 									v-model="form.linkValue"
 									:label="t('launchpad', 'Web address')"
-									:placeholder="t('launchpad', 'https://example.com or /apps/files')"
-									type="text" />
+									:placeholder="
+										t(
+											'launchpad',
+											'https://example.com or /apps/files',
+										)
+									"
+									:required="form.linkType === 'url'"
+									:error="linkValueError !== ''"
+									:helperText="linkValueError"
+									:aria-invalid="
+										linkValueError !== '' ? 'true' : null
+									"
+									data-testid="tile-editor-link-value"
+									type="text"
+									@blur="leftFields.linkValue = true" />
 							</div>
 							<div v-if="!inGroup" class="form-row__item">
 								<NcTextField
 									v-model="form.internalUrl"
-									:label="t('launchpad', 'Internal address (optional)')"
-									:placeholder="t('launchpad', 'e.g. http://intranet.local')"
+									:label="
+										t('launchpad', 'Internal address (optional)')
+									"
+									:placeholder="
+										t('launchpad', 'e.g. http://intranet.local')
+									"
 									type="text" />
 							</div>
 						</div>
-						<p v-if="brandLine" class="tile-editor__hint-small" data-testid="tile-editor-brand">
+						<p
+							v-if="brandLine"
+							class="tile-editor__hint-small"
+							data-testid="tile-editor-brand">
 							{{ brandLine }}
 						</p>
-						<p v-if="!inGroup && !isAppMode" class="tile-editor__hint-small tile-editor__address-in-effect">
+						<p
+							v-if="!inGroup && !isAppMode"
+							class="tile-editor__hint-small tile-editor__address-in-effect">
 							{{ addressInEffect }}
 						</p>
 						<!-- REQ-TILE-041: a tile in a group is a child of the group, not a
 						     placement of its own, so what needs its own placement on the
 						     server (launching, the availability check, the office-network
 						     address, where it opens) is not offered here. -->
-						<p v-else-if="inGroup" class="tile-editor__hint-small" data-testid="tile-in-group-hint">
-							{{ t('launchpad', 'A tile in a group opens its web address in a new tab.') }}
+						<p
+							v-else-if="inGroup"
+							class="tile-editor__hint-small"
+							data-testid="tile-in-group-hint">
+							{{
+								t(
+									'launchpad',
+									'A tile in a group opens its web address in a new tab.',
+								)
+							}}
 						</p>
 
 						<!-- Launcher-tile-open-behaviour: how the tile opens, as three cards. -->
-						<div v-if="!inGroup && !isAppMode" class="tile-editor__opens-in" data-test="tile-editor-opens-in">
+						<div
+							v-if="!inGroup && !isAppMode"
+							class="tile-editor__opens-in"
+							data-test="tile-editor-opens-in">
 							<ChoiceCards
 								:modelValue="form.linkTarget"
 								:options="linkTargetOptions"
@@ -229,16 +319,28 @@
 								:columns="3"
 								name="tile-link-target"
 								@update:modelValue="form.linkTarget = $event" />
-							<p class="tile-editor__hint" data-test="tile-editor-opens-in-default">
+							<p
+								class="tile-editor__hint"
+								data-test="tile-editor-opens-in-default">
 								<template v-if="form.linkTarget === ''">
-									{{ t('launchpad', 'None chosen: the tile opens as the dashboard decides.') }}
+									{{
+										t(
+											'launchpad',
+											'None chosen: the tile opens as the dashboard decides.',
+										)
+									}}
 								</template>
 								<NcButton
 									v-else
 									variant="tertiary"
 									data-test="tile-editor-follow-dashboard"
 									@click="form.linkTarget = ''">
-									{{ t('launchpad', 'Open as the dashboard decides') }}
+									{{
+										t(
+											'launchpad',
+											'Open as the dashboard decides',
+										)
+									}}
 								</NcButton>
 							</p>
 							<p
@@ -250,7 +352,9 @@
 						</div>
 
 						<!-- The icon type (Icon / URL / File) decides the picker under it. -->
-						<div v-if="!isAppMode" class="tile-editor__field tile-editor__icon">
+						<div
+							v-if="!isAppMode"
+							class="tile-editor__field tile-editor__icon">
 							<ChoiceCards
 								:modelValue="iconSource"
 								:options="iconSourceOptions"
@@ -264,9 +368,18 @@
 									<NcButton
 										v-if="iconSource === 'icon'"
 										data-testid="tile-icon-choose"
-										:aria-expanded="iconBrowserOpen ? 'true' : 'false'"
+										:aria-expanded="
+											iconBrowserOpen ? 'true' : 'false'
+										"
 										@click="iconBrowserOpen = !iconBrowserOpen">
-										{{ iconBrowserOpen ? t('launchpad', 'Close the icon list') : t('launchpad', 'Choose an icon') }}
+										{{
+											iconBrowserOpen
+												? t(
+														'launchpad',
+														'Close the icon list',
+													)
+												: t('launchpad', 'Choose an icon')
+										}}
 									</NcButton>
 									<NcTextField
 										v-else-if="iconSource === 'url'"
@@ -290,13 +403,23 @@
 											accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
 											tabindex="-1"
 											aria-hidden="true"
-											@change="onIconFile">
-										<p v-if="iconUploadError" class="tile-editor__warning" role="alert">
+											@change="onIconFile" />
+										<p
+											v-if="iconUploadError"
+											class="tile-editor__warning"
+											role="alert">
 											{{ iconUploadError }}
 										</p>
 									</template>
-									<p class="tile-editor__hint-small" data-testid="tile-icon-colour-note">
-										{{ t('launchpad', 'An SVG icon is drawn in the text colour; an uploaded colour image is shown as it is.') }}
+									<p
+										class="tile-editor__hint-small"
+										data-testid="tile-icon-colour-note">
+										{{
+											t(
+												'launchpad',
+												'An SVG icon is drawn in the text color; an uploaded color image is shown as it is.',
+											)
+										}}
 									</p>
 								</div>
 							</div>
@@ -313,7 +436,6 @@
 								@input="onIcon" />
 						</div>
 
-
 						<!-- REQ-TILE-041: the sort order of the tile's group. -->
 						<NcSelect
 							v-if="!isAppMode"
@@ -327,7 +449,9 @@
 							data-testid="tile-group-sort"
 							@update:modelValue="groupSortBy = $event" />
 
-						<div v-if="!inGroup && !isAppMode" class="tile-editor__health-ping">
+						<div
+							v-if="!inGroup && !isAppMode"
+							class="tile-editor__health-ping">
 							<NcCheckboxRadioSwitch
 								:modelValue="form.healthPingEnabled"
 								type="switch"
@@ -350,7 +474,9 @@
 									type="text"
 									@update:modelValue="healthUrlError = ''"
 									@blur="checkHealthUrlAllowed" />
-								<p v-if="healthUrlError" class="tile-editor__warning">
+								<p
+									v-if="healthUrlError"
+									class="tile-editor__warning">
 									{{ healthUrlError }}
 								</p>
 
@@ -360,7 +486,10 @@
 											v-model="form.expectedStatus"
 											type="number"
 											:label="
-												t('launchpad', 'Expected HTTP status')
+												t(
+													'launchpad',
+													'Expected HTTP status',
+												)
 											" />
 									</div>
 									<div class="form-row__item">
@@ -368,7 +497,10 @@
 											v-model="form.pingInterval"
 											type="number"
 											:label="
-												t('launchpad', 'Check interval (seconds)')
+												t(
+													'launchpad',
+													'Check interval (seconds)',
+												)
 											" />
 									</div>
 								</div>
@@ -382,7 +514,9 @@
 							</template>
 						</div>
 					</div>
-					<aside class="tile-editor__appearance" data-testid="tile-editor-appearance">
+					<aside
+						class="tile-editor__appearance"
+						data-testid="tile-editor-appearance">
 						<h3 class="tile-editor__appearance-title">
 							{{ t('launchpad', 'Appearance') }}
 						</h3>
@@ -391,7 +525,10 @@
 							<div
 								class="tile-preview tile-preview--square"
 								data-testid="tile-editor-preview"
-								:style="{ background: previewBackground, color: textCss }">
+								:style="{
+									background: previewBackground,
+									color: textCss,
+								}">
 								<Pin
 									v-if="form.pinned"
 									class="tile-preview__pin"
@@ -403,7 +540,7 @@
 									class="tile-preview__icon"
 									:src="displayIcon"
 									alt=""
-									data-testid="tile-editor-preview-icon">
+									data-testid="tile-editor-preview-icon" />
 								<svg
 									v-else-if="previewIcon === 'path'"
 									class="tile-preview__icon"
@@ -413,15 +550,26 @@
 									data-testid="tile-editor-preview-icon">
 									<path :d="displayIcon" />
 								</svg>
-								<span v-else class="tile-preview__glyph" aria-hidden="true">{{ previewInitial }}</span>
-								<span v-if="form.iconOnly !== true" class="tile-preview__title">{{ previewName }}</span>
+								<span
+									v-else
+									class="tile-preview__glyph"
+									aria-hidden="true"
+									>{{ previewInitial }}</span
+								>
+								<span
+									v-if="form.iconOnly !== true"
+									class="tile-preview__title"
+									>{{ previewName }}</span
+								>
 							</div>
 							<p class="tile-editor__hint-small">
 								{{ previewLine }}
 							</p>
 						</div>
 						<div class="tile-editor__field">
-							<span :id="colourLabelId" class="tile-editor__label">{{ t('launchpad', 'Tile colour') }}</span>
+							<span :id="colourLabelId" class="tile-editor__label">{{
+								t('launchpad', 'Tile color')
+							}}</span>
 							<!-- REQ-ICT-004 (board LpEditTile): eight theme colours,
 							     each previewing the white icon; "Own colour" keeps the
 							     colour pickers for a hex colour. -->
@@ -434,7 +582,10 @@
 									v-for="swatch in colourSwatches"
 									:key="swatch.token"
 									class="tile-editor__swatch"
-									:class="{ 'tile-editor__swatch--on': form.colourToken === swatch.token }"
+									:class="{
+										'tile-editor__swatch--on':
+											form.colourToken === swatch.token,
+									}"
 									:style="{ background: swatch.css }"
 									:title="swatch.label">
 									<input
@@ -444,11 +595,21 @@
 										:value="swatch.token"
 										:checked="form.colourToken === swatch.token"
 										:aria-label="swatch.label"
-										:data-test="'tile-editor-swatch' + swatch.token"
-										@change="form.colourToken = swatch.token">
-									<span class="tile-editor__swatch-icon" :style="{ color: textCss }" aria-hidden="true">A</span>
+										:data-test="
+											'tile-editor-swatch' + swatch.token
+										"
+										@change="form.colourToken = swatch.token" />
+									<span
+										class="tile-editor__swatch-icon"
+										:style="{ color: textCss }"
+										aria-hidden="true"
+										>A</span
+									>
 								</label>
-								<div v-if="!isAppMode" class="tile-editor__own" data-testid="tile-editor-tile-own">
+								<div
+									v-if="!isAppMode"
+									class="tile-editor__own"
+									data-testid="tile-editor-tile-own">
 									<label class="tile-editor__swatch-own">
 										<input
 											type="radio"
@@ -456,24 +617,33 @@
 											value=""
 											:checked="form.colourToken === ''"
 											data-test="tile-editor-swatch-own"
-											@change="form.colourToken = ''">
-										{{ t('launchpad', 'Own colour') }}
+											@change="form.colourToken = ''" />
+										{{ t('launchpad', 'Own color') }}
 									</label>
 									<template v-if="form.colourToken === ''">
 										<input
 											type="color"
 											class="tile-editor__picker"
-											:value="pickerValue(form.backgroundColor)"
-											:aria-label="t('launchpad', 'Tile colour')"
+											:value="
+												pickerValue(form.backgroundColor)
+											"
+											:aria-label="
+												t('launchpad', 'Tile color')
+											"
 											data-testid="tile-editor-tile-picker"
-											@input="form.backgroundColor = $event.target.value">
+											@input="
+												form.backgroundColor =
+													$event.target.value
+											" />
 										<NcTextField
 											class="tile-editor__own-field"
 											:modelValue="form.backgroundColor"
-											:label="t('launchpad', 'Own tile colour')"
+											:label="t('launchpad', 'Own tile color')"
 											placeholder="#3669a5"
 											data-testid="tile-editor-tile-hex"
-											@update:modelValue="form.backgroundColor = $event" />
+											@update:modelValue="
+												form.backgroundColor = $event
+											" />
 									</template>
 								</div>
 							</div>
@@ -481,7 +651,11 @@
 
 						<!-- REQ-APPTILE-005: the text colour, with its contrast on the tile colour. -->
 						<div class="tile-editor__field">
-							<span :id="textColourLabelId" class="tile-editor__label">{{ t('launchpad', 'Text colour') }}</span>
+							<span
+								:id="textColourLabelId"
+								class="tile-editor__label"
+								>{{ t('launchpad', 'Text color') }}</span
+							>
 							<div
 								class="tile-editor__swatches"
 								role="radiogroup"
@@ -491,8 +665,14 @@
 									v-for="swatch in textColourSwatches"
 									:key="swatch.name"
 									class="tile-editor__swatch tile-editor__swatch--text"
-									:class="{ 'tile-editor__swatch--on': form.textColour === swatch.name }"
-									:style="{ background: previewBackground, color: swatch.css }"
+									:class="{
+										'tile-editor__swatch--on':
+											form.textColour === swatch.name,
+									}"
+									:style="{
+										background: previewBackground,
+										color: swatch.css,
+									}"
 									:title="swatch.label">
 									<input
 										type="radio"
@@ -501,16 +681,24 @@
 										:value="swatch.name"
 										:checked="form.textColour === swatch.name"
 										:aria-label="swatch.label"
-										:data-testid="'tile-editor-text-' + swatch.name"
-										@change="form.textColour = swatch.name">
-									<span class="tile-editor__swatch-glyph" aria-hidden="true">A</span>
+										:data-testid="
+											'tile-editor-text-' + swatch.name
+										"
+										@change="form.textColour = swatch.name" />
+									<span
+										class="tile-editor__swatch-glyph"
+										aria-hidden="true"
+										>A</span
+									>
 									<span
 										class="tile-editor__swatch-chip"
 										:style="{ background: swatch.css }"
 										aria-hidden="true"
 										data-testid="tile-editor-text-chip" />
 								</label>
-								<div class="tile-editor__own" data-testid="tile-editor-text-own">
+								<div
+									class="tile-editor__own"
+									data-testid="tile-editor-text-own">
 									<label class="tile-editor__swatch-own">
 										<input
 											type="radio"
@@ -518,21 +706,25 @@
 											value="own"
 											:checked="textIsOwn"
 											data-testid="tile-editor-text-own-radio"
-											@change="chooseOwnTextColour">
-										{{ t('launchpad', 'Own colour') }}
+											@change="chooseOwnTextColour" />
+										{{ t('launchpad', 'Own color') }}
 									</label>
 									<template v-if="textIsOwn">
 										<input
 											type="color"
 											class="tile-editor__picker"
 											:value="pickerValue(ownTextColour)"
-											:aria-label="t('launchpad', 'Text colour')"
+											:aria-label="
+												t('launchpad', 'Text color')
+											"
 											data-testid="tile-editor-text-picker"
-											@input="setOwnTextColour($event.target.value)">
+											@input="
+												setOwnTextColour($event.target.value)
+											" />
 										<NcTextField
 											class="tile-editor__own-field"
 											:modelValue="ownTextColour"
-											:label="t('launchpad', 'Own text colour')"
+											:label="t('launchpad', 'Own text color')"
 											placeholder="#ffffff"
 											data-testid="tile-editor-text-hex"
 											@update:modelValue="setOwnTextColour" />
@@ -544,14 +736,21 @@
 								:class="{ 'tile-editor__warning': !contrast.passes }"
 								:role="contrast.passes ? null : 'alert'"
 								data-testid="tile-editor-contrast">
-								<AlertOutline v-if="!contrast.passes" :size="16" aria-hidden="true" />
+								<AlertOutline
+									v-if="!contrast.passes"
+									:size="16"
+									aria-hidden="true" />
 								{{ contrastLine }}
 							</p>
 						</div>
 
 						<!-- What is on the tile, and Pin (REQ-APPTILE-004). -->
-						<fieldset class="tile-editor__fieldset" data-testid="tile-editor-on-tile">
-							<legend>{{ t('launchpad', 'What is on the tile') }}</legend>
+						<fieldset
+							class="tile-editor__fieldset"
+							data-testid="tile-editor-on-tile">
+							<legend>
+								{{ t('launchpad', 'What is on the tile') }}
+							</legend>
 							<NcCheckboxRadioSwitch
 								:modelValue="form.iconOnly !== true"
 								type="switch"
@@ -576,11 +775,15 @@
 							</NcCheckboxRadioSwitch>
 						</fieldset>
 						<p class="tile-editor__hint-small tile-editor__brand-note">
-							{{ t('launchpad', 'The organisation\'s standard tiles (Conduction, Nextcloud, sendent) show the brand\'s white logo on its colour, without payoff.') }}
+							{{
+								t(
+									'launchpad',
+									"The organisation's standard tiles (Conduction, Nextcloud, sendent) show the brand's white logo on its color, without payoff.",
+								)
+							}}
 						</p>
 					</aside>
 				</div>
-
 			</div>
 		</div>
 		<template #actions>
@@ -601,7 +804,11 @@
 				<div class="tile-editor__actions-right">
 					<!-- #3497: the house button pair, tertiary Cancel and primary
 					     Save with a check, in the dialog and embedded alike. -->
-					<NcButton variant="tertiary" data-cn-dialog-cancel data-testid="tile-editor-cancel" @click="$emit('close')">
+					<NcButton
+						variant="tertiary"
+						data-cn-dialog-cancel
+						data-testid="tile-editor-cancel"
+						@click="$emit('close')">
 						{{ t('launchpad', 'Cancel') }}
 					</NcButton>
 					<NcButton
@@ -612,7 +819,11 @@
 						<template #icon>
 							<Check :size="20" />
 						</template>
-						{{ isAppMode && !tile ? addAppsLabel : t('launchpad', 'Save') }}
+						{{
+							isAppMode && !tile
+								? addAppsLabel
+								: t('launchpad', 'Save')
+						}}
 					</NcButton>
 				</div>
 			</div>
@@ -640,9 +851,21 @@ import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
 import TileEditorBlock from '../components/TileEditorBlock.vue'
-import { FLAG_PROP, LIST_PROP, NULLABLE_OBJECT_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
-import { fetchHealthPingBadge, validateHealthPingConfig } from '../services/healthPingClient.js'
-import { ICON_CATALOGUE, loadIconCatalogue, normaliseIconValue } from '../services/iconCatalogue.js'
+import {
+	FLAG_PROP,
+	LIST_PROP,
+	NULLABLE_OBJECT_PROP,
+	TEXT_PROP,
+} from '../constants/propDefinitions.js'
+import {
+	fetchHealthPingBadge,
+	validateHealthPingConfig,
+} from '../services/healthPingClient.js'
+import {
+	ICON_CATALOGUE,
+	loadIconCatalogue,
+	normaliseIconValue,
+} from '../services/iconCatalogue.js'
 import { validateIframeUrl } from '../services/iframeClient.js'
 import { uploadFile } from '../services/resourceService.js'
 import { catalogueChoice } from '../utils/addTiles.js'
@@ -650,12 +873,29 @@ import { blockedReason } from '../utils/allowedSites.js'
 import { isOnOfficeNetwork, loadInitialState } from '../utils/loadInitialState.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { lastCheckLine } from '../utils/tileAvailability.js'
-import { isColourToken, TILE_COLOUR_TOKENS, tileBackground } from '../utils/tileColour.js'
-import { DEFAULT_RDP_PORT, launchFields, LINK_PROGRAM, LINK_REMOTE, LINK_SSO } from '../utils/tileLaunch.js'
+import {
+	isColourToken,
+	TILE_COLOUR_TOKENS,
+	tileBackground,
+} from '../utils/tileColour.js'
+import {
+	DEFAULT_RDP_PORT,
+	launchFields,
+	LINK_PROGRAM,
+	LINK_REMOTE,
+	LINK_SSO,
+} from '../utils/tileLaunch.js'
 import { NEW_TAB, SAME_TAB, SIDE_PANEL } from '../utils/tileLinkTarget.js'
 import { brandDefaults } from '../utils/tileMode.js'
 import { normaliseSortMode } from '../utils/tileSort.js'
-import { DEFAULT_TEXT_COLOUR, isOwnTextColour, isTextColour, TEXT_COLOURS, textColourValue, textContrast } from '../utils/tileTextColour.js'
+import {
+	DEFAULT_TEXT_COLOUR,
+	isOwnTextColour,
+	isTextColour,
+	TEXT_COLOURS,
+	textColourValue,
+	textContrast,
+} from '../utils/tileTextColour.js'
 import { allowListMessage } from '../utils/urlAllowList.js'
 
 const MIN_PING_INTERVAL = 15
@@ -674,8 +914,12 @@ const RESOURCE_PATH = '/apps/launchpad/resource/'
 function tileLaunchOptions() {
 	const state = loadInitialState('workspace')
 	return {
-		schemes: Array.isArray(state.tileAllowedSchemes) ? state.tileAllowedSchemes : [],
-		templates: Array.isArray(state.ssoLaunchTemplates) ? state.ssoLaunchTemplates : [],
+		schemes: Array.isArray(state.tileAllowedSchemes)
+			? state.tileAllowedSchemes
+			: [],
+		templates: Array.isArray(state.ssoLaunchTemplates)
+			? state.ssoLaunchTemplates
+			: [],
 	}
 }
 
@@ -688,7 +932,7 @@ export default {
 		TileEditorBlock,
 		NcButton,
 		NcTextField,
-			NcCheckboxRadioSwitch,
+		NcCheckboxRadioSwitch,
 		NcSelect,
 		CnIconBrowser,
 		ChoiceCards,
@@ -775,6 +1019,8 @@ export default {
 			},
 
 			healthUrlError: '',
+			// #3486: the required fields the user has left, which may now say they are empty.
+			leftFields: { title: false, linkValue: false },
 			// REQ-APPTILE-004: the apps ticked in "Choose the app".
 			chosenApps: [],
 			// REQ-APPTILE-004: the brand whose defaults the form filled in.
@@ -815,7 +1061,44 @@ export default {
 			if (this.form.linkType !== 'url') {
 				return false
 			}
-			return readerText(this.form.title).trim() === '' || String(this.form.linkValue ?? '').trim() === ''
+			return (
+				readerText(this.form.title).trim() === ''
+				|| String(this.form.linkValue ?? '').trim() === ''
+			)
+		},
+
+		/**
+		 * What an empty Name says once the user has left it (#3486).
+		 *
+		 * @return {string} The message, or '' when there is none.
+		 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
+		 */
+		titleError() {
+			if (
+				this.form.linkType !== 'url'
+				|| !this.leftFields.title
+				|| readerText(this.form.title).trim() !== ''
+			) {
+				return ''
+			}
+			return t('launchpad', 'Give the tile a name.')
+		},
+
+		/**
+		 * What an empty Web address says once the user has left it (#3486).
+		 *
+		 * @return {string} The message, or '' when there is none.
+		 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
+		 */
+		linkValueError() {
+			if (
+				this.form.linkType !== 'url'
+				|| !this.leftFields.linkValue
+				|| String(this.form.linkValue ?? '').trim() !== ''
+			) {
+				return ''
+			}
+			return t('launchpad', 'Enter the web address the tile opens.')
 		},
 
 		/**
@@ -849,7 +1132,9 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
 		 */
 		preselectedKeys() {
-			return this.preselectedApp && !this.tile ? [catalogueChoice(this.preselectedApp).key] : []
+			return this.preselectedApp && !this.tile
+				? [catalogueChoice(this.preselectedApp).key]
+				: []
 		},
 
 		/**
@@ -869,8 +1154,26 @@ export default {
 		modeOptions() {
 			const placed = Boolean(this.tile)
 			return [
-				{ value: 'app', label: t('launchpad', 'An app'), hint: t('launchpad', 'One of your apps, with its icon and new items.'), disabled: (placed && !this.isAppMode) || this.inGroup },
-				{ value: 'link', label: t('launchpad', 'A link'), hint: t('launchpad', 'Any web address, with a title and an icon.'), disabled: placed && this.isAppMode },
+				{
+					value: 'app',
+					label: t('launchpad', 'An app'),
+					hint: t(
+						'launchpad',
+						'One of your apps, with its icon and new items.',
+					),
+
+					disabled: (placed && !this.isAppMode) || this.inGroup,
+				},
+				{
+					value: 'link',
+					label: t('launchpad', 'A link'),
+					hint: t(
+						'launchpad',
+						'Any web address, with a title and an icon.',
+					),
+
+					disabled: placed && this.isAppMode,
+				},
 			]
 		},
 
@@ -913,7 +1216,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
 		 */
 		textColourSwatches() {
-			return TEXT_COLOURS.map((name) => ({ name, label: this.colourName(name), css: textColourValue(name) }))
+			return TEXT_COLOURS.map((name) => ({
+				name,
+				label: this.colourName(name),
+				css: textColourValue(name),
+			}))
 		},
 
 		/**
@@ -923,7 +1230,8 @@ export default {
 		contrast() {
 			// An app tile without a chosen colour is checked on the primary colour,
 			// as its preview draws it.
-			const colourToken = this.form.colourToken || (this.isAppMode ? '--sc-primary' : '')
+			const colourToken =
+				this.form.colourToken || (this.isAppMode ? '--sc-primary' : '')
 			return textContrast({
 				textColour: this.form.textColour,
 				colourToken,
@@ -941,16 +1249,30 @@ export default {
 		contrastLine() {
 			const vars = {
 				text: this.colourName(this.form.textColour),
-				tile: this.form.colourToken || this.isAppMode
-					? this.colourName(this.form.colourToken || '--sc-primary').toLowerCase()
-					: t('launchpad', 'the own colour'),
+				tile:
+					this.form.colourToken || this.isAppMode
+						? this.colourName(
+								this.form.colourToken || '--sc-primary',
+							).toLowerCase()
+						: t('launchpad', 'the own color'),
 
-				ratio: this.contrast.ratio === null ? '?' : this.contrast.ratio.toFixed(1),
+				ratio:
+					this.contrast.ratio === null
+						? '?'
+						: this.contrast.ratio.toFixed(1),
 			}
 			if (this.contrast.passes) {
-				return t('launchpad', '{text} on {tile}: contrast {ratio}:1, meets WCAG AA (4.5:1)', vars)
+				return t(
+					'launchpad',
+					'{text} on {tile}: contrast {ratio}:1, meets WCAG AA (4.5:1)',
+					vars,
+				)
 			}
-			return t('launchpad', '{text} on {tile}: contrast {ratio}:1, below WCAG AA (4.5:1). Choose white or a lighter tile colour.', vars)
+			return t(
+				'launchpad',
+				'{text} on {tile}: contrast {ratio}:1, below WCAG AA (4.5:1). Choose white or a lighter tile color.',
+				vars,
+			)
 		},
 
 		/**
@@ -961,7 +1283,11 @@ export default {
 			if (this.brand === '' || this.isAppMode) {
 				return ''
 			}
-			return t('launchpad', 'The {brand} tile shows its white logo, without payoff, on the brand colour.', { brand: this.brand })
+			return t(
+				'launchpad',
+				'The {brand} tile shows its white logo, without payoff, on the brand color.',
+				{ brand: this.brand },
+			)
 		},
 
 		/**
@@ -985,8 +1311,17 @@ export default {
 		previewName() {
 			if (this.isAppMode) {
 				const first = this.chosenApps[0]
-				const app = first ? this.discoveredApps.find((entry) => entry.appId === first.tile?.appId) : null
-				return app?.name || readerText(first?.tile?.title) || readerText(this.tile?.title) || t('launchpad', 'App')
+				const app = first
+					? this.discoveredApps.find(
+							(entry) => entry.appId === first.tile?.appId,
+						)
+					: null
+				return (
+					app?.name
+					|| readerText(first?.tile?.title)
+					|| readerText(this.tile?.title)
+					|| t('launchpad', 'App')
+				)
 			}
 			return readerText(this.form.title) || t('launchpad', 'Title')
 		},
@@ -1013,7 +1348,9 @@ export default {
 			if (this.isUrlIcon) {
 				return 'url'
 			}
-			return /^[Mm][\d\s.,-]/.test(String(this.displayIcon || '')) ? 'path' : ''
+			return /^[Mm][\d\s.,-]/.test(String(this.displayIcon || ''))
+				? 'path'
+				: ''
 		},
 
 		/**
@@ -1025,9 +1362,15 @@ export default {
 		 */
 		previewLine() {
 			if (this.isAppMode) {
-				return t('launchpad', 'The app\'s icon in the text colour on the tile colour, with its count of new items.')
+				return t(
+					'launchpad',
+					"The app's icon in the text color on the tile color, with its count of new items.",
+				)
 			}
-			return t('launchpad', 'A link has no count. Its title and icon are on the tile as you choose below.')
+			return t(
+				'launchpad',
+				'A link has no count. Its title and icon are on the tile as you choose below.',
+			)
 		},
 
 		/**
@@ -1041,7 +1384,10 @@ export default {
 			if (this.isAppMode && !this.form.colourToken) {
 				return tileBackground(null, { colourToken: '--sc-primary' })
 			}
-			return tileBackground({ backgroundColor: this.form.backgroundColor }, { colourToken: this.form.colourToken })
+			return tileBackground(
+				{ backgroundColor: this.form.backgroundColor },
+				{ colourToken: this.form.colourToken },
+			)
 		},
 
 		/**
@@ -1066,8 +1412,18 @@ export default {
 		 */
 		linkTargetOptions() {
 			return [
-				{ value: SAME_TAB, label: t('launchpad', 'Same tab'), hint: t('launchpad', 'Replaces Launchpad in this tab.'), disabled: false },
-				{ value: NEW_TAB, label: t('launchpad', 'New tab'), hint: t('launchpad', 'Launchpad stays open.'), disabled: false },
+				{
+					value: SAME_TAB,
+					label: t('launchpad', 'Same tab'),
+					hint: t('launchpad', 'Replaces Launchpad in this tab.'),
+					disabled: false,
+				},
+				{
+					value: NEW_TAB,
+					label: t('launchpad', 'New tab'),
+					hint: t('launchpad', 'Launchpad stays open.'),
+					disabled: false,
+				},
 				{
 					value: SIDE_PANEL,
 					label: t('launchpad', 'In Launchpad, next to the tiles'),
@@ -1084,7 +1440,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-the-tile-form-as-lptegelbewerken-draws-it-req-tile-040
 		 */
 		heading() {
-			return t('launchpad', 'Set up widget: {type}', { type: t('launchpad', 'App or link tile') })
+			return t('launchpad', 'Set up widget: {type}', {
+				type: t('launchpad', 'App or link tile'),
+			})
 		},
 
 		/**
@@ -1097,7 +1455,10 @@ export default {
 			if (!this.dashboardName) {
 				return this.groupLabel
 			}
-			return t('launchpad', '{group} · {dashboard}', { group: this.groupLabel, dashboard: this.dashboardName })
+			return t('launchpad', '{group} · {dashboard}', {
+				group: this.groupLabel,
+				dashboard: this.dashboardName,
+			})
 		},
 
 		/**
@@ -1108,7 +1469,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		canMoveIntoGroup() {
-			return !this.inGroup && this.tile?.id !== undefined && this.tile?.id !== null && this.groups.length > 0
+			return (
+				!this.inGroup
+				&& this.tile?.id !== undefined
+				&& this.tile?.id !== null
+				&& this.groups.length > 0
+			)
 		},
 
 		/**
@@ -1121,7 +1487,10 @@ export default {
 		groupChoices() {
 			return [
 				{ value: null, label: t('launchpad', 'No group') },
-				...this.groups.map((group) => ({ value: group.id, label: group.title || t('launchpad', 'Untitled group') })),
+				...this.groups.map((group) => ({
+					value: group.id,
+					label: group.title || t('launchpad', 'Untitled group'),
+				})),
 			]
 		},
 
@@ -1150,7 +1519,10 @@ export default {
 				{ value: 'manual', label: t('launchpad', 'As placed') },
 			]
 			if (!options.some((option) => option.value === this.groupSortBy)) {
-				options.push({ value: this.groupSortBy, label: t('launchpad', 'Most used first') })
+				options.push({
+					value: this.groupSortBy,
+					label: t('launchpad', 'Most used first'),
+				})
 			}
 			return options
 		},
@@ -1163,7 +1535,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-the-tile-form-as-lptegelbewerken-draws-it-req-tile-040
 		 */
 		hasWebAddress() {
-			return ![LINK_PROGRAM, LINK_REMOTE, LINK_SSO].includes(this.form.linkType)
+			return ![LINK_PROGRAM, LINK_REMOTE, LINK_SSO].includes(
+				this.form.linkType,
+			)
 		},
 
 		/**
@@ -1184,7 +1558,11 @@ export default {
 		 */
 		frameProps() {
 			if (this.embedded) {
-				return { class: 'tile-editor-embedded', 'data-testid': 'tile-editor-embedded', actionsTo: this.actionsTo }
+				return {
+					class: 'tile-editor-embedded',
+					'data-testid': 'tile-editor-embedded',
+					actionsTo: this.actionsTo,
+				}
 			}
 			return {
 				open: this.isOpen,
@@ -1287,8 +1665,6 @@ export default {
 			return normaliseIconValue(this.form.icon)
 		},
 
-
-
 		/**
 		 * The sign-on templates an author picks from.
 		 *
@@ -1296,7 +1672,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-4
 		 */
 		ssoTemplateOptions() {
-			return this.launchOptions.templates.map((template) => ({ value: template.key, label: template.name }))
+			return this.launchOptions.templates.map((template) => ({
+				value: template.key,
+				label: template.name,
+			}))
 		},
 
 		/**
@@ -1307,9 +1686,14 @@ export default {
 		 */
 		programHelp() {
 			if (this.launchOptions.schemes.length === 0) {
-				return t('launchpad', 'No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.')
+				return t(
+					'launchpad',
+					'No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.',
+				)
 			}
-			return t('launchpad', 'Allowed schemes: {schemes}', { schemes: this.launchOptions.schemes.join(', ') })
+			return t('launchpad', 'Allowed schemes: {schemes}', {
+				schemes: this.launchOptions.schemes.join(', '),
+			})
 		},
 
 		/**
@@ -1321,9 +1705,15 @@ export default {
 		 */
 		addressInEffect() {
 			if (this.onOfficeNetwork) {
-				return t('launchpad', 'You are on the office network: this tile opens the internal address')
+				return t(
+					'launchpad',
+					'You are on the office network: this tile opens the internal address',
+				)
 			}
-			return t('launchpad', 'You are not on the office network: this tile opens the main address')
+			return t(
+				'launchpad',
+				'You are not on the office network: this tile opens the main address',
+			)
 		},
 	},
 
@@ -1335,7 +1725,7 @@ export default {
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
 		 */
-		'form.linkValue': function(value) {
+		'form.linkValue': function (value) {
 			this.checkPanelAllowed()
 			this.applyBrandDefaults(value)
 		},
@@ -1368,15 +1758,23 @@ export default {
 						...newTile,
 						internalUrl: newTile.internalUrl || '',
 						iconType: newTile.iconType || 'class',
-						colourToken: isColourToken(newTile.colourToken) ? newTile.colourToken : '',
+						colourToken: isColourToken(newTile.colourToken)
+							? newTile.colourToken
+							: '',
+
 						linkTarget: newTile.linkTarget || '',
 						mode: newTile.mode === 'app' ? 'app' : 'link',
-						textColour: isTextColour(newTile.textColour) ? newTile.textColour : DEFAULT_TEXT_COLOUR,
+						textColour: isTextColour(newTile.textColour)
+							? newTile.textColour
+							: DEFAULT_TEXT_COLOUR,
+
 						iconOnly: newTile.iconOnly === true,
 						pinned: newTile.pinned === true,
 						showCount: newTile.showCount !== false,
 					}
-					this.ownTextColour = isOwnTextColour(newTile.textColour) ? newTile.textColour : '#ffffff'
+					this.ownTextColour = isOwnTextColour(newTile.textColour)
+						? newTile.textColour
+						: '#ffffff'
 				} else {
 					this.resetForm()
 					// REQ-WDG-045: an app the assistant proposed opens on "An app".
@@ -1410,9 +1808,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		chooseGroup(groupId) {
-			const group = this.groups.find((candidate) => candidate.id === groupId) || null
+			const group =
+				this.groups.find((candidate) => candidate.id === groupId) || null
 			this.targetGroupId = group ? group.id : null
-			this.groupSortBy = normaliseSortMode(group ? group.sortBy : this.groupSort)
+			this.groupSortBy = normaliseSortMode(
+				group ? group.sortBy : this.groupSort,
+			)
 		},
 
 		/**
@@ -1434,7 +1835,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
 		 */
 		chooseOwnTextColour() {
-			this.form.textColour = isOwnTextColour(this.ownTextColour) ? this.ownTextColour : '#ffffff'
+			this.form.textColour = isOwnTextColour(this.ownTextColour)
+				? this.ownTextColour
+				: '#ffffff'
 		},
 
 		/**
@@ -1459,12 +1862,21 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
 		 */
 		pickerValue(value) {
-			const text = String(value || '').trim().toLowerCase()
+			const text = String(value || '')
+				.trim()
+				.toLowerCase()
 			if (/^#[0-9a-f]{6}$/.test(text)) {
 				return text
 			}
 			if (/^#[0-9a-f]{3}$/.test(text)) {
-				return '#' + text.slice(1).split('').map((digit) => digit + digit).join('')
+				return (
+					'#'
+					+ text
+						.slice(1)
+						.split('')
+						.map((digit) => digit + digit)
+						.join('')
+				)
 			}
 			return '#000000'
 		},
@@ -1483,7 +1895,10 @@ export default {
 			if (name === 'black') {
 				return t('launchpad', 'Black')
 			}
-			return this.colourSwatches.find((swatch) => swatch.token === name)?.label || name
+			return (
+				this.colourSwatches.find((swatch) => swatch.token === name)?.label
+				|| name
+			)
 		},
 
 		/**
@@ -1538,7 +1953,6 @@ export default {
 			this.form.icon = String(value || '').trim()
 			this.form.iconType = 'url'
 		},
-
 
 		/** @spec openspec/specs/tiles/spec.md */
 		resetForm() {
@@ -1642,7 +2056,10 @@ export default {
 				this.form.icon = resource.url
 				this.form.iconType = 'url'
 			} catch {
-				this.iconUploadError = t('launchpad', 'The icon could not be uploaded.')
+				this.iconUploadError = t(
+					'launchpad',
+					'The icon could not be uploaded.',
+				)
 			} finally {
 				this.iconUploading = false
 				if (event.target) {
@@ -1692,11 +2109,12 @@ export default {
 				healthPingEnabled: true,
 				healthUrl: this.form.healthUrl,
 			})
-			if (
-				result.valid === false
-				&& blockedReason(result) !== ''
-			) {
-				this.healthUrlError = allowListMessage(result, this.form.healthUrl, 'fetch')
+			if (result.valid === false && blockedReason(result) !== '') {
+				this.healthUrlError = allowListMessage(
+					result,
+					this.form.healthUrl,
+					'fetch',
+				)
 			} else if (
 				result.valid === false
 				&& result.errors.includes('invalid_url')
@@ -1727,7 +2145,10 @@ export default {
 				return
 			}
 			if (result.valid === false) {
-				this.panelRefusal = t('launchpad', 'This address cannot open in the panel.')
+				this.panelRefusal = t(
+					'launchpad',
+					'This address cannot open in the panel.',
+				)
 				if (this.form.linkTarget === SIDE_PANEL) {
 					this.form.linkTarget = ''
 				}

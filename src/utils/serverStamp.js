@@ -19,6 +19,8 @@ export function parseServerStamp(value) {
 		return null
 	}
 	const text = String(value).trim()
-	const parsed = new Date(BARE_STAMP.test(text) ? `${text.replace(' ', 'T')}Z` : text)
+	const parsed = new Date(
+		BARE_STAMP.test(text) ? `${text.replace(' ', 'T')}Z` : text,
+	)
 	return Number.isNaN(parsed.getTime()) ? null : parsed
 }

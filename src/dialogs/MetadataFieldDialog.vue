@@ -29,7 +29,9 @@
 			<dl class="metadata-field-dialog__fixed">
 				<div>
 					<dt>{{ t('launchpad', 'Key') }}</dt>
-					<dd><code>{{ field.key }}</code></dd>
+					<dd>
+						<code>{{ field.key }}</code>
+					</dd>
 				</div>
 				<div>
 					<dt>{{ t('launchpad', 'Type') }}</dt>
@@ -52,7 +54,11 @@
 </template>
 
 <script>
-import { CnDialog, NcCheckboxRadioSwitch, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	CnDialog,
+	NcCheckboxRadioSwitch,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { TEXT_PROP } from '../constants/propDefinitions.js'
 import { FIELD_DIALOG_PROPS } from './fieldDialogProps.js'

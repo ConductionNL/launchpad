@@ -263,6 +263,49 @@ class FirstPaintPageTest extends TestCase {
 	}//end testNoShellOnTheAppPages()
 
 	/**
+	 * The discussion needs Talk and OpenRegister both, in the shell as on
+	 * the mounted page (offeredForViewer's `requiresAlso`).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+	 */
+	public function testTheDiscussionNeedsTalkAndOpenRegister(): void {
+		$this->assertTrue(condition: FirstPaintPage::offered(widgetId: 'discussion', apps: ['spreed' => true, 'openregister' => true]));
+		$this->assertFalse(condition: FirstPaintPage::offered(widgetId: 'discussion', apps: ['spreed' => true, 'openregister' => false]));
+		$this->assertFalse(condition: FirstPaintPage::offered(widgetId: 'discussion', apps: ['openregister' => true]));
+		$this->assertFalse(condition: FirstPaintPage::offered(widgetId: 'discussion', apps: []));
+	}//end testTheDiscussionNeedsTalkAndOpenRegister()
+
+	/**
+	 * The PHP list of further apps is the browser's: every `requiresAlso` in
+	 * the widget registry, and nothing else.
+	 *
+	 * @return void
+	 */
+	public function testRequiresAlsoMatchesTheWidgetRegistry(): void {
+		$source = (string) file_get_contents(filename: __DIR__.'/../../../src/constants/widgetRegistry.js');
+		preg_match_all(
+			pattern: "/registerDashboardWidget\\('([^']+)'.*?(?=registerDashboardWidget\\(|\\z)/s",
+			subject: $source,
+			matches: $blocks,
+			flags: PREG_SET_ORDER
+		);
+		$found = [];
+		foreach ($blocks as $block) {
+			if (preg_match(pattern: '/requiresAlso:\\s*\\[([^\\]]*)\\]/', subject: $block[0], matches: $list) === 1) {
+				preg_match_all(pattern: "/'([^']+)'/", subject: $list[1], matches: $apps);
+				$found[$block[1]] = $apps[1];
+			}
+		}
+
+		ksort(array: $found);
+		$expected = FirstPaintPage::REQUIRES_ALSO;
+		ksort(array: $expected);
+		$this->assertSame(expected: $expected, actual: $found);
+	}//end testRequiresAlsoMatchesTheWidgetRegistry()
+
+	/**
 	 * The PHP list is the browser's list: every `requiresApp` in the widget
 	 * registry, and nothing else.
 	 *

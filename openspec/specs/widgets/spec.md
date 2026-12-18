@@ -484,6 +484,12 @@ A Set up widget form opened from Add widget (REQ-WDG-010) is the exception for i
 - WHEN the user clicks its close button or presses `Escape`
 - THEN the form and Add widget MUST both be closed, nothing added
 
+#### Scenario: Cancel closes without submit
+
+- GIVEN the Add widget modal is open
+- WHEN the user clicks Cancel
+- THEN the modal MUST close and no widget MUST be placed
+
 #### Scenario: Backdrop click closes without submit
 
 - GIVEN the modal is open with valid form state
@@ -529,14 +535,14 @@ The set of supported widget types MUST come from a single in-frontend registry t
 
 ### Requirement: Right-click context menu in edit mode (REQ-WDG-015)
 
-When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Delete widget**, **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Delete widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Delete tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
+When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Remove widget** (the same verb as the question it opens, board LpRemoveWidget, #4205), **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Remove widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Remove tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
 
 #### Scenario: Right-click in edit mode opens popover
 
 - GIVEN `canEdit === true` and a widget placement is rendered at coordinates (300, 400) on screen
 - WHEN the user right-clicks anywhere within that widget's content area
 - THEN the system MUST emit a popover at the click position (300, 400)
-- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Delete widget')`, `t('Cancel')`
+- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Remove widget')`, `t('Cancel')`
 - AND the browser's native context menu MUST NOT appear
 
 #### Scenario: Right-click in view mode does nothing
@@ -556,7 +562,7 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 #### Scenario: Remove click deletes the placement
 
 - GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Delete widget`
+- WHEN the user clicks `Remove widget`
 - THEN the system MUST close the popover
 - AND MUST trigger the placement deletion path of REQ-WDG-005 (DELETE `/api/placements/{id}`)
 - AND on success MUST remove the widget's DOM via GridStack `removeWidget`
@@ -568,6 +574,11 @@ When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clic
 - THEN the popover MUST close
 - AND no API call MUST fire
 - AND no widget state MUST change
+
+#### Scenario: Remove is readable against the menu
+- GIVEN the context menu of a widget is open in edit mode
+- WHEN the Remove item is drawn
+- THEN its text MUST have a contrast of at least 4.5:1 against the menu's background
 
 ### Requirement: Auto-close on outside interaction (REQ-WDG-016)
 
@@ -673,6 +684,12 @@ The renderer MUST attempt native-callback rendering (REQ-LWB-002 mountWidget) im
 - THEN polling MUST stop
 - AND the API list MUST remain rendered as the final state
 - AND no further callback checks MUST occur
+
+#### Scenario: An added Nextcloud widget settles in a final state
+
+- GIVEN a user adds a placement of type `nc-widget` to a dashboard
+- WHEN the dashboard shows it
+- THEN its cell MUST end in one visible final state, the native mount or the API list, and MUST NOT stay loading
 
 ### Requirement: Display modes (REQ-WDG-020)
 
@@ -788,198 +805,6 @@ When a new widget capability lands, the EXPECTED_TYPES constant MUST be updated 
 - **WHEN** `npm test` runs
 - **THEN** the test MUST fail with a clear message naming the type and the missing field
 
-### Requirement: REQ-WDG-018 nc-widget placement type
-
-The widget registry MUST include the type `nc-widget` representing a Nextcloud Dashboard widget rendered inside LaunchPad. Its persisted content shape MUST be:
-
-```jsonc
-{
-  "type": "nc-widget",
-  "content": {
-    "widgetId": "string (required, e.g. 'weather_status')",
-    "displayMode": "'vertical' | 'horizontal' (default 'vertical')"
-  }
-}
-```
-
-The renderer MUST be `NcDashboardWidget.vue`. The form MUST present (a) a `<select>` populated from `IManager::getWidgets()` (REQ-WDG-001 — passed in via initial state) and (b) a display-mode `<select>`.
-
-#### Scenario: Form picker lists discovered widgets
-
-- GIVEN initial state `widgets = [{id:'weather_status', title:'Weather'}, {id:'recommendations', title:'Recommended'}]`
-- WHEN the user opens the nc-widget sub-form
-- THEN the picker `<select>` MUST list both options
-- AND validation MUST require a widgetId before Add is enabled
-
-### Requirement: REQ-WDG-019 Two-mode rendering with bridge polling
-
-The renderer MUST attempt native-callback rendering (REQ-LWB-002 mountWidget) immediately on mount. If no callback is registered for the `widgetId`, the renderer MUST fall back to the API list path (REQ-WDG-002 widget items) AND start a polling watcher that re-checks for the callback every 200 ms for up to 15 retries (~3 s total). If the callback registers within the polling window, the renderer MUST switch to native-callback mode (cancelling the in-flight or completed API render).
-
-#### Scenario: Native callback already registered at mount
-
-- GIVEN a Nextcloud widget bundle has registered its callback before the workspace mounts
-- AND a placement of type `nc-widget` with `widgetId = 'notes'` mounts
-- WHEN the renderer's `onMounted` runs
-- THEN it MUST mount via `widgetBridge.mountWidget('notes', containerEl, {...})`
-- AND it MUST NOT issue any `GET /api/widgets/items` request
-
-#### Scenario: Callback registers late within the polling window
-
-- GIVEN no callback for `'notes'` is registered when the renderer mounts
-- AND the `notes` bundle finishes loading 1 second later and registers
-- WHEN the renderer mounts
-- THEN it MUST start the API fallback (issue the items request)
-- AND simultaneously start the 200-ms polling loop
-- WHEN the poll detects the registration on the next tick
-- THEN the renderer MUST switch to native-callback mode (mount via `widgetBridge.mountWidget`)
-- AND any pending or completed API list MUST be hidden (no flicker between modes)
-
-#### Scenario: Callback never registers full API fallback
-
-- GIVEN no callback for `'weather_status'` is registered within 3 seconds
-- WHEN the polling loop reaches retry 15 (~3 s elapsed)
-- THEN polling MUST stop
-- AND the API list MUST remain rendered as the final state
-- AND no further callback checks MUST occur
-
-### Requirement: REQ-WDG-020 Display modes
-
-The API list MUST render in one of two display modes:
-
-- **`vertical`** — flex-column list, 32 px square icon left, title + subtitle right; ellipsis overflow; 8 px gap between rows.
-- **`horizontal`** — flex-row wrap, 120 px square cards, 44 px icon top, centred title + subtitle below; 12 px gap.
-
-The header (above the list area) MUST always render the widget's title + iconUrl from `widgetMeta` (the `IManager::getWidgets()` descriptor).
-
-#### Scenario: Vertical mode list rendering
-
-- GIVEN content `{widgetId: 'recommendations', displayMode: 'vertical'}` and the API returns 4 items
-- WHEN the API fallback renders
-- THEN the list MUST be a flex-column with 4 `<a>` rows
-- AND each row MUST show its icon at 32 px on the left and title/subtitle on the right
-- AND long titles MUST be truncated with ellipsis
-
-#### Scenario: Horizontal mode card rendering
-
-- GIVEN the same content but `displayMode: 'horizontal'`
-- WHEN the API fallback renders
-- THEN the list MUST be a flex-row wrap with 4 cards of approximately 120 px width
-- AND each card MUST show a 44 px icon top + centred text below
-
-### Requirement: REQ-WDG-021 API call shape
-
-When falling back to the API path, the renderer MUST issue exactly:
-
-`GET /ocs/v2.php/apps/launchpad/api/widgets/items?widgets[]={widgetId}&limit=7`
-
-The response MUST be parsed as `{items: {[widgetId]: WidgetItem[]}, meta: {[widgetId]: {iconUrl}}}` (the existing REQ-WDG-002 contract). When the response shape is malformed, the renderer MUST display the empty-state `t('No items available')` and MUST NOT throw.
-
-#### Scenario: Default item limit is 7
-
-- GIVEN any nc-widget renders via API fallback
-- WHEN it issues the items request
-- THEN the URL MUST include `limit=7`
-
-#### Scenario: Empty-list state
-
-- GIVEN the items response contains an empty array for the widgetId
-- WHEN the API fallback renders
-- THEN the cell MUST display `t('No items available')` centred
-- AND no `<a>` items MUST render
-
-### Requirement: REQ-WDG-015 Right-click context menu in edit mode
-
-When the user is in edit mode (per REQ-SHELL-002 `canEdit === true`), right-clicking any widget placement on the grid MUST open a small popover at the cursor position offering at least these three actions: **Edit widget**, **Delete widget**, **Cancel**. The popover MUST offer the same actions, in the same order and under the same names, as the widget's ⋮ Widget menu (board LpEdit), drawn from one shared list: Edit widget, Move, Who sees this widget?, Read confirmation…, Duplicate, Create embed token (for people who may create one), Delete widget; Cancel only closes the popover. A widget whose ⋮ menu names an action differently (a tile's Edit tile and Delete tile, the title's Configure) or leaves one out (the title widget) does the same in the popover (#3858). The popover MUST suppress the browser's native context menu via `event.preventDefault()`. In view mode the right-click MUST fall through to native behaviour (no popover).
-
-#### Scenario: Right-click in edit mode opens popover
-
-- GIVEN `canEdit === true` and a widget placement is rendered at coordinates (300, 400) on screen
-- WHEN the user right-clicks anywhere within that widget's content area
-- THEN the system MUST emit a popover at the click position (300, 400)
-- AND the popover MUST contain at least the buttons `t('Edit widget')`, `t('Delete widget')`, `t('Cancel')`
-- AND the browser's native context menu MUST NOT appear
-
-#### Scenario: Right-click in view mode does nothing
-
-- GIVEN `canEdit === false`
-- WHEN the user right-clicks any widget
-- THEN the popover MUST NOT open
-- AND the browser's native context menu MUST appear normally
-
-#### Scenario: Edit click opens the add/edit modal
-
-- GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Edit widget`
-- THEN the system MUST close the popover
-- AND MUST open the add/edit modal (REQ-WDG-010) with `editingWidget = W`
-
-#### Scenario: Remove click deletes the placement
-
-- GIVEN the popover is open for widget `W`
-- WHEN the user clicks `Delete widget`
-- THEN the system MUST close the popover
-- AND MUST trigger the placement deletion path of REQ-WDG-005 (DELETE `/api/placements/{id}`)
-- AND on success MUST remove the widget's DOM via GridStack `removeWidget`
-
-#### Scenario: Cancel click closes without action
-
-- GIVEN the popover is open
-- WHEN the user clicks `Cancel`
-- THEN the popover MUST close
-- AND no API call MUST fire
-- AND no widget state MUST change
-
-### Requirement: REQ-WDG-016 Auto-close on outside interaction
-
-The popover MUST close when the user clicks anywhere outside its bounding box (including on another widget). Right-clicking a different widget while the popover is open MUST close the current popover and open a new one at the new cursor position. Closing on outside click MUST be wired via a single document-level listener that the grid composable manages on mount/unmount.
-
-#### Scenario: Click outside closes
-
-- GIVEN the popover is open
-- WHEN the user clicks anywhere not inside `.widget-context-menu`
-- THEN the popover MUST close
-
-#### Scenario: Right-click another widget switches popover
-
-- GIVEN the popover is open for widget `W1`
-- WHEN the user right-clicks widget `W2`
-- THEN the popover MUST close for `W1` and reopen for `W2` at the new cursor position
-- AND only one popover MUST be visible at a time
-
-#### Scenario: Listener cleanup on unmount
-
-- GIVEN the workspace shell unmounts
-- WHEN the unmount lifecycle runs
-- THEN the document-level `click` listener MUST be removed
-- AND no popover state MUST leak into a subsequent mount
-@e2e exclude a document-level listener's removal on unmount is not observable from a browser test; pinned by src/composables/__tests__/useGridManager.spec.js ("REQ-WDG-016: detach removes the document click listener (no leaks across mounts)")
-
-### Requirement: REQ-WDG-017 Position constraints
-
-The popover MUST be absolutely positioned at the click coordinates with `min-width: 150px`. If the popover would overflow the viewport on the right or bottom edge, the system SHOULD shift it left/up so it remains fully visible. Z-index MUST be `10000` (above grid, level with modals — popover-then-modal interaction is acceptable since clicking a popover item closes it before the modal opens).
-
-#### Scenario: Popover stays within viewport on right edge
-
-- GIVEN the user right-clicks at `(viewportWidth - 50, 200)` (50 px from right edge)
-- AND the popover's `min-width` is 150 px
-- WHEN the popover renders
-- THEN its `right` edge MUST NOT exceed `viewportWidth`
-- AND its rendered `left` MUST be adjusted to keep it on-screen
-
-#### Scenario: Popover stays within viewport on bottom edge
-
-- GIVEN the user right-clicks at `(400, viewportHeight - 20)` (20 px from bottom edge)
-- WHEN the popover renders
-- THEN its `bottom` edge MUST NOT exceed `viewportHeight`
-- AND its rendered `top` MUST be adjusted upward so the popover is fully visible
-
-#### Scenario: Z-index sits at 10000
-
-- GIVEN the popover is open over a widget
-- WHEN computed styles are inspected
-- THEN the popover element MUST have `z-index: 10000`
-- AND MUST have `min-width: 150px`
-
 ### Requirement: REQ-WDG-027 Single workspace canvas; no separate catalog region
 
 The workspace MUST render the dashboard canvas as its only content region. There MUST NOT be a separate "catalog"/browse region, nor a sidebar mode switch that toggles the workspace away from the canvas. Widget discovery and placement are owned exclusively by the Add-widget flow (`WidgetPickerModal`, REQ-WDG-010), which lists every available widget AND places the chosen one — so a read-only catalog adds navigation cost without unique value.
@@ -1046,8 +871,6 @@ When a Nextcloud dashboard widget declares a reload interval above zero, LaunchP
 - **THEN** the widget's refresh timer stops
 
 ### Requirement: Another app's widget shows that app's items for the viewer (REQ-WDG-030)
-
-@e2e exclude needs the Mail and Deck apps, which the CI instance (NC 32 + openregister) does not have; no Mail- or Deck-specific test exists — the generic item path is pinned by tests/Unit/Service/WidgetItemLoaderTest.php and the nc-widget list rendering by tests/e2e/widgets-nc-widget.spec.ts
 
 When a person places a widget that another Nextcloud app registers, such as the Mail app's mailbox widget or Deck's upcoming cards, LaunchPad MUST ask that app for the items it holds for the viewer and list them with their title, subtitle and icon. Each item MUST link to the item in its own app. When the app returns no items, the widget MUST show the app's own empty message.
 
@@ -1260,9 +1083,10 @@ When the server has a text-to-text assistant for the reader (Nextcloud task proc
 
 ### Requirement: The widgets on the first screen render in the first pass (REQ-WDG-047)
 
-A widget whose top row starts within the first screen of the workspace SHALL mount in the dashboard's first render,
+A widget whose top row starts within the first screen of the workspace, or within one viewport height below it (the
+reach in which REQ-WDG-044 mounts a widget as soon as it is reported), SHALL mount in the dashboard's first render,
 without waiting for it to be reported in view. As soon as the dashboard's placements are known, the renderer of every
-widget type on the first screen SHALL start loading. Widgets further down SHALL keep loading when they come into view
+widget type within that reach SHALL start loading. Widgets further down SHALL keep loading when they come into view
 (REQ-WDG-044).
 
 #### Scenario: The first screen renders at once
@@ -1272,6 +1096,36 @@ widget type on the first screen SHALL start loading. Widgets further down SHALL 
 - **WHEN** he opens the start page
 - **THEN** the tiles render in the first pass, with their renderer requested as soon as the dashboard is known
 - **AND** the chart shows a loading state until it comes into view
+
+#### Scenario: A widget just below the first screen reads with the first screen
+@e2e exclude a timing property (no observer round before the source read); pinned by src/utils/__tests__/firstViewport.spec.js ('is true for a placement whose top row starts within two screen heights') and src/components/__tests__/WidgetWrapper.spec.js ('mounts a widget one screen below at once, where the observer would mount it on its first report'); measured in the PR on the reference stack
+
+- **GIVEN** Marieke's team board has a calendar widget starting less than one screen height below the first screen
+- **WHEN** she opens the board
+- **THEN** the calendar widget mounts in the first render and asks its source with the widgets on the first screen
+
+### Requirement: The picker lays its cards out evenly and scrolls once (REQ-WDG-062)
+
+The widget picker SHALL lay its cards out in an even grid: every card in a row SHALL share its top, width and height,
+and no part of the picker SHALL scroll sideways. Only the picker's body SHALL scroll, so the search field and the
+footer with Add stay in view. A card SHALL show its whole description, unclipped, so nothing waits for a hover.
+
+#### Scenario: Cards align in an even grid
+
+- **GIVEN** the picker is open at 1440px
+- **THEN** every card in a row has the same top, width and height
+- **AND** nothing in the picker scrolls sideways
+
+#### Scenario: One scroll keeps the search and the footer visible
+
+- **GIVEN** the picker is open
+- **WHEN** the user scrolls the picker to its end
+- **THEN** only the picker's body has scrolled, and the search field and Add are still in view
+
+#### Scenario: A card shows its full description
+
+- **GIVEN** the picker is open
+- **THEN** no card's description is clipped
 
 ### Requirement: A widget's miniature is the widget itself, scaled down (REQ-WDG-048)
 
@@ -1290,12 +1144,16 @@ rows.
   weather widget's renderer
 - **AND** opening the picker sent no weather request
 
+#### Scenario: Another app's card draws its own widget
+
+- **GIVEN** the picker lists a widget from another Nextcloud app
+- **THEN** its miniature shows that widget's title and one placeholder in the shape the widget declares
+
 #### Scenario: Every type has sample content
 
 - **GIVEN** the widget registry
 - **WHEN** each type is rendered as a miniature
 - **THEN** each renders without a request, and a type without sample content fails the check
-@e2e exclude a registry-wide check over every widget type with the network watched is a unit test, not a browser journey; pinned by the miniature registry test in this change's tasks
 
 ### Requirement: Add widget is the only way to add to a dashboard (REQ-WDG-049)
 
@@ -1566,12 +1424,12 @@ A placement's `content.headerLink` (`{ label, href, placement? }`) SHALL render 
 A placement with `content.singleRow: true` MUST render its card as one row (CnWidgetWrapper `singleRow`) and MUST show
 the widget's header note right after the title. Without it the card MUST stay stacked with the note among the actions.
 
-#### Scenario: Team strip
+#### Scenario: Team strip (placement can lay its card out as one row)
 - GIVEN the kvk registratie team strip with `singleRow: true`
 - WHEN the people widget reports "11 collega's, 9 aanwezig"
 - THEN the card is single-row and the note sits after the title, not among the actions
 
-#### Scenario: Default
+#### Scenario: Default (placement can lay its card out as one row)
 - GIVEN a placement without `singleRow`
 - THEN the card is stacked and the note sits among the header actions, as before
 

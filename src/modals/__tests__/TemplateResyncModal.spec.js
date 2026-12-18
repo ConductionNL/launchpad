@@ -30,7 +30,8 @@ const stubs = {
 		name: 'CnDialog',
 		props: ['name', 'kicker', 'size'],
 		emits: ['closing', 'update:open'],
-		template: '<div class="cn-dialog-stub" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
+		template:
+			'<div class="cn-dialog-stub" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		emits: ['click'],
@@ -61,7 +62,7 @@ beforeEach(async () => {
 	TemplateResyncModal = (await import('../TemplateResyncModal.vue')).default
 })
 
-async function flush (wrapper) {
+async function flush(wrapper) {
 	await new Promise((resolve) => setTimeout(resolve, 0))
 	await wrapper.vm.$nextTick()
 }
@@ -89,10 +90,12 @@ describe('TemplateResyncModal (rollout window)', () => {
 			dryRun: true,
 		})
 		expect(
-			wrapper.find('[data-testid="template-resync-choice-merge"]').element.checked,
+			wrapper.find('[data-testid="template-resync-choice-merge"]').element
+				.checked,
 		).toBe(true)
 		expect(
-			wrapper.find('[data-testid="template-resync-choice-add_only"]').element.checked,
+			wrapper.find('[data-testid="template-resync-choice-add_only"]').element
+				.checked,
 		).toBe(false)
 		expect(apply(wrapper).attributes('disabled')).toBeDefined()
 	})
@@ -131,7 +134,9 @@ describe('TemplateResyncModal (rollout window)', () => {
 		expect(text).toContain('Only add new widgets')
 		expect(text).toContain('Nothing disappears; personal layout stays.')
 		expect(text).toContain('Keep personal changes')
-		expect(text).toContain('The template wins, except what someone moved or added themselves.')
+		expect(text).toContain(
+			'The template wins, except what someone moved or added themselves.',
+		)
 		expect(text).toContain('Replace everything with the template')
 		expect(text).toContain('Personal changes are lost.')
 	})
@@ -143,19 +148,27 @@ describe('TemplateResyncModal (rollout window)', () => {
 		const wrapper = mountModal()
 		await flush(wrapper)
 
-		expect(wrapper.find('[data-testid="template-resync-no-changes"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="template-resync-changed-count"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="template-resync-no-changes"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper.find('[data-testid="template-resync-changed-count"]').exists(),
+		).toBe(false)
 	})
 
 	it('runs a fresh dry run for another choice and pushes with that strategy', async () => {
 		resyncAdminTemplateMock
 			.mockResolvedValueOnce({ data: PLAN })
 			.mockResolvedValueOnce({ data: { ...PLAN, affectedCount: 150 } })
-			.mockResolvedValueOnce({ data: { async: false, affectedCount: 150, totalCopies: 212 } })
+			.mockResolvedValueOnce({
+				data: { async: false, affectedCount: 150, totalCopies: 212 },
+			})
 		const wrapper = mountModal()
 		await flush(wrapper)
 
-		await wrapper.find('[data-testid="template-resync-choice-add_only"]').trigger('change')
+		await wrapper
+			.find('[data-testid="template-resync-choice-add_only"]')
+			.trigger('change')
 		expect(resyncAdminTemplateMock).toHaveBeenLastCalledWith(1, {
 			strategy: 'add_only',
 			dryRun: true,
@@ -180,11 +193,20 @@ describe('TemplateResyncModal (rollout window)', () => {
 	it('publishes every copy when Publish all copies is ticked (publication-is-a-version REQ-RESYNC-001)', async () => {
 		resyncAdminTemplateMock
 			.mockResolvedValueOnce({ data: PLAN })
-			.mockResolvedValueOnce({ data: { async: false, affectedCount: 212, totalCopies: 212, publishCopies: true } })
+			.mockResolvedValueOnce({
+				data: {
+					async: false,
+					affectedCount: 212,
+					totalCopies: 212,
+					publishCopies: true,
+				},
+			})
 		const wrapper = mountModal()
 		await flush(wrapper)
 
-		await wrapper.find('[data-testid="template-resync-publish-copies"]').setValue(true)
+		await wrapper
+			.find('[data-testid="template-resync-publish-copies"]')
+			.setValue(true)
 		await apply(wrapper).trigger('click')
 		await flush(wrapper)
 		expect(resyncAdminTemplateMock).toHaveBeenLastCalledWith(1, {
@@ -197,11 +219,17 @@ describe('TemplateResyncModal (rollout window)', () => {
 	it('drops a slower answer for an earlier choice', async () => {
 		let resolveFirst
 		resyncAdminTemplateMock
-			.mockReturnValueOnce(new Promise((resolve) => { resolveFirst = resolve }))
+			.mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveFirst = resolve
+				}),
+			)
 			.mockResolvedValueOnce({ data: { ...PLAN, totalCopies: 5 } })
 		const wrapper = mountModal()
 
-		await wrapper.find('[data-testid="template-resync-choice-overwrite"]').trigger('change')
+		await wrapper
+			.find('[data-testid="template-resync-choice-overwrite"]')
+			.trigger('change')
 		await flush(wrapper)
 		resolveFirst({ data: PLAN })
 		await flush(wrapper)
@@ -238,8 +266,12 @@ describe('TemplateResyncModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => 
 		expect(shell.props('name')).toBe(wrapper.vm.title)
 		expect(shell.attributes('data-testid')).toBe('template-resync-dialog')
 		expect(wrapper.findAll('h2')).toHaveLength(1)
-		expect(wrapper.find('.footer [data-testid="template-resync-apply"]').exists()).toBe(true)
-		expect(wrapper.find('.footer [data-testid="template-resync-cancel"]').exists()).toBe(true)
+		expect(
+			wrapper.find('.footer [data-testid="template-resync-apply"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper.find('.footer [data-testid="template-resync-cancel"]').exists(),
+		).toBe(true)
 	})
 
 	it('has an empty kicker without a template', () => {

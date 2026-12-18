@@ -18,9 +18,21 @@ vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text }))
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 
 const context = vi.hoisted(() => ({ current: null }))
-vi.mock('../../composables/useEmbedContext.js', () => ({ useEmbedContext: () => context.current }))
+vi.mock('../../composables/useEmbedContext.js', () => ({
+	useEmbedContext: () => context.current,
+}))
 
-const placements = [{ id: 7, widgetId: 'tile-mail', tileType: 'app', gridX: 0, gridY: 0, tileTitle: 'Mail', tileLinkValue: '/apps/mail' }]
+const placements = [
+	{
+		id: 7,
+		widgetId: 'tile-mail',
+		tileType: 'app',
+		gridX: 0,
+		gridY: 0,
+		tileTitle: 'Mail',
+		tileLinkValue: '/apps/mail',
+	},
+]
 
 /**
  * An embed context with a loaded subject under the given scope.
@@ -30,7 +42,9 @@ const placements = [{ id: 7, widgetId: 'tile-mail', tileType: 'app', gridX: 0, g
  */
 function embedContext(scope) {
 	const payload = ref({ scope, filters: {}, placements })
-	const canRun = (action) => scope.mode === 'read-with-interactions' && scope.allowedActions.includes(action)
+	const canRun = (action) =>
+		scope.mode === 'read-with-interactions'
+		&& scope.allowedActions.includes(action)
 	return {
 		loading: ref(false),
 		error: ref(null),
@@ -52,7 +66,9 @@ function embedContext(scope) {
  */
 async function clickTile(scope) {
 	context.current = embedContext(scope)
-	const wrapper = mount(EmbedView, { global: { stubs: { NcLoadingIcon: true, NcEmptyContent: true } } })
+	const wrapper = mount(EmbedView, {
+		global: { stubs: { NcLoadingIcon: true, NcEmptyContent: true } },
+	})
 	const tile = wrapper.find('.public-share-view__tile')
 	await tile.trigger('click')
 	return { relay: context.current.relay, tile }
@@ -64,20 +80,39 @@ describe('EmbedView drill-down relay', () => {
 	})
 
 	it('relays the opened tile to the host page when the scope allows drillDown', async () => {
-		const { relay, tile } = await clickTile({ mode: 'read-with-interactions', allowedActions: ['drillDown'], allowedFilters: [] })
+		const { relay, tile } = await clickTile({
+			mode: 'read-with-interactions',
+			allowedActions: ['drillDown'],
+			allowedFilters: [],
+		})
 		expect(relay).toHaveBeenCalledTimes(1)
-		expect(relay).toHaveBeenCalledWith('drillDown', { placementId: 7, title: 'Mail', link: '/apps/mail', source: 'user-interaction' })
-		expect(tile.attributes('href'), 'the tile stays a focusable control').toBe('#')
+		expect(relay).toHaveBeenCalledWith('drillDown', {
+			placementId: 7,
+			title: 'Mail',
+			link: '/apps/mail',
+			source: 'user-interaction',
+		})
+		expect(tile.attributes('href'), 'the tile stays a focusable control').toBe(
+			'#',
+		)
 	})
 
 	it('relays nothing under a read-only scope', async () => {
-		const { relay, tile } = await clickTile({ mode: 'read', allowedActions: ['drillDown'], allowedFilters: [] })
+		const { relay, tile } = await clickTile({
+			mode: 'read',
+			allowedActions: ['drillDown'],
+			allowedFilters: [],
+		})
 		expect(tile.attributes('href')).toBeUndefined()
 		expect(relay).not.toHaveBeenCalled()
 	})
 
 	it('relays nothing when interactions leave out drillDown', async () => {
-		const { relay } = await clickTile({ mode: 'read-with-interactions', allowedActions: ['interact'], allowedFilters: [] })
+		const { relay } = await clickTile({
+			mode: 'read-with-interactions',
+			allowedActions: ['interact'],
+			allowedFilters: [],
+		})
 		expect(relay).not.toHaveBeenCalled()
 	})
 })

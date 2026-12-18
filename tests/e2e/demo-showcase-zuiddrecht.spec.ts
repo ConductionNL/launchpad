@@ -24,7 +24,12 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 
 const SHOWCASES = `${API}/admin/demo-showcases`
 const APP = '/index.php/apps/launchpad'
@@ -68,7 +73,9 @@ async function idFor(api: APIRequestContext, uuid: string): Promise<number> {
 	const res = await api.get(`${API}/dashboards/visible`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const found = ((body.items ?? body) as Array<{ id: number; uuid: string }>).find((d) => d.uuid === uuid)
+	const found = ((body.items ?? body) as Array<{ id: number; uuid: string }>).find(
+		(d) => d.uuid === uuid,
+	)
 	expect(found, `dashboard ${uuid} is in the colleague's list`).toBeTruthy()
 	return Number(found!.id)
 }
@@ -118,13 +125,24 @@ test.describe('demo showcases — Zuiddrecht intranet and management information
 		expect(before.permissionLevel).toBe('add_only')
 
 		const added = await colleague.api.post(`${API}/dashboard/${id}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: 40, gridWidth: 4, gridHeight: 2, content: { text: 'Taart in de kantine' } },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 40,
+				gridWidth: 4,
+				gridHeight: 2,
+				content: { text: 'Taart in de kantine' },
+			},
 		})
 		expect(added.status(), await added.text()).toBeLessThan(300)
 		const placementId = Number((await added.json()).id)
-		expect((await read(colleague.api, id)).placements.map((p) => p.id)).toContain(placementId)
+		expect(
+			(await read(colleague.api, id)).placements.map((p) => p.id),
+		).toContain(placementId)
 
-		const renamed = await colleague.api.put(`${API}/dashboard/${id}`, { data: { name: 'Ons intranet' } })
+		const renamed = await colleague.api.put(`${API}/dashboard/${id}`, {
+			data: { name: 'Ons intranet' },
+		})
 		expect(renamed.status(), 'renaming is editing the dashboard').toBe(403)
 		const deleted = await colleague.api.delete(`${API}/dashboard/${id}`)
 		expect(deleted.status(), 'deleting the dashboard').toBe(403)
@@ -138,7 +156,9 @@ test.describe('demo showcases — Zuiddrecht intranet and management information
 	})
 
 	// @e2e demo-data-showcases::the-management-information-is-read-only
-	test('Managementinformatie shows the register counts to a colleague and offers no editing', async ({ browser }) => {
+	test('Managementinformatie shows the register counts to a colleague and offers no editing', async ({
+		browser,
+	}) => {
 		const id = await idFor(colleague.api, managementUuid)
 		const dashboard = await read(colleague.api, id)
 		expect(dashboard.dashboard.name).toBe('Managementinformatie')
@@ -147,7 +167,10 @@ test.describe('demo showcases — Zuiddrecht intranet and management information
 		// The stat cards are the well's own placements (board LpManagement).
 		const well = dashboard.placements.find((p) => p.widgetId === 'container')
 		expect(well, 'the "Vergunningen deze maand" well').toBeTruthy()
-		const inner = (well!.content?.placements ?? []) as Array<{ type: string, content?: Record<string, unknown> }>
+		const inner = (well!.content?.placements ?? []) as Array<{
+			type: string
+			content?: Record<string, unknown>
+		}>
 		const counts = inner
 			.filter((p) => p.type === 'stat')
 			.map((p) => {
@@ -163,18 +186,42 @@ test.describe('demo showcases — Zuiddrecht intranet and management information
 		])
 
 		const added = await colleague.api.post(`${API}/dashboard/${id}/widgets`, {
-			data: { widgetId: 'text', gridX: 0, gridY: 40, gridWidth: 4, gridHeight: 2, content: { text: 'x' } },
+			data: {
+				widgetId: 'text',
+				gridX: 0,
+				gridY: 40,
+				gridWidth: 4,
+				gridHeight: 2,
+				content: { text: 'x' },
+			},
 		})
 		expect(added.status(), 'a view-only dashboard takes no widget').toBe(403)
-		const restyled = await colleague.api.put(`${API}/widgets/${well!.id}`, { data: { content: { ...well!.content, title: 'x' } } })
-		expect(restyled.status(), 'a view-only dashboard changes no widget').toBe(403)
-		expect((await read(colleague.api, id)).placements.length).toBe(dashboard.placements.length)
+		const restyled = await colleague.api.put(`${API}/widgets/${well!.id}`, {
+			data: { content: { ...well!.content, title: 'x' } },
+		})
+		expect(restyled.status(), 'a view-only dashboard changes no widget').toBe(
+			403,
+		)
+		expect((await read(colleague.api, id)).placements.length).toBe(
+			dashboard.placements.length,
+		)
 
-		const { context, page } = await loginAs(browser, colleague.username, colleague.password)
+		const { context, page } = await loginAs(
+			browser,
+			colleague.username,
+			colleague.password,
+		)
 		try {
 			await page.goto(`${APP}/${String(dashboard.dashboard.slug)}`)
-			for (const label of ['Ontvangen', 'In behandeling', 'Wacht op aanvrager', 'Afgerond']) {
-				await expect(page.getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+			for (const label of [
+				'Ontvangen',
+				'In behandeling',
+				'Wacht op aanvrager',
+				'Afgerond',
+			]) {
+				await expect(
+					page.getByText(label, { exact: true }).first(),
+				).toBeVisible({ timeout: 30_000 })
 			}
 			await expect(page.getByTestId('cn-page-edit-bar')).toHaveCount(0)
 		} finally {

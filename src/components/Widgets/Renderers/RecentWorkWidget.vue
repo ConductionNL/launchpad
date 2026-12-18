@@ -5,11 +5,19 @@
 
 <template>
 	<div class="recent-work" data-testid="recent-work-widget">
-		<div v-if="loading" class="recent-work__state" data-testid="recent-work-loading">
+		<div
+			v-if="loading"
+			class="recent-work__state"
+			data-testid="recent-work-loading">
 			<CnWidgetPlaceholder shape="rows" :count="3" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading your recent work…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading your recent work…')
+			}}</span>
 		</div>
-		<p v-else-if="unavailable" class="recent-work__state" data-testid="recent-work-unavailable">
+		<p
+			v-else-if="unavailable"
+			class="recent-work__state"
+			data-testid="recent-work-unavailable">
 			{{ t('launchpad', 'Recent work needs the Activity app.') }}
 		</p>
 		<CnWidgetEmptyState
@@ -19,12 +27,18 @@
 			data-testid="recent-work-empty" />
 		<ul v-else class="recent-work__list" data-testid="recent-work-list">
 			<li v-for="row in rows" :key="row.key">
-				<a :href="row.link" class="recent-work__row" data-testid="recent-work-row">
+				<a
+					:href="row.link"
+					class="recent-work__row"
+					data-testid="recent-work-row">
 					<span class="recent-work__text">
 						<span class="recent-work__title">{{ row.title }}</span>
 						<span class="recent-work__meta">{{ row.meta }}</span>
 					</span>
-					<ChevronRight class="recent-work__chevron" :size="16" aria-hidden="true" />
+					<ChevronRight
+						class="recent-work__chevron"
+						:size="16"
+						aria-hidden="true" />
 				</a>
 			</li>
 		</ul>
@@ -33,9 +47,10 @@
 
 <script>
 import { CnWidgetEmptyState, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
 /** Milliseconds in a day. */
 const DAY_MS = 86400000
@@ -68,7 +83,9 @@ export function recentWhen(value, now, locale) {
 		if (when.getHours() < 12) {
 			return t('launchpad', 'this morning')
 		}
-		return when.getHours() < 18 ? t('launchpad', 'this afternoon') : t('launchpad', 'this evening')
+		return when.getHours() < 18
+			? t('launchpad', 'this afternoon')
+			: t('launchpad', 'this evening')
 	}
 	if (startOfToday - when < 6 * DAY_MS) {
 		return when.toLocaleDateString(locale, { weekday: 'long' })
@@ -84,7 +101,10 @@ export function recentWhen(value, now, locale) {
  * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
  */
 function isDeletion(activity) {
-	return /deleted|_delete/.test(String(activity.type ?? '')) || /deleted/.test(String(activity.subject ?? ''))
+	return (
+		/deleted|_delete/.test(String(activity.type ?? ''))
+		|| /deleted/.test(String(activity.subject ?? ''))
+	)
 }
 
 /**
@@ -97,7 +117,10 @@ function isDeletion(activity) {
  * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
  */
 function thingKeys(activity, name) {
-	return [`${activity.object_type ?? ''}:${activity.object_id ?? name}`, `${activity.app ?? ''}:${name}`]
+	return [
+		`${activity.object_type ?? ''}:${activity.object_id ?? name}`,
+		`${activity.app ?? ''}:${name}`,
+	]
 }
 
 /**
@@ -137,7 +160,11 @@ export function recentWorkRows(activities, limit, now, locale, apps = []) {
 	const rows = []
 	const seen = new Set()
 	for (const activity of Array.isArray(activities) ? activities : []) {
-		const name = String(activity?.object_name ?? '').split('/').filter(Boolean).pop() || ''
+		const name =
+			String(activity?.object_name ?? '')
+				.split('/')
+				.filter(Boolean)
+				.pop() || ''
 		const keys = thingKeys(activity, name)
 		if (isDeletion(activity)) {
 			if (name !== '') {
@@ -153,7 +180,9 @@ export function recentWorkRows(activities, limit, now, locale, apps = []) {
 		rows.push({
 			key: keys[0],
 			title: name,
-			meta: [app, recentWhen(activity.datetime, now, locale)].filter(Boolean).join(' · '),
+			meta: [app, recentWhen(activity.datetime, now, locale)]
+				.filter(Boolean)
+				.join(' · '),
 			link: activity.link,
 		})
 		if (rows.length >= limit) {
@@ -202,9 +231,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
 		 */
 		rows() {
-			const limit = Number(this.content?.limit) > 0 ? Number(this.content.limit) : 6
+			const limit =
+				Number(this.content?.limit) > 0 ? Number(this.content.limit) : 6
 			const apps = Array.isArray(this.content?.apps) ? this.content.apps : []
-			return recentWorkRows(this.activities, limit, new Date(), getCanonicalLocale(), apps)
+			return recentWorkRows(
+				this.activities,
+				limit,
+				new Date(),
+				readerDateLocale(),
+				apps,
+			)
 		},
 	},
 
@@ -219,7 +255,10 @@ export default {
 	async mounted() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample state.
-			Object.assign(this.$data, { loading: false, ...(this.content?.sampleData || {}) })
+			Object.assign(this.$data, {
+				loading: false,
+				...(this.content?.sampleData || {}),
+			})
 			return
 		}
 		const [{ default: axios }, { generateOcsUrl }] = await Promise.all([
@@ -227,9 +266,12 @@ export default {
 			import('@nextcloud/router'),
 		])
 		try {
-			const { data } = await axios.get(generateOcsUrl('/apps/activity/api/v2/activity/self'), {
-				params: { format: 'json', limit: 200 },
-			})
+			const { data } = await axios.get(
+				generateOcsUrl('/apps/activity/api/v2/activity/self'),
+				{
+					params: { format: 'json', limit: 200 },
+				},
+			)
 			this.activities = Array.isArray(data?.ocs?.data) ? data.ocs.data : []
 		} catch (error) {
 			// 304 means no activity yet; anything else means the app cannot answer.

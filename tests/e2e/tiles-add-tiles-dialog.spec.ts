@@ -30,7 +30,6 @@
  *   below), since no CI instance runs an office server.
  *
  * Gate-19 @e2e traceability:
- *   @e2e tiles::add-office-tiles
  *   @e2e tiles::grafana-found
  *   @e2e tiles::an-address-that-is-not-a-web-address-is-refused
  *
@@ -61,7 +60,8 @@ const STAMP = `${Date.now()}`
 const DASHBOARD = `My workspace ${STAMP}`
 const GRAFANA_PORT = 3000
 /** Where Nextcloud reaches the Grafana stand-in. */
-const GRAFANA_URL = process.env.E2E_GRAFANA_URL?.trim() || `http://localhost:${GRAFANA_PORT}`
+const GRAFANA_URL =
+	process.env.E2E_GRAFANA_URL?.trim() || `http://localhost:${GRAFANA_PORT}`
 /** The administrator's list of services to discover (REQ-TILE-044). */
 const DISCOVERABLE = `${API}/admin/discoverable-services`
 
@@ -75,10 +75,34 @@ const DISCOVERABLE = `${API}/admin/discoverable-services`
  * server puts in the pack is pinned by tests/Unit/Service/OfficeTilesServiceTest.php.
  */
 const OFFICE_PACK = [
-	{ title: 'Word', linkType: 'create', linkValue: 'richdocuments:.docx', icon: 'icon-filetype-file', iconType: 'class' },
-	{ title: 'Excel', linkType: 'create', linkValue: 'richdocuments:.xlsx', icon: 'icon-filetype-file', iconType: 'class' },
-	{ title: 'PowerPoint', linkType: 'create', linkValue: 'richdocuments:.pptx', icon: 'icon-filetype-file', iconType: 'class' },
-	{ title: 'Outlook web', linkType: 'url', linkValue: 'https://outlook.office.com/mail/', icon: '', iconType: 'class' },
+	{
+		title: 'Word',
+		linkType: 'create',
+		linkValue: 'richdocuments:.docx',
+		icon: 'icon-filetype-file',
+		iconType: 'class',
+	},
+	{
+		title: 'Excel',
+		linkType: 'create',
+		linkValue: 'richdocuments:.xlsx',
+		icon: 'icon-filetype-file',
+		iconType: 'class',
+	},
+	{
+		title: 'PowerPoint',
+		linkType: 'create',
+		linkValue: 'richdocuments:.pptx',
+		icon: 'icon-filetype-file',
+		iconType: 'class',
+	},
+	{
+		title: 'Outlook web',
+		linkType: 'url',
+		linkValue: 'https://outlook.office.com/mail/',
+		icon: '',
+		iconType: 'class',
+	},
 ]
 
 let own: OwnDashboard
@@ -111,11 +135,13 @@ async function openAddTiles(
 	const count = await placedWidgetCount(own.owner.api, own.id)
 	const { context, page } = await openOwnDashboard(browser, own, count)
 	if (officePack !== undefined) {
-		await page.route('**/apps/launchpad/api/office-tiles', (route) => route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({ tiles: officePack }),
-		}))
+		await page.route('**/apps/launchpad/api/office-tiles', (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify({ tiles: officePack }),
+			}),
+		)
 	}
 	await enterEditMode(page)
 	await page.getByTestId('cn-page-edit-bar-add-widget').click()
@@ -139,7 +165,7 @@ test.afterAll(async () => {
 	await tearDownOwnDashboard(own)
 })
 
-// @e2e tiles::add-office-tiles
+// @e2e app-tile-widget::add-three-office-tiles
 test('ticking Word, Excel and Outlook web makes Save read "Add 3 tiles", and it adds three tiles to My workspace', async ({
 	browser,
 }) => {
@@ -153,9 +179,14 @@ test('ticking Word, Excel and Outlook web makes Save read "Add 3 tiles", and it 
 			await expect(row.getByTestId('tile-app-meta')).toHaveText('Office')
 		}
 		for (const app of ['Word', 'Excel', 'Outlook web']) {
-			await office.filter({ hasText: app }).getByRole('checkbox', { name: app, exact: true }).check()
+			await office
+				.filter({ hasText: app })
+				.getByRole('checkbox', { name: app, exact: true })
+				.check()
 		}
-		await expect(office.filter({ hasText: 'PowerPoint' }).getByRole('checkbox')).not.toBeChecked()
+		await expect(
+			office.filter({ hasText: 'PowerPoint' }).getByRole('checkbox'),
+		).not.toBeChecked()
 
 		const add = page.getByTestId('tile-editor-save')
 		await expect(add).toHaveText('Add 3 tiles')
@@ -165,13 +196,22 @@ test('ticking Word, Excel and Outlook web makes Save read "Add 3 tiles", and it 
 		// REQ-EDIT-002: the three tiles are in the draft; Save stores them.
 		expect((await nextLayoutSave(page, own.id)).status()).toBe(200)
 
-		await expect.poll(async () => (await readPlacements(own.owner.api, own.id)).length, { timeout: 15_000 })
+		await expect
+			.poll(async () => (await readPlacements(own.owner.api, own.id)).length, {
+				timeout: 15_000,
+			})
 			.toBe(before.length + 3)
 		const titles = await tileTitles()
 		for (const app of [/^Word$/, /^Excel$/, /^Outlook( web)?$/]) {
-			expect(titles.some((title) => app.test(title)), `no tile ${app} in ${titles.join(', ')}`).toBe(true)
+			expect(
+				titles.some((title) => app.test(title)),
+				`no tile ${app} in ${titles.join(', ')}`,
+			).toBe(true)
 		}
-		expect(titles.some((title) => /^PowerPoint$/.test(title)), 'PowerPoint was not ticked').toBe(false)
+		expect(
+			titles.some((title) => /^PowerPoint$/.test(title)),
+			'PowerPoint was not ticked',
+		).toBe(false)
 	} finally {
 		await context.close()
 	}
@@ -186,11 +226,19 @@ test.describe('services found on the server', () => {
 		server = createServer((req: IncomingMessage, res: ServerResponse) => {
 			if ((req.url ?? '').startsWith('/api/health')) {
 				res.writeHead(200, { 'Content-Type': 'application/json' })
-				res.end(JSON.stringify({ commit: 'e2e', database: 'ok', version: '10.4.0' }))
+				res.end(
+					JSON.stringify({
+						commit: 'e2e',
+						database: 'ok',
+						version: '10.4.0',
+					}),
+				)
 				return
 			}
 			res.writeHead(200, { 'Content-Type': 'text/html' })
-			res.end('<!doctype html><html><head><title>Grafana</title></head><body>Grafana</body></html>')
+			res.end(
+				'<!doctype html><html><head><title>Grafana</title></head><body>Grafana</body></html>',
+			)
 		})
 		listening = await new Promise<boolean>((resolve) => {
 			server!.once('error', () => resolve(false))
@@ -203,7 +251,9 @@ test.describe('services found on the server', () => {
 			const read = await admin.get(DISCOVERABLE)
 			expect(read.status(), await read.text()).toBe(200)
 			earlier = (await read.json()).services ?? []
-			const put = await admin.put(DISCOVERABLE, { data: { services: [{ name: 'Grafana', url: GRAFANA_URL }] } })
+			const put = await admin.put(DISCOVERABLE, {
+				data: { services: [{ name: 'Grafana', url: GRAFANA_URL }] },
+			})
 			expect(put.status(), await put.text()).toBe(200)
 		} finally {
 			await admin.dispose()
@@ -227,13 +277,22 @@ test.describe('services found on the server', () => {
 	test('Grafana answering on port 3000 without a tile is listed as Running, port 3000, ready to tick', async ({
 		browser,
 	}) => {
-		test.skip(!listening, `port ${GRAFANA_PORT} is taken on this runner, so the Grafana stand-in cannot answer there`)
-		expect(await tileTitles(), 'Grafana already has a tile').not.toContain('Grafana')
+		test.skip(
+			!listening,
+			`port ${GRAFANA_PORT} is taken on this runner, so the Grafana stand-in cannot answer there`,
+		)
+		expect(await tileTitles(), 'Grafana already has a tile').not.toContain(
+			'Grafana',
+		)
 
 		const { context, chooser } = await openAddTiles(browser)
 		try {
-			const row = chooser.getByTestId('tile-app-row-found').filter({ hasText: 'Grafana' })
-			await expect(row, 'Grafana is not listed').toBeVisible({ timeout: 15_000 })
+			const row = chooser
+				.getByTestId('tile-app-row-found')
+				.filter({ hasText: 'Grafana' })
+			await expect(row, 'Grafana is not listed').toBeVisible({
+				timeout: 15_000,
+			})
 			const meta = row.getByTestId('tile-app-meta')
 			await expect(meta).toContainText('Running')
 			await expect(meta).toContainText(`port ${GRAFANA_PORT}`)
@@ -254,9 +313,13 @@ test('saving a service whose address is ftp://files.example.org answers 400 with
 		expect(before.status(), await before.text()).toBe(200)
 		const list = (await before.json()).services
 
-		const put = await admin.put(DISCOVERABLE, { data: { services: [{ name: 'Files', url: 'ftp://files.example.org' }] } })
+		const put = await admin.put(DISCOVERABLE, {
+			data: { services: [{ name: 'Files', url: 'ftp://files.example.org' }] },
+		})
 		expect(put.status()).toBe(400)
-		expect((await put.json()).message).toBe('"ftp://files.example.org" is not a web address starting with http:// or https://.')
+		expect((await put.json()).message).toBe(
+			'"ftp://files.example.org" is not a web address starting with http:// or https://.',
+		)
 
 		const after = await admin.get(DISCOVERABLE)
 		expect((await after.json()).services).toEqual(list)

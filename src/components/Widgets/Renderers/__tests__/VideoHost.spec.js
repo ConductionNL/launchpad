@@ -18,7 +18,12 @@ vi.mock('@nextcloud/router', () => ({
 		'/index.php' + path.replace(/\{(\w+)\}/g, (_m, k) => String(params[k])),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnVideoWidget: { name: 'CnVideoWidget', props: ['content', 'canEdit'], emits: ['edit'], template: '<div class="cn-video" />' },
+	CnVideoWidget: {
+		name: 'CnVideoWidget',
+		props: ['content', 'canEdit'],
+		emits: ['edit'],
+		template: '<div class="cn-video" />',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span class="loading" />' },
 }))
 
@@ -49,25 +54,40 @@ async function renderedContent(content) {
  * @return {Error}
  */
 function refusal(status, error) {
-	return Object.assign(new Error('refused'), { response: { status, data: { error } } })
+	return Object.assign(new Error('refused'), {
+		response: { status, data: { error } },
+	})
 }
 
 describe('VideoHost', () => {
-	it('asks the placement\'s file endpoint and plays the streaming URL it answers', async () => {
-		axios.get.mockResolvedValue({ data: { streamingUrl: '/remote.php/dav/files/bob/a.webm' } })
+	it("asks the placement's file endpoint and plays the streaming URL it answers", async () => {
+		axios.get.mockResolvedValue({
+			data: { streamingUrl: '/remote.php/dav/files/bob/a.webm' },
+		})
 
 		const content = await renderedContent(FILE)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/widgets/video/7/file')
-		expect(content).toEqual({ ...FILE, fileStreamingUrl: '/remote.php/dav/files/bob/a.webm' })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/widgets/video/7/file',
+		)
+		expect(content).toEqual({
+			...FILE,
+			fileStreamingUrl: '/remote.php/dav/files/bob/a.webm',
+		})
 	})
 
 	it('shows "Video file not found" for a deleted file and "File is not a video" for a non-video', async () => {
 		axios.get.mockRejectedValueOnce(refusal(404, 'not_found'))
-		expect(await renderedContent(FILE)).toMatchObject({ error: 'Video file not found', fileStreamingUrl: '' })
+		expect(await renderedContent(FILE)).toMatchObject({
+			error: 'Video file not found',
+			fileStreamingUrl: '',
+		})
 
 		axios.get.mockRejectedValueOnce(refusal(422, 'not_video'))
-		expect(await renderedContent(FILE)).toMatchObject({ error: 'File is not a video', fileStreamingUrl: '' })
+		expect(await renderedContent(FILE)).toMatchObject({
+			error: 'File is not a video',
+			fileStreamingUrl: '',
+		})
 	})
 
 	it('leaves the URL empty for an unreadable file, so the widget says "Video not accessible"', async () => {
@@ -80,14 +100,23 @@ describe('VideoHost', () => {
 	})
 
 	it('passes a hosted player through without asking the file endpoint', async () => {
-		const youtube = { sourceType: 'youtube', videoUrl: 'https://www.youtube.com/embed/ABC' }
+		const youtube = {
+			sourceType: 'youtube',
+			videoUrl: 'https://www.youtube.com/embed/ABC',
+		}
 
 		expect(await renderedContent(youtube)).toEqual(youtube)
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 
 	it('passes edit mode to the widget and relays its "Configure now" as edit', async () => {
-		const wrapper = mount(VideoHost, { props: { content: { sourceType: null }, placement: { id: 7 }, canEdit: true } })
+		const wrapper = mount(VideoHost, {
+			props: {
+				content: { sourceType: null },
+				placement: { id: 7 },
+				canEdit: true,
+			},
+		})
 		await flushPromises()
 		const widget = wrapper.findComponent({ name: 'CnVideoWidget' })
 		expect(widget.props('canEdit')).toBe(true)

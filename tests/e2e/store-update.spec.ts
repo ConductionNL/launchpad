@@ -47,16 +47,27 @@ test.describe('Update on the marketplace', () => {
 	/*
 	 * @e2e dashboard-store::the-sociaal-domein-dashboard-is-updated
 	 */
-	test('Update brings the installed dashboard to the newer version and the card shows Installed', async ({ page }) => {
+	test('Update brings the installed dashboard to the newer version and the card shows Installed', async ({
+		page,
+	}) => {
 		let updated = false
 		await page.route('**/apps/launchpad/api/store/items**', (route) => {
 			const request = route.request()
-			if (request.method() === 'POST' && request.url().endsWith('/managementinfo-sociaal-domein/install')) {
+			if (
+				request.method() === 'POST'
+				&& request.url().endsWith('/managementinfo-sociaal-domein/install')
+			) {
 				updated = true
 				return route.fulfill({
 					status: 200,
 					contentType: 'application/json',
-					body: JSON.stringify({ success: true, upToDate: false, components: [], version: '1.1.0', message: 'Updated to version 1.1.0.' }),
+					body: JSON.stringify({
+						success: true,
+						upToDate: false,
+						components: [],
+						version: '1.1.0',
+						message: 'Updated to version 1.1.0.',
+					}),
 				})
 			}
 			return route.fulfill({
@@ -67,24 +78,42 @@ test.describe('Update on the marketplace', () => {
 					cards: [card(updated)],
 					kinds: [],
 					builtIn: [],
-					registry: { name: 'VNG dashboardregister', url: 'https://register.vng.nl/dashboards' },
+					registry: {
+						name: 'VNG dashboardregister',
+						url: 'https://register.vng.nl/dashboards',
+					},
 					checkedAt: new Date().toISOString(),
 				}),
 			})
 		})
 
 		await page.goto(STORE_URL, { waitUntil: 'domcontentloaded' })
-		const item = page.locator('[data-testid="store-results"] > li', { hasText: 'Managementinfo sociaal domein' })
+		const item = page.locator('[data-testid="store-results"] > li', {
+			hasText: 'Managementinfo sociaal domein',
+		})
 		const action = item.locator('[data-testid="store-card-action"]')
 		await expect(action).toHaveText(/Update|Bijwerken/, { timeout: 60_000 })
 
-		const posted = page.waitForRequest((request) => request.method() === 'POST'
-			&& request.url().endsWith('/api/store/items/managementinfo-sociaal-domein/install'))
+		const posted = page.waitForRequest(
+			(request) =>
+				request.method() === 'POST'
+				&& request
+					.url()
+					.endsWith(
+						'/api/store/items/managementinfo-sociaal-domein/install',
+					),
+		)
 		await action.click()
 		await posted
 
 		await page.reload({ waitUntil: 'domcontentloaded' })
-		await expect(item.locator('[data-testid="store-card-action"]')).toHaveAttribute('href', /\/apps\/launchpad\/dashboards\/1$/, { timeout: 60_000 })
-		await expect(page.locator('[data-testid="store-lens-updates"]')).toContainText('0')
+		await expect(
+			item.locator('[data-testid="store-card-action"]'),
+		).toHaveAttribute('href', /\/apps\/launchpad\/dashboards\/1$/, {
+			timeout: 60_000,
+		})
+		await expect(
+			page.locator('[data-testid="store-lens-updates"]'),
+		).toContainText('0')
 	})
 })

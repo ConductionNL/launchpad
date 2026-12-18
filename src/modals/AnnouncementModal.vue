@@ -14,20 +14,36 @@
 		data-test="announcement-modal"
 		@closing="$emit('close')">
 		<article class="announcement-modal">
-			<p v-if="announcement.body" class="announcement-modal__body" data-test="announcement-modal-body">
+			<p
+				v-if="announcement.body"
+				class="announcement-modal__body"
+				data-test="announcement-modal-body">
 				{{ announcement.body }}
 			</p>
-			<p v-if="announcement.requiresConfirmation && confirmBeforeText" class="announcement-modal__deadline">
+			<p
+				v-if="announcement.requiresConfirmation && confirmBeforeText"
+				class="announcement-modal__deadline">
 				{{ confirmBeforeText }}
 			</p>
 
 			<!-- REQ-ANN-002, REQ-ANN-003: likes, comments and follow, when the author allowed them. -->
-			<section v-if="announcement.allowComments" class="announcement-modal__social" data-test="announcement-modal-social">
+			<section
+				v-if="announcement.allowComments"
+				class="announcement-modal__social"
+				data-test="announcement-modal-social">
 				<div class="announcement-modal__actions">
 					<NcButton
 						variant="tertiary"
 						:pressed="reactions.liked"
-						:aria-label="reactions.liked ? t('launchpad', 'Unlike {title}', { title: announcement.title }) : t('launchpad', 'Like {title}', { title: announcement.title })"
+						:aria-label="
+							reactions.liked
+								? t('launchpad', 'Unlike {title}', {
+										title: announcement.title,
+									})
+								: t('launchpad', 'Like {title}', {
+										title: announcement.title,
+									})
+						"
 						data-test="announcement-like"
 						@click="toggleLike">
 						<template #icon>
@@ -36,30 +52,55 @@
 						</template>
 						{{ reactions.likes }}
 					</NcButton>
-					<span class="announcement-modal__count" data-test="announcement-comment-count">
+					<span
+						class="announcement-modal__count"
+						data-test="announcement-comment-count">
 						<CommentOutline :size="18" />
-						{{ n('launchpad', '%n comment', '%n comments', reactions.comments) }}
+						{{
+							n(
+								'launchpad',
+								'%n comment',
+								'%n comments',
+								reactions.comments,
+							)
+						}}
 					</span>
 					<NcButton
 						v-if="announcement.category"
 						variant="secondary"
 						data-test="announcements-follow"
 						@click="toggleFollow">
-						{{ isFollowed ? t('launchpad', 'Unfollow {category}', { category: announcement.category }) : t('launchpad', 'Follow {category}', { category: announcement.category }) }}
+						{{
+							isFollowed
+								? t('launchpad', 'Unfollow {category}', {
+										category: categoryName,
+									})
+								: t('launchpad', 'Follow {category}', {
+										category: categoryName,
+									})
+						}}
 					</NcButton>
 				</div>
-				<ul class="announcement-modal__comments" data-test="announcement-comment-list">
+				<ul
+					class="announcement-modal__comments"
+					data-test="announcement-comment-list">
 					<li v-for="comment in comments" :key="comment.id">
-						<strong>{{ comment.displayName }}</strong> {{ comment.message }}
+						<strong>{{ comment.displayName }}</strong>
+						{{ comment.message }}
 					</li>
 				</ul>
-				<form class="announcement-modal__comment-form" @submit.prevent="sendComment">
+				<form
+					class="announcement-modal__comment-form"
+					@submit.prevent="sendComment">
 					<NcTextField
 						v-model="draftComment"
 						:label="t('launchpad', 'Write a comment')"
 						:maxlength="1000"
 						data-test="announcement-comment-input" />
-					<NcButton type="submit" variant="primary" :disabled="draftComment.trim() === ''">
+					<NcButton
+						type="submit"
+						variant="primary"
+						:disabled="draftComment.trim() === ''">
 						{{ t('launchpad', 'Send') }}
 					</NcButton>
 				</form>
@@ -68,10 +109,17 @@
 
 		<!-- REQ-ANN-007: the read row, as in the widget. -->
 		<template #actions>
-			<NcButton v-if="manageUrl" variant="tertiary" :href="manageUrl" data-test="announcement-modal-manage">
+			<NcButton
+				v-if="manageUrl"
+				variant="tertiary"
+				:href="manageUrl"
+				data-test="announcement-modal-manage">
 				{{ t('launchpad', 'Manage') }}
 			</NcButton>
-			<NcButton variant="secondary" data-test="announcement-modal-x" @click="$emit('confirm', announcement.uuid, 'x')">
+			<NcButton
+				variant="secondary"
+				data-test="announcement-modal-x"
+				@click="$emit('confirm', announcement.uuid, 'x')">
 				<template #icon>
 					<Close :size="20" />
 				</template>
@@ -86,7 +134,11 @@
 					<CheckCircle v-if="confirmed" :size="20" />
 					<CheckCircleOutline v-else :size="20" />
 				</template>
-				{{ confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read') }}
+				{{
+					confirmed
+						? t('launchpad', 'Read')
+						: t('launchpad', 'Mark as read')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -94,7 +146,7 @@
 
 <script>
 import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -103,7 +155,9 @@ import ThumbUp from 'vue-material-design-icons/ThumbUp.vue'
 import ThumbUpOutline from 'vue-material-design-icons/ThumbUpOutline.vue'
 import { confirmBeforeLabel } from '../components/Announcements/AnnouncementCard.vue'
 import { announcementsApi } from '../services/announcementsApi.js'
+import { categoryLabel } from '../utils/announcementCategory.js'
 import { logger } from '../utils/logger.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 
 /**
  * AnnouncementModal — an announcement's own view (REQ-ANN-011), opened with
@@ -119,7 +173,17 @@ import { logger } from '../utils/logger.js'
 export default {
 	name: 'AnnouncementModal',
 
-	components: { CheckCircle, CheckCircleOutline, Close, CnDialog, CommentOutline, NcButton, NcTextField, ThumbUp, ThumbUpOutline },
+	components: {
+		CheckCircle,
+		CheckCircleOutline,
+		Close,
+		CnDialog,
+		CommentOutline,
+		NcButton,
+		NcTextField,
+		ThumbUp,
+		ThumbUpOutline,
+	},
 
 	props: {
 		/** The announcement, or null when the view is closed. */
@@ -177,7 +241,17 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-has-its-own-view-req-ann-011
 		 */
 		kicker() {
-			return [this.announcement?.category, this.formattedDate].filter(Boolean).join(' · ')
+			return [this.categoryName, this.formattedDate]
+				.filter(Boolean)
+				.join(' · ')
+		},
+
+		/**
+		 * @return {string} The category's name in the reader's language.
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
+		 */
+		categoryName() {
+			return categoryLabel(this.announcement)
 		},
 
 		/**
@@ -185,7 +259,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-has-its-own-view-req-ann-011
 		 */
 		confirmBeforeText() {
-			return confirmBeforeLabel(this.announcement?.confirmBefore ?? null, getCanonicalLocale())
+			return confirmBeforeLabel(
+				this.announcement?.confirmBefore ?? null,
+				readerDateLocale(),
+			)
 		},
 
 		/**
@@ -227,7 +304,9 @@ export default {
 				return
 			}
 			try {
-				this.comments = await announcementsApi.comments(this.announcement.uuid)
+				this.comments = await announcementsApi.comments(
+					this.announcement.uuid,
+				)
 			} catch (error) {
 				logger.error('Failed to load comments:', error)
 				this.comments = []
@@ -241,7 +320,9 @@ export default {
 		async toggleLike() {
 			const uuid = this.announcement.uuid
 			try {
-				const state = this.reactions.liked ? await announcementsApi.unlike(uuid) : await announcementsApi.like(uuid)
+				const state = this.reactions.liked
+					? await announcementsApi.unlike(uuid)
+					: await announcementsApi.like(uuid)
 				this.$emit('update:reactions', uuid, { ...this.reactions, ...state })
 			} catch (error) {
 				logger.error('Failed to change the like:', error)
@@ -258,10 +339,16 @@ export default {
 				return
 			}
 			try {
-				const comment = await announcementsApi.comment(this.announcement.uuid, message)
+				const comment = await announcementsApi.comment(
+					this.announcement.uuid,
+					message,
+				)
 				this.comments = [...this.comments, comment]
 				this.draftComment = ''
-				this.$emit('update:reactions', this.announcement.uuid, { ...this.reactions, comments: (this.reactions.comments ?? 0) + 1 })
+				this.$emit('update:reactions', this.announcement.uuid, {
+					...this.reactions,
+					comments: (this.reactions.comments ?? 0) + 1,
+				})
 			} catch (error) {
 				logger.error('Failed to send the comment:', error)
 			}

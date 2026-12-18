@@ -27,6 +27,12 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader.
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced pass-through shadows of dns_get_record(), tempnam() and friends
+// (tests/Support/FunctionShadow.php), loaded before any lib class runs: PHP
+// caches where an unqualified call resolves on its first execution.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\LaunchPad\Tests\Support\FunctionShadow::loadShadows();
+
 // Bootstrap Nextcloud — use full NC environment when explicitly requested
 // (PHPUNIT_USE_NC_BOOTSTRAP=1) or when the environment is pre-configured
 // (e.g. a running NC container). Fall back to OCP stubs otherwise so that
@@ -173,5 +179,27 @@ unset($integriqStubEvent);
 if (interface_exists('\\OCA\\OpenRegister\\Mcp\\IMcpToolProvider') === false) {
 	require_once __DIR__ . '/Stubs/Mcp/IMcpToolProvider.php';
 }
+
+// Schema interfaces that only newer OCP releases ship. The migration tests
+// mock OCP\DB\Schema\ITable and IColumn; on Nextcloud versions without them
+// (ISchemaWrapper still hands out the Doctrine objects) PHPUnit cannot build
+// the mock and every migration test errors. Alias them to the Doctrine
+// classes the wrapper really returns there; where OCP has them, nothing is
+// aliased.
+foreach (
+	[
+		'OCP\\DB\\Schema\\ITable'  => 'Doctrine\\DBAL\\Schema\\Table',
+		'OCP\\DB\\Schema\\IColumn' => 'Doctrine\\DBAL\\Schema\\Column',
+	] as $ocpSchemaType => $doctrineSchemaType
+) {
+	if (interface_exists($ocpSchemaType) === false
+		&& class_exists($ocpSchemaType) === false
+		&& class_exists($doctrineSchemaType) === true
+	) {
+		class_alias($doctrineSchemaType, $ocpSchemaType);
+	}
+}
+
+unset($ocpSchemaType, $doctrineSchemaType);
 
 // Bootstrap complete.

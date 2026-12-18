@@ -60,7 +60,10 @@ async function createPlaylist(name: string, uuids: string[]): Promise<string> {
 	const res = await admin.post(PLAYLISTS, {
 		data: {
 			name: `${name} ${STAMP}`,
-			entries: uuids.map((dashboardUuid) => ({ dashboardUuid, dwellSeconds: DWELL })),
+			entries: uuids.map((dashboardUuid) => ({
+				dashboardUuid,
+				dwellSeconds: DWELL,
+			})),
 			refreshSeconds: 300,
 		},
 	})
@@ -103,33 +106,47 @@ test.afterAll(async () => {
 async function currentDots(page: Page): Promise<boolean[]> {
 	return page
 		.getByTestId('kiosk-dot')
-		.evaluateAll((dots) => dots.map((d) => d.classList.contains('kiosk-player__dot--current')))
+		.evaluateAll((dots) =>
+			dots.map((d) => d.classList.contains('kiosk-player__dot--current')),
+		)
 }
 
 // @e2e dashboard-kiosk-mode::the-canteen-screen
-test('a two-dashboard playlist shows two dots and no position text', async ({ browser }) => {
+test('a two-dashboard playlist shows two dots and no position text', async ({
+	browser,
+}) => {
 	const context = await browser.newContext({ storageState: LOGGED_OUT })
 	const page = await context.newPage()
 	try {
 		await page.goto(`${APP}/kiosk/${twoToken}`)
 		const dots = page.getByTestId('kiosk-dots')
-		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, { timeout: 30_000 })
+		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, {
+			timeout: 30_000,
+		})
 		await expect(dots).toHaveAttribute('aria-hidden', 'true')
 		expect(await currentDots(page)).toEqual([true, false])
 
 		// No words and no countdown: the screen says nothing about the position.
 		await expect(dots).toHaveText('')
 		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
-		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(/(van|of) 2|volgende over|next in/)
+		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(
+			/(van|of) 2|volgende over|next in/,
+		)
 
 		// In the bottom right corner of the screen, and never focusable.
 		const box = (await dots.boundingBox())!
 		const viewport = page.viewportSize()!
-		expect(box.x + box.width / 2, 'right half').toBeGreaterThan(viewport.width / 2)
-		expect(box.y + box.height / 2, 'bottom half').toBeGreaterThan(viewport.height / 2)
+		expect(box.x + box.width / 2, 'right half').toBeGreaterThan(
+			viewport.width / 2,
+		)
+		expect(box.y + box.height / 2, 'bottom half').toBeGreaterThan(
+			viewport.height / 2,
+		)
 		expect(await dots.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(-1)
 
-		await expect.poll(() => currentDots(page), { timeout: (DWELL + 10) * 1000 }).toEqual([false, true])
+		await expect
+			.poll(() => currentDots(page), { timeout: (DWELL + 10) * 1000 })
+			.toEqual([false, true])
 		await expect(page.getByTestId('kiosk-announcement')).toContainText('Tweede')
 	} finally {
 		await context.close()
@@ -148,11 +165,17 @@ test('a playlist of one dashboard shows no dots', async ({ browser }) => {
 	const page = await context.newPage()
 	try {
 		await page.goto(`${APP}/kiosk/${twoToken}`)
-		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, { timeout: 30_000 })
+		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, {
+			timeout: 30_000,
+		})
 
 		await page.goto(`${APP}/kiosk/${oneToken}`)
-		const title = page.getByTestId('kiosk-dashboard').getByRole('heading', { level: 1 })
-		await expect(title).toHaveText(`E2E Positie Eerste ${STAMP}`, { timeout: 30_000 })
+		const title = page
+			.getByTestId('kiosk-dashboard')
+			.getByRole('heading', { level: 1 })
+		await expect(title).toHaveText(`E2E Positie Eerste ${STAMP}`, {
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('kiosk-dots')).toHaveCount(0)
 
 		await page.waitForTimeout((DWELL + 2) * 1000)

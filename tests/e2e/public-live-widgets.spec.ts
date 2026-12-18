@@ -65,7 +65,10 @@ async function createDashboard(name: string): Promise<{ id: number; uuid: string
  * @param data The placement.
  * @return The placement id.
  */
-async function place(dashboardId: number, data: Record<string, unknown>): Promise<number> {
+async function place(
+	dashboardId: number,
+	data: Record<string, unknown>,
+): Promise<number> {
 	const res = await admin.post(`${API}/dashboard/${dashboardId}/widgets`, { data })
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const placement = await res.json()
@@ -80,7 +83,9 @@ async function place(dashboardId: number, data: Record<string, unknown>): Promis
  */
 async function publish(data: Record<string, unknown>): Promise<void> {
 	const expiresAt = new Date(Date.now() + 24 * 3600 * 1000).toISOString()
-	const created = await admin.post(`${API}/announcements`, { data: { expiresAt, ...data } })
+	const created = await admin.post(`${API}/announcements`, {
+		data: { expiresAt, ...data },
+	})
 	expect(created.status(), await created.text()).toBe(201)
 	const uuid = (await created.json()).uuid as string
 	announcements.push(uuid)
@@ -109,7 +114,13 @@ test.beforeAll(async () => {
 		gridY: 0,
 		gridWidth: 3,
 		gridHeight: 2,
-		content: { label: 'Waiting time at the desk', sourceMode: 'url', url: '', valueExpr: '', refresh: 300 },
+		content: {
+			label: 'Waiting time at the desk',
+			sourceMode: 'url',
+			url: '',
+			valueExpr: '',
+			refresh: 300,
+		},
 	})
 	const other = await createDashboard(`E2E Elders ${STAMP}`)
 	otherPlacement = await place(other.id, {
@@ -121,15 +132,28 @@ test.beforeAll(async () => {
 		content: {},
 	})
 
-	await publish({ kind: 'news', title: `Kantine dicht vrijdag ${STAMP}`, body: 'Verbouwing.' })
-	await publish({ kind: 'news', title: `Alleen voor beheer ${STAMP}`, body: 'Intern.', targetGroups: ['admin'] })
+	await publish({
+		kind: 'news',
+		title: `Kantine dicht vrijdag ${STAMP}`,
+		body: 'Verbouwing.',
+	})
+	await publish({
+		kind: 'news',
+		title: `Alleen voor beheer ${STAMP}`,
+		body: 'Intern.',
+		targetGroups: ['admin'],
+	})
 
 	// Viewers without a login see the published version, so publish what was placed (publication-is-a-version).
 	await publishWorkingCopy(admin, canteen.uuid)
 	await publishWorkingCopy(admin, other.uuid)
 
 	const res = await admin.post(PLAYLISTS, {
-		data: { name: `E2E Kantine ${STAMP}`, entries: [{ dashboardUuid: canteen.uuid, dwellSeconds: 60 }], refreshSeconds: 300 },
+		data: {
+			name: `E2E Kantine ${STAMP}`,
+			entries: [{ dashboardUuid: canteen.uuid, dwellSeconds: 60 }],
+			refreshSeconds: 300,
+		},
 	})
 	expect(res.status(), await res.text()).toBe(201)
 	const playlist = await res.json()
@@ -151,7 +175,9 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-public-share::the-canteen-screen
-test('the kiosk playlist shows the news and the live data card without a login', async ({ browser }) => {
+test('the kiosk playlist shows the news and the live data card without a login', async ({
+	browser,
+}) => {
 	const context = await browser.newContext({ storageState: LOGGED_OUT })
 	const page = await context.newPage()
 	try {
@@ -160,28 +186,41 @@ test('the kiosk playlist shows the news and the live data card without a login',
 		await expect(news).toContainText(`Kantine dicht vrijdag ${STAMP}`)
 		await expect(news).not.toContainText(`Alleen voor beheer ${STAMP}`)
 		await expect(page.locator('.live-tile-widget')).toBeVisible()
-		await expect(page.locator('.public-share-view__widget-restricted')).toHaveCount(0)
+		await expect(
+			page.locator('.public-share-view__widget-restricted'),
+		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}
 })
 
 test('the token reads only placements on the playlist dashboards', async () => {
-	const anonymous = await request.newContext({ baseURL: BASE_URL, storageState: LOGGED_OUT })
+	const anonymous = await request.newContext({
+		baseURL: BASE_URL,
+		storageState: LOGGED_OUT,
+	})
 	try {
-		const news = await anonymous.get(`${APP}/kiosk/${token}/placements/${newsPlacement}`)
+		const news = await anonymous.get(
+			`${APP}/kiosk/${token}/placements/${newsPlacement}`,
+		)
 		expect(news.status(), await news.text()).toBe(200)
 		const body = await news.json()
 		expect(body.widget).toBe('announcements')
-		const titles = body.data.announcements.map((item: { title: string }) => item.title)
+		const titles = body.data.announcements.map(
+			(item: { title: string }) => item.title,
+		)
 		expect(titles).toContain(`Kantine dicht vrijdag ${STAMP}`)
 		expect(titles).not.toContain(`Alleen voor beheer ${STAMP}`)
 		expect(JSON.stringify(body)).not.toContain('author')
 
-		const other = await anonymous.get(`${APP}/kiosk/${token}/placements/${otherPlacement}`)
+		const other = await anonymous.get(
+			`${APP}/kiosk/${token}/placements/${otherPlacement}`,
+		)
 		expect(other.status()).toBe(404)
 
-		const live = await anonymous.get(`${APP}/kiosk/${token}/placements/${livePlacement}`)
+		const live = await anonymous.get(
+			`${APP}/kiosk/${token}/placements/${livePlacement}`,
+		)
 		expect([200, 404, 502]).toContain(live.status())
 	} finally {
 		await anonymous.dispose()

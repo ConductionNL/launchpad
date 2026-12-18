@@ -130,7 +130,7 @@ class Version002004Date20260707000000 extends SimpleMigrationStep {
 			['notnull' => true]
 		);
 
-		$table->setPrimaryKey(['id']);
+		$table->setPrimaryKey(['id'], 'launchpad_ack_pk');
 
 		// Composite uniqueness — REQ-ACK-003 idempotency guarantee.
 		$table->addUniqueIndex(

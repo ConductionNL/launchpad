@@ -35,7 +35,11 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { MORE_MENU, openTileAppChooser, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	MORE_MENU,
+	openTileAppChooser,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import {
 	readPlacements,
 	setUpOwnDashboard,
@@ -70,7 +74,11 @@ let admin: APIRequestContext
  * @param groups the groups, or none for everyone.
  * @return the response.
  */
-async function enableAppFor(api: APIRequestContext, appId: string, groups: string[]) {
+async function enableAppFor(
+	api: APIRequestContext,
+	appId: string,
+	groups: string[],
+) {
 	const ocs = await api.post('/ocs/v2.php/apps/appstore/api/v1/apps/enable', {
 		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 		data: { appId, groups },
@@ -121,7 +129,8 @@ function bookmarksFile(folders: Record<string, number>): string {
 }
 
 /** A bookmarks file with one bookmark, only to open the import dialog. */
-const OPENING_FILE = '<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p><DT><A HREF="https://example.invalid/">Open</A></DL>'
+const OPENING_FILE =
+	'<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p><DT><A HREF="https://example.invalid/">Open</A></DL>'
 
 /**
  * Open the import dialog the way a person does now that the dashboards
@@ -173,11 +182,17 @@ test('on a view-only dashboard there is no way to "Import bookmarks"; with full 
 			// View only: More offers no Edit, so there is no way to Add widget
 			// and the tile form's Import bookmarks.
 			await switchToDashboard(page, `E2E Organisatie ${STAMP}`)
-			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+			await page
+				.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
+				.click()
 			// REQ-SHELL-021 (board LpMoreReadOnly): a read-only dashboard
 			// keeps Copy link, Duplicate and Download, and no Set as default.
-			await expect(page.locator('[data-testid="launchpad-more-menu-item-copy-link"]')).toBeVisible()
-			await expect(page.locator('[data-testid="launchpad-more-menu-item-edit"]')).toHaveCount(0)
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-item-copy-link"]'),
+			).toBeVisible()
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-item-edit"]'),
+			).toHaveCount(0)
 			await page.keyboard.press('Escape')
 
 			const switched = await viewer.api.post(`${API}/dashboards/default`, {
@@ -187,7 +202,9 @@ test('on a view-only dashboard there is no way to "Import bookmarks"; with full 
 			await page.goto('/index.php/apps/launchpad/')
 			await switchToDashboard(page, `E2E Mijn werkplek ${STAMP}`)
 			const chooser = await openTileAppChooser(page)
-			await expect(chooser.getByTestId('tile-app-bookmark-file')).toBeAttached()
+			await expect(
+				chooser.getByTestId('tile-app-bookmark-file'),
+			).toBeAttached()
 			await expect(chooser.getByText('Import bookmarks')).toBeVisible()
 		} finally {
 			await context.close()
@@ -323,7 +340,11 @@ test('a file with 3,500 bookmarks is refused in the dialog and nothing is sent',
 			await context.close()
 		}
 		// Nothing but the dashboard's title (REQ-TTL-002).
-		expect((await readPlacements(own.owner.api, own.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
+		expect(
+			(await readPlacements(own.owner.api, own.id)).filter(
+				(p) => p.widgetId !== 'title',
+			),
+		).toHaveLength(0)
 	} finally {
 		await tearDownOwnDashboard(own)
 	}
@@ -374,9 +395,12 @@ async function openAddFlow(page: Page): Promise<Locator> {
  * @return The row.
  */
 function discovered(chooser: Locator, name: string): Locator {
-	return chooser
-		.getByTestId('tile-app-row-nextcloud')
-		.filter({ has: chooser.page().locator('.add-tiles__row-name').getByText(name, { exact: true }) })
+	return chooser.getByTestId('tile-app-row-nextcloud').filter({
+		has: chooser
+			.page()
+			.locator('.add-tiles__row-name')
+			.getByText(name, { exact: true }),
+	})
 }
 
 test.describe('discovery', () => {
@@ -442,7 +466,10 @@ test.describe('discovery', () => {
 			const chosen = discovered(picker, app.name)
 			const icon = apps.find((a) => a.appId === app.id)?.icon ?? ''
 			expect(icon).not.toBe('')
-			await expect(chosen.locator('.tile-app-chooser__icon')).toHaveAttribute('style', new RegExp(icon.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+			await expect(chosen.locator('.tile-app-chooser__icon')).toHaveAttribute(
+				'style',
+				new RegExp(icon.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+			)
 		} finally {
 			await context.close()
 		}
@@ -464,22 +491,33 @@ test.describe('discovery', () => {
 			await expect(entry).not.toContainText('On this dashboard')
 			await entry.getByRole('checkbox').check()
 			await page.getByTestId('tile-editor-save').click()
-			await expect(page.getByTestId('tile-app-chooser')).toBeHidden({ timeout: 10_000 })
+			await expect(page.getByTestId('tile-app-chooser')).toBeHidden({
+				timeout: 10_000,
+			})
 			// Edit mode keeps a draft (REQ-EDIT-001/002): the tile is stored by
 			// the edit bar's Save; the new id is the one the Save did not send.
 			const saved = page.waitForResponse(
-				(res) => res.request().method() === 'PUT'
-					&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
+				(res) =>
+					res.request().method() === 'PUT'
+					&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+						new URL(res.url()).pathname,
+					)
 					&& res.request().postDataJSON()?.draft === true,
 			)
 			await page.getByTestId('cn-page-edit-bar-save').click()
 			const response = await saved
 			expect(response.status(), await response.text()).toBeLessThan(300)
-			const sent = (response.request().postDataJSON().placements as Array<{ id?: number }>)
+			const sent = (
+				response.request().postDataJSON().placements as Array<{
+					id?: number
+				}>
+			)
 				.filter((p) => p.id !== undefined)
 				.map((p) => Number(p.id))
 			const body = await response.json()
-			const created = ((body.data ?? body).placements as Array<{ id: number }>).find((p) => !sent.includes(Number(p.id)))
+			const created = (
+				(body.data ?? body).placements as Array<{ id: number }>
+			).find((p) => !sent.includes(Number(p.id)))
 			expect(created, 'the Save stored the new tile').toBeTruthy()
 			const id = Number(created!.id)
 
@@ -495,7 +533,10 @@ test.describe('discovery', () => {
 
 			const stored = await readPlacements(own.owner.api, own.id)
 			const tile = stored.find((p) => Number(p.id) === id)!
-			expect(tile).toMatchObject({ widgetId: 'tile', content: { mode: 'app', appId: app.id } })
+			expect(tile).toMatchObject({
+				widgetId: 'tile',
+				content: { mode: 'app', appId: app.id },
+			})
 			const bottom = Math.max(
 				0,
 				...stored
@@ -555,7 +596,9 @@ test.describe('discovery', () => {
 			try {
 				await page.goto('/index.php/apps/launchpad/')
 				const picker = await openAddFlow(page)
-				await expect(picker.getByTestId('tile-app-row-nextcloud').first()).toBeVisible()
+				await expect(
+					picker.getByTestId('tile-app-row-nextcloud').first(),
+				).toBeVisible()
 				await expect(discovered(picker, target!.name)).toHaveCount(0)
 			} finally {
 				await context.close()

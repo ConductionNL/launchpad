@@ -12,7 +12,9 @@
 			<template #icon>
 				<History :size="20" />
 			</template>
-			<p class="launchpad-version-bar__text" data-testid="version-view-bar-text">
+			<p
+				class="launchpad-version-bar__text"
+				data-testid="version-view-bar-text">
 				<strong>{{ lead }}</strong>
 				{{ detail }}
 			</p>
@@ -75,10 +77,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		lead() {
-			return t('launchpad', 'You are viewing the version of {when} by {name}.', {
-				when: versionMoment(this.version?.createdAt),
-				name: this.version?.createdByName || this.version?.createdBy || '',
-			})
+			return t(
+				'launchpad',
+				'You are viewing the version of {when} by {name}.',
+				{
+					when: versionMoment(this.version?.createdAt),
+					name:
+						this.version?.createdByName || this.version?.createdBy || '',
+				},
+			)
 		},
 
 		/**
@@ -87,14 +94,21 @@ export default {
 		 */
 		detail() {
 			if (!this.published) {
-				return t('launchpad', 'Only you see this view; colleagues see nothing until a version is published.')
+				return t(
+					'launchpad',
+					'Only you see this view; colleagues see nothing until a version is published.',
+				)
 			}
 			if (this.published.versionNumber === this.version?.versionNumber) {
 				return t('launchpad', 'This is the version colleagues see.')
 			}
-			return t('launchpad', 'Only you see this view; colleagues see the version of {when}.', {
-				when: versionDay(this.published.createdAt),
-			})
+			return t(
+				'launchpad',
+				'Only you see this view; colleagues see the version of {when}.',
+				{
+					when: versionDay(this.published.createdAt),
+				},
+			)
 		},
 	},
 

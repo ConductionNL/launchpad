@@ -22,7 +22,13 @@ import {
 	summaryLine,
 } from '../e2e/support/firstPaintBudget.ts'
 
-const ENTRY = { name: 'workspace-first-paint', page: 'Workspace', firstContentMs: 300, floorAllowanceMs: 150, layoutShift: 0 }
+const ENTRY = {
+	name: 'workspace-first-paint',
+	page: 'Workspace',
+	firstContentMs: 300,
+	floorAllowanceMs: 150,
+	layoutShift: 0,
+}
 
 /**
  * A sample with defaults.
@@ -31,14 +37,21 @@ const ENTRY = { name: 'workspace-first-paint', page: 'Workspace', firstContentMs
  * @return The sample.
  */
 function sample(over: Partial<FirstPaintSample> = {}): FirstPaintSample {
-	return { firstPaintMs: 280, firstContentMs: 290, firstContentSource: 'shell', layoutShift: 0, totalMs: 600, ...over }
+	return {
+		firstPaintMs: 280,
+		firstContentMs: 290,
+		firstContentSource: 'shell',
+		layoutShift: 0,
+		totalMs: 600,
+		...over,
+	}
 }
 
 describe('firstPaintEntries', () => {
-	it('reads the shipped budget: workspace-first-paint on the Workspace page, 300 ms, floor + 150, shift 0', () => {
+	it('reads the shipped budget: workspace-first-paint on the Workspace page, 300 ms, floor + 600 (dashboard host allowance, WSP4), shift 0', () => {
 		const file = path.resolve(__dirname, '../performance/budget.json')
 		const entries = firstPaintEntries(JSON.parse(fs.readFileSync(file, 'utf8')))
-		expect(entries).toEqual([ENTRY])
+		expect(entries).toEqual([{ ...ENTRY, floorAllowanceMs: 600 }])
 	})
 
 	it('is empty without a firstPaint list', () => {
@@ -46,10 +59,19 @@ describe('firstPaintEntries', () => {
 	})
 
 	it('refuses an entry for a page the budget does not list, or with a missing limit', () => {
-		expect(() => firstPaintEntries({ pages: [{ name: 'Other' }], firstPaint: [ENTRY] })).toThrow(/must name a page/)
+		expect(() =>
+			firstPaintEntries({ pages: [{ name: 'Other' }], firstPaint: [ENTRY] }),
+		).toThrow(/must name a page/)
 		const { layoutShift: _, ...noShift } = ENTRY
-		expect(() => firstPaintEntries({ pages: [{ name: 'Workspace' }], firstPaint: [noShift] })).toThrow(/layoutShift/)
-		expect(() => firstPaintEntries({ pages: [], firstPaint: {} })).toThrow(/must be a list/)
+		expect(() =>
+			firstPaintEntries({
+				pages: [{ name: 'Workspace' }],
+				firstPaint: [noShift],
+			}),
+		).toThrow(/layoutShift/)
+		expect(() => firstPaintEntries({ pages: [], firstPaint: {} })).toThrow(
+			/must be a list/,
+		)
 	})
 })
 
@@ -63,13 +85,21 @@ describe('medianOf', () => {
 
 describe('summarise and failures', () => {
 	it('meets the rule with first content at 300, total at floor + 150 and no shift', () => {
-		const result = summarise(ENTRY, '/index.php/apps/launchpad/', 450, 1, [sample({ firstContentMs: 300, totalMs: 600 })])
-		expect(result.limits).toEqual({ firstContentMs: 300, totalMs: 600, layoutShift: 0 })
+		const result = summarise(ENTRY, '/index.php/apps/launchpad/', 450, 1, [
+			sample({ firstContentMs: 300, totalMs: 600 }),
+		])
+		expect(result.limits).toEqual({
+			firstContentMs: 300,
+			totalMs: 600,
+			layoutShift: 0,
+		})
 		expect(failures(result)).toEqual([])
 	})
 
 	it('names each measure over its limit', () => {
-		const result = summarise(ENTRY, '/', 450, 1, [sample({ firstContentMs: 453, totalMs: 624, layoutShift: 0.002 })])
+		const result = summarise(ENTRY, '/', 450, 1, [
+			sample({ firstContentMs: 453, totalMs: 624, layoutShift: 0.002 }),
+		])
 		expect(failures(result)).toEqual([
 			'first useful content 453 ms > 300 ms',
 			'total 624 ms > floor 450 + allowance = 600 ms',
@@ -79,11 +109,18 @@ describe('summarise and failures', () => {
 
 	it('scales the times with the run factor, never the layout shift', () => {
 		const result = summarise(ENTRY, '/', 450, 3, [sample()])
-		expect(result.limits).toEqual({ firstContentMs: 900, totalMs: 900, layoutShift: 0 })
+		expect(result.limits).toEqual({
+			firstContentMs: 900,
+			totalMs: 900,
+			layoutShift: 0,
+		})
 	})
 
 	it('takes medians over the loads and says when nothing was painted or usable', () => {
-		const result = summarise(ENTRY, '/', 450, 1, [sample({ firstContentMs: null, totalMs: null }), sample({ firstContentMs: null, totalMs: null })])
+		const result = summarise(ENTRY, '/', 450, 1, [
+			sample({ firstContentMs: null, totalMs: null }),
+			sample({ firstContentMs: null, totalMs: null }),
+		])
 		expect(result.runs).toBe(2)
 		expect(failures(result)).toEqual([
 			'first useful content was never painted (no shell frames and no grid frame)',
@@ -96,20 +133,27 @@ describe('summarise and failures', () => {
 describe('FIRST_PAINT_RECORDER', () => {
 	it('is a script that counts only shifts inside the launchpad region and watches the shell', () => {
 		expect(() => new Function(FIRST_PAINT_RECORDER)).not.toThrow()
-		expect(FIRST_PAINT_RECORDER).toContain('#launchpad-first-paint, #workspace-vue')
+		expect(FIRST_PAINT_RECORDER).toContain(
+			'#launchpad-first-paint, #workspace-vue',
+		)
 		expect(FIRST_PAINT_RECORDER).toContain('hadRecentInput')
 		expect(FIRST_PAINT_RECORDER).toContain('[data-placement-id]')
 	})
 
 	it('records the shell as the first content in a document that carries it', async () => {
-		document.body.innerHTML = '<div id="launchpad-first-paint"><header class="lp-fp__h"></header>'
+		document.body.innerHTML =
+			'<div id="launchpad-first-paint"><header class="lp-fp__h"></header>'
 			+ '<div data-placement-id="1"><div class="lp-fp__d"></div></div></div><div id="workspace-vue"></div>'
 		delete (window as unknown as { __lpFirstPaint?: unknown }).__lpFirstPaint
-		 
+
 		new Function(FIRST_PAINT_RECORDER)()
 		document.dispatchEvent(new Event('DOMContentLoaded'))
 		await new Promise((resolve) => setTimeout(resolve, 50))
-		const store = (window as unknown as { __lpFirstPaint: { content: number | null, source: string | null } }).__lpFirstPaint
+		const store = (
+			window as unknown as {
+				__lpFirstPaint: { content: number | null; source: string | null }
+			}
+		).__lpFirstPaint
 		expect(store.source).toBe('shell')
 		expect(typeof store.content).toBe('number')
 	})

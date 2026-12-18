@@ -87,7 +87,10 @@ export function assertAcyclic(widgets) {
 	const { fieldGraph, widgetGraph } = dependencyGraphs(widgets || [])
 	const fields = topologicalOrder(fieldGraph)
 	if (fields.cycle) {
-		throw cycleError(fields.cycle, fields.cycle.map((node) => node.slice(0, node.indexOf('.'))))
+		throw cycleError(
+			fields.cycle,
+			fields.cycle.map((node) => node.slice(0, node.indexOf('.'))),
+		)
 	}
 	const across = topologicalOrder(widgetGraph)
 	if (across.cycle) {
@@ -107,14 +110,20 @@ function dependencyGraphs(widgets) {
 	const widgetGraph = new Map()
 	const calculated = new Map()
 	for (const widget of widgets) {
-		calculated.set(String(widget.id), new Set(calculatedFieldsOf(widget).map((field) => field.name)))
+		calculated.set(
+			String(widget.id),
+			new Set(calculatedFieldsOf(widget).map((field) => field.name)),
+		)
 		widgetGraph.set(String(widget.id), new Set())
 	}
 
 	for (const widget of widgets) {
 		const id = String(widget.id)
 		for (const field of calculatedFieldsOf(widget)) {
-			fieldGraph.set(`${id}.${field.name}`, fieldDependencies(id, field, calculated, widgetGraph))
+			fieldGraph.set(
+				`${id}.${field.name}`,
+				fieldDependencies(id, field, calculated, widgetGraph),
+			)
 		}
 	}
 

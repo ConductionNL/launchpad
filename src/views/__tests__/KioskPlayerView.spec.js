@@ -16,7 +16,11 @@ import KioskPlayerView from '../KioskPlayerView.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text, t: (_app, text) => text, getCanonicalLocale: () => 'en-US' }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (_app, text) => text,
+	t: (_app, text) => text,
+	getCanonicalLocale: () => 'en-US',
+}))
 
 const payload = {
 	playlist: {
@@ -52,11 +56,18 @@ const PLAYLIST_URL = '/index.php/apps/launchpad/kiosk/tok'
  * @param {Array<Function>} playlistAnswers Each returns a promise.
  * @param {(uuid: string) => Promise<object>} entry Answers an entry read.
  */
-function serve(playlistAnswers, entry = (uuid) => Promise.resolve({ data: payload.entries.find((e) => e.dashboard.uuid === uuid) })) {
+function serve(
+	playlistAnswers,
+	entry = (uuid) =>
+		Promise.resolve({
+			data: payload.entries.find((e) => e.dashboard.uuid === uuid),
+		}),
+) {
 	let reads = 0
 	axios.get.mockImplementation((url) => {
 		if (url === PLAYLIST_URL) {
-			const answer = playlistAnswers[Math.min(reads, playlistAnswers.length - 1)]
+			const answer =
+				playlistAnswers[Math.min(reads, playlistAnswers.length - 1)]
 			reads += 1
 			return answer()
 		}
@@ -91,12 +102,32 @@ afterEach(() => {
 
 describe('KioskPlayerView', () => {
 	it('REQ-TTL-007: a dashboard with its title widget has no header row, the grid starts at the top', async () => {
-		const withTitle = { dwellSeconds: 30, dashboard: { uuid: 'n', name: 'Nieuws' }, placements: [{ id: 3, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 }] }
-		serve([() => Promise.resolve({ data: { ...payload, entries: [withTitle] } })], () => Promise.resolve({ data: withTitle }))
+		const withTitle = {
+			dwellSeconds: 30,
+			dashboard: { uuid: 'n', name: 'Nieuws' },
+			placements: [
+				{
+					id: 3,
+					widgetId: 'title',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 12,
+					gridHeight: 2,
+				},
+			],
+		}
+		serve(
+			[() => Promise.resolve({ data: { ...payload, entries: [withTitle] } })],
+			() => Promise.resolve({ data: withTitle }),
+		)
 		const wrapper = mountPlayer()
 		await flushPromises()
-		expect(wrapper.find('[data-testid="kiosk-layer-current"] .grid').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="dashboard-page-header"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="kiosk-layer-current"] .grid').exists(),
+		).toBe(true)
+		expect(wrapper.find('[data-testid="dashboard-page-header"]').exists()).toBe(
+			false,
+		)
 		wrapper.unmount()
 	})
 
@@ -106,7 +137,7 @@ describe('KioskPlayerView', () => {
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledWith(
 			'/index.php/apps/launchpad/kiosk/tok',
-			{ headers: { Accept: 'application/json' } },
+			{ headers: { Accept: 'application/json' }, params: {} },
 		)
 		expect(wrapper.text()).toContain('Nieuws')
 		await vi.advanceTimersByTimeAsync(30_000)
@@ -173,16 +204,25 @@ describe('KioskPlayerView', () => {
 	})
 
 	it('REQ-KIOSK-004: fetches the next entry 5 seconds before its turn and shows that fresh data', async () => {
-		const fresh = { dwellSeconds: 20, dashboard: { uuid: 'k', name: 'Kantine vers' }, placements: [] }
+		const fresh = {
+			dwellSeconds: 20,
+			dashboard: { uuid: 'k', name: 'Kantine vers' },
+			placements: [],
+		}
 		serve([ok], () => Promise.resolve({ data: fresh }))
 		const wrapper = mountPlayer()
 		await flushPromises()
-		const entryReads = () => axios.get.mock.calls.filter(([url]) => url !== PLAYLIST_URL).map(([url]) => url)
+		const entryReads = () =>
+			axios.get.mock.calls
+				.filter(([url]) => url !== PLAYLIST_URL)
+				.map(([url]) => url)
 
 		await vi.advanceTimersByTimeAsync(24_000)
 		expect(entryReads()).toEqual([])
 		await vi.advanceTimersByTimeAsync(1_000)
-		expect(entryReads()).toEqual(['/index.php/apps/launchpad/kiosk/tok/dashboards/k'])
+		expect(entryReads()).toEqual([
+			'/index.php/apps/launchpad/kiosk/tok/dashboards/k',
+		])
 		expect(wrapper.text()).toContain('Nieuws')
 
 		await vi.advanceTimersByTimeAsync(5_000)
@@ -194,7 +234,14 @@ describe('KioskPlayerView', () => {
 	it('REQ-KIOSK-005: skips an entry that fails and tries it again on the next loop', async () => {
 		const three = {
 			...payload,
-			entries: [...payload.entries, { dwellSeconds: 30, dashboard: { uuid: 'p', name: 'Parkeren' }, placements: [] }],
+			entries: [
+				...payload.entries,
+				{
+					dwellSeconds: 30,
+					dashboard: { uuid: 'p', name: 'Parkeren' },
+					placements: [],
+				},
+			],
 		}
 		const attempts = { k: 0 }
 		serve([() => Promise.resolve({ data: three })], (uuid) => {
@@ -202,7 +249,9 @@ describe('KioskPlayerView', () => {
 				attempts.k += 1
 				return Promise.reject(httpError(500))
 			}
-			return Promise.resolve({ data: three.entries.find((e) => e.dashboard.uuid === uuid) })
+			return Promise.resolve({
+				data: three.entries.find((e) => e.dashboard.uuid === uuid),
+			})
 		})
 		const wrapper = mountPlayer()
 		await flushPromises()
@@ -219,7 +268,11 @@ describe('KioskPlayerView', () => {
 	})
 
 	it('REQ-KIOSK-005: skips an entry that does not answer within 10 seconds', async () => {
-		serve([ok], (uuid) => (uuid === 'k' ? new Promise(() => {}) : Promise.resolve({ data: payload.entries[0] })))
+		serve([ok], (uuid) =>
+			uuid === 'k'
+				? new Promise(() => {})
+				: Promise.resolve({ data: payload.entries[0] }),
+		)
 		const wrapper = mountPlayer()
 		await flushPromises()
 
@@ -231,10 +284,20 @@ describe('KioskPlayerView', () => {
 		wrapper.unmount()
 	})
 
-	it('REQ-KIOSK-005: the 10 seconds count from the entry\'s turn, not from its early fetch', async () => {
-		const fresh = { dwellSeconds: 20, dashboard: { uuid: 'k', name: 'Kantine vers' }, placements: [] }
+	it("REQ-KIOSK-005: the 10 seconds count from the entry's turn, not from its early fetch", async () => {
+		const fresh = {
+			dwellSeconds: 20,
+			dashboard: { uuid: 'k', name: 'Kantine vers' },
+			placements: [],
+		}
 		// Fetched at 25 s, its turn at 30 s, the answer at 37 s: 7 s after its turn.
-		serve([ok], () => new Promise((resolve) => setTimeout(() => resolve({ data: fresh }), 12_000)))
+		serve(
+			[ok],
+			() =>
+				new Promise((resolve) =>
+					setTimeout(() => resolve({ data: fresh }), 12_000),
+				),
+		)
 		const wrapper = mountPlayer()
 		await flushPromises()
 
@@ -248,11 +311,17 @@ describe('KioskPlayerView', () => {
 		const wrapper = mountPlayer()
 		await flushPromises()
 		await vi.advanceTimersByTimeAsync(10_000)
-		expect(document.documentElement.classList.contains('launchpad-kiosk--idle')).toBe(true)
+		expect(
+			document.documentElement.classList.contains('launchpad-kiosk--idle'),
+		).toBe(true)
 		document.dispatchEvent(new Event('mousemove'))
-		expect(document.documentElement.classList.contains('launchpad-kiosk--idle')).toBe(false)
+		expect(
+			document.documentElement.classList.contains('launchpad-kiosk--idle'),
+		).toBe(false)
 		wrapper.unmount()
-		expect(document.documentElement.classList.contains('launchpad-kiosk--idle')).toBe(false)
+		expect(
+			document.documentElement.classList.contains('launchpad-kiosk--idle'),
+		).toBe(false)
 	})
 })
 
@@ -261,11 +330,16 @@ describe('KioskPlayerView live widgets (REQ-PSHR-011)', () => {
 		serve([ok])
 		const wrapper = mountPlayer()
 		await flushPromises()
-		axios.get.mockResolvedValueOnce({ data: { widget: 'livetile', data: { value: 7 } } })
+		axios.get.mockResolvedValueOnce({
+			data: { widget: 'livetile', data: { value: 7 } },
+		})
 
 		const result = await wrapper.vm.readWidget(9)
 
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/launchpad/kiosk/tok/placements/9', { headers: {} })
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/launchpad/kiosk/tok/placements/9',
+			{ headers: {} },
+		)
 		expect(result).toEqual({ widget: 'livetile', data: { value: 7 } })
 		wrapper.unmount()
 	})

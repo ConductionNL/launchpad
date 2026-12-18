@@ -81,11 +81,17 @@ if ($db->tableExists($in['from']) && !$db->tableExists($in['to'])) {
  * @return nothing.
  */
 async function withoutSettingsTable(body: () => Promise<void>): Promise<void> {
-	expect(await renameTable(SETTINGS_TABLE, AWAY), 'the settings table must be taken away').toBe(true)
+	expect(
+		await renameTable(SETTINGS_TABLE, AWAY),
+		'the settings table must be taken away',
+	).toBe(true)
 	try {
 		await body()
 	} finally {
-		expect(await renameTable(AWAY, SETTINGS_TABLE), 'the settings table must be put back').toBe(true)
+		expect(
+			await renameTable(AWAY, SETTINGS_TABLE),
+			'the settings table must be put back',
+		).toBe(true)
 	}
 }
 
@@ -98,10 +104,18 @@ async function withoutSettingsTable(body: () => Promise<void>): Promise<void> {
  */
 async function expectOpaque500(res: APIResponse, what: string): Promise<void> {
 	const text = await res.text()
-	expect(res.status(), `${what} with the store gone: ${text.slice(0, 500)}`).toBe(500)
-	expect(text.trim().length, `${what} must carry an error message`).toBeGreaterThan(0)
+	expect(res.status(), `${what} with the store gone: ${text.slice(0, 500)}`).toBe(
+		500,
+	)
+	expect(
+		text.trim().length,
+		`${what} must carry an error message`,
+	).toBeGreaterThan(0)
 	for (const pattern of DATABASE_DETAILS) {
-		expect(text, `${what} must not expose database details (${pattern})`).not.toMatch(pattern)
+		expect(
+			text,
+			`${what} must not expose database details (${pattern})`,
+		).not.toMatch(pattern)
 	}
 }
 
@@ -125,7 +139,10 @@ test('GET settings with the store unavailable answers 500 with a message and no 
 	})
 
 	const after = await admin.get(SETTINGS)
-	expect(after.status(), 'CONTROL: with the table back the same GET answers 200').toBe(200)
+	expect(
+		after.status(),
+		'CONTROL: with the table back the same GET answers 200',
+	).toBe(200)
 })
 
 // @e2e admin-settings::database-connection-failure-during-settings-update

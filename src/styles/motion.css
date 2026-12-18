@@ -1,0 +1,85 @@
+/* SPDX-License-Identifier: EUPL-1.2 */
+
+/**
+ * Motion on a dashboard (design-system block 13 "Beweging"): the cards enter
+ * once in reading order, a figure lifts on hover, a framed card darkens its
+ * hairline and a list row fades its background in. Only opacity, transform
+ * and colours move, never text. Everything stops under reduced motion.
+ *
+ * The tokens sit in :where(:root), so any theme rule on :root sets them.
+ * The today-first hero reads the same tokens (TodayFirstWidget.vue).
+ *
+ * @spec openspec/changes/conduction-dashboard-seed/specs/dashboard-motion/spec.md
+ */
+
+:where(:root) {
+	--lp-motion-fast: 160ms;
+	--lp-motion-enter: 320ms;
+	--lp-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+	--lp-motion-stagger: 50ms;
+	--lp-motion-stagger-row: 70ms;
+	--lp-motion-rise: 8px;
+	--lp-motion-rise-row: 6px;
+	--lp-motion-lift: 2px;
+	--lp-motion-hover-line: var(--sc-work-field, var(--color-border-maxcontrast));
+	--lp-motion-ambient: 9s;
+	--lp-motion-ambient-rise: 6px;
+	--lp-motion-ambient-dim: 0.45;
+}
+
+/* `backwards`, not `both`: once in place the card keeps no animated value,
+   so the quick-search dimming still fades. */
+.launchpad-grid-item--motion {
+	animation: lp-motion-enter var(--lp-motion-enter) var(--lp-motion-ease) backwards;
+	animation-delay: calc(var(--lp-motion-step, 0) * var(--lp-motion-stagger));
+}
+
+@keyframes lp-motion-enter {
+	from {
+		opacity: 0;
+		transform: translateY(var(--lp-motion-rise));
+	}
+}
+
+.launchpad-grid-item--motion
+	.launchpad-widget
+	> .cn-widget-wrapper:not(.cn-widget-wrapper--borderless) {
+	transition:
+		border-color var(--lp-motion-fast) var(--lp-motion-ease),
+		transform var(--lp-motion-fast) var(--lp-motion-ease);
+}
+
+.launchpad-grid-item--motion
+	.launchpad-widget
+	> .cn-widget-wrapper:not(.cn-widget-wrapper--borderless):hover {
+	border-color: var(--lp-motion-hover-line);
+}
+
+.launchpad-grid-item--motion
+	.launchpad-widget[data-widget-id='stat']
+	> .cn-widget-wrapper:hover {
+	transform: translateY(calc(-1 * var(--lp-motion-lift)));
+}
+
+.launchpad-grid-item--motion .cn-table-row {
+	transition: background-color var(--lp-motion-fast) var(--lp-motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.launchpad-grid-item--motion {
+		animation: none;
+	}
+
+	.launchpad-grid-item--motion
+		.launchpad-widget
+		> .cn-widget-wrapper:not(.cn-widget-wrapper--borderless),
+	.launchpad-grid-item--motion .cn-table-row {
+		transition: none;
+	}
+
+	.launchpad-grid-item--motion
+		.launchpad-widget[data-widget-id='stat']
+		> .cn-widget-wrapper:hover {
+		transform: none;
+	}
+}

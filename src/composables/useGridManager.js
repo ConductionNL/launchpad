@@ -286,7 +286,11 @@ export const MIN_CELLS = 2
  *
  * @type {ReadonlyArray<string>}
  */
-export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'active-filters'])
+export const ONE_ROW_TYPES = Object.freeze([
+	'divider',
+	'section-heading',
+	'active-filters',
+])
 
 /**
  * New-widget sizes for types whose spec or content needs one other than the
@@ -346,7 +350,9 @@ export function defaultSizeFor(type, columns = DEFAULT_COLUMNS) {
 	if (ONE_ROW_TYPES.includes(type)) {
 		return { w: columns, h: ONE_ROW_TYPE_HEIGHTS[type] ?? 1 }
 	}
-	const own = Object.hasOwn(TYPE_DEFAULT_SIZES, type) ? TYPE_DEFAULT_SIZES[type] : null
+	const own = Object.hasOwn(TYPE_DEFAULT_SIZES, type)
+		? TYPE_DEFAULT_SIZES[type]
+		: null
 	if (own) {
 		return { w: own.w === null ? columns : Math.min(own.w, columns), h: own.h }
 	}
@@ -419,7 +425,10 @@ const NUDGES = {
 	}),
 	'shrink-width': (rect) => ({ ...rect, w: Math.max(MIN_CELLS, rect.w - 1) }),
 	'grow-height': (rect) => ({ ...rect, h: rect.h + 1 }),
-	'shrink-height': (rect, columns, minHeight = MIN_CELLS) => ({ ...rect, h: Math.max(minHeight, rect.h - 1) }),
+	'shrink-height': (rect, columns, minHeight = MIN_CELLS) => ({
+		...rect,
+		h: Math.max(minHeight, rect.h - 1),
+	}),
 }
 
 /**
@@ -489,7 +498,10 @@ export function nudgePlacement(placement, action, allPlacements, options = {}) {
 	const columns = options.gridColumns || DEFAULT_COLUMNS
 	const minHeight = ONE_ROW_TYPES.includes(placement?.widgetId) ? 1 : MIN_CELLS
 	const nudge = Object.hasOwn(NUDGES, action) ? NUDGES[action] : (rect) => rect
-	const rect = keepInColumns(nudge(placementRect(placement), columns, minHeight), columns)
+	const rect = keepInColumns(
+		nudge(placementRect(placement), columns, minHeight),
+		columns,
+	)
 
 	return {
 		gridX: rect.x,
@@ -505,17 +517,10 @@ export function nudgePlacement(placement, action, allPlacements, options = {}) {
 // ---------------------------------------------------------------------------
 
 /**
- * Default popover dimensions used when clamping. `min-width: 150px`
- * (REQ-WDG-017) is only a lower bound — the actual rendered box is wider
- * once "Visibility rules…" is laid out at the default NC theme font
- * (measured ~156.5px), and taller now that the popover has grown to 5 menu
- * items (Edit, Move, Visibility rules…, Remove, Cancel —
- * WidgetContextMenu.vue; measured ~232.5px). These constants MUST be kept
- * at or above the real rendered size — and re-measured whenever
- * WidgetContextMenu.vue's item count or label text changes — or the clamp
- * math reports success while the real popover still renders past the
- * viewport edge (REQ-WDG-017). A small margin over the measured values
- * absorbs theme/font differences.
+ * Estimated popover size used for the first clamp at the cursor. The menu is
+ * the kit's CnContextMenu (WidgetContextMenu.vue, #3857); once it is shown it
+ * measures its real box and pulls itself inside the viewport (REQ-WDG-017),
+ * so these only need to be close to keep the first frame on screen.
  */
 const DEFAULT_MENU_WIDTH = 170
 const DEFAULT_MENU_HEIGHT = 245
@@ -686,7 +691,7 @@ export function useGridManager(options = {}) {
 		if (
 			target
 			&& typeof target.closest === 'function'
-			&& target.closest('.widget-context-menu')
+			&& target.closest('.widget-context-menu, [data-cn-ctx-menu-popper]')
 		) {
 			return
 		}

@@ -1,0 +1,3492 @@
+{
+ "info": {
+  "name": "launchpad-api-settings-depth",
+  "description": "Depth for admin settings routes that had two requests each: activity-reporting policy, action-matrix and search-shortcuts (normalisation, every refusal, the 30 limit, non-admin, clear), sharing-policy and leaver-handover (stored and read back through /api/admin/settings, refusals, non-admin, original restored).",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "adminUser",
+   "value": "admin"
+  },
+  {
+   "key": "adminPassword",
+   "value": "admin"
+  },
+  {
+   "key": "regularUser",
+   "value": "newman-regular"
+  },
+  {
+   "key": "regularPassword",
+   "value": "Newman-Regular-Pw-123"
+  }
+ ],
+ "item": [
+  {
+   "name": "search-shortcuts",
+   "item": [
+    {
+     "name": "PUT search-shortcuts normalises prefix and name",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \" !GH \", \"name\": \"  GitHub \", \"urlTemplate\": \"https://github.com/search?q={query}\"}, {\"prefix\": \"!docs\", \"name\": \"Docs\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"stores lower-cased prefix, trimmed name, in order\", function () {\n  var s=pm.response.json().shortcuts;\n  pm.expect(s.map(function(x){return x.prefix;})).to.deep.equal(['!gh','!docs']);\n  pm.expect(s[0].name).to.equal('GitHub');\n  pm.expect(s[0].urlTemplate).to.equal('https://github.com/search?q={query}');\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET search-shortcuts reads back both",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"lists the stored shortcuts\", function () {\n  var s=pm.response.json().shortcuts;\n  pm.expect(s.length).to.equal(2);\n  pm.expect(s[1]).to.deep.equal({prefix:'!docs',name:'Docs',urlTemplate:'https://a.example.com/{query}'});\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses a prefix without the bang",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"gh\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is A prefix is ! followed by 1 to 10 letters or digits: gh\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"A prefix is ! followed by 1 to 10 letters or digits: gh\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses a prefix of 11 characters",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!abcdefghijk\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is A prefix is ! followed by 1 to 10 letters or digits: !abcdefghijk\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"A prefix is ! followed by 1 to 10 letters or digits: !abcdefghijk\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses a bare bang",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is A prefix is ! followed by 1 to 10 letters or digits: !\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"A prefix is ! followed by 1 to 10 letters or digits: !\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses a duplicate prefix ignoring case",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!a\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!A\", \"name\": \"y\", \"urlTemplate\": \"https://b.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is Prefix used twice: !a\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"Prefix used twice: !a\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses an empty name",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!a\", \"name\": \"\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is A shortcut name must be 1 to 64 characters: !a\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"A shortcut name must be 1 to 64 characters: !a\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses a 65 character name",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!a\", \"name\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is A shortcut name must be 1 to 64 characters: !a\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"A shortcut name must be 1 to 64 characters: !a\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses an http template",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!a\", \"name\": \"x\", \"urlTemplate\": \"http://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is Use an https address that contains {query}: !a\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"Use an https address that contains {query}: !a\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses a template without {query}",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!a\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is Use an https address that contains {query}: !a\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"Use an https address that contains {query}: !a\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses an entry that is no object",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [\"str\"]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is A search shortcut must be an object\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"A search shortcut must be an object\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts refuses 31 entries",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!s0\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s1\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s2\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s3\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s4\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s5\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s6\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s7\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s8\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s9\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s10\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s11\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s12\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s13\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s14\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s15\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s16\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s17\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s18\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s19\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s20\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s21\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s22\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s23\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s24\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s25\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s26\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s27\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s28\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s29\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s30\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is At most 30 search shortcuts\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"At most 30 search shortcuts\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts accepts exactly 30 entries",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!s0\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s1\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s2\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s3\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s4\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s5\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s6\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s7\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s8\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s9\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s10\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s11\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s12\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s13\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s14\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s15\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s16\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s17\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s18\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s19\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s20\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s21\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s22\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s23\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s24\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s25\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s26\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s27\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s28\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}, {\"prefix\": \"!s29\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"keeps all 30\", function () {\n  pm.expect(pm.response.json().shortcuts.length).to.equal(30);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": [{\"prefix\": \"!evil\", \"name\": \"x\", \"urlTemplate\": \"https://a.example.com/{query}\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET search-shortcuts after the refusals still shows the 30",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"the non-admin and the refusals stored nothing\", function () {\n  var p=pm.response.json().shortcuts.map(function(x){return x.prefix;});\n  pm.expect(p.length).to.equal(30);\n  pm.expect(p).to.not.include('!evil');\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT search-shortcuts with an empty list clears them",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"shortcuts\": []}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"answers an empty list\", function () {\n  pm.expect(pm.response.json().shortcuts).to.deep.equal([]);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET search-shortcuts is empty again",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/search-shortcuts",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"is empty\", function () {\n  pm.expect(pm.response.json().shortcuts).to.deep.equal([]);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "sharing-policy and leaver-handover",
+   "item": [
+    {
+     "name": "GET settings remembers the current sharing settings",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.collectionVariables.set('orig_sharing', JSON.stringify({sharingAllowed: pm.response.json().sharingAllowed, publicLinksAllowed: pm.response.json().publicLinksAllowed, screenLinksAllowed: pm.response.json().screenLinksAllowed}));",
+         "pm.collectionVariables.set('orig_leaver', JSON.stringify(pm.response.json().leaverHandover));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT sharing-policy stores nobody and both link switches off",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/sharing-policy",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"sharingAllowed\": \"none\", \"publicLinksAllowed\": false, \"screenLinksAllowed\": false}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings shows the sharing policy",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"sharingAllowed is none\", function () {\n  pm.expect(pm.response.json().sharingAllowed).to.deep.equal(\"none\");\n});",
+         "pm.test(\"publicLinksAllowed is False\", function () {\n  pm.expect(pm.response.json().publicLinksAllowed).to.deep.equal(false);\n});",
+         "pm.test(\"screenLinksAllowed is False\", function () {\n  pm.expect(pm.response.json().screenLinksAllowed).to.deep.equal(false);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT sharing-policy sets groups mode (no groups listed) and public links on",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/sharing-policy",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"sharingAllowed\": \"groups\", \"publicLinksAllowed\": true}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings reads groups mode without any group as everyone, public links on, screen links untouched",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"sharingAllowed is everyone\", function () {\n  pm.expect(pm.response.json().sharingAllowed).to.deep.equal(\"everyone\");\n});",
+         "pm.test(\"publicLinksAllowed is True\", function () {\n  pm.expect(pm.response.json().publicLinksAllowed).to.deep.equal(true);\n});",
+         "pm.test(\"screenLinksAllowed is False\", function () {\n  pm.expect(pm.response.json().screenLinksAllowed).to.deep.equal(false);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT sharing-policy refuses an unknown sharingAllowed",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/sharing-policy",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"sharingAllowed\": \"bogus\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"names the allowed values\", function () {\n  var b=pm.response.json();\n  pm.expect(b.status).to.equal('error');\n  pm.expect(b.error).to.equal('invalid_argument');\n  pm.expect(b.message).to.equal(\"Invalid value for sharingAllowed. Must be 'everyone', 'groups' or 'none'.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings still shows everyone after the refusal",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"sharingAllowed is everyone\", function () {\n  pm.expect(pm.response.json().sharingAllowed).to.deep.equal(\"everyone\");\n});",
+         "pm.test(\"publicLinksAllowed is True\", function () {\n  pm.expect(pm.response.json().publicLinksAllowed).to.deep.equal(true);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT sharing-policy by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/sharing-policy",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"sharingAllowed\": \"none\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings after the non-admin call still shows everyone",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"sharingAllowed is everyone\", function () {\n  pm.expect(pm.response.json().sharingAllowed).to.deep.equal(\"everyone\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT leaver-handover stores manager first and a fallback person",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/leaver-handover",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"manager\": true, \"fallbackUid\": \"admin\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"says ok\", function () {\n  pm.expect(pm.response.json().status).to.equal('ok');\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings shows the leaver handover",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"leaverHandover is {'manager': True, 'fallbackUid': 'admin'}\", function () {\n  pm.expect(pm.response.json().leaverHandover).to.deep.equal({\"manager\": true, \"fallbackUid\": \"admin\"});\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT leaver-handover without manager reads as no, nobody as fallback",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/leaver-handover",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings shows no manager and nobody",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"leaverHandover is {'manager': False, 'fallbackUid': ''}\", function () {\n  pm.expect(pm.response.json().leaverHandover).to.deep.equal({\"manager\": false, \"fallbackUid\": \"\"});\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT leaver-handover by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/leaver-handover",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"manager\": true, \"fallbackUid\": \"admin\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings after the non-admin call still shows no manager",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"leaverHandover is {'manager': False, 'fallbackUid': ''}\", function () {\n  pm.expect(pm.response.json().leaverHandover).to.deep.equal({\"manager\": false, \"fallbackUid\": \"\"});\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT sharing-policy restores the original settings",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/sharing-policy",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{{orig_sharing}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT leaver-handover restores the original handover",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/leaver-handover",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{{orig_leaver}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET settings is back at the original sharing settings",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"matches the remembered values\", function () {\n  var o=JSON.parse(pm.collectionVariables.get('orig_sharing')), b=pm.response.json();\n  pm.expect(b.sharingAllowed).to.equal(o.sharingAllowed);\n  pm.expect(b.publicLinksAllowed).to.equal(o.publicLinksAllowed);\n  pm.expect(b.screenLinksAllowed).to.equal(o.screenLinksAllowed);\n  pm.expect(b.leaverHandover).to.deep.equal(JSON.parse(pm.collectionVariables.get('orig_leaver')));\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "activity-reporting",
+   "item": [
+    {
+     "name": "GET activity-reporting remembers the current policy",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.collectionVariables.set('orig_policy', JSON.stringify(pm.response.json()));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting turns on with a trimmed purpose",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"  Team capacity planning \"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is true\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(true);\n});",
+         "pm.test(\"purpose is \\\"Team capacity planning\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"Team capacity planning\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET activity-reporting reads it back",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is true\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(true);\n});",
+         "pm.test(\"purpose is \\\"Team capacity planning\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"Team capacity planning\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting without a purpose keeps the stored one",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"purpose is \\\"Team capacity planning\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"Team capacity planning\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting refuses on with an empty purpose",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is Activity reporting can only be turned on with a purpose.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"Activity reporting can only be turned on with a purpose.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting refuses a purpose of 501 characters",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is The purpose is longer than 500 characters.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The purpose is longer than 500 characters.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting accepts a purpose of exactly 500 characters",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"keeps 500 characters\", function () {\n  pm.expect(pm.response.json().purpose.length).to.equal(500);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting switched off keeps the purpose",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": false, \"purpose\": \"kept for later\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is false\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(false);\n});",
+         "pm.test(\"purpose is \\\"kept for later\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"kept for later\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET activity-reporting shows off and the kept purpose",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is false\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(false);\n});",
+         "pm.test(\"purpose is \\\"kept for later\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"kept for later\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true, \"purpose\": \"evil\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET activity-reporting after the refusals is unchanged",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"enabled is false\", function () {\n  pm.expect(pm.response.json().enabled).to.deep.equal(false);\n});",
+         "pm.test(\"purpose is \\\"kept for later\\\"\", function () {\n  pm.expect(pm.response.json().purpose).to.deep.equal(\"kept for later\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT activity-reporting restores the original policy",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/activity-reporting",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{{orig_policy}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "action-matrix",
+   "item": [
+    {
+     "name": "GET action-matrix remembers the matrix",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"has matrix, actions and groups\", function () {\n  var b=pm.response.json();\n  pm.expect(b.matrix).to.be.an('object');\n  pm.expect(b.actions).to.be.an('array');\n  pm.expect(b.groups).to.include('admin');\n});",
+         "pm.collectionVariables.set('orig_matrix', JSON.stringify(pm.response.json().matrix));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT action-matrix normalises entries",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"matrix\": {\"newman.a\": [\"g1\", \"\", \"g1\", 5, \"g2\"], \"newman.b\": \"notalist\", \"\": [\"g\"], \"newman.c\": []}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"drops duplicates, blanks, non-strings and non-list entries\", function () {\n  var m=pm.response.json().matrix;\n  pm.expect(m).to.deep.equal({'newman.a':['g1','g2'],'':['g'],'newman.c':[]});\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix shows the stored matrix and its action keys",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"lists the new keys among the actions\", function () {\n  var b=pm.response.json();\n  pm.expect(b.matrix['newman.a']).to.deep.equal(['g1','g2']);\n  pm.expect(b.matrix['newman.c']).to.deep.equal([]);\n  pm.expect(b.matrix).to.not.have.property('newman.b');\n  pm.expect(b.actions).to.include.members(['newman.a','newman.c']);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT action-matrix by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"matrix\": {\"newman.evil\": [\"@all\"]}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix after the refusal has no evil key",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"nothing stored\", function () {\n  pm.expect(pm.response.json().matrix).to.not.have.property('newman.evil');\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix by a non-admin is refused",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT action-matrix restores the original matrix",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"matrix\": {{orig_matrix}}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET action-matrix is back at the original",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/action-matrix",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"equals the remembered matrix\", function () {\n  pm.expect(pm.response.json().matrix).to.deep.equal(JSON.parse(pm.collectionVariables.get('orig_matrix')));\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "catalogue settings",
+   "item": [
+    {
+     "name": "GET catalogue remembers the manager group",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.collectionVariables.set('orig_mgr', JSON.stringify(pm.response.json().managerGroup));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings stores an existing group",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": \"admin\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue reads the manager group back",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings refuses a group that does not exist",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": \"newman-no-such-group\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+         "pm.test(\"error is There is no such group.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"There is no such group.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue still shows admin after the refusal",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": \"\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue after the non-admin call still shows admin",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"admin\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"admin\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings without a group clears it",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET catalogue shows no manager group",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+         "pm.test(\"managerGroup is \\\"\\\"\", function () {\n  pm.expect(pm.response.json().managerGroup).to.deep.equal(\"\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT catalogue/settings restores the original group",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/catalogue/settings",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"managerGroup\": {{orig_mgr}}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "org-navigation (gone)",
+   "item": [
+    {
+     "name": "GET org-navigation answers 410 and names the dashboard",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 410\", function () {\n  pm.response.to.have.status(410);\n});",
+         "pm.test(\"error is The organisation menu is now a Menu widget on a dashboard.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The organisation menu is now a Menu widget on a dashboard.\");\n});",
+         "pm.test(\"names the dashboard fields\", function () {\n  var b=pm.response.json();\n  pm.expect(b).to.have.keys(['error','dashboardUuid','dashboardName','dashboardSlug']);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT org-navigation answers 410 whatever the body",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"items\": [{\"label\": \"x\"}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 410\", function () {\n  pm.response.to.have.status(410);\n});",
+         "pm.test(\"error is The organisation menu is now a Menu widget on a dashboard.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The organisation menu is now a Menu widget on a dashboard.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET org-navigation by a non-admin gets the same static 410",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 410\", function () {\n  pm.response.to.have.status(410);\n});",
+         "pm.test(\"error is The organisation menu is now a Menu widget on a dashboard.\", function () {\n  pm.expect(pm.response.json().error).to.equal(\"The organisation menu is now a Menu widget on a dashboard.\");\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "PUT org-navigation by a non-admin is refused",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{regularUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{regularPassword}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"items\": []}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  }
+ ]
+}

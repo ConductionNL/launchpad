@@ -71,7 +71,9 @@ async function readTile(): Promise<Record<string, any>> {
 		const res = await api.get(`${API}/dashboard/${dashboardId}`)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		const placements = (body.placements ?? body.data?.placements ?? []) as Array<Record<string, any>>
+		const placements = (body.placements ?? body.data?.placements ?? []) as Array<
+			Record<string, any>
+		>
 		const tile = placements.find((p) => Number(p.id) === placementId)
 		expect(tile, `placement ${placementId} is gone`).toBeTruthy()
 		return tile!
@@ -94,7 +96,9 @@ function contentOf(placement: Record<string, any>): Record<string, any> {
 test.beforeAll(async () => {
 	const admin = await contextFor(ADMIN.user, ADMIN.pass)
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -103,7 +107,9 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-app-tile-upgrade')
 	const api = await ownerApi()
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E old app tile', widgets: 'none' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E old app tile', widgets: 'none' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
@@ -111,7 +117,11 @@ test.beforeAll(async () => {
 
 		// GIVEN a dashboard with an app-tile for Files at column 3, row 2, coloured accent.
 		const widget = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-			data: { widgetId: 'app-tile', ...AT, content: { appId: 'files', colour: 'accent', showCount: true } },
+			data: {
+				widgetId: 'app-tile',
+				...AT,
+				content: { appId: 'files', colour: 'accent', showCount: true },
+			},
 		})
 		expect(widget.status(), await widget.text()).toBeLessThan(300)
 		const placed = await widget.json()
@@ -120,7 +130,9 @@ test.beforeAll(async () => {
 
 		const activate = await api.post(`${API}/dashboard/${dashboardId}/activate`)
 		expect(activate.status(), await activate.text()).toBeLessThan(300)
-		const preference = await api.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid } })
+		const preference = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: dash.uuid },
+		})
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 	} finally {
 		await api.dispose()
@@ -134,17 +146,25 @@ test.afterAll(async () => {
 })
 
 // @e2e app-tile-widget::an-old-app-tile-survives-the-upgrade
-test('an old app tile for Files is still at column 3, row 2 in the accent colour with the same id after the repair step', async ({ browser }) => {
+test('an old app tile for Files is still at column 3, row 2 in the accent colour with the same id after the repair step', async ({
+	browser,
+}) => {
 	const before = await readTile()
-	expect(before.widgetId, 'the fixture is not stored as an old app tile').toBe('app-tile')
+	expect(before.widgetId, 'the fixture is not stored as an old app tile').toBe(
+		'app-tile',
+	)
 
 	const owner = await loginAs(browser, account!.username, account!.password)
 	let colourBefore: string
 	try {
 		await owner.page.goto('/index.php/apps/launchpad')
-		const files = owner.page.locator('[data-testid="cn-app-tile"][href*="/apps/files"]')
+		const files = owner.page.locator(
+			'[data-testid="cn-app-tile"][href*="/apps/files"]',
+		)
 		await expect(files).toBeVisible({ timeout: 30_000 })
-		colourBefore = await files.evaluate((el) => getComputedStyle(el).backgroundColor)
+		colourBefore = await files.evaluate(
+			(el) => getComputedStyle(el).backgroundColor,
+		)
 	} finally {
 		await owner.context.close()
 	}
@@ -152,7 +172,9 @@ test('an old app tile for Files is still at column 3, row 2 in the accent colour
 	// WHEN the repair step runs.
 	const repair = await runOcc('maintenance:repair')
 	expect(repair.code, describeRun(repair)).toBe(0)
-	expect(repair.stdout).toContain('Turn app tiles and link tiles into App or link tiles')
+	expect(repair.stdout).toContain(
+		'Turn app tiles and link tiles into App or link tiles',
+	)
 
 	// THEN the same placement is an App or link tile in app mode, everything else kept.
 	const after = await readTile()
@@ -171,10 +193,14 @@ test('an old app tile for Files is still at column 3, row 2 in the accent colour
 	const again = await loginAs(browser, account!.username, account!.password)
 	try {
 		await again.page.goto('/index.php/apps/launchpad')
-		const files = again.page.locator('[data-testid="cn-app-tile"][href*="/apps/files"]')
+		const files = again.page.locator(
+			'[data-testid="cn-app-tile"][href*="/apps/files"]',
+		)
 		await expect(files).toBeVisible({ timeout: 30_000 })
 		await expect(files).toHaveCount(1)
-		expect(await files.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(colourBefore)
+		expect(
+			await files.evaluate((el) => getComputedStyle(el).backgroundColor),
+		).toBe(colourBefore)
 	} finally {
 		await again.context.close()
 	}

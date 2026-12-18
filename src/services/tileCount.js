@@ -40,7 +40,9 @@ export function sourceType(source) {
 		return null
 	}
 	if (source.type === 'nc-widget') {
-		return typeof source.widgetId === 'string' && source.widgetId !== '' ? 'nc-widget' : null
+		return typeof source.widgetId === 'string' && source.widgetId !== ''
+			? 'nc-widget'
+			: null
 	}
 	if (source.type === undefined || source.type === 'register') {
 		return source.register && source.schema ? 'register' : null
@@ -83,13 +85,19 @@ export function resolveToken(value, uid, now = new Date()) {
 	if (typeof value === 'string') {
 		const match = /^@today(?:([+-])(\d+)d)?$/.exec(value)
 		if (match) {
-			const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (match[1] === '-' ? -1 : 1) * Number(match[2] ?? 0))
+			const day = new Date(
+				now.getFullYear(),
+				now.getMonth(),
+				now.getDate() + (match[1] === '-' ? -1 : 1) * Number(match[2] ?? 0),
+			)
 			return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 		}
 		return value
 	}
 	if (value && typeof value === 'object' && !Array.isArray(value)) {
-		return Object.fromEntries(Object.entries(value).map(([op, v]) => [op, resolveToken(v, uid, now)]))
+		return Object.fromEntries(
+			Object.entries(value).map(([op, v]) => [op, resolveToken(v, uid, now)]),
+		)
 	}
 	return value
 }
@@ -133,15 +141,27 @@ export function widgetItemsCount(data, widgetId) {
 async function fetchCount(source, uid) {
 	try {
 		if (sourceType(source) === 'register') {
-			const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
-				register: source.register,
-				schema: source.schema,
+			const url = generateUrl(
+				'/apps/openregister/api/objects/{register}/{schema}',
+				{
+					register: source.register,
+					schema: source.schema,
+				},
+			)
+			const response = await axios.get(url, {
+				params: registerQuery(source.filter, uid),
 			})
-			const response = await axios.get(url, { params: registerQuery(source.filter, uid) })
 			return registerTotal(response?.data)
 		}
 		const url = generateOcsUrl('/apps/dashboard/api/v2/widget-items')
-		const response = await axios.get(url, { params: { 'widgets[]': source.widgetId } })
+		// `limit` (1 to 30) asks for more items than the API's default 7, so a count can pass 7.
+		const limit =
+			Number.isInteger(source.limit) && source.limit > 0
+				? { limit: Math.min(source.limit, 30) }
+				: {}
+		const response = await axios.get(url, {
+			params: { 'widgets[]': source.widgetId, ...limit },
+		})
 		return widgetItemsCount(response?.data, source.widgetId)
 	} catch {
 		return null

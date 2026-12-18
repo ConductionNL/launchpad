@@ -451,7 +451,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @return bool True for End now.
 	 *
-	 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+	 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
 	 */
 	private function endsNow(Announcement $announcement, array $input): bool {
 		if (array_key_exists('expiresAt', $input) === false || $announcement->getStatus() !== Announcement::STATUS_PUBLISHED) {

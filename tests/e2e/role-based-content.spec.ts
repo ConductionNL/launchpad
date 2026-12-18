@@ -13,7 +13,7 @@
  * contract authority.
  *
  * Scenarios covered:
- *   @e2e role-based-content::admin-role-layout-defaults-section-visible
+ *   @e2e role-feature-permissions::the-admin-page-shows-the-role-layout-defaults
  *
  * @spec openspec/changes/role-based-content/tasks.md#task-10
  */
@@ -30,7 +30,7 @@ const ADMIN_URL = `${BASE}/index.php/settings/admin/launchpad`
  * Verifies that `RoleLayoutDefaultsSection` is rendered in the admin UI
  * (REQ-RFP-002 / Task 6).
  *
- * @e2e role-based-content::admin-role-layout-defaults-section-visible
+ * @e2e role-feature-permissions::the-admin-page-shows-the-role-layout-defaults
  * @spec openspec/changes/role-based-content/tasks.md#task-10
  */
 test('admin settings page contains role-layout-defaults section', async ({

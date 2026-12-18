@@ -60,7 +60,8 @@ const SCAN = `${API}/admin/cleanup/scan`
 const PURGE = `${API}/admin/cleanup/purge`
 const STAMP = `E2E Cleanup ${Date.now()}`
 /** What Nextcloud answers a non-admin on an `AuthorizedAdminSetting` route. */
-const NOT_ADMIN = 'Logged in account must be an admin, a sub admin or gotten special right to access this setting'
+const NOT_ADMIN =
+	'Logged in account must be an admin, a sub admin or gotten special right to access this setting'
 /** What Nextcloud answers a request without a session. */
 const NOT_LOGGED_IN = 'Current user is not logged in'
 
@@ -226,7 +227,7 @@ test.describe('orphaned-data cleanup API', () => {
 		expect(after.cachedAt).toBe(first.scannedAt)
 	})
 
-	test('an ordinary signed-in user is refused the scan with Nextcloud\'s 403', async () => {
+	test("an ordinary signed-in user is refused the scan with Nextcloud's 403", async () => {
 		// @e2e orphaned-data-cleanup::non-admin-user-is-denied-access
 		const refused = await member!.api.get(SCAN)
 		expect(refused.status(), await refused.text()).toBe(403)
@@ -238,7 +239,7 @@ test.describe('orphaned-data cleanup API', () => {
 		expect(Object.keys((await allowed.json()).byCategory)).toEqual(SHIPPED)
 	})
 
-	test('an unauthenticated caller is refused the scan with Nextcloud\'s 401', async () => {
+	test("an unauthenticated caller is refused the scan with Nextcloud's 401", async () => {
 		// @e2e orphaned-data-cleanup::non-admin-user-is-denied-access
 		const anon = await request.newContext({
 			baseURL: BASE_URL,
@@ -257,8 +258,8 @@ test.describe('orphaned-data cleanup API', () => {
 		}
 	})
 
-	test('an ordinary signed-in user is refused the purge with Nextcloud\'s 403 and nothing is purged', async () => {
-		// @e2e orphaned-data-cleanup::non-admin-user-is-denied-access
+	test("an ordinary signed-in user is refused the purge with Nextcloud's 403 and nothing is purged", async () => {
+		// @e2e orphaned-data-cleanup::non-admin-user-is-denied-access-purge-api-endpoint
 		await forceEmptyCache()
 		const primed = await scan()
 		expect(primed.cached).toBe(false)

@@ -433,7 +433,6 @@ choosing a result MUST open the dashboard, or the dashboard with the widget's pl
 - **WHEN** he searches "minutes" from any page
 - **THEN** "Board minutes" is not in the Dashboards group
 
-@e2e exclude the permission boundary is REQ-SRCH-005's and unchanged; covered by tests/e2e/nc-unified-search-integration.spec.ts and tests/Unit/Search/LaunchPadSearchProviderTest.php (permission denial), which this change does not touch
 
 ## Dependencies
 

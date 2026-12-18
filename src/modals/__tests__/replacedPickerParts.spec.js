@@ -46,8 +46,11 @@ describe('the replaced picker parts', () => {
 	})
 
 	it('no source imports them', () => {
-		const pattern = /(WidgetPickerModal|widgetPickerIcons|Workspace\/DropOutline|addAtChoices|dropSpot|components\/WidgetMiniature)(\.vue|\.js)?['"]/
-		const importers = sources(SRC).filter((file) => pattern.test(readFileSync(file, 'utf8')))
+		const pattern =
+			/(WidgetPickerModal|widgetPickerIcons|Workspace\/DropOutline|addAtChoices|dropSpot|components\/WidgetMiniature)(\.vue|\.js)?['"]/
+		const importers = sources(SRC).filter((file) =>
+			pattern.test(readFileSync(file, 'utf8')),
+		)
 		expect(importers).toEqual([])
 	})
 })

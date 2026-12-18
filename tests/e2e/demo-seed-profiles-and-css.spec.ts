@@ -37,7 +37,12 @@ const API = `${BASE_URL}/index.php/apps/launchpad/api`
 const APP = '/index.php/apps/launchpad'
 const TODAY = '8a3e5c10-1f2b-4c3d-9e4f-000000000001'
 const START = '8a3e5c10-1f2b-4c3d-9e4f-00000000000a'
-const SEED = JSON.parse(readFileSync(resolve(__dirname, '../../data/demo-seed/zuiddrecht-boards.json'), 'utf8'))
+const SEED = JSON.parse(
+	readFileSync(
+		resolve(__dirname, '../../data/demo-seed/zuiddrecht-boards.json'),
+		'utf8',
+	),
+)
 
 test.describe.configure({ mode: 'serial' })
 
@@ -79,7 +84,9 @@ async function idOf(uuid: string): Promise<number> {
 		const res = await api.get(`${API}/dashboards/visible`)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		const item = ((body.items ?? body) as Array<{ id: number; uuid: string }>).find((d) => d.uuid === uuid)
+		const item = (
+			(body.items ?? body) as Array<{ id: number; uuid: string }>
+		).find((d) => d.uuid === uuid)
 		expect(item, `Pieter sees dashboard ${uuid}`).toBeTruthy()
 		return item!.id
 	} finally {
@@ -96,7 +103,9 @@ async function idOf(uuid: string): Promise<number> {
  */
 async function openBoard(page: Page, uuid: string): Promise<void> {
 	await page.goto(`${APP}/dashboards/${await idOf(uuid)}`)
-	await expect(page.locator(`.launchpad-dashboard[data-dashboard-uuid="${uuid}"]`)).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.locator(`.launchpad-dashboard[data-dashboard-uuid="${uuid}"]`),
+	).toBeVisible({ timeout: 60_000 })
 }
 
 /**
@@ -108,7 +117,9 @@ async function openBoard(page: Page, uuid: string): Promise<void> {
  */
 function newColleague(page: Page, name: RegExp) {
 	// The card's title follows the seed's language: New colleagues / Nieuwe collega's.
-	const card = page.getByRole('region', { name: /^(New colleagues|Nieuwe collega's)$/ })
+	const card = page.getByRole('region', {
+		name: /^(New colleagues|Nieuwe collega's)$/,
+	})
 	return card.getByRole('listitem').filter({ hasText: name }).first()
 }
 
@@ -116,14 +127,26 @@ test.describe('the zuiddrecht seed writes profiles and dashboard CSS', () => {
 	test.setTimeout(240_000)
 
 	// @e2e demo-data-showcases::a-new-colleague-shows-role-and-team
-	test('a run without --lang on an English instance gives Yasmina her English role and team, listed under New colleagues', async ({ browser }) => {
-		expect(SEED.users.find((u: { id?: string }) => u.id === 'yasmina')?.profile?.role?.en, 'GIVEN the seed gives Yasmina this role').toBe('Permits adviser')
+	test('a run without --lang on an English instance gives Yasmina her English role and team, listed under New colleagues', async ({
+		browser,
+	}) => {
+		expect(
+			SEED.users.find((u: { id?: string }) => u.id === 'yasmina')?.profile
+				?.role?.en,
+			'GIVEN the seed gives Yasmina this role',
+		).toBe('Permits adviser')
+		// Without --lang the seed takes its first user's language before the
+		// server's. demo-seed-boards.spec.ts gives Pieter Dutch, so he reads
+		// English here; on a fresh instance he does not exist yet.
+		await runOcc('user:setting', 'pieter', 'core', 'lang', 'en')
 		await loadSeed()
 		const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
 		try {
 			await openBoard(page, TODAY)
 			const row = newColleague(page, /Yasmina/)
-			await expect(row, 'the New colleagues card lists Yasmina').toBeVisible({ timeout: 60_000 })
+			await expect(row, 'the New colleagues card lists Yasmina').toBeVisible({
+				timeout: 60_000,
+			})
 			await expect(row, 'with her role').toContainText('Permits adviser')
 			await expect(row, 'and her team').toContainText('Permits team')
 		} finally {
@@ -132,14 +155,21 @@ test.describe('the zuiddrecht seed writes profiles and dashboard CSS', () => {
 	})
 
 	// @e2e demo-data-showcases::a-dutch-run-takes-the-dutch-text
-	test('a run with --lang nl writes the Dutch role, and the card shows it', async ({ browser }) => {
+	test('a run with --lang nl writes the Dutch role, and the card shows it', async ({
+		browser,
+	}) => {
 		await loadSeed('--lang', 'nl')
 		const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
 		try {
 			await openBoard(page, TODAY)
 			const row = newColleague(page, /Yasmina/)
-			await expect(row, 'THEN the profile role is the Dutch text').toContainText('Adviseur vergunningen', { timeout: 60_000 })
-			await expect(row, 'and not the English one').not.toContainText('Permits adviser')
+			await expect(
+				row,
+				'THEN the profile role is the Dutch text',
+			).toContainText('Adviseur vergunningen', { timeout: 60_000 })
+			await expect(row, 'and not the English one').not.toContainText(
+				'Permits adviser',
+			)
 		} finally {
 			await context.close()
 			// Leave the English text for the next spec that reads it.
@@ -148,36 +178,74 @@ test.describe('the zuiddrecht seed writes profiles and dashboard CSS', () => {
 	})
 
 	// @e2e demo-data-showcases::the-css-is-scoped-to-the-dashboard
-	test('the Start board\'s CSS is stored under its own region and centres its grid there', async ({ browser }) => {
-		const width = /max-width:\s*(\d+)px/.exec(SEED.dashboards.find((d: { uuid: string }) => d.uuid === START).customCss)![1]
+	test("the Start board's CSS is stored under its own region and centres its grid there", async ({
+		browser,
+	}) => {
+		const width = /max-width:\s*(\d+)px/.exec(
+			SEED.dashboards.find((d: { uuid: string }) => d.uuid === START)
+				.customCss,
+		)![1]
 		const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
 		try {
 			await openBoard(page, START)
-			const css = await page.locator('style#launchpad-dashboard-custom-css').evaluateAll((els) => els.map((e) => e.textContent ?? '').join('\n'))
+			const css = await page
+				.locator('style#launchpad-dashboard-custom-css')
+				.evaluateAll((els) => els.map((e) => e.textContent ?? '').join('\n'))
 			const scope = `.launchpad-dashboard[data-dashboard-uuid="${START}"]`
-			expect(css, 'the rule is stored under the Start board\'s region').toContain(`${scope} .grid-stack`)
-			const selectors = css.split('}').map((rule) => rule.split('{')[0]).flatMap((list) => list.split(',')).map((s) => s.trim()).filter(Boolean)
+			expect(
+				css,
+				"the rule is stored under the Start board's region",
+			).toContain(`${scope} .grid-stack`)
+			const selectors = css
+				.split('}')
+				.map((rule) => rule.split('{')[0])
+				.flatMap((list) => list.split(','))
+				.map((s) => s.trim())
+				.filter(Boolean)
 			expect(selectors.length, 'the board carries rules').toBeGreaterThan(0)
-			expect(selectors.filter((s) => !s.startsWith(scope)), 'and no selector reaches outside the region').toEqual([])
+			expect(
+				selectors.filter((s) => !s.startsWith(scope)),
+				'and no selector reaches outside the region',
+			).toEqual([])
 			const grid = page.locator(`${scope} .grid-stack`).first()
 			await expect(grid).toBeVisible({ timeout: 60_000 })
-			expect(await grid.evaluate((el) => getComputedStyle(el).maxWidth), 'the rule takes effect on the Start board').toBe(`${width}px`)
+			expect(
+				await grid.evaluate((el) => getComputedStyle(el).maxWidth),
+				'the rule takes effect on the Start board',
+			).toBe(`${width}px`)
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e demo-data-showcases::a-dashboard-without-the-key-keeps-none
-	test('Today, which carries no customCss, gets no CSS of its own', async ({ browser }) => {
-		expect(SEED.dashboards.find((d: { uuid: string }) => d.uuid === TODAY).customCss, 'GIVEN Today has no customCss').toBeUndefined()
+	test('Today, which carries no customCss, gets no CSS of its own', async ({
+		browser,
+	}) => {
+		expect(
+			SEED.dashboards.find((d: { uuid: string }) => d.uuid === TODAY)
+				.customCss,
+			'GIVEN Today has no customCss',
+		).toBeUndefined()
 		const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
 		try {
 			await openBoard(page, TODAY)
-			const css = await page.locator('style#launchpad-dashboard-custom-css').evaluateAll((els) => els.map((e) => e.textContent ?? '').join('\n'))
-			expect(css, 'no rule names Today\'s region').not.toContain(`data-dashboard-uuid="${TODAY}"`)
-			const grid = page.locator(`.launchpad-dashboard[data-dashboard-uuid="${TODAY}"] .grid-stack`).first()
+			const css = await page
+				.locator('style#launchpad-dashboard-custom-css')
+				.evaluateAll((els) => els.map((e) => e.textContent ?? '').join('\n'))
+			expect(css, "no rule names Today's region").not.toContain(
+				`data-dashboard-uuid="${TODAY}"`,
+			)
+			const grid = page
+				.locator(
+					`.launchpad-dashboard[data-dashboard-uuid="${TODAY}"] .grid-stack`,
+				)
+				.first()
 			await expect(grid).toBeVisible({ timeout: 60_000 })
-			expect(await grid.evaluate((el) => getComputedStyle(el).maxWidth), 'CONTROL: the Start rule does not reach Today').toBe('none')
+			expect(
+				await grid.evaluate((el) => getComputedStyle(el).maxWidth),
+				'CONTROL: the Start rule does not reach Today',
+			).toBe('none')
 		} finally {
 			await context.close()
 		}

@@ -30,7 +30,12 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
-import { DASHBOARD_ROWS, dashboardRow, MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import {
+	DASHBOARD_ROWS,
+	dashboardRow,
+	MORE_MENU,
+	openDashboardSwitcher,
+} from './support/dashboardSwitcher.ts'
 import { adminContext, contextFor } from './support/principals.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -46,6 +51,7 @@ type Dashboard = { id: number; uuid: string }
 
 let account: Account | null = null
 let dashA: Dashboard
+let dashB: Dashboard
 
 /**
  * An API context as the administrator, or as the given account. It never
@@ -66,7 +72,10 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
  * @param name the name.
  * @return its id and uuid.
  */
-async function createDashboard(api: APIRequestContext, name: string): Promise<Dashboard> {
+async function createDashboard(
+	api: APIRequestContext,
+	name: string,
+): Promise<Dashboard> {
 	const created = await api.post(`${API}/dashboard`, { data: { name } })
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
@@ -117,7 +126,9 @@ function row(page: Page, name: string): Locator {
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -126,8 +137,10 @@ test.beforeAll(async () => {
 	const api = await apiAs(account)
 	try {
 		dashA = await createDashboard(api, NAME_A)
-		await createDashboard(api, NAME_B)
-		const preference = await api.post(`${API}/dashboards/active`, { data: { uuid: dashA.uuid } })
+		dashB = await createDashboard(api, NAME_B)
+		const preference = await api.post(`${API}/dashboards/active`, {
+			data: { uuid: dashA.uuid },
+		})
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 	} finally {
 		await api.dispose()
@@ -147,7 +160,9 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 
 	// @e2e effective-default-marker::star-renders-on-the-effective-default-row
 	// @e2e runtime-shell::the-pill-marks-the-effective-default
-	test('the star renders on the effective-default row only', async ({ browser }) => {
+	test('the star renders on the effective-default row only', async ({
+		browser,
+	}) => {
 		const { context, page } = await openSwitcher(browser)
 		try {
 			const marker = row(page, NAME_A).locator(MARKER)
@@ -171,9 +186,15 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 		try {
 			// The account's own dashboards are A and B; any other row is a group
 			// (or default-group) dashboard.
-			const fallbackRows = unpinned.page.locator(ROW).filter({ hasNotText: NAME_A }).filter({ hasNotText: NAME_B })
+			const fallbackRows = unpinned.page
+				.locator(ROW)
+				.filter({ hasNotText: NAME_A })
+				.filter({ hasNotText: NAME_B })
 			await expect(fallbackRows.first()).toBeVisible()
-			await expect(fallbackRows.locator(MARKER), 'with no pin, the group fallback carries the marker').toHaveCount(1)
+			await expect(
+				fallbackRows.locator(MARKER),
+				'with no pin, the group fallback carries the marker',
+			).toHaveCount(1)
 			await expect(row(unpinned.page, NAME_A).locator(MARKER)).toHaveCount(0)
 			await expect(unpinned.page.locator(`${ROW} ${MARKER}`)).toHaveCount(1)
 		} finally {
@@ -188,7 +209,10 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 			// It is provisioned on install and after every upgrade, so its absence
 			// is a failure, not a reason to skip: a skip here would let the
 			// scenario pass without the fallback it is about ever being on screen.
-			const groupRows = page.locator(ROW).filter({ hasNotText: NAME_A }).filter({ hasNotText: NAME_B })
+			const groupRows = page
+				.locator(ROW)
+				.filter({ hasNotText: NAME_A })
+				.filter({ hasNotText: NAME_B })
 			await expect(
 				groupRows.first(),
 				'a group (or default-group) dashboard is visible to the account, as SeedDefaultDashboard guarantees',
@@ -224,21 +248,37 @@ test.describe.serial('effective-default marker (REQ-EDM-001..005)', () => {
 			await expect(row(page, NAME_A).locator(MARKER)).toHaveCount(1)
 			// A reload would drop this flag.
 			await page.evaluate(() => {
-				(window as unknown as { __noReload: boolean }).__noReload = true
+				;(window as unknown as { __noReload: boolean }).__noReload = true
 			})
 
 			// Open B through More, then This dashboard → Set as default.
 			await row(page, NAME_B).click()
-			await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
-			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
-			await page.locator('[data-testid="launchpad-more-menu-item-set-default"]').click()
-			await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-panel"]'),
+			).toBeHidden()
+			// Set as default acts on the active dashboard: wait until that is B.
+			await expect(
+				page.getByTestId('launchpad-dashboard-region'),
+			).toHaveAttribute('data-dashboard-uuid', dashB.uuid, { timeout: 30_000 })
+			await page
+				.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
+				.click()
+			await page
+				.locator('[data-testid="launchpad-more-menu-item-set-default"]')
+				.click()
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-panel"]'),
+			).toBeHidden()
 			await openDashboardSwitcher(page)
 
 			await expect(row(page, NAME_B).locator(MARKER)).toHaveCount(1)
 			await expect(row(page, NAME_A).locator(MARKER)).toHaveCount(0)
 			expect(
-				await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload === true),
+				await page.evaluate(
+					() =>
+						(window as unknown as { __noReload?: boolean }).__noReload
+						=== true,
+				),
 			).toBe(true)
 		} finally {
 			await context.close()

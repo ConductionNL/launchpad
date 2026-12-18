@@ -20,6 +20,8 @@
 			"headerNote",
 			"sources[].title",
 			"sources[].reason",
+			"sources[].recordTitle",
+			"sources[].recordReason",
 			"sources[].action.label"
 		],
 		"calendar": [
@@ -34,7 +36,12 @@
 			"barListTotal",
 			"headerLink.label",
 			"endpointSource.refusedLabel",
-			"endpointSource.series[].name"
+			"endpointSource.series[].name",
+			"dataSource.bucket.name",
+			"dataSource.bucket.sources[].name",
+			"barListWeighted.label",
+			"referenceLines[].label",
+			"emptyAction.label"
 		],
 		"clock": [],
 		"colleague-activity": [],
@@ -50,12 +57,14 @@
 		"delta": [
 			"label"
 		],
+		"discussion": [],
 		"divider": [
 			"headingText"
 		],
 		"files": [],
 		"gauge": [
-			"label"
+			"label",
+			"segments[].label"
 		],
 		"graph": [
 			"categories[]",
@@ -110,9 +119,22 @@
 			"headerLink.label",
 			"addLabel",
 			"emptyText",
-			"columns[].label"
+			"columns[].label",
+			"columns[].secondary",
+			"columns[].valueWhen[].value",
+			"columns[].widgetProps.due.todayLabel",
+			"columns[].widgetProps.due.overdueLabel.one",
+			"columns[].widgetProps.due.overdueLabel.other",
+			"columns[].widgetProps.due.upcomingLabel.one",
+			"columns[].widgetProps.due.upcomingLabel.other",
+			"footerSum.text",
+			"columns[].nextStep.emptyLabel"
 		],
-		"people": [],
+		"people": [
+			"presenceSummaryText",
+			"headerLink.label",
+			"headerLink.lead"
+		],
 		"pie-chart": [
 			"labels[]"
 		],
@@ -132,7 +154,8 @@
 		"stat": [
 			"label",
 			"caption",
-			"note"
+			"note",
+			"emptyText"
 		],
 		"stats-block": [],
 		"status-report": [],
@@ -147,7 +170,14 @@
 			"headerLink.label",
 			"addLabel",
 			"emptyText",
-			"columns[].label"
+			"columns[].label",
+			"columns[].secondary",
+			"columns[].valueWhen[].value",
+			"columns[].widgetProps.due.todayLabel",
+			"columns[].widgetProps.due.overdueLabel.one",
+			"columns[].widgetProps.due.overdueLabel.other",
+			"columns[].widgetProps.due.upcomingLabel.one",
+			"columns[].widgetProps.due.upcomingLabel.other"
 		],
 		"text": [
 			"text"
@@ -184,7 +214,11 @@
 		"notepad": [
 			"title"
 		],
-		"object-table": [],
+		"object-table": [
+			"columns[].label",
+			"emptyText",
+			"emptyAction.label"
+		],
 		"saved-view": [],
 		"shared-with-me": [
 			"emptyText"
@@ -193,6 +227,18 @@
 		"tasks": [
 			"emptyText"
 		],
-		"week-strip": []
+		"week-strip": [],
+		"today-first": [
+			"summary.text",
+			"summary.counts[].one",
+			"summary.counts[].other",
+			"actions[].label",
+			"firstTitle",
+			"sources[].title",
+			"sources[].reason",
+			"sources[].recordTitle",
+			"sources[].recordReason",
+			"sources[].action.label"
+		]
 	}
 }

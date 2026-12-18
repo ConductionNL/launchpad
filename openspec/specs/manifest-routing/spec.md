@@ -66,6 +66,12 @@ link empty the page instead of falling back.
 - GIVEN a user opens `/dashboards/does-not-exist`
 - THEN the store's resolved dashboard MUST still render
 
+#### Scenario: An owner's new dashboard reaches their manifest
+
+- **GIVEN** the administrator creates a dashboard with slug `e2e-owned` through OpenRegister
+- **WHEN** they ask `GET /api/manifest` within the manifest cache's minute
+- **THEN** its pages include the route `/e2e-owned`
+
 ### Requirement: REQ-ROUTE-003a The page carries the addressed dashboard
 
 When the page is opened at `/dashboards/<id or uuid>` and the caller can see
@@ -106,8 +112,9 @@ the chrome slot.
 #### Scenario: Both are present on the dashboard route
 
 - GIVEN a user opens `/`
-- THEN `CnAppNav` MUST render
-- AND `.workspace-shell` MUST render inside the content area
+- THEN the shared chrome (`CnAppRoot`) MUST render (its navigation panel is left out on the
+  dashboard canvas since runtime-shell REQ-SHELL-009; the destinations are in the More menu)
+- AND `.workspace-shell` MUST render inside it
 
 ### Requirement: REQ-ROUTE-005 One skip link
 

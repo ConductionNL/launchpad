@@ -32,7 +32,6 @@ bool, showWeek: bool}`, with subline `greeting` and the three switches true by d
 - **THEN** the title widget reads "Werkplek Ruimte" without any change to the placement
 
 #### Scenario: A dashboard in the reader's language has one heading
-@e2e exclude needs a dashboard with a second language version and a reader in that language on the shared instance; asserted by src/components/Workspace/__tests__/DashboardLanguageHeading.spec.js (no heading with the title widget, the translation handed over, the fallback note kept) and src/utils/__tests__/titleWidget.spec.js (translatedDashboard)
 
 - **GIVEN** "My Dashboard" with a Dutch version "Mijn dashboard" and its title widget
 - **WHEN** Pieter, who reads Dutch, opens it
@@ -91,7 +90,6 @@ me" SHALL NOT render on the title widget, also when its placement is not flagged
 - **THEN** the system answers 409 and the placement still exists
 
 #### Scenario: Hide for me skips the title
-@e2e exclude needs a second account on a group dashboard of the shared instance; asserted by tests/Unit/Service/ConditionalServiceRenderTest.php::testTheTitleIsNeverHidden, the personal layer's compulsory rule (PersonalLayerService::isCompulsory) and src/components/__tests__/WidgetWrapper.compulsory.spec.js
 
 - **GIVEN** a member on a group dashboard
 - **WHEN** she opens the hide action on the title widget
@@ -154,7 +152,6 @@ show); Cancel and Escape SHALL leave it unchanged.
 - **THEN** the subline reads "Goedemorgen, Pieter · dinsdag 24 november 2026"
 
 #### Scenario: Description mode on a group dashboard
-@e2e exclude needs a view-only member of a group dashboard on the shared instance; asserted by src/components/Widgets/Renderers/__tests__/TitleWidget.spec.js (the group chip), src/utils/__tests__/titleWidget.spec.js (the line without the kind) and tests/Unit/Service/FirstPaintMetaTest.php::testTheTitleChip
 
 - **GIVEN** the group dashboard "Managementinformatie" of Bedrijfsvoering with the description "Cijfers van deze maand", view-only for Pieter, last changed today at 10:45, title in description mode
 - **WHEN** Pieter opens it
@@ -302,7 +299,7 @@ tile's minimum width, as before.
 - **WHEN** the page renders
 - **THEN** the caption stands on one line and the tile is wider than its 128px minimum
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (figure lines can stay on one line)
 
 - **GIVEN** a title placement with figures and without `figureLinesOneLine`
 - **WHEN** the page renders
@@ -319,7 +316,7 @@ pixels at the start and end. Without it, or with a value outside that range, the
 - **WHEN** the page renders
 - **THEN** the greeting starts 16px from the placement's left edge
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (title's inline inset is configurable)
 
 - **GIVEN** a title placement without `inlineInset`
 - **WHEN** the page renders
@@ -369,7 +366,7 @@ bar.
 - **WHEN** the reader opens the page
 - **THEN** no "Meer" button shows in the greeting band, nor above or beside it
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (title can hide the page's controls)
 
 - **GIVEN** a title placement without `showControls`
 - **WHEN** the page renders
@@ -400,7 +397,13 @@ Without them the date line SHALL be the date alone.
 
 The `title` widget SHALL resolve each figure's `note` and its `dateLineContext` in the reader's language.
 
-#### Scenario: Both sides list the same texts
+#### Scenario: The context part in the reader's language
+- **GIVEN** a title with `heading` "greeting", `dateLineWeek` true and `dateLineContext` with a Dutch "team registratie Utrecht" and an English "registration team Utrecht"
+- **WHEN** a reader with language nl opens the page on Monday 30 November 2026, and again with language en and locale en_GB
+- **THEN** the line reads "maandag 30 november 2026 · team registratie Utrecht · week 49" the first time
+- **AND** "Monday, 30 November 2026 · registration team Utrecht · week 49" the second time
+
+#### Scenario: Both sides list the same texts (figure's second line shows in the reader's language)
 - **GIVEN** `lib/widget-text-paths.json` lists the `title` paths
 - **WHEN** the frontend registry is loaded
 - **THEN** the `title` entry declares the same translatable paths
@@ -433,7 +436,7 @@ controls at the top right. A placement without it SHALL lay out as before.
 - **WHEN** the page renders at 1440 wide
 - **THEN** the figures form a row under the sentence, starting at the text's left edge
 
-#### Scenario: Default unchanged
+#### Scenario: Default unchanged (figures can always stand under the text)
 
 - **GIVEN** a title placement with figures and no `figuresBelow`
 - **WHEN** the page renders
@@ -555,7 +558,6 @@ When a header placement with `content.ground` true becomes the title placement, 
 - **THEN** the title's content has `blockOffset: -16` and `textGap: 6`
 
 #### Scenario: A non-number is dropped
-@e2e exclude asserted by tests/Unit/Service/TitlePlacementServiceTest.php
 
 - **GIVEN** a ground header with `blockOffset: "x"`
 - **WHEN** it becomes the title widget

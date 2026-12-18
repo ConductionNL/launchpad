@@ -27,7 +27,15 @@ import { defaultSizeFor } from '../composables/useGridManager.js'
  *
  * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-kinds-with-counts-req-wdg-041
  */
-export const KINDS = Object.freeze(['all', 'content', 'tiles', 'layout', 'people', 'data', 'apps'])
+export const KINDS = Object.freeze([
+	'all',
+	'content',
+	'tiles',
+	'layout',
+	'people',
+	'data',
+	'apps',
+])
 
 /** The card sections, in board order. */
 export const SECTIONS = Object.freeze(['launchpad', 'tiles', 'apps'])
@@ -50,6 +58,7 @@ const TYPE_KINDS = Object.freeze({
 	people: 'people',
 	'colleague-activity': 'people',
 	communities: 'people',
+	discussion: 'people',
 	stat: 'data',
 	delta: 'data',
 	gauge: 'data',
@@ -88,15 +97,17 @@ export function kindOfType(type) {
  * @spec openspec/specs/widgets/spec.md#requirement-kinds-with-counts-req-wdg-041
  */
 export function kindLabel(kind, t) {
-	return {
-		all: t('launchpad', 'All'),
-		content: t('launchpad', 'Content'),
-		tiles: t('launchpad', 'Tiles and links'),
-		layout: t('launchpad', 'Layout'),
-		people: t('launchpad', 'People'),
-		data: t('launchpad', 'Data and charts'),
-		apps: t('launchpad', 'From other apps'),
-	}[kind] ?? kind
+	return (
+		{
+			all: t('launchpad', 'All'),
+			content: t('launchpad', 'Content'),
+			tiles: t('launchpad', 'Tiles and links'),
+			layout: t('launchpad', 'Layout'),
+			people: t('launchpad', 'People'),
+			data: t('launchpad', 'Data and charts'),
+			apps: t('launchpad', 'From other apps'),
+		}[kind] ?? kind
+	)
 }
 
 /**
@@ -108,11 +119,13 @@ export function kindLabel(kind, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionLabel(section, t) {
-	return {
-		launchpad: t('launchpad', 'Widgets from Launchpad'),
-		tiles: t('launchpad', 'App tiles'),
-		apps: t('launchpad', 'From other Nextcloud apps'),
-	}[section] ?? section
+	return (
+		{
+			launchpad: t('launchpad', 'Widgets from Launchpad'),
+			tiles: t('launchpad', 'App tiles'),
+			apps: t('launchpad', 'From other Nextcloud apps'),
+		}[section] ?? section
+	)
 }
 
 /**
@@ -124,10 +137,18 @@ export function sectionLabel(section, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionHint(section, t) {
-	return {
-		launchpad: t('launchpad', 'With the widget\'s icon and a miniature as it lands on the dashboard'),
-		apps: t('launchpad', 'Widgets another app provides, drawn with that app\'s data'),
-	}[section] ?? ''
+	return (
+		{
+			launchpad: t(
+				'launchpad',
+				"With the widget's icon and a miniature as it lands on the dashboard",
+			),
+			apps: t(
+				'launchpad',
+				"Widgets another app provides, drawn with that app's data",
+			),
+		}[section] ?? ''
+	)
 }
 
 /**
@@ -170,13 +191,24 @@ export function typeLine(type, t) {
 		map: () => t('launchpad', 'Places on a map.'),
 		'ai-assistant': () => t('launchpad', 'Ask the assistant a question.'),
 		attention: () => t('launchpad', 'What needs you first, across apps.'),
+		'today-first': () =>
+			t(
+				'launchpad',
+				'A greeting with today in one sentence and what comes first.',
+			),
 		'colleague-activity': () => t('launchpad', 'What colleagues worked on.'),
 		'recent-work': () => t('launchpad', 'Files and items you opened lately.'),
 		'activity-report': () => t('launchpad', 'Activity per month.'),
 		'status-report': () => t('launchpad', 'The status of a set of items.'),
-		'status-list': () => t('launchpad', 'A few states you write, each with a coloured value.'),
+		'status-list': () =>
+			t('launchpad', 'A few states you write, each with a colored value.'),
 		clock: () => t('launchpad', 'The time, here or elsewhere.'),
 		communities: () => t('launchpad', 'The communities you are in.'),
+		discussion: () =>
+			t(
+				'launchpad',
+				'The conversation of this dashboard, with everyone it is shared with.',
+			),
 		weather: () => t('launchpad', 'The weather where you are.'),
 		livetile: () => t('launchpad', 'A live number from a connection.'),
 		iframe: () => t('launchpad', 'A page from another site.'),
@@ -189,18 +221,24 @@ export function typeLine(type, t) {
 		graph: () => t('launchpad', 'Counts over time as bars or lines.'),
 		announcements: () => t('launchpad', 'News and notices for your group.'),
 		// #3483: the types the placeholder line stood in for.
-		banner: () => t('launchpad', 'A coloured band with a title and a short line.'),
+		banner: () =>
+			t('launchpad', 'A colored band with a title and a short line.'),
 		'flow-runs': () => t('launchpad', 'The flows running for you right now.'),
 		markdown: () => t('launchpad', 'Text written in Markdown.'),
 		notepad: () => t('launchpad', 'Your own notes, kept on the dashboard.'),
-		'object-table': () => t('launchpad', 'Items from a register in a table you can sort.'),
+		'object-table': () =>
+			t('launchpad', 'Items from a register in a table you can sort.'),
 		'saved-view': () => t('launchpad', 'The rows of one of your saved views.'),
 		'shared-with-me': () => t('launchpad', 'Files others shared with you.'),
-		'stacked-bar': () => t('launchpad', 'Totals split into parts, as stacked bars.'),
+		'stacked-bar': () =>
+			t('launchpad', 'Totals split into parts, as stacked bars.'),
 		tasks: () => t('launchpad', 'Your open tasks.'),
-		'week-strip': () => t('launchpad', 'This week day by day, with what falls on each day.'),
-		'active-filters': () => t('launchpad', 'The filters that apply to this dashboard.'),
-		connections: () => t('launchpad', 'The connections the widgets on this dashboard use.'),
+		'week-strip': () =>
+			t('launchpad', 'This week day by day, with what falls on each day.'),
+		'active-filters': () =>
+			t('launchpad', 'The filters that apply to this dashboard.'),
+		connections: () =>
+			t('launchpad', 'The connections the widgets on this dashboard use.'),
 	}
 	return (lines[type] ?? (() => t('launchpad', 'A Launchpad widget.')))()
 }
@@ -229,7 +267,9 @@ export function roleAllows(id, allowedWidgets) {
  * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
  */
 export function isLegacyWidget(widget) {
-	return Array.isArray(widget?.itemApiVersions) && widget.itemApiVersions.length === 0
+	return (
+		Array.isArray(widget?.itemApiVersions) && widget.itemApiVersions.length === 0
+	)
 }
 
 /**
@@ -242,13 +282,15 @@ export function isLegacyWidget(widget) {
  * @spec openspec/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 export function sourceOf(action) {
-	return {
-		add: 'widget',
-		addApp: 'app',
-		addCatalogueApp: 'catalogue',
-		tileForm: 'catalogue',
-		addCustom: 'custom',
-	}[action?.event] ?? 'custom'
+	return (
+		{
+			add: 'widget',
+			addApp: 'app',
+			addCatalogueApp: 'catalogue',
+			tileForm: 'catalogue',
+			addCustom: 'custom',
+		}[action?.event] ?? 'custom'
+	)
 }
 
 /**
@@ -287,12 +329,17 @@ export function cardSize(card, columns) {
  */
 function card(fields, columns, t) {
 	const base = { disabled: false, legacy: false, badge: '', ...fields }
-	const badges = [base.badge, base.legacy ? t('launchpad', 'Older widget type') : ''].filter(Boolean)
+	const badges = [
+		base.badge,
+		base.legacy ? t('launchpad', 'Older widget type') : '',
+	].filter(Boolean)
 	return {
 		...base,
 		badge: badges[0] || '',
 		badges,
-		unavailable: base.disabled ? { reason: t('launchpad', 'Not allowed for your role') } : null,
+		unavailable: base.disabled
+			? { reason: t('launchpad', 'Not allowed for your role') }
+			: null,
 		size: cardSize(base, columns),
 		source: sourceOf(base.action),
 	}
@@ -308,19 +355,25 @@ function card(fields, columns, t) {
  */
 function launchpadCards(input, t) {
 	const { customTypes = [], allowedWidgets = null, columns = 12 } = input
-	return customTypes.map((entry) => card({
-		key: `type:${entry.type}`,
-		kind: kindOfType(entry.type),
-		section: 'launchpad',
-		title: entry.title,
-		line: typeLine(entry.type, t),
-		// Board LpChooseWidget: each widget shows its own icon (the registry's `icon`).
-		icon: { kind: 'type', name: entry.icon || '' },
-		miniature: { type: entry.type },
-		disabled: !roleAllows(entry.type, allowedWidgets),
-		action: { event: 'addCustom', arg: entry.type },
-		testid: `widget-picker-type-${entry.type}`,
-	}, columns, t))
+	return customTypes.map((entry) =>
+		card(
+			{
+				key: `type:${entry.type}`,
+				kind: kindOfType(entry.type),
+				section: 'launchpad',
+				title: entry.title,
+				line: typeLine(entry.type, t),
+				// Board LpChooseWidget: each widget shows its own icon (the registry's `icon`).
+				icon: { kind: 'type', name: entry.icon || '' },
+				miniature: { type: entry.type },
+				disabled: !roleAllows(entry.type, allowedWidgets),
+				action: { event: 'addCustom', arg: entry.type },
+				testid: `widget-picker-type-${entry.type}`,
+			},
+			columns,
+			t,
+		),
+	)
 }
 
 /**
@@ -333,27 +386,95 @@ function launchpadCards(input, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
  */
 function appWidgetCards(input, t) {
-	const { widgets = [], allowedWidgets = null, placedWidgetIds = [], columns = 12, legacyBridge = true } = input
+	const {
+		widgets = [],
+		allowedWidgets = null,
+		placedWidgetIds = [],
+		columns = 12,
+		legacyBridge = true,
+	} = input
 	const placed = (widget) => placedWidgetIds.includes(widget.id)
 	// #3781: with the legacy widget bridge off an older-type widget can never
 	// show content, so it is not offered.
 	return [...widgets]
 		.filter((widget) => legacyBridge !== false || !isLegacyWidget(widget))
-		.sort((a, b) => (placed(a) === placed(b) ? (a.order || 0) - (b.order || 0) : (placed(a) ? 1 : -1)))
-		.map((widget) => card({
-			key: `widget:${widget.id}`,
-			kind: 'apps',
-			section: 'apps',
-			title: widget.title,
-			line: t('launchpad', 'A widget from another Nextcloud app.'),
-			icon: { kind: 'image', url: widget.iconUrl || '', className: widget.iconClass || '' },
-			miniature: { ncWidget: { iconUrl: widget.iconUrl || '', iconClass: widget.iconClass || '', title: widget.title || '', placeholder: widget.placeholder ?? null } },
-			disabled: !roleAllows(widget.id, allowedWidgets),
-			legacy: isLegacyWidget(widget),
-			badge: placed(widget) ? t('launchpad', 'Already added') : '',
-			action: { event: 'add', arg: widget.id },
-			testid: `widget-picker-widget-${widget.id}`,
-		}, columns, t))
+		.sort((a, b) => notPlacedFirst(placed(a), placed(b)) || byOrder(a, b))
+		.map((widget) =>
+			card(
+				appWidgetCard(widget, {
+					placed: placed(widget),
+					allowedWidgets,
+					t,
+				}),
+				columns,
+				t,
+			),
+		)
+}
+
+/**
+ * Sort order on whether a widget is on the dashboard: those not on it first.
+ *
+ * @param {boolean} a Whether the first widget is placed.
+ * @param {boolean} b Whether the second widget is placed.
+ * @return {number} Negative, zero or positive.
+ */
+function notPlacedFirst(a, b) {
+	return Number(a) - Number(b)
+}
+
+/**
+ * Sort order on the widgets' own order (0 when left out).
+ *
+ * @param {object} a The first widget.
+ * @param {object} b The second widget.
+ * @return {number} Negative, zero or positive.
+ */
+function byOrder(a, b) {
+	return (a.order || 0) - (b.order || 0)
+}
+
+/**
+ * The card fields of one Nextcloud widget under "From other Nextcloud apps".
+ *
+ * @param {object} widget The Nextcloud widget.
+ * @param {{placed: boolean, allowedWidgets: Array<string>|null, t: function(string, string, object=): string}} context
+ *   Whether it is on the dashboard, the role's allowed widget ids (null for
+ *   all) and the translate function.
+ * @return {object} The card fields.
+ * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
+ */
+function appWidgetCard(widget, { placed, allowedWidgets, t }) {
+	return {
+		key: `widget:${widget.id}`,
+		kind: 'apps',
+		section: 'apps',
+		title: widget.title,
+		line: t('launchpad', 'A widget from another Nextcloud app.'),
+		...appWidgetLook(widget),
+		disabled: !roleAllows(widget.id, allowedWidgets),
+		legacy: isLegacyWidget(widget),
+		badge: placed ? t('launchpad', 'Already added') : '',
+		action: { event: 'add', arg: widget.id },
+		testid: `widget-picker-widget-${widget.id}`,
+	}
+}
+
+/**
+ * The icon and miniature of a Nextcloud widget's card.
+ *
+ * @param {object} widget The Nextcloud widget.
+ * @return {{icon: object, miniature: object}}
+ */
+function appWidgetLook(widget) {
+	const iconUrl = widget.iconUrl || ''
+	const iconClass = widget.iconClass || ''
+	const title = widget.title || ''
+	const placeholder = widget.placeholder ?? null
+	return {
+		icon: { kind: 'image', url: iconUrl, className: iconClass },
+		miniature: { ncWidget: { iconUrl, iconClass, title, placeholder } },
+	}
 }
 
 /**
@@ -394,18 +515,32 @@ export function pickerCards(input, t) {
 export function assistantOnlyCards(input, t) {
 	const { catalogueApps = [], allowedWidgets = null, columns = 12 } = input
 	return (catalogueApps || [])
-		.filter((app) => app && typeof app.uuid === 'string' && app.uuid !== '' && String(app.name ?? '') !== '')
-		.map((app) => card({
-			key: `catalogue:${app.uuid}`,
-			kind: 'tiles',
-			section: 'tiles',
-			title: String(app.name),
-			line: String(app.description ?? '') || t('launchpad', 'One app or web address as a tile.'),
-			icon: { kind: 'type' },
-			disabled: !roleAllows('tile', allowedWidgets),
-			action: { event: 'tileForm', arg: app },
-			testid: `widget-picker-catalogue-${app.uuid}`,
-		}, columns, t))
+		.filter(
+			(app) =>
+				app
+				&& typeof app.uuid === 'string'
+				&& app.uuid !== ''
+				&& String(app.name ?? '') !== '',
+		)
+		.map((app) =>
+			card(
+				{
+					key: `catalogue:${app.uuid}`,
+					kind: 'tiles',
+					section: 'tiles',
+					title: String(app.name),
+					line:
+						String(app.description ?? '')
+						|| t('launchpad', 'One app or web address as a tile.'),
+					icon: { kind: 'type' },
+					disabled: !roleAllows('tile', allowedWidgets),
+					action: { event: 'tileForm', arg: app },
+					testid: `widget-picker-catalogue-${app.uuid}`,
+				},
+				columns,
+				t,
+			),
+		)
 }
 
 /**
@@ -418,9 +553,16 @@ export function assistantOnlyCards(input, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-kinds-with-counts-req-wdg-041
  */
 export function filterCards(cards, kind, query) {
-	const needle = String(query || '').trim().toLowerCase()
-	return cards.filter((card) => (kind === 'all' || card.kind === kind)
-		&& (needle === '' || String(card.title).toLowerCase().includes(needle) || String(card.line).toLowerCase().includes(needle)))
+	const needle = String(query || '')
+		.trim()
+		.toLowerCase()
+	return cards.filter(
+		(card) =>
+			(kind === 'all' || card.kind === kind)
+			&& (needle === ''
+				|| String(card.title).toLowerCase().includes(needle)
+				|| String(card.line).toLowerCase().includes(needle)),
+	)
 }
 
 /**

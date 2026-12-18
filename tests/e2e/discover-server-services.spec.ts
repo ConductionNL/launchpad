@@ -17,7 +17,6 @@
  * state.
  *
  * Gate-19 @e2e traceability:
- *   @e2e discover-server-services::deck-discovered-and-placed
  *   @e2e app-tile-widget::files-in-the-picker
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-discover-server-services/specs/tiles/spec.md
@@ -90,15 +89,20 @@ async function openAddFlow(page: Page): Promise<Locator> {
  * @return the row.
  */
 function appRow(chooser: Locator, name: string): Locator {
-	return chooser
-		.getByTestId('tile-app-row-nextcloud')
-		.filter({ has: chooser.page().locator('.add-tiles__row-name').getByText(name, { exact: true }) })
+	return chooser.getByTestId('tile-app-row-nextcloud').filter({
+		has: chooser
+			.page()
+			.locator('.add-tiles__row-name')
+			.getByText(name, { exact: true }),
+	})
 }
 
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 		// OCS v2: an app that is not installed answers 404 ("The request app
 		// was not found"). OCS v1 answers HTTP 200 with that failure in the
@@ -112,13 +116,17 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-discover')
 	const api = await apiAs(account)
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E Mijn werkplek' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E Mijn werkplek' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
 		const activate = await api.post(`${API}/dashboard/${dash.id}/activate`)
 		expect(activate.status(), await activate.text()).toBeLessThan(300)
-		const preference = await api.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid } })
+		const preference = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: dash.uuid },
+		})
 		expect(preference.status(), await preference.text()).toBeLessThan(300)
 	} finally {
 		await api.dispose()
@@ -131,7 +139,6 @@ test.afterAll(async () => {
 	}
 })
 
-// @e2e discover-server-services::deck-discovered-and-placed
 // @e2e app-tile-widget::files-in-the-picker
 test('Deck is discovered, placed in one click and then marked as on this dashboard', async ({
 	browser,
@@ -151,12 +158,19 @@ test('Deck is discovered, placed in one click and then marked as on this dashboa
 	test.skip(!deckEnabled && !deck, 'Deck is not installed on this instance')
 	expect(deck, 'Deck is enabled for everyone, so it is discovered').toBeDefined()
 
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		const chooser = await openAddFlow(page)
 		const entry = appRow(chooser, deck!.name)
 		await expect(entry).toBeVisible()
-		await expect(entry.locator('.tile-app-chooser__icon')).toHaveAttribute('style', /url\(/)
+		await expect(entry.locator('.tile-app-chooser__icon')).toHaveAttribute(
+			'style',
+			/url\(/,
+		)
 		await expect(entry).not.toContainText('On this dashboard')
 
 		await entry.getByRole('checkbox').check()
@@ -165,20 +179,36 @@ test('Deck is discovered, placed in one click and then marked as on this dashboa
 
 		// dashboards REQ-EDIT-001/002: the tile joins the draft, and the edit
 		// bar's Save stores the whole draft in one PUT with the Deck app tile.
-		await expect(page.getByTestId('cn-page-edit-bar-draft')).toContainText(/1 change/)
-		const saved = page.waitForResponse((res) =>
-			res.request().method() === 'PUT'
-			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname),
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toContainText(
+			/1 change/,
+		)
+		const saved = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'PUT'
+				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+					new URL(res.url()).pathname,
+				),
 		)
 		await page.getByTestId('cn-page-edit-bar-save').click()
 		const response = await saved
 		expect(response.status(), await response.text()).toBeLessThan(300)
-		const placements: Array<{ widgetId?: string; content?: { mode?: string; appId?: string } }> =
-			response.request().postDataJSON()?.placements ?? []
-		expect(placements.some((p) => p.widgetId === 'tile' && p.content?.mode === 'app' && p.content?.appId === 'deck'),
-			'the saved draft holds the Deck app tile').toBe(true)
+		const placements: Array<{
+			widgetId?: string
+			content?: { mode?: string; appId?: string }
+		}> = response.request().postDataJSON()?.placements ?? []
+		expect(
+			placements.some(
+				(p) =>
+					p.widgetId === 'tile'
+					&& p.content?.mode === 'app'
+					&& p.content?.appId === 'deck',
+			),
+			'the saved draft holds the Deck app tile',
+		).toBe(true)
 
-		const tile = page.getByRole('link', { name: new RegExp(`^${deck!.name}`) }).and(page.locator('[data-testid="cn-app-tile"]'))
+		const tile = page
+			.getByRole('link', { name: new RegExp(`^${deck!.name}`) })
+			.and(page.locator('[data-testid="cn-app-tile"]'))
 		await expect(tile).toBeVisible({ timeout: 10_000 })
 		await expect(tile).toHaveAttribute('href', /\/apps\/deck\/?/)
 		await expect(tile).toHaveAttribute('title', deck!.name)

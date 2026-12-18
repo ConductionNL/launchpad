@@ -84,6 +84,18 @@ describe('SectionHeadingWidget', () => {
 		expect(wrapper.find('h2').text()).toBe('Section heading')
 		expect(wrapper.find('p').exists()).toBe(false)
 	})
+
+	it('draws an eyebrow row label only with style eyebrow', () => {
+		const plain = mount(SectionHeadingWidget, {
+			props: { content: { title: 'Voor jou' } },
+		})
+		expect(plain.classes()).not.toContain('lp-section-heading--eyebrow')
+		const eyebrow = mount(SectionHeadingWidget, {
+			props: { content: { title: 'Voor jou', style: 'eyebrow' } },
+		})
+		expect(eyebrow.classes()).toContain('lp-section-heading--eyebrow')
+		expect(eyebrow.find('h2').text()).toBe('Voor jou')
+	})
 })
 
 describe('SectionHeadingWidgetForm', () => {

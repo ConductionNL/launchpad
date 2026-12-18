@@ -21,7 +21,7 @@
  * not group membership or an unscoped schema.
  *
  * Requires the seed command to have created the recipient account (see
- * `playwright-seed-command` in .github/workflows/code-quality.yml).
+ * `playwright-seed-command` in .github/workflow-sync.yml).
  *
  * Scenarios covered:
  *   @e2e initial-state-contract::granted-dashboard-appears-for-recipient

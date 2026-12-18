@@ -27,6 +27,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Db\WidgetPlacement
  * @covers \OCA\LaunchPad\Service\PlacementUpdater
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Service\VideoContent
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class WidgetPlacementTextTranslationsTest extends TestCase {
 

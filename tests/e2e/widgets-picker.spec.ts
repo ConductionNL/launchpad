@@ -6,9 +6,9 @@
  * (openspec/specs/widgets/spec.md, REQ-WDG-010..013), written for the
  * e2e-coverage-programme:
  *
- *  - "Add widget" in the More menu opens WidgetPickerModal, the one add
+ *  - "Add widget" in the More menu opens the shared CnWidgetPicker (AddWidgetPicker), the one add
  *    flow: Nextcloud dashboard widgets, apps and the Launchpad widget types
- *    (src/modals/WidgetPickerModal.vue);
+ *    (src/modals/AddWidgetPicker.vue);
  *  - a Launchpad type picked there opens CnAddWidgetModal, the
  *    registry-driven "Set up widget: <type>" window, with no type select
  *    (src/views/Views.vue, board LpConfigureWidget);
@@ -39,6 +39,7 @@
  *   @e2e widgets::backdrop-click-closes-without-submit
  *   @e2e widgets::esc-key-closes-modal
  *   @e2e widgets::cancel-button-closes-without-submit
+ *   @e2e widgets::the-close-button-or-escape-in-a-set-up-form-closes-both-windows
  *
  * @spec openspec/specs/widgets/spec.md
  */
@@ -48,12 +49,18 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import type { Placement } from './support/widgets.ts'
 
 import { expect, test } from '@playwright/test'
+import { readSettings } from './support/adminSettings.ts'
 import {
 	clearSeededWidgets,
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addAndSaveDraft, enterEditMode, MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	enterEditMode,
+	MORE_MENU,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 import { adminContext, API } from './support/principals.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 import {
@@ -83,12 +90,14 @@ interface CatalogWidget {
 	title: string
 	iconUrl: string | null
 	iconClass: string
+	itemApiVersions?: number[]
 }
 
 let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
 let allowBefore: boolean | null = null
 let catalog: CatalogWidget[] = []
+let legacyBridge = false
 
 /**
  * Open LaunchPad and wait for the More menu.
@@ -129,6 +138,37 @@ async function openCustomModal(page: Page, type = 'text'): Promise<Locator> {
 	const dialog = page.getByRole('dialog', { name: /^Set up widget: / })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
+}
+
+/**
+ * Pick a Launchpad type in the Add widget window that Cancel brought back.
+ *
+ * @param page the page.
+ * @param type the Launchpad type.
+ * @return the "Set up widget" window.
+ */
+async function pickAgain(page: Page, type: string): Promise<Locator> {
+	await expect(page.locator('.cn-widget-picker')).toBeVisible({ timeout: 10_000 })
+	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
+	const dialog = page.getByRole('dialog', { name: /^Set up widget: / })
+	await expect(dialog).toBeVisible({ timeout: 10_000 })
+	return dialog
+}
+
+/**
+ * The Nextcloud widgets the picker offers: with the legacy widget bridge off
+ * (the default) an older-type widget, one without item API versions, can never
+ * show content and is left out (#3781); with the bridge on it is offered too.
+ *
+ * @return the offered widgets.
+ */
+function offered(): CatalogWidget[] {
+	if (legacyBridge) {
+		return catalog
+	}
+	return catalog.filter(
+		(w) => !(Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0),
+	)
 }
 
 /**
@@ -198,6 +238,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	admin = await adminContext()
 	allowBefore = await readAllowUserDashboards(admin)
+	legacyBridge = (await readSettings(admin)).legacyWidgetBridgeEnabled === true
 	const list = await admin.get(`${API}/widgets`)
 	expect(list.status(), await list.text()).toBe(200)
 	catalog = (await list.json()) as CatalogWidget[]
@@ -234,21 +275,29 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// The type is chosen in the picker; the window names it instead of
 		// offering a select (REQ-WDG-010, board LpConfigureWidget).
 		await expect(dialog).toHaveAccessibleName('Set up widget: Image')
-		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText('Set up widget: Image')
-		await expect(dialog.getByTestId('cn-dialog-eyebrow')).toHaveText(dashboard!.name)
+		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText(
+			'Set up widget: Image',
+		)
+		await expect(dialog.getByTestId('cn-dialog-eyebrow')).toHaveText(
+			dashboard!.name,
+		)
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 		await expect(dialog.getByLabel(/widget type/i)).toHaveCount(0)
 		await expect(dialog.getByTestId('cn-add-widget-modal-content')).toBeVisible()
 		await expect(
 			dialog.getByRole('group', { name: 'Where does the image come from?' }),
 		).toBeVisible()
-		await expect(dialog.getByTestId('cn-add-widget-modal-appearance')).toBeVisible()
-		await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible()
+		await expect(
+			dialog.getByTestId('cn-add-widget-modal-appearance'),
+		).toBeVisible()
+		await expect(
+			dialog.getByRole('button', { name: 'Cancel', exact: true }),
+		).toBeVisible()
 		await expect(page.locator(PRIMARY)).toHaveText('Save')
 	})
 
 	// @e2e widgets::open-in-edit-mode
-	test('edit mode has no type select, pre-fills the image form, and reads Save / Set up widget: Image', async ({
+	test('edit mode has no type select, pre-fills the image form, and opens the shared Widget settings window', async ({
 		page,
 	}) => {
 		const image = await seedPlacement(admin, dashboard!.id, {
@@ -264,10 +313,13 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await enterEditMode(page)
 		await editViaCog(page, image.id)
 
-		// The same title as in create mode: the board draws no separate edit title.
-		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
+		// Edit opens the shared Widget settings window (hydra shared-page-editor-kit
+		// 2.3, launchpad#3902); Set up widget is only the create window.
+		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
+		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(
+			0,
+		)
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 		// The drawn Image form (REQ-IMG-020): a url that is not a web address
 		// is a file, shown as the chosen file by its name; the alternative
@@ -278,12 +330,22 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		).toBeChecked()
 		await expect(dialog.getByTestId('image-chosen')).toContainText('x.png')
 		await expect(
-			dialog.getByRole('textbox', { name: 'Text for who does not see the image' }),
+			dialog.getByRole('textbox', {
+				name: 'Text for who does not see the image',
+			}),
 		).toHaveValue('X')
 		await expect(
 			dialog.getByTestId('image-fit').locator('.vs__selected'),
 		).toHaveText(/cover/i)
-		await expect(page.locator(PRIMARY)).toHaveText('Save')
+		await expect(
+			page.getByRole('dialog', { name: /^Set up widget: / }),
+		).toHaveCount(0)
+		await expect(
+			dialog.getByRole('button', { name: 'Save', exact: true }),
+		).toBeVisible()
+		await expect(
+			dialog.getByRole('button', { name: 'Cancel', exact: true }),
+		).toBeVisible()
 	})
 
 	// @e2e widgets::another-type-means-picking-again
@@ -300,10 +362,10 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// The window offers no type switch.
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 
-		// Cancel, then pick Image in the widget picker.
+		// Cancel goes back to Add widget (#3500); pick Image there.
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
-		const image = await openCustomModal(page, 'image')
+		const image = await pickAgain(page, 'image')
 		await expect(image).toHaveAccessibleName('Set up widget: Image')
 		await expect(
 			image.getByRole('group', { name: 'Where does the image come from?' }),
@@ -312,7 +374,9 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 			image.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveCount(0)
 		await expect(
-			image.getByRole('textbox', { name: 'Text for who does not see the image' }),
+			image.getByRole('textbox', {
+				name: 'Text for who does not see the image',
+			}),
 		).toHaveValue('')
 		await image.getByText('Web address', { exact: true }).click()
 		await expect(image.getByLabel('Image URL')).toHaveValue('')
@@ -324,10 +388,47 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// Back to text, picked again: defaults, not the lost input.
 		await image.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(image).toHaveCount(0, { timeout: 5_000 })
-		const again = await openCustomModal(page, 'text')
+		const again = await pickAgain(page, 'text')
 		await expect(
 			again.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue('')
+	})
+
+	// @e2e widgets::cancel-in-a-set-up-form-returns-to-add-widget-where-it-was-left
+	test('Cancel in Set up widget brings Add widget back with its kind, search and chosen card (#3500)', async ({
+		page,
+	}) => {
+		await openLaunchPad(page)
+		await moreMenu(page, 'add-widget')
+		const picker = page.locator('.cn-widget-picker')
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await picker.locator('[data-testid="cn-widget-picker-kind-content"]').click()
+		const search = picker.getByRole('textbox', { name: 'Search widgets' })
+		await search.fill('Text')
+		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
+		const setUp = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(setUp).toBeVisible({ timeout: 10_000 })
+
+		await setUp.getByRole('button', { name: 'Cancel', exact: true }).click()
+		await expect(setUp).toHaveCount(0, { timeout: 5_000 })
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await expect(search).toHaveValue('Text')
+		await expect(
+			picker.locator('[data-testid="cn-widget-picker-kind-content"]'),
+		).toHaveAttribute('aria-pressed', 'true')
+		const card = page.locator('[data-testid="widget-picker-type-text"]')
+		await expect(card).toHaveAttribute('aria-pressed', 'true')
+		await expect(card).toBeFocused({ timeout: 5_000 })
+
+		// Opened afresh from the menu, it starts from All with an empty search.
+		await page.keyboard.press('Escape')
+		await expect(picker).toHaveCount(0, { timeout: 5_000 })
+		await moreMenu(page, 'add-widget')
+		await expect(picker).toBeVisible({ timeout: 10_000 })
+		await expect(search).toHaveValue('')
+		await expect(
+			picker.locator('[data-testid="cn-widget-picker-kind-all"]'),
+		).toHaveAttribute('aria-pressed', 'true')
 	})
 
 	// @e2e widgets::submit-emits-only-relevant-fields
@@ -340,12 +441,17 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await dialog.getByLabel('Mode', { exact: true }).click()
 		await page.getByRole('option', { name: 'HTML', exact: true }).click()
 		// The text is a translatable field named Text (CnTranslatableTextField).
-		await dialog.getByRole('textbox', { name: 'Text', exact: true }).first().fill('Hello')
+		await dialog
+			.getByRole('textbox', { name: 'Text', exact: true })
+			.first()
+			.fill('Hello')
 		await dialog.getByLabel('Font size').fill('16px')
 
 		// REQ-EDIT-001/002: the window's Save puts the widget in the draft; the edit-mode Save
 		// sends it, new and without an id, in the one dashboard request.
-		const dialogBox = page.locator(PRIMARY).locator('xpath=ancestor::*[@role="dialog"][1]')
+		const dialogBox = page
+			.locator(PRIMARY)
+			.locator('xpath=ancestor::*[@role="dialog"][1]')
 		const { sent } = await addAndSaveDraft(page, dialogBox, /^save$/i)
 		const body = sent as {
 			widgetId: string
@@ -387,9 +493,11 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	 */
 	async function openPicker(page: Page): Promise<Locator> {
 		await moreMenu(page, 'add-widget')
-		const picker = page.locator('.widget-picker')
+		const picker = page.locator('.cn-widget-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
-		return picker.locator('[data-testid="widget-picker-section-apps"] button.widget-picker__widget')
+		return picker.locator(
+			'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card',
+		)
 	}
 
 	// @e2e widgets::one-entry-point-adds-every-kind-of-widget
@@ -400,23 +508,38 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await page
 			.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
 			.click()
-		await expect(page.locator('[data-testid="launchpad-more-menu-item-add-widget"]')).toBeVisible()
-		await expect(page.locator('[data-testid="launchpad-more-menu-item-add-custom-widget"]')).toHaveCount(0)
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-item-add-widget"]'),
+		).toBeVisible()
+		await expect(
+			page.locator(
+				'[data-testid="launchpad-more-menu-item-add-custom-widget"]',
+			),
+		).toHaveCount(0)
 		await page.keyboard.press('Escape')
 
 		await openPicker(page)
-		const section = page.locator('[data-testid="widget-picker-section-launchpad"]')
-		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toBeVisible()
-		await page.locator('.widget-picker input').first().fill('image')
+		const section = page.locator(
+			'[data-testid="cn-widget-picker-section-launchpad"]',
+		)
+		await expect(
+			section.locator('[data-testid="widget-picker-type-text"]'),
+		).toBeVisible()
+		await page.locator('.cn-widget-picker input').first().fill('image')
 		const image = section.locator('[data-testid="widget-picker-type-image"]')
 		await expect(image).toBeVisible()
-		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toHaveCount(0)
+		await expect(
+			section.locator('[data-testid="widget-picker-type-text"]'),
+		).toHaveCount(0)
 		// The drawn picker (widget-picker-board-sync): a card is chosen, then
 		// the picker's Add widget places it.
 		await chooseAndAdd(image)
 
-		await expect(page.locator('.widget-picker')).toHaveCount(0)
-		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
+		await expect(page.locator('.cn-widget-picker')).toHaveCount(0)
+		const dialog = page.getByRole('dialog', {
+			name: 'Set up widget: Image',
+			exact: true,
+		})
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 		await page.keyboard.press('Escape')
@@ -428,12 +551,12 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	}) => {
 		await openLaunchPad(page)
 		const rows = await openPicker(page)
-		await expect(rows).toHaveCount(catalog.length)
+		await expect(rows).toHaveCount(offered().length)
 
-		for (const widget of catalog) {
+		for (const widget of offered()) {
 			const row = rows
 				.filter({
-					has: page.locator('.widget-picker__widget-title', {
+					has: page.locator('.cn-widget-picker__card-name', {
 						hasText: widget.title,
 					}),
 				})
@@ -441,11 +564,11 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 			await expect(row).toBeVisible()
 			if (widget.iconUrl) {
 				await expect(
-					row.locator('img.widget-picker__widget-icon'),
+					row.locator('img.cn-widget-picker__card-image'),
 				).toHaveAttribute('src', widget.iconUrl)
 			} else {
 				await expect(
-					row.locator('span.widget-picker__widget-icon'),
+					row.locator('span.cn-widget-picker__card-icon'),
 				).toHaveCount(1)
 			}
 		}
@@ -455,7 +578,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	test('a widget already on the dashboard is still listed and can be added again', async ({
 		page,
 	}) => {
-		const widget = catalog[0]
+		const widget = offered()[0]
 		await seedPlacement(admin, dashboard!.id, {
 			widgetId: widget.id,
 			gridX: 0,
@@ -466,10 +589,10 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 
 		await openLaunchPad(page)
 		const rows = await openPicker(page)
-		await expect(rows).toHaveCount(catalog.length)
+		await expect(rows).toHaveCount(offered().length)
 		const placed = rows
 			.filter({
-				has: page.locator('.widget-picker__widget-title', {
+				has: page.locator('.cn-widget-picker__card-name', {
 					hasText: widget.title,
 				}),
 			})
@@ -504,7 +627,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		const rows = await openPicker(page)
 		const row = rows
 			.filter({
-				has: page.locator('.widget-picker__widget-title', {
+				has: page.locator('.cn-widget-picker__card-name', {
 					hasText: pick.title,
 				}),
 			})
@@ -672,7 +795,11 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
 		expect(writes).toEqual([])
 		// Nothing but the dashboard's title (REQ-TTL-002).
-		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
+		expect(
+			(await placementsOf(admin, dashboard!.id)).filter(
+				(p) => p.widgetId !== 'title',
+			),
+		).toHaveLength(0)
 	})
 
 	// @e2e widgets::esc-key-closes-modal
@@ -688,21 +815,70 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 		).toBeFocused()
 		expect(writes).toEqual([])
 		// Nothing but the dashboard's title (REQ-TTL-002).
-		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
+		expect(
+			(await placementsOf(admin, dashboard!.id)).filter(
+				(p) => p.widgetId !== 'title',
+			),
+		).toHaveLength(0)
+	})
+
+	// @e2e widgets::the-close-button-or-escape-in-a-set-up-form-closes-both-windows
+	test('the close button and Escape in Set up widget close it and Add widget, adding nothing', async ({
+		page,
+	}) => {
+		for (const how of ['close button', 'Escape']) {
+			const dialog = await validModal(page)
+			const writes = placementWrites(page)
+			if (how === 'Escape') {
+				await page.keyboard.press('Escape')
+			} else {
+				await dialog
+					.getByRole('button', { name: 'Close', exact: true })
+					.first()
+					.click()
+			}
+			await expect(dialog, how).toHaveCount(0, { timeout: 5_000 })
+			// Add widget, which opened the form, is closed too: no picker, no cards.
+			await page.waitForTimeout(500)
+			await expect(page.locator('.cn-widget-picker'), how).toHaveCount(0)
+			await expect(
+				page.locator('[data-testid="widget-picker-type-text"]'),
+				how,
+			).toHaveCount(0)
+			expect(writes, how).toEqual([])
+			expect(
+				(await placementsOf(admin, dashboard!.id)).filter(
+					(p) => p.widgetId !== 'title',
+				),
+				how,
+			).toHaveLength(0)
+		}
 	})
 
 	// @e2e widgets::cancel-button-closes-without-submit
-	test('Cancel closes the modal and adds nothing', async ({ page }) => {
+	test('Cancel closes the modal, adds nothing and goes back to Add widget', async ({
+		page,
+	}) => {
 		const dialog = await validModal(page)
 		const writes = placementWrites(page)
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
 		expect(writes).toEqual([])
 		// Nothing but the dashboard's title (REQ-TTL-002).
-		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
+		expect(
+			(await placementsOf(admin, dashboard!.id)).filter(
+				(p) => p.widgetId !== 'title',
+			),
+		).toHaveLength(0)
+
+		// #3500: Cancel in Set up widget goes back to Add widget, not to the page.
+		const textCard = page.locator('[data-testid="widget-picker-type-text"]')
+		await expect(textCard).toBeVisible({ timeout: 5_000 })
 
 		// Reopening starts from defaults, not from what was typed.
-		const again = await openCustomModal(page, 'text')
+		await chooseAndAdd(textCard)
+		const again = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(again).toBeVisible({ timeout: 10_000 })
 		await expect(
 			again.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue('')

@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Settings\AdminSettingsForm
  * @covers \OCA\LaunchPad\Settings\AdminTabs
  * @uses   \OCA\LaunchPad\Settings\LaunchPadAdminSection
+ * @uses \OCA\LaunchPad\Settings\LaunchPadSectionSettings
  */
 class LaunchPadAdminTest extends TestCase {
 

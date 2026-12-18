@@ -124,7 +124,10 @@ let allowBefore: boolean | null = null
  * @param name the dashboard name.
  * @return the dashboard.
  */
-async function emptyDashboard(api: APIRequestContext, name: string): Promise<OwnDashboard> {
+async function emptyDashboard(
+	api: APIRequestContext,
+	name: string,
+): Promise<OwnDashboard> {
 	const dash = await createOwnDashboard(api, name)
 	await clearSeededWidgets(api, dash.id)
 	return dash
@@ -276,9 +279,15 @@ test.describe('REQ-WDG-001 discover available widgets', () => {
 			// `placeholder` (REQ-FPS-009, widget-declared-placeholders); the
 			// others leave it out.
 			if ('placeholder' in widget) {
-				expect(typeof widget.placeholder, `${widget.id} placeholder`).toBe('string')
+				expect(typeof widget.placeholder, `${widget.id} placeholder`).toBe(
+					'string',
+				)
 			}
-			expect(Object.keys(widget).filter((key) => key !== 'placeholder').sort()).toEqual([
+			expect(
+				Object.keys(widget)
+					.filter((key) => key !== 'placeholder')
+					.sort(),
+			).toEqual([
 				'buttons',
 				'iconClass',
 				'iconUrl',
@@ -920,7 +929,9 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 		const copy = await memberWithCopy(browser)
 		try {
 			expect(copy.permissionLevel).toBe('add_only')
-			const compulsory = copy.placements.find((p) => p.isCompulsory === 1 && p.widgetId !== 'title')
+			const compulsory = copy.placements.find(
+				(p) => p.isCompulsory === 1 && p.widgetId !== 'title',
+			)
 			expect(
 				compulsory,
 				'the template copy has no compulsory widget',
@@ -963,7 +974,9 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 		const copy = await memberWithCopy(browser)
 		try {
 			expect(copy.permissionLevel).toBe('add_only')
-			const compulsory = copy.placements.find((p) => p.isCompulsory === 1 && p.widgetId !== 'title')
+			const compulsory = copy.placements.find(
+				(p) => p.isCompulsory === 1 && p.widgetId !== 'title',
+			)
 			expect(compulsory).toBeDefined()
 
 			const refused = await copy.api.delete(`${API}/widgets/${compulsory!.id}`)
@@ -994,7 +1007,9 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 		const copy = await memberWithCopy(browser)
 		try {
 			expect(copy.permissionLevel).toBe('full')
-			const compulsory = copy.placements.find((p) => p.isCompulsory === 1 && p.widgetId !== 'title')
+			const compulsory = copy.placements.find(
+				(p) => p.isCompulsory === 1 && p.widgetId !== 'title',
+			)
 			expect(
 				compulsory,
 				'the template copy has no compulsory widget',

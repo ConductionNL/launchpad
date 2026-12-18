@@ -63,7 +63,7 @@ const childStubs = {
 		template: '<div />',
 	},
 	SidebarBackdrop: { name: 'SidebarBackdrop', template: '<div />' },
-	WidgetPickerModal: { name: 'WidgetPickerModal', template: '<div />' },
+	AddWidgetPicker: { name: 'AddWidgetPicker', template: '<div />' },
 	CnAddWidgetModal: { name: 'CnAddWidgetModal', template: '<div />' },
 	WidgetStyleEditor: { name: 'WidgetStyleEditor', template: '<div />' },
 	TileEditor: { name: 'TileEditor', template: '<div />' },

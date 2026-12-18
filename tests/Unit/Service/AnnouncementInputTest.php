@@ -30,6 +30,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\LaunchPad\Service\AnnouncementInput
  * @uses   \OCA\LaunchPad\Db\Announcement
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
  */
 class AnnouncementInputTest extends TestCase {
 

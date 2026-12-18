@@ -44,7 +44,10 @@
 				:content="panelContent"
 				:placement="panelPlacement"
 				:editMode="editMode"
-				@update:content="onPanelContent" />
+				:addable="addable"
+				:inTab="true"
+				@update:content="onPanelContent"
+				@addChild="addToTab" />
 		</div>
 	</div>
 </template>
@@ -82,9 +85,12 @@ export default {
 		placement: OBJECT_PROP,
 
 		editMode: FLAG_PROP,
+
+		/** Whether the page can add a widget into the open tab (REQ-TABS-006). */
+		addable: FLAG_PROP,
 	},
 
-	emits: ['update:content'],
+	emits: ['update:content', 'addChild'],
 
 	data() {
 		instanceCounter += 1
@@ -112,7 +118,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		activeTab() {
-			return this.tabs[Math.min(this.activeIndex, this.tabs.length - 1)] ?? null
+			return (
+				this.tabs[Math.min(this.activeIndex, this.tabs.length - 1)] ?? null
+			)
 		},
 
 		/**
@@ -138,7 +146,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		panelPlacement() {
-			return { uuid: `${this.placement?.id ?? this.uid}-${this.activeTab?.id ?? ''}` }
+			return {
+				uuid: `${this.placement?.id ?? this.uid}-${this.activeTab?.id ?? ''}`,
+			}
 		},
 
 		/**
@@ -160,7 +170,7 @@ export default {
 		 * @param {number} count The number of tabs.
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
-		'tabs.length': function(count) {
+		'tabs.length': function (count) {
 			if (this.activeIndex >= count) {
 				this.activeIndex = Math.max(0, count - 1)
 			}
@@ -168,6 +178,19 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Add widget here in the open tab (REQ-TABS-006): the page opens the
+		 * picker for this tab, named by its id.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/tabs-widget/spec.md#requirement-add-a-widget-into-a-tab-req-tabs-006
+		 */
+		addToTab() {
+			if (this.activeTab) {
+				this.$emit('addChild', { tabKey: this.activeTab.id })
+			}
+		},
+
 		t,
 
 		/**
@@ -201,7 +224,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		tabTitle(tab, index) {
-			return tab.title.trim() !== '' ? tab.title : t('launchpad', 'Tab {number}', { number: index + 1 })
+			return tab.title.trim() !== ''
+				? tab.title
+				: t('launchpad', 'Tab {number}', { number: index + 1 })
 		},
 
 		/**
@@ -249,9 +274,16 @@ export default {
 		 */
 		onPanelContent(panel) {
 			const index = this.tabs.indexOf(this.activeTab)
-			const tabs = this.tabs.map((tab, i) => (i === index
-				? { ...tab, placements: Array.isArray(panel?.placements) ? panel.placements : tab.placements }
-				: tab))
+			const tabs = this.tabs.map((tab, i) =>
+				i === index
+					? {
+							...tab,
+							placements: Array.isArray(panel?.placements)
+								? panel.placements
+								: tab.placements,
+						}
+					: tab,
+			)
 			this.$emit('update:content', { ...this.content, tabs })
 		},
 	},

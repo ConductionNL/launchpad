@@ -46,6 +46,8 @@ use ReflectionProperty;
 #[UsesClass(TileLinkValidator::class)]
 #[UsesClass(SessionLog::class)]
 #[UsesClass(WidgetPlacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class TileLaunchControllerTest extends TestCase {
 
 	/**

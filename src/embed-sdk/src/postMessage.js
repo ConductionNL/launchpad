@@ -22,7 +22,13 @@ export const MESSAGES = Object.freeze({
 })
 
 /** The events an embed relays to its host. */
-export const EVENTS = Object.freeze(['filterApplied', 'drillDown', 'export', 'error', 'resized'])
+export const EVENTS = Object.freeze([
+	'filterApplied',
+	'drillDown',
+	'export',
+	'error',
+	'resized',
+])
 
 /**
  * The `scheme://host[:port]` of a URL, '' when it has none.
@@ -52,7 +58,8 @@ export function originOf(url, base) {
  * @return {boolean}
  */
 export function isFrom(event, expected) {
-	return Boolean(event)
+	return (
+		Boolean(event)
 		&& typeof event.data === 'object'
 		&& event.data !== null
 		&& typeof event.data.type === 'string'
@@ -61,6 +68,7 @@ export function isFrom(event, expected) {
 		&& event.source === expected.source
 		&& typeof event.origin === 'string'
 		&& event.origin.toLowerCase() === expected.origin
+	)
 }
 
 /**
@@ -74,7 +82,9 @@ export function isFrom(event, expected) {
  */
 export function post(target, origin, type, payload = {}) {
 	if (!target || !origin || origin === '*') {
-		throw new Error('An embed message needs a target window and an explicit origin.')
+		throw new Error(
+			'An embed message needs a target window and an explicit origin.',
+		)
 	}
 	target.postMessage({ ...payload, type }, origin)
 }
@@ -95,7 +105,10 @@ export function decodeClaims(jwt) {
 	try {
 		const base64 = segments[1].replace(/-/g, '+').replace(/_/g, '/')
 		const json = decodeURIComponent(
-			Array.from(atob(base64), (char) => `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`).join(''),
+			Array.from(
+				atob(base64),
+				(char) => `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`,
+			).join(''),
 		)
 		const claims = JSON.parse(json)
 		return claims && typeof claims === 'object' ? claims : {}

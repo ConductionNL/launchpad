@@ -369,4 +369,48 @@ class ActionAuthBaselineTest extends TestCase {
 			);
 		}
 	}//end testSeedEntriesAlwaysIncludeAdmin()
+
+	/**
+	 * An administrator passes even an action the matrix does not name.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorPassesWithoutReadingTheMatrix(): void {
+		$this->appConfig->expects($this->never())->method('getValueString');
+		$this->groupManager->method('isAdmin')->with('root')->willReturn(true);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('root');
+
+		(new ActionAuthService(
+			appConfig: $this->appConfig,
+			groupManager: $this->groupManager,
+			adminTemplateService: $this->adminTemplateService,
+		))->requireAction($user, 'unknown.action');
+
+		$this->addToAssertionCount(1);
+	}//end testAnAdministratorPassesWithoutReadingTheMatrix()
+
+	/**
+	 * A group-scoped action passes for a member of one of its groups and
+	 * refuses anyone else.
+	 *
+	 * @return void
+	 */
+	public function testAGroupScopedActionFollowsGroupMembership(): void {
+		$service = $this->serviceWithMatrix(['team.action' => ['admin', 'sales', 'hr']]);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturnCallback(
+			static fn (string $uid): array => $uid === 'member' ? ['hr'] : ['support']
+		);
+		$member = $this->createMock(IUser::class);
+		$member->method('getUID')->willReturn('member');
+		$outsider = $this->createMock(IUser::class);
+		$outsider->method('getUID')->willReturn('outsider');
+
+		$service->requireAction($member, 'team.action');
+
+		$this->expectException(OCSForbiddenException::class);
+		$this->expectExceptionMessage("Action 'team.action' not allowed for your groups");
+		$service->requireAction($outsider, 'team.action');
+	}//end testAGroupScopedActionFollowsGroupMembership()
 }//end class

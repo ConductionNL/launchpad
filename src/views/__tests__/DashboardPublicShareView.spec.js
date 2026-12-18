@@ -74,12 +74,19 @@ async function mountView() {
 					props: ['placements'],
 					render: () => h('div', { class: 'grid' }),
 				},
-				NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('span', { class: 'loading-icon' }) },
+				NcLoadingIcon: {
+					name: 'NcLoadingIcon',
+					render: () => h('span', { class: 'loading-icon' }),
+				},
 				NcEmptyContent: {
 					name: 'NcEmptyContent',
 					props: ['name', 'description'],
 					render() {
-						return h('div', { class: 'empty' }, [this.name, ' | ', this.description])
+						return h('div', { class: 'empty' }, [
+							this.name,
+							' | ',
+							this.description,
+						])
 					},
 				},
 				AlertCircleIcon: true,
@@ -90,7 +97,9 @@ async function mountView() {
 	return wrapper
 }
 
-const dialog = (wrapper) => wrapper.findComponent({ name: 'PublicSharePasswordDialog' })
+function dialog(wrapper) {
+	return wrapper.findComponent({ name: 'PublicSharePasswordDialog' })
+}
 
 beforeEach(() => {
 	vi.clearAllMocks()
@@ -99,22 +108,34 @@ beforeEach(() => {
 
 describe('DashboardPublicShareView loading', () => {
 	it('loads the share for its encoded token without a password header', async () => {
-		axios.get.mockResolvedValue({ data: { dashboard: { name: 'Board' }, share: {}, placements: [] } })
+		axios.get.mockResolvedValue({
+			data: { dashboard: { name: 'Board' }, share: {}, placements: [] },
+		})
 		await mountView()
 
-		expect(axios.get).toHaveBeenCalledWith(DATA_URL, { headers: {} })
+		expect(axios.get).toHaveBeenCalledWith(DATA_URL, { headers: {}, params: {} })
 	})
 
 	it('renders the dashboard read-only with its name and description', async () => {
 		axios.get.mockResolvedValue({
-			data: { dashboard: { name: 'Board', description: 'Weekly numbers' }, share: { token: TOKEN }, placements: [{ id: 1 }] },
+			data: {
+				dashboard: { name: 'Board', description: 'Weekly numbers' },
+				share: { token: TOKEN },
+				placements: [{ id: 1 }],
+			},
 		})
 		const wrapper = await mountView()
 
 		expect(wrapper.find('h1').text()).toBe('Board')
-		expect(wrapper.find('.public-share-view__badge').text()).toBe('Read-only view')
-		expect(wrapper.find('.public-share-view__description').text()).toBe('Weekly numbers')
-		expect(wrapper.findComponent({ name: 'PublicDashboardGrid' }).exists()).toBe(true)
+		expect(wrapper.find('.public-share-view__badge').text()).toBe(
+			'Read-only view',
+		)
+		expect(wrapper.find('.public-share-view__description').text()).toBe(
+			'Weekly numbers',
+		)
+		expect(wrapper.findComponent({ name: 'PublicDashboardGrid' }).exists()).toBe(
+			true,
+		)
 		expect(wrapper.vm.share).toEqual({ token: TOKEN })
 	})
 
@@ -126,12 +147,16 @@ describe('DashboardPublicShareView loading', () => {
 		const wrapper = await mountView()
 
 		expect(
-			wrapper.findComponent({ name: 'PublicDashboardGrid' }).props('placements'),
+			wrapper
+				.findComponent({ name: 'PublicDashboardGrid' })
+				.props('placements'),
 		).toEqual(placements)
 	})
 
 	it('falls back to the title and leaves out an empty description', async () => {
-		axios.get.mockResolvedValue({ data: { dashboard: { title: 'Titled' }, share: {} } })
+		axios.get.mockResolvedValue({
+			data: { dashboard: { title: 'Titled' }, share: {} },
+		})
 		const wrapper = await mountView()
 
 		expect(wrapper.find('h1').text()).toBe('Titled')
@@ -169,17 +194,25 @@ describe('DashboardPublicShareView loading', () => {
 		const wrapper = await mountView()
 
 		expect(wrapper.vm.error).toBe('not_found')
-		expect(wrapper.find('.empty').text()).toBe('Not found | This shared dashboard does not exist or has expired.')
+		expect(wrapper.find('.empty').text()).toBe(
+			'Not found | This shared dashboard does not exist or has expired.',
+		)
 		expect(dialog(wrapper).exists()).toBe(false)
 	})
 
 	it('treats any other failure, including a 401 without a password, as a server error', async () => {
-		for (const failure of [httpError(500), httpError(401, {}), new Error('offline')]) {
+		for (const failure of [
+			httpError(500),
+			httpError(401, {}),
+			new Error('offline'),
+		]) {
 			axios.get.mockRejectedValueOnce(failure)
 			const wrapper = await mountView()
 
 			expect(wrapper.vm.error).toBe('server_error')
-			expect(wrapper.find('.empty').text()).toBe('Error | An error occurred loading the shared dashboard.')
+			expect(wrapper.find('.empty').text()).toBe(
+				'Error | An error occurred loading the shared dashboard.',
+			)
 			wrapper.unmount()
 		}
 	})
@@ -199,14 +232,19 @@ describe('DashboardPublicShareView unlock', () => {
 	it('unlocks, remembers the token and reloads with the password header', async () => {
 		const wrapper = await protectedView()
 		axios.post.mockResolvedValue({ data: { access: true } })
-		axios.get.mockResolvedValueOnce({ data: { dashboard: { name: 'Secret board' }, share: {}, placements: [] } })
+		axios.get.mockResolvedValueOnce({
+			data: { dashboard: { name: 'Secret board' }, share: {}, placements: [] },
+		})
 
 		await dialog(wrapper).vm.$emit('unlock', 'hunter2')
 		await flushPromises()
 
 		expect(axios.post).toHaveBeenCalledWith(UNLOCK_URL, { password: 'hunter2' })
 		expect(shareStore.markUnlocked).toHaveBeenCalledWith(TOKEN)
-		expect(axios.get).toHaveBeenLastCalledWith(DATA_URL, { headers: { 'X-Share-Password': 'hunter2' } })
+		expect(axios.get).toHaveBeenLastCalledWith(DATA_URL, {
+			headers: { 'X-Share-Password': 'hunter2' },
+			params: {},
+		})
 		expect(dialog(wrapper).exists()).toBe(false)
 		expect(wrapper.find('h1').text()).toBe('Secret board')
 		expect(wrapper.vm.unlocking).toBe(false)
@@ -221,7 +259,10 @@ describe('DashboardPublicShareView unlock', () => {
 
 		expect(shareStore.markUnlocked).not.toHaveBeenCalled()
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(dialog(wrapper).props()).toEqual({ error: 'Incorrect password. Please try again.', loading: false })
+		expect(dialog(wrapper).props()).toEqual({
+			error: 'Incorrect password. Please try again.',
+			loading: false,
+		})
 	})
 
 	it('reports a throttled unlock', async () => {
@@ -248,7 +289,11 @@ describe('DashboardPublicShareView unlock', () => {
 	it('ignores a second submit while one is being checked, and shows it is busy', async () => {
 		const wrapper = await protectedView()
 		let answer
-		axios.post.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		axios.post.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 
 		await dialog(wrapper).vm.$emit('unlock', 'first')
 		expect(dialog(wrapper).props('loading')).toBe(true)
@@ -268,7 +313,11 @@ describe('DashboardPublicShareView unlock', () => {
 		expect(dialog(wrapper).props('error')).not.toBeNull()
 
 		let answer
-		axios.post.mockReturnValueOnce(new Promise((resolve) => { answer = resolve }))
+		axios.post.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		await dialog(wrapper).vm.$emit('unlock', 'retry')
 		expect(dialog(wrapper).props('error')).toBeNull()
 		answer({ data: { access: false } })
@@ -278,27 +327,39 @@ describe('DashboardPublicShareView unlock', () => {
 
 describe('DashboardPublicShareView live widgets (REQ-PSHR-011)', () => {
 	it('hands the grid a read through the share token, without a password on an open link', async () => {
-		axios.get.mockResolvedValueOnce({ data: { dashboard: { name: 'Open board' }, share: {}, placements: [] } })
+		axios.get.mockResolvedValueOnce({
+			data: { dashboard: { name: 'Open board' }, share: {}, placements: [] },
+		})
 		const wrapper = await mountView()
 		axios.get.mockResolvedValueOnce({ data: { widget: 'weather', data: {} } })
 
 		const grid = wrapper.findComponent({ name: 'PublicDashboardGrid' })
 		await grid.vm.$attrs.readWidget(4)
 
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/launchpad/s/ab%2Fc%20d/placements/4', { headers: {} })
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/launchpad/s/ab%2Fc%20d/placements/4',
+			{ headers: {} },
+		)
 	})
 
 	it('passes the password the link was unlocked with to the live widget reads', async () => {
 		axios.get.mockRejectedValueOnce(httpError(401, { passwordRequired: true }))
 		const wrapper = await mountView()
 		axios.post.mockResolvedValue({ data: { access: true } })
-		axios.get.mockResolvedValueOnce({ data: { dashboard: { name: 'Secret board' }, share: {}, placements: [] } })
+		axios.get.mockResolvedValueOnce({
+			data: { dashboard: { name: 'Secret board' }, share: {}, placements: [] },
+		})
 		await dialog(wrapper).vm.$emit('unlock', 'hunter2')
 		await flushPromises()
 		axios.get.mockResolvedValueOnce({ data: { widget: 'weather', data: {} } })
 
-		await wrapper.findComponent({ name: 'PublicDashboardGrid' }).vm.$attrs.readWidget(4)
+		await wrapper
+			.findComponent({ name: 'PublicDashboardGrid' })
+			.vm.$attrs.readWidget(4)
 
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/launchpad/s/ab%2Fc%20d/placements/4', { headers: { 'X-Share-Password': 'hunter2' } })
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/launchpad/s/ab%2Fc%20d/placements/4',
+			{ headers: { 'X-Share-Password': 'hunter2' } },
+		)
 	})
 })

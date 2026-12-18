@@ -24,9 +24,9 @@
  * dashboard is removed afterwards. The tests share it, so they run serially.
  *
  * Gate-19 @e2e traceability:
- *   @e2e keyboard-widget-repositioning::grid-item-keyboard-focusable-and-named
- *   @e2e keyboard-widget-repositioning::keyboard-move-persists-across-reload
- *   @e2e keyboard-widget-repositioning::move-panel-traps-focus
+ *   @e2e grid-layout::grid-item-is-keyboard-focusable
+ *   @e2e grid-layout::confirming-and-cancelling
+ *   @e2e grid-layout::opening-the-move-panel-via-keyboard
  */
 
 import type { Placement } from './support/widgetPlacements.ts'
@@ -89,7 +89,8 @@ test.describe('keyboard-accessible widget repositioning (grid-layout)', () => {
 		test.setTimeout(60_000)
 
 		// Not the dashboard's title: it spans every column (REQ-TTL-002).
-		const placement = page.locator('.grid-stack-item')
+		const placement = page
+			.locator('.grid-stack-item')
 			.filter({ hasNot: page.locator('.lp-title-widget') })
 			.first()
 		await expect(placement).toBeVisible({ timeout: 8_000 })
@@ -104,7 +105,7 @@ test.describe('keyboard-accessible widget repositioning (grid-layout)', () => {
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 
 		// Activate "Move" (keyboard) to open the move panel.
-		await page.locator('[data-testid="ctx-move"]').focus()
+		await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 		await page.keyboard.press('Enter')
 		const panel = page.locator('[data-test="widget-move-panel"]')
 		await expect(panel).toBeVisible({ timeout: 5_000 })
@@ -147,7 +148,7 @@ test.describe('keyboard-accessible widget repositioning (grid-layout)', () => {
 		await expect(
 			page.locator('[data-testid="widget-context-menu"]'),
 		).toBeVisible({ timeout: 5_000 })
-		await page.locator('[data-testid="ctx-move"]').focus()
+		await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 		await page.keyboard.press('Enter')
 
 		const panel = page.locator('[data-test="widget-move-panel"]')

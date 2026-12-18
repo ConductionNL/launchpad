@@ -299,4 +299,55 @@ class OfficeTilesServiceTest extends TestCase {
 		$this->expectExceptionMessage('Failed to create the file');
 		$this->service()->create('pieter', new OfficeFileRequest(creatorId: 'richdocuments:.docx', name: 'Notulen'));
 	}//end testATemplateFailureIsAStorageFailure()
+	/**
+	 * A creator that is not a file creator, or has no usable extension,
+	 * gives no tile.
+	 *
+	 * @return void
+	 */
+	public function testCreatorsWithoutAUsableExtensionAreLeftOut(): void {
+		$this->templateManager->method('listCreators')->willReturn([
+			new \stdClass(),
+			new TemplateFileCreator('whiteboard', 'New board', '.white board'),
+			new TemplateFileCreator('richdocuments', 'New document', '.DOCX'),
+		]);
+		$this->withApps([]);
+
+		$tiles = $this->service()->packFor('pieter');
+
+		$this->assertSame(['New document'], array_column($tiles, 'title'));
+		$this->assertSame(['richdocuments:.docx'], array_column($tiles, 'linkValue'));
+	}//end testCreatorsWithoutAUsableExtensionAreLeftOut()
+
+	/**
+	 * A blank folder means /Documents; `/` means the top of the person's files.
+	 *
+	 * @return void
+	 */
+	public function testABlankFolderIsDocumentsAndTheRootIsTheUserFolder(): void {
+		$this->withOfficeCreators();
+		$documents = $this->createMock(Folder::class);
+		$documents->method('nodeExists')->willReturn(false);
+		$this->userFolder->method('nodeExists')->willReturnCallback(static fn (string $name): bool => $name === 'Documents');
+		$this->userFolder->method('get')->with('Documents')->willReturn($documents);
+		$this->templateManager->method('createFromTemplate')->willReturn(['fileid' => 5]);
+
+		$service = $this->service();
+		$this->assertSame('/Documents/Plan.docx', $service->create('pieter', new OfficeFileRequest(creatorId: 'richdocuments:.docx', name: 'Plan', folder: '   '))['path']);
+		$this->assertSame('/Plan.docx', $service->create('pieter', new OfficeFileRequest(creatorId: 'richdocuments:.docx', name: 'Plan', folder: '/'))['path']);
+	}//end testABlankFolderIsDocumentsAndTheRootIsTheUserFolder()
+
+	/**
+	 * When every numbered name is taken, no name is found.
+	 *
+	 * @return void
+	 */
+	public function testNoFreeNameIsAStorageFailure(): void {
+		$folder = $this->createMock(Folder::class);
+		$folder->expects($this->exactly(1000))->method('nodeExists')->willReturn(true);
+
+		$this->expectException(\OCA\LaunchPad\Exception\StorageFailureException::class);
+		$this->expectExceptionMessage('No free file name');
+		$this->service()->freeName(folder: $folder, name: 'Notulen', extension: '.docx');
+	}//end testNoFreeNameIsAStorageFailure()
 }//end class

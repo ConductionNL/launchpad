@@ -30,6 +30,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e dashboard-metadata-fields::create-a-text-field-definition
+ *   @e2e runtime-shell::filter-by-detail
  *   @e2e dashboard-metadata-fields::validate-key-format
  *   @e2e dashboard-metadata-fields::create-a-select-field-with-options
  *   @e2e dashboard-metadata-fields::select-field-without-options-is-rejected
@@ -70,7 +71,11 @@ import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { adminTab } from './support/adminTab.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
-import { openDashboardSettings, openDashboardSwitcher, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	openDashboardSettings,
+	openDashboardSwitcher,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
 	API,
@@ -83,7 +88,8 @@ const RUN = Date.now()
 const FIELDS = `${API}/admin/metadata-fields`
 const SETTINGS = `${API}/admin/settings`
 const SETTINGS_PAGE = `${BASE}/index.php/settings/admin/launchpad`
-const ROW = '[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
+const ROW =
+	'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
 
 /** Five minutes either way: "current time" on a container clock. */
 const CLOCK_SLACK_MS = 5 * 60_000
@@ -1069,7 +1075,8 @@ test.describe.serial('detail fields in the pages (REQ-MDUI-001..003)', () => {
 	})
 
 	// @e2e dashboard-metadata-fields::filter-to-finance
-	test('filtering More\'s full list by Department Finance lists only Payroll', async ({
+	// @e2e runtime-shell::filter-by-detail
+	test("filtering More's full list by Department Finance lists only Payroll", async ({
 		browser,
 	}) => {
 		const field = await createField({
@@ -1095,7 +1102,11 @@ test.describe.serial('detail fields in the pages (REQ-MDUI-001..003)', () => {
 				await openDashboardSwitcher(page)
 				// More's full list (REQ-SHELL-019) carries Filter by detail.
 				const rowFor = (name: string) =>
-					page.locator(ROW).filter({ has: page.locator('.lp-more-menu__label', { hasText: new RegExp(`^${name}$`) }) })
+					page.locator(ROW).filter({
+						has: page.locator('.lp-more-menu__label', {
+							hasText: new RegExp(`^${name}$`),
+						}),
+					})
 				await expect(rowFor(payroll.name)).toHaveCount(1)
 				await expect(rowFor(onboarding.name)).toHaveCount(1)
 

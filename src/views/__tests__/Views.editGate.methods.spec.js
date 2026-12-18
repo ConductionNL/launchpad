@@ -139,24 +139,48 @@ describe('Views dashboard config save', () => {
 		host.createDashboard = vi.fn().mockResolvedValue({})
 		host.closeConfigModal = vi.fn()
 
-		await host.saveDashboardConfig({ id: null, name: 'HR', description: 'People', icon: 'mdi' })
+		await host.saveDashboardConfig({
+			id: null,
+			name: 'HR',
+			description: 'People',
+			icon: 'mdi',
+		})
 
-		expect(host.createDashboard).toHaveBeenCalledWith({ name: 'HR', description: 'People', icon: 'mdi' })
+		expect(host.createDashboard).toHaveBeenCalledWith({
+			name: 'HR',
+			description: 'People',
+			icon: 'mdi',
+		})
 		expect(api.updateDashboard).not.toHaveBeenCalled()
 		expect(host.closeConfigModal).toHaveBeenCalledTimes(1)
 		expect(host.configSaveError).toBe('')
 	})
 
-	it('updates with the parent and web address name, reloads and closes', async () => {
+	it('updates with the parent and web address name, refreshes only that dashboard and closes (#3478)', async () => {
 		api.updateDashboard.mockResolvedValue({ data: {} })
 		const host = makeHost({ configSaveError: '' })
 		host.loadDashboards = vi.fn().mockResolvedValue()
+		host.refreshSavedDashboard = vi.fn().mockResolvedValue()
 		host.closeConfigModal = vi.fn()
 
-		await host.saveDashboardConfig({ id: 5, name: 'HR', description: '', icon: 'x', parentUuid: '', slug: 'hr' })
+		await host.saveDashboardConfig({
+			id: 5,
+			name: 'HR',
+			description: '',
+			icon: 'x',
+			parentUuid: '',
+			slug: 'hr',
+		})
 
-		expect(api.updateDashboard).toHaveBeenCalledWith(5, { name: 'HR', description: '', icon: 'x', parentUuid: '', slug: 'hr' })
-		expect(host.loadDashboards).toHaveBeenCalledTimes(1)
+		expect(api.updateDashboard).toHaveBeenCalledWith(5, {
+			name: 'HR',
+			description: '',
+			icon: 'x',
+			parentUuid: '',
+			slug: 'hr',
+		})
+		expect(host.refreshSavedDashboard).toHaveBeenCalledWith(5)
+		expect(host.loadDashboards).not.toHaveBeenCalled()
 		expect(host.closeConfigModal).toHaveBeenCalledTimes(1)
 	})
 
@@ -165,15 +189,35 @@ describe('Views dashboard config save', () => {
 		host.loadDashboards = vi.fn()
 		host.closeConfigModal = vi.fn()
 
-		const gone = Object.assign(new Error('404'), { response: { data: { message: 'Parent dashboard not found' } } })
+		const gone = Object.assign(new Error('404'), {
+			response: { data: { message: 'Parent dashboard not found' } },
+		})
 		api.updateDashboard.mockRejectedValue(gone)
-		await host.saveDashboardConfig({ id: 5, name: 'HR', description: '', icon: 'x', parentUuid: 'p' })
-		expect(api.updateDashboard).toHaveBeenCalledWith(5, { name: 'HR', description: '', icon: 'x', parentUuid: 'p' })
+		await host.saveDashboardConfig({
+			id: 5,
+			name: 'HR',
+			description: '',
+			icon: 'x',
+			parentUuid: 'p',
+		})
+		expect(api.updateDashboard).toHaveBeenCalledWith(5, {
+			name: 'HR',
+			description: '',
+			icon: 'x',
+			parentUuid: 'p',
+		})
 		expect(logger.error).toHaveBeenCalledWith('Failed to save dashboard:', gone)
-		expect(host.configSaveError).toBe('The chosen parent dashboard no longer exists.')
+		expect(host.configSaveError).toBe(
+			'The chosen parent dashboard no longer exists.',
+		)
 
 		api.updateDashboard.mockRejectedValue(new Error('offline'))
-		await host.saveDashboardConfig({ id: 5, name: 'HR', description: '', icon: 'x' })
+		await host.saveDashboardConfig({
+			id: 5,
+			name: 'HR',
+			description: '',
+			icon: 'x',
+		})
 		expect(host.configSaveError).toBe('The dashboard could not be saved.')
 		expect(host.closeConfigModal).not.toHaveBeenCalled()
 	})

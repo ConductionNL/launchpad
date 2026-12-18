@@ -5,14 +5,12 @@
 
 <template>
 	<div class="ai-assistant-form">
-		<label class="ai-assistant-form__field">
-			{{ t('launchpad', 'Hermiq agent (optional)') }}
-			<input
-				v-model="agentUuid"
-				type="text"
-				data-testid="ai-assistant-agent"
-				@input="emit" />
-		</label>
+		<!-- The same field as the other Set up widget forms (#3745). -->
+		<NcTextField
+			:modelValue="agentUuid"
+			:label="t('launchpad', 'Hermiq agent (optional)')"
+			data-testid="ai-assistant-agent"
+			@update:modelValue="onInput" />
 		<p class="ai-assistant-form__hint">
 			{{
 				t(
@@ -26,6 +24,7 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
+import { NcTextField } from '@nextcloud/vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	objectProp,
@@ -39,6 +38,8 @@ import {
  */
 export default {
 	name: 'AiAssistantWidgetForm',
+
+	components: { NcTextField },
 
 	props: {
 		editingWidget: NULLABLE_OBJECT_PROP,
@@ -56,6 +57,17 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Keep the typed agent and tell the host.
+		 *
+		 * @param {string} value The typed agent.
+		 * @return {void}
+		 */
+		onInput(value) {
+			this.agentUuid = String(value ?? '')
+			this.emit()
+		},
 
 		/**
 		 * Tell the host the content.
@@ -80,12 +92,15 @@ export default {
 </script>
 
 <style scoped>
-.ai-assistant-form__field {
+.ai-assistant-form {
 	display: flex;
 	flex-direction: column;
+	gap: 12px;
 }
 
 .ai-assistant-form__hint {
+	margin: 0;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }
 </style>

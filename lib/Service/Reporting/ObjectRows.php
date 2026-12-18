@@ -42,9 +42,17 @@ use Throwable;
 class ObjectRows {
 
 	/**
-	 * OpenRegister's published object service, held as a string so nothing loads it on an instance without OpenRegister.
+	 * OpenRegister's object service, held as a string so nothing loads it on an instance without OpenRegister.
+	 *
+	 * The concrete class: OpenRegister registers no container binding for its
+	 * published interface, so resolving the interface alone always failed (#3731).
 	 */
-	public const OBJECT_SERVICE = 'OCA\\OpenRegister\\Contract\\ObjectServiceInterface';
+	public const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
+
+	/**
+	 * The published interface, tried when the concrete class is not there.
+	 */
+	public const OBJECT_SERVICE_CONTRACT = 'OCA\\OpenRegister\\Contract\\ObjectServiceInterface';
 
 	/**
 	 * The most rows one report reads.
@@ -141,21 +149,23 @@ class ObjectRows {
 	 * @return object|null
 	 */
 	private function service(): ?object {
-		try {
-			if ($this->container->has(self::OBJECT_SERVICE) === false) {
-				return null;
+		foreach ([self::OBJECT_SERVICE, self::OBJECT_SERVICE_CONTRACT] as $name) {
+			try {
+				if ($this->container->has($name) === false) {
+					continue;
+				}
+
+				$service = $this->container->get($name);
+			} catch (Throwable) {
+				continue;
 			}
 
-			$service = $this->container->get(self::OBJECT_SERVICE);
-		} catch (Throwable) {
-			return null;
+			if (is_object($service) === true) {
+				return $service;
+			}
 		}
 
-		if (is_object($service) === false) {
-			return null;
-		}
-
-		return $service;
+		return null;
 	}//end service()
 
 	/**

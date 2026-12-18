@@ -115,11 +115,12 @@ test('Sanne asks for a read confirmation from the widget menu and Pieter sees th
 				/\/api\/dashboard\/\d+$/.test(new URL(r.url()).pathname)
 				&& r.request().method() === 'PUT',
 		)
-		await page.getByTestId('launchpad-edit-bar-save').click()
+		await page.getByTestId('cn-page-edit-bar-save').click()
 		const response = await saved
 		expect(response.status(), await response.text()).toBe(200)
-		const sent = (JSON.parse(response.request().postData() ?? '{}').placements ?? [])
-			.find((p: { id?: number }) => Number(p.id) === placementId)
+		const sent = (
+			JSON.parse(response.request().postData() ?? '{}').placements ?? []
+		).find((p: { id?: number }) => Number(p.id) === placementId)
 		expect(sent).toMatchObject({
 			requiresAcknowledgement: 1,
 			acknowledgementPrompt: SENTENCE,

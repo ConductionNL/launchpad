@@ -110,7 +110,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		subtitle() {
-			return [this.widgetTitle, this.dashboardName].filter((part) => part).join(' · ')
+			return [this.widgetTitle, this.dashboardName]
+				.filter((part) => part)
+				.join(' · ')
 		},
 
 		/**
@@ -119,7 +121,9 @@ export default {
 		 * @spec openspec/specs/conditional-visibility-editor/spec.md#requirement-req-cvui-002-per-rule-row-editor-for-all-four-rule-types
 		 */
 		offeredGroups() {
-			return this.availableGroups.length > 0 ? this.availableGroups : this.loadedGroups
+			return this.availableGroups.length > 0
+				? this.availableGroups
+				: this.loadedGroups
 		},
 	},
 
@@ -158,17 +162,18 @@ export default {
 		t,
 
 		/**
-		 * Read every Nextcloud group as `{id, displayName}`. The list is
-		 * admin-only; anyone else keeps an empty list, and a stored rule
-		 * still shows the groups it names.
+		 * Read the groups a rule may name as `{id, displayName}`: every group
+		 * for an administrator, the owner's own groups for anyone else (#97).
+		 * Without an answer the list stays empty, and a stored rule still
+		 * shows the groups it names.
 		 *
 		 * @spec openspec/specs/conditional-visibility-editor/spec.md#requirement-req-cvui-002-per-rule-row-editor-for-all-four-rule-types
 		 */
 		async loadGroups() {
 			try {
-				const res = await api.getAdminGroups()
-				const allKnown = res?.data?.allKnown
-				this.loadedGroups = Array.isArray(allKnown) ? allKnown : []
+				const res = await api.getVisibilityGroups()
+				const groups = res?.data?.groups
+				this.loadedGroups = Array.isArray(groups) ? groups : []
 			} catch {
 				this.loadedGroups = []
 			}

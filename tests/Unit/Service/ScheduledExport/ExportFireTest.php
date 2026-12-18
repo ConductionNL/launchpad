@@ -262,4 +262,94 @@ class ExportFireTest extends TestCase {
 		$this->assertSame(['status' => 'success', 'attemptCount' => 1], ['status' => $run['deliveries'][1]['status'], 'attemptCount' => $run['deliveries'][1]['attemptCount']]);
 		$this->assertSame(['id' => 'r9', 'deliveries' => [['status' => 'success']]], $this->fire->retryRun(run: ['id' => 'r9', 'deliveries' => [['status' => 'success']]]));
 	}//end testRetryRunRearmsFailedDeliveries()
+
+	/**
+	 * A retry for an export that is gone rearms the deliveries on the row but sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testRetryRunOfAVanishedExportSendsNothing(): void {
+		$this->exports->method('forDispatch')->willReturn(null);
+		$this->dispatch->expects($this->never())->method('deliver');
+		$this->exports->expects($this->never())->method('recordFire');
+
+		$run = $this->fire->retryRun(run: ['id' => 'r1', 'exportId' => 'gone', 'deliveries' => [
+			['recipientId' => '0', 'status' => 'failed-permanent', 'attemptCount' => 5],
+		]]);
+
+		$this->assertSame('retrying', $run['deliveries'][0]['status']);
+		$this->assertSame(0, $run['deliveries'][0]['attemptCount']);
+	}//end testRetryRunOfAVanishedExportSendsNothing()
+
+	/**
+	 * A stored artefact without a path, or whose file is gone, is left out of the resend.
+	 *
+	 * @return void
+	 */
+	public function testRetryResendsOnlyTheArtefactsStillOnDisk(): void {
+		$this->log->method('allRuns')->willReturn([
+			['id' => 'r1', 'exportId' => 'e1', 'status' => 'running', 'renderArtefacts' => [
+				['format' => 'csv'],
+				['format' => 'xlsx', 'storagePath' => '/alice/files/gone.xlsx'],
+				['format' => 'pdf', 'storagePath' => '/alice/files/w.pdf'],
+				'not an artefact',
+			], 'deliveries' => [
+				['recipientId' => '0', 'channel' => 'webhook', 'status' => 'retrying', 'attemptCount' => 1, 'nextAttemptAt' => '2026-11-16T08:59:00+01:00', 'artefactIndexes' => [0, 1, 2, 3]],
+			]],
+		]);
+		$this->exports->method('forDispatch')->willReturn(['id' => 'e1', 'recipients' => [['channel' => 'webhook']]]);
+		$file = $this->createMock(File::class);
+		$file->method('getName')->willReturn('w.pdf');
+		$file->method('getContent')->willReturn('%PDF');
+		$this->root->method('get')->willReturnCallback(static function (string $path) use ($file): File {
+			if ($path === '/alice/files/w.pdf') {
+				return $file;
+			}
+
+			throw new \OCP\Files\NotFoundException($path);
+		});
+		$sent = [];
+		$this->dispatch->expects($this->once())->method('deliver')
+			->willReturnCallback(static function (array $delivery, array $recipient, DeliveryContext $context) use (&$sent): array {
+				$sent = array_map(static fn ($artefact): string => $artefact->content, $context->artefacts);
+				return ['status' => 'success', 'attemptCount' => 2] + $delivery;
+			});
+
+		$this->assertSame(1, $this->fire->retryDue());
+		$this->assertSame(['%PDF'], array_values($sent));
+	}//end testRetryResendsOnlyTheArtefactsStillOnDisk()
+
+	/**
+	 * Finished earlier runs do not block the next fire.
+	 *
+	 * @return void
+	 */
+	public function testFinishedRunsDoNotBlockAFire(): void {
+		$this->log->method('runsOf')->willReturn([['id' => 'r0', 'status' => 'success'], ['id' => 'r00', 'status' => 'failed']]);
+		$this->log->expects($this->never())->method('skipped');
+		$this->log->expects($this->once())->method('start');
+		$this->exports->method('forDispatch')->willReturn(['id' => 'e1', 'createdBy' => 'alice', 'recipients' => []]);
+
+		$this->fire->fire(export: ['id' => 'e1', 'createdBy' => 'alice'], trigger: FireTrigger::manual(userId: 'alice'));
+	}//end testFinishedRunsDoNotBlockAFire()
+
+	/**
+	 * A schedule that no longer resolves keeps the old next run and marks the fire failed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableScheduleFailsTheFire(): void {
+		$exports = $this->createMock(ScheduledExportService::class);
+		$exports->method('nextRunAfter')->willThrowException(new \InvalidArgumentException('bad rule'));
+		$exports->expects($this->once())->method('recordFire')
+			->with($this->anything(), ['lastRunAt' => 'T', 'lastRunStatus' => 'failed']);
+		// An overlapping run is skipped as partial; the unresolvable schedule turns it failed.
+		$this->log->method('runsOf')->willReturn([['id' => 'r0', 'status' => 'running', 'deliveries' => []]]);
+		$this->log->method('skipped')->willReturn(['status' => 'partial', 'startedAt' => 'T']);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-16T09:00:00+01:00'));
+		$fire = new ExportFire($exports, $this->log, $this->render, $this->dispatch, new FireSupport(new RetryHandler(), $this->notifier, $this->users, $this->root, $time));
+
+		$fire->fire(export: ['id' => 'e1', 'createdBy' => 'alice'], trigger: FireTrigger::schedule());
+	}//end testAnUnresolvableScheduleFailsTheFire()
 }//end class

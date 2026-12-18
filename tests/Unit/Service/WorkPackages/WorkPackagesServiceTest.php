@@ -27,6 +27,8 @@ use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
 
 require_once __DIR__ . '/OpenProjectAPIServiceDouble.php';
 require_once __DIR__ . '/ArrayCacheDouble.php';
@@ -226,4 +228,130 @@ class WorkPackagesServiceTest extends TestCase {
 	public function testNoLinkWithoutAnHttpAddress(): void {
 		$this->assertSame(expected: '', actual: WorkPackagesService::workPackage(element: ['id' => 3], base: 'javascript:')['url']);
 	}//end testNoLinkWithoutAnHttpAddress()
+
+	/**
+	 * A service whose container answers the given API service, or throws, and has no cache.
+	 *
+	 * @param mixed                $api    What the container answers for the API service.
+	 * @param LoggerInterface|null $logger The logger.
+	 *
+	 * @return WorkPackagesService
+	 */
+	private function serviceWithApi(mixed $api, ?LoggerInterface $logger=null): WorkPackagesService {
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('isEnabledForUser')->willReturn(true);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturn('https://op.zuiddrecht.example/');
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($api): mixed {
+				if ($id === ICacheFactory::class) {
+					throw new RuntimeException('no cache');
+				}
+
+				if ($api instanceof Throwable) {
+					throw $api;
+				}
+
+				return $api;
+			}
+		);
+
+		return new WorkPackagesService(
+			appManager: $apps,
+			appConfig: $config,
+			container: $container,
+			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+		);
+	}//end serviceWithApi()
+
+	/**
+	 * Without a cache every read asks OpenProject.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACacheEveryReadAsksOpenProject(): void {
+		$api = new OpenProjectAPIService();
+		$api->response = ['_embedded' => ['elements' => [['id' => 2, 'subject' => 'B']]]];
+		$service = $this->serviceWithApi(api: $api);
+
+		$this->assertSame(expected: 'ok', actual: $service->openWorkPackages(userId: 'pieter', scope: 'mine', project: '', limit: 4)['state']);
+		$api->lastRequest = [];
+		$this->assertSame(expected: 'B', actual: $service->openWorkPackages(userId: 'pieter', scope: 'mine', project: '', limit: 4)['workPackages'][0]['subject']);
+		$this->assertNotSame(expected: [], actual: $api->lastRequest);
+	}//end testWithoutACacheEveryReadAsksOpenProject()
+
+	/**
+	 * A request that throws is logged and answers an error.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingRequestIsAnError(): void {
+		$api = new class {
+			public function getAccessToken(?string $userId): string {
+				return 'token';
+			}
+
+			public function request(string $userId, string $endPoint, array $params=[]): array {
+				throw new RuntimeException('timeout');
+			}
+		};
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with('OpenProject work packages could not be read: timeout', ['app' => 'launchpad']);
+
+		$result = $this->serviceWithApi(api: $api, logger: $logger)->openWorkPackages(userId: 'pieter', scope: 'mine', project: '', limit: 4);
+
+		$this->assertSame(expected: ['state' => 'error', 'workPackages' => []], actual: $result);
+	}//end testAThrowingRequestIsAnError()
+
+	/**
+	 * A request that answers something other than an array is an error.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayAnswerIsAnError(): void {
+		$api = new class {
+			public function getAccessToken(?string $userId): string {
+				return 'token';
+			}
+
+			public function request(string $userId, string $endPoint, array $params=[]): string {
+				return 'not json';
+			}
+		};
+
+		$result = $this->serviceWithApi(api: $api)->openWorkPackages(userId: 'pieter', scope: 'mine', project: '', limit: 4);
+
+		$this->assertSame(expected: ['state' => 'error', 'workPackages' => []], actual: $result);
+	}//end testANonArrayAnswerIsAnError()
+
+	/**
+	 * A container that answers no object means the integration is not installed.
+	 *
+	 * @return void
+	 */
+	public function testANonObjectServiceIsNotInstalled(): void {
+		$result = $this->serviceWithApi(api: 'nope')->openWorkPackages(userId: 'pieter', scope: 'mine', project: '', limit: 4);
+
+		$this->assertSame(expected: ['state' => 'not-installed', 'workPackages' => []], actual: $result);
+	}//end testANonObjectServiceIsNotInstalled()
+
+	/**
+	 * A service that cannot be built is logged and means not installed.
+	 *
+	 * @return void
+	 */
+	public function testAServiceThatCannotBeBuiltIsNotInstalled(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with('The OpenProject integration could not be loaded: broken', ['app' => 'launchpad']);
+
+		$result = $this->serviceWithApi(api: new RuntimeException('broken'), logger: $logger)
+			->openWorkPackages(userId: 'pieter', scope: 'mine', project: '', limit: 4);
+
+		$this->assertSame(expected: ['state' => 'not-installed', 'workPackages' => []], actual: $result);
+	}//end testAServiceThatCannotBeBuiltIsNotInstalled()
 }//end class

@@ -361,13 +361,10 @@ Each link in the rendered widget MUST be an HTML `<a>` element (not a `<button>`
 
 ### Requirement: REQ-QLNK-011 Empty state and default sizing
 
-When a quicklinks widget has zero links (`links: []`), the renderer MUST display an empty state message. The message MUST be:
+When a quicklinks widget has zero links (`links: []`), the renderer MUST display the shared widget empty state (`CnWidgetEmptyState`, compact, so it fits the default 4 x 2 card without clipping):
 
-- Translatable: `t('No quicklinks yet — click the gear icon to add some.')` (or similar in Dutch: `t('Nog geen snelkoppelingen — klik op het tandwielpictogram om er enkele toe te voegen.')`).
-- Centred horizontally and vertically in the widget's viewport.
-- Styled with a light text colour (e.g., `var(--color-text-maxcontrast)`) and icon (gear or edit icon).
-
-When a user clicks the gear/edit icon displayed in the empty state OR the widget's edit button, the edit form MUST open.
+- Text: "No quicklinks yet" (nl: "Nog geen snelkoppelingen"). It names no gear icon and uses no emoji.
+- In edit mode one action, "Add quicklinks", opens the widget's settings. In view mode it shows no action.
 
 By default, new quicklinks widgets MUST be sized to `gridWidth = 4` and `gridHeight = 2`. Users can resize via the grid-layout resize handles.
 
@@ -375,14 +372,14 @@ By default, new quicklinks widgets MUST be sized to `gridWidth = 4` and `gridHei
 
 - GIVEN a new quicklinks widget with `links: []`
 - WHEN the widget renders
-- THEN the empty state message `'No quicklinks yet — click the gear icon to add some.'` MUST be displayed
-- AND a gear icon or similar affordance MUST be visible
+- THEN the empty state MUST say "No quicklinks yet"
+- AND it MUST fit the 4 x 2 card at 1024 and 1440 px without clipping
 
-#### Scenario: Clicking empty state affordance opens edit form
+#### Scenario: Add quicklinks opens the settings in edit mode
 
-- GIVEN the empty state is displayed
-- WHEN the user clicks the gear icon or empty state text
-- THEN the edit form MUST open
+- GIVEN the empty state is displayed and the dashboard is in edit mode
+- WHEN the user clicks "Add quicklinks"
+- THEN the widget settings window MUST open
 - AND the form MUST display an empty links table ready for the user to add links
 
 #### Scenario: Default widget size is compact

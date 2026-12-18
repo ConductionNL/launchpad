@@ -65,53 +65,138 @@
 				role="tabpanel"
 				data-test="config-panel-general"
 				class="dashboard-config__panel">
-				<div class="dashboard-config__field">
-					<NcTextField
-						:modelValue="form.name"
-						:label="t('launchpad', 'Title')"
-						:placeholder="t('launchpad', 'My dashboard')"
-						data-testid="dashboard-name-input"
-						@update:modelValue="form.name = $event" />
-				</div>
-
-				<div class="dashboard-config__field">
-					<label
-						class="dashboard-config__label"
-						for="dashboard-config-description">
-						{{ t('launchpad', 'Description') }}
-					</label>
-					<textarea
-						id="dashboard-config-description"
-						v-model="form.description"
-						class="dashboard-config__textarea"
-						rows="3"
-						data-testid="dashboard-description-input"
-						:placeholder="
-							t('launchpad', 'What is this dashboard for?')
-						" />
-				</div>
-
-				<!-- Icon browser — searchable grid over the full MDI set plus a
-			     Custom tab that accepts an upload (capability
-			     `custom-icon-upload-pattern`). The same v-model holds whichever
-			     it emits: an SVG path string or a /apps/launchpad/resource/...
-			     URL (REQ-ICON-003 + REQ-ICON-008..009). -->
-				<!-- dashboard-tree-navigation REQ-TREEUI-003: where this
-				     dashboard sits and its web address name. Edit only. -->
-				<template v-if="!isCreate">
+				<!-- Board LpDashboardSettings: Title and Parent dashboard side by side,
+				     Opens in and Drill-down levels side by side under Display, the
+				     detail fields last; one column under 512px. -->
+				<div class="dashboard-config__pair">
 					<div class="dashboard-config__field">
-						<NcSelect
-							v-model="form.parent"
-							:inputLabel="t('launchpad', 'Parent dashboard')"
-							:options="parentChoices"
-							label="name"
-							trackBy="uuid"
-							:clearable="false"
-							data-testid="dashboard-parent-select" />
-						<span class="dashboard-config__hint" data-testid="dashboard-parent-hint">
-							{{ t('launchpad', 'This builds a tree of dashboards under Dashboards in the More menu') }}
-						</span>
+						<NcTextField
+							:modelValue="form.name"
+							:label="t('launchpad', 'Title')"
+							:placeholder="t('launchpad', 'My dashboard')"
+							data-testid="dashboard-name-input"
+							@update:modelValue="form.name = $event" />
 					</div>
+					<!-- dashboard-tree-navigation REQ-TREEUI-003: where this
+					     dashboard sits and its web address name. Edit only. -->
+					<template v-if="!isCreate">
+						<div class="dashboard-config__field">
+							<NcSelect
+								v-model="form.parent"
+								:inputLabel="t('launchpad', 'Parent dashboard')"
+								:options="parentChoices"
+								label="name"
+								trackBy="uuid"
+								:clearable="false"
+								data-testid="dashboard-parent-select" />
+							<span
+								class="dashboard-config__hint"
+								data-testid="dashboard-parent-hint">
+								{{
+									t(
+										'launchpad',
+										'This builds a tree of dashboards under Dashboards in the More menu',
+									)
+								}}
+							</span>
+						</div>
+					</template>
+				</div>
+
+				<!-- #3493: Description is drawn like Title, the shared text area. -->
+				<div class="dashboard-config__field">
+					<NcTextArea
+						id="dashboard-config-description"
+						:modelValue="form.description"
+						:label="t('launchpad', 'Description')"
+						:placeholder="t('launchpad', 'What is this dashboard for?')"
+						rows="3"
+						resize="vertical"
+						data-testid="dashboard-description-input"
+						@update:modelValue="form.description = $event" />
+				</div>
+
+				<p
+					v-if="saveError"
+					class="dashboard-config__error"
+					role="alert"
+					data-testid="dashboard-config-error">
+					{{ saveError }}
+				</p>
+
+				<!-- Icon (board LpDashboardSettings): a compact row of common
+				     icons, then "Custom image" opening the full browser in a
+				     popover (search over the MDI set plus the Custom tab with
+				     upload, capability `custom-icon-upload-pattern`). The same
+				     v-model holds an SVG path string or a
+				     /apps/launchpad/resource/... URL (REQ-ICON-003 + REQ-ICON-008..009). -->
+				<div
+					class="dashboard-config__field"
+					data-testid="dashboard-icon-field">
+					<span :id="iconLabelId" class="dashboard-config__label">
+						{{ t('launchpad', 'Icon') }}
+					</span>
+					<div
+						class="dashboard-config__icon-row"
+						role="radiogroup"
+						:aria-labelledby="iconLabelId">
+						<button
+							v-for="preset in iconPresets"
+							:key="preset.name"
+							type="button"
+							role="radio"
+							class="dashboard-config__icon-choice"
+							:class="{
+								'dashboard-config__icon-choice--active':
+									form.icon === preset.path,
+							}"
+							:aria-checked="
+								form.icon === preset.path ? 'true' : 'false'
+							"
+							:aria-label="preset.label"
+							:title="preset.label"
+							data-testid="dashboard-icon-preset"
+							@click="form.icon = preset.path">
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								aria-hidden="true">
+								<path :d="preset.path" fill="currentColor" />
+							</svg>
+						</button>
+						<!-- The current icon when it is none of the presets: picked
+						     in the browser or uploaded (REQ-ICON-008 preview). -->
+						<span
+							v-if="iconIsCustom"
+							class="dashboard-config__icon-choice dashboard-config__icon-choice--active"
+							data-testid="dashboard-icon-current">
+							<CnDashboardIcon
+								:name="form.icon"
+								:size="20"
+								:alt="t('launchpad', 'Custom image')" />
+						</span>
+						<CnIconBrowser
+							:value="form.icon"
+							:icons="iconCatalogue"
+							:uploadFn="iconUploadFn"
+							@input="form.icon = $event">
+							<template #trigger="{ attrs, toggle }">
+								<NcButton
+									v-bind="attrs"
+									variant="tertiary"
+									data-testid="dashboard-icon-custom"
+									@click="toggle">
+									<template #icon>
+										<Upload :size="16" />
+									</template>
+									{{ t('launchpad', 'Custom image') }}
+								</NcButton>
+							</template>
+						</CnIconBrowser>
+					</div>
+				</div>
+				<template v-if="!isCreate">
 					<div class="dashboard-config__field">
 						<NcTextField
 							:modelValue="form.slug"
@@ -119,10 +204,98 @@
 							aria-describedby="dashboard-config-slug-hint"
 							data-testid="dashboard-slug-input"
 							@update:modelValue="form.slug = $event" />
-						<span id="dashboard-config-slug-hint" class="dashboard-config__hint" data-testid="dashboard-slug-hint">
-							{{ t('launchpad', 'Lowercase letters, digits and dashes. Used in the address of a dashboard under another one.') }}
+						<span
+							v-if="dashboardLink"
+							id="dashboard-config-slug-hint"
+							class="dashboard-config__hint dashboard-config__link-line"
+							data-testid="dashboard-slug-hint">
+							<span data-testid="dashboard-link">{{
+								t('launchpad', 'Link: {link}', {
+									link: dashboardLinkLabel,
+								})
+							}}</span>
+							<NcButton
+								variant="tertiary"
+								data-testid="dashboard-copy-link"
+								@click="copyDashboardLink">
+								<template #icon>
+									<Check v-if="linkCopied" :size="16" />
+									<ContentCopy v-else :size="16" />
+								</template>
+								{{
+									linkCopied
+										? t('launchpad', 'Copied')
+										: t('launchpad', 'Copy link')
+								}}
+							</NcButton>
+						</span>
+						<span
+							v-else
+							id="dashboard-config-slug-hint"
+							class="dashboard-config__hint"
+							data-testid="dashboard-slug-hint">
+							{{
+								t(
+									'launchpad',
+									'Lowercase letters, digits and dashes. Used in the address of a dashboard under another one.',
+								)
+							}}
 						</span>
 					</div>
+				</template>
+				<!-- The default switch and the detail fields live under Details,
+				     as board LpDashboardSettings draws them (three tabs:
+				     Details, Talen, Delen). -->
+				<div
+					v-if="!isCreate"
+					class="dashboard-config__field dashboard-config__field--toggle">
+					<NcCheckboxRadioSwitch
+						:modelValue="form.isDefault"
+						type="switch"
+						@update:modelValue="form.isDefault = $event">
+						<span class="dashboard-config__switch-text">
+							<strong>{{
+								t('launchpad', 'Default dashboard')
+							}}</strong>
+							<span class="dashboard-config__hint">
+								{{
+									t(
+										'launchpad',
+										'Open this dashboard automatically when visiting Launchpad.',
+									)
+								}}
+							</span>
+						</span>
+					</NcCheckboxRadioSwitch>
+				</div>
+				<!-- Display (REQ-THM-004): the instance theme, read-only; a
+				     dashboard picks no theme and no layout preset. -->
+				<section
+					v-if="!isCreate && canManageShares"
+					class="dashboard-config__display"
+					data-test="config-display">
+					<h3 class="dashboard-config__section-heading">
+						{{ t('launchpad', 'Display') }}
+					</h3>
+					<div class="dashboard-config__field">
+						<NcTextField
+							:modelValue="themeName"
+							:label="t('launchpad', 'Theme')"
+							readonly
+							data-testid="display-theme" />
+						<p
+							class="dashboard-config__hint"
+							data-testid="display-theme-hint">
+							{{
+								t(
+									'launchpad',
+									"The theme is the same for every dashboard. Set this dashboard's own colors under Own look.",
+								)
+							}}
+						</p>
+					</div>
+				</section>
+				<div v-if="!isCreate" class="dashboard-config__pair">
 					<!-- launcher-tile-open-behaviour D2: how a tile without its
 					     own choice opens on this dashboard. -->
 					<div class="dashboard-config__field">
@@ -147,73 +320,15 @@
 							keepOpen
 							data-testid="dashboard-hierarchies-select" />
 						<span class="dashboard-config__hint">
-							{{ t('launchpad', 'A click on an area in one widget filters the other widgets, and a click on a smaller area also selects the area it belongs to.') }}
+							{{
+								t(
+									'launchpad',
+									'A click on an area in one widget filters the other widgets, and a click on a smaller area also selects the area it belongs to.',
+								)
+							}}
 						</span>
 					</div>
-				</template>
-				<p
-					v-if="saveError"
-					class="dashboard-config__error"
-					role="alert"
-					data-testid="dashboard-config-error">
-					{{ saveError }}
-				</p>
-
-				<div class="dashboard-config__field">
-					<CnIconBrowser
-						inline
-						:label="t('launchpad', 'Icon')"
-						:value="form.icon"
-						:icons="iconCatalogue"
-						:uploadFn="iconUploadFn"
-						@input="form.icon = $event" />
 				</div>
-				<!-- The default switch and the detail fields live under Details,
-				     as board LpDashboardSettings draws them (three tabs:
-				     Details, Talen, Delen). -->
-				<div
-					v-if="!isCreate"
-					class="dashboard-config__field dashboard-config__field--toggle">
-					<NcCheckboxRadioSwitch
-						:modelValue="form.isDefault"
-						type="switch"
-						@update:modelValue="form.isDefault = $event">
-						<span class="dashboard-config__switch-text">
-							<strong>{{ t('launchpad', 'Default dashboard') }}</strong>
-							<span class="dashboard-config__hint">
-								{{
-									t(
-										'launchpad',
-										'Open this dashboard automatically when visiting LaunchPad.',
-									)
-								}}
-							</span>
-						</span>
-					</NcCheckboxRadioSwitch>
-				</div>
-				<DetailsTab
-					v-if="!isCreate && canManageShares && dashboard?.uuid"
-					:dashboardUuid="dashboard.uuid" />
-				<!-- Display (REQ-THM-004): the instance theme, read-only; a
-				     dashboard picks no theme and no layout preset. -->
-				<section
-					v-if="!isCreate && canManageShares"
-					class="dashboard-config__display"
-					data-test="config-display">
-					<h3 class="dashboard-config__section-heading">
-						{{ t('launchpad', 'Display') }}
-					</h3>
-					<div class="dashboard-config__field">
-						<NcTextField
-							:modelValue="themeName"
-							:label="t('launchpad', 'Theme')"
-							readonly
-							data-testid="display-theme" />
-						<p class="dashboard-config__hint" data-testid="display-theme-hint">
-							{{ t('launchpad', 'The theme is the same for every dashboard. Set this dashboard\'s own colours under Own look.') }}
-						</p>
-					</div>
-				</section>
 				<!-- Own look (REQ-THM-001/002, board LpDashboardSettings):
 				     accent, background colour and background image of THIS
 				     dashboard, a block on Details with the same contrast check
@@ -230,7 +345,12 @@
 							{{ t('launchpad', 'Own look') }}
 						</h3>
 						<p class="dashboard-config__hint">
-							{{ t('launchpad', 'Only this dashboard gets these colours. The header and the navigation follow the theme.') }}
+							{{
+								t(
+									'launchpad',
+									'Only this dashboard gets these colors. The header and the navigation follow the theme.',
+								)
+							}}
 						</p>
 					</div>
 					<div class="dashboard-config__look-grid">
@@ -238,17 +358,20 @@
 							v-for="field in lookColourFields"
 							:key="field.key"
 							class="dashboard-config__look-field">
-							<label :for="field.inputId" class="dashboard-config__look-label">
+							<label
+								:for="field.inputId"
+								class="dashboard-config__look-label">
 								{{ field.label }}
 							</label>
-							<div class="dashboard-config__field dashboard-config__look-row">
+							<div
+								class="dashboard-config__field dashboard-config__look-row">
 								<input
 									type="color"
 									class="dashboard-config__swatch"
 									:value="field.hex || field.fallback"
 									:aria-label="field.label"
 									:data-testid="field.testid + '-picker'"
-									@input="look[field.key] = $event.target.value">
+									@input="look[field.key] = $event.target.value" />
 								<NcTextField
 									:id="field.inputId"
 									:modelValue="look[field.key]"
@@ -262,12 +385,21 @@
 						<!-- The dashboard's background image (review 27 Nov item 17):
 						     a styled upload button, a small preview and a remove
 						     action instead of the bare browser file input. -->
-						<div class="dashboard-config__field dashboard-config__look-field" data-testid="look-image">
-							<span id="look-image-label" class="dashboard-config__look-label">
+						<div
+							class="dashboard-config__field dashboard-config__look-field"
+							data-testid="look-image">
+							<span
+								id="look-image-label"
+								class="dashboard-config__look-label">
 								{{ t('launchpad', 'Background image') }}
 							</span>
 							<p class="dashboard-config__hint">
-								{{ t('launchpad', 'Shown behind this dashboard; leave empty to follow the theme.') }}
+								{{
+									t(
+										'launchpad',
+										'Shown behind this dashboard; leave empty to follow the theme.',
+									)
+								}}
 							</p>
 							<div class="dashboard-config__image-row">
 								<img
@@ -275,8 +407,11 @@
 									class="dashboard-config__image-preview"
 									:src="lookImageUrl"
 									alt=""
-									data-testid="look-image-preview">
-								<span v-if="look.resource" class="dashboard-config__image-name" data-testid="look-image-name">
+									data-testid="look-image-preview" />
+								<span
+									v-if="look.resource"
+									class="dashboard-config__image-name"
+									data-testid="look-image-name">
 									{{ look.resource }}
 								</span>
 								<NcButton
@@ -284,7 +419,11 @@
 									data-testid="look-image-upload"
 									:disabled="lookUploading"
 									@click="pickLookImage">
-									{{ look.resource ? t('launchpad', 'Choose another image') : t('launchpad', 'Upload image') }}
+									{{
+										look.resource
+											? t('launchpad', 'Choose another image')
+											: t('launchpad', 'Upload image')
+									}}
 								</NcButton>
 								<NcButton
 									v-if="look.resource"
@@ -303,9 +442,12 @@
 									aria-hidden="true"
 									data-testid="look-image-input"
 									:disabled="lookUploading"
-									@change="onLookImage">
+									@change="onLookImage" />
 							</div>
-							<p v-if="lookUploadError" class="dashboard-config__error" role="alert">
+							<p
+								v-if="lookUploadError"
+								class="dashboard-config__error"
+								role="alert">
 								{{ lookUploadError }}
 							</p>
 						</div>
@@ -322,18 +464,32 @@
 						class="dashboard-config__error"
 						role="alert"
 						data-testid="look-contrast-error">
-						{{ t('launchpad', 'Buttons in this colour are hard to see (contrast {ratio} to 1, needs 3 to 1)', { ratio: lookAccentCheck.ratio.toFixed(1) }) }}
+						{{
+							t(
+								'launchpad',
+								'Buttons in this color are hard to see (contrast {ratio} to 1, needs 3 to 1)',
+								{ ratio: lookAccentCheck.ratio.toFixed(1) },
+							)
+						}}
 					</p>
 					<p
 						v-else-if="lookAccentCheck.ratio !== null"
 						class="dashboard-config__look-ok"
 						data-testid="look-contrast-ok">
-						{{ t('launchpad', 'Contrast of the accent colour on the background: {ratio} to 1. At least 3 to 1.', { ratio: lookAccentCheck.ratio.toFixed(1) }) }}
+						{{
+							t(
+								'launchpad',
+								'Contrast of the accent color on the background: {ratio} to 1. At least 3 to 1.',
+								{ ratio: lookAccentCheck.ratio.toFixed(1) },
+							)
+						}}
 					</p>
 				</section>
+				<DetailsTab
+					v-if="!isCreate && canManageShares && dashboard?.uuid"
+					:dashboardUuid="dashboard.uuid" />
 			</div>
 			<!-- /general panel -->
-
 
 			<div
 				v-if="!isCreate && currentTab === 'languages' && dashboard?.uuid"
@@ -343,7 +499,6 @@
 				class="dashboard-config__panel">
 				<LanguagesTab :dashboardUuid="dashboard.uuid" />
 			</div>
-
 
 			<!-- Sharing panel (dashboard-sharing spec). The sharee picker and
 			     per-share permission rows are reachable ONLY from this tab. -->
@@ -391,7 +546,12 @@
 						v-else
 						class="dashboard-config__hint"
 						data-test="share-not-allowed-hint">
-						{{ t('launchpad', 'Your administrator does not allow you to share dashboards.') }}
+						{{
+							t(
+								'launchpad',
+								'Your administrator does not allow you to share dashboards.',
+							)
+						}}
 					</p>
 
 					<ul
@@ -439,15 +599,16 @@
 						class="dashboard-config__hint"
 						data-test="share-unpublished-hint">
 						{{
-							t('launchpad', 'Colleagues see this dashboard once you publish it')
+							t(
+								'launchpad',
+								'Colleagues see this dashboard once you publish it',
+							)
 						}}
 					</p>
 					<p
 						v-if="sharesDirty"
 						class="dashboard-config__hint dashboard-config__hint--dirty">
-						{{
-							t('launchpad', 'Unsaved changes — click Save to apply.')
-						}}
+						{{ t('launchpad', 'Unsaved changes. Click Save to apply.') }}
 					</p>
 				</div>
 
@@ -546,9 +707,14 @@
 						     columns, the create button under them. -->
 						<div class="dashboard-config__public-fields">
 							<div class="dashboard-config__public-field">
-								<label for="lp-public-share-password" class="dashboard-config__public-field-label">
+								<label
+									for="lp-public-share-password"
+									class="dashboard-config__public-field-label">
 									{{ t('launchpad', 'Password') }}
-									<span class="dashboard-config__public-field-note">{{ t('launchpad', '(optional)') }}</span>
+									<span
+										class="dashboard-config__public-field-note"
+										>{{ t('launchpad', '(optional)') }}</span
+									>
 								</label>
 								<NcTextField
 									id="lp-public-share-password"
@@ -559,9 +725,14 @@
 									autocomplete="new-password" />
 							</div>
 							<div class="dashboard-config__public-field">
-								<label for="lp-public-share-expiry" class="dashboard-config__public-field-label">
+								<label
+									for="lp-public-share-expiry"
+									class="dashboard-config__public-field-label">
 									{{ t('launchpad', 'Expiry date') }}
-									<span class="dashboard-config__public-field-note">{{ t('launchpad', '(required)') }}</span>
+									<span
+										class="dashboard-config__public-field-note"
+										>{{ t('launchpad', '(required)') }}</span
+									>
 								</label>
 								<!-- REQ-SHARE-015: every new public link has an expiry date. -->
 								<input
@@ -571,7 +742,7 @@
 									type="date"
 									required
 									aria-required="true"
-									data-test="public-share-expiry">
+									data-test="public-share-expiry" />
 							</div>
 						</div>
 						<div>
@@ -605,7 +776,12 @@
 				<!-- REQ-EMB-011: the dashboard's embed tokens. The embed token
 				     API is admin-only, so the part is too. -->
 				<SharingEmbedTokens
-					v-if="!isCreate && canManageShares && isAdmin && currentTab === 'sharing'"
+					v-if="
+						!isCreate
+						&& canManageShares
+						&& isAdmin
+						&& currentTab === 'sharing'
+					"
 					:dashboard="dashboard" />
 			</div>
 			<!-- /sharing panel -->
@@ -643,61 +819,110 @@
 				data-test="config-panel-versions"
 				class="dashboard-config__panel">
 				<VersionsTab
+					ref="versionsTab"
 					:dashboardUuid="dashboard.uuid"
 					:dashboard="dashboard"
 					canView
+					actionsInFooter
+					:unsavedChanges="unsavedChanges"
+					@footer="versionsFooter = $event"
 					@view="$emit('viewVersion', $event)"
 					@restored="$emit('versionRestored', $event)"
+					@saveFirst="$emit('saveDraft')"
 					@close="$emit('close')" />
 			</div>
-
 		</div>
 
-		<!-- The Versions tab ends in its own Close and Restore this version
-		     (LpVersions); the dialog's Save does not apply there. -->
-		<template v-if="currentTab !== 'versions' || isCreate" #actions>
-			<NcButton
-				v-if="canDelete && !isCreate"
-				class="dashboard-config__delete"
-				variant="error"
-				:disabled="saving"
-				data-testid="dashboard-delete-button"
-				@click="onDelete">
-				<template #icon>
-					<Delete :size="20" />
-				</template>
-				{{ t('launchpad', 'Delete dashboard') }}
-			</NcButton>
-			<NcButton
-				variant="tertiary"
-				data-cn-dialog-cancel
-				:disabled="saving"
-				@click="$emit('close')">
-				{{ t('launchpad', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="!canSave || saving"
-				data-testid="dashboard-save-button"
-				@click="onSave">
-				<template #icon>
-					<Plus v-if="isCreate" :size="20" />
-					<ContentSave v-else :size="20" />
-				</template>
-				{{ primaryButtonLabel }}
-			</NcButton>
+		<!-- The Versions tab's footer is Close, View this version and Restore
+		     this version (board LpVersions); the dialog's Save does not apply there. -->
+		<template #actions>
+			<template v-if="!isCreate && currentTab === 'versions'">
+				<NcButton
+					variant="secondary"
+					data-cn-dialog-cancel
+					data-testid="version-close"
+					@click="$emit('close')">
+					{{ t('launchpad', 'Close') }}
+				</NcButton>
+				<NcButton
+					v-if="versionsFooter.count > 0"
+					variant="secondary"
+					:disabled="!versionsFooter.canViewSelected"
+					data-testid="version-view-selected"
+					@click="$refs.versionsTab.viewSelected()">
+					{{ t('launchpad', 'View this version') }}
+				</NcButton>
+				<NcButton
+					v-if="versionsFooter.count > 0"
+					variant="primary"
+					:disabled="!versionsFooter.canRestore"
+					data-testid="version-restore"
+					@click="$refs.versionsTab.restoreSelected()">
+					<template #icon>
+						<Restore :size="20" />
+					</template>
+					{{ t('launchpad', 'Restore this version') }}
+				</NcButton>
+			</template>
+			<template v-else>
+				<NcButton
+					v-if="canDelete && !isCreate"
+					class="dashboard-config__delete"
+					variant="error"
+					:disabled="saving"
+					data-testid="dashboard-delete-button"
+					@click="onDelete">
+					<template #icon>
+						<Delete :size="20" />
+					</template>
+					{{ t('launchpad', 'Delete dashboard') }}
+				</NcButton>
+				<NcButton
+					variant="secondary"
+					data-cn-dialog-cancel
+					:disabled="saving"
+					@click="$emit('close')">
+					{{ t('launchpad', 'Cancel') }}
+				</NcButton>
+				<NcButton
+					variant="primary"
+					:disabled="!canSave || saving"
+					data-testid="dashboard-save-button"
+					@click="onSave">
+					<template #icon>
+						<Plus v-if="isCreate" :size="20" />
+						<ContentSave v-else :size="20" />
+					</template>
+					{{ primaryButtonLabel }}
+				</NcButton>
+			</template>
 		</template>
 	</CnDialog>
 </template>
 
 <script>
-import { CnDialog, CnIconBrowser, DEFAULT_ICON } from '@conduction/nextcloud-vue'
+import {
+	CnDashboardIcon,
+	CnDialog,
+	CnIconBrowser,
+	DEFAULT_ICON,
+} from '@conduction/nextcloud-vue'
+import {
+	mdiAccountMultiple,
+	mdiCalendarToday,
+	mdiChartBar,
+	mdiFileOutline,
+	mdiNewspaper,
+	mdiViewDashboard,
+	mdiWeb,
+} from '@mdi/js'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcSelect,
+	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
@@ -714,18 +939,31 @@ import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue
 import History from 'vue-material-design-icons/History.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
+import Restore from 'vue-material-design-icons/Restore.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
+import Upload from 'vue-material-design-icons/Upload.vue'
 import DetailsTab from '../components/Workspace/config/DetailsTab.vue'
 import LanguagesTab from '../components/Workspace/config/LanguagesTab.vue'
 import SharingConversation from '../components/Workspace/config/SharingConversation.vue'
-import { FLAG_PROP, LIST_PROP, NULLABLE_OBJECT_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	LIST_PROP,
+	NULLABLE_OBJECT_PROP,
+	TEXT_PROP,
+} from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
 import { DASHBOARD_ICON_CATALOGUE } from '../services/iconCatalogue.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import { usePublicShareStore } from '../stores/publicShares.js'
+import { appBase } from '../utils/bootPath.js'
 import { isCollaborative } from '../utils/dashboardDiscussion.js'
-import { accentCheck, normaliseHex } from '../utils/dashboardLook.js'
+import {
+	accentCheck,
+	normaliseHex,
+	pageGroundHex,
+	themeColourHex,
+} from '../utils/dashboardLook.js'
 import { hierarchyPresets } from '../utils/hierarchyPresets.js'
 import { instanceThemeName } from '../utils/instanceTheme.js'
 import { readSharingPolicy } from '../utils/loadInitialState.js'
@@ -733,11 +971,21 @@ import { logger } from '../utils/logger.js'
 import { NEW_TAB, SAME_TAB, SIDE_PANEL } from '../utils/tileLinkTarget.js'
 
 /* Loaded when their tab opens: they bring the export editor and the store. */
-const SharingEmbedTokens = defineAsyncComponent(() => import('../components/Workspace/config/SharingEmbedTokens.vue'))
-const SharingScreenLink = defineAsyncComponent(() => import('../components/Workspace/config/SharingScreenLink.vue'))
-const ExportsTab = defineAsyncComponent(() => import('../components/Workspace/config/ExportsTab.vue'))
-const PublicationTab = defineAsyncComponent(() => import('../components/Workspace/config/PublicationTab.vue'))
-const VersionsTab = defineAsyncComponent(() => import('../components/Workspace/config/VersionsTab.vue'))
+const SharingEmbedTokens = defineAsyncComponent(
+	() => import('../components/Workspace/config/SharingEmbedTokens.vue'),
+)
+const SharingScreenLink = defineAsyncComponent(
+	() => import('../components/Workspace/config/SharingScreenLink.vue'),
+)
+const ExportsTab = defineAsyncComponent(
+	() => import('../components/Workspace/config/ExportsTab.vue'),
+)
+const PublicationTab = defineAsyncComponent(
+	() => import('../components/Workspace/config/PublicationTab.vue'),
+)
+const VersionsTab = defineAsyncComponent(
+	() => import('../components/Workspace/config/VersionsTab.vue'),
+)
 
 const PERMISSION_OPTIONS = [
 	{ value: 'view_only', label: 'View only' },
@@ -769,8 +1017,10 @@ export default {
 		PublicationTab,
 		VersionsTab,
 		CnDialog,
+		Restore,
 		NcButton,
 		NcTextField,
+		NcTextArea,
 		NcSelect,
 		NcCheckboxRadioSwitch,
 		Delete,
@@ -782,7 +1032,9 @@ export default {
 		ContentCopy,
 		Check,
 		Lock,
+		CnDashboardIcon,
 		CnIconBrowser,
+		Upload,
 	},
 
 	inject: {
@@ -834,6 +1086,12 @@ export default {
 		/** Whether the Versions tab is offered: the owner or an administrator. */
 		canViewVersions: FLAG_PROP,
 
+		/** Unsaved changes in the dashboard's open draft, for the restore question (board LpRestoreVersion). */
+		unsavedChanges: {
+			type: Number,
+			default: 0,
+		},
+
 		/** This dashboard and its widgets as export subjects: `{type, id, label}`. */
 		exportSubjects: LIST_PROP,
 
@@ -845,16 +1103,31 @@ export default {
 		initialTab: {
 			type: String,
 			default: 'general',
-			validator: (v) => ['general', 'sharing', 'default', 'publication', 'exports'].includes(v),
+			validator: (v) =>
+				['general', 'sharing', 'default', 'publication', 'exports'].includes(
+					v,
+				),
 		},
 	},
 
-	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored', 'viewVersion'],
+	emits: [
+		'close',
+		'save',
+		'delete',
+		'setDefault',
+		'versionRestored',
+		'viewVersion',
+		'saveDraft',
+	],
 
 	data() {
 		return {
+			/** What the Versions tab's footer shows (VersionsTab `footer` event). */
+			versionsFooter: { count: 0, canViewSelected: false, canRestore: false },
 			currentTab:
-				this.initialTab === 'default' ? 'general' : this.initialTab || 'general',
+				this.initialTab === 'default'
+					? 'general'
+					: this.initialTab || 'general',
 
 			form: {
 				name: '',
@@ -905,6 +1178,9 @@ export default {
 			newSharePassword: '',
 			newShareExpiry: '',
 			copiedToken: '',
+			/** The saved dashboard's slug-chain path, for the Link line under Web address name. */
+			dashboardPath: '',
+			linkCopied: false,
 		}
 	},
 
@@ -928,10 +1204,21 @@ export default {
 		 */
 		hierarchyChoices() {
 			const presets = hierarchyPresets()
-			const stored = Array.isArray(this.dashboard?.hierarchies) ? this.dashboard.hierarchies : []
+			const stored = Array.isArray(this.dashboard?.hierarchies)
+				? this.dashboard.hierarchies
+				: []
 			const others = stored
-				.filter((entry) => entry && typeof entry.id === 'string' && !presets.some((preset) => preset.id === entry.id))
-				.map((entry) => ({ id: entry.id, name: entry.id, descriptor: entry }))
+				.filter(
+					(entry) =>
+						entry
+						&& typeof entry.id === 'string'
+						&& !presets.some((preset) => preset.id === entry.id),
+				)
+				.map((entry) => ({
+					id: entry.id,
+					name: entry.id,
+					descriptor: entry,
+				}))
 			return [...presets, ...others]
 		},
 
@@ -943,7 +1230,13 @@ export default {
 		 */
 		linkTargetChoices() {
 			return [
-				{ id: '', label: t('launchpad', 'Web addresses in a new tab, apps in the same tab') },
+				{
+					id: '',
+					label: t(
+						'launchpad',
+						'Web addresses in a new tab, apps in the same tab',
+					),
+				},
 				{ id: SAME_TAB, label: t('launchpad', 'Same tab') },
 				{ id: NEW_TAB, label: t('launchpad', 'New tab') },
 				{ id: SIDE_PANEL, label: t('launchpad', 'Panel beside the tiles') },
@@ -968,6 +1261,85 @@ export default {
 
 		isCreate() {
 			return this.mode === 'create'
+		},
+
+		/**
+		 * The compact icon row board LpDashboardSettings draws: seven common
+		 * icons as SVG path strings, the value CnIconBrowser also emits.
+		 *
+		 * @return {Array<{name: string, label: string, path: string}>} The presets.
+		 */
+		iconPresets() {
+			return [
+				{
+					name: 'calendar-today',
+					label: t('launchpad', 'Calendar'),
+					path: mdiCalendarToday,
+				},
+				{
+					name: 'chart-bar',
+					label: t('launchpad', 'Data and charts'),
+					path: mdiChartBar,
+				},
+				{
+					name: 'view-dashboard',
+					label: t('launchpad', 'Dashboard'),
+					path: mdiViewDashboard,
+				},
+				{
+					name: 'account-multiple',
+					label: t('launchpad', 'People'),
+					path: mdiAccountMultiple,
+				},
+				{
+					name: 'newspaper',
+					label: t('launchpad', 'News'),
+					path: mdiNewspaper,
+				},
+				{ name: 'web', label: t('launchpad', 'Website'), path: mdiWeb },
+				{
+					name: 'file-outline',
+					label: t('launchpad', 'Document'),
+					path: mdiFileOutline,
+				},
+			]
+		},
+
+		/** @return {boolean} Whether the icon is not one of the presets (picked or uploaded in the browser). */
+		iconIsCustom() {
+			return (
+				!!this.form.icon
+				&& !this.iconPresets.some((p) => p.path === this.form.icon)
+			)
+		},
+
+		/** @return {string} Id of the Icon label, named by the radio group. */
+		iconLabelId() {
+			return 'dashboard-config-icon-label'
+		},
+
+		/**
+		 * The dashboard's own address: its saved slug-chain path with the last
+		 * segment replaced by the web address name being typed. Empty while the
+		 * path is unknown (create mode or the path call failed).
+		 *
+		 * @return {string} Absolute URL, or ''.
+		 */
+		dashboardLink() {
+			if (this.isCreate || !this.dashboardPath) {
+				return ''
+			}
+			const segments = this.dashboardPath.split('/').filter(Boolean)
+			const slug = (this.form.slug || '').trim()
+			if (slug !== '' && segments.length > 0) {
+				segments[segments.length - 1] = slug
+			}
+			return window.location.origin + appBase() + '/' + segments.join('/')
+		},
+
+		/** @return {string} The link without its scheme, as the board prints it. */
+		dashboardLinkLabel() {
+			return this.dashboardLink.replace(/^https?:\/\//, '')
 		},
 
 		/**
@@ -1014,15 +1386,46 @@ export default {
 		tabs() {
 			const hasUuid = Boolean(this.dashboard?.uuid)
 			return [
-				{ id: 'general', label: t('launchpad', 'Details'), icon: FormatListBulleted, offered: true },
+				{
+					id: 'general',
+					label: t('launchpad', 'Details'),
+					icon: FormatListBulleted,
+					offered: true,
+				},
 				// dashboard-language-and-details-tabs: language versions, for the
 				// owner (a dashboard needs a uuid first, so the strip is hidden
 				// while creating).
-				{ id: 'languages', label: t('launchpad', 'Languages'), icon: Translate, offered: this.canManageShares && hasUuid },
-				{ id: 'sharing', label: t('launchpad', 'Sharing'), icon: ShareVariant, count: this.localShares.length, offered: this.canManageShares },
-				{ id: 'publication', label: t('launchpad', 'Publication'), icon: CalendarClock, offered: this.canManagePublication && hasUuid },
-				{ id: 'exports', label: t('launchpad', 'Exports'), icon: CalendarExport, offered: this.canScheduleExports && hasUuid },
-				{ id: 'versions', label: t('launchpad', 'Versions'), icon: History, offered: this.canViewVersions && hasUuid },
+				{
+					id: 'languages',
+					label: t('launchpad', 'Languages'),
+					icon: Translate,
+					offered: this.canManageShares && hasUuid,
+				},
+				{
+					id: 'sharing',
+					label: t('launchpad', 'Sharing'),
+					icon: ShareVariant,
+					count: this.localShares.length,
+					offered: this.canManageShares,
+				},
+				{
+					id: 'publication',
+					label: t('launchpad', 'Publication'),
+					icon: CalendarClock,
+					offered: this.canManagePublication && hasUuid,
+				},
+				{
+					id: 'exports',
+					label: t('launchpad', 'Exports'),
+					icon: CalendarExport,
+					offered: this.canScheduleExports && hasUuid,
+				},
+				{
+					id: 'versions',
+					label: t('launchpad', 'Versions'),
+					icon: History,
+					offered: this.canViewVersions && hasUuid,
+				},
 			]
 				.filter((tab) => tab.offered)
 				.map(({ offered, ...tab }) => tab)
@@ -1047,7 +1450,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/dashboard-talk-leaf/spec.md#requirement-the-conversation-is-switched-on-from-the-sharing-tab-req-leaf-006
 		 */
 		isSharedDashboard() {
-			return isCollaborative({ dashboard: this.dashboard, ownShares: this.serverShares })
+			return isCollaborative({
+				dashboard: this.dashboard,
+				ownShares: this.serverShares,
+			})
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */
@@ -1069,7 +1475,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
 		 */
 		canCreatePublicLink() {
-			return this.sharingPolicy.mayShare && this.sharingPolicy.publicLinksAllowed
+			return (
+				this.sharingPolicy.mayShare && this.sharingPolicy.publicLinksAllowed
+			)
 		},
 
 		canManageShares() {
@@ -1153,15 +1561,37 @@ export default {
 		 */
 		lookColourFields() {
 			return [
-				{ key: 'accent', label: t('launchpad', 'Accent color'), testid: 'look-accent', inputId: 'look-accent-input', placeholder: '#1f5c3a', hex: this.lookAccentHex, fallback: '#000000' },
-				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: '#ffffff' },
+				// #3491: an empty field's swatch shows the colour the dashboard
+				// uses then, never black: the theme's accent, and for the
+				// background the ground painted behind the widgets.
+				{
+					key: 'accent',
+					label: t('launchpad', 'Accent color'),
+					testid: 'look-accent',
+					inputId: 'look-accent-input',
+					placeholder: '#1f5c3a',
+					hex: this.lookAccentHex,
+					fallback: themeColourHex('--color-primary-element', '#00679e'),
+				},
+				{
+					key: 'background',
+					label: t('launchpad', 'Background color'),
+					testid: 'look-background',
+					inputId: 'look-background-input',
+					placeholder: '#ffffff',
+					hex: this.lookBackgroundHex,
+					fallback: pageGroundHex('#f5f5f5'),
+				},
 			]
 		},
 
 		/** @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-each-dashboard-can-have-its-own-look-req-thm-001 */
 		lookImageUrl() {
 			return this.look.resource
-				? generateUrl('/apps/launchpad/resource/' + encodeURIComponent(this.look.resource))
+				? generateUrl(
+						'/apps/launchpad/resource/'
+							+ encodeURIComponent(this.look.resource),
+					)
 				: ''
 		},
 
@@ -1178,7 +1608,8 @@ export default {
 		 */
 		lookFormatError() {
 			const bad = [this.look.accent, this.look.background].some(
-				(value) => String(value).trim() !== '' && normaliseHex(value) === null,
+				(value) =>
+					String(value).trim() !== '' && normaliseHex(value) === null,
 			)
 			return bad ? t('launchpad', 'Enter colors like #1f5c3a.') : ''
 		},
@@ -1246,6 +1677,8 @@ export default {
 					this.newSharePassword = ''
 					this.newShareExpiry = ''
 					this.copiedToken = ''
+					this.dashboardPath = ''
+					this.linkCopied = false
 					return
 				}
 				// Land on the requested tab (dashboard-sharing spec: the
@@ -1253,8 +1686,10 @@ export default {
 				// to General if the requested tab is the share tab but the
 				// user cannot manage shares.
 				// `default` was its own tab; the switch now sits under Details.
-				const wanted
-					= this.initialTab === 'default' ? 'general' : this.initialTab || 'general'
+				const wanted =
+					this.initialTab === 'default'
+						? 'general'
+						: this.initialTab || 'general'
 				this.currentTab =
 					wanted === 'sharing' && !this.canManageShares
 						? 'general'
@@ -1300,6 +1735,7 @@ export default {
 						!!this.dashboard.uuid
 						&& this.dashboard.uuid === this.defaultUuid
 					this._initialIsDefault = this.form.isDefault
+					this.loadDashboardPath()
 					if (this.canManageShares) {
 						this.loadShares()
 						this.loadShareeSuggestions()
@@ -1335,7 +1771,9 @@ export default {
 		async onConversationChanged(value) {
 			// Loaded on use: the store module reads the user's language on import.
 			const { useDashboardStore } = await import('../stores/dashboard.js')
-			useDashboardStore().applyFieldsPatch(this.dashboard?.uuid, { conversationEnabled: value })
+			useDashboardStore().applyFieldsPatch(this.dashboard?.uuid, {
+				conversationEnabled: value,
+			})
 		},
 
 		t,
@@ -1347,9 +1785,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 		 */
 		storedHierarchyChoices() {
-			const stored = Array.isArray(this.dashboard?.hierarchies) ? this.dashboard.hierarchies : []
+			const stored = Array.isArray(this.dashboard?.hierarchies)
+				? this.dashboard.hierarchies
+				: []
 			return stored
-				.map((entry) => this.hierarchyChoices.find((choice) => choice.id === entry?.id))
+				.map((entry) =>
+					this.hierarchyChoices.find((choice) => choice.id === entry?.id),
+				)
 				.filter(Boolean)
 		},
 
@@ -1517,6 +1959,42 @@ export default {
 		 * @param {object} share The share row.
 		 * @spec openspec/changes/dashboard-public-share/specs/dashboard-public-share/spec.md
 		 */
+		/**
+		 * Fetch the dashboard's slug-chain path for the Link line. A failure
+		 * leaves the line out and the slug hint in its place.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async loadDashboardPath() {
+			const uuid = this.dashboard?.uuid
+			if (!uuid) {
+				return
+			}
+			try {
+				const res = await api.getDashboardPath(uuid)
+				this.dashboardPath = res?.data?.path ?? ''
+			} catch {
+				// The Link line is optional: without a path the slug hint shows.
+				this.dashboardPath = ''
+			}
+		},
+
+		/**
+		 * Copy the Link line's address to the clipboard.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async copyDashboardLink() {
+			try {
+				await navigator.clipboard.writeText(this.dashboardLink)
+				this.linkCopied = true
+			} catch (error) {
+				logger.error('Clipboard write failed:', error)
+			}
+		},
+
 		async copyPublicShareUrl(share) {
 			try {
 				await navigator.clipboard.writeText(this.publicShareUrl(share.token))
@@ -1689,15 +2167,27 @@ export default {
 						: {
 								parentUuid: this.form.parent?.uuid ?? '',
 								slug: this.form.slug.trim(),
-								...(this.lookPayload ? { look: this.lookPayload } : {}),
+								...(this.lookPayload
+									? { look: this.lookPayload }
+									: {}),
 								// Only when changed: it needs full edit rights, so a
 								// metadata-only editor's save must not carry it.
-								...((this.form.defaultLinkTarget?.id ?? '') !== this._initialLinkTarget
-									? { defaultLinkTarget: this.form.defaultLinkTarget?.id ?? '' }
+								...((this.form.defaultLinkTarget?.id ?? '')
+								!== this._initialLinkTarget
+									? {
+											defaultLinkTarget:
+												this.form.defaultLinkTarget?.id
+												?? '',
+										}
 									: {}),
 								// REQ-CWF-011: only when changed, for the same reason.
-								...(hierarchyIds(this.form.hierarchies) !== this._initialHierarchies
-									? { hierarchies: this.form.hierarchies.map((choice) => choice.descriptor) }
+								...(hierarchyIds(this.form.hierarchies)
+								!== this._initialHierarchies
+									? {
+											hierarchies: this.form.hierarchies.map(
+												(choice) => choice.descriptor,
+											),
+										}
 									: {}),
 							}),
 				})
@@ -1873,7 +2363,11 @@ export default {
 	font-size: 15px;
 	font-weight: 500;
 	white-space: nowrap;
-	color: color-mix(in srgb, var(--color-main-text) 85%, var(--color-main-background));
+	color: color-mix(
+		in srgb,
+		var(--color-main-text) 85%,
+		var(--color-main-background)
+	);
 }
 
 .dashboard-config__tabs .dashboard-config__tab:hover {
@@ -1910,6 +2404,26 @@ export default {
 .dashboard-config__panel {
 	display: flex;
 	flex-direction: column;
+	gap: 16px;
+}
+
+/* Two fields side by side, as board LpDashboardSettings pairs them; a field
+   alone (Title in create mode) takes the full width. */
+.dashboard-config__pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.dashboard-config__pair > :only-child {
+	grid-column: 1 / -1;
+}
+
+@media only screen and (max-width: 512px) {
+	.dashboard-config__pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .dashboard-config__field {
@@ -1975,44 +2489,10 @@ export default {
 	color: var(--color-main-text);
 }
 
-.dashboard-config__textarea {
-	width: 100%;
-	resize: vertical;
-	min-height: 80px;
-	padding: 8px 12px;
-	border: 2px solid var(--color-border-maxcontrast);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	font-family: inherit;
-	font-size: 14px;
-}
-
-.dashboard-config__textarea:focus {
-	border-color: var(--color-primary-element);
-	outline: none;
-}
-
 .dashboard-config__icon-picker {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-}
-
-.dashboard-config__select {
-	flex: 1;
-	padding: 6px 12px;
-	border: 2px solid var(--color-border-maxcontrast);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	font-family: inherit;
-	font-size: 14px;
-}
-
-.dashboard-config__select:focus {
-	border-color: var(--color-primary-element);
-	outline: none;
 }
 
 .dashboard-config__icon-preview {
@@ -2028,6 +2508,55 @@ export default {
 	margin: 0;
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
+}
+
+/* Board LpDashboardSettings: seven 40px icon squares and Custom image, gap 8. */
+.dashboard-config__icon-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.dashboard-config__icon-choice {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	cursor: pointer;
+}
+
+.dashboard-config__icon-choice:hover {
+	background: var(--color-background-darker);
+}
+
+.dashboard-config__icon-choice--active,
+.dashboard-config__icon-choice--active:hover {
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.dashboard-config__icon-choice:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+/* The Link line under Web address name, with its Copy link button. */
+.dashboard-config__link-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	overflow-wrap: anywhere;
 }
 
 /* The switch's label over its hint, as board LpDashboardSettings stacks them. */
@@ -2111,7 +2640,11 @@ export default {
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large, 10px);
 	/* The board's #fafbfc: a lighter step than the hover background. */
-	background: color-mix(in srgb, var(--color-background-hover) 40%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-background-hover) 40%,
+		var(--color-main-background)
+	);
 }
 
 .dashboard-config__look-head {
@@ -2131,8 +2664,16 @@ export default {
 	line-height: 1.2;
 }
 
+/* #3492: Display is a heading over its field, with room above and below. */
+.dashboard-config__display {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* #3492: room above a heading like Display; the section gap gives the room below. */
 .dashboard-config__section-heading {
-	margin: 0 0 8px;
+	margin: 8px 0 0;
 	font-size: 1.1em;
 	font-weight: bold;
 }
@@ -2176,7 +2717,11 @@ export default {
 	margin: 0;
 	padding: 10px 12px;
 	border-radius: var(--border-radius-element, 8px);
-	background: color-mix(in srgb, var(--color-success) 12%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-success) 12%,
+		var(--color-main-background)
+	);
 	color: var(--color-success-text);
 	font-size: 13px;
 	line-height: 1.45;

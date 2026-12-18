@@ -179,7 +179,8 @@ async function rowsAbout(
 	type?: string,
 ): Promise<FeedRow[]> {
 	return (await feed(api)).filter(
-		(row) => row.app === 'launchpad'
+		(row) =>
+			row.app === 'launchpad'
 			&& (row.object_name === dash.uuid || String(row.object_id) === dash.uuid)
 			&& (type === undefined || row.type === type),
 	)
@@ -198,7 +199,7 @@ async function requireActivityApp(api: APIRequestContext): Promise<void> {
 			`Nextcloud's Activity app is not answering (${FEED} → ${res.status()}). `
 				+ 'Every assertion in this file reads its feed. Enable it with '
 				+ '`occ app:enable activity`; in CI add nextcloud/activity to the '
-				+ 'workflow\'s `additional-apps`, because the nextcloud/server '
+				+ "workflow's `additional-apps`, because the nextcloud/server "
 				+ 'checkout does not contain it.',
 		)
 	}
@@ -233,7 +234,9 @@ async function groupDashboard(groupId: string, name: string): Promise<Dash> {
 	expect(res.status(), await res.text()).toBe(201)
 	const body = (await res.json()).dashboard ?? {}
 	const dash = { id: Number(body.id), uuid: String(body.uuid), name, groupId }
-	cleanups.push(() => admin.delete(`${API}/dashboards/group/${groupId}/${dash.uuid}`))
+	cleanups.push(() =>
+		admin.delete(`${API}/dashboards/group/${groupId}/${dash.uuid}`),
+	)
 	return dash
 }
 
@@ -383,11 +386,14 @@ test.describe('activity-feed-integration', () => {
 
 	// @e2e activity-feed-integration::extension-is-listed-in-nc-activity-admin-settings
 	test('the admin Activity settings list LaunchPad with every event type it sends', async () => {
-		const groups = await activityGroups(admin, '/index.php/settings/admin/activity')
+		const groups = await activityGroups(
+			admin,
+			'/index.php/settings/admin/activity',
+		)
 
 		const launchpad = groups.launchpad
 		expect(launchpad, `groups: ${Object.keys(groups).join(', ')}`).toBeDefined()
-		expect(launchpad.name).toBe('LaunchPad')
+		expect(launchpad.name).toBe('Launchpad')
 		expect(Object.keys(launchpad.activities).sort()).toEqual(
 			Object.keys(SETTING_MAIL_DEFAULTS).sort(),
 		)
@@ -395,7 +401,9 @@ test.describe('activity-feed-integration', () => {
 			const entry = launchpad.activities[type]
 			expect(entry, `${type} is not offered for opt-out`).toBeDefined()
 			expect(entry.desc).not.toBe('')
-			expect(entry.methods).toEqual(expect.arrayContaining(['email', 'notification']))
+			expect(entry.methods).toEqual(
+				expect.arrayContaining(['email', 'notification']),
+			)
 		}
 	})
 
@@ -407,7 +415,9 @@ test.describe('activity-feed-integration', () => {
 
 		const [row] = await rowsAbout(recipient.api, dash, 'dashboard_shared')
 		expect(row, 'no dashboard_shared row to read an icon from').toBeDefined()
-		expect(row.icon).toMatch(/^https?:\/\/[^/]+\/.*apps\/launchpad\/img\/activity\/dashboard_shared\.svg$/)
+		expect(row.icon).toMatch(
+			/^https?:\/\/[^/]+\/.*apps\/launchpad\/img\/activity\/dashboard_shared\.svg$/,
+		)
 
 		const sharedPath = new URL(row.icon).pathname
 		for (const type of SPEC_EVENT_TYPES) {
@@ -496,8 +506,16 @@ test.describe('activity-feed-integration', () => {
 			const res = await admin.put(`${API}/dashboard/${dash.id}/shares`, {
 				data: {
 					shares: [
-						{ shareType: 'user', shareWith: bob.username, permissionLevel: 'view_only' },
-						{ shareType: 'user', shareWith: carol.username, permissionLevel: 'view_only' },
+						{
+							shareType: 'user',
+							shareWith: bob.username,
+							permissionLevel: 'view_only',
+						},
+						{
+							shareType: 'user',
+							shareWith: carol.username,
+							permissionLevel: 'view_only',
+						},
 					],
 				},
 			})
@@ -508,8 +526,12 @@ test.describe('activity-feed-integration', () => {
 		// @e2e activity-feed-integration::replacing-the-share-list-tells-the-sharer-once
 		test('writes three dashboard_shared rows: the sharer, bob and carol', async () => {
 			expect(await rowsAbout(admin, dash, 'dashboard_shared')).toHaveLength(1)
-			expect(await rowsAbout(bob.api, dash, 'dashboard_shared')).toHaveLength(1)
-			expect(await rowsAbout(carol.api, dash, 'dashboard_shared')).toHaveLength(1)
+			expect(await rowsAbout(bob.api, dash, 'dashboard_shared')).toHaveLength(
+				1,
+			)
+			expect(
+				await rowsAbout(carol.api, dash, 'dashboard_shared'),
+			).toHaveLength(1)
 		})
 
 		// @e2e activity-feed-integration::actor-row-uses-first-person-subject-recipient-rows-use-secondthird-person
@@ -520,7 +542,9 @@ test.describe('activity-feed-integration', () => {
 			)
 
 			const [bobs] = await rowsAbout(bob.api, dash, 'dashboard_shared')
-			expect(bobs?.subject).toBe(`${ADMIN.user} shared dashboard ${dash.name} with you`)
+			expect(bobs?.subject).toBe(
+				`${ADMIN.user} shared dashboard ${dash.name} with you`,
+			)
 		})
 	})
 
@@ -535,12 +559,18 @@ test.describe('activity-feed-integration', () => {
 
 		await share(dash, 'user', carol.username)
 
-		expect(await rowsAbout(carol.api, dash, 'dashboard_shared')).toHaveLength(before + 1)
+		expect(await rowsAbout(carol.api, dash, 'dashboard_shared')).toHaveLength(
+			before + 1,
+		)
 	})
 
 	// @e2e activity-feed-integration::update-on-group-shared-dashboard-fans-out-to-all-members
 	test('an admin update on a group dashboard writes one row each to the admin and every member', async () => {
-		const members = [await user('act-ga'), await user('act-gb'), await user('act-gc')]
+		const members = [
+			await user('act-ga'),
+			await user('act-gb'),
+			await user('act-gc'),
+		]
 		const groupId = await group(members.map((m) => m.username))
 		const dash = await groupDashboard(groupId, `E2E Act Campaigns ${RUN}`)
 
@@ -610,12 +640,18 @@ test.describe('activity-feed-integration', () => {
 			// Make sure the update debounce is live, whatever ran before.
 			await updateGroupDashboard(dash, { description: 'again' })
 
-			const unpublish = await admin.post(`${API}/dashboards/${dash.uuid}/unpublish`)
+			const unpublish = await admin.post(
+				`${API}/dashboards/${dash.uuid}/unpublish`,
+			)
 			expect(unpublish.status(), await unpublish.text()).toBe(200)
-			const publish = await admin.post(`${API}/dashboards/${dash.uuid}/publish`)
+			const publish = await admin.post(
+				`${API}/dashboards/${dash.uuid}/publish`,
+			)
 			expect(publish.status(), await publish.text()).toBe(200)
 
-			expect(await rowsAbout(admin, dash, 'dashboard_published')).toHaveLength(1)
+			expect(await rowsAbout(admin, dash, 'dashboard_published')).toHaveLength(
+				1,
+			)
 			for (const person of people) {
 				expect(
 					await rowsAbout(person.api, dash, 'dashboard_published'),
@@ -628,7 +664,10 @@ test.describe('activity-feed-integration', () => {
 	// @e2e activity-feed-integration::default-notification-preferences-for-a-new-user
 	test('a new user gets LaunchPad events in the stream, mail and push only for shares and publications', async () => {
 		const frank = await user('act-frank')
-		const groups = await activityGroups(frank.api, '/index.php/settings/user/notifications')
+		const groups = await activityGroups(
+			frank.api,
+			'/index.php/settings/user/notifications',
+		)
 
 		const activities = groups.launchpad?.activities ?? {}
 		for (const [type, mail] of Object.entries(SETTING_MAIL_DEFAULTS)) {
@@ -651,12 +690,15 @@ test.describe('activity-feed-integration', () => {
 		const form: Record<string, string> = {}
 		for (const g of Object.values(await activityGroups(frank.api, path))) {
 			for (const [id, entry] of Object.entries(g.activities)) {
-				const notify = id === 'dashboard_shared' ? false : Boolean(entry.notification)
+				const notify =
+					id === 'dashboard_shared' ? false : Boolean(entry.notification)
 				form[`${id}_notification`] = notify ? '1' : '0'
 				form[`${id}_email`] = entry.email ? '1' : '0'
 			}
 		}
-		const saved = await frank.api.post('/index.php/apps/activity/settings', { form })
+		const saved = await frank.api.post('/index.php/apps/activity/settings', {
+			form,
+		})
 		expect(saved.status(), await saved.text()).toBe(200)
 		const stored = (await activityGroups(frank.api, path)).launchpad.activities
 		expect(Boolean(stored.dashboard_shared.notification)).toBe(false)
@@ -679,12 +721,15 @@ test.describe('activity-feed-integration', () => {
 		const form: Record<string, string> = {}
 		for (const g of Object.values(await activityGroups(frank.api, path))) {
 			for (const [id, entry] of Object.entries(g.activities)) {
-				const notify = id === 'dashboard_updated' ? true : Boolean(entry.notification)
+				const notify =
+					id === 'dashboard_updated' ? true : Boolean(entry.notification)
 				form[`${id}_notification`] = notify ? '1' : '0'
 				form[`${id}_email`] = entry.email ? '1' : '0'
 			}
 		}
-		const saved = await frank.api.post('/index.php/apps/activity/settings', { form })
+		const saved = await frank.api.post('/index.php/apps/activity/settings', {
+			form,
+		})
 		expect(saved.status(), await saved.text()).toBe(200)
 		const stored = (await activityGroups(frank.api, path)).launchpad.activities
 		expect(Boolean(stored.dashboard_updated.notification)).toBe(true)
@@ -740,9 +785,12 @@ test.describe('activity-feed-integration', () => {
 		const dash = await groupDashboard(groupId, `E2E Act Organisatie ${RUN}`)
 
 		const publishAt = new Date(Date.now() + 5_000).toISOString()
-		const scheduled = await admin.post(`${API}/dashboards/${dash.uuid}/schedule`, {
-			data: { publishAt },
-		})
+		const scheduled = await admin.post(
+			`${API}/dashboards/${dash.uuid}/schedule`,
+			{
+				data: { publishAt },
+			},
+		)
 		expect(scheduled.status(), await scheduled.text()).toBe(200)
 
 		await new Promise((resolve) => setTimeout(resolve, 8_000))
@@ -777,4 +825,3 @@ test.describe('activity-feed-integration', () => {
 		expect(rows[0].subject).toBe(`${ADMIN.user} updated dashboard ${dash.name}`)
 	})
 })
-

@@ -271,6 +271,46 @@ class FilesWidgetServiceTest extends TestCase {
 	}
 
 	/**
+	 * REQ-FLS-009: a file-cache lookup that throws reads as "gone", so
+	 * the viewer gets FolderNotFoundException rather than NoAccess.
+	 */
+	public function testFolderNotFoundWhenTheFileCacheLookupThrows(): void {
+		$this->userFolder->method('getById')->willReturn([]);
+		$fileAccess = $this->createMock(IFileAccess::class);
+		$fileAccess->expects($this->once())
+			->method('getByFileId')
+			->with(99)
+			->willThrowException(new \RuntimeException('db down'));
+		$service = new FilesWidgetService(
+			rootFolder: $this->rootFolder,
+			urlGenerator: $this->urlGenerator,
+			previewManager: $this->previewManager,
+			fileAccess: $fileAccess,
+		);
+
+		$this->expectException(FolderNotFoundException::class);
+		$service->getContentsForPlacement(userId: 'alice', config: ['fileId' => 99]);
+	}
+
+	/**
+	 * REQ-FLS-010: a non-array mimeTypeFilter is ignored — every file lists.
+	 */
+	public function testNonArrayMimeFilterListsEveryFile(): void {
+		$image = $this->buildFile(id: 1, name: 'pic.png', mime: 'image/png');
+		$pdf = $this->buildFile(id: 2, name: 'doc.pdf', mime: 'application/pdf');
+		$this->configuredFolder->method('isReadable')->willReturn(true);
+		$this->configuredFolder->method('getDirectoryListing')->willReturn([$image, $pdf]);
+		$this->userFolder->method('getById')->willReturn([$this->configuredFolder]);
+
+		$page = $this->service->getContentsForPlacement(
+			userId: 'alice',
+			config: ['fileId' => 99, 'mimeTypeFilter' => 'image/*']
+		);
+
+		$this->assertSame(['doc.pdf', 'pic.png'], array_column($page['items'], 'name'));
+	}
+
+	/**
 	 * REQ-FLS-004: throws NoAccessException when the configured folder
 	 * is not readable by the viewer.
 	 */

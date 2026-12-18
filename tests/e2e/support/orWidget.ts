@@ -51,7 +51,9 @@ export const OR_LIST_PATH = `/apps/openregister/api/objects/${OR_REGISTER}/${OR_
  * @return true for `GET .../objects/launchpad/dashboard[?...]`.
  */
 export function isOrListUrl(url: URL): boolean {
-	return isOrApi(url.pathname, `objects/${OR_REGISTER}/${OR_SCHEMA}`, { exact: true })
+	return isOrApi(url.pathname, `objects/${OR_REGISTER}/${OR_SCHEMA}`, {
+		exact: true,
+	})
 }
 
 /**
@@ -62,7 +64,11 @@ export function isOrListUrl(url: URL): boolean {
  * @return true for `.../objects/launchpad/dashboard/{id}`.
  */
 export function isOrObjectUrl(url: URL, id: string): boolean {
-	return isOrApi(url.pathname, `objects/${OR_REGISTER}/${OR_SCHEMA}/${encodeURIComponent(id)}`, { exact: true })
+	return isOrApi(
+		url.pathname,
+		`objects/${OR_REGISTER}/${OR_SCHEMA}/${encodeURIComponent(id)}`,
+		{ exact: true },
+	)
 }
 
 /**
@@ -111,7 +117,10 @@ export async function addObjectList(
  * @param language a Nextcloud language code, e.g. `nl` or `en`.
  * @return nothing.
  */
-export async function setLanguage(account: Account, language: string): Promise<void> {
+export async function setLanguage(
+	account: Account,
+	language: string,
+): Promise<void> {
 	const admin = await apiAs()
 	try {
 		const res = await admin.put(
@@ -132,7 +141,9 @@ export async function setLanguage(account: Account, language: string): Promise<v
 export async function openRegisterEnabled(): Promise<boolean> {
 	const admin = await apiAs()
 	try {
-		const res = await admin.get('/ocs/v1.php/cloud/apps?filter=enabled&format=json')
+		const res = await admin.get(
+			'/ocs/v1.php/cloud/apps?filter=enabled&format=json',
+		)
 		if (!res.ok()) {
 			return false
 		}
@@ -162,7 +173,9 @@ export function objectListWidget(page: Page): Locator {
  */
 export function degradedLabel(widget: Locator): Locator {
 	return widget
-		.locator('.cn-object-list-widget__error, .cn-widget-empty-state, .empty-content')
+		.locator(
+			'.cn-object-list-widget__error, .cn-widget-empty-state, .empty-content',
+		)
 		.first()
 }
 
@@ -170,7 +183,8 @@ export function degradedLabel(widget: Locator): Locator {
  * Raw error text a degraded widget must never paint: axios' status message,
  * an HTTP status phrase, or a stack frame.
  */
-export const RAW_ERROR = /Request failed|status code|Internal Server Error|Service Unavailable|Exception|\bat \S+ \(/
+export const RAW_ERROR =
+	/Request failed|status code|Internal Server Error|Service Unavailable|Exception|\bat \S+ \(/
 
 /**
  * The shipped `src/manifest.json`, read from the checkout under test.
@@ -182,8 +196,13 @@ export const RAW_ERROR = /Request failed|status code|Internal Server Error|Servi
  * @param _page unused; kept so callers need not change.
  * @return the parsed manifest.
  */
-export async function readShippedManifest(_page?: Page): Promise<Record<string, unknown>> {
-	const raw = fs.readFileSync(path.resolve(process.cwd(), 'src/manifest.json'), 'utf8')
+export async function readShippedManifest(
+	_page?: Page,
+): Promise<Record<string, unknown>> {
+	const raw = fs.readFileSync(
+		path.resolve(process.cwd(), 'src/manifest.json'),
+		'utf8',
+	)
 	return JSON.parse(raw)
 }
 

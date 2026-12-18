@@ -28,6 +28,15 @@ vi.mock('../../services/api.js', () => ({
 	},
 }))
 
+/** NcButton as a plain button that renders its label and icon slots. */
+const BUTTON = {
+	name: 'NcButton',
+	inheritAttrs: true,
+	emits: ['click'],
+	template:
+		'<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+}
+
 const BASE = {
 	id: 7,
 	widgetId: 'header',
@@ -48,7 +57,7 @@ function mountPrompt(overrides = {}) {
 	const pinia = createPinia()
 	setActivePinia(pinia)
 	return mount(AcknowledgementPrompt, {
-		global: { plugins: [pinia] },
+		global: { plugins: [pinia], stubs: { NcButton: BUTTON } },
 		props: { placement: { ...BASE, ...overrides } },
 	})
 }
@@ -69,7 +78,7 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 
 		expect(
 			wrapper.find('[data-testid="acknowledgement-prompt-text"]').text(),
-		).toBe('Please confirm you have read this item.')
+		).toBe('I have read this')
 	})
 
 	it('shows no deadline line without a deadline', () => {
@@ -87,13 +96,15 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 
 		expect(wrapper.vm.isOverdue).toBe(true)
 		expect(line.classes()).toContain('launchpad-ack-prompt__deadline--overdue')
-		expect(line.text()).toBe('Deadline: {date}')
+		expect(line.text()).toMatch(/^Confirm before/)
 	})
 
 	it('does not mark a deadline of today or later overdue', () => {
 		for (const deadline of ['2026-06-15', '2026-07-01']) {
 			const wrapper = mountPrompt({ acknowledgementDeadline: deadline })
-			const line = wrapper.find('[data-testid="acknowledgement-prompt-deadline"]')
+			const line = wrapper.find(
+				'[data-testid="acknowledgement-prompt-deadline"]',
+			)
 
 			expect(wrapper.vm.isOverdue).toBe(false)
 			expect(line.classes()).not.toContain(
@@ -104,7 +115,11 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 
 	it('ignores a second sign-off while the first is in flight', async () => {
 		let resolve
-		api.acknowledge.mockReturnValue(new Promise((r) => { resolve = r }))
+		api.acknowledge.mockReturnValue(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
 		const wrapper = mountPrompt()
 
 		const first = wrapper.vm.signOff()

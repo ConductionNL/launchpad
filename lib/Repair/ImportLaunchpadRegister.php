@@ -133,7 +133,7 @@ class ImportLaunchpadRegister implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Import the LaunchPad register (launchpad register + dashboard schema)';
+		return 'Import the Launchpad register (launchpad register + dashboard schema)';
 	}//end getName()
 
 	/**

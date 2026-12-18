@@ -339,4 +339,114 @@ class FilterEventReportServiceTest extends TestCase {
 		self::assertSame(0, $report['events']);
 		self::assertSame([], $report['paths']);
 	}//end testAnUnreadableRegisterIsAnEmptyReport()
+
+	/**
+	 * A reset with nothing applied before it, and delta items without a
+	 * usable dimension, count no path.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPathAndUnnamedDimensionsCountNothing(): void {
+		$paths = FilterEventReportService::aggregatePaths(
+			events: [
+				self::event('a', '1', 'reset', []),
+				['dashboardId' => self::UUID, 'userId' => 'a', 'eventType' => 'apply', 'timestamp' => '2', 'filterDelta' => ['loose', ['dimension' => ''], ['dimension' => 7]]],
+				self::event('a', '3', 'apply', ['status']),
+			]
+		);
+
+		self::assertSame([['path' => 'status', 'count' => 1]], $paths);
+	}//end testAnEmptyPathAndUnnamedDimensionsCountNothing()
+
+	/**
+	 * Register objects are read through `getObject()` or `jsonSerialize()`;
+	 * an object offering neither is skipped.
+	 *
+	 * @return void
+	 */
+	public function testRegisterObjectsAreUnwrapped(): void {
+		$wrapped = new class(self::event('x', '1', 'apply', ['gemeenteCode'])) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array $data The object data.
+			 */
+			public function __construct(private array $data) {
+			}
+
+			/**
+			 * The object data.
+			 *
+			 * @return array
+			 */
+			public function getObject(): array {
+				return $this->data;
+			}
+		};
+		$serialisable = new class(self::event('y', '1', 'apply', ['wijkCode'])) implements \JsonSerializable {
+			/**
+			 * Constructor.
+			 *
+			 * @param array $data The object data.
+			 */
+			public function __construct(private array $data) {
+			}
+
+			/**
+			 * The object data.
+			 *
+			 * @return mixed
+			 */
+			public function jsonSerialize(): mixed {
+				return $this->data;
+			}
+		};
+		$this->objectService->rows = [$wrapped, $serialisable, new \stdClass()];
+
+		$report = $this->service->report(dashboardUuid: self::UUID, userId: 'owner');
+
+		self::assertSame(2, $report['events']);
+		self::assertSame(
+			[['path' => 'gemeenteCode', 'count' => 1], ['path' => 'wijkCode', 'count' => 1]],
+			$report['paths']
+		);
+	}//end testRegisterObjectsAreUnwrapped()
+
+	/**
+	 * A register answer that is not a list reads as no events.
+	 *
+	 * @return void
+	 */
+	public function testANonListAnswerIsAnEmptyReport(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(
+			new class {
+				/**
+				 * Answer something that is not a list.
+				 *
+				 * @param array $config        The query.
+				 * @param bool  $_rbac         Per-object RBAC.
+				 * @param bool  $_multitenancy Multitenancy.
+				 *
+				 * @return mixed
+				 */
+				public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true): mixed {
+					return 'unavailable';
+				}
+			}
+		);
+		$service = new FilterEventReportService(
+			$this->dashboardMapper,
+			$this->permissions,
+			$this->roles,
+			$this->groups,
+			$container,
+			$this->logger
+		);
+
+		$report = $service->report(dashboardUuid: self::UUID, userId: 'owner');
+
+		self::assertSame(0, $report['events']);
+		self::assertSame([], $report['paths']);
+	}//end testANonListAnswerIsAnEmptyReport()
 }//end class

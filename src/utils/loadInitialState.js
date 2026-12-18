@@ -84,6 +84,9 @@ const PAGE_KEYS = {
 		// this request come from an office network. Optional key: a server
 		// without the setter leaves every tile on its main address.
 		onOfficeNetwork: false,
+		// #3781: whether the legacy widget bridge is on. Optional key: `true`
+		// keeps an older server's pages trying older-type widgets as before.
+		legacyWidgetBridge: true,
 		// admin-security-tab REQ-ASET-023: what image widgets may load from,
 		// `{mode, hosts}`. Optional key; null keeps the image's own fallback.
 		imageSites: null,
@@ -148,6 +151,9 @@ const PAGE_KEYS = {
 		version: '',
 		// The tab pills (board LpAdminGeneral): tab id -> the rows it lists. Optional key.
 		adminTabCounts: {},
+		// admin-page-carries-its-first-reads: the GETs the page makes as it
+		// mounts, answered with the page (`[{path, params, data}]`). Optional key.
+		adminApiReads: [],
 	},
 	// sharing-public-start-page D3 (version 3): the public link the start
 	// page at /apps/launchpad/start shows. Absent on /s/{token}, where the
@@ -199,7 +205,9 @@ export function loadInitialState(page) {
  */
 export function readFavouriteDashboards() {
 	const value = readKey('favouriteDashboards', [])
-	return Array.isArray(value) ? value.filter((uuid) => typeof uuid === 'string' && uuid !== '') : []
+	return Array.isArray(value)
+		? value.filter((uuid) => typeof uuid === 'string' && uuid !== '')
+		: []
 }
 
 /**
@@ -256,7 +264,11 @@ export function takeDashboardFirstLoad() {
 	}
 	dashboardFirstLoadTaken = true
 	const firstLoad = readKey('dashboardFirstLoad', null)
-	if (firstLoad === null || typeof firstLoad !== 'object' || !('visible' in firstLoad)) {
+	if (
+		firstLoad === null
+		|| typeof firstLoad !== 'object'
+		|| !('visible' in firstLoad)
+	) {
 		return null
 	}
 	return { visible: firstLoad.visible, active: firstLoad.active ?? null }
@@ -299,6 +311,19 @@ export function readWorkspaceApiReads() {
 }
 
 /**
+ * The API reads the admin settings page answered while it rendered
+ * (`adminApiReads`: `[{path, params, data}]`), or an empty list when the page
+ * carries none or the key is malformed.
+ *
+ * @return {Array<object>} The reads.
+ * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
+ */
+export function readAdminApiReads() {
+	const reads = readKey('adminApiReads', [])
+	return Array.isArray(reads) ? reads : []
+}
+
+/**
  * The runtime manifest the page carries, handed out once. Null when the page
  * did not carry one (none was kept), when it is not a manifest, or once taken.
  *
@@ -325,6 +350,17 @@ export function takeRuntimeManifest() {
  */
 export function isOnOfficeNetwork() {
 	return readKey('onOfficeNetwork', false) === true
+}
+
+/**
+ * Whether the legacy widget bridge is on (#3781): only then does the page
+ * carry the scripts of older-type widgets from other apps.
+ *
+ * @return {boolean} False only when the server said it is off.
+ * @spec openspec/specs/widgets/spec.md
+ */
+export function isLegacyWidgetBridgeOn() {
+	return readKey('legacyWidgetBridge', true) !== false
 }
 
 /**

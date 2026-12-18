@@ -268,6 +268,28 @@ class CalendarWidgetServiceTest extends TestCase {
 		$this->assertSame('FRESH-ICS', $this->service->fetchIcsBody($url));
 	}
 
+	/**
+	 * A cache lifetime that is not positive falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testFetchIcsBodyCachesForTheDefaultWhenTheTtlIsNotPositive(): void {
+		$url = 'https://example.test/zero-ttl.ics';
+		$this->cache->method('get')->willReturn(null);
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn('ICS');
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+		$this->appConfig->method('getValueInt')->willReturn(0);
+
+		$this->cache->expects($this->once())
+			->method('set')
+			->with('ics_' . md5($url), 'ICS', CalendarWidgetService::DEFAULT_CACHE_TTL_SECONDS);
+
+		$this->assertSame(expected: 'ICS', actual: $this->service->fetchIcsBody($url));
+	}//end testFetchIcsBodyCachesForTheDefaultWhenTheTtlIsNotPositive()
+
 	public function testFetchIcsBodyRejectsOversizedResponse(): void {
 		$url = 'https://example.test/big.ics';
 
@@ -495,8 +517,59 @@ class CalendarWidgetServiceTest extends TestCase {
 		$this->assertSame(expected: ['Week planning'], actual: $titles(['personal']));
 		$this->assertSame(expected: ['Stand-up'], actual: $titles(['Team']));
 		$this->assertSame(expected: ['Week planning', 'Stand-up'], actual: $titles(['7311', 'team']));
-		$this->assertSame(expected: [], actual: $titles(['contact_birthdays']));
+		// None of the named calendars exists for this account: its default (first) calendar, not every calendar.
+		$this->assertSame(expected: ['Week planning'], actual: $titles(['contact_birthdays']));
 	}//end testInternalCalendarsMatchByUriAndName()
+
+	/**
+	 * A template names `personal`; an account whose default calendar has
+	 * another URI gets that calendar's events instead of an empty widget, and
+	 * only that calendar's, not the shared one's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/conduction-cloud-r1-calendar/specs/calendar-widget/spec.md
+	 */
+	public function testAMissingNamedCalendarFallsBackToTheDefaultCalendar(): void {
+		$own = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$own->method('getKey')->willReturn('12');
+		$own->method('getUri')->willReturn('agenda');
+		$own->method('getDisplayName')->willReturn('Agenda');
+		$shared = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$shared->method('getKey')->willReturn('13');
+		$shared->method('getUri')->willReturn('team_shared_by_x');
+		$shared->method('getDisplayName')->willReturn('Team');
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-14T09:30:00+01:00'), []],
+		];
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$own, $shared]);
+		$calendars->method('search')->willReturn([
+			['calendar-key' => '12', 'objects' => [$event('Klantgesprek')]],
+			['calendar-key' => '13', 'objects' => [$event('Teamoverleg')]],
+		]);
+		$warnings = [];
+		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $logger,
+			calendarMgr: $calendars
+		);
+
+		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-14', to: '2026-12-15');
+
+		$this->assertSame(expected: [], actual: $result['failures']);
+		$this->assertSame(expected: ['Klantgesprek'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertSame(expected: [], actual: $warnings);
+	}//end testAMissingNamedCalendarFallsBackToTheDefaultCalendar()
 
 	/**
 	 * A subscribed calendar of the signed-in user, which IManager::search()
@@ -586,6 +659,33 @@ class CalendarWidgetServiceTest extends TestCase {
 		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
 		$this->assertSame(expected: [], actual: $search->search(calendars: $calendars, timerange: [], principals: ['personal', 'Lesrooster']));
 	}//end testACalendarOutsideTheScopeIsNotSearched()
+
+	/**
+	 * Without a scope every subscribed calendar is searched and tagged; without a user nothing is.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAScopeEverySubscriptionIsSearched(): void {
+		$subscribed = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$subscribed->method('getKey')->willReturn('sub-1');
+		$subscribed->method('getUri')->willReturn('school');
+		$subscribed->method('getDisplayName')->willReturn('Lesrooster');
+		$subscribed->expects($this->once())->method('search')->with('', [], ['timerange' => ['start' => 'x']])->willReturn([['id' => 'e1']]);
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([]);
+		$calendars->method('getCalendarsForPrincipal')->with('principals/users/ines')->willReturn([$subscribed]);
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn('ines');
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
+
+		$this->assertSame(
+			expected: [['id' => 'e1', 'calendar-key' => 'sub-1', 'calendar-uri' => 'school', 'calendar-name' => 'Lesrooster', 'calendar-color' => null]],
+			actual: $search->search(calendars: $calendars, timerange: ['start' => 'x'])
+		);
+		$this->assertSame(expected: [], actual: $search->search(calendars: $calendars, timerange: ['start' => 'x']));
+	}//end testWithoutAScopeEverySubscriptionIsSearched()
 
 	/**
 	 * A cache miss re-validates the URL before any request; a refused URL is never fetched.

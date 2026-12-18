@@ -36,73 +36,104 @@
 
 		<!-- Launcher-tile-open-behaviour D3: a side-panel tile opens beside the grid. -->
 		<div class="workspace-shell__body">
-		<div id="launchpad-main-content" class="workspace-shell__grid" tabindex="-1">
-			<Views v-if="hasActiveDashboard" />
-			<div v-else class="workspace-shell__empty">
-				<!-- runtime-shell REQ-SHELL-009: without an active dashboard the
+			<div
+				id="launchpad-main-content"
+				class="workspace-shell__grid"
+				tabindex="-1">
+				<!-- REQ-DCA-003: what this start page lets its reader create, for the top bar. -->
+				<DashboardCreateAction
+					v-if="hasActiveDashboard"
+					:dashboard="activeDashboard" />
+				<Views v-if="hasActiveDashboard" />
+				<div v-else class="workspace-shell__empty">
+					<!-- runtime-shell REQ-SHELL-009: without an active dashboard the
 				     grid's top-right controls are not mounted, so the start-page
 				     menu that stands in for the navigation panel is here. -->
-				<header class="workspace-shell__empty-header" data-testid="workspace-empty-header">
-					<div class="workspace-shell__empty-header-row">
-						<h1 class="workspace-shell__empty-heading">
-							{{ t('launchpad', 'My workspace') }}
-						</h1>
-						<StartPageMenu />
-					</div>
-					<p class="workspace-shell__empty-welcome">
-						{{ welcomeLine }}
-					</p>
-				</header>
-				<!-- REQ-SHELL-005, board LpFirstTime: on the page ground, the
+					<header
+						class="workspace-shell__empty-header"
+						data-testid="workspace-empty-header">
+						<div class="workspace-shell__empty-header-row">
+							<h1 class="workspace-shell__empty-heading">
+								{{ t('launchpad', 'My workspace') }}
+							</h1>
+							<StartPageMenu />
+						</div>
+						<p class="workspace-shell__empty-welcome">
+							{{ welcomeLine }}
+						</p>
+					</header>
+					<!-- REQ-SHELL-005, board LpFirstTime: on the page ground, the
 				     starter widgets the first dashboard gets, then the choice to
 				     start with them or empty. -->
-				<section class="workspace-shell__empty-body" aria-labelledby="workspace-shell-empty-title">
-					<span class="workspace-shell__empty-icon" aria-hidden="true">
-						<ViewDashboardOutline :size="36" />
-					</span>
-					<h2 id="workspace-shell-empty-title" class="workspace-shell__empty-title">
-						{{ t('launchpad', 'You have no dashboard yet') }}
-					</h2>
-					<template v-if="injectedAllowUserDashboards">
-						<p class="workspace-shell__empty-hint">
-							{{ t('launchpad', 'A dashboard puts your apps, messages and appointments in one place. Start with a few starter widgets and then adjust it as you like.') }}
+					<section
+						class="workspace-shell__empty-body"
+						aria-labelledby="workspace-shell-empty-title">
+						<span class="workspace-shell__empty-icon" aria-hidden="true">
+							<ViewDashboardOutline :size="36" />
+						</span>
+						<h2
+							id="workspace-shell-empty-title"
+							class="workspace-shell__empty-title">
+							{{ t('launchpad', 'You have no dashboard yet') }}
+						</h2>
+						<template v-if="injectedAllowUserDashboards">
+							<p class="workspace-shell__empty-hint">
+								{{
+									t(
+										'launchpad',
+										'A dashboard puts your apps, messages and appointments in one place. Start with a few starter widgets and then adjust it as you like.',
+									)
+								}}
+							</p>
+							<ul
+								class="workspace-shell__starters"
+								data-testid="workspace-starter-widgets">
+								<li
+									v-for="starter in starterWidgets"
+									:key="starter.id"
+									class="workspace-shell__starter">
+									<component :is="starter.icon" :size="18" />
+									{{ starter.label }}
+								</li>
+							</ul>
+							<p class="workspace-shell__empty-note">
+								{{
+									t(
+										'launchpad',
+										'These {count} starter widgets go on it. Apps places one tile per app. You can move or remove everything later.',
+										{ count: starterWidgets.length },
+									)
+								}}
+							</p>
+							<div class="workspace-shell__empty-actions">
+								<NcButton
+									variant="primary"
+									class="workspace-shell__empty-cta"
+									data-testid="workspace-create-with-starters"
+									@click="onCreateFirstDashboard('starters')">
+									{{
+										t(
+											'launchpad',
+											'Create my first dashboard (with starter widgets)',
+										)
+									}}
+								</NcButton>
+								<NcButton
+									variant="secondary"
+									class="workspace-shell__empty-blank"
+									data-testid="workspace-create-empty"
+									@click="onCreateFirstDashboard('none')">
+									{{ t('launchpad', 'Start empty') }}
+								</NcButton>
+							</div>
+						</template>
+						<p v-else class="workspace-shell__empty-hint">
+							{{ t('launchpad', 'Contact your administrator') }}
 						</p>
-						<ul class="workspace-shell__starters" data-testid="workspace-starter-widgets">
-							<li
-								v-for="starter in starterWidgets"
-								:key="starter.id"
-								class="workspace-shell__starter">
-								<component :is="starter.icon" :size="18" />
-								{{ starter.label }}
-							</li>
-						</ul>
-						<p class="workspace-shell__empty-note">
-							{{ t('launchpad', 'These {count} starter widgets go on it. Apps places one tile per app. You can move or remove everything later.', { count: starterWidgets.length }) }}
-						</p>
-						<div class="workspace-shell__empty-actions">
-							<NcButton
-								variant="primary"
-								class="workspace-shell__empty-cta"
-								data-testid="workspace-create-with-starters"
-								@click="onCreateFirstDashboard('starters')">
-								{{ t('launchpad', 'Create my first dashboard (with starter widgets)') }}
-							</NcButton>
-							<NcButton
-								variant="secondary"
-								class="workspace-shell__empty-blank"
-								data-testid="workspace-create-empty"
-								@click="onCreateFirstDashboard('none')">
-								{{ t('launchpad', 'Start empty') }}
-							</NcButton>
-						</div>
-					</template>
-					<p v-else class="workspace-shell__empty-hint">
-						{{ t('launchpad', 'Contact your administrator') }}
-					</p>
-				</section>
+					</section>
+				</div>
 			</div>
-		</div>
-		<TileSidePanel />
+			<TileSidePanel />
 		</div>
 
 		<!-- Region 5 (footer-customization): branded footer below the
@@ -115,7 +146,7 @@
 
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import { markRaw } from 'vue'
 import BullhornOutline from 'vue-material-design-icons/BullhornOutline.vue'
@@ -127,12 +158,14 @@ import ViewGridOutline from 'vue-material-design-icons/ViewGridOutline.vue'
 import WeatherPartlyCloudy from 'vue-material-design-icons/WeatherPartlyCloudy.vue'
 import NoticeBannerRegion from '../components/Announcements/NoticeBannerRegion.vue'
 import DashboardFooter from '../components/DashboardFooter.vue'
+import DashboardCreateAction from '../components/Workspace/DashboardCreateAction.vue'
 import StartPageMenu from '../components/Workspace/StartPageMenu.vue'
 import TileSidePanel from '../components/Workspace/TileSidePanel.vue'
 import Views from './Views.vue'
 import { useDashboardStore } from '../stores/dashboard.js'
 import { logger } from '../utils/logger.js'
 import { publishPageName } from '../utils/pageName.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 
 /**
  * The starter widgets a first dashboard gets, in the order the server seeds
@@ -144,7 +177,11 @@ const STARTER_WIDGETS = [
 	{ id: 'mail', label: 'Mail', icon: EmailOutline },
 	{ id: 'files', label: 'Files', icon: FolderOutline },
 	{ id: 'weather', label: 'Weather', icon: WeatherPartlyCloudy },
-	{ id: 'announcements', label: 'News from the organisation', icon: BullhornOutline },
+	{
+		id: 'announcements',
+		label: 'News from the organisation',
+		icon: BullhornOutline,
+	},
 ]
 
 /**
@@ -157,7 +194,8 @@ const STARTER_WIDGETS = [
  * (REQ-SHELL-004).
  *
  * Permission rule (REQ-SHELL-002): `canEdit = isAdmin || dashboardSource === 'user'`.
- * Gates the edit toolbar (REQ-SHELL-003) and per-widget context menu entries.
+ * Gates the edit entries of the action menu (REQ-SHELL-003) and the
+ * per-widget context menu entries.
  *
  * Initial-state contract (REQ-INIT-002): every key consumed here is
  * injected from the root `provide` set up in `main.js`. Defaults match
@@ -178,6 +216,7 @@ export default {
 		ViewDashboardOutline,
 		Views,
 		DashboardFooter,
+		DashboardCreateAction,
 		StartPageMenu,
 		TileSidePanel,
 	},
@@ -247,8 +286,9 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#req-shell-005
 		 */
 		welcomeLine() {
-			const name = (getCurrentUser()?.displayName ?? '').trim().split(/\s+/)[0] ?? ''
-			const date = new Date().toLocaleDateString(getCanonicalLocale(), {
+			const name =
+				(getCurrentUser()?.displayName ?? '').trim().split(/\s+/)[0] ?? ''
+			const date = new Date().toLocaleDateString(readerDateLocale(), {
 				weekday: 'long',
 				day: 'numeric',
 				month: 'long',
@@ -256,7 +296,10 @@ export default {
 			})
 			return name === ''
 				? t('launchpad', 'Welcome to Launchpad · {date}', { date })
-				: t('launchpad', 'Welcome to Launchpad, {name} · {date}', { name, date })
+				: t('launchpad', 'Welcome to Launchpad, {name} · {date}', {
+						name,
+						date,
+					})
 		},
 
 		/**
@@ -288,6 +331,16 @@ export default {
 		},
 
 		/**
+		 * The open dashboard, for its create action (REQ-DCA-003).
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-003-the-start-page-declares-its-create-action-for-the-top-bar
+		 */
+		activeDashboard() {
+			return useDashboardStore().activeDashboard
+		},
+
+		/**
 		 * The name of the page shown: the open dashboard's name when the
 		 * route addresses it (`/dashboards/:id` by id or uuid, or its slug
 		 * chain, whose last slug is the dashboard's), else ''.
@@ -305,9 +358,13 @@ export default {
 			const slug = Array.isArray(chain) ? chain[chain.length - 1] : chain
 			let addressed = false
 			if (id !== undefined && id !== null && id !== '') {
-				addressed = String(active.id) === String(id) || active.uuid === String(id)
+				addressed =
+					String(active.id) === String(id) || active.uuid === String(id)
 			} else if (typeof slug === 'string' && slug !== '') {
-				addressed = typeof active.slug === 'string' && active.slug !== '' && active.slug === slug
+				addressed =
+					typeof active.slug === 'string'
+					&& active.slug !== ''
+					&& active.slug === slug
 			}
 			if (!addressed || typeof active.name !== 'string') {
 				return ''
@@ -475,49 +532,6 @@ export default {
 	width: 100%;
 	display: flex;
 	flex-direction: column;
-}
-
-/* REQ-SHELL-003: edit toolbar — only rendered when canEdit=true via v-if. */
-.workspace-shell__toolbar {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
-	background: var(--color-main-background, #fff);
-	border-bottom: 1px solid var(--color-border, #ddd);
-}
-
-.workspace-shell__add-widget-wrapper {
-	position: relative;
-}
-
-/* Add Widget dropdown — appears below the Add Widget button. */
-.workspace-shell__widget-dropdown {
-	position: absolute;
-	top: calc(100% + 4px);
-	left: 0;
-	z-index: 1000;
-	background: var(--color-main-background, #fff);
-	border: 1px solid var(--color-border, #ddd);
-	border-radius: var(--border-radius, 4px);
-	min-width: 180px;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.workspace-shell__widget-type-item {
-	display: block;
-	width: 100%;
-	padding: 8px 12px;
-	background: none;
-	border: none;
-	text-align: left;
-	cursor: pointer;
-	font: inherit;
-	color: var(--color-main-text, #222);
-}
-
-.workspace-shell__widget-type-item:hover {
-	background: var(--color-background-hover, #f5f5f5);
 }
 
 .workspace-shell__body {

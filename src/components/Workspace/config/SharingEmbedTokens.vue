@@ -9,19 +9,41 @@
 			{{ t('launchpad', 'Embed on your website') }}
 		</h3>
 		<p class="sharing-embed__hint">
-			{{ t('launchpad', 'Show this dashboard, or one of its widgets, on another website with an embed token.') }}
+			{{
+				t(
+					'launchpad',
+					'Show this dashboard, or one of its widgets, on another website with an embed token.',
+				)
+			}}
 		</p>
 
 		<NcNoteCard v-if="issued" type="warning" data-test="sharing-embed-issued">
 			<p>
-				{{ t('launchpad', 'Token {name} has been created. Copy it now: it is not shown again.', { name: issued.name }) }}
+				{{
+					t(
+						'launchpad',
+						'Token {name} has been created. Copy it now: it is not shown again.',
+						{ name: issued.name },
+					)
+				}}
 			</p>
-			<code class="sharing-embed__jwt" data-test="sharing-embed-jwt">{{ issued.jwt }}</code>
+			<code class="sharing-embed__jwt" data-test="sharing-embed-jwt">{{
+				issued.jwt
+			}}</code>
 			<div class="sharing-embed__row">
-				<NcButton data-test="sharing-embed-copy" @click="copy(issued.jwt, 'jwt')">
-					{{ copied === 'jwt' ? t('launchpad', 'Copied') : t('launchpad', 'Copy') }}
+				<NcButton
+					data-test="sharing-embed-copy"
+					@click="copy(issued.jwt, 'jwt')">
+					{{
+						copied === 'jwt'
+							? t('launchpad', 'Copied')
+							: t('launchpad', 'Copy')
+					}}
 				</NcButton>
-				<NcButton variant="tertiary" data-test="sharing-embed-issued-done" @click="issued = null">
+				<NcButton
+					variant="tertiary"
+					data-test="sharing-embed-issued-done"
+					@click="issued = null">
 					{{ t('launchpad', 'Done') }}
 				</NcButton>
 			</div>
@@ -50,47 +72,64 @@
 
 		<template v-else>
 			<NcLoadingIcon v-if="loading" />
-			<p v-else-if="tokens.length === 0" class="sharing-embed__hint" data-test="sharing-embed-empty">
+			<p
+				v-else-if="tokens.length === 0"
+				class="sharing-embed__hint"
+				data-test="sharing-embed-empty">
 				{{ t('launchpad', 'No embed tokens for this dashboard yet.') }}
 			</p>
-			<table v-else class="sharing-embed__table" data-test="sharing-embed-table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('launchpad', 'Name') }}</th>
-						<th scope="col">{{ t('launchpad', 'Shows') }}</th>
-						<th scope="col">{{ t('launchpad', 'Allowed website') }}</th>
-						<th scope="col">{{ t('launchpad', 'State') }}</th>
-						<th scope="col"><span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr
-						v-for="token in tokens"
-						:key="token.id"
-						:class="{ 'sharing-embed__selected': token.id === selectedId }"
-						:data-test="'sharing-embed-row-' + token.id"
+			<!-- #3864: a card per token, so name, what it shows, the site, the
+			     state and Withdraw stay inside the dialog at any width. -->
+			<ul v-else class="sharing-embed__list" data-test="sharing-embed-table">
+				<li
+					v-for="token in tokens"
+					:key="token.id"
+					class="sharing-embed__card"
+					:class="{ 'sharing-embed__selected': token.id === selectedId }"
+					:data-test="'sharing-embed-row-' + token.id">
+					<button
+						type="button"
+						class="sharing-embed__card-main"
+						:aria-pressed="token.id === selectedId ? 'true' : 'false'"
 						@click="selectedId = token.id">
-						<td>{{ token.name }}</td>
-						<td>{{ subjectLabel(token) }}</td>
-						<td>{{ (token.hostOrigins || []).join(', ') }}</td>
-						<td :data-test="'sharing-embed-state-' + token.id">
-							{{ stateLabel(token) }}
-						</td>
-						<td>
-							<NcButton
-								v-if="!token.revokedAt"
-								variant="tertiary"
-								:aria-label="t('launchpad', 'Withdraw {name}', { name: token.name })"
-								:data-test="'sharing-embed-withdraw-' + token.id"
-								@click.stop="revoking = token">
-								{{ t('launchpad', 'Withdraw') }}
-							</NcButton>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+						<span class="sharing-embed__card-name">{{
+							token.name
+						}}</span>
+						<span class="sharing-embed__card-fact">
+							<span class="sharing-embed__card-term">{{
+								t('launchpad', 'Shows')
+							}}</span>
+							{{ subjectLabel(token) }}
+						</span>
+						<span class="sharing-embed__card-fact">
+							<span class="sharing-embed__card-term">{{
+								t('launchpad', 'Allowed website')
+							}}</span>
+							{{ (token.hostOrigins || []).join(', ') }}
+						</span>
+						<span
+							class="sharing-embed__card-fact"
+							:data-test="'sharing-embed-state-' + token.id"
+							>{{ stateLabel(token) }}</span
+						>
+					</button>
+					<NcButton
+						v-if="!token.revokedAt"
+						variant="tertiary"
+						:aria-label="
+							t('launchpad', 'Withdraw {name}', { name: token.name })
+						"
+						:data-test="'sharing-embed-withdraw-' + token.id"
+						@click.stop="revoking = token">
+						{{ t('launchpad', 'Withdraw') }}
+					</NcButton>
+				</li>
+			</ul>
 
-			<div v-if="selected" class="sharing-embed__code" data-test="sharing-embed-code">
+			<div
+				v-if="selected"
+				class="sharing-embed__code"
+				data-test="sharing-embed-code">
 				<label class="sharing-embed__label" for="sharing-embed-code">
 					{{ t('launchpad', 'Code for the website') }}
 				</label>
@@ -101,19 +140,28 @@
 					:value="code"
 					@focus="$event.target.select()" />
 				<div class="sharing-embed__row">
-					<NcButton variant="tertiary" data-test="sharing-embed-copy-code" @click="copy(code, 'code')">
-						{{ copied === 'code' ? t('launchpad', 'Copied') : t('launchpad', 'Copy code') }}
+					<NcButton
+						variant="tertiary"
+						data-test="sharing-embed-copy-code"
+						@click="copy(code, 'code')">
+						{{
+							copied === 'code'
+								? t('launchpad', 'Copied')
+								: t('launchpad', 'Copy code')
+						}}
 					</NcButton>
 				</div>
 			</div>
 
 			<div class="sharing-embed__row">
-				<NcButton variant="secondary" data-test="sharing-embed-new" @click="creating = true">
+				<NcButton
+					variant="secondary"
+					data-test="sharing-embed-new"
+					@click="creating = true">
 					{{ t('launchpad', 'Create new embed token') }}
 				</NcButton>
 			</div>
 		</template>
-
 	</div>
 </template>
 
@@ -126,7 +174,17 @@ import EmbedTokenForm from '../../admin/embed/EmbedTokenForm.vue'
 import { NULLABLE_OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { embedApi, embedLoadError } from '../../../services/embedApi.js'
-import { embedCode, tokensForDashboard, tokenStatus } from '../../../utils/embedToken.js'
+import {
+	embedWidgetName,
+	ensureWidgetCatalog,
+	revokeReasonLabel,
+	widgetCatalog,
+} from '../../../utils/embedSubject.js'
+import {
+	embedCode,
+	tokensForDashboard,
+	tokenStatus,
+} from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
 
 /**
@@ -178,7 +236,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/embedded-analytics/spec.md#requirement-embed-tokens-on-the-sharing-tab-req-emb-011
 		 */
 		tokens() {
-			return tokensForDashboard(this.allTokens, this.dashboard?.uuid, this.placements.map((placement) => placement.id))
+			return tokensForDashboard(
+				this.allTokens,
+				this.dashboard?.uuid,
+				this.placements.map((placement) => placement.id),
+			)
 		},
 
 		/**
@@ -209,7 +271,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/embedded-analytics/spec.md#requirement-embed-tokens-on-the-sharing-tab-req-emb-011
 		 */
 		dashboardOption() {
-			return { id: this.dashboard?.id, uuid: this.dashboard?.uuid, name: this.dashboard?.name }
+			return {
+				id: this.dashboard?.id,
+				uuid: this.dashboard?.uuid,
+				name: this.dashboard?.name,
+			}
 		},
 
 		/**
@@ -219,7 +285,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/embedded-analytics/spec.md#requirement-embed-tokens-on-the-sharing-tab-req-emb-011
 		 */
 		formDefaults() {
-			return { subjectType: 'dashboard', subjectId: this.dashboard?.uuid ?? '', dashboardId: this.dashboard?.id ?? null }
+			return {
+				subjectType: 'dashboard',
+				subjectId: this.dashboard?.uuid ?? '',
+				dashboardId: this.dashboard?.id ?? null,
+			}
 		},
 	},
 
@@ -257,6 +327,7 @@ export default {
 			const [tokens, detail] = await Promise.allSettled([
 				embedApi.listTokens(),
 				api.getDashboardById(this.dashboard.id),
+				ensureWidgetCatalog(),
 			])
 			if (tokens.status === 'fulfilled') {
 				this.allTokens = tokens.value
@@ -264,7 +335,8 @@ export default {
 				this.allTokens = []
 				this.error = embedLoadError(tokens.reason)
 			}
-			const placements = detail.status === 'fulfilled' ? detail.value?.data?.placements : null
+			const placements =
+				detail.status === 'fulfilled' ? detail.value?.data?.placements : null
 			this.placements = Array.isArray(placements) ? placements : []
 			this.loading = false
 		},
@@ -287,7 +359,9 @@ export default {
 				this.selectedId = result?.id ?? null
 				this.creating = false
 			} catch (error) {
-				this.error = error?.response?.data?.message || t('launchpad', 'The embed token could not be saved.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The embed token could not be saved.')
 				logger.error('Failed to create embed token:', error)
 			} finally {
 				this.saving = false
@@ -307,9 +381,13 @@ export default {
 			this.error = ''
 			try {
 				const updated = await embedApi.revokeToken(token.id, reason, notes)
-				this.allTokens = this.allTokens.map((item) => (item.id === updated.id ? updated : item))
+				this.allTokens = this.allTokens.map((item) =>
+					item.id === updated.id ? updated : item,
+				)
 			} catch (error) {
-				this.error = error?.response?.data?.message || t('launchpad', 'The embed token could not be revoked.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The embed token could not be revoked.')
 				logger.error('Failed to revoke embed token:', error)
 			}
 		},
@@ -351,7 +429,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/embedded-analytics/spec.md#requirement-embed-tokens-on-the-sharing-tab-req-emb-011
 		 */
 		appUrl() {
-			const origin = typeof window === 'undefined' ? '' : window.location.origin
+			const origin =
+				typeof window === 'undefined' ? '' : window.location.origin
 			return origin + generateUrl('/apps/launchpad')
 		},
 
@@ -366,9 +445,11 @@ export default {
 			if (token?.subject?.type !== 'widget') {
 				return t('launchpad', 'The whole dashboard')
 			}
-			const placement = this.placements.find((item) => String(item.id) === String(token.subject.id))
-			const name = placement?.customTitle || placement?.tileTitle || placement?.widgetId || token.subject.id
-			return t('launchpad', 'Widget {name}', { name })
+			// #3863: the title the dashboard shows, as in the token form and the admin list.
+			return (
+				embedWidgetName(token.subject.id, this.placements, widgetCatalog())
+				|| t('launchpad', 'Widget')
+			)
 		},
 
 		/**
@@ -383,7 +464,8 @@ export default {
 			if (status === 'revoked') {
 				return t('launchpad', 'Revoked on {date} ({reason})', {
 					date: String(token.revokedAt).slice(0, 10),
-					reason: token.revocationReason || '',
+					// #3865: in the Revoke dialog's words, translated.
+					reason: revokeReasonLabel(token.revocationReason),
 				})
 			}
 			if (status === 'expired') {
@@ -409,8 +491,10 @@ export default {
 	font-weight: bold;
 }
 
+/* #3494: the hint size of every other hint on Sharing (.dashboard-config__hint). */
 .sharing-embed__hint {
 	margin: 0;
+	font-size: 12px;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -426,20 +510,61 @@ export default {
 	font-family: monospace;
 }
 
-.sharing-embed__table {
-	width: 100%;
-	border-collapse: collapse;
+.sharing-embed__list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
-.sharing-embed__table th,
-.sharing-embed__table td {
-	padding: 4px 8px;
+.sharing-embed__card {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+	padding: 8px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.sharing-embed__card-main {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
 	text-align: start;
-	border-bottom: 1px solid var(--color-border);
+	cursor: pointer;
 }
 
-.sharing-embed__table tbody tr {
-	cursor: pointer;
+.sharing-embed__card-name {
+	font-weight: bold;
+	overflow-wrap: anywhere;
+}
+
+.sharing-embed__card-fact {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.sharing-embed__card-term {
+	color: var(--color-text-maxcontrast);
+}
+
+.sharing-embed__card-term::after {
+	content: ': ';
+}
+
+.sharing-embed__card > :last-child:not(.sharing-embed__card-main) {
+	flex-shrink: 0;
 }
 
 .sharing-embed__selected {

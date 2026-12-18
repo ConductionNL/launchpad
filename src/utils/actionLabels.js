@@ -19,7 +19,14 @@ export const ACTION_LABELS = [
 	{ key: 'share-dashboard', ids: [], elsewhere: 'sharing' },
 	{ key: 'create-public-link', ids: [], elsewhere: 'sharing' },
 	{ key: 'add-widgets', ids: ['widget.add-widget', 'widget.add-tile'] },
-	{ key: 'edit-layout', ids: ['dashboard.update', 'widget.update-placement', 'widget.remove-placement'] },
+	{
+		key: 'edit-layout',
+		ids: [
+			'dashboard.update',
+			'widget.update-placement',
+			'widget.remove-placement',
+		],
+	},
 	{ key: 'manage-templates', ids: [], elsewhere: 'templates' },
 	{ key: 'manage-announcements', ids: ['announcement.manage'] },
 ]

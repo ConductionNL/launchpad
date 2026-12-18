@@ -19,7 +19,9 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 const loadAttentionFeed = vi.fn()
-const expandToRecords = vi.fn((items) => items.map((i) => ({ ...i, key: i.key + '/r', title: 'Record of ' + i.title })))
+const expandToRecords = vi.fn((items) =>
+	items.map((i) => ({ ...i, key: i.key + '/r', title: 'Record of ' + i.title })),
+)
 vi.mock('../../../../services/attentionFeed.js', async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
@@ -215,16 +217,28 @@ describe('AttentionWidget', () => {
 
 	it('waits in the rows it loads into, not a line of text (skeletons-follow-the-loaded-layout)', async () => {
 		loadAttentionFeed.mockReturnValue(new Promise(() => {}))
-		const list = mount(AttentionWidget, { props: { content: { layout: 'list', limit: 4 } } })
+		const list = mount(AttentionWidget, {
+			props: { content: { layout: 'list', limit: 4 } },
+		})
 		await list.vm.$nextTick()
 		const loading = list.find('[data-testid="attention-loading"]')
-		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('dated')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe(
+			'dated',
+		)
 		expect(loading.findAll('.cn-widget-placeholder__row')).toHaveLength(4)
-		expect(loading.find('.attention-widget__sr').text()).toBe('Checking your apps…')
+		expect(loading.find('.attention-widget__sr').text()).toBe(
+			'Checking your apps…',
+		)
 
-		const columns = mount(AttentionWidget, { props: { content: { layout: 'columns' } } })
+		const columns = mount(AttentionWidget, {
+			props: { content: { layout: 'columns' } },
+		})
 		await columns.vm.$nextTick()
-		expect(columns.find('[data-testid="attention-loading"] .cn-widget-placeholder').attributes('data-shape')).toBe('rows')
+		expect(
+			columns
+				.find('[data-testid="attention-loading"] .cn-widget-placeholder')
+				.attributes('data-shape'),
+		).toBe('rows')
 	})
 
 	it('shows at most the configured number of lines and counts the rest', async () => {
@@ -295,7 +309,9 @@ describe('AttentionWidget columns layout (LpToday "Vandaag eerst")', () => {
 
 	it('draws no filter field in the columns layout, as the board does', async () => {
 		const wrapper = await mountWith(feed, { layout: 'columns', limit: 3 })
-		expect(wrapper.findComponent({ name: 'WidgetRowFilter' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'WidgetRowFilter' }).exists()).toBe(
+			false,
+		)
 	})
 
 	it('takes 1 to 4 columns and falls back to 3', async () => {
@@ -326,82 +342,150 @@ describe('AttentionWidget columns layout (LpToday "Vandaag eerst")', () => {
 
 describe('AttentionWidget one card per record (LpToday)', () => {
 	it('asks for records and draws a card per record with itemCards', async () => {
-		const wrapper = await mountWith({ items: [item('dossiq', 'dossiq', 'error', 2)], failedApps: [], sourceCount: 1 }, { layout: 'columns', limit: 3, itemCards: true })
+		const wrapper = await mountWith(
+			{
+				items: [item('dossiq', 'dossiq', 'error', 2)],
+				failedApps: [],
+				sourceCount: 1,
+			},
+			{ layout: 'columns', limit: 3, itemCards: true },
+		)
 		expect(loadAttentionFeed).toHaveBeenCalledWith({ perSource: 3 })
-		expect(wrapper.find('.attention-widget__title').text()).toContain('Record of dossiq title')
+		expect(wrapper.find('.attention-widget__title').text()).toContain(
+			'Record of dossiq title',
+		)
 	})
 
 	it('counts only, one card per source, without itemCards', async () => {
-		const wrapper = await mountWith({ items: [item('dossiq', 'dossiq', 'error', 2)], failedApps: [], sourceCount: 1 }, { limit: 3 })
+		const wrapper = await mountWith(
+			{
+				items: [item('dossiq', 'dossiq', 'error', 2)],
+				failedApps: [],
+				sourceCount: 1,
+			},
+			{ limit: 3 },
+		)
 		expect(loadAttentionFeed).toHaveBeenCalledWith({ perSource: 1 })
 		expect(wrapper.findAll('.attention-widget__item')).toHaveLength(1)
-		expect(wrapper.find('.attention-widget__title').text()).toContain('dossiq title')
+		expect(wrapper.find('.attention-widget__title').text()).toContain(
+			'dossiq title',
+		)
 	})
 
 	// @spec openspec/changes/archive/2026-11-24-start-page-board-sync/specs/attention-feed/spec.md#requirement-vandaag-eerst-can-draw-one-card-per-record-req-att-007
 	it('stops at the limit in total across sources, in ranking order', async () => {
-		expandToRecords.mockImplementationOnce((items) => items.flatMap((i) => [
-			{ ...i, key: i.key + '/1', title: i.appName + ' record 1' },
-			{ ...i, key: i.key + '/2', title: i.appName + ' record 2' },
-		]))
-		const wrapper = await mountWith({
-			items: [item('dossiq', 'dossiq', 'error', 2), item('decidiq', 'decidiq', 'warning', 2)],
-			failedApps: [],
-			sourceCount: 2,
-		}, { layout: 'columns', limit: 3, itemCards: true })
-		const titles = wrapper.findAll('.attention-widget__title').map((n) => n.text())
-		expect(titles).toEqual(['Urgent: dossiq record 1', 'Urgent: dossiq record 2', 'Soon: decidiq record 1'])
+		expandToRecords.mockImplementationOnce((items) =>
+			items.flatMap((i) => [
+				{ ...i, key: i.key + '/1', title: i.appName + ' record 1' },
+				{ ...i, key: i.key + '/2', title: i.appName + ' record 2' },
+			]),
+		)
+		const wrapper = await mountWith(
+			{
+				items: [
+					item('dossiq', 'dossiq', 'error', 2),
+					item('decidiq', 'decidiq', 'warning', 2),
+				],
+				failedApps: [],
+				sourceCount: 2,
+			},
+			{ layout: 'columns', limit: 3, itemCards: true },
+		)
+		const titles = wrapper
+			.findAll('.attention-widget__title')
+			.map((n) => n.text())
+		expect(titles).toEqual([
+			'Urgent: dossiq record 1',
+			'Urgent: dossiq record 2',
+			'Soon: decidiq record 1',
+		])
 	})
 
 	describe('layout list (attention-list-layout)', () => {
 		const feed = (items) => ({ items, failedApps: [], sourceCount: 1 })
-		const withRecord = (deadline, overrides = {}) => item('dossiq', 'Dossiq', 'warning', 1, { record: { id: 'r', deadline }, ...overrides })
+		const withRecord = (deadline, overrides = {}) =>
+			item('dossiq', 'Dossiq', 'warning', 1, {
+				record: { id: 'r', deadline },
+				...overrides,
+			})
 
 		async function mountList(items, content = {}) {
 			loadAttentionFeed.mockResolvedValue(feed(items))
-			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'list', whenField: 'deadline', ...content } } })
+			const wrapper = mount(AttentionWidget, {
+				props: {
+					content: { layout: 'list', whenField: 'deadline', ...content },
+				},
+			})
 			await wrapper.setData({ now: '2026-12-01T08:00:00', locale: 'nl-NL' })
 			await flushPromises()
 			return wrapper
 		}
 
 		it('draws plain rows only with plainRows true (REQ-ATT-PLAIN-001)', async () => {
-			const plain = await mountList([withRecord('2026-12-01T11:00:00')], { plainRows: true })
-			expect(plain.find('.attention-widget').classes()).toContain('attention-widget--plain-rows')
+			const plain = await mountList([withRecord('2026-12-01T11:00:00')], {
+				plainRows: true,
+			})
+			expect(plain.find('.attention-widget').classes()).toContain(
+				'attention-widget--plain-rows',
+			)
 			const linked = await mountList([withRecord('2026-12-01T11:00:00')])
-			expect(linked.find('.attention-widget').classes()).not.toContain('attention-widget--plain-rows')
+			expect(linked.find('.attention-widget').classes()).not.toContain(
+				'attention-widget--plain-rows',
+			)
 		})
 
 		it('centres its rows only with rowAlign center (REQ-ATT-ROW-ALIGN-001)', async () => {
-			const centred = await mountList([withRecord('2026-12-01T11:00:00')], { rowAlign: 'center' })
-			expect(centred.find('.attention-widget').classes()).toContain('attention-widget--rows-centred')
+			const centred = await mountList([withRecord('2026-12-01T11:00:00')], {
+				rowAlign: 'center',
+			})
+			expect(centred.find('.attention-widget').classes()).toContain(
+				'attention-widget--rows-centred',
+			)
 			const top = await mountList([withRecord('2026-12-01T11:00:00')])
-			expect(top.find('.attention-widget').classes()).not.toContain('attention-widget--rows-centred')
+			expect(top.find('.attention-widget').classes()).not.toContain(
+				'attention-widget--rows-centred',
+			)
 		})
 
 		it('ignores plainRows outside the list layout', async () => {
-			loadAttentionFeed.mockResolvedValue(feed([withRecord('2026-12-01T11:00:00')]))
-			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'columns', plainRows: true } } })
+			loadAttentionFeed.mockResolvedValue(
+				feed([withRecord('2026-12-01T11:00:00')]),
+			)
+			const wrapper = mount(AttentionWidget, {
+				props: { content: { layout: 'columns', plainRows: true } },
+			})
 			await flushPromises()
-			expect(wrapper.find('.attention-widget').classes()).not.toContain('attention-widget--plain-rows')
+			expect(wrapper.find('.attention-widget').classes()).not.toContain(
+				'attention-widget--plain-rows',
+			)
 		})
 
 		it('draws each item as one link row with a when column and no app chip or button', async () => {
 			const wrapper = await mountList([withRecord('2026-12-01T11:00:00')])
 			const row = wrapper.find('.attention-widget__row')
-			expect(row.attributes('href')).toBe('/index.php/apps/dossiq/list?assignee=@me')
+			expect(row.attributes('href')).toBe(
+				'/index.php/apps/dossiq/list?assignee=@me',
+			)
 			expect(row.find('[data-testid="attention-when"]').text()).toBe('11:00')
 			expect(wrapper.find('.attention-widget__app').exists()).toBe(false)
 			expect(wrapper.find('.attention-widget__action').exists()).toBe(false)
-			expect(wrapper.find('.attention-widget').classes()).toContain('attention-widget--list')
+			expect(wrapper.find('.attention-widget').classes()).toContain(
+				'attention-widget--list',
+			)
 		})
 
 		it('reads an afternoon time in 24 hours in English too, as the calendar widget does', async () => {
-			loadAttentionFeed.mockResolvedValue(feed([withRecord('2026-12-01T15:30:00')]))
-			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'list', whenField: 'deadline' } } })
+			loadAttentionFeed.mockResolvedValue(
+				feed([withRecord('2026-12-01T15:30:00')]),
+			)
+			const wrapper = mount(AttentionWidget, {
+				props: { content: { layout: 'list', whenField: 'deadline' } },
+			})
 			await wrapper.setData({ now: '2026-12-01T08:00:00', locale: 'en' })
 			await flushPromises()
-			expect(wrapper.find('[data-testid="attention-when"]').text()).toBe('15:30')
+			expect(wrapper.find('[data-testid="attention-when"]').text()).toBe(
+				'15:30',
+			)
 		})
 
 		it('says today for a date without a time today, and day and month for another day', async () => {
@@ -409,7 +493,9 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 				withRecord('2026-12-01', { key: 'a', id: 'a' }),
 				withRecord('2026-12-03', { key: 'b', id: 'b' }),
 			])
-			const whens = wrapper.findAll('[data-testid="attention-when"]').map((w) => w.text())
+			const whens = wrapper
+				.findAll('[data-testid="attention-when"]')
+				.map((w) => w.text())
 			expect(whens[0]).toBe('today')
 			expect(whens[1]).toMatch(/^3 dec/)
 		})
@@ -417,40 +503,77 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 		it('leaves the when column empty without a record or a field', async () => {
 			const wrapper = await mountList([item('dossiq', 'Dossiq', 'error', 3)])
 			expect(wrapper.find('[data-testid="attention-when"]').text()).toBe('')
-			const noField = await mountList([withRecord('2026-12-01T11:00:00')], { whenField: '' })
+			const noField = await mountList([withRecord('2026-12-01T11:00:00')], {
+				whenField: '',
+			})
 			expect(noField.find('[data-testid="attention-when"]').text()).toBe('')
 		})
 
-		it('reads a source\'s own whenField and whenPrecision day (REQ-ATT-WHEN-SOURCE-001)', async () => {
+		it("reads a source's own whenField and whenPrecision day (REQ-ATT-WHEN-SOURCE-001)", async () => {
 			const wrapper = await mountList([
-				item('pipelinq', 'Pipelinq', 'info', 1, { key: 'a', id: 'a', whenField: 'startAt', record: { id: 'a', startAt: '2026-12-01T11:00:00' } }),
-				item('pipelinq', 'Pipelinq', 'warning', 1, { key: 'b', id: 'b', whenField: 'slaDeadline', whenPrecision: 'day', record: { id: 'b', slaDeadline: '2026-12-01T17:00:00' } }),
+				item('pipelinq', 'Pipelinq', 'info', 1, {
+					key: 'a',
+					id: 'a',
+					whenField: 'startAt',
+					record: { id: 'a', startAt: '2026-12-01T11:00:00' },
+				}),
+				item('pipelinq', 'Pipelinq', 'warning', 1, {
+					key: 'b',
+					id: 'b',
+					whenField: 'slaDeadline',
+					whenPrecision: 'day',
+					record: { id: 'b', slaDeadline: '2026-12-01T17:00:00' },
+				}),
 			])
-			const whens = wrapper.findAll('[data-testid="attention-when"]').map((w) => w.text())
+			const whens = wrapper
+				.findAll('[data-testid="attention-when"]')
+				.map((w) => w.text())
 			expect(whens).toEqual(['11:00', 'today'])
 		})
 
 		it('orders the rows by their when date only with order when (REQ-ATT-ORDER-WHEN-001)', async () => {
 			const rows = [
 				withRecord('2026-12-03', { key: 'late', id: 'late', title: 'Late' }),
-				item('dossiq', 'Dossiq', 'info', 1, { key: 'none', id: 'none', title: 'Undated' }),
-				withRecord('2026-12-01T11:00:00', { key: 'early', id: 'early', title: 'Early' }),
+				item('dossiq', 'Dossiq', 'info', 1, {
+					key: 'none',
+					id: 'none',
+					title: 'Undated',
+				}),
+				withRecord('2026-12-01T11:00:00', {
+					key: 'early',
+					id: 'early',
+					title: 'Early',
+				}),
 			]
 			const ordered = await mountList(rows, { order: 'when' })
-			expect(ordered.findAll('.attention-widget__title').map((t) => t.text().replace(/^[^:]*: /, ''))).toEqual(['Early', 'Late', 'Undated'])
+			expect(
+				ordered
+					.findAll('.attention-widget__title')
+					.map((t) => t.text().replace(/^[^:]*: /, '')),
+			).toEqual(['Early', 'Late', 'Undated'])
 			const ranked = await mountList(rows)
-			expect(ranked.findAll('.attention-widget__title').map((t) => t.text().replace(/^[^:]*: /, ''))).toEqual(['Late', 'Undated', 'Early'])
+			expect(
+				ranked
+					.findAll('.attention-widget__title')
+					.map((t) => t.text().replace(/^[^:]*: /, '')),
+			).toEqual(['Late', 'Undated', 'Early'])
 		})
 
-		it('asks the feed to leave the apps\' own sources out only with appSources false (REQ-ATT-WIDGET-ONLY-001)', async () => {
+		it("asks the feed to leave the apps' own sources out only with appSources false (REQ-ATT-WIDGET-ONLY-001)", async () => {
 			await mountList([], { appSources: false })
-			expect(loadAttentionFeed).toHaveBeenLastCalledWith(expect.objectContaining({ appSources: false }))
+			expect(loadAttentionFeed).toHaveBeenLastCalledWith(
+				expect.objectContaining({ appSources: false }),
+			)
 			await mountList([])
-			expect(loadAttentionFeed.mock.calls.at(-1)[0]).not.toHaveProperty('appSources')
+			expect(loadAttentionFeed.mock.calls.at(-1)[0]).not.toHaveProperty(
+				'appSources',
+			)
 		})
 
 		it('keeps the old rows without the option', async () => {
-			const wrapper = await mountWith(feed([withRecord('2026-12-01T11:00:00')]))
+			const wrapper = await mountWith(
+				feed([withRecord('2026-12-01T11:00:00')]),
+			)
 			expect(wrapper.find('.attention-widget__row').exists()).toBe(false)
 			expect(wrapper.find('.attention-widget__action').exists()).toBe(true)
 		})
@@ -468,9 +591,17 @@ describe('AttentionWidget rows layout (LpStart "Today first")', () => {
 	}
 
 	it('draws a mark, the text, the app chip and the action in one row, without a filter', async () => {
-		const wrapper = await mountWith(feed, { title: 'Today first', layout: 'rows', limit: 3 })
-		expect(wrapper.find('.attention-widget').classes()).toContain('attention-widget--rows')
-		expect(wrapper.findComponent({ name: 'WidgetRowFilter' }).exists()).toBe(false)
+		const wrapper = await mountWith(feed, {
+			title: 'Today first',
+			layout: 'rows',
+			limit: 3,
+		})
+		expect(wrapper.find('.attention-widget').classes()).toContain(
+			'attention-widget--rows',
+		)
+		expect(wrapper.findComponent({ name: 'WidgetRowFilter' }).exists()).toBe(
+			false,
+		)
 		const row = wrapper.findAll('.attention-widget__item')[0]
 		const parts = row.element.children
 		expect(Array.from(parts).map((el) => el.className)).toEqual([
@@ -479,12 +610,16 @@ describe('AttentionWidget rows layout (LpStart "Today first")', () => {
 			'attention-widget__app',
 			'attention-widget__action',
 		])
-		expect(row.find('.attention-widget__mark').attributes('aria-hidden')).toBe('true')
+		expect(row.find('.attention-widget__mark').attributes('aria-hidden')).toBe(
+			'true',
+		)
 	})
 
 	it('draws no mark without the option', async () => {
 		const wrapper = await mountWith(feed, { layout: 'columns' })
 		expect(wrapper.find('.attention-widget__mark').exists()).toBe(false)
-		expect(wrapper.find('.attention-widget').classes()).not.toContain('attention-widget--rows')
+		expect(wrapper.find('.attention-widget').classes()).not.toContain(
+			'attention-widget--rows',
+		)
 	})
 })

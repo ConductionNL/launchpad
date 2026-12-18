@@ -161,7 +161,9 @@ export async function readPlacements(
 	const res = await api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return body.placements ?? body.dashboard?.placements ?? body.data?.placements ?? []
+	return (
+		body.placements ?? body.dashboard?.placements ?? body.data?.placements ?? []
+	)
 }
 
 /**
@@ -177,7 +179,10 @@ export async function readContent(
 ): Promise<Record<string, any>> {
 	const all = await readPlacements(api, placement.dashboardId)
 	const found = all.find((p) => Number(p.id) === placement.id)
-	expect(found, `placement ${placement.id} not in ${JSON.stringify(all)}`).toBeTruthy()
+	expect(
+		found,
+		`placement ${placement.id} not in ${JSON.stringify(all)}`,
+	).toBeTruthy()
 	const content = found!.content
 	return typeof content === 'string' ? JSON.parse(content) : (content ?? {})
 }
@@ -305,19 +310,26 @@ export async function openAddNewsForm(page: Page): Promise<Locator> {
  * @param placement the placement.
  * @return the editor dialog.
  */
-export async function openNewsEditor(page: Page, placement: NewsPlacement): Promise<Locator> {
+export async function openNewsEditor(
+	page: Page,
+	placement: NewsPlacement,
+): Promise<Locator> {
 	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 		const more = page.locator(MORE_MENU)
 		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 		await page.locator('[data-testid="launchpad-more-menu-item-edit"]').click()
-		await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
+		await expect(page.locator('.launchpad-edit-mode')).toBeVisible({
+			timeout: 10_000,
+		})
 	}
 	const cell = page.locator(`[data-placement-id="${placement.id}"]`)
 	await expect(cell).toBeVisible({ timeout: 15_000 })
 	await cell.locator('.news-widget').first().click({ button: 'right' })
-	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
+	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({
+		timeout: 5_000,
+	})
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.news-widget-form')).toBeVisible()
 	return dialog
@@ -341,7 +353,11 @@ export async function chooseFormOption(
 ): Promise<void> {
 	const select = dialog.locator('.news-widget-form .v-select').nth(index)
 	await select.locator('.vs__dropdown-toggle').click()
-	await page.locator('.vs__dropdown-option').filter({ hasText: label }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: label })
+		.first()
+		.click()
 	await expect(select.locator('.vs__selected')).toContainText(label)
 }
 
@@ -375,7 +391,10 @@ export async function formOptionLabels(
  * @param key the field key (lowercase, digits, underscores).
  * @return the field id, for cleanup.
  */
-export async function createMetadataField(api: APIRequestContext, key: string): Promise<number> {
+export async function createMetadataField(
+	api: APIRequestContext,
+	key: string,
+): Promise<number> {
 	const res = await api.post(`${API}/admin/metadata-fields`, {
 		data: { key, label: `E2E ${key}`, type: 'text' },
 	})
@@ -396,7 +415,9 @@ export async function setDashboardMetadata(
 	uuid: string,
 	metadata: Record<string, string>,
 ): Promise<void> {
-	const res = await api.put(`${API}/dashboards/${uuid}/metadata`, { data: { metadata } })
+	const res = await api.put(`${API}/dashboards/${uuid}/metadata`, {
+		data: { metadata },
+	})
 	expect(res.status(), await res.text()).toBe(200)
 }
 
@@ -407,7 +428,10 @@ export async function setDashboardMetadata(
  * @param id the field id, or null.
  * @return nothing.
  */
-export async function removeMetadataField(api: APIRequestContext, id: number | null): Promise<void> {
+export async function removeMetadataField(
+	api: APIRequestContext,
+	id: number | null,
+): Promise<void> {
 	if (id === null || Number.isNaN(id)) {
 		return
 	}

@@ -9,11 +9,11 @@
  * Download. The owner of a dashboard sees no note and the full list.
  *
  * Gate-19 @e2e traceability:
- *   @e2e runtime-shell::read-only-group-notice
- *   @e2e runtime-shell::read-only-shared-notice
- *   @e2e runtime-shell::read-only-pinned-notice
- *   @e2e runtime-shell::read-only-owner-no-notice
- *   @e2e runtime-shell::read-only-arrow-keys-skip-notice
+ *   @e2e runtime-shell::a-group-dashboard-says-why
+ *   @e2e runtime-shell::the-arrow-keys-skip-the-notice
+ *   @e2e runtime-shell::a-dashboard-shared-to-view
+ *   @e2e runtime-shell::the-dashboard-the-administrator-provides
+ *   @e2e runtime-shell::the-owner-sees-no-notice
  *
  * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/tasks.md#task-4
  */
@@ -50,11 +50,17 @@ const THIS_DASHBOARD = '[data-testid="launchpad-more-menu-group-this-dashboard"]
 
 // REVIEW-LAUNCHPAD 47: every notice leads with the permission sentence, then
 // says why; the copy hint follows only when Duplicate is offered.
-const LEAD = 'You don\'t have permission to change this dashboard.'
+const LEAD = "You don't have permission to change this dashboard."
 const TEXT = {
-	group: new RegExp(`^${LEAD} Only the group's managers can change it\\.( Make a copy to create your own version\\.)?$`),
-	shared: new RegExp(`^${LEAD} It was shared with you to view\\.( Make a copy to create your own version\\.)?$`),
-	pinned: new RegExp(`^${LEAD} Your administrator provides it for everyone\\.( Make a copy to create your own version\\.)?$`),
+	group: new RegExp(
+		`^${LEAD} Only the group's managers can change it\\.( Make a copy to create your own version\\.)?$`,
+	),
+	shared: new RegExp(
+		`^${LEAD} It was shared with you to view\\.( Make a copy to create your own version\\.)?$`,
+	),
+	pinned: new RegExp(
+		`^${LEAD} Your administrator provides it for everyone\\.( Make a copy to create your own version\\.)?$`,
+	),
 }
 
 /**
@@ -68,7 +74,9 @@ async function openMore(page: Page): Promise<void> {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-	await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
+	await expect(
+		page.locator('[data-testid="launchpad-more-menu-panel"]'),
+	).toBeVisible()
 }
 
 /**
@@ -109,40 +117,64 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 		await admin.dispose()
 	})
 
-	// @e2e runtime-shell::read-only-group-notice
-	test('a member on a group dashboard reads the group notice and exactly three actions', async ({ browser }) => {
-		const dashboard = await createGroupDashboard(admin, groupId!, `${STAMP} group`)
+	// @e2e runtime-shell::a-group-dashboard-says-why
+	test('a member on a group dashboard reads the group notice and exactly three actions', async ({
+		browser,
+	}) => {
+		const dashboard = await createGroupDashboard(
+			admin,
+			groupId!,
+			`${STAMP} group`,
+		)
 		groupDashboards.push({ groupId: groupId!, uuid: String(dashboard.uuid) })
 		await setStartDashboard(member!.api, String(dashboard.uuid))
 
-		const { context, page } = await loginAs(browser, member!.username, member!.password)
+		const { context, page } = await loginAs(
+			browser,
+			member!.username,
+			member!.password,
+		)
 		try {
 			await openMore(page)
 			const notice = page.locator(`${THIS_DASHBOARD} ${NOTICE}`)
 			await expect(notice).toHaveText(TEXT.group)
 			await expect(notice).toHaveAttribute('role', 'note')
-			expect(await actionIds(page)).toEqual(['copy-link', 'duplicate', 'download'])
+			expect(await actionIds(page)).toEqual([
+				'copy-link',
+				'duplicate',
+				'download',
+			])
 		} finally {
 			await context.close()
 		}
 	})
 
-	// @e2e runtime-shell::read-only-arrow-keys-skip-notice
-	test('the arrow keys move from the Dashboards column past the notice to Copy link', async ({ browser }) => {
-		const { context, page } = await loginAs(browser, member!.username, member!.password)
+	// @e2e runtime-shell::the-arrow-keys-skip-the-notice
+	test('the arrow keys move from the Dashboards column past the notice to Copy link', async ({
+		browser,
+	}) => {
+		const { context, page } = await loginAs(
+			browser,
+			member!.username,
+			member!.password,
+		)
 		try {
 			await openMore(page)
 			await expect(page.locator(NOTICE)).toBeVisible()
 			// Down from the last item of the Dashboards column (More / Less).
-			await page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]').focus()
+			await page
+				.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
+				.focus()
 			await page.keyboard.press('ArrowDown')
-			await expect(page.locator('[data-testid="launchpad-more-menu-item-copy-link"]')).toBeFocused()
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-item-copy-link"]'),
+			).toBeFocused()
 		} finally {
 			await context.close()
 		}
 	})
 
-	// @e2e runtime-shell::read-only-shared-notice
+	// @e2e runtime-shell::a-dashboard-shared-to-view
 	test('a dashboard shared to view says so', async ({ browser }) => {
 		const shared = await seedDashboardWithWidget(admin, `${STAMP} shared`)
 		// A new dashboard is a draft, hidden from members (REQ-DASH-031/036).
@@ -150,7 +182,11 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 		await shareWith(admin, shared.id, member!.username, 'view_only')
 		await setStartDashboard(member!.api, shared.uuid)
 
-		const { context, page } = await loginAs(browser, member!.username, member!.password)
+		const { context, page } = await loginAs(
+			browser,
+			member!.username,
+			member!.password,
+		)
 		try {
 			await openMore(page)
 			await expect(page.locator(NOTICE)).toHaveText(TEXT.shared)
@@ -158,17 +194,25 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 			expect(await actionIds(page)).not.toContain('set-default')
 		} finally {
 			await context.close()
-			await admin.delete(`/index.php/apps/launchpad/api/dashboard/${shared.id}`)
+			await admin.delete(
+				`/index.php/apps/launchpad/api/dashboard/${shared.id}`,
+			)
 		}
 	})
 
-	// @e2e runtime-shell::read-only-pinned-notice
-	test('the dashboard the administrator provides for everyone says it is pinned', async ({ browser }) => {
+	// @e2e runtime-shell::the-dashboard-the-administrator-provides
+	test('the dashboard the administrator provides for everyone says it is pinned', async ({
+		browser,
+	}) => {
 		const ensured = await ensureDefaultGroupDefault(admin, `${STAMP} pinned`)
 		restoreDefault = ensured.restore
 		await setStartDashboard(member!.api, ensured.uuid)
 
-		const { context, page } = await loginAs(browser, member!.username, member!.password)
+		const { context, page } = await loginAs(
+			browser,
+			member!.username,
+			member!.password,
+		)
 		try {
 			await openMore(page)
 			await expect(page.locator(NOTICE)).toHaveText(TEXT.pinned)
@@ -177,12 +221,18 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 		}
 	})
 
-	// @e2e runtime-shell::read-only-owner-no-notice
-	test('the owner of a dashboard sees no notice and the full list', async ({ browser }) => {
+	// @e2e runtime-shell::the-owner-sees-no-notice
+	test('the owner of a dashboard sees no notice and the full list', async ({
+		browser,
+	}) => {
 		const own = await seedDashboardWithWidget(member!.api, `${STAMP} own`)
 		await setStartDashboard(member!.api, own.uuid)
 
-		const { context, page } = await loginAs(browser, member!.username, member!.password)
+		const { context, page } = await loginAs(
+			browser,
+			member!.username,
+			member!.password,
+		)
 		try {
 			await openMore(page)
 			await expect(page.locator(NOTICE)).toHaveCount(0)

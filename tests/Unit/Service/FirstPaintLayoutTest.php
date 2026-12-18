@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for FirstPaintLayout.
  *
  * @covers \OCA\LaunchPad\Service\FirstPaintLayout
+ * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
  */
 class FirstPaintLayoutTest extends TestCase {
 
@@ -114,4 +115,38 @@ class FirstPaintLayoutTest extends TestCase {
 		$this->assertSame(expected: ['x' => 0, 'y' => 1, 'w' => 1, 'h' => 2], actual: $narrow['l1']);
 		$this->assertSame(expected: ['x' => 0, 'y' => 3, 'w' => 4, 'h' => 1], actual: $narrow['right']);
 	}//end testTilesStayUnderTheirHeading()
+
+	/**
+	 * Widening scales x and w by the column ratio, keeps x inside the grid,
+	 * w at least one column and at most the grid.
+	 *
+	 * @return void
+	 */
+	public function testWideningScalesAndClamps(): void {
+		$nodes = [
+			['id' => 'a', 'x' => 2, 'y' => 0, 'w' => 3, 'h' => 2],
+			['id' => 'b', 'x' => 6, 'y' => 1, 'w' => 7, 'h' => 2],
+			['id' => 'c', 'x' => 0, 'y' => 2, 'w' => 0, 'h' => 2],
+		];
+
+		$wide = FirstPaintLayout::columnLayout(column: 12, oldColumn: 6, nodes: $nodes);
+
+		$this->assertSame(expected: ['x' => 4, 'w' => 6], actual: ['x' => $wide[0]['x'], 'w' => $wide[0]['w']]);
+		$this->assertSame(expected: ['x' => 11, 'w' => 12], actual: ['x' => $wide[1]['x'], 'w' => $wide[1]['w']]);
+		$this->assertSame(expected: ['x' => 0, 'w' => 1], actual: ['x' => $wide[2]['x'], 'w' => $wide[2]['w']]);
+		$this->assertSame(expected: [0, 1, 2], actual: array_column($wide, 'y'));
+	}//end testWideningScalesAndClamps()
+
+	/**
+	 * Two widgets on the same cell keep their input order, either way round.
+	 *
+	 * @return void
+	 */
+	public function testEqualKeysKeepTheirInputOrder(): void {
+		$a = ['id' => 'a', 'x' => 0, 'y' => 0, 'w' => 2, 'h' => 2];
+		$b = ['id' => 'b', 'x' => 0, 'y' => 0, 'w' => 2, 'h' => 2];
+
+		$this->assertSame(expected: ['a', 'b'], actual: array_column(FirstPaintLayout::readingOrder(nodes: [$a, $b], fromColumns: 12), 'id'));
+		$this->assertSame(expected: ['b', 'a'], actual: array_column(FirstPaintLayout::readingOrder(nodes: [$b, $a], fromColumns: 12), 'id'));
+	}//end testEqualKeysKeepTheirInputOrder()
 }//end class

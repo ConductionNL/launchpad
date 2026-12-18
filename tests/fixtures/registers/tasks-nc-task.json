@@ -1,0 +1,19 @@
+{
+	"_comment": [
+		"Property names of OpenRegister's virtual `nc-task` schema in register `tasks` (the reader's CalDAV tasks),",
+		"copied from ConductionNL/openregister lib/Repair/SeedAppVirtualSchemas.php at 7114945 on 2026-12-12. ShippedTemplateServiceTest",
+		"holds every field a shipped template names on register `tasks`, schema `nc-task`, against this list. It is a COPY."
+	],
+	"register": "tasks",
+	"schema": "nc-task",
+	"enums": {},
+	"properties": [
+		"completed",
+		"description",
+		"dueDate",
+		"id",
+		"priority",
+		"status",
+		"title"
+	]
+}

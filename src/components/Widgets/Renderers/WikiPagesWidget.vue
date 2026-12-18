@@ -6,12 +6,23 @@
 <template>
 	<div class="wiki-pages-widget" data-testid="wiki-pages-widget">
 		<p
-			v-if="(state === 'not-connected' || state === 'unavailable') && !showsPagesWhenNotConnected"
+			v-if="
+				(state === 'not-connected' || state === 'unavailable')
+				&& !showsPagesWhenNotConnected
+			"
 			class="wiki-pages-widget__state"
 			data-testid="wiki-pages-not-connected">
-			{{ state === 'not-connected'
-				? t('launchpad', 'The wiki is not connected yet. Ask your administrator to connect XWiki.')
-				: t('launchpad', 'The wiki needs OpenRegister. Ask your administrator to enable it.') }}
+			{{
+				state === 'not-connected'
+					? t(
+							'launchpad',
+							'The wiki is not connected yet. Ask your administrator to connect XWiki.',
+						)
+					: t(
+							'launchpad',
+							'The wiki needs OpenRegister. Ask your administrator to enable it.',
+						)
+			}}
 		</p>
 
 		<template v-else>
@@ -25,7 +36,10 @@
 				<label :for="searchId" class="wiki-pages-widget__search-label">
 					{{ t('launchpad', 'Search the wiki') }}
 				</label>
-				<Magnify :size="16" class="wiki-pages-widget__search-icon" aria-hidden="true" />
+				<Magnify
+					:size="16"
+					class="wiki-pages-widget__search-icon"
+					aria-hidden="true" />
 				<input
 					:id="searchId"
 					:value="query"
@@ -33,7 +47,7 @@
 					type="search"
 					:placeholder="t('launchpad', 'Search the wiki')"
 					data-testid="wiki-pages-search"
-					@input="onQuery($event.target.value)">
+					@input="onQuery($event.target.value)" />
 			</form>
 			<NcTextField
 				v-else
@@ -57,31 +71,60 @@
 				<!-- content.layout "compact": favourites as starred links, the
 				     other lists as one-line rows with the detail at the end. -->
 				<template v-if="compact && !section.loading">
-					<p v-if="section.pages.length === 0" class="wiki-pages-widget__empty">
+					<p
+						v-if="section.pages.length === 0"
+						class="wiki-pages-widget__empty">
 						{{ section.emptyLabel }}
 					</p>
-					<ul v-else-if="section.key === 'favourites'" class="wiki-pages-widget__links" data-testid="wiki-pages-links">
-						<li v-for="page in section.pages" :key="page.reference" class="wiki-pages-widget__link-row">
-							<Star :size="14" class="wiki-pages-widget__star" aria-hidden="true" />
+					<ul
+						v-else-if="section.key === 'favourites'"
+						class="wiki-pages-widget__links"
+						data-testid="wiki-pages-links">
+						<li
+							v-for="page in section.pages"
+							:key="page.reference"
+							class="wiki-pages-widget__link-row">
+							<Star
+								:size="14"
+								class="wiki-pages-widget__star"
+								aria-hidden="true" />
 							<a
 								v-if="page.url"
 								:href="page.url"
 								class="wiki-pages-widget__link"
 								target="_blank"
-								rel="noopener noreferrer">{{ page.title }}</a>
-							<span v-else class="wiki-pages-widget__link">{{ page.title }}</span>
+								rel="noopener noreferrer"
+								>{{ page.title }}</a
+							>
+							<span v-else class="wiki-pages-widget__link">{{
+								page.title
+							}}</span>
 						</li>
 					</ul>
-					<ul v-else class="wiki-pages-widget__rows" data-testid="wiki-pages-rows">
-						<li v-for="page in section.pages" :key="page.reference" class="wiki-pages-widget__row">
+					<ul
+						v-else
+						class="wiki-pages-widget__rows"
+						data-testid="wiki-pages-rows">
+						<li
+							v-for="page in section.pages"
+							:key="page.reference"
+							class="wiki-pages-widget__row">
 							<a
 								v-if="page.url"
 								:href="page.url"
 								class="wiki-pages-widget__row-title"
 								target="_blank"
-								rel="noopener noreferrer">{{ page.title }}</a>
-							<span v-else class="wiki-pages-widget__row-title">{{ page.title }}</span>
-							<span v-if="page.space" class="wiki-pages-widget__row-meta">{{ page.space }}</span>
+								rel="noopener noreferrer"
+								>{{ page.title }}</a
+							>
+							<span v-else class="wiki-pages-widget__row-title">{{
+								page.title
+							}}</span>
+							<span
+								v-if="page.space"
+								class="wiki-pages-widget__row-meta"
+								>{{ page.space }}</span
+							>
 						</li>
 					</ul>
 				</template>
@@ -116,7 +159,11 @@ import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { readWikiFavourites, saveWikiFavourites, searchWikiPages } from '../../../services/wikiPages.js'
+import {
+	readWikiFavourites,
+	saveWikiFavourites,
+	searchWikiPages,
+} from '../../../services/wikiPages.js'
 import { logger } from '../../../utils/logger.js'
 
 /** How long the search waits after the last key before it asks the wiki. */
@@ -187,11 +234,31 @@ export default {
 		 */
 		sections() {
 			if (this.query.trim() !== '') {
-				return [{ key: 'results', title: t('launchpad', 'Search results'), pages: this.results, loading: this.searching, emptyLabel: t('launchpad', 'No page matches your search') }]
+				return [
+					{
+						key: 'results',
+						title: t('launchpad', 'Search results'),
+						pages: this.results,
+						loading: this.searching,
+						emptyLabel: t('launchpad', 'No page matches your search'),
+					},
+				]
 			}
 			return [
-				{ key: 'favourites', title: t('launchpad', 'Favourites'), pages: this.shownFavourites, loading: false, emptyLabel: t('launchpad', 'Star a page to keep it here') },
-				{ key: 'recent', title: this.recentTitle, pages: this.recent, loading: this.state === 'loading', emptyLabel: t('launchpad', 'No pages yet') },
+				{
+					key: 'favourites',
+					title: t('launchpad', 'Favourites'),
+					pages: this.shownFavourites,
+					loading: false,
+					emptyLabel: t('launchpad', 'Star a page to keep it here'),
+				},
+				{
+					key: 'recent',
+					title: this.recentTitle,
+					pages: this.recent,
+					loading: this.state === 'loading',
+					emptyLabel: t('launchpad', 'No pages yet'),
+				},
 			]
 		},
 
@@ -209,7 +276,9 @@ export default {
 		 */
 		recentTitle() {
 			const title = this.content?.recentTitle
-			return typeof title === 'string' && title.trim() !== '' ? title.trim() : t('launchpad', 'Recent')
+			return typeof title === 'string' && title.trim() !== ''
+				? title.trim()
+				: t('launchpad', 'Recent')
 		},
 
 		/**
@@ -234,7 +303,9 @@ export default {
 		 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-a-person-keeps-favourite-pages-req-wiki-002
 		 */
 		shownFavourites() {
-			const favourites = this.showsPagesWhenNotConnected ? this.favourites : this.inSpace(this.favourites)
+			const favourites = this.showsPagesWhenNotConnected
+				? this.favourites
+				: this.inSpace(this.favourites)
 			return favourites.slice(0, this.limit)
 		},
 
@@ -250,18 +321,29 @@ export default {
 			if (!set || typeof set !== 'object') {
 				return null
 			}
-			const pages = (list, kind) => (Array.isArray(list) ? list : [])
-				.filter((page) => page && typeof page.title === 'string' && page.title.trim() !== '')
-				.slice(0, this.limit)
-				.map((page, index) => ({
-					reference: `${kind}-${index}`,
-					title: page.title,
-					url: typeof page.url === 'string' && page.url !== '' ? page.url : undefined,
-					space: typeof page.meta === 'string' ? page.meta : '',
-				}))
+			const pages = (list, kind) =>
+				(Array.isArray(list) ? list : [])
+					.filter(
+						(page) =>
+							page
+							&& typeof page.title === 'string'
+							&& page.title.trim() !== '',
+					)
+					.slice(0, this.limit)
+					.map((page, index) => ({
+						reference: `${kind}-${index}`,
+						title: page.title,
+						url:
+							typeof page.url === 'string' && page.url !== ''
+								? page.url
+								: undefined,
+						space: typeof page.meta === 'string' ? page.meta : '',
+					}))
 			const favourites = pages(set.favourites, 'favourite')
 			const recent = pages(set.recent, 'recent')
-			return favourites.length === 0 && recent.length === 0 ? null : { favourites, recent }
+			return favourites.length === 0 && recent.length === 0
+				? null
+				: { favourites, recent }
 		},
 
 		/**
@@ -269,7 +351,9 @@ export default {
 		 * @spec openspec/changes/wiki-pages-when-not-connected/specs/wiki-widget/spec.md#requirement-a-placement-can-show-pages-while-no-wiki-is-connected-req-wiki-004
 		 */
 		showsPagesWhenNotConnected() {
-			return this.state === 'not-connected' && this.pagesWhenNotConnected !== null
+			return (
+				this.state === 'not-connected' && this.pagesWhenNotConnected !== null
+			)
 		},
 	},
 
@@ -310,7 +394,9 @@ export default {
 		 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-a-team-wiki-shows-one-space-req-wiki-003
 		 */
 		inSpace(pages) {
-			return this.space === '' ? pages : pages.filter((page) => page.space === this.space)
+			return this.space === ''
+				? pages
+				: pages.filter((page) => page.space === this.space)
 		},
 
 		/**
@@ -346,7 +432,10 @@ export default {
 				return
 			}
 			this.searching = true
-			this.searchTimer = setTimeout(() => this.search(this.query.trim()), SEARCH_DELAY_MS)
+			this.searchTimer = setTimeout(
+				() => this.search(this.query.trim()),
+				SEARCH_DELAY_MS,
+			)
 		},
 
 		/**
@@ -382,7 +471,9 @@ export default {
 		 */
 		favouriteLabel(item) {
 			return this.isFavourite(item.id)
-				? t('launchpad', 'Remove {title} from favourites', { title: item.title })
+				? t('launchpad', 'Remove {title} from favourites', {
+						title: item.title,
+					})
 				: t('launchpad', 'Add {title} to favourites', { title: item.title })
 		},
 
@@ -396,9 +487,13 @@ export default {
 		async toggleFavourite(reference) {
 			const before = this.favourites
 			if (this.isFavourite(reference)) {
-				this.favourites = before.filter((page) => page.reference !== reference)
+				this.favourites = before.filter(
+					(page) => page.reference !== reference,
+				)
 			} else {
-				const page = [...this.results, ...this.recent].find((entry) => entry.reference === reference)
+				const page = [...this.results, ...this.recent].find(
+					(entry) => entry.reference === reference,
+				)
 				if (!page) {
 					return
 				}

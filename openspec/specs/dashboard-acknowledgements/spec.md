@@ -51,18 +51,23 @@ placement MUST be unchanged.
 
 The system MUST apply forced delivery to a widget placement with
 `requiresAcknowledgement = 1` for which the current user has no receipt at the
-current `acknowledgementContentVersion`: the widget MUST render a blocking
-acknowledgement prompt carrying the `acknowledgementPrompt` text and a single
-sign-off affordance, and the recipient MUST NOT be able to dismiss the prompt by
-any means other than acknowledging (consistent with `isCompulsory`, which
-already prevents removal). The dashboard MUST expose a count of the user's
-outstanding (unacknowledged) mandatory items.
+current `acknowledgementContentVersion`: the widget MUST show, as its card's
+foot row under its content (board LpIntranet), a sign-off button carrying the
+`acknowledgementPrompt` text ("I have read this" when the author gave none),
+a cross beside it, and the deadline when one is set. The cross is a second
+sign-off, not a dismiss: it MUST record the same receipt as the button, so
+both count as read. The recipient MUST NOT be able to remove the row by any
+means other than acknowledging: no dismiss, close or snooze that skips the
+receipt (consistent with `isCompulsory`, which already prevents removal). The
+dashboard MUST expose a count of the user's outstanding (unacknowledged)
+mandatory items.
 
-#### Scenario: Unacknowledged item blocks with a sign-off prompt
+#### Scenario: Unacknowledged item asks for a sign-off
 
 - **GIVEN** user "alice" opens a dashboard containing placement `p-integriteitscode` (`requiresAcknowledgement = 1`, `acknowledgementContentVersion = 1`) for which she has no receipt
 - **WHEN** the dashboard renders
-- **THEN** the widget MUST display the `acknowledgementPrompt` text and a sign-off affordance
+- **THEN** the card MUST show its content and, under it, a sign-off button with the `acknowledgementPrompt` text and a cross beside it
+- **AND** a click on the cross MUST record the same receipt as the button
 - **AND** the widget MUST NOT offer any dismiss / close / snooze affordance that bypasses acknowledgement
 - **AND** the dashboard MUST report an outstanding-acknowledgements count of at least `1`
 
@@ -102,10 +107,14 @@ members of the groups its template routes to or, without group routing, the
 owners of the dashboards holding a copy. In both cases the recipients of a
 share of a personal dashboard holding the announcement (every user it is
 shared with and every live member of a group it is shared with) MUST be in the
-audience: they see the widget, so they MUST confirm it like the owner, the
-announcement MUST be pending for them (REQ-ACK-002), and they MUST appear in
-the read-receipt report (REQ-ACK-004). A user reached through several
-dashboards MUST be asked once per announcement.
+audience, and so MUST the live members of the group of a group dashboard
+(`group_shared`) holding it, who open that dashboard as members: they see the
+widget, so they MUST confirm it like the owner, the announcement MUST be
+pending for them (REQ-ACK-002), and they MUST appear in the read-receipt
+report (REQ-ACK-004). The audience is no wider than who can already open the
+dashboard; the dashboard for every user (the `default` group sentinel) adds no
+one. A user reached through several dashboards MUST be asked once per
+announcement.
 
 #### Scenario: First acknowledgement writes exactly one receipt
 
@@ -143,6 +152,14 @@ dashboards MUST be asked once per announcement.
 - **THEN** the announcement MUST be pending for pieter and his view of tom's dashboard MUST show the blocking prompt
 - **AND** pieter MUST appear as pending in tom's read-receipt report
 - **AND** a user the dashboard is not shared with, and who holds no copy, MUST still be rejected with `403`
+
+#### Scenario: A member of a group dashboard's group must confirm
+
+- **GIVEN** group dashboard "Intranet" of group "medewerkers" holds a widget that asks for a read confirmation, and "pieter" is a member of "medewerkers"
+- **WHEN** pieter's outstanding items are listed
+- **THEN** the announcement MUST be pending for pieter and his Intranet MUST show the sign-off row under the widget
+- **AND** pieter MUST be allowed to acknowledge it and MUST appear in the read-receipt report
+- **AND** a user who is not a member of "medewerkers", and holds no copy or share, MUST still be rejected with `403`
 
 ### Requirement: REQ-ACK-004 Admin read-receipt report scoped to the audience
 
@@ -309,15 +326,12 @@ right, and a 17px title. It SHALL keep this frame after the reader confirmed and
 - **WHEN** he opens Vandaag
 - **THEN** the card has a bar in the primary colour on its left edge and a 17px title
 
-@e2e exclude A frame of the board look; pinned by src/components/__tests__/WidgetWrapper.announcement.spec.js and measured with compdiff on LpToday / LpIntranet.
-
 ### Requirement: REQ-ACK-012 A placement can wear the announcement frame without a read gate
 A placement whose content sets `frame: "announcement"` MUST wear the announcement frame of REQ-ACK-011 (the bar in the
 primary colour, the 24px/20px inset) without asking for a read confirmation, and the announcement card inside it MUST
 draw no box of its own. A placement without the key MUST look as before.
 
 #### Scenario: Today's announcement card
-@e2e exclude Unit: vitest src/components/__tests__/WidgetWrapper.announcement.spec.js
 - GIVEN an announcements placement with `frame: "announcement"`, `category: "Announcement"` and `limit: 1`
 - WHEN Pieter opens Today in the board look
 - THEN the placement shows a 4px primary bar on its left edge and the announcement 24px in
@@ -325,7 +339,6 @@ draw no box of its own. A placement without the key MUST look as before.
 - AND there is no second box around the announcement and no acknowledgement prompt
 
 #### Scenario: A placement without the key
-@e2e exclude Unit: vitest src/components/__tests__/WidgetWrapper.announcement.spec.js
 - GIVEN an announcements placement without `frame`
 - WHEN a reader opens the dashboard
 - THEN the placement has no announcement frame and its cards keep their own box

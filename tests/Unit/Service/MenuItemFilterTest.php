@@ -137,6 +137,8 @@ class MenuItemFilterTest extends TestCase {
 		$this->assertSame(expected: $items, actual: MenuItemFilter::filterItems(items: $items, groupIds: null));
 		$this->assertFalse(condition: MenuItemFilter::hasGroupItems(items: $items));
 		$this->assertTrue(condition: MenuItemFilter::hasGroupItems(items: self::menu()));
+		$this->assertFalse(condition: MenuItemFilter::hasGroupItems(items: ['loose text', 42]));
+		$this->assertTrue(condition: MenuItemFilter::hasGroupItems(items: ['loose text', ['id' => 'b', 'groupVisibility' => ['x']]]));
 	}//end testAnEmptyGroupListMeansEveryone()
 
 	/**
@@ -152,6 +154,7 @@ class MenuItemFilterTest extends TestCase {
 			['id' => 1, 'widgetId' => 'text', 'content' => ['items' => [['groupVisibility' => ['x']]]]],
 			['id' => 2] + $menu,
 			['id' => 3, 'widgetId' => 'container', 'content' => ['placements' => [$menu], 'tabs' => [['placements' => [$menu]]]]],
+			['id' => 4, 'widgetId' => 'menu', 'content' => null],
 		];
 
 		$out = $this->filter->filterPlacements(placements: $placements, userId: '');
@@ -162,6 +165,7 @@ class MenuItemFilterTest extends TestCase {
 		$this->assertSame(expected: ['home'], actual: array_column(array: $out[2]['content']['placements'][0]['content']['items'], column_key: 'id'));
 		$inTab = $out[2]['content']['tabs'][0]['placements'][0]['content']['items'];
 		$this->assertSame(expected: ['home'], actual: array_column(array: $inTab, column_key: 'id'));
+		$this->assertSame(expected: $placements[3], actual: $out[3]);
 	}//end testPlacementsFilterMenusAtEveryLevel()
 
 	/**

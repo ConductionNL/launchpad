@@ -25,19 +25,34 @@ const plain = { id: 2, content: {} }
 
 describe('Views packsCardsUp', () => {
 	it('packs in view mode when a card keeps its content height', () => {
-		expect(Views.computed.packsCardsUp.call({ isEditMode: false, shownPlacements: [plain, fit] })).toBe(true)
+		expect(
+			Views.computed.packsCardsUp.call({
+				isEditMode: false,
+				shownPlacements: [plain, fit],
+			}),
+		).toBe(true)
 	})
 
 	it('does not pack a dashboard without such a card', () => {
-		expect(Views.computed.packsCardsUp.call({ isEditMode: false, shownPlacements: [plain, { id: 3 }] })).toBe(false)
+		expect(
+			Views.computed.packsCardsUp.call({
+				isEditMode: false,
+				shownPlacements: [plain, { id: 3 }],
+			}),
+		).toBe(false)
 	})
 
 	it('does not pack in edit mode', () => {
-		expect(Views.computed.packsCardsUp.call({ isEditMode: true, shownPlacements: [fit] })).toBe(false)
+		expect(
+			Views.computed.packsCardsUp.call({
+				isEditMode: true,
+				shownPlacements: [fit],
+			}),
+		).toBe(false)
 	})
 
 	it('hands the grid float as the opposite of packing', () => {
 		const source = readFileSync(join(__dirname, '../Views.vue'), 'utf8')
-		expect(source).toContain(':float="!packsCardsUp"')
+		expect(source).toContain('float: !this.packsCardsUp')
 	})
 })

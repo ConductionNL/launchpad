@@ -14,7 +14,7 @@
 }
 
 .launchpad-admin__error {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 	color: var(--color-primary-element-text);
 	padding: var(--default-grid-baseline);
 	border-radius: var(--border-radius);

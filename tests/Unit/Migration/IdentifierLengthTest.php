@@ -211,4 +211,67 @@ class IdentifierLengthTest extends TestCase {
 			"These entity properties derive a column name Nextcloud will reject:\n" . implode("\n", $offenders)
 		);
 	}
+
+	/**
+	 * A table whose name is 23 characters or more must name its primary key.
+	 *
+	 * Nextcloud 32 refuses an unnamed primary key on such a table at install
+	 * time ("Primary index name on ... is too long."): on MySQL and SQLite the
+	 * key is called `primary`, which it treats as a default name derived from
+	 * the table, and it allows that only below 23 characters. Nextcloud 33 and
+	 * later raised the limit to 63, so only a fresh install on 32 failed, at
+	 * `app:enable`, before a single test ran. A short explicit name passes on
+	 * every version, so every file that creates such a table names every key.
+	 *
+	 * @return void
+	 */
+	public function testEveryLongTableNamesItsPrimaryKey(): void {
+		$offenders = [];
+		$longTables = 0;
+
+		foreach (glob($this->migrationDir() . '/*.php') as $file) {
+			$source = file_get_contents($file);
+
+			preg_match_all('/const\s+([A-Z_]+)\s*=\s*\'([a-z0-9_]+)\'/', $source, $consts);
+			$constants = array_combine($consts[1], $consts[2]);
+
+			preg_match_all(
+				'/createTable\(\s*(?:tableName:\s*)?(?:\'([a-z0-9_]+)\'|self::([A-Z_]+))/',
+				$source,
+				$created,
+				PREG_SET_ORDER
+			);
+
+			$hasLongTable = false;
+			foreach ($created as $match) {
+				$table = ($match[1] ?? '') !== '' ? $match[1] : ($constants[$match[2] ?? ''] ?? '');
+				if (strlen($table) >= 23) {
+					$hasLongTable = true;
+					$longTables++;
+				}
+			}
+
+			if ($hasLongTable === false) {
+				continue;
+			}
+
+			preg_match_all('/setPrimaryKey\(([^;]*)\);/', $source, $keys);
+			foreach ($keys[1] as $arguments) {
+				if (preg_match('/^(?:columnNames:\s*)?\[[^\]]*\]\s*,\s*(?:indexName:\s*)?\'([a-z0-9_]+)\'$/', trim($arguments), $name) !== 1
+					|| strlen($name[1]) > self::MAX_LENGTH
+				) {
+					$offenders[] = basename($file) . ': setPrimaryKey(' . trim($arguments) . ')';
+				}
+			}
+		}
+
+		// Control: the scan must see the long tables that exist today.
+		$this->assertGreaterThan(15, $longTables, 'The table scanner matched almost nothing — the regex is broken.');
+		$this->assertSame(
+			[],
+			$offenders,
+			"Nextcloud 32 refuses these unnamed (or over-long) primary keys on a table of 23+ characters:\n"
+			. implode("\n", $offenders)
+		);
+	}
 }//end class

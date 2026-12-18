@@ -31,6 +31,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { gotoLaunchPad, openAddWidgetModal } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -50,7 +51,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Content forms ${Date.now()}`)
@@ -63,20 +64,26 @@ test.afterAll(async () => {
 
 test('configure the KCC waiting time live tile', async ({ page }) => {
 	await page.route('**/apps/launchpad/api/livetile/connector/status', (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ available: true }) }),
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ available: true }),
+		}),
 	)
 	await page.route(orApi('objects/integriq/app_connection'), (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',
 			body: JSON.stringify({
-				results: [{
-					id: 'conn-kcc',
-					sourceId: 'kcc-queue',
-					title: 'Contact centre queue',
-					status: 'ok',
-					lastSuccessAt: '2026-11-25T10:38:00Z',
-				}],
+				results: [
+					{
+						id: 'conn-kcc',
+						sourceId: 'kcc-queue',
+						title: 'Contact centre queue',
+						status: 'ok',
+						lastSuccessAt: '2026-11-25T10:38:00Z',
+					},
+				],
 			}),
 		}),
 	)
@@ -90,14 +97,23 @@ test('configure the KCC waiting time live tile', async ({ page }) => {
 
 	await dialog.getByRole('combobox', { name: 'Connection' }).click()
 	// NcSelect renders its list outside the modal, where it has no option role in the accessibility tree.
-	await page.locator('.vs__dropdown-option').filter({ hasText: 'Contact centre queue' }).click()
-	await expect(dialog.getByTestId('live-tile-last-success')).toContainText('Last success:')
-	await expect(dialog.getByTestId('live-tile-last-success')).not.toContainText('Not yet')
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: 'Contact centre queue' })
+		.click()
+	await expect(dialog.getByTestId('live-tile-last-success')).toContainText(
+		'Last success:',
+	)
+	await expect(dialog.getByTestId('live-tile-last-success')).not.toContainText(
+		'Not yet',
+	)
 
 	await dialog.getByLabel('Path in the response').fill('wait.minutes')
 	await dialog.getByTestId('live-tile-view-value').check()
 	await dialog.getByLabel('Unit (optional)').fill('minutes')
-	await dialog.getByRole('textbox', { name: 'Title', exact: true }).fill('KCC waiting time')
+	await dialog
+		.getByRole('textbox', { name: 'Title', exact: true })
+		.fill('KCC waiting time')
 
 	const preview = dialog.getByTestId('live-tile-preview')
 	await expect(preview).toContainText('KCC waiting time')
@@ -105,7 +121,9 @@ test('configure the KCC waiting time live tile', async ({ page }) => {
 	await expect(preview).toContainText('Refreshes every 5 minutes')
 })
 
-test('an image without alternative text is refused and the field is named', async ({ page }) => {
+test('an image without alternative text is refused and the field is named', async ({
+	page,
+}) => {
 	await gotoLaunchPad(page)
 	await openAddWidgetModal(page, 'image')
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
@@ -117,7 +135,9 @@ test('an image without alternative text is refused and the field is named', asyn
 	await expect(add).toBeDisabled()
 	await expect(add).toHaveAttribute('title', 'Alternative text is required')
 
-	await dialog.getByLabel('Text for who does not see the image').fill('The team at the town hall')
+	await dialog
+		.getByLabel('Text for who does not see the image')
+		.fill('The team at the town hall')
 	await expect(add).toBeEnabled()
 })
 
@@ -126,9 +146,13 @@ test('add an external calendar with 7 days', async ({ page }) => {
 	await openAddWidgetModal(page, 'calendar')
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
-	await dialog.getByLabel('External calendar (ICS address)').fill('https://calendar.example.org/holidays.ics')
+	await dialog
+		.getByLabel('Address', { exact: true })
+		.fill('https://calendar.example.org/holidays.ics')
 	await dialog.getByRole('button', { name: /^add$/i }).first().click()
-	await expect(dialog.getByText('https://calendar.example.org/holidays.ics')).toBeVisible()
+	await expect(
+		dialog.getByText('https://calendar.example.org/holidays.ics'),
+	).toBeVisible()
 	await dialog.getByTestId('calendar-period-week').check()
 	await expect(dialog.getByTestId('calendar-period-week')).toBeChecked()
 

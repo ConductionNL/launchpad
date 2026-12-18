@@ -33,7 +33,11 @@ import type { SeededDashboard } from '../support/dashboardFixture.ts'
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { ensureDefaultWidgetRestriction } from '../fixtures/role-feature-permissions.ts'
 import { BASE_URL } from '../support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from '../support/dashboardFixture.ts'
+import { basicAuth } from '../support/basicAuth.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from '../support/dashboardFixture.ts'
 import { addWidgetFromMore, MORE_MENU } from '../support/dashboardSwitcher.ts'
 import { chooseAndAdd } from '../support/widgetPicker.ts'
 
@@ -56,10 +60,10 @@ test.beforeAll(async () => {
 	// sidebar row cog these tests once used on any personal row is gone).
 	adminApi = await pwRequest.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: {
-			username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
-			password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
-		},
+		...basicAuth(
+			process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
+			process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
+		),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	own = await seedActiveDashboard(adminApi, `E2E spec coverage ${Date.now()}`)
@@ -95,9 +99,9 @@ async function gotoLaunchPad(
 async function openAddWidgetModal(page: any, type = 'label') {
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	await expect(
-		page.getByRole('dialog', { name: /set up widget/i }),
-	).toBeVisible({ timeout: 10_000 })
+	await expect(page.getByRole('dialog', { name: /set up widget/i })).toBeVisible({
+		timeout: 10_000,
+	})
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -187,9 +191,7 @@ test.describe('grid layout initialisation and edit mode', () => {
 	// @e2e grid-layout::enter-edit-mode
 	// @e2e grid-layout::exit-edit-mode
 	// @e2e grid-layout::edit-mode-watcher-responds-to-prop-changes
-	test('edit mode can be entered via More → Add widget', async ({
-		page,
-	}) => {
+	test('edit mode can be entered via More → Add widget', async ({ page }) => {
 		await addWidgetFromMore(page)
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-label"]'))
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
@@ -217,7 +219,9 @@ test.describe('label widget – additional scenarios', () => {
 
 	// @e2e label-widget::registry-exposes-label-as-a-selectable-widget-type
 	// @e2e label-widget::newly-added-label-uses-registry-defaults
-	test('label widget is listed in the widget picker and opens its window', async ({ page }) => {
+	test('label widget is listed in the widget picker and opens its window', async ({
+		page,
+	}) => {
 		await addWidgetFromMore(page)
 		const picker = page.getByRole('dialog', { name: /^add widget$/i })
 		const card = picker.locator('[data-testid="widget-picker-type-label"]')
@@ -226,7 +230,9 @@ test.describe('label widget – additional scenarios', () => {
 		await chooseAndAdd(card)
 		const dialog = page.getByRole('dialog', { name: /^Set up widget: Label$/ })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 	})
 
 	// @e2e label-widget::defaults-applied-to-bare-content
@@ -241,7 +247,6 @@ test.describe('label widget – additional scenarios', () => {
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
-
 
 		const placement = page
 			.locator('.cn-label-widget')
@@ -267,7 +272,6 @@ test.describe('label widget – additional scenarios', () => {
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
-
 
 		const placement = page
 			.locator('.cn-label-widget')
@@ -324,7 +328,6 @@ test.describe('label widget – additional scenarios', () => {
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
-
 		const placement = page
 			.locator('.cn-label-widget')
 			.filter({ hasText: longWord.slice(0, 10) })
@@ -340,12 +343,12 @@ test.describe('label widget – additional scenarios', () => {
 	})
 
 	// @e2e label-widget::centred-in-cell-with-padding
-	// The board LpStart draws a label on the workspace as a section heading
-	// at the left edge, on the bottom of its cell (src/styles/workspace.css,
-	// "A section label reads as a heading at the left edge"), so the
-	// workspace overrides the library's centred wrapper and the label fills
-	// its cell without the library's padding.
-	test('label widget content sits at the left edge and bottom of its grid cell, as the board draws it', async ({
+	// openspec/specs/label-widget REQ-LBL-006 "Centred in cell with
+	// padding": the wrapper fills its cell and centres the text both ways
+	// with 12px padding. The start-page rule that pinned every Label to the
+	// bottom left was dropped in #3832 (#3757): the start page's headings are
+	// section-heading widgets now, so a Label keeps its own centred layout.
+	test('label widget content is centred in its grid cell with 12px padding', async ({
 		page,
 	}) => {
 		await openAddWidgetModal(page)
@@ -359,7 +362,6 @@ test.describe('label widget – additional scenarios', () => {
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
-
 		const placement = page
 			.locator('.cn-label-widget')
 			.filter({ hasText: `${TS}-centred` })
@@ -370,15 +372,16 @@ test.describe('label widget – additional scenarios', () => {
 				display: cs.display,
 				justifyContent: cs.justifyContent,
 				alignItems: cs.alignItems,
+				padding: cs.padding,
 				height: cs.height,
-				parentHeight: window.getComputedStyle(el.parentElement as Element).height,
+				parentHeight: window.getComputedStyle(el.parentElement as Element)
+					.height,
 			}
 		})
 		expect(box.display).toBe('flex')
-		// Chromium 158 serialises flex-start / flex-end as flow-start /
-		// flow-end; both spellings mean the left edge and the bottom.
-		expect(['flex-start', 'flow-start']).toContain(box.justifyContent)
-		expect(['flex-end', 'flow-end']).toContain(box.alignItems)
+		expect(box.justifyContent).toBe('center')
+		expect(box.alignItems).toBe('center')
+		expect(box.padding, 'the wrapper keeps its 12px padding').toBe('12px')
 		expect(box.height, 'the label fills its cell').toBe(box.parentHeight)
 	})
 })

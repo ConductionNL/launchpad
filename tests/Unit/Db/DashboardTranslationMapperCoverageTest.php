@@ -400,4 +400,43 @@ class DashboardTranslationMapperCoverageTest extends TestCase {
 		$this->assertContains('qb1.from("launchpad_dash_translations", null)', $recorder->calls);
 		$this->assertContains('qb1.expr.eq("dashboard_uuid", ":p1", null)', $recorder->calls);
 	}//end testCountByDashboardUuid()
+
+	/**
+	 * The rows still carrying a widget tree copy are read in dashboard order.
+	 *
+	 * @return void
+	 */
+	public function testFindWithWidgetTreeReadsTheRowsWithATreeCopy(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 3, 'dashboard_uuid' => 'd-1', 'language_code' => 'de', 'widget_tree_json' => '[]']];
+
+		$rows = (new DashboardTranslationMapper($recorder->connection()))->findWithWidgetTree();
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('de', $rows[0]->getLanguageCode());
+		$this->assertContains('qb1.expr.isNotNull("widget_tree_json")', $recorder->calls);
+		$this->assertContains('qb1.orderBy("dashboard_uuid", "ASC")', $recorder->calls);
+	}//end testFindWithWidgetTreeReadsTheRowsWithATreeCopy()
+
+	/**
+	 * Several dashboards are read in one language, normalised; an empty
+	 * language reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testFindByDashboardUuidsAndLanguageNormalisesTheLanguage(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 4, 'dashboard_uuid' => 'd-2', 'language_code' => 'nl']];
+		$mapper = new DashboardTranslationMapper($recorder->connection());
+
+		$this->assertSame([], $mapper->findByDashboardUuidsAndLanguage(['d-1'], '  '));
+		$this->assertSame([], $recorder->calls);
+
+		$rows = $mapper->findByDashboardUuidsAndLanguage(['d-1', 'd-2'], 'nl_NL');
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('d-2', $rows[0]->getDashboardUuid());
+		$this->assertContains('qb1.createNamedParameter("nl", 2, null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter(["d-1","d-2"], 102, null)', $recorder->calls);
+	}//end testFindByDashboardUuidsAndLanguageNormalisesTheLanguage()
 }//end class

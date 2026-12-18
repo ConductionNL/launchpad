@@ -73,9 +73,13 @@ async function publishAnnouncement(data: Record<string, unknown>): Promise<strin
  * @return The carried answer.
  */
 async function carriedRead(page: Page, path: string): Promise<unknown> {
-	const value = await page.locator('#initial-state-launchpad-workspaceApiReads').getAttribute('value')
+	const value = await page
+		.locator('#initial-state-launchpad-workspaceApiReads')
+		.getAttribute('value')
 	expect(value, 'the page carries its API reads').toBeTruthy()
-	const reads = JSON.parse(Buffer.from(value!, 'base64').toString('utf8')) as Array<{ path?: string, data?: unknown }>
+	const reads = JSON.parse(
+		Buffer.from(value!, 'base64').toString('utf8'),
+	) as Array<{ path?: string; data?: unknown }>
 	const read = reads.find((entry) => entry?.path === path)
 	expect(read, `the page carries ${path}`).toBeTruthy()
 	return read!.data
@@ -86,31 +90,49 @@ test.setTimeout(120_000)
 
 test.beforeAll(async () => {
 	admin = await apiAs(ADMIN.user, ADMIN.pass)
-	const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const enable = await admin.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(enable.status(), await enable.text()).toBeLessThan(300)
 
 	member = await provisionThrowawayUser('e2e-reader')
 
 	// The news widget sits on a dashboard the admin shares with the reader,
 	// the way an intranet page reaches its readers.
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `Nieuws ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `Nieuws ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const dash = (await created.json()).dashboard
 	dashboardId = Number(dash.id)
 	const widget = await admin.post(`${API}/dashboard/${dash.id}/widgets`, {
-		data: { widgetId: 'announcements', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 6, content: {} },
+		data: {
+			widgetId: 'announcements',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 6,
+			content: {},
+		},
 	})
 	expect(widget.status(), await widget.text()).toBeLessThan(300)
 	await publishForRecipients(admin, Number(dash.id))
 	const share = await admin.post(`${API}/dashboard/${dash.id}/shares`, {
-		data: { shareType: 'user', shareWith: member.username, permissionLevel: 'view_only' },
+		data: {
+			shareType: 'user',
+			shareWith: member.username,
+			permissionLevel: 'view_only',
+		},
 	})
 	expect(share.status(), await share.text()).toBeLessThan(300)
 
 	const reader = await apiAs(member.username, member.password)
 	try {
 		// A new account's first request also sets up its home folder, which takes a while.
-		const active = await reader.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid }, timeout: 60_000 })
+		const active = await reader.post(`${API}/dashboards/default`, {
+			data: { uuid: dash.uuid },
+			timeout: 60_000,
+		})
 		expect(active.status(), await active.text()).toBeLessThan(300)
 	} finally {
 		await reader.dispose()
@@ -136,7 +158,12 @@ test('a notice without an end time is not published', async () => {
 	// to create an announcement without "Show until", so it never reaches
 	// publish.
 	const created = await admin.post(`${API}/announcements`, {
-		data: { kind: 'notice', level: 'warning', title: `Zonder einde ${STAMP}`, dismissible: true },
+		data: {
+			kind: 'notice',
+			level: 'warning',
+			title: `Zonder einde ${STAMP}`,
+			dismissible: true,
+		},
 	})
 	expect(created.status(), await created.text()).toBe(400)
 	expect(await created.text()).toMatch(/Show until|expiresAt|end time/)
@@ -144,14 +171,32 @@ test('a notice without an end time is not published', async () => {
 
 // @e2e announcements::maintenance-banner
 // @e2e announcements::the-check-hides-the-banner
-test('a published notice is a banner above the reader\'s dashboard; every notice has the check and the x, and both close it', async ({ browser }) => {
+test("a published notice is a banner above the reader's dashboard; every notice has the check and the x, and both close it", async ({
+	browser,
+}) => {
 	const fixed = `Onderhoud zaaksysteem ${STAMP}`
 	const closable = `Nieuwe koffieautomaat ${STAMP}`
 	// A stored "may not be dismissed" is ignored: that notice gets the x too.
-	const fixedUuid = await publishAnnouncement({ kind: 'notice', level: 'warning', title: fixed, dismissible: false, expiresAt: tomorrow() })
-	const closableUuid = await publishAnnouncement({ kind: 'notice', level: 'info', title: closable, dismissible: true, expiresAt: tomorrow() })
+	const fixedUuid = await publishAnnouncement({
+		kind: 'notice',
+		level: 'warning',
+		title: fixed,
+		dismissible: false,
+		expiresAt: tomorrow(),
+	})
+	const closableUuid = await publishAnnouncement({
+		kind: 'notice',
+		level: 'info',
+		title: closable,
+		dismissible: true,
+		expiresAt: tomorrow(),
+	})
 
-	const { context, page } = await loginAs(browser, member!.username, member!.password)
+	const { context, page } = await loginAs(
+		browser,
+		member!.username,
+		member!.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad/')
 		const region = page.locator('[data-test="notice-region"]')
@@ -169,11 +214,20 @@ test('a published notice is a banner above the reader\'s dashboard; every notice
 		// The page carries the reader's read state (workspace-carries-its-boot-reads):
 		// after a reload both notices are in it, confirmed (check) and closed (x).
 		await page.reload()
-		const read = await carriedRead(page, '/api/announcements/read-state') as { confirmed?: string[], closed?: string[] }
+		const read = (await carriedRead(page, '/api/announcements/read-state')) as {
+			confirmed?: string[]
+			closed?: string[]
+		}
 		expect(read.confirmed ?? []).toContain(fixedUuid)
-		expect([...(read.confirmed ?? []), ...(read.closed ?? [])]).toContain(closableUuid)
-		await expect(page.locator('.notice-banner').filter({ hasText: fixed })).toHaveCount(0)
-		await expect(page.locator('.notice-banner').filter({ hasText: closable })).toHaveCount(0)
+		expect([...(read.confirmed ?? []), ...(read.closed ?? [])]).toContain(
+			closableUuid,
+		)
+		await expect(
+			page.locator('.notice-banner').filter({ hasText: fixed }),
+		).toHaveCount(0)
+		await expect(
+			page.locator('.notice-banner').filter({ hasText: closable }),
+		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}
@@ -181,19 +235,37 @@ test('a published notice is a banner above the reader\'s dashboard; every notice
 
 // @e2e announcements::pieter-likes-and-comments
 // @e2e announcements::open-an-announcement
-test('a reader opens a news item and likes and comments on it in its view, which counts both', async ({ browser }) => {
+test('a reader opens a news item and likes and comments on it in its view, which counts both', async ({
+	browser,
+}) => {
 	const title = `Nieuwe werkplekken ${STAMP}`
 	const comment = `Komen er ook sta-bureaus? ${STAMP}`
-	await publishAnnouncement({ kind: 'news', title, body: 'Op de 3e verdieping.', allowComments: true, expiresAt: tomorrow() })
+	await publishAnnouncement({
+		kind: 'news',
+		title,
+		body: 'Op de 3e verdieping.',
+		allowComments: true,
+		expiresAt: tomorrow(),
+	})
 
-	const { context, page } = await loginAs(browser, member!.username, member!.password)
+	const { context, page } = await loginAs(
+		browser,
+		member!.username,
+		member!.password,
+	)
 	try {
 		await installBundleOverride(context)
 		await page.goto('/index.php/apps/launchpad/')
-		const card = page.locator('[data-test="announcement-card"]').filter({ hasText: title })
+		const card = page
+			.locator('[data-test="announcement-card"]')
+			.filter({ hasText: title })
 		await expect(card).toBeVisible({ timeout: 30_000 })
 		// The widget only shows: no like or comment button on the card.
-		await expect(card.locator('[data-test="announcement-like"], [data-test="announcement-comments"]')).toHaveCount(0)
+		await expect(
+			card.locator(
+				'[data-test="announcement-like"], [data-test="announcement-comments"]',
+			),
+		).toHaveCount(0)
 
 		await card.locator('[data-test="announcement-open"]').click()
 		const view = page.locator('[data-test="announcement-modal"]')
@@ -201,19 +273,32 @@ test('a reader opens a news item and likes and comments on it in its view, which
 		await expect(view.locator('[data-test="announcement-like"]')).toHaveText(/1/)
 		await view.getByLabel('Write a comment').fill(comment)
 		await view.getByRole('button', { name: 'Send' }).click()
-		await expect(view.locator('[data-test="announcement-comment-list"]')).toContainText(comment)
+		await expect(
+			view.locator('[data-test="announcement-comment-list"]'),
+		).toContainText(comment)
 
 		await page.reload()
-		const reloaded = page.locator('[data-test="announcement-card"]').filter({ hasText: title })
-		await reloaded.locator('[data-test="announcement-open"]').click({ timeout: 30_000 })
+		const reloaded = page
+			.locator('[data-test="announcement-card"]')
+			.filter({ hasText: title })
+		await reloaded
+			.locator('[data-test="announcement-open"]')
+			.click({ timeout: 30_000 })
 		const again = page.locator('[data-test="announcement-modal"]')
-		await expect(again.locator('[data-test="announcement-like"]')).toHaveText(/1/, { timeout: 30_000 })
-		await expect(again.locator('[data-test="announcement-comment-count"]')).toContainText('1')
+		await expect(again.locator('[data-test="announcement-like"]')).toHaveText(
+			/1/,
+			{ timeout: 30_000 },
+		)
+		await expect(
+			again.locator('[data-test="announcement-comment-count"]'),
+		).toContainText('1')
 	} finally {
 		await context.close()
 	}
 
-	const comments = await admin.get(`${API}/announcements/${announcements.at(-1)}/comments`)
+	const comments = await admin.get(
+		`${API}/announcements/${announcements.at(-1)}/comments`,
+	)
 	expect(comments.status(), await comments.text()).toBe(200)
 	expect(JSON.stringify(await comments.json())).toContain(comment)
 })

@@ -4,8 +4,17 @@
 -->
 
 <template>
-	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact, 'announcements-widget--cards': cards }" data-test="announcements-widget">
-		<div v-if="!compact && !cards && showFilter" class="announcements-widget__toolbar">
+	<section
+		class="announcements-widget"
+		:class="{
+			'announcements-widget--compact': compact,
+			'announcements-widget--cards': cards,
+			'announcements-widget--single': single,
+		}"
+		data-test="announcements-widget">
+		<div
+			v-if="!compact && !cards && !single && showFilter"
+			class="announcements-widget__toolbar">
 			<NcSelect
 				v-model="category"
 				:options="categoryOptions"
@@ -28,7 +37,9 @@
 		<p v-if="error" class="announcements-widget__empty" role="alert">
 			{{ error }}
 		</p>
-		<p v-else-if="!loading && shown.length === 0" class="announcements-widget__empty">
+		<p
+			v-else-if="!loading && shown.length === 0"
+			class="announcements-widget__empty">
 			{{ t('launchpad', 'No announcements') }}
 		</p>
 
@@ -47,10 +58,19 @@
 					data-test="announcement-row"
 					@click="open(item.uuid)">
 					<!-- REQ-ANN-013 itemLayout 'marked': a straight bar before the text. -->
-					<span v-if="marked" class="announcements-widget__row-mark" data-test="announcement-row-mark" />
+					<span
+						v-if="marked"
+						class="announcements-widget__row-mark"
+						data-test="announcement-row-mark" />
 					<span class="announcements-widget__row-text">
-						<span class="announcements-widget__row-title">{{ item.title }}</span>
-						<span v-if="rowMeta(item)" class="announcements-widget__row-meta">{{ rowMeta(item) }}</span>
+						<span class="announcements-widget__row-title">{{
+							item.title
+						}}</span>
+						<span
+							v-if="rowMeta(item)"
+							class="announcements-widget__row-meta"
+							>{{ rowMeta(item) }}</span
+						>
 					</span>
 				</button>
 			</li>
@@ -70,15 +90,20 @@
 				<article
 					class="announcements-widget__card"
 					:class="{ 'announcements-widget__card--preview': preview }"
-					data-test="announcement-tile"
-					@click="preview || open(item.uuid)">
+					data-test="announcement-tile">
 					<span v-if="cardMedia" class="announcements-widget__card-media">
-						<span v-if="item.category && !categoryInMeta" class="announcements-widget__card-chip">{{ item.category }}</span>
+						<span
+							v-if="item.category && !categoryInMeta"
+							class="announcements-widget__card-chip"
+							>{{ categoryLabel(item) }}</span
+						>
 					</span>
 					<span class="announcements-widget__card-body">
 						<span
 							v-if="!cardMedia && item.category && !categoryInMeta"
-							class="announcements-widget__card-chip announcements-widget__card-chip--inline">{{ item.category }}</span>
+							class="announcements-widget__card-chip announcements-widget__card-chip--inline"
+							>{{ categoryLabel(item) }}</span
+						>
 						<button
 							type="button"
 							class="announcements-widget__card-title"
@@ -86,17 +111,39 @@
 							@click.stop="open(item.uuid)">
 							{{ item.title }}
 						</button>
-						<span v-if="item.body" class="announcements-widget__card-lede">{{ cardLede(item) }}</span>
 						<span
-							v-if="(!cardMedia || cardMetaAuthor || categoryInMeta) && cardMeta(item)"
+							v-if="item.body"
+							class="announcements-widget__card-lede"
+							>{{ cardLede(item) }}</span
+						>
+						<span
+							v-if="
+								(!cardMedia || cardMetaAuthor || categoryInMeta)
+								&& cardMeta(item)
+							"
 							class="announcements-widget__card-meta"
-							data-test="announcement-card-meta">{{ cardMeta(item) }}</span>
+							data-test="announcement-card-meta"
+							>{{ cardMeta(item) }}</span
+						>
 					</span>
 				</article>
 			</li>
 		</ul>
 
-		<ul v-else class="announcements-widget__list">
+		<!-- REQ-ANN-014 single: one announcement as board LpIntranet's card. -->
+		<AnnouncementFeatureCard
+			v-else-if="single && shown.length > 0"
+			:announcement="shown[0]"
+			:dayLabel="featureDayLabel(shown[0])"
+			:confirmed="readState.confirmed.includes(shown[0].uuid)"
+			:receipt="canAuthor ? receipt : null"
+			:manageUrl="canAuthor ? manageUrlOf(shown[0].uuid) : ''"
+			:preview="preview"
+			:small="content.cardSize === 'small'"
+			@confirm="confirm"
+			@open="open" />
+
+		<ul v-else-if="!single" class="announcements-widget__list">
 			<li v-for="item in shown" :key="item.uuid">
 				<AnnouncementCard
 					:announcement="item"
@@ -112,7 +159,9 @@
 			:announcement="openItem"
 			:reactions="openItem ? reactionsOf(openItem.uuid) : undefined"
 			:followed="followed"
-			:confirmed="openItem ? readState.confirmed.includes(openItem.uuid) : false"
+			:confirmed="
+				openItem ? readState.confirmed.includes(openItem.uuid) : false
+			"
 			:manageUrl="openItem && canAuthor ? manageUrlOf(openItem.uuid) : ''"
 			@close="openUuid = ''"
 			@confirm="confirm"
@@ -122,13 +171,16 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
 import AnnouncementCard from '../../Announcements/AnnouncementCard.vue'
+import AnnouncementFeatureCard from '../../Announcements/AnnouncementFeatureCard.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { adminPageUrl } from '../../../utils/adminPage.js'
+import { categoryLabel } from '../../../utils/announcementCategory.js'
 import { logger } from '../../../utils/logger.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
 /**
  * The reader's receipt state of the list: the uuids seen, confirmed and
@@ -139,8 +191,13 @@ import { logger } from '../../../utils/logger.js'
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
  */
 export function readConfirmationState(state) {
-	const list = (value) => (Array.isArray(value) ? value.filter((uuid) => typeof uuid === 'string') : [])
-	return { seen: list(state?.seen), confirmed: list(state?.confirmed), closed: list(state?.closed) }
+	const list = (value) =>
+		Array.isArray(value) ? value.filter((uuid) => typeof uuid === 'string') : []
+	return {
+		seen: list(state?.seen),
+		confirmed: list(state?.confirmed),
+		closed: list(state?.closed),
+	}
 }
 
 /**
@@ -156,19 +213,31 @@ export function readConfirmationState(state) {
  * @return {string} The label, or '' without a valid date.
  * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
  */
-export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale(), yesterdayWithTime = false) {
+export function publishedDayLabel(
+	iso,
+	now = new Date(),
+	locale = readerDateLocale(),
+	yesterdayWithTime = false,
+) {
 	const date = iso ? new Date(iso) : null
 	if (!date || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	const startOf = (value) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
+	const startOf = (value) =>
+		new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
 	const days = Math.round((startOf(now) - startOf(date)) / 86400000)
 	if (days <= 0) {
 		return t('launchpad', 'today')
 	}
 	if (days === 1 && yesterdayWithTime) {
-		const yesterday = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day')
-		return yesterday + ' ' + date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+		const yesterday = new Intl.RelativeTimeFormat(locale, {
+			numeric: 'auto',
+		}).format(-1, 'day')
+		return (
+			yesterday
+			+ ' '
+			+ date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+		)
 	}
 	if (days < 7) {
 		return date.toLocaleDateString(locale, { weekday: 'long' })
@@ -210,7 +279,13 @@ export function firstSentence(text) {
 export default {
 	name: 'AnnouncementsWidget',
 
-	components: { AnnouncementCard, AnnouncementModal, NcButton, NcSelect },
+	components: {
+		AnnouncementCard,
+		AnnouncementFeatureCard,
+		AnnouncementModal,
+		NcButton,
+		NcSelect,
+	},
 
 	props: {
 		/**
@@ -219,7 +294,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact`, `cards` or `single`), `announcement` (the uuid the single display shows), `cardSize` (`small`: the single card as LpToday draws it), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -237,6 +312,7 @@ export default {
 			category: this.content?.category ?? '',
 			openUuid: '',
 			readState: { seen: [], confirmed: [], closed: [] },
+			receipt: null,
 		}
 	},
 
@@ -269,6 +345,17 @@ export default {
 		 */
 		cards() {
 			return this.content?.display === 'cards'
+		},
+
+		/**
+		 * Whether the placement shows one announcement as board LpIntranet's
+		 * card (`content.display: 'single'`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		single() {
+			return this.content?.display === 'single'
 		},
 
 		/**
@@ -321,7 +408,9 @@ export default {
 		 */
 		cardColumns() {
 			const columns = Number(this.content?.columns)
-			return Number.isInteger(columns) && columns >= 1 && columns <= 6 ? columns : 3
+			return Number.isInteger(columns) && columns >= 1 && columns <= 6
+				? columns
+				: 3
 		},
 
 		/**
@@ -339,13 +428,26 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
 		shown() {
-			const limit = Number(this.content?.limit) > 0 ? Number(this.content.limit) : 10
-			return this.announcements
+			const limit =
+				Number(this.content?.limit) > 0 ? Number(this.content.limit) : 10
+			const open = this.announcements
 				.filter((item) => item.kind !== 'notice')
 				.filter((item) => !this.readState.closed.includes(item.uuid))
-				.filter((item) => this.category === '' || item.category === this.category)
+			// REQ-ANN-014: the named announcement, else the first one the placement would list.
+			const named =
+				this.single && typeof this.content?.announcement === 'string'
+					? this.content.announcement
+					: ''
+			if (named !== '') {
+				return open.filter((item) => item.uuid === named).slice(0, 1)
+			}
+			return open
+				.filter(
+					(item) =>
+						this.category === '' || item.category === this.category,
+				)
 				.filter((item) => !this.excludedCategories.includes(item.category))
-				.slice(0, limit)
+				.slice(0, this.single ? 1 : limit)
 		},
 
 		/**
@@ -357,7 +459,9 @@ export default {
 		 */
 		excludedCategories() {
 			const list = this.content?.excludeCategories
-			return Array.isArray(list) ? list.filter((name) => typeof name === 'string' && name !== '') : []
+			return Array.isArray(list)
+				? list.filter((name) => typeof name === 'string' && name !== '')
+				: []
 		},
 
 		/**
@@ -365,21 +469,44 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-has-its-own-view-req-ann-011
 		 */
 		openItem() {
-			return this.announcements.find((item) => item.uuid === this.openUuid) ?? null
+			return (
+				this.announcements.find((item) => item.uuid === this.openUuid)
+				?? null
+			)
 		},
 
 		/** @return {Array<string>} The categories of the announcements and the followed ones. */
 		categories() {
 			const all = new Set(this.followed)
-			this.announcements.forEach((item) => item.category && all.add(item.category))
+			// The placement's own category is always a choice, so the filter shows it (#3744).
+			if (
+				typeof this.content?.category === 'string'
+				&& this.content.category !== ''
+			) {
+				all.add(this.content.category)
+			}
+			this.announcements.forEach(
+				(item) => item.category && all.add(item.category),
+			)
 			return [...all].sort()
 		},
 
-		/** @return {Array<object>} */
+		/**
+		 * @return {Array<object>}
+		 *
+		 * @spec openspec/specs/announcements/spec.md
+		 */
 		categoryOptions() {
 			return [
 				{ value: '', label: t('launchpad', 'All categories') },
-				...this.categories.map((name) => ({ value: name, label: name })),
+				...this.categories.map((name) => ({
+					value: name,
+					label: categoryLabel(
+						this.announcements.find(
+							(item) => item.category === name,
+						) ?? { category: name },
+					),
+				})),
 			]
 		},
 	},
@@ -391,13 +518,18 @@ export default {
 	created() {
 		if (this.preview) {
 			// REQ-WDG-048: a miniature draws its sample state.
-			Object.assign(this.$data, { loading: false, ...(this.content?.sampleData || {}) })
+			Object.assign(this.$data, {
+				loading: false,
+				...(this.content?.sampleData || {}),
+			})
 			return
 		}
 		this.load()
 	},
 
 	methods: {
+		categoryLabel,
+
 		t,
 
 		/**
@@ -414,12 +546,17 @@ export default {
 						return null
 					}),
 				])
-				this.announcements = Array.isArray(data.announcements) ? data.announcements : []
+				this.announcements = Array.isArray(data.announcements)
+					? data.announcements
+					: []
 				this.reactions = data.reactions ?? {}
-				this.followed = Array.isArray(data.followedCategories) ? data.followedCategories : []
+				this.followed = Array.isArray(data.followedCategories)
+					? data.followedCategories
+					: []
 				this.canAuthor = data.canAuthor === true
 				this.readState = readConfirmationState(readState)
 				this.error = ''
+				this.loadReceipt()
 			} catch (error) {
 				logger.error('Failed to load announcements:', error)
 				this.error = t('launchpad', 'Announcements could not be loaded')
@@ -430,16 +567,70 @@ export default {
 		},
 
 		/**
+		 * For a manager, how many of the single announcement's readers
+		 * confirmed it (REQ-ANN-014, from REQ-ANN-008's counts). A reader is
+		 * never asked for, and a failure only leaves the count out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		async loadReceipt() {
+			const item = this.single && this.canAuthor ? this.shown[0] : null
+			if (!item || !item.requiresConfirmation) {
+				return
+			}
+			try {
+				const counts = await announcementsApi.receiptCounts([item.uuid])
+				const row = counts?.[item.uuid]
+				this.receipt =
+					row && Number.isInteger(row.audience)
+						? {
+								confirmed: Number(row.confirmed) || 0,
+								audience: row.audience,
+							}
+						: null
+			} catch (error) {
+				logger.error('Failed to load the read confirmation count:', error)
+			}
+		},
+
+		/**
+		 * @param {object} item The announcement.
+		 * @return {string} The publication day with its time ("today 08:30"), as the single card's meta line shows it.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		featureDayLabel(item) {
+			const day = this.dayLabel(item)
+			const date = item.publishAt ? new Date(item.publishAt) : null
+			if (!day || !date || Number.isNaN(date.getTime()) || /\d:\d/.test(day)) {
+				return day
+			}
+			return (
+				day
+				+ ' '
+				+ date.toLocaleTimeString(readerDateLocale(), {
+					hour: '2-digit',
+					minute: '2-digit',
+				})
+			)
+		},
+
+		/**
 		 * Record the items on screen that were not seen yet, after render, without waiting.
 		 *
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		markSeen() {
-			const uuids = this.shown.map((item) => item.uuid).filter((uuid) => !this.readState.seen.includes(uuid))
+			const uuids = this.shown
+				.map((item) => item.uuid)
+				.filter((uuid) => !this.readState.seen.includes(uuid))
 			if (uuids.length === 0) {
 				return
 			}
-			this.readState = { ...this.readState, seen: [...this.readState.seen, ...uuids] }
+			this.readState = {
+				...this.readState,
+				seen: [...this.readState.seen, ...uuids],
+			}
 			announcementsApi.markSeen(uuids).catch((error) => {
 				logger.error('Failed to record the announcements as seen:', error)
 			})
@@ -451,7 +642,9 @@ export default {
 		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
 		rowMeta(item) {
-			return [item.category, this.dayLabel(item)].filter(Boolean).join(' · ')
+			return [categoryLabel(item), this.dayLabel(item)]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -460,7 +653,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		dayLabel(item) {
-			return publishedDayLabel(item.publishAt, new Date(), getCanonicalLocale(), this.content?.yesterdayWithTime === true)
+			return publishedDayLabel(
+				item.publishAt,
+				new Date(),
+				readerDateLocale(),
+				this.content?.yesterdayWithTime === true,
+			)
 		},
 
 		/**
@@ -469,7 +667,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/announcements/spec.md
 		 */
 		cardLede(item) {
-			return this.content?.ledeFirstSentence === true ? firstSentence(item.body) : item.body
+			return this.content?.ledeFirstSentence === true
+				? firstSentence(item.body)
+				: item.body
 		},
 
 		/**
@@ -480,8 +680,10 @@ export default {
 		 */
 		cardMeta(item) {
 			const author = this.cardMetaAuthor ? item.authorName : ''
-			const category = this.categoryInMeta ? item.category : ''
-			return [category, this.dayLabel(item), author].filter(Boolean).join(' · ')
+			const category = this.categoryInMeta ? categoryLabel(item) : ''
+			return [category, this.dayLabel(item), author]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -498,7 +700,12 @@ export default {
 		 * @return {object} `{likes, comments, liked}`.
 		 */
 		reactionsOf(uuid) {
-			return { likes: 0, comments: 0, liked: false, ...(this.reactions[uuid] ?? {}) }
+			return {
+				likes: 0,
+				comments: 0,
+				liked: false,
+				...(this.reactions[uuid] ?? {}),
+			}
 		},
 
 		/**
@@ -531,9 +738,25 @@ export default {
 		 */
 		async confirm(uuid, via = 'check') {
 			const before = this.readState
-			const confirmed = before.confirmed.includes(uuid) ? before.confirmed : [...before.confirmed, uuid]
-			const closed = via === 'x' && !before.closed.includes(uuid) ? [...before.closed, uuid] : before.closed
+			const confirmed = before.confirmed.includes(uuid)
+				? before.confirmed
+				: [...before.confirmed, uuid]
+			const closed =
+				via === 'x' && !before.closed.includes(uuid)
+					? [...before.closed, uuid]
+					: before.closed
+			// A manager's own confirmation counts at once in the single card's line.
+			const counted =
+				Boolean(this.receipt)
+				&& !before.confirmed.includes(uuid)
+				&& this.shown[0]?.uuid === uuid
 			this.readState = { ...before, confirmed, closed }
+			if (counted) {
+				this.receipt = {
+					...this.receipt,
+					confirmed: this.receipt.confirmed + 1,
+				}
+			}
 			if (via === 'x' && this.openUuid === uuid) {
 				this.openUuid = ''
 			}
@@ -542,7 +765,16 @@ export default {
 			} catch (error) {
 				logger.error('Failed to confirm the announcement:', error)
 				this.readState = before
-				this.error = t('launchpad', 'Your read confirmation could not be saved')
+				if (counted) {
+					this.receipt = {
+						...this.receipt,
+						confirmed: this.receipt.confirmed - 1,
+					}
+				}
+				this.error = t(
+					'launchpad',
+					'Your read confirmation could not be saved',
+				)
 			}
 		},
 	},
@@ -561,8 +793,12 @@ export default {
 .announcements-widget__toolbar {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+	/* #3440: Manage centred on the 44px field; room for the field's floating
+	   label above and its 2px focus outline at the sides, which the
+	   scrolling widget would otherwise clip. */
+	align-items: center;
 	gap: 8px;
+	padding: 6px 2px 0;
 }
 
 .announcements-widget__list {
@@ -651,7 +887,10 @@ export default {
 	width: 4px;
 	min-height: 36px;
 	border-radius: 0;
-	background: var(--cn-announcements-row-mark-color, var(--announcements-row-mark-color, var(--color-primary-element)));
+	background: var(
+		--cn-announcements-row-mark-color,
+		var(--announcements-row-mark-color, var(--color-primary-element))
+	);
 }
 
 .announcements-widget__compact--marked .announcements-widget__row-text {
@@ -671,7 +910,10 @@ export default {
 
 .announcements-widget__cards {
 	display: grid;
-	grid-template-columns: repeat(var(--announcements-card-columns, 3), minmax(0, 1fr));
+	grid-template-columns: repeat(
+		var(--announcements-card-columns, 3),
+		minmax(0, 1fr)
+	);
 	gap: 16px;
 	margin: 0;
 	padding: 0;
@@ -688,7 +930,8 @@ export default {
 	padding: 0;
 	overflow: hidden;
 	border: 1px solid var(--color-border);
-	border-bottom: 4px solid var(--launchpad-announcement-card-accent, var(--color-primary-element));
+	border-bottom: 4px solid
+		var(--launchpad-announcement-card-accent, var(--color-primary-element));
 	border-radius: 0;
 	background: var(--color-main-background);
 	color: var(--color-main-text);
@@ -711,7 +954,11 @@ export default {
 	/* --cn-announcements-card-media-height: a placement's styleConfig.cssVars can set it (only --cn-* names pass). */
 	height: var(--cn-announcements-card-media-height, 150px);
 	padding: 12px 16px;
-	background: linear-gradient(135deg, var(--color-primary-element-light) 0%, var(--color-primary-element-light-hover) 100%);
+	background: linear-gradient(
+		135deg,
+		var(--color-primary-element-light) 0%,
+		var(--color-primary-element-light-hover) 100%
+	);
 }
 
 .announcements-widget__card-chip {

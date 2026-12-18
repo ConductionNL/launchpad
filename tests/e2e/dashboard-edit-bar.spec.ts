@@ -8,9 +8,6 @@
  * last tab is Versions.
  *
  * Gate-19 @e2e traceability:
- *   @e2e dashboards::edit-mode-shows-the-edit-bar
- *   @e2e dashboards::columns-change-the-grid-and-are-kept
- *   @e2e dashboards::done-leaves-edit-mode
  *   @e2e dashboards::the-versions-tab-lists-the-saved-versions
  *
  * @spec openspec/specs/dashboards/spec.md
@@ -21,18 +18,23 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { enterEditMode, MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	enterEditMode,
+	MORE_MENU,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
 	pass: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 
-const BAR = '[data-testid="launchpad-edit-bar"]'
+const BAR = '[data-testid="cn-page-edit-bar"]'
 
 let api: APIRequestContext
 let seeded: SeededDashboard | null = null
@@ -40,7 +42,7 @@ let seeded: SeededDashboard | null = null
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Edit bar ${Date.now()}`)
@@ -95,8 +97,10 @@ async function gridColumns(page: Page): Promise<number> {
 	})
 }
 
-test('edit mode shows the edit bar with its controls and the draft pill', async ({ page }) => {
-	// @e2e dashboards::edit-mode-shows-the-edit-bar
+test('edit mode shows the edit bar with its controls and the draft pill', async ({
+	page,
+}) => {
+	// @e2e dashboards::edit-mode-shows-the-draft-bar
 	const bar = await openInEditMode(page)
 	await expect(bar).toHaveAttribute('role', 'toolbar')
 	await expect(bar).toContainText(seeded!.name)
@@ -110,7 +114,7 @@ test('edit mode shows the edit bar with its controls and the draft pill', async 
 		bar.getByRole('button', { name: 'Dashboard settings' }),
 	).toHaveAttribute('aria-haspopup', 'dialog')
 	// REQ-EDIT-001: the draft pill, Cancel and a disabled Save; no Done.
-	await expect(bar.getByTestId('launchpad-edit-bar-draft')).toHaveText('No changes')
+	await expect(bar.getByTestId('cn-page-edit-bar-draft')).toHaveText('No changes')
 	await expect(bar.getByRole('button', { name: 'Cancel' })).toBeVisible()
 	await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled()
 	await expect(bar.getByRole('button', { name: 'Done' })).toHaveCount(0)
@@ -118,7 +122,9 @@ test('edit mode shows the edit bar with its controls and the draft pill', async 
 	await expect(bar.locator(MORE_MENU)).toBeVisible()
 })
 
-test('at 1440 px the edit bar is one row, with More docked as a square button named More', async ({ page }) => {
+test('at 1440 px the edit bar is one row, with More docked as a square button named More', async ({
+	page,
+}) => {
 	// Board LpEdit: the bar is one row of 62 px; the docked More keeps
 	// its accessible name and shows only its icon (REQ-EDIT-001).
 	await page.setViewportSize({ width: 1440, height: 900 })
@@ -127,14 +133,23 @@ test('at 1440 px the edit bar is one row, with More docked as a square button na
 	await expect(trigger).toBeVisible()
 	await expect(trigger).toHaveAccessibleName(/^(More|Meer)$/)
 	const triggerBox = (await trigger.boundingBox())!
-	expect(triggerBox.width, 'the docked More is a square button').toBeLessThanOrEqual(48)
+	expect(
+		triggerBox.width,
+		'the docked More is a square button',
+	).toBeLessThanOrEqual(48)
 	const saveBox = (await bar.getByRole('button', { name: 'Save' }).boundingBox())!
-	expect(Math.abs(triggerBox.y - saveBox.y), 'More sits on the row of Save').toBeLessThanOrEqual(8)
-	expect((await bar.boundingBox())!.height, 'the bar is one row').toBeLessThanOrEqual(80)
+	expect(
+		Math.abs(triggerBox.y - saveBox.y),
+		'More sits on the row of Save',
+	).toBeLessThanOrEqual(8)
+	expect(
+		(await bar.boundingBox())!.height,
+		'the bar is one row',
+	).toBeLessThanOrEqual(80)
 })
 
 test('columns change the grid and are kept', async ({ page }) => {
-	// @e2e dashboards::columns-change-the-grid-and-are-kept
+	// @e2e dashboards::columns-change-the-draft
 	// At 1600 px no breakpoint narrows the grid, so GridStack runs the
 	// dashboard's own column count.
 	await page.setViewportSize({ width: 1600, height: 900 })
@@ -148,8 +163,8 @@ test('columns change the grid and are kept', async ({ page }) => {
 	)
 	expect(given.status(), await given.text()).toBe(200)
 	const bar = await openInEditMode(page)
-	const eight = bar.locator('[data-testid="launchpad-edit-bar-columns-8"]')
-	const twelve = bar.locator('[data-testid="launchpad-edit-bar-columns-12"]')
+	const eight = bar.locator('[data-testid="cn-page-edit-bar-columns-8"]')
+	const twelve = bar.locator('[data-testid="cn-page-edit-bar-columns-12"]')
 
 	// GIVEN: a dashboard with 12 columns.
 	expect(await storedColumns()).toBe(12)
@@ -171,16 +186,16 @@ test('columns change the grid and are kept', async ({ page }) => {
 	await expect.poll(() => gridColumns(page)).toBe(8)
 
 	const barAgain = await openInEditMode(page)
-	await barAgain.locator('[data-testid="launchpad-edit-bar-columns-12"]').click()
+	await barAgain.locator('[data-testid="cn-page-edit-bar-columns-12"]').click()
 	await expect(
-		barAgain.locator('[data-testid="launchpad-edit-bar-columns-12"]'),
+		barAgain.locator('[data-testid="cn-page-edit-bar-columns-12"]'),
 	).toHaveAttribute('aria-pressed', 'true')
 	expect(await saveEditDraft(page)).toBe(200)
 	await expect.poll(storedColumns).toBe(12)
 })
 
 test('Cancel without changes leaves edit mode at once', async ({ page }) => {
-	// @e2e dashboards::done-leaves-edit-mode
+	// @e2e dashboards::cancel-without-changes-leaves-at-once
 	const bar = await openInEditMode(page)
 	await bar.getByRole('button', { name: 'Cancel' }).click()
 	await expect(page.locator(BAR)).toHaveCount(0)
@@ -242,7 +257,13 @@ test('the Versions tab lists the saved versions', async ({ page }) => {
 	expect(olderRow, 'the older note is listed').toBeGreaterThan(newerRow)
 	// The newest carries the Draft or Published badge; history rows carry none
 	// (REQ-VERSUI-001, publication-is-a-version).
-	await expect(rows.nth(0).locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
+	await expect(
+		rows
+			.nth(0)
+			.locator(
+				'[data-testid="version-draft"], [data-testid="version-published"]',
+			),
+	).toHaveCount(1)
 
 	// "Save this version now" is offered.
 	await expect(panel.locator('[data-testid="version-save"]')).toHaveText(
@@ -252,7 +273,10 @@ test('the Versions tab lists the saved versions', async ({ page }) => {
 
 	// A restore per version: each older version, once picked, can be
 	// restored; the current one cannot.
-	const restore = panel.locator('[data-testid="version-restore"]')
+	// Board LpVersions: Restore this version is in the dialog's footer, not the panel.
+	const restore = page
+		.getByRole('dialog')
+		.locator('[data-testid="version-restore"]')
 	await rows.nth(0).click()
 	await expect(restore).toBeDisabled()
 	const count = await rows.count()

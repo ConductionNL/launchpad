@@ -167,4 +167,28 @@ class OfficeTilesControllerTest extends TestCase {
 		$this->assertSame(403, $controller->list()->getStatus());
 		$this->assertSame(403, $controller->create(creatorId: 'a:.docx', name: 'x')->getStatus());
 	}//end testARefusedActionIsA403()
+
+	/**
+	 * A session that ends between the action check and the user read answers
+	 * 401 and touches nothing.
+	 *
+	 * @return void
+	 */
+	public function testASessionEndingAfterTheActionCheckIsA401(): void {
+		$tiles = $this->createMock(OfficeTilesService::class);
+		$tiles->expects($this->never())->method('packFor');
+		$tiles->expects($this->never())->method('create');
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null, $user, null);
+		$controller = new OfficeTilesController(
+			$this->createMock(IRequest::class),
+			$tiles,
+			new RequestGuard($session, $this->createMock(IGroupManager::class), $this->createMock(ActionAuthService::class))
+		);
+
+		$this->assertSame(401, $controller->list()->getStatus());
+		$this->assertSame(401, $controller->create(creatorId: 'a:.docx', name: 'x')->getStatus());
+	}//end testASessionEndingAfterTheActionCheckIsA401()
 }//end class

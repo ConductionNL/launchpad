@@ -31,6 +31,8 @@ use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Db\Dashboard;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -62,11 +64,35 @@ class DashboardApiControllerComputePathTest extends TestCase {
 	/** @var IUserSession&MockObject */
 	private $userSession;
 
+	/** @var DashboardService&MockObject */
+	private $dashboardService;
+
+	/** @var PermissionService&MockObject */
+	private $permissionService;
+
 	protected function setUp(): void {
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 		$this->treeService = $this->createMock(originalClassName: DashboardTreeService::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->dashboardService = $this->createMock(originalClassName: DashboardService::class);
+		$this->permissionService = $this->createMock(originalClassName: PermissionService::class);
 	}//end setUp()
+
+	/**
+	 * Let the uuid resolve to a dashboard with id 7 that the caller may or may not view.
+	 *
+	 * @param bool $visible Whether the caller may view it.
+	 *
+	 * @return void
+	 */
+	private function dashboardResolves(bool $visible): void {
+		$dashboard = new Dashboard();
+		$dashboard->setId(7);
+		$this->dashboardService->method('findByUuid')->willReturn($dashboard);
+		$this->permissionService->method('canViewDashboard')
+			->with('alice', 7)
+			->willReturn($visible);
+	}//end dashboardResolves()
 
 	/**
 	 * Build the controller with the given user ID (or null for anonymous).
@@ -83,9 +109,9 @@ class DashboardApiControllerComputePathTest extends TestCase {
 		return new DashboardApiController(
 			request: $this->request,
 			services: new DashboardApiServices(
-				dashboardService: $this->createMock(originalClassName: DashboardService::class)
+				dashboardService: $this->dashboardService
 			),
-			access: new DashboardApiAccess(permissionService: $this->createMock(originalClassName: PermissionService::class), history: new DashboardApiHistory(
+			access: new DashboardApiAccess(permissionService: $this->permissionService, history: new DashboardApiHistory(
 				treeService: $this->treeService,
 				versionService: $this->createMock(originalClassName: DashboardVersionService::class),
 				analyticsService: $this->createMock(originalClassName: AnalyticsService::class),
@@ -148,6 +174,7 @@ class DashboardApiControllerComputePathTest extends TestCase {
 	 */
 	public function testReturnsPathFromTreeService(): void {
 		$controller = $this->makeController(userId: 'alice');
+		$this->dashboardResolves(visible: true);
 
 		$this->treeService->expects(matcher: $this->once())
 			->method(constraint: 'computePath')
@@ -171,6 +198,7 @@ class DashboardApiControllerComputePathTest extends TestCase {
 	 */
 	public function testReturnsEmptyPathAsValidResponse(): void {
 		$controller = $this->makeController(userId: 'alice');
+		$this->dashboardResolves(visible: true);
 
 		$this->treeService->expects(matcher: $this->once())
 			->method(constraint: 'computePath')
@@ -183,4 +211,44 @@ class DashboardApiControllerComputePathTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: '', actual: $data['path']);
 	}//end testReturnsEmptyPathAsValidResponse()
+
+	/**
+	 * A dashboard the caller may not view answers an empty path, so its
+	 * slug chain does not leak; the tree service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testReturnsEmptyPathForADashboardTheCallerMayNotView(): void {
+		$controller = $this->makeController(userId: 'alice');
+		$this->dashboardResolves(visible: false);
+
+		$this->treeService->expects(matcher: $this->never())
+			->method(constraint: 'computePath');
+
+		$response = $controller->computePath(uuid: 'someone-elses');
+		$data = $response->getData();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: '', actual: $data['path']);
+	}//end testReturnsEmptyPathForADashboardTheCallerMayNotView()
+
+	/**
+	 * A uuid that resolves to nothing answers an empty path, as before.
+	 *
+	 * @return void
+	 */
+	public function testReturnsEmptyPathForAnUnknownUuid(): void {
+		$controller = $this->makeController(userId: 'alice');
+		$this->dashboardService->method('findByUuid')
+			->willThrowException(new DoesNotExistException('none'));
+
+		$this->treeService->expects(matcher: $this->never())
+			->method(constraint: 'computePath');
+
+		$response = $controller->computePath(uuid: 'missing');
+		$data = $response->getData();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: '', actual: $data['path']);
+	}//end testReturnsEmptyPathForAnUnknownUuid()
 }//end class

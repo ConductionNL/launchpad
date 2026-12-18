@@ -431,6 +431,8 @@ class DashboardVersionApiControllerTest extends TestCase {
 
 		$this->versionService->method('fetchSnapshot')
 			->willReturn($this->makeVersion(number: 7, body: $body));
+		$preview = ['keptAs' => 9, 'placements' => [['widgetId' => 'clock']]];
+		$this->versionService->method('restorePreview')->willReturn($preview);
 
 		$controller = $this->makeController('alice');
 		$response = $controller->fetchVersion(uuid: 'uuid-ops', versionNumber: 7);
@@ -440,6 +442,8 @@ class DashboardVersionApiControllerTest extends TestCase {
 		$data = $response->getData();
 		$this->assertSame(expected: 7, actual: $data['version']['versionNumber']);
 		$this->assertSame(expected: $body, actual: $data['snapshot']);
+		// Board LpRestoreVersion: what a restore keeps rides along.
+		$this->assertSame(expected: $preview, actual: $data['restore']);
 
 	}//end testFetchVersionReturnsMetadataAndTheRawSnapshotBody()
 
@@ -508,4 +512,39 @@ class DashboardVersionApiControllerTest extends TestCase {
 
 	}//end testFetchVersionMapsTheOwnerSentinelTo403()
 
+	/**
+	 * Without a user manager, or for an empty author, the stored id is the name.
+	 *
+	 * @return void
+	 */
+	public function testListVersionsKeepsTheStoredIdWithoutAUserManager(): void {
+		$this->dashboardMapper->method('findByUuid')
+			->willReturn($this->makeDashboard(uuid: 'uuid-ops'));
+		$this->versionService->method('listVersions')->willReturn(
+			[
+				'versions' => [['versionNumber' => 2, 'createdBy' => 'alice'], ['versionNumber' => 1]],
+				'modeSupported' => true,
+			]
+		);
+
+		$data = $this->makeController('alice')->listVersions(uuid: 'uuid-ops')->getData();
+
+		$this->assertSame(expected: ['alice', ''], actual: array_column($data['versions'], 'createdByName'));
+	}//end testListVersionsKeepsTheStoredIdWithoutAUserManager()
+
+	/**
+	 * A fetch on an unknown dashboard is 404 and never reads a snapshot.
+	 *
+	 * @return void
+	 */
+	public function testFetchVersionReturns404ForUnknownDashboard(): void {
+		$this->dashboardMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('missing'));
+		$this->versionService->expects($this->never())->method('fetchSnapshot');
+
+		$response = $this->makeController('alice')->fetchVersion(uuid: 'nope', versionNumber: 1);
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: 'Dashboard not found', actual: $response->getData()['error']);
+	}//end testFetchVersionReturns404ForUnknownDashboard()
 }//end class

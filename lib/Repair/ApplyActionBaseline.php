@@ -67,7 +67,7 @@ class ApplyActionBaseline implements IRepairStep {
 	 * The baseline revision this build ships. Bump when the shipped
 	 * baseline changes AND the change should reach existing instances.
 	 */
-	private const BASELINE_VERSION = 9;
+	private const BASELINE_VERSION = 10;
 
 	/**
 	 * Actions each revision ADDED to the baseline, keyed by revision.
@@ -155,6 +155,56 @@ class ApplyActionBaseline implements IRepairStep {
 	];
 
 	/**
+	 * Actions each revision adds ONLY where the stored matrix lacks them.
+	 *
+	 * Unlike {@see self::REVISION_ADDITIONS}, an entry that exists in any form
+	 * (including the pristine `["admin"]`) is left exactly as it is; a missing
+	 * entry is added with the groups the seed gives it on a fresh install.
+	 *
+	 * v10: the seed entries added after baseline v1 that no revision carried,
+	 * so an upgraded instance lacked them while a fresh install had them.
+	 * Missing `dashboard-presence.join`, for one, gave every non-admin HTTP 403
+	 * on entering edit mode (Ruben 9 Dec 2026).
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	private const REVISION_FILLS = [
+		10 => [
+			'announcement.read',
+			'announcement.manage',
+			'announcement.follow',
+			'announcement.comment',
+			'analytics.get-retention',
+			'analytics.set-retention',
+			'catalogue.list',
+			'catalogue.request',
+			'catalogue.manage',
+			'catalogue.decide',
+			'office-tiles.list',
+			'office-tiles.create',
+			'dashboard-presence.join',
+			'dashboard-presence.leave',
+			'search-shortcut.list',
+			'search-shortcut.save',
+			'profile-fields.get-own',
+			'profile-fields.save-own',
+			'profile-fields.get-definitions',
+			'profile-fields.save-definitions',
+			'tile.discover',
+			'widget.import-bookmarks',
+			'scheduled-exports.list',
+			'scheduled-exports.create',
+			'scheduled-exports.read',
+			'scheduled-exports.update',
+			'scheduled-exports.delete',
+			'scheduled-exports.run',
+			'scheduled-exports.preview',
+			'scheduled-exports.runs',
+			'scheduled-exports.retry',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ActionAuthService $actionAuth The action authorization service.
@@ -201,14 +251,21 @@ class ApplyActionBaseline implements IRepairStep {
 			return;
 		}
 
-		$baseline = $this->baselineSince(applied: $applied, baseline: $this->readBaseline());
+		$seed     = $this->readSeedActions();
+		$baseline = $this->readBaseline(actions: $seed);
 		if (count($baseline) === 0) {
 			$this->reportUnreadableSeed(output: $output);
 			return;
 		}
 
-		$merge = $this->mergeBaseline(matrix: $this->actionAuth->getMatrix(), baseline: $baseline);
-		if ($merge['broadened'] > 0 && $this->writeMatrix(output: $output, matrix: $merge['matrix']) === false) {
+		$merge = $this->mergeBaseline(
+			matrix: $this->actionAuth->getMatrix(),
+			baseline: $this->baselineSince(applied: $applied, baseline: $baseline)
+		);
+		$fill  = $this->fillMissing(applied: $applied, matrix: $merge['matrix'], seed: $seed);
+		if (($merge['broadened'] + $fill['added']) > 0
+			&& $this->writeMatrix(output: $output, matrix: $fill['matrix']) === false
+		) {
 			return;
 		}
 
@@ -221,7 +278,9 @@ class ApplyActionBaseline implements IRepairStep {
 			self::BASELINE_VERSION
 		);
 
-		$output->info($this->summaryLine(broadened: $merge['broadened'], preserved: $merge['preserved']));
+		$output->info(
+			$this->summaryLine(broadened: $merge['broadened'], preserved: $merge['preserved'], added: $fill['added'])
+		);
 	}//end run()
 
 	/**
@@ -311,23 +370,59 @@ class ApplyActionBaseline implements IRepairStep {
 	 *
 	 * @param int $broadened Actions broadened to the baseline.
 	 * @param int $preserved Admin-customized entries left as they were.
+	 * @param int $added     Missing actions added from the seed.
 	 *
 	 * @return string
 	 */
-	private function summaryLine(int $broadened, int $preserved): string {
+	private function summaryLine(int $broadened, int $preserved, int $added): string {
 		$preservedSuffix = 'ies';
 		if ($preserved === 1) {
 			$preservedSuffix = 'y';
 		}
 
 		return sprintf(
-			'Action baseline v%d applied: %d action(s) broadened to the non-admin baseline, %d admin-customized entr%s preserved.',
+			'Action baseline v%d applied: %d action(s) broadened to the non-admin baseline, '
+			. '%d admin-customized entr%s preserved, %d missing action(s) added from the seed.',
 			self::BASELINE_VERSION,
 			$broadened,
 			$preserved,
-			$preservedSuffix
+			$preservedSuffix,
+			$added
 		);
 	}//end summaryLine()
+
+	/**
+	 * Add the seed entries later fill revisions name that the matrix lacks.
+	 *
+	 * Only absent keys are written, with the groups the seed gives them; an
+	 * existing entry is never changed, whatever it holds.
+	 *
+	 * @param int                     $applied The revision already applied.
+	 * @param array<string, string[]> $matrix  The matrix after the baseline merge.
+	 * @param array<mixed>            $seed    The raw seed `actions` map.
+	 *
+	 * @return array{matrix: array<string, string[]>, added: int}
+	 */
+	private function fillMissing(int $applied, array $matrix, array $seed): array {
+		$added = 0;
+		foreach (self::REVISION_FILLS as $revision => $actions) {
+			if ($revision <= $applied) {
+				continue;
+			}
+
+			foreach ($actions as $action) {
+				$groups = ($seed[$action] ?? null);
+				if (array_key_exists($action, $matrix) === true || is_array($groups) === false) {
+					continue;
+				}
+
+				$matrix[$action] = $this->normaliseGroups(groups: $groups);
+				$added++;
+			}
+		}
+
+		return ['matrix' => $matrix, 'added' => $added];
+	}//end fillMissing()
 
 	/**
 	 * Narrow the baseline to what an instance at `$applied` has not had yet.
@@ -363,11 +458,11 @@ class ApplyActionBaseline implements IRepairStep {
 	 * file the single source of truth means an install and an upgrade can
 	 * never disagree about what "the baseline" is.
 	 *
+	 * @param array<mixed> $actions The raw seed `actions` map.
+	 *
 	 * @return array<string, array<int, string>> Map of action => allowed groups.
 	 */
-	private function readBaseline(): array {
-		$actions = $this->readSeedActions();
-
+	private function readBaseline(array $actions): array {
 		$baseline = [];
 		foreach ($actions as $action => $groups) {
 			if (is_string($action) === false || is_array($groups) === false) {

@@ -184,6 +184,80 @@ class DashboardTreeServiceTest extends TestCase {
 	}//end testValidateSlugUniqueExcludesSelf()
 
 	/**
+	 * REQ-DASH-024: a free slug passes after one sibling lookup.
+	 *
+	 * @return void
+	 */
+	public function testValidateSlugUniqueAcceptsFreeSlug(): void {
+		$this->dashboardMapper->expects($this->once())
+			->method('findChildBySlug')
+			->with(null, 'fresh')
+			->willReturn(null);
+
+		$this->service->validateSlugUnique(parentUuid: null, slug: 'fresh');
+	}//end testValidateSlugUniqueAcceptsFreeSlug()
+
+	/**
+	 * REQ-DASH-028: a parent that sits in the moving dashboard's
+	 * subtree is a cycle.
+	 *
+	 * @return void
+	 */
+	public function testValidateParentRejectsParentInsideMovingSubtree(): void {
+		$parent = $this->makeDashboard(uuid: 'uuid-child', name: 'Child');
+		$this->dashboardMapper->method('findByUuid')->willReturn($parent);
+		$this->dashboardMapper->method('findAncestors')->willReturn([]);
+		$this->dashboardMapper->expects($this->once())
+			->method('findDescendants')
+			->with('uuid-moving')
+			->willReturn([$this->makeDashboard(uuid: 'uuid-other', name: 'O'), $parent]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage(DashboardTreeService::ERR_CYCLE_DETECTED);
+
+		$this->service->validateParent(movingUuid: 'uuid-moving', newParentUuid: 'uuid-child');
+	}//end testValidateParentRejectsParentInsideMovingSubtree()
+
+	/**
+	 * A parent row without a UUID has no ancestry to measure, so the
+	 * depth check never queries ancestors.
+	 *
+	 * @return void
+	 */
+	public function testValidateParentSkipsDepthCheckForParentWithoutUuid(): void {
+		$this->dashboardMapper->method('findByUuid')->willReturn(new Dashboard());
+		$this->dashboardMapper->expects($this->never())->method('findAncestors');
+
+		$this->service->validateParent(movingUuid: null, newParentUuid: 'uuid-ghost');
+	}//end testValidateParentSkipsDepthCheckForParentWithoutUuid()
+
+	/**
+	 * REQ-DASH-025: an unknown dashboard has no breadcrumbs and an
+	 * empty path.
+	 *
+	 * @return void
+	 */
+	public function testComputePathOfUnknownDashboardIsEmpty(): void {
+		$this->dashboardMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('gone'));
+
+		$this->assertSame([], $this->service->computeBreadcrumbs(uuid: 'uuid-gone'));
+		$this->assertSame('', $this->service->computePath(uuid: 'uuid-gone'));
+	}//end testComputePathOfUnknownDashboardIsEmpty()
+
+	/**
+	 * REQ-DASH-026: a path of only slashes resolves to nothing without
+	 * a lookup.
+	 *
+	 * @return void
+	 */
+	public function testResolvePathOfBareSlashIsNull(): void {
+		$this->dashboardMapper->expects($this->never())->method('findChildBySlug');
+
+		$this->assertNull($this->service->resolvePath(path: '//'));
+	}//end testResolvePathOfBareSlashIsNull()
+
+	/**
 	 * REQ-DASH-025: computeBreadcrumbs returns the ancestor chain
 	 * root → leaf with the leaf appended.
 	 *

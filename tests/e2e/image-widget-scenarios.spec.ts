@@ -72,7 +72,11 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { enterEditMode, openDashboardSwitcher, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	enterEditMode,
+	openDashboardSwitcher,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 import { solidPng } from './support/pngFixture.ts'
 import { publishForRecipients } from './support/principals.ts'
 
@@ -212,7 +216,12 @@ async function decoded(img: Locator): Promise<boolean> {
 }
 
 /** Answer requests for `url` with a PNG of the given size. */
-async function servePng(page: Page, url: string | RegExp, width: number, height: number) {
+async function servePng(
+	page: Page,
+	url: string | RegExp,
+	width: number,
+	height: number,
+) {
 	const body = solidPng(width, height)
 	await page.route(url, (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body }),
@@ -249,7 +258,11 @@ async function expectFailedFallback(cell: Locator): Promise<void> {
  * @param name the file name.
  * @return the Nextcloud file id.
  */
-async function uploadPng(api: APIRequestContext, user: string, name: string): Promise<number> {
+async function uploadPng(
+	api: APIRequestContext,
+	user: string,
+	name: string,
+): Promise<number> {
 	const put = await api.put(`${DAV}/files/${user}/${name}`, {
 		headers: { 'Content-Type': 'image/png' },
 		data: solidPng(64, 48),
@@ -262,11 +275,16 @@ async function uploadPng(api: APIRequestContext, user: string, name: string): Pr
 }
 
 /** The file id of a file in a user's Files, or null when it is not there. */
-async function fileIdOf(api: APIRequestContext, user: string, name: string): Promise<number | null> {
+async function fileIdOf(
+	api: APIRequestContext,
+	user: string,
+	name: string,
+): Promise<number | null> {
 	const res = await api.fetch(`${DAV}/files/${user}/${name}`, {
 		method: 'PROPFIND',
 		headers: { Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+		data:
+			'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
 			+ '<d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	if (res.status() === 404) {
@@ -278,7 +296,11 @@ async function fileIdOf(api: APIRequestContext, user: string, name: string): Pro
 }
 
 /** The trashbin entries (their DAV hrefs) that came from the given file name. */
-async function trashEntries(api: APIRequestContext, user: string, name: string): Promise<string[]> {
+async function trashEntries(
+	api: APIRequestContext,
+	user: string,
+	name: string,
+): Promise<string[]> {
 	const res = await api.fetch(`${DAV}/trashbin/${user}/trash/`, {
 		method: 'PROPFIND',
 		headers: { Depth: '1' },
@@ -286,8 +308,14 @@ async function trashEntries(api: APIRequestContext, user: string, name: string):
 	if (res.status() !== 207) {
 		return []
 	}
-	const hrefs = [...(await res.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g)].map((m) => m[1])
-	return hrefs.filter((href) => decodeURIComponent(href.split('/').filter(Boolean).pop() ?? '').startsWith(`${name}.d`))
+	const hrefs = [...(await res.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g)].map(
+		(m) => m[1],
+	)
+	return hrefs.filter((href) =>
+		decodeURIComponent(href.split('/').filter(Boolean).pop() ?? '').startsWith(
+			`${name}.d`,
+		),
+	)
 }
 
 /** The core preview URL for a file id — what the spec's data model stores in `url`. */
@@ -369,7 +397,12 @@ test.describe('image widget — rendering a placed cell', () => {
 		const name = unique('cover')
 		await servePng(page, `**/apps/launchpad/resource/${name}.png`, 300, 120)
 		const { ids } = await seedImages([
-			{ content: { url: `/apps/launchpad/resource/${name}.png`, fit: 'cover' } },
+			{
+				content: {
+					url: `/apps/launchpad/resource/${name}.png`,
+					fit: 'cover',
+				},
+			},
 		])
 
 		const cell = await openWorkspace(page, ids[0])
@@ -383,7 +416,10 @@ test.describe('image widget — rendering a placed cell', () => {
 			width: (el as HTMLElement).style.width,
 			height: (el as HTMLElement).style.height,
 		}))
-		expect(style.inlineFit, 'the fit must be an inline object-fit on the <img>').toBe('cover')
+		expect(
+			style.inlineFit,
+			'the fit must be an inline object-fit on the <img>',
+		).toBe('cover')
 		expect(style.computedFit).toBe('cover')
 		expect(style.width).toBe('100%')
 		expect(style.height).toBe('100%')
@@ -425,7 +461,9 @@ test.describe('image widget — rendering a placed cell', () => {
 			}
 		})
 
-		const { ids } = await seedImages([{ content: { url: external, fit: 'contain' } }])
+		const { ids } = await seedImages([
+			{ content: { url: external, fit: 'contain' } },
+		])
 		const cell = await openWorkspace(page, ids[0])
 		const img = cell.locator('img.cn-image-widget__img')
 
@@ -436,13 +474,18 @@ test.describe('image widget — rendering a placed cell', () => {
 			})
 			.toBe(true)
 			.catch((err: Error) => {
-				throw new Error(`${err.message}\nCSP reports: ${csp.join(' | ') || 'none'}`)
+				throw new Error(
+					`${err.message}\nCSP reports: ${csp.join(' | ') || 'none'}`,
+				)
 			})
 
 		const geometry = await img.evaluate((el) => {
 			const image = el as HTMLImageElement
 			const box = image.getBoundingClientRect()
-			const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight)
+			const scale = Math.min(
+				box.width / image.naturalWidth,
+				box.height / image.naturalHeight,
+			)
 			return {
 				fit: getComputedStyle(image).objectFit,
 				inlineFit: image.style.objectFit,
@@ -456,12 +499,17 @@ test.describe('image widget — rendering a placed cell', () => {
 		expect(geometry.inlineFit).toBe('contain')
 		expect(geometry.fit).toBe('contain')
 		// The premise: a 20:1 image cannot match the cell's own ratio.
-		expect(Math.abs(geometry.imageRatio - geometry.boxW / geometry.boxH)).toBeGreaterThan(0.5)
+		expect(
+			Math.abs(geometry.imageRatio - geometry.boxW / geometry.boxH),
+		).toBeGreaterThan(0.5)
 		// Contain draws the whole image inside the box, so one axis leaves
 		// empty bands — the letterbox.
 		const bandH = geometry.boxH - geometry.drawnH
 		const bandW = geometry.boxW - geometry.drawnW
-		expect(Math.max(bandH, bandW), 'contain must leave visible letterbox bands').toBeGreaterThan(10)
+		expect(
+			Math.max(bandH, bandW),
+			'contain must leave visible letterbox bands',
+		).toBeGreaterThan(10)
 	})
 
 	// @e2e image-widget::default-fit-is-cover
@@ -483,21 +531,29 @@ test.describe('image widget — rendering a placed cell', () => {
 		const cell = await openWorkspace(page, ids[0])
 		const img = cell.locator('img.cn-image-widget__img')
 		await expect(img).toBeVisible({ timeout: 15_000 })
-		expect(await img.evaluate((el) => (el as HTMLElement).style.objectFit)).toBe('cover')
-		expect(await img.evaluate((el) => getComputedStyle(el).objectFit)).toBe('cover')
+		expect(await img.evaluate((el) => (el as HTMLElement).style.objectFit)).toBe(
+			'cover',
+		)
+		expect(await img.evaluate((el) => getComputedStyle(el).objectFit)).toBe(
+			'cover',
+		)
 	})
 
 	// @e2e image-widget::empty-url-shows-placeholder
 	test('REQ-IMG-002: an empty url renders the 48px camera placeholder and no <img>', async ({
 		page,
 	}) => {
-		const { ids } = await seedImages([{ content: { url: '', alt: '', link: '', fit: 'cover' } }])
+		const { ids } = await seedImages([
+			{ content: { url: '', alt: '', link: '', fit: 'cover' } },
+		])
 		const cell = await openWorkspace(page, ids[0])
 
 		const placeholder = cell.locator('.cn-image-widget__placeholder')
 		await expect(placeholder).toBeVisible({ timeout: 15_000 })
 		await expect(cell.locator('img')).toHaveCount(0)
-		await expect(cell.locator('.cn-image-widget__placeholder-label')).toHaveText('No image')
+		await expect(cell.locator('.cn-image-widget__placeholder-label')).toHaveText(
+			'No image',
+		)
 
 		// A CAMERA, not just any 48px glyph: the MDI icon components tag
 		// each icon's wrapper with `<name>-icon`.
@@ -511,8 +567,12 @@ test.describe('image widget — rendering a placed cell', () => {
 	})
 
 	// @e2e image-widget::null-url-shows-placeholder
-	test('REQ-IMG-002: a null url renders the placeholder and no <img>', async ({ page }) => {
-		const { dashboard, ids } = await seedImages([{ content: { url: null, fit: 'cover' } }])
+	test('REQ-IMG-002: a null url renders the placeholder and no <img>', async ({
+		page,
+	}) => {
+		const { dashboard, ids } = await seedImages([
+			{ content: { url: null, fit: 'cover' } },
+		])
 		const stored = await readPlacement(dashboard.id, ids[0])
 		expect(
 			(stored?.content as ImageContent | undefined)?.url,
@@ -520,8 +580,12 @@ test.describe('image widget — rendering a placed cell', () => {
 		).toBeNull()
 
 		const cell = await openWorkspace(page, ids[0])
-		await expect(cell.locator('.cn-image-widget__placeholder')).toBeVisible({ timeout: 15_000 })
-		await expect(cell.locator('.cn-image-widget__placeholder-label')).toHaveText('No image')
+		await expect(cell.locator('.cn-image-widget__placeholder')).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(cell.locator('.cn-image-widget__placeholder-label')).toHaveText(
+			'No image',
+		)
 		await expect(cell.locator('img')).toHaveCount(0)
 	})
 
@@ -545,24 +609,39 @@ test.describe('image widget — rendering a placed cell', () => {
 				declared: (el as HTMLElement).style.color,
 				computed: getComputedStyle(el).color,
 				token,
-				tokenDefined: getComputedStyle(el).getPropertyValue('--color-text-maxcontrast').trim() !== '',
+				tokenDefined:
+					getComputedStyle(el)
+						.getPropertyValue('--color-text-maxcontrast')
+						.trim() !== '',
 			}
 		})
-		expect(colour.declared.replace(/\s+/g, '')).toBe('var(--color-text-maxcontrast)')
-		expect(colour.tokenDefined, 'the theme must define --color-text-maxcontrast').toBe(true)
+		expect(colour.declared.replace(/\s+/g, '')).toBe(
+			'var(--color-text-maxcontrast)',
+		)
+		expect(
+			colour.tokenDefined,
+			'the theme must define --color-text-maxcontrast',
+		).toBe(true)
 		expect(colour.computed).toBe(colour.token)
 
 		// Centred: the placeholder fills the cell, and the icon + label group
 		// sits on the cell's centre on both axes.
 		const geometry = await placeholder.evaluate((el) => {
 			const outer = el.getBoundingClientRect()
-			const kids = Array.from(el.children).map((child) => child.getBoundingClientRect())
+			const kids = Array.from(el.children).map((child) =>
+				child.getBoundingClientRect(),
+			)
 			const top = Math.min(...kids.map((r) => r.top))
 			const bottom = Math.max(...kids.map((r) => r.bottom))
 			const left = Math.min(...kids.map((r) => r.left))
 			const right = Math.max(...kids.map((r) => r.right))
 			return {
-				outer: { x: outer.left, y: outer.top, w: outer.width, h: outer.height },
+				outer: {
+					x: outer.left,
+					y: outer.top,
+					w: outer.width,
+					h: outer.height,
+				},
 				dx: (left + right) / 2 - (outer.left + outer.width / 2),
 				dy: (top + bottom) / 2 - (outer.top + outer.height / 2),
 			}
@@ -585,7 +664,11 @@ test.describe('image widget — broken-image fallback', () => {
 	}) => {
 		const missing = 'https://example.com/missing.png'
 		await page.route(missing, (route) =>
-			route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }),
+			route.fulfill({
+				status: 404,
+				contentType: 'text/plain',
+				body: 'not found',
+			}),
 		)
 		const errors = collectPageErrors(page)
 		const { ids } = await seedImages([
@@ -607,21 +690,28 @@ test.describe('image widget — broken-image fallback', () => {
 		// it and its Edit action opens the editor pre-filled with that cell's
 		// own content.
 		await enterEditMode(page)
-		await page.locator(`[data-placement-id="${otherId}"]`).dispatchEvent('contextmenu')
+		await page
+			.locator(`[data-placement-id="${otherId}"]`)
+			.dispatchEvent('contextmenu')
 		const menu = page.locator('[data-testid="widget-context-menu"]')
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 		await menu.locator('[data-testid="ctx-edit"]').click()
-		const editor = page.getByRole('dialog', { name: /set up widget/i })
+		const editor = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editor).toBeVisible({ timeout: 10_000 })
 		// The image form (Upload file / Web address) shows an image on this
 		// instance as a chosen file, by its name, with the cell's own alt text.
 		await expect(editor).toContainText(LOGO.split('/').pop()!)
-		await expect(editor.getByLabel('Text for who does not see the image')).toHaveValue('logo')
+		await expect(
+			editor.getByLabel('Text for who does not see the image'),
+		).toHaveValue('logo')
 		await page.keyboard.press('Escape')
 		await expect(editor).not.toBeVisible({ timeout: 8_000 })
 
 		await expectFailedFallback(broken)
-		expect(errors, 'the error event must not surface as an uncaught exception').toEqual([])
+		expect(
+			errors,
+			'the error event must not surface as an uncaught exception',
+		).toEqual([])
 	})
 
 	// @e2e image-widget::broken-url-does-not-crash-grid
@@ -631,7 +721,13 @@ test.describe('image widget — broken-image fallback', () => {
 		// A real 404 from this instance's own resource route — no mocking.
 		const errors = collectPageErrors(page)
 		const { dashboard, ids } = await seedImages([
-			{ content: { url: `/apps/launchpad/resource/${unique('missing')}.png` }, gridX: 0, gridWidth: 4 },
+			{
+				content: {
+					url: `/apps/launchpad/resource/${unique('missing')}.png`,
+				},
+				gridX: 0,
+				gridWidth: 4,
+			},
 			{ content: { url: LOGO, alt: 'logo' }, gridX: 4, gridWidth: 3 },
 		])
 		const [brokenId, otherId] = ids
@@ -649,7 +745,7 @@ test.describe('image widget — broken-image fallback', () => {
 		await page.keyboard.press('Enter')
 		const menu = page.locator('[data-testid="widget-context-menu"]')
 		await expect(menu).toBeVisible({ timeout: 5_000 })
-		await page.locator('[data-testid="ctx-move"]').focus()
+		await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 		await page.keyboard.press('Enter')
 		const panel = page.locator('[data-test="widget-move-panel"]')
 		await expect(panel).toBeVisible({ timeout: 5_000 })
@@ -657,28 +753,38 @@ test.describe('image widget — broken-image fallback', () => {
 		await page.keyboard.press('Enter')
 		await expect(panel).not.toBeVisible({ timeout: 5_000 })
 		await expect
-			.poll(async () => Number(await item.getAttribute('gs-x')), { timeout: 5_000 })
+			.poll(async () => Number(await item.getAttribute('gs-x')), {
+				timeout: 5_000,
+			})
 			.toBeGreaterThan(startX)
 		// REQ-EDIT-002: the move is in the draft until Save; then edit again.
 		expect(await saveEditDraft(page)).toBe(200)
 		await enterEditMode(page)
 		await expect
-			.poll(async () => Number((await readPlacement(dashboard.id, otherId))?.gridX), {
-				timeout: 10_000,
-				message: 'the move must be saved, not just drawn',
-			})
+			.poll(
+				async () =>
+					Number((await readPlacement(dashboard.id, otherId))?.gridX),
+				{
+					timeout: 10_000,
+					message: 'the move must be saved, not just drawn',
+				},
+			)
 			.toBeGreaterThan(startX)
 
 		// Edit on the other cell still opens its editor.
-		await page.locator(`[data-placement-id="${otherId}"]`).dispatchEvent('contextmenu')
+		await page
+			.locator(`[data-placement-id="${otherId}"]`)
+			.dispatchEvent('contextmenu')
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 		await menu.locator('[data-testid="ctx-edit"]').click()
-		const editor = page.getByRole('dialog', { name: /set up widget/i })
+		const editor = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editor).toBeVisible({ timeout: 10_000 })
 		// The image form (Upload file / Web address) shows an image on this
 		// instance as a chosen file, by its name, with the cell's own alt text.
 		await expect(editor).toContainText(LOGO.split('/').pop()!)
-		await expect(editor.getByLabel('Text for who does not see the image')).toHaveValue('logo')
+		await expect(
+			editor.getByLabel('Text for who does not see the image'),
+		).toHaveValue('logo')
 		await page.keyboard.press('Escape')
 		await expect(editor).not.toBeVisible({ timeout: 8_000 })
 
@@ -702,7 +808,9 @@ test.describe('image widget — file-mode fields survive the placement API', () 
 		const { dashboard, ids } = await seedImages([{ content }])
 
 		const title = `Renamed ${RUN}`
-		const put = await admin.put(`${API}/widgets/${ids[0]}`, { data: { customTitle: title } })
+		const put = await admin.put(`${API}/widgets/${ids[0]}`, {
+			data: { customTitle: title },
+		})
 		expect(put.status(), await put.text()).toBeLessThan(300)
 
 		const after = await readPlacement(dashboard.id, ids[0])
@@ -727,10 +835,13 @@ test.describe('image widget — file-mode fields survive the placement API', () 
 		const res = await admin.get(`${API}/dashboard/${dashboard.id}`)
 		expect(res.status()).toBe(200)
 		const body = await res.json()
-		const placement = ((body.placements ?? []) as Array<Record<string, unknown>>).find(
-			(p) => Number(p.id) === ids[0],
-		)
-		expect(placement, 'the seeded placement must be in the response').toBeTruthy()
+		const placement = (
+			(body.placements ?? []) as Array<Record<string, unknown>>
+		).find((p) => Number(p.id) === ids[0])
+		expect(
+			placement,
+			'the seeded placement must be in the response',
+		).toBeTruthy()
 		// As JSON on the wire, not only after some client-side normalisation.
 		expect(JSON.stringify(placement!.content)).toContain('"sourceType":"upload"')
 	})
@@ -759,7 +870,9 @@ test.describe('image widget — file-mode fields survive the placement API', () 
 
 		const after = await readPlacement(dashboard.id, ids[0])
 		expect(after?.customTitle).toBe(`Sunset ${RUN}`)
-		expect((after?.styleConfig as Record<string, unknown>)?.backgroundColor).toBe('#123456')
+		expect(
+			(after?.styleConfig as Record<string, unknown>)?.backgroundColor,
+		).toBe('#123456')
 		const stored = after?.content as ImageContent
 		expect(stored.fileId).toBe(12345)
 		expect(stored.filePath).toBe('/Photos/sunset.png')
@@ -777,11 +890,15 @@ test.describe('image widget — a file-mode cell whose file goes away', () => {
 	}) => {
 		const name = `${unique('sunset')}.png`
 		const fileId = await uploadPng(admin, ADMIN.user, name)
-		const { dashboard, ids } = await seedImages([{ content: fileContent(fileId, name) }])
+		const { dashboard, ids } = await seedImages([
+			{ content: fileContent(fileId, name) },
+		])
 
 		// The reference was good before the file went: the preview served it.
 		const before = await admin.get(previewUrl(fileId))
-		expect(before.status(), 'the preview must work while the file exists').toBe(200)
+		expect(before.status(), 'the preview must work while the file exists').toBe(
+			200,
+		)
 
 		const del = await admin.delete(`${DAV}/files/${ADMIN.user}/${name}`)
 		expect(del.status(), await del.text()).toBeLessThan(300)
@@ -790,7 +907,10 @@ test.describe('image widget — a file-mode cell whose file goes away', () => {
 		// REQ-IMP-006: the placement is not auto-deleted and its reference is
 		// untouched.
 		const after = await readPlacement(dashboard.id, ids[0])
-		expect(after, 'the placement must still exist after its file is deleted').toBeTruthy()
+		expect(
+			after,
+			'the placement must still exist after its file is deleted',
+		).toBeTruthy()
 		expect((after!.content as ImageContent).fileId).toBe(fileId)
 		expect((after!.content as ImageContent).filePath).toBe(`/${name}`)
 		expect((after!.content as ImageContent).sourceType).toBe('files')
@@ -798,11 +918,16 @@ test.describe('image widget — a file-mode cell whose file goes away', () => {
 		// Next page load: the preview 404s, the <img> errors, the cell falls back.
 		const errors = collectPageErrors(page)
 		const preview = page.waitForResponse(
-			(r) => r.url().includes('/core/preview') && r.url().includes(`fileId=${fileId}`),
+			(r) =>
+				r.url().includes('/core/preview')
+				&& r.url().includes(`fileId=${fileId}`),
 			{ timeout: 30_000 },
 		)
 		const cell = await openWorkspace(page, ids[0])
-		expect((await preview).status(), 'the preview of a deleted file must 404').toBe(404)
+		expect(
+			(await preview).status(),
+			'the preview of a deleted file must 404',
+		).toBe(404)
 		await expectFailedFallback(cell)
 		expect(errors, 'a missing file must not throw').toEqual([])
 	})
@@ -815,7 +940,10 @@ test.describe('image widget — a file-mode cell whose file goes away', () => {
 			method: 'PROPFIND',
 			headers: { Depth: '0' },
 		})
-		test.skip(trash.status() === 404, 'the files_trashbin app is not enabled, so no file can be restored')
+		test.skip(
+			trash.status() === 404,
+			'the files_trashbin app is not enabled, so no file can be restored',
+		)
 
 		const name = `${unique('restore')}.png`
 		const fileId = await uploadPng(admin, ADMIN.user, name)
@@ -836,7 +964,10 @@ test.describe('image widget — a file-mode cell whose file goes away', () => {
 			},
 		})
 		expect(restore.status(), await restore.text()).toBeLessThan(300)
-		expect(await fileIdOf(admin, ADMIN.user, name), 'the premise: same file id after restore').toBe(fileId)
+		expect(
+			await fileIdOf(admin, ADMIN.user, name),
+			'the premise: same file id after restore',
+		).toBe(fileId)
 
 		// Without a refresh the cell does not re-validate on its own.
 		await page.waitForTimeout(3_000)
@@ -876,7 +1007,11 @@ test.describe('image widget — a file-mode cell seen by someone who may not rea
 		const { dashboard, ids } = await seedImages(seeds)
 		await publishForRecipients(admin, Number(dashboard.id))
 		const share = await admin.post(`${API}/dashboard/${dashboard.id}/shares`, {
-			data: { shareType: 'user', shareWith: viewer!.username, permissionLevel: 'view_only' },
+			data: {
+				shareType: 'user',
+				shareWith: viewer!.username,
+				permissionLevel: 'view_only',
+			},
 		})
 		expect(share.status(), await share.text()).toBeLessThan(300)
 		// A new account's first request also sets up its home folder, which takes a while.
@@ -895,13 +1030,24 @@ test.describe('image widget — a file-mode cell seen by someone who may not rea
 		// The admin's own file, never shared: the viewer has no permission on it.
 		const name = `${unique('private')}.png`
 		const fileId = await uploadPng(admin, ADMIN.user, name)
-		expect((await admin.get(previewUrl(fileId))).status(), 'the owner can preview it').toBe(200)
-		const [cellId] = await seedForViewer([{ content: fileContent(fileId, name) }])
+		expect(
+			(await admin.get(previewUrl(fileId))).status(),
+			'the owner can preview it',
+		).toBe(200)
+		const [cellId] = await seedForViewer([
+			{ content: fileContent(fileId, name) },
+		])
 
-		const { context, page } = await loginAs(browser, viewer!.username, viewer!.password)
+		const { context, page } = await loginAs(
+			browser,
+			viewer!.username,
+			viewer!.password,
+		)
 		try {
 			const preview = page.waitForResponse(
-				(r) => r.url().includes('/core/preview') && r.url().includes(`fileId=${fileId}`),
+				(r) =>
+					r.url().includes('/core/preview')
+					&& r.url().includes(`fileId=${fileId}`),
 				{ timeout: 30_000 },
 			)
 			const cell = await openWorkspace(page, cellId)
@@ -922,7 +1068,12 @@ test.describe('image widget — a file-mode cell seen by someone who may not rea
 		const name = `${unique('shared')}.png`
 		const fileId = await uploadPng(admin, ADMIN.user, name)
 		const fileShare = await admin.post(`${SHARES}?format=json`, {
-			form: { path: `/${name}`, shareType: '0', shareWith: viewer!.username, permissions: '1' },
+			form: {
+				path: `/${name}`,
+				shareType: '0',
+				shareWith: viewer!.username,
+				permissions: '1',
+			},
 		})
 		expect(fileShare.status(), await fileShare.text()).toBeLessThan(300)
 		const shareId = Number((await fileShare.json()).ocs.data.id)
@@ -937,7 +1088,8 @@ test.describe('image widget — a file-mode cell seen by someone who may not rea
 		await expect
 			.poll(async () => (await viewerApi.get(previewUrl(fileId))).status(), {
 				timeout: 30_000,
-				message: 'the viewer must be able to preview the file while it is shared',
+				message:
+					'the viewer must be able to preview the file while it is shared',
 			})
 			.toBe(200)
 
@@ -949,16 +1101,24 @@ test.describe('image widget — a file-mode cell seen by someone who may not rea
 		// The next page load, in a fresh browser — a browser that already
 		// held the preview in its own HTTP cache would not ask the server
 		// again, and that cache is Nextcloud's, not the widget's.
-		const { context, page } = await loginAs(browser, viewer!.username, viewer!.password)
+		const { context, page } = await loginAs(
+			browser,
+			viewer!.username,
+			viewer!.password,
+		)
 		try {
 			const errors = collectPageErrors(page)
 			const cell = await openWorkspace(page, cellId)
 			await expectFailedFallback(cell)
 
 			// The surrounding widget still renders its image...
-			const otherImg = imageCell(page, otherId).locator('img.cn-image-widget__img')
+			const otherImg = imageCell(page, otherId).locator(
+				'img.cn-image-widget__img',
+			)
 			await expect(otherImg).toBeVisible({ timeout: 15_000 })
-			await expect.poll(() => decoded(otherImg), { timeout: 10_000 }).toBe(true)
+			await expect
+				.poll(() => decoded(otherImg), { timeout: 10_000 })
+				.toBe(true)
 
 			// ...and the workspace around the grid still responds.
 			await openDashboardSwitcher(page)
@@ -981,7 +1141,10 @@ test.describe('image widget — external image host allow-list', () => {
 		// Only this list, with example.com for Embed: example.net is off the list.
 		const before = await (await admin.get(SITES)).json()
 		const listed = await admin.put(SITES, {
-			data: { sites: [{ host: 'example.com', embed: true, fetch: false }], mode: 'list' },
+			data: {
+				sites: [{ host: 'example.com', embed: true, fetch: false }],
+				mode: 'list',
+			},
 		})
 		expect(listed.status(), await listed.text()).toBe(200)
 		try {
@@ -993,25 +1156,49 @@ test.describe('image widget — external image host allow-list', () => {
 				}
 			})
 
-			const { ids } = await seedImages([{ content: { url: external, fit: 'cover' } }])
-			const shown = page.waitForResponse((r) => new URL(r.url()).pathname.replace(/\/$/, '').endsWith('/apps/launchpad')
-				&& r.request().resourceType() === 'document')
+			const { ids } = await seedImages([
+				{ content: { url: external, fit: 'cover' } },
+			])
+			const shown = page.waitForResponse(
+				(r) =>
+					new URL(r.url()).pathname
+						.replace(/\/$/, '')
+						.endsWith('/apps/launchpad')
+					&& r.request().resourceType() === 'document',
+			)
 			await page.goto(APP)
 			const csp = (await shown).headers()['content-security-policy'] ?? ''
-			const imgSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src')) ?? ''
-			expect(imgSrc, 'img-src names the listed host').toContain('https://example.com')
-			expect(imgSrc, 'img-src leaves the off-list host out').not.toContain('example.net')
+			const imgSrc =
+				csp
+					.split(';')
+					.map((d) => d.trim())
+					.find((d) => d.startsWith('img-src')) ?? ''
+			expect(imgSrc, 'img-src names the listed host').toContain(
+				'https://example.com',
+			)
+			expect(imgSrc, 'img-src leaves the off-list host out').not.toContain(
+				'example.net',
+			)
 
 			// The cell shows the REQ-ASET-023 sentence in place of the image.
 			const cell = page.locator(`[data-placement-id="${ids[0]}"]`)
 			const notice = cell.getByTestId('blocked-site-notice')
 			await expect(notice).toBeVisible({ timeout: 30_000 })
-			await expect(notice).toContainText('example.net is not on the list of allowed websites for embedding')
-			await expect(notice).toContainText('An administrator changes this under Security')
+			await expect(notice).toContainText(
+				'example.net is not on the list of allowed websites for embedding',
+			)
+			await expect(notice).toContainText(
+				'An administrator changes this under Security',
+			)
 			await expect(cell.locator('img.cn-image-widget__img')).toHaveCount(0)
-			expect(requested, 'the browser never asks for the off-list image').toEqual([])
+			expect(
+				requested,
+				'the browser never asks for the off-list image',
+			).toEqual([])
 		} finally {
-			await admin.put(SITES, { data: { sites: before.sites ?? [], mode: before.mode ?? 'all' } })
+			await admin.put(SITES, {
+				data: { sites: before.sites ?? [], mode: before.mode ?? 'all' },
+			})
 		}
 	})
 
@@ -1019,7 +1206,9 @@ test.describe('image widget — external image host allow-list', () => {
 	test('REQ-IMG-006: an entry that is not a host name is refused and nothing is stored', async () => {
 		await allowImageHosts(['example.com'])
 
-		const res = await admin.put(IMAGE_HOSTS, { data: { hosts: ['https://example.org'] } })
+		const res = await admin.put(IMAGE_HOSTS, {
+			data: { hosts: ['https://example.org'] },
+		})
 		expect(res.status()).toBe(400)
 		expect((await res.json()).message).toContain('https://example.org')
 

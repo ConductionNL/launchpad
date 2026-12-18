@@ -15,8 +15,8 @@
  * registers these scenarios as covered.
  *
  * Scenarios covered:
- *   @e2e allow-personal-dashboards-flag::direct-create-post-returns-403
- *   @e2e allow-personal-dashboards-flag::direct-fork-post-returns-403
+ *   @e2e admin-settings::flag-off-blocks-personal-dashboard-creation
+ *   @e2e admin-settings::flag-off-blocks-fork
  *
  * @spec openspec/changes/allow-personal-dashboards-flag/tasks.md#task-3.5
  */
@@ -26,6 +26,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../support/baseUrl.ts'
+import { basicAuth } from '../support/basicAuth.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -44,7 +45,7 @@ async function adminApi(playwright: {
 }): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }
@@ -77,7 +78,7 @@ test.describe('allow-personal-dashboards-flag — API-level 403 enforcement', ()
 		await api.dispose()
 	})
 
-	// @e2e allow-personal-dashboards-flag::direct-create-post-returns-403
+	// @e2e admin-settings::flag-off-blocks-personal-dashboard-creation
 	test('POST /api/dashboard returns 403 with personal_dashboards_disabled when flag is off', async () => {
 		const res = await api.post(CREATE_URL, {
 			data: { name: 'E2E Test Dashboard' },
@@ -92,7 +93,7 @@ test.describe('allow-personal-dashboards-flag — API-level 403 enforcement', ()
 		expect(payload.status).toBe('error')
 	})
 
-	// @e2e allow-personal-dashboards-flag::direct-fork-post-returns-403
+	// @e2e admin-settings::flag-off-blocks-fork
 	test('POST /api/dashboards/{uuid}/fork returns 403 with personal_dashboards_disabled when flag is off', async () => {
 		// The flag check in forkAsPersonal() fires BEFORE the existence check
 		// for the source UUID, so any UUID triggers the 403 when the flag is off.

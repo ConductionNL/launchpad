@@ -586,4 +586,35 @@ class FeedRefreshServicePathsTest extends TestCase {
 
 		$this->assertSame([1, 0, 1], [$summary['processedCount'], $summary['successCount'], $summary['failureCount']]);
 	}//end testBatchCatchesUnexpectedExceptions()
+	/**
+	 * A sweep over more feeds than one batch stops at the batch size and
+	 * keeps the cursor at the last feed it refreshed.
+	 *
+	 * @return void
+	 */
+	public function testSweepStopsAtTheBatchSizeAndKeepsTheCursor(): void {
+		$urls = [];
+		for ($index = 0; $index < FeedRefreshService::BATCH_SIZE + 2; $index++) {
+			$urls[] = sprintf('https://f%04d.example.com/', $index);
+		}
+
+		$this->placements([['feedUrls' => $urls]]);
+		$this->urlValidator->method('isSafe')->willReturn(true);
+		$fetched = 0;
+		$this->client->method('get')->willReturnCallback(function () use (&$fetched): IResponse {
+			$fetched++;
+			return $this->response(status: 304, body: '');
+		});
+		$this->appConfig->expects($this->never())->method('deleteKey');
+		$this->appConfig->expects($this->once())->method('setValueString')->with(
+			'launchpad',
+			'feed_refresh_cursor',
+			sprintf('https://f%04d.example.com/', FeedRefreshService::BATCH_SIZE - 1)
+		);
+
+		$summary = $this->service->refreshAll();
+
+		$this->assertSame(FeedRefreshService::BATCH_SIZE, $fetched);
+		$this->assertSame([FeedRefreshService::BATCH_SIZE, FeedRefreshService::BATCH_SIZE, 0], [$summary['processedCount'], $summary['successCount'], $summary['failureCount']]);
+	}//end testSweepStopsAtTheBatchSizeAndKeepsTheCursor()
 }//end class

@@ -23,6 +23,7 @@ use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\LanguageFold;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +31,11 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\LanguageFold
  * @covers \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\DashboardTranslation
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\FoldTexts
  */
 class LanguageFoldTest extends TestCase {
 
@@ -81,17 +87,23 @@ class LanguageFoldTest extends TestCase {
 	 * The fold over a dashboard with the given copy in English.
 	 *
 	 * @param string $copy The English row's tree copy.
+	 * @param bool   $gone Whether the dashboard no longer exists.
 	 *
 	 * @return LanguageFold
 	 */
-	private function fold(string $copy): LanguageFold {
+	private function fold(string $copy, bool $gone=false): LanguageFold {
 		$translations = $this->createMock(DashboardTranslationMapper::class);
 		$translations->method('findWithWidgetTree')->willReturn([self::row(language: 'nl', primary: true, tree: '[]'), self::row(language: 'en', primary: false, tree: $copy)]);
 		$translations->method('findPrimaryByDashboardUuid')->willReturn(self::row(language: 'nl', primary: true, tree: null));
 		$dashboard = new Dashboard();
 		$dashboard->setId(7);
 		$dashboards = $this->createMock(DashboardMapper::class);
-		$dashboards->method('findByUuid')->willReturn($dashboard);
+		if ($gone === true) {
+			$dashboards->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
+		} else {
+			$dashboards->method('findByUuid')->willReturn($dashboard);
+		}
+
 		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturnCallback(fn (): array => $this->live);
 		$placements->method('insert')->willReturnCallback(function (WidgetPlacement $placement): WidgetPlacement {
@@ -169,4 +181,60 @@ class LanguageFoldTest extends TestCase {
 		$this->assertSame(1, $report[0]['folded']);
 		$this->assertStringEndsWith('[dry run]', LanguageFold::reportLine(line: $report[0], dryRun: true));
 	}//end testDryRunWritesNothing()
+	/**
+	 * A copy whose dashboard is gone is left out of the report and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testACopyOfAGoneDashboardIsSkipped(): void {
+		$this->live = [self::header(id: 1, title: 'Welkom')];
+		$report     = $this->fold(copy: (string)json_encode([['id' => 1, 'widgetId' => 'header', 'content' => ['title' => 'Welcome']]]), gone: true)->foldAll();
+
+		$this->assertSame([], $report);
+		$this->assertSame('Welkom', $this->live[0]->getContentArray()['title']);
+	}//end testACopyOfAGoneDashboardIsSkipped()
+
+	/**
+	 * A copy without a matching id is matched by the live widget's content uuid.
+	 *
+	 * @return void
+	 */
+	public function testACopyIsMatchedByItsContentUuid(): void {
+		$live = self::header(id: 1, title: 'Welkom');
+		$live->setContentArray(content: ['uuid' => 'w-1', 'title' => 'Welkom']);
+		$this->live = [$live];
+		$report     = $this->fold(copy: (string)json_encode([['id' => 99, 'uuid' => 'w-1', 'widgetId' => 'header', 'content' => ['title' => 'Welcome']]]))->foldAll();
+
+		$this->assertSame([1, 0], [$report[0]['folded'], $report[0]['appended']]);
+		$this->assertSame(['nl' => 'Welkom', 'en' => 'Welcome'], $this->live[0]->getContentArray()['title']);
+		$this->assertCount(1, $this->live);
+	}//end testACopyIsMatchedByItsContentUuid()
+
+	/**
+	 * A text the live widget does not carry is not added to it.
+	 *
+	 * @return void
+	 */
+	public function testATextTheLiveWidgetLacksIsNotFolded(): void {
+		$live = self::header(id: 1, title: 'Welkom');
+		$live->setContentArray(content: ['backgroundImageUrl' => 'https://example.org/a.png']);
+		$this->live = [$live];
+		$report     = $this->fold(copy: (string)json_encode([['id' => 1, 'widgetId' => 'header', 'content' => ['title' => 'Welcome']]]))->foldAll();
+
+		$this->assertSame(0, $report[0]['folded']);
+		$this->assertArrayNotHasKey('title', $this->live[0]->getContentArray());
+	}//end testATextTheLiveWidgetLacksIsNotFolded()
+
+	/**
+	 * An appended widget keeps an empty text as it is, not as a language value.
+	 *
+	 * @return void
+	 */
+	public function testAnAppendedWidgetKeepsAnEmptyText(): void {
+		$this->live = [self::header(id: 1, title: 'Welkom')];
+		$report     = $this->fold(copy: (string)json_encode([['id' => 55, 'widgetId' => 'text', 'content' => ['text' => '']]]))->foldAll();
+
+		$this->assertSame(1, $report[0]['appended']);
+		$this->assertSame('', $this->live[1]->getContentArray()['text']);
+	}//end testAnAppendedWidgetKeepsAnEmptyText()
 }//end class

@@ -16,7 +16,10 @@
 			<p :id="textId" class="file-drop-zone__text">
 				{{ text }}
 			</p>
-			<p v-if="file" class="file-drop-zone__name" data-test="file-drop-zone-name">
+			<p
+				v-if="file"
+				class="file-drop-zone__name"
+				data-test="file-drop-zone-name">
 				{{ file.name }}
 			</p>
 		</div>
@@ -29,7 +32,7 @@
 			aria-hidden="true"
 			:accept="accept"
 			:data-test="inputTest"
-			@change="onChange">
+			@change="onChange" />
 		<div class="file-drop-zone__actions">
 			<NcButton
 				variant="secondary"
@@ -135,9 +138,14 @@ export default {
 </script>
 
 <style scoped>
+/* #3471: the zone spans its card whatever the parent row aligns to, so
+   both drop zones on Controls centre the same way. */
 .file-drop-zone {
 	display: flex;
 	flex-direction: column;
+	align-self: stretch;
+	width: 100%;
+	box-sizing: border-box;
 	gap: 10px;
 	border-radius: var(--border-radius-large, 8px);
 }
@@ -159,10 +167,12 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* #3471: the instruction is body text under the section title, not larger. */
 .file-drop-zone__text {
 	margin: 0;
-	font-size: 20px;
-	font-weight: 700;
+	max-width: 60ch;
+	font-size: var(--default-font-size, 15px);
+	font-weight: normal;
 	text-align: center;
 }
 

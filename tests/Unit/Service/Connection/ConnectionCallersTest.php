@@ -247,7 +247,7 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'dashboard-registry',
 					'unavailable',
-					'OpenRegister is not enabled, so LaunchPad cannot reach a dashboard registry.',
+					'OpenRegister is not enabled, so Launchpad cannot reach a dashboard registry.',
 				],
 			],
 			actual: $this->sentRows()
@@ -296,6 +296,10 @@ class ConnectionCallersTest extends TestCase {
 	 */
 	public function testManyPingsSendOneReportPerWindow(): void {
 		$this->configStore['healthping_allowed_hosts'] = '["svc.example.nl"]';
+		// The timed call includes EgressGuard's real DNS lookup, which can take
+		// about 2 s on a slow resolver and so cross the 2000 ms default; this
+		// test is about the report window, not latency, so keep 'degraded' out.
+		$this->configStore['healthping_latency_threshold_ms'] = '600000';
 		$appConfig = $this->backedAppConfig();
 		$calls     = 0;
 		$service   = $this->healthPing(
@@ -369,7 +373,7 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'health-ping',
 					'unconfigured',
-					'healthping_allowed_hosts holds no JSON list of hosts, so LaunchPad refused the last call. Set it with occ.',
+					'healthping_allowed_hosts holds no JSON list of hosts, so Launchpad refused the last call. Set it with occ.',
 				],
 			],
 			actual: $this->sentRows()
@@ -510,7 +514,8 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'weather',
 					'unconfigured',
-					'A weather widget with a location found no provider URL. Set weather_provider_url with occ.',
+					'A weather widget with a location found no provider URL. '
+					.'Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
 				],
 			],
 			actual: $this->sentRows()

@@ -27,6 +27,11 @@ use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\SearchShortcutService;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @covers \OCA\LaunchPad\Service\SearchShortcutService
+ * @uses   \OCA\LaunchPad\Service\QueryUrlTemplate
+ * @uses   \OCA\LaunchPad\Db\AdminSetting
+ */
 class SearchShortcutServiceTest extends TestCase {
 	/**
 	 * Stored admin settings.
@@ -118,4 +123,16 @@ class SearchShortcutServiceTest extends TestCase {
 
 		$this->assertSame([], $this->service->getShortcuts());
 	}//end testAStoredListThatNoLongerValidatesReadsAsEmpty()
+
+	public function testAStoredValueThatIsNoListReadsAsEmpty(): void {
+		$this->settings['search_shortcuts'] = 'not-a-list';
+
+		$this->assertSame([], $this->service->getShortcuts());
+	}//end testAStoredValueThatIsNoListReadsAsEmpty()
+
+	public function testAnEntryThatIsNoObjectIsRefusedByName(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A search shortcut must be an object');
+		$this->service->saveShortcuts(raw: ['!t']);
+	}//end testAnEntryThatIsNoObjectIsRefusedByName()
 }//end class

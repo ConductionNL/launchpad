@@ -284,4 +284,28 @@ class VisibilityCheckerTest extends TestCase {
 		$this->assertTrue(condition: $this->checker->checkRules(rules: [$exclude], userId: 'alice', match: 'all'));
 		$this->assertTrue(condition: $this->checker->checkRules(rules: [], userId: 'alice', match: 'all'));
 	}
+
+	/**
+	 * Without a menu filter the placements pass unchanged; with one, its answer is returned.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testFilterMenuItemsUsesTheMenuFilterWhenThereIsOne(): void {
+		$placements = [['id' => 1, 'widgetId' => 'menu', 'content' => ['items' => [['label' => 'HR']]]]];
+		$this->assertSame(expected: $placements, actual: $this->checker->filterMenuItems(placements: $placements, userId: 'alice'));
+
+		$filter = $this->createMock(originalClassName: \OCA\LaunchPad\Service\MenuItemFilter::class);
+		$filter->expects($this->once())
+			->method('filterPlacements')
+			->with($placements, 'alice')
+			->willReturn([['id' => 1, 'widgetId' => 'menu', 'content' => ['items' => []]]]);
+		$checker = new VisibilityChecker(ruleEvaluator: $this->ruleEvaluator, menuFilter: $filter);
+
+		$this->assertSame(
+			expected: [['id' => 1, 'widgetId' => 'menu', 'content' => ['items' => []]]],
+			actual: $checker->filterMenuItems(placements: $placements, userId: 'alice')
+		);
+	}
 }

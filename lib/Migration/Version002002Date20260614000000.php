@@ -127,7 +127,7 @@ class Version002002Date20260614000000 extends SimpleMigrationStep {
 				]
 			);
 
-			$table->setPrimaryKey(['id']);
+			$table->setPrimaryKey(['id'], 'launchpad_kiosk_pk');
 			$table->addUniqueIndex(['token'], 'launchpad_kiosk_token_unique');
 			// NOTE: 'lp_' prefix, not 'launchpad_'. Nextcloud rejects any
 			// identifier longer than 30 characters during app install, and

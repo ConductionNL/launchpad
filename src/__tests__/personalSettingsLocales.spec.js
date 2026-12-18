@@ -14,7 +14,8 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const PLURAL = '_You have hidden %n widget on shared dashboards_::_You have hidden %n widgets on shared dashboards_'
+const PLURAL =
+	'_You have hidden %n widget on shared dashboards_::_You have hidden %n widgets on shared dashboards_'
 const KEYS = [
 	'Hidden widgets',
 	'Your hidden widgets could not be loaded.',
@@ -30,18 +31,21 @@ const KEYS = [
 	'At 07:30, only when something changed',
 	'On Monday at 07:30',
 	'You have no email address, so no summary can be sent to you. Add one in your Nextcloud account.',
-	'Your daily LaunchPad summary',
-	'Your weekly LaunchPad summary',
+	'Your daily Launchpad summary',
+	'Your weekly Launchpad summary',
 	'Nothing new was published and nothing changed on your dashboards.',
 	'New announcements',
 	'What changed on your dashboards',
-	'Open LaunchPad',
-	'You get this mail because you asked for it in your LaunchPad settings.',
+	'Open Launchpad',
+	'You get this mail because you asked for it in your Launchpad settings.',
 ]
 
 const L10N = path.resolve(__dirname, '../../l10n')
-const LOCALES = fs.readdirSync(L10N)
-	.filter((file) => /^[a-z]{2}(_[A-Z]{2})?\.json$/.test(file) && file !== 'en.json')
+const LOCALES = fs
+	.readdirSync(L10N)
+	.filter(
+		(file) => /^[a-z]{2}(_[A-Z]{2})?\.json$/.test(file) && file !== 'en.json',
+	)
 	.map((file) => file.slice(0, -5))
 
 /**
@@ -52,12 +56,23 @@ const LOCALES = fs.readdirSync(L10N)
  */
 function readJs(locale) {
 	let registered = null
-	const OC = { L10N: { register: (_app, translations, pluralForm) => { registered = { translations, pluralForm } } } }
+	const OC = {
+		L10N: {
+			register: (_app, translations, pluralForm) => {
+				registered = { translations, pluralForm }
+			},
+		},
+	}
 	new Function('OC', fs.readFileSync(path.join(L10N, `${locale}.js`), 'utf8'))(OC)
-	return { translations: registered.translations, nplurals: Number(/nplurals=(\d+)/.exec(registered.pluralForm)[1]) }
+	return {
+		translations: registered.translations,
+		nplurals: Number(/nplurals=(\d+)/.exec(registered.pluralForm)[1]),
+	}
 }
 
-const placeholders = (text) => [...text.matchAll(/%n|\{\w+\}/g)].map((m) => m[0]).sort()
+function placeholders(text) {
+	return [...text.matchAll(/%n|\{\w+\}/g)].map((m) => m[0]).sort()
+}
 
 describe('Personal settings strings in every shipped locale', () => {
 	it('covers the shipped locales', () => {
@@ -65,7 +80,9 @@ describe('Personal settings strings in every shipped locale', () => {
 	})
 
 	it.each(LOCALES)('%s translates every string in .json and .js', (locale) => {
-		const json = JSON.parse(fs.readFileSync(path.join(L10N, `${locale}.json`), 'utf8')).translations
+		const json = JSON.parse(
+			fs.readFileSync(path.join(L10N, `${locale}.json`), 'utf8'),
+		).translations
 		const js = readJs(locale)
 		for (const catalogue of [json, js.translations]) {
 			for (const key of KEYS.filter((k) => k !== PLURAL)) {

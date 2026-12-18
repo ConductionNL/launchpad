@@ -29,12 +29,11 @@ use OCA\LaunchPad\Service\StatusReport\StatusReportStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(StatusReportService::class)]
-#[UsesClass(StatusReportRefusedException::class)]
+#[CoversClass(StatusReportRefusedException::class)]
 class StatusReportServiceTest extends TestCase {
 
 	// 2026-11-15T12:00:00Z
@@ -199,9 +198,25 @@ class StatusReportServiceTest extends TestCase {
 		$this->service()->draft(self::SUBJECT);
 	}
 
+	public function testAFailedSaveWithOpenRegisterThereDoesNotBlameOpenRegister(): void {
+		// #3731: OpenRegister refused the object; saying it is missing sent people the wrong way.
+		$this->rows->method('rows')->willReturn([]);
+		$this->store->method('save')->willReturn(null);
+		$this->store->method('available')->willReturn(true);
+
+		try {
+			$this->service()->keep('anna', self::SUBJECT);
+			$this->fail('Kept although the store refused it');
+		} catch (StatusReportRefusedException $refused) {
+			$this->assertSame(500, $refused->statusCode);
+			$this->assertStringNotContainsString('OpenRegister', $refused->getMessage());
+		}
+	}
+
 	public function testWithoutAStoreTheReportIsNotKeptAndSaysWhy(): void {
 		$this->rows->method('rows')->willReturn([]);
 		$this->store->method('save')->willReturn(null);
+		$this->store->method('available')->willReturn(false);
 
 		try {
 			$this->service()->keep('anna', self::SUBJECT);
@@ -219,4 +234,22 @@ class StatusReportServiceTest extends TestCase {
 
 		$this->assertSame(1, $figures['overdue']);
 	}
+
+	/**
+	 * Filters that are not a map are dropped; blank closed values fall back to the defaults.
+	 *
+	 * @return void
+	 */
+	public function testSubjectDropsFiltersThatAreNotAMap(): void {
+		$subject = StatusReportService::subject(
+			input: ['register' => 'projects', 'schema' => 'task', 'filters' => 'status=open', 'closedValues' => ['  ']]
+		);
+
+		$this->assertSame([], $subject['filters']);
+		$this->assertNotSame([], $subject['closedValues']);
+		$this->assertSame(
+			StatusReportService::subject(input: ['register' => 'projects', 'schema' => 'task'])['closedValues'],
+			$subject['closedValues']
+		);
+	}//end testSubjectDropsFiltersThatAreNotAMap()
 }

@@ -310,4 +310,62 @@ class MetadataServiceBranchesTest extends TestCase {
 
 		$this->assertSame([$entity, ['uuid' => 'r1'], ['uuid' => null]], $result);
 	}
+
+	public function testListAndGetFieldReadTheMapper(): void {
+		$field = $this->field(4, 'dept', MetadataField::TYPE_TEXT);
+		$this->fieldMapper->expects($this->once())->method('findAll')->willReturn([$field]);
+		$this->fieldMapper->expects($this->once())->method('findById')->with(4)->willReturn($field);
+
+		$this->assertSame([$field], $this->service->listFields());
+		$this->assertSame($field, $this->service->getField(id: 4));
+	}
+
+	public function testDeletingAFieldWithoutValuesDeletesOnlyTheField(): void {
+		$field = $this->field(4, 'dept', MetadataField::TYPE_TEXT);
+		$this->fieldMapper->method('findById')->willReturn($field);
+		$this->fieldMapper->method('countValuesForField')->with(4)->willReturn(0);
+		$this->fieldMapper->expects($this->once())->method('delete')->with($field);
+		$this->fieldMapper->expects($this->never())->method('deleteWithCascade');
+
+		$this->assertTrue($this->service->deleteFieldDefinition(id: 4));
+	}
+
+	public function testNoFiltersOrNoDashboardsKeepTheListAsIs(): void {
+		$this->fieldMapper->expects($this->never())->method('findByKey');
+		$dashboards = [['uuid' => 'a']];
+
+		$this->assertSame($dashboards, $this->service->filterDashboards($dashboards, []));
+		$this->assertSame([], $this->service->filterDashboards([], ['f' => 'x']));
+	}
+
+	/**
+	 * Multi-select criteria and the UUIDs they keep.
+	 *
+	 * @return array<string,array{0:mixed,1:list<string>}>
+	 */
+	public static function multiSelectCriteria(): array {
+		return [
+			'json member'        => ['red', ['a', 'c']],
+			'json is strict'     => ['re', ['c']],
+			'array criterion'    => [['red'], []],
+		];
+	}
+
+	/**
+	 * A JSON array is matched by membership; a non-JSON value by substring.
+	 *
+	 * @dataProvider multiSelectCriteria
+	 */
+	public function testMultiSelectCriteria(mixed $criterion, array $kept): void {
+		$this->assertSame($kept, $this->filterBy(
+			MetadataField::TYPE_MULTI_SELECT,
+			['a' => '["red","blue"]', 'b' => '["green"]', 'c' => 'red,green'],
+			$criterion
+		));
+	}
+
+	public function testAnArrayCriterionNeverMatchesAnExactField(): void {
+		$this->assertSame([], $this->filterBy(MetadataField::TYPE_TEXT, ['a' => 'x', 'b' => 'Array'], ['x']));
+		$this->assertSame(['a'], $this->filterBy(MetadataField::TYPE_SELECT, ['a' => 'x', 'b' => 'y'], 'x'));
+	}
 }//end class

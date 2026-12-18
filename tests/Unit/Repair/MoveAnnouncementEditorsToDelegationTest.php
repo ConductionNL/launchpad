@@ -34,6 +34,7 @@ use RuntimeException;
  * Tests for MoveAnnouncementEditorsToDelegation.
  *
  * @covers \OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation
+ * @uses \OCA\LaunchPad\Db\AdminSetting
  */
 class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 
@@ -117,4 +118,16 @@ class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 		$this->assertFalse(condition: $cleared);
 		$this->assertSame(expected: [], actual: $this->created);
 	}//end testNothingChangesWithoutTheDelegationService()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$this->assertSame(
+			expected: 'Move the announcement editor groups to the delegated announcements setting',
+			actual: $this->step(groups: [], service: false, fails: false, cleared: $cleared)->getName()
+		);
+	}//end testName()
 }//end class

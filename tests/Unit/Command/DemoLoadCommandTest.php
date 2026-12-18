@@ -24,6 +24,8 @@ namespace Unit\Command;
 use OCA\LaunchPad\Command\DemoLoadCommand;
 use OCA\LaunchPad\Kernel\Contracts\SetupWizardServiceInterface;
 use OCA\LaunchPad\Service\DemoSeedService;
+use OCA\LaunchPad\Service\SetupStatusDocument;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +35,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * @covers \OCA\LaunchPad\Command\DemoLoadCommand
+ * @uses \OCA\LaunchPad\Service\DemoSeedFolder
  */
 class DemoLoadCommandTest extends TestCase {
 
@@ -265,4 +268,48 @@ class DemoLoadCommandTest extends TestCase {
 
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->getStatusCode());
 	}//end testAFailedLoadLeavesTheSetupWizard()
+
+	/**
+	 * A load answers the app setup's demo-data step, so the setup dialog does not open over a demo page.
+	 *
+	 * @return void
+	 */
+	public function testALoadAnswersTheSetupDemoDataStep(): void {
+		$this->seeds->method('load')->willReturn(self::report());
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->once())->method('setValueString')
+			->with('launchpad', SetupStatusDocument::DEMO_DECIDED_KEY, 'installed')
+			->willReturn(true);
+
+		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $this->seeds, config: $this->config, appConfig: $appConfig));
+		$tester->execute(input: ['--seed' => 'zuiddrecht-boards', '--lang' => 'en'], options: ['decorated' => false]);
+
+		$this->assertSame(expected: Command::SUCCESS, actual: $tester->getStatusCode());
+		$this->assertStringContainsString(needle: 'Setup demo-data step marked answered.', haystack: $tester->getDisplay());
+	}//end testALoadAnswersTheSetupDemoDataStep()
+
+	/**
+	 * An earlier answer (a pick or "None") stays; a failed load records nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEarlierAnswerOrAFailedLoadIsLeftAlone(): void {
+		$this->seeds->method('load')->willReturn(self::report());
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('skipped');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $this->seeds, config: $this->config, appConfig: $appConfig));
+		$tester->execute(input: ['--seed' => 'zuiddrecht-boards', '--lang' => 'en'], options: ['decorated' => false]);
+		$this->assertSame(expected: Command::SUCCESS, actual: $tester->getStatusCode());
+
+		$failing = $this->createMock(originalClassName: DemoSeedService::class);
+		$failing->method('load')->willThrowException(new RuntimeException(message: 'unknown seed nope'));
+		$untouched = $this->createMock(originalClassName: IAppConfig::class);
+		$untouched->expects($this->never())->method('setValueString');
+		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $failing, config: $this->config, appConfig: $untouched));
+		$tester->execute(input: ['--seed' => 'nope', '--lang' => 'en'], options: ['decorated' => false]);
+		$this->assertSame(expected: Command::FAILURE, actual: $tester->getStatusCode());
+	}//end testAnEarlierAnswerOrAFailedLoadIsLeftAlone()
 }//end class

@@ -41,12 +41,12 @@
 				{{
 					plan.totalCopies === 1
 						? t('launchpad', 'Template "{name}" has 1 copy.', {
-							name: template ? template.name : '',
-						})
+								name: template ? template.name : '',
+							})
 						: t('launchpad', 'Template "{name}" has {count} copies.', {
-							name: template ? template.name : '',
-							count: plan.totalCopies,
-						})
+								name: template ? template.name : '',
+								count: plan.totalCopies,
+							})
 				}}
 			</p>
 
@@ -90,7 +90,9 @@
 					v-for="choice in choices"
 					:key="choice.id"
 					class="launchpad-resync__choice"
-					:class="{ 'launchpad-resync__choice--active': strategy === choice.id }">
+					:class="{
+						'launchpad-resync__choice--active': strategy === choice.id,
+					}">
 					<input
 						type="radio"
 						name="launchpad-resync-strategy"
@@ -98,10 +100,14 @@
 						:checked="strategy === choice.id"
 						:disabled="applying"
 						:data-testid="`template-resync-choice-${choice.id}`"
-						@change="chooseStrategy(choice.id)">
+						@change="chooseStrategy(choice.id)" />
 					<span class="launchpad-resync__choice-text">
-						<span class="launchpad-resync__choice-label">{{ choice.label }}</span>
-						<span class="launchpad-resync__choice-consequence">{{ choice.consequence }}</span>
+						<span class="launchpad-resync__choice-label">{{
+							choice.label
+						}}</span>
+						<span class="launchpad-resync__choice-consequence">{{
+							choice.consequence
+						}}</span>
 					</span>
 				</label>
 			</fieldset>
@@ -111,11 +117,18 @@
 					v-model="publishCopies"
 					type="checkbox"
 					:disabled="applying"
-					data-testid="template-resync-publish-copies">
+					data-testid="template-resync-publish-copies" />
 				<span class="launchpad-resync__choice-text">
-					<span class="launchpad-resync__choice-label">{{ t('launchpad', 'Publish all copies') }}</span>
+					<span class="launchpad-resync__choice-label">{{
+						t('launchpad', 'Publish all copies')
+					}}</span>
 					<span class="launchpad-resync__choice-consequence">
-						{{ t('launchpad', 'Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.') }}
+						{{
+							t(
+								'launchpad',
+								'Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.',
+							)
+						}}
 					</span>
 				</span>
 			</label>
@@ -128,8 +141,8 @@
 					plan.changedByOwnerCount === 1
 						? t('launchpad', '1 person changed their dashboard.')
 						: t('launchpad', '{count} people changed their dashboard.', {
-							count: plan.changedByOwnerCount,
-						})
+								count: plan.changedByOwnerCount,
+							})
 				}}
 			</p>
 
@@ -188,11 +201,7 @@
 </template>
 
 <script>
-import {
-	CnDialog,
-	NcButton,
-	NcLoadingIcon,
-} from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
 import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
 
@@ -567,7 +576,7 @@ export default {
 }
 
 .launchpad-resync__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	padding: 8px 0;
 }
 

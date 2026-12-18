@@ -134,7 +134,7 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		})
 	})
 
-	it('hands the label in the reader\'s language when it holds one per language', () => {
+	it("hands the label in the reader's language when it holds one per language", () => {
 		const wrapper = mountWrapper({
 			id: 5,
 			widgetId: 'calendar',
@@ -153,7 +153,29 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		})
 	})
 
-	it('hands the link\'s lead text in the reader\'s language, and none when it is empty', () => {
+	// @spec openspec/changes/object-list-totals-next-step-links/specs/object-list-host/spec.md#requirement-a-widgets-header-link-can-carry-query-parameters-req-wdg-078
+	it("appends the link's query parameters to its href", () => {
+		const wrapper = mountWrapper({
+			id: 9,
+			widgetId: 'object-list',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'Pijplijn Uitbreidingen',
+					href: '/index.php/apps/pipelinq/pipeline',
+					query: { pipeline: 'uitbreidingen-bij-klanten' },
+					placement: 'header',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink).toEqual({
+			label: 'Pijplijn Uitbreidingen',
+			href: '/index.php/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten',
+			placement: 'header',
+		})
+	})
+
+	it("hands the link's lead text in the reader's language, and none when it is empty", () => {
 		const wrapper = mountWrapper({
 			id: 7,
 			widgetId: 'people',
@@ -163,13 +185,25 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 					label: 'weekstart om 09:30 in kamer 3.08',
 					href: '/index.php/apps/calendar/',
 					placement: 'header',
-					lead: { nl: 'Ruud Hofstede is teamleider · ', en: 'Ruud Hofstede is team lead · ' },
+					lead: {
+						nl: 'Ruud Hofstede is teamleider · ',
+						en: 'Ruud Hofstede is team lead · ',
+					},
 				},
 			},
 		})
 		expect(wrapper.vm.headerLink.lead).toBe('Ruud Hofstede is team lead · ')
-		const none = mountWrapper({ id: 8, widgetId: 'people', showTitle: true, content: { headerLink: { label: 'x', href: '/x', lead: '' } } })
-		expect(none.vm.headerLink).toEqual({ label: 'x', href: '/x', placement: 'footer' })
+		const none = mountWrapper({
+			id: 8,
+			widgetId: 'people',
+			showTitle: true,
+			content: { headerLink: { label: 'x', href: '/x', lead: '' } },
+		})
+		expect(none.vm.headerLink).toEqual({
+			label: 'x',
+			href: '/x',
+			placement: 'footer',
+		})
 	})
 
 	it('puts the link where content.headerLink.placement says', () => {
@@ -179,7 +213,11 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 				widgetId: 'calendar',
 				showTitle: true,
 				content: {
-					headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement },
+					headerLink: {
+						label: 'Open agenda',
+						href: '/index.php/apps/calendar/',
+						placement,
+					},
 				},
 			})
 			expect(wrapper.vm.headerLink.placement).toBe(placement)
@@ -192,7 +230,11 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 			widgetId: 'calendar',
 			showTitle: true,
 			content: {
-				headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement: 'sideways' },
+				headerLink: {
+					label: 'Open agenda',
+					href: '/index.php/apps/calendar/',
+					placement: 'sideways',
+				},
 			},
 		})
 		expect(wrapper.vm.headerLink.placement).toBe('footer')
@@ -216,7 +258,7 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 	})
 })
 
-describe('WidgetWrapper — the placement\'s title icon', () => {
+describe("WidgetWrapper — the placement's title icon", () => {
 	it('hands content.titleIcon to the card, left of the title', () => {
 		const wrapper = mountWrapper({
 			id: 8,
@@ -228,8 +270,18 @@ describe('WidgetWrapper — the placement\'s title icon', () => {
 	})
 
 	it('hands none without a titleIcon or with an empty one', () => {
-		for (const content of [{}, { titleIcon: '' }, { titleIcon: '  ' }, { titleIcon: 7 }]) {
-			const wrapper = mountWrapper({ id: 9, widgetId: 'calendar', showTitle: true, content })
+		for (const content of [
+			{},
+			{ titleIcon: '' },
+			{ titleIcon: '  ' },
+			{ titleIcon: 7 },
+		]) {
+			const wrapper = mountWrapper({
+				id: 9,
+				widgetId: 'calendar',
+				showTitle: true,
+				content,
+			})
 			expect(wrapper.vm.titleIcon).toBeNull()
 		}
 	})
@@ -249,8 +301,17 @@ describe('WidgetWrapper — the card head as written', () => {
 	})
 
 	it('leaves the head to the app catalogue otherwise', () => {
-		for (const content of [{}, { headerTextAsWritten: false }, { headerTextAsWritten: 'yes' }]) {
-			const wrapper = mountWrapper({ id: 11, widgetId: 'calendar', showTitle: true, content })
+		for (const content of [
+			{},
+			{ headerTextAsWritten: false },
+			{ headerTextAsWritten: 'yes' },
+		]) {
+			const wrapper = mountWrapper({
+				id: 11,
+				widgetId: 'calendar',
+				showTitle: true,
+				content,
+			})
 			expect(wrapper.vm.headerTranslate).toBeNull()
 		}
 	})
@@ -298,6 +359,25 @@ describe('WidgetWrapper — footer buttons and the Nextcloud widget header', () 
 		expect(wrapper.vm.widgetButtons).toHaveLength(1)
 	})
 
+	it("leaves out the widget's own footer links while the widget is unavailable (#3781 recheck)", async () => {
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: {
+				placement: { id: 5, widgetId: 'teams', showTitle: true },
+				widget: {
+					title: 'Teams',
+					buttons: [
+						{ text: 'Show all teams', link: '/a' },
+						{ text: 'Create a new team', link: '/b' },
+					],
+				},
+			},
+			mocks: { t: (_app, key) => key },
+		})
+		expect(wrapper.vm.widgetButtons).toHaveLength(2)
+		await wrapper.setData({ unavailable: true })
+		expect(wrapper.vm.widgetButtons).toEqual([])
+	})
+
 	it('lets the card title a Nextcloud widget that draws no header of its own', () => {
 		const own = mountWrapper({
 			id: 6,
@@ -332,12 +412,41 @@ describe('sameDestination', () => {
 
 describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 	it('mounts a widget on the first screen at once and leaves one further down to the observer', () => {
-		const top = mountWrapper({ id: 20, widgetId: 'data', gridY: 0, styleConfig: {} })
-		const below = mountWrapper({ id: 21, widgetId: 'data', gridY: 500, styleConfig: {} })
+		const top = mountWrapper({
+			id: 20,
+			widgetId: 'data',
+			gridY: 0,
+			styleConfig: {},
+		})
+		const below = mountWrapper({
+			id: 21,
+			widgetId: 'data',
+			gridY: 500,
+			styleConfig: {},
+		})
 		const unplaced = mountWrapper({ id: 22, widgetId: 'data', styleConfig: {} })
 		expect(top.vm.mountsAtOnce).toBe(true)
 		expect(below.vm.mountsAtOnce).toBe(false)
 		expect(unplaced.vm.mountsAtOnce).toBe(false)
+	})
+
+	// @spec openspec/changes/archive/2026-12-16-widgets-within-reach-mount-at-once/tasks.md#task-2
+	it('mounts a widget one screen below at once, where the observer would mount it on its first report', () => {
+		const rows = Math.floor((1.5 * window.innerHeight) / 68)
+		const near = mountWrapper({
+			id: 23,
+			widgetId: 'data',
+			gridY: rows,
+			styleConfig: {},
+		})
+		const far = mountWrapper({
+			id: 24,
+			widgetId: 'data',
+			gridY: Math.ceil((2 * window.innerHeight) / 68),
+			styleConfig: {},
+		})
+		expect(near.vm.mountsAtOnce).toBe(true)
+		expect(far.vm.mountsAtOnce).toBe(false)
 	})
 })
 
@@ -348,7 +457,12 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 	 */
 	function mountHeld(holdContent) {
 		return shallowMount(WidgetWrapper, {
-			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, editMode: true, holdContent },
+			propsData: {
+				placement: { id: 7, widgetId: 'stat', styleConfig: {} },
+				widget: { title: 'Widget' },
+				editMode: true,
+				holdContent,
+			},
 			mocks: { t: (_app, key) => key },
 			global: {
 				stubs: {
@@ -362,23 +476,34 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 
 	// @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
 	it('creates the widget while its source is being asked for, so it reads beside the question', () => {
-		expect(mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists()).toBe(true)
+		expect(
+			mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists(),
+		).toBe(true)
 	})
 
 	// @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
 	it('keeps the placeholder until the answer is in, even when the content has loaded', async () => {
 		const wrapper = shallowMount(WidgetWrapper, {
-			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, holdContent: true },
+			propsData: {
+				placement: { id: 7, widgetId: 'stat', styleConfig: {} },
+				widget: { title: 'Widget' },
+				holdContent: true,
+			},
 			mocks: { t: (_app, key) => key },
 			global: {
 				stubs: {
-					CnWidgetWrapper: { props: ['loading'], template: '<div :data-loading="String(loading)"><slot /></div>' },
+					CnWidgetWrapper: {
+						props: ['loading'],
+						template:
+							'<div :data-loading="String(loading)"><slot /></div>',
+					},
 					LazyMount: false,
 					WidgetErrorBoundary: false,
 				},
 			},
 		})
-		const loading = () => wrapper.find('[data-loading]').attributes('data-loading')
+		const loading = () =>
+			wrapper.find('[data-loading]').attributes('data-loading')
 		wrapper.findComponent({ name: 'WidgetRenderer' }).vm.$emit('loaded')
 		await wrapper.vm.$nextTick()
 		expect(loading()).toBe('true')

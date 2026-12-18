@@ -16,14 +16,21 @@
 			class="tenant-theme-manager__form"
 			data-test="tenant-theme-form"
 			@submit.prevent="save">
-			<NcTextField v-model="form.name" :label="t('launchpad', 'Name')" required data-test="tenant-theme-name" />
-			<div v-for="variable in variables" :key="variable.name" class="tenant-theme-manager__variable">
+			<NcTextField
+				v-model="form.name"
+				:label="t('launchpad', 'Name')"
+				required
+				data-test="tenant-theme-name" />
+			<div
+				v-for="variable in variables"
+				:key="variable.name"
+				class="tenant-theme-manager__variable">
 				<input
 					:id="'tenant-theme-' + variable.name"
 					v-model="form.cssVariables[variable.name]"
 					type="color"
 					:aria-label="variable.label"
-					:data-test="'tenant-theme-color' + variable.name">
+					:data-test="'tenant-theme-color' + variable.name" />
 				<NcTextField
 					v-model="form.cssVariables[variable.name]"
 					:label="variable.label + ' (' + variable.name + ')'"
@@ -40,11 +47,20 @@
 				:helperText="cssProblem"
 				data-test="tenant-theme-css" />
 
-			<div class="tenant-theme-manager__preview" :style="previewStyle" data-test="tenant-theme-preview">
-				<img v-if="safeLogo" :src="safeLogo" alt="" class="tenant-theme-manager__preview-logo">
+			<div
+				class="tenant-theme-manager__preview"
+				:style="previewStyle"
+				data-test="tenant-theme-preview">
+				<img
+					v-if="safeLogo"
+					:src="safeLogo"
+					alt=""
+					class="tenant-theme-manager__preview-logo" />
 				<strong>{{ t('launchpad', 'Sample widget') }}</strong>
-				<p>{{ t('launchpad', 'Text on the surface colour.') }}</p>
-				<span class="tenant-theme-manager__preview-button">{{ t('launchpad', 'Primary action') }}</span>
+				<p>{{ t('launchpad', 'Text on the surface color.') }}</p>
+				<span class="tenant-theme-manager__preview-button">{{
+					t('launchpad', 'Primary action')
+				}}</span>
 			</div>
 
 			<div class="tenant-theme-manager__row tenant-theme-manager__row--end">
@@ -63,43 +79,80 @@
 
 		<template v-else>
 			<div class="tenant-theme-manager__row">
-				<NcButton variant="primary" data-test="tenant-theme-new" @click="edit(null)">
+				<NcButton
+					variant="primary"
+					data-test="tenant-theme-new"
+					@click="edit(null)">
 					{{ t('launchpad', 'New theme') }}
 				</NcButton>
 			</div>
 			<NcLoadingIcon v-if="loading" />
-			<p v-else-if="themes.length === 0" class="tenant-theme-manager__empty" data-test="tenant-theme-empty">
+			<p
+				v-else-if="themes.length === 0"
+				class="tenant-theme-manager__empty"
+				data-test="tenant-theme-empty">
 				{{ t('launchpad', 'No themes yet. Embeds use the default theme.') }}
 			</p>
-			<table v-else class="tenant-theme-manager__table" data-test="tenant-theme-table">
+			<table
+				v-else
+				class="tenant-theme-manager__table"
+				data-test="tenant-theme-table">
 				<thead>
 					<tr>
 						<th scope="col">{{ t('launchpad', 'Name') }}</th>
-						<th scope="col">{{ t('launchpad', 'Primary colour') }}</th>
+						<th scope="col">{{ t('launchpad', 'Primary color') }}</th>
 						<th scope="col">{{ t('launchpad', 'Logo') }}</th>
 						<th scope="col">{{ t('launchpad', 'Created') }}</th>
 						<th scope="col">{{ t('launchpad', 'Tokens') }}</th>
-						<th scope="col"><span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span></th>
+						<th scope="col">
+							<span class="hidden-visually">{{
+								t('launchpad', 'Actions')
+							}}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="theme in themes" :key="theme.id" :data-test="'tenant-theme-row-' + theme.id">
+					<tr
+						v-for="theme in themes"
+						:key="theme.id"
+						:data-test="'tenant-theme-row-' + theme.id">
 						<td>{{ theme.name }}</td>
 						<td>
-							<span class="tenant-theme-manager__swatch" :style="{ background: (theme.cssVariables || {})['--c-primary'] }" />
+							<span
+								class="tenant-theme-manager__swatch"
+								:style="{
+									background: (theme.cssVariables || {})[
+										'--c-primary'
+									],
+								}" />
 							{{ (theme.cssVariables || {})['--c-primary'] || '' }}
 						</td>
-						<td>{{ theme.logoUrl ? t('launchpad', 'Yes') : t('launchpad', 'No') }}</td>
+						<td>
+							{{
+								theme.logoUrl
+									? t('launchpad', 'Yes')
+									: t('launchpad', 'No')
+							}}
+						</td>
 						<td>{{ theme.createdAt }}</td>
 						<td>{{ theme.tokenCount || 0 }}</td>
 						<td class="tenant-theme-manager__row">
-							<NcButton variant="tertiary" :data-test="'tenant-theme-edit-' + theme.id" @click="edit(theme)">
+							<NcButton
+								variant="tertiary"
+								:data-test="'tenant-theme-edit-' + theme.id"
+								@click="edit(theme)">
 								{{ t('launchpad', 'Edit') }}
 							</NcButton>
-							<NcButton variant="tertiary" :data-test="'tenant-theme-copy-' + theme.id" @click="copyJson(theme)">
+							<NcButton
+								variant="tertiary"
+								:data-test="'tenant-theme-copy-' + theme.id"
+								@click="copyJson(theme)">
 								{{ t('launchpad', 'Copy JSON') }}
 							</NcButton>
-							<NcButton variant="tertiary" :data-test="'tenant-theme-delete-' + theme.id" @click="deleting = theme">
+							<NcButton
+								variant="tertiary"
+								:data-test="'tenant-theme-delete-' + theme.id"
+								@click="deleting = theme">
 								{{ t('launchpad', 'Delete') }}
 							</NcButton>
 						</td>
@@ -119,7 +172,13 @@
 </template>
 
 <script>
-import { NcButton, NcLoadingIcon, NcNoteCard, NcTextArea, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	NcButton,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcTextArea,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import DeleteTenantThemeDialog from '../../../dialogs/DeleteTenantThemeDialog.vue'
@@ -173,17 +232,22 @@ export default {
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		variables() {
 			const labels = {
-				'--c-primary': t('launchpad', 'Primary colour'),
-				'--c-surface': t('launchpad', 'Surface colour'),
-				'--c-text': t('launchpad', 'Text colour'),
-				'--c-border': t('launchpad', 'Border colour'),
+				'--c-primary': t('launchpad', 'Primary color'),
+				'--c-surface': t('launchpad', 'Surface color'),
+				'--c-text': t('launchpad', 'Text color'),
+				'--c-border': t('launchpad', 'Border color'),
 			}
-			return VARIABLES.map((variable) => ({ ...variable, label: labels[variable.name] }))
+			return VARIABLES.map((variable) => ({
+				...variable,
+				label: labels[variable.name],
+			}))
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		cssProblem() {
-			return onlyRootRules(this.form.customCss) ? '' : t('launchpad', 'Custom CSS may only set :root rules.')
+			return onlyRootRules(this.form.customCss)
+				? ''
+				: t('launchpad', 'Custom CSS may only set :root rules.')
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
@@ -200,7 +264,8 @@ export default {
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		safeLogo() {
-			return /^https:\/\//.test(this.form.logoUrl) ? this.form.logoUrl : ''
+			const url = this.form.logoUrl
+			return typeof url === 'string' && url.startsWith('https://') ? url : ''
 		},
 	},
 
@@ -219,7 +284,10 @@ export default {
 		emptyForm() {
 			return {
 				name: '',
-				cssVariables: Object.fromEntries(VARIABLES.map((variable) => [variable.name, variable.fallback])),
+				cssVariables: Object.fromEntries(
+					VARIABLES.map((variable) => [variable.name, variable.fallback]),
+				),
+
 				logoUrl: '',
 				customCss: '',
 			}
@@ -233,7 +301,10 @@ export default {
 				this.themes = await embedApi.listThemes()
 			} catch (error) {
 				if (needsOpenRegister(error)) {
-					this.error = t('launchpad', 'Themes need OpenRegister, which is not available.')
+					this.error = t(
+						'launchpad',
+						'Themes need OpenRegister, which is not available.',
+					)
 					logger.debug('Tenant themes need OpenRegister:', error)
 				} else {
 					this.error = t('launchpad', 'Themes could not be loaded.')
@@ -254,7 +325,10 @@ export default {
 			const form = this.emptyForm()
 			if (theme) {
 				form.name = theme.name ?? ''
-				form.cssVariables = { ...form.cssVariables, ...(theme.cssVariables ?? {}) }
+				form.cssVariables = {
+					...form.cssVariables,
+					...(theme.cssVariables ?? {}),
+				}
 				form.logoUrl = theme.logoUrl ?? ''
 				form.customCss = theme.customCss ?? ''
 			}
@@ -269,7 +343,12 @@ export default {
 			this.error = ''
 			const theme = {
 				name: this.form.name.trim(),
-				cssVariables: Object.fromEntries(Object.entries(this.form.cssVariables).filter(([, value]) => String(value).trim() !== '')),
+				cssVariables: Object.fromEntries(
+					Object.entries(this.form.cssVariables).filter(
+						([, value]) => String(value).trim() !== '',
+					),
+				),
+
 				logoUrl: this.form.logoUrl.trim(),
 				customCss: this.form.customCss,
 			}
@@ -283,7 +362,9 @@ export default {
 				showSuccess(t('launchpad', 'Theme saved.'))
 				await this.load()
 			} catch (error) {
-				this.error = error?.response?.data?.message || t('launchpad', 'The theme could not be saved.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The theme could not be saved.')
 				logger.error('Failed to save tenant theme:', error)
 			} finally {
 				this.saving = false
@@ -304,7 +385,9 @@ export default {
 				this.themes = this.themes.filter((item) => item.id !== theme.id)
 				showSuccess(t('launchpad', 'Theme deleted.'))
 			} catch (error) {
-				this.error = error?.response?.data?.message || t('launchpad', 'The theme could not be deleted.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The theme could not be deleted.')
 				logger.error('Failed to delete tenant theme:', error)
 			}
 		},
@@ -318,7 +401,13 @@ export default {
 		async copyJson(theme) {
 			const { name, cssVariables, logoUrl, customCss } = theme
 			try {
-				await navigator.clipboard.writeText(JSON.stringify({ name, cssVariables, logoUrl, customCss }, null, 2))
+				await navigator.clipboard.writeText(
+					JSON.stringify(
+						{ name, cssVariables, logoUrl, customCss },
+						null,
+						2,
+					),
+				)
 				showSuccess(t('launchpad', 'Theme JSON copied.'))
 			} catch (error) {
 				logger.error('Failed to copy the theme JSON:', error)

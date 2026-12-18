@@ -59,30 +59,50 @@
 					:aria-labelledby="`${domId}-dashboards`"
 					data-testid="launchpad-more-menu-group-dashboards">
 					<span :id="`${domId}-dashboards`" class="lp-more-menu__title">
-						{{ dashboardsExpanded ? t('launchpad', 'All dashboards') : t('launchpad', 'Dashboards') }}
+						{{
+							dashboardsExpanded
+								? t('launchpad', 'All dashboards')
+								: t('launchpad', 'Dashboards')
+						}}
 					</span>
 					<!-- REQ-SHELL-019: above the full list, e.g. Filter by detail. -->
 					<slot v-if="dashboardsExpanded" name="dashboardsTop" />
 					<div
 						class="lp-more-menu__dashboard-list"
-						:class="{ 'lp-more-menu__dashboard-list--all': dashboardsExpanded }"
+						:class="{
+							'lp-more-menu__dashboard-list--all': dashboardsExpanded,
+						}"
 						data-testid="launchpad-more-menu-dashboard-list">
 						<div
 							v-for="item in dashboardRows"
 							:key="item.id"
 							class="lp-more-menu__row"
-							:class="{ 'lp-more-menu__row--checked': item.checked === true && item.favourite !== undefined }"
+							:class="{
+								'lp-more-menu__row--checked':
+									item.checked === true
+									&& item.favourite !== undefined,
+							}"
 							:data-depth="item.depth"
-							:style="item.depth ? { paddingInlineStart: `${item.depth * 20}px` } : undefined">
+							:style="
+								item.depth
+									? { paddingInlineStart: `${item.depth * 20}px` }
+									: undefined
+							">
 							<!-- REQ-SHELL-019 / REQ-TREEUI-001: a parent's children show under it. -->
 							<button
 								v-if="item.tree"
 								type="button"
 								class="lp-more-menu__tree"
 								:aria-expanded="String(item.tree.open)"
-								:aria-label="item.tree.open
-									? t('launchpad', 'Collapse {name}', { name: item.label })
-									: t('launchpad', 'Expand {name}', { name: item.label })"
+								:aria-label="
+									item.tree.open
+										? t('launchpad', 'Collapse {name}', {
+												name: item.label,
+											})
+										: t('launchpad', 'Expand {name}', {
+												name: item.label,
+											})
+								"
 								tabindex="-1"
 								:data-testid="`tree-expand-${item.tree.uuid}`"
 								@click.stop="item.tree.onToggle()">
@@ -100,7 +120,11 @@
 								v-else
 								:item="item"
 								:title="item.label"
-								:aria-expanded="item.keepOpen ? String(item.expanded === true) : undefined"
+								:aria-expanded="
+									item.keepOpen
+										? String(item.expanded === true)
+										: undefined
+								"
 								@click="choose($event, item)" />
 							<!-- REQ-SHELL-016: a star on every dashboard row, short or expanded. -->
 							<button
@@ -109,9 +133,19 @@
 								class="lp-more-menu__star"
 								:class="{ 'lp-more-menu__star--on': item.favourite }"
 								:aria-pressed="String(item.favourite)"
-								:aria-label="item.favourite
-									? t('launchpad', 'Remove from favourites: {name}', { name: item.label })
-									: t('launchpad', 'Add to favourites: {name}', { name: item.label })"
+								:aria-label="
+									item.favourite
+										? t(
+												'launchpad',
+												'Remove from favourites: {name}',
+												{ name: item.label },
+											)
+										: t(
+												'launchpad',
+												'Add to favourites: {name}',
+												{ name: item.label },
+											)
+								"
 								tabindex="-1"
 								data-walkthrough-id="launchpad-more-menu-star"
 								:data-testid="`launchpad-more-menu-star-${item.id}`"
@@ -132,7 +166,11 @@
 							'lp-more-menu__foot--first': index === 0,
 							'lp-more-menu__item--brand': item.id === 'new-dashboard',
 						}"
-						:aria-expanded="item.keepOpen ? String(item.expanded === true) : undefined"
+						:aria-expanded="
+							item.keepOpen
+								? String(item.expanded === true)
+								: undefined
+						"
 						@click="choose($event, item)" />
 				</div>
 			</div>
@@ -179,7 +217,9 @@
 						<span class="lp-more-menu__icon" aria-hidden="true">
 							<Cog :size="18" />
 						</span>
-						<span class="lp-more-menu__label">{{ t('launchpad', 'Settings') }}</span>
+						<span class="lp-more-menu__label">{{
+							t('launchpad', 'Settings')
+						}}</span>
 						<span class="lp-more-menu__chevron" aria-hidden="true">
 							<ChevronDown v-if="settingsOpen" :size="18" />
 							<ChevronRight v-else :size="18" />
@@ -210,6 +250,7 @@
 <script>
 import { t } from '@nextcloud/l10n'
 import { NcButton, NcPopover } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
@@ -219,8 +260,14 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import LaunchpadMoreMenuItem from './LaunchpadMoreMenuItem.vue'
-import MoreMenuFooter from './MoreMenuFooter.vue'
 import { tourIsShowing } from '../../utils/tourHold.js'
+
+// The footer (Powered by logos) shows only in the open menu: it loads in its
+// own chunk, prefetched once the workspace is idle, so the first open does not
+// wait for it (WSP2, launchpad-main split).
+const MoreMenuFooter = defineAsyncComponent(
+	() => import(/* webpackPrefetch: true */ './MoreMenuFooter.vue'),
+)
 
 let menuCounter = 0
 
@@ -329,7 +376,10 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-010-first-visit-tour
 		 */
 		popoverContainer() {
-			if (this.tourShowing && document.querySelector('#app-content-vue') !== null) {
+			if (
+				this.tourShowing
+				&& document.querySelector('#app-content-vue') !== null
+			) {
 				return '#app-content-vue'
 			}
 			return 'body'
@@ -362,7 +412,9 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 */
 		triggerLabel() {
-			return this.isCustomize ? t('launchpad', 'Customize widgets') : t('launchpad', 'More')
+			return this.isCustomize
+				? t('launchpad', 'Customize widgets')
+				: t('launchpad', 'More')
 		},
 
 		/**
@@ -402,7 +454,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
 		 */
 		dashboardsExpanded() {
-			return this.dashboards.some((item) => item.keepOpen === true && item.expanded === true)
+			return this.dashboards.some(
+				(item) => item.keepOpen === true && item.expanded === true,
+			)
 		},
 
 		/**
@@ -485,8 +539,13 @@ export default {
 			if (!panel) {
 				return []
 			}
-			return [...panel.querySelectorAll('.lp-more-menu__item, .lp-more-menu__star')]
-				.filter((el) => !el.closest('.lp-more-menu__subgroup') || this.settingsOpen)
+			return [
+				...panel.querySelectorAll(
+					'.lp-more-menu__item, .lp-more-menu__star',
+				),
+			].filter(
+				(el) => !el.closest('.lp-more-menu__subgroup') || this.settingsOpen,
+			)
 		},
 
 		/**
@@ -525,7 +584,8 @@ export default {
 				this.$refs.panel.querySelector('.lp-more-menu__subitem')?.focus()
 				return true
 			}
-			const inGroup = from instanceof Element && from.closest('.lp-more-menu__subgroup')
+			const inGroup =
+				from instanceof Element && from.closest('.lp-more-menu__subgroup')
 			if (!unfold && (from === toggle || inGroup)) {
 				this.settingsOpen = false
 				toggle.focus()
@@ -551,7 +611,10 @@ export default {
 			}
 			if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
 				event.preventDefault()
-				await this.toggleSettingsFromKey(event.key === 'ArrowRight', document.activeElement)
+				await this.toggleSettingsFromKey(
+					event.key === 'ArrowRight',
+					document.activeElement,
+				)
 				return
 			}
 			const items = this.itemElements()
@@ -720,7 +783,8 @@ export default {
 	border-top: 1px solid var(--color-border) !important;
 }
 
-.lp-more-menu__column > .lp-more-menu__settings:first-child:not(#lp-more-menu-a):not(#lp-more-menu-b) {
+.lp-more-menu__column
+	> .lp-more-menu__settings:first-child:not(#lp-more-menu-a):not(#lp-more-menu-b) {
 	margin-top: 0 !important;
 	padding-top: 0 !important;
 	border-top: none !important;
@@ -786,7 +850,8 @@ export default {
 .lp-more-menu__item--destructive {
 	margin-top: 4px;
 	border-top: 1px solid var(--color-border);
-	border-radius: 0 0 var(--border-radius-element, 6px) var(--border-radius-element, 6px);
+	border-radius: 0 0 var(--border-radius-element, 6px)
+		var(--border-radius-element, 6px);
 }
 
 .lp-more-menu__icon,
@@ -854,7 +919,8 @@ export default {
 	background: var(--color-primary-element-light);
 }
 
-.lp-more-menu__row--checked > .lp-more-menu__item--checked:not(#lp-more-menu-a):not(#lp-more-menu-b) {
+.lp-more-menu__row--checked
+	> .lp-more-menu__item--checked:not(#lp-more-menu-a):not(#lp-more-menu-b) {
 	background: transparent !important;
 }
 
@@ -968,8 +1034,14 @@ export default {
 	}
 
 	/* Stacked, Settings follows the Dashboards group and keeps its rule. */
-	.lp-more-menu__column + .lp-more-menu__column > .lp-more-menu__settings:first-child,
-	.lp-more-menu__column + .lp-more-menu__column > .lp-more-menu__settings:first-child:not(#lp-more-menu-a):not(#lp-more-menu-b):not(#lp-more-menu-c) {
+	.lp-more-menu__column
+		+ .lp-more-menu__column
+		> .lp-more-menu__settings:first-child,
+	.lp-more-menu__column
+		+ .lp-more-menu__column
+		> .lp-more-menu__settings:first-child:not(#lp-more-menu-a):not(
+			#lp-more-menu-b
+		):not(#lp-more-menu-c) {
 		margin-top: 6px !important;
 		padding-top: 6px !important;
 		border-top: 1px solid var(--color-border) !important;

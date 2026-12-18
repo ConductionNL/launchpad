@@ -4,7 +4,7 @@
  *
  * The phone notice names the hidden widgets (phone-hidden-widgets-named,
  * REQ-MRA-007): at 390 px a dashboard holding widgets that are not ready for a
- * phone hides them and says so above the grid, by count and by title, with
+ * phone hides them and says so under the title widget, by count and by title, with
  * "Which?" explaining why and no "view desktop layout" link. At 1440 px the
  * same dashboard shows every widget and no notice. Runs as the admin (the
  * project's storage state) on a dashboard seeded for the run, removed
@@ -48,7 +48,10 @@ test.setTimeout(120_000)
  * @param data the widget fields.
  * @return the created placement.
  */
-async function titled(title: string, data: Record<string, unknown>): Promise<Placement> {
+async function titled(
+	title: string,
+	data: Record<string, unknown>,
+): Promise<Placement> {
 	const placement = await seeds.widget(dashboard, data)
 	const res = await seeds.api.put(`${LP_API}/widgets/${placement.id}`, {
 		data: { customTitle: title },
@@ -89,6 +92,7 @@ test.afterAll(async () => {
 })
 
 // @e2e launchpad-mobile-remote-access::pieter-on-his-phone
+// @e2e launchpad-mobile-remote-access::the-notice-follows-the-title-widget
 test('at 390 px the notice names the widgets that are not phone-ready, with "Which?"', async ({
 	page,
 }) => {
@@ -104,9 +108,22 @@ test('at 390 px the notice names the widgets that are not phone-ready, with "Whi
 	const notice = page.getByTestId('phone-hidden-notice')
 	await expect(notice).toBeVisible()
 	const sentence = notice.getByTestId('phone-hidden-sentence')
-	await expect(sentence).toContainText('2 widgets do not work on a phone and are hidden:')
+	await expect(sentence).toContainText(
+		'2 widgets do not work on a phone and are hidden:',
+	)
 	await expect(sentence).toContainText(QUICK_START)
 	await expect(sentence).toContainText(ASSISTANT)
+
+	// Board LpMobile: the notice sits under the title widget, not above it.
+	const title = page.getByTestId('title-widget').first()
+	await expect(title).toBeVisible()
+	const titleBox = await title.boundingBox()
+	const noticeBox = await notice.boundingBox()
+	expect(titleBox && noticeBox).toBeTruthy()
+	expect(noticeBox!.y).toBeGreaterThanOrEqual(titleBox!.y + titleBox!.height)
+	// ...and the cards under it start below the notice.
+	const shownBox = await gridItem(page, shown.id).boundingBox()
+	expect(shownBox!.y).toBeGreaterThanOrEqual(noticeBox!.y + noticeBox!.height)
 
 	// The named widgets are hidden, not stacked; the phone-ready one stays.
 	for (const placement of hidden) {

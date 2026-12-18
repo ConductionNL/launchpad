@@ -25,10 +25,12 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\TenantTheme;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
 use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
 use OCA\LaunchPad\Service\Embed\TenantThemeService;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -43,6 +45,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(ScopeEnforcementService::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\TenantTheme::class)]
 class EmbedRenderServiceTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboards;
@@ -212,7 +215,7 @@ class EmbedRenderServiceTest extends TestCase {
 		$this->assertSame('embed', $response->getTemplateName());
 		$this->assertSame(TemplateResponse::RENDER_AS_BASE, $response->getRenderAs());
 		$this->assertSame(
-			['subjectType' => 'widget', 'subjectId' => '42', 'themeCss' => ':root{--c-primary:#004f9f;}'],
+			['subjectType' => 'widget', 'subjectId' => '42', 'themeCss' => ':root{--c-primary:#004f9f;}', 'themeLogo' => null],
 			$response->getParams()
 		);
 		$this->assertStringContainsString(
@@ -250,6 +253,40 @@ class EmbedRenderServiceTest extends TestCase {
 
 		$service->page(subjectType: 'widget', subjectId: '42', token: self::token());
 	}//end testThePageCarriesTheImageSites()
+
+	/**
+	 * A theme with a logo heads the page with it, named after the theme, and
+	 * the image CSP admits the logo's origin (embedded-analytics 5.5).
+	 *
+	 * @return void
+	 */
+	public function testAThemeLogoHeadsThePage(): void {
+		$this->themes->method('getTheme')->willReturnCallback(
+			static fn (string $id): ?TenantTheme => ($id === 'theme-zeist' ? new TenantTheme(
+				id: 'theme-zeist',
+				name: 'Gemeente Zeist',
+				cssVariables: [],
+				logoUrl: 'https://www.zeist.nl/logo.svg',
+				customCss: '',
+				createdBy: 'admin',
+				createdAt: '2026-05-01T00:00:00Z'
+			) : null)
+		);
+
+		$response = $this->service()->page(subjectType: 'widget', subjectId: '42', token: self::token());
+
+		$this->assertSame(
+			expected: ['url' => 'https://www.zeist.nl/logo.svg', 'name' => 'Gemeente Zeist', 'origin' => 'https://www.zeist.nl'],
+			actual: $response->getParams()['themeLogo']
+		);
+		$this->assertMatchesRegularExpression(
+			'/img-src [^;]*https:\/\/www\.zeist\.nl/',
+			$response->getContentSecurityPolicy()->buildPolicy()
+		);
+
+		$none = $this->service()->page(subjectType: 'widget', subjectId: '42', token: self::token(theme: null));
+		$this->assertNull($none->getParams()['themeLogo']);
+	}//end testAThemeLogoHeadsThePage()
 
 	private function service(): EmbedRenderService {
 		return new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService());
@@ -298,4 +335,67 @@ class EmbedRenderServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $payload['placements'] ?? null);
 	}//end testAnEmbedAppliesTheVisibilityRulesForAVisitor()
+
+	/**
+	 * A pinned filter context that is not a map pins nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFilterContextThatIsNotAMapPinsNothing(): void {
+		$placement = $this->createMock(WidgetPlacement::class);
+		$placement->method('jsonSerialize')->willReturn(['id' => 42]);
+		$this->widgets->method('find')->willReturn($placement);
+
+		$payload = $this->service()->render(
+			subjectType: 'widget',
+			subjectId: '42',
+			token: self::token(subject: ['type' => 'widget', 'id' => '42', 'filterContext' => 'gemeente=Amsterdam']),
+			requestFilters: ['status' => 'open', 'gemeente' => 'Rotterdam']
+		);
+
+		$this->assertSame(['status' => 'open'], $payload['filters'] ?? null);
+	}//end testAFilterContextThatIsNotAMapPinsNothing()
+
+	/**
+	 * The reader's language resolves the payload of the dashboard, found on
+	 * the dashboard or else on its first placement.
+	 *
+	 * @return void
+	 */
+	public function testInReaderLanguageResolvesForTheDashboard(): void {
+		$texts = $this->createMock(ReaderTexts::class);
+		$texts->expects($this->exactly(2))
+			->method('resolvePayload')
+			->willReturnCallback(
+				static fn (array $payload, int $dashboardId, ?string $requested): array => ['resolved' => $dashboardId, 'lang' => $requested]
+			);
+		$service = new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService(), readerTexts: $texts);
+
+		$this->assertSame(
+			['resolved' => 7, 'lang' => 'de'],
+			$service->inReaderLanguage(payload: ['dashboard' => ['id' => 7], 'placements' => [['dashboardId' => 9]]], language: 'de')
+		);
+		$this->assertSame(
+			['resolved' => 9, 'lang' => ''],
+			$service->inReaderLanguage(payload: ['placements' => [5 => ['dashboardId' => 9]]], language: '')
+		);
+	}//end testInReaderLanguageResolvesForTheDashboard()
+
+	/**
+	 * Without reader texts, or without a dashboard to resolve for, the payload is returned as it is.
+	 *
+	 * @return void
+	 */
+	public function testInReaderLanguageLeavesThePayloadWithoutADashboardOrTexts(): void {
+		$texts = $this->createMock(ReaderTexts::class);
+		$texts->expects($this->never())->method('resolvePayload');
+		$service = new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService(), readerTexts: $texts);
+
+		$this->assertSame(['placements' => 'none'], $service->inReaderLanguage(payload: ['placements' => 'none'], language: 'de'));
+		$this->assertSame(['placements' => []], $service->inReaderLanguage(payload: ['placements' => []], language: 'de'));
+		$this->assertSame(
+			['dashboard' => ['id' => 7]],
+			$this->service()->inReaderLanguage(payload: ['dashboard' => ['id' => 7]], language: 'de')
+		);
+	}//end testInReaderLanguageLeavesThePayloadWithoutADashboardOrTexts()
 }//end class

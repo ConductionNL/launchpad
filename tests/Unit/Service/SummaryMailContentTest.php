@@ -92,6 +92,50 @@ class SummaryMailContentTest extends TestCase {
 	}//end testItListsWhatWasPublishedAndWhatChangedSinceTheLastSummary()
 
 	/**
+	 * An announcement without a publish or creation time, a dashboard
+	 * without a uuid and a version without a parseable time are left out.
+	 *
+	 * @return void
+	 */
+	public function testUndatedAnnouncementsUuidlessDashboardsAndUndatedVersionsAreLeftOut(): void {
+		$undated = new Announcement();
+		$undated->setTitle('Undated');
+		$created = new Announcement();
+		$created->setTitle('Created only');
+		$created->setCreatedAt(new DateTime(datetime: '2026-11-24 12:00'));
+		$announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
+		$announcements->method('visibleTo')->willReturn([$undated, $created]);
+
+		$dashboards = $this->getMockBuilder(className: DashboardService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['getVisibleToUser'])
+			->getMock();
+		$dashboards->method('getVisibleToUser')->willReturn(
+			[
+				['dashboard' => $this->dashboard(uuid: '', name: 'Draft'), 'source' => 'own'],
+				['dashboard' => $this->dashboard(uuid: 'uuid-team', name: 'Team'), 'source' => 'shared'],
+			]
+		);
+		$versions = $this->getMockBuilder(className: DashboardVersionMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findLatestByDashboard'])
+			->getMock();
+		$versions->expects($this->once())->method('findLatestByDashboard')->with('uuid-team')->willReturn(
+			[
+				$this->version(note: 'No time', createdAt: ''),
+				$this->version(note: 'Bad time', createdAt: 'not a date'),
+				$this->version(note: 'Counted', createdAt: '2026-11-24 10:00:00'),
+			]
+		);
+
+		$content = new SummaryMailContent(announcements: $announcements, dashboards: $dashboards, versions: $versions);
+		$lines   = $content->collect(userId: 'pieter', since: new DateTimeImmutable(datetime: '2026-11-24 07:30'));
+
+		$this->assertSame(expected: ['Created only'], actual: $lines['announcements']);
+		$this->assertSame(expected: ['Team: Counted'], actual: $lines['changes']);
+	}//end testUndatedAnnouncementsUuidlessDashboardsAndUndatedVersionsAreLeftOut()
+
+	/**
 	 * An announcement.
 	 *
 	 * @param string $title     Its title.

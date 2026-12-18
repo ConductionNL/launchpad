@@ -33,9 +33,10 @@ vi.mock('../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 // REQ-SHARE-015: the viewer's sharing policy from the workspace initial state.
 const initialState = vi.hoisted(() => ({ sharingPolicy: null }))
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (_app, key, fallback) => (key === 'sharingPolicy' && initialState.sharingPolicy !== null
-		? initialState.sharingPolicy
-		: fallback),
+	loadState: (_app, key, fallback) =>
+		key === 'sharingPolicy' && initialState.sharingPolicy !== null
+			? initialState.sharingPolicy
+			: fallback,
 }))
 
 const store = vi.hoisted(() => ({
@@ -57,14 +58,25 @@ vi.mock('@nextcloud/vue', () => {
 		NcModal: passthrough('div', 'nc-modal-stub'),
 		NcButton: passthrough('button', 'nc-button-stub'),
 		NcTextField: { render: () => h('input') },
+		NcTextArea: { render: () => h('textarea') },
 		NcSelect: passthrough('div', 'nc-select-stub'),
 		NcCheckboxRadioSwitch: passthrough('label', 'nc-switch-stub'),
 	}
 })
 
 const SHARES = [
-	{ shareType: 'user', shareWith: 'alice', permissionLevel: 'view_only', displayName: 'Alice' },
-	{ shareType: 'group', shareWith: 'sales', permissionLevel: 'full', displayName: 'Sales' },
+	{
+		shareType: 'user',
+		shareWith: 'alice',
+		permissionLevel: 'view_only',
+		displayName: 'Alice',
+	},
+	{
+		shareType: 'group',
+		shareWith: 'sales',
+		permissionLevel: 'full',
+		displayName: 'Sales',
+	},
 ]
 
 const SHAREES = {
@@ -74,19 +86,19 @@ const SHAREES = {
 	},
 }
 
-function dashboard (extra = {}) {
-  return {
-	id: 3,
-	uuid: 'uuid-3',
-	name: '  Marketing ',
-	description: ' Team board ',
-	slug: 'marketing',
-	parentUuid: 'uuid-1',
-	icon: 'ViewDashboard',
-	isOwner: true,
-	permissionLevel: 'add_only',
-	...extra,
-}
+function dashboard(extra = {}) {
+	return {
+		id: 3,
+		uuid: 'uuid-3',
+		name: '  Marketing ',
+		description: ' Team board ',
+		slug: 'marketing',
+		parentUuid: 'uuid-1',
+		icon: 'ViewDashboard',
+		isOwner: true,
+		permissionLevel: 'add_only',
+		...extra,
+	}
 }
 
 function mountModal(props = {}) {
@@ -122,21 +134,29 @@ describe('DashboardConfigModal: sharing an unpublished dashboard', () => {
 	const hint = (wrapper) => wrapper.find('[data-test="share-unpublished-hint"]')
 
 	it('tells the owner that colleagues see a shared draft once it is published', async () => {
-		const wrapper = mountModal({ dashboard: dashboard({ publicationStatus: 'draft' }) })
+		const wrapper = mountModal({
+			dashboard: dashboard({ publicationStatus: 'draft' }),
+		})
 		await flushPromises()
 
-		expect(hint(wrapper).text()).toBe('Colleagues see this dashboard once you publish it')
+		expect(hint(wrapper).text()).toBe(
+			'Colleagues see this dashboard once you publish it',
+		)
 	})
 
 	it('shows the hint for a scheduled dashboard too', async () => {
-		const wrapper = mountModal({ dashboard: dashboard({ publicationStatus: 'scheduled' }) })
+		const wrapper = mountModal({
+			dashboard: dashboard({ publicationStatus: 'scheduled' }),
+		})
 		await flushPromises()
 
 		expect(hint(wrapper).exists()).toBe(true)
 	})
 
 	it('shows no hint once the dashboard is published, or for a legacy row', async () => {
-		const published = mountModal({ dashboard: dashboard({ publicationStatus: 'published' }) })
+		const published = mountModal({
+			dashboard: dashboard({ publicationStatus: 'published' }),
+		})
 		const legacy = mountModal()
 		await flushPromises()
 
@@ -146,7 +166,9 @@ describe('DashboardConfigModal: sharing an unpublished dashboard', () => {
 
 	it('shows no hint while the draft is not shared with anyone', async () => {
 		api.listShares.mockResolvedValue({ data: [] })
-		const wrapper = mountModal({ dashboard: dashboard({ publicationStatus: 'draft' }) })
+		const wrapper = mountModal({
+			dashboard: dashboard({ publicationStatus: 'draft' }),
+		})
 		await flushPromises()
 
 		expect(hint(wrapper).exists()).toBe(false)
@@ -166,7 +188,10 @@ describe('DashboardConfigModal: opening', () => {
 		expect(api.searchSharees).toHaveBeenCalledWith('')
 		expect(store.fetchShares).toHaveBeenCalledWith('uuid-3')
 		expect(wrapper.vm.localShares).toEqual(SHARES)
-		expect(wrapper.vm.shareeOptions.map((o) => o.key)).toEqual(['user:bob', 'group:ops'])
+		expect(wrapper.vm.shareeOptions.map((o) => o.key)).toEqual([
+			'user:bob',
+			'group:ops',
+		])
 		expect(wrapper.vm.publicShares).toEqual([{ id: 1, token: 'tok1' }])
 		expect(wrapper.vm.sharesDirty).toBe(false)
 	})
@@ -208,14 +233,26 @@ describe('DashboardConfigModal: opening', () => {
 
 	it('shows the dashboard permission level, defaulting to full access', () => {
 		expect(mountModal().vm.selectedPermission.value).toBe('add_only')
-		expect(mountModal({ dashboard: dashboard({ permissionLevel: undefined }) }).vm.selectedPermission.value).toBe('full')
-		expect(mountModal({ dashboard: dashboard({ permissionLevel: 'odd' }) }).vm.selectedPermission.value).toBe('full')
+		expect(
+			mountModal({ dashboard: dashboard({ permissionLevel: undefined }) }).vm
+				.selectedPermission.value,
+		).toBe('full')
+		expect(
+			mountModal({ dashboard: dashboard({ permissionLevel: 'odd' }) }).vm
+				.selectedPermission.value,
+		).toBe('full')
 	})
 
 	it('maps a share level to its option, unknown levels to view only', () => {
 		const wrapper = mountModal()
-		expect(wrapper.vm.permissionOptionFor('full')).toEqual({ value: 'full', label: 'Full access' })
-		expect(wrapper.vm.permissionOptionFor('nope')).toEqual({ value: 'view_only', label: 'View only' })
+		expect(wrapper.vm.permissionOptionFor('full')).toEqual({
+			value: 'full',
+			label: 'Full access',
+		})
+		expect(wrapper.vm.permissionOptionFor('nope')).toEqual({
+			value: 'view_only',
+			label: 'View only',
+		})
 	})
 
 	it('clears the share state when closed', async () => {
@@ -293,7 +330,9 @@ describe('DashboardConfigModal: user and group shares', () => {
 		const wrapper = mountModal()
 		await flushPromises()
 		api.searchSharees.mockClear()
-		api.searchSharees.mockResolvedValue({ data: { users: [{ id: 'carol', displayName: 'Carol' }] } })
+		api.searchSharees.mockResolvedValue({
+			data: { users: [{ id: 'carol', displayName: 'Carol' }] },
+		})
 
 		await wrapper.vm.onShareeSearch('c')
 		expect(api.searchSharees).not.toHaveBeenCalled()
@@ -301,12 +340,20 @@ describe('DashboardConfigModal: user and group shares', () => {
 		await wrapper.vm.onShareeSearch('  ca ')
 		expect(api.searchSharees).toHaveBeenCalledWith('ca')
 		expect(wrapper.vm.shareeOptions).toEqual([
-			{ key: 'user:carol', shareType: 'user', id: 'carol', displayName: 'Carol' },
+			{
+				key: 'user:carol',
+				shareType: 'user',
+				id: 'carol',
+				displayName: 'Carol',
+			},
 		])
 		expect(wrapper.vm.shareeLoading).toBe(false)
 
 		await wrapper.vm.onShareeSearch('')
-		expect(wrapper.vm.shareeOptions.map((o) => o.key)).toEqual(['user:bob', 'group:ops'])
+		expect(wrapper.vm.shareeOptions.map((o) => o.key)).toEqual([
+			'user:bob',
+			'group:ops',
+		])
 	})
 
 	it('drops a stale search result', async () => {
@@ -314,8 +361,14 @@ describe('DashboardConfigModal: user and group shares', () => {
 		await flushPromises()
 		let resolveFirst
 		api.searchSharees
-			.mockReturnValueOnce(new Promise((resolve) => { resolveFirst = resolve }))
-			.mockResolvedValueOnce({ data: { users: [{ id: 'dave', displayName: 'Dave' }] } })
+			.mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveFirst = resolve
+				}),
+			)
+			.mockResolvedValueOnce({
+				data: { users: [{ id: 'dave', displayName: 'Dave' }] },
+			})
 
 		const first = wrapper.vm.onShareeSearch('al')
 		await wrapper.vm.onShareeSearch('da')
@@ -333,7 +386,10 @@ describe('DashboardConfigModal: user and group shares', () => {
 		await wrapper.vm.onShareeSearch('zz')
 
 		expect(wrapper.vm.shareeOptions).toEqual([])
-		expect(logger.error).toHaveBeenCalledWith('Sharee search failed:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Sharee search failed:',
+			expect.any(Error),
+		)
 	})
 })
 
@@ -362,7 +418,10 @@ describe('DashboardConfigModal: public links', () => {
 		await flushPromises()
 		wrapper.vm.newShareExpiry = '2027-01-15'
 		await wrapper.vm.onCreatePublicShare()
-		expect(store.createShare).toHaveBeenCalledWith('uuid-3', { password: null, expiresAt: '2027-01-15T23:59:59Z' })
+		expect(store.createShare).toHaveBeenCalledWith('uuid-3', {
+			password: null,
+			expiresAt: '2027-01-15T23:59:59Z',
+		})
 	})
 
 	// REQ-SHARE-015: every new public link has an expiry date.
@@ -389,7 +448,10 @@ describe('DashboardConfigModal: public links', () => {
 
 		expect(wrapper.vm.newSharePassword).toBe('pw')
 		expect(wrapper.vm.creatingPublicShare).toBe(false)
-		expect(logger.error).toHaveBeenCalledWith('Failed to create public share:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to create public share:',
+			expect.any(Error),
+		)
 	})
 
 	it('revokes a link and reloads, logging a failure', async () => {
@@ -403,7 +465,10 @@ describe('DashboardConfigModal: public links', () => {
 
 		store.revokeShare.mockRejectedValue(new Error('x'))
 		await wrapper.vm.onRevokePublicShare(2)
-		expect(logger.error).toHaveBeenCalledWith('Failed to revoke public share:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to revoke public share:',
+			expect.any(Error),
+		)
 	})
 
 	it('does nothing with links for a dashboard without uuid', async () => {
@@ -421,19 +486,29 @@ describe('DashboardConfigModal: public links', () => {
 
 	it('builds the public URL and copies it', async () => {
 		const writeText = vi.fn().mockResolvedValue()
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const wrapper = mountModal()
 
-		expect(wrapper.vm.publicShareUrl('abc')).toBe(`${window.location.origin}/index.php/apps/launchpad/s/abc`)
+		expect(wrapper.vm.publicShareUrl('abc')).toBe(
+			`${window.location.origin}/index.php/apps/launchpad/s/abc`,
+		)
 		await wrapper.vm.copyPublicShareUrl({ token: 'abc' })
 
-		expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/index.php/apps/launchpad/s/abc`)
+		expect(writeText).toHaveBeenCalledWith(
+			`${window.location.origin}/index.php/apps/launchpad/s/abc`,
+		)
 		expect(wrapper.vm.copiedToken).toBe('abc')
 
 		writeText.mockRejectedValue(new Error('denied'))
 		await wrapper.vm.copyPublicShareUrl({ token: 'def' })
 		expect(wrapper.vm.copiedToken).toBe('abc')
-		expect(logger.error).toHaveBeenCalledWith('Clipboard write failed:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Clipboard write failed:',
+			expect.any(Error),
+		)
 	})
 })
 
@@ -445,14 +520,18 @@ describe('DashboardConfigModal: save and delete', () => {
 		await wrapper.vm.onSave()
 
 		expect(api.replaceShares).not.toHaveBeenCalled()
-		expect(wrapper.emitted('save')).toEqual([[{
-			id: 3,
-			name: 'Marketing',
-			description: 'Team board',
-			icon: 'ViewDashboard',
-			parentUuid: 'uuid-1',
-			slug: 'marketing',
-		}]])
+		expect(wrapper.emitted('save')).toEqual([
+			[
+				{
+					id: 3,
+					name: 'Marketing',
+					description: 'Team board',
+					icon: 'ViewDashboard',
+					parentUuid: 'uuid-1',
+					slug: 'marketing',
+				},
+			],
+		])
 		expect(wrapper.emitted('setDefault')).toBeUndefined()
 		expect(wrapper.vm.saving).toBe(false)
 	})
@@ -478,7 +557,10 @@ describe('DashboardConfigModal: save and delete', () => {
 
 		await wrapper.vm.onSave()
 
-		expect(logger.error).toHaveBeenCalledWith('Failed to replace shares:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to replace shares:',
+			expect.any(Error),
+		)
 		expect(wrapper.emitted('save')).toHaveLength(1)
 	})
 
@@ -489,7 +571,9 @@ describe('DashboardConfigModal: save and delete', () => {
 
 		await wrapper.vm.onSave()
 
-		expect(wrapper.emitted('setDefault')).toEqual([[{ uuid: 'uuid-3', isDefault: true }]])
+		expect(wrapper.emitted('setDefault')).toEqual([
+			[{ uuid: 'uuid-3', isDefault: true }],
+		])
 	})
 
 	it('emits a create payload without parent or slug', async () => {
@@ -500,7 +584,12 @@ describe('DashboardConfigModal: save and delete', () => {
 		await wrapper.vm.onSave()
 
 		const [[payload]] = wrapper.emitted('save')
-		expect(payload).toEqual({ id: null, name: 'New', description: '', icon: payload.icon })
+		expect(payload).toEqual({
+			id: null,
+			name: 'New',
+			description: '',
+			icon: payload.icon,
+		})
 		expect(payload.icon).toBeTruthy()
 		expect(wrapper.emitted('setDefault')).toBeUndefined()
 		expect(api.replaceShares).not.toHaveBeenCalled()
@@ -531,8 +620,12 @@ describe('DashboardConfigModal: the sharing policy (REQ-SHARE-015)', () => {
 	it('offers adding people and creating a link when the page carries no policy', async () => {
 		const wrapper = mountModal()
 		await flushPromises()
-		expect(wrapper.find('[data-test="share-not-allowed-hint"]').exists()).toBe(false)
-		expect(wrapper.find('[data-test="public-share-off-hint"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="share-not-allowed-hint"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-test="public-share-off-hint"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-test="public-share-create"]').exists()).toBe(true)
 	})
 
@@ -540,8 +633,12 @@ describe('DashboardConfigModal: the sharing policy (REQ-SHARE-015)', () => {
 		initialState.sharingPolicy = { mayShare: false, publicLinksAllowed: true }
 		const wrapper = mountModal()
 		await flushPromises()
-		expect(wrapper.find('[data-test="share-not-allowed-hint"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="public-share-create"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="share-not-allowed-hint"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.find('[data-test="public-share-create"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.text()).toContain('Alice')
 	})
 
@@ -549,8 +646,14 @@ describe('DashboardConfigModal: the sharing policy (REQ-SHARE-015)', () => {
 		initialState.sharingPolicy = { mayShare: true, publicLinksAllowed: false }
 		const wrapper = mountModal()
 		await flushPromises()
-		expect(wrapper.find('[data-test="share-not-allowed-hint"]').exists()).toBe(false)
-		expect(wrapper.find('[data-test="public-share-off-hint"]').text()).toBe('Public links are switched off.')
-		expect(wrapper.find('[data-test="public-share-create"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="share-not-allowed-hint"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-test="public-share-off-hint"]').text()).toBe(
+			'Public links are switched off.',
+		)
+		expect(wrapper.find('[data-test="public-share-create"]').exists()).toBe(
+			false,
+		)
 	})
 })

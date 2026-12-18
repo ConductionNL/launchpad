@@ -38,6 +38,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\LaunchPad\Service\OrgMenuMigration
  * @covers \OCA\LaunchPad\Service\OrgMenuPlacer
  * @covers \OCA\LaunchPad\Service\OrgNavigationService
+ * @uses \OCA\LaunchPad\Controller\OrgNavigationSources
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\DashboardFactory
+ * @uses \OCA\LaunchPad\Service\SlugGenerator
  */
 class OrgMenuMigrationTest extends TestCase {
 

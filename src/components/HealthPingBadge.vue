@@ -247,7 +247,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-an-outage-req-ict-003
 		 */
 		report() {
-			this.$emit('reading', { state: this.state, downSince: this.state === 'offline' ? this.downSince : null })
+			this.$emit('reading', {
+				state: this.state,
+				downSince: this.state === 'offline' ? this.downSince : null,
+			})
 		},
 	},
 }

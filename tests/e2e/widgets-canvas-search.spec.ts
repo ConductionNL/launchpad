@@ -27,7 +27,11 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { MORE_MENU, openDashboardSwitcher, saveEditDraft } from './support/dashboardSwitcher.ts'
+import {
+	MORE_MENU,
+	openDashboardSwitcher,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 import { catalogueFromApi } from './support/widgetCatalogue.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 import {
@@ -63,10 +67,24 @@ function descriptor(
 		iconUrl: '',
 		widgetUrl: null,
 		itemIconsRound: false,
-		itemApiVersions: [],
+		// A current (item API v2) widget: with the legacy widget bridge off
+		// (the default), older-type widgets are not offered (#3781).
+		itemApiVersions: [2],
 		reloadInterval: 0,
 		buttons: [],
 	}
+}
+
+/**
+ * Whether a catalogue entry is an older-type Nextcloud widget (no item API),
+ * which the picker does not offer with the legacy widget bridge off (#3781).
+ *
+ * @param widget the catalogue entry.
+ * @return true for an older-type widget.
+ */
+function isOlderType(widget: Record<string, unknown>): boolean {
+	const versions = widget.itemApiVersions ?? widget.item_api_versions
+	return Array.isArray(versions) && versions.length === 0
 }
 
 const WIDGETS = [
@@ -132,7 +150,7 @@ async function openPicker(page: Page): Promise<Locator> {
 		.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
 		.click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	const picker = page.locator('.widget-picker')
+	const picker = page.locator('.cn-widget-picker')
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	return picker
 }
@@ -145,7 +163,7 @@ async function openPicker(page: Page): Promise<Locator> {
  */
 function widgetTitles(picker: Locator): Locator {
 	return picker.locator(
-		'[data-testid="widget-picker-section-apps"] button.widget-picker__widget .widget-picker__widget-title',
+		'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card .cn-widget-picker__card-name',
 	)
 }
 
@@ -158,13 +176,18 @@ function widgetTitles(picker: Locator): Locator {
  * @param page the page, with the picker open.
  * @return the form's app search and app list.
  */
-async function openAppChooser(page: Page): Promise<{ search: Locator; chooser: Locator }> {
+async function openAppChooser(
+	page: Page,
+): Promise<{ search: Locator; chooser: Locator }> {
+	// A click on App or link tile opens its form inside the window (REQ-WDG-072).
 	await page.locator('[data-testid="widget-picker-type-tile"]').click()
-	await page.locator('[data-testid="widget-picker-add"]').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
-	return { search: chooser.getByRole('textbox', { name: 'Search apps', exact: true }), chooser }
+	return {
+		search: chooser.getByRole('textbox', { name: 'Search apps', exact: true }),
+		chooser,
+	}
 }
 
 test.beforeAll(async () => {
@@ -251,17 +274,23 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await expect(page.locator('.launchpad-edit-mode')).toHaveCount(1)
 
 		const titles = widgetTitles(picker)
-		await expect(titles).toHaveCount(available.length)
+		// Every available widget but the older-type ones (no item API), which
+		// the picker leaves out while the legacy widget bridge is off (#3781).
+		const offered = available.filter((w) => !isOlderType(w))
+		await expect(titles).toHaveCount(offered.length)
 		const listed = await titles.allTextContents()
 		expect(listed.map((t) => t.trim()).sort()).toEqual(
-			available.map((w) => String(w.title)).sort(),
+			offered.map((w) => String(w.title)).sort(),
 		)
 
 		// A click chooses the card; "Add widget" places it (widget-picker-board-sync).
 		await chooseAndAdd(
-			picker.locator('[data-testid="widget-picker-section-apps"] button.widget-picker__widget', {
-				hasText: String(extra.title),
-			}),
+			picker.locator(
+				'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card',
+				{
+					hasText: String(extra.title),
+				},
+			),
 		)
 		// It lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -291,7 +320,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 			'Upcoming cards',
 		])
 
-		await picker.locator('.widget-picker__search input').fill('cal')
+		await picker.locator('.cn-widget-picker__search input').fill('cal')
 		await expect(widgetTitles(picker)).toHaveText(['Calendar'])
 		await expect(
 			picker.locator('[data-testid="widget-picker-office-pack"]'),
@@ -301,10 +330,12 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		).toHaveCount(0)
 
 		// The apps narrow the same way in the App or link tile's list.
-		await picker.locator('.widget-picker__search input').fill('')
+		await picker.locator('.cn-widget-picker__search input').fill('')
 		const { search, chooser } = await openAppChooser(page)
 		await search.fill('cal')
-		await expect(chooser.getByText('Calendar', { exact: true }).first()).toBeVisible()
+		await expect(
+			chooser.getByText('Calendar', { exact: true }).first(),
+		).toBeVisible()
 		await expect(chooser.getByText('Files', { exact: true })).toHaveCount(0)
 	})
 
@@ -316,7 +347,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await stagePickerLists(page)
 		await openWorkspace(page)
 		const picker = await openPicker(page)
-		const search = picker.locator('.widget-picker__search input')
+		const search = picker.locator('.cn-widget-picker__search input')
 
 		await search.fill('cal')
 		await expect(widgetTitles(picker)).toHaveText(['Calendar'])
@@ -333,8 +364,12 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await apps.search.fill('cal')
 		await expect(apps.chooser.getByText('Files', { exact: true })).toHaveCount(0)
 		await apps.search.fill('')
-		await expect(apps.chooser.getByText('Calendar', { exact: true }).first()).toBeVisible()
-		await expect(apps.chooser.getByText('Files', { exact: true }).first()).toBeVisible()
+		await expect(
+			apps.chooser.getByText('Calendar', { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			apps.chooser.getByText('Files', { exact: true }).first(),
+		).toBeVisible()
 	})
 
 	// @e2e widgets::nothing-matches
@@ -346,13 +381,13 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		await openWorkspace(page)
 		const picker = await openPicker(page)
 
-		await picker.locator('.widget-picker__search input').fill('zzz')
+		await picker.locator('.cn-widget-picker__search input').fill('zzz')
 		await expect(
 			picker.getByText('No widgets found', { exact: true }),
 		).toBeVisible()
-		await expect(picker.locator('button.widget-picker__widget')).toHaveCount(0)
+		await expect(picker.locator('.cn-widget-picker__card')).toHaveCount(0)
 		await expect(
-			picker.locator('[data-testid="widget-picker-section-tiles"]'),
+			picker.locator('[data-testid="cn-widget-picker-section-tiles"]'),
 		).toHaveCount(0)
 		await expect(
 			picker.locator('[data-testid="widget-picker-office-pack"]'),

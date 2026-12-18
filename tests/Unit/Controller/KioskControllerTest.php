@@ -30,6 +30,7 @@ use OCA\LaunchPad\Exception\PlaylistNotFoundException;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareContext;
+use OCA\LaunchPad\Service\ReaderTexts;
 use InvalidArgumentException;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -478,5 +479,34 @@ class KioskControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'Internal error'], actual: $response->getData());
+	}
+
+	/**
+	 * An entry is rendered in the screen's `?lang=`; one without a dashboard
+	 * id is passed through untouched (REQ-WTL-003).
+	 *
+	 * @return void
+	 */
+	public function testRenderEntryResolvesTheScreensLanguage(): void {
+		$entry      = ['dwellSeconds' => 30, 'dashboard' => ['id' => 8, 'uuid' => 'd-1', 'name' => ['nl' => 'Welkom', 'en' => 'Welcome']]];
+		$translated = ['dwellSeconds' => 30, 'dashboard' => ['id' => 8, 'uuid' => 'd-1', 'name' => 'Welcome']];
+		$bare       = ['dwellSeconds' => 30, 'dashboard' => ['uuid' => 'd-2']];
+		$this->kioskService->method('renderEntry')->willReturnCallback(
+			static fn (string $token, string $dashboardUuid): array => $dashboardUuid === 'd-1' ? $entry : $bare
+		);
+		$this->request->method('getParam')->with('lang', '')->willReturn('en');
+		$readerTexts = $this->createMock(ReaderTexts::class);
+		$readerTexts->expects($this->once())->method('resolvePayload')->with($entry, 8, 'en')->willReturn($translated);
+		$controller = new KioskController(
+			request: $this->request,
+			kioskService: $this->kioskService,
+			shareContext: $this->shareContext,
+			logger: $this->logger,
+			userId: null,
+			readerTexts: $readerTexts,
+		);
+
+		$this->assertSame(expected: $translated, actual: $controller->renderEntry(token: 'tok', uuid: 'd-1')->getData());
+		$this->assertSame(expected: $bare, actual: $controller->renderEntry(token: 'tok', uuid: 'd-2')->getData());
 	}
 }

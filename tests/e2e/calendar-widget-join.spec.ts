@@ -40,7 +40,10 @@ import {
 	placeCalendar,
 	putEvent,
 } from './support/calendarFixture.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import {
 	adminContext,
 	allowPersonalDashboards,
@@ -111,14 +114,21 @@ test.afterAll(async () => {
 async function showCalendar(
 	page: Page,
 	layout: 'start' | 'list',
-): Promise<{ widget: Locator, events: Array<Record<string, unknown>> }> {
-	const calendar = await createCalendar(admin, ADMIN_USER, `E2E Join ${layout} ${STAMP}`)
+): Promise<{ widget: Locator; events: Array<Record<string, unknown>> }> {
+	const calendar = await createCalendar(
+		admin,
+		ADMIN_USER,
+		`E2E Join ${layout} ${STAMP}`,
+	)
 	calendars.push(calendar)
 	for (const event of [ONLINE, IN_PERSON, SCRIPTED]) {
 		await putEvent(admin, calendar, event)
 	}
 	const key = await calendarKey(admin, calendar.name)
-	const dashboard = await seedActiveDashboard(admin, `E2E Calendar Join ${layout} ${STAMP}`)
+	const dashboard = await seedActiveDashboard(
+		admin,
+		`E2E Calendar Join ${layout} ${STAMP}`,
+	)
 	dashboards.push(dashboard)
 	await placeCalendar(admin, dashboard.id, {
 		internalCalendars: [key],
@@ -128,12 +138,16 @@ async function showCalendar(
 	})
 
 	await page.clock.setFixedTime(NOW)
-	const response = page.waitForResponse((res) => EVENTS_REQUEST.test(res.url()) && res.status() === 200)
+	const response = page.waitForResponse(
+		(res) => EVENTS_REQUEST.test(res.url()) && res.status() === 200,
+	)
 	await gotoLaunchPad(page)
 	const body = await (await response).json()
 	const widget = page.locator('.cn-calendar-widget')
 	await expect(widget).toHaveCount(1, { timeout: 30_000 })
-	await expect(widget.getByText('Overleg Havenpark')).toBeVisible({ timeout: 20_000 })
+	await expect(widget.getByText('Overleg Havenpark')).toBeVisible({
+		timeout: 20_000,
+	})
 	return { widget, events: body.events ?? body.data?.events ?? [] }
 }
 
@@ -151,13 +165,17 @@ function row(widget: Locator, title: string): Locator {
 test.describe('calendar widget: Join on an online meeting (REQ-CAL-021)', () => {
 	for (const layout of ['start', 'list'] as const) {
 		// @e2e calendar-widget::an-online-meeting-shows-join
-		test(`an event with an https URL ends its ${layout} row with Join in a new tab`, async ({ page }) => {
+		test(`an event with an https URL ends its ${layout} row with Join in a new tab`, async ({
+			page,
+		}) => {
 			const { widget, events } = await showCalendar(page, layout)
 
 			const online = events.find((event) => event.title === ONLINE.summary)
 			expect(online?.url, JSON.stringify(events)).toBe(TALK)
 
-			const join = row(widget, ONLINE.summary).locator('.cn-calendar-widget__list-join')
+			const join = row(widget, ONLINE.summary).locator(
+				'.cn-calendar-widget__list-join',
+			)
 			await expect(join).toHaveCount(1)
 			await expect(join).toHaveText('Join')
 			await expect(join).toHaveAttribute('href', TALK)
@@ -170,18 +188,28 @@ test.describe('calendar widget: Join on an online meeting (REQ-CAL-021)', () => 
 			expect(Math.round(box?.height ?? 0)).toBe(30)
 			const style = await join.evaluate((el) => {
 				const s = getComputedStyle(el)
-				return { radius: s.borderTopLeftRadius, weight: Number(s.fontWeight), size: s.fontSize }
+				return {
+					radius: s.borderTopLeftRadius,
+					weight: Number(s.fontWeight),
+					size: s.fontSize,
+				}
 			})
 			expect(style).toEqual({ radius: '8px', weight: 600, size: '13px' })
 
 			// The button sits at the end of the row, right of the title.
-			const title = await row(widget, ONLINE.summary).locator('.cn-calendar-widget__list-title').boundingBox()
-			expect((box?.x ?? 0)).toBeGreaterThan((title?.x ?? 0) + (title?.width ?? 0) - 1)
+			const title = await row(widget, ONLINE.summary)
+				.locator('.cn-calendar-widget__list-title')
+				.boundingBox()
+			expect(box?.x ?? 0).toBeGreaterThan(
+				(title?.x ?? 0) + (title?.width ?? 0) - 1,
+			)
 		})
 	}
 
 	// @e2e calendar-widget::an-event-without-an-address-shows-no-button
-	test('an event without a URL, or with a javascript: URL, has no Join and a null url', async ({ page }) => {
+	test('an event without a URL, or with a javascript: URL, has no Join and a null url', async ({
+		page,
+	}) => {
 		const { widget, events } = await showCalendar(page, 'start')
 
 		for (const event of [IN_PERSON, SCRIPTED]) {
@@ -189,7 +217,9 @@ test.describe('calendar widget: Join on an online meeting (REQ-CAL-021)', () => 
 			expect(normalised, JSON.stringify(events)).toBeTruthy()
 			expect(normalised?.url ?? null).toBeNull()
 			await expect(row(widget, event.summary)).toHaveCount(1)
-			await expect(row(widget, event.summary).locator('.cn-calendar-widget__list-join')).toHaveCount(0)
+			await expect(
+				row(widget, event.summary).locator('.cn-calendar-widget__list-join'),
+			).toHaveCount(0)
 		}
 		await expect(widget.locator('.cn-calendar-widget__list-join')).toHaveCount(1)
 		await expect(widget.locator('a[href^="javascript"]')).toHaveCount(0)
@@ -202,18 +232,32 @@ test.describe('calendar widget: Join on an online meeting (REQ-CAL-021)', () => 
 		const api = await contextFor(reader.username, reader.password)
 		let calendar: SeededCalendar | null = null
 		try {
-			const language = await admin.put(`/ocs/v1.php/cloud/users/${encodeURIComponent(reader.username)}`, {
-				form: { key: 'language', value: 'nl' },
-			})
+			const language = await admin.put(
+				`/ocs/v1.php/cloud/users/${encodeURIComponent(reader.username)}`,
+				{
+					form: { key: 'language', value: 'nl' },
+				},
+			)
 			expect(language.status(), await language.text()).toBeLessThan(300)
 
-			calendar = await createCalendar(api, reader.username, `E2E Join NL ${STAMP}`)
+			calendar = await createCalendar(
+				api,
+				reader.username,
+				`E2E Join NL ${STAMP}`,
+			)
 			await putEvent(api, calendar, ONLINE)
 			const key = await calendarKey(api, calendar.name)
 			const dash = await createDashboard(api, `E2E Join NL ${STAMP}`)
-			expect((await api.post(`${API}/dashboard/${dash.id}/activate`)).status()).toBeLessThan(300)
-			expect((await api.post(`${API}/dashboards/default`, { data: { uuid: dash.uuid } })).status())
-				.toBeLessThan(300)
+			expect(
+				(await api.post(`${API}/dashboard/${dash.id}/activate`)).status(),
+			).toBeLessThan(300)
+			expect(
+				(
+					await api.post(`${API}/dashboards/default`, {
+						data: { uuid: dash.uuid },
+					})
+				).status(),
+			).toBeLessThan(300)
 			await placeCalendar(api, dash.id, {
 				internalCalendars: [key],
 				viewMode: 'agenda',
@@ -227,7 +271,9 @@ test.describe('calendar widget: Join on an online meeting (REQ-CAL-021)', () => 
 				await session.page.goto('/index.php/apps/launchpad')
 				const widget = session.page.locator('.cn-calendar-widget')
 				await expect(widget).toHaveCount(1, { timeout: 30_000 })
-				const join = row(widget, ONLINE.summary).locator('.cn-calendar-widget__list-join')
+				const join = row(widget, ONLINE.summary).locator(
+					'.cn-calendar-widget__list-join',
+				)
 				await expect(join).toHaveText('Deelnemen', { timeout: 20_000 })
 				await expect(join).toHaveAttribute('href', TALK)
 			} finally {

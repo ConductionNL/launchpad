@@ -29,6 +29,7 @@ use OCA\LaunchPad\Controller\TemplateController;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -119,4 +120,36 @@ class TemplateControllerTest extends TestCase {
 		$this->assertSame(expected: 'success', actual: $data['status']);
 		$this->assertSame(expected: $payload, actual: $data['templates']);
 	}//end testGalleryReturnsSuccessEnvelope()
+
+	/**
+	 * Without a session the gallery is 401 and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testGalleryWithoutASessionIsUnauthorised(): void {
+		$this->service->expects($this->never())->method('getGallery');
+		$this->actionAuth->expects($this->never())->method('requireAction');
+
+		$response = $this->buildController(userId: null)->gallery();
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authenticated'], actual: $response->getData());
+	}//end testGalleryWithoutASessionIsUnauthorised()
+
+	/**
+	 * A caller whose role may not open the gallery is 403 and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testGalleryRefusedByTheRoleIsForbidden(): void {
+		$this->actionAuth->expects($this->once())->method('requireAction')
+			->with($this->isInstanceOf(IUser::class), 'template.gallery')
+			->willThrowException(new OCSForbiddenException());
+		$this->service->expects($this->never())->method('getGallery');
+
+		$response = $this->buildController(userId: 'viewer')->gallery();
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
+	}//end testGalleryRefusedByTheRoleIsForbidden()
 }//end class

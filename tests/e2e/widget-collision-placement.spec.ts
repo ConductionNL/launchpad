@@ -12,14 +12,15 @@
  * placements:
  *   1. Sequentially-added widgets never overlap.
  *   2. Adding a widget to a populated dashboard never moves an existing one
- *      (REQ-GRID-006 bottom-append: there is no push-down).
+ *      (REQ-GRID-006 first free spot: there is no push-down).
  *   3. Position writes survive a page reload (REQ-GRID-005 persistence).
  *
  * This file cites no scenario. The four it used to cite
  * (five-widgets-no-overlap-auto-position, sixth-widget-push-down-fallback,
  * pushed-widgets-keep-column-lane, positions-survive-reload) were never slugs
  * of grid-layout scenarios, and the push-down rule they described was replaced
- * by bottom-append (archive/2026-10-09-grid-bottom-append-placement). The
+ * by bottom-append (archive/2026-10-09-grid-bottom-append-placement), now
+ * the first free spot (#3489). The
  * REQ-GRID-006 scenarios are cited, coordinate by coordinate, in
  * grid-layout-placement.spec.ts; these tests stay as regression guards on a
  * dashboard that already carries placements.
@@ -29,10 +30,7 @@ import type { BrowserContext, Page } from '@playwright/test'
 import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, test } from '@playwright/test'
-import {
-	closeSidebar,
-	openAddWidgetModal,
-} from './fixtures/widget-flow.ts'
+import { closeSidebar, openAddWidgetModal } from './fixtures/widget-flow.ts'
 import {
 	openOwnDashboard,
 	seedTextWidget,
@@ -53,7 +51,12 @@ let page: Page
 
 test.beforeEach(async ({ browser }) => {
 	own = await setUpOwnDashboard('e2e-collide', `E2E collision ${Date.now()}`)
-	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 2 }, 'already here')
+	await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 0, w: 4, h: 2 },
+		'already here',
+	)
 	const session = await openOwnDashboard(browser, own, 1)
 	context = session.context
 	page = session.page
@@ -135,9 +138,9 @@ test.describe('widget collision placement', () => {
 
 	test('REQ-GRID-006: adding widgets to an occupied grid moves no existing widget', async () => {
 		// The active dashboard already carries a placement (the top of the grid
-		// is occupied, seeded in beforeEach). Bottom-append places each new widget below the lowest
-		// bottom edge, so no two placements overlap and every pre-existing
-		// widget keeps its exact geometry.
+		// is occupied, seeded in beforeEach). Each new widget takes the first free
+		// spot for its size (REQ-GRID-006), so no two placements overlap and every
+		// pre-existing widget keeps its exact geometry.
 		const before = await getGridItems(page)
 		const stamp = Date.now()
 		await addLabelWidget(page, `push-${stamp}-a`)
@@ -158,13 +161,15 @@ test.describe('widget collision placement', () => {
 			})
 		}
 
-		// The two new widgets sit at x=0, at or below every pre-existing bottom edge.
-		const bottom = before.reduce((max, b) => Math.max(max, b.y + b.h), 0)
+		// The two new widgets share no cell with a pre-existing one: they went
+		// into free spots, nothing made room for them.
 		const added = after.filter((a) => !before.some((b) => b.id === a.id))
 		expect(added).toHaveLength(2)
 		for (const a of added) {
-			expect(a.x).toBe(0)
-			expect(a.y).toBeGreaterThanOrEqual(bottom)
+			expect(
+				hasOverlap([...before, a]),
+				`widget ${a.id} took a free spot`,
+			).toBe(false)
 		}
 	})
 

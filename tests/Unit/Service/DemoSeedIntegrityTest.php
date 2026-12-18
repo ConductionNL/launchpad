@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DashboardHierarchies;
 use OCA\LaunchPad\Service\DemoSeedLanguages;
 use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedAccounts;
@@ -170,6 +171,10 @@ class DemoSeedIntegrityTest extends TestCase {
 		}
 
 		foreach ($seed['adminSettings']['announcement_editor_groups'] ?? [] as $group) {
+			$this->assertContains(needle: $group, haystack: $groups);
+		}
+
+		foreach ((array) ($seed['delegations']['announcements'] ?? []) as $group) {
 			$this->assertContains(needle: $group, haystack: $groups);
 		}
 
@@ -321,6 +326,44 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end testZuiddrechtMaintenanceNoticeIsForTheIntranetReaders()
 
 	/**
+	 * LpManagement's Filter card is reachable: the case-type chart publishes
+	 * caseType and the dashboard names that level, in valid descriptors.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtManagementCaseTypeChartFiltersTheDashboard(): void {
+		$seed       = self::seed(seedId: 'zuiddrecht-boards');
+		$isManagement = static fn (array $d): bool => $d['key'] === 'management';
+		$management   = array_values(array: array_filter(array: $seed['dashboards'], callback: $isManagement))[0];
+
+		$hierarchies = DashboardHierarchies::validated(value: $management['hierarchies']);
+		$this->assertSame(expected: 'caseType', actual: $hierarchies[0]['levels'][0]['dimension']);
+		$this->assertSame(expected: 'Case type', actual: $hierarchies[0]['levels'][0]['label']);
+
+		$isCaseTypeChart = static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Open cases per case type';
+		$charts          = array_values(array: array_filter(array: $management['widgets'], callback: $isCaseTypeChart));
+		$this->assertCount(expectedCount: 1, haystack: $charts);
+		$this->assertSame(expected: [['dimension' => 'caseType']], actual: $charts[0]['content']['publishes']);
+	}//end testZuiddrechtManagementCaseTypeChartFiltersTheDashboard()
+
+	/**
+	 * Today's welcome banner wears the plain look (board LpToday).
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtTodaysWelcomeBannerIsPlain(): void {
+		$today   = self::seed(seedId: 'zuiddrecht-boards')['dashboards'][0];
+		$banners = array_values(array: array_filter(array: $today['widgets'], callback: static fn (array $w): bool => ($w['widgetId'] ?? '') === 'header' && ($w['content']['banner'] ?? false) === true));
+		$this->assertCount(expectedCount: 1, haystack: $banners);
+		// Board LpToday draws the welcome as one deep brand colour, no skyline.
+		$this->assertSame(expected: 'plain', actual: $banners[0]['content']['bannerLook']);
+	}//end testZuiddrechtTodaysWelcomeBannerIsPlain()
+
+	/**
 	 * Today's top right is the Woo announcement as an announcement card (board
 	 * LpToday): an announcements placement on its own category without filter,
 	 * no blocking acknowledgement on Today, and News does not repeat it.
@@ -340,6 +383,9 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $cards[0]['content']['limit']);
 		// REQ-ACK-012: the placement is the card itself, in the announcement frame.
 		$this->assertSame(expected: 'announcement', actual: $cards[0]['content']['frame']);
+		// REQ-ANN-016: LpToday's small single card, so its read row fits the three-row card.
+		$this->assertSame(expected: 'single', actual: $cards[0]['content']['display']);
+		$this->assertSame(expected: 'small', actual: $cards[0]['content']['cardSize']);
 
 		$acks = array_filter(array: $today['widgets'], callback: static fn (array $w): bool => (int)($w['requiresAcknowledgement'] ?? 0) === 1);
 		$this->assertSame(expected: [], actual: $acks);

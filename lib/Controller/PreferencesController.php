@@ -77,6 +77,7 @@ class PreferencesController extends Controller {
 	 * @return JSONResponse `{value: string|null}`.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @no-admin-idor-exempt reads only the signed-in caller's own pref_ user value; the key is sanitised and no other user or object id is accepted.
 	 */
 	#[NoAdminRequired]
 	public function getPreference(string $key): JSONResponse {
@@ -114,6 +115,7 @@ class PreferencesController extends Controller {
 	 * @return JSONResponse `{value: string|null}`.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @no-admin-idor-exempt writes only the signed-in caller's own pref_ user value; the key is sanitised and no other user or object id is accepted.
 	 */
 	#[NoAdminRequired]
 	public function setPreference(string $key, string $value = ''): JSONResponse {

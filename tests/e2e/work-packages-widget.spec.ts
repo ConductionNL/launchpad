@@ -40,8 +40,24 @@ const TODAY = new Date().toISOString().slice(0, 10)
 const IN_A_WEEK = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)
 
 const WORK_PACKAGES = [
-	{ id: 12, subject: 'Welstandsadvies verwerken', status: 'In uitvoering', project: 'Havenpark', assignee: 'Pieter Jansen', dueDate: TODAY, url: 'https://op.zuiddrecht.example/work_packages/12' },
-	{ id: 31, subject: 'Raming herinrichting Stadshaven', status: 'Wacht op reactie', project: 'Stadshaven fase 2', assignee: 'Sanne de Vries', dueDate: IN_A_WEEK, url: 'https://op.zuiddrecht.example/work_packages/31' },
+	{
+		id: 12,
+		subject: 'Welstandsadvies verwerken',
+		status: 'In uitvoering',
+		project: 'Havenpark',
+		assignee: 'Pieter Jansen',
+		dueDate: TODAY,
+		url: 'https://op.zuiddrecht.example/work_packages/12',
+	},
+	{
+		id: 31,
+		subject: 'Raming herinrichting Stadshaven',
+		status: 'Wacht op reactie',
+		project: 'Stadshaven fase 2',
+		assignee: 'Sanne de Vries',
+		dueDate: IN_A_WEEK,
+		url: 'https://op.zuiddrecht.example/work_packages/31',
+	},
 ]
 
 type Account = { username: string; password: string }
@@ -53,7 +69,8 @@ let dashboardId = 0
 // `requiresApp`), so the tests that stub a list run where it is, and the
 // no-integration test covers an instance without it.
 let integrationState = ''
-const WITHOUT_INTEGRATION = 'integration_openproject is not on this instance; the no-integration test covers it'
+const WITHOUT_INTEGRATION =
+	'integration_openproject (an optional Nextcloud app) is not installed in this Nextcloud; the no-integration test covers it'
 
 /**
  * An API context as the administrator, or as the given account.
@@ -73,12 +90,23 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
 async function placeWidget(content: Record<string, unknown>): Promise<void> {
 	const api = await apiAs(account!)
 	try {
-		const current = await (await api.get(`${API}/dashboard/${dashboardId}`)).json()
-		for (const placement of current.placements ?? current.data?.placements ?? []) {
+		const current = await (
+			await api.get(`${API}/dashboard/${dashboardId}`)
+		).json()
+		for (const placement of current.placements
+			?? current.data?.placements
+			?? []) {
 			await api.delete(`${API}/widgets/${placement.id}`)
 		}
 		const widget = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-			data: { widgetId: 'work-packages', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 6, content },
+			data: {
+				widgetId: 'work-packages',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 6,
+				gridHeight: 6,
+				content,
+			},
 		})
 		expect(widget.status(), await widget.text()).toBeLessThan(300)
 	} finally {
@@ -92,14 +120,19 @@ async function placeWidget(content: Record<string, unknown>): Promise<void> {
  * @param page the page.
  * @param body the answer.
  */
-async function stubEndpoint(page: Page, body: Record<string, unknown>): Promise<void> {
+async function stubEndpoint(
+	page: Page,
+	body: Record<string, unknown>,
+): Promise<void> {
 	await page.route(ENDPOINT, (route) => route.fulfill({ json: body }))
 }
 
 test.beforeAll(async () => {
 	const admin = await apiAs()
 	try {
-		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+		const enable = await admin.put(`${API}/admin/settings`, {
+			data: { allowUserDash: true },
+		})
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
 	} finally {
 		await admin.dispose()
@@ -108,7 +141,9 @@ test.beforeAll(async () => {
 	account = await provisionThrowawayUser('e2e-wp')
 	const api = await apiAs(account)
 	try {
-		const created = await api.post(`${API}/dashboard`, { data: { name: 'E2E werkpakketten', widgets: 'none' } })
+		const created = await api.post(`${API}/dashboard`, {
+			data: { name: 'E2E werkpakketten', widgets: 'none' },
+		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		const dash = body.dashboard ?? body.data?.dashboard ?? body
@@ -129,54 +164,90 @@ test.afterAll(async () => {
 })
 
 // @e2e work-packages-widget::pieters-work-packages
-test('the widget lists the work packages as links with status and due date', async ({ browser }) => {
+test('the widget lists the work packages as links with status and due date', async ({
+	browser,
+}) => {
 	test.skip(integrationState === 'not-installed', WITHOUT_INTEGRATION)
 	await placeWidget({ scope: 'mine', project: '', limit: 4 })
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		await stubEndpoint(page, { state: 'ok', workPackages: WORK_PACKAGES })
 		await page.goto('/index.php/apps/launchpad')
 		const widget = page.locator('[data-testid="work-packages-widget"]')
-		await expect(widget.getByRole('link')).toHaveText(['Welstandsadvies verwerken', 'Raming herinrichting Stadshaven'])
-		await expect(widget.getByRole('link', { name: 'Welstandsadvies verwerken' })).toHaveAttribute('href', WORK_PACKAGES[0].url)
+		await expect(widget.getByRole('link')).toHaveText([
+			'Welstandsadvies verwerken',
+			'Raming herinrichting Stadshaven',
+		])
+		await expect(
+			widget.getByRole('link', { name: 'Welstandsadvies verwerken' }),
+		).toHaveAttribute('href', WORK_PACKAGES[0].url)
 		await expect(widget).toContainText('In uitvoering')
 		await expect(widget).toContainText('Wacht op reactie')
-		await expect(widget.locator('[data-testid="cn-status-list-due"]')).toHaveCount(2)
+		await expect(
+			widget.locator('[data-testid="cn-status-list-due"]'),
+		).toHaveCount(2)
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e work-packages-widget::not-connected
-test('a person without a connected account gets a link to connect OpenProject', async ({ browser }) => {
+test('a person without a connected account gets a link to connect OpenProject', async ({
+	browser,
+}) => {
 	test.skip(integrationState === 'not-installed', WITHOUT_INTEGRATION)
 	await placeWidget({ scope: 'mine', project: '', limit: 4 })
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
-		await stubEndpoint(page, { state: 'not-connected', workPackages: [], connectUrl: '/settings/user/openproject' })
+		await stubEndpoint(page, {
+			state: 'not-connected',
+			workPackages: [],
+			connectUrl: '/settings/user/openproject',
+		})
 		await page.goto('/index.php/apps/launchpad')
 		const notice = page.locator('[data-testid="work-packages-not-connected"]')
-		await expect(notice).toContainText('Connect your OpenProject account to see your work packages.')
-		await expect(notice.getByRole('link', { name: 'Connect OpenProject' })).toHaveAttribute('href', /settings\/user\/openproject$/)
+		await expect(notice).toContainText(
+			'Connect your OpenProject account to see your work packages.',
+		)
+		await expect(
+			notice.getByRole('link', { name: 'Connect OpenProject' }),
+		).toHaveAttribute('href', /settings\/user\/openproject$/)
 	} finally {
 		await context.close()
 	}
 })
 
 // @e2e work-packages-widget::work-packages-of-the-team
-test('a project list asks for the project and names each assignee', async ({ browser }) => {
+test('a project list asks for the project and names each assignee', async ({
+	browser,
+}) => {
 	test.skip(integrationState === 'not-installed', WITHOUT_INTEGRATION)
 	await placeWidget({ scope: 'project', project: 'havenpark', limit: 6 })
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		let asked = ''
 		await page.route(ENDPOINT, (route) => {
 			asked = route.request().url()
-			return route.fulfill({ json: { state: 'ok', workPackages: WORK_PACKAGES } })
+			return route.fulfill({
+				json: { state: 'ok', workPackages: WORK_PACKAGES },
+			})
 		})
 		await page.goto('/index.php/apps/launchpad')
 		const widget = page.locator('[data-testid="work-packages-widget"]')
-		await expect(widget).toContainText('Havenpark · Pieter Jansen')
+		await expect(widget).toContainText('Pieter Jansen')
+		await expect(widget).not.toContainText('Havenpark · Pieter Jansen')
 		expect(asked).toContain('scope=project')
 		expect(asked).toContain('project=havenpark')
 	} finally {
@@ -185,7 +256,9 @@ test('a project list asks for the project and names each assignee', async ({ bro
 })
 
 // @e2e work-packages-widget::no-integration
-test('the real endpoint answers a known state, and without the integration the picker leaves the widget out', async ({ browser }) => {
+test('the real endpoint answers a known state, and without the integration the picker leaves the widget out', async ({
+	browser,
+}) => {
 	const api = await apiAs(account!)
 	const state: string = await (async () => {
 		try {
@@ -198,16 +271,26 @@ test('the real endpoint answers a known state, and without the integration the p
 	})()
 	expect(['ok', 'not-installed', 'not-connected', 'error']).toContain(state)
 
-	const { context, page } = await loginAs(browser, account!.username, account!.password)
+	const { context, page } = await loginAs(
+		browser,
+		account!.username,
+		account!.password,
+	)
 	try {
 		await page.goto('/index.php/apps/launchpad')
 		const more = page.locator(MORE_MENU)
 		await expect(more).toBeVisible({ timeout: 30_000 })
 		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+		await page
+			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
+			.click()
 		const picker = page.getByRole('dialog', { name: /^add widget$/i })
-		await expect(picker.locator('[data-testid="widget-picker-section-launchpad"]')).toBeVisible()
-		const entry = picker.locator('[data-testid="widget-picker-type-work-packages"]')
+		await expect(
+			picker.locator('[data-testid="cn-widget-picker-section-launchpad"]'),
+		).toBeVisible()
+		const entry = picker.locator(
+			'[data-testid="widget-picker-type-work-packages"]',
+		)
 		await expect(entry).toHaveCount(state === 'not-installed' ? 0 : 1)
 	} finally {
 		await context.close()

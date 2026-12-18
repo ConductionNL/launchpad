@@ -58,7 +58,7 @@ class LaunchPadAdminSection implements IIconSection {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return $this->l->t(text: 'LaunchPad');
+		return $this->l->t(text: 'Launchpad');
 	}//end getName()
 
 	/**

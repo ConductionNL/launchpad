@@ -4,7 +4,10 @@
 -->
 
 <template>
-	<form class="embed-token-form" data-test="embed-token-form" @submit.prevent="submit">
+	<form
+		class="embed-token-form"
+		data-test="embed-token-form"
+		@submit.prevent="submit">
 		<NcTextField
 			v-model="form.name"
 			:label="t('launchpad', 'Name')"
@@ -50,14 +53,24 @@
 					trackBy="id"
 					:clearable="false"
 					data-test="embed-subject-widget"
-					@update:modelValue="form.subjectId = $event ? String($event.id) : ''" />
-				<p v-if="errors.subject !== ''" class="embed-token-form__error" role="alert">
+					@update:modelValue="
+						form.subjectId = $event ? String($event.id) : ''
+					" />
+				<p
+					v-if="errors.subject !== ''"
+					class="embed-token-form__error"
+					role="alert">
 					{{ errors.subject }}
 				</p>
 				<NcTextArea
 					v-if="form.subjectType === 'dashboard'"
 					v-model="form.filterContext"
-					:label="t('launchpad', 'Pinned filters, one dimension=value per line')"
+					:label="
+						t(
+							'launchpad',
+							'Pinned filters, one dimension=value per line',
+						)
+					"
 					data-test="embed-token-filter-context" />
 			</fieldset>
 
@@ -85,19 +98,28 @@
 					</NcCheckboxRadioSwitch>
 					<NcTextField
 						v-model="form.allowedFilters"
-						:label="t('launchpad', 'Filters viewers may change, comma-separated')"
+						:label="
+							t(
+								'launchpad',
+								'Filters viewers may change, comma-separated',
+							)
+						"
 						data-test="embed-token-allowed-filters" />
 				</template>
 			</fieldset>
 
 			<fieldset class="embed-token-form__group">
 				<legend>{{ t('launchpad', 'Sites that may embed it') }}</legend>
-				<ul class="embed-token-form__origins" data-test="embed-token-origins">
+				<ul
+					class="embed-token-form__origins"
+					data-test="embed-token-origins">
 					<li v-for="origin in form.hostOrigins" :key="origin">
 						<code>{{ origin }}</code>
 						<NcButton
 							variant="tertiary"
-							:aria-label="t('launchpad', 'Remove {origin}', { origin })"
+							:aria-label="
+								t('launchpad', 'Remove {origin}', { origin })
+							"
 							@click="removeOrigin(origin)">
 							{{ t('launchpad', 'Remove') }}
 						</NcButton>
@@ -106,7 +128,9 @@
 				<div class="embed-token-form__add-origin">
 					<NcTextField
 						v-model="newOrigin"
-						:label="t('launchpad', 'Origin, e.g. https://www.example.com')"
+						:label="
+							t('launchpad', 'Origin, e.g. https://www.example.com')
+						"
 						:error="errors.hostOrigins !== ''"
 						:helperText="errors.hostOrigins"
 						data-test="embed-token-new-origin"
@@ -115,10 +139,30 @@
 						{{ t('launchpad', 'Add') }}
 					</NcButton>
 				</div>
-				<NcButton variant="tertiary" data-test="embed-token-csp-toggle" @click="showCsp = !showCsp">
-					{{ showCsp ? t('launchpad', 'Hide CSP header') : t('launchpad', 'Preview CSP header') }}
+				<NcButton
+					variant="tertiary"
+					data-test="embed-token-csp-toggle"
+					@click="showCsp = !showCsp">
+					{{
+						showCsp
+							? t('launchpad', 'Hide CSP header')
+							: t('launchpad', 'Preview CSP header')
+					}}
 				</NcButton>
-				<pre v-if="showCsp" class="embed-token-form__csp" data-test="embed-token-csp">Content-Security-Policy: {{ csp }}</pre>
+				<template v-if="showCsp">
+					<pre class="embed-token-form__csp" data-test="embed-token-csp">
+Content-Security-Policy: {{ csp }}</pre>
+					<NcButton
+						variant="tertiary"
+						data-test="embed-token-csp-copy"
+						@click="copyCsp">
+						{{
+							cspCopied
+								? t('launchpad', 'Copied')
+								: t('launchpad', 'Copy')
+						}}
+					</NcButton>
+				</template>
 			</fieldset>
 
 			<NcSelect
@@ -129,7 +173,49 @@
 				trackBy="id"
 				:clearable="false"
 				data-test="embed-token-theme"
-				@update:modelValue="form.tenantThemeId = $event && $event.id !== '' ? $event.id : null" />
+				@update:modelValue="
+					form.tenantThemeId =
+						$event && $event.id !== '' ? $event.id : null
+				" />
+			<div
+				v-if="themePreview"
+				class="embed-token-form__theme-preview"
+				data-test="embed-token-theme-preview">
+				<strong data-test="embed-token-theme-preview-name">{{
+					themePreview.name
+				}}</strong>
+				<ul class="embed-token-form__swatches">
+					<li
+						v-for="swatch in themePreview.swatches"
+						:key="swatch.variable"
+						class="embed-token-form__swatch"
+						:data-test="`embed-token-theme-swatch-${swatch.variable}`">
+						<span
+							class="embed-token-form__swatch-colour"
+							:style="{ backgroundColor: swatch.value }"
+							aria-hidden="true" />
+						{{ swatch.label }} <code>{{ swatch.value }}</code>
+					</li>
+				</ul>
+				<img
+					v-if="themePreview.logoUrl"
+					:src="themePreview.logoUrl"
+					:alt="t('launchpad', 'Logo')"
+					class="embed-token-form__theme-logo"
+					data-test="embed-token-theme-logo" />
+				<NcButton
+					variant="tertiary"
+					:aria-expanded="showThemeCss ? 'true' : 'false'"
+					data-test="embed-token-theme-css-toggle"
+					@click="showThemeCss = !showThemeCss">
+					{{ t('launchpad', 'CSS variables') }}
+				</NcButton>
+				<pre
+					v-if="showThemeCss"
+					class="embed-token-form__csp"
+					data-test="embed-token-theme-css"
+					>{{ themePreview.css }}</pre>
+			</div>
 			<NcTextField
 				v-model="form.tokenExpiresAt"
 				type="date"
@@ -165,17 +251,29 @@
 				variant="primary"
 				:disabled="saving"
 				data-test="embed-token-submit">
-				{{ editing ? t('launchpad', 'Save') : t('launchpad', 'Create token') }}
+				{{
+					editing ? t('launchpad', 'Save') : t('launchpad', 'Create token')
+				}}
 			</NcButton>
 		</div>
 	</form>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextArea,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../../services/api.js'
-import { allChildren, childLabel, childSubjectId } from '../../../utils/containerChildren.js'
+import {
+	embedWidgetOptions,
+	ensureWidgetCatalog,
+	widgetCatalog,
+} from '../../../utils/embedSubject.js'
 import {
 	createPayload,
 	cspPreview,
@@ -219,7 +317,7 @@ export default {
 			default: () => [],
 		},
 
-		/** The tenant themes: {id, name}. */
+		/** The tenant themes: {id, name, cssVariables?, logoUrl?}. */
 		themes: {
 			type: Array,
 			default: () => [],
@@ -247,6 +345,8 @@ export default {
 			loadingPlacements: false,
 			newOrigin: '',
 			showCsp: false,
+			showThemeCss: false,
+			cspCopied: false,
 			errors: { name: '', subject: '', hostOrigins: '' },
 		}
 	},
@@ -269,7 +369,10 @@ export default {
 		modes() {
 			return [
 				{ id: 'read', label: t('launchpad', 'Read only') },
-				{ id: 'read-with-interactions', label: t('launchpad', 'Read with interactions') },
+				{
+					id: 'read-with-interactions',
+					label: t('launchpad', 'Read with interactions'),
+				},
 			]
 		},
 
@@ -284,39 +387,88 @@ export default {
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		selectedDashboard() {
-			return this.dashboards.find((dashboard) => dashboard.id === this.form.dashboardId) ?? null
+			return (
+				this.dashboards.find(
+					(dashboard) => dashboard.id === this.form.dashboardId,
+				) ?? null
+			)
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		placementOptions() {
-			const options = []
-			for (const placement of this.placements) {
-				const label = placement.customTitle || placement.tileTitle || `${placement.widgetId} #${placement.id}`
-				options.push({ id: placement.id, label })
-				// REQ-WDG-050: a widget inside a well or tabs widget is a subject too.
-				for (const { child, trail } of allChildren(placement.content)) {
-					const id = childSubjectId(placement.id, child)
-					if (id !== '') {
-						options.push({ id, label: [label, ...trail, childLabel(child)].join(' › ') })
-					}
-				}
-			}
-			return options
+			// #3863: named as the dashboard names them; REQ-WDG-050: a widget
+			// inside a well or tabs widget is a subject too.
+			return embedWidgetOptions(this.placements, widgetCatalog())
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		selectedPlacement() {
-			return this.placementOptions.find((option) => String(option.id) === String(this.form.subjectId)) ?? null
+			return (
+				this.placementOptions.find(
+					(option) => String(option.id) === String(this.form.subjectId),
+				) ?? null
+			)
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		themeOptions() {
-			return [{ id: '', name: t('launchpad', 'Default theme') }, ...this.themes]
+			return [
+				{ id: '', name: t('launchpad', 'Default theme') },
+				...this.themes,
+			]
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
+		/**
+		 * The chosen theme as the form previews it (embedded-analytics 5.6):
+		 * its name, the primary, surface and text colours, its logo and its
+		 * variables as CSS. Null while no theme is chosen.
+		 *
+		 * @spec openspec/specs/embedded-analytics/spec.md
+		 */
+		themePreview() {
+			const theme = this.themes.find(
+				(entry) => entry.id === this.form.tenantThemeId,
+			)
+			if (!theme) {
+				return null
+			}
+			const variables =
+				theme.cssVariables && typeof theme.cssVariables === 'object'
+					? theme.cssVariables
+					: {}
+			const labels = {
+				'--c-primary': t('launchpad', 'Primary color'),
+				'--c-surface': t('launchpad', 'Surface color'),
+				'--c-text': t('launchpad', 'Text color'),
+			}
+			return {
+				name: theme.name,
+				swatches: Object.entries(labels)
+					.filter(
+						([variable]) =>
+							typeof variables[variable] === 'string'
+							&& variables[variable] !== '',
+					)
+					.map(([variable, label]) => ({
+						variable,
+						label,
+						value: variables[variable],
+					})),
+
+				logoUrl: typeof theme.logoUrl === 'string' ? theme.logoUrl : '',
+				css: Object.entries(variables)
+					.map(([name, value]) => `${name}: ${value};`)
+					.join('\n'),
+			}
+		},
+
 		selectedTheme() {
-			return this.themeOptions.find((theme) => theme.id === (this.form.tenantThemeId ?? '')) ?? this.themeOptions[0]
+			return (
+				this.themeOptions.find(
+					(theme) => theme.id === (this.form.tenantThemeId ?? ''),
+				) ?? this.themeOptions[0]
+			)
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
@@ -343,7 +495,8 @@ export default {
 		 */
 		pickDashboard(dashboard) {
 			this.form.dashboardId = dashboard?.id ?? null
-			this.form.subjectId = this.form.subjectType === 'dashboard' ? (dashboard?.uuid ?? '') : ''
+			this.form.subjectId =
+				this.form.subjectType === 'dashboard' ? (dashboard?.uuid ?? '') : ''
 			if (this.form.subjectType === 'widget' && dashboard) {
 				this.loadPlacements(dashboard.id)
 			}
@@ -357,9 +510,13 @@ export default {
 		 */
 		async loadPlacements(dashboardId) {
 			this.loadingPlacements = true
+			const names = ensureWidgetCatalog()
 			try {
 				const { data } = await api.getDashboardById(dashboardId)
-				this.placements = Array.isArray(data?.placements) ? data.placements : []
+				await names
+				this.placements = Array.isArray(data?.placements)
+					? data.placements
+					: []
 			} catch (error) {
 				this.placements = []
 				logger.error('Failed to load the widgets of the dashboard:', error)
@@ -376,11 +533,17 @@ export default {
 		addOrigin() {
 			const problem = originProblem(this.newOrigin)
 			if (problem === 'wildcard') {
-				this.errors.hostOrigins = t('launchpad', 'Wildcards are not allowed; list each site.')
+				this.errors.hostOrigins = t(
+					'launchpad',
+					'Wildcards are not allowed; list each site.',
+				)
 				return
 			}
 			if (problem === 'invalid') {
-				this.errors.hostOrigins = t('launchpad', 'An origin is a scheme and a host, e.g. https://www.example.com, without a path.')
+				this.errors.hostOrigins = t(
+					'launchpad',
+					'An origin is a scheme and a host, e.g. https://www.example.com, without a path.',
+				)
 				return
 			}
 			const origin = normaliseOrigin(this.newOrigin)
@@ -389,6 +552,24 @@ export default {
 			}
 			this.newOrigin = ''
 			this.errors.hostOrigins = ''
+			this.cspCopied = false
+		},
+
+		/**
+		 * Copy the CSP header preview, for the host website's audit
+		 * documentation (REQ-EMB-003 scenario 3.8).
+		 *
+		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
+		 */
+		async copyCsp() {
+			try {
+				await navigator.clipboard.writeText(
+					`Content-Security-Policy: ${this.csp}`,
+				)
+				this.cspCopied = true
+			} catch (error) {
+				logger.error('Failed to copy the CSP header:', error)
+			}
 		},
 
 		/**
@@ -398,7 +579,10 @@ export default {
 		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
 		 */
 		removeOrigin(origin) {
-			this.form.hostOrigins = this.form.hostOrigins.filter((item) => item !== origin)
+			this.form.hostOrigins = this.form.hostOrigins.filter(
+				(item) => item !== origin,
+			)
+			this.cspCopied = false
 		},
 
 		/**
@@ -408,20 +592,68 @@ export default {
 		 */
 		submit() {
 			this.errors = {
-				name: this.form.name.trim() === '' ? t('launchpad', 'Give the token a name.') : '',
-				subject: !this.editing && this.form.subjectId === '' ? t('launchpad', 'Choose what to embed.') : '',
-				hostOrigins: !this.editing && this.form.hostOrigins.length === 0 ? t('launchpad', 'Add at least one site that may embed it.') : '',
+				name:
+					this.form.name.trim() === ''
+						? t('launchpad', 'Give the token a name.')
+						: '',
+
+				subject:
+					!this.editing && this.form.subjectId === ''
+						? t('launchpad', 'Choose what to embed.')
+						: '',
+
+				hostOrigins:
+					!this.editing && this.form.hostOrigins.length === 0
+						? t('launchpad', 'Add at least one site that may embed it.')
+						: '',
 			}
 			if (Object.values(this.errors).some((message) => message !== '')) {
 				return
 			}
-			this.$emit('submit', this.editing ? updatePayload(this.form) : createPayload(this.form))
+			this.$emit(
+				'submit',
+				this.editing ? updatePayload(this.form) : createPayload(this.form),
+			)
 		},
 	},
 }
 </script>
 
 <style scoped>
+.embed-token-form__theme-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.embed-token-form__swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.embed-token-form__swatch {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.embed-token-form__swatch-colour {
+	width: 20px;
+	height: 20px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: 4px;
+}
+
+.embed-token-form__theme-logo {
+	max-height: 40px;
+	max-width: 240px;
+	align-self: flex-start;
+}
+
 .embed-token-form {
 	display: flex;
 	flex-direction: column;
@@ -459,6 +691,24 @@ export default {
 
 .embed-token-form__actions {
 	justify-content: flex-end;
+}
+
+/* #3862: the field gives way, never the Add label; the button's top meets
+   the field's box, which NcTextField puts 24px down, under its own label
+   (measured on main a0ed427c: box at +24, so 6px left the button level
+   with the label). */
+.embed-token-form__add-origin {
+	align-items: flex-start;
+}
+
+.embed-token-form__add-origin > :first-child {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.embed-token-form__add-origin > :last-child {
+	flex-shrink: 0;
+	margin-block-start: 24px;
 }
 
 .embed-token-form__csp {

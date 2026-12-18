@@ -182,7 +182,10 @@ describe('IframeWidgetForm — REQ-IFRAME-002 URL + title validation', () => {
 	it('marks the host allow-listed when only the still-empty title is missing', async () => {
 		// The URL field is left before the title is typed, so the check sees
 		// an empty title; that says nothing about the host.
-		validateIframeUrl.mockResolvedValue({ valid: false, errors: ['title_required'] })
+		validateIframeUrl.mockResolvedValue({
+			valid: false,
+			errors: ['title_required'],
+		})
 		const wrapper = mount(IframeWidgetForm, {
 			propsData: {
 				value: { url: 'https://status.example.com/board', title: '' },
@@ -199,7 +202,10 @@ describe('IframeWidgetForm — REQ-IFRAME-002 URL + title validation', () => {
 		['url_required'],
 		['validation_unavailable'],
 	])('does not mark the host allow-listed on %s', async (code) => {
-		validateIframeUrl.mockResolvedValue({ valid: false, errors: [code, 'title_required'] })
+		validateIframeUrl.mockResolvedValue({
+			valid: false,
+			errors: [code, 'title_required'],
+		})
 		const wrapper = mount(IframeWidgetForm, {
 			propsData: {
 				value: { url: 'https://status.example.com/board', title: '' },

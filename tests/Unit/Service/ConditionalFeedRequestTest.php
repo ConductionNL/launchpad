@@ -275,4 +275,38 @@ class ConditionalFeedRequestTest extends TestCase {
 		$this->assertNull($result['etag']);
 		$this->assertNull($result['lastModified']);
 	}//end testMissingValidatorHeadersAreNull()
+
+	/**
+	 * A response that carries a reason phrase passes it on.
+	 *
+	 * @return void
+	 */
+	public function testTheReasonPhraseIsPassedOnWhenTheResponseHasOne(): void {
+		$response = new class () implements IResponse {
+			public function getBody() {
+				return '';
+			}
+
+			public function getStatusCode(): int {
+				return 503;
+			}
+
+			public function getHeader(string $key): string {
+				return '';
+			}
+
+			public function getHeaders(): array {
+				return [];
+			}
+
+			public function getReasonPhrase(): string {
+				return 'Service Unavailable';
+			}
+		};
+
+		$result = $this->request(system: [], response: $response)->send(row: new FeedCache(), feedUrl: 'https://news.example/feed');
+
+		$this->assertSame(503, $result['status']);
+		$this->assertSame('Service Unavailable', $result['reason']);
+	}//end testTheReasonPhraseIsPassedOnWhenTheResponseHasOne()
 }//end class

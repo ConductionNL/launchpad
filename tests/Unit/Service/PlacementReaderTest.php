@@ -56,11 +56,12 @@ class PlacementReaderTest extends TestCase {
 	/**
 	 * The reader over a published version 14 that still has Verjaardagen, or none.
 	 *
-	 * @param bool $published Whether version 14 is published.
+	 * @param bool        $published Whether version 14 is published.
+	 * @param string|null $snapshot  Version 14's snapshot JSON instead of the default.
 	 *
 	 * @return PlacementReader
 	 */
-	private function reader(bool $published): PlacementReader {
+	private function reader(bool $published, ?string $snapshot=null): PlacementReader {
 		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturn(self::workingCopy());
 
@@ -79,6 +80,10 @@ class PlacementReaderTest extends TestCase {
 				['language' => 'nl', 'name' => 'Intranet (gepubliceerd)', 'isPrimary' => true],
 			],
 		]));
+		if ($snapshot !== null) {
+			$version->setSnapshotJson($snapshot);
+		}
+
 		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
 		$publication->method('materialise')->willReturn(false);
 		$publication->method('publishedVersion')->willReturn($published === true ? $version : null);
@@ -187,4 +192,40 @@ class PlacementReaderTest extends TestCase {
 		$unpublished = $this->reader(published: false)->forTemplateCopy(template: self::dashboard());
 		$this->assertSame(expected: ['news'], actual: array_map(static fn ($w) => $w->getWidgetId(), $unpublished));
 	}//end testATemplateCopyTakesThePublishedVersion()
+	/**
+	 * Without a marked primary the first language is the primary; empty and
+	 * repeated codes are skipped; variants naming no language give none.
+	 *
+	 * @return void
+	 */
+	public function testLanguagesWithoutAMarkedPrimary(): void {
+		$snapshot = (string)json_encode([
+			'translations' => [
+				['language' => ''],
+				['language' => 'DE'],
+				['language' => 'fr', 'isPrimary' => false],
+				['language' => 'de', 'isPrimary' => true],
+			],
+		]);
+		$this->assertSame(
+			expected: ['primary' => 'de', 'available' => ['de', 'fr']],
+			actual: $this->reader(published: true, snapshot: $snapshot)->languagesForViewer(dashboard: self::dashboard(), mayChange: false)
+		);
+
+		$nameless = (string)json_encode(['translations' => [['name' => 'x'], ['language' => '']]]);
+		$this->assertNull(actual: $this->reader(published: true, snapshot: $nameless)->languagesForViewer(dashboard: self::dashboard(), mayChange: false));
+	}//end testLanguagesWithoutAMarkedPrimary()
+
+	/**
+	 * A snapshot that is not JSON reads as nothing published: no languages,
+	 * and a template copy takes the working copy.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSnapshotIsNothingPublished(): void {
+		$reader = $this->reader(published: true, snapshot: '{broken');
+
+		$this->assertNull(actual: $reader->languagesForViewer(dashboard: self::dashboard(), mayChange: false));
+		$this->assertSame(expected: ['news'], actual: array_map(static fn ($w) => $w->getWidgetId(), $reader->forTemplateCopy(template: self::dashboard())));
+	}//end testAnUnreadableSnapshotIsNothingPublished()
 }//end class

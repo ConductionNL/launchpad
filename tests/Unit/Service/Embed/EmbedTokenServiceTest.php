@@ -81,6 +81,34 @@ class EmbedTokenServiceTest extends TestCase {
 	private array $audited = [];
 
 	/**
+	 * Whether the notification manager refuses to send.
+	 *
+	 * @var boolean
+	 */
+	private bool $notifyFails = false;
+
+	/**
+	 * The logger the last built service writes to.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * The signer of the last built service.
+	 *
+	 * @var JwtSigningService|null
+	 */
+	private ?JwtSigningService $signer = null;
+
+	/**
+	 * The key service of the last built service.
+	 *
+	 * @var SigningKeyService|null
+	 */
+	private ?SigningKeyService $keyService = null;
+
+	/**
 	 * The service over the real signing chain and an in-memory register.
 	 *
 	 * @return EmbedTokenService
@@ -129,6 +157,10 @@ class EmbedTokenServiceTest extends TestCase {
 			return $notification;
 		});
 		$notifications->method('notify')->willReturnCallback(function (INotification $notification): void {
+			if ($this->notifyFails === true) {
+				throw new \RuntimeException('notifier down');
+			}
+
 			$this->sent[] = $notification;
 		});
 
@@ -137,17 +169,20 @@ class EmbedTokenServiceTest extends TestCase {
 			$this->audited[] = vsprintf($event->getLogMessage(), $event->getParameters());
 		});
 
-		$jwt = new JwtSigningService(time: $time);
+		$jwt          = new JwtSigningService(time: $time);
+		$this->signer = $jwt;
+		$this->keyService = new SigningKeyService($store, $jwt, $crypto);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 
 		return new EmbedTokenService(
 			$store,
-			new SigningKeyService($store, $jwt, $crypto),
+			$this->keyService,
 			$jwt,
 			new CspService(),
 			new RevocationCache($factory),
 			$time,
 			$notifications,
-			$this->createMock(LoggerInterface::class),
+			$this->logger,
 			$dispatcher
 		);
 	}//end service()
@@ -452,4 +487,118 @@ class EmbedTokenServiceTest extends TestCase {
 			$this->audited
 		);
 	}//end testTheLifecycleIsAudited()
+	/**
+	 * A JWT signed with a Launchpad key but naming another issuer, or no
+	 * token id, is refused before the store is read.
+	 *
+	 * @return void
+	 */
+	public function testASignedTokenFromAnotherIssuerIsRefused(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: 'admin');
+
+		foreach ([['iss' => 'elsewhere', 'jti' => $created['id']], ['iss' => 'launchpad', 'jti' => 42]] as $claims) {
+			$jwt = $this->signer->sign(claims: $claims, keys: $this->keyService->keys());
+			try {
+				$service->validateToken(jwt: $jwt);
+				$this->fail('a foreign token validated');
+			} catch (InvalidTokenException $refusal) {
+				$this->assertSame('The token was not issued by Launchpad.', $refusal->getMessage());
+			}
+		}
+	}//end testASignedTokenFromAnotherIssuerIsRefused()
+
+	/**
+	 * A stored expiry is enforced even when the JWT itself carries none.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredExpiryIsEnforcedOnTheToken(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: 'admin');
+		$this->objects->objects['launchpad/embed_token'][$created['id']]['tokenExpiresAt'] = '2026-05-22T14:00:00Z';
+
+		$this->expectException(TokenExpiredException::class);
+		$this->expectExceptionMessage('The token has expired.');
+		$service->validateToken(jwt: $created['jwt']);
+	}//end testTheStoredExpiryIsEnforcedOnTheToken()
+
+	/**
+	 * A scope that is not an object, or names an unknown mode, is refused.
+	 *
+	 * @return void
+	 */
+	public function testANonObjectScopeIsRefused(): void {
+		foreach (['read', ['mode' => 'write']] as $scope) {
+			$refusal = $this->service()->createToken(input: ['scope' => $scope] + self::INPUT, userId: 'admin');
+			$this->assertSame(['invalid_scope', ['scope.mode' => 'invalid_scope']], [$refusal['error'], $refusal['fieldErrors']]);
+		}
+
+		$this->assertSame([], $this->objects->objects);
+	}//end testANonObjectScopeIsRefused()
+
+	/**
+	 * No rate-limit policy means the default; a subject's filter context is
+	 * kept with it.
+	 *
+	 * @return void
+	 */
+	public function testANullPolicyIsTheDefaultAndAFilterContextIsKept(): void {
+		$subject = ['type' => 'widget', 'id' => 'woo-widget-uuid', 'filterContext' => ['status' => 'open']];
+		$created = $this->service()->createToken(input: ['rateLimitPolicy' => null, 'subject' => $subject] + self::INPUT, userId: 'admin');
+
+		$stored = $this->objects->objects['launchpad/embed_token'][$created['id']];
+		$this->assertNull($stored['rateLimitPolicy']);
+		$this->assertSame($subject, $stored['subject']);
+	}//end testANullPolicyIsTheDefaultAndAFilterContextIsKept()
+
+	/**
+	 * An update may change the description, to empty included.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateChangesTheDescription(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: 'admin');
+
+		$this->assertSame('Only the WOO list', $service->updateToken(id: $created['id'], input: ['description' => 'Only the WOO list'])['description']);
+		$this->assertSame('', $service->updateToken(id: $created['id'], input: ['description' => null])['description']);
+		$this->assertSame('Gemeente Zeist WOO', $service->getToken(id: $created['id'])['name']);
+	}//end testAnUpdateChangesTheDescription()
+
+	/**
+	 * A token without a creator is revoked without a notice.
+	 *
+	 * @return void
+	 */
+	public function testATokenWithoutACreatorIsRevokedWithoutANotice(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: '');
+
+		$revoked = $service->revokeToken(id: $created['id'], reason: 'compromised', notes: null, userId: 'admin');
+
+		$this->assertSame('compromised', $revoked['revocationReason']);
+		$this->assertSame([], $this->sent);
+	}//end testATokenWithoutACreatorIsRevokedWithoutANotice()
+
+	/**
+	 * A notice that cannot be sent is logged; the revocation still holds.
+	 *
+	 * @return void
+	 */
+	public function testAFailedNoticeIsLoggedAndTheRevocationHolds(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: 'creator');
+		$this->notifyFails = true;
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[EmbedTokenService] The revocation notice could not be sent: notifier down',
+			['token' => $created['id']]
+		);
+
+		$revoked = $service->revokeToken(id: $created['id'], reason: 'compromised', notes: null, userId: 'admin');
+
+		$this->assertSame('compromised', $revoked['revocationReason']);
+		$this->expectException(TokenRevokedException::class);
+		$service->validateToken(jwt: $created['jwt']);
+	}//end testAFailedNoticeIsLoggedAndTheRevocationHolds()
 }//end class

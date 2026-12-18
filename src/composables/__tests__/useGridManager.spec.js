@@ -83,9 +83,11 @@ describe('useGridManager — grid configuration', () => {
 			expect(DEFAULT_COLUMNS).toBe(12)
 		})
 
-		it('a card of 4 rows is the board\'s 4 rows of 52 px and 3 gaps of 16 px', () => {
+		it("a card of 4 rows is the board's 4 rows of 52 px and 3 gaps of 16 px", () => {
 			const rows = 4
-			expect(rows * CELL_HEIGHT - 2 * GRID_MARGIN).toBe(rows * 52 + (rows - 1) * 16)
+			expect(rows * CELL_HEIGHT - 2 * GRID_MARGIN).toBe(
+				rows * 52 + (rows - 1) * 16,
+			)
 		})
 	})
 
@@ -147,23 +149,81 @@ describe('useGridManager — grid configuration', () => {
 		})
 	})
 
-	describe('REQ-GRID-014 placeNewWidget() — always appends at the bottom', () => {
+	describe('REQ-GRID-006/014 placeNewWidget() — first free spot, else under the lowest widget (#3489)', () => {
 		it('exports the documented default constants', () => {
 			expect(DEFAULT_W).toBe(4)
 			expect(DEFAULT_H).toBe(4)
 		})
 
-		it('appends below the only existing widget without moving it', () => {
-			// Single existing widget at top-left occupying half the row.
+		it('takes the free spot beside the only existing widget without moving it', () => {
 			const placements = [
 				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 },
 			]
 			const result = placeNewWidget({ w: 4, h: 4 }, placements, {
 				gridColumns: 12,
 			})
-			// Free space remains at x=6,y=0, but we still drop the widget in a
-			// fresh row below everything (bottom edge of `a` is y=4).
+			expect(result).toMatchObject({ x: 6, y: 0, w: 4, h: 4, pushed: [] })
+			expect(placements[0]).toMatchObject({ gridX: 0, gridY: 0 })
+		})
+
+		it('appends under the lowest widget when the row is full', () => {
+			const placements = [
+				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 10, gridHeight: 4 },
+			]
+			const result = placeNewWidget({ w: 4, h: 4 }, placements, {
+				gridColumns: 12,
+			})
 			expect(result).toMatchObject({ x: 0, y: 4, w: 4, h: 4, pushed: [] })
+		})
+
+		it('fills a hole left by a removed widget, scanning rows from the top left (issue #3489 layout)', () => {
+			// Title 12x2, tiles at 0,2 and 8,2 (the one at 4,2 removed), Files 12x5 at 0,5.
+			const placements = [
+				{ id: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 },
+				{ id: 't1', gridX: 0, gridY: 2, gridWidth: 4, gridHeight: 3 },
+				{ id: 't3', gridX: 8, gridY: 2, gridWidth: 4, gridHeight: 3 },
+				{ id: 'files', gridX: 0, gridY: 5, gridWidth: 12, gridHeight: 5 },
+			]
+			expect(
+				placeNewWidget({ w: 4, h: 3 }, placements, { gridColumns: 12 }),
+			).toMatchObject({ x: 4, y: 2 })
+			// Too tall for the hole: under the lowest widget.
+			expect(
+				placeNewWidget({ w: 4, h: 4 }, placements, { gridColumns: 12 }),
+			).toMatchObject({ x: 0, y: 10 })
+		})
+
+		it('each next tile takes the next free spot', () => {
+			const placements = [
+				{ id: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 },
+			]
+			for (const expected of [
+				[0, 2],
+				[4, 2],
+				[8, 2],
+				[0, 5],
+			]) {
+				const spot = placeNewWidget({ w: 4, h: 3 }, placements, {
+					gridColumns: 12,
+				})
+				expect([spot.x, spot.y]).toEqual(expected)
+				placements.push({
+					id: placements.length,
+					gridX: spot.x,
+					gridY: spot.y,
+					gridWidth: 4,
+					gridHeight: 3,
+				})
+			}
+		})
+
+		it('respects a narrower grid (8 columns)', () => {
+			const placements = [
+				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 },
+			]
+			expect(
+				placeNewWidget({ w: 4, h: 4 }, placements, { gridColumns: 8 }),
+			).toMatchObject({ x: 0, y: 4 })
 		})
 
 		it('applies the 4×4 default size when the spec omits w/h', () => {
@@ -176,7 +236,7 @@ describe('useGridManager — grid configuration', () => {
 			expect(result).toMatchObject({ w: 2, h: 2 })
 		})
 
-		it('places below the lowest widget and never pushes existing widgets', () => {
+		it('takes the first hole between widgets and never pushes existing widgets', () => {
 			// A full top region plus a widget that already lives lower down.
 			const placements = [
 				{ id: 'a', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 4 },
@@ -187,16 +247,16 @@ describe('useGridManager — grid configuration', () => {
 			const result = placeNewWidget({ w: 4, h: 4 }, placements, {
 				gridColumns: 12,
 			})
-			// Lowest bottom edge is `d` at gridY 6 + gridHeight 2 = 8.
-			expect(result).toMatchObject({ x: 0, y: 8, w: 4, h: 4, pushed: [] })
+			// The hole at 4,4 (rows 4-7 right of `d`) fits the 4x4 widget.
+			expect(result).toMatchObject({ x: 4, y: 4, w: 4, h: 4, pushed: [] })
 		})
 
 		it('uses the bottom edge of the lowest widget even when it is not the last in the array', () => {
 			const placements = [
-				{ id: 'low', gridX: 0, gridY: 5, gridWidth: 6, gridHeight: 3 }, // bottom edge = 8
-				{ id: 'high', gridX: 6, gridY: 0, gridWidth: 6, gridHeight: 2 }, // bottom edge = 2
+				{ id: 'low', gridX: 0, gridY: 5, gridWidth: 12, gridHeight: 3 }, // bottom edge = 8
+				{ id: 'high', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 }, // bottom edge = 2
 			]
-			const result = placeNewWidget({ w: 6, h: 3 }, placements, {
+			const result = placeNewWidget({ w: 6, h: 4 }, placements, {
 				gridColumns: 12,
 			})
 			expect(result).toMatchObject({ x: 0, y: 8, pushed: [] })
@@ -565,17 +625,82 @@ describe('quicklinks sizing — REQ-QLNK-011', () => {
 	})
 })
 
+describe('default sizes that fit the content (#3747, #3734, #3743)', () => {
+	it('a new label keeps the default width and is two rows tall (#3747)', () => {
+		expect(defaultSizeFor('label', 12)).toEqual({ w: 4, h: 2 })
+		expect(defaultSizeFor('label', 3)).toEqual({ w: 3, h: 2 })
+	})
+
+	it('a new banner spans every column and is two rows tall', () => {
+		expect(defaultSizeFor('banner', 12)).toEqual({ w: 12, h: 2 })
+		expect(defaultSizeFor('banner', 6)).toEqual({ w: 6, h: 2 })
+	})
+
+	it('a new chart, graph, pie chart and activity report are taller than the 4 by 4 default', () => {
+		expect(defaultSizeFor('chart', 12)).toEqual({ w: 4, h: 6 })
+		expect(defaultSizeFor('graph', 12)).toEqual({ w: 4, h: 6 })
+		expect(defaultSizeFor('pie-chart', 12)).toEqual({ w: 4, h: 5 })
+		expect(defaultSizeFor('activity-report', 12)).toEqual({ w: 4, h: 6 })
+	})
+
+	it('a new map, embedded page and week strip are eight rows tall, room for a 400 px frame', () => {
+		expect(defaultSizeFor('map', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('iframe', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('week-strip', 12)).toEqual({ w: 4, h: 8 })
+		expect(defaultSizeFor('week-strip', 2)).toEqual({ w: 2, h: 8 })
+	})
+
+	it('a new active filters panel starts two rows tall and may still shrink to one row', () => {
+		expect(defaultSizeFor('active-filters', 12)).toEqual({ w: 12, h: 2 })
+		const rect = {
+			id: 1,
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 12,
+			gridHeight: 2,
+			widgetId: 'active-filters',
+		}
+		expect(nudgePlacement(rect, 'shrink-height', []).gridHeight).toBe(1)
+	})
+
+	it('an own width never exceeds the dashboard columns', () => {
+		expect(defaultSizeFor('quicklinks', 3)).toEqual({ w: 3, h: 2 })
+	})
+
+	it('an inherited object key is no widget type', () => {
+		expect(defaultSizeFor('toString', 12)).toEqual({
+			w: DEFAULT_W,
+			h: DEFAULT_H,
+		})
+	})
+})
+
 describe('divider sizing — REQ-DIV-006', () => {
 	it('a new divider spans every column and is one row tall; other widgets keep the default', () => {
 		expect(defaultSizeFor('divider', 12)).toEqual({ w: 12, h: 1 })
 		expect(defaultSizeFor('divider', 6)).toEqual({ w: 6, h: 1 })
-		expect(defaultSizeFor('calendar', 12)).toEqual({ w: DEFAULT_W, h: DEFAULT_H })
+		expect(defaultSizeFor('calendar', 12)).toEqual({
+			w: DEFAULT_W,
+			h: DEFAULT_H,
+		})
 	})
 
 	it('a divider shrinks to one row; any other widget stops at two', () => {
 		const rect = { id: 1, gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 2 }
-		expect(nudgePlacement({ ...rect, widgetId: 'divider' }, 'shrink-height', []).gridHeight).toBe(1)
-		expect(nudgePlacement({ ...rect, widgetId: 'divider', gridHeight: 1 }, 'shrink-height', []).gridHeight).toBe(1)
-		expect(nudgePlacement({ ...rect, widgetId: 'text' }, 'shrink-height', []).gridHeight).toBe(2)
+		expect(
+			nudgePlacement({ ...rect, widgetId: 'divider' }, 'shrink-height', [])
+				.gridHeight,
+		).toBe(1)
+		expect(
+			nudgePlacement(
+				{ ...rect, widgetId: 'divider', gridHeight: 1 },
+				'shrink-height',
+				[],
+			).gridHeight,
+		).toBe(1)
+		expect(
+			nudgePlacement({ ...rect, widgetId: 'text' }, 'shrink-height', [])
+				.gridHeight,
+		).toBe(2)
 	})
 })

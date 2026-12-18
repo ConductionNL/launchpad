@@ -1,0 +1,56 @@
+{
+	"_comment": [
+		"Property names of stackiq's `environment` schema (lib/Settings/stackiq_register.json plus register.d fragments),",
+		"copied from ConductionNL/stackiq at e9d4dad on 2026-12-14. ShippedTemplateServiceTest holds every",
+		"field a shipped template's list names on register `stackiq`, schema `environment`, against this list. It is a COPY: refresh it when the template changes."
+	],
+	"register": "stackiq",
+	"schema": "environment",
+	"enums": {
+		"status": [
+			"planned",
+			"active",
+			"suspended",
+			"retired"
+		]
+	},
+	"properties": [
+		"apps",
+		"backupEncrypted",
+		"backupLocation",
+		"backupRetention",
+		"backupSchedule",
+		"certificateValidUntil",
+		"client",
+		"clientName",
+		"clientSince",
+		"groupSync",
+		"host",
+		"hostingLocation",
+		"hostingParty",
+		"identityProvider",
+		"kind",
+		"lastReportedAt",
+		"name",
+		"nextcloudEdition",
+		"nextcloudVersion",
+		"organization",
+		"otherHosts",
+		"packageName",
+		"reportSource",
+		"restoreTargetHours",
+		"secondFactorForAdmins",
+		"source",
+		"sourceRef",
+		"status",
+		"storageUsedBytes",
+		"subscription",
+		"supportContract",
+		"supportTier",
+		"technologyComponent",
+		"testHost",
+		"usersActive30d",
+		"usersActiveToday",
+		"usersTotal"
+	]
+}

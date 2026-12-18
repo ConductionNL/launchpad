@@ -12,15 +12,22 @@
 		v-if="shown"
 		class="launchpad-install-banner"
 		role="region"
-		:aria-label="t('launchpad', 'Put LaunchPad on your home screen')"
+		:aria-label="t('launchpad', 'Put Launchpad on your home screen')"
 		data-testid="install-banner">
 		<div class="launchpad-install-banner__row">
 			<span class="launchpad-install-banner__glyph" aria-hidden="true">
 				<CellphoneArrowDown :size="22" />
 			</span>
 			<span class="launchpad-install-banner__text">
-				<strong class="launchpad-install-banner__title">{{ t('launchpad', 'Put LaunchPad on your home screen') }}</strong>
-				<span>{{ t('launchpad', 'Then your workplace opens with one tap, like an app') }}</span>
+				<strong class="launchpad-install-banner__title">{{
+					t('launchpad', 'Put Launchpad on your home screen')
+				}}</strong>
+				<span>{{
+					t(
+						'launchpad',
+						'Then your workplace opens with one tap, like an app',
+					)
+				}}</span>
 			</span>
 		</div>
 		<p
@@ -28,7 +35,12 @@
 			class="launchpad-install-banner__steps"
 			role="status"
 			data-testid="install-banner-steps">
-			{{ t('launchpad', 'In your browser, choose Share and then Add to Home Screen.') }}
+			{{
+				t(
+					'launchpad',
+					'In your browser, choose Share and then Add to Home Screen.',
+				)
+			}}
 		</p>
 		<div class="launchpad-install-banner__actions">
 			<button
@@ -40,7 +52,7 @@
 			</button>
 			<button
 				type="button"
-				class="launchpad-install-banner__button launchpad-install-banner__button--primary"
+				class="launchpad-install-banner__button launchpad-install-banner__button--install"
 				data-testid="install-banner-install"
 				@click="install">
 				{{ t('launchpad', 'Install') }}
@@ -217,8 +229,13 @@ export default {
 	gap: 10px;
 	margin: 4px 0 14px;
 	padding: 14px 16px;
-	border-radius: 12px;
-	background: var(--color-primary-element);
+	/* LpMobile: the deep brand colour and the card corners of the set
+	   (square in zuiddrecht), as the edit bar takes them. */
+	border-radius: var(--cn-board-card-radius, 12px);
+	background: var(
+		--sc-primary-deep,
+		var(--nldesign-color-primary-hover, var(--color-primary-element))
+	);
 	color: var(--color-primary-element-text);
 	font-size: 14px;
 	line-height: 19.6px;
@@ -279,7 +296,9 @@ export default {
 	cursor: pointer;
 }
 
-.launchpad-install-banner__button--primary {
+/* Not "--primary": the house style paints every button whose class holds
+   "primary" white with !important, which made Install white on white. */
+.launchpad-install-banner__button--install {
 	padding: 0 16px;
 	border-color: var(--color-main-background);
 	background: var(--color-main-background);

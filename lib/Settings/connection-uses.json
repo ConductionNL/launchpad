@@ -3,13 +3,14 @@
 		"Which widget types use which connection declared in connections.json (REQ-LP-CONN-005).",
 		"Kept apart from connections.json because integriq's schema refuses keys it does not know.",
 		"`uses` lists widget types; `healthPingTiles` marks the connection tiles with a health ping use.",
+		"`usesWhen` names, per widget type, the content key that must be non-empty for that placement to count (a calendar without an ICS feed uses no feed).",
 		"The connections widget lists, once each, the connections the placements on its own dashboard use."
 	],
 	"connections": {
 		"dashboard-registry": { "uses": [] },
 		"weather": { "uses": ["weather"] },
 		"news-feeds": { "uses": ["news"] },
-		"ics-calendars": { "uses": ["calendar"] },
+		"ics-calendars": { "uses": ["calendar"], "usesWhen": { "calendar": "externalIcsUrls" } },
 		"live-tiles": { "uses": ["livetile"] },
 		"health-ping": { "uses": [], "healthPingTiles": true }
 	}

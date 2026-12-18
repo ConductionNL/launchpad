@@ -38,17 +38,22 @@ vi.mock('../../stores/publicShares.js', () => ({
 
 vi.mock('@nextcloud/vue', async () => {
 	const { defineComponent: define, h: render } = await import('vue')
-	const named = (name, tag) => define({
-		name,
-		inheritAttrs: true,
-		render() {
-			return render(tag, { class: `${name}-stub` }, [this.$slots.default?.(), this.$slots.icon?.()])
-		},
-	})
+	const named = (name, tag) =>
+		define({
+			name,
+			inheritAttrs: true,
+			render() {
+				return render(tag, { class: `${name}-stub` }, [
+					this.$slots.default?.(),
+					this.$slots.icon?.(),
+				])
+			},
+		})
 	return {
 		NcModal: named('NcModal', 'div'),
 		NcButton: named('NcButton', 'button'),
 		NcTextField: named('NcTextField', 'div'),
+		NcTextArea: named('NcTextArea', 'div'),
 		NcSelect: named('NcSelect', 'div'),
 		NcCheckboxRadioSwitch: named('NcCheckboxRadioSwitch', 'label'),
 	}
@@ -121,7 +126,9 @@ async function mountModal(props = {}) {
  * @return {object} The stub
  */
 function textField(wrapper, label) {
-	return wrapper.findAllComponents({ name: 'NcTextField' }).find((c) => c.vm.$attrs.label === label)
+	return wrapper
+		.findAllComponents({ name: 'NcTextField' })
+		.find((c) => c.vm.$attrs.label === label)
 }
 
 /**
@@ -132,18 +139,31 @@ function textField(wrapper, label) {
  * @return {object} The button wrapper
  */
 function button(wrapper, name) {
-	return wrapper.findAll('button').find((b) => b.attributes('aria-label') === name || b.text().trim() === name)
+	return wrapper
+		.findAll('button')
+		.find((b) => b.attributes('aria-label') === name || b.text().trim() === name)
 }
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
 	vi.clearAllMocks()
 	api.listShares.mockResolvedValue({
-		data: [{ shareType: 'user', shareWith: 'alice', permissionLevel: 'view_only', displayName: 'Alice' }],
+		data: [
+			{
+				shareType: 'user',
+				shareWith: 'alice',
+				permissionLevel: 'view_only',
+				displayName: 'Alice',
+			},
+		],
 	})
-	api.searchSharees.mockResolvedValue({ data: { users: [{ id: 'bob', displayName: 'Bob' }], groups: [] } })
+	api.searchSharees.mockResolvedValue({
+		data: { users: [{ id: 'bob', displayName: 'Bob' }], groups: [] },
+	})
 	api.replaceShares.mockResolvedValue({ data: {} })
-	store.fetchShares.mockResolvedValue([{ id: 11, token: 'tok11', passwordRequired: true, expiresAt: '2026-12-31' }])
+	store.fetchShares.mockResolvedValue([
+		{ id: 11, token: 'tok11', passwordRequired: true, expiresAt: '2026-12-31' },
+	])
 	store.createShare.mockResolvedValue({})
 	store.revokeShare.mockResolvedValue({})
 })
@@ -154,18 +174,31 @@ describe('DashboardConfigModal wiring: details fields', () => {
 
 		textField(wrapper, 'Title').vm.$emit('update:modelValue', 'Sales')
 		textField(wrapper, 'Web address name').vm.$emit('update:modelValue', 'sales')
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 
-		expect(wrapper.vm.form).toMatchObject({ name: 'Sales', slug: 'sales', isDefault: true })
+		expect(wrapper.vm.form).toMatchObject({
+			name: 'Sales',
+			slug: 'sales',
+			isDefault: true,
+		})
 	})
 
 	it('writes the description, the parent and the icon into the form', async () => {
 		const wrapper = await mountModal()
 
-		await wrapper.find('[data-testid="dashboard-description-input"]').setValue('For the sales team')
-		const parent = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.attributes('data-testid') === 'dashboard-parent-select')
+		// #3493: Description is the shared NcTextArea, labelled like Title.
+		const description = wrapper.findComponent({ name: 'NcTextArea' })
+		expect(description.vm.$attrs.label).toBe('Description')
+		description.vm.$emit('update:modelValue', 'For the sales team')
+		const parent = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((c) => c.attributes('data-testid') === 'dashboard-parent-select')
 		parent.vm.$emit('update:modelValue', { uuid: 'uuid-1', name: 'Root' })
-		wrapper.findComponent({ name: 'CnIconBrowser' }).vm.$emit('input', '/apps/launchpad/resource/7')
+		wrapper
+			.findComponent({ name: 'CnIconBrowser' })
+			.vm.$emit('input', '/apps/launchpad/resource/7')
 
 		expect(wrapper.vm.form.description).toBe('For the sales team')
 		expect(wrapper.vm.form.parent).toEqual({ uuid: 'uuid-1', name: 'Root' })
@@ -193,19 +226,30 @@ describe('DashboardConfigModal wiring: details fields', () => {
 describe('DashboardConfigModal wiring: user and group shares', () => {
 	it('buffers a sharee picked in the search select, and searches what is typed', async () => {
 		const wrapper = await mountModal()
-		const picker = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.vm.$attrs.trackBy === 'key')
+		const picker = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((c) => c.vm.$attrs.trackBy === 'key')
 
-		picker.vm.$emit('update:modelValue', { shareType: 'group', id: 'ops', displayName: 'Ops' })
+		picker.vm.$emit('update:modelValue', {
+			shareType: 'group',
+			id: 'ops',
+			displayName: 'Ops',
+		})
 		picker.vm.$emit('search', 'bo')
 		await flushPromises()
 
-		expect(wrapper.vm.localShares.map((s) => s.shareWith)).toEqual(['alice', 'ops'])
+		expect(wrapper.vm.localShares.map((s) => s.shareWith)).toEqual([
+			'alice',
+			'ops',
+		])
 		expect(api.searchSharees).toHaveBeenCalledWith('bo')
 	})
 
 	it('changes a share level from its row select, and removes it from its row button', async () => {
 		const wrapper = await mountModal()
-		const level = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.classes().includes('dashboard-config__share-level'))
+		const level = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((c) => c.classes().includes('dashboard-config__share-level'))
 
 		level.vm.$emit('update:modelValue', { value: 'full', label: 'Full' })
 		expect(wrapper.vm.localShares[0].permissionLevel).toBe('full')
@@ -224,18 +268,25 @@ describe('DashboardConfigModal wiring: public links', () => {
 		await input.trigger('focus')
 
 		expect(select).toHaveBeenCalled()
-		expect(input.element.value).toBe(`${window.location.origin}/index.php/apps/launchpad/s/tok11`)
+		expect(input.element.value).toBe(
+			`${window.location.origin}/index.php/apps/launchpad/s/tok11`,
+		)
 	})
 
 	it('copies a link from its copy button', async () => {
 		const writeText = vi.fn().mockResolvedValue()
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const wrapper = await mountModal()
 
 		await button(wrapper, 'Copy link').trigger('click')
 		await flushPromises()
 
-		expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/index.php/apps/launchpad/s/tok11`)
+		expect(writeText).toHaveBeenCalledWith(
+			`${window.location.origin}/index.php/apps/launchpad/s/tok11`,
+		)
 	})
 
 	it('revokes a link from its revoke button', async () => {
@@ -250,12 +301,18 @@ describe('DashboardConfigModal wiring: public links', () => {
 	it('creates a link from the password and expiry the user entered', async () => {
 		const wrapper = await mountModal()
 
-		textField(wrapper, 'Password (optional)').vm.$emit('update:modelValue', 's3cret')
+		textField(wrapper, 'Password (optional)').vm.$emit(
+			'update:modelValue',
+			's3cret',
+		)
 		await wrapper.find('.dashboard-config__public-date').setValue('2027-01-31')
 		await button(wrapper, 'Create public link').trigger('click')
 		await flushPromises()
 
-		expect(store.createShare).toHaveBeenCalledWith('uuid-3', { password: 's3cret', expiresAt: '2027-01-31T23:59:59Z' })
+		expect(store.createShare).toHaveBeenCalledWith('uuid-3', {
+			password: 's3cret',
+			expiresAt: '2027-01-31T23:59:59Z',
+		})
 	})
 })
 
@@ -270,12 +327,20 @@ describe('DashboardConfigModal wiring: actions', () => {
 	})
 
 	it('emits delete from the delete button, which only shows when allowed', async () => {
-		expect((await mountModal()).find('[data-testid="dashboard-delete-button"]').exists()).toBe(false)
+		expect(
+			(await mountModal())
+				.find('[data-testid="dashboard-delete-button"]')
+				.exists(),
+		).toBe(false)
 		const wrapper = await mountModal({ canDelete: true })
 
-		await wrapper.find('[data-testid="dashboard-delete-button"]').trigger('click')
+		await wrapper
+			.find('[data-testid="dashboard-delete-button"]')
+			.trigger('click')
 
-		expect(wrapper.emitted('delete')).toEqual([[expect.objectContaining({ id: 3, uuid: 'uuid-3' })]])
+		expect(wrapper.emitted('delete')).toEqual([
+			[expect.objectContaining({ id: 3, uuid: 'uuid-3' })],
+		])
 	})
 
 	it('emits save from the save button', async () => {
@@ -285,7 +350,10 @@ describe('DashboardConfigModal wiring: actions', () => {
 		await flushPromises()
 
 		expect(wrapper.emitted('save')).toHaveLength(1)
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ id: 3, name: 'Marketing' })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			id: 3,
+			name: 'Marketing',
+		})
 	})
 })
 
@@ -298,7 +366,9 @@ describe('DashboardConfigModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () =>
 		expect(shell.props('width')).toBe('wizard')
 		expect(shell.attributes('data-testid')).toBe('dashboard-config-dialog')
 		expect(wrapper.findAll('h2')).toHaveLength(1)
-		expect(wrapper.find('.footer [data-testid="dashboard-save-button"]').exists()).toBe(true)
+		expect(
+			wrapper.find('.footer [data-testid="dashboard-save-button"]').exists(),
+		).toBe(true)
 	})
 
 	it('has no kicker while creating a dashboard', async () => {
@@ -310,7 +380,9 @@ describe('DashboardConfigModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () =>
 
 	it('draws the delete button in the footer when allowed', async () => {
 		const wrapper = await mountModal({ canDelete: true })
-		expect(wrapper.find('.footer [data-testid="dashboard-delete-button"]').exists()).toBe(true)
+		expect(
+			wrapper.find('.footer [data-testid="dashboard-delete-button"]').exists(),
+		).toBe(true)
 	})
 
 	it('closes when the shell reports itself closed, not when it stays open', async () => {

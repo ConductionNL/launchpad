@@ -36,17 +36,33 @@
  * @e2e openspec/specs/attention-feed/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 import type { Principal } from './support/principals.ts'
 import type { OwnDashboard } from './support/widgets.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard, setTitleWidget } from './support/dashboardFixture.ts'
+import {
+	clearSeededWidgets,
+	removeSeededDashboard,
+	seedActiveDashboard,
+	setTitleWidget,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU, openSettingsGroup } from './support/dashboardSwitcher.ts'
 import { quietFirstVisit } from './support/firstVisit.ts'
 import { isOrApi } from './support/orApiPath.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 import {
 	activate,
 	createOwnDashboard,
@@ -115,9 +131,15 @@ function withCarriedSources(html: string, sources: object): string {
 				return whole
 			}
 			const patched = reads.map((read: { path?: string }) =>
-				read?.path === '/api/attention/sources' ? { ...read, data: sources } : read,
+				read?.path === '/api/attention/sources'
+					? { ...read, data: sources }
+					: read,
 			)
-			return before + Buffer.from(JSON.stringify(patched), 'utf8').toString('base64') + after
+			return (
+				before
+				+ Buffer.from(JSON.stringify(patched), 'utf8').toString('base64')
+				+ after
+			)
 		},
 	)
 }
@@ -131,7 +153,11 @@ function withCarriedSources(html: string, sources: object): string {
  * @return nothing.
  */
 async function stageDossiq(context: BrowserContext): Promise<void> {
-	const sources = { userId: pieter!.username, sources: [DOSSIQ_SOURCE], invalid: [] }
+	const sources = {
+		userId: pieter!.username,
+		sources: [DOSSIQ_SOURCE],
+		invalid: [],
+	}
 	// The page carries the sources read in `workspaceApiReads` and the first
 	// attention widget takes it from there without a request
 	// (workspace-carries-its-boot-reads), so the page itself carries dossiq's
@@ -144,7 +170,10 @@ async function stageDossiq(context: BrowserContext): Promise<void> {
 				return
 			}
 			const response = await route.fetch()
-			await route.fulfill({ response, body: withCarriedSources(await response.text(), sources) })
+			await route.fulfill({
+				response,
+				body: withCarriedSources(await response.text(), sources),
+			})
 		},
 	)
 	await context.route('**/apps/launchpad/api/attention/sources', (route) =>
@@ -158,17 +187,31 @@ async function stageDossiq(context: BrowserContext): Promise<void> {
 	// feed's reads as one POST objects/reads, which would answer the real
 	// register and pass the route below by. Answer it as a server that cannot
 	// batch: nextcloud-vue then sends each read as its own GET.
-	await context.route((url) => isOrApi(url.pathname, 'objects/reads', { exact: true }), (route) =>
-		route.fulfill({ status: 503, contentType: 'application/json', body: '{"batchable":false}' }),
+	await context.route(
+		(url) => isOrApi(url.pathname, 'objects/reads', { exact: true }),
+		(route) =>
+			route.fulfill({
+				status: 503,
+				contentType: 'application/json',
+				body: '{"batchable":false}',
+			}),
 	)
-	await context.route((url) => isOrApi(url.pathname, 'objects/dossiq/zaak', { exact: true }), (route) => {
-		const limit = Number(new URL(route.request().url()).searchParams.get('_limit') ?? '1')
-		route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({ total: CASES.length, results: CASES.slice(0, limit) }),
-		})
-	})
+	await context.route(
+		(url) => isOrApi(url.pathname, 'objects/dossiq/zaak', { exact: true }),
+		(route) => {
+			const limit = Number(
+				new URL(route.request().url()).searchParams.get('_limit') ?? '1',
+			)
+			route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					total: CASES.length,
+					results: CASES.slice(0, limit),
+				}),
+			})
+		},
+	)
 }
 
 /**
@@ -177,7 +220,9 @@ async function stageDossiq(context: BrowserContext): Promise<void> {
  * @param browser the browser.
  * @return his context and page.
  */
-async function openStartPage(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+async function openStartPage(
+	browser: Browser,
+): Promise<{ context: BrowserContext; page: Page }> {
 	const session = await loginAs(browser, pieter!.username, pieter!.password)
 	await stageDossiq(session.context)
 	await session.page.clock.setFixedTime(AFTER_LUNCH)
@@ -201,7 +246,9 @@ test.beforeAll(async () => {
 	test.setTimeout(240_000)
 	admin = await adminContext()
 	allowUserDashboardsBefore = await readAllowUserDashboards(admin)
-	const allow = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const allow = await admin.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(allow.status(), await allow.text()).toBeLessThan(300)
 
 	pieter = await createPrincipal(admin, 'e2e-vandaag-pieter')
@@ -215,28 +262,42 @@ test.beforeAll(async () => {
 	dashboard = await createOwnDashboard(pieter.api, `Vandaag ${RUN}`)
 	await clearSeededWidgets(pieter.api, dashboard.id)
 	// The greeting row is the dashboard's title widget in greeting mode (REQ-TTL-005).
-	header = await setTitleWidget(pieter.api, dashboard.id, { subline: 'greeting', greeting: true, showDate: true, showWeek: true }, {
-		gridX: 0,
-		gridY: 0,
-		gridWidth: 12,
-		gridHeight: 2,
-	})
-	cards = (await seedPlacement(pieter.api, dashboard.id, {
-		widgetId: 'attention',
-		gridX: 0,
-		gridY: 2,
-		gridWidth: 12,
-		gridHeight: 3,
-		content: { title: 'Vandaag eerst', layout: 'columns', limit: 3, itemCards: true },
-	})).id
-	counts = (await seedPlacement(pieter.api, dashboard.id, {
-		widgetId: 'attention',
-		gridX: 0,
-		gridY: 5,
-		gridWidth: 12,
-		gridHeight: 3,
-		content: { limit: 3 },
-	})).id
+	header = await setTitleWidget(
+		pieter.api,
+		dashboard.id,
+		{ subline: 'greeting', greeting: true, showDate: true, showWeek: true },
+		{
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 12,
+			gridHeight: 2,
+		},
+	)
+	cards = (
+		await seedPlacement(pieter.api, dashboard.id, {
+			widgetId: 'attention',
+			gridX: 0,
+			gridY: 2,
+			gridWidth: 12,
+			gridHeight: 3,
+			content: {
+				title: 'Vandaag eerst',
+				layout: 'columns',
+				limit: 3,
+				itemCards: true,
+			},
+		})
+	).id
+	counts = (
+		await seedPlacement(pieter.api, dashboard.id, {
+			widgetId: 'attention',
+			gridX: 0,
+			gridY: 5,
+			gridWidth: 12,
+			gridHeight: 3,
+			content: { limit: 3 },
+		})
+	).id
 	await activate(pieter.api, dashboard)
 })
 
@@ -255,9 +316,13 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 }) => {
 	const { context, page } = await openStartPage(browser)
 	try {
-		const greetingRow = placement(page, header).locator('[data-testid="title-widget"]')
+		const greetingRow = placement(page, header).locator(
+			'[data-testid="title-widget"]',
+		)
 		await expect(greetingRow).toBeVisible({ timeout: 30_000 })
-		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(`Vandaag ${RUN}`)
+		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(
+			`Vandaag ${RUN}`,
+		)
 
 		// THEN: "Good afternoon, Pieter · Monday, October 5, 2026", as text.
 		const line = greetingRow.locator('[data-testid="title-widget-subline"]')
@@ -274,12 +339,18 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 		await expect(actions.getByRole('heading')).toHaveCount(0)
 		const controls = page.locator('[data-testid="launchpad-top-controls"]')
 		await expect(controls.locator('button:visible')).toHaveCount(1)
-		await expect(controls.locator('[data-testid="launchpad-more-menu-trigger"]')).toBeVisible()
+		await expect(
+			controls.locator('[data-testid="launchpad-more-menu-trigger"]'),
+		).toBeVisible()
 		// No "Customise start page" and no Edit button.
 		await expect(
-			page.getByRole('button', { name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i }),
+			page.getByRole('button', {
+				name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i,
+			}),
 		).toHaveCount(0)
-		await expect(page.getByRole('button', { name: /^(edit|bewerken)$/i })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: /^(edit|bewerken)$/i }),
+		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}
@@ -289,8 +360,12 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 test('with showWeek the header also shows week 41', async ({ browser }) => {
 	const { context, page } = await openStartPage(browser)
 	try {
-		const line = placement(page, header).locator('[data-testid="title-widget-subline"]')
-		await expect(line).toHaveText(/^Good afternoon, Pieter · .+ · week 41$/, { timeout: 30_000 })
+		const line = placement(page, header).locator(
+			'[data-testid="title-widget-subline"]',
+		)
+		await expect(line).toHaveText(/^Good afternoon, Pieter · .+ · week 41$/, {
+			timeout: 30_000,
+		})
 	} finally {
 		await context.close()
 	}
@@ -304,27 +379,44 @@ test('an administrator opens More on a start page: Admin settings once under Set
 	try {
 		await clearSeededWidgets(admin, own.id)
 		const res = await admin.post(`${API}/dashboard/${own.id}/widgets`, {
-			data: { widgetId: 'header', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, content: HEADER },
+			data: {
+				widgetId: 'header',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 12,
+				gridHeight: 2,
+				content: HEADER,
+			},
 		})
 		expect(res.status(), await res.text()).toBe(201)
 
 		await page.goto('/index.php/apps/launchpad/')
 		const more = page.locator(MORE_MENU)
 		await expect(more).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator(`[data-testid="title-widget-actions"] ${MORE_MENU}`)).toBeVisible()
+		await expect(
+			page.locator(`[data-testid="title-widget-actions"] ${MORE_MENU}`),
+		).toBeVisible()
 		// AND: the header shows no "Customise start page" button.
 		await expect(
-			page.getByRole('button', { name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i }),
+			page.getByRole('button', {
+				name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i,
+			}),
 		).toHaveCount(0)
 
 		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 		await openSettingsGroup(page)
-		const settings = page.locator('[data-testid="launchpad-more-menu-group-settings"]:visible')
+		const settings = page.locator(
+			'[data-testid="launchpad-more-menu-group-settings"]:visible',
+		)
 		// "Admin settings" appears once in the whole menu, and under Settings.
 		await expect(
-			page.locator('[data-testid="launchpad-more-menu-panel"]').getByText('Admin settings', { exact: true }),
+			page
+				.locator('[data-testid="launchpad-more-menu-panel"]')
+				.getByText('Admin settings', { exact: true }),
 		).toHaveCount(1)
-		await expect(settings.getByText('Admin settings', { exact: true })).toBeVisible()
+		await expect(
+			settings.getByText('Admin settings', { exact: true }),
+		).toBeVisible()
 		await expect(settings.getByText('Templates', { exact: true })).toBeVisible()
 	} finally {
 		await removeSeededDashboard(admin, own)
@@ -337,18 +429,27 @@ test('Vandaag eerst shows one card per due case, each with the reason and Zaak o
 }) => {
 	const { context, page } = await openStartPage(browser)
 	try {
-		const widget = placement(page, cards).locator('[data-testid="attention-widget"]')
+		const widget = placement(page, cards).locator(
+			'[data-testid="attention-widget"]',
+		)
 		const items = widget.locator('.attention-widget__item')
 		await expect(items).toHaveCount(2, { timeout: 30_000 })
 		for (const [i, zaak] of CASES.entries()) {
 			const card = items.nth(i)
-			await expect(card.locator('.attention-widget__title')).toContainText(zaak.title)
-			await expect(card.locator('.attention-widget__reason')).toHaveText(REASON)
+			await expect(card.locator('.attention-widget__title')).toContainText(
+				zaak.title,
+			)
+			await expect(card.locator('.attention-widget__reason')).toHaveText(
+				REASON,
+			)
 			await expect(card.locator('.attention-widget__app')).toHaveText('dossiq')
 			const action = card.locator('.attention-widget__action')
 			await expect(action).toHaveText('Zaak openen')
 			// "Zaak openen" opens that case in dossiq.
-			await expect(action).toHaveAttribute('href', new RegExp(`/apps/dossiq/zaken/${zaak.id}$`))
+			await expect(action).toHaveAttribute(
+				'href',
+				new RegExp(`/apps/dossiq/zaken/${zaak.id}$`),
+			)
 		}
 	} finally {
 		await context.close()
@@ -361,14 +462,20 @@ test('without itemCards the same feed shows one dossiq item with the count 2', a
 }) => {
 	const { context, page } = await openStartPage(browser)
 	try {
-		const widget = placement(page, counts).locator('[data-testid="attention-widget"]')
+		const widget = placement(page, counts).locator(
+			'[data-testid="attention-widget"]',
+		)
 		const items = widget.locator('.attention-widget__item')
 		await expect(items).toHaveCount(1, { timeout: 30_000 })
-		await expect(items.first().locator('.attention-widget__title')).toContainText(REASON)
+		await expect(
+			items.first().locator('.attention-widget__title'),
+		).toContainText(REASON)
 		await expect(items.first().locator('.attention-widget__reason')).toHaveText(
 			'2 zaken met een beslistermijn die vandaag afloopt',
 		)
-		await expect(items.first().locator('.attention-widget__action')).toHaveText('Zaak openen')
+		await expect(items.first().locator('.attention-widget__action')).toHaveText(
+			'Zaak openen',
+		)
 	} finally {
 		await context.close()
 	}

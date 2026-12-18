@@ -6,7 +6,7 @@
 				"scoped": true
 			},
 			".launchpad-admin__chip--denied": {
-				"body": "background: var(--color-error); color: var(--color-primary-element-text)",
+				"body": "background: var(--color-element-error, var(--color-error)); color: var(--color-primary-element-text)",
 				"scoped": true
 			},
 			".launchpad-admin__editor": {
@@ -18,7 +18,7 @@
 				"scoped": true
 			},
 			".launchpad-admin__error": {
-				"body": "background: var(--color-error); color: var(--color-primary-element-text); padding: var(--default-grid-baseline); border-radius: var(--border-radius); margin-bottom: var(--default-grid-baseline)",
+				"body": "background: var(--color-element-error, var(--color-error)); color: var(--color-primary-element-text); padding: var(--default-grid-baseline); border-radius: var(--border-radius); margin-bottom: var(--default-grid-baseline)",
 				"scoped": true
 			},
 			".launchpad-admin__hint": {
@@ -164,7 +164,7 @@
 				"scoped": true
 			},
 			".launchpad-admin__error": {
-				"body": "background: var(--color-error); color: var(--color-primary-element-text); padding: var(--default-grid-baseline); border-radius: var(--border-radius); margin-bottom: var(--default-grid-baseline)",
+				"body": "background: var(--color-element-error, var(--color-error)); color: var(--color-primary-element-text); padding: var(--default-grid-baseline); border-radius: var(--border-radius); margin-bottom: var(--default-grid-baseline)",
 				"scoped": true
 			},
 			".launchpad-admin__hint": {

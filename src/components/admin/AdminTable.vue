@@ -16,7 +16,9 @@
 					{{ column }}
 				</th>
 				<th scope="col">
-					<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+					<span class="hidden-visually">{{
+						t('launchpad', 'Actions')
+					}}</span>
 				</th>
 			</tr>
 		</thead>
@@ -63,7 +65,14 @@ export default {
 	text-align: start;
 }
 
+/* Core server.css sets `table { white-space: nowrap }`; body cells wrap
+   inside the card as the admin boards draw them, header cells stay on one line. */
+.admin-table th {
+	white-space: nowrap;
+}
+
 .admin-table :slotted(td) {
+	white-space: normal;
 	padding: 8px 12px;
 	border-bottom: 1px solid var(--color-border);
 	vertical-align: middle;

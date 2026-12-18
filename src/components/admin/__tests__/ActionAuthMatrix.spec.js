@@ -15,7 +15,7 @@
 
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import ActionAuthMatrix from '../ActionAuthMatrix.vue'
+import ActionAuthMatrix, { groupsWithRights } from '../ActionAuthMatrix.vue'
 import { api } from '../../../services/api.js'
 
 vi.mock('../../../services/api.js', () => ({
@@ -72,11 +72,18 @@ async function mountWith(payload) {
 }
 
 describe('ActionAuthMatrix group names', () => {
-	it('heads a column with the group\'s display name, its id when unknown (REQ-ADM-037)', () => {
-		const ctx = { t: (_app, key) => key, knownGroups: [{ id: 'kcc', displayName: 'Klantcontactcentrum' }] }
-		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, 'kcc')).toBe('Klantcontactcentrum')
+	it("heads a column with the group's display name, its id when unknown (REQ-ADM-037)", () => {
+		const ctx = {
+			t: (_app, key) => key,
+			knownGroups: [{ id: 'kcc', displayName: 'Klantcontactcentrum' }],
+		}
+		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, 'kcc')).toBe(
+			'Klantcontactcentrum',
+		)
 		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, 'ict')).toBe('ict')
-		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, '@all')).toBe('All logged-in users')
+		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, '@all')).toBe(
+			'All logged-in users',
+		)
 	})
 })
 
@@ -93,7 +100,8 @@ describe('ActionAuthMatrix', () => {
 	it('renders an "@all" column even though the server never lists it as a group', async () => {
 		const wrapper = await mountWith(payload)
 
-		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all', 'editors'])
+		// #3473: editors holds no right here, so it has no column until added.
+		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all'])
 	})
 
 	it('labels the sentinel column readably instead of showing "@all" raw', async () => {
@@ -102,7 +110,7 @@ describe('ActionAuthMatrix', () => {
 		const headings = wrapper
 			.findAll('.launchpad-admin__matrix-group')
 			.map((th) => th.text())
-		expect(headings).toEqual(['admin', 'All logged-in users', 'editors'])
+		expect(headings).toEqual(['admin', 'All logged-in users'])
 	})
 
 	it('shows the sentinel as ticked for a baseline action and unticked for an admin-only one', async () => {
@@ -138,12 +146,19 @@ describe('ActionAuthMatrix', () => {
 			groups: ['admin', '@all', 'editors'],
 		})
 
-		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all', 'editors'])
+		// #3473: editors holds no right here, so it has no column until added.
+		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all'])
 	})
 
 	describe('drawn label rows (REQ-ACT-003, board LpAdminRoles)', () => {
 		const labelled = {
-			actions: ['dashboard.create', 'widget.add-widget', 'widget.add-tile', 'tile.create', 'dashboard.list'],
+			actions: [
+				'dashboard.create',
+				'widget.add-widget',
+				'widget.add-tile',
+				'tile.create',
+				'dashboard.list',
+			],
 			groups: ['admin', 'editors'],
 			matrix: {
 				'dashboard.create': ['admin', '@all'],
@@ -157,11 +172,43 @@ describe('ActionAuthMatrix', () => {
 		it('shows the labels first and folds the per-id grid away', async () => {
 			const wrapper = await mountWith(labelled)
 
-			expect(wrapper.find('[data-testid="admin-action-label-create-dashboard"]').exists()).toBe(true)
-			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').exists()).toBe(false)
-			await wrapper.find('[data-testid="admin-action-matrix-fold"]').trigger('click')
-			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').exists()).toBe(true)
-			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').text()).toContain('dashboard.list')
+			expect(
+				wrapper
+					.find('[data-testid="admin-action-label-create-dashboard"]')
+					.exists(),
+			).toBe(true)
+			expect(
+				wrapper.find('[data-testid="admin-action-matrix-every"]').exists(),
+			).toBe(false)
+			await wrapper
+				.find('[data-testid="admin-action-matrix-fold"]')
+				.trigger('click')
+			expect(
+				wrapper.find('[data-testid="admin-action-matrix-every"]').exists(),
+			).toBe(true)
+			expect(
+				wrapper.find('[data-testid="admin-action-matrix-every"]').text(),
+			).toContain('dashboard.list')
+		})
+
+		it('names every action in words, with its id below (#3467)', async () => {
+			const wrapper = await mountWith(labelled)
+			await wrapper
+				.find('[data-testid="admin-action-matrix-fold"]')
+				.trigger('click')
+			const every = wrapper.find('[data-testid="admin-action-matrix-every"]')
+
+			const names = every
+				.findAll('.launchpad-admin__matrix-action-name')
+				.map((n) => n.text())
+			expect(names).toContain('Add a widget to a dashboard')
+			expect(names).toContain('View own dashboards')
+			expect(names).not.toContain('widget.add-widget')
+			expect(
+				every
+					.findAll('.launchpad-admin__matrix-action-id')
+					.map((n) => n.text()),
+			).toContain('widget.add-widget')
 		})
 
 		it('half-ticks a label whose ids a group holds only partly', async () => {
@@ -190,8 +237,64 @@ describe('ActionAuthMatrix', () => {
 		it('names the tab for a label the grid does not hold', async () => {
 			const wrapper = await mountWith(labelled)
 
-			expect(wrapper.find('[data-testid="admin-action-label-share-dashboard"]').text()).toContain('Set on the Sharing tab')
-			expect(wrapper.find('[data-testid="admin-action-label-manage-templates"]').text()).toContain('Set on the Templates tab')
+			expect(
+				wrapper
+					.find('[data-testid="admin-action-label-share-dashboard"]')
+					.text(),
+			).toContain('Set on the Sharing tab')
+			expect(
+				wrapper
+					.find('[data-testid="admin-action-label-manage-templates"]')
+					.text(),
+			).toContain('Set on the Templates tab')
 		})
+	})
+})
+
+describe('ActionAuthMatrix with many groups (#3473)', () => {
+	const many = {
+		actions: ['dashboard.create', 'dashboard.list'],
+		groups: [
+			'admin',
+			...Array.from({ length: 130 }, (_, i) => `g${i}`),
+			'editors',
+		],
+		matrix: {
+			'dashboard.create': ['admin', 'editors'],
+			'dashboard.list': ['admin', '@all', 'g7'],
+		},
+	}
+
+	it("makes a column only for the groups with a right, in the server's order", async () => {
+		const wrapper = await mountWith(many)
+		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all', 'g7', 'editors'])
+		expect(wrapper.vm.addableGroups).toHaveLength(129)
+		expect(wrapper.vm.addableGroups[0]).toEqual({ id: 'g0', label: 'g0' })
+	})
+
+	it('gives a chosen group a column, and keeps a column whose last right is unticked', async () => {
+		const wrapper = await mountWith(many)
+		wrapper.vm.addGroup({ id: 'g3' })
+		wrapper.vm.addGroup({ id: 'g3' })
+		wrapper.vm.addGroup(null)
+		expect(wrapper.vm.displayGroups).toEqual([
+			'admin',
+			'@all',
+			'g3',
+			'g7',
+			'editors',
+		])
+		expect(wrapper.vm.addableGroups.map((g) => g.id)).not.toContain('g3')
+		wrapper.vm.toggle('dashboard.list', 'g7', false)
+		expect(wrapper.vm.displayGroups).toContain('g7')
+	})
+
+	it('reads the groups with a right from the grid', () => {
+		expect(groupsWithRights({ a: ['admin', 'x'], b: ['x', 'y'] })).toEqual([
+			'admin',
+			'x',
+			'y',
+		])
+		expect(groupsWithRights(null)).toEqual([])
 	})
 })

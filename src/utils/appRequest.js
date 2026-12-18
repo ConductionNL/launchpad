@@ -22,13 +22,19 @@ import { t } from '@nextcloud/l10n'
 export async function sendAppRequest(requestAppFn, appName, purpose) {
 	try {
 		await requestAppFn({ appName: appName.trim(), purpose: purpose.trim() })
-		return { failed: false, message: t('launchpad', 'Your request was sent to IT') }
+		return {
+			failed: false,
+			message: t('launchpad', 'Your request was sent to IT'),
+		}
 	} catch (error) {
 		const limit = error?.response?.data?.code === 'request_limit'
 		return {
 			failed: true,
 			message: limit
-				? t('launchpad', 'You have 10 open requests. Wait for an answer first.')
+				? t(
+						'launchpad',
+						'You have 10 open requests. Wait for an answer first.',
+					)
 				: t('launchpad', 'Your request could not be sent. Try again later.'),
 		}
 	}

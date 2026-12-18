@@ -207,6 +207,23 @@ class DashboardMetadataControllerTest extends TestCase {
 		$this->assertSame(InvalidMetadataFieldException::ERROR_CODE, $response->getData()['error']);
 	}
 
+	public function testSetMetadata404WhenDashboardMissing(): void {
+		$this->dashboardMapper->method('findByUuid')->willThrowException(new DoesNotExistException(''));
+		$this->metadataService->expects($this->never())->method('setMetadataForDashboard');
+
+		$response = $this->controller('alice')->setMetadata('abc', ['department' => 'marketing']);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}
+
+	public function testSetMetadataForbiddenWithoutTheEditRight(): void {
+		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard('abc', userId: 'bob'));
+		$this->permissionService->expects($this->once())->method('canEditDashboardMetadata')->with('alice', 1)->willReturn(false);
+		$this->metadataService->expects($this->never())->method('setMetadataForDashboard');
+
+		$response = $this->controller('alice')->setMetadata('abc', ['department' => 'marketing']);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
 	public function testSetMetadataSuccessReturnsUpdated(): void {
 		$dashboard = $this->makeDashboard('abc', userId: 'alice');
 		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);

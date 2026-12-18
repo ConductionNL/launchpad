@@ -36,6 +36,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { addWidgetFromMore, switchToDashboard } from './support/dashboardSwitcher.ts'
+import { stageIntegrationApps } from './support/integrationApps.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -210,12 +211,17 @@ test('REQ-ADA-001: ai-assistant is a listed widget type the widget picker offers
 	try {
 		dashboard = await seedDashboard(api, name, [])
 		await hermiqHealthy(page)
+		// Add widget offers the Assistant only where Hermiq is enabled (#3733):
+		// the page is told it is, as the health probe above is staged.
+		await stageIntegrationApps(page, { hermiq: true })
 		await gotoLaunchPad(page)
 
 		// listWidgetTypes() is what the widget picker offers.
 		await switchToDashboard(page, name)
 		await addWidgetFromMore(page)
-		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-ai-assistant"]'))
+		await chooseAndAdd(
+			page.locator('[data-testid="widget-picker-type-ai-assistant"]'),
+		)
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 
@@ -402,7 +408,9 @@ test('REQ-ADA-004: without Hermiq the widget offers no input and says why, and t
 			page.locator('.cn-label-widget').filter({ hasText: labelText }),
 		).toBeVisible()
 		await openSidebar(page)
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-panel"]'),
+		).toBeVisible()
 		await closeSidebar(page)
 	} finally {
 		await removeSeededDashboard(api, dashboard)

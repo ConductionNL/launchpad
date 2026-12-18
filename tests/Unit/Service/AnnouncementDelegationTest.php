@@ -44,6 +44,7 @@ class AnnouncementDelegationTest extends TestCase {
 		$container->method('has')->willReturn($service !== null);
 		$container->method('get')->willReturn($service);
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('groupExists')->willReturnCallback(static fn (string $groupId): bool => $groupId !== 'gone');
 		$groups->method('get')->willReturnCallback(function (string $groupId): ?IGroup {
 			if ($groupId === 'gone') {
 				return null;
@@ -145,4 +146,103 @@ class AnnouncementDelegationTest extends TestCase {
 		};
 		$this->assertSame(expected: ['available' => false, 'groups' => []], actual: $this->delegation(service: $broken)->groups());
 	}//end testUnavailable()
-}//end class
+
+	/**
+	 * Delegating adds only existing groups that do not hold the setting yet.
+	 *
+	 * @return void
+	 */
+	public function testDelegateAddsOnlyNewExistingGroups(): void {
+		$service = new class {
+			/**
+			 * Created delegations.
+			 *
+			 * @var array<int, array{0: string, 1: string}>
+			 */
+			public array $created = [];
+
+			/**
+			 * The groups holding a class.
+			 *
+			 * @param string $class The settings class.
+			 *
+			 * @return array<int, object>
+			 */
+			public function findExistingGroupsForClass(string $class): array {
+				return [new class {
+					/**
+					 * The group.
+					 *
+					 * @return string
+					 */
+					public function getGroupId(): string {
+						return 'launchpad-beheer';
+					}
+				},
+				];
+			}
+
+			/**
+			 * Record a delegation.
+			 *
+			 * @param string $groupId The group.
+			 * @param string $class   The settings class.
+			 *
+			 * @return void
+			 */
+			public function create(string $groupId, string $class): void {
+				$this->created[] = [$groupId, $class];
+			}
+		};
+
+		$added = $this->delegation(service: $service)->delegate(groupIds: ['communicatie', 'launchpad-beheer', 'gone', '', 'communicatie']);
+
+		$this->assertSame(expected: 1, actual: $added);
+		$this->assertSame(expected: [['communicatie', LaunchPadAnnouncementsAdmin::class]], actual: $service->created);
+		$this->assertSame(expected: 0, actual: $this->delegation(service: null)->delegate(groupIds: ['communicatie']));
+	}//end testDelegateAddsOnlyNewExistingGroups()
+
+	/**
+	 * A settings service that fails while delegating is logged and counts as nothing delegated.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSettingsServiceDelegatesNothingAndIsLogged(): void {
+		$service = new class {
+			/**
+			 * The existing delegations.
+			 *
+			 * @param string $class The settings class.
+			 *
+			 * @return array<int, object>
+			 */
+			public function findExistingGroupsForClass(string $class): array {
+				return [];
+			}
+
+			/**
+			 * A delegation write that fails.
+			 *
+			 * @param string $groupId The group.
+			 * @param string $class   The settings class.
+			 *
+			 * @return void
+			 */
+			public function create(string $groupId, string $class): void {
+				throw new RuntimeException('database is locked');
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturn($service);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('groupExists')->willReturn(true);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Could not delegate the announcements setting: database is locked');
+
+		$delegation = new AnnouncementDelegation(container: $container, groupManager: $groups, logger: $logger);
+
+		$this->assertSame(0, $delegation->delegate(['communications']));
+	}//end testAFailingSettingsServiceDelegatesNothingAndIsLogged()
+}

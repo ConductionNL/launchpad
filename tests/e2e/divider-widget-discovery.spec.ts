@@ -10,9 +10,9 @@
  * =====================
  * These scenarios were cited by tests/e2e/spec-coverage/spec-coverage.spec.ts,
  * whose test read the picker as a `<select>` with a "Widget type" label and
- * `<option>`s. The picker has been `WidgetPickerModal.vue` for a while: a list
+ * `<option>`s. The picker is the shared `CnWidgetPicker` behind `AddWidgetPicker.vue`: a list
  * of buttons in sections, the LaunchPad types under
- * `[data-testid="widget-picker-section-launchpad"]`, each `widget-picker-type-<type>`.
+ * `[data-testid="cn-widget-picker-section-launchpad"]`, each `widget-picker-type-<type>`.
  * That test could only fail on the stale locator, never on the scenario, so
  * the citations move here.
  *
@@ -38,11 +38,16 @@ import { expect, request, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addAndSaveDraft, addWidgetFromMore, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	addWidgetFromMore,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import {
 	apiAs,
 	provisionUserWithDashboard,
@@ -71,7 +76,7 @@ test.describe.configure({ timeout: 120_000 })
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	allowUserDashboardsBefore = await readAllowUserDashboards(admin)
@@ -106,7 +111,7 @@ async function openPicker(
 	page.on('request', (req) => requests.push(req))
 	await addWidgetFromMore(page)
 
-	const picker = page.locator('.widget-picker')
+	const picker = page.locator('.cn-widget-picker')
 	await expect(picker, 'the Add widget picker opens').toBeVisible({
 		timeout: 10_000,
 	})
@@ -115,7 +120,7 @@ async function openPicker(
 
 test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 	// Expected RED on the icon as shipped: the picker renders a LaunchPad
-	// type as its title and a Plus action only (src/modals/WidgetPickerModal.vue,
+	// type as its title and a Plus action only (src/modals/AddWidgetPicker.vue,
 	// the `filteredCustomTypes` loop), and `Views.vue` `customWidgetTypes`
 	// passes `{ type, title }` without the registry's `icon: 'Minus'`. Every
 	// other assertion runs first, so a red names the icon alone.
@@ -125,13 +130,15 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 	}) => {
 		const { picker, requests } = await openPicker(page, DASHBOARD_NAME)
 
-		const section = picker.locator('[data-testid="widget-picker-section-launchpad"]')
+		const section = picker.locator(
+			'[data-testid="cn-widget-picker-section-launchpad"]',
+		)
 		await expect(section, 'the "Widgets from Launchpad" section').toBeVisible()
 		const entry = section.locator('[data-testid="widget-picker-type-divider"]')
 		await expect(entry, 'the divider is offered').toBeVisible()
 		await expect(entry).toBeEnabled()
 		await expect(
-			entry.locator('.widget-picker__widget-title'),
+			entry.locator('.cn-widget-picker__card-name'),
 			'the entry carries the divider title',
 		).toHaveText(/^\s*(Divider|Scheidingslijn)\s*$/i)
 
@@ -143,7 +150,7 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 
 		// The icon: an image or icon element other than the trailing Plus.
 		const icons = entry.locator(
-			'.widget-picker__widget-icon, img, svg:not(.widget-picker__widget-action svg)',
+			'.cn-widget-picker__card-icon img, .cn-widget-picker__card-icon svg',
 		)
 		expect(
 			await icons.count(),
@@ -161,18 +168,20 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 		const widgets: Array<{ id: string; title: string }> = (
-			Array.isArray(body) ? body : body.data ?? body.widgets ?? []
+			Array.isArray(body) ? body : (body.data ?? body.widgets ?? [])
 		).filter((w: any) => w && typeof w.title === 'string' && w.title !== '')
 		expect(
 			widgets.length,
 			'the instance offers at least one Nextcloud dashboard widget',
 		).toBeGreaterThan(0)
 		// The scenario names weather_status and notes; take them when installed.
-		const named = widgets.filter((w) => ['weather_status', 'notes'].includes(w.id))
+		const named = widgets.filter((w) =>
+			['weather_status', 'notes'].includes(w.id),
+		)
 		const standard = named.length > 0 ? named : widgets.slice(0, 1)
 
 		const { picker } = await openPicker(page, DASHBOARD_NAME)
-		const titles = picker.locator('.widget-picker__widget-title')
+		const titles = picker.locator('.cn-widget-picker__card-name')
 		for (const widget of standard) {
 			await expect(
 				titles.filter({ hasText: widget.title }).first(),
@@ -201,22 +210,30 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 			}
 			expect(name, 'the account owns a named dashboard').not.toBe('')
 
-			const session = await loginAs(browser, account.username, account.password)
+			const session = await loginAs(
+				browser,
+				account.username,
+				account.password,
+			)
 			try {
-
 				const user = await openPicker(session.page, name)
 				const entry = user.picker.locator(
 					'[data-testid="widget-picker-type-divider"]',
 				)
-				await expect(entry, 'a plain user is offered the divider').toBeVisible()
+				await expect(
+					entry,
+					'a plain user is offered the divider',
+				).toBeVisible()
 				await expect(entry).toBeEnabled()
 				await expect(
-					entry.locator('.widget-picker__widget-badge'),
+					entry.locator('.cn-widget-picker__card-badge'),
 					'the entry is not marked as restricted or placed',
 				).toHaveCount(0)
 
 				await chooseAndAdd(entry)
-				const dialog = session.page.getByRole('dialog', { name: /set up widget/i })
+				const dialog = session.page.getByRole('dialog', {
+					name: /set up widget/i,
+				})
 				await expect(dialog.locator('.cn-divider-widget-form')).toBeVisible({
 					timeout: 10_000,
 				})
@@ -224,8 +241,13 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 				// (edit-mode-draft-and-save REQ-EDIT-002), refused if the user may not.
 				const saved = await addAndSaveDraft(session.page, dialog)
 				expect(saved.dashboardId).toBe(account!.dashboardId)
-				expect(saved.sent?.widgetId, 'the Save sends the divider').toBe('divider')
-				expect(saved.placement?.widgetId, 'a plain user adds a divider').toBe('divider')
+				expect(saved.sent?.widgetId, 'the Save sends the divider').toBe(
+					'divider',
+				)
+				expect(
+					saved.placement?.widgetId,
+					'a plain user adds a divider',
+				).toBe('divider')
 			} finally {
 				await session.context.close()
 			}

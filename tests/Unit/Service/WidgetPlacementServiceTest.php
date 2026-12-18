@@ -132,4 +132,38 @@ class WidgetPlacementServiceTest extends TestCase {
 		$service->validateContainerDepth(content: ['placements' => []]);
 		$this->assertTrue(true);
 	}
+
+	public function testAChildWithoutContentIsNotChargedALevel(): void {
+		// Three container levels whose deepest child carries a fourth
+		// container: with that child's content as an array it breaches the
+		// cap; a child whose content is not an array (unparsed or missing)
+		// is a leaf and adds no level.
+		$service = new WidgetPlacementService();
+		$tree = static fn (mixed $deepest): array => [
+			'placements' => [[
+				'type' => 'container',
+				'content' => ['placements' => [[
+					'type' => 'container',
+					'content' => ['placements' => [[
+						'type' => 'container',
+						'content' => ['placements' => [['type' => 'container', 'content' => $deepest]]],
+					]]],
+				]]],
+			]],
+		];
+		$fourth = ['placements' => [['type' => 'label']]];
+
+		$refused = null;
+		try {
+			$service->validateContainerDepth(content: $tree($fourth));
+		} catch (InvalidArgumentException $e) {
+			$refused = $e->getMessage();
+		}
+
+		$this->assertStringContainsString('container_depth_exceeded', (string)$refused);
+
+		$service->validateContainerDepth(content: $tree(json_encode($fourth)));
+		$service->validateContainerDepth(content: $tree(null));
+		$this->addToAssertionCount(2);
+	}
 }

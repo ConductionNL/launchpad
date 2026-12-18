@@ -214,30 +214,43 @@ Grid position changes MUST be communicated to the parent component for API persi
 - THEN each grid item's `id` MUST be matched to a placement's `id` via string comparison
 - AND the placement's gridX, gridY, gridWidth, gridHeight MUST be updated from the grid item's x, y, w, h values
 
-### Requirement: REQ-GRID-006 Widget Auto-Layout (bottom-append placement)
+### Requirement: REQ-GRID-006 Widget Auto-Layout (first free spot)
 
-When a new widget is added to a dashboard, the system MUST place it in a fresh row directly below all existing widgets, without overlapping any existing widget and without moving any existing widget. The algorithm MUST be:
+When a new widget is added to a dashboard without a position of its own, the system MUST place it at the first free spot for its size, without overlapping any existing widget and without moving any existing widget. This is the same rule as Add widget's own placement (REQ-WDG-051, REQ-WDG-052), so a widget from a card, a tile from the tile form ("A link", or "An app" with several apps ticked, each tile in turn) and any other add path land alike (#3489). The algorithm MUST be:
 
-1. **Compute the bottom edge** — for every existing placement compute `gridY + gridHeight`; the new widget's `y` MUST be the maximum of these values (the lowest occupied bottom edge). A placement missing `gridY` contributes `0`; a placement missing `gridHeight` contributes height `1`.
-2. **Anchor to the left** — the new widget's `x` MUST be `0`.
-3. **Empty dashboard** — when there are no existing placements, the new widget MUST be placed at `(x: 0, y: 0)`.
+1. **Scan for a hole**: for each row `y` from `0` up to (not including) the lowest occupied bottom edge, and in each row for each column `x` from `0` while `x + w` fits in the grid's column count (the dashboard's `gridColumns`, default 12), the first spot `(x, y, w, h)` that shares no cell with an existing placement MUST be taken.
+2. **Else append**: when no hole fits, the new widget MUST be placed at `x: 0` and `y` = the lowest occupied bottom edge (the maximum of `gridY + gridHeight`).
+3. **Empty dashboard**: when there are no existing placements, the new widget MUST be placed at `(x: 0, y: 0)`.
 
-Existing widgets MUST NOT be moved — there is no push-down — and the helper's `pushed` array MUST always be empty. Default size when the caller omits `w`/`h` MUST be `w=4, h=4`. Position writes MUST trigger the persistence path of REQ-GRID-005.
+For the scan a placement missing `gridX` or `gridY` reads as `0`, missing `gridHeight` as `1` and missing `gridWidth` as the whole row. Existing widgets MUST NOT be moved — there is no push-down — and the helper's `pushed` array MUST always be empty. Default size when the caller omits `w`/`h` MUST be `w=4, h=4`. Position writes MUST trigger the persistence path of REQ-GRID-005. A position given by the caller (a drop, or Add at… in Add widget) is honoured as given (REQ-WDG-051).
 
-This requirement deliberately replaces the former "GridStack auto-position + top-left/push-down fallback" rule, which reordered the user's existing layout on every add once the visible rows filled up. The shipped `placeNewWidget(spec, placements, options?)` helper implements bottom-append; this requirement is the authoritative description of that behaviour.
+`placeNewWidget(spec, placements, options?)` in `src/composables/useGridManager.js` implements this rule and is its authority in code.
 
-#### Scenario: Append below the only existing widget
+#### Scenario: Beside the only existing widget
 
-- **GIVEN** a dashboard with one widget at `(x:0, y:0, w:6, h:4)`
+- **GIVEN** a 12-column dashboard with one widget at `(x:0, y:0, w:6, h:4)`
 - **WHEN** a new 4×4 widget is added
-- **THEN** it MUST be placed at `(x:0, y:4)` (a fresh row below the existing widget)
+- **THEN** it MUST be placed at `(x:6, y:0)`, the first free spot in the first row
 - **AND** the existing widget MUST NOT be moved
 - **AND** the returned `pushed` array MUST be empty
 
+#### Scenario: A hole left by a removed widget is filled
+
+- **GIVEN** a 12-column dashboard with a title at `(0,0, 12×2)`, widgets at `(0,2, 4×4)` and `(8,2, 4×4)`, and a full-width widget at `(0,6, 12×5)`
+- **WHEN** two app tiles (the tile form's 4×4) are added from the tile form's "An app" in one go
+- **THEN** the first MUST be placed in the hole at `(x:4, y:2)`
+- **AND** the second, for which no hole is left, MUST be placed below the lowest widget at `(x:0, y:11)`
+
+#### Scenario: Several tiles each take the next free spot
+
+- **GIVEN** a 12-column dashboard with only a title at `(0,0, 12×2)`
+- **WHEN** three app tiles (the tile form's 4×4) are added from the tile form's "An app" in one go
+- **THEN** they MUST land at `(0,2)`, `(4,2)` and `(8,2)`, side by side
+
 #### Scenario: Append below the lowest widget regardless of array order
 
-- **GIVEN** a dashboard with widgets at `(x:0, y:5, w:6, h:3)` (bottom edge `8`) and `(x:6, y:0, w:6, h:2)` (bottom edge `2`)
-- **WHEN** a new 6×3 widget is added
+- **GIVEN** a dashboard with full-width widgets at `(x:0, y:5, w:12, h:3)` (bottom edge `8`) and `(x:0, y:0, w:12, h:2)` (bottom edge `2`)
+- **WHEN** a new 6×4 widget is added
 - **THEN** it MUST be placed at `(x:0, y:8)` (below the lowest bottom edge, not below the last array entry)
 - **AND** no existing widget MUST be moved
 
@@ -260,7 +273,7 @@ This requirement deliberately replaces the former "GridStack auto-position + top
 - **GIVEN** a caller invokes `placeNewWidget({type: 'text'})` with no `w` or `h`
 - **WHEN** the placement runs
 - **THEN** the placement MUST use `w=4, h=4`
-- **AND** the `y` coordinate MUST still be the lowest occupied bottom edge (`0` on an empty dashboard)
+- **AND** on an empty dashboard it MUST be placed at `(0, 0)`
 
 #### Scenario: Persistence after placement
 
@@ -274,7 +287,7 @@ This requirement deliberately replaces the former "GridStack auto-position + top
 - AND columns 8-11 in row 0 are empty
 - WHEN the user adds a new widget with gridWidth 4 and gridHeight 2
 - THEN `syncGridItems()` MUST detect the new placement and call `grid.makeWidget()` on the next tick
-- AND GridStack MUST render the widget at the position computed by `placeNewWidget` (auto-position or fallback)
+- AND GridStack MUST render the widget at the position computed by `placeNewWidget` (the first free spot, here `(8, 0)`)
 - NOTE: With `float: true`, auto-placement behavior may differ from non-float mode.
 
 #### Scenario: Remove widget syncs grid
@@ -295,7 +308,7 @@ The GridStack instance MUST be initialised with `columnOpts.breakpoints` contain
 
 Below the smallest entry the smallest column count (4) MUST apply, so a phone keeps four columns (board LpMobile: app tiles four to a row).
 
-`columnOpts.layout` MUST move and scale widgets proportionally when the column count changes between wider grids. On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
+`columnOpts.layout` MUST move and scale widgets proportionally when the grid widens. When it narrows to a grid wider than four columns, every widget MUST keep its share of the width by scaling its left and right edges, MUST NOT move above where it stood or above a widget that stood over it, and MUST NOT overlap a widget placed before it in reading order; a widget that would collide takes the highest free spot nearest its own column, so it stays inside its section, and app tiles flow one cell each inside the columns of their own heading (#3436). On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
 
 The grid MUST also adapt to the container width while maintaining the active column count: column widths recalculate proportionally on resize, widget positions remain in their grid coordinates, and no widget content overflows its cell boundaries.
 
@@ -312,6 +325,14 @@ The grid MUST also adapt to the container width while maintaining the active col
 - WHEN the viewport is resized to 1100 px (8 columns)
 - THEN GridStack MUST proportionally rescale widget widths via `moveScale`
 - AND a widget originally `{x: 0, w: 6}` (half) MUST become approximately `{x: 0, w: 4}` (still half, in the 8-col grid)
+
+#### Scenario: Start page sections at 1024 px (#3436)
+
+- GIVEN the start page seed: "At work today" over three cards `{x: 0|4|8, w: 4}`, and "News and colleagues" over two cards `{x: 0|6, w: 6}`
+- WHEN the viewport is 1024 px wide (8 columns)
+- THEN the three cards MUST sit side by side under "At work today" (`w` 3, 2 and 3)
+- AND "News and colleagues" MUST come below them, with both its cards under it (`w` 4 each)
+- AND the first-paint shell (`FirstPaintLayout`) MUST place them the same way (shared fixture `tests/fixtures/first-paint-layouts.json`)
 
 #### Scenario: App tiles four to a row on a phone
 
@@ -412,12 +433,6 @@ The grid MUST apply consistent visual styling to all grid items.
 - THEN `.grid-stack-placeholder > .placeholder-content` MUST have: a primary element light background and a 2px dashed border in primary color with large border radius
 @e2e exclude pixel-level CSS of GridStack's drag placeholder — visual styling only; no unit test pins it
 
-#### Scenario: Placement key regeneration
-- GIVEN a widget placement is updated (e.g., style change)
-- WHEN the grid re-renders
-- THEN the placement key MUST include the `updatedAt` timestamp and `styleConfig` hash to force re-rendering via `getPlacementKey()`
-@e2e exclude Vue render key, not observable in the browser; the shipped key is the bare id (src/views/Views.vue placementItemKey, pinned by src/views/__tests__/ViewsPlacementActions.spec.js "keys a placement by its id as text") so this scenario's updatedAt/styleConfig key is stale
-
 ### Requirement: Grid Synchronization (REQ-GRID-011)
 
 The grid MUST stay synchronized with the placements prop when items are added or removed externally.
@@ -463,7 +478,6 @@ The grid MUST be initialised with `cellHeight: 68` (px) and `margin: 8` (px), so
 - GIVEN a kiosk link to a dashboard with a widget of `gridHeight: 2`
 - WHEN the screen renders
 - THEN the widget's cell MUST be 120 px tall (two 52 px rows and one 16 px gap)
-@e2e exclude CSS geometry of PublicDashboardGrid; pinned by src/components/__tests__/PublicDashboardGrid.pitch.spec.js
 
 ### Requirement: GridStack version pin (REQ-GRID-013)
 
@@ -566,6 +580,14 @@ push behaviour.
   `placeNewWidget()` already applies for drag-and-drop moves — no widget
   MUST silently overlap another after confirmation
 
+#### Scenario: The placement key stays stable for the placement's lifetime
+
+- **GIVEN** a widget placement is updated (a keyboard move, a resize or a style change)
+- **WHEN** the grid re-renders
+- **THEN** the placement's render key MUST stay its id, so the grid item's DOM node is kept and keyboard focus stays on the item
+- **AND** the key MUST NOT include `updatedAt` or a `styleConfig` hash, because a key that changes on every save recreates the node and throws focus back to the document (WCAG 2.1 SC 2.1.1)
+@e2e exclude Vue render key, not observable in the browser; pinned by src/views/__tests__/ViewsPlacementActions.spec.js "keys a placement by its id as text" (src/views/Views.vue placementItemKey); the focus that survives a move is cited under nudging-position-with-arrow-keys
+
 ### Requirement: Cards that keep their content's height pack upward
 In view mode, a dashboard with a placement that sets `content.sizeToContent: true` MUST pack its cards upward, so the
 cards under a card that is shorter than its authored rows move up to it. A dashboard without such a placement, and any
@@ -620,7 +642,7 @@ save error for it. In edit mode a reported layout MUST be handled as before.
 **Not yet implemented:**
 - REQ-GRID-005 save failure/retry: No retry logic in frontend.
 - REQ-GRID-005 debouncing: No debounce on handleGridChange.
-- REQ-GRID-008 (Grid Accessibility): No keyboard navigation, keyboard movement, or ARIA attributes.
+- REQ-GRID-008 (Grid Accessibility): view-mode Tab stops, Ctrl+Arrow movement and announced grid positions. Edit-mode focus, a role and name per item and keyboard move and resize shipped as REQ-GRID-KBD-001 and REQ-GRID-KBD-002 (change keyboard-accessible-widget-repositioning, archived 2026-10-07).
 - REQ-GRID-001 empty state: No empty state placeholder.
 
 **Recently implemented:**

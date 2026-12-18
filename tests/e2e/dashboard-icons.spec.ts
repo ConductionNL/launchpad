@@ -26,7 +26,9 @@
  *    exactly WHICH component `getIconComponent` returned. A URL renders an
  *    `<img :src="name" :alt="alt || 'icon'">`.
  *  - the dashboard settings modal (row cog -> "Dashboard settings") hosts the
- *    picker: an inline `.cn-icon-browser` labelled "Icon", whose preview is
+ *    picker: a row of preset icons, then "Custom image"
+ *    (`[data-testid="dashboard-icon-custom"]`) opening the browser panel in a
+ *    popover (board LpDashboardSettings). The panel's preview is
  *    `.cn-icon-browser-panel__preview-icon`, whose Icons tab lists
  *    `.cn-icon-browser-panel__cell` buttons, and whose Custom tab carries
  *    `input.cn-icon-browser-panel__file-input` (upload via
@@ -74,7 +76,12 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { dashboardsFromApi } from './support/dashboardFirstLoad.ts'
-import { DASHBOARD_ROWS, openDashboardSettings, openDashboardSwitcher, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	DASHBOARD_ROWS,
+	openDashboardSettings,
+	openDashboardSwitcher,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { adminContext, contextFor } from './support/principals.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -259,7 +266,13 @@ async function activate(dashboard: Seeded): Promise<void> {
 function rowIcon(page: Page, name: string): Locator {
 	return page
 		.locator(DASHBOARD_ROWS)
-		.filter({ has: page.locator('.lp-more-menu__label', { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) })
+		.filter({
+			has: page.locator('.lp-more-menu__label', {
+				hasText: new RegExp(
+					`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+				),
+			}),
+		})
 		.locator('.lp-more-menu__icon')
 }
 
@@ -312,12 +325,12 @@ async function openSwitcher(page: Page): Promise<Error[]> {
 }
 
 /**
- * Open the settings modal of the ACTIVE dashboard from its switcher row and
- * return its icon picker.
+ * Open the settings modal of the ACTIVE dashboard from its switcher row,
+ * open "Custom image" and return the icon browser panel in its popover.
  *
  * @param page the page.
  * @param dashboard the dashboard, already activated.
- * @return the `.cn-icon-browser` labelled "Icon".
+ * @return the visible `.cn-icon-browser-panel`.
  */
 async function openIconPicker(page: Page, dashboard: Seeded): Promise<Locator> {
 	await page.goto('/index.php/apps/launchpad')
@@ -327,16 +340,12 @@ async function openIconPicker(page: Page, dashboard: Seeded): Promise<Locator> {
 	await expect(nameInput).toBeVisible({ timeout: 10_000 })
 	// CONTROL: the modal is editing THIS dashboard, not another one.
 	await expect(nameInput).toHaveValue(dashboard.name)
-	// The innermost visible browser: the modal keeps other tabs' pickers in
-	// the DOM, and a wrapper may carry the same class.
-	const picker = page
-		.locator('.cn-icon-browser:not(:has(.cn-icon-browser))')
+	// Details shows the preset row; Custom image opens the full browser.
+	await page
+		.locator('[data-testid="dashboard-icon-custom"]')
 		.filter({ visible: true })
-		.filter({
-			has: page.locator('.cn-icon-browser__field-label', {
-				hasText: /^Icon$/,
-			}),
-		})
+		.click()
+	const picker = page.locator('.cn-icon-browser-panel').filter({ visible: true })
 	await expect(picker).toHaveCount(1)
 	return picker
 }
@@ -515,7 +524,12 @@ test.describe('dashboard-icons: the icon convention as rendered', () => {
 			// the two stubbed answers below are what the page reads.
 			await dashboardsFromApi(page)
 			await page.route(visible, (route) =>
-				route.fulfill({ json: { items: [], quota: { maxDashboards: 0, dashboardsUsed: 0 } } }),
+				route.fulfill({
+					json: {
+						items: [],
+						quota: { maxDashboards: 0, dashboardsUsed: 0 },
+					},
+				}),
 			)
 			await page.route(active, (route) =>
 				route.request().method() === 'GET'
@@ -557,7 +571,9 @@ test.describe('dashboard-icons: the icon convention as rendered', () => {
 
 			// DASHBOARD_ICONS[DEFAULT_ICON] is defined: the stored name resolves
 			// to a real component in the row, not to an empty slot.
-			await expect(page.locator(NAME_INPUT)).toHaveCount(0, { timeout: 10_000 })
+			await expect(page.locator(NAME_INPUT)).toHaveCount(0, {
+				timeout: 10_000,
+			})
 			await page.unroute(visible)
 			await page.unroute(active)
 			await page.reload()
@@ -912,9 +928,11 @@ test.describe('dashboard-icons: the icon convention as rendered', () => {
 		await expect(home).toBeVisible()
 		await home.click()
 
-		// After: an svg preview, no image.
-		await expect(preview.locator('svg')).toHaveCount(1)
-		await expect(preview.locator('img')).toHaveCount(0)
+		// After: a pick closes the popover; the Details row shows the
+		// current icon as an svg, no image (Home is not a preset).
+		const current = page.locator('[data-testid="dashboard-icon-current"]')
+		await expect(current.locator('svg')).toHaveCount(1)
+		await expect(current.locator('img')).toHaveCount(0)
 
 		// The v-model is the registry name "Home".
 		const sent = await saveModal(page, target)

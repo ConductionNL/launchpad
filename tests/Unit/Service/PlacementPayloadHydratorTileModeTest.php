@@ -62,4 +62,17 @@ class PlacementPayloadHydratorTileModeTest extends TestCase {
 		$this->assertSame(expected: 'news', actual: $placement->getWidgetId());
 		$this->assertSame(expected: ['url' => 'https://example.org/feed'], actual: $placement->getContentArray());
 	}//end testOtherWidgetsAreUntouched()
+
+	/**
+	 * `ruleMatch: all` is kept; anything else is `any` (REQ-VIS-014).
+	 *
+	 * @return void
+	 */
+	public function testTheRuleMatchIsAllOnlyWhenAskedFor(): void {
+		$all   = (new PlacementPayloadHydrator())->hydrate(dashboardId: 5, payload: ['widgetId' => 'news', 'ruleMatch' => 'all']);
+		$other = (new PlacementPayloadHydrator())->hydrate(dashboardId: 5, payload: ['widgetId' => 'news', 'ruleMatch' => 'most']);
+
+		$this->assertSame(expected: 'all', actual: $all->getRuleMatch());
+		$this->assertSame(expected: 'any', actual: $other->getRuleMatch());
+	}//end testTheRuleMatchIsAllOnlyWhenAskedFor()
 }//end class

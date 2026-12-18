@@ -41,8 +41,12 @@ describe('useNestedGridManager — REQ-CONT-002 inner-grid constants', () => {
 		expect(opts.column).toBe(4)
 		expect(opts.cellHeight).toBe(40)
 		expect(opts.margin).toBe(4)
-		expect(opts.acceptWidgets).toBe(true)
+		expect(opts.acceptWidgets).toBe(false)
 		expect(opts.disableOneColumnMode).toBe(true)
+	})
+
+	it('takes no dragged widget: neither the container itself nor a dashboard widget (#3480)', () => {
+		expect(getNestedGridOptions().acceptWidgets).toBe(false)
 	})
 
 	it('getNestedGridOptions returns a fresh copy each call', () => {

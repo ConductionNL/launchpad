@@ -44,6 +44,8 @@ export function publicPageToken(pathname, startToken) {
 	if (typeof startToken === 'string' && startToken !== '') {
 		return { token: startToken, startPage: true }
 	}
-	const segments = String(pathname ?? '').replace(/\/+$/, '').split('/')
+	const segments = String(pathname ?? '')
+		.replace(/\/+$/, '')
+		.split('/')
 	return { token: segments[segments.length - 1] || '', startPage: false }
 }

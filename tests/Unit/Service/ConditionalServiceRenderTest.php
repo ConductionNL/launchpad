@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Db\ConditionalRule
  * @uses \OCA\LaunchPad\Service\VisibilityChecker
  * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
+ * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
 class ConditionalServiceRenderTest extends TestCase {
 

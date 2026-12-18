@@ -54,4 +54,20 @@ class WorkPackagesControllerTest extends TestCase {
 
 		$this->assertSame(expected: ['state' => 'ok', 'workPackages' => []], actual: $controller->index(scope: 'everyone')->getData());
 	}//end testTheSessionPersonIsAskedForWithAKnownScope()
+
+	/**
+	 * The project scope passes through with its project and limit.
+	 *
+	 * @return void
+	 */
+	public function testTheProjectScopePassesThrough(): void {
+		$service = $this->createMock(originalClassName: WorkPackagesService::class);
+		$service->expects($this->once())
+			->method('openWorkPackages')
+			->with('pieter', 'project', 'intranet', 6)
+			->willReturn(['state' => 'ok', 'workPackages' => [['id' => 1]]]);
+		$controller = new WorkPackagesController(request: $this->createMock(originalClassName: IRequest::class), workPackages: $service, userId: 'pieter');
+
+		$this->assertSame(expected: ['state' => 'ok', 'workPackages' => [['id' => 1]]], actual: $controller->index(scope: 'project', project: 'intranet', limit: 6)->getData());
+	}//end testTheProjectScopePassesThrough()
 }//end class

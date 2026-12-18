@@ -49,7 +49,9 @@ test.beforeAll(async () => {
 	sanne = await createPrincipal(admin, 'sanne')
 	await addToGroup(admin, sanne.username, group)
 
-	const created = await admin.post(`${API}/dashboard`, { data: { name: `E2E Who sees ${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name: `E2E Who sees ${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dash = body.dashboard ?? body.data?.dashboard ?? body
@@ -76,16 +78,28 @@ test.beforeAll(async () => {
 		{ ruleType: 'group', ruleConfig: { groups: [group] }, isInclude: true },
 		{
 			ruleType: 'time',
-			ruleConfig: { startTime: '08:00', endTime: '17:00', days: ['mon', 'tue', 'wed', 'thu', 'fri'] },
+			ruleConfig: {
+				startTime: '08:00',
+				endTime: '17:00',
+				days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+			},
 			isInclude: true,
 		},
-		{ ruleType: 'date', ruleConfig: { startDate: '2000-01-01' }, isInclude: true },
+		{
+			ruleType: 'date',
+			ruleConfig: { startDate: '2000-01-01' },
+			isInclude: true,
+		},
 	]) {
-		const res = await admin.post(`${API}/widgets/${placementId}/rules`, { data: rule })
+		const res = await admin.post(`${API}/widgets/${placementId}/rules`, {
+			data: rule,
+		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
 
-	const activate = await admin.post(`${API}/dashboards/default`, { data: { uuid: String(dash.uuid) } })
+	const activate = await admin.post(`${API}/dashboards/default`, {
+		data: { uuid: String(dash.uuid) },
+	})
 	expect(activate.status(), await activate.text()).toBeLessThan(300)
 })
 
@@ -116,68 +130,115 @@ function newsCell(page: Page) {
  */
 async function openFromTheMenu(page: Page): Promise<void> {
 	await page.goto(APP)
-	await expect(page.getByText(WIDGET_TEXT).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(WIDGET_TEXT).first()).toBeVisible({
+		timeout: 30_000,
+	})
 	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 		await enterEditMode(page)
 	}
-	const trigger = newsCell(page).locator('[data-testid="cn-widget-edit-cog"] button').first()
+	const trigger = newsCell(page)
+		.locator('[data-testid="cn-widget-edit-cog"] button')
+		.first()
 	await trigger.focus()
 	await page.keyboard.press('Enter')
 	await page.getByRole('menuitem', { name: 'Who sees this widget?' }).click()
-	await expect(page.locator('[data-test="visibility-rules-modal"]')).toBeVisible({ timeout: 15_000 })
-	await expect(page.locator('[data-test="add-rule"]')).toBeVisible({ timeout: 15_000 })
+	await expect(page.locator('[data-test="visibility-rules-modal"]')).toBeVisible({
+		timeout: 15_000,
+	})
+	await expect(page.locator('[data-test="add-rule"]')).toBeVisible({
+		timeout: 15_000,
+	})
 }
 
 // @e2e conditional-visibility-editor::from-the-menu
-test('the widget menu in edit mode opens the dialog for that widget', async ({ page }) => {
+test('the widget menu in edit mode opens the dialog for that widget', async ({
+	page,
+}) => {
 	await openFromTheMenu(page)
 
 	// The dialog shell draws the header: the title names the dialog, the kicker sits above it.
 	const rulesDialog = page.getByRole('dialog', { name: 'Who sees this widget?' })
-	await expect(rulesDialog.locator('[data-testid="cn-dialog-title"]')).toHaveText('Who sees this widget?')
-	await expect(rulesDialog.locator('[data-testid="cn-dialog-eyebrow"]')).toContainText(` · E2E Who sees ${STAMP}`)
-	await expect(page.locator('[data-test="rule-match-all"]')).toHaveText('If all rules match')
-	await expect(page.locator('[data-test="rule-match-any"]')).toHaveAttribute('aria-checked', 'true')
+	await expect(rulesDialog.locator('[data-testid="cn-dialog-title"]')).toHaveText(
+		'Who sees this widget?',
+	)
+	await expect(
+		rulesDialog.locator('[data-testid="cn-dialog-eyebrow"]'),
+	).toContainText(` · E2E Who sees ${STAMP}`)
+	await expect(page.locator('[data-test="rule-match-all"]')).toHaveText(
+		'If all rules match',
+	)
+	await expect(page.locator('[data-test="rule-match-any"]')).toHaveAttribute(
+		'aria-checked',
+		'true',
+	)
 
 	const kinds = page.locator('[data-test="rule-card-kind"]')
 	await expect(kinds).toHaveText(['Groups', 'Times', 'Period'])
-	await expect(page.locator('[data-test="rule-card-value"]').nth(1)).toHaveText(/Mon–Fri 08:00–17:00/)
+	await expect(page.locator('[data-test="rule-card-value"]').nth(1)).toHaveText(
+		/Mon–Fri 08:00–17:00/,
+	)
 	await expect(page.locator('[data-test="rule-card-edit"]')).toHaveCount(3)
 	await expect(page.locator('[data-test="rule-card-delete"]')).toHaveCount(3)
 })
 
 // @e2e conditional-visibility-editor::view-as-sanne
-test('View as a person in the group on a Tuesday at 10:00 says they see the widget, and why', async ({ page }) => {
+test('View as a person in the group on a Tuesday at 10:00 says they see the widget, and why', async ({
+	page,
+}) => {
 	await openFromTheMenu(page)
 
 	// All rules must match. In edit mode the choice goes into the draft
 	// (edit-mode-draft-and-save REQ-EDIT-001) and the preview reads it from
 	// there; nothing is stored until Save, which this test never presses.
 	await page.locator('[data-test="rule-match-all"]').click()
-	await expect(page.locator('[data-test="rule-match-all"]')).toHaveAttribute('aria-checked', 'true')
+	await expect(page.locator('[data-test="rule-match-all"]')).toHaveAttribute(
+		'aria-checked',
+		'true',
+	)
 
-	const person = page.locator('[data-test="preview-person"]').locator('input').first()
+	const person = page
+		.locator('[data-test="preview-person"]')
+		.locator('input')
+		.first()
 	await person.fill(sanne!.username)
 	// NcSelect splits a long name into two flex parts, so the option's
 	// accessible name carries a space mid-name; match its text instead.
-	await page.getByRole('option').filter({ hasText: sanne!.username }).first().click()
+	await page
+		.getByRole('option')
+		.filter({ hasText: sanne!.username })
+		.first()
+		.click()
 	// NcTextField hands data-test to the <input> itself, not to a wrapper.
-	await page.locator('input[data-test="preview-datetime"], [data-test="preview-datetime"] input').first().fill('2026-10-13T10:00')
+	await page
+		.locator(
+			'input[data-test="preview-datetime"], [data-test="preview-datetime"] input',
+		)
+		.first()
+		.fill('2026-10-13T10:00')
 
-	const previewed = page.waitForResponse((res) => res.url().includes('/api/visibility/preview'))
+	const previewed = page.waitForResponse((res) =>
+		res.url().includes('/api/visibility/preview'),
+	)
 	await page.locator('[data-test="run-preview"]').click()
 	const body = (await previewed).request().postDataJSON()
 	expect(body.context.userId).toBe(sanne!.username)
 	expect(body.match).toBe('all')
 
-	await expect(page.locator('[data-test="preview-verdict-text"]')).toHaveText('Visible')
+	await expect(page.locator('[data-test="preview-verdict-text"]')).toHaveText(
+		'Visible',
+	)
 	await expect(page.locator('[data-test="visibility-sentence"]')).toHaveText(
-		new RegExp(`^${sanne!.username} sees this widget, because ${sanne!.username} is in ${group}, .+ 10:00 is within the times and .+ is within the period\\.$`),
+		new RegExp(
+			`^${sanne!.username} sees this widget, because ${sanne!.username} is in ${group}, .+ 10:00 is within the times and .+ is within the period\\.$`,
+		),
 	)
 
 	// Back to one rule, as the dashboard was.
 	await page.locator('[data-test="rule-match-any"]').click()
-	await expect(page.locator('[data-test="rule-match-any"]')).toHaveAttribute('aria-checked', 'true')
+	await expect(page.locator('[data-test="rule-match-any"]')).toHaveAttribute(
+		'aria-checked',
+		'true',
+	)
 })
 
 /**
@@ -188,8 +249,12 @@ test('View as a person in the group on a Tuesday at 10:00 says they see the widg
  * @param mode `all` or `any`.
  * @return Whether the person sees the widget, and the mode read back.
  */
-async function saturdayVerdict(mode: string): Promise<{ visible: boolean; stored: string }> {
-	const saved = await admin.put(`${API}/widgets/${placementId}`, { data: { ruleMatch: mode } })
+async function saturdayVerdict(
+	mode: string,
+): Promise<{ visible: boolean; stored: string }> {
+	const saved = await admin.put(`${API}/widgets/${placementId}`, {
+		data: { ruleMatch: mode },
+	})
 	expect(saved.status(), await saved.text()).toBe(200)
 	const stored = String((await saved.json()).ruleMatch)
 
@@ -211,9 +276,14 @@ async function saturdayVerdict(mode: string): Promise<{ visible: boolean; stored
 test('with all rules required, the person in the group does not see the widget on Saturday', async () => {
 	const { visible, stored } = await saturdayVerdict('all')
 	expect(stored).toBe('all')
-	expect(visible, 'the time rule does not match on Saturday, so the widget is hidden').toBe(false)
+	expect(
+		visible,
+		'the time rule does not match on Saturday, so the widget is hidden',
+	).toBe(false)
 
-	const refused = await admin.put(`${API}/widgets/${placementId}`, { data: { ruleMatch: 'most' } })
+	const refused = await admin.put(`${API}/widgets/${placementId}`, {
+		data: { ruleMatch: 'most' },
+	})
 	expect(refused.status(), 'only any or all are accepted').toBe(400)
 })
 
@@ -225,7 +295,7 @@ test('with one rule enough, the person in the group sees the widget on Saturday'
 })
 
 // @e2e conditional-visibility-editor::viewing-as-another-person-needs-the-rules-editor
-test('someone who may not edit the widget\'s rules cannot view it as another person', async () => {
+test("someone who may not edit the widget's rules cannot view it as another person", async () => {
 	const refused = await sanne!.api.post(`${API}/visibility/preview`, {
 		data: { rules: [], context: { userId: 'admin' }, placementId },
 	})
@@ -236,4 +306,30 @@ test('someone who may not edit the widget\'s rules cannot view it as another per
 		data: { rules: [], context: { userId: sanne!.username } },
 	})
 	expect(own.status(), await own.text()).toBe(200)
+})
+
+// #3860 (recheck of 9 Dec): a new Group rule's Groups field lines up with
+// Rule type beside it, label and field (nextcloud-vue board dialog select
+// label rule: a multiple select stands where a single one does).
+test('a new Group rule draws Groups on the line of Rule type', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await openFromTheMenu(page)
+	await page.locator('[data-test="add-rule"]').click()
+	const row = page.locator('[data-test="visibility-rule-row"]').last()
+	const type = row.locator('[data-test="rule-type-select"]')
+	const groups = row.locator('[data-test="rule-groups"]')
+	await expect(groups).toBeVisible({ timeout: 15_000 })
+
+	const typeLabel = (await type.locator('label').first().boundingBox())!
+	const groupsLabel = (await groups.locator('label').first().boundingBox())!
+	expect(
+		Math.abs(typeLabel.y - groupsLabel.y),
+		'labels on one line',
+	).toBeLessThanOrEqual(1)
+	const typeInput = (await type.locator('input.input-field__input').boundingBox())!
+	const groupsField = (await groups.locator('.vs__dropdown-toggle').boundingBox())!
+	expect(
+		Math.abs(typeInput.y - groupsField.y),
+		'field edges on one line',
+	).toBeLessThanOrEqual(1)
 })

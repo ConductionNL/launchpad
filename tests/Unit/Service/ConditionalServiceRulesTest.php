@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\LaunchPad\Db\ConditionalRule
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
 class ConditionalServiceRulesTest extends TestCase {
 

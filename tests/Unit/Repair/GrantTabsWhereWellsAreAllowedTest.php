@@ -98,4 +98,35 @@ class GrantTabsWhereWellsAreAllowedTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		))->run(output: $output);
 	}//end testAnUnreadableStoreIsAWarning()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$step = new GrantTabsWhereWellsAreAllowed(
+			permMapper: $this->createMock(originalClassName: RoleFeaturePermissionMapper::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame(expected: 'Let groups that may add wells add the Tabs widget', actual: $step->getName());
+	}//end testName()
+
+	/**
+	 * A rule that cannot be saved is a warning and is not counted.
+	 *
+	 * @return void
+	 */
+	public function testAFailedUpdateIsAWarningAndNotCounted(): void {
+		$mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper->method('findAll')->willReturn([$this->rule(allowed: ['container'])]);
+		$mapper->method('update')->willThrowException(new \RuntimeException('read-only'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[GrantTabsWhereWellsAreAllowed] could not update a widget rule: read-only');
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('Tabs added to 0 widget rule(s) that allow wells.');
+
+		(new GrantTabsWhereWellsAreAllowed(permMapper: $mapper, logger: $logger))->run(output: $output);
+	}//end testAFailedUpdateIsAWarningAndNotCounted()
 }//end class

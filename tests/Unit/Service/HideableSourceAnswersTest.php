@@ -128,6 +128,26 @@ class HideableSourceAnswersTest extends TestCase {
 	}//end testAnAbsentRegisterIsAnsweredAndAPresentOneIsLeftToTheBrowser()
 
 	/**
+	 * A chart, a meter and an object table of board conduction/LpCommercial
+	 * hide like a list: a chart by its `dataSource`, a meter that sums
+	 * segments by its first segment, a table by its `source`.
+	 *
+	 * @return void
+	 */
+	public function testAChartMeterAndTableOfAnAbsentAppAreAnswered(): void {
+		$mapper = self::mapper(known: ['pipelinq']);
+
+		$answers = $this->answers(mapper: $mapper)->absent(placements: [
+			['widgetId' => 'chart', 'content' => ['dataSource' => ['register' => 'shillinq', 'schema' => 'ARInvoice'], 'hideWhenUnavailable' => true]],
+			['widgetId' => 'gauge', 'content' => ['segments' => [['source' => ['register' => 'shillinq', 'schema' => 'Payment']], ['source' => ['register' => 'pipelinq', 'schema' => 'lead']]], 'hideWhenUnavailable' => true]],
+			['widgetId' => 'object-table', 'content' => ['source' => ['register' => 'pipelinq', 'schema' => 'lead'], 'hideWhenUnavailable' => true]],
+		]);
+
+		self::assertSame(expected: ['shillinq/ARInvoice' => false, 'shillinq/Payment' => false], actual: $answers);
+		self::assertSame(expected: [['shillinq', false, false], ['pipelinq', false, false]], actual: $mapper->asked);
+	}//end testAChartMeterAndTableOfAnAbsentAppAreAnswered()
+
+	/**
 	 * Placements that do not hide, other widget types and incomplete sources
 	 * ask nothing.
 	 *
@@ -171,4 +191,13 @@ class HideableSourceAnswersTest extends TestCase {
 		self::assertSame(expected: [], actual: $this->answers(mapper: null)->absent(placements: [self::list(register: 'gone', schema: 'x')]));
 		self::assertSame(expected: [], actual: (new HideableSourceAnswers())->absent(placements: [self::list(register: 'gone', schema: 'x')]));
 	}//end testWithoutOpenRegisterNothingIsAnswered()
+
+	/**
+	 * A container entry that is no register mapper answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMapperWithoutFindAnswersNothing(): void {
+		self::assertSame(expected: [], actual: $this->answers(mapper: new \stdClass())->absent(placements: [self::list(register: 'gone', schema: 'x')]));
+	}//end testAMapperWithoutFindAnswersNothing()
 }//end class

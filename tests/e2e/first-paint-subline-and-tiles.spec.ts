@@ -32,7 +32,7 @@ const ADMIN = {
 }
 const BUNDLE = /\/apps\/launchpad\/js\//
 
-type Box = { x: number, y: number, w: number, h: number }
+type Box = { x: number; y: number; w: number; h: number }
 
 let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -88,34 +88,59 @@ function oneLine(text: string): string {
 	return text.replace(/\s+/g, ' ').trim()
 }
 
-test('the subline and a launcher tile are the same at first paint and after load', async ({ page }) => {
-	await page.context().setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
+test('the subline and a launcher tile are the same at first paint and after load', async ({
+	page,
+}) => {
+	await page
+		.context()
+		.setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 	await page.setViewportSize({ width: 1440, height: 900 })
 
 	// The first paint alone: the app's scripts never arrive.
 	await page.route(BUNDLE, (route) => route.abort())
 	await page.goto('/index.php/apps/launchpad/')
 	const shell = page.locator('#launchpad-first-paint')
-	await expect(shell.locator('.lp-fp__f--tt .lp-fp__tx')).toHaveText(/^\s*Personal dashboard · opens first\s+Last changed /)
-	const shellText = oneLine(await shell.locator('.lp-fp__f--tt .lp-fp__tx').innerText())
+	await expect(shell.locator('.lp-fp__f--tt .lp-fp__tx')).toHaveText(
+		/^\s*Personal dashboard · opens first\s+Last changed /,
+	)
+	const shellText = oneLine(
+		await shell.locator('.lp-fp__f--tt .lp-fp__tx').innerText(),
+	)
 	const shellTitle = await boxOf(page, '#launchpad-first-paint .lp-fp__f--tt h1')
-	const shellLine = await boxOf(page, '#launchpad-first-paint .lp-fp__f--tt .lp-fp__tx')
+	const shellLine = await boxOf(
+		page,
+		'#launchpad-first-paint .lp-fp__f--tt .lp-fp__tx',
+	)
 
 	const frame = shell.locator(`[data-placement-id="${tileId}"]`)
-	await expect(frame.locator('.cn-widget-placeholder')).toHaveAttribute('data-shape', 'block')
+	await expect(frame.locator('.cn-widget-placeholder')).toHaveAttribute(
+		'data-shape',
+		'block',
+	)
 	await expect(frame.locator('.cn-widget-placeholder__tile')).toHaveCount(0)
-	const shellTile = await boxOf(page, `#launchpad-first-paint [data-placement-id="${tileId}"] .lp-fp__d`)
-	const shellBlock = await boxOf(page, `#launchpad-first-paint [data-placement-id="${tileId}"] .cn-widget-placeholder__block`)
+	const shellTile = await boxOf(
+		page,
+		`#launchpad-first-paint [data-placement-id="${tileId}"] .lp-fp__d`,
+	)
+	const shellBlock = await boxOf(
+		page,
+		`#launchpad-first-paint [data-placement-id="${tileId}"] .cn-widget-placeholder__block`,
+	)
 	expect(shellTile && shellBlock).toBeTruthy()
 	// One block the size of the tile.
 	for (const key of ['x', 'y', 'w', 'h'] as const) {
-		expect(Math.abs(shellTile![key] - shellBlock![key]), `block ${key}`).toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(shellTile![key] - shellBlock![key]),
+			`block ${key}`,
+		).toBeLessThanOrEqual(1)
 	}
 
 	// The mounted page.
 	await page.unroute(BUNDLE)
 	await page.goto('/index.php/apps/launchpad/')
-	await expect(page.locator('#launchpad-first-paint')).toHaveCount(0, { timeout: 30_000 })
+	await expect(page.locator('#launchpad-first-paint')).toHaveCount(0, {
+		timeout: 30_000,
+	})
 	const meta = page.getByTestId('title-widget-subline')
 	await expect(meta).toBeVisible()
 	expect(oneLine(await meta.innerText())).toBe(shellText)
@@ -125,7 +150,11 @@ test('the subline and a launcher tile are the same at first paint and after load
 		['subline', shellLine, '[data-testid="title-widget-subline"]'],
 		// A tile placement renders TileWidget straight in its grid cell, without
 		// the widget wrapper and its widget-placement test id.
-		['tile', shellTile, `#app-content-vue .launchpad-grid-item[data-placement-id="${tileId}"] .tile-widget`],
+		[
+			'tile',
+			shellTile,
+			`#app-content-vue .launchpad-grid-item[data-placement-id="${tileId}"] .tile-widget`,
+		],
 	]
 	for (const [name, before, selector] of pairs) {
 		// The grid mounts its widgets after the title: wait for each box.
@@ -134,7 +163,10 @@ test('the subline and a launcher tile are the same at first paint and after load
 		expect(before, `${name} in the first paint`).not.toBeNull()
 		expect(after, `${name} after load`).not.toBeNull()
 		for (const key of ['x', 'y', 'w', 'h'] as const) {
-			expect(Math.abs(before![key] - after![key]), `${name} ${key}: first paint ${before![key]}, loaded ${after![key]}`).toBeLessThanOrEqual(1)
+			expect(
+				Math.abs(before![key] - after![key]),
+				`${name} ${key}: first paint ${before![key]}, loaded ${after![key]}`,
+			).toBeLessThanOrEqual(1)
 		}
 	}
 })

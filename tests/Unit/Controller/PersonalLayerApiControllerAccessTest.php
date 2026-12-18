@@ -231,4 +231,35 @@ class PersonalLayerApiControllerAccessTest extends TestCase {
 		self::assertNull(actual: $this->makeController(userId: 'pieter')->layerFor(dashboardId: self::DASHBOARD, visible: $unseen));
 		self::assertNull(actual: $this->makeController(userId: '')->layerFor(dashboardId: self::DASHBOARD, visible: $seen));
 	}//end testAGivenVisibleListDecidesWithoutADashboardRead()
+
+	/**
+	 * A refused save (a compulsory widget hidden) answers 403 with the refusal.
+	 *
+	 * @return void
+	 */
+	public function testARefusedSaveIsForbiddenWithTheRefusal(): void {
+		$refusal = ['error' => 'compulsory_widget', 'placementId' => 7];
+		$this->dashboards->method('getDashboardForUser')->willReturn(['placements' => []]);
+		$this->layers->expects($this->once())->method('save')->willReturn($refusal);
+
+		$response = $this->makeController('member')->save(self::DASHBOARD, [], [7]);
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame($refusal, $response->getData());
+	}//end testARefusedSaveIsForbiddenWithTheRefusal()
+
+	/**
+	 * A visible dashboard's layer is reset for the caller, and says whether there was one.
+	 *
+	 * @return void
+	 */
+	public function testAVisibleDashboardIsResetForTheCaller(): void {
+		$this->dashboards->method('getDashboardForUser')->willReturn(['placements' => []]);
+		$this->layers->expects($this->once())->method('reset')->with('member', self::DASHBOARD)->willReturn(true);
+
+		$response = $this->makeController('member')->reset(self::DASHBOARD);
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(['reset' => true], $response->getData());
+	}//end testAVisibleDashboardIsResetForTheCaller()
 }//end class

@@ -60,6 +60,8 @@ use ReflectionMethod;
 #[UsesClass(PageSettingsSources::class)]
 #[UsesClass(InitialStateBuilder::class)]
 #[UsesClass(PublicShare::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
 class PageControllerStartTest extends TestCase {
 
 	/**

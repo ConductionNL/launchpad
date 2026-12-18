@@ -139,6 +139,7 @@ class CalculatedFieldEvaluatorTest extends TestCase {
 			[['type' => 'call', 'name' => 'exec', 'args' => []], "unknown function 'exec'"],
 			[['type' => 'binary', 'op' => '+', 'left' => ['type' => 'literal', 'value' => 'x'], 'right' => ['type' => 'literal', 'value' => 1]], '+ needs a number'],
 			[['type' => 'binary', 'op' => '<', 'left' => ['type' => 'literal', 'value' => true], 'right' => ['type' => 'literal', 'value' => 1]], "'<' needs two numbers, two strings or two dates"],
+			[['type' => 'unary', 'op' => 'not', 'operand' => ['type' => 'literal', 'value' => 1]], "'not' needs a boolean"],
 		];
 		foreach ($cases as [$ast, $message]) {
 			try {
@@ -149,4 +150,22 @@ class CalculatedFieldEvaluatorTest extends TestCase {
 			}
 		}
 	}//end testUnknownNodesAndWrongKindsFail()
+
+	/**
+	 * A unary operator on null is null; a float remainder and the inclusive orderings compute.
+	 *
+	 * @return void
+	 */
+	public function testNullUnaryFloatRemainderAndInclusiveOrderings(): void {
+		$evaluator = new CalculatedFieldEvaluator();
+		$literal = static fn (mixed $value): array => ['type' => 'literal', 'value' => $value];
+		$binary = static fn (string $op, mixed $left, mixed $right): array => ['type' => 'binary', 'op' => $op, 'left' => $literal($left), 'right' => $literal($right)];
+
+		$this->assertNull($evaluator->evaluate(ast: ['type' => 'unary', 'op' => '-', 'operand' => $literal(null)], context: ['row' => []], nowMs: 0));
+		$this->assertSame(1.5, $evaluator->evaluate(ast: $binary('%', 7.5, 2), context: ['row' => []], nowMs: 0));
+		$this->assertTrue($evaluator->evaluate(ast: $binary('<=', 2, 2), context: ['row' => []], nowMs: 0));
+		$this->assertFalse($evaluator->evaluate(ast: $binary('<=', 3, 2), context: ['row' => []], nowMs: 0));
+		$this->assertTrue($evaluator->evaluate(ast: $binary('>=', 'b', 'a'), context: ['row' => []], nowMs: 0));
+		$this->assertFalse($evaluator->evaluate(ast: $binary('>=', 'a', 'b'), context: ['row' => []], nowMs: 0));
+	}//end testNullUnaryFloatRemainderAndInclusiveOrderings()
 }//end class

@@ -19,6 +19,7 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Service\TileLinkValidator;
 use OCA\LaunchPad\Service\TileUpdater;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\TileLinkValidator
  * @uses   \OCA\LaunchPad\Service\TileLinkTarget
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class TileUpdaterTest extends TestCase {
 	public function testApplyTileConfigFillsDefaultsForAnEmptyPayload(): void {
@@ -39,7 +42,7 @@ class TileUpdaterTest extends TestCase {
 		$this->assertSame('New Tile', $placement->getTileTitle());
 		$this->assertSame('icon-link', $placement->getTileIcon());
 		$this->assertSame('class', $placement->getTileIconType());
-		$this->assertSame('#0082c9', $placement->getTileBackgroundColor());
+		$this->assertSame('', $placement->getTileBackgroundColor());
 		$this->assertSame('#ffffff', $placement->getTileTextColor());
 		$this->assertSame('app', $placement->getTileLinkType());
 		$this->assertSame('', $placement->getTileLinkValue());
@@ -84,7 +87,7 @@ class TileUpdaterTest extends TestCase {
 		$this->assertSame('Renamed', $placement->getTileTitle());
 		$this->assertSame('files', $placement->getTileLinkValue());
 		$this->assertSame('icon-link', $placement->getTileIcon());
-		$this->assertSame('#0082c9', $placement->getTileBackgroundColor());
+		$this->assertSame('', $placement->getTileBackgroundColor());
 		$this->assertSame('app', $placement->getTileLinkType());
 	}
 
@@ -143,6 +146,55 @@ class TileUpdaterTest extends TestCase {
 
 		$this->assertSame('https://launcher.myapps.microsoft.com/api/signin/a1b2c3', $placement->getTileLinkValue());
 		$this->assertSame($content, $placement->getContentArray());
+	}
+
+	/**
+	 * A new link tile needs a web address (#3486); spaces alone are none.
+	 * Every way in (the tile route, MCP) creates through applyTileConfig.
+	 *
+	 * @return void
+	 */
+	public function testANewLinkTileWithoutAnAddressIsRefused(): void {
+		foreach (['', '   '] as $address) {
+			try {
+				(new TileUpdater())->applyTileConfig(placement: new WidgetPlacement(), tileData: ['linkType' => 'url', 'linkVal' => $address]);
+				$this->fail(message: 'An empty address was stored.');
+			} catch (InvalidWidgetContentException $e) {
+				$this->assertSame(expected: 'A link tile needs a web address.', actual: $e->getMessage());
+			}
+		}
+	}
+
+	/**
+	 * An update may not clear a link tile's address, but an update that
+	 * leaves the link alone still saves an older tile stored without one.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateMayNotClearTheAddress(): void {
+		$placement = new WidgetPlacement();
+		$placement->setTileLinkType('url');
+		$placement->setTileLinkValue('');
+		(new TileUpdater())->applyTileUpdates(placement: $placement, data: ['tileTitle' => 'Wiki']);
+		$this->assertSame(expected: 'Wiki', actual: $placement->getTileTitle());
+
+		$placement->setTileLinkValue('https://wiki.example.org');
+		$this->expectException(InvalidWidgetContentException::class);
+		(new TileUpdater())->applyTileUpdates(placement: $placement, data: ['tileLinkValue' => ' ']);
+	}
+
+	/**
+	 * An update that only turns a tile into a link tile is checked too.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateToALinkTileNeedsAnAddress(): void {
+		$placement = new WidgetPlacement();
+		$placement->setTileLinkType('app');
+		$placement->setTileLinkValue('');
+
+		$this->expectException(InvalidWidgetContentException::class);
+		(new TileUpdater())->applyTileUpdates(placement: $placement, data: ['tileLinkType' => 'url']);
 	}
 
 	/**

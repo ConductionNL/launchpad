@@ -39,10 +39,10 @@ const SLUG = `e2e-map-smoke-${STAMP}`
 const OR_API = '/index.php/apps/openregister/api'
 const DETAIL = '/apps/launchpad/#/map-smoke/{id}'
 
-const PLACES: Array<{ title: string, lng: number, lat: number }> = [
+const PLACES: Array<{ title: string; lng: number; lat: number }> = [
 	{ title: `Utrecht ${STAMP}`, lng: 5.1214, lat: 52.0907 },
 	{ title: `Amersfoort ${STAMP}`, lng: 5.3878, lat: 52.1561 },
-	{ title: `Zwolle ${STAMP}`, lng: 6.0830, lat: 52.5168 },
+	{ title: `Zwolle ${STAMP}`, lng: 6.083, lat: 52.5168 },
 ]
 
 /** Tile hosts the map's base layers read from. */
@@ -54,7 +54,7 @@ let own: OwnDashboard | undefined
 let admin: APIRequestContext
 let schemaId: number | undefined
 let registerId: number | undefined
-const objects: Array<{ id: string, title: string }> = []
+const objects: Array<{ id: string; title: string }> = []
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
@@ -132,7 +132,9 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('the map draws the register objects and a clicked one opens its detail link', async ({ browser }) => {
+test('the map draws the register objects and a clicked one opens its detail link', async ({
+	browser,
+}) => {
 	if (own === undefined) {
 		throw new Error('set-up did not create the dashboard')
 	}
@@ -141,14 +143,21 @@ test('the map draws the register objects and a clicked one opens its detail link
 		let stubbedTiles = 0
 		await session.context.route(TILE_HOSTS, (route: Route) => {
 			stubbedTiles++
-			return route.fulfill({ status: 200, contentType: 'image/png', body: TILE })
+			return route.fulfill({
+				status: 200,
+				contentType: 'image/png',
+				body: TILE,
+			})
 		})
 
 		const { page } = session
 		await page.setViewportSize({ width: 1600, height: 1000 })
-		const read = page.waitForResponse((res) =>
-			isOrApi(res.url(), `objects/${SLUG}/${SLUG}`)
-			&& res.request().method() === 'GET', { timeout: 30_000 })
+		const read = page.waitForResponse(
+			(res) =>
+				isOrApi(res.url(), `objects/${SLUG}/${SLUG}`)
+				&& res.request().method() === 'GET',
+			{ timeout: 30_000 },
+		)
 		await page.goto('/index.php/apps/launchpad/')
 		expect((await read).status()).toBe(200)
 

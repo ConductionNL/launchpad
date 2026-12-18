@@ -14,12 +14,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDashboardIcon: { name: 'CnDashboardIcon', template: '<i />' },
 }))
-vi.mock('../Widgets/WidgetEditMenu.vue', () => ({ default: { name: 'WidgetEditMenu', template: '<div />' } }))
+vi.mock('../Widgets/WidgetEditMenu.vue', () => ({
+	default: { name: 'WidgetEditMenu', template: '<div />' },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/nc' + path }))
 vi.mock('../../composables/useTileClickTracking.js', () => ({
 	useTileClickTracking: () => ({ recordTileClick: vi.fn() }),
 }))
-vi.mock('../HealthPingBadge.vue', () => ({ default: { name: 'HealthPingBadge', template: '<span />' } }))
+vi.mock('../HealthPingBadge.vue', () => ({
+	default: { name: 'HealthPingBadge', template: '<span />' },
+}))
 
 const { default: TileWidget } = await import('../TileWidget.vue')
 const { useTilePanelStore } = await import('../../stores/tilePanel.js')
@@ -37,7 +41,15 @@ function mountTile(tileFields = {}, props = {}) {
 	return mount(TileWidget, {
 		attachTo: document.body,
 		props: {
-			tile: { id: nextId++, title: 'Files', linkType: 'app', linkValue: 'files', iconType: 'emoji', icon: 'x', ...tileFields },
+			tile: {
+				id: nextId++,
+				title: 'Files',
+				linkType: 'app',
+				linkValue: 'files',
+				iconType: 'emoji',
+				icon: 'x',
+				...tileFields,
+			},
 			...props,
 		},
 	})
@@ -49,12 +61,20 @@ describe('TileWidget link target', () => {
 	})
 
 	it('opens per its own target, else the dashboard default, else the link type', () => {
-		const target = (tile, props) => mountTile(tile, props).find('a').attributes('target')
+		const target = (tile, props) =>
+			mountTile(tile, props).find('a').attributes('target')
 
 		expect(target({}, { linkTarget: 'new-tab' })).toBe('_blank')
-		expect(target({ linkType: 'url', linkValue: 'https://x.example' }, { linkTarget: 'same-tab' })).toBe('_self')
+		expect(
+			target(
+				{ linkType: 'url', linkValue: 'https://x.example' },
+				{ linkTarget: 'same-tab' },
+			),
+		).toBe('_self')
 		expect(target({}, { defaultLinkTarget: 'new-tab' })).toBe('_blank')
-		expect(target({ linkType: 'url', linkValue: 'https://x.example' }, {})).toBe('_blank')
+		expect(target({ linkType: 'url', linkValue: 'https://x.example' }, {})).toBe(
+			'_blank',
+		)
 		expect(target({}, {})).toBe('_self')
 		expect(target({}, { linkTarget: 'side-panel' })).toBe('_self')
 	})
@@ -77,7 +97,12 @@ describe('TileWidget link target', () => {
 	})
 
 	it('an outside side-panel address is marked for the framing check', () => {
-		mountTile({ linkType: 'url', linkValue: 'https://x.example/page' }, { defaultLinkTarget: 'side-panel' }).find('a').trigger('click')
+		mountTile(
+			{ linkType: 'url', linkValue: 'https://x.example/page' },
+			{ defaultLinkTarget: 'side-panel' },
+		)
+			.find('a')
+			.trigger('click')
 
 		expect(useTilePanelStore().sameOrigin).toBe(false)
 		expect(useTilePanelStore().url).toBe('https://x.example/page')
@@ -85,7 +110,9 @@ describe('TileWidget link target', () => {
 
 	it('other targets and edit mode leave the panel closed', async () => {
 		await mountTile({}, { linkTarget: 'new-tab' }).find('a').trigger('click')
-		await mountTile({}, { linkTarget: 'side-panel', editMode: true }).find('a').trigger('click')
+		await mountTile({}, { linkTarget: 'side-panel', editMode: true })
+			.find('a')
+			.trigger('click')
 
 		expect(useTilePanelStore().isOpen).toBe(false)
 	})

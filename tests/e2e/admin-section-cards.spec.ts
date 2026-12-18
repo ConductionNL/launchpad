@@ -14,6 +14,10 @@
  * the admin (the project's storage state).
  *
  * @spec openspec/specs/admin-settings/spec.md
+ *
+ * Gate-19 @e2e traceability:
+ *   @e2e admin-settings::controls-keeps-its-blocks-as-cards
+ *   @e2e admin-settings::demo-data-is-a-table-not-a-grid-of-pictures
  */
 
 import type { Locator, Page } from '@playwright/test'
@@ -34,7 +38,10 @@ const ANALYTICS_CARDS = [
 	['[data-testid="admin-analytics-views"]', 'Views per dashboard'],
 	['[data-testid="admin-analytics-tile-clicks"]', 'Tile clicks'],
 	['[data-testid="admin-analytics-retention"]', 'Retention'],
-	['[data-test="conditional-visibility-overview"]', 'Widgets with visibility rules'],
+	[
+		'[data-test="conditional-visibility-overview"]',
+		'Widgets with visibility rules',
+	],
 ] as const
 
 /** The card frame of a settings card: what makes two cards look alike. */
@@ -62,20 +69,33 @@ const CONTROLS_CARDS = [
 
 async function openTab(page: Page, id: string): Promise<void> {
 	await page.goto(`${ADMIN_PAGE}#${id}`)
-	await expect(adminTab(page, id)).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+	await expect(adminTab(page, id)).toHaveAttribute('aria-selected', 'true', {
+		timeout: 60_000,
+	})
 }
 
 test.describe('REVIEW-LAUNCHPAD 53 the Sharing tab is drawn like the other admin tabs', () => {
-	test('every Sharing block is a settings card with its title in the card header', async ({ page }) => {
+	test('every Sharing block is a settings card with its title in the card header', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await openTab(page, 'sharing')
 
 		for (const [selector, title] of SHARING_CARDS) {
 			const card = page.locator(selector)
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
-			await expect(card, `${title} is a settings card`).toHaveAttribute('data-testid', 'cn-settings-section')
-			await expect(card.getByRole('heading', { name: title, exact: true }), title).toHaveCount(1)
-			await expect(card.locator('h3'), `${title} draws no bare h3 title`).toHaveCount(0)
+			await expect(card, `${title} is a settings card`).toHaveAttribute(
+				'data-testid',
+				'cn-settings-section',
+			)
+			await expect(
+				card.getByRole('heading', { name: title, exact: true }),
+				title,
+			).toHaveCount(1)
+			await expect(
+				card.locator('h3'),
+				`${title} draws no bare h3 title`,
+			).toHaveCount(0)
 		}
 	})
 
@@ -96,7 +116,9 @@ test.describe('REVIEW-LAUNCHPAD 53 the Sharing tab is drawn like the other admin
 })
 
 test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General', () => {
-	test('every block is a settings card with its title as the card heading, framed like a General card', async ({ page }) => {
+	test('every block is a settings card with its title as the card heading, framed like a General card', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await openTab(page, 'general')
 		const general = page.getByTestId('admin-default-settings')
@@ -107,15 +129,24 @@ test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General'
 		for (const [selector, title] of ANALYTICS_CARDS) {
 			const card = page.locator(selector)
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
-			await expect(card.getByRole('heading', { name: title, exact: true }), title).toHaveCount(1)
-			await expect(card.locator('h3, h4'), `${title} draws no bare h3/h4 title`).toHaveCount(0)
+			await expect(
+				card.getByRole('heading', { name: title, exact: true }),
+				title,
+			).toHaveCount(1)
+			await expect(
+				card.locator('h3, h4'),
+				`${title} draws no bare h3/h4 title`,
+			).toHaveCount(0)
 			expect(await cardLook(card), title).toEqual(expected)
 		}
 	})
 })
 
 test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
-	test('every Controls block is a card with an h2 title, framed like a General card', async ({ page }) => {
+	// @e2e admin-settings::controls-keeps-its-blocks-as-cards
+	test('every Controls block is a card with an h2 title, framed like a General card', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await openTab(page, 'general')
 		const general = page.getByTestId('admin-default-settings')
@@ -126,16 +157,41 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 		for (const [selector, title] of CONTROLS_CARDS) {
 			const card = page.locator(selector).first()
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
-			await expect(card.getByRole('heading', { name: title, exact: true, level: 2 }), title).toHaveCount(1)
+			await expect(
+				card.getByRole('heading', { name: title, exact: true, level: 2 }),
+				title,
+			).toHaveCount(1)
 			expect(await cardLook(card), title).toEqual(expected)
+		}
+		// The cards that moved to Security are not on Controls.
+		for (const moved of [
+			'Embed usage',
+			'External image hosts',
+			'App catalogue',
+		]) {
+			await expect(
+				page.getByRole('heading', { name: moved, exact: true }),
+				moved,
+			).toHaveCount(0)
 		}
 	})
 
-	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({ page }) => {
+	// @e2e admin-settings::controls-keeps-its-blocks-as-cards
+	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({
+		page,
+	}) => {
 		// Embed usage is a card of the Security tab (REQ-ADM-039).
 		for (const [tab, card, save] of [
-			['security', '[data-test="embed-telemetry-toggle"]', 'admin-embed-telemetry-save'],
-			['controls', '[data-test="legacy-widget-bridge-toggle"]', 'admin-legacy-bridge-save'],
+			[
+				'security',
+				'[data-test="embed-telemetry-toggle"]',
+				'admin-embed-telemetry-save',
+			],
+			[
+				'controls',
+				'[data-test="legacy-widget-bridge-toggle"]',
+				'admin-legacy-bridge-save',
+			],
 		]) {
 			await openTab(page, tab)
 			const box = page.locator(card)
@@ -145,7 +201,12 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 
 		let writes = 0
 		page.on('request', (request) => {
-			if (request.method() === 'PUT' && /\/api\/(admin\/settings|embed-settings\/telemetry)/.test(request.url())) {
+			if (
+				request.method() === 'PUT'
+				&& /\/api\/(admin\/settings|embed-settings\/telemetry)/.test(
+					request.url(),
+				)
+			) {
 				writes += 1
 			}
 		})
@@ -165,16 +226,30 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 })
 
 test.describe('REQ-ADM-037 Profile fields is one card with a table, an add form and the edit dialog', () => {
-	test('the card holds the fields table and "New profile field"; Edit opens the row in the dialog shell', async ({ page }) => {
+	test('the card holds the fields table and "New profile field"; Edit opens the row in the dialog shell', async ({
+		page,
+	}) => {
 		await openTab(page, 'profile-fields')
 		const card = page.getByTestId('profile-fields-card')
 		await expect(card).toBeVisible({ timeout: 60_000 })
-		await expect(card.getByRole('heading', { name: 'Profile fields', exact: true, level: 2 })).toHaveCount(1)
-		await expect(card.getByRole('heading', { name: 'New profile field', exact: true, level: 3 })).toHaveCount(1)
+		await expect(
+			card.getByRole('heading', {
+				name: 'Profile fields',
+				exact: true,
+				level: 2,
+			}),
+		).toHaveCount(1)
+		await expect(
+			card.getByRole('heading', {
+				name: 'New profile field',
+				exact: true,
+				level: 3,
+			}),
+		).toHaveCount(1)
 		await expect(card.getByTestId('profile-field-add')).toBeVisible()
 
 		const rows = card.getByTestId('profile-field-row')
-		if (await rows.count() === 0) {
+		if ((await rows.count()) === 0) {
 			return
 		}
 		const label = (await rows.first().locator('td').first().innerText()).trim()
@@ -188,16 +263,30 @@ test.describe('REQ-ADM-037 Profile fields is one card with a table, an add form 
 })
 
 test.describe('REQ-ADM-037 Detail fields reads like Profile fields', () => {
-	test('one card with the fields table and "New detail field"; Edit opens the row in the dialog shell', async ({ page }) => {
+	test('one card with the fields table and "New detail field"; Edit opens the row in the dialog shell', async ({
+		page,
+	}) => {
 		await openTab(page, 'detail-fields')
 		const card = page.getByTestId('metadata-fields-settings')
 		await expect(card).toBeVisible({ timeout: 60_000 })
-		await expect(card.getByRole('heading', { name: 'Detail fields', exact: true, level: 2 })).toHaveCount(1)
-		await expect(card.getByRole('heading', { name: 'New detail field', exact: true, level: 3 })).toHaveCount(1)
+		await expect(
+			card.getByRole('heading', {
+				name: 'Detail fields',
+				exact: true,
+				level: 2,
+			}),
+		).toHaveCount(1)
+		await expect(
+			card.getByRole('heading', {
+				name: 'New detail field',
+				exact: true,
+				level: 3,
+			}),
+		).toHaveCount(1)
 		await expect(card.getByTestId('metadata-field-add')).toBeVisible()
 
 		const rows = card.getByTestId('metadata-field-row')
-		if (await rows.count() === 0) {
+		if ((await rows.count()) === 0) {
 			return
 		}
 		const label = (await rows.first().locator('td').first().innerText()).trim()
@@ -211,16 +300,27 @@ test.describe('REQ-ADM-037 Detail fields reads like Profile fields', () => {
 })
 
 test.describe('REQ-ADM-037 Demo data is a table, not a grid of pictures', () => {
-	test('the showcases are rows of one table in one card, each with a status pill and its actions', async ({ page }) => {
+	// @e2e admin-settings::demo-data-is-a-table-not-a-grid-of-pictures
+	test('the showcases are rows of one table in one card, each with a status pill and its actions', async ({
+		page,
+	}) => {
 		await openTab(page, 'demo-data')
 		const card = page.getByTestId('admin-demo-showcases')
 		await expect(card).toBeVisible({ timeout: 60_000 })
-		await expect(card.getByRole('heading', { name: 'Demo data showcases', exact: true, level: 2 })).toHaveCount(1)
+		await expect(
+			card.getByRole('heading', {
+				name: 'Demo data showcases',
+				exact: true,
+				level: 2,
+			}),
+		).toHaveCount(1)
 		await expect(card.locator('img')).toHaveCount(0)
 		const rows = card.locator('tbody tr')
 		await expect(rows.first()).toBeVisible()
 		for (const row of await rows.all()) {
-			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveCount(1)
+			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveCount(
+				1,
+			)
 			await expect(row.getByRole('button')).not.toHaveCount(0)
 		}
 	})

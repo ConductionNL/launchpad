@@ -18,11 +18,16 @@ import { getWidgetTypeEntry } from '../../constants/widgetRegistry.js'
 
 const kicker = (state) => Views.computed.customWidgetKicker.call(state)
 const source = fs.readFileSync(path.resolve(__dirname, '../Views.vue'), 'utf8')
-const modalTag = source.slice(source.indexOf('<CnAddWidgetModal'), source.indexOf('@submit="saveCustomWidget" />'))
+const modalTag = source.slice(
+	source.indexOf('<CnAddWidgetModal'),
+	source.indexOf('@submit="saveCustomWidget" />'),
+)
 
 describe('Views widget configure window (board LpConfigureWidget)', () => {
 	it('passes the active dashboard name as the kicker', () => {
-		expect(kicker({ activeDashboard: { name: 'Managementinformatie' } })).toBe('Managementinformatie')
+		expect(kicker({ activeDashboard: { name: 'Managementinformatie' } })).toBe(
+			'Managementinformatie',
+		)
 	})
 
 	it('passes an empty kicker without an active dashboard or name', () => {
@@ -38,6 +43,23 @@ describe('Views widget configure window (board LpConfigureWidget)', () => {
 	it('opens the configure window from the style action, no separate style window', () => {
 		expect(source).toContain('@style="handleContextMenuEdit(item)"')
 		expect(source).not.toContain('@style="openStyleEditor(item)"')
+	})
+
+	it('edits a placed widget in the kit settings window with its form helpers (hydra 2.3)', () => {
+		const settingsTag = source.slice(
+			source.indexOf('<CnWidgetSettingsModal'),
+			source.indexOf('@delete="deleteWidget" />'),
+		)
+		for (const prop of [
+			':languages=',
+			':notices="customWidgetNotices"',
+			':uploadFn="iconUploadFn"',
+			':fileUploadFn="imageFileUpload"',
+			':calendarsFetcher="fetchCalendars"',
+		]) {
+			expect(settingsTag).toContain(prop)
+		}
+		expect(modalTag).not.toContain(':editingWidget=')
 	})
 
 	it('gives Announcements a Preview section', () => {

@@ -93,7 +93,7 @@ class Notifier implements INotifier {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return $this->l10nFactory->get(app: Application::APP_ID)->t('LaunchPad');
+		return $this->l10nFactory->get(app: Application::APP_ID)->t('Launchpad');
 	}//end getName()
 
 	/**
@@ -422,7 +422,7 @@ class Notifier implements INotifier {
 		$copy = new NotificationCopy();
 		$copy->richSubject   = $l->t('%1$s asked for the app **%2$s**', $names);
 		$copy->parsedSubject = $l->t('%1$s asked for the app %2$s', $names);
-		$copy->message       = $l->t('Approve or decline it under App catalogue in the LaunchPad admin settings');
+		$copy->message       = $l->t('Approve or decline it under App catalogue in the Launchpad admin settings');
 
 		return $copy;
 	}//end appRequestedCopy()
@@ -474,7 +474,7 @@ class Notifier implements INotifier {
 		$copy = new NotificationCopy();
 		$copy->richSubject   = $l->t('New announcement in %1$s: **%2$s**', $names);
 		$copy->parsedSubject = $l->t('New announcement in %1$s: %2$s', $names);
-		$copy->message       = $l->t('Open LaunchPad to read the announcement');
+		$copy->message       = $l->t('Open Launchpad to read the announcement');
 
 		return $copy;
 	}//end announcementCopy()
@@ -495,7 +495,7 @@ class Notifier implements INotifier {
 		$copy = new NotificationCopy();
 		$copy->richSubject   = $l->t('Please confirm you have read: **%s**', $title);
 		$copy->parsedSubject = $l->t('Please confirm you have read: %s', $title);
-		$copy->message       = $l->t('Open LaunchPad and press the check on the announcement');
+		$copy->message       = $l->t('Open Launchpad and press the check on the announcement');
 
 		return $copy;
 	}//end reminderCopy()

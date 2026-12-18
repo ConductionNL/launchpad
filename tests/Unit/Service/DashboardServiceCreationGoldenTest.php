@@ -319,4 +319,21 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 			$this->assertNotSame([], $result['placements']);
 		}
 	}
+	/**
+	 * Without the role service a provisioned personal dashboard gets the
+	 * default bundle, never the role seeding.
+	 *
+	 * @return void
+	 */
+	public function testProvisioningWithoutTheRoleServicePlacesTheDefaultBundle(): void {
+		$this->roles->expects($this->never())->method('seedLayoutFromRoleDefaults');
+		$this->placementMapper->expects($this->never())->method('findByDashboardId');
+
+		$result = $this->call($this->service(false), 'provisionPersonalDashboard', 'alice');
+
+		$this->assertSame(Dashboard::PERMISSION_FULL, $result['permissionLevel']);
+		$this->assertSame(42, $result['dashboard']->getId());
+		$this->assertNotSame([], $result['placements']);
+		$this->assertContains('placement', $this->log);
+	}
 }//end class

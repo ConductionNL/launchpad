@@ -59,7 +59,9 @@ beforeEach(async () => {
 describe('Views Add tiles', () => {
 	it('opens the dialog with the catalogue, the found apps and the office pack loaded', async () => {
 		const office = [{ title: 'Word', linkType: 'create', linkValue: 'doc' }]
-		api.discoverApps.mockResolvedValue({ data: { apps: [{ appId: 'grafana' }] } })
+		api.discoverApps.mockResolvedValue({
+			data: { apps: [{ appId: 'grafana' }] },
+		})
 		api.catalogueApps.mockResolvedValue({ data: { apps: [{ name: 'Wiki' }] } })
 		api.officeTilePack.mockResolvedValue({ data: { tiles: office } })
 		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
@@ -81,7 +83,10 @@ describe('Views Add tiles', () => {
 		await host.loadOfficeTiles()
 
 		expect(host.officeTiles).toEqual([])
-		expect(logger.warn).toHaveBeenCalledWith('[Views] Could not load the office tiles:', error)
+		expect(logger.warn).toHaveBeenCalledWith(
+			'[Views] Could not load the office tiles:',
+			error,
+		)
 	})
 
 	it('opens nothing when edit mode cannot be entered', async () => {
@@ -93,50 +98,130 @@ describe('Views Add tiles', () => {
 
 	it('places an app as an App or link tile in app mode and the rest as link tiles, in order', async () => {
 		const calls = []
-		const addWidgetToDashboard = vi.fn(async (payload) => calls.push(['widget', payload]))
+		const addWidgetToDashboard = vi.fn(async (payload) =>
+			calls.push(['widget', payload]),
+		)
 		const addTileToDashboard = vi.fn(async (tile) => {
 			calls.push(['tile', tile])
 			return { id: 9 }
 		})
-		const updateWidgetPlacement = vi.fn(async (id, patch) => calls.push(['patch', id, patch]))
-		const host = makeHost({ addWidgetToDashboard, addTileToDashboard, updateWidgetPlacement })
+		const updateWidgetPlacement = vi.fn(async (id, patch) =>
+			calls.push(['patch', id, patch]),
+		)
+		const host = makeHost({
+			addWidgetToDashboard,
+			addTileToDashboard,
+			updateWidgetPlacement,
+		})
 		const word = { title: 'Word', linkType: 'create', linkValue: 'doc' }
 		const wiki = { title: 'Wiki', linkType: 'url', linkValue: 'https://w.test' }
 
-		await host.addChosenTiles([
-			{ key: 'app:grafana', kind: 'app', tile: { appId: 'grafana' } },
-			{ key: 'create:doc', kind: 'tile', tile: word },
-			{ key: 'url:wiki', kind: 'tile', tile: wiki },
-		], { colourToken: '--sc-accent', textColour: 'black', showCount: false })
+		await host.addChosenTiles(
+			[
+				{ key: 'app:grafana', kind: 'app', tile: { appId: 'grafana' } },
+				{ key: 'create:doc', kind: 'tile', tile: word },
+				{ key: 'url:wiki', kind: 'tile', tile: wiki },
+			],
+			{ colourToken: '--sc-accent', textColour: 'black', showCount: false },
+		)
 
 		// An office "New ..." tile and a link tile are tile widgets with their data in content (REQ-TILE-PLACEMENT).
-		const look = { mode: 'link', textColour: 'black', colourToken: '--sc-accent' }
+		const look = {
+			mode: 'link',
+			textColour: 'black',
+			colourToken: '--sc-accent',
+		}
 		expect(calls).toEqual([
-			['widget', { type: 'tile', content: { mode: 'app', appId: 'grafana', colourToken: '--sc-accent', textColour: 'black', showCount: false, pinned: false } }],
-			['widget', { type: 'tile', content: { ...look, title: 'Word', icon: 'icon-link', iconType: 'class', backgroundColor: '#0082c9', textColor: '#ffffff', linkType: 'create', linkValue: 'doc' } }],
-			['widget', { type: 'tile', content: { mode: 'link', textColour: 'black', colourToken: '--sc-accent', title: 'Wiki', icon: 'icon-link', iconType: 'class', backgroundColor: '#0082c9', textColor: '#ffffff', linkType: 'url', linkValue: 'https://w.test' } }],
+			[
+				'widget',
+				{
+					type: 'tile',
+					content: {
+						mode: 'app',
+						appId: 'grafana',
+						colourToken: '--sc-accent',
+						textColour: 'black',
+						showCount: false,
+						pinned: false,
+					},
+				},
+			],
+			[
+				'widget',
+				{
+					type: 'tile',
+					content: {
+						...look,
+						title: 'Word',
+						icon: 'icon-link',
+						iconType: 'class',
+						backgroundColor: '',
+						textColor: '#ffffff',
+						linkType: 'create',
+						linkValue: 'doc',
+					},
+				},
+			],
+			[
+				'widget',
+				{
+					type: 'tile',
+					content: {
+						mode: 'link',
+						textColour: 'black',
+						colourToken: '--sc-accent',
+						title: 'Wiki',
+						icon: 'icon-link',
+						iconType: 'class',
+						backgroundColor: '',
+						textColor: '#ffffff',
+						linkType: 'url',
+						linkValue: 'https://w.test',
+					},
+				},
+			],
 		])
 	})
 
 	it('closes the form after adding the apps, and says so when adding fails', async () => {
 		const addWidgetToDashboard = vi.fn().mockResolvedValue({})
 		const host = makeHost({ addWidgetToDashboard, isTileEditorOpen: true })
-		await host.addAppsFromForm({ choices: [{ kind: 'app', tile: { appId: 'files' } }], appearance: {} })
+		await host.addAppsFromForm({
+			choices: [{ kind: 'app', tile: { appId: 'files' } }],
+			appearance: {},
+		})
 		expect(addWidgetToDashboard).toHaveBeenCalledTimes(1)
 		expect(host.isTileEditorOpen).toBe(false)
 
-		const failing = makeHost({ addWidgetToDashboard: vi.fn().mockRejectedValue(new Error('409')), isTileEditorOpen: true })
-		await failing.addAppsFromForm({ choices: [{ kind: 'app', tile: { appId: 'files' } }] })
+		const failing = makeHost({
+			addWidgetToDashboard: vi.fn().mockRejectedValue(new Error('409')),
+			isTileEditorOpen: true,
+		})
+		await failing.addAppsFromForm({
+			choices: [{ kind: 'app', tile: { appId: 'files' } }],
+		})
 		expect(failing.isTileEditorOpen).toBe(true)
 		expect(logger.error).toHaveBeenCalled()
 	})
 
 	it('stops and rejects when a placement fails, so the dialog stays open', async () => {
-		const host = makeHost({ addWidgetToDashboard: vi.fn().mockRejectedValue(new Error('409')) })
-		await expect(host.addChosenTiles([{ kind: 'tile', tile: { title: 'x', linkType: 'create' } }])).rejects.toThrow('409')
+		const host = makeHost({
+			addWidgetToDashboard: vi.fn().mockRejectedValue(new Error('409')),
+		})
+		await expect(
+			host.addChosenTiles([
+				{ kind: 'tile', tile: { title: 'x', linkType: 'create' } },
+			]),
+		).rejects.toThrow('409')
 
-		const link = makeHost({ addWidgetToDashboard: vi.fn().mockResolvedValue(undefined) })
-		await expect(link.addChosenTiles([{ kind: 'tile', tile: { title: 'x', linkType: 'url' } }])).rejects.toThrow('The tile could not be added.')
+		const link = makeHost({
+			addWidgetToDashboard: vi.fn().mockResolvedValue(undefined),
+		})
+		await expect(
+			link.addChosenTiles([
+				{ kind: 'tile', tile: { title: 'x', linkType: 'url' } },
+			]),
+		).rejects.toThrow('The tile could not be added.')
 	})
 
 	it('hands a bookmarks file to the bookmark import', () => {
@@ -151,7 +236,7 @@ describe('Views Add tiles', () => {
 	})
 
 	// add-widget-dialog-with-miniatures REQ-WDG-040: the form inside Add widget.
-	it('loads the form\'s lists when it opens inside Add widget', async () => {
+	it("loads the form's lists when it opens inside Add widget", async () => {
 		api.discoverApps.mockResolvedValue({ data: { apps: [{ appId: 'files' }] } })
 		api.catalogueApps.mockResolvedValue({ data: { apps: [] } })
 		api.officeTilePack.mockResolvedValue({ data: { tiles: [] } })
@@ -162,7 +247,11 @@ describe('Views Add tiles', () => {
 
 	it('places a link tile saved inside Add widget and closes Add widget', async () => {
 		const saveTile = vi.fn().mockResolvedValue(undefined)
-		const host = makeHost({ saveTile, isWidgetModalOpen: true, editingTile: { id: 3 } })
+		const host = makeHost({
+			saveTile,
+			isWidgetModalOpen: true,
+			editingTile: { id: 3 },
+		})
 		await host.saveTileFromPicker({ title: 'Intranet' })
 		expect(host.editingTile).toBeNull()
 		expect(saveTile).toHaveBeenCalledWith({ title: 'Intranet' })
@@ -170,11 +259,17 @@ describe('Views Add tiles', () => {
 	})
 
 	it('closes Add widget after the apps are placed, and keeps it open when they are not', async () => {
-		const ok = makeHost({ addAppsFromForm: vi.fn().mockResolvedValue(true), isWidgetModalOpen: true })
+		const ok = makeHost({
+			addAppsFromForm: vi.fn().mockResolvedValue(true),
+			isWidgetModalOpen: true,
+		})
 		await ok.addAppsFromPicker({ choices: [] })
 		expect(ok.isWidgetModalOpen).toBe(false)
 
-		const failed = makeHost({ addAppsFromForm: vi.fn().mockResolvedValue(false), isWidgetModalOpen: true })
+		const failed = makeHost({
+			addAppsFromForm: vi.fn().mockResolvedValue(false),
+			isWidgetModalOpen: true,
+		})
 		await failed.addAppsFromPicker({ choices: [] })
 		expect(failed.isWidgetModalOpen).toBe(true)
 	})

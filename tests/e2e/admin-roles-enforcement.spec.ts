@@ -377,7 +377,17 @@ test.describe('what each LaunchPad role may do', () => {
 	// @e2e admin-roles::dashboard-admin-cannot-edit-organization-navigation
 	test('the admin role is refused the former organisation navigation write before it answers Gone', async () => {
 		const res = await alice!.api.put(`${API}/admin/org-navigation`, {
-			data: { lang: 'en', tree: [{ id: randomUUID(), label: `E2E role admin nav ${STAMP}`, url: '/apps/files', children: [] }] },
+			data: {
+				lang: 'en',
+				tree: [
+					{
+						id: randomUUID(),
+						label: `E2E role admin nav ${STAMP}`,
+						url: '/apps/files',
+						children: [],
+					},
+				],
+			},
 		})
 		expect(res.status(), await res.text()).toBe(403)
 
@@ -393,7 +403,11 @@ test.describe('what each LaunchPad role may do', () => {
 		const text = await res.text()
 		if (res.status() === 201) {
 			const made = JSON.parse(text).dashboard
-			extraGroupDashboards.push({ id: Number(made.id), uuid: String(made.uuid), groupId: sales! })
+			extraGroupDashboards.push({
+				id: Number(made.id),
+				uuid: String(made.uuid),
+				groupId: sales!,
+			})
 		}
 		expect(res.status(), text).toBe(201)
 		expect(JSON.parse(text).dashboard.groupId).toBe(sales)
@@ -439,8 +453,11 @@ test.describe('what each LaunchPad role may do', () => {
 
 		const listed = await admin.get(`${API}/dashboards/group/${sales}`)
 		expect(listed.status()).toBe(200)
-		const rows = (await listed.json()) as Array<{ name: string }> | { items?: Array<{ name: string }> }
-		const names = (Array.isArray(rows) ? rows : (rows.items ?? [])).map((r) => r.name)
+		const rows = (await listed.json()) as
+			Array<{ name: string }> | { items?: Array<{ name: string }> }
+		const names = (Array.isArray(rows) ? rows : (rows.items ?? [])).map(
+			(r) => r.name,
+		)
 		expect(names).not.toContain(name)
 	})
 
@@ -602,9 +619,14 @@ test.describe('what each LaunchPad role may do', () => {
 		expect(widget.status(), await widget.text()).toBeLessThan(300)
 		const placementId = Number((await widget.json()).id)
 		// A reader gets the published version (publication-is-a-version).
-		const saved = await admin.post(`${API}/dashboards/${engDash!.uuid}/versions`, { data: { note: 'e2e seeded' } })
+		const saved = await admin.post(
+			`${API}/dashboards/${engDash!.uuid}/versions`,
+			{ data: { note: 'e2e seeded' } },
+		)
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
-		const published = await admin.post(`${API}/dashboards/${engDash!.uuid}/publish`)
+		const published = await admin.post(
+			`${API}/dashboards/${engDash!.uuid}/publish`,
+		)
 		expect(published.status(), await published.text()).toBe(200)
 
 		const seen = await read(charlie!.api, engDash!.id)

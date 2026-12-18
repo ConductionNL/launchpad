@@ -40,6 +40,15 @@ vi.mock('../../services/api.js', () => ({
 	},
 }))
 
+/** NcButton as a plain button that renders its label and icon slots. */
+const BUTTON = {
+	name: 'NcButton',
+	inheritAttrs: true,
+	emits: ['click'],
+	template:
+		'<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+}
+
 const placement = {
 	id: 7,
 	widgetId: 'header',
@@ -62,6 +71,7 @@ describe('AcknowledgementPrompt', () => {
 		const wrapper = mount(AcknowledgementPrompt, {
 			pinia: createPinia(),
 			propsData: { placement },
+			global: { stubs: { NcButton: BUTTON } },
 		})
 
 		expect(wrapper.find('[data-testid="acknowledgement-prompt"]').exists()).toBe(
@@ -75,35 +85,50 @@ describe('AcknowledgementPrompt', () => {
 		).toHaveLength(1)
 	})
 
-	it('REQ-WTL-003: a prompt per language shows the reader\'s language', () => {
+	it("REQ-WTL-003: a prompt per language shows the reader's language", () => {
 		const wrapper = mount(AcknowledgementPrompt, {
 			pinia: createPinia(),
+			global: { stubs: { NcButton: BUTTON } },
 			propsData: {
 				placement: {
 					...placement,
-					acknowledgementPrompt: { nl: 'Ik heb het gelezen', en: 'I have read it' },
+					acknowledgementPrompt: {
+						nl: 'Ik heb het gelezen',
+						en: 'I have read it',
+					},
 				},
 			},
 		})
 
-		const text = wrapper.find('[data-testid="acknowledgement-prompt-text"]').text()
+		const text = wrapper
+			.find('[data-testid="acknowledgement-prompt-text"]')
+			.text()
 		expect(text).toContain('I have read it')
 		expect(text).not.toContain('{')
 	})
 
-	it('REQ-ACK-002: exposes NO dismiss / close / snooze bypass affordance', () => {
+	it('REQ-ACK-002: the cross is a second sign-off, there is no dismiss or snooze', async () => {
+		const pinia = createPinia()
+		setActivePinia(pinia)
 		const wrapper = mount(AcknowledgementPrompt, {
-			pinia: createPinia(),
+			pinia,
 			propsData: { placement },
+			global: { stubs: { NcButton: BUTTON } },
 		})
 		const html = wrapper.html().toLowerCase()
 
+		expect(wrapper.findAll('button')).toHaveLength(2)
 		expect(wrapper.find('[data-testid*="dismiss"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid*="close"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid*="snooze"]').exists()).toBe(false)
-		// The component template must not wire any close/dismiss handler.
 		expect(html).not.toContain('snooze')
 		expect(html).not.toContain('dismiss')
+
+		await wrapper
+			.find('[data-testid="acknowledgement-mark-read"]')
+			.trigger('click')
+		await Promise.resolve()
+
+		expect(api.acknowledge).toHaveBeenCalledWith('ak-1', 1)
 	})
 
 	it('REQ-ACK-003: signing off records the receipt and emits acknowledged', async () => {
@@ -112,6 +137,7 @@ describe('AcknowledgementPrompt', () => {
 		const wrapper = mount(AcknowledgementPrompt, {
 			pinia,
 			propsData: { placement },
+			global: { stubs: { NcButton: BUTTON } },
 		})
 
 		await wrapper.vm.signOff()
@@ -127,6 +153,7 @@ describe('AcknowledgementPrompt', () => {
 		const wrapper = mount(AcknowledgementPrompt, {
 			pinia,
 			propsData: { placement },
+			global: { stubs: { NcButton: BUTTON } },
 		})
 
 		await wrapper.vm.signOff()

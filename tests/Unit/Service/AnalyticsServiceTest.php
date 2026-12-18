@@ -460,4 +460,91 @@ class AnalyticsServiceTest extends TestCase {
 			array_slice($lines, 1, 4)
 		));
 	}
+
+	/**
+	 * A retention above the maximum is stored as the maximum.
+	 *
+	 * @return void
+	 */
+	public function testSetRetentionDaysClampsAboveMaximum(): void {
+		$this->appConfig->expects($this->once())
+			->method('setValueInt')
+			->with('launchpad', AnalyticsService::CONFIG_KEY_RETENTION_DAYS, AnalyticsService::MAX_RETENTION_DAYS);
+
+		$this->assertSame(
+			expected: AnalyticsService::MAX_RETENTION_DAYS,
+			actual: $this->service->setRetentionDays(days: AnalyticsService::MAX_RETENTION_DAYS + 1)
+		);
+	}//end testSetRetentionDaysClampsAboveMaximum()
+
+	/**
+	 * The instance summary carries the period's totals and its five busiest dashboards.
+	 *
+	 * @return void
+	 */
+	public function testGetInstanceSummaryCombinesTotalsAndTopFive(): void {
+		[$start, $end] = AnalyticsService::periodToDateRange(period: '90d');
+		$this->viewMapper->expects($this->once())
+			->method('findInstanceSummaryInRange')
+			->with($start, $end)
+			->willReturn(['totalViewCount' => 12, 'totalUniqueViewers' => 4, 'dashboardCount' => 2]);
+		$this->viewMapper->expects($this->once())
+			->method('findTopDashboardsInRange')
+			->with($start, $end, 5)
+			->willReturn([['dashboardUuid' => 'u-1', 'viewCount' => 12, 'uniqueViewerCount' => 4]]);
+		$dashboard = new Dashboard();
+		$dashboard->setName('Home');
+		$this->dashboardMapper->method('findByUuid')->with('u-1')->willReturn($dashboard);
+
+		$this->assertSame(
+			expected: [
+				'totalViewCount'     => 12,
+				'totalUniqueViewers' => 4,
+				'dashboardCount'     => 2,
+				'period'             => '90d',
+				'top5'               => [['dashboardUuid' => 'u-1', 'name' => 'Home', 'viewCount' => 12, 'uniqueViewerCount' => 4]],
+			],
+			actual: $this->service->getInstanceSummary(period: '90d')
+		);
+	}//end testGetInstanceSummaryCombinesTotalsAndTopFive()
+
+	/**
+	 * The purge cutoff lies the retention window before today (UTC).
+	 *
+	 * @return void
+	 */
+	public function testGetPurgeCutoffDateIsTheRetentionWindowAgo(): void {
+		$this->appConfig->method('getValueInt')->willReturn(60);
+		$expected = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify('-60 days')->format('Y-m-d');
+
+		$this->assertSame(expected: $expected, actual: $this->service->getPurgeCutoffDate());
+	}//end testGetPurgeCutoffDateIsTheRetentionWindowAgo()
+
+	/**
+	 * A dashboard's UUID is read as is, and as an empty string when it has none.
+	 *
+	 * @return void
+	 */
+	public function testDashboardUuidOfFallsBackToEmpty(): void {
+		$dashboard = new Dashboard();
+		$this->assertSame(expected: '', actual: AnalyticsService::dashboardUuidOf(dashboard: $dashboard));
+
+		$dashboard->setUuid('u-7');
+		$this->assertSame(expected: 'u-7', actual: AnalyticsService::dashboardUuidOf(dashboard: $dashboard));
+	}//end testDashboardUuidOfFallsBackToEmpty()
+
+	/**
+	 * A view row is serialised as its entity payload.
+	 *
+	 * @return void
+	 */
+	public function testViewToArrayIsTheEntityPayload(): void {
+		$view = new DashboardView();
+		$view->setDashboardUuid('u-1');
+		$view->setViewBucket('2026-05-01');
+		$view->setViewCount(3);
+
+		$this->assertSame(expected: $view->jsonSerialize(), actual: AnalyticsService::viewToArray(view: $view));
+		$this->assertSame(expected: 'u-1', actual: AnalyticsService::viewToArray(view: $view)['dashboardUuid']);
+	}//end testViewToArrayIsTheEntityPayload()
 }

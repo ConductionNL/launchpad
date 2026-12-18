@@ -43,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\FreeSpotFinder
  * @covers \OCA\LaunchPad\Service\ResyncDiffer
  * @uses   \OCA\LaunchPad\Service\PlacementLayout
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Service\TileLinkValidator
  */
 class TitlePlacementServiceTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $placements;
@@ -158,6 +161,14 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertNull((new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7));
 	}
 
+	public function testADashboardOpeningWithTheTodayFirstHeroGetsNoTitle(): void {
+		$this->placements->method('findByDashboardId')->willReturn([self::placement(id: 1, widgetId: 'today-first', gridY: 0), self::placement(id: 2, widgetId: 'tile', gridY: 5)]);
+		$this->placements->expects($this->never())->method('update');
+		$this->placements->expects($this->never())->method('insert');
+
+		$this->assertNull((new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7));
+	}
+
 	public function testAnUnknownSublineFallsBackToGreeting(): void {
 		$this->assertSame('greeting', TitlePlacementService::content(subline: 'banner')['subline']);
 		$this->assertSame(
@@ -234,5 +245,15 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertSame([], $diff['toAdd']);
 		$this->assertSame([21], array_map(static fn (WidgetPlacement $p): int => (int) $p->getId(), $diff['toRemove']));
 		$this->assertContains($copyTitle, $diff['toPreserve']);
+	}
+	public function testATitleOnAnUnreadableDashboardIsTwelveColumnsWide(): void {
+		$this->dashboards = $this->createMock(DashboardMapper::class);
+		$this->dashboards->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$this->placements->method('findByDashboardId')->willReturn([]);
+		$this->placements->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$title = (new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7);
+
+		$this->assertSame([0, 0, 12, 2], [$title->getGridX(), $title->getGridY(), $title->getGridWidth(), $title->getGridHeight()]);
 	}
 }

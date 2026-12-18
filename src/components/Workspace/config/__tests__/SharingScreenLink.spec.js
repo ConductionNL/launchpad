@@ -19,12 +19,14 @@ vi.mock('@nextcloud/axios', () => ({
 	default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, vars = {}) => `/index.php${path.replace(/\{(\w+)\}/g, (_m, k) => vars[k])}`,
+	generateUrl: (path, vars = {}) =>
+		`/index.php${path.replace(/\{(\w+)\}/g, (_m, k) => vars[k])}`,
 }))
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
-	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	n: (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('../../../../utils/loadInitialState.js', () => ({
 	readSharingPolicy: () => policy.value,
@@ -35,19 +37,27 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span class="loading" />' },
 	CnConfirmDialog: {
 		name: 'CnConfirmDialog',
 		props: ['dialogTitle', 'message', 'confirmLabel', 'variant'],
 		emits: ['confirm', 'close'],
-		template: '<div class="confirm-stub">{{ message }}<button data-test="revoke-screen-link-confirm" @click="$emit(\'confirm\')">ok</button></div>',
+		template:
+			'<div class="confirm-stub">{{ message }}<button data-test="revoke-screen-link-confirm" @click="$emit(\'confirm\')">ok</button></div>',
 	},
 }))
 
 const kantine = { uuid: 'dash-kantine', name: 'Kantine' }
-const link = { token: 'kan123', url: 'https://cloud.example/index.php/apps/launchpad/kiosk/kan123', screenDashboardUuid: 'dash-kantine', refreshSeconds: 300, createdAt: '2026-11-27 10:58:00' }
+const link = {
+	token: 'kan123',
+	url: 'https://cloud.example/index.php/apps/launchpad/kiosk/kan123',
+	screenDashboardUuid: 'dash-kantine',
+	refreshSeconds: 300,
+	createdAt: '2026-11-27 10:58:00',
+}
 
 function mountBlock() {
 	return mount(SharingScreenLink, { props: { dashboard: kantine } })
@@ -55,7 +65,11 @@ function mountBlock() {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	policy.value = { mayShare: true, publicLinksAllowed: true, screenLinksAllowed: true }
+	policy.value = {
+		mayShare: true,
+		publicLinksAllowed: true,
+		screenLinksAllowed: true,
+	}
 	axios.get.mockResolvedValue({ status: 204, data: '' })
 })
 
@@ -64,9 +78,15 @@ describe('SharingScreenLink (REQ-KIOSK-006, REQ-KIOSK-007)', () => {
 		const wrapper = mountBlock()
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/dashboards/dash-kantine/screen-link')
-		expect(wrapper.find('[data-test="sharing-screen-link-create"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="sharing-screen-link-row"]').exists()).toBe(false)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/dashboards/dash-kantine/screen-link',
+		)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-create"]').exists(),
+		).toBe(true)
+		expect(wrapper.find('[data-test="sharing-screen-link-row"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('creates the link and shows it with Copy and Revoke', async () => {
@@ -74,14 +94,26 @@ describe('SharingScreenLink (REQ-KIOSK-006, REQ-KIOSK-007)', () => {
 		const wrapper = mountBlock()
 		await flushPromises()
 
-		await wrapper.find('[data-test="sharing-screen-link-create"]').trigger('click')
+		await wrapper
+			.find('[data-test="sharing-screen-link-create"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/launchpad/api/dashboards/dash-kantine/screen-link')
-		expect(wrapper.find('[data-test="sharing-screen-link-url"]').element.value).toBe(link.url)
-		expect(wrapper.find('[data-test="sharing-screen-link-copy"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="sharing-screen-link-revoke"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="sharing-screen-link-create"]').exists()).toBe(false)
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/dashboards/dash-kantine/screen-link',
+		)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-url"]').element.value,
+		).toBe(link.url)
+		expect(wrapper.find('[data-test="sharing-screen-link-copy"]').exists()).toBe(
+			true,
+		)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-revoke"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-create"]').exists(),
+		).toBe(false)
 	})
 
 	it('says under the link that it is read only and how often it refreshes (board LpShare)', async () => {
@@ -113,41 +145,71 @@ describe('SharingScreenLink (REQ-KIOSK-006, REQ-KIOSK-007)', () => {
 		const wrapper = mountBlock()
 		await flushPromises()
 
-		await wrapper.find('[data-test="sharing-screen-link-revoke"]').trigger('click')
+		await wrapper
+			.find('[data-test="sharing-screen-link-revoke"]')
+			.trigger('click')
 		expect(axios.delete).not.toHaveBeenCalled()
-		await wrapper.find('[data-test="revoke-screen-link-confirm"]').trigger('click')
+		await wrapper
+			.find('[data-test="revoke-screen-link-confirm"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/launchpad/api/dashboards/dash-kantine/screen-link')
-		expect(wrapper.find('[data-test="sharing-screen-link-create"]').exists()).toBe(true)
+		expect(axios.delete).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/dashboards/dash-kantine/screen-link',
+		)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-create"]').exists(),
+		).toBe(true)
 	})
 
 	it('shows nothing to someone who may not share', async () => {
-		policy.value = { mayShare: false, publicLinksAllowed: true, screenLinksAllowed: true }
+		policy.value = {
+			mayShare: false,
+			publicLinksAllowed: true,
+			screenLinksAllowed: true,
+		}
 		const wrapper = mountBlock()
 		await flushPromises()
 
 		expect(axios.get).not.toHaveBeenCalled()
-		expect(wrapper.find('[data-test="sharing-screen-link"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="sharing-screen-link"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('with the switch off and no link, offers nothing', async () => {
-		policy.value = { mayShare: true, publicLinksAllowed: true, screenLinksAllowed: false }
+		policy.value = {
+			mayShare: true,
+			publicLinksAllowed: true,
+			screenLinksAllowed: false,
+		}
 		const wrapper = mountBlock()
 		await flushPromises()
 
-		expect(wrapper.find('[data-test="sharing-screen-link"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="sharing-screen-link"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('with the switch off, keeps an existing link with Revoke and says new ones are off', async () => {
-		policy.value = { mayShare: true, publicLinksAllowed: true, screenLinksAllowed: false }
+		policy.value = {
+			mayShare: true,
+			publicLinksAllowed: true,
+			screenLinksAllowed: false,
+		}
 		axios.get.mockResolvedValue({ status: 200, data: link })
 		const wrapper = mountBlock()
 		await flushPromises()
 
-		expect(wrapper.find('[data-test="sharing-screen-link-revoke"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="sharing-screen-link-off"]').text()).toBe('New screen links are switched off.')
-		expect(wrapper.find('[data-test="sharing-screen-link-create"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-revoke"]').exists(),
+		).toBe(true)
+		expect(wrapper.find('[data-test="sharing-screen-link-off"]').text()).toBe(
+			'New screen links are switched off.',
+		)
+		expect(
+			wrapper.find('[data-test="sharing-screen-link-create"]').exists(),
+		).toBe(false)
 	})
 
 	it('says so when creating fails', async () => {
@@ -155,9 +217,13 @@ describe('SharingScreenLink (REQ-KIOSK-006, REQ-KIOSK-007)', () => {
 		const wrapper = mountBlock()
 		await flushPromises()
 
-		await wrapper.find('[data-test="sharing-screen-link-create"]').trigger('click')
+		await wrapper
+			.find('[data-test="sharing-screen-link-create"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-test="sharing-screen-link-error"]').text()).toBe('The screen link could not be created.')
+		expect(wrapper.find('[data-test="sharing-screen-link-error"]').text()).toBe(
+			'The screen link could not be created.',
+		)
 	})
 })

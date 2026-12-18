@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\AnnouncementReceipt
  * @uses   \OCA\LaunchPad\Db\Announcement
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class AnnouncementReceiptReportTest extends TestCase {
 

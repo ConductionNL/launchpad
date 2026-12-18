@@ -27,6 +27,10 @@ use Psr\Log\LoggerInterface;
  * Tests for the per-language texts in DashboardVersionService::hydratePlacement().
  *
  * @covers \OCA\LaunchPad\Service\DashboardVersionService
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class DashboardVersionTextsTest extends TestCase {
 

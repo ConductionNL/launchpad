@@ -76,6 +76,23 @@ class ContainerChildKeysTest extends TestCase {
 	}//end testAKeyAnotherChildHoldsIsNotHandedOutTwice()
 
 	/**
+	 * When the key a keyless child would derive is already held by another
+	 * child, it derives a second, different one.
+	 *
+	 * @return void
+	 */
+	public function testADerivedKeyAnotherChildHoldsIsDerivedAgain(): void {
+		$keys    = new ContainerChildKeys();
+		$derived = $keys->stamp(content: ['placements' => [['type' => 'tile', 'uuid' => 'other'], ['type' => 'tile']]])['placements'][1]['uuid'];
+
+		$content = $keys->stamp(content: ['placements' => [['type' => 'tile', 'uuid' => $derived], ['type' => 'tile']]]);
+
+		$this->assertSame(expected: $derived, actual: $content['placements'][0]['uuid']);
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{16}$/', string: $content['placements'][1]['uuid']);
+		$this->assertNotSame(expected: $derived, actual: $content['placements'][1]['uuid']);
+	}//end testADerivedKeyAnotherChildHoldsIsDerivedAgain()
+
+	/**
 	 * Children inside tabs and nested wells get derived keys; stamping again
 	 * changes nothing.
 	 *

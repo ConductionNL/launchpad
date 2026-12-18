@@ -4,7 +4,7 @@
  * LaunchPadActivitySetting
  *
  * Shared base for LaunchPad's activity settings (REQ-DIGE-001). Every
- * setting sits in one "LaunchPad" group and can be changed for both the
+ * setting sits in one "Launchpad" group and can be changed for both the
  * stream and the email digest; subclasses only name the event type and
  * say whether mail defaults to on.
  *
@@ -71,7 +71,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 */
 	#[\Override]
 	public function getGroupName() {
-		return $this->l10n->t('LaunchPad');
+		return $this->l10n->t('Launchpad');
 	}//end getGroupName()
 
 	/**

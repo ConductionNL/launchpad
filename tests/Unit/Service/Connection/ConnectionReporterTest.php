@@ -3,7 +3,7 @@
 /**
  * ConnectionReporter unit tests.
  *
- * The reporter tells integriq's connection registry what LaunchPad's calls
+ * The reporter tells integriq's connection registry what Launchpad's calls
  * met, and asks integriq to resolve a connection again after a save. Every
  * test guards one way it could quietly stop telling the truth: reporting on
  * every page load, never reporting a change, reporting a key integriq refuses,
@@ -274,12 +274,12 @@ class ConnectionReporterTest extends TestCase {
 				[
 					'health-ping',
 					'unconfigured',
-					'healthping_allowed_hosts holds no JSON list of hosts, so LaunchPad refused the last call. Set it with occ.',
+					'healthping_allowed_hosts holds no JSON list of hosts, so Launchpad refused the last call. Set it with occ.',
 				],
 				[
 					'live-tiles',
 					'unconfigured',
-					'livetile_allowed_hosts holds no JSON list of hosts, so LaunchPad refused the last call. Set it with occ.',
+					'livetile_allowed_hosts holds no JSON list of hosts, so Launchpad refused the last call. Set it with occ.',
 				],
 			],
 			actual: array_map(static fn (array $row): array => array_slice($row, 1), $this->sentRows())

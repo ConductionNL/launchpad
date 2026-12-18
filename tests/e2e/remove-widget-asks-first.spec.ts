@@ -17,14 +17,18 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, test } from '@playwright/test'
 import { installBundleOverride } from './support/bundleOverride.ts'
-import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	clearSeededWidgets,
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 
 const STAMP = Date.now().toString(36)
 const API = '/index.php/apps/launchpad/api'
 const NAME = `E2E Remove asks ${STAMP}`
-const DIALOG = '[data-testid="remove-widget-dialog"]'
+const DIALOG = '[data-testid="cn-remove-widget-dialog"]'
 
 let admin: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -41,7 +45,9 @@ async function openInEditMode(page: Page): Promise<void> {
 	await installBundleOverride(page.context())
 	await page.goto('/index.php/apps/launchpad', { waitUntil: 'domcontentloaded' })
 	await expect(
-		page.locator(`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`),
+		page.locator(
+			`[data-testid="launchpad-dashboard-region"][data-dashboard-uuid="${dashboard!.uuid}"]`,
+		),
 	).toBeVisible({ timeout: 30_000 })
 	await enterEditMode(page)
 }
@@ -54,7 +60,10 @@ async function openInEditMode(page: Page): Promise<void> {
  */
 async function pressDelete(page: Page, menu: Locator): Promise<void> {
 	await menu.locator('button').first().click()
-	await page.getByTestId('cn-widget-edit-cog-delete').filter({ visible: true }).click()
+	await page
+		.getByTestId('cn-widget-edit-cog-delete')
+		.filter({ visible: true })
+		.click()
 }
 
 test.beforeAll(async () => {
@@ -62,7 +71,14 @@ test.beforeAll(async () => {
 	dashboard = await seedActiveDashboard(admin, NAME)
 	await clearSeededWidgets(admin, dashboard.id)
 	const seeds = [
-		{ widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2, content: { text: 'Light rain', contentMode: 'markdown' } },
+		{
+			widgetId: 'text',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 4,
+			gridHeight: 2,
+			content: { text: 'Light rain', contentMode: 'markdown' },
+		},
 		{
 			widgetId: 'container',
 			gridX: 4,
@@ -73,14 +89,38 @@ test.beforeAll(async () => {
 			content: {
 				title: 'Work apps',
 				placements: [
-					{ type: 'tile', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { title: 'Case system', linkType: 'url', linkValue: 'https://cases.example.org' } },
-					{ type: 'tile', gridX: 2, gridY: 0, gridWidth: 2, gridHeight: 2, content: { title: 'Service desk', linkType: 'url', linkValue: 'https://desk.example.org' } },
+					{
+						type: 'tile',
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 2,
+						gridHeight: 2,
+						content: {
+							title: 'Case system',
+							linkType: 'url',
+							linkValue: 'https://cases.example.org',
+						},
+					},
+					{
+						type: 'tile',
+						gridX: 2,
+						gridY: 0,
+						gridWidth: 2,
+						gridHeight: 2,
+						content: {
+							title: 'Service desk',
+							linkType: 'url',
+							linkValue: 'https://desk.example.org',
+						},
+					},
 				],
 			},
 		},
 	]
 	for (const data of seeds) {
-		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, { data })
+		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
+			data,
+		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
 })
@@ -92,7 +132,9 @@ test.afterAll(async () => {
 	}
 })
 
-test('Delete widget asks first: Cancel keeps it, Remove takes it off the draft', async ({ page }) => {
+test('Remove widget asks first: Cancel keeps it, Remove takes it off the draft', async ({
+	page,
+}) => {
 	await openInEditMode(page)
 	const widget = page.locator('.grid-stack-item').filter({ hasText: 'Light rain' })
 	await expect(widget).toHaveCount(1)
@@ -102,38 +144,62 @@ test('Delete widget asks first: Cancel keeps it, Remove takes it off the draft',
 	await expect(dialog.getByTestId('cn-dialog-title')).toHaveText('Remove widget?')
 	await expect(dialog.getByTestId('cn-dialog-eyebrow')).toHaveText(NAME)
 	// The widget is named as its header names it, never by its type id.
-	await expect(page.getByTestId('remove-widget-message')).toHaveText(new RegExp(`^The widget (?!text )\\S.* disappears from ${NAME}, with its own settings\\.$`))
-	await page.getByTestId('remove-widget-cancel').click()
-	await expect(page.getByTestId('remove-widget-message')).toHaveCount(0)
+	await expect(page.getByTestId('cn-remove-widget-what')).toHaveText(
+		new RegExp(
+			`^The widget (?!text )\\S.* leaves ${NAME}, with its own settings\\.$`,
+		),
+	)
+	await page.getByTestId('cn-remove-widget-cancel').click()
+	await expect(page.getByTestId('cn-remove-widget-what')).toHaveCount(0)
 	await expect(widget).toHaveCount(1)
 
 	await pressDelete(page, widget.getByTestId('cn-widget-edit-cog').first())
-	await page.getByTestId('remove-widget-confirm').click()
+	await page.getByTestId('cn-remove-widget-confirm').click()
 	await expect(widget).toHaveCount(0)
-	await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
+	await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText(
+		'Draft · 1 change',
+	)
 })
 
-test('Delete on a tile in a container asks for the tile, Delete on the container names its tiles', async ({ page }) => {
+test('Delete on a tile in a container asks for the tile, Delete on the container names its tiles', async ({
+	page,
+}) => {
 	await openInEditMode(page)
-	const container = page.locator('.grid-stack-item').filter({ hasText: 'Case system' }).filter({ hasText: 'Service desk' }).last()
+	const container = page
+		.locator('.grid-stack-item')
+		.filter({ hasText: 'Case system' })
+		.filter({ hasText: 'Service desk' })
+		.last()
 	await expect(container).toBeVisible()
 	const menus = container.getByTestId('cn-widget-edit-cog')
 
 	// The first menu in the container is its first tile's.
 	await pressDelete(page, menus.first())
-	await expect(page.locator(DIALOG).first().getByTestId('cn-dialog-title')).toHaveText('Remove tile?')
-	await expect(page.getByTestId('remove-widget-message')).toContainText('The tile Case system disappears from')
-	await page.getByTestId('remove-widget-cancel').click()
-	await expect(page.getByTestId('remove-widget-message')).toHaveCount(0)
+	await expect(
+		page.locator(DIALOG).first().getByTestId('cn-dialog-title'),
+	).toHaveText('Remove tile?')
+	await expect(page.getByTestId('cn-remove-widget-what')).toContainText(
+		'The tile Case system leaves',
+	)
+	await page.getByTestId('cn-remove-widget-cancel').click()
+	await expect(page.getByTestId('cn-remove-widget-what')).toHaveCount(0)
 
 	// The container's own menu is the last one.
 	await pressDelete(page, menus.last())
-	await expect(page.locator(DIALOG).first().getByTestId('cn-dialog-title')).toHaveText('Remove container?')
-	await expect(page.getByTestId('remove-widget-message')).toHaveText('The container Work apps holds 2 tiles. They disappear with it.')
-	await expect(page.locator('[data-testid="remove-widget-tiles"] li')).toHaveText(['Case system', 'Service desk'])
-	await expect(page.getByTestId('remove-widget-confirm')).toHaveText('Remove with 2 tiles')
+	await expect(
+		page.locator(DIALOG).first().getByTestId('cn-dialog-title'),
+	).toHaveText('Remove container?')
+	await expect(page.getByTestId('cn-remove-widget-what')).toHaveText(
+		'The container Work apps holds 2 tiles. They go with it.',
+	)
+	await expect(
+		page.locator('[data-testid="cn-remove-widget-children"] li'),
+	).toHaveText(['Case system', 'Service desk'])
+	await expect(page.getByTestId('cn-remove-widget-confirm')).toHaveText(
+		'Remove with 2 tiles',
+	)
 	await page.keyboard.press('Escape')
-	await expect(page.getByTestId('remove-widget-message')).toHaveCount(0)
+	await expect(page.getByTestId('cn-remove-widget-what')).toHaveCount(0)
 	await expect(container).toBeVisible()
 	await expect(container).toContainText('Case system')
 })

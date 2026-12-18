@@ -43,10 +43,12 @@ import {
  * The dashboard's own grid items. A container widget holds a grid of its own
  * (`.launchpad-container-grid`), whose children are not dashboard items.
  */
-export const TOP_LEVEL_ITEMS = '.grid-stack:not(.launchpad-container-grid) > .grid-stack-item'
+export const TOP_LEVEL_ITEMS =
+	'.grid-stack:not(.launchpad-container-grid) > .grid-stack-item'
 
 /** The top-level grid items a test placed: every one but the title (REQ-TTL-002). */
-export const WIDGET_ITEMS = '.grid-stack > .grid-stack-item:not(:has([data-widget-id="title"]))'
+export const WIDGET_ITEMS =
+	'.grid-stack > .grid-stack-item:not(:has([data-widget-id="title"]))'
 
 export interface OwnDashboard {
 	owner: Principal
@@ -90,8 +92,10 @@ export async function setUpOwnDashboard(
 			data: { allowUserDash: true },
 		})
 		expect(allow.status(), await allow.text()).toBe(200)
-		defaultRuleBefore = (await listRoleFeaturePermissions(admin))
-			.find((row) => row.groupId === 'default') ?? null
+		defaultRuleBefore =
+			(await listRoleFeaturePermissions(admin)).find(
+				(row) => row.groupId === 'default',
+			) ?? null
 		if (defaultRuleBefore !== null) {
 			await deleteRoleFeaturePermission(admin, defaultRuleBefore.id)
 		}
@@ -209,7 +213,9 @@ export async function placedWidgetCount(
 	api: APIRequestContext,
 	dashboardId: number,
 ): Promise<number> {
-	return (await readPlacements(api, dashboardId)).filter((p) => p.widgetId !== 'title').length
+	return (await readPlacements(api, dashboardId)).filter(
+		(p) => p.widgetId !== 'title',
+	).length
 }
 
 /**
@@ -266,21 +272,23 @@ export async function placementRects(
  * @return The rectangles.
  */
 export async function renderedRects(page: Page): Promise<Map<number, Rect>> {
-	const items = await page.evaluate(([selector, titleRows]) =>
-		Array.from(document.querySelectorAll(selector)).filter(
-			(el) => el.querySelector('[data-widget-id="title"]') === null,
-		).map(
-			(el) => [
-				Number(el.getAttribute('gs-id')),
-				{
-					x: Number(el.getAttribute('gs-x') ?? 0),
-					y: Number(el.getAttribute('gs-y') ?? 0) - titleRows,
-					w: Number(el.getAttribute('gs-w') ?? 1),
-					h: Number(el.getAttribute('gs-h') ?? 1),
-				},
-			],
-		),
-	[TOP_LEVEL_ITEMS, TITLE_ROWS] as const)
+	const items = await page.evaluate(
+		([selector, titleRows]) =>
+			Array.from(document.querySelectorAll(selector))
+				.filter(
+					(el) => el.querySelector('[data-widget-id="title"]') === null,
+				)
+				.map((el) => [
+					Number(el.getAttribute('gs-id')),
+					{
+						x: Number(el.getAttribute('gs-x') ?? 0),
+						y: Number(el.getAttribute('gs-y') ?? 0) - titleRows,
+						w: Number(el.getAttribute('gs-w') ?? 1),
+						h: Number(el.getAttribute('gs-h') ?? 1),
+					},
+				]),
+		[TOP_LEVEL_ITEMS, TITLE_ROWS] as const,
+	)
 	return new Map(items as Array<[number, Rect]>)
 }
 
@@ -326,12 +334,9 @@ export async function openOwnDashboard(
 	await session.page.setViewportSize({ width: 1600, height: 1000 })
 	await session.page.goto('/index.php/apps/launchpad/')
 	// The test's items plus the title (REQ-TTL-002).
-	await expect(session.page.locator(TOP_LEVEL_ITEMS)).toHaveCount(
-		items + 1,
-		{
-			timeout: 30_000,
-		},
-	)
+	await expect(session.page.locator(TOP_LEVEL_ITEMS)).toHaveCount(items + 1, {
+		timeout: 30_000,
+	})
 	await session.page.waitForFunction(() => {
 		const el = document.querySelector('.grid-stack') as
 			(HTMLElement & { gridstack?: unknown }) | null
@@ -352,20 +357,29 @@ export async function openOwnDashboard(
  * @return A promise-like for the response, once it arrives.
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
  */
-export function nextLayoutSave(page: Page, dashboardId: number): PromiseLike<Response> {
+export function nextLayoutSave(
+	page: Page,
+	dashboardId: number,
+): PromiseLike<Response> {
 	const run = async (): Promise<Response> => {
 		const response = page.waitForResponse(
 			(res) =>
 				res.request().method() === 'PUT'
-				&& new RegExp(`/api/dashboard/${dashboardId}(\\?|$)`).test(res.url()),
+				&& new RegExp(`/api/dashboard/${dashboardId}(\\?|$)`).test(
+					res.url(),
+				),
 			{ timeout: 15_000 },
 		)
-		const sidebarClose = page.locator('.dashboard-switcher-sidebar.open .dashboard-switcher-sidebar__close').first()
+		const sidebarClose = page
+			.locator(
+				'.dashboard-switcher-sidebar.open .dashboard-switcher-sidebar__close',
+			)
+			.first()
 		if (await sidebarClose.isVisible().catch(() => false)) {
 			await sidebarClose.click()
 		}
-		const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
-		if (await save.isVisible() && await save.isEnabled()) {
+		const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
+		if ((await save.isVisible()) && (await save.isEnabled())) {
 			await save.click()
 		}
 		return response

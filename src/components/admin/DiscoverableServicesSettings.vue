@@ -12,10 +12,18 @@
 		:name="t('launchpad', 'Services to discover')"
 		data-testid="admin-discoverable-services">
 		<p class="discoverable-services__hint">
-			{{ t('launchpad', 'Add tiles lists these services when they answer. LaunchPad only asks the addresses on this list.') }}
+			{{
+				t(
+					'launchpad',
+					'Add tiles lists these services when they answer. Launchpad only asks the addresses on this list.',
+				)
+			}}
 		</p>
 
-		<ul v-if="rows.length > 0" class="discoverable-services__list" data-testid="admin-discoverable-services-list">
+		<ul
+			v-if="rows.length > 0"
+			class="discoverable-services__list"
+			data-testid="admin-discoverable-services-list">
 			<li
 				v-for="row in rows"
 				:key="row.url"
@@ -32,7 +40,10 @@
 				</NcButton>
 			</li>
 		</ul>
-		<p v-else-if="loaded" class="discoverable-services__hint" data-testid="admin-discoverable-services-empty">
+		<p
+			v-else-if="loaded"
+			class="discoverable-services__hint"
+			data-testid="admin-discoverable-services-empty">
 			{{ t('launchpad', 'No services on this list yet.') }}
 		</p>
 
@@ -57,13 +68,11 @@
 		</form>
 
 		<div class="discoverable-services__actions">
-			<NcButton
-				variant="primary"
+			<!-- The card's Save sits at its right foot, as on every admin card (#3470). -->
+			<AdminCardSave
+				testid="admin-discoverable-services-save"
 				:disabled="!loaded || saving"
-				data-testid="admin-discoverable-services-save"
-				@click="save">
-				{{ t('launchpad', 'Save') }}
-			</NcButton>
+				@save="save" />
 			<p
 				v-if="error"
 				class="discoverable-services__error"
@@ -79,6 +88,7 @@
 import { CnSettingsSection, NcButton, NcTextField } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -94,6 +104,7 @@ export default {
 	name: 'DiscoverableServicesSettings',
 
 	components: {
+		AdminCardSave,
 		CnSettingsSection,
 		NcButton,
 		NcTextField,
@@ -143,7 +154,10 @@ export default {
 		 */
 		add() {
 			const service = { name: this.newName.trim(), url: this.newUrl.trim() }
-			this.rows = [...this.rows.filter((row) => row.url !== service.url), service]
+			this.rows = [
+				...this.rows.filter((row) => row.url !== service.url),
+				service,
+			]
 			this.newName = ''
 			this.newUrl = ''
 		},
@@ -167,12 +181,16 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await api.updateDiscoverableServices(this.rows.map((row) => ({ name: row.name, url: row.url })))
+				const { data } = await api.updateDiscoverableServices(
+					this.rows.map((row) => ({ name: row.name, url: row.url })),
+				)
 				this.rows = Array.isArray(data?.services) ? data.services : []
 				showSuccess(t('launchpad', 'Services to discover saved.'))
 			} catch (error) {
 				logger.error('Failed to save the services to discover:', error)
-				this.error = error?.response?.data?.message || t('launchpad', 'The services to discover could not be saved.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The services to discover could not be saved.')
 			} finally {
 				this.saving = false
 			}

@@ -101,7 +101,10 @@ import {
 	removeGroup,
 	removePrincipal,
 } from './support/principals.ts'
-import { grantRuleActionsToAll, writeActionMatrix } from './support/visibilityRules.ts'
+import {
+	grantRuleActionsToAll,
+	writeActionMatrix,
+} from './support/visibilityRules.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -417,11 +420,18 @@ async function pickGroup(
  * @param username the person to view as.
  */
 async function pickPerson(page: Page, username: string): Promise<void> {
-	const input = page.locator('[data-test="preview-person"] input, input[data-test="preview-person"]').first()
+	const input = page
+		.locator(
+			'[data-test="preview-person"] input, input[data-test="preview-person"]',
+		)
+		.first()
 	await input.click()
 	await input.fill(username)
 	const option = page.locator('.vs__dropdown-option').filter({ hasText: username })
-	await expect(option, `the people search must offer "${username}"`).toHaveCount(1, { timeout: 15_000 })
+	await expect(option, `the people search must offer "${username}"`).toHaveCount(
+		1,
+		{ timeout: 15_000 },
+	)
 	await option.click()
 	await page.keyboard.press('Escape')
 }
@@ -433,7 +443,12 @@ async function pickPerson(page: Page, username: string): Promise<void> {
  * @param moment a `datetime-local` value, e.g. `2026-07-23T14:30`.
  */
 async function pickMoment(page: Page, moment: string): Promise<void> {
-	await page.locator('[data-test="preview-datetime"] input, input[data-test="preview-datetime"]').first().fill(moment)
+	await page
+		.locator(
+			'[data-test="preview-datetime"] input, input[data-test="preview-datetime"]',
+		)
+		.first()
+		.fill(moment)
 }
 
 /** The body of the last `POST /api/visibility/preview` the page sent. */
@@ -501,7 +516,9 @@ async function renderedVerdict(
 	return (
 		(await items
 			.first()
-			.evaluate((el) => el.classList.contains('launchpad-grid-item--hidden-for-viewers'))) === false
+			.evaluate((el) =>
+				el.classList.contains('launchpad-grid-item--hidden-for-viewers'),
+			)) === false
 	)
 }
 
@@ -565,7 +582,9 @@ async function openVisibilityEditor(page: Page): Promise<void> {
 	await expect(page.locator(ADD_RULE)).toBeVisible({ timeout: 15_000 })
 	// A saved rule shows as a card (visibility-dialog-board-sync); open each
 	// card's editor so the row's fields are on screen as these tests expect.
-	const closed = page.locator('[data-test="rule-card-edit"][aria-expanded="false"]')
+	const closed = page.locator(
+		'[data-test="rule-card-edit"][aria-expanded="false"]',
+	)
 	while ((await closed.count()) > 0) {
 		await closed.first().click()
 	}
@@ -679,14 +698,20 @@ function lastWrite(
  * @return The rules the Save carried for the placement.
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
  */
-async function saveRulesDraft(page: Page, stored = true): Promise<Array<Record<string, unknown>>> {
+async function saveRulesDraft(
+	page: Page,
+	stored = true,
+): Promise<Array<Record<string, unknown>>> {
 	await page.keyboard.press('Escape')
 	await expect(page.locator(EDITOR)).toHaveCount(0, { timeout: 10_000 })
-	const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const saved = page.waitForResponse(
-		(res) => res.request().method() === 'PUT'
-			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
+		(res) =>
+			res.request().method() === 'PUT'
+			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+				new URL(res.url()).pathname,
+			)
 			&& res.request().postDataJSON()?.draft === true,
 	)
 	await save.click()
@@ -694,16 +719,28 @@ async function saveRulesDraft(page: Page, stored = true): Promise<Array<Record<s
 	if (stored) {
 		expect(response.status(), await response.text()).toBe(200)
 	}
-	const body = response.request().postDataJSON() as { placements: Array<{ id?: number, rules?: Array<Record<string, unknown>> }> }
+	const body = response.request().postDataJSON() as {
+		placements: Array<{ id?: number; rules?: Array<Record<string, unknown>> }>
+	}
 	const item = body.placements.find((p) => Number(p.id) === placementId)
-	expect(item?.rules, `the Save must carry the rules of placement ${placementId}`).toBeDefined()
+	expect(
+		item?.rules,
+		`the Save must carry the rules of placement ${placementId}`,
+	).toBeDefined()
 	return item!.rules!
 }
 
 /** No rule went over the separate rule routes: rules travel in the draft Save only. */
-function expectNoRuleRouteWrites(writes: Array<{ method: string; url: string }>): void {
-	const direct = writes.filter((w) => /\/api\/rules\/|\/api\/widgets\/\d+\/rules/.test(w.url))
-	expect(direct.map((w) => `${w.method} ${w.url}`), 'in edit mode the rules dialog changes the draft only (REQ-EDIT-001)').toEqual([])
+function expectNoRuleRouteWrites(
+	writes: Array<{ method: string; url: string }>,
+): void {
+	const direct = writes.filter((w) =>
+		/\/api\/rules\/|\/api\/widgets\/\d+\/rules/.test(w.url),
+	)
+	expect(
+		direct.map((w) => `${w.method} ${w.url}`),
+		'in edit mode the rules dialog changes the draft only (REQ-EDIT-001)',
+	).toEqual([])
 }
 
 test.describe('conditional-visibility editor — rule builder (REQ-CVUI-001)', () => {
@@ -812,14 +849,17 @@ test.describe('conditional-visibility editor — rule builder (REQ-CVUI-001)', (
 		// REQ-EDIT-001/002: the edit sits in the draft until Save, which
 		// carries the widget's rules on its placement.
 		expectNoRuleRouteWrites(writes)
-		const sent = (await saveRulesDraft(page)).find((r) => r.ruleType === 'attribute')
-		expect(sent?.ruleConfig, 'the Save must carry the updated ruleConfig').toEqual(
-			{
-				attribute: 'language',
-				operator: 'equals',
-				value: 'de',
-			},
+		const sent = (await saveRulesDraft(page)).find(
+			(r) => r.ruleType === 'attribute',
 		)
+		expect(
+			sent?.ruleConfig,
+			'the Save must carry the updated ruleConfig',
+		).toEqual({
+			attribute: 'language',
+			operator: 'equals',
+			value: 'de',
+		})
 		expectNoRuleRouteWrites(writes)
 
 		// And it must really be stored — a request that the server rejected
@@ -864,7 +904,10 @@ test.describe('conditional-visibility editor — rule builder (REQ-CVUI-001)', (
 		).toHaveCount(0)
 
 		expectNoRuleRouteWrites(writes)
-		expect(await saveRulesDraft(page), 'the Save must carry the widget with no rules left').toEqual([])
+		expect(
+			await saveRulesDraft(page),
+			'the Save must carry the widget with no rules left',
+		).toEqual([])
 
 		const api2 = await adminApi()
 		expect(
@@ -922,11 +965,13 @@ test.describe('conditional-visibility editor — rule builder (REQ-CVUI-001)', (
 		expect(
 			await saveRulesDraft(page),
 			'the Save must send exactly the canonical rule, nothing more',
-		).toEqual([{
-			ruleType: 'group',
-			ruleConfig: { groups: [GROUP.marketing, GROUP.sales] },
-			isInclude: true,
-		}])
+		).toEqual([
+			{
+				ruleType: 'group',
+				ruleConfig: { groups: [GROUP.marketing, GROUP.sales] },
+				isInclude: true,
+			},
+		])
 
 		// The persisted shape, read back from the server rather than echoed.
 		const api = await adminApi()
@@ -1587,8 +1632,14 @@ test.describe('conditional-visibility editor — preview (REQ-CVUI-004, REQ-CVUI
 				isInclude: true,
 			},
 		])
-		expect(body.context.userId, 'the preview must view as the chosen person').toBe(marketer!.username)
-		expect(body.context.groups, 'the person\'s own groups count, none are sent').toEqual([])
+		expect(
+			body.context.userId,
+			'the preview must view as the chosen person',
+		).toBe(marketer!.username)
+		expect(
+			body.context.groups,
+			"the person's own groups count, none are sent",
+		).toEqual([])
 		expect(body.context.datetime).toBe(expectedInstant)
 		expect(body.placementId).toBe(placementId)
 

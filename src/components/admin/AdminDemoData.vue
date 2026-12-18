@@ -9,7 +9,12 @@
 	     and Install, or View and Remove. -->
 	<CnSettingsSection
 		:name="t('launchpad', 'Demo data showcases')"
-		:description="t('launchpad', 'Install bundled example dashboards to give users a working starting point. Each showcase is created as a group-shared dashboard visible to all users; you can uninstall it at any time.')"
+		:description="
+			t(
+				'launchpad',
+				'Install bundled example dashboards to give users a working starting point. Each showcase is created as a group-shared dashboard visible to all users; you can uninstall it at any time.',
+			)
+		"
 		class="launchpad-demo-showcases"
 		data-testid="admin-demo-showcases">
 		<div v-if="loading" class="launchpad-demo-showcases__loading">
@@ -56,8 +61,15 @@
 					<td>
 						<span
 							class="launchpad-demo-showcases__pill"
-							:class="{ 'launchpad-demo-showcases__pill--on': showcase.isInstalled }">
-							{{ showcase.isInstalled ? t('launchpad', 'Installed') : t('launchpad', 'Not installed') }}
+							:class="{
+								'launchpad-demo-showcases__pill--on':
+									showcase.isInstalled,
+							}">
+							{{
+								showcase.isInstalled
+									? t('launchpad', 'Installed')
+									: t('launchpad', 'Not installed')
+							}}
 						</span>
 					</td>
 					<td class="launchpad-demo-showcases__actions">
@@ -98,7 +110,12 @@
 				</tr>
 			</AdminTable>
 			<p class="launchpad-demo-showcases__hint">
-				{{ t('launchpad', 'Install creates the dashboards and their widgets. Remove asks first and only takes away what the showcase made.') }}
+				{{
+					t(
+						'launchpad',
+						'Install creates the dashboards and their widgets. Remove asks first and only takes away what the showcase made.',
+					)
+				}}
 			</p>
 		</template>
 
@@ -120,7 +137,11 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnSettingsSection,
+	NcButton,
+} from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcNoteCard } from '@nextcloud/vue'
 import AdminTable from './AdminTable.vue'
@@ -282,18 +303,19 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async view(showcase) {
-			const path = await api.getDashboardPath(showcase.installedDashboardUuid)
-				.then((response) => String(response?.data?.path ?? '').replace(/^\/+/, ''))
+			const path = await api
+				.getDashboardPath(showcase.installedDashboardUuid)
+				.then((response) =>
+					String(response?.data?.path ?? '').replace(/^\/+/, ''),
+				)
 				.catch(() => '')
 			window.location.assign(generateUrl(`/apps/launchpad/${path}`))
 		},
-
 	},
 }
 </script>
 
 <style scoped>
-
 .launchpad-demo-showcases__title {
 	font-weight: 600;
 }
@@ -305,12 +327,15 @@ export default {
 	font-size: 0.9em;
 }
 
+/* Board LpAdminDemoData: a 13px semibold pill in the soft secondary text. */
 .launchpad-demo-showcases__pill {
 	display: inline-block;
-	padding: 2px 10px;
+	padding: 3px 10px;
 	border-radius: var(--border-radius-pill);
 	background: var(--color-background-dark);
-	font-size: 0.9em;
+	color: var(--cn-board-text-soft, var(--color-main-text));
+	font-size: 13px;
+	font-weight: 600;
 	white-space: nowrap;
 }
 

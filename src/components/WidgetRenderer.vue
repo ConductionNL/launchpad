@@ -13,6 +13,7 @@
 		<component
 			:is="registryEntry.renderer"
 			v-if="registryEntry"
+			ref="content"
 			:content="periodContent"
 			:placement="placement"
 			v-bind="rendererProps"
@@ -21,7 +22,9 @@
 			@status="(status) => $emit('status', status)"
 			@header="(header) => $emit('header', header)"
 			@edit="$emit('editRequest')"
-			@editRequest="$emit('editRequest')" />
+			@editRequest="$emit('editRequest')"
+			@addChild="(target) => $emit('addChild', target || {})"
+			@update:content="(content) => $emit('childLayout', content)" />
 
 		<CalculatedValues v-if="registryEntry" :placement="placement" />
 
@@ -42,17 +45,49 @@
 				:showMoreUrl="widget.widgetUrl"
 				:loading="loading || itemsLoading"
 				:roundIcons="widget.itemIconsRound">
+				<!-- #3840: the widget's icon URL, else its icon class, else no
+				     icon box at all above the empty text. -->
 				<template #empty-content>
 					<NcEmptyContent
-						v-if="emptyContentMessage"
-						:description="emptyContentMessage">
-						<template #icon>
-							<span :class="widget.iconClass" />
+						class="widget-renderer__empty"
+						:description="
+							emptyContentMessage || t('launchpad', 'No data yet.')
+						">
+						<template v-if="widget.iconUrl || widget.iconClass" #icon>
+							<img
+								v-if="widget.iconUrl"
+								:src="widget.iconUrl"
+								alt=""
+								class="widget-renderer__empty-icon"
+								data-testid="widget-renderer-empty-icon" />
+							<span
+								v-else
+								:class="widget.iconClass"
+								data-testid="widget-renderer-empty-icon" />
 						</template>
 					</NcEmptyContent>
 				</template>
 			</NcDashboardWidget>
 		</template>
+
+		<!-- #3781: an older-type widget while the legacy widget bridge is off:
+		     its script is not on the page, so it says so at once instead of
+		     waiting and then staying blank. -->
+		<NcEmptyContent
+			v-else-if="legacyUnavailable"
+			class="widget-renderer__unavailable"
+			:name="t('launchpad', 'Widget not available')"
+			:description="
+				t(
+					'launchpad',
+					'An administrator has switched off the legacy widget bridge that this widget needs.',
+				)
+			"
+			data-testid="widget-renderer-legacy-unavailable">
+			<template #icon>
+				<AlertCircleOutline :size="48" />
+			</template>
+		</NcEmptyContent>
 
 		<!-- Legacy Widget - Mount via callback -->
 		<div
@@ -99,8 +134,11 @@ import {
 import { useCalculatedFieldsStore } from '../stores/calculatedFields.js'
 import { useTileStore } from '../stores/tiles.js'
 import { useWidgetStore } from '../stores/widgets.js'
+import { calendarCardContent } from '../utils/calendarCardContent.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
+import { isLegacyWidgetBridgeOn } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
+import { withLegacyNotepad } from '../utils/notepadPreferences.js'
 import { placementContent } from '../utils/placementContent.js'
 import { readerContent, readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner, welcomeBannerContent } from '../utils/welcomeBanner.js'
@@ -172,14 +210,29 @@ export default {
 	 * app-agnostic.
 	 *
 	 * @return {object} the injected data-source adapters.
+	 * @spec openspec/specs/people-widget/spec.md
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	provide() {
-		return buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content)
+		return {
+			...buildWidgetDataProvide(
+				() => this.placement?.id,
+				() => this.placement?.content,
+			),
+
+			// #3755: the Notepad keys its note by this widget's dashboard, and
+			// an empty Notepad takes over the note all Notepads shared before
+			// (the injections are resolved before provide() runs).
+			cnDashboardPageId: () => this.placement?.dashboardId || null,
+			cnUserPreferences: withLegacyNotepad(this.parentUserPreferences),
+		}
 	},
 
 	inject: {
 		/** The period the dashboard's dated widgets follow (REQ-DPD-002), a ref, or null. */
 		dashboardPeriod: { from: 'dashboardPeriod', default: null },
+		/** The reader's preference group CnAppRoot provides (#3755). */
+		parentUserPreferences: { from: 'cnUserPreferences', default: null },
 	},
 
 	props: {
@@ -192,7 +245,15 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded'],
+	emits: [
+		'editRequest',
+		'status',
+		'header',
+		'loaded',
+		'addChild',
+		'childLayout',
+		'unavailable',
+	],
 
 	data() {
 		return {
@@ -203,6 +264,8 @@ export default {
 			refreshInterval: null,
 			// Local reactive data for widget items.
 			localWidgetItemsData: { items: [], loading: false },
+			// #3781: an older-type widget that cannot load with the bridge off.
+			legacyUnavailable: false,
 		}
 	},
 
@@ -227,21 +290,30 @@ export default {
 		 * The content a registry renderer gets: with the dashboard's period on
 		 * every register source that names a period field, so the stat card,
 		 * stats block, chart and table count only the chosen period. A widget
-		 * without a period field gets its content as stored.
+		 * without a period field gets its content as stored. A calendar under
+		 * its card title draws no title of its own (#3441).
 		 *
 		 * @return {object} the content.
 		 *
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
+		 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-008-render-modes
 		 */
 		periodContent() {
 			if (isWelcomeBanner(this.placement)) {
 				return welcomeBannerContent(this.readerContent)
 			}
+			const content = calendarCardContent(this.placement, this.readerContent)
 			const period = unref(this.dashboardPeriod)
-			if (!period) {
-				return this.readerContent
+			// In edit mode a container writes its children back from this
+			// content, so the period is left off there: a move must never
+			// store the period's date filter.
+			if (
+				!period
+				|| (this.editMode && Array.isArray(this.readerContent?.placements))
+			) {
+				return content
 			}
-			return contentWithPeriod(this.readerContent, period, new Date())
+			return contentWithPeriod(content, period, new Date())
 		},
 
 		/**
@@ -282,13 +354,22 @@ export default {
 		 * Full-bleed widget types paint their own edge-to-edge surface (banner
 		 * image/colour, divider rule) and must not be inset by the renderer's
 		 * default 16px padding — otherwise a header banner leaves a gap inside
-		 * its cell. Other widgets keep the padding for breathing room.
+		 * its cell. The today-first hero is one too: it paints its own ground
+		 * and radius, and the 16px left it 16px inside the cards below it on
+		 * each side (TodayFirst board: the hero spans the same gutters as the
+		 * KPI row). Other widgets keep the padding for breathing room.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
 		 * @return {boolean} true when the widget should render edge-to-edge.
 		 */
 		isFullBleed() {
-			return ['header', 'image', 'divider', 'section-heading'].includes(this.placement?.widgetId)
+			return [
+				'header',
+				'image',
+				'divider',
+				'section-heading',
+				'today-first',
+			].includes(this.placement?.widgetId)
 		},
 
 		/**
@@ -300,14 +381,22 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		rendererProps() {
-			const props = buildRendererExtraProps(this.placement?.widgetId)
+			const props = buildRendererExtraProps(
+				this.placement?.widgetId,
+				this.placement,
+			)
 			if (EDIT_FLAG_WIDGETS.includes(this.placement?.widgetId)) {
 				return { ...props, isAdmin: this.editMode, canEdit: this.editMode }
 			}
 			// REQ-TILE-041: a group shows its tiles' menu, and its stored
 			// layout, only in edit mode, so it is told when that is.
-			if (this.placement?.widgetId === 'container') {
-				return { ...props, editMode: this.editMode }
+			// REQ-CONT-010, REQ-TABS-006: a container and a tabs widget offer
+			// Add widget here only in edit mode.
+			if (
+				this.placement?.widgetId === 'container'
+				|| this.placement?.widgetId === 'tabs'
+			) {
+				return { ...props, editMode: this.editMode, addable: this.editMode }
 			}
 			return props
 		},
@@ -350,7 +439,10 @@ export default {
 					textColor: this.placement.tileTextColor,
 					linkType: this.placement.tileLinkType,
 					linkValue: this.placement.tileLinkValue,
-					internalUrl: (this.placement.content && this.placement.content.internalUrl) || '',
+					internalUrl:
+						(this.placement.content
+							&& this.placement.content.internalUrl)
+						|| '',
 				}
 			}
 			// Referenced tile: resolve the Tile entity from the store by id.
@@ -401,7 +493,12 @@ export default {
 			return items.map(toDashboardItem)
 		},
 
-		/** @spec openspec/specs/widgets/spec.md */
+		/**
+		 * The widget's own empty text; the card says 'No data yet.' when it sends none (#3788).
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		emptyContentMessage() {
 			return this.widgetItemsData.emptyContentMessage || ''
 		},
@@ -460,7 +557,11 @@ export default {
 			// A renderer that emits `loaded` is waited for; any other counts
 			// as loaded once it has rendered its content, after its chunk
 			// when it loads on demand (REQ-FPS-004).
-			settleWhenRendered(this.registryEntry.renderer, this.settle, this.$nextTick)
+			settleWhenRendered(
+				this.registryEntry.renderer,
+				this.settle,
+				this.$nextTick,
+			)
 			return
 		}
 		if (this.widget || this.isTileWidget) {
@@ -483,6 +584,18 @@ export default {
 
 	methods: {
 		...mapActions(useWidgetStore, ['loadWidgetItems', 'refreshWidgetItems']),
+
+		/**
+		 * Refresh the widget now, from the card's Actions menu: a renderer
+		 * with a `forceRefresh` (the people widget) drops its cache and
+		 * fetches again (REQ-PPL-012). Others are left as they are.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		refresh() {
+			this.$refs.content?.forceRefresh?.()
+		},
 
 		/**
 		 * Say once that the first content has settled, loaded or failed, so
@@ -510,7 +623,10 @@ export default {
 		 */
 		onWidgetData(data) {
 			if (this.placement?.id !== undefined && this.placement?.id !== null) {
-				useCalculatedFieldsStore().setWidgetData(String(this.placement.id), data)
+				useCalculatedFieldsStore().setWidgetData(
+					String(this.placement.id),
+					data,
+				)
 			}
 		},
 
@@ -600,10 +716,7 @@ export default {
 				// Explicitly sync local data from store after loading.
 				this.updateLocalWidgetItems()
 
-				if (
-					this.widget.reloadInterval
-					&& this.widget.reloadInterval > 0
-				) {
+				if (this.widget.reloadInterval && this.widget.reloadInterval > 0) {
 					this.setupAutoRefresh(this.widget.reloadInterval)
 				}
 			} catch (error) {
@@ -621,6 +734,19 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		async initLegacyWidget() {
+			// #3781: with the bridge off the widget's script is not on the
+			// page; say so at once and count the card as settled.
+			if (
+				!isLegacyWidgetBridgeOn()
+				&& !widgetBridge.hasWidgetCallback(this.widget.id)
+			) {
+				this.legacyUnavailable = true
+				// The card leaves out the widget's own footer links, so the
+				// whole message fits (#3781 recheck: Teams' footer hid it).
+				this.$emit('unavailable')
+				this.$nextTick(this.settle)
+				return
+			}
 			try {
 				logger.debug(
 					'[WidgetRenderer] Legacy widget detected:',
@@ -764,6 +890,37 @@ export default {
 	padding: 16px;
 }
 
+/* #3781: the message keeps to its card. It scrolls rather than being cut off,
+   and in a narrow card the icon and heading are smaller. */
+.widget-renderer__unavailable {
+	box-sizing: border-box;
+	height: 100%;
+	overflow-y: auto;
+	justify-content: safe center;
+	container-type: inline-size;
+}
+
+@container (max-width: 320px) {
+	.widget-renderer__unavailable :deep(.empty-content__icon) {
+		width: 32px;
+		height: 32px;
+		margin-bottom: 8px;
+	}
+
+	.widget-renderer__unavailable :deep(.empty-content__icon svg) {
+		width: 32px !important;
+		height: 32px !important;
+		max-width: 32px !important;
+		max-height: 32px !important;
+	}
+
+	.widget-renderer__unavailable :deep(.empty-content__name) {
+		margin-bottom: 4px;
+		font-size: 16px;
+		line-height: 1.3;
+	}
+}
+
 /* Full-bleed widgets (header banner, image, divider) paint edge-to-edge; a
    section heading starts on the grid's line, as the boards draw it. */
 .widget-renderer--flush {
@@ -779,5 +936,22 @@ export default {
 
 .widget-renderer__legacy {
 	height: 100%;
+}
+
+/* #3840: NcDashboardWidget pads its empty state by 5vh for Nextcloud's
+   full-height panels; in a card of fixed height that pushed the text out of
+   the card on a tall window. A fixed gap keeps it in place at any height. */
+.widget-renderer :deep(.dashboard-widget .empty-content),
+.widget-renderer :deep(.widget-renderer__empty) {
+	padding-top: 8px;
+	margin-top: 0;
+}
+
+.widget-renderer__empty-icon {
+	width: 48px;
+	height: 48px;
+	object-fit: contain;
+	/* Apps' dashboard icons are dark glyphs; Nextcloud inverts them in dark theme (#3840). */
+	filter: var(--background-invert-if-dark);
 }
 </style>

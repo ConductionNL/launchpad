@@ -9,12 +9,12 @@
 			{{
 				t(
 					'launchpad',
-					'Cleaned on save: imports, addresses to other sites and script-like constructs are removed, and every rule is limited to LaunchPad.',
+					'Cleaned on save: imports, addresses to other sites and script-like constructs are removed, and every rule is limited to Launchpad.',
 				)
 			}}
 		</p>
 		<label class="custom-css__label" for="launchpad-admin-custom-css">
-			{{ t('launchpad', 'CSS for all of LaunchPad') }}
+			{{ t('launchpad', 'CSS for all of Launchpad') }}
 		</label>
 		<textarea
 			id="launchpad-admin-custom-css"
@@ -38,7 +38,11 @@
 			class="custom-css__removed"
 			role="status"
 			data-testid="admin-custom-css-removed">
-			{{ t('launchpad', 'Removed: {constructs}', { constructs: removed.join(', ') }) }}
+			{{
+				t('launchpad', 'Removed: {constructs}', {
+					constructs: removed.join(', '),
+				})
+			}}
 		</p>
 		<p
 			v-else-if="saved"

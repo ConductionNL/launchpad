@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\LaunchPad\Exception\FolderNotFoundException
  * @uses   \OCA\LaunchPad\Exception\NoAccessException
  * @uses   \OCA\LaunchPad\Exception\ResourceException
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  */
 class FilesWidgetControllerContentsGoldenTest extends TestCase {
 

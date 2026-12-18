@@ -16,14 +16,23 @@
 import { tileMode } from './tileMode.js'
 
 /** The tile fields a link tile carries in its content, in form order. */
-export const LINK_TILE_FIELDS = Object.freeze(['title', 'icon', 'iconType', 'backgroundColor', 'textColor', 'linkType', 'linkValue'])
+export const LINK_TILE_FIELDS = Object.freeze([
+	'title',
+	'icon',
+	'iconType',
+	'backgroundColor',
+	'textColor',
+	'linkType',
+	'linkValue',
+])
 
 /** A link tile's fields when nothing is stored, as the tile route defaults them. */
 const FIELD_DEFAULTS = Object.freeze({
 	title: '',
 	icon: 'icon-link',
 	iconType: 'class',
-	backgroundColor: '#0082c9',
+	// Empty draws the theme's primary colour (tileBackground).
+	backgroundColor: '',
 	textColor: '#ffffff',
 	linkType: 'url',
 	linkValue: '',
@@ -49,9 +58,11 @@ const COLUMNS = Object.freeze({
  * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
  */
 export function isContentLinkTile(placement) {
-	return placement?.widgetId === 'tile'
+	return (
+		placement?.widgetId === 'tile'
 		&& !placement?.tileType
 		&& tileMode(placement?.content) === 'link'
+	)
 }
 
 /**
@@ -68,7 +79,10 @@ export function linkTileFields(placement) {
 	const fields = {}
 	for (const field of LINK_TILE_FIELDS) {
 		const value = fromContent ? content[field] : placement?.[COLUMNS[field]]
-		fields[field] = fromContent && (value === undefined || value === null) ? FIELD_DEFAULTS[field] : value
+		fields[field] =
+			fromContent && (value === undefined || value === null)
+				? FIELD_DEFAULTS[field]
+				: value
 	}
 	return fields
 }
@@ -85,7 +99,10 @@ export function linkTileFieldContent(tileData) {
 	const content = {}
 	for (const field of LINK_TILE_FIELDS) {
 		const value = tileData?.[field]
-		content[field] = value === undefined || value === null || value === '' ? FIELD_DEFAULTS[field] : value
+		content[field] =
+			value === undefined || value === null || value === ''
+				? FIELD_DEFAULTS[field]
+				: value
 	}
 	return content
 }

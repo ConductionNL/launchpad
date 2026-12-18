@@ -32,7 +32,9 @@ describe('the shared evaluator suite (REQ-CALC-005)', () => {
 			const names = Object.keys(c.context.calculated ?? {})
 			expect(parse(c.expression, { calculatedNames: names })).toEqual(c.ast)
 			if ('error' in c) {
-				expect(() => evaluate(c.ast, c.context, { now: c.now })).toThrow(new EvaluationError(c.error))
+				expect(() => evaluate(c.ast, c.context, { now: c.now })).toThrow(
+					new EvaluationError(c.error),
+				)
 				return
 			}
 			expectClose(evaluate(c.ast, c.context, { now: c.now }), c.expected)
@@ -48,17 +50,30 @@ describe('evaluate', () => {
 		expect(evaluate(ast, { row: { revenue: 120000, cost: 70000 } })).toBe(50000)
 	})
 
-	it('reads a cross-widget calculated value before the widget\'s data', () => {
+	it("reads a cross-widget calculated value before the widget's data", () => {
 		const ast = parse('widget:w2.total')
-		expect(evaluate(ast, { widgets: { w2: { total: 1 } }, widgetCalculated: { w2: { total: 2 } } })).toBe(2)
+		expect(
+			evaluate(ast, {
+				widgets: { w2: { total: 1 } },
+				widgetCalculated: { w2: { total: 2 } },
+			}),
+		).toBe(2)
 		expect(evaluate(ast, { widgets: {} })).toBeNull()
 	})
 
 	it('refuses a value of the wrong kind at run time', () => {
-		expect(() => evaluate(parse('a + 1'), { row: { a: 'x' } })).toThrow('+ needs a number')
-		expect(() => evaluate(parse('a and true'), { row: { a: 1 } })).toThrow("'and' needs a boolean")
-		expect(() => evaluate(parse('a < b'), { row: { a: 1, b: 'x' } })).toThrow("'<' needs two numbers, two strings or two dates")
-		expect(() => evaluate({ type: 'call', name: 'nope', args: [] })).toThrow("unknown function 'nope'")
+		expect(() => evaluate(parse('a + 1'), { row: { a: 'x' } })).toThrow(
+			'+ needs a number',
+		)
+		expect(() => evaluate(parse('a and true'), { row: { a: 1 } })).toThrow(
+			"'and' needs a boolean",
+		)
+		expect(() => evaluate(parse('a < b'), { row: { a: 1, b: 'x' } })).toThrow(
+			"'<' needs two numbers, two strings or two dates",
+		)
+		expect(() => evaluate({ type: 'call', name: 'nope', args: [] })).toThrow(
+			"unknown function 'nope'",
+		)
 	})
 
 	it('uses the current time when none is given', () => {
@@ -71,7 +86,12 @@ describe('evaluate', () => {
 describe('readPath', () => {
 	it('reads through objects and lists, null when absent', () => {
 		expect(readPath({ a: { b: 1 } }, 'a.b')).toBe(1)
-		expect(readPath({ a: [{ b: 1 }, { c: 2 }, { b: [3, 4] }] }, 'a.b')).toEqual([1, null, 3, 4])
+		expect(readPath({ a: [{ b: 1 }, { c: 2 }, { b: [3, 4] }] }, 'a.b')).toEqual([
+			1,
+			null,
+			3,
+			4,
+		])
 		expect(readPath({ a: 1 }, 'a.b')).toBeNull()
 		expect(readPath(null, 'a')).toBeNull()
 	})
@@ -80,12 +100,25 @@ describe('readPath', () => {
 describe('evaluateField (REQ-CALC-008)', () => {
 	it('returns the value of a field that evaluates', () => {
 		const field = { expression: 'a / b', compiledExpression: parse('a / b') }
-		expect(evaluateField(field, { row: { a: 1, b: 4 } })).toEqual({ value: 0.25 })
+		expect(evaluateField(field, { row: { a: 1, b: 4 } })).toEqual({
+			value: 0.25,
+		})
 	})
 
 	it('turns a failure into an inline error with the expression and the inputs it read', () => {
-		const field = { expression: 'a / b + widget:w2.x + rate', compiledExpression: parse('a / b + widget:w2.x + rate', { calculatedNames: ['rate'] }) }
-		expect(evaluateField(field, { row: { a: 1, b: 0 }, widgets: { w2: { x: 3 } }, calculated: { rate: 2 } })).toEqual({
+		const field = {
+			expression: 'a / b + widget:w2.x + rate',
+			compiledExpression: parse('a / b + widget:w2.x + rate', {
+				calculatedNames: ['rate'],
+			}),
+		}
+		expect(
+			evaluateField(field, {
+				row: { a: 1, b: 0 },
+				widgets: { w2: { x: 3 } },
+				calculated: { rate: 2 },
+			}),
+		).toEqual({
 			error: 'division by zero',
 			expression: 'a / b + widget:w2.x + rate',
 			inputs: { a: 1, b: 0, 'widget:w2.x': 3, rate: 2 },
@@ -94,7 +127,15 @@ describe('evaluateField (REQ-CALC-008)', () => {
 
 	it('reports a failure that is not an evaluation error without its message', () => {
 		const field = { expression: 'x', compiledExpression: { type: 'bogus' } }
-		expect(evaluateField(field, {})).toEqual({ error: 'unknown node \'bogus\'', expression: 'x', inputs: {} })
-		expect(evaluateField({ compiledExpression: null }, {})).toEqual({ error: 'evaluation failed', expression: '', inputs: {} })
+		expect(evaluateField(field, {})).toEqual({
+			error: "unknown node 'bogus'",
+			expression: 'x',
+			inputs: {},
+		})
+		expect(evaluateField({ compiledExpression: null }, {})).toEqual({
+			error: 'evaluation failed',
+			expression: '',
+			inputs: {},
+		})
 	})
 })

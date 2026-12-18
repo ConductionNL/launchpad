@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Controller\RequestActor
  * @uses \OCA\LaunchPad\Controller\ResponseHelper
  * @uses \OCA\LaunchPad\Controller\UserResponses
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
 class DashboardApiControllerShowAccessTest extends TestCase {
 

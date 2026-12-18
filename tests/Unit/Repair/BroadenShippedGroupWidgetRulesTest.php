@@ -93,7 +93,7 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 
 		$this->runStep(rules: $rules, updated: $updated);
 
-		$this->assertCount(4, $updated);
+		$this->assertCount(expectedCount: 4, haystack: $updated);
 		$hrm = $rules['hrm'];
 		$this->assertSame(
 			expected: (new WidgetTypeList())->withOwnTypes(widgetIds: SeedRolePermissions::SHIPPED_GROUP_RULES['hrm']['allowed']),
@@ -148,4 +148,47 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 
 		(new BroadenShippedGroupWidgetRules($mapper, $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
 	}//end testAFailureIsAWarningAndTheRestRuns()
+	/**
+	 * The step names what it does in the repair output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		$step = new BroadenShippedGroupWidgetRules(
+			$this->createMock(originalClassName: RoleFeaturePermissionMapper::class),
+			$this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame(expected: 'Let the members of the shipped group widget rules keep Launchpad widgets', actual: $step->getName());
+	}//end testTheStepNamesWhatItDoes()
+	/**
+	 * A group rule an older version widened gains the types added since and
+	 * keeps its denial; one missing a type of that older list was edited and
+	 * is kept; one already current is not written again.
+	 *
+	 * @return void
+	 */
+	public function testAnOlderWidenedRuleGainsTheNewTypes(): void {
+		$list   = new WidgetTypeList();
+		$oldest = $list->shippedLists()[0];
+		$hrm    = SeedRolePermissions::SHIPPED_GROUP_RULES['hrm'];
+		$rules  = [
+			'hrm' => self::rule(groupId: 'hrm', allowed: array_merge($hrm['allowed'], $oldest, ['tabs']), denied: $hrm['denied']),
+			'managers' => self::rule(
+				groupId: 'managers',
+				allowed: array_merge(SeedRolePermissions::SHIPPED_GROUP_RULES['managers']['allowed'], array_diff($oldest, ['clock']))
+			),
+			'medewerkers' => self::rule(
+				groupId: 'medewerkers',
+				allowed: $list->withOwnTypes(widgetIds: SeedRolePermissions::SHIPPED_GROUP_RULES['medewerkers']['allowed'])
+			),
+		];
+		$updated = [];
+
+		$this->runStep(rules: $rules, updated: $updated);
+
+		$this->assertSame(expected: [$rules['hrm']], actual: $updated);
+		$this->assertSame(expected: $list->withOwnTypes(widgetIds: $hrm['allowed']), actual: $rules['hrm']->getAllowedWidgetsDecoded());
+		$this->assertSame(expected: ['system_monitor'], actual: $rules['hrm']->getDeniedWidgetsDecoded());
+	}//end testAnOlderWidenedRuleGainsTheNewTypes()
 }//end class

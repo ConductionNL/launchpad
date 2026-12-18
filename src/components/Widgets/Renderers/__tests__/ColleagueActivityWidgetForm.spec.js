@@ -26,7 +26,10 @@ describe('ColleagueActivityWidgetForm', () => {
 	it('starts at ten lines over seven days, with labelled selects', () => {
 		const selects = mount(ColleagueActivityWidgetForm).findAll('.select-stub')
 
-		expect(selects.map((s) => s.attributes('data-label'))).toEqual(['Lines to show', 'Days back'])
+		expect(selects.map((s) => s.attributes('data-label'))).toEqual([
+			'Lines to show',
+			'Days back',
+		])
 		expect(selects.map((s) => s.attributes('data-value'))).toEqual(['10', '7'])
 	})
 
@@ -35,7 +38,9 @@ describe('ColleagueActivityWidgetForm', () => {
 			props: { editingWidget: { content: { limit: 20, days: 3 } } },
 		})
 
-		expect(wrapper.findAll('.select-stub').map((s) => s.attributes('data-value'))).toEqual(['20', '7'])
+		expect(
+			wrapper.findAll('.select-stub').map((s) => s.attributes('data-value')),
+		).toEqual(['20', '7'])
 	})
 
 	it('emits both settings whenever one changes', async () => {
@@ -45,7 +50,10 @@ describe('ColleagueActivityWidgetForm', () => {
 		await selects[1].vm.$emit('update:modelValue', 30)
 		await selects[0].vm.$emit('update:modelValue', 999)
 
-		expect(wrapper.emitted('update:content')).toEqual([[{ limit: 10, days: 30 }], [{ limit: 10, days: 30 }]])
+		expect(wrapper.emitted('update:content')).toEqual([
+			[{ limit: 10, days: 30 }],
+			[{ limit: 10, days: 30 }],
+		])
 		expect(wrapper.vm.validate()).toEqual([])
 	})
 })

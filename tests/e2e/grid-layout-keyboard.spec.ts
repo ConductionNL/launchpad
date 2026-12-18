@@ -99,9 +99,10 @@ function item(page: Page, id: number): Locator {
 async function openEditing(browser: Browser, count: number) {
 	const session = await openOwnDashboard(browser, own!, count)
 	await enterEditMode(session.page)
-	await expect(
-		session.page.locator(WIDGET_ITEMS).first(),
-	).toHaveAttribute('tabindex', '0')
+	await expect(session.page.locator(WIDGET_ITEMS).first()).toHaveAttribute(
+		'tabindex',
+		'0',
+	)
 	return session
 }
 
@@ -116,7 +117,7 @@ async function openMovePanel(page: Page, id: number): Promise<Locator> {
 	await item(page, id).focus()
 	await page.keyboard.press('Enter')
 	await expect(page.locator(MENU)).toBeVisible()
-	await page.locator('[data-testid="ctx-move"]').focus()
+	await page.locator('[data-testid="ctx-move"]').getByRole('menuitem').focus()
 	await page.keyboard.press('Enter')
 	const panel = page.locator(PANEL)
 	await expect(panel).toBeVisible()
@@ -161,7 +162,9 @@ test('in edit mode Tab lands on each of three widgets in turn with a visible foc
 		}
 		// Start from the top of the document. A click on the container's corner
 		// lands on the navigation toggle that overlaps it.
-		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+		await page.evaluate(() =>
+			(document.activeElement as HTMLElement | null)?.blur(),
+		)
 
 		const visited: number[] = []
 		for (let press = 0; press < 120 && visited.length < ids.length; press++) {
@@ -179,7 +182,11 @@ test('in edit mode Tab lands on each of three widgets in turn with a visible foc
 				}
 			})
 			// The dashboard's title is a grid item too (REQ-TTL-002); follow the three.
-			if (focused !== null && ids.includes(focused.id) && !visited.includes(focused.id)) {
+			if (
+				focused !== null
+				&& ids.includes(focused.id)
+				&& !visited.includes(focused.id)
+			) {
 				visited.push(focused.id)
 				expect(focused.outline, `focus ring on ${focused.id}`).toBe('solid')
 				expect(focused.width).toBe('2px')
@@ -221,6 +228,37 @@ test('Enter or Space on a focused widget opens the right-click menu, which offer
 			await page.locator('[data-testid="ctx-cancel"]').click()
 			await expect(menu).toHaveCount(0)
 		}
+	} finally {
+		await context.close()
+	}
+})
+
+// #3857 / #323: the menu is the kit's CnContextMenu (NcActions), so its own
+// keyboard use comes with it.
+test('the widget menu is used by keyboard: focus on the first item, arrows move, Escape closes and gives the widget its focus back', async ({
+	browser,
+}) => {
+	const [only] = await seed([{ x: 0, y: 0, w: 4, h: 2 }])
+	const { context, page } = await openEditing(browser, 1)
+	try {
+		const menu = page.locator(MENU)
+		await item(page, only).focus()
+		await page.keyboard.press('Enter')
+		await expect(menu).toBeVisible()
+		await expect(
+			page.locator('[data-testid="ctx-edit"]').getByRole('menuitem'),
+		).toBeFocused()
+		await page.keyboard.press('ArrowDown')
+		await expect(
+			page.locator('[data-testid="ctx-move"]').getByRole('menuitem'),
+		).toBeFocused()
+		await page.keyboard.press('ArrowUp')
+		await expect(
+			page.locator('[data-testid="ctx-edit"]').getByRole('menuitem'),
+		).toBeFocused()
+		await page.keyboard.press('Escape')
+		await expect(menu).toHaveCount(0)
+		await expect(item(page, only)).toBeFocused()
 	} finally {
 		await context.close()
 	}

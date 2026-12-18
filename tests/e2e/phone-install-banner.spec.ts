@@ -33,7 +33,9 @@ async function openFresh(page: Page): Promise<void> {
 }
 
 // @e2e platform-baseline::not-now
-test('at 390 px the banner shows and Not now hides it after a reload', async ({ page }) => {
+test('at 390 px the banner shows and Not now hides it after a reload', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await openFresh(page)
 
@@ -43,7 +45,9 @@ test('at 390 px the banner shows and Not now hides it after a reload', async ({ 
 
 	await page.getByTestId('install-banner-not-now').click()
 	await expect(banner).toHaveCount(0)
-	expect(await page.evaluate((key) => window.localStorage.getItem(key), NOT_NOW_KEY)).not.toBeNull()
+	expect(
+		await page.evaluate((key) => window.localStorage.getItem(key), NOT_NOW_KEY),
+	).not.toBeNull()
 
 	await page.reload()
 	await expect(page.getByTestId('install-banner')).toHaveCount(0)
@@ -55,6 +59,8 @@ test('a 1440 px screen shows no install banner', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await openFresh(page)
 
-	await expect(page.locator('#content, #app-content-vue, .app-content').first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator('#content, #app-content-vue, .app-content').first(),
+	).toBeVisible({ timeout: 30_000 })
 	await expect(page.getByTestId('install-banner')).toHaveCount(0)
 })

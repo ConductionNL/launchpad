@@ -158,8 +158,12 @@ class StatusReportService {
 		$report['keptAt']     = (new DateTimeImmutable('@' . $this->time->getTime()))->format(DATE_ATOM);
 
 		$stored = $this->store->save(report: $report);
-		if ($stored === null) {
+		if ($stored === null && $this->store->available() === false) {
 			throw new StatusReportRefusedException(message: 'The status report could not be stored; OpenRegister is needed to keep it.', statusCode: 503);
+		}
+
+		if ($stored === null) {
+			throw new StatusReportRefusedException(message: 'The status report could not be stored.', statusCode: 500);
 		}
 
 		return $stored;

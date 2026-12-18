@@ -228,7 +228,7 @@ class EmbedTokenService {
 	public function validateToken(string $jwt): EmbedToken {
 		$claims = $this->jwt->verify(jwt: $jwt, keys: $this->keys->keys());
 		if (($claims['iss'] ?? null) !== self::ISSUER || is_string($claims['jti'] ?? null) === false) {
-			throw new InvalidTokenException(message: 'The token was not issued by LaunchPad.');
+			throw new InvalidTokenException(message: 'The token was not issued by Launchpad.');
 		}
 
 		$token = $this->load(id: $claims['jti']);
@@ -236,7 +236,7 @@ class EmbedTokenService {
 		// row and a wrong token cost the same.
 		$stored = ($token->tokenHash ?? str_repeat('0', 64));
 		if (hash_equals($stored, hash('sha256', $jwt)) === false || $token === null) {
-			throw new InvalidTokenException(message: 'The token is not a current LaunchPad token.');
+			throw new InvalidTokenException(message: 'The token is not a current Launchpad token.');
 		}
 
 		if ($this->revocations->isRevoked(tokenId: $token->id, lookup: static fn (): bool => $token->isRevoked()) === true) {

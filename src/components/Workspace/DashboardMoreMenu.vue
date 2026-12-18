@@ -207,7 +207,9 @@ export default {
 				onToggleFavourite: (uuid) => this.toggleDashboardFavourite(uuid),
 				openTrees: this.openTrees,
 				onToggleTree: (uuid) => this.toggleTree(uuid),
-				onNewDashboard: this.canCreate ? () => this.$emit('newDashboard') : null,
+				onNewDashboard: this.canCreate
+					? () => this.$emit('newDashboard')
+					: null,
 			})
 		},
 
@@ -222,7 +224,9 @@ export default {
 			if (!chrome.railSuppressed) {
 				return []
 			}
-			return settingsMenuItems(startPageSections(chrome, this.cnOpenUserSettings))
+			return settingsMenuItems(
+				startPageSections(chrome, this.cnOpenUserSettings),
+			)
 		},
 
 		/**
@@ -239,12 +243,15 @@ export default {
 			}
 			const id = this.dashboard.id
 			const shared = this.sharedDashboards.some((d) => d?.id === id)
-			return readOnlyNotice(readOnlyReason({
-				canEdit: this.canEdit,
-				source: shared ? 'shared' : this.source,
-				permissionLevel: this.permissionLevel,
-				screenView: this.screenView,
-			}), { canDuplicate: this.canDuplicate })
+			return readOnlyNotice(
+				readOnlyReason({
+					canEdit: this.canEdit,
+					source: shared ? 'shared' : this.source,
+					permissionLevel: this.permissionLevel,
+					screenView: this.screenView,
+				}),
+				{ canDuplicate: this.canDuplicate },
+			)
 		},
 
 		/**
@@ -262,7 +269,9 @@ export default {
 			return dashboardActionItems({
 				dashboard: this.dashboard,
 				isOwner: isOwnedDashboard(this.dashboard, this.source),
-				isDefault: Boolean(this.dashboard?.uuid) && this.dashboard.uuid === this.defaultUuid,
+				isDefault:
+					Boolean(this.dashboard?.uuid)
+					&& this.dashboard.uuid === this.defaultUuid,
 				isEditMode: this.isEditMode,
 				canEdit: this.canEdit,
 				canShare: this.canShare,

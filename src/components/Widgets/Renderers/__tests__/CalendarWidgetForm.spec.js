@@ -21,7 +21,9 @@ function lastEmitted(wrapper) {
 }
 
 function icsField(wrapper) {
-	return wrapper.findAllComponents(NcTextField).find((field) => field.props('label') === 'External calendar (ICS address)')
+	return wrapper
+		.findAllComponents(NcTextField)
+		.find((field) => field.props('label') === 'Address')
 }
 
 const CALENDARS = [
@@ -30,13 +32,15 @@ const CALENDARS = [
 ]
 
 async function mountForm(props = {}) {
-	const wrapper = mount(CalendarWidgetForm, { props: { calendarsFetcher: vi.fn().mockResolvedValue(CALENDARS), ...props } })
+	const wrapper = mount(CalendarWidgetForm, {
+		props: { calendarsFetcher: vi.fn().mockResolvedValue(CALENDARS), ...props },
+	})
 	await flushPromises()
 	return wrapper
 }
 
 describe('CalendarWidgetForm calendars', () => {
-	it('lists the reader\'s calendars and stores the chosen ones', async () => {
+	it("lists the reader's calendars and stores the chosen ones", async () => {
 		const wrapper = await mountForm()
 		const toggles = wrapper.findAllComponents(NcCheckboxRadioSwitch)
 		expect(toggles.map((toggle) => toggle.text())).toEqual(['Personal', 'Team'])
@@ -50,7 +54,11 @@ describe('CalendarWidgetForm calendars', () => {
 
 	it('keeps a stored calendar that is no longer offered visible', async () => {
 		const wrapper = await mountForm({ value: { internalCalendars: ['gone'] } })
-		expect(wrapper.findAllComponents(NcCheckboxRadioSwitch).map((toggle) => toggle.text())).toContain('gone')
+		expect(
+			wrapper
+				.findAllComponents(NcCheckboxRadioSwitch)
+				.map((toggle) => toggle.text()),
+		).toContain('gone')
 	})
 
 	it('works without a fetcher', async () => {
@@ -62,8 +70,13 @@ describe('CalendarWidgetForm calendars', () => {
 
 describe('CalendarWidgetForm add an external calendar (scenario)', () => {
 	it('adds an ICS address with 7 days', async () => {
-		const wrapper = await mountForm({ value: { internalCalendars: ['personal'], viewMode: 'month' } })
-		icsField(wrapper).vm.$emit('update:modelValue', 'https://example.com/holidays.ics')
+		const wrapper = await mountForm({
+			value: { internalCalendars: ['personal'], viewMode: 'month' },
+		})
+		icsField(wrapper).vm.$emit(
+			'update:modelValue',
+			'https://example.com/holidays.ics',
+		)
 		await wrapper.vm.$nextTick()
 		wrapper.vm.addIcs()
 		await wrapper.find('[data-testid="calendar-period-week"]').trigger('change')
@@ -79,13 +92,19 @@ describe('CalendarWidgetForm add an external calendar (scenario)', () => {
 	})
 
 	it('refuses an address that is not https and removes an added one', async () => {
-		const wrapper = await mountForm({ value: { externalIcsUrls: ['https://a.test/a.ics'] } })
+		const wrapper = await mountForm({
+			value: { externalIcsUrls: ['https://a.test/a.ics'] },
+		})
 		icsField(wrapper).vm.$emit('update:modelValue', 'http://a.test/b.ics')
 		await wrapper.vm.$nextTick()
-		expect(wrapper.vm.validate()).toEqual(['An ICS address starts with https://'])
+		expect(wrapper.vm.validate()).toEqual([
+			'An ICS address starts with https://',
+		])
 		wrapper.vm.addIcs()
 		await wrapper.vm.$nextTick()
-		expect(icsField(wrapper).props('helperText')).toBe('An ICS address starts with https://')
+		expect(icsField(wrapper).props('helperText')).toBe(
+			'An ICS address starts with https://',
+		)
 		wrapper.vm.removeIcs(0)
 		expect(lastEmitted(wrapper).externalIcsUrls).toEqual([])
 	})
@@ -95,20 +114,29 @@ describe('CalendarWidgetForm add an external calendar (scenario)', () => {
 		icsField(wrapper).vm.$emit('update:modelValue', 'https://a.test/c.ics')
 		await wrapper.vm.$nextTick()
 		expect(wrapper.vm.validate()).toEqual([])
-		expect(wrapper.vm.assembledContent.externalIcsUrls).toEqual(['https://a.test/c.ics'])
+		expect(wrapper.vm.assembledContent.externalIcsUrls).toEqual([
+			'https://a.test/c.ics',
+		])
 	})
 
 	it('asks for a calendar when none is chosen', async () => {
 		const wrapper = await mountForm()
-		expect(wrapper.vm.validate()).toEqual(['Choose at least one calendar or add an ICS address'])
+		expect(wrapper.vm.validate()).toEqual([
+			'Choose at least one calendar or add an ICS address',
+		])
 	})
 })
 
 describe('CalendarWidgetForm period', () => {
 	it('Month stores the month view', async () => {
 		const wrapper = await mountForm({ value: { internalCalendars: ['team'] } })
-		expect(wrapper.find('[data-testid="calendar-period-week"]').element.checked).toBe(true)
+		expect(
+			wrapper.find('[data-testid="calendar-period-week"]').element.checked,
+		).toBe(true)
 		await wrapper.find('[data-testid="calendar-period-month"]').trigger('change')
-		expect(lastEmitted(wrapper)).toMatchObject({ viewMode: 'month', daysAhead: 31 })
+		expect(lastEmitted(wrapper)).toMatchObject({
+			viewMode: 'month',
+			daysAhead: 31,
+		})
 	})
 })

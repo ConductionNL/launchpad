@@ -18,6 +18,8 @@
 		<LegacyWidgetBridgeToggle />
 		<!-- REQ-SHARE-016 (board LpAdminMaintenance): the Clean up block. -->
 		<LeaverHandoverSettings />
+		<!-- Undrawn: the weather provider a weather widget with a location reads (#3790). -->
+		<WeatherProviderSettings />
 	</div>
 </template>
 
@@ -29,6 +31,7 @@ import HealthPanel from '../HealthPanel.vue'
 import LeaverHandoverSettings from '../LeaverHandoverSettings.vue'
 import LegacyWidgetBridgeToggle from '../LegacyWidgetBridgeToggle.vue'
 import PrometheusMetricsPanel from '../PrometheusMetricsPanel.vue'
+import WeatherProviderSettings from '../WeatherProviderSettings.vue'
 
 /**
  * OperationsTab — Beheer ▸ Operations tab. Aggregates instance health
@@ -49,6 +52,7 @@ export default {
 		DashboardBulkOperations,
 		ConfluenceImport,
 		LeaverHandoverSettings,
+		WeatherProviderSettings,
 	},
 }
 </script>

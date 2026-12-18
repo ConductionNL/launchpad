@@ -12,7 +12,7 @@
  * tile API on a seeded dashboard, which the spec removes afterwards.
  *
  * Gate-19 @e2e traceability:
- *   @e2e tiles::add-office-tiles
+ *   @e2e app-tile-widget::add-three-office-tiles
  *
  * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
@@ -23,6 +23,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, request, test } from '@playwright/test'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -36,10 +37,34 @@ const ADMIN = {
 
 const PACK = {
 	tiles: [
-		{ title: 'Word', linkType: 'url', linkValue: 'https://www.office.com/launch/word', icon: '', iconType: 'class' },
-		{ title: 'Excel', linkType: 'url', linkValue: 'https://www.office.com/launch/excel', icon: '', iconType: 'class' },
-		{ title: 'PowerPoint', linkType: 'url', linkValue: 'https://www.office.com/launch/powerpoint', icon: '', iconType: 'class' },
-		{ title: 'Outlook web', linkType: 'url', linkValue: 'https://outlook.office.com/mail/', icon: '', iconType: 'class' },
+		{
+			title: 'Word',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/word',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'Excel',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/excel',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'PowerPoint',
+			linkType: 'url',
+			linkValue: 'https://www.office.com/launch/powerpoint',
+			icon: '',
+			iconType: 'class',
+		},
+		{
+			title: 'Outlook web',
+			linkType: 'url',
+			linkValue: 'https://outlook.office.com/mail/',
+			icon: '',
+			iconType: 'class',
+		},
 	],
 }
 
@@ -51,7 +76,7 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Add tiles ${Date.now()}`)
@@ -64,14 +89,18 @@ test.afterAll(async () => {
 
 test('add Word and Excel from the Office section', async ({ page }) => {
 	await page.route('**/apps/launchpad/api/office-tiles', (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PACK) }),
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(PACK),
+		}),
 	)
 
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	await page.getByTestId('widget-picker-type-tile').click()
-	await page.getByTestId('widget-picker-add').click()
+	// A card with a form opens it on a click (nextcloud-vue#3271); there is no Add widget step.
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 
 	const chooser = page.getByTestId('tile-app-chooser')

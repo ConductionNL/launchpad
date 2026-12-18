@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use DateTime;
-use Exception;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardVersion;
@@ -33,7 +32,6 @@ use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Service\DashboardAudience;
 use OCA\LaunchPad\Service\DashboardPublicationGuard;
 use OCA\LaunchPad\Service\DashboardPublicationService;
-use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\PublicationPayload;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -73,6 +71,20 @@ class DashboardPublicationServiceTest extends TestCase {
 	 * @var int
 	 */
 	private int $captured = 0;
+
+	/**
+	 * Whether a first version cannot be written (no UUID to key it to).
+	 *
+	 * @var bool
+	 */
+	private bool $captureNothing = false;
+
+	/**
+	 * The dashboards the mapper names as having a scheduled version.
+	 *
+	 * @var list<Dashboard>
+	 */
+	private array $withScheduled = [];
 
 	/**
 	 * A dashboard owned by femke.
@@ -127,13 +139,18 @@ class DashboardPublicationServiceTest extends TestCase {
 		$versions->method('update')->willReturnArgument(0);
 
 		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards->method('findWithScheduledVersion')->willReturnCallback(fn (): array => $this->withScheduled);
 		$dashboards->method('update')->willReturnCallback(function (Dashboard $d): Dashboard {
 			$this->dashboardWrites++;
 			return $d;
 		});
 
 		$versioning = $this->createMock(originalClassName: DashboardVersionService::class);
-		$versioning->method('captureSnapshot')->willReturnCallback(function (): DashboardVersion {
+		$versioning->method('captureSnapshot')->willReturnCallback(function (): ?DashboardVersion {
+			if ($this->captureNothing === true) {
+				return null;
+			}
+
 			$this->captured++;
 			return $this->version(number: 1);
 		});
@@ -409,17 +426,67 @@ class DashboardPublicationServiceTest extends TestCase {
 	}//end testNoDraftWhenTheNewestIsPublished()
 
 	/**
-	 * The guard refuses a member and an empty actor before anything is written.
+	 * The guard lets the owner publish and refuses a member and an empty actor.
 	 *
 	 * @return void
 	 */
 	public function testTheGuardRefusesAMember(): void {
 		$guard = $this->service()->guard;
-		$guard->assertMayPublish(dashboard: self::dashboard(), actorUserId: 'femke');
+		$this->assertTrue(condition: $guard->mayPublish(dashboard: self::dashboard(), actorUserId: 'femke'));
 		$this->assertFalse(condition: $guard->mayPublish(dashboard: self::dashboard(), actorUserId: ''));
-
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
-		$guard->assertMayPublish(dashboard: self::dashboard(), actorUserId: 'pieter');
+		$this->assertFalse(condition: $guard->mayPublish(dashboard: self::dashboard(), actorUserId: 'pieter'));
 	}//end testTheGuardRefusesAMember()
+
+	/**
+	 * Without a version and without a way to write one, publishing and
+	 * scheduling leave the dashboard as it was.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnyVersionNothingIsPublishedOrScheduled(): void {
+		$this->captureNothing = true;
+		$d       = self::dashboard();
+		$service = $this->service();
+
+		$this->assertSame(expected: $d, actual: $service->publish(dashboard: $d, userId: 'femke'));
+		$this->assertSame(expected: $d, actual: $service->schedule(dashboard: $d, userId: 'femke', publishAt: '2099-10-12 06:00:00', unpublishAt: null));
+		$this->assertNull(actual: $d->getPublishedVersionId());
+		$this->assertNull(actual: $d->getScheduledVersionId());
+		$this->assertSame(expected: 0, actual: $this->dashboardWrites);
+	}//end testWithoutAnyVersionNothingIsPublishedOrScheduled()
+
+	/**
+	 * A first publication scheduled while nothing is live carries its times on the dashboard.
+	 *
+	 * @return void
+	 */
+	public function testAFirstScheduledPublicationCarriesItsTimes(): void {
+		$this->version(number: 15);
+		$d = self::dashboard();
+
+		$this->service()->schedule(dashboard: $d, userId: 'femke', publishAt: '2099-10-12 06:00:00', unpublishAt: '2099-12-31 00:00:00');
+
+		$this->assertSame(expected: 15, actual: $d->getScheduledVersionId());
+		$this->assertSame(expected: '2099-10-12 06:00:00', actual: $d->getPublishAt());
+		$this->assertSame(expected: '2099-12-31 00:00:00', actual: $d->getUnpublishAt());
+	}//end testAFirstScheduledPublicationCarriesItsTimes()
+
+	/**
+	 * The due run answers only the dashboards whose scheduled version went live.
+	 *
+	 * @return void
+	 */
+	public function testMaterialiseDueAnswersTheDashboardsThatWentLive(): void {
+		$this->version(number: 15)->setPublishAt('2026-01-01 06:00:00');
+		$this->version(number: 16)->setPublishAt('2099-01-01 06:00:00');
+		$due = self::dashboard();
+		$due->setScheduledVersionId(15);
+		$later = self::dashboard();
+		$later->setScheduledVersionId(16);
+		$this->withScheduled = [$due, $later];
+
+		$this->assertSame(expected: [$due], actual: $this->service()->materialiseDue());
+		$this->assertSame(expected: 15, actual: $due->getPublishedVersionId());
+		$this->assertSame(expected: 16, actual: $later->getScheduledVersionId());
+	}//end testMaterialiseDueAnswersTheDashboardsThatWentLive()
 }//end class

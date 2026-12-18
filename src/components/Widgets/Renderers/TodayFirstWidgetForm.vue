@@ -48,10 +48,13 @@ import {
 	NULLABLE_OBJECT_PROP,
 	objectProp,
 } from '../../../constants/propDefinitions.js'
-
-const DEFAULT_LIMIT = 3
-const LIMIT_OPTIONS = [1, 2, 3, 4, 5]
-const DEFAULT_EMBLEM = '/apps/launchpad/img/conduction-logo-white.svg'
+import {
+	applyChange,
+	DEFAULT_LIMIT,
+	LIMIT_OPTIONS,
+	readSettings,
+	toContent,
+} from '../../../utils/todayFirstSettings.js'
 
 /**
  * TodayFirstWidgetForm: the settings of the `today-first` widget a reader can
@@ -76,24 +79,12 @@ export default {
 
 	data() {
 		const initial = this.editingWidget?.content || this.value || {}
-		const limit = Number(initial.limit)
+		// The rest of the content (counts, actions, sources): the modal
+		// replaces the content with what the form sends, so it travels along.
 		return {
-			// The rest of the content (counts, actions, sources): the modal
-			// replaces the content with what the form sends, so it travels along.
 			base: { ...initial },
 			limitOptions: LIMIT_OPTIONS,
-			limit: LIMIT_OPTIONS.includes(limit) ? limit : DEFAULT_LIMIT,
-			firstTitle:
-				typeof initial.firstTitle === 'string' ? initial.firstTitle : '',
-
-			hexWave: initial.hexWave === true,
-			hexWaveEmblem:
-				typeof initial.hexWaveEmblem === 'string'
-					? initial.hexWaveEmblem
-					: DEFAULT_EMBLEM,
-
-			// The hex wave keys travel only once the content has them or the reader changed them.
-			hexWaveTouched: 'hexWave' in initial || 'hexWaveEmblem' in initial,
+			...readSettings(initial),
 		}
 	},
 
@@ -107,30 +98,9 @@ export default {
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
 		 */
 		update(change) {
-			if ('limit' in change) {
-				this.limit = LIMIT_OPTIONS.includes(change.limit)
-					? change.limit
-					: DEFAULT_LIMIT
-			}
-			if ('firstTitle' in change) {
-				this.firstTitle = String(change.firstTitle ?? '')
-			}
-			if ('hexWave' in change) {
-				this.hexWave = change.hexWave === true
-				this.hexWaveTouched = true
-			}
-			if ('hexWaveEmblem' in change) {
-				this.hexWaveEmblem = String(change.hexWaveEmblem ?? '')
-				this.hexWaveTouched = true
-			}
-			this.$emit('update:content', {
-				...this.base,
-				limit: this.limit,
-				firstTitle: this.firstTitle,
-				...(this.hexWaveTouched
-					? { hexWave: this.hexWave, hexWaveEmblem: this.hexWaveEmblem }
-					: {}),
-			})
+			const settings = applyChange(this.$data, change)
+			Object.assign(this, settings)
+			this.$emit('update:content', toContent(this.base, settings))
 		},
 
 		/**

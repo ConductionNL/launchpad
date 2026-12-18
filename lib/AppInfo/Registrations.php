@@ -69,7 +69,7 @@ use OCA\LaunchPad\Listener\McpToolProvidersListener;
  * The registrations of the app, kept apart from the Application class so
  * that the bootstrap class stays small.
  *
- * @spec openspec/specs/dashboard-cascade-events/spec.md
+ * @spec openspec/specs/dashboard-cascade-events/spec.md#requirement-req-csc-002-listener-registry-and-registration
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The bootstrap
  *                                                  legitimately wires
@@ -89,7 +89,7 @@ class Registrations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/dashboard-cascade-events/spec.md
+	 * @spec openspec/specs/dashboard-cascade-events/spec.md#requirement-req-csc-002-listener-registry-and-registration
 	 */
 	public function registerAll(IRegistrationContext $context): void {
 		// The API contract (version header, deprecation of unversioned paths,

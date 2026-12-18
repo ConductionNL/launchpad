@@ -152,6 +152,7 @@ export const adminApi = {
 	 *
 	 * @param {{enabled: boolean, token: string}} data The choice.
 	 * @return {Promise} The axios response, the new status.
+	 * @spec openspec/specs/dashboard-public-share/spec.md
 	 */
 	updatePublicStart(data) {
 		return axios.put(`${baseUrl}/api/admin/public-start`, data)

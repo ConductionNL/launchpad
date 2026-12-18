@@ -102,6 +102,14 @@ export const tileApi = {
 		)
 	},
 
+	/**
+	 * Withdraw the user's reaction with one emoji (REQ-RXN-001..004).
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @param {string} emoji The reaction emoji to withdraw.
+	 * @return {Promise} Axios response for the delete call.
+	 * @spec openspec/specs/dashboard-reactions/spec.md
+	 */
 	removeDashboardReaction(uuid, emoji) {
 		return axios.delete(
 			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/reactions/${encodeURIComponent(emoji)}`,

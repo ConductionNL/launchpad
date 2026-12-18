@@ -1823,6 +1823,7 @@ export const useDashboardStore = defineStore('dashboard', {
 		 *
 		 * @param {boolean} publish Whether the user asked to publish.
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		async publishLeftDraft(publish) {
 			if (publish && this.activeDashboard?.hasDraft === true) {

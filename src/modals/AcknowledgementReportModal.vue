@@ -261,6 +261,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
 		 */
 		summary() {
+			const deadline = this.deadline
+				? t('launchpad', 'deadline {date}', { date: this.deadline })
+				: ''
 			return {
 				confirmed: t('launchpad', '{confirmed} of {audience} confirmed', {
 					confirmed: this.counts.confirmed,
@@ -268,9 +271,7 @@ export default {
 				}),
 
 				left: t('launchpad', '{count} to go', { count: this.counts.left }),
-				deadline: this.deadline
-					? t('launchpad', 'deadline {date}', { date: this.deadline })
-					: '',
+				deadline,
 			}
 		},
 

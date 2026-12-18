@@ -218,9 +218,10 @@ function readWord(source, i) {
 	if (!word) {
 		return null
 	}
+	const kind = Object.hasOwn(KEYWORDS, word[0]) ? KEYWORDS[word[0]] : 'name'
 	return {
 		token: {
-			kind: Object.hasOwn(KEYWORDS, word[0]) ? KEYWORDS[word[0]] : 'name',
+			kind,
 			value: word[0],
 			column: i + 1,
 		},

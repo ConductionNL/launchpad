@@ -699,6 +699,136 @@ export function startSwitchReads(target) {
 	}
 }
 
+/**
+ * A placement's size for the grid, 4 by 4 when it has none.
+ *
+ * @param {object} placement The placement.
+ * @return {{w: number, h: number}} Its width and height in grid cells.
+ */
+function placementSize(placement) {
+	return {
+		w: Number(placement.gridWidth) || 4,
+		h: Number(placement.gridHeight) || 4,
+	}
+}
+
+/**
+ * The place call's payload for a duplicated widget: its widgetId, grid
+ * geometry and, when the original had one, its content.
+ *
+ * @param {object} body The copy's widgetId and grid geometry.
+ * @param {unknown} content The original's content, or undefined.
+ * @return {object} The payload for api.addWidget.
+ */
+function duplicateAddBody(body, content) {
+	return {
+		widgetId: body.widgetId,
+		gridX: body.gridX,
+		gridY: body.gridY,
+		gridWidth: body.gridWidth,
+		gridHeight: body.gridHeight,
+		...(content !== undefined ? { content } : {}),
+	}
+}
+
+/**
+ * Store a duplicated widget: place it, then copy the fields the place call
+ * does not take (REQ-WDG-050).
+ *
+ * @param {number|string} dashboardId Numeric id of the dashboard.
+ * @param {{body: object, fields: object}} duplicate The copy's widgetId and
+ *   grid geometry, and the original's copied fields.
+ * @return {Promise<object>} The stored copy.
+ */
+async function addDuplicateWidget(dashboardId, duplicate) {
+	const { content, ...rest } = duplicate.fields
+	const response = await api.addWidget(
+		dashboardId,
+		duplicateAddBody(duplicate.body, content),
+	)
+	const copy = response.data
+	if (Object.keys(rest).length === 0 || copy?.id === undefined) {
+		return copy
+	}
+	return (await api.updateWidgetPlacement(copy.id, rest)).data ?? copy
+}
+
+/**
+ * The PUT that stores a dashboard's layout, routed to the personal or the
+ * group endpoint by the dashboard's source (REQ-DASH-013).
+ *
+ * @param {object} active The active dashboard.
+ * @param {Array<object>} placementsData The geometry of every placement.
+ * @return {Promise} The axios response.
+ */
+function saveLayoutRequest(active, placementsData) {
+	const body = { placements: placementsData }
+	if (
+		active
+		&& (active.source === SOURCE_GROUP || active.source === SOURCE_DEFAULT)
+	) {
+		return api.updateGroupDashboard(active.groupId, active.uuid, body)
+	}
+	return api.updateDashboard(active.id, body)
+}
+
+/**
+ * Report a failed layout save: a toast on the first failure and on the last.
+ *
+ * @param {Error} error The failure.
+ * @param {number} attempt Zero-based attempt that failed.
+ * @return {boolean} Whether no retry is left.
+ */
+function reportLayoutSaveFailure(error, attempt) {
+	logger.error('Failed to save placements:', error)
+	if (attempt === 0) {
+		showError(t('launchpad', 'The layout could not be saved. Trying again.'))
+	}
+	if (attempt >= LAYOUT_SAVE_RETRY_DELAYS_MS.length) {
+		showError(t('launchpad', 'The layout could not be saved.'))
+		return true
+	}
+	return false
+}
+
+/**
+ * One layout save attempt.
+ *
+ * @param {() => Promise<unknown>} save Starts one save attempt.
+ * @param {number} attempt Zero-based attempt number.
+ * @return {Promise<boolean>} Whether the save is over: stored, or failed
+ *   with no retry left.
+ */
+async function attemptLayoutSave(save, attempt) {
+	try {
+		await save()
+		logger.debug('[DashboardStore] Successfully saved placements')
+		return true
+	} catch (error) {
+		return reportLayoutSaveFailure(error, attempt)
+	}
+}
+
+/**
+ * Run a layout save, retrying after each delay in LAYOUT_SAVE_RETRY_DELAYS_MS
+ * until it succeeds, the retries run out or a newer layout save starts.
+ *
+ * @param {() => Promise<unknown>} save Starts one save attempt.
+ * @param {number} sequence The layout save sequence number of this save.
+ * @return {Promise<void>}
+ */
+async function saveLayoutWithRetry(save, sequence) {
+	for (let attempt = 0; ; attempt++) {
+		if (await attemptLayoutSave(save, attempt)) {
+			return
+		}
+		await wait(LAYOUT_SAVE_RETRY_DELAYS_MS[attempt])
+		if (sequence !== layoutSaveSequence) {
+			return
+		}
+	}
+}
+
 export const useDashboardStore = defineStore('dashboard', {
 	state: () => ({
 		// `dashboards` carries every dashboard visible to the user
@@ -1744,10 +1874,7 @@ export const useDashboardStore = defineStore('dashboard', {
 			}
 			// REQ-WDG-050: the copy goes below the other widgets, not into a hole.
 			const spot = appendNewWidget(
-				{
-					w: Number(original.gridWidth) || 4,
-					h: Number(original.gridHeight) || 4,
-				},
+				placementSize(original),
 				this.widgetPlacements,
 			)
 			const fields = duplicateFields(original)
@@ -1763,20 +1890,10 @@ export const useDashboardStore = defineStore('dashboard', {
 				return this.addDraftPlacement(body, spot.pushed)
 			}
 			try {
-				const { content, ...rest } = fields
-				const response = await api.addWidget(this.activeDashboard.id, {
-					widgetId: body.widgetId,
-					gridX: body.gridX,
-					gridY: body.gridY,
-					gridWidth: body.gridWidth,
-					gridHeight: body.gridHeight,
-					...(content !== undefined ? { content } : {}),
+				const copy = await addDuplicateWidget(this.activeDashboard.id, {
+					body,
+					fields,
 				})
-				let copy = response.data
-				if (Object.keys(rest).length > 0 && copy?.id !== undefined) {
-					copy =
-						(await api.updateWidgetPlacement(copy.id, rest)).data ?? copy
-				}
 				this.widgetPlacements.push(copy)
 				return copy
 			} catch (error) {
@@ -1826,53 +1943,15 @@ export const useDashboardStore = defineStore('dashboard', {
 				JSON.stringify(placementsData, null, 2),
 			)
 
-			// REQ-DASH-013 — route the PUT to the correct endpoint
-			// based on the active dashboard's source.
-			const active = this.activeDashboard
-			const save = () =>
-				active
-				&& (active.source === SOURCE_GROUP
-					|| active.source === SOURCE_DEFAULT)
-					? api.updateGroupDashboard(active.groupId, active.uuid, {
-							placements: placementsData,
-						})
-					: api.updateDashboard(active.id, {
-							placements: placementsData,
-						})
-
 			// A failed save is reported once and retried automatically, up
 			// to three times; a newer layout replaces the retries of an older
 			// one (grid-layout "Save failure with retry").
+			const active = this.activeDashboard
 			try {
-				for (let attempt = 0; ; attempt++) {
-					try {
-						await save()
-						logger.debug(
-							'[DashboardStore] Successfully saved placements',
-						)
-						return
-					} catch (error) {
-						logger.error('Failed to save placements:', error)
-						if (attempt === 0) {
-							showError(
-								t(
-									'launchpad',
-									'The layout could not be saved. Trying again.',
-								),
-							)
-						}
-						if (attempt >= LAYOUT_SAVE_RETRY_DELAYS_MS.length) {
-							showError(
-								t('launchpad', 'The layout could not be saved.'),
-							)
-							return
-						}
-					}
-					await wait(LAYOUT_SAVE_RETRY_DELAYS_MS[attempt])
-					if (sequence !== layoutSaveSequence) {
-						return
-					}
-				}
+				await saveLayoutWithRetry(
+					() => saveLayoutRequest(active, placementsData),
+					sequence,
+				)
 			} finally {
 				if (sequence === layoutSaveSequence) {
 					this.saving = false

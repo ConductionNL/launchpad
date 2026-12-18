@@ -183,7 +183,7 @@
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"title": "Voor jou",
+					"title": "Mijn werkplek",
 					"description": "",
 					"showRule": false,
 					"clear": true
@@ -192,9 +192,30 @@
 				"sortOrder": 1
 			},
 			{
-				"widgetId": "stat",
+				"widgetId": "section-heading",
 				"gridX": 0,
 				"gridY": 6,
+				"gridWidth": 12,
+				"gridHeight": 1,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"title": "Voor jou",
+					"description": "",
+					"showRule": false,
+					"clear": true,
+					"style": "eyebrow"
+				},
+				"showTitle": 0,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 7,
 				"gridWidth": 4,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -228,12 +249,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 2
+				"sortOrder": 3
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 4,
-				"gridY": 6,
+				"gridY": 7,
 				"gridWidth": 4,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -264,12 +285,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 3
+				"sortOrder": 4
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 8,
-				"gridY": 6,
+				"gridY": 7,
 				"gridWidth": 4,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -301,12 +322,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 4
+				"sortOrder": 5
 			},
 			{
 				"widgetId": "section-heading",
 				"gridX": 0,
-				"gridY": 8,
+				"gridY": 9,
 				"gridWidth": 12,
 				"gridHeight": 1,
 				"isCompulsory": 0,
@@ -318,15 +339,16 @@
 					"title": "Voor Conduction",
 					"description": "",
 					"showRule": false,
-					"clear": true
+					"clear": true,
+					"style": "eyebrow"
 				},
 				"showTitle": 0,
-				"sortOrder": 5
+				"sortOrder": 6
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 0,
-				"gridY": 9,
+				"gridY": 10,
 				"gridWidth": 6,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -376,12 +398,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 6
+				"sortOrder": 7
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 6,
-				"gridY": 9,
+				"gridY": 10,
 				"gridWidth": 6,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -412,12 +434,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 7
+				"sortOrder": 8
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 11,
+				"gridY": 12,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -483,12 +505,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 8
+				"sortOrder": 9
 			},
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 11,
+				"gridY": 12,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -516,12 +538,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 9
+				"sortOrder": 10
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 8,
-				"gridY": 11,
+				"gridY": 12,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -606,12 +628,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 10
+				"sortOrder": 11
 			},
 			{
 				"widgetId": "people",
 				"gridX": 0,
-				"gridY": 17,
+				"gridY": 18,
 				"gridWidth": 12,
 				"gridHeight": 5,
 				"isCompulsory": 0,
@@ -643,12 +665,12 @@
 					"profileLinks": false
 				},
 				"showTitle": 1,
-				"sortOrder": 11
+				"sortOrder": 12
 			},
 			{
 				"widgetId": "announcements",
 				"gridX": 0,
-				"gridY": 22,
+				"gridY": 23,
 				"gridWidth": 12,
 				"gridHeight": 4,
 				"isCompulsory": 0,
@@ -672,7 +694,7 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 12
+				"sortOrder": 13
 			}
 		]
 	}

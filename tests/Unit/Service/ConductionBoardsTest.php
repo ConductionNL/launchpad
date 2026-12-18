@@ -228,8 +228,8 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionHeroDrawsTheHexWave()
 
 	/**
-	 * Board conduction/LpToday's KPI rows for Conduction staff, each under its heading as on the board:
-	 * "Voor jou" (Klanttickets, Issues, Mijn taken) and "Voor Conduction" (Omgevingen, Leads). Every
+	 * Board conduction/LpToday's KPI rows for Conduction staff under "Mijn werkplek", each under its
+	 * eyebrow label as on the board: "Voor jou" (Klanttickets, Issues, Mijn taken) and "Voor Conduction" (Omgevingen, Leads). Every
 	 * tile is counted, none has an icon, each is hidden where its app is not installed (REQ-TMPL-022).
 	 * The board's Uren geboekt, Strategie and Kwaliteit en veiligheid have no data source yet, so they
 	 * are not placed with made-up numbers.
@@ -239,8 +239,11 @@ class ConductionBoardsTest extends TestCase {
 	public function testTheKpiRowsSitUnderTheirHeadings(): void {
 		$widgets  = self::templateWidgets(templateId: 'conduction');
 		$headings = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'section-heading'));
-		$this->assertSame(expected: ['Voor jou', 'Voor Conduction'], actual: array_column(array_column(array: $headings, column_key: 'content'), 'title'));
-		$this->assertSame(expected: [5, 8], actual: array_column(array: $headings, column_key: 'gridY'));
+		$this->assertSame(
+			expected: [['Mijn werkplek', null], ['Voor jou', 'eyebrow'], ['Voor Conduction', 'eyebrow']],
+			actual: array_map(static fn (array $h): array => [$h['content']['title'], $h['content']['style'] ?? null], $headings)
+		);
+		$this->assertSame(expected: [5, 6, 9], actual: array_column(array: $headings, column_key: 'gridY'));
 
 		$tiles = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'stat'));
 		$this->assertSame(
@@ -248,7 +251,7 @@ class ConductionBoardsTest extends TestCase {
 			actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label')
 		);
 		$this->assertSame(
-			expected: [[0, 6, 4], [4, 6, 4], [8, 6, 4], [0, 9, 6], [6, 9, 6]],
+			expected: [[0, 7, 4], [4, 7, 4], [8, 7, 4], [0, 10, 6], [6, 10, 6]],
 			actual: array_map(static fn (array $t): array => [$t['gridX'], $t['gridY'], $t['gridWidth']], $tiles)
 		);
 		foreach ($tiles as $tile) {

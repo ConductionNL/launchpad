@@ -121,7 +121,7 @@ final class CustomCssSanitiser {
 		$output  = implode("\n\n", $rules);
 
 		if (strlen($output) > self::MAX_BYTES) {
-			throw new InvalidArgumentException('Custom CSS may be at most 20 KB, also after scoping it to LaunchPad.');
+			throw new InvalidArgumentException('Custom CSS may be at most 20 KB, also after scoping it to Launchpad.');
 		}
 
 		return ['css' => $output, 'removed' => array_values(array_unique($this->removed))];

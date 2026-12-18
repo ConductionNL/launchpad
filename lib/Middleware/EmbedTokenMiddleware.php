@@ -32,6 +32,7 @@ use Exception;
 use OCA\LaunchPad\Controller\EmbedController;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
+use OCA\LaunchPad\Service\Embed\EmbedRefusalPage;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
 use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,12 +54,14 @@ class EmbedTokenMiddleware extends Middleware {
 	 * @param EmbedGate             $gate      The token and scope checks.
 	 * @param EmbedRequestContext   $context   Where the admitted token is kept.
 	 * @param UsageTelemetryService $telemetry The usage events.
+	 * @param EmbedRefusalPage      $refusalPage The page a refused iframe shows (scenario 6.8).
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly EmbedGate $gate,
 		private readonly EmbedRequestContext $context,
 		private readonly UsageTelemetryService $telemetry,
+		private readonly EmbedRefusalPage $refusalPage=new EmbedRefusalPage(),
 	) {
 	}//end __construct()
 
@@ -110,8 +113,6 @@ class EmbedTokenMiddleware extends Middleware {
 	 * @throws Exception When the exception is not an embed refusal.
 	 *
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-002--public-render-route-validates-jwt-and-enforces-scope
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is required by the Middleware signature.
 	 */
 	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
@@ -121,6 +122,10 @@ class EmbedTokenMiddleware extends Middleware {
 
 		if ($controller instanceof EmbedController) {
 			$this->recordRefusal(refusal: $exception);
+			// The iframe itself: a page that tells the SDK why (scenario 6.8).
+			if ($methodName === 'render' && $this->refusalPage->wanted(request: $this->request) === true) {
+				return $this->refusalPage->response(refusal: $exception);
+			}
 		}
 
 		$response = new JSONResponse(data: $exception->body, statusCode: $exception->status);

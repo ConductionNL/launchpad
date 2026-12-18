@@ -248,8 +248,26 @@ class ConnectionsDeclarationTest extends TestCase {
 			$linked[] = $connection['key'];
 		}
 
-		$this->assertSame(expected: ['dashboard-registry'], actual: $linked);
+		$this->assertSame(expected: ['dashboard-registry', 'weather'], actual: $linked);
 	}//end testEverySettingsLinkPointsAtAnExistingElement()
+
+	/**
+	 * The weather provider link opens the Controls tab that renders its section (#3790).
+	 *
+	 * @return void
+	 */
+	public function testTheWeatherLinkOpensTheControlsTab(): void {
+		$url        = (string) $this->connectionsByKey()['weather']['settingsUrl'];
+		$admin      = (string) file_get_contents($this->root() . '/src/components/admin/AdminSettings.vue');
+		$operations = (string) file_get_contents($this->root() . '/src/components/admin/tabs/OperationsTab.vue');
+		$section    = (string) file_get_contents($this->root() . '/src/components/admin/WeatherProviderSettings.vue');
+
+		$this->assertSame(expected: '/settings/admin/launchpad#controls/section-weather-provider', actual: $url);
+		$this->assertStringContainsString(needle: '<template #tab-controls>', haystack: $admin);
+		$this->assertStringContainsString(needle: '<WeatherProviderSettings />', haystack: $operations);
+		$this->assertStringContainsString(needle: 'id="section-weather-provider"', haystack: $section);
+		$this->assertStringContainsString(needle: "'controls',", haystack: (string) file_get_contents($this->root() . '/src/utils/adminPage.js'));
+	}//end testTheWeatherLinkOpensTheControlsTab()
 
 	/**
 	 * The registry link opens the tab that renders its anchor.
@@ -306,7 +324,11 @@ class ConnectionsDeclarationTest extends TestCase {
 			$this->assertTrue(condition: $byKey[$key]['reportedOnly'], message: $key);
 			$this->assertArrayNotHasKey(key: 'requiredConfig', array: $byKey[$key], message: $key);
 			$this->assertArrayNotHasKey(key: 'adapter', array: $byKey[$key], message: $key);
-			$this->assertArrayNotHasKey(key: 'settingsUrl', array: $byKey[$key], message: $key);
+			// The weather provider is set on the Controls tab (#3790); the others with occ.
+			if ($key !== 'weather') {
+				$this->assertArrayNotHasKey(key: 'settingsUrl', array: $byKey[$key], message: $key);
+			}
+
 			$this->assertStringStartsWith(prefix: 'Not checked yet.', string: $byKey[$key]['unconfiguredMessage'], message: $key);
 		}
 	}//end testTheWidgetFamiliesAreReportedOnly()
@@ -321,9 +343,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	public function testEveryNamedConfigKeyIsOneTheCodeReads(): void {
 		$byKey = $this->connectionsByKey();
 		$named = [
-			'weather'     => ['weather_provider_url', '/lib/Service/WeatherService.php'],
-			'live-tiles'  => ['livetile_allowed_hosts', '/lib/Service/LiveTileService.php'],
-			'health-ping' => ['healthping_allowed_hosts', '/lib/Service/HealthPingService.php'],
+			'weather' => ['weather_provider_url', '/lib/Service/WeatherService.php'],
 		];
 
 		foreach ($named as $key => [$configKey, $file]) {
@@ -335,6 +355,21 @@ class ConnectionsDeclarationTest extends TestCase {
 			);
 		}
 	}//end testEveryNamedConfigKeyIsOneTheCodeReads()
+
+	/**
+	 * Live tiles and health pings send the admin to Allowed websites on the
+	 * Security tab, not to an occ key (launchpad#3845, issue batch 22).
+	 *
+	 * @return void
+	 */
+	public function testTheTileHostsAreSetUnderAllowedWebsites(): void {
+		$byKey = $this->connectionsByKey();
+		foreach (['live-tiles', 'health-ping'] as $key) {
+			$message = (string) $byKey[$key]['unconfiguredMessage'];
+			$this->assertStringContainsString(needle: 'under Security, Allowed websites', haystack: $message, message: $key);
+			$this->assertStringNotContainsString(needle: 'occ', haystack: $message, message: $key);
+		}
+	}//end testTheTileHostsAreSetUnderAllowedWebsites()
 
 	/**
 	 * The contents of every .vue, .js and .php file under the given directories.

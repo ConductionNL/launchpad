@@ -213,4 +213,75 @@ class McpDashboardGateTest extends TestCase {
 		$this->assertSame(expected: 'forbidden', actual: $this->gate(uid: 'charlie', auth: $auth, groups: $groups, permissions: $permissions)->requireDeleteDashboards()['error']);
 		$this->assertNull(actual: $this->gate(uid: 'alice', auth: $auth, groups: $groups, permissions: $permissions)->requireDeleteDashboards());
 	}//end testAViewerIsRefusedDeletingDashboards()
+
+	/**
+	 * A gate for alice over the given permission service.
+	 *
+	 * @param PermissionService $permissions The per-dashboard access.
+	 *
+	 * @return McpDashboardGate
+	 */
+	private function aliceGate(PermissionService $permissions): McpDashboardGate {
+		return $this->gate(
+			uid: 'alice',
+			auth: $this->createMock(originalClassName: ActionAuthService::class),
+			groups: $this->createMock(originalClassName: IGroupManager::class),
+			permissions: $permissions
+		);
+	}//end aliceGate()
+
+	/**
+	 * Each widget operation asks its own check; an unknown operation is refused unasked.
+	 *
+	 * @return void
+	 */
+	public function testRequireWidgetPermissionAsksTheOperationsCheck(): void {
+		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions->expects($this->exactly(2))->method('canAddWidget')->willReturnCallback(
+			callback: static fn (string $userId, int $dashboardId): bool => ($userId === 'alice' && $dashboardId === 3)
+		);
+		$permissions->expects($this->once())->method('canStyleWidget')->with('alice', 11)->willReturn(true);
+		$permissions->expects($this->once())->method('canRemoveWidget')->with('alice', 12)->willReturn(false);
+		$gate = $this->aliceGate(permissions: $permissions);
+
+		$this->assertNull(actual: $gate->requireWidgetPermission(operation: 'add', id: 3));
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'forbidden', 'message' => 'You may not change the widgets here.'],
+			actual: $gate->requireWidgetPermission(operation: 'add', id: 4)
+		);
+		$this->assertNull(actual: $gate->requireWidgetPermission(operation: 'style', id: 11));
+		$this->assertSame(expected: 'forbidden', actual: $gate->requireWidgetPermission(operation: 'remove', id: 12)['error']);
+		$this->assertSame(expected: 'forbidden', actual: $gate->requireWidgetPermission(operation: 'rename', id: 12)['error']);
+	}//end testRequireWidgetPermissionAsksTheOperationsCheck()
+
+	/**
+	 * Creating a first dashboard needs the create right; another one also the multiple right.
+	 *
+	 * @return void
+	 */
+	public function testRequireCreateDashboardChecksTheMultipleRightOnlyForAnother(): void {
+		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions->method('canCreateDashboard')->with('alice')->willReturn(true);
+		$permissions->expects($this->once())->method('canHaveMultipleDashboards')->willReturn(false);
+		$gate = $this->aliceGate(permissions: $permissions);
+
+		$this->assertNull(actual: $gate->requireCreateDashboard(hasDashboards: false));
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'forbidden', 'message' => 'You may not create a dashboard, or not another one.'],
+			actual: $gate->requireCreateDashboard(hasDashboards: true)
+		);
+	}//end testRequireCreateDashboardChecksTheMultipleRightOnlyForAnother()
+
+	/**
+	 * Without the create right nothing is created, first dashboard or not.
+	 *
+	 * @return void
+	 */
+	public function testRequireCreateDashboardRefusesWithoutTheCreateRight(): void {
+		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions->method('canCreateDashboard')->willReturn(false);
+		$permissions->expects($this->never())->method('canHaveMultipleDashboards');
+
+		$this->assertSame(expected: 'forbidden', actual: $this->aliceGate(permissions: $permissions)->requireCreateDashboard(hasDashboards: false)['error']);
+	}//end testRequireCreateDashboardRefusesWithoutTheCreateRight()
 }//end class

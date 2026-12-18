@@ -13,7 +13,11 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import { basicAuth } from './support/basicAuth.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -30,7 +34,7 @@ let seeded: SeededDashboard | null = null
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Page ground ${Date.now()}`)
@@ -42,16 +46,21 @@ test.afterAll(async () => {
 })
 
 // @e2e runtime-shell::the-grid-on-the-page-ground
-test('the content area carries the page ground and a widget keeps its surface', async ({ page }) => {
+test('the content area carries the page ground and a widget keeps its surface', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/', { waitUntil: 'domcontentloaded' })
 	const root = page.locator('[data-testid="cn-app-root"]')
 	await expect(root).toHaveClass(/cn-app-root--page-ground/, { timeout: 60_000 })
-	await expect(page.locator('.grid-stack-item-content').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.grid-stack-item-content').first()).toBeVisible({
+		timeout: 30_000,
+	})
 
 	const colours = await page.evaluate(() => {
 		const content = document.querySelector('#app-content-vue')
 		const probe = document.createElement('div')
-		probe.style.backgroundColor = 'var(--nldesign-component-content-surface-background-color, var(--color-background-hover))'
+		probe.style.backgroundColor =
+			'var(--nldesign-component-content-surface-background-color, var(--color-background-hover))'
 		content?.appendChild(probe)
 		const ground = getComputedStyle(probe).backgroundColor
 		probe.style.backgroundColor = 'var(--color-main-background)'
@@ -68,7 +77,10 @@ test('the content area carries the page ground and a widget keeps its surface', 
 	expect(colours.content).toBe(colours.ground)
 	// "Not the main background": on a theme where the ground token resolved
 	// to the main background the first check would hold on the white panel.
-	expect(colours.ground, 'the page ground differs from the main background on this theme').not.toBe(colours.main)
+	expect(
+		colours.ground,
+		'the page ground differs from the main background on this theme',
+	).not.toBe(colours.main)
 	expect(colours.content).not.toBe(colours.main)
 	expect(colours.widget, 'a widget is on the grid').not.toBeNull()
 	expect(colours.widget).not.toBe(colours.content)

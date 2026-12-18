@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\TileLinkTarget
  * @uses   \OCA\LaunchPad\Service\TileLinkValidator
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  */
 class PlacementServiceBookmarkImportTest extends TestCase {
 	/** @var WidgetPlacementMapper&MockObject */

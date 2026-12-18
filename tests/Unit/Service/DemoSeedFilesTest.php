@@ -227,9 +227,15 @@ class DemoSeedFilesTest extends TestCase {
 		$this->home->method('nodeExists')->willReturn(false);
 		$this->home->method('newFolder')->willReturn($folder);
 
+		// '-3 days 09:30' is 09:30 on the day three days back, so the expected
+		// time depends on the clock only through the date; a run that crosses
+		// midnight may see either day's value.
 		$before = time();
 		$new->expects($this->once())->method('touch')->with(
-			$this->callback(callback: static fn (int $t): bool => $t <= $before - (3 * 86400) + 5 && $t >= $before - (4 * 86400))
+			$this->callback(
+				callback: static fn (int $t): bool => $t === strtotime('-3 days 09:30', $before)
+					|| $t === strtotime('-3 days 09:30', time())
+			)
 		);
 		$existing->expects($this->once())->method('touch');
 		$plain->expects($this->never())->method('touch');

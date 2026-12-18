@@ -100,4 +100,28 @@ class SftpUploaderTest extends TestCase {
 			}
 		}
 	}//end testUrl()
+
+	/**
+	 * A transfer that cannot connect is refused with curl's error, and the
+	 * temporary private key file is removed again.
+	 *
+	 * @return void
+	 */
+	public function testAFailedTransferIsRefusedAndTheKeyFileRemoved(): void {
+		$keyFiles = static fn (): array => (glob(sys_get_temp_dir() . '/lpk*') ?: []);
+		$before   = $keyFiles();
+
+		try {
+			(new SftpUploader())->upload(
+				config: ['host' => '127.0.0.1', 'port' => 1, 'username' => 'u', 'privateKey' => "-----BEGIN KEY-----\nx\n-----END KEY-----\n", 'hostKeySha256' => 'abc'],
+				artefact: new RenderResult(format: 'csv', filename: 'a.csv', content: 'x')
+			);
+			$this->fail('expected a refusal');
+		} catch (DeliveryException $e) {
+			$this->assertStringStartsWith(prefix: 'SFTP transfer failed: ', string: $e->getMessage());
+			$this->assertNotSame(expected: 'SFTP transfer failed: ', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: $before, actual: $keyFiles());
+	}//end testAFailedTransferIsRefusedAndTheKeyFileRemoved()
 }//end class

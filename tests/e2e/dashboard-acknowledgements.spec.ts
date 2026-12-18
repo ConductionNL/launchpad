@@ -30,7 +30,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e dashboard-acknowledgements::a-recipient-cannot-change-the-requirement-on-their-copy
- *   @e2e dashboard-acknowledgements::unacknowledged-item-blocks-with-a-sign-off-prompt
+ *   @e2e dashboard-acknowledgements::unacknowledged-item-asks-for-a-sign-off
  *   @e2e dashboard-acknowledgements::already-acknowledged-item-renders-normally
  *   @e2e dashboard-acknowledgements::deadline-is-presented-but-does-not-auto-acknowledge
  *   @e2e dashboard-acknowledgements::first-acknowledgement-writes-exactly-one-receipt
@@ -195,8 +195,8 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-// @e2e dashboard-acknowledgements::unacknowledged-item-blocks-with-a-sign-off-prompt
-test('an unacknowledged notice blocks the widget with its sign-off sentence and nothing to dismiss it', async ({
+// @e2e dashboard-acknowledgements::unacknowledged-item-asks-for-a-sign-off
+test('an unacknowledged notice asks for its sign-off sentence under the widget and nothing dismisses it', async ({
 	browser,
 }) => {
 	const { context, page } = await loginAs(
@@ -217,8 +217,12 @@ test('an unacknowledged notice blocks the widget with its sign-off sentence and 
 			prompt.locator('[data-testid="acknowledgement-signoff"]'),
 		).toHaveCount(1)
 
-		// AND: … and no other control at all — no dismiss, close or snooze.
-		await expect(prompt.locator('button')).toHaveCount(1)
+		// AND: … the cross beside it, a second sign-off (it counts as read),
+		// and no other control at all — no dismiss, close or snooze.
+		await expect(prompt.locator('button')).toHaveCount(2)
+		await expect(
+			prompt.locator('[data-testid="acknowledgement-mark-read"]'),
+		).toHaveCount(1)
 		await expect(
 			prompt.locator(
 				'[data-testid*="dismiss"], [data-testid*="close"], [data-testid*="snooze"]',
@@ -255,7 +259,12 @@ test('a passed deadline is shown as overdue but the notice still needs an explic
 		const deadline = prompt.locator(
 			'[data-testid="acknowledgement-prompt-deadline"]',
 		)
-		await expect(deadline).toContainText(PAST_DEADLINE)
+		// "Confirm before 9 October", in the reader's language (en here).
+		const shown = new Date(PAST_DEADLINE).toLocaleDateString('en', {
+			day: 'numeric',
+			month: 'long',
+		})
+		await expect(deadline).toHaveText(`Confirm before ${shown}`)
 		await expect(deadline).toHaveClass(/launchpad-ack-prompt__deadline--overdue/)
 
 		// THEN: … and the prompt still requires the explicit sign-off: nothing
@@ -293,8 +302,9 @@ test('signing off writes one receipt and answers with its timestamp', async ({
 		const posted = page.waitForResponse(
 			(r) =>
 				// The page posts to /apps/..., without the /index.php in ACKS.
-				new URL(r.url()).pathname.endsWith('/apps/launchpad/api/acknowledgements')
-				&& r.request().method() === 'POST',
+				new URL(r.url()).pathname.endsWith(
+					'/apps/launchpad/api/acknowledgements',
+				) && r.request().method() === 'POST',
 		)
 		await prompt.locator('[data-testid="acknowledgement-signoff"]').click()
 		const response = await posted
@@ -411,7 +421,7 @@ test('alice cannot sign off for bob', async () => {
 })
 
 // @e2e dashboard-acknowledgements::a-share-recipient-of-a-personal-dashboard-must-confirm
-test('pieter, who sees tom\'s dashboard through a share but holds no copy, must confirm', async () => {
+test("pieter, who sees tom's dashboard through a share but holds no copy, must confirm", async () => {
 	// THEN: the notice is pending for pieter …
 	const pending = await pendingFor(pieter!.api)
 	expect(pending.items.map((i) => i.announcementKey)).toContain(KEY)
@@ -557,7 +567,7 @@ test('the report exports as CSV with one row per audience member', async () => {
 // @e2e dashboard-acknowledgements::read-the-report
 // @e2e dashboard-acknowledgements::the-key-reaches-the-dashboard
 // @e2e dashboard-acknowledgements::who-has-not-confirmed
-test('an announcements manager opens the widget\'s read confirmations on the Announcements tab: 3 of 7 confirmed, the 4 pending names with their department, a CSV', async ({
+test("an announcements manager opens the widget's read confirmations on the Announcements tab: 3 of 7 confirmed, the 4 pending names with their department, a CSV", async ({
 	browser,
 }) => {
 	// The administrator marks one profile field as the department
@@ -610,21 +620,32 @@ test('an announcements manager opens the widget\'s read confirmations on the Ann
 		const more = owner.page.locator(MORE_MENU)
 		await expect(more).toBeVisible({ timeout: 30_000 })
 		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-		await expect(owner.page.locator('[data-testid="launchpad-more-menu-item-download"]')).toBeVisible()
-		await expect(owner.page.locator('[data-testid="launchpad-more-menu-item-read-receipts"]')).toHaveCount(0)
+		await expect(
+			owner.page.locator('[data-testid="launchpad-more-menu-item-download"]'),
+		).toBeVisible()
+		await expect(
+			owner.page.locator(
+				'[data-testid="launchpad-more-menu-item-read-receipts"]',
+			),
+		).toHaveCount(0)
 	} finally {
 		await owner.context.close()
 	}
 
 	// The administrator, who holds the announcements setting, opens it under
 	// Widgets that ask for confirmation.
-	const { context, page } = await loginAs(browser, process.env.NC_ADMIN_USER ?? 'admin', process.env.NC_ADMIN_PASS ?? 'admin')
+	const { context, page } = await loginAs(
+		browser,
+		process.env.NC_ADMIN_USER ?? 'admin',
+		process.env.NC_ADMIN_PASS ?? 'admin',
+	)
 	try {
 		await page.addInitScript(() => {
 			window.sessionStorage.setItem('launchpad:setup-wizard-offered', '1')
 		})
 		await page.goto('/index.php/settings/admin/launchpad#announcements')
-		const listed = page.getByTestId('admin-acknowledged-widgets')
+		const listed = page
+			.getByTestId('admin-acknowledged-widgets')
 			.getByTestId('acknowledged-widget-row')
 			.filter({ hasText: `Intranet ${RUN}` })
 		await expect(listed).toBeVisible({ timeout: 60_000 })
@@ -633,10 +654,12 @@ test('an announcements manager opens the widget\'s read confirmations on the Ann
 		const report = page.locator('[data-testid="acknowledgement-report"]')
 		await expect(report).toBeVisible({ timeout: 15_000 })
 		// The dialog shell draws the title and the kicker above it.
-		await expect(report.locator('[data-testid="cn-dialog-title"]')).toHaveText(/^Read confirmations/)
-		await expect(
-			report.locator('[data-testid="cn-dialog-eyebrow"]'),
-		).toHaveText(`Widget · Intranet ${RUN}`)
+		await expect(report.locator('[data-testid="cn-dialog-title"]')).toHaveText(
+			/^Read confirmations/,
+		)
+		await expect(report.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText(
+			`Widget · Intranet ${RUN}`,
+		)
 		// THEN: 3 confirmed (alice, carol, dave) of the live audience of 7 …
 		const summary = report.locator('[data-testid="ack-summary"]')
 		await expect(summary).toContainText('3 of 7 confirmed')
@@ -679,16 +702,12 @@ test('an announcements manager opens the widget\'s read confirmations on the Ann
 		await expect(report.locator('thead th').nth(1)).toHaveText('Afdeling')
 		for (const who of [bob, erin]) {
 			await expect(
-				report
-					.locator(`[data-testid="ack-row-${who!.username}"] td`)
-					.nth(1),
+				report.locator(`[data-testid="ack-row-${who!.username}"] td`).nth(1),
 			).toHaveText(departments[who!.username])
 		}
 		for (const who of [tom, pieter]) {
 			await expect(
-				report
-					.locator(`[data-testid="ack-row-${who!.username}"] td`)
-					.nth(1),
+				report.locator(`[data-testid="ack-row-${who!.username}"] td`).nth(1),
 			).toHaveText('—')
 		}
 		for (const who of [alice, carol, dave]) {

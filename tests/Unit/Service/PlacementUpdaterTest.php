@@ -26,6 +26,10 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\UuidV4
  * @uses   \OCA\LaunchPad\Service\VideoContent
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Service\PlacementPayloadHydrator
+ * @uses \OCA\LaunchPad\Service\TileModeNode
  */
 class PlacementUpdaterTest extends TestCase {
 	private function placement(): WidgetPlacement {

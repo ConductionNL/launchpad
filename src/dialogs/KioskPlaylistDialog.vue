@@ -26,14 +26,22 @@
 				v-model="name"
 				:label="t('launchpad', 'Name')"
 				:helperText="t('launchpad', 'The name on the Kiosk tab.')"
-				data-testid="kiosk-name" />
+				data-testid="kiosk-name"
+				@blur="touched = true" />
 
-			<section class="kiosk-playlist-form__part" aria-labelledby="kiosk-playlist-order">
+			<section
+				class="kiosk-playlist-form__part"
+				aria-labelledby="kiosk-playlist-order">
 				<h3 id="kiosk-playlist-order" class="kiosk-playlist-form__heading">
 					{{ t('launchpad', 'Order') }}
 				</h3>
 				<p class="kiosk-playlist-form__hint" data-testid="kiosk-order-hint">
-					{{ t('launchpad', 'Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same.') }}
+					{{
+						t(
+							'launchpad',
+							'Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same.',
+						)
+					}}
 				</p>
 				<ol class="kiosk-playlist-form__entries" data-testid="kiosk-entries">
 					<li
@@ -42,8 +50,10 @@
 						:ref="(el) => setRowRef(entry.key, el)"
 						class="kiosk-playlist-form__entry"
 						:class="{
-							'kiosk-playlist-form__entry--dragging': dragIndex === index,
-							'kiosk-playlist-form__entry--drop': dropIndex === index && dragIndex !== index,
+							'kiosk-playlist-form__entry--dragging':
+								dragIndex === index,
+							'kiosk-playlist-form__entry--drop':
+								dropIndex === index && dragIndex !== index,
 						}"
 						tabindex="0"
 						:aria-label="rowLabel(entry, index)"
@@ -58,12 +68,20 @@
 							aria-hidden="true"
 							data-testid="kiosk-entry-handle"
 							@dragstart="onDragStart($event, index)"
-							@dragend="onDragEnd">⠿</span>
-						<span class="kiosk-playlist-form__position" data-testid="kiosk-entry-position">{{ index + 1 }}</span>
+							@dragend="onDragEnd"
+							>⠿</span
+						>
+						<span
+							class="kiosk-playlist-form__position"
+							data-testid="kiosk-entry-position"
+							>{{ index + 1 }}</span
+						>
 						<NcSelect
 							v-model="entry.dashboard"
 							class="kiosk-playlist-form__dashboard"
-							:inputLabel="t('launchpad', 'Dashboard {n}', { n: index + 1 })"
+							:inputLabel="
+								t('launchpad', 'Dashboard {n}', { n: index + 1 })
+							"
 							:options="dashboardOptions"
 							label="name"
 							trackBy="uuid"
@@ -75,8 +93,12 @@
 								:min="DWELL_MIN"
 								:max="DWELL_MAX"
 								:aria-label="dwellLabel(entry)"
-								data-testid="kiosk-dwell">
-							<span class="kiosk-playlist-form__unit" aria-hidden="true">{{ t('launchpad', 'seconds') }}</span>
+								data-testid="kiosk-dwell" />
+							<span
+								class="kiosk-playlist-form__unit"
+								aria-hidden="true"
+								>{{ t('launchpad', 'seconds') }}</span
+							>
 						</span>
 						<span class="kiosk-playlist-form__row-actions">
 							<NcButton
@@ -127,7 +149,11 @@
 						</template>
 						{{ t('launchpad', 'Add a dashboard') }}
 					</NcButton>
-					<span class="kiosk-playlist-form__round" data-testid="kiosk-round">{{ roundLength }}</span>
+					<span
+						class="kiosk-playlist-form__round"
+						data-testid="kiosk-round"
+						>{{ roundLength }}</span
+					>
 				</div>
 			</section>
 
@@ -140,7 +166,12 @@
 					:columns="2"
 					data-testid="kiosk-transition" />
 				<p class="kiosk-playlist-form__hint">
-					{{ t('launchpad', 'Whoever set reduced motion always gets Instant.') }}
+					{{
+						t(
+							'launchpad',
+							'Whoever set reduced motion always gets Instant.',
+						)
+					}}
 				</p>
 			</section>
 
@@ -156,30 +187,45 @@
 							:clearable="false"
 							data-testid="kiosk-refresh" />
 						<p class="kiosk-playlist-form__hint">
-							{{ t('launchpad', 'The screen re-reads the visible dashboard\'s data and applies changes to the playlist.') }}
+							{{
+								t(
+									'launchpad',
+									"The screen re-reads the visible dashboard's data and applies changes to the playlist.",
+								)
+							}}
 						</p>
 					</div>
 					<div class="kiosk-playlist-form__refresh-column">
-						<span class="kiosk-playlist-form__preload" data-testid="kiosk-preload">
+						<span
+							class="kiosk-playlist-form__preload"
+							data-testid="kiosk-preload">
 							{{ t('launchpad', 'Next dashboard: preloaded') }}
 						</span>
 						<p class="kiosk-playlist-form__hint">
-							{{ t('launchpad', 'The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment.') }}
+							{{
+								t(
+									'launchpad',
+									'The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment.',
+								)
+							}}
 						</p>
 					</div>
 				</div>
 			</section>
 
 			<p
-				v-if="problem"
+				v-if="shownProblem"
 				class="kiosk-playlist-form__problem"
 				role="alert"
 				data-testid="kiosk-problem">
-				{{ problem }}
+				{{ shownProblem }}
 			</p>
 		</div>
 		<template #actions>
-			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('update:open', false)">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('update:open', false)">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton
@@ -270,9 +316,14 @@ export function roundLengthText(total) {
 	const minutesText = n('launchpad', '%n minute', '%n minutes', minutes)
 	const secondsText = n('launchpad', '%n second', '%n seconds', seconds)
 	if (minutes > 0 && seconds > 0) {
-		return t('launchpad', 'One round takes {minutes} and {seconds}', { minutes: minutesText, seconds: secondsText })
+		return t('launchpad', 'One round takes {minutes} and {seconds}', {
+			minutes: minutesText,
+			seconds: secondsText,
+		})
 	}
-	return t('launchpad', 'One round takes {time}', { time: minutes > 0 ? minutesText : secondsText })
+	return t('launchpad', 'One round takes {time}', {
+		time: minutes > 0 ? minutesText : secondsText,
+	})
 }
 
 /**
@@ -323,6 +374,7 @@ export default {
 			announcement: '',
 			dragIndex: null,
 			dropIndex: null,
+			touched: false,
 		}
 	},
 
@@ -341,10 +393,38 @@ export default {
 		 */
 		transitionOptions() {
 			return [
-				{ value: 'instant', label: transitionLabel('instant'), hint: t('launchpad', 'The next dashboard replaces this one at once.') },
-				{ value: 'fade', label: transitionLabel('fade'), hint: t('launchpad', 'The page cross-fades to the next dashboard.') },
-				{ value: 'scroll', label: transitionLabel('scroll'), hint: t('launchpad', 'The next dashboard slides in from the right.') },
-				{ value: 'build', label: transitionLabel('build'), hint: t('launchpad', 'The widgets fade out and in one after another.') },
+				{
+					value: 'instant',
+					label: transitionLabel('instant'),
+					hint: t(
+						'launchpad',
+						'The next dashboard replaces this one at once.',
+					),
+				},
+				{
+					value: 'fade',
+					label: transitionLabel('fade'),
+					hint: t(
+						'launchpad',
+						'The page cross-fades to the next dashboard.',
+					),
+				},
+				{
+					value: 'scroll',
+					label: transitionLabel('scroll'),
+					hint: t(
+						'launchpad',
+						'The next dashboard slides in from the right.',
+					),
+				},
+				{
+					value: 'build',
+					label: transitionLabel('build'),
+					hint: t(
+						'launchpad',
+						'The widgets fade out and in one after another.',
+					),
+				},
 			]
 		},
 
@@ -368,7 +448,9 @@ export default {
 			 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
 			 */
 			get() {
-				return this.refreshOptions.find((o) => o.value === this.refreshSeconds)
+				return this.refreshOptions.find(
+					(o) => o.value === this.refreshSeconds,
+				)
 			},
 
 			/**
@@ -390,6 +472,18 @@ export default {
 				0,
 			)
 			return roundLengthText(total)
+		},
+
+		/**
+		 * The problem as the form shows it: nothing on a form nobody filled in
+		 * yet; once a name is typed or the name field was left, the problem
+		 * itself. Create stays disabled on `problem` either way (#3466).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
+		 */
+		shownProblem() {
+			return this.touched || this.name.trim() !== '' ? this.problem : ''
 		},
 
 		/**
@@ -472,8 +566,11 @@ export default {
 		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
 		 */
 		reset() {
+			this.touched = false
 			this.name = this.playlist?.name ?? ''
-			this.refreshSeconds = Number(this.playlist?.refreshSeconds ?? DEFAULT_REFRESH)
+			this.refreshSeconds = Number(
+				this.playlist?.refreshSeconds ?? DEFAULT_REFRESH,
+			)
 			this.transition = TRANSITIONS.includes(this.playlist?.transition)
 				? this.playlist.transition
 				: DEFAULT_TRANSITION
@@ -485,7 +582,10 @@ export default {
 				key: nextKey++,
 				dashboard: this.dashboardOptions.find(
 					(d) => d.uuid === e.dashboardUuid,
-				) ?? { uuid: e.dashboardUuid, name: e.title ?? t('launchpad', 'Deleted dashboard') },
+				) ?? {
+					uuid: e.dashboardUuid,
+					name: e.title ?? t('launchpad', 'Deleted dashboard'),
+				},
 				dwellSeconds: e.dwellSeconds,
 			}))
 			if (this.entries.length === 0) {
@@ -520,7 +620,9 @@ export default {
 			if (!entry.dashboard?.name) {
 				return t('launchpad', 'Seconds on screen')
 			}
-			return t('launchpad', 'Seconds on screen for {title}', { title: entry.dashboard.name })
+			return t('launchpad', 'Seconds on screen for {title}', {
+				title: entry.dashboard.name,
+			})
 		},
 
 		/**
@@ -573,10 +675,14 @@ export default {
 			}
 			const [entry] = this.entries.splice(from, 1)
 			this.entries.splice(to, 0, entry)
-			this.announcement = t('launchpad', 'Moved to position {position} of {count}', {
-				position: to + 1,
-				count: this.entries.length,
-			})
+			this.announcement = t(
+				'launchpad',
+				'Moved to position {position} of {count}',
+				{
+					position: to + 1,
+					count: this.entries.length,
+				},
+			)
 			return true
 		},
 
@@ -660,6 +766,7 @@ export default {
 		 */
 		save() {
 			if (this.problem !== '') {
+				this.touched = true
 				return
 			}
 			this.$emit('save', {
@@ -691,32 +798,37 @@ export default {
 
 .kiosk-playlist-form__heading {
 	margin: 0;
-	font-size: 1em;
-	font-weight: 600;
+	font-size: 16px;
+	font-weight: 700;
 }
 
+/* One bordered list with divided rows, as board LpKioskPlaylist draws the order. */
 .kiosk-playlist-form__entries {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	background: var(--color-main-background);
 }
 
 .kiosk-playlist-form__entry {
 	display: flex;
-	gap: 8px;
+	gap: 10px;
 	align-items: center;
-	padding: 6px 8px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
+	padding: 8px 10px 8px 12px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.kiosk-playlist-form__entry:last-child {
+	border-bottom: 0;
 }
 
 .kiosk-playlist-form__entry:focus-visible {
 	outline: 2px solid var(--color-primary-element);
-	outline-offset: 2px;
+	outline-offset: -2px;
 }
 
 .kiosk-playlist-form__entry--dragging {
@@ -724,7 +836,7 @@ export default {
 }
 
 .kiosk-playlist-form__entry--drop {
-	border-color: var(--color-primary-element);
+	box-shadow: inset 0 2px 0 0 var(--color-primary-element);
 }
 
 .kiosk-playlist-form__handle {
@@ -735,10 +847,17 @@ export default {
 }
 
 .kiosk-playlist-form__position {
-	align-self: center;
-	min-width: 1.5em;
-	font-weight: 600;
-	text-align: end;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 11px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 13px;
+	font-weight: 700;
 }
 
 .kiosk-playlist-form__dashboard {

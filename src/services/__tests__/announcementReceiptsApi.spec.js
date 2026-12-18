@@ -13,7 +13,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const get = vi.fn()
 const post = vi.fn()
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args), post: (...args) => post(...args) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...args) => get(...args), post: (...args) => post(...args) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
 import { announcementsApi } from '../announcementsApi.js'
@@ -27,7 +29,9 @@ beforeEach(() => {
 
 describe('announcement receipts client', () => {
 	it('confirms with the check by default', async () => {
-		post.mockResolvedValue({ data: { uuid: 'a', confirmed: true, confirmedVia: 'check' } })
+		post.mockResolvedValue({
+			data: { uuid: 'a', confirmed: true, confirmedVia: 'check' },
+		})
 
 		const result = await announcementsApi.confirmRead('a')
 
@@ -36,7 +40,9 @@ describe('announcement receipts client', () => {
 	})
 
 	it('confirms with the x', async () => {
-		post.mockResolvedValue({ data: { uuid: 'a', confirmed: true, confirmedVia: 'x' } })
+		post.mockResolvedValue({
+			data: { uuid: 'a', confirmed: true, confirmedVia: 'x' },
+		})
 
 		await announcementsApi.confirmRead('a', 'x')
 
@@ -60,8 +66,12 @@ describe('announcement receipts client', () => {
 	it('asks the list counts once, and nothing for an empty list', async () => {
 		get.mockResolvedValue({ data: { counts: { a: { seen: 1, confirmed: 0 } } } })
 
-		expect(await announcementsApi.receiptCounts(['a'])).toEqual({ a: { seen: 1, confirmed: 0 } })
-		expect(get).toHaveBeenCalledWith(`${BASE}/receipt-counts`, { params: { uuids: ['a'] } })
+		expect(await announcementsApi.receiptCounts(['a'])).toEqual({
+			a: { seen: 1, confirmed: 0 },
+		})
+		expect(get).toHaveBeenCalledWith(`${BASE}/receipt-counts`, {
+			params: { uuids: ['a'] },
+		})
 		expect(await announcementsApi.receiptCounts([])).toEqual({})
 		expect(get).toHaveBeenCalledTimes(1)
 	})
@@ -69,8 +79,12 @@ describe('announcement receipts client', () => {
 	it('lists the widgets that ask for confirmation', async () => {
 		get.mockResolvedValue({ data: { widgets: [{ announcementKey: 'ak-1' }] } })
 
-		expect(await announcementsApi.acknowledgedWidgets()).toEqual([{ announcementKey: 'ak-1' }])
-		expect(get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/acknowledgements/widgets')
+		expect(await announcementsApi.acknowledgedWidgets()).toEqual([
+			{ announcementKey: 'ak-1' },
+		])
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/acknowledgements/widgets',
+		)
 	})
 
 	it('reads Seen and confirmed and sends a reminder', async () => {

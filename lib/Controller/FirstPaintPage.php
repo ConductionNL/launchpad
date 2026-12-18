@@ -46,12 +46,24 @@ use OCP\IUser;
 class FirstPaintPage {
 
 	/**
-	 * The shell's only script: drops the phone's install-offer box (the
+	 * The shell's script beside the offer: drops the phone's install-offer box (the
 	 * element before it) within 30 days of the reader's "Not now", which
 	 * InstallBanner keeps in localStorage and the server cannot know.
 	 */
 	public const INSTALL_OFFER_SCRIPT = "try{var t=+localStorage.getItem('launchpad.installBanner.notNowAt');"
 		."t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}";
+
+	/**
+	 * Board LpMobile on a phone (below 768 px): the title's frame keeps the
+	 * height of its content, the install offer and the hidden-widgets notice
+	 * included, in the grid's packed rows of 68/80 px, as the mounted grid
+	 * sizes the title's cell (CnDashboardGrid `contentFit`); the grid before
+	 * it gets the difference with the authored rows as `--tg`, which moves
+	 * the frames under the title. Runs before the first paint, so nothing jumps.
+	 */
+	public const TITLE_FIT_SCRIPT = "try{var g=document.currentScript.previousElementSibling,f=g.querySelector('.lp-fp__f--tt'),c=68/80;"
+		."if(f&&innerWidth<768){g.style.setProperty('--tg',Math.ceil(f.getBoundingClientRect().height/c-1e-6)*c"
+		."-parseFloat(getComputedStyle(f).getPropertyValue('--h'))*68+'px')}}catch(e){}";
 
 	/**
 	 * The first path segments of the app's pages that are not the dashboard
@@ -70,11 +82,35 @@ class FirstPaintPage {
 	 * the shell does too. FirstPaintPageTest keeps the two lists equal.
 	 */
 	public const REQUIRES_APP = [
-		'wiki-pages'     => 'openregister',
-		'work-packages'  => 'integration_openproject',
-		'assigned-cases' => 'dossiq',
-		'connections'    => 'integriq',
+		'wiki-pages'         => 'openregister',
+		'work-packages'      => 'integration_openproject',
+		'assigned-cases'     => 'dossiq',
+		'connections'        => 'integriq',
+		'colleague-activity' => 'activity',
+		'recent-work'        => 'activity',
+		'activity-report'    => 'activity',
+		'communities'        => 'spreed',
+		'discussion'         => 'spreed',
+		'ai-assistant'       => 'hermiq',
 	];
+
+	/**
+	 * More apps a type of REQUIRES_APP reads through, each of which must be
+	 * enabled too: `requiresAlso` in src/constants/widgetRegistry.js. The
+	 * discussion's leaf lives in OpenRegister and its room in Talk.
+	 * FirstPaintPageTest keeps the two lists equal.
+	 */
+	public const REQUIRES_ALSO = [
+		'discussion' => ['openregister'],
+	];
+
+	/**
+	 * The types of REQUIRES_APP that a placed widget keeps on the page without
+	 * that app, saying what it needs: `explainsWithoutApp` in
+	 * src/constants/widgetRegistry.js (`shownForViewer`). FirstPaintPageTest
+	 * keeps the two lists equal.
+	 */
+	public const EXPLAINS_WITHOUT_APP = ['ai-assistant', 'communities', 'recent-work', 'spend-analytics'];
 
 	/**
 	 * The template's parameters: the shell, drawn from the values the page's
@@ -303,7 +339,7 @@ class FirstPaintPage {
 	 */
 	private static function displayName(mixed $user): string {
 		if ($user instanceof IUser) {
-			return $user->getDisplayName();
+			return (string) $user->getDisplayName();
 		}
 
 		return '';
@@ -311,7 +347,8 @@ class FirstPaintPage {
 
 	/**
 	 * Whether the mounted page shows a widget type to this viewer: always,
-	 * unless it reads through an app that is not enabled for them.
+	 * unless it reads through an app that is not enabled for them and does
+	 * not explain itself without it (EXPLAINS_WITHOUT_APP).
 	 *
 	 * @param string               $widgetId The widget type.
 	 * @param array<string, mixed> $apps     The `integrationApps` state.
@@ -319,15 +356,23 @@ class FirstPaintPage {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/specs/widgets/spec.md
+	 * @spec openspec/specs/communities-widget/spec.md
+	 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 	 */
 	public static function offered(string $widgetId, array $apps): bool {
 		$app = self::REQUIRES_APP[$widgetId] ?? null;
-		if ($app === null) {
+		if ($app === null || in_array(needle: $widgetId, haystack: self::EXPLAINS_WITHOUT_APP, strict: true) === true) {
 			return true;
 		}
 
-		$enabled = $apps[$app] ?? false;
+		foreach ([$app, ...(self::REQUIRES_ALSO[$widgetId] ?? [])] as $required) {
+			$enabled = $apps[$required] ?? false;
+			if ($enabled !== true && (is_string($enabled) === false || $enabled === '')) {
+				return false;
+			}
+		}
 
-		return $enabled === true || (is_string($enabled) === true && $enabled !== '');
+		return true;
 	}//end offered()
 }//end class

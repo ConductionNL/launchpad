@@ -140,6 +140,13 @@ class DashboardTranslationApiControllerGuardsTest extends TestCase {
 	private array $reached = [];
 
 	/**
+	 * The arguments of the last call of each service method.
+	 *
+	 * @var array<string, array<mixed>>
+	 */
+	private array $arguments = [];
+
+	/**
 	 * The controller wired for one scenario.
 	 *
 	 * @param string|null    $userId      The controller's user id.
@@ -189,8 +196,9 @@ class DashboardTranslationApiControllerGuardsTest extends TestCase {
 		$service = $this->createMock(DashboardTranslationService::class);
 		foreach (['listVariants', 'listVariantsWithCompleteness', 'createVariant', 'updateVariant', 'deleteVariant', 'promoteVariantToPrimary'] as $method) {
 			$service->method($method)->willReturnCallback(
-				function () use ($method, $variant, $failWith) {
+				function (mixed ...$args) use ($method, $variant, $failWith) {
 					$this->reached[] = $method;
+					$this->arguments[$method] = $args;
 					if ($failWith !== null) {
 						throw $failWith;
 					}
@@ -216,4 +224,37 @@ class DashboardTranslationApiControllerGuardsTest extends TestCase {
 			context: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(logger: new NullLogger()))
 		);
 	}//end controller()
+
+	/**
+	 * Create and update failures other than a taken language are a generic 400; an unknown language on delete is a 404.
+	 *
+	 * @return void
+	 */
+	public function testGenericFailuresAndUnknownLanguage(): void {
+		$created = $this->controller(userId: 'alice', sessionUser: true, failWith: new Exception('disk full'))
+			->create('uuid-a', 'de', 'Name', null, null, null);
+		$this->assertSame([400, ['error' => 'Operation failed']], [$created->getStatus(), $created->getData()]);
+
+		$updated = $this->controller(userId: 'alice', sessionUser: true, failWith: new Exception('disk full'))
+			->update('uuid-a', 'nl', 'Name', null, null);
+		$this->assertSame([400, ['error' => 'Operation failed']], [$updated->getStatus(), $updated->getData()]);
+
+		$gone = $this->controller(userId: 'alice', sessionUser: true, failWith: new DoesNotExistException('no nl'))
+			->destroy('uuid-a', 'nl');
+		$this->assertSame(404, $gone->getStatus());
+		$this->assertSame('not_found', $gone->getData()['error']);
+	}//end testGenericFailuresAndUnknownLanguage()
+
+	/**
+	 * An update passes only the given fields: a description without a name patches the description alone.
+	 *
+	 * @return void
+	 */
+	public function testUpdatePatchesOnlyTheGivenFields(): void {
+		$response = $this->controller(userId: 'alice', sessionUser: true)
+			->update('uuid-a', 'nl', null, 'Intro', null);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['uuid-a', 'nl', ['description' => 'Intro']], $this->arguments['updateVariant']);
+	}//end testUpdatePatchesOnlyTheGivenFields()
 }//end class

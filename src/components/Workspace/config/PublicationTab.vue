@@ -6,7 +6,7 @@
 <template>
 	<div class="publication-tab" data-testid="publication-tab">
 		<p class="publication-tab__hint">
-			{{ t('launchpad', 'Colleagues only see the published version. Everything you change after that goes into a draft until you publish it.') }}
+			{{ hintText }}
 		</p>
 
 		<!-- A scheduled draft leads the tab (LpPublication, scheduled state). -->
@@ -15,8 +15,15 @@
 			class="publication-tab__card publication-tab__card--scheduled"
 			data-testid="publication-scheduled">
 			<p class="publication-tab__scheduled-head">
-				<span class="publication-tab__badge publication-tab__badge--scheduled">{{ t('launchpad', 'Scheduled') }}</span>
-				<strong>{{ t('launchpad', 'Goes live on {when}', { when: moment(state.scheduled.publishAt) }) }}</strong>
+				<span
+					class="publication-tab__badge publication-tab__badge--scheduled"
+					>{{ t('launchpad', 'Scheduled') }}</span
+				>
+				<strong>{{
+					t('launchpad', 'Goes live on {when}', {
+						when: moment(state.scheduled.publishAt),
+					})
+				}}</strong>
 			</p>
 			<p class="publication-tab__meta">
 				{{ scheduledReplaces }}
@@ -47,35 +54,66 @@
 			</div>
 		</section>
 
-		<div class="publication-tab__cards" :class="{ 'publication-tab__cards--stacked': state.scheduled && !editingSchedule }">
+		<div
+			class="publication-tab__cards"
+			:class="{
+				'publication-tab__cards--stacked':
+					state.scheduled && !editingSchedule,
+			}">
 			<!-- The published version (card Published). -->
-			<section class="publication-tab__card" data-testid="publication-published">
+			<section
+				class="publication-tab__card"
+				data-testid="publication-published">
 				<header class="publication-tab__card-head">
 					<h3>{{ t('launchpad', 'Published') }}</h3>
 					<span
 						class="publication-tab__badge"
-						:class="state.published ? 'publication-tab__badge--live' : 'publication-tab__badge--none'"
+						:class="
+							state.published
+								? 'publication-tab__badge--live'
+								: 'publication-tab__badge--none'
+						"
 						data-testid="publication-status">
 						{{ publishedBadge }}
 					</span>
 				</header>
 				<template v-if="state.published">
 					<p class="publication-tab__version">
-						{{ t('launchpad', 'Version of {when}', { when: moment(state.published.createdAt) }) }}
+						{{
+							t('launchpad', 'Version of {when}', {
+								when: moment(state.published.createdAt),
+							})
+						}}
 					</p>
 					<p class="publication-tab__meta">
-						{{ t('launchpad', 'By {name} · live since {when}', { name: who(state.published), when: moment(state.published.publishedAt) }) }}
+						{{
+							t('launchpad', 'By {name} · live since {when}', {
+								name: who(state.published),
+								when: moment(state.published.publishedAt),
+							})
+						}}
 					</p>
 					<template v-if="!state.scheduled || editingSchedule">
-						<p class="publication-tab__meta publication-tab__meta--small">
-							{{ t('launchpad', 'This is what colleagues, the kiosk screen, the public link and every embed see.') }}
+						<p
+							class="publication-tab__meta publication-tab__meta--small">
+							{{
+								t(
+									'launchpad',
+									'This is what colleagues, the kiosk screen, the public link and every embed see.',
+								)
+							}}
 						</p>
 						<div class="publication-tab__buttons">
 							<NcButton
 								v-if="canView"
 								variant="secondary"
 								data-testid="publication-view"
-								@click="$emit('viewVersion', state.published.versionNumber)">
+								@click="
+									$emit(
+										'viewVersion',
+										state.published.versionNumber,
+									)
+								">
 								{{ t('launchpad', 'View') }}
 							</NcButton>
 							<NcButton
@@ -88,10 +126,21 @@
 						</div>
 					</template>
 				</template>
-				<p v-else class="publication-tab__meta" data-testid="publication-nothing">
-					{{ everPublished
-						? t('launchpad', 'This dashboard is offline. Only you and administrators see it.')
-						: t('launchpad', 'This dashboard has never been published. Only you and administrators see it.') }}
+				<p
+					v-else
+					class="publication-tab__meta"
+					data-testid="publication-nothing">
+					{{
+						everPublished
+							? t(
+									'launchpad',
+									'This dashboard is offline. Only you and administrators see it.',
+								)
+							: t(
+									'launchpad',
+									'This dashboard has never been published. Only you and administrators see it.',
+								)
+					}}
 				</p>
 			</section>
 
@@ -99,22 +148,33 @@
 			<section
 				v-if="!state.scheduled || editingSchedule"
 				class="publication-tab__card"
-				:class="{ 'publication-tab__card--draft': state.hasDraft }"
+				:class="{ 'publication-tab__card--draft': draftReady }"
 				data-testid="publication-draft">
 				<header class="publication-tab__card-head">
 					<h3>{{ t('launchpad', 'Draft') }}</h3>
-					<span v-if="state.hasDraft" class="publication-tab__badge publication-tab__badge--draft">
+					<span
+						v-if="draftReady"
+						class="publication-tab__badge publication-tab__badge--draft">
 						{{ t('launchpad', 'Not published yet') }}
 					</span>
 				</header>
-				<template v-if="state.hasDraft">
+				<template v-if="draftReady">
 					<p class="publication-tab__version">
-						{{ t('launchpad', 'Version of {when}', { when: moment(state.draft.createdAt) }) }}
+						{{
+							t('launchpad', 'Version of {when}', {
+								when: moment(state.draft.createdAt),
+							})
+						}}
 					</p>
-					<p class="publication-tab__meta" data-testid="publication-draft-meta">
+					<p
+						class="publication-tab__meta"
+						data-testid="publication-draft-meta">
 						{{ draftMeta }}
 					</p>
-					<ul v-if="changes.length > 0" class="publication-tab__changes" data-testid="publication-changes">
+					<ul
+						v-if="changes.length > 0"
+						class="publication-tab__changes"
+						data-testid="publication-changes">
 						<li v-for="(change, index) in changes" :key="index">
 							{{ change }}
 						</li>
@@ -139,8 +199,11 @@
 						</NcButton>
 					</div>
 				</template>
-				<p v-else class="publication-tab__meta" data-testid="publication-no-draft">
-					{{ t('launchpad', 'The published version is the newest. What you save next becomes a draft.') }}
+				<p
+					v-else
+					class="publication-tab__meta"
+					data-testid="publication-no-draft">
+					{{ noDraftText }}
 				</p>
 			</section>
 		</div>
@@ -153,29 +216,40 @@
 			<h3 class="publication-tab__heading">
 				{{ t('launchpad', 'Schedule publication') }}
 			</h3>
-			<p class="publication-tab__meta publication-tab__meta--small">
-				{{ t('launchpad', 'The draft goes live by itself at the moment you choose. Until then colleagues see the published version.') }}
+			<p
+				class="publication-tab__meta publication-tab__meta--small"
+				data-testid="publication-schedule-hint">
+				{{ scheduleHint }}
 			</p>
 			<div class="publication-tab__fields">
 				<label class="publication-tab__field">
-					<span class="publication-tab__label">{{ t('launchpad', 'Goes live on') }}</span>
+					<span class="publication-tab__label">{{
+						t('launchpad', 'Goes live on')
+					}}</span>
 					<input
 						ref="goLive"
 						v-model="goLive"
 						type="datetime-local"
-						data-testid="schedule-go-live">
+						data-testid="schedule-go-live" />
 				</label>
 				<label class="publication-tab__field">
 					<span class="publication-tab__label">
 						{{ t('launchpad', 'Goes offline on') }}
-						<span class="publication-tab__optional">{{ t('launchpad', '(optional)') }}</span>
+						<span class="publication-tab__optional">{{
+							t('launchpad', '(optional)')
+						}}</span>
 					</span>
 					<input
 						v-model="takeDown"
 						type="datetime-local"
-						data-testid="schedule-take-down">
+						data-testid="schedule-take-down" />
 					<span class="publication-tab__meta publication-tab__meta--small">
-						{{ t('launchpad', 'After that nobody sees the dashboard until you publish again.') }}
+						{{
+							t(
+								'launchpad',
+								'After that nobody sees the dashboard until you publish again.',
+							)
+						}}
 					</span>
 				</label>
 			</div>
@@ -203,10 +277,17 @@
 import { NcButton } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 import Check from 'vue-material-design-icons/Check.vue'
-import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import {
+	FLAG_PROP,
+	NULLABLE_OBJECT_PROP,
+} from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { useDashboardStore } from '../../../stores/dashboard.js'
-import { publicationState, versionDay, versionMoment } from '../../../utils/publication.js'
+import {
+	publicationState,
+	versionDay,
+	versionMoment,
+} from '../../../utils/publication.js'
 import { parseServerStamp } from '../../../utils/serverStamp.js'
 
 /**
@@ -279,7 +360,14 @@ export default {
 
 	/** @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001 */
 	data() {
-		return { goLive: '', takeDown: '', error: '', busy: false, editingSchedule: false, versions: [] }
+		return {
+			goLive: '',
+			takeDown: '',
+			error: '',
+			busy: false,
+			editingSchedule: false,
+			versions: [],
+		}
 	},
 
 	computed: {
@@ -303,6 +391,105 @@ export default {
 			return until
 				? t('launchpad', 'Live until {when}', { when: versionMoment(until) })
 				: t('launchpad', 'Live')
+		},
+
+		/**
+		 * Whether a Save publishes at once: the dashboard has no readers
+		 * besides the people who may change it (REQ-PUB-002, #4198).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+		 */
+		publishesOnSave() {
+			return !this.state.legacy && this.state.hasReaders === false
+		},
+
+		/**
+		 * The line above the cards: what a Save does on this dashboard (#4198).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+		 */
+		hintText() {
+			return this.publishesOnSave
+				? t(
+						'launchpad',
+						'Nobody else sees this dashboard, so what you save goes live at once. Once colleagues can see it, your changes go into a draft until you publish them.',
+					)
+				: t(
+						'launchpad',
+						'Colleagues only see the published version. Everything you change after that goes into a draft until you publish it.',
+					)
+		},
+
+		/**
+		 * What the card Draft says without a draft: that the published version
+		 * is the newest only when one is published; otherwise what saving does
+		 * (#3490).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		noDraftText() {
+			if (this.publishesOnSave) {
+				return t(
+					'launchpad',
+					'Nobody else sees this dashboard, so what you save next goes live at once.',
+				)
+			}
+			return this.state.published
+				? t(
+						'launchpad',
+						'The published version is the newest. What you save next becomes a draft.',
+					)
+				: t(
+						'launchpad',
+						'Nothing to publish yet. What you save next becomes a draft you can publish.',
+					)
+		},
+
+		/**
+		 * The hint of Schedule publication, naming only a draft and a
+		 * published version that are there (#3490).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		scheduleHint() {
+			if (!this.draftReady) {
+				return t(
+					'launchpad',
+					'Choose when this dashboard goes live or offline by itself.',
+				)
+			}
+			return this.state.published
+				? t(
+						'launchpad',
+						'The draft goes live by itself at the moment you choose. Until then colleagues see the published version.',
+					)
+				: t(
+						'launchpad',
+						'The draft goes live by itself at the moment you choose. Until then only you and administrators see it.',
+					)
+		},
+
+		/**
+		 * Whether the card Draft offers a version to publish: the server's
+		 * draft, or, after Take offline on a dashboard nobody else reads, the
+		 * version that was live (#3490).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		draftReady() {
+			if (this.state.hasDraft) {
+				return true
+			}
+			return (
+				!this.state.published
+				&& this.state.draft !== null
+				&& this.everPublished
+			)
 		},
 
 		/**
@@ -331,7 +518,12 @@ export default {
 		changes() {
 			return this.newerVersions
 				.map((version) => version.note)
-				.filter((note) => typeof note === 'string' && note.trim() !== '' && note !== 'pre-restore')
+				.filter(
+					(note) =>
+						typeof note === 'string'
+						&& note.trim() !== ''
+						&& note !== 'pre-restore',
+				)
 		},
 
 		/**
@@ -339,12 +531,24 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		draftMeta() {
-			const by = t('launchpad', 'By {name}', { name: this.who(this.state.draft) })
+			const by = t('launchpad', 'By {name}', {
+				name: this.who(this.state.draft),
+			})
 			const count = this.newerVersions.length
 			if (!this.state.published || count === 0) {
 				return by
 			}
-			return by + ' · ' + n('launchpad', '{count} change since the published version', '{count} changes since the published version', count, { count })
+			return (
+				by
+				+ ' · '
+				+ n(
+					'launchpad',
+					'{count} change since the published version',
+					'{count} changes since the published version',
+					count,
+					{ count },
+				)
+			)
 		},
 
 		/**
@@ -353,14 +557,25 @@ export default {
 		 */
 		scheduledReplaces() {
 			const draft = this.state.draft ?? this.state.scheduled
-			const params = { when: versionMoment(draft?.createdAt), name: this.who(draft) }
-			if (!this.state.published) {
-				return t('launchpad', 'The draft of {when} ({name}) then becomes the published version.', params)
+			const params = {
+				when: versionMoment(draft?.createdAt),
+				name: this.who(draft),
 			}
-			return t('launchpad', 'The draft of {when} ({name}) then replaces the version of {day}.', {
-				...params,
-				day: versionDay(this.state.published.createdAt),
-			})
+			if (!this.state.published) {
+				return t(
+					'launchpad',
+					'The draft of {when} ({name}) then becomes the published version.',
+					params,
+				)
+			}
+			return t(
+				'launchpad',
+				'The draft of {when} ({name}) then replaces the version of {day}.',
+				{
+					...params,
+					day: versionDay(this.state.published.createdAt),
+				},
+			)
 		},
 	},
 
@@ -419,7 +634,9 @@ export default {
 		openSchedule() {
 			this.editingSchedule = true
 			this.goLive = toLocalInput(this.state.scheduled?.publishAt)
-			this.takeDown = toLocalInput(this.state.scheduled?.unpublishAt ?? this.state.unpublishAt)
+			this.takeDown = toLocalInput(
+				this.state.scheduled?.unpublishAt ?? this.state.unpublishAt,
+			)
 			this.$nextTick(() => this.$refs.goLive?.focus())
 		},
 
@@ -521,7 +738,7 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	padding: 16px;
+	padding: 14px 16px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large, 10px);
 	background: var(--color-background-hover);
@@ -529,7 +746,11 @@ export default {
 
 .publication-tab__card--draft {
 	border-color: var(--color-warning);
-	background: color-mix(in srgb, var(--color-warning) 8%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-warning) 8%,
+		var(--color-main-background)
+	);
 }
 
 .publication-tab__card--scheduled {
@@ -542,13 +763,14 @@ export default {
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	margin-bottom: 8px;
+	margin-bottom: 6px;
 }
 
 .publication-tab__card-head h3 {
 	margin: 0;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 700;
+	line-height: 1.2;
 }
 
 .publication-tab__version {
@@ -602,7 +824,10 @@ export default {
 }
 
 .publication-tab__badge--live {
-	background: var(--color-success-light, color-mix(in srgb, var(--color-success) 14%, transparent));
+	background: var(
+		--color-success-light,
+		color-mix(in srgb, var(--color-success) 14%, transparent)
+	);
 	color: var(--color-success-text, var(--color-success));
 }
 

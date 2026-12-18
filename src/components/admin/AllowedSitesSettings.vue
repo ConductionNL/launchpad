@@ -12,14 +12,24 @@
 		:name="t('launchpad', 'Allowed websites')"
 		data-testid="admin-allowed-sites">
 		<p class="allowed-sites__hint">
-			{{ t('launchpad', 'Which websites widgets may embed, show as an image or fetch data from.') }}
+			{{
+				t(
+					'launchpad',
+					'Which websites widgets may embed, show as an image or fetch data from.',
+				)
+			}}
 		</p>
 
-		<fieldset class="allowed-sites__modes" data-testid="admin-allowed-sites-mode">
+		<fieldset
+			class="allowed-sites__modes"
+			data-testid="admin-allowed-sites-mode">
 			<legend class="allowed-sites__legend">
 				{{ t('launchpad', 'Websites') }}
 			</legend>
-			<div v-for="option in modeOptions" :key="option.id" class="allowed-sites__mode">
+			<div
+				v-for="option in modeOptions"
+				:key="option.id"
+				class="allowed-sites__mode">
 				<NcCheckboxRadioSwitch
 					type="radio"
 					name="launchpad-allowed-sites-mode"
@@ -37,82 +47,110 @@
 		</fieldset>
 
 		<template v-if="mode === 'list'">
-		<table v-if="rows.length > 0" class="allowed-sites__table" data-testid="admin-allowed-sites-list">
-			<thead>
-				<tr>
-					<th scope="col">
-						{{ t('launchpad', 'Website') }}
-					</th>
-					<th scope="col">
-						{{ t('launchpad', 'Purpose') }}
-					</th>
-					<th scope="col">
-						<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr
-					v-for="row in rows"
-					:key="row.host"
-					data-testid="admin-allowed-site">
-					<td>
-						<code class="allowed-sites__host">{{ row.host }}</code>
-					</td>
-					<td>
-						<NcSelect
-							:modelValue="optionFor(row.purpose)"
-							:options="purposeOptions"
-							:clearable="false"
-							:disabled="!loaded || saving"
-							:aria-label-combobox="t('launchpad', 'Purpose of {host}', { host: row.host })"
-							label="label"
-							class="allowed-sites__purpose"
-							@update:modelValue="(option) => setPurpose(row.host, option)" />
-					</td>
-					<td class="allowed-sites__row-actions">
-						<NcButton
-							variant="tertiary"
-							:aria-label="t('launchpad', 'Remove {host}', { host: row.host })"
-							:disabled="saving"
-							@click="removeRow(row.host)">
-							{{ t('launchpad', 'Remove') }}
-						</NcButton>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<p v-else-if="loaded" class="allowed-sites__hint" data-testid="admin-allowed-sites-empty">
-			{{ t('launchpad', 'No websites on this list yet.') }}
-		</p>
+			<table
+				v-if="rows.length > 0"
+				class="allowed-sites__table"
+				data-testid="admin-allowed-sites-list">
+				<thead>
+					<tr>
+						<th scope="col">
+							{{ t('launchpad', 'Website') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Purpose') }}
+						</th>
+						<th scope="col">
+							<span class="hidden-visually">{{
+								t('launchpad', 'Actions')
+							}}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="row in rows"
+						:key="row.host"
+						data-testid="admin-allowed-site">
+						<td>
+							<code class="allowed-sites__host">{{ row.host }}</code>
+						</td>
+						<td>
+							<NcSelect
+								:modelValue="optionFor(row.purpose)"
+								:options="purposeOptions"
+								:clearable="false"
+								:disabled="!loaded || saving"
+								:aria-label-combobox="
+									t('launchpad', 'Purpose of {host}', {
+										host: row.host,
+									})
+								"
+								label="label"
+								class="allowed-sites__purpose"
+								@update:modelValue="
+									(option) => setPurpose(row.host, option)
+								" />
+						</td>
+						<td class="allowed-sites__row-actions">
+							<NcButton
+								variant="tertiary"
+								:aria-label="
+									t('launchpad', 'Remove {host}', {
+										host: row.host,
+									})
+								"
+								:disabled="saving"
+								@click="removeRow(row.host)">
+								{{ t('launchpad', 'Remove') }}
+							</NcButton>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p
+				v-else-if="loaded"
+				class="allowed-sites__hint"
+				data-testid="admin-allowed-sites-empty">
+				{{ t('launchpad', 'No websites on this list yet.') }}
+			</p>
 
-		<form class="allowed-sites__add" @submit.prevent="add">
-			<div class="allowed-sites__add-fields">
-				<NcTextField
-					v-model="newHost"
-					:label="t('launchpad', 'Website')"
-					:helperText="t('launchpad', 'A host such as www.example.com, without https:// or a path.')"
-					data-testid="admin-allowed-site-input" />
-				<NcSelect
-					v-model="newPurpose"
-					:options="purposeOptions"
-					:clearable="false"
-					:inputLabel="t('launchpad', 'Purpose')"
-					label="label"
-					class="allowed-sites__purpose"
-					data-testid="admin-allowed-site-purpose" />
-			</div>
-			<NcButton
-				type="submit"
-				:disabled="newHost.trim() === '' || saving"
-				data-testid="admin-allowed-site-add">
-				{{ t('launchpad', 'Add website') }}
-			</NcButton>
-		</form>
+			<form class="allowed-sites__add" @submit.prevent="add">
+				<div class="allowed-sites__add-fields">
+					<NcTextField
+						v-model="newHost"
+						:label="t('launchpad', 'Website')"
+						:helperText="
+							t(
+								'launchpad',
+								'A host such as www.example.com, without https:// or a path.',
+							)
+						"
+						data-testid="admin-allowed-site-input" />
+					<NcSelect
+						v-model="newPurpose"
+						:options="purposeOptions"
+						:clearable="false"
+						:inputLabel="t('launchpad', 'Purpose')"
+						label="label"
+						class="allowed-sites__purpose"
+						data-testid="admin-allowed-site-purpose" />
+				</div>
+				<NcButton
+					type="submit"
+					:disabled="newHost.trim() === '' || saving"
+					data-testid="admin-allowed-site-add">
+					{{ t('launchpad', 'Add website') }}
+				</NcButton>
+			</form>
 		</template>
 
 		<p class="allowed-sites__hint">
-			{{ t('launchpad', 'A widget that points at a blocked website says on the dashboard why it shows nothing.') }}
+			{{
+				t(
+					'launchpad',
+					'A widget that points at a blocked website says on the dashboard why it shows nothing.',
+				)
+			}}
 		</p>
 
 		<p
@@ -135,11 +173,23 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
-import { addRow, modeFrom, PURPOSES, rowsFrom, siteFor } from '../../utils/allowedSites.js'
+import {
+	addRow,
+	modeFrom,
+	PURPOSES,
+	rowsFrom,
+	siteFor,
+} from '../../utils/allowedSites.js'
 import { logger } from '../../utils/logger.js'
 
 /**
@@ -164,7 +214,9 @@ export default {
 	data() {
 		return {
 			rows: [],
-			mode: 'list',
+			// No mode until the stored one is read, so the page never shows
+			// "Only this list" for an instance that allows all (#3472).
+			mode: null,
 			newHost: '',
 			newPurpose: null,
 			error: '',
@@ -180,9 +232,30 @@ export default {
 		 */
 		modeOptions() {
 			return [
-				{ id: 'all', label: t('launchpad', 'Allow all'), hint: t('launchpad', 'The default on a new install. Launchpad itself never fetches from private, loopback or link-local addresses.') },
-				{ id: 'none', label: t('launchpad', 'Allow none'), hint: t('launchpad', 'Widgets embed no pages and fetch no data from outside.') },
-				{ id: 'list', label: t('launchpad', 'Only this list'), hint: t('launchpad', 'Per website you choose embed, fetch or both. An existing install keeps its list.') },
+				{
+					id: 'all',
+					label: t('launchpad', 'Allow all'),
+					hint: t(
+						'launchpad',
+						'The default on a new install. Launchpad itself never fetches from private, loopback or link-local addresses.',
+					),
+				},
+				{
+					id: 'none',
+					label: t('launchpad', 'Allow none'),
+					hint: t(
+						'launchpad',
+						'Widgets embed no pages and fetch no data from outside.',
+					),
+				},
+				{
+					id: 'list',
+					label: t('launchpad', 'Only this list'),
+					hint: t(
+						'launchpad',
+						'Per website you choose embed, fetch or both. An existing install keeps its list.',
+					),
+				},
 			]
 		},
 
@@ -215,7 +288,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 		 */
 		optionFor(purpose) {
-			return this.purposeOptions.find((option) => option.id === purpose) ?? this.purposeOptions[0]
+			return (
+				this.purposeOptions.find((option) => option.id === purpose)
+				?? this.purposeOptions[0]
+			)
 		},
 
 		/**
@@ -231,6 +307,7 @@ export default {
 				this.mode = modeFrom(data)
 			} catch (error) {
 				logger.error('Failed to load the allowed websites:', error)
+				this.mode = 'list'
 			} finally {
 				this.loaded = true
 			}
@@ -243,7 +320,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 		 */
 		add() {
-			this.rows = addRow(this.rows, this.newHost, this.newPurpose?.id ?? 'embed')
+			this.rows = addRow(
+				this.rows,
+				this.newHost,
+				this.newPurpose?.id ?? 'embed',
+			)
 			this.newHost = ''
 		},
 
@@ -278,13 +359,18 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await api.updateAllowedSites(this.rows.map((row) => siteFor(row.host, row.purpose)), this.mode)
+				const { data } = await api.updateAllowedSites(
+					this.rows.map((row) => siteFor(row.host, row.purpose)),
+					this.mode,
+				)
 				this.rows = rowsFrom(data)
 				this.mode = modeFrom(data)
 				showSuccess(t('launchpad', 'Allowed websites saved.'))
 			} catch (error) {
 				logger.error('Failed to save the allowed websites:', error)
-				this.error = error?.response?.data?.message || t('launchpad', 'The allowed websites could not be saved.')
+				this.error =
+					error?.response?.data?.message
+					|| t('launchpad', 'The allowed websites could not be saved.')
 			} finally {
 				this.saving = false
 			}

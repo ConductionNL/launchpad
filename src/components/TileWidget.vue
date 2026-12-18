@@ -32,13 +32,17 @@
 			<WidgetEditMenu
 				:menuLabel="t('launchpad', 'Tile menu')"
 				:editLabel="t('launchpad', 'Edit tile')"
-				:deleteLabel="t('launchpad', 'Delete tile')"
-				:showWhoSees="false"
+				:deleteLabel="t('launchpad', 'Remove tile')"
+				:showMove="true"
+				:showReadConfirmation="true"
 				:removeLocked="removeLocked"
 				:embedHref="embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
 				@edit="$emit('edit')"
+				@move="$emit('move')"
+				@whoSees="$emit('whoSees')"
+				@readConfirmation="$emit('readConfirmation')"
 				@duplicate="$emit('duplicate')"
 				@embed="$emit('embed', $event)"
 				@remove="$emit('remove')" />
@@ -80,7 +84,9 @@
 					v-else-if="tile.iconType === 'url' && maskIcon"
 					class="tile-widget__mask"
 					data-testid="tile-icon-mask"
-					:style="{ '--tile-icon-mask': `url(&quot;${tile.icon}&quot;)` }" />
+					:style="{
+						'--tile-icon-mask': `url(&quot;${tile.icon}&quot;)`,
+					}" />
 				<img
 					v-else-if="tile.iconType === 'url'"
 					:src="tile.icon"
@@ -116,7 +122,9 @@
 					v-else-if="badgeText !== ''"
 					class="tile-widget__badge"
 					aria-hidden="true"
-					data-testid="tile-badge">{{ badgeText }}</span>
+					data-testid="tile-badge"
+					>{{ badgeText }}</span
+				>
 			</template>
 			<div
 				v-if="!iconOnly"
@@ -130,11 +138,13 @@
 		</a>
 		<!-- launcher-tile-launch-types D2: the browser cannot tell whether a
 		     program started, so say what to check after the click. -->
-		<p
-			v-if="showProgramHint"
-			class="tile-widget__hint"
-			role="status">
-			{{ t('launchpad', 'Nothing happened? The program may not be installed on this computer.') }}
+		<p v-if="showProgramHint" class="tile-widget__hint" role="status">
+			{{
+				t(
+					'launchpad',
+					'Nothing happened? The program may not be installed on this computer.',
+				)
+			}}
 		</p>
 
 		<!-- integrations-office-tiles REQ-OFT-002: a `create` tile asks for a
@@ -155,7 +165,7 @@
 import { CnDashboardIcon } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent } from 'vue'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
@@ -165,14 +175,25 @@ import WidgetEditMenu from './Widgets/WidgetEditMenu.vue'
 import { useTileClickTracking } from '../composables/useTileClickTracking.js'
 import { FLAG_PROP, REQUIRED_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
-import { COUNT_TTL_MS, countLabel, resolveTileCount, sourceType } from '../services/tileCount.js'
+import {
+	COUNT_TTL_MS,
+	countLabel,
+	resolveTileCount,
+	sourceType,
+} from '../services/tileCount.js'
 import { useTilePanelStore } from '../stores/tilePanel.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { isOnOfficeNetwork } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 import { tileBackground } from '../utils/tileColour.js'
 import { launchHref, launchTarget, LINK_PROGRAM } from '../utils/tileLaunch.js'
-import { isSameOrigin, NEW_TAB, resolveLinkTarget, SIDE_PANEL } from '../utils/tileLinkTarget.js'
+import {
+	isSameOrigin,
+	NEW_TAB,
+	resolveLinkTarget,
+	SIDE_PANEL,
+} from '../utils/tileLinkTarget.js'
 import { isBrandLogo } from '../utils/tileMode.js'
 import { isTextColour, textColourValue } from '../utils/tileTextColour.js'
 
@@ -188,7 +209,11 @@ export default {
 		CnDashboardIcon,
 		HealthPingBadge,
 		// Loaded on first use: only a `create` office tile renders it.
-		OfficeFileDialog: defineAsyncComponent(() => import('../dialogs/OfficeFileDialog.vue').then((module) => module.default)),
+		OfficeFileDialog: defineAsyncComponent(() =>
+			import('../dialogs/OfficeFileDialog.vue').then(
+				(module) => module.default,
+			),
+		),
 	},
 
 	props: {
@@ -271,7 +296,15 @@ export default {
 		},
 	},
 
-	emits: ['edit', 'duplicate', 'embed', 'remove'],
+	emits: [
+		'edit',
+		'move',
+		'whoSees',
+		'readConfirmation',
+		'duplicate',
+		'embed',
+		'remove',
+	],
 
 	data() {
 		return {
@@ -297,7 +330,12 @@ export default {
 		 */
 		embedDisabled() {
 			const id = this.placementId
-			return id === null || id === undefined || id === '' || isDraftPlacement({ id })
+			return (
+				id === null
+				|| id === undefined
+				|| id === ''
+				|| isDraftPlacement({ id })
+			)
 		},
 
 		/**
@@ -321,7 +359,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-a-tile-can-be-an-app-tile-with-only-its-icon-req-ict-001
 		 */
 		badgeText() {
-			if (this.count === null && sourceType(this.content?.countSource) === null) {
+			if (
+				this.count === null
+				&& sourceType(this.content?.countSource) === null
+			) {
 				return countLabel(this.content?.count ?? null)
 			}
 			return countLabel(this.count)
@@ -361,7 +402,11 @@ export default {
 		 */
 		maskIcon() {
 			const icon = String(this.tile?.icon || '')
-			return isTextColour(this.content?.textColour) && /\.svg(\?|#|$)/i.test(icon) && !isBrandLogo(icon)
+			return (
+				isTextColour(this.content?.textColour)
+				&& /\.svg(\?|#|$)/i.test(icon)
+				&& !isBrandLogo(icon)
+			)
 		},
 
 		/**
@@ -377,7 +422,10 @@ export default {
 			if (!date || Number.isNaN(date.getTime())) {
 				return ''
 			}
-			return date.toLocaleTimeString(getCanonicalLocale(), { hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleTimeString(readerDateLocale(), {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		/**
@@ -391,13 +439,22 @@ export default {
 		accessibleName() {
 			let name = this.tile.title
 			if (this.pingDown) {
-				name = this.downSinceText === ''
-					? t('launchpad', '{app}, outage', { app: name })
-					: t('launchpad', '{app}, outage since {time}', { app: name, time: this.downSinceText })
+				name =
+					this.downSinceText === ''
+						? t('launchpad', '{app}, outage', { app: name })
+						: t('launchpad', '{app}, outage since {time}', {
+								app: name,
+								time: this.downSinceText,
+							})
 			} else if (this.badgeText !== '') {
-				name = t('launchpad', '{app}, {count} open', { app: name, count: this.badgeText })
+				name = t('launchpad', '{app}, {count} open', {
+					app: name,
+					count: this.badgeText,
+				})
 			}
-			return this.content?.pinned === true ? t('launchpad', '{app}, pinned', { app: name }) : name
+			return this.content?.pinned === true
+				? t('launchpad', '{app}, pinned', { app: name })
+				: name
 		},
 
 		/**
@@ -408,7 +465,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
 		 */
 		resolvedTarget() {
-			return resolveLinkTarget(this.linkTarget, this.defaultLinkTarget, this.tile.linkType)
+			return resolveLinkTarget(
+				this.linkTarget,
+				this.defaultLinkTarget,
+				this.tile.linkType,
+			)
 		},
 
 		/**
@@ -422,7 +483,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
 		 */
 		anchorTarget() {
-			return launchTarget(this.tile, this.content) ?? (this.resolvedTarget === NEW_TAB ? '_blank' : '_self')
+			return (
+				launchTarget(this.tile, this.content)
+				?? (this.resolvedTarget === NEW_TAB ? '_blank' : '_self')
+			)
 		},
 
 		/**
@@ -443,9 +507,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md#requirement-the-tile-opens-the-address-that-fits-the-network-req-tia-003
 		 */
 		opensInternalUrl() {
-			return typeof this.tile.internalUrl === 'string'
+			return (
+				typeof this.tile.internalUrl === 'string'
 				&& this.tile.internalUrl !== ''
 				&& isOnOfficeNetwork()
+			)
 		},
 
 		/**
@@ -455,11 +521,18 @@ export default {
 		 * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 		 */
 		tileUrl() {
-			const launch = launchHref(this.tile, this.content, this.placementId, generateUrl)
+			const launch = launchHref(
+				this.tile,
+				this.content,
+				this.placementId,
+				generateUrl,
+			)
 			if (launch !== null) {
 				return launch
 			}
-			const value = this.opensInternalUrl ? this.tile.internalUrl : this.tile.linkValue
+			const value = this.opensInternalUrl
+				? this.tile.internalUrl
+				: this.tile.linkValue
 			if (this.isCreateTile) {
 				return '#'
 			}
@@ -467,7 +540,11 @@ export default {
 			// that keeps its link in content (REQ-TILE-PLACEMENT, office packs)
 			// stores the app's path ('/apps/files'), which the generic path rule
 			// below routes as it is.
-			if (this.opensInternalUrl === false && this.tile.linkType === 'app' && !String(value || '').startsWith('/')) {
+			if (
+				this.opensInternalUrl === false
+				&& this.tile.linkType === 'app'
+				&& !String(value || '').startsWith('/')
+			) {
 				return generateUrl('/apps/' + value)
 			}
 			// Internal absolute paths (e.g. /apps/deck, /apps/text) MUST go
@@ -561,7 +638,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
 		 */
 		async loadCount() {
-			this.count = await resolveTileCount(this.content?.countSource, getCurrentUser()?.uid || '')
+			this.count = await resolveTileCount(
+				this.content?.countSource,
+				getCurrentUser()?.uid || '',
+			)
 		},
 
 		/**
@@ -609,7 +689,11 @@ export default {
 			// Launcher-tile-open-behaviour D3: a side-panel tile opens beside
 			// the grid instead of navigating. In edit mode the tile is being
 			// arranged, so it never opens anything new.
-			if (this.resolvedTarget !== SIDE_PANEL || this.editMode || !this.tileUrl) {
+			if (
+				this.resolvedTarget !== SIDE_PANEL
+				|| this.editMode
+				|| !this.tileUrl
+			) {
 				return
 			}
 			event?.preventDefault?.()
@@ -640,8 +724,14 @@ export default {
 				this.createDialogOpen = false
 				window.location.assign(response.data.url)
 			} catch (error) {
-				logger.warn('[TileWidget] The office file could not be created:', error)
-				showError(error?.response?.data?.message || t('launchpad', 'The file could not be created.'))
+				logger.warn(
+					'[TileWidget] The office file could not be created:',
+					error,
+				)
+				showError(
+					error?.response?.data?.message
+						|| t('launchpad', 'The file could not be created.'),
+				)
 			} finally {
 				this.creating = false
 			}
@@ -855,8 +945,8 @@ export default {
 	background: var(--color-error, #d91f11);
 }
 
-/* In edit mode a tile shows a drag grip at its top left, a small white
-   square as LpEdit draws it. */
+/* In edit mode a tile shows a drag grip at its top left, on the same
+   translucent plate as every other widget's grip (#3496). */
 .tile-widget__grip {
 	position: absolute;
 	top: 6px;
@@ -868,7 +958,8 @@ export default {
 	width: 20px;
 	height: 20px;
 	border-radius: 4px;
-	background: var(--color-main-background);
+	background: color-mix(in srgb, var(--color-main-background) 70%, transparent);
+	backdrop-filter: blur(4px);
 	color: var(--color-main-text);
 	pointer-events: none;
 }

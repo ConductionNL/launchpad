@@ -5,24 +5,35 @@
  * runtime-shell REQ-SHELL-011: the admin settings page's own first-visit tour.
  */
 
-import { __resetWalkthroughCacheForTests, useWalkthrough, WALKTHROUGH_SEEN_STORAGE_PREFIX } from '@conduction/nextcloud-vue'
+import {
+	__resetWalkthroughCacheForTests,
+	useWalkthrough,
+	WALKTHROUGH_SEEN_STORAGE_PREFIX,
+} from '@conduction/nextcloud-vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifest from '../../manifest.json'
 import {
 	ADMIN_TOUR_COMPLETION_KEY,
 	ADMIN_TOUR_ID,
+	ADMIN_TOUR_STOP_TABS,
 	ADMIN_TOUR_STORAGE_SUFFIX,
 	ADMIN_TOUR_WALKTHROUGH_KEY,
 	adminTourManifest,
 	adminTourStorage,
+	loadAdminTourPaused,
 	loadAdminTourSeen,
+	persistAdminTourPaused,
 	persistAdminTourSeen,
 	restartAdminTour,
 } from '../adminWalkthrough.js'
 
 // The suite aliases the library to a stub; this spec runs the library's own
 // walkthrough engine and persistence, with only HTTP and storage injected.
-vi.mock('@conduction/nextcloud-vue', () => import('../../../node_modules/@conduction/nextcloud-vue/src/composables/useWalkthrough.js'))
+vi.mock(
+	'@conduction/nextcloud-vue',
+	() =>
+		import('../../../node_modules/@conduction/nextcloud-vue/src/composables/useWalkthrough.js'),
+)
 
 /**
  * A Map-backed Storage for one test.
@@ -44,7 +55,9 @@ afterEach(() => {
 })
 
 describe('the admin tour in src/manifest.json', () => {
-	const tour = manifest.walkthrough.tours.find((candidate) => candidate.id === ADMIN_TOUR_ID)
+	const tour = manifest.walkthrough.tours.find(
+		(candidate) => candidate.id === ADMIN_TOUR_ID,
+	)
 
 	it('declares launchpad:admin-getting-started next to the Workspace tour', () => {
 		expect(tour).toBeDefined()
@@ -59,10 +72,27 @@ describe('the admin tour in src/manifest.json', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-setup-five-steps-and-admin-tour/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
 	it('walks six stops: General, Templates, Roles, Sharing, Kiosk and Demo data', () => {
-		expect(tour.steps.map((step) => step.id)).toEqual(['general', 'templates', 'roles', 'sharing', 'kiosk', 'demo-data'])
-		expect(tour.steps.map((step) => step.title)).toEqual(['General', 'Templates', 'Roles and permissions', 'Sharing', 'Kiosk', 'Demo data'])
+		expect(tour.steps.map((step) => step.id)).toEqual([
+			'general',
+			'templates',
+			'roles',
+			'sharing',
+			'kiosk',
+			'demo-data',
+		])
+		expect(tour.steps.map((step) => step.title)).toEqual([
+			'General',
+			'Templates',
+			'Roles and permissions',
+			'Sharing',
+			'Kiosk',
+			'Demo data',
+		])
 		expect(tour.steps[0].body).toContain('This tour is shown once.')
-		expect(tour.steps[0].target).toEqual({ kind: 'element', ref: 'admin-default-settings' })
+		expect(tour.steps[0].target).toEqual({
+			kind: 'element',
+			ref: 'admin-default-settings',
+		})
 		for (const step of tour.steps) {
 			expect(step.title).not.toBe('')
 			expect(step.body).not.toBe('')
@@ -76,7 +106,9 @@ describe('adminTourManifest', () => {
 
 		expect(admin.version).toBe(manifest.version)
 		expect(admin.walkthrough.completionConfigKey).toBe(ADMIN_TOUR_COMPLETION_KEY)
-		expect(admin.walkthrough.completionConfigKey).not.toBe(manifest.walkthrough.completionConfigKey)
+		expect(admin.walkthrough.completionConfigKey).not.toBe(
+			manifest.walkthrough.completionConfigKey,
+		)
 		expect(admin.walkthrough.tours).toHaveLength(1)
 		expect(admin.walkthrough.tours[0].id).toBe(ADMIN_TOUR_ID)
 		expect(admin.walkthrough.tours[0].trigger).toBe('first-visit')
@@ -85,27 +117,47 @@ describe('adminTourManifest', () => {
 	it('leaves the manifest itself unchanged', () => {
 		adminTourManifest(manifest)
 
-		expect(manifest.walkthrough.tours.find((candidate) => candidate.id === ADMIN_TOUR_ID).trigger).toBe('manual')
+		expect(
+			manifest.walkthrough.tours.find(
+				(candidate) => candidate.id === ADMIN_TOUR_ID,
+			).trigger,
+		).toBe('manual')
 	})
 
 	it('answers null without an admin tour or with walkthroughs switched off', () => {
-		expect(adminTourManifest({ walkthrough: { tours: [{ id: 'other' }] } })).toBeNull()
-		expect(adminTourManifest({ walkthrough: { enabled: false, tours: [{ id: ADMIN_TOUR_ID }] } })).toBeNull()
+		expect(
+			adminTourManifest({ walkthrough: { tours: [{ id: 'other' }] } }),
+		).toBeNull()
+		expect(
+			adminTourManifest({
+				walkthrough: { enabled: false, tours: [{ id: ADMIN_TOUR_ID }] },
+			}),
+		).toBeNull()
 		expect(adminTourManifest(null)).toBeNull()
 	})
 
 	it('starts for an administrator who never finished it, and not for one who did', () => {
-		const fresh = useWalkthrough('launchpad-admin-fresh', adminTourManifest(manifest), { seenVersion: '' })
+		const fresh = useWalkthrough(
+			'launchpad-admin-fresh',
+			adminTourManifest(manifest),
+			{ seenVersion: '' },
+		)
 		expect(fresh.autoStartTour.value.id).toBe(ADMIN_TOUR_ID)
 
-		const done = useWalkthrough('launchpad-admin-done', adminTourManifest(manifest), { seenVersion: manifest.version })
+		const done = useWalkthrough(
+			'launchpad-admin-done',
+			adminTourManifest(manifest),
+			{ seenVersion: manifest.version },
+		)
 		expect(done.autoStartTour.value).toBeNull()
 	})
 
 	it('runs again from its first step when restarted after it was seen', () => {
 		__resetWalkthroughCacheForTests()
 		const tour = adminTourManifest(manifest)
-		const seen = useWalkthrough(ADMIN_TOUR_WALKTHROUGH_KEY, tour, { seenVersion: manifest.version })
+		const seen = useWalkthrough(ADMIN_TOUR_WALKTHROUGH_KEY, tour, {
+			seenVersion: manifest.version,
+		})
 		expect(seen.autoStartTour.value).toBeNull()
 
 		restartAdminTour(tour)
@@ -120,7 +172,11 @@ describe('adminTourManifest', () => {
 		const shell = useWalkthrough('launchpad', manifest, { seenVersion: '' })
 		expect(shell.autoStartTour.value.id).toBe('launchpad:getting-started')
 
-		const admin = useWalkthrough(ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest(manifest), { seenVersion: '' })
+		const admin = useWalkthrough(
+			ADMIN_TOUR_WALKTHROUGH_KEY,
+			adminTourManifest(manifest),
+			{ seenVersion: '' },
+		)
 		expect(ADMIN_TOUR_WALKTHROUGH_KEY).not.toBe('launchpad')
 		expect(admin.autoStartTour.value.id).toBe(ADMIN_TOUR_ID)
 	})
@@ -156,7 +212,9 @@ describe('loading and recording the admin tour', () => {
 		await loadAdminTourSeen('launchpad', { http, storage: memoryStorage() })
 
 		expect(http.get).toHaveBeenCalledTimes(1)
-		expect(http.get.mock.calls[0][0]).toMatch(/\/apps\/launchpad\/api\/preferences\/admin-walkthrough-completed-version$/)
+		expect(http.get.mock.calls[0][0]).toMatch(
+			/\/apps\/launchpad\/api\/preferences\/admin-walkthrough-completed-version$/,
+		)
 	})
 
 	it('is unseen for an administrator who finished only the Workspace tour', async () => {
@@ -170,19 +228,73 @@ describe('loading and recording the admin tour', () => {
 	it('answers the version the server preference records', async () => {
 		const http = { get: vi.fn().mockResolvedValue({ data: { value: '0.2.0' } }) }
 
-		expect(await loadAdminTourSeen('launchpad', { http, storage: memoryStorage() })).toBe('0.2.0')
+		expect(
+			await loadAdminTourSeen('launchpad', { http, storage: memoryStorage() }),
+		).toBe('0.2.0')
 	})
 
 	it('records the finished tour in the admin preference and the admin mirror only', async () => {
 		const storage = memoryStorage()
 		const http = { put: vi.fn().mockResolvedValue({}) }
 
-		expect(await persistAdminTourSeen('launchpad', '0.2.0', { http, storage })).toBe(true)
+		expect(
+			await persistAdminTourSeen('launchpad', '0.2.0', { http, storage }),
+		).toBe(true)
 
 		expect(http.put).toHaveBeenCalledTimes(1)
-		expect(http.put.mock.calls[0][0]).toMatch(/\/api\/preferences\/admin-walkthrough-completed-version$/)
+		expect(http.put.mock.calls[0][0]).toMatch(
+			/\/api\/preferences\/admin-walkthrough-completed-version$/,
+		)
 		expect(http.put.mock.calls[0][1]).toEqual({ value: '0.2.0' })
-		expect(storage.getItem(WALKTHROUGH_SEEN_STORAGE_PREFIX + 'launchpad')).toBeNull()
-		expect(storage.getItem(WALKTHROUGH_SEEN_STORAGE_PREFIX + 'launchpad' + ADMIN_TOUR_STORAGE_SUFFIX)).toBe('0.2.0')
+		expect(
+			storage.getItem(WALKTHROUGH_SEEN_STORAGE_PREFIX + 'launchpad'),
+		).toBeNull()
+		expect(
+			storage.getItem(
+				WALKTHROUGH_SEEN_STORAGE_PREFIX
+					+ 'launchpad'
+					+ ADMIN_TOUR_STORAGE_SUFFIX,
+			),
+		).toBe('0.2.0')
+	})
+})
+
+describe('a paused admin tour (#3457)', () => {
+	it('stores the paused version under its own preference and mirror, apart from the seen one', async () => {
+		const storage = memoryStorage()
+		const http = {
+			put: vi.fn().mockResolvedValue({}),
+			get: vi.fn().mockResolvedValue({ data: { value: '1.2.0' } }),
+		}
+
+		await persistAdminTourPaused('launchpad', '1.2.0', { http, storage })
+		expect(http.put.mock.calls[0][0]).toMatch(
+			/\/apps\/launchpad\/api\/preferences\/admin-walkthrough-paused-version$/,
+		)
+		expect(http.put.mock.calls[0][1]).toEqual({ value: '1.2.0' })
+		expect(await loadAdminTourPaused('launchpad', { http, storage })).toBe(
+			'1.2.0',
+		)
+		expect(
+			storage.getItem(
+				WALKTHROUGH_SEEN_STORAGE_PREFIX
+					+ 'launchpad'
+					+ ADMIN_TOUR_STORAGE_SUFFIX,
+			),
+		).toBeNull()
+	})
+
+	it('names a tab for every stop of the admin tour', () => {
+		const tour = manifest.walkthrough.tours.find(
+			(candidate) => candidate.id === ADMIN_TOUR_ID,
+		)
+		expect(tour.steps.map((step) => ADMIN_TOUR_STOP_TABS[step.id])).toEqual([
+			'general',
+			'templates',
+			'roles-permissions',
+			'sharing',
+			'kiosk',
+			'demo-data',
+		])
 	})
 })

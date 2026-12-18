@@ -56,22 +56,36 @@
 						data-test="editor-groups" />
 
 					<!-- REQ-ANN-006 (board LpAnnouncements): the kind as two choice cards. -->
-					<fieldset class="announcement-editor__kinds" data-test="editor-kind">
+					<fieldset
+						class="announcement-editor__kinds"
+						data-test="editor-kind">
 						<legend>{{ t('launchpad', 'Kind') }}</legend>
 						<label
 							v-for="option in kindOptions"
 							:key="option.value"
 							class="announcement-editor__kind"
-							:class="{ 'announcement-editor__kind--chosen': form.kind === option.value }"
+							:class="{
+								'announcement-editor__kind--chosen':
+									form.kind === option.value,
+							}"
 							:data-test="`editor-kind-${option.value}`">
 							<input
 								v-model="form.kind"
 								class="announcement-editor__kind-input"
 								type="radio"
 								name="announcement-kind"
-								:value="option.value">
-							<span class="announcement-editor__kind-label">{{ option.label }}</span>
-							<span class="announcement-editor__kind-hint">{{ option.hint }}</span>
+								:value="option.value" />
+							<span
+								class="announcement-editor__kind-radio"
+								aria-hidden="true" />
+							<span class="announcement-editor__kind-text">
+								<span class="announcement-editor__kind-label">{{
+									option.label
+								}}</span>
+								<span class="announcement-editor__kind-hint">{{
+									option.hint
+								}}</span>
+							</span>
 						</label>
 					</fieldset>
 
@@ -86,16 +100,28 @@
 							data-test="editor-level" />
 					</template>
 					<template v-else>
-						<NcTextField v-model="form.category" :label="t('launchpad', 'Category')" data-test="editor-category" />
+						<NcTextField
+							v-model="form.category"
+							:label="t('launchpad', 'Category')"
+							data-test="editor-category" />
 						<!-- REQ-ANN-007: ask the audience to confirm they have read it, before a date. -->
-						<NcCheckboxRadioSwitch v-model="form.requiresConfirmation" data-test="editor-requires-confirmation">
+						<NcCheckboxRadioSwitch
+							v-model="form.requiresConfirmation"
+							data-test="editor-requires-confirmation">
 							{{ t('launchpad', 'Ask for read confirmation') }}
 						</NcCheckboxRadioSwitch>
-						<label v-if="form.requiresConfirmation" class="announcement-editor__label">
+						<label
+							v-if="form.requiresConfirmation"
+							class="announcement-editor__label">
 							{{ t('launchpad', 'Confirm before') }}
-							<input v-model="form.confirmBefore" type="date" data-test="editor-confirm-before">
+							<input
+								v-model="form.confirmBefore"
+								type="date"
+								data-test="editor-confirm-before" />
 						</label>
-						<NcCheckboxRadioSwitch v-model="form.allowComments" data-test="editor-comments">
+						<NcCheckboxRadioSwitch
+							v-model="form.allowComments"
+							data-test="editor-comments">
 							{{ t('launchpad', 'Allow comments and following') }}
 						</NcCheckboxRadioSwitch>
 					</template>
@@ -103,7 +129,10 @@
 					<div class="announcement-editor__times">
 						<label class="announcement-editor__label">
 							{{ t('launchpad', 'Publish on (optional)') }}
-							<input v-model="form.publishAt" type="datetime-local" data-test="editor-publish-at">
+							<input
+								v-model="form.publishAt"
+								type="datetime-local"
+								data-test="editor-publish-at" />
 						</label>
 						<!-- REQ-ANN-001 (board LpAnnouncements): every announcement has an
 						     end time, "Show until". -->
@@ -113,53 +142,139 @@
 								v-model="form.expiresAt"
 								type="datetime-local"
 								required
-								aria-describedby="announcement-editor-show-until-hint"
-								data-test="editor-expires-at">
+								:aria-invalid="showEndTimeError ? 'true' : null"
+								:aria-describedby="
+									showEndTimeError
+										? 'announcement-editor-show-until-hint announcement-editor-show-until-error'
+										: 'announcement-editor-show-until-hint'
+								"
+								:class="{
+									'announcement-editor__input--invalid':
+										showEndTimeError,
+								}"
+								data-test="editor-expires-at"
+								@blur="expiresTouched = true" />
 						</label>
 					</div>
-					<p id="announcement-editor-show-until-hint" class="announcement-editor__hint" data-test="editor-show-until-hint">
-						{{ t('launchpad', 'After this time the announcement disappears from every dashboard.') }}
+					<p
+						id="announcement-editor-show-until-hint"
+						class="announcement-editor__hint"
+						data-test="editor-show-until-hint">
+						{{
+							t(
+								'launchpad',
+								'After this time the announcement disappears from every dashboard.',
+							)
+						}}
+					</p>
+					<!-- #3464: the end-time problem marks "Show until" itself, not a line at the foot. -->
+					<p
+						v-if="showEndTimeError"
+						id="announcement-editor-show-until-error"
+						class="announcement-editor__field-error"
+						data-test="editor-expires-error">
+						{{ endTimeError }}
 					</p>
 				</form>
 
 				<!-- REQ-ANN-006: "This is how it looks", a live preview that follows every field. -->
-				<aside class="announcement-editor__preview" :aria-label="t('launchpad', 'This is how it looks')" data-test="editor-preview-pane">
+				<aside
+					class="announcement-editor__preview"
+					:aria-label="t('launchpad', 'This is how it looks')"
+					data-test="editor-preview-pane">
 					<h3 class="announcement-editor__preview-title">
 						{{ t('launchpad', 'This is how it looks') }}
 					</h3>
-					<NoticeBanner v-if="form.kind === 'notice'" :notice="previewItem" :preview="true" />
-					<AnnouncementCard v-else :announcement="previewItem" :preview="true" />
-					<p class="announcement-editor__hint" data-test="editor-preview-note">
+					<NoticeBanner
+						v-if="form.kind === 'notice'"
+						:notice="previewItem"
+						:preview="true" />
+					<AnnouncementCard
+						v-else
+						:announcement="previewItem"
+						:preview="true" />
+					<p
+						class="announcement-editor__hint"
+						data-test="editor-preview-note">
 						{{ previewNote }}
 					</p>
 					<p v-if="visibleUntil" data-test="editor-visible-until">
-						{{ t('launchpad', 'Visible until {when}', { when: visibleUntil }) }}
+						{{
+							t('launchpad', 'Visible until {when}', {
+								when: visibleUntil,
+							})
+						}}
 					</p>
 					<p data-test="editor-reach">
-						{{ n('launchpad', 'Reaches {count} person', 'Reaches {count} people', reach, { count: reach }) }}
+						{{
+							n(
+								'launchpad',
+								'Reaches {count} person',
+								'Reaches {count} people',
+								reach,
+								{ count: reach },
+							)
+						}}
 					</p>
-					<form class="announcement-editor__preview-as" @submit.prevent="checkPreviewAs">
-						<NcTextField v-model="previewAs" :label="t('launchpad', 'Preview as (user id)')" data-test="editor-preview-as" />
-						<NcButton type="submit" variant="secondary" :disabled="previewAs.trim() === ''">
+					<form
+						class="announcement-editor__preview-as"
+						@submit.prevent="checkPreviewAs">
+						<!-- A person is searched and picked, not typed as a user
+						     id (#3467). -->
+						<NcSelect
+							:modelValue="previewAsOption"
+							class="announcement-editor__preview-as-field"
+							:inputLabel="t('launchpad', 'Preview as')"
+							:placeholder="t('launchpad', 'Search for a person')"
+							:options="previewAsOptions"
+							:loading="previewAsLoading"
+							:filterable="false"
+							label="displayName"
+							trackBy="id"
+							data-test="editor-preview-as"
+							@search="searchPreviewAs"
+							@update:modelValue="pickPreviewAs" />
+						<NcButton
+							type="submit"
+							class="announcement-editor__preview-as-check"
+							variant="secondary"
+							:disabled="previewAs.trim() === ''">
 							{{ t('launchpad', 'Check') }}
 						</NcButton>
 					</form>
-					<p v-if="previewAsAnswer !== null" data-test="editor-preview-as-answer">
-						{{ previewAsAnswer ? t('launchpad', '{user} sees this announcement', { user: previewAsUser }) : t('launchpad', '{user} does not see this announcement', { user: previewAsUser }) }}
+					<p
+						v-if="previewAsAnswer !== null"
+						data-test="editor-preview-as-answer">
+						{{
+							previewAsAnswer
+								? t('launchpad', '{user} sees this announcement', {
+										user: previewAsUser,
+									})
+								: t(
+										'launchpad',
+										'{user} does not see this announcement',
+										{ user: previewAsUser },
+									)
+						}}
 					</p>
 				</aside>
 			</div>
 
-			<p v-if="error" class="announcement-editor__error" role="alert" data-test="editor-error">
+			<p
+				v-if="error"
+				class="announcement-editor__error"
+				role="alert"
+				data-test="editor-error">
 				{{ error }}
 			</p>
-
 		</div>
 		<!-- REQ-ANN-006: End now and Delete at the left for a stored
 		     announcement; Cancel and the primary action at the right. -->
 		<template #footer>
 			<div class="announcement-editor__actions">
-				<div v-if="announcement && announcement.uuid" class="announcement-editor__actions-start">
+				<div
+					v-if="announcement && announcement.uuid"
+					class="announcement-editor__actions-start">
 					<NcButton
 						v-if="isActive"
 						variant="secondary"
@@ -176,12 +291,16 @@
 						{{ t('launchpad', 'Delete') }}
 					</NcButton>
 				</div>
-				<NcButton variant="tertiary" :disabled="busy" data-test="editor-cancel" @click="requestClose">
+				<NcButton
+					variant="tertiary"
+					:disabled="busy"
+					data-test="editor-cancel"
+					@click="requestClose">
 					{{ t('launchpad', 'Cancel') }}
 				</NcButton>
 				<NcButton
 					variant="primary"
-					:disabled="busy || titleMissing"
+					:disabled="busy || titleMissing || endTimeError !== ''"
 					data-test="editor-publish"
 					@click="submit">
 					{{ primaryLabel }}
@@ -195,8 +314,18 @@
 		<CnConfirmDialog
 			v-if="removingLanguage"
 			:open="true"
-			:name="t('launchpad', 'Remove {language}?', { language: languageName(removingLanguage) })"
-			:message="t('launchpad', 'The title and text in {language} are removed from this announcement.', { language: languageName(removingLanguage) })"
+			:name="
+				t('launchpad', 'Remove {language}?', {
+					language: languageName(removingLanguage),
+				})
+			"
+			:message="
+				t(
+					'launchpad',
+					'The title and text in {language} are removed from this announcement.',
+					{ language: languageName(removingLanguage) },
+				)
+			"
 			:confirmLabel="t('launchpad', 'Remove')"
 			variant="error"
 			data-test="editor-remove-language-confirm"
@@ -206,7 +335,12 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnDialog, CnLanguageSwitch, CnTranslatableTextField } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnDialog,
+	CnLanguageSwitch,
+	CnTranslatableTextField,
+} from '@conduction/nextcloud-vue'
 import {
 	baseLanguage,
 	resolveWidgetText,
@@ -216,15 +350,22 @@ import {
 	widgetLanguageName,
 	widgetTextIn,
 } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
-import { getCanonicalLocale, getLanguage, n, t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import { getLanguage, n, t } from '@nextcloud/l10n'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import { computed } from 'vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
 import NoticeBanner from '../components/Announcements/NoticeBanner.vue'
 import DiscardChangesDialog from './DiscardChangesDialog.vue'
 import { LANGUAGE_CODES } from '../constants/languageCodes.js'
 import { announcementsApi } from '../services/announcementsApi.js'
+import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
+import { readerDateLocale } from '../utils/readerDateLocale.js'
 
 /**
  * A `datetime-local` value as an ISO string with the browser's offset, or null when empty.
@@ -279,7 +420,9 @@ export function authorLanguage() {
  */
 export function storedLanguages(item) {
 	const primary = baseLanguage(item.language) || authorLanguage()
-	const listed = Array.isArray(item.languages) ? item.languages.map(baseLanguage).filter(Boolean) : []
+	const listed = Array.isArray(item.languages)
+		? item.languages.map(baseLanguage).filter(Boolean)
+		: []
 	return [primary, ...listed.filter((code) => code !== primary)]
 }
 
@@ -304,8 +447,11 @@ export function formFromAnnouncement(item) {
 		allowComments: item.allowComments !== false,
 		publishAt: toLocalInput(item.publishAt),
 		expiresAt: toLocalInput(item.expiresAt),
-		requiresConfirmation: item.requiresConfirmation === true || item.requiresConfirmation === 1,
-		confirmBefore: item.confirmBefore ? toLocalInput(item.confirmBefore).slice(0, 10) : '',
+		requiresConfirmation:
+			item.requiresConfirmation === true || item.requiresConfirmation === 1,
+		confirmBefore: item.confirmBefore
+			? toLocalInput(item.confirmBefore).slice(0, 10)
+			: '',
 	}
 }
 
@@ -391,7 +537,10 @@ export function visibleUntilText(expiresAt, locale) {
 	}
 	const date = new Date(iso)
 	const day = date.toLocaleDateString(locale, { day: 'numeric', month: 'long' })
-	const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+	const time = date.toLocaleTimeString(locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
 	return `${day} ${time}`
 }
 
@@ -407,7 +556,10 @@ export function visibleUntilText(expiresAt, locale) {
 export function previewNoteText(publishAt, locale) {
 	const when = visibleUntilText(publishAt, locale)
 	return when === ''
-		? t('launchpad', 'Only you see this preview until you publish the announcement.')
+		? t(
+				'launchpad',
+				'Only you see this preview until you publish the announcement.',
+			)
 		: t('launchpad', 'Only you see this preview until {when}.', { when })
 }
 
@@ -424,7 +576,9 @@ export function groupChoices(groups, chosen) {
 	const known = new Set(groups.map((group) => group.id))
 	return [
 		...groups,
-		...chosen.filter((id) => !known.has(id)).map((id) => ({ id, displayName: id })),
+		...chosen
+			.filter((id) => !known.has(id))
+			.map((id) => ({ id, displayName: id })),
 	]
 }
 
@@ -489,31 +643,41 @@ export default {
 			busy: false,
 			groups: [],
 			error: '',
+			expiresTouched: false,
 			uuid: stored?.uuid ?? '',
 			reach: 0,
 			askDiscard: false,
 			initialForm: '',
 			previewAs: '',
+			previewAsOption: null,
+			previewAsOptions: [],
+			previewAsLoading: false,
+			previewAsSeq: 0,
 			previewAsUser: '',
 			previewAsAnswer: null,
-			activeLanguage: stored ? formFromAnnouncement(stored).language : authorLanguage(),
+			activeLanguage: stored
+				? formFromAnnouncement(stored).language
+				: authorLanguage(),
+
 			languages: stored ? storedLanguages(stored) : [authorLanguage()],
 			removingLanguage: null,
-			form: stored ? formFromAnnouncement(stored) : {
-				kind: 'news',
-				language: authorLanguage(),
-				title: '',
-				body: '',
-				category: '',
-				targetGroups: [],
-				level: 'info',
-				dismissible: true,
-				allowComments: true,
-				publishAt: '',
-				expiresAt: '',
-				requiresConfirmation: false,
-				confirmBefore: '',
-			},
+			form: stored
+				? formFromAnnouncement(stored)
+				: {
+						kind: 'news',
+						language: authorLanguage(),
+						title: '',
+						body: '',
+						category: '',
+						targetGroups: [],
+						level: 'info',
+						dismissible: true,
+						allowComments: true,
+						publishAt: '',
+						expiresAt: '',
+						requiresConfirmation: false,
+						confirmBefore: '',
+					},
 		}
 	},
 
@@ -523,7 +687,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		heading() {
-			return this.announcement ? t('launchpad', 'Edit announcement') : t('launchpad', 'New announcement')
+			return this.announcement
+				? t('launchpad', 'Edit announcement')
+				: t('launchpad', 'New announcement')
 		},
 
 		/**
@@ -537,7 +703,9 @@ export default {
 			if (this.announcement && this.announcement.uuid) {
 				return t('launchpad', 'Save')
 			}
-			return this.scheduled ? t('launchpad', 'Schedule') : t('launchpad', 'Publish')
+			return this.scheduled
+				? t('launchpad', 'Schedule')
+				: t('launchpad', 'Publish')
 		},
 
 		/**
@@ -548,8 +716,19 @@ export default {
 		 */
 		kindOptions() {
 			return [
-				{ value: 'news', label: t('launchpad', 'News'), hint: t('launchpad', 'Shown in the Announcements widget.') },
-				{ value: 'notice', label: t('launchpad', 'Maintenance notice'), hint: t('launchpad', 'Shown at the top of every dashboard until the end time.') },
+				{
+					value: 'news',
+					label: t('launchpad', 'News'),
+					hint: t('launchpad', 'Shown in the Announcements widget.'),
+				},
+				{
+					value: 'notice',
+					label: t('launchpad', 'Maintenance notice'),
+					hint: t(
+						'launchpad',
+						'Shown at the top of every dashboard until the end time.',
+					),
+				},
 			]
 		},
 
@@ -566,7 +745,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		previewNote() {
-			return previewNoteText(this.form.publishAt, getCanonicalLocale())
+			return previewNoteText(this.form.publishAt, readerDateLocale())
 		},
 
 		/** @return {Array<object>} */
@@ -583,6 +762,10 @@ export default {
 		 */
 		payload() {
 			const isNotice = this.form.kind === 'notice'
+			const asksConfirmation = !isNotice && this.form.requiresConfirmation
+			const confirmBefore = asksConfirmation
+				? confirmBeforeIso(this.form.confirmBefore)
+				: null
 			return {
 				kind: this.form.kind,
 				title: trimWidgetText(this.form.title),
@@ -595,8 +778,8 @@ export default {
 				allowComments: isNotice ? false : this.form.allowComments,
 				publishAt: toIso(this.form.publishAt),
 				expiresAt: toIso(this.form.expiresAt),
-				requiresConfirmation: !isNotice && this.form.requiresConfirmation,
-				confirmBefore: !isNotice && this.form.requiresConfirmation ? confirmBeforeIso(this.form.confirmBefore) : null,
+				requiresConfirmation: asksConfirmation,
+				confirmBefore,
 			}
 		},
 
@@ -607,7 +790,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 		 */
 		visibleUntil() {
-			return visibleUntilText(this.form.expiresAt, getCanonicalLocale())
+			return visibleUntilText(this.form.expiresAt, readerDateLocale())
 		},
 
 		/**
@@ -625,7 +808,7 @@ export default {
 		/**
 		 * @return {boolean} Whether the stored announcement is on dashboards now
 		 *   (published, started, not ended), so End now applies.
-		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
 		 */
 		isActive() {
 			const item = this.announcement
@@ -644,8 +827,17 @@ export default {
 			return {
 				uuid: this.uuid || 'preview',
 				...this.payload,
-				title: resolveWidgetText(this.payload.title, active, this.form.language),
-				body: resolveWidgetText(this.payload.body, active, this.form.language),
+				title: resolveWidgetText(
+					this.payload.title,
+					active,
+					this.form.language,
+				),
+
+				body: resolveWidgetText(
+					this.payload.body,
+					active,
+					this.form.language,
+				),
 			}
 		},
 
@@ -657,8 +849,18 @@ export default {
 		 */
 		languageState() {
 			const primary = this.form.language
-			const available = [primary, ...this.languages.filter((code) => code !== primary)]
-			return { active: available.includes(this.activeLanguage) ? this.activeLanguage : primary, primary, available }
+			const available = [
+				primary,
+				...this.languages.filter((code) => code !== primary),
+			]
+			return {
+				active: available.includes(this.activeLanguage)
+					? this.activeLanguage
+					: primary,
+
+				primary,
+				available,
+			}
 		},
 
 		/**
@@ -672,10 +874,23 @@ export default {
 			const { primary, available } = this.languageState
 			return available.map((code) => {
 				if (code === primary) {
-					return { code, name: this.languageName(code), meta: t('launchpad', 'Primary language') }
+					return {
+						code,
+						name: this.languageName(code),
+						meta: t('launchpad', 'Primary language'),
+					}
 				}
-				const filled = [this.form.title, this.form.body].filter((value) => widgetTextIn(value, code, primary).trim() !== '').length
-				return { code, name: this.languageName(code), meta: t('launchpad', '{count} of {total}', { count: filled, total: 2 }) }
+				const filled = [this.form.title, this.form.body].filter(
+					(value) => widgetTextIn(value, code, primary).trim() !== '',
+				).length
+				return {
+					code,
+					name: this.languageName(code),
+					meta: t('launchpad', '{count} of {total}', {
+						count: filled,
+						total: 2,
+					}),
+				}
 			})
 		},
 
@@ -685,7 +900,10 @@ export default {
 		 */
 		addableLanguages() {
 			const used = new Set(this.languageState.available)
-			return LANGUAGE_CODES.filter((code) => !used.has(code)).map((code) => ({ code, name: this.languageName(code) }))
+			return LANGUAGE_CODES.filter((code) => !used.has(code)).map((code) => ({
+				code,
+				name: this.languageName(code),
+			}))
 		},
 
 		/**
@@ -693,7 +911,10 @@ export default {
 		 * @spec openspec/specs/announcements/spec.md
 		 */
 		languageHelp() {
-			return t('launchpad', 'Readers see the version in their own Nextcloud language, or the primary one when there is none.')
+			return t(
+				'launchpad',
+				'Readers see the version in their own Nextcloud language, or the primary one when there is none.',
+			)
 		},
 
 		/**
@@ -701,7 +922,43 @@ export default {
 		 * @spec openspec/specs/announcements/spec.md
 		 */
 		titleMissing() {
-			return widgetTextIn(this.form.title, this.form.language, this.form.language).trim() === ''
+			return (
+				widgetTextIn(
+					this.form.title,
+					this.form.language,
+					this.form.language,
+				).trim() === ''
+			)
+		},
+
+		/**
+		 * Why "Show until" cannot be used yet: empty, or not after the publish
+		 * time; '' when it is fine. Publish (and Schedule) stay disabled while
+		 * this is set (#3464).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		endTimeError() {
+			return endTimeProblem(
+				this.form.publishAt,
+				this.form.expiresAt,
+				new Date(),
+			)
+		},
+
+		/**
+		 * Whether "Show until" shows its problem: once the author filled it in
+		 * or left it, never on a form nobody touched yet (#3464).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		showEndTimeError() {
+			return (
+				this.endTimeError !== ''
+				&& (this.expiresTouched || this.form.expiresAt !== '')
+			)
 		},
 	},
 
@@ -781,7 +1038,9 @@ export default {
 			if (code !== primary) {
 				this.form.title = setWidgetText(this.form.title, code, primary, '')
 				this.form.body = setWidgetText(this.form.body, code, primary, '')
-				this.languages = this.languages.filter((language) => language !== code)
+				this.languages = this.languages.filter(
+					(language) => language !== code,
+				)
 			}
 			this.activeLanguage = primary
 			this.removingLanguage = null
@@ -819,8 +1078,15 @@ export default {
 			if (this.busy || this.titleMissing) {
 				return
 			}
-			const problem = endTimeProblem(this.form.publishAt, this.form.expiresAt, new Date())
-				|| confirmBeforeProblem(this.form.publishAt, this.payload.confirmBefore, new Date())
+			if (this.endTimeError !== '') {
+				this.expiresTouched = true
+				return
+			}
+			const problem = confirmBeforeProblem(
+				this.form.publishAt,
+				this.payload.confirmBefore,
+				new Date(),
+			)
 			if (problem !== '') {
 				this.error = problem
 				return
@@ -844,7 +1110,8 @@ export default {
 		 */
 		async loadReach() {
 			try {
-				this.reach = (await announcementsApi.reach(this.form.targetGroups)) ?? 0
+				this.reach =
+					(await announcementsApi.reach(this.form.targetGroups)) ?? 0
 			} catch (error) {
 				logger.error('Announcement reach failed:', error)
 			}
@@ -864,12 +1131,68 @@ export default {
 			}
 		},
 
+		/**
+		 * Search the people "Preview as" can pick, as the reader types.
+		 *
+		 * @param {string} query The typed text.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/engagement-announcements/tasks.md#task-8
+		 */
+		async searchPreviewAs(query) {
+			const trimmed = String(query ?? '').trim()
+			const seq = ++this.previewAsSeq
+			if (trimmed === '') {
+				this.previewAsOptions = []
+				return
+			}
+			this.previewAsLoading = true
+			try {
+				const response = await api.searchSharees(trimmed)
+				if (seq !== this.previewAsSeq) {
+					return
+				}
+				this.previewAsOptions = (response?.data?.users ?? [])
+					.filter((user) => user?.id)
+					.map((user) => ({
+						id: String(user.id),
+						displayName: user.displayName || String(user.id),
+					}))
+			} catch (error) {
+				logger.error('Preview as search failed:', error)
+				this.previewAsOptions = []
+			} finally {
+				if (seq === this.previewAsSeq) {
+					this.previewAsLoading = false
+				}
+			}
+		},
+
+		/**
+		 * Take the picked person for "Preview as"; a new pick clears the
+		 * previous answer.
+		 *
+		 * @param {{id: string, displayName: string}|null} option The picked person.
+		 * @return {void}
+		 * @spec openspec/changes/engagement-announcements/tasks.md#task-8
+		 */
+		pickPreviewAs(option) {
+			this.previewAsOption = option ?? null
+			this.previewAs = option?.id ?? ''
+			this.previewAsAnswer = null
+		},
+
 		/** @spec openspec/changes/engagement-announcements/tasks.md#task-8 */
 		async checkPreviewAs() {
 			const user = this.previewAs.trim()
 			await this.run(async () => {
-				const { reachesUser } = await announcementsApi.reachFor(this.payload.targetGroups, user)
-				this.previewAsUser = user
+				const { reachesUser } = await announcementsApi.reachFor(
+					this.payload.targetGroups,
+					user,
+				)
+				this.previewAsUser =
+					this.previewAsOption?.id === user
+						? this.previewAsOption.displayName || user
+						: user
 				this.previewAsAnswer = reachesUser === true
 			})
 		},
@@ -887,7 +1210,10 @@ export default {
 				await step()
 			} catch (error) {
 				logger.error('Announcement editor step failed:', error)
-				this.error = error?.response?.data?.message ?? error?.response?.data?.error ?? t('launchpad', 'Something went wrong')
+				this.error =
+					error?.response?.data?.message
+					?? error?.response?.data?.error
+					?? t('launchpad', 'Something went wrong')
 			} finally {
 				this.busy = false
 			}
@@ -913,7 +1239,8 @@ export default {
 
 .announcement-editor__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	/* Board LpEditAnnouncement: the form takes the room, the preview column is 320 px. */
+	grid-template-columns: minmax(0, 1fr) 320px;
 	gap: 24px;
 	align-items: start;
 }
@@ -926,14 +1253,13 @@ export default {
 }
 
 .announcement-editor__preview {
-	padding: 12px;
-	border-radius: var(--border-radius-large);
-	background: var(--color-background-dark);
+	min-width: 0;
 }
 
 .announcement-editor__preview-title {
 	margin: 0;
-	font-size: 1em;
+	font-size: 16px;
+	font-weight: 700;
 }
 
 .announcement-editor__kinds {
@@ -952,16 +1278,19 @@ export default {
 .announcement-editor__kind {
 	position: relative;
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 12px;
-	border: 2px solid var(--color-border);
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
 	cursor: pointer;
 }
 
+/* Board LpEditAnnouncement: the chosen kind on a primary border and fill. */
 .announcement-editor__kind--chosen {
 	border-color: var(--color-primary-element);
+	background: var(--color-primary-element-light);
 }
 
 .announcement-editor__kind:focus-within {
@@ -975,11 +1304,40 @@ export default {
 	pointer-events: none;
 }
 
+.announcement-editor__kind-radio {
+	flex: none;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	border: 2px solid var(--color-text-maxcontrast);
+	border-radius: 50%;
+	background: var(--color-main-background);
+}
+
+.announcement-editor__kind--chosen .announcement-editor__kind-radio {
+	border-color: var(--color-primary-element);
+	box-shadow: inset 0 0 0 3px var(--color-main-background);
+	background: var(--color-primary-element);
+}
+
+.announcement-editor__kind-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
 .announcement-editor__kind-label {
-	font-weight: bold;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .announcement-editor__kind-hint {
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -1010,6 +1368,16 @@ export default {
 	gap: 8px;
 }
 
+/* #3465: the field gives way in the narrow preview column, never the Check label. */
+.announcement-editor__preview-as-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.announcement-editor__preview-as-check {
+	flex-shrink: 0;
+}
+
 .announcement-editor__actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -1026,6 +1394,15 @@ export default {
 
 .announcement-editor__error {
 	color: var(--color-error-text, var(--color-error));
+}
+
+.announcement-editor__field-error {
+	margin: -4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+}
+
+.announcement-editor__label input.announcement-editor__input--invalid {
+	border-color: var(--color-element-error, var(--color-error));
 }
 
 @media (max-width: 760px) {

@@ -55,7 +55,9 @@
 					:appVersion="appVersion"
 					:configuredVersion="appVersion"
 					:isUpToDate="true"
-					:description="t('launchpad', 'About this Launchpad installation.')"
+					:description="
+						t('launchpad', 'About this Launchpad installation.')
+					"
 					:showAppName="false"
 					inlineUpToDate
 					compact
@@ -85,21 +87,44 @@
 							data-testid="admin-version-documentation">
 							{{ t('launchpad', 'Documentation') }}
 						</NcButton>
-						<p class="launchpad-admin__restart-hint" data-testid="admin-version-restart-hint">
-							{{ t('launchpad', 'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.') }}
+						<p
+							class="launchpad-admin__restart-hint"
+							data-testid="admin-version-restart-hint">
+							{{
+								t(
+									'launchpad',
+									'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.',
+								)
+							}}
 						</p>
 					</template>
 					<!-- Board LpAdminGeneral: support and the Nextcloud version among the facts. -->
 					<template #additional-items>
-						<div class="cn-version-info__item" data-testid="admin-version-support">
-							<span class="cn-version-info__label">{{ t('launchpad', 'Support') }}</span>
+						<div
+							class="cn-version-info__item"
+							data-testid="admin-version-support">
+							<span class="cn-version-info__label">{{
+								t('launchpad', 'Support')
+							}}</span>
 							<span class="cn-version-info__value">
-								<a href="mailto:support@conduction.nl">support@conduction.nl</a>, {{ t('launchpad', 'for an SLA') }} <a href="mailto:sales@conduction.nl">sales@conduction.nl</a>
+								<a href="mailto:support@conduction.nl"
+									>support@conduction.nl</a
+								>, {{ t('launchpad', 'for an SLA') }}
+								<a href="mailto:sales@conduction.nl"
+									>sales@conduction.nl</a
+								>
 							</span>
 						</div>
-						<div v-if="nextcloudVersion" class="cn-version-info__item" data-testid="admin-version-nextcloud">
-							<span class="cn-version-info__label">{{ t('launchpad', 'Nextcloud') }}</span>
-							<span class="cn-version-info__value">{{ nextcloudVersion }}</span>
+						<div
+							v-if="nextcloudVersion"
+							class="cn-version-info__item"
+							data-testid="admin-version-nextcloud">
+							<span class="cn-version-info__label">{{
+								t('launchpad', 'Nextcloud')
+							}}</span>
+							<span class="cn-version-info__value">{{
+								nextcloudVersion
+							}}</span>
 						</div>
 					</template>
 				</CnVersionInfoCard>
@@ -133,125 +158,143 @@
 				     each a card of the shell's grid. -->
 				<CnSettingsSection
 					:name="t('launchpad', 'Default settings')"
-					:description="t('launchpad', 'Apply to everyone, unless a role says otherwise.')"
+					:description="
+						t(
+							'launchpad',
+							'Apply to everyone, unless a role says otherwise.',
+						)
+					"
 					data-testid="admin-default-settings">
+					<div class="launchpad-admin__field">
+						<NcSelect
+							v-model="settings.defaultPermissionLevel"
+							:inputLabel="t('launchpad', 'Default permission level')"
+							:options="permissionOptions"
+							label="label"
+							trackBy="id"
+							:clearable="false" />
+					</div>
 
-				<div class="launchpad-admin__field">
-					<NcSelect
-						v-model="settings.defaultPermissionLevel"
-						:inputLabel="t('launchpad', 'Default permission level')"
-						:options="permissionOptions"
-						label="label"
-						trackBy="id"
-						:clearable="false" />
-				</div>
+					<NcCheckboxRadioSwitch
+						type="switch"
+						:modelValue="settings.allowUserDashboards"
+						data-testid="admin-allow-user-dashboards"
+						@update:modelValue="settings.allowUserDashboards = $event">
+						{{
+							t('launchpad', 'Allow users to create custom dashboards')
+						}}
+					</NcCheckboxRadioSwitch>
+					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
+						{{
+							t(
+								'launchpad',
+								'Off: everyone works from the dashboards the administration prepares. Existing personal dashboards remain visible and editable.',
+							)
+						}}
+					</p>
 
-				<NcCheckboxRadioSwitch
-					type="switch"
-					:modelValue="settings.allowUserDashboards"
-					data-testid="admin-allow-user-dashboards"
-					@update:modelValue="settings.allowUserDashboards = $event">
-					{{ t('launchpad', 'Allow users to create custom dashboards') }}
-				</NcCheckboxRadioSwitch>
-				<p class="launchpad-admin__hint launchpad-admin__hint--inline">
-					{{
-						t(
-							'launchpad',
-							'Off: everyone works from the dashboards the administration prepares. Existing personal dashboards remain visible and editable.',
-						)
-					}}
-				</p>
+					<NcCheckboxRadioSwitch
+						type="switch"
+						:modelValue="settings.allowMultipleDashboards"
+						@update:modelValue="
+							settings.allowMultipleDashboards = $event
+						">
+						{{
+							t('launchpad', 'Allow users to have multiple dashboards')
+						}}
+					</NcCheckboxRadioSwitch>
 
-				<NcCheckboxRadioSwitch
-					type="switch"
-					:modelValue="settings.allowMultipleDashboards"
-					@update:modelValue="settings.allowMultipleDashboards = $event">
-					{{ t('launchpad', 'Allow users to have multiple dashboards') }}
-				</NcCheckboxRadioSwitch>
-
-				<!-- drill-down-cross-widget-filter REQ-CWF-010: off by default;
+					<!-- drill-down-cross-widget-filter REQ-CWF-010: off by default;
 				     only later filter changes are recorded. -->
-				<NcCheckboxRadioSwitch
-					type="switch"
-					:modelValue="settings.filterTelemetryEnabled"
-					data-testid="admin-filter-telemetry-enabled"
-					@update:modelValue="settings.filterTelemetryEnabled = $event">
-					{{ t('launchpad', 'Record how dashboard filters are used') }}
-				</NcCheckboxRadioSwitch>
-				<p class="launchpad-admin__hint launchpad-admin__hint--inline">
-					{{
-						t(
-							'launchpad',
-							'When on, applying, resetting or bookmarking dashboard filters records which dimensions were filtered, never the values. Earlier filter changes are not recorded.',
-						)
-					}}
-				</p>
+					<NcCheckboxRadioSwitch
+						type="switch"
+						:modelValue="settings.filterTelemetryEnabled"
+						data-testid="admin-filter-telemetry-enabled"
+						@update:modelValue="
+							settings.filterTelemetryEnabled = $event
+						">
+						{{ t('launchpad', 'Record how dashboard filters are used') }}
+					</NcCheckboxRadioSwitch>
+					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
+						{{
+							t(
+								'launchpad',
+								'When on, applying, resetting or bookmarking dashboard filters records which dimensions were filtered, never the values. Earlier filter changes are not recorded.',
+							)
+						}}
+					</p>
 
-				<div class="launchpad-admin__field">
-					<NcSelect
-						v-model="settings.defaultGridColumns"
-						:inputLabel="t('launchpad', 'Default grid columns')"
-						:options="gridColumnOptions"
-						:clearable="false" />
-				</div>
+					<div class="launchpad-admin__field">
+						<NcSelect
+							v-model="settings.defaultGridColumns"
+							:inputLabel="t('launchpad', 'Default grid columns')"
+							:options="gridColumnOptions"
+							:clearable="false" />
+					</div>
 
-				<!-- dashboard-quota-limits REQ-QUOTA-001: numeric governance
+					<!-- dashboard-quota-limits REQ-QUOTA-001: numeric governance
 				     quotas. `0` = unlimited (no enforcement). -->
-				<!-- Board LpAdminGeneral: the two limits side by side. -->
-				<div class="launchpad-admin__quota-row">
-				<div
-					class="launchpad-admin__field"
-					data-testid="admin-quota-dashboards">
-					<NcTextField
-						v-model="settings.maxDashboardsPerUser"
-						type="number"
-						min="0"
-						max="10000"
-						:label="t('launchpad', 'Maximum dashboards per user')"
-						@update:modelValue="
-							onQuotaInput('maxDashboardsPerUser', $event)
-						" />
-					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
-						{{
-							t(
-								'launchpad',
-								'0 = unlimited. Lowering a limit never deletes existing dashboards; it only blocks new ones until users are back under the limit.',
-							)
-						}}
-					</p>
-				</div>
+					<!-- Board LpAdminGeneral: the two limits side by side. -->
+					<div class="launchpad-admin__quota-row">
+						<div
+							class="launchpad-admin__field"
+							data-testid="admin-quota-dashboards">
+							<NcTextField
+								v-model="settings.maxDashboardsPerUser"
+								type="number"
+								min="0"
+								max="10000"
+								:label="
+									t('launchpad', 'Maximum dashboards per user')
+								"
+								@update:modelValue="
+									onQuotaInput('maxDashboardsPerUser', $event)
+								" />
+							<p
+								class="launchpad-admin__hint launchpad-admin__hint--inline">
+								{{
+									t(
+										'launchpad',
+										'0 = unlimited. Lowering a limit never deletes existing dashboards; it only blocks new ones until users are back under the limit.',
+									)
+								}}
+							</p>
+						</div>
 
-				<div
-					class="launchpad-admin__field"
-					data-testid="admin-quota-widgets">
-					<NcTextField
-						v-model="settings.maxWidgetsPerDashboard"
-						type="number"
-						min="0"
-						max="10000"
-						:label="t('launchpad', 'Maximum widgets per dashboard')"
-						@update:modelValue="
-							onQuotaInput('maxWidgetsPerDashboard', $event)
-						" />
-					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
-						{{
-							t(
-								'launchpad',
-								'0 = unlimited. Counts placements on a single dashboard. Admin template rollout and compulsory widgets are exempt.',
-							)
-						}}
-					</p>
-				</div>
-				</div>
-				<div class="launchpad-admin__card-actions">
-					<NcButton
-						variant="primary"
-						data-testid="admin-default-settings-save"
-						:disabled="savingDefaults"
-						@click="saveDefaults">
-						{{ t('launchpad', 'Save') }}
-					</NcButton>
-				</div>
+						<div
+							class="launchpad-admin__field"
+							data-testid="admin-quota-widgets">
+							<NcTextField
+								v-model="settings.maxWidgetsPerDashboard"
+								type="number"
+								min="0"
+								max="10000"
+								:label="
+									t('launchpad', 'Maximum widgets per dashboard')
+								"
+								@update:modelValue="
+									onQuotaInput('maxWidgetsPerDashboard', $event)
+								" />
+							<p
+								class="launchpad-admin__hint launchpad-admin__hint--inline">
+								{{
+									t(
+										'launchpad',
+										'0 = unlimited. Counts placements on a single dashboard. Admin template rollout and compulsory widgets are exempt.',
+									)
+								}}
+							</p>
+						</div>
+					</div>
+					<div class="launchpad-admin__card-actions">
+						<NcButton
+							variant="primary"
+							data-testid="admin-default-settings-save"
+							:disabled="savingDefaults"
+							@click="saveDefaults">
+							{{ t('launchpad', 'Save') }}
+						</NcButton>
+					</div>
 				</CnSettingsSection>
 
 				<!-- Board LpAdminGeneral: 'Launchpad as default app' is its own
@@ -265,7 +308,7 @@
 						:modelValue="settings.defaultAppEnabled"
 						data-testid="admin-default-app-enabled"
 						@update:modelValue="settings.defaultAppEnabled = $event">
-						{{ t('launchpad', 'Open LaunchPad after signing in') }}
+						{{ t('launchpad', 'Open Launchpad after signing in') }}
 					</NcCheckboxRadioSwitch>
 					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
 						{{
@@ -298,65 +341,63 @@
 				<!-- Group-shared dashboards (REQ-DASH-015..017). Owns the
 				     `set-group-default` / `group-default-badge` data-test hooks. -->
 				<CnSettingsSection :name="t('launchpad', 'Group-shared dashboards')">
-
-				<p class="launchpad-admin__hint">
-					{{
-						t(
-							'launchpad',
-							'Promote a single dashboard per group as the default. Members of the group will land on it when they have no personal preference yet.',
-						)
-					}}
-				</p>
-
-				<div v-if="loadingGroupDashboards" class="launchpad-admin__hint">
-					{{ t('launchpad', 'Loading group dashboards…') }}
-				</div>
-
-				<div
-					v-for="(rows, groupId) in groupSharedDashboards"
-					:key="groupId"
-					class="launchpad-admin__group">
-					<h4 class="launchpad-admin__group-title">
-						{{ groupId }}
-					</h4>
-					<div v-if="rows.length === 0" class="launchpad-admin__hint">
+					<p class="launchpad-admin__hint">
 						{{
 							t(
 								'launchpad',
-								'No group-shared dashboards in this group yet.',
+								'Promote a single dashboard per group as the default. Members of the group will land on it when they have no personal preference yet.',
 							)
 						}}
+					</p>
+
+					<div v-if="loadingGroupDashboards" class="launchpad-admin__hint">
+						{{ t('launchpad', 'Loading group dashboards…') }}
 					</div>
-					<div v-else class="launchpad-admin__templates">
-						<div
-							v-for="dash in rows"
-							:key="dash.uuid"
-							class="launchpad-admin__template">
-							<div class="launchpad-admin__template-info">
-								<CnDashboardIcon :name="dash.icon" :size="20" />
-								<strong>{{ dash.name }}</strong>
-								<span
-									v-if="dash.isDefault === 1"
-									class="launchpad-admin__badge"
-									data-test="group-default-badge">
-									{{ t('launchpad', 'Default') }}
-								</span>
-							</div>
-							<div class="launchpad-admin__template-actions">
-								<NcButton
-									v-if="dash.isDefault !== 1"
-									variant="secondary"
-									data-test="set-group-default"
-									:disabled="settingGroupDefault === dash.uuid"
-									@click="setGroupDefault(groupId, dash.uuid)">
-									{{ t('launchpad', 'Set as default') }}
-								</NcButton>
+
+					<div
+						v-for="(rows, groupId) in groupSharedDashboards"
+						:key="groupId"
+						class="launchpad-admin__group">
+						<h4 class="launchpad-admin__group-title">
+							{{ groupId }}
+						</h4>
+						<div v-if="rows.length === 0" class="launchpad-admin__hint">
+							{{
+								t(
+									'launchpad',
+									'No group-shared dashboards in this group yet.',
+								)
+							}}
+						</div>
+						<div v-else class="launchpad-admin__templates">
+							<div
+								v-for="dash in rows"
+								:key="dash.uuid"
+								class="launchpad-admin__template">
+								<div class="launchpad-admin__template-info">
+									<CnDashboardIcon :name="dash.icon" :size="20" />
+									<strong>{{ dash.name }}</strong>
+									<span
+										v-if="dash.isDefault === 1"
+										class="launchpad-admin__badge"
+										data-test="group-default-badge">
+										{{ t('launchpad', 'Default') }}
+									</span>
+								</div>
+								<div class="launchpad-admin__template-actions">
+									<NcButton
+										v-if="dash.isDefault !== 1"
+										variant="secondary"
+										data-test="set-group-default"
+										:disabled="settingGroupDefault === dash.uuid"
+										@click="setGroupDefault(groupId, dash.uuid)">
+										{{ t('launchpad', 'Set as default') }}
+									</NcButton>
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
 				</CnSettingsSection>
-
 
 				<!-- REQ-ADM-032: search shortcuts are a card of Algemeen, not a
 				     tab of its own (boards LpAdmin*). -->
@@ -369,9 +410,14 @@
 				</CnSettingsSection>
 				<!-- menu-widget task 6: the Footer card of the former Organisation
 				     menu tab, and where that menu went. -->
-				<div class="launchpad-admin__folded" data-admin-section="org-navigation">
+				<!-- #3469: Footer is a card like the other General sections. -->
+				<div
+					class="launchpad-admin__folded"
+					data-admin-section="org-navigation">
 					<OrgMenuMovedNotice />
-					<FooterSettings />
+					<CnSettingsSection :name="t('launchpad', 'Footer')">
+						<FooterSettings />
+					</CnSettingsSection>
 				</div>
 			</template>
 			<template #tab-templates>
@@ -405,7 +451,9 @@
 			<template #tab-group-dashboards>
 				<GroupDashboardsTab />
 				<!-- REQ-ADM-032: pinned communities are a section of Groepsdashboards. -->
-				<div class="launchpad-admin__folded" data-admin-section="communities">
+				<div
+					class="launchpad-admin__folded"
+					data-admin-section="communities">
 					<CommunitiesTab />
 				</div>
 			</template>
@@ -425,15 +473,19 @@
 			@completed="onWizardCompleted" />
 
 		<!-- runtime-shell REQ-SHELL-011: the admin page's own first-visit
-		     tour. Mounted once the General tab has been open, so it starts on
+		     tour; each stop offers Skip, which ends it for good (#3457). Mounted once the General tab has been open, so it starts on
 		     the general settings and keeps running when the tab changes. -->
 		<CnWalkthrough
 			v-if="adminTourMounted"
 			:appId="adminTourWalkthroughKey"
 			:manifest="adminTour"
 			:seenVersion="adminTourSeen"
+			:autoStart="!adminTourPaused"
+			:showSkip="true"
 			:translate="translateTour"
 			look="board"
+			@stepChange="onAdminTourStep"
+			@pause="onAdminTourPause"
 			@complete="onAdminTourComplete" />
 	</div>
 </template>
@@ -459,29 +511,59 @@ import SearchShortcutsTab from './tabs/SearchShortcutsTab.vue'
 import manifest from '../../manifest.json'
 import { api } from '../../services/api.js'
 import { ADMIN_TABS, adminTab } from '../../utils/adminPage.js'
-import { ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourSeen, persistAdminTourSeen, restartAdminTour } from '../../utils/adminWalkthrough.js'
+import { withTabCount } from '../../utils/adminTabCounts.js'
+import {
+	ADMIN_TOUR_STOP_TABS,
+	ADMIN_TOUR_WALKTHROUGH_KEY,
+	adminTourManifest,
+	loadAdminTourPaused,
+	loadAdminTourSeen,
+	persistAdminTourPaused,
+	persistAdminTourSeen,
+	restartAdminTour,
+} from '../../utils/adminWalkthrough.js'
 import { logger } from '../../utils/logger.js'
 
 // Only General shows on arrival: every other tab (lazyTabs mounts a tab's
 // slot when it opens), the detail-fields panel and the setup wizard load
 // their code when first shown, so the settings bundle the page parses first
 // holds General alone.
-const SetupWizardModal = defineAsyncComponent(() => import('../../modals/SetupWizardModal.vue'))
-const MetadataFieldsSettings = defineAsyncComponent(() => import('./MetadataFieldsSettings.vue'))
-const AdminSecurityTab = defineAsyncComponent(() => import('./tabs/AdminSecurityTab.vue'))
-const AnnouncementsTab = defineAsyncComponent(() => import('./tabs/AnnouncementsTab.vue'))
-const CommunitiesTab = defineAsyncComponent(() => import('./tabs/CommunitiesTab.vue'))
+const SetupWizardModal = defineAsyncComponent(
+	() => import('../../modals/SetupWizardModal.vue'),
+)
+const MetadataFieldsSettings = defineAsyncComponent(
+	() => import('./MetadataFieldsSettings.vue'),
+)
+const AdminSecurityTab = defineAsyncComponent(
+	() => import('./tabs/AdminSecurityTab.vue'),
+)
+const AnnouncementsTab = defineAsyncComponent(
+	() => import('./tabs/AnnouncementsTab.vue'),
+)
+const CommunitiesTab = defineAsyncComponent(
+	() => import('./tabs/CommunitiesTab.vue'),
+)
 const DemoDataTab = defineAsyncComponent(() => import('./tabs/DemoDataTab.vue'))
-const GroupDashboardsTab = defineAsyncComponent(() => import('./tabs/GroupDashboardsTab.vue'))
+const GroupDashboardsTab = defineAsyncComponent(
+	() => import('./tabs/GroupDashboardsTab.vue'),
+)
 const KioskTab = defineAsyncComponent(() => import('./tabs/KioskTab.vue'))
 const OperationsTab = defineAsyncComponent(() => import('./tabs/OperationsTab.vue'))
 const FooterSettings = defineAsyncComponent(() => import('./FooterSettings.vue'))
-const OrgMenuMovedNotice = defineAsyncComponent(() => import('./OrgMenuMovedNotice.vue'))
-const ProfileFieldsTab = defineAsyncComponent(() => import('./tabs/ProfileFieldsTab.vue'))
-const RolesPermissionsTab = defineAsyncComponent(() => import('./tabs/RolesPermissionsTab.vue'))
+const OrgMenuMovedNotice = defineAsyncComponent(
+	() => import('./OrgMenuMovedNotice.vue'),
+)
+const ProfileFieldsTab = defineAsyncComponent(
+	() => import('./tabs/ProfileFieldsTab.vue'),
+)
+const RolesPermissionsTab = defineAsyncComponent(
+	() => import('./tabs/RolesPermissionsTab.vue'),
+)
 const SharingTab = defineAsyncComponent(() => import('./tabs/SharingTab.vue'))
 const TemplatesPage = defineAsyncComponent(() => import('./tabs/TemplatesPage.vue'))
-const VersioningAuditTab = defineAsyncComponent(() => import('./tabs/VersioningAuditTab.vue'))
+const VersioningAuditTab = defineAsyncComponent(
+	() => import('./tabs/VersioningAuditTab.vue'),
+)
 
 /** How long an old address keeps its section in view while the tab above it loads (REQ-ADM-032). */
 const REVEAL_SETTLE_MS = 3000
@@ -523,6 +605,17 @@ export default {
 	// REQ-INIT-004: read the initial-state snapshot the administration page
 	// pushes via `AdminPageController::show()`. Treated as a hint for the
 	// initial render only — `loadData()` overwrites with the API truth.
+	/**
+	 * #3463: the lists of Announcements, Templates, Roles and permissions and
+	 * Kiosk hand their tab its new number after a create or delete.
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+	 */
+	provide() {
+		return { launchpadTabCount: (id, count) => this.setTabCount(id, count) }
+	},
+
 	inject: {
 		injectedAllGroups: { from: 'allGroups', default: () => [] },
 		injectedConfiguredGroups: { from: 'configuredGroups', default: () => [] },
@@ -620,6 +713,9 @@ export default {
 			settingGroupDefault: null,
 			// Setup wizard banner state (REQ-WIZ-001).
 			wizardState: null,
+			// #3455: whether the wizard state has answered (or failed), so the
+			// tour never mounts before the wizard had its chance to open.
+			wizardStateLoaded: false,
 			showWizard: false,
 			activeTab: adminTab(this.tab),
 			// runtime-shell REQ-SHELL-011: the admin tour, its seen version
@@ -628,6 +724,12 @@ export default {
 			adminTourWalkthroughKey: ADMIN_TOUR_WALKTHROUGH_KEY,
 			adminTourSeen: null,
 			adminTourMounted: false,
+			// #3457: closed (X, backdrop, Escape) at this tour version; it
+			// then does not open by itself until started again.
+			adminTourPaused: false,
+			// #3463: the tab numbers as the lists report them after a change;
+			// null until one does, then the server's numbers are copied in.
+			liveTabCounts: null,
 		}
 	},
 
@@ -661,8 +763,16 @@ export default {
 		 * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
 		 */
 		adminTourReady() {
-			// The tour waits while the setup wizard is open (REQ-ADM-032, D6).
-			return this.adminTour !== null && this.adminTourSeen !== null && this.activeTab === 'general' && !this.showWizard
+			// The tour waits while the setup wizard is open (REQ-ADM-032, D6),
+			// and until the wizard state has answered, whichever read is
+			// last (#3455).
+			return (
+				this.adminTour !== null
+				&& this.adminTourSeen !== null
+				&& this.wizardStateLoaded
+				&& this.activeTab === 'general'
+				&& !this.showWizard
+			)
 		},
 
 		/**
@@ -676,7 +786,13 @@ export default {
 			const tab = this.beheerTabs.find((entry) => entry.id === this.activeTab)
 			const label = tab ? tab.label.toLocaleLowerCase() : ''
 			// The tab name goes into text interpolation, which escapes it again.
-			return this.t('launchpad', 'Launchpad administration: {tab}', { tab: label }, undefined, { escape: false })
+			return this.t(
+				'launchpad',
+				'Launchpad administration: {tab}',
+				{ tab: label },
+				undefined,
+				{ escape: false },
+			)
 		},
 
 		/**
@@ -742,12 +858,12 @@ export default {
 				'profile-fields': this.t('launchpad', 'Profile fields'),
 			}
 			const held = Array.isArray(this.heldTabs) ? this.heldTabs : ADMIN_TABS
-			return ADMIN_TABS
-				.filter((id) => held.includes(id))
-				.map((id) => {
-					const count = this.tabCounts?.[id]
-					return Number.isInteger(count) ? { id, label: labels[id], count } : { id, label: labels[id] }
-				})
+			return ADMIN_TABS.filter((id) => held.includes(id)).map((id) => {
+				const count = (this.liveTabCounts ?? this.tabCounts)?.[id]
+				return Number.isInteger(count)
+					? { id, label: labels[id], count }
+					: { id, label: labels[id] }
+			})
 		},
 
 		/**
@@ -810,7 +926,11 @@ export default {
 		this.loadAdminTour()
 		// The three reads do not depend on each other: ask together, so the
 		// wizard banner is not the third round trip of the page.
-		await Promise.all([this.loadData(), this.loadGroupSharedDashboards(), this.loadWizardState()])
+		await Promise.all([
+			this.loadData(),
+			this.loadGroupSharedDashboards(),
+			this.loadWizardState(),
+		])
 	},
 
 	/**
@@ -869,8 +989,13 @@ export default {
 				return
 			}
 			// A former tab's section, or an element id a settings link names.
-			const selector = section.startsWith('section-') ? `#${section}` : `[data-admin-section="${section}"]`
-			const topOf = (el) => (typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect().top : null)
+			const selector = section.startsWith('section-')
+				? `#${section}`
+				: `[data-admin-section="${section}"]`
+			const topOf = (el) =>
+				typeof el.getBoundingClientRect === 'function'
+					? el.getBoundingClientRect().top
+					: null
 			let placedAt = null
 			const reveal = () => {
 				const target = this.$el?.querySelector?.(selector)
@@ -878,20 +1003,29 @@ export default {
 					return
 				}
 				const top = topOf(target)
-				if (placedAt === null || top === null || Math.abs(top - placedAt) > 1) {
+				if (
+					placedAt === null
+					|| top === null
+					|| Math.abs(top - placedAt) > 1
+				) {
 					target.scrollIntoView({ block: 'start' })
 					placedAt = topOf(target)
 				}
 			}
 			this.$nextTick(reveal)
-			if (typeof window === 'undefined' || typeof window.setInterval !== 'function') {
+			if (
+				typeof window === 'undefined'
+				|| typeof window.setInterval !== 'function'
+			) {
 				return
 			}
 			const events = ['wheel', 'touchstart', 'keydown', 'mousedown']
 			let timer = null
 			const stop = () => {
 				window.clearInterval(timer)
-				events.forEach((name) => window.removeEventListener(name, stop, true))
+				events.forEach((name) =>
+					window.removeEventListener(name, stop, true),
+				)
 				if (this.stopReveal === stop) {
 					this.stopReveal = null
 				}
@@ -930,8 +1064,69 @@ export default {
 		 */
 		async loadAdminTour() {
 			if (this.adminTour) {
-				this.adminTourSeen = await loadAdminTourSeen('launchpad')
+				const [seen, paused] = await Promise.all([
+					loadAdminTourSeen('launchpad'),
+					loadAdminTourPaused('launchpad'),
+				])
+				this.adminTourPaused =
+					paused !== '' && paused === String(this.adminTour.version || '')
+				this.adminTourSeen = seen
 			}
+		},
+
+		/**
+		 * Open the tab a stop of the admin tour talks about, so the stop's
+		 * spotlight lands on that tab (#3456, REQ-SHELL-011).
+		 *
+		 * @param {{stepId: string}} change The step the tour moved to.
+		 * @return {void}
+		 * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+		 */
+		onAdminTourStep(change) {
+			const tab = ADMIN_TOUR_STOP_TABS[change?.stepId]
+			if (
+				tab
+				&& tab !== this.activeTab
+				&& this.beheerTabs.some((candidate) => candidate.id === tab)
+			) {
+				this.onTabChange(tab)
+				this.showTab(tab)
+			}
+		},
+
+		/**
+		 * Set one tab's number from its list, for a tab the server counted
+		 * (a tab without a number keeps none) (#3463).
+		 *
+		 * @param {string} id The tab id.
+		 * @param {number} count Its new number.
+		 * @return {void}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		setTabCount(id, count) {
+			const next = withTabCount(
+				this.liveTabCounts ?? this.tabCounts,
+				id,
+				count,
+			)
+			if (next !== null) {
+				this.liveTabCounts = next
+			}
+		},
+
+		/**
+		 * Remember that the administrator closed the tour, so it stays closed
+		 * on the next visit until Admin tour starts it again (#3457).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+		 */
+		onAdminTourPause() {
+			this.adminTourPaused = true
+			persistAdminTourPaused(
+				'launchpad',
+				String(this.adminTour?.version || ''),
+			)
 		},
 
 		/**
@@ -944,6 +1139,10 @@ export default {
 		startAdminTour() {
 			this.adminTourMounted = false
 			this.adminTourSeen = ''
+			if (this.adminTourPaused) {
+				this.adminTourPaused = false
+				persistAdminTourPaused('launchpad', '')
+			}
 			if (this.activeTab !== 'general') {
 				this.onTabChange('general')
 				this.showTab('general')
@@ -963,6 +1162,10 @@ export default {
 		onAdminTourComplete() {
 			this.adminTourSeen = String(this.adminTour.version || '')
 			persistAdminTourSeen('launchpad', this.adminTourSeen)
+			if (this.adminTourPaused) {
+				this.adminTourPaused = false
+				persistAdminTourPaused('launchpad', '')
+			}
 		},
 
 		/**
@@ -1081,7 +1284,6 @@ export default {
 			}
 		},
 
-
 		/**
 		 * Write one setting and persist the whole set.
 		 *
@@ -1130,7 +1332,7 @@ export default {
 		},
 
 		/**
-		 * Resolve the list of group ids the admin curates (REQ-DASH-015).
+		 * Resolve the list of group ids the admin curates (REQ-DASH-046).
 		 *
 		 * @return {string[]} Group ids to render.
 		 * @spec openspec/specs/admin-settings/spec.md
@@ -1191,6 +1393,8 @@ export default {
 			} catch (e) {
 				logger.warn('Failed to load setup wizard state:', e)
 				this.wizardState = null
+			} finally {
+				this.wizardStateLoaded = true
 			}
 		},
 
@@ -1203,7 +1407,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 		 */
 		offerWizardOnce() {
-			if (!this.wizardState || this.wizardState.complete || !this.showsVersionCard) {
+			if (
+				!this.wizardState
+				|| this.wizardState.complete
+				|| !this.showsVersionCard
+			) {
 				return
 			}
 			const key = 'launchpad:setup-wizard-offered'

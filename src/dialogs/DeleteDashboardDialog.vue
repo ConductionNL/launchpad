@@ -9,10 +9,15 @@
 		:kicker="t('launchpad', 'Dashboard settings')"
 		variant="danger"
 		:open="open"
+		width="confirm"
 		@update:open="$emit('update:open', $event)">
 		<template #default>
 			<p data-testid="delete-dashboard-message">
-				{{ t('launchpad', '{name} disappears for everyone who sees it.', { name }) }}
+				{{
+					t('launchpad', '{name} disappears for everyone who sees it.', {
+						name,
+					})
+				}}
 			</p>
 			<p v-if="childCount > 0" data-testid="delete-dashboard-children">
 				{{
@@ -24,7 +29,12 @@
 				}}
 			</p>
 			<p class="delete-dashboard__note">
-				{{ t('launchpad', 'This cannot be undone. Versions, share links, embed tokens and scheduled exports of the dashboard go too.') }}
+				{{
+					t(
+						'launchpad',
+						'This cannot be undone. Versions, share links, embed tokens and scheduled exports of the dashboard go too.',
+					)
+				}}
 			</p>
 		</template>
 		<template #actions>
@@ -38,7 +48,21 @@
 				variant="error"
 				data-testid="delete-dashboard-confirm"
 				@click="$emit('confirm')">
-				{{ childCount > 0 ? n('launchpad', 'Delete with {count} dashboard', 'Delete with {count} dashboards', childCount, { count: childCount }) : t('launchpad', 'Delete') }}
+				<!-- Board LpDeleteDashboard: the danger answer carries the trash icon. -->
+				<template #icon>
+					<Delete :size="20" />
+				</template>
+				{{
+					childCount > 0
+						? n(
+								'launchpad',
+								'Delete with {count} dashboard',
+								'Delete with {count} dashboards',
+								childCount,
+								{ count: childCount },
+							)
+						: t('launchpad', 'Delete')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -47,6 +71,7 @@
 <script>
 import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
+import Delete from 'vue-material-design-icons/Delete.vue'
 import { REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 
 /**
@@ -63,6 +88,7 @@ export default {
 	components: {
 		NcButton,
 		CnDialog,
+		Delete,
 	},
 
 	props: {

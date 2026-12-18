@@ -86,6 +86,7 @@ class TextTableValidatorTest extends TestCase {
 			],
 			'no rows'               => [self::table(['left'], []), 'Table must have at least one row'],
 			'no columns'            => [self::table([], [[self::cell('a')]]), 'Table must have at least one column'],
+			'table data not a map'  => [['tableMode' => true, 'tableData' => 'grid'], 'Table must have at least one row'],
 		];
 	}//end refusals()
 
@@ -137,4 +138,23 @@ class TextTableValidatorTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}//end testIgnoresTextMode()
+	/**
+	 * A span that is not a positive integer counts as one cell.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableSpanCountsAsOne(): void {
+		(new TextTableValidator())->validate(
+			content: self::table(
+				['left', 'left'],
+				[[['text' => 'a', 'colSpan' => '2'], ['text' => 'b', 'rowSpan' => 0]]]
+			)
+		);
+
+		$this->addToAssertionCount(1);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Cell span exceeds grid bounds');
+		(new TextTableValidator())->validate(content: self::table(['left', 'left'], [[['text' => 'a', 'colSpan' => 3], self::cell('b')]]));
+	}//end testAnUnusableSpanCountsAsOne()
 }//end class

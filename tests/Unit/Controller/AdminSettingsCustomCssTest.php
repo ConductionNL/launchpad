@@ -162,4 +162,24 @@ class AdminSettingsCustomCssTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->updateDashboardCustomCss(uuid: 'nope', customCss: 'p {}')->getStatus());
 	}
+
+	public function testADashboardCssThatIsNoStringAnswers400(): void {
+		$this->loginAs(uid: 'noor', admin: true);
+		$this->css->expects($this->never())->method('setDashboardCss');
+
+		$response = $this->controller->updateDashboardCustomCss(uuid: 'uuid-7', customCss: 42);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'customCss must be a string'], $response->getData());
+	}
+
+	public function testOversizedDashboardCssAnswers400WithTheMessage(): void {
+		$this->loginAs(uid: 'noor', admin: true);
+		$this->css->method('setDashboardCss')->willThrowException(new InvalidArgumentException('Custom CSS may be at most 20 KB.'));
+
+		$response = $this->controller->updateDashboardCustomCss(uuid: 'uuid-7', customCss: 'x');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'Custom CSS may be at most 20 KB.'], $response->getData());
+	}
 }

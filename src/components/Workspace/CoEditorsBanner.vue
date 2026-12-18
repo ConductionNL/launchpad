@@ -12,7 +12,9 @@
 		<NcNoteCard type="info">
 			<p>{{ message }}</p>
 			<div class="launchpad-co-editors__who">
-				<span class="launchpad-co-editors__label">{{ t('launchpad', 'Who else is editing?') }}</span>
+				<span class="launchpad-co-editors__label">{{
+					t('launchpad', 'Who else is editing?')
+				}}</span>
 				<ul class="launchpad-co-editors__list">
 					<li
 						v-for="(editor, index) in editors"
@@ -43,7 +45,10 @@ import { LIST_PROP } from '../../constants/propDefinitions.js'
  * @spec openspec/changes/archive/2026-11-19-building-edit-a-dashboard-together/tasks.md#task-1.1
  */
 export function initialsOf(name) {
-	const words = String(name ?? '').trim().split(/\s+/).filter(Boolean)
+	const words = String(name ?? '')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean)
 	if (words.length === 0) {
 		return '?'
 	}

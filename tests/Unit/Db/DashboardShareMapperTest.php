@@ -238,4 +238,21 @@ class DashboardShareMapperTest extends TestCase {
 			$recorder->calls
 		);
 	}//end testDeleteByDashboardUuidBindsTheUuid()
+
+	/**
+	 * The shared dashboard ids are read distinct, and non-positive ids are dropped.
+	 *
+	 * @return void
+	 */
+	public function testFindSharedDashboardIdsSkipsNonPositiveIds(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['dashboard_id' => '4'], ['dashboard_id' => '0'], ['other' => 'x'], ['dashboard_id' => 9]];
+
+		$ids = (new DashboardShareMapper($recorder->connection()))->findSharedDashboardIds();
+
+		$this->assertSame(expected: [4, 9], actual: $ids);
+		$this->assertContains(needle: 'qb1.selectDistinct("dashboard_id")', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.from("launchpad_dashboard_shares", null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.executeQuery(null)', haystack: $recorder->calls);
+	}//end testFindSharedDashboardIdsSkipsNonPositiveIds()
 }//end class

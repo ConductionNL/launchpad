@@ -108,6 +108,8 @@ class FirstPaintShell {
 	 *
 	 * @return array{header: array<string, mixed>, columns: list<int>, frames: list<array<string, mixed>>, fill: bool, tracks: list<string>}
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UnavailableNcWidgets is a stateless filter of pure functions over the placements.
+	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
 	 */
@@ -135,6 +137,8 @@ class FirstPaintShell {
 			static fn (array $placement): array => ['content' => (array) ($placement['content'] ?? [])] + $placement,
 			$shown
 		);
+		// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
+		$shown = UnavailableNcWidgets::without(placements: $shown, catalogue: $catalogue);
 
 		$header  = self::header(dashboard: $dashboard, placements: $shown);
 		$firstId = '';
@@ -150,6 +154,7 @@ class FirstPaintShell {
 					'y'  => (int) ($placement['gridY'] ?? 0),
 					'w'  => (int) ($placement['gridWidth'] ?? 1),
 					'h'  => (int) ($placement['gridHeight'] ?? 1),
+					'minW' => self::minWidth(placement: $placement),
 				],
 				$shown
 			),
@@ -374,6 +379,8 @@ class FirstPaintShell {
 			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
 			'positions'    => $byColumns,
 			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
+			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).
+			'phoneTitle'   => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
 			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
 			'tile'         => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.
@@ -502,4 +509,29 @@ class FirstPaintShell {
 
 		return $this->fallback;
 	}//end fallback()
+
+	/**
+	 * The fewest columns a placement may take on the grid, as the page gives
+	 * it (withTypeMinHeight in src/views/Views.vue, CnDashboardGrid's
+	 * minWidth): an app tile one, the title widget three, every other widget
+	 * the grid's two. The medium-grid layout keeps it (#3436).
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function minWidth(array $placement): int {
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		if ($widgetId === 'tile' || $widgetId === 'app-tile' || str_starts_with($widgetId, 'tile-') === true || empty($placement['tileType']) === false) {
+			return 1;
+		}
+
+		if ($widgetId === 'title') {
+			return 3;
+		}
+
+		return 2;
+	}//end minWidth()
 }//end class

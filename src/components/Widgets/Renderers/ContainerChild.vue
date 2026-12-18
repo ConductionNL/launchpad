@@ -6,14 +6,33 @@
 <template>
 	<!-- REQ-TILE-041 / REQ-WDG-050: in edit mode every child has the widget
 	     edit menu; a tile in a group also opens the tile form from it. -->
-	<div v-if="childRenderer && showsMenu" class="container-child container-child--menu">
-		<component
-			:is="childRenderer"
-			:content="childContent"
-			:placement="placement"
-			:editMode="editMode"
-			v-bind="extraProps" />
-		<div class="container-child__edit" :data-testid="showsTileEdit ? 'container-child-tile-menu' : 'container-child-menu'">
+	<!-- #4204: in edit mode a child is framed like a dashboard widget: a bar
+	     with the drag grip on the left and the menu on the right, above its
+	     content, so the menu never covers the content. -->
+	<div
+		v-if="childRenderer && showsMenu"
+		class="container-child container-child--menu">
+		<div class="container-child__bar">
+			<span
+				class="container-child__grip"
+				aria-hidden="true"
+				data-testid="container-child-grip">
+				<DragVertical :size="16" />
+			</span>
+		</div>
+		<div class="container-child__body">
+			<component
+				:is="childRenderer"
+				:content="childContent"
+				:placement="placement"
+				:editMode="editMode"
+				v-bind="extraProps" />
+		</div>
+		<div
+			class="container-child__edit"
+			:data-testid="
+				showsTileEdit ? 'container-child-tile-menu' : 'container-child-menu'
+			">
 			<WidgetEditMenu
 				:menuLabel="showsTileEdit ? tileMenuLabel : widgetMenuLabel"
 				:editLabel="showsTileEdit ? editTileLabel : ''"
@@ -42,6 +61,7 @@
 </template>
 
 <script>
+import DragVertical from 'vue-material-design-icons/DragVertical.vue'
 import WidgetEditMenu from '../WidgetEditMenu.vue'
 import {
 	FLAG_PROP,
@@ -80,6 +100,7 @@ export default {
 	name: 'ContainerChild',
 
 	components: {
+		DragVertical,
 		WidgetEditMenu,
 	},
 
@@ -101,7 +122,10 @@ export default {
 	 * @return {object} the injected data-source adapters.
 	 */
 	provide() {
-		return buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content)
+		return buildWidgetDataProvide(
+			() => this.placement?.id,
+			() => this.placement?.content,
+		)
 	},
 
 	props: {
@@ -161,7 +185,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		showsTileEdit() {
-			return this.editMode && this.canEditTile && isGroupTileChild(this.placement)
+			return (
+				this.editMode && this.canEditTile && isGroupTileChild(this.placement)
+			)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041 */
@@ -176,7 +202,7 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041 */
 		deleteTileLabel() {
-			return t('launchpad', 'Delete tile')
+			return t('launchpad', 'Remove tile')
 		},
 
 		/**
@@ -187,7 +213,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		showsMenu() {
-			return this.showsTileEdit || (this.editMode && this.launchpadChildActions !== null && this.owner !== null)
+			return (
+				this.showsTileEdit
+				|| (this.editMode
+					&& this.launchpadChildActions !== null
+					&& this.owner !== null)
+			)
 		},
 
 		/**
@@ -209,7 +240,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		embedHref() {
-			return this.launchpadChildActions?.embedHref(this.owner, this.placement) ?? ''
+			return (
+				this.launchpadChildActions?.embedHref(this.owner, this.placement)
+				?? ''
+			)
 		},
 
 		/**
@@ -230,7 +264,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		canConfigure() {
-			return childUseKey(this.placement) !== '' && this.launchpadChildActions?.canConfigure?.(this.placement) === true
+			return (
+				childUseKey(this.placement) !== ''
+				&& this.launchpadChildActions?.canConfigure?.(this.placement)
+					=== true
+			)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050 */
@@ -258,7 +296,10 @@ export default {
 				this.$emit('editTile')
 				return
 			}
-			this.launchpadChildActions?.configure(this.owner.id, childUseKey(this.placement))
+			this.launchpadChildActions?.configure(
+				this.owner.id,
+				childUseKey(this.placement),
+			)
 		},
 
 		/**
@@ -312,16 +353,49 @@ export default {
 	height: 100%;
 }
 
+/* #4204: framed like a dashboard widget in edit mode, the content below a
+   bar that holds the grip and the menu, so nothing covers the content. */
 .container-child--menu {
 	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	border: 1px dashed var(--color-border-dark);
+	border-radius: var(--border-radius-large, 8px);
+	background: var(--color-main-background);
+}
+
+.container-child__bar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	height: 34px;
+	padding-inline: 6px 40px;
+}
+
+.container-child__grip {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 4px;
+	color: var(--color-main-text);
+	cursor: grab;
+}
+
+.container-child__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
 }
 
 /* Above the inner grid's resize handle (GridStack and the dashboard's grid
    styles draw it at z-index 100-101): on a small child it sits on the menu. */
 .container-child__edit {
 	position: absolute;
-	top: 2px;
-	inset-inline-end: 2px;
+	top: 0;
+	inset-inline-end: 0;
 	z-index: 110;
 	pointer-events: auto;
 }

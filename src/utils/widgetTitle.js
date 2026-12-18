@@ -52,7 +52,7 @@ import { readerText } from './readerLanguage.js'
  *
  * Order, most specific first:
  *  1. a launcher tile's own title
- *  2. the author's explicit per-placement override
+ *  2. the author's explicit per-placement override, else a Menu's own title
  *  3. the Nextcloud Dashboard widget the placement IS
  *  4. the Nextcloud Dashboard widget an `nc-widget` placement PROXIES
  *  5. the name of the placement's mode, where a type has one: a people
@@ -80,7 +80,7 @@ export function resolveWidgetTitle(placement, availableWidgets) {
 
 /**
  * The title a placement carries itself: a launcher tile's own title (or the
- * generic word "Tile"), else the author's per-placement override.
+ * generic word "Tile"), a seeded starting tile's name, else the author's per-placement override.
  *
  * An empty string is a real stored value for the override (the add-widget
  * modal writes `''` when the author leaves the field alone), so truthiness is
@@ -92,6 +92,38 @@ export function resolveWidgetTitle(placement, availableWidgets) {
  * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
  */
 function ownTitle(placement) {
+	return (
+		launcherTitle(placement)
+		?? (presetTitle(placement)
+			|| readerText(placement.customTitle)
+			|| menuTitle(placement)
+			|| null)
+	)
+}
+
+/**
+ * A Menu's own title (`content.title`), which its card shows (#3498).
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The title, or '' for another widget or an untitled menu.
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
+ */
+export function menuTitle(placement) {
+	if (placement.widgetId !== 'menu') {
+		return ''
+	}
+	return String(readerText(placement.content?.title) || '').trim()
+}
+
+/**
+ * A launcher tile's own title, or the generic word "Tile"; null for a
+ * placement that is no launcher tile.
+ *
+ * @param {object} placement The widget placement.
+ * @return {string|null} The title, or null when the placement is no launcher tile.
+ * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
+ */
+function launcherTitle(placement) {
 	if (placement.tileType === 'custom') {
 		return readerText(placement.tileTitle) || t('launchpad', 'Tile')
 	}
@@ -99,7 +131,20 @@ function ownTitle(placement) {
 	if (isContentLinkTile(placement)) {
 		return readerText(placement.content?.title) || t('launchpad', 'Tile')
 	}
-	return readerText(placement.customTitle) || null
+	return null
+}
+
+/**
+ * The name of a seeded starting tile (tileType 'preset': Conduction,
+ * Sendent, Nextcloud), which it keeps in tileTitle, so the Search widget
+ * finds it by that name (#3772).
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The name, or '' for any other placement.
+ * @spec openspec/specs/tile-quick-search/spec.md#req-qsearch-002
+ */
+function presetTitle(placement) {
+	return placement.tileType === 'preset' ? readerText(placement.tileTitle) : ''
 }
 
 /**
@@ -134,7 +179,10 @@ function catalogTitle(placement, catalog) {
  * @spec openspec/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
  */
 function modeTitle(placement) {
-	if (placement.widgetId === 'people' && placement.content?.selectionMode === 'new') {
+	if (
+		placement.widgetId === 'people'
+		&& placement.content?.selectionMode === 'new'
+	) {
 		return t('launchpad', 'New colleagues')
 	}
 	return null

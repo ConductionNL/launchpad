@@ -53,7 +53,7 @@ class MirrorSharedDashboards implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Mirror shared LaunchPad dashboards in OpenRegister for their discussions';
+		return 'Mirror shared Launchpad dashboards in OpenRegister for their discussions';
 	}//end getName()
 
 	/**

@@ -87,7 +87,7 @@
         ]
     },
     "AnalyticsController::exportCsv / anonymous": {
-        "thrown": "Error",
+        "status": 200,
         "asked": [
             "analytics.export-csv"
         ]
@@ -109,7 +109,7 @@
         ]
     },
     "AnalyticsController::exportCsv / allowed": {
-        "thrown": "Error",
+        "status": 200,
         "asked": [
             "analytics.export-csv"
         ]
@@ -293,7 +293,7 @@
         ]
     },
     "TileAnalyticsController::exportCsv / anonymous": {
-        "thrown": "Error",
+        "status": 200,
         "asked": [
             "tile-analytics.export-csv"
         ]
@@ -315,7 +315,7 @@
         ]
     },
     "TileAnalyticsController::exportCsv / allowed": {
-        "thrown": "Error",
+        "status": 200,
         "asked": [
             "tile-analytics.export-csv"
         ]

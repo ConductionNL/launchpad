@@ -41,7 +41,11 @@ import { adminPageUrl } from '../../utils/adminPage.js'
 const SECTIONS = ['main', 'footer', 'settings']
 
 /** The items of the Settings group, in the board's order. */
-const SETTINGS_ITEMS = ['personal-settings', 'admin-settings-link', 'announcements-link']
+const SETTINGS_ITEMS = [
+	'personal-settings',
+	'admin-settings-link',
+	'announcements-link',
+]
 
 /**
  * The order of the app's own destinations, as the boards list them. An
@@ -141,12 +145,11 @@ export function isExternal(href) {
  * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
  */
 export function resolveMenuItem(item, openUserSettings) {
-	const label = t('launchpad', String(item.label ?? item.id ?? ''))
+	const label = menuLabel(item)
 	if (item.action === 'user-settings') {
-		if (typeof openUserSettings !== 'function') {
-			return null
-		}
-		return { id: item.id, label, onClick: openUserSettings }
+		return typeof openUserSettings === 'function'
+			? { id: item.id, label, onClick: openUserSettings }
+			: null
 	}
 	if (item.href) {
 		return {
@@ -156,16 +159,29 @@ export function resolveMenuItem(item, openUserSettings) {
 			external: isExternal(item.href),
 		}
 	}
-	if (item.route) {
-		return {
-			id: item.id,
-			label,
-			to: item.query
-				? { name: item.route, query: item.query }
-				: { name: item.route },
-		}
-	}
-	return null
+	return item.route ? { id: item.id, label, to: routeTarget(item) } : null
+}
+
+/**
+ * A menu entry's label, translated: its `label`, else its `id`.
+ *
+ * @param {object} item The manifest menu entry.
+ * @return {string}
+ */
+function menuLabel(item) {
+	return t('launchpad', String(item.label ?? item.id ?? ''))
+}
+
+/**
+ * The router target of a menu entry with a `route`, with its `query` when set.
+ *
+ * @param {object} item The manifest menu entry.
+ * @return {object}
+ */
+function routeTarget(item) {
+	return item.query
+		? { name: item.route, query: item.query }
+		: { name: item.route }
 }
 
 /**
@@ -184,44 +200,91 @@ export function resolveMenuItem(item, openUserSettings) {
 export function startPageSections(chrome, openUserSettings) {
 	const bySection = Object.fromEntries(SECTIONS.map((s) => [s, []]))
 	for (const entry of chrome.entries) {
-		const section = entry.section ?? 'main'
-		if (!(section in bySection)) {
-			continue
-		}
-		const item = resolveMenuItem(entry, openUserSettings)
-		if (item) {
-			bySection[section].push(item)
+		const placed = sectionItem(entry, openUserSettings)
+		if (placed && placed.section in bySection) {
+			bySection[placed.section].push(placed.item)
 		}
 	}
-	const settings = []
-	if (chrome.includePersonalSettings && typeof openUserSettings === 'function') {
-		settings.push({
-			id: 'personal-settings',
-			label: t('launchpad', 'Personal settings'),
-			onClick: openUserSettings,
-		})
-	}
-	if (chrome.isAdmin) {
-		settings.push({
-			id: 'admin-settings-link',
-			label: t('launchpad', 'Admin settings'),
-			// The admin settings page in Nextcloud's settings (REQ-ADM-032).
-			href: adminPageUrl(),
-			external: false,
-		})
-	}
-	if (chrome.canManageAnnouncements) {
+	bySection.settings = [
+		...settingsSectionHead(chrome, openUserSettings),
+		...bySection.settings,
+	]
+	return bySection
+}
+
+/**
+ * A panel entry's menu item with the section it goes in, or null when the
+ * entry has no destination.
+ *
+ * @param {object} entry The manifest menu entry.
+ * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
+ * @return {{section: string, item: object}|null}
+ */
+function sectionItem(entry, openUserSettings) {
+	const item = resolveMenuItem(entry, openUserSettings)
+	return item ? { section: entry.section ?? 'main', item } : null
+}
+
+/**
+ * The items the settings section opens with: personal settings, the admin
+ * settings for an administrator, announcements for whoever may manage them.
+ *
+ * @param {{ isAdmin: boolean, canManageAnnouncements?: boolean, includePersonalSettings: boolean }} chrome The chrome decision.
+ * @param {(() => void)|null} openUserSettings The injected personal-settings opener.
+ * @return {object[]}
+ */
+function settingsSectionHead(chrome, openUserSettings) {
+	const personal =
+		chrome.includePersonalSettings && typeof openUserSettings === 'function'
+	return [
+		personal ? personalSettingsItem(openUserSettings) : null,
+		chrome.isAdmin ? adminSettingsItem() : null,
 		// After Admin settings, for whoever may manage announcements: an
 		// administrator or a delegated manager (more-menu-favourites task 10).
-		settings.push({
-			id: 'announcements-link',
-			label: t('launchpad', 'Announcements'),
-			href: adminPageUrl('announcements'),
-			external: false,
-		})
+		chrome.canManageAnnouncements ? announcementsItem() : null,
+	].filter(Boolean)
+}
+
+/**
+ * The Personal settings item.
+ *
+ * @param {() => void} openUserSettings The injected personal-settings opener.
+ * @return {object}
+ */
+function personalSettingsItem(openUserSettings) {
+	return {
+		id: 'personal-settings',
+		label: t('launchpad', 'Personal settings'),
+		onClick: openUserSettings,
 	}
-	bySection.settings = [...settings, ...bySection.settings]
-	return bySection
+}
+
+/**
+ * The Admin settings item: the admin page in Nextcloud's settings (REQ-ADM-032).
+ *
+ * @return {object}
+ */
+function adminSettingsItem() {
+	return {
+		id: 'admin-settings-link',
+		label: t('launchpad', 'Admin settings'),
+		href: adminPageUrl(),
+		external: false,
+	}
+}
+
+/**
+ * The Announcements item.
+ *
+ * @return {object}
+ */
+function announcementsItem() {
+	return {
+		id: 'announcements-link',
+		label: t('launchpad', 'Announcements'),
+		href: adminPageUrl('announcements'),
+		external: false,
+	}
 }
 
 /**
@@ -329,10 +392,17 @@ export function effectiveDefaultUuid(pinned, groupDashboards = []) {
 	if (pinned) {
 		return pinned
 	}
-	const primary = groupDashboards.filter((d) => d.source !== 'default' && d.source !== 'shared')
+	const primary = groupDashboards.filter(
+		(d) => d.source !== 'default' && d.source !== 'shared',
+	)
 	const fallback = groupDashboards.filter((d) => d.source === 'default')
 	const flagged = (list) => list.find((d) => Number(d?.isDefault) === 1)
-	const found = [flagged(primary), flagged(fallback), primary[0], fallback[0]].find((d) => Boolean(d?.uuid))
+	const found = [
+		flagged(primary),
+		flagged(fallback),
+		primary[0],
+		fallback[0],
+	].find((d) => Boolean(d?.uuid))
 	return found?.uuid ?? ''
 }
 
@@ -343,12 +413,12 @@ export function effectiveDefaultUuid(pinned, groupDashboards = []) {
  * @return {{label: string, title: string, ariaLabel: string}} The pill.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-15
  */
-function DEFAULT_PILL () {
-  return {
-	label: t('launchpad', 'Default'),
-	title: t('launchpad', 'Opens automatically'),
-	ariaLabel: t('launchpad', 'Default dashboard'),
-}
+function DEFAULT_PILL() {
+	return {
+		label: t('launchpad', 'Default'),
+		title: t('launchpad', 'Opens automatically'),
+		ariaLabel: t('launchpad', 'Default dashboard'),
+	}
 }
 
 /** What {@link dashboardItems} assumes for an option it is not given. */
@@ -396,15 +466,61 @@ const DASHBOARD_ITEM_DEFAULTS = {
  */
 export function dashboardItems(options) {
 	const o = { ...DASHBOARD_ITEM_DEFAULTS, ...options }
-	const all = dashboardRows(o.userDashboards, o.groupDashboards, o.sharedDashboards)
+	const all = dashboardRows(
+		o.userDashboards,
+		o.groupDashboards,
+		o.sharedDashboards,
+	)
 	const { rows, starred, showHint, hidden } = columnRows(all, o)
 	const defaultUuid = effectiveDefaultUuid(o.defaultUuid, o.groupDashboards)
-	const context = { activeId: o.activeId, defaultUuid, starred, onSwitch: o.onSwitch, onToggleFavourite: o.onToggleFavourite, onToggleTree: o.onToggleTree }
+	const context = {
+		activeId: o.activeId,
+		defaultUuid,
+		starred,
+		onSwitch: o.onSwitch,
+		onToggleFavourite: o.onToggleFavourite,
+		onToggleTree: o.onToggleTree,
+	}
 	return [
 		...rows.map((row) => dashboardRowItem(row, context)),
 		...hintItems(showHint),
 		...columnFoot(hidden, o.expanded, o.onToggleExpanded, o.onNewDashboard),
 	]
+}
+
+/**
+ * Whether a row's parent is another listed dashboard.
+ *
+ * @param {object} row The `{d, source}` row.
+ * @param {Set<string>} listed The uuids of the listed dashboards.
+ * @return {boolean}
+ */
+function hasListedParent(row, listed) {
+	const parent = row.d.parentUuid
+	return Boolean(parent) && parent !== row.d.uuid && listed.has(parent)
+}
+
+/**
+ * The rows under their listed parent, and the rows without one.
+ *
+ * @param {object[]} rows The `{d, source}` rows, in list order.
+ * @return {{children: Map<string, object[]>, roots: object[]}}
+ */
+function nestRows(rows) {
+	const listed = new Set(
+		rows.filter(({ d }) => Boolean(d.uuid)).map(({ d }) => d.uuid),
+	)
+	const children = new Map()
+	const roots = []
+	for (const row of rows) {
+		if (hasListedParent(row, listed)) {
+			const parent = row.d.parentUuid
+			children.set(parent, [...(children.get(parent) ?? []), row])
+		} else {
+			roots.push(row)
+		}
+	}
+	return { children, roots }
 }
 
 /**
@@ -419,18 +535,7 @@ export function dashboardItems(options) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
  */
 function treeRows(rows, open) {
-	const byUuid = new Map(rows.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]))
-	const children = new Map()
-	const roots = []
-	for (const row of rows) {
-		const parent = row.d.parentUuid
-		const nested = Boolean(parent) && parent !== row.d.uuid && byUuid.has(parent)
-		if (nested) {
-			children.set(parent, [...(children.get(parent) ?? []), row])
-		} else {
-			roots.push(row)
-		}
-	}
+	const { children, roots } = nestRows(rows)
 	const out = []
 	const seen = new Set()
 	const walk = (row, depth) => {
@@ -463,7 +568,11 @@ function treeFields(row, onToggleTree) {
 	}
 	const fields = { depth: row.depth }
 	if (row.hasChildren) {
-		fields.tree = { uuid: row.d.uuid, open: row.open, onToggle: () => onToggleTree(row.d.uuid) }
+		fields.tree = {
+			uuid: row.d.uuid,
+			open: row.open,
+			onToggle: () => onToggleTree(row.d.uuid),
+		}
 	}
 	return fields
 }
@@ -480,7 +589,13 @@ function hintItems(show) {
 	if (!show) {
 		return []
 	}
-	return [{ id: 'favourites-hint', hint: true, label: t('launchpad', 'Star a dashboard to keep it here') }]
+	return [
+		{
+			id: 'favourites-hint',
+			hint: true,
+			label: t('launchpad', 'Star a dashboard to keep it here'),
+		},
+	]
 }
 
 /**
@@ -499,15 +614,27 @@ function hintItems(show) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
  */
 function columnRows(all, { favourites, expanded, activeId, openTrees = [] }) {
-	const byUuid = new Map(all.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]))
+	const byUuid = new Map(
+		all.filter(({ d }) => Boolean(d.uuid)).map((row) => [row.d.uuid, row]),
+	)
 	const favouriteRows = favourites.map((uuid) => byUuid.get(uuid)).filter(Boolean)
 	const starred = new Set(favouriteRows.map(({ d }) => d.uuid))
 	if (expanded) {
 		const others = all.filter(({ d }) => !starred.has(d.uuid))
-		return { rows: [...favouriteRows, ...treeRows(others, new Set(openTrees))], starred, showHint: false, hidden: all.length }
+		return {
+			rows: [...favouriteRows, ...treeRows(others, new Set(openTrees))],
+			starred,
+			showHint: false,
+			hidden: all.length,
+		}
 	}
 	if (favouriteRows.length > 0) {
-		return { rows: favouriteRows, starred, showHint: false, hidden: all.length - favouriteRows.length }
+		return {
+			rows: favouriteRows,
+			starred,
+			showHint: false,
+			hidden: all.length - favouriteRows.length,
+		}
 	}
 	const open = all.filter(({ d }) => d.id === activeId)
 	return { rows: open, starred, showHint: true, hidden: all.length - open.length }
@@ -528,7 +655,10 @@ function columnRows(all, { favourites, expanded, activeId, openTrees = [] }) {
  * @return {object} The item.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-4
  */
-function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onToggleFavourite, onToggleTree }) {
+function dashboardRowItem(
+	row,
+	{ activeId, defaultUuid, starred, onSwitch, onToggleFavourite, onToggleTree },
+) {
 	const { d, source } = row
 	const isDefault = Boolean(d.uuid) && d.uuid === defaultUuid
 	const item = {
@@ -549,7 +679,8 @@ function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onTog
 
 /**
  * The foot of the Dashboards column: New dashboard (expanded, when creating
- * is allowed) and More / Less (REQ-SHELL-015).
+ * is allowed) and More / Less (REQ-SHELL-015); no More when it would reveal
+ * nothing, and New dashboard folded then.
  *
  * @param {number} hidden How many dashboards the folded column leaves out.
  * @param {boolean} expanded Whether the column lists every dashboard.
@@ -560,28 +691,62 @@ function dashboardRowItem(row, { activeId, defaultUuid, starred, onSwitch, onTog
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
  */
 function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
-	const foot = []
-	if (expanded && typeof onNewDashboard === 'function') {
-		foot.push({
+	// #3442: with nothing hidden, unfolding would only add New dashboard, so it stands here at once.
+	const nothingHidden = !expanded && hidden <= 0
+	const foot = expanded || nothingHidden ? newDashboardItems(onNewDashboard) : []
+	return nothingHidden
+		? foot
+		: [...foot, moreToggle(hidden, expanded, onToggleExpanded)]
+}
+
+/**
+ * New dashboard, when creating is allowed.
+ *
+ * @param {(() => void)|null} onNewDashboard Create a dashboard, or null.
+ * @return {object[]} The item, or none.
+ * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
+ */
+function newDashboardItems(onNewDashboard) {
+	if (typeof onNewDashboard !== 'function') {
+		return []
+	}
+	return [
+		{
 			id: 'new-dashboard',
 			label: t('launchpad', 'New dashboard'),
 			icon: markRaw(Plus),
 			onClick: () => onNewDashboard(),
-		})
-	}
-	foot.push({
+		},
+	]
+}
+
+/**
+ * More (folded) or Less (expanded), REQ-SHELL-015.
+ *
+ * @param {number} hidden How many dashboards the folded column leaves out.
+ * @param {boolean} expanded Whether the column lists every dashboard.
+ * @param {() => void} onToggleExpanded Unfold or fold the column.
+ * @return {object} The item.
+ * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
+ */
+function moreToggle(hidden, expanded, onToggleExpanded) {
+	return {
 		id: 'all-dashboards',
 		label: expanded ? t('launchpad', 'Less') : t('launchpad', 'More'),
 		meta: expanded
 			? t('launchpad', 'favourites only')
-			: n('launchpad', '%n more dashboard', '%n more dashboards', Math.max(hidden, 0)),
+			: n(
+					'launchpad',
+					'%n more dashboard',
+					'%n more dashboards',
+					Math.max(hidden, 0),
+				),
 		// Board LpMore draws the folded More with a chevron down, LpMoreAll Less with a chevron up.
 		icon: markRaw(expanded ? ChevronUp : ChevronDown),
 		keepOpen: true,
 		expanded,
 		onClick: () => onToggleExpanded(),
-	})
-	return foot
+	}
 }
 
 /**
@@ -593,7 +758,9 @@ function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-4
  */
 export function toggleFavourite(favourites, uuid) {
-	const list = Array.isArray(favourites) ? favourites.filter((u) => typeof u === 'string' && u !== '') : []
+	const list = Array.isArray(favourites)
+		? favourites.filter((u) => typeof u === 'string' && u !== '')
+		: []
 	if (typeof uuid !== 'string' || uuid === '') {
 		return list
 	}
@@ -614,7 +781,9 @@ export function parseFavourites(stored) {
 	}
 	try {
 		const value = JSON.parse(stored)
-		return Array.isArray(value) ? value.filter((u) => typeof u === 'string' && u !== '') : []
+		return Array.isArray(value)
+			? value.filter((u) => typeof u === 'string' && u !== '')
+			: []
 	} catch {
 		return []
 	}
@@ -635,15 +804,17 @@ function dashboardRows(userDashboards, groupDashboards, sharedDashboards) {
 	const seen = new Set()
 	return [
 		...userDashboards.map((d) => ({ d, source: 'user' })),
-		...groupDashboards.map((d) => ({ d, source: shared.has(d?.id) ? 'shared' : 'group' })),
-	]
-		.filter(({ d }) => {
-			const known = d && d.id !== undefined && d.id !== null && !seen.has(d.id)
-			if (known) {
-				seen.add(d.id)
-			}
-			return known
-		})
+		...groupDashboards.map((d) => ({
+			d,
+			source: shared.has(d?.id) ? 'shared' : 'group',
+		})),
+	].filter(({ d }) => {
+		const known = d && d.id !== undefined && d.id !== null && !seen.has(d.id)
+		if (known) {
+			seen.add(d.id)
+		}
+		return known
+	})
 }
 
 /**
@@ -655,10 +826,11 @@ function dashboardRows(userDashboards, groupDashboards, sharedDashboards) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
  */
 export function destinationItem(item) {
+	const icon = DESTINATION_ICONS[item.id]
 	return {
 		id: item.id,
 		label: item.label,
-		icon: DESTINATION_ICONS[item.id] ? markRaw(DESTINATION_ICONS[item.id]) : undefined,
+		icon: icon ? markRaw(icon) : undefined,
 		href: item.href,
 		target: item.href && item.external ? '_blank' : undefined,
 		to: item.to,
@@ -677,7 +849,9 @@ export function destinationItem(item) {
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
  */
 export function settingsMenuItems(sections) {
-	return [...settingsItems(sections), ...launchpadItems(sections)].map(destinationItem)
+	return [...settingsItems(sections), ...launchpadItems(sections)].map(
+		destinationItem,
+	)
 }
 
 /**
@@ -706,7 +880,11 @@ export function dashboardActionItems(options) {
 	// actions that leave it as it is.
 	const readOnly = options.canEdit !== true
 	return actionRows(options)
-		.filter((row) => row.offered === true && (!readOnly || READ_ONLY_ACTIONS.includes(row.id)))
+		.filter(
+			(row) =>
+				row.offered === true
+				&& (!readOnly || READ_ONLY_ACTIONS.includes(row.id)),
+		)
 		.map(({ id, label, icon, event, destructive }) => ({
 			id,
 			label,
@@ -714,6 +892,28 @@ export function dashboardActionItems(options) {
 			onClick: () => options.emit(event),
 			...(destructive ? { destructive } : {}),
 		}))
+}
+
+/** The read-only reason of a dashboard by its section, where the section alone decides. */
+const SOURCE_REASONS = new Map([
+	['default', 'pinned'],
+	['group', 'group'],
+])
+
+/**
+ * The explanation of a read-only reason.
+ *
+ * @param {string|null} reason A reason from {@link readOnlyReason}.
+ * @return {string|undefined} The text, or undefined for no reason.
+ */
+function readOnlyWhy(reason) {
+	const why = {
+		screen: t('launchpad', 'It is open in screen view.'),
+		shared: t('launchpad', 'It was shared with you to view.'),
+		pinned: t('launchpad', 'Your administrator provides it for everyone.'),
+		group: t('launchpad', "Only the group's managers can change it."),
+	}
+	return Object.hasOwn(why, reason) ? why[reason] : undefined
 }
 
 /**
@@ -731,23 +931,26 @@ export function dashboardActionItems(options) {
  * @return {'screen'|'shared'|'pinned'|'group'|null} The reason, or null.
  * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
-export function readOnlyReason({ canEdit, source, permissionLevel, screenView = false }) {
+export function readOnlyReason({ canEdit, source, permissionLevel, screenView }) {
 	if (canEdit === true) {
 		return null
 	}
 	if (screenView === true) {
 		return 'screen'
 	}
-	if (source === 'shared' && (permissionLevel ?? 'view_only') === 'view_only') {
-		return 'shared'
-	}
-	if (source === 'default') {
-		return 'pinned'
-	}
-	if (source === 'group') {
-		return 'group'
-	}
-	return null
+	return source === 'shared'
+		? sharedReason(permissionLevel)
+		: (SOURCE_REASONS.get(source) ?? null)
+}
+
+/**
+ * The read-only reason of a shared dashboard: `shared` when the reader may only view it.
+ *
+ * @param {string} [permissionLevel] The reader's level; none reads as `view_only`.
+ * @return {'shared'|null}
+ */
+function sharedReason(permissionLevel) {
+	return (permissionLevel ?? 'view_only') === 'view_only' ? 'shared' : null
 }
 
 /**
@@ -761,26 +964,16 @@ export function readOnlyReason({ canEdit, source, permissionLevel, screenView = 
  * @return {string} The text, or '' for no reason.
  * @spec openspec/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
-export function readOnlyNotice(reason, { canDuplicate = false } = {}) {
-	let why
-	switch (reason) {
-	case 'screen':
-		why = t('launchpad', 'It is open in screen view.')
-		break
-	case 'shared':
-		why = t('launchpad', 'It was shared with you to view.')
-		break
-	case 'pinned':
-		why = t('launchpad', 'Your administrator provides it for everyone.')
-		break
-	case 'group':
-		why = t('launchpad', 'Only the group\'s managers can change it.')
-		break
-	default:
+export function readOnlyNotice(reason, options = {}) {
+	const why = readOnlyWhy(reason)
+	if (why === undefined) {
 		return ''
 	}
-	const parts = [t('launchpad', 'You don\'t have permission to change this dashboard.'), why]
-	if (canDuplicate === true && reason !== 'screen') {
+	const parts = [
+		t('launchpad', "You don't have permission to change this dashboard."),
+		why,
+	]
+	if (options.canDuplicate === true && reason !== 'screen') {
 		parts.push(t('launchpad', 'Make a copy to create your own version.'))
 	}
 	return parts.join(' ')
@@ -797,14 +990,65 @@ function actionRows(options) {
 	const editing = options.isEditMode === true
 	const isDefault = options.isDefault === true
 	return [
-		{ offered: options.canEdit, id: 'edit', label: editing ? t('launchpad', 'Save dashboard') : t('launchpad', 'Edit'), icon: editing ? ContentSave : Pencil, event: 'toggleEdit' },
-		{ offered: options.canEdit, id: 'add-widget', label: t('launchpad', 'Add widget'), icon: Plus, event: 'addWidget' },
-		{ offered: options.canShare, id: 'share', label: t('launchpad', 'Sharing'), icon: ShareVariant, event: 'share' },
-		{ offered: true, id: 'copy-link', label: t('launchpad', 'Copy link to this dashboard'), icon: LinkVariant, event: 'copyLink' },
-		{ offered: options.canDuplicate, id: 'duplicate', label: t('launchpad', 'Duplicate as new dashboard'), icon: ContentCopy, event: 'duplicate' },
+		{
+			offered: options.canEdit,
+			id: 'edit',
+			label: editing
+				? t('launchpad', 'Save dashboard')
+				: t('launchpad', 'Edit'),
+			icon: editing ? ContentSave : Pencil,
+			event: 'toggleEdit',
+		},
+		{
+			offered: options.canEdit,
+			id: 'add-widget',
+			label: t('launchpad', 'Add widget'),
+			icon: Plus,
+			event: 'addWidget',
+		},
+		{
+			offered: options.canShare,
+			id: 'share',
+			label: t('launchpad', 'Sharing'),
+			icon: ShareVariant,
+			event: 'share',
+		},
+		{
+			offered: true,
+			id: 'copy-link',
+			label: t('launchpad', 'Copy link to this dashboard'),
+			icon: LinkVariant,
+			event: 'copyLink',
+		},
+		{
+			offered: options.canDuplicate,
+			id: 'duplicate',
+			label: t('launchpad', 'Duplicate as new dashboard'),
+			icon: ContentCopy,
+			event: 'duplicate',
+		},
 		// REQ-DPD-003: Download sits between Duplicate and Set as default (board LpMore).
-		{ offered: options.canDownload !== false, id: 'download', label: t('launchpad', 'Download'), icon: Download, event: 'download' },
-		{ offered: true, id: 'set-default', label: t('launchpad', 'Set as default'), icon: isDefault ? StarCheck : Star, event: 'setDefault' },
-		{ offered: options.isOwner, id: 'delete', label: t('launchpad', 'Delete'), icon: TrashCanOutline, event: 'delete', destructive: true },
+		{
+			offered: options.canDownload !== false,
+			id: 'download',
+			label: t('launchpad', 'Download'),
+			icon: Download,
+			event: 'download',
+		},
+		{
+			offered: true,
+			id: 'set-default',
+			label: t('launchpad', 'Set as default'),
+			icon: isDefault ? StarCheck : Star,
+			event: 'setDefault',
+		},
+		{
+			offered: options.isOwner,
+			id: 'delete',
+			label: t('launchpad', 'Delete'),
+			icon: TrashCanOutline,
+			event: 'delete',
+			destructive: true,
+		},
 	]
 }

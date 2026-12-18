@@ -231,4 +231,43 @@ class DemoShowcasesBranchesTest extends TestCase {
 
 		$this->loadPayload($path);
 	}
+	/**
+	 * Without an override the showcases are read from the app's own data folder.
+	 *
+	 * @return void
+	 */
+	public function testTheDataDirDefaultsToTheShippedShowcases(): void {
+		$service = new DemoShowcasesService(
+			new ShowcaseStores(
+				$this->createMock(originalClassName: DashboardMapper::class),
+				$this->createMock(originalClassName: WidgetPlacementMapper::class),
+				$this->createMock(originalClassName: IDBConnection::class),
+				$this->createMock(originalClassName: ILockingProvider::class),
+			),
+			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $this->createMock(originalClassName: IURLGenerator::class)),
+			new NullLogger(),
+		);
+
+		$this->assertSame(dirname(__DIR__, 3) . '/data/demo-showcases', $service->getDataDir());
+		$this->assertDirectoryExists($service->getDataDir());
+		$this->assertSame($this->fixtureDir, $this->service->getDataDir());
+	}
+
+	/**
+	 * A payload icon is kept on the dashboard; without one it has none.
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardKeepsThePayloadIcon(): void {
+		$build = new ReflectionMethod(DemoShowcasesService::class, 'buildDashboardEntity');
+
+		$withIcon = $build->invoke($this->service, 'zuid', ['name' => 'Zuiddrecht', 'icon' => 'icon-home', 'description' => 'Intranet'], 'nl');
+		$this->assertSame('icon-home', $withIcon->getIcon());
+		$this->assertSame('Intranet', $withIcon->getDescription());
+		$this->assertSame('Zuiddrecht', $withIcon->getName());
+
+		$plain = $build->invoke($this->service, 'zuid', ['icon' => ''], 'nl');
+		$this->assertNull($plain->getIcon());
+		$this->assertSame('zuid', $plain->getName());
+	}
 }//end class

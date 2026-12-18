@@ -466,4 +466,47 @@ class DraftSaveServiceTest extends TestCase {
 			actual: $this->writes
 		);
 	}//end testANewAppModeTileIsAddedAsAWidget()
+
+	/**
+	 * Booleans compare as 0 or 1 and JSON text compares by what it holds, so
+	 * a draft that only spells a stored value differently changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testChangedFieldsCompareBooleansAndJsonByValue(): void {
+		$stored = $this->placement(id: 1, gridY: 0);
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$stored->setIsVisible(1);
+		$stored->setContent('{"text":"Hi"}');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+
+		$this->assertSame(
+			expected: [],
+			actual: DraftSaveService::changedFields(stored: $stored, item: ['isVisible' => true, 'content' => '{"text": "Hi"}', 'version' => 3])
+		);
+		$this->assertSame(
+			expected: ['isVisible' => false, 'content' => '[1]'],
+			actual: DraftSaveService::changedFields(stored: $stored, item: ['isVisible' => false, 'content' => '[1]'])
+		);
+	}//end testChangedFieldsCompareBooleansAndJsonByValue()
+
+	/**
+	 * A draft placement that is not an object, or a new one without its widget type, is refused.
+	 *
+	 * @return void
+	 */
+	public function testMalformedDraftPlacementsAreRefused(): void {
+		$cases = [
+			'Every placement of a draft must be an object' => ['not an object'],
+			'A new widget in a draft needs its widgetId'   => [['gridX' => 0, 'widgetId' => '']],
+		];
+		foreach ($cases as $message => $placements) {
+			try {
+				$this->service()->plan(draft: $this->draft(placements: $placements));
+				$this->fail(message: 'accepted: ' . $message);
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(expected: $message, actual: $e->getMessage());
+			}
+		}
+	}//end testMalformedDraftPlacementsAreRefused()
 }//end class

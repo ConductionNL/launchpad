@@ -8,7 +8,7 @@
  * WHAT DECIDES IT. `DefaultAppSetting::claim()` sets Nextcloud's `defaultapp`
  * system value to `launchpad` only when none is set, and the post-migration
  * repair step `SetDefaultApp` calls it on install and upgrade. The admin
- * switch "Open LaunchPad after signing in" (`defaultAppEnabled`) releases the
+ * switch "Open Launchpad after signing in" (`defaultAppEnabled`) releases the
  * value when it is LaunchPad's and claims it again when nothing is set.
  *
  * HOW IT IS STAGED. No HTTP route writes `defaultapp`, so this file sets and
@@ -44,7 +44,7 @@ test.setTimeout(240_000)
 
 // The administration is a Launchpad page since admin-full-width-page.
 const SETTINGS_PAGE = `${BASE_URL}/index.php/settings/admin/launchpad#general`
-const SWITCH_LABEL = 'Open LaunchPad after signing in'
+const SWITCH_LABEL = 'Open Launchpad after signing in'
 
 let admin: APIRequestContext
 const principals: Principal[] = []
@@ -64,9 +64,10 @@ async function defaultApp(): Promise<string | null> {
 
 /** Write `defaultapp`, or delete it for null, and read it back. */
 async function setDefaultApp(value: string | null): Promise<void> {
-	const result = value === null
-		? await runOcc('config:system:delete', 'defaultapp')
-		: await runOcc('config:system:set', 'defaultapp', `--value=${value}`)
+	const result =
+		value === null
+			? await runOcc('config:system:delete', 'defaultapp')
+			: await runOcc('config:system:set', 'defaultapp', `--value=${value}`)
 	expect(result.code, describeRun(result)).toBe(0)
 	expect(await defaultApp(), 'defaultapp after the write').toBe(value)
 }
@@ -87,7 +88,9 @@ async function withDefaultAppRestored(body: () => Promise<void>): Promise<void> 
 	try {
 		await body()
 	} finally {
-		await writeSettings(admin, { defaultAppEnabled: priorEnabled }).catch(() => undefined)
+		await writeSettings(admin, { defaultAppEnabled: priorEnabled }).catch(
+			() => undefined,
+		)
 		await setDefaultApp(priorValue).catch(() => undefined)
 	}
 }
@@ -139,7 +142,9 @@ async function flipSwitch(page: Page, to: boolean): Promise<void> {
 		await expect(box).toBeChecked()
 	}
 	const put = page.waitForResponse(
-		(res) => res.url().includes('/api/admin/settings') && res.request().method() === 'PUT',
+		(res) =>
+			res.url().includes('/api/admin/settings')
+			&& res.request().method() === 'PUT',
 	)
 	await form.getByText(SWITCH_LABEL, { exact: true }).click()
 	if (to) {
@@ -170,7 +175,9 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboard-public-share::launchpad-is-the-default-app-after-install
-test('an install or upgrade makes LaunchPad the default app only when none is set', async ({ browser }) => {
+test('an install or upgrade makes LaunchPad the default app only when none is set', async ({
+	browser,
+}) => {
 	await withDefaultAppRestored(async () => {
 		await writeSettings(admin, { defaultAppEnabled: true })
 
@@ -193,17 +200,22 @@ test('an install or upgrade makes LaunchPad the default app only when none is se
 		// chose after the install.
 		await setDefaultApp('files')
 		await upgrade()
-		expect(await defaultApp(), 'the administrator chose files after the install').toBe('files')
+		expect(
+			await defaultApp(),
+			'the administrator chose files after the install',
+		).toBe('files')
 
 		// AND: an empty value, which Nextcloud's own "reset to default" writes, is kept too.
 		await setDefaultApp('')
 		await upgrade()
-		expect(await defaultApp(), 'an empty defaultapp is a configured one').toBe('')
+		expect(await defaultApp(), 'an empty defaultapp is a configured one').toBe(
+			'',
+		)
 	})
 })
 
 // @e2e dashboard-public-share::the-administrator-switches-it-off
-test('switching "Open LaunchPad after signing in" off gives the default app back, and keeps a later choice', async ({
+test('switching "Open Launchpad after signing in" off gives the default app back, and keeps a later choice', async ({
 	page,
 }) => {
 	await withDefaultAppRestored(async () => {
@@ -218,7 +230,10 @@ test('switching "Open LaunchPad after signing in" off gives the default app back
 		await flipSwitch(page, false)
 
 		// THEN: LaunchPad unsets defaultapp, so Nextcloud's own default applies.
-		expect(await defaultApp(), 'switching off unsets the value LaunchPad set').toBeNull()
+		expect(
+			await defaultApp(),
+			'switching off unsets the value LaunchPad set',
+		).toBeNull()
 
 		// AND: switching it back on sets LaunchPad again when no default app is set.
 		await flipSwitch(page, true)
@@ -229,10 +244,16 @@ test('switching "Open LaunchPad after signing in" off gives the default app back
 		await setDefaultApp('files')
 		await openSwitch(page)
 		await flipSwitch(page, false)
-		expect(await defaultApp(), 'a default app chosen later is not LaunchPad\'s to unset').toBe('files')
+		expect(
+			await defaultApp(),
+			"a default app chosen later is not LaunchPad's to unset",
+		).toBe('files')
 
 		// AND: switching back on does not take over a default app that is set.
 		await flipSwitch(page, true)
-		expect(await defaultApp(), 'switching on claims only an unset default app').toBe('files')
+		expect(
+			await defaultApp(),
+			'switching on claims only an unset default app',
+		).toBe('files')
 	})
 })

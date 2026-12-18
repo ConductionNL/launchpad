@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\TemplateService
  * @uses \OCA\LaunchPad\Db\Dashboard
  * @uses \OCA\LaunchPad\Service\UuidV4
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\PlacementLayout
  */
 class TemplateServicePublishedCopyTest extends TestCase {
 

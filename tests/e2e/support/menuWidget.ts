@@ -37,7 +37,7 @@ export const APP = '/index.php/apps/launchpad'
 export const API = `${APP}/api`
 
 /** The text the empty menu shows (REQ-MENU-011). */
-export const EMPTY_TEXT = 'No menu items yet — click the gear icon to add some.'
+export const EMPTY_TEXT = 'No menu items yet'
 
 /** The six-field default content the registry seeds a new menu with (REQ-MENU-001). */
 export const DEFAULT_CONTENT = {
@@ -82,7 +82,9 @@ export async function createDashboard(
 	slug?: string,
 	parentUuid?: string,
 ): Promise<{ id: number; uuid: string }> {
-	const enable = await api.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const enable = await api.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(enable.status(), await enable.text()).toBeLessThan(300)
 
 	const data: Record<string, unknown> = { name }
@@ -180,7 +182,10 @@ export async function seedMenuDashboard(
  * @param ids the dashboard ids, in creation order. Emptied on return.
  * @return nothing.
  */
-export async function removeDashboards(api: APIRequestContext, ids: number[]): Promise<void> {
+export async function removeDashboards(
+	api: APIRequestContext,
+	ids: number[],
+): Promise<void> {
 	while (ids.length > 0) {
 		const id = ids.pop()
 		await api.delete(`${API}/dashboard/${id}`)
@@ -201,7 +206,9 @@ export async function readPlacements(
 	const res = await api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return body.placements ?? body.dashboard?.placements ?? body.data?.placements ?? []
+	return (
+		body.placements ?? body.dashboard?.placements ?? body.data?.placements ?? []
+	)
 }
 
 /**
@@ -283,7 +290,11 @@ export async function openMenuForm(page: Page): Promise<Locator> {
  * @param index the option's position.
  * @return nothing.
  */
-export async function chooseOption(page: Page, select: Locator, index: number): Promise<void> {
+export async function chooseOption(
+	page: Page,
+	select: Locator,
+	index: number,
+): Promise<void> {
 	await select.locator('.vs__dropdown-toggle').click()
 	const options = page.locator('.vs__dropdown-menu .vs__dropdown-option')
 	await expect(options.nth(index)).toBeVisible({ timeout: 5_000 })
@@ -314,8 +325,13 @@ export async function submitMenuForm(
 	const { dashboardId, placement } = await addAndSaveDraft(page, dialog)
 	const placementId = Number(placement.id)
 
-	const stored = (await readPlacements(api, dashboardId)).find((p) => Number(p.id) === placementId)
-	expect(stored, `placement ${placementId} was not stored on dashboard ${dashboardId}`).toBeTruthy()
+	const stored = (await readPlacements(api, dashboardId)).find(
+		(p) => Number(p.id) === placementId,
+	)
+	expect(
+		stored,
+		`placement ${placementId} was not stored on dashboard ${dashboardId}`,
+	).toBeTruthy()
 	return { dashboardId, placementId, content: stored!.content ?? {} }
 }
 
@@ -338,7 +354,10 @@ export function formRows(form: Locator): Locator {
  * @param label the label to type.
  * @return the new row.
  */
-export async function addItemByKeyboard(form: Locator, label: string): Promise<Locator> {
+export async function addItemByKeyboard(
+	form: Locator,
+	label: string,
+): Promise<Locator> {
 	const rows = formRows(form)
 	const before = await rows.count()
 	const add = form.locator('.cn-menu-form__add-top')
@@ -362,12 +381,24 @@ export async function addItemByKeyboard(form: Locator, label: string): Promise<L
  * @param key ArrowUp, ArrowDown, ArrowLeft or ArrowRight.
  * @return the announcement text.
  */
-export async function moveRow(form: Locator, label: string, key: string): Promise<string> {
+export async function moveRow(
+	form: Locator,
+	label: string,
+	key: string,
+): Promise<string> {
 	const row = form.getByRole('treeitem', { name: label, exact: true })
 	await row.focus()
 	await row.press(`Alt+${key}`)
-	await expect(form.getByRole('treeitem', { name: label, exact: true })).toBeFocused()
-	return (await form.locator('[data-testid="cn-menu-form-announcement"]').textContent())?.trim() ?? ''
+	await expect(
+		form.getByRole('treeitem', { name: label, exact: true }),
+	).toBeFocused()
+	return (
+		(
+			await form
+				.locator('[data-testid="cn-menu-form-announcement"]')
+				.textContent()
+		)?.trim() ?? ''
+	)
 }
 
 /**
@@ -378,7 +409,11 @@ export async function moveRow(form: Locator, label: string, key: string): Promis
  * @param label the row's label.
  * @return the open menu.
  */
-export async function openRowMenu(page: Page, form: Locator, label: string): Promise<Locator> {
+export async function openRowMenu(
+	page: Page,
+	form: Locator,
+	label: string,
+): Promise<Locator> {
 	const row = form.getByRole('treeitem', { name: label, exact: true })
 	await row.getByRole('button', { name: 'Item actions' }).click()
 	const menu = page.getByRole('menu').last()

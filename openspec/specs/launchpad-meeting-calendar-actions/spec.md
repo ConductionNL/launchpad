@@ -135,7 +135,6 @@ inline info chip:
 
 #### Scenario: decidesk present surfaces meetings inline
 
-@e2e exclude never built: `launchpad_meeting_actions` and `meeting-actions` appear in no commit on any branch under src, lib, appinfo or templates (`git log --all -S`), and neither is in src/constants/widgetRegistry.js, lib/widget-types.json, nc-vue's registry or src/manifest.json. No launchpad code queries decidesk; the only `decidesk` hits under src and lib are the fleet app-id alias in lib/Support/FleetAppId.php and a template test fixture. decidesk is not in the CI fixture either.
 
 - **GIVEN** decidesk is installed AND has 2 upcoming meetings in
   the window

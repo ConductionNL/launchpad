@@ -22,7 +22,14 @@ vi.mock('@nextcloud/router', () => ({
 const NOW = Date.UTC(2026, 2, 11, 12, 0, 0)
 
 const ITEMS = [
-	{ guid: 'a', title: 'Linked', link: 'https://news.test/a', summary: '<p>Body</p>', thumbnailUrl: 'https://news.test/a.png', pubDate: '2026-03-11T11:58:00Z' },
+	{
+		guid: 'a',
+		title: 'Linked',
+		link: 'https://news.test/a',
+		summary: '<p>Body</p>',
+		thumbnailUrl: 'https://news.test/a.png',
+		pubDate: '2026-03-11T11:58:00Z',
+	},
 	{ guid: 'b', title: 'Plain', summary: '', pubDate: '' },
 ]
 
@@ -35,7 +42,9 @@ beforeEach(() => {
 	vi.setSystemTime(NOW)
 	globalThis.t = (_app, key) => key
 	axios.get.mockReset()
-	axios.get.mockResolvedValue({ data: { items: ITEMS, feedsFailed: 0, failedUrls: [] } })
+	axios.get.mockResolvedValue({
+		data: { items: ITEMS, feedsFailed: 0, failedUrls: [] },
+	})
 })
 
 afterEach(() => {
@@ -52,18 +61,26 @@ describe('NewsWidget items', () => {
 			{ params: { limit: 5 } },
 		)
 		const rows = wrapper.findAll('.news-widget__item')
-		expect(rows.map((r) => r.find('.news-widget__title').text())).toEqual(['Linked', 'Plain'])
-		expect(rows[0].find('a.news-widget__item-link').attributes('href')).toBe('https://news.test/a')
+		expect(rows.map((r) => r.find('.news-widget__title').text())).toEqual([
+			'Linked',
+			'Plain',
+		])
+		expect(rows[0].find('a.news-widget__item-link').attributes('href')).toBe(
+			'https://news.test/a',
+		)
 		expect(rows[0].find('.news-widget__thumb').exists()).toBe(true)
 		expect(rows[0].find('.news-widget__summary').exists()).toBe(true)
 		expect(rows[1].find('.news-widget__item-link--inert').exists()).toBe(true)
 	})
 
-	it.each([[0], [51], ['5'], [undefined]])('uses the default limit of 10 for %s', async (itemLimit) => {
-		mountWidget({ itemLimit })
-		await flushPromises()
-		expect(axios.get.mock.calls[0][1]).toEqual({ params: { limit: 10 } })
-	})
+	it.each([[0], [51], ['5'], [undefined]])(
+		'uses the default limit of 10 for %s',
+		async (itemLimit) => {
+			mountWidget({ itemLimit })
+			await flushPromises()
+			expect(axios.get.mock.calls[0][1]).toEqual({ params: { limit: 10 } })
+		},
+	)
 
 	it('filters the rendered items in view state, without another request (REQ-DWMS-008)', async () => {
 		const content = { itemLimit: 5 }
@@ -72,7 +89,9 @@ describe('NewsWidget items', () => {
 
 		await wrapper.find('[data-testid="widget-row-filter"]').setValue('plain')
 		const rows = wrapper.findAll('.news-widget__item')
-		expect(rows.map((r) => r.find('.news-widget__title').text())).toEqual(['Plain'])
+		expect(rows.map((r) => r.find('.news-widget__title').text())).toEqual([
+			'Plain',
+		])
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(content).toEqual({ itemLimit: 5 })
 
@@ -95,12 +114,22 @@ describe('NewsWidget items', () => {
 	})
 
 	it('applies an allowed layout and falls back to list', () => {
-		expect(mountWidget({ layout: 'grid' }).classes()).toContain('news-widget--grid')
-		expect(mountWidget({ layout: 'masonry' }).classes()).toContain('news-widget--list')
+		expect(mountWidget({ layout: 'grid' }).classes()).toContain(
+			'news-widget--grid',
+		)
+		expect(mountWidget({ layout: 'masonry' }).classes()).toContain(
+			'news-widget--list',
+		)
 	})
 
 	it('badges one failed feed in the singular with the URL as tooltip', async () => {
-		axios.get.mockResolvedValue({ data: { items: ITEMS, feedsFailed: 1, failedUrls: ['https://bad.test/rss'] } })
+		axios.get.mockResolvedValue({
+			data: {
+				items: ITEMS,
+				feedsFailed: 1,
+				failedUrls: ['https://bad.test/rss'],
+			},
+		})
 		const wrapper = mountWidget()
 		await flushPromises()
 
@@ -110,13 +139,15 @@ describe('NewsWidget items', () => {
 	})
 
 	it('badges several failed feeds with their count and no tooltip without URLs', async () => {
-		axios.get.mockResolvedValue({ data: { items: [], feedsFailed: 3, failedUrls: 'x' } })
+		axios.get.mockResolvedValue({
+			data: { items: [], feedsFailed: 3, failedUrls: 'x' },
+		})
 		const wrapper = mountWidget()
 		await flushPromises()
 
 		expect(wrapper.find('.news-widget__badge').text()).toBe('3 feeds failed')
 		expect(wrapper.vm.failedTooltip).toBe('')
-		expect(wrapper.find('.news-widget__state--empty').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="news-widget-empty"]').exists()).toBe(true)
 	})
 
 	it('shows the error state when loading fails', async () => {
@@ -160,7 +191,11 @@ describe('NewsWidget clicks and dates', () => {
 		expect(open).not.toHaveBeenCalled()
 
 		wrapper.vm.onItemClick({ defaultPrevented: true }, ITEMS[0])
-		expect(open).toHaveBeenCalledWith('https://news.test/a', '_blank', 'noopener,noreferrer')
+		expect(open).toHaveBeenCalledWith(
+			'https://news.test/a',
+			'_blank',
+			'noopener,noreferrer',
+		)
 		open.mockRestore()
 	})
 
@@ -182,7 +217,9 @@ describe('NewsWidget clicks and dates', () => {
 
 	it('formats absolute dates as UTC "YYYY-MM-DD HH:MM"', () => {
 		const wrapper = mountWidget({ dateFormat: 'absolute' })
-		expect(wrapper.vm.formatDate('2026-03-08T09:05:00Z')).toBe('2026-03-08 09:05')
+		expect(wrapper.vm.formatDate('2026-03-08T09:05:00Z')).toBe(
+			'2026-03-08 09:05',
+		)
 	})
 
 	it('renders the item date relative to now', async () => {
@@ -195,7 +232,20 @@ describe('NewsWidget clicks and dates', () => {
 		const wrapper = mount(NewsWidget, {
 			props: {
 				preview: true,
-				content: { layout: 'list', itemLimit: 3, showSummary: true, sampleItems: [{ guid: 's1', title: 'Council meeting moved', summary: 'Now on Thursday.', pubDate: '2026-12-01T09:00:00Z', link: '#' }] },
+				content: {
+					layout: 'list',
+					itemLimit: 3,
+					showSummary: true,
+					sampleItems: [
+						{
+							guid: 's1',
+							title: 'Council meeting moved',
+							summary: 'Now on Thursday.',
+							pubDate: '2026-12-01T09:00:00Z',
+							link: '#',
+						},
+					],
+				},
 				placement: { id: 7 },
 			},
 		})
@@ -219,8 +269,11 @@ describe('NewsWidget — REQ-ASET-023 a refused feed says why', () => {
 		const wrapper = mountWidget({ feedUrls: ['https://news.example.net/rss'] })
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="blocked-site-notice"]').text())
-			.toContain('Your organisation allows no websites in widgets')
-		expect(wrapper.find('.news-widget__state--empty').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="blocked-site-notice"]').text()).toContain(
+			'Your organisation allows no websites in widgets',
+		)
+		expect(wrapper.find('[data-testid="news-widget-empty"]').exists()).toBe(
+			false,
+		)
 	})
 })

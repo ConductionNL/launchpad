@@ -24,7 +24,9 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => `/index.php${p}` }))
  * @return {Promise<object>} The mounted wrapper, after the load.
  */
 async function render(payload, content = {}) {
-	axios.get.mockResolvedValue({ data: { feedsFailed: 0, failedUrls: [], ...payload } })
+	axios.get.mockResolvedValue({
+		data: { feedsFailed: 0, failedUrls: [], ...payload },
+	})
 	const wrapper = mount(NewsWidget, { props: { content, placement: { id: 3 } } })
 	await flushPromises()
 	return wrapper
@@ -57,21 +59,39 @@ describe('NewsWidget safety and layout', () => {
 	it('never opens an unsafe link from the click fallback', async () => {
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 		const wrapper = await render({ items: [] })
-		wrapper.vm.onItemClick({ defaultPrevented: true }, { link: 'javascript:alert(1)' })
+		wrapper.vm.onItemClick(
+			{ defaultPrevented: true },
+			{ link: 'javascript:alert(1)' },
+		)
 		expect(open).not.toHaveBeenCalled()
 		open.mockRestore()
 	})
 
 	it('badges "All N feeds failed" when every configured feed failed', async () => {
-		const urls = ['https://a.test/rss', 'https://b.test/rss', 'https://c.test/rss']
-		const wrapper = await render({ items: [], feedsFailed: 3, failedUrls: urls }, { feedUrls: urls })
+		const urls = [
+			'https://a.test/rss',
+			'https://b.test/rss',
+			'https://c.test/rss',
+		]
+		const wrapper = await render(
+			{ items: [], feedsFailed: 3, failedUrls: urls },
+			{ feedUrls: urls },
+		)
 		expect(wrapper.find('.news-widget__badge').text()).toBe('All 3 feeds failed')
 	})
 
 	it('keeps the plain count when some feeds still answered', async () => {
-		const urls = ['https://a.test/rss', 'https://b.test/rss', 'https://c.test/rss']
+		const urls = [
+			'https://a.test/rss',
+			'https://b.test/rss',
+			'https://c.test/rss',
+		]
 		const wrapper = await render(
-			{ items: [{ guid: 'ok', title: 'Ok', link: 'https://a.test/1' }], feedsFailed: 2, failedUrls: urls.slice(1) },
+			{
+				items: [{ guid: 'ok', title: 'Ok', link: 'https://a.test/1' }],
+				feedsFailed: 2,
+				failedUrls: urls.slice(1),
+			},
 			{ feedUrls: urls },
 		)
 		expect(wrapper.find('.news-widget__badge').text()).toBe('2 feeds failed')
@@ -79,11 +99,17 @@ describe('NewsWidget safety and layout', () => {
 
 	it('shows an RSS icon in the empty state', async () => {
 		const wrapper = await render({ items: [] })
-		expect(wrapper.find('.news-widget__state--empty .rss-icon svg').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="news-widget-empty"] .rss-icon svg').exists(),
+		).toBe(true)
 	})
 
 	it('gives the carousel previous and next buttons that move the shown item', async () => {
-		const items = [1, 2, 3].map((n) => ({ guid: `s${n}`, title: `Slide ${n}`, link: `https://a.test/${n}` }))
+		const items = [1, 2, 3].map((n) => ({
+			guid: `s${n}`,
+			title: `Slide ${n}`,
+			link: `https://a.test/${n}`,
+		}))
 		const wrapper = await render({ items }, { layout: 'carousel' })
 		const list = wrapper.find('.news-widget__list').element
 		list.scrollTo = vi.fn()
@@ -104,5 +130,38 @@ describe('NewsWidget safety and layout', () => {
 		const items = [1, 2].map((n) => ({ guid: `l${n}`, title: `Row ${n}` }))
 		const wrapper = await render({ items })
 		expect(wrapper.find('.news-widget__carousel-nav').exists()).toBe(false)
+	})
+})
+
+describe('NewsWidget empty state says why it is empty (#3758)', () => {
+	it('asks for feeds when none are set', async () => {
+		const wrapper = await render({ items: [] }, { feedUrls: [] })
+		const empty = wrapper.get('[data-testid="news-widget-empty"]')
+		expect(empty.text()).toContain('No news yet.')
+		expect(empty.text()).toContain('Try adding feeds in the widget settings.')
+	})
+
+	it('says the feeds could not be loaded when every feed failed', async () => {
+		const urls = ['https://a.test/rss', 'https://b.test/rss']
+		const wrapper = await render(
+			{ items: [], feedsFailed: 2, failedUrls: urls },
+			{ feedUrls: urls },
+		)
+		const empty = wrapper.get('[data-testid="news-widget-empty"]')
+		expect(empty.text()).toContain(
+			'Unable to load news. Please try again later.',
+		)
+		expect(empty.text()).toContain('All 2 feeds failed')
+		expect(empty.text()).not.toContain('Try adding feeds')
+	})
+
+	it('says there are no articles when the feeds answered empty', async () => {
+		const wrapper = await render(
+			{ items: [] },
+			{ feedUrls: ['https://a.test/rss'] },
+		)
+		const empty = wrapper.get('[data-testid="news-widget-empty"]')
+		expect(empty.text()).toContain('No news articles right now.')
+		expect(empty.text()).not.toContain('Try adding feeds')
 	})
 })

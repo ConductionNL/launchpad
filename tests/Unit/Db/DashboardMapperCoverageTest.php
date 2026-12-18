@@ -685,4 +685,22 @@ class DashboardMapperCoverageTest extends TestCase {
 		$this->assertSame(['b', 'a', 'b', 'a', 'b'], $uuids);
 		$this->assertCount(Dashboard::MAX_DEPTH, $asked);
 	}//end testFindDescendantsCapsACycleAtMaxDepth()
+
+	/**
+	 * The dashboards with a scheduled version are those whose scheduled_version_id is set.
+	 *
+	 * @return void
+	 */
+	public function testFindWithScheduledVersionFiltersOnTheScheduledVersion(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 6, 'uuid' => 'd-6']];
+
+		$found = (new DashboardMapper($recorder->connection()))->findWithScheduledVersion();
+
+		$this->assertSame('d-6', $found[0]->getUuid());
+		$this->assertContains('qb1.select("*")', $recorder->calls);
+		$this->assertContains('qb1.from("launchpad_dashboards", null)', $recorder->calls);
+		$this->assertContains('qb1.expr.isNotNull("scheduled_version_id")', $recorder->calls);
+		$this->assertContains('qb1.where("isNotNull(\\"scheduled_version_id\\")")', $recorder->calls);
+	}//end testFindWithScheduledVersionFiltersOnTheScheduledVersion()
 }//end class

@@ -21,11 +21,26 @@ const CnWidgetEditCog = {
 	name: 'WidgetEditMenu',
 	props: ['menuLabel', 'editLabel', 'deleteLabel'],
 	emits: ['edit', 'remove'],
-	template: '<div class="cog" :data-menu="menuLabel"><button class="edit" @click="$emit(\'edit\')">{{ editLabel }}</button><button class="remove" @click="$emit(\'remove\')">{{ deleteLabel }}</button></div>',
+	template:
+		'<div class="cog" :data-menu="menuLabel"><button class="edit" @click="$emit(\'edit\')">{{ editLabel }}</button><button class="remove" @click="$emit(\'remove\')">{{ deleteLabel }}</button></div>',
 }
 
-const tile = { type: 'tile', content: { title: 'Case system', linkType: 'url', linkValue: 'https://cases.example.org' } }
-const bookmark = { type: 'link', content: { label: 'Intranet', url: 'https://intranet.example.org', actionType: 'external' } }
+const tile = {
+	type: 'tile',
+	content: {
+		title: 'Case system',
+		linkType: 'url',
+		linkValue: 'https://cases.example.org',
+	},
+}
+const bookmark = {
+	type: 'link',
+	content: {
+		label: 'Intranet',
+		url: 'https://intranet.example.org',
+		actionType: 'external',
+	},
+}
 const label = { type: 'label', content: { text: 'Hello' } }
 
 beforeEach(() => {
@@ -54,15 +69,34 @@ describe('ContainerChild — the tile menu of a tile in a group', () => {
 			expect(menu.exists()).toBe(true)
 			expect(menu.find('.cog').attributes('data-menu')).toBe('Tile menu')
 			expect(menu.find('.edit').text()).toBe('Edit tile')
-			expect(menu.find('.remove').text()).toBe('Delete tile')
+			expect(menu.find('.remove').text()).toBe('Remove tile')
 		}
 	})
 
 	it('shows no tile menu in view mode, without an opener, or on another widget', () => {
-		expect(mountChild(tile, { editMode: false }).find('[data-testid="container-child-tile-menu"]').exists()).toBe(false)
-		expect(mountChild(tile, { canEditTile: false }).find('[data-testid="container-child-tile-menu"]').exists()).toBe(false)
-		expect(mountChild(label).find('[data-testid="container-child-tile-menu"]').exists()).toBe(false)
-		expect(mountChild({ type: 'tile', content: { linkType: 'create', linkValue: 'docx' } }).find('[data-testid="container-child-tile-menu"]').exists()).toBe(false)
+		expect(
+			mountChild(tile, { editMode: false })
+				.find('[data-testid="container-child-tile-menu"]')
+				.exists(),
+		).toBe(false)
+		expect(
+			mountChild(tile, { canEditTile: false })
+				.find('[data-testid="container-child-tile-menu"]')
+				.exists(),
+		).toBe(false)
+		expect(
+			mountChild(label)
+				.find('[data-testid="container-child-tile-menu"]')
+				.exists(),
+		).toBe(false)
+		expect(
+			mountChild({
+				type: 'tile',
+				content: { linkType: 'create', linkValue: 'docx' },
+			})
+				.find('[data-testid="container-child-tile-menu"]')
+				.exists(),
+		).toBe(false)
 	})
 
 	it('emits editTile and removeTile from the menu', async () => {
@@ -92,28 +126,55 @@ function mountGroup(props, opener) {
 }
 
 describe('ContainerWidget — hands a group tile to the dashboard', () => {
-	const content = { title: 'Work apps', sortBy: 'alphabetical', placements: [label, bookmark, tile] }
+	const content = {
+		title: 'Work apps',
+		sortBy: 'alphabetical',
+		placements: [label, bookmark, tile],
+	}
 
 	it('opens the form for the child at its stored position', async () => {
 		const opener = vi.fn()
-		const wrapper = mountGroup({ content, placement: { id: 41 }, editMode: true }, opener)
+		const wrapper = mountGroup(
+			{ content, placement: { id: 41 }, editMode: true },
+			opener,
+		)
 		const edits = wrapper.findAll('.edit')
 		expect(edits).toHaveLength(2)
 		await edits[1].trigger('click')
-		expect(opener).toHaveBeenCalledWith({ containerId: 41, index: 2, remove: false })
+		expect(opener).toHaveBeenCalledWith({
+			containerId: 41,
+			index: 2,
+			remove: false,
+		})
 		await wrapper.findAll('.remove')[0].trigger('click')
-		expect(opener).toHaveBeenLastCalledWith({ containerId: 41, index: 1, remove: true })
+		expect(opener).toHaveBeenLastCalledWith({
+			containerId: 41,
+			index: 1,
+			remove: true,
+		})
 	})
 
 	it('offers no tile menu without an opener, a placement id, or in view mode', () => {
-		expect(mountGroup({ content, placement: { id: 41 }, editMode: true }, null).vm.canEditTiles).toBe(false)
-		expect(mountGroup({ content, placement: {}, editMode: true }, vi.fn()).vm.canEditTiles).toBe(false)
-		expect(mountGroup({ content, placement: { id: 41 }, editMode: false }, vi.fn()).vm.canEditTiles).toBe(false)
+		expect(
+			mountGroup({ content, placement: { id: 41 }, editMode: true }, null).vm
+				.canEditTiles,
+		).toBe(false)
+		expect(
+			mountGroup({ content, placement: {}, editMode: true }, vi.fn()).vm
+				.canEditTiles,
+		).toBe(false)
+		expect(
+			mountGroup({ content, placement: { id: 41 }, editMode: false }, vi.fn())
+				.vm.canEditTiles,
+		).toBe(false)
 	})
 
 	it('opens nothing while the shown order is not the stored one', () => {
 		const opener = vi.fn()
-		const wrapper = mountGroup({ content, placement: { id: 41 }, editMode: false }, opener)
+		const wrapper = mountGroup(
+			{ content, placement: { id: 41 }, editMode: false },
+			opener,
+		)
 		wrapper.vm.editTile(2)
 		expect(opener).not.toHaveBeenCalled()
 	})
@@ -122,13 +183,22 @@ describe('ContainerWidget — hands a group tile to the dashboard', () => {
 describe('ContainerWidget — a click counts a use of the cell it landed in', () => {
 	it('counts the child of this grid, also when the click lands in a group inside it', async () => {
 		localStorage.clear()
-		const inner = { id: 'inner', type: 'container', content: { placements: [{ ...tile, id: 'deep' }] } }
-		const wrapper = mountGroup({
-			content: { placements: [{ ...label, id: 'first' }, inner] },
-			placement: { id: 41 },
-			editMode: false,
-		}, vi.fn())
-		const cells = wrapper.findAll('.launchpad-container-grid > [data-launchpad-child]')
+		const inner = {
+			id: 'inner',
+			type: 'container',
+			content: { placements: [{ ...tile, id: 'deep' }] },
+		}
+		const wrapper = mountGroup(
+			{
+				content: { placements: [{ ...label, id: 'first' }, inner] },
+				placement: { id: 41 },
+				editMode: false,
+			},
+			vi.fn(),
+		)
+		const cells = wrapper.findAll(
+			'.launchpad-container-grid > [data-launchpad-child]',
+		)
 		expect(cells).toHaveLength(2)
 		await cells[0].trigger('click')
 		expect(readTileUse().first.count).toBe(1)

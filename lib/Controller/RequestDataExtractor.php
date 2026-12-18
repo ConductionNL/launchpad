@@ -39,7 +39,8 @@ class RequestDataExtractor {
 		'title'    => ['title', 'New Tile'],
 		'icon'     => ['icon', 'icon-link'],
 		'iconType' => ['iconType', 'class'],
-		'bgColor'  => ['bgColor', '#0082c9'],
+		// No colour means the theme's primary colour, drawn by the frontend.
+		'bgColor'  => ['bgColor', ''],
 		'txtColor' => ['textColor', '#ffffff'],
 		'linkType' => ['linkType', 'app'],
 		'linkVal'  => ['linkValue', ''],

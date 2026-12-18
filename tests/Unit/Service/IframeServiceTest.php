@@ -318,4 +318,42 @@ class IframeServiceTest extends TestCase {
 		$this->assertSame([], $this->service->sanitiseSandboxTokens(tokens: null));
 		$this->assertSame([], $this->service->sanitiseSandboxTokens(tokens: 'allow-scripts'));
 	}//end testSanitiseSandboxTokensReturnsEmptyArrayForNonArrayInput()
+	public function testSanitiseSandboxTokensDropsNonStringEntries(): void {
+		$this->assertSame(
+			['allow-scripts'],
+			$this->service->sanitiseSandboxTokens(tokens: [42, ['allow-forms'], null, 'allow-scripts'])
+		);
+	}//end testSanitiseSandboxTokensDropsNonStringEntries()
+
+	public function testFramableTrueOnAWildcardFrameAncestors(): void {
+		$this->allowHosts(['example.com']);
+		$this->stubResponseHeaders(['Content-Security-Policy' => "default-src 'self'; frame-ancestors *"]);
+
+		$result = $this->service->checkFramable(url: 'https://example.com/');
+
+		$this->assertTrue($result['framable']);
+		$this->assertSame('ok', $result['reason']);
+	}//end testFramableTrueOnAWildcardFrameAncestors()
+
+	public function testAUrlWithoutAHostIsNeverAllowed(): void {
+		$this->allowHosts(['example.com']);
+
+		$this->assertFalse($this->service->isHostAllowed(url: 'not a url'));
+		$this->assertFalse($this->service->isHostAllowed(url: 'https://'));
+	}//end testAUrlWithoutAHostIsNeverAllowed()
+
+	public function testRefusalOfNamesTheModeOrTheList(): void {
+		$mode = 'list';
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$mode): string {
+				return ($key === 'allowed_sites_mode') ? $mode : json_encode(['example.com']);
+			}
+		);
+
+		$this->assertNull($this->service->refusalOf(url: 'https://example.com/a'));
+		$this->assertSame('blocked-list', $this->service->refusalOf(url: 'https://other.example.org/a'));
+
+		$mode = 'none';
+		$this->assertSame('blocked-none', $this->service->refusalOf(url: 'https://other.example.org/a'));
+	}//end testRefusalOfNamesTheModeOrTheList()
 }//end class

@@ -79,20 +79,27 @@ test.describe('REQ-HDR-003 image source precedence', () => {
 			backgroundImageFileId: suite.fileId(),
 			backgroundImageUrl: url,
 		})
-		const preview = page.waitForResponse((r) => r.url().includes(`/core/preview?fileId=${suite.fileId()}`))
+		const preview = page.waitForResponse((r) =>
+			r.url().includes(`/core/preview?fileId=${suite.fileId()}`),
+		)
 		const [b] = await render(page, id)
 
 		expect((await preview).status(), 'the file preview route is used').toBe(200)
 		expect(await bg(b)).toContain(`/core/preview?fileId=${suite.fileId()}`)
 		expect(await bg(b), 'the URL is ignored').not.toContain('logo.svg')
 		expect(await probe(b).getAttribute('src')).not.toContain('logo.svg')
-		await expect(probe(b)).toHaveAttribute('src', new RegExp(`/core/preview\\?fileId=${suite.fileId()}`))
+		await expect(probe(b)).toHaveAttribute(
+			'src',
+			new RegExp(`/core/preview\\?fileId=${suite.fileId()}`),
+		)
 		await expectImageLoaded(b)
 		expect(requested, 'the ignored URL is never fetched').not.toContain(url)
 	})
 
 	// @e2e header-widget::url-used-when-file-id-is-null
-	test('the URL is fetched and displayed when the file id is null', async ({ page }) => {
+	test('the URL is fetched and displayed when the file id is null', async ({
+		page,
+	}) => {
 		// An absolute http(s) URL; same-origin because the workspace CSP
 		// refuses foreign image hosts (see support/headerWidget.ts).
 		const url = `${LOGO_URL}?e2e=${RUN}-url`
@@ -129,7 +136,9 @@ test.describe('REQ-HDR-003 image source precedence', () => {
 
 test.describe('REQ-HDR-004 overlay rendering modes', () => {
 	// @e2e header-widget::overlay-mode-none-no-overlay
-	test('overlay none paints no overlay and shows the image at full opacity', async ({ page }) => {
+	test('overlay none paints no overlay and shows the image at full opacity', async ({
+		page,
+	}) => {
 		const id = await place({
 			title: 'No overlay',
 			backgroundImageUrl: LOGO_URL,
@@ -139,22 +148,35 @@ test.describe('REQ-HDR-004 overlay rendering modes', () => {
 		const [b] = await render(page, id)
 		await expectImageLoaded(b)
 
-		await expect(b.locator('.cn-header-widget__overlay'), 'no colour overlay').toHaveCount(0)
+		await expect(
+			b.locator('.cn-header-widget__overlay'),
+			'no colour overlay',
+		).toHaveCount(0)
 		expect(await bg(b)).toBe(`url("${LOGO_URL}")`)
-		expect(await cssOf(b, 'opacity'), 'the image layer is at full opacity').toBe('1')
+		expect(await cssOf(b, 'opacity'), 'the image layer is at full opacity').toBe(
+			'1',
+		)
 		// "backgroundColor MUST be ignored": nothing inside the banner paints
 		// the configured colour over the image.
 		const painted = await b.evaluate((root, red) => {
 			return Array.from(root.querySelectorAll('*')).filter((el) => {
 				const style = window.getComputedStyle(el)
-				return style.backgroundColor === red || style.backgroundImage.includes(red)
+				return (
+					style.backgroundColor === red
+					|| style.backgroundImage.includes(red)
+				)
 			}).length
 		}, rgb('#ff0000'))
-		expect(painted, 'no layer above the image is painted in backgroundColor').toBe(0)
+		expect(
+			painted,
+			'no layer above the image is painted in backgroundColor',
+		).toBe(0)
 	})
 
 	// @e2e header-widget::overlay-mode-tint-semi-transparent-color
-	test('overlay tint lays a 40% black layer over the image, under the text', async ({ page }) => {
+	test('overlay tint lays a 40% black layer over the image, under the text', async ({
+		page,
+	}) => {
 		const id = await place({
 			title: 'Tinted',
 			backgroundImageUrl: LOGO_URL,
@@ -175,14 +197,19 @@ test.describe('REQ-HDR-004 overlay rendering modes', () => {
 		// The title is what a pointer at its centre hits: it sits above the overlay.
 		const onTop = await b.locator('h2').evaluate((h2) => {
 			const r = h2.getBoundingClientRect()
-			const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+			const hit = document.elementFromPoint(
+				r.left + r.width / 2,
+				r.top + r.height / 2,
+			)
 			return hit !== null && (hit === h2 || h2.contains(hit))
 		})
 		expect(onTop, 'text is positioned above the overlay div').toBe(true)
 	})
 
 	// @e2e header-widget::overlay-mode-gradient-bottom-linear-gradient
-	test('overlay gradient-bottom runs from transparent at 50% to the colour at 100%', async ({ page }) => {
+	test('overlay gradient-bottom runs from transparent at 50% to the colour at 100%', async ({
+		page,
+	}) => {
 		const id = await place({
 			title: 'Gradient',
 			backgroundImageUrl: LOGO_URL,
@@ -198,72 +225,127 @@ test.describe('REQ-HDR-004 overlay rendering modes', () => {
 		expect(gradient).toMatch(
 			/^linear-gradient\((to bottom, )?(transparent|rgba\(0, 0, 0, 0\)) 50%, rgb\(0, 0, 0\) 100%\)$/,
 		)
-		expect(await overlay.boundingBox(), 'it spans the full widget height').toEqual(await b.boundingBox())
+		expect(
+			await overlay.boundingBox(),
+			'it spans the full widget height',
+		).toEqual(await b.boundingBox())
 	})
 
 	// @e2e header-widget::default-overlay-mode-based-on-image-presence
-	test('an unset overlay mode tints when there is an image and is none without one', async ({ page }) => {
-		const withImage = await place({ title: 'Image, no mode', backgroundImageUrl: LOGO_URL }, 0)
-		const without = await place({ title: 'No image, no mode', backgroundColor: '#333333' }, 4)
+	test('an unset overlay mode tints when there is an image and is none without one', async ({
+		page,
+	}) => {
+		const withImage = await place(
+			{ title: 'Image, no mode', backgroundImageUrl: LOGO_URL },
+			0,
+		)
+		const without = await place(
+			{ title: 'No image, no mode', backgroundColor: '#333333' },
+			4,
+		)
 		const [a, b] = await render(page, withImage, without)
 		await expectImageLoaded(a)
 
 		const tint = a.locator('.cn-header-widget__overlay')
 		await expect(tint, 'image present: defaults to tint').toHaveCount(1)
 		expect(Number(await cssOf(tint, 'opacity'))).toBeCloseTo(0.4, 5)
-		expect(await cssOf(tint, 'background-image'), 'a tint, not a gradient').toBe('none')
-		await expect(b.locator('.cn-header-widget__overlay'), 'no image: defaults to none').toHaveCount(0)
+		expect(await cssOf(tint, 'background-image'), 'a tint, not a gradient').toBe(
+			'none',
+		)
+		await expect(
+			b.locator('.cn-header-widget__overlay'),
+			'no image: defaults to none',
+		).toHaveCount(0)
 	})
 })
 
 test.describe('REQ-HDR-006 file id image with ACL validation', () => {
 	// @e2e header-widget::user-can-read-file
-	test('the owner of the file sees it through the preview route', async ({ page }) => {
-		const id = await place({ title: 'My file', backgroundImageFileId: suite.fileId(), backgroundColor: '#444444' })
-		const preview = page.waitForResponse((r) => r.url().includes(`/core/preview?fileId=${suite.fileId()}`))
+	test('the owner of the file sees it through the preview route', async ({
+		page,
+	}) => {
+		const id = await place({
+			title: 'My file',
+			backgroundImageFileId: suite.fileId(),
+			backgroundColor: '#444444',
+		})
+		const preview = page.waitForResponse((r) =>
+			r.url().includes(`/core/preview?fileId=${suite.fileId()}`),
+		)
 		const [b] = await render(page, id)
 
 		const res = await preview
-		expect(res.status(), 'the preview route is constructed and answers').toBe(200)
+		expect(res.status(), 'the preview route is constructed and answers').toBe(
+			200,
+		)
 		expect(res.headers()['content-type'] ?? '').toMatch(/^image\//)
 		await expectImageLoaded(b)
-		expect(await bg(b), 'and it is what the banner shows').toContain(`/core/preview?fileId=${suite.fileId()}`)
+		expect(await bg(b), 'and it is what the banner shows').toContain(
+			`/core/preview?fileId=${suite.fileId()}`,
+		)
 	})
 
 	// @e2e header-widget::user-cannot-read-file
-	test('a reader who cannot read the file sees the colour, with no error', async ({ browser }) => {
+	test('a reader who cannot read the file sees the colour, with no error', async ({
+		browser,
+	}) => {
 		// The file belongs to the admin and is shared with nobody. The reader
 		// is an ordinary account given view access to the dashboard only.
-		const id = await place({ title: 'Not your file', backgroundImageFileId: suite.fileId(), backgroundColor: '#225588' })
+		const id = await place({
+			title: 'Not your file',
+			backgroundImageFileId: suite.fileId(),
+			backgroundColor: '#225588',
+		})
 
 		// The allowed principal first: the route works, so a refusal below is
 		// a refusal and not a broken route.
-		const ownerView = await suite.api().get(`/index.php/core/preview?fileId=${suite.fileId()}&x=1024&y=512&a=1`)
+		const ownerView = await suite
+			.api()
+			.get(`/index.php/core/preview?fileId=${suite.fileId()}&x=1024&y=512&a=1`)
 		expect(ownerView.status(), 'the owner can read the preview').toBe(200)
 
 		const reader = await provisionThrowawayUser('e2e-header-reader')
 		try {
 			await publishForRecipients(suite.api(), Number(suite.dashboard().id))
-			const share = await suite.api().post(`${API}/dashboard/${suite.dashboard().id}/shares`, {
-				data: { shareType: 'user', shareWith: reader.username, permissionLevel: 'view_only' },
-			})
+			const share = await suite
+				.api()
+				.post(`${API}/dashboard/${suite.dashboard().id}/shares`, {
+					data: {
+						shareType: 'user',
+						shareWith: reader.username,
+						permissionLevel: 'view_only',
+					},
+				})
 			expect(share.status(), await share.text()).toBeLessThan(300)
 
 			const readerApi = await contextFor(reader.username, reader.password)
 			try {
-				const active = await readerApi.post(`${API}/dashboards/default`, { data: { uuid: suite.dashboard().uuid } })
+				const active = await readerApi.post(`${API}/dashboards/default`, {
+					data: { uuid: suite.dashboard().uuid },
+				})
 				expect(active.status(), await active.text()).toBeLessThan(300)
 			} finally {
 				await readerApi.dispose()
 			}
 
-			const { context, page } = await loginAs(browser, reader.username, reader.password)
+			const { context, page } = await loginAs(
+				browser,
+				reader.username,
+				reader.password,
+			)
 			try {
-				const refused = page.waitForResponse((r) => r.url().includes(`/core/preview?fileId=${suite.fileId()}`))
+				const refused = page.waitForResponse((r) =>
+					r.url().includes(`/core/preview?fileId=${suite.fileId()}`),
+				)
 				const [b] = await render(page, id)
-				expect([403, 404], 'the preview route refuses this reader').toContain((await refused).status())
+				expect(
+					[403, 404],
+					'the preview route refuses this reader',
+				).toContain((await refused).status())
 				await expectColourOnly(b, '#225588')
-				await expect(b.getByRole('heading', { level: 2, name: 'Not your file' })).toBeVisible()
+				await expect(
+					b.getByRole('heading', { level: 2, name: 'Not your file' }),
+				).toBeVisible()
 			} finally {
 				await context.close()
 			}
@@ -273,11 +355,18 @@ test.describe('REQ-HDR-006 file id image with ACL validation', () => {
 	})
 
 	// @e2e header-widget::file-id-converted-to-preview-url
-	test('a file id becomes a Nextcloud preview URL for that file', async ({ page }) => {
-		const id = await place({ title: 'Preview URL', backgroundImageFileId: suite.fileId() })
+	test('a file id becomes a Nextcloud preview URL for that file', async ({
+		page,
+	}) => {
+		const id = await place({
+			title: 'Preview URL',
+			backgroundImageFileId: suite.fileId(),
+		})
 		const [b] = await render(page, id)
 
-		const pattern = new RegExp(`/index\\.php/core/preview\\?fileId=${suite.fileId()}(&|$)`)
+		const pattern = new RegExp(
+			`/index\\.php/core/preview\\?fileId=${suite.fileId()}(&|$)`,
+		)
 		await expect(probe(b)).toHaveAttribute('src', pattern)
 		expect(await bg(b)).toMatch(pattern)
 	})
@@ -293,17 +382,29 @@ test.describe('REQ-HDR-007 image load failure graceful fallback', () => {
 	 * @return the failing banner.
 	 */
 	async function failing(page: Page, url: string): Promise<Locator> {
-		const broken = await place({
-			title: 'Still here',
-			subtitle: 'And so is this',
-			backgroundImageUrl: url,
-			backgroundColor: '#123456',
-			cta: { label: 'Go', url: '/index.php/apps/launchpad/', style: 'primary' },
-		}, 0)
-		const control = await place({ title: 'Control', backgroundImageUrl: LOGO_URL }, 4)
+		const broken = await place(
+			{
+				title: 'Still here',
+				subtitle: 'And so is this',
+				backgroundImageUrl: url,
+				backgroundColor: '#123456',
+				cta: {
+					label: 'Go',
+					url: '/index.php/apps/launchpad/',
+					style: 'primary',
+				},
+			},
+			0,
+		)
+		const control = await place(
+			{ title: 'Control', backgroundImageUrl: LOGO_URL },
+			4,
+		)
 		const [b, c] = await render(page, broken, control)
 		await expectImageLoaded(c)
-		expect(await bg(c), 'the control banner keeps its image').toBe(`url("${LOGO_URL}")`)
+		expect(await bg(c), 'the control banner keeps its image').toBe(
+			`url("${LOGO_URL}")`,
+		)
 		return b
 	}
 
@@ -314,13 +415,17 @@ test.describe('REQ-HDR-007 image load failure graceful fallback', () => {
 	 * @return nothing.
 	 */
 	async function expectContentIntact(b: Locator): Promise<void> {
-		await expect(b.getByRole('heading', { level: 2, name: 'Still here' })).toBeVisible()
+		await expect(
+			b.getByRole('heading', { level: 2, name: 'Still here' }),
+		).toBeVisible()
 		await expect(b.getByText('And so is this')).toBeVisible()
 		await expect(b.getByRole('link', { name: 'Go' })).toBeVisible()
 	}
 
 	// @e2e header-widget::external-image-returns-404
-	test('a 404 image leaves the colour and all the content, with no broken image', async ({ page }) => {
+	test('a 404 image leaves the colour and all the content, with no broken image', async ({
+		page,
+	}) => {
 		const url = `${BASE_URL}/core/img/e2e-missing-${RUN}.jpg`
 		const missing = page.waitForResponse((r) => r.url() === url)
 		const b = await failing(page, url)
@@ -331,7 +436,9 @@ test.describe('REQ-HDR-007 image load failure graceful fallback', () => {
 	})
 
 	// @e2e header-widget::image-load-timeout
-	test('an image that times out falls back to the colour and renders normally', async ({ page }) => {
+	test('an image that times out falls back to the colour and renders normally', async ({
+		page,
+	}) => {
 		const url = `${BASE_URL}/core/img/e2e-slow-${RUN}.jpg`
 		let hits = 0
 		await page.route(url, (route) => {
@@ -341,12 +448,16 @@ test.describe('REQ-HDR-007 image load failure graceful fallback', () => {
 		const b = await failing(page, url)
 
 		await expectColourOnly(b, '#123456')
-		expect(hits, 'the failure came from the timed-out request').toBeGreaterThan(0)
+		expect(hits, 'the failure came from the timed-out request').toBeGreaterThan(
+			0,
+		)
 		await expectContentIntact(b)
 	})
 
 	// @e2e header-widget::invalid-image-mime-type
-	test('a non-image file falls back to the colour and renders normally', async ({ page }) => {
+	test('a non-image file falls back to the colour and renders normally', async ({
+		page,
+	}) => {
 		// Nextcloud ships robots.txt: a real text/plain file on the same origin.
 		const url = `${BASE_URL}/robots.txt`
 		const text = page.waitForResponse((r) => r.url() === url)

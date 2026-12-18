@@ -22,6 +22,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
 
 const ADMIN = {
@@ -43,7 +44,7 @@ test.setTimeout(180_000)
 test.beforeAll(async () => {
 	api = await pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 
@@ -121,11 +122,15 @@ test('the ticket list is not shown and no error line appears', async ({
 		// is left out like any widget whose app is missing (REQ-CASES-004), so
 		// it is a control only where dossiq is.
 		if (dossiqEnabled) {
-			await expect(page.getByText('dossiq · Zaken', { exact: true })).toBeVisible()
+			await expect(
+				page.getByText('dossiq · Zaken', { exact: true }),
+			).toBeVisible()
 		}
 		// Give the probe and the hide time to settle, then hold the page to it.
 		await page.waitForTimeout(3_000)
-		await expect(page.getByText('pipelinq · Klantcontact', { exact: true })).toHaveCount(0)
+		await expect(
+			page.getByText('pipelinq · Klantcontact', { exact: true }),
+		).toHaveCount(0)
 		await expect(page.getByText('Could not load these records')).toHaveCount(0)
 
 		// The copy still holds pipelinq's card: hidden on the page, not dropped.

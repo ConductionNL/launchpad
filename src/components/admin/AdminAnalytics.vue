@@ -10,10 +10,17 @@
 		     The comment sits inside the root so the caller's attributes reach it. -->
 		<CnSettingsSection
 			:name="t('launchpad', 'Views per dashboard')"
-			:description="t('launchpad', 'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.')"
+			:description="
+				t(
+					'launchpad',
+					'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.',
+				)
+			"
 			data-testid="admin-analytics-views">
 			<!-- Board LpAdminAnalytics: the period is a group of radios. -->
-			<fieldset class="launchpad-analytics__field" data-testid="analytics-period">
+			<fieldset
+				class="launchpad-analytics__field"
+				data-testid="analytics-period">
 				<legend class="launchpad-analytics__label">
 					{{ t('launchpad', 'Period') }}
 				</legend>
@@ -68,7 +75,9 @@
 				</div>
 
 				<!-- Top dashboards table (board LpAdminAnalytics draws it without a subheading) -->
-				<table v-if="topDashboards.length" class="launchpad-analytics__table">
+				<table
+					v-if="topDashboards.length"
+					class="launchpad-analytics__table">
 					<thead>
 						<tr>
 							<th scope="col">{{ t('launchpad', 'Dashboard') }}</th>
@@ -93,7 +102,12 @@
 					</tbody>
 				</table>
 				<p v-else class="launchpad-analytics__hint">
-					{{ t('launchpad', 'No view events recorded yet for this period.') }}
+					{{
+						t(
+							'launchpad',
+							'No view events recorded yet for this period.',
+						)
+					}}
 				</p>
 
 				<!-- Export CSV button -->
@@ -315,7 +329,6 @@ export default {
 	margin-top: 4px;
 }
 
-
 .launchpad-analytics__table {
 	width: 100%;
 	border-collapse: collapse;
@@ -357,6 +370,6 @@ export default {
 }
 
 .launchpad-analytics__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

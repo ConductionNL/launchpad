@@ -326,6 +326,37 @@ class DashboardLockServiceTest extends TestCase {
 	}
 
 	/**
+	 * A unique-constraint loss whose winner is already gone again is rethrown, not a conflict.
+	 *
+	 * @return void
+	 */
+	public function testLosingTheInsertRaceToAVanishedLockIsRethrown(): void {
+		$this->lockMapper->expects($this->exactly(2))->method('findByDashboardUuid')
+			->willThrowException(new DoesNotExistException(msg: 'no row'));
+		$failure = $this->dbException(reason: Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+		$this->lockMapper->method('insert')->willThrowException($failure);
+
+		$this->expectExceptionObject(exception: $failure);
+		$this->service->acquireLock(dashboardUuid: 'd1', userId: 'bob');
+	}
+
+	/**
+	 * A user whose display name is empty is shown by their user id.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDisplayNameFallsBackToTheUserId(): void {
+		$this->lockMapper->method('findByDashboardUuid')
+			->willThrowException(new DoesNotExistException(msg: 'no row'));
+		$this->stubUserDisplayName(userId: 'alice', displayName: '');
+		$this->lockMapper->method('insert')->willReturnArgument(0);
+
+		$lock = $this->service->acquireLock(dashboardUuid: 'd1', userId: 'alice');
+
+		$this->assertSame('alice', $lock->getDisplayName());
+	}
+
+	/**
 	 * REQ-LOCK-002: heartbeat by the owner bumps `updatedAt`.
 	 */
 	public function testHeartbeatByOwnerSucceeds(): void {

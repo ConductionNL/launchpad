@@ -328,7 +328,7 @@ class ImportService {
 		$head = 'Unsupported manifest schema version: ' . (string)$version . '.';
 		$tail = ' Only version ' . (string)self::SCHEMA_VERSION . ' is supported.';
 		if (is_int($version) === true && $version > self::SCHEMA_VERSION) {
-			$tail .= ' Upgrade LaunchPad to import archives of version ' . (string)$version . '.';
+			$tail .= ' Upgrade Launchpad to import archives of version ' . (string)$version . '.';
 		}
 
 		return $head . $tail;

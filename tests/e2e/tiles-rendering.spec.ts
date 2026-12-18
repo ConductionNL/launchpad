@@ -43,7 +43,6 @@ import {
 	tearDownOwnDashboard,
 } from './support/ownDashboard.ts'
 import { API } from './support/principals.ts'
-import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const STAMP = `${Date.now()}`
 const EMOJI = `Bestanden ${STAMP}`
@@ -460,9 +459,13 @@ test('choosing Edit on a tile in edit mode opens the tile editor and does not fo
 		await page.getByRole('menuitem', { name: 'Edit tile' }).click()
 		// #2580 (REQ-TILE-040, board LpConfigureWidget): the tile form is titled
 		// "Set up widget: App or link tile" under its "<group> · <dashboard>" kicker.
-		const editor = page.getByRole('dialog', { name: 'Set up widget: App or link tile' })
+		const editor = page.getByRole('dialog', {
+			name: 'Set up widget: App or link tile',
+		})
 		await expect(editor).toBeVisible()
-		await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(EMOJI)
+		await expect(
+			editor.getByRole('textbox', { name: 'Name', exact: true }),
+		).toHaveValue(EMOJI)
 		expect(page.url()).toBe(before)
 		expect(context.pages()).toHaveLength(1)
 	} finally {
@@ -484,34 +487,56 @@ test('a tile added through "Add widget" → "Custom widget" stores its data in c
 		await page
 			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
 			.click()
-		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-tile"]'))
+		// A card with a form opens it on a click (nextcloud-vue#3271): no Add step.
+		await page.locator('[data-testid="widget-picker-type-tile"]').click()
 		const dialog = page.getByRole('dialog', { name: /^add widget$/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		// The App or link tile form (app-link-tile-widget REQ-APPTILE-001): a
 		// link with its name and web address. Adding writes to the edit-mode
 		// draft and the edit bar's Save stores it (REQ-EDIT-001/002).
 		await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(title)
-		await dialog.getByRole('textbox', { name: 'Web address', exact: true }).fill('https://example.org/nieuw')
+		await dialog
+			.getByRole('textbox', { name: 'Web address', exact: true })
+			.fill('https://example.org/nieuw')
 		await dialog.getByTestId('tile-editor-save').click()
 		await expect(dialog).not.toBeVisible({ timeout: 8_000 })
 
 		const saved = page.waitForResponse(
-			(res) => res.request().method() === 'PUT'
-				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
+			(res) =>
+				res.request().method() === 'PUT'
+				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+					new URL(res.url()).pathname,
+				)
 				&& res.request().postDataJSON()?.draft === true,
 		)
-		await page.locator('[data-testid="launchpad-edit-bar-save"]').click()
+		await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
 		const response = await saved
 		expect(response.status(), await response.text()).toBeLessThan(300)
-		const sent = (response.request().postDataJSON() as { placements: Array<{ id?: number, widgetId: string, content: Record<string, unknown> }> })
-			.placements.find((p) => p.id === undefined)!
+		const sent = (
+			response.request().postDataJSON() as {
+				placements: Array<{
+					id?: number
+					widgetId: string
+					content: Record<string, unknown>
+				}>
+			}
+		).placements.find((p) => p.id === undefined)!
 		expect(sent.widgetId).toBe('tile')
 
 		// The new placement is the one the Save answered with that it was not sent with an id.
-		const kept = new Set((response.request().postDataJSON() as { placements: Array<{ id?: number }> })
-			.placements.filter((p) => p.id !== undefined).map((p) => Number(p.id)))
+		const kept = new Set(
+			(
+				response.request().postDataJSON() as {
+					placements: Array<{ id?: number }>
+				}
+			).placements
+				.filter((p) => p.id !== undefined)
+				.map((p) => Number(p.id)),
+		)
 		const json = await response.json()
-		const answered = ((json.data ?? json).placements ?? []) as Array<{ id: number }>
+		const answered = ((json.data ?? json).placements ?? []) as Array<{
+			id: number
+		}>
 		const id = Number(answered.find((p) => !kept.has(Number(p.id)))!.id)
 
 		const stored = (await readPlacements(own.owner.api, own.id)).find(
@@ -522,7 +547,10 @@ test('a tile added through "Add widget" → "Custom widget" stores its data in c
 			typeof stored.content === 'string'
 				? JSON.parse(stored.content)
 				: stored.content
-		expect(content).toMatchObject({ title, linkValue: 'https://example.org/nieuw' })
+		expect(content).toMatchObject({
+			title,
+			linkValue: 'https://example.org/nieuw',
+		})
 		for (const column of [
 			'tileType',
 			'tileTitle',

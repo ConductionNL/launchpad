@@ -15,12 +15,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const checkIframeFramable = vi.fn()
 
 vi.mock('@nextcloud/l10n', () => ({
-	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''),
+	t: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''),
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', emits: ['click'], template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		emits: ['click'],
+		template:
+			'<button v-bind="$attrs" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+	},
 }))
-vi.mock('vue-material-design-icons/Close.vue', () => ({ default: { name: 'CloseIcon', template: '<i />' } }))
+vi.mock('vue-material-design-icons/Close.vue', () => ({
+	default: { name: 'CloseIcon', template: '<i />' },
+}))
 vi.mock('../../../services/iframeClient.js', () => ({ checkIframeFramable }))
 
 const { default: TileSidePanel } = await import('../TileSidePanel.vue')
@@ -33,31 +41,49 @@ describe('TileSidePanel', () => {
 	})
 
 	it('renders nothing while closed', () => {
-		expect(mount(TileSidePanel).find('[data-test="tile-side-panel"]').exists()).toBe(false)
+		expect(
+			mount(TileSidePanel).find('[data-test="tile-side-panel"]').exists(),
+		).toBe(false)
 	})
 
 	it('frames an address on this Nextcloud without asking, with the tile title and a new-tab link', async () => {
 		const wrapper = mount(TileSidePanel, { attachTo: document.body })
-		useTilePanelStore().open({ url: '/nc/apps/files', title: 'Files', sameOrigin: true })
+		useTilePanelStore().open({
+			url: '/nc/apps/files',
+			title: 'Files',
+			sameOrigin: true,
+		})
 		await flushPromises()
 
 		const frame = wrapper.find('[data-test="tile-side-panel-frame"]')
 		expect(frame.attributes('src')).toBe('/nc/apps/files')
 		expect(frame.attributes('title')).toBe('Files')
-		expect(wrapper.find('.tile-side-panel__external').attributes()).toMatchObject({ href: '/nc/apps/files', target: '_blank' })
+		expect(
+			wrapper.find('.tile-side-panel__external').attributes(),
+		).toMatchObject({ href: '/nc/apps/files', target: '_blank' })
 		expect(checkIframeFramable).not.toHaveBeenCalled()
-		expect(document.activeElement).toBe(wrapper.find('[data-test="tile-side-panel"]').element)
+		expect(document.activeElement).toBe(
+			wrapper.find('[data-test="tile-side-panel"]').element,
+		)
 		wrapper.unmount()
 	})
 
 	it('asks the server before framing an outside address, and shows the fallback when refused', async () => {
-		checkIframeFramable.mockResolvedValueOnce({ framable: false, reason: 'host_not_allowed' })
+		checkIframeFramable.mockResolvedValueOnce({
+			framable: false,
+			reason: 'host_not_allowed',
+		})
 		const wrapper = mount(TileSidePanel)
-		useTilePanelStore().open({ url: 'https://blocked.example', title: 'Blocked' })
+		useTilePanelStore().open({
+			url: 'https://blocked.example',
+			title: 'Blocked',
+		})
 		await flushPromises()
 
 		expect(checkIframeFramable).toHaveBeenCalledWith('https://blocked.example')
-		expect(wrapper.find('[data-test="tile-side-panel-frame"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="tile-side-panel-frame"]').exists()).toBe(
+			false,
+		)
 		const fallback = wrapper.find('[data-test="tile-side-panel-fallback"]')
 		expect(fallback.text()).toContain('Open in new tab')
 		expect(fallback.find('a').attributes('href')).toBe('https://blocked.example')
@@ -69,7 +95,9 @@ describe('TileSidePanel', () => {
 		const panel = useTilePanelStore()
 		panel.open({ url: 'https://ok.example', title: 'Ok' })
 		await flushPromises()
-		expect(wrapper.find('[data-test="tile-side-panel-frame"]').attributes('src')).toBe('https://ok.example')
+		expect(
+			wrapper.find('[data-test="tile-side-panel-frame"]').attributes('src'),
+		).toBe('https://ok.example')
 
 		panel.open({ url: '/nc/apps/deck', title: 'Deck', sameOrigin: true })
 		await flushPromises()
@@ -82,14 +110,26 @@ describe('TileSidePanel', () => {
 		const wrapper = mount(TileSidePanel)
 		const panel = useTilePanelStore()
 
-		panel.open({ url: '/nc/apps/files', title: 'Files', sameOrigin: true, opener })
+		panel.open({
+			url: '/nc/apps/files',
+			title: 'Files',
+			sameOrigin: true,
+			opener,
+		})
 		await flushPromises()
 		await wrapper.find('[data-test="tile-side-panel-close"]').trigger('click')
 		expect(panel.isOpen).toBe(false)
 
-		panel.open({ url: '/nc/apps/files', title: 'Files', sameOrigin: true, opener })
+		panel.open({
+			url: '/nc/apps/files',
+			title: 'Files',
+			sameOrigin: true,
+			opener,
+		})
 		await flushPromises()
-		await wrapper.find('[data-test="tile-side-panel"]').trigger('keydown', { key: 'Escape' })
+		await wrapper
+			.find('[data-test="tile-side-panel"]')
+			.trigger('keydown', { key: 'Escape' })
 		expect(panel.isOpen).toBe(false)
 		expect(opener.focus).toHaveBeenCalledTimes(2)
 	})

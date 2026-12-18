@@ -11,8 +11,8 @@
  * canonical e2e coverage for resource-serving.
  *
  * Gate-19 @e2e traceability:
- *   @e2e resource-serve::image-widget-renders-uploaded-resource
- *   @e2e resource-serve::unauthenticated-fetch-redirects-to-login
+ *   @e2e resource-uploads::serve-a-png
+ *   @e2e resource-uploads::unauthenticated-request-rejected
  *
  * @spec openspec/changes/resource-serving/tasks.md#task-8
  */
@@ -77,12 +77,16 @@ test.describe('resource-serving', () => {
 		await dialog
 			.getByTestId('image-file-input')
 			.setInputFiles(path.join(__dirname, 'fixtures', 'tiny.png'))
-		await dialog.getByLabel(/text for who does not see the image/i).fill('A tiny image')
+		await dialog
+			.getByLabel(/text for who does not see the image/i)
+			.fill('A tiny image')
 
 		// Pre-save the thumbnail is a local object-URL.
-		await expect(dialog.getByTestId('image-chosen').locator('img')).toBeAttached({
-			timeout: 15_000,
-		})
+		await expect(dialog.getByTestId('image-chosen').locator('img')).toBeAttached(
+			{
+				timeout: 15_000,
+			},
+		)
 
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AdminSettingsService::class)]
 #[UsesClass(AdminSettingKey::class)]
 #[UsesClass(TileLaunchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
 class AdminSettingsDefaultAppTest extends TestCase {
 
 	/**

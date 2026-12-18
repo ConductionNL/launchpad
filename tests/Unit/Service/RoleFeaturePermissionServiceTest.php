@@ -459,4 +459,54 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertSame(expected: 'activity', actual: $inserted[0]->getWidgetId());
 		$this->assertSame(expected: 3, actual: (int) $inserted[0]->getGridY(), message: 'row 1 counted from under the two-row title');
 	}//end testSeedLayoutGoesUnderTheTitleWidget()
+	/**
+	 * An unknown user has no groups, so no role layout applies.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownUserHasNoRoleLayoutDefaults(): void {
+		$this->userManager->method('get')->willReturn(value: null);
+		$this->adminTemplateService->expects($this->never())->method('getUserGroupIdsFor');
+		$this->defaultMapper->expects($this->never())->method('findByGroupId');
+
+		$this->assertFalse($this->service->hasRoleLayoutDefaultsFor(userId: 'ghost'));
+	}//end testAnUnknownUserHasNoRoleLayoutDefaults()
+
+	/**
+	 * Only a group the user is in, in group order, with rows, counts.
+	 *
+	 * @return void
+	 */
+	public function testRoleLayoutDefaultsComeFromTheFirstOrderedGroupWithRows(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['staff', 'managers']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['admins', 'staff', 'managers']);
+		$rld = new RoleLayoutDefault();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGroupId('managers');
+		$this->defaultMapper->expects($this->exactly(2))->method('findByGroupId')->willReturnCallback(
+			static fn (string $groupId): array => ($groupId === 'managers') ? [$rld] : []
+		);
+
+		$this->assertTrue($this->service->hasRoleLayoutDefaultsFor(userId: 'alice'));
+	}//end testRoleLayoutDefaultsComeFromTheFirstOrderedGroupWithRows()
+
+	/**
+	 * No ordered group of the user carries rows: nothing applies and an
+	 * empty dashboard is left empty.
+	 *
+	 * @return void
+	 */
+	public function testNoGroupWithRowsSeedsNothing(): void {
+		$dashboard = new Dashboard();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setId(5);
+		$this->placementMapper->method('findByDashboardId')->willReturn(value: []);
+		$this->withUserGroups(userId: 'alice', groupIds: ['staff']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['staff']);
+		$this->defaultMapper->method('findByGroupId')->willReturn(value: []);
+		$this->placementMapper->expects($this->never())->method('insert');
+
+		$this->assertFalse($this->service->hasRoleLayoutDefaultsFor(userId: 'alice'));
+		$this->assertSame(expected: 0, actual: $this->service->seedLayoutFromRoleDefaults(userId: 'alice', dashboard: $dashboard));
+	}//end testNoGroupWithRowsSeedsNothing()
 }//end class

@@ -18,9 +18,16 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		template: '<div><slot name="menu" /><main /></div>',
 	},
 	CnCredentials: { name: 'CnCredentials', template: '<div />' },
-	CnNotificationPreferences: { name: 'CnNotificationPreferences', template: '<div />' },
+	CnNotificationPreferences: {
+		name: 'CnNotificationPreferences',
+		template: '<div />',
+	},
 }))
-vi.mock('../services/iconCatalogue.js', () => ({ ICON_CATALOGUE: [], LAZY_ICON_CATALOGUE: [], loadIconCatalogue: () => Promise.resolve([]) }))
+vi.mock('../services/iconCatalogue.js', () => ({
+	ICON_CATALOGUE: [],
+	LAZY_ICON_CATALOGUE: [],
+	loadIconCatalogue: () => Promise.resolve([]),
+}))
 
 import App from '../App.vue'
 import bundledStub from '../manifest.json'
@@ -28,9 +35,16 @@ import bundledStub from '../manifest.json'
 describe('App without OpenRegister', () => {
 	it('tells the app root that no app is required, so a missing OpenRegister does not block the shell', () => {
 		const wrapper = mount(App, {
-			props: { manifest: bundledStub, registry: {}, pageTypes: {}, permissions: ['user'] },
+			props: {
+				manifest: bundledStub,
+				registry: {},
+				pageTypes: {},
+				permissions: ['user'],
+			},
 			global: { mocks: { $route: { name: 'Workspace' } } },
 		})
-		expect(wrapper.findComponent({ name: 'CnAppRoot' }).props('requiresApps')).toEqual([])
+		expect(
+			wrapper.findComponent({ name: 'CnAppRoot' }).props('requiresApps'),
+		).toEqual([])
 	})
 })

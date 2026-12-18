@@ -242,4 +242,25 @@ class FeedItemParserTest extends TestCase {
 			libxml_use_internal_errors($previous);
 		}
 	}//end testMalformedXmlRestoresLibxmlErrorSetting()
+
+	/**
+	 * A bare Atom entry has no summary, no date and no link; a link without
+	 * an href does not count.
+	 *
+	 * @return void
+	 */
+	public function testABareAtomEntryHasNoSummaryDateOrLink(): void {
+		$body = '<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title>'
+			. '<entry><id>urn:3</id><title>Bare</title></entry>'
+			. '<entry><id>urn:4</id><title>Hrefless</title><link rel="alternate"/></entry>'
+			. '</feed>';
+
+		$items = $this->parser->parse(body: $body, feedUrl: 'https://a.example/atom');
+		$byGuid = array_column($items, null, 'guid');
+
+		$this->assertSame('', $byGuid['urn:3']['summary']);
+		$this->assertSame('', $byGuid['urn:3']['pubDate']);
+		$this->assertSame('', $byGuid['urn:3']['link']);
+		$this->assertSame('', $byGuid['urn:4']['link']);
+	}//end testABareAtomEntryHasNoSummaryDateOrLink()
 }//end class

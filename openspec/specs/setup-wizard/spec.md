@@ -243,7 +243,7 @@ The system MUST expose a `POST /api/admin/setup-wizard/complete` endpoint that i
 - AND `complete` in the response MUST be true
 - AND no error is raised
 
-#### Scenario: Non-admin requests receive 403
+#### Scenario: Non-admin requests receive 403 (mark Wizard Complete via API Endpoint)
 - GIVEN a non-admin user
 - WHEN they call `POST /api/admin/setup-wizard/complete`
 - THEN the system MUST return HTTP 403 (Forbidden)
@@ -348,6 +348,13 @@ The wizard MUST be re-runnable even after `launchpad.setup_wizard_complete = tru
 - THEN the response MUST indicate `complete: true`
 - AND the admin UI MUST offer the version card's "Restart setup" button (not a "Run setup wizard" banner), and no second re-run button above the card (board LpAdminGeneral)
 - NOTE: The UI signals that re-running is available and safe
+
+#### Scenario: Finishing stays final in the UI; occ resets it (#3476)
+- GIVEN the instance has `launchpad.setup_wizard_complete = true`
+- WHEN an admin runs `php occ launchpad:setup:reset`
+- THEN `launchpad.setup_wizard_complete` MUST be `false` and the setup banner MUST show again
+- AND the group order, the installed samples and the role assignments MUST stay as they are
+- AND the admin UI MUST NOT offer a way to mark a finished setup unfinished
 
 ### Requirement: REQ-WIZ-012 Multi-Step Wizard Flow with 5 Steps
 

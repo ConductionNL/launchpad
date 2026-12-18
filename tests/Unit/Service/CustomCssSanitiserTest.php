@@ -233,4 +233,67 @@ class CustomCssSanitiserTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		CustomCssSanitiser::dashboardScope(uuid: 'x"] , body');
 	}
+	/**
+	 * A media group that keeps no rule is dropped as a whole.
+	 *
+	 * @return void
+	 */
+	public function testAMediaGroupWithNothingKeptIsDropped(): void {
+		$this->assertSame(
+			['css' => '', 'removed' => ['@import']],
+			$this->sanitiser->sanitise(css: '@media (max-width: 600px) { @import x; }', scope: self::SCOPE)
+		);
+		$this->assertSame(
+			['css' => '', 'removed' => []],
+			$this->sanitiser->sanitise(css: '@media (max-width: 600px) { .a { } }', scope: self::SCOPE)
+		);
+	}
+
+	/**
+	 * An empty selector in a list makes the whole list unsafe.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySelectorInAListIsUnsafe(): void {
+		$this->assertSame(
+			['css' => '', 'removed' => ['unsafe selector']],
+			$this->sanitiser->sanitise(css: 'h2, , h3 { color: red; }', scope: self::SCOPE)
+		);
+	}
+
+	/**
+	 * A property that is no CSS name, or an empty value, is unreadable.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDeclarationIsDropped(): void {
+		$this->assertSame(
+			['css' => ".launchpad-workspace .a {\n  color: red;\n}", 'removed' => ['unreadable CSS']],
+			$this->sanitiser->sanitise(css: '.a { 9color: red; margin: ; color: red; }', scope: self::SCOPE)
+		);
+	}
+
+	/**
+	 * A url() whose argument cannot be read is treated as one to another site.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparsableUrlIsDropped(): void {
+		$this->assertSame(
+			['css' => '', 'removed' => ['url() to another site']],
+			$this->sanitiser->sanitise(css: '.a { background: url( "a" x) }', scope: self::SCOPE)
+		);
+	}
+
+	/**
+	 * A nested block that is never closed ends the reading; the rules before it stay.
+	 *
+	 * @return void
+	 */
+	public function testAnUnclosedNestedBlockEndsTheReading(): void {
+		$this->assertSame(
+			['css' => ".launchpad-workspace .a {\n  color: red;\n}", 'removed' => ['unreadable CSS']],
+			$this->sanitiser->sanitise(css: '.a { color: red; } .b { .c { }', scope: self::SCOPE)
+		);
+	}
 }

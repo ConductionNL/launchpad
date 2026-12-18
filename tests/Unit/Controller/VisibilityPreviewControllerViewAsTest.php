@@ -41,6 +41,13 @@ use PHPUnit\Framework\TestCase;
  * Preview as a person.
  *
  * @covers \OCA\LaunchPad\Controller\VisibilityPreviewController
+ * @uses \OCA\LaunchPad\Db\ConditionalRule
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\ConditionalService
+ * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
+ * @uses \OCA\LaunchPad\Service\RuleSetContext
+ * @uses \OCA\LaunchPad\Service\ViewAsGuard
+ * @uses \OCA\LaunchPad\Service\VisibilityChecker
  */
 class VisibilityPreviewControllerViewAsTest extends TestCase {
 

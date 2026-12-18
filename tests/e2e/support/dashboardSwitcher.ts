@@ -16,6 +16,9 @@ import { expect } from '@playwright/test'
 /** The start page's More menu: present once the workspace shell rendered. */
 export const MORE_MENU = '[data-testid="launchpad-more-menu"]'
 
+/** The rows of More's Dashboards column, one per dashboard listed. */
+const DASHBOARD_ITEMS = '[data-testid^="launchpad-more-menu-item-dashboard-"]'
+
 /**
  * Open the More menu and unfold its Dashboards column into every dashboard.
  *
@@ -25,20 +28,35 @@ export const MORE_MENU = '[data-testid="launchpad-more-menu"]'
 export async function openDashboardSwitcher(page: Page): Promise<void> {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout: 30_000 })
-	// Idempotent: a menu that is already open is not toggled shut.
-	const panel = page.locator('[data-testid="launchpad-more-menu-panel"]')
-	if (!await panel.isVisible().catch(() => false)) {
-		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	// Idempotent: a menu that is already open is not toggled shut. The
+	// trigger's aria-expanded says whether it is open; the panel stays
+	// visible while a just-closed menu fades out.
+	const trigger = more.locator('[data-testid="launchpad-more-menu-trigger"]')
+	if ((await trigger.getAttribute('aria-expanded')) !== 'true') {
+		await trigger.click()
 	}
+	await expect(trigger).toHaveAttribute('aria-expanded', 'true')
 	// No slide-in panel any more (more-menu-favourites, REQ-SHELL-015):
 	// "More" at the bottom of the Dashboards column unfolds it in place into
-	// every dashboard the person can open, and the menu stays open.
-	const unfold = page.locator('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-	await expect(unfold).toBeVisible({ timeout: 10_000 })
-	if (await unfold.getAttribute('aria-expanded') !== 'true') {
+	// every dashboard the person can open, and the menu stays open. It shows
+	// only when the folded column leaves dashboards out (#3442); without it
+	// the column already lists every dashboard. A listed row or the toggle
+	// means the dashboards have loaded, so the toggle's absence is final then.
+	const unfold = page.locator(
+		'[data-testid="launchpad-more-menu-item-all-dashboards"]',
+	)
+	await expect(page.locator(DASHBOARD_ITEMS).or(unfold).first()).toBeVisible({
+		timeout: 10_000,
+	})
+	if ((await unfold.count()) === 0) {
+		return
+	}
+	if ((await unfold.getAttribute('aria-expanded')) !== 'true') {
 		await unfold.click()
 	}
-	await expect(unfold).toHaveAttribute('aria-expanded', 'true', { timeout: 10_000 })
+	await expect(unfold).toHaveAttribute('aria-expanded', 'true', {
+		timeout: 10_000,
+	})
 }
 
 /**
@@ -51,11 +69,17 @@ export async function openDashboardSwitcher(page: Page): Promise<void> {
  * @param timeout How long the page may take to show More.
  * @return Resolves once the open dashboard is confirmed and More is closed.
  */
-export async function expectOpenDashboard(page: Page, name: string, timeout = 30_000): Promise<void> {
+export async function expectOpenDashboard(
+	page: Page,
+	name: string,
+	timeout = 30_000,
+): Promise<void> {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-	const open = page.locator('[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"][aria-checked="true"]')
+	const open = page.locator(
+		'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"][aria-checked="true"]',
+	)
 	await expect(open).toHaveCount(1)
 	await expect(open).toContainText(name)
 	await page.keyboard.press('Escape')
@@ -72,7 +96,9 @@ export async function enterEditMode(page: Page): Promise<void> {
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-edit"]').click()
-	await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
+	await expect(page.locator('.launchpad-edit-mode')).toBeVisible({
+		timeout: 10_000,
+	})
 }
 
 /**
@@ -84,13 +110,21 @@ export async function enterEditMode(page: Page): Promise<void> {
  * @return The "Choose the app" list.
  */
 export async function openTileAppChooser(page: Page): Promise<Locator> {
-	if (await page.locator('.launchpad-edit-mode').count() === 0) {
+	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 		await enterEditMode(page)
 	}
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	await page.getByTestId('widget-picker-type-tile').click()
-	await page.getByTestId('widget-picker-add').click()
-	await expect(page.getByTestId('tile-mode')).toBeVisible({ timeout: 10_000 })
+	// The tile card opens its form inside Add widget (#3497); an older picker
+	// still asked for Add first.
+	const mode = page.getByTestId('tile-mode')
+	await expect(
+		mode.or(page.getByTestId('cn-widget-picker-add')).first(),
+	).toBeVisible({ timeout: 10_000 })
+	if (!(await mode.isVisible())) {
+		await page.getByTestId('cn-widget-picker-add').click()
+	}
+	await expect(mode).toBeVisible({ timeout: 10_000 })
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible()
@@ -105,10 +139,10 @@ export async function openTileAppChooser(page: Page): Promise<Locator> {
  * @return Resolves once the settings window is open.
  */
 export async function openDashboardSettings(page: Page): Promise<void> {
-	if (await page.locator('.launchpad-edit-mode').count() === 0) {
+	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 		await enterEditMode(page)
 	}
-	await page.locator('[data-testid="launchpad-edit-bar-settings"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-settings"]').click()
 	await expect(page.locator('.dashboard-config')).toBeVisible({ timeout: 10_000 })
 }
 
@@ -120,8 +154,10 @@ export async function openDashboardSettings(page: Page): Promise<void> {
  * @return Resolves once Settings is unfolded.
  */
 export async function openSettingsGroup(page: Page): Promise<void> {
-	const toggle = page.locator('[data-testid="launchpad-more-menu-settings"]:visible')
-	if (await toggle.getAttribute('aria-expanded') !== 'true') {
+	const toggle = page.locator(
+		'[data-testid="launchpad-more-menu-settings"]:visible',
+	)
+	if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
 		await toggle.click()
 	}
 	await expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -143,7 +179,8 @@ export async function downloadFromMore(page: Page): Promise<void> {
 }
 
 /** The rows of the More menu's Dashboards column (radio items). */
-export const DASHBOARD_ROWS = '[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
+export const DASHBOARD_ROWS =
+	'[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
 
 /**
  * One dashboard's row in the More menu's Dashboards column, by its name.
@@ -183,12 +220,14 @@ export async function switchToDashboard(page: Page, name: string): Promise<void>
 	await openDashboardSwitcher(page)
 	const row = dashboardRow(page, name)
 	await expect(row).toBeVisible({ timeout: 10_000 })
-	if (await row.getAttribute('aria-checked') === 'true') {
+	if ((await row.getAttribute('aria-checked')) === 'true') {
 		await closeMore(page)
 		return
 	}
 	await row.click()
-	await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden({ timeout: 10_000 })
+	await expect(
+		page.locator('[data-testid="launchpad-more-menu-panel"]'),
+	).toBeHidden({ timeout: 10_000 })
 }
 
 /**
@@ -213,10 +252,17 @@ export async function addWidgetFromMore(page: Page): Promise<void> {
  * @return Resolves once it is closed.
  */
 async function closeSwitcher(page: Page): Promise<void> {
-	const close = page.locator('.dashboard-switcher-sidebar.open .dashboard-switcher-sidebar__close').first()
+	const close = page
+		.locator(
+			'.dashboard-switcher-sidebar.open .dashboard-switcher-sidebar__close',
+		)
+		.first()
 	if (await close.isVisible().catch(() => false)) {
 		await close.click()
-		await expect(page.locator('.dashboard-switcher-sidebar.open')).toHaveCount(0, { timeout: 5_000 })
+		await expect(page.locator('.dashboard-switcher-sidebar.open')).toHaveCount(
+			0,
+			{ timeout: 5_000 },
+		)
 	}
 }
 
@@ -230,12 +276,15 @@ async function closeSwitcher(page: Page): Promise<void> {
  */
 export async function saveEditDraft(page: Page): Promise<number> {
 	await closeSwitcher(page)
-	const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const saved = page.waitForResponse(
-		(res) => res.request().method() === 'PUT'
-			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
-			&& (res.request().postDataJSON()?.draft === true),
+		(res) =>
+			res.request().method() === 'PUT'
+			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+				new URL(res.url()).pathname,
+			)
+			&& res.request().postDataJSON()?.draft === true,
 	)
 	await save.click()
 	return (await saved).status()
@@ -257,26 +306,41 @@ export async function addAndSaveDraft(
 	page: Page,
 	dialog: Locator,
 	button: RegExp = /^save$/i,
-): Promise<{ dashboardId: number, placement: Record<string, any>, sent: Record<string, any> }> {
+): Promise<{
+	dashboardId: number
+	placement: Record<string, any>
+	sent: Record<string, any>
+}> {
 	const add = dialog.getByRole('button', { name: button })
 	await expect(add).toBeEnabled({ timeout: 5_000 })
 	await add.click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })
 	await closeSwitcher(page)
 	const saved = page.waitForResponse(
-		(res) => res.request().method() === 'PUT'
-			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
+		(res) =>
+			res.request().method() === 'PUT'
+			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(
+				new URL(res.url()).pathname,
+			)
 			&& res.request().postDataJSON()?.draft === true,
 	)
-	await page.locator('[data-testid="launchpad-edit-bar-save"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
 	const response = await saved
 	expect(response.status(), await response.text()).toBeLessThan(300)
-	const body = response.request().postDataJSON() as { placements: Array<Record<string, any>> }
-	const kept = new Set(body.placements.filter((p) => p.id !== undefined).map((p) => Number(p.id)))
+	const body = response.request().postDataJSON() as {
+		placements: Array<Record<string, any>>
+	}
+	const kept = new Set(
+		body.placements.filter((p) => p.id !== undefined).map((p) => Number(p.id)),
+	)
 	const json = await response.json()
-	const stored = ((json.data ?? json).placements ?? []) as Array<Record<string, any>>
+	const stored = ((json.data ?? json).placements ?? []) as Array<
+		Record<string, any>
+	>
 	return {
-		dashboardId: Number(new URL(response.url()).pathname.match(/dashboard\/(\d+)$/)![1]),
+		dashboardId: Number(
+			new URL(response.url()).pathname.match(/dashboard\/(\d+)$/)![1],
+		),
 		placement: stored.find((p) => !kept.has(Number(p.id)))!,
 		sent: body.placements.find((p) => p.id === undefined)!,
 	}

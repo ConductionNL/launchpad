@@ -25,6 +25,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * Tests for LanguagesFoldCommand.
  *
  * @covers \OCA\LaunchPad\Command\LanguagesFoldCommand
+ * @uses \OCA\LaunchPad\Service\LanguageFold
  */
 class LanguagesFoldCommandTest extends TestCase {
 

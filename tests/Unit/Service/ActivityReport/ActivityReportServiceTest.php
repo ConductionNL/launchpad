@@ -28,11 +28,10 @@ use OCA\LaunchPad\Service\ActivityReport\ActivityReportService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ActivityReportService::class)]
-#[UsesClass(ActivityReportRefusedException::class)]
+#[CoversClass(ActivityReportRefusedException::class)]
 class ActivityReportServiceTest extends TestCase {
 
 	/** @var list<object> */

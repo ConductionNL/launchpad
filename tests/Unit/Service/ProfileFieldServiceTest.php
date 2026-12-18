@@ -30,6 +30,7 @@ use OCA\LaunchPad\Service\ProfileFieldService;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
+use OCP\Accounts\PropertyDoesNotExistException;
 use OCP\IUser;
 use OCP\LDAP\ILDAPProvider;
 use OCP\LDAP\ILDAPProviderFactory;
@@ -345,6 +346,70 @@ class ProfileFieldServiceTest extends TestCase {
 		$this->assertSame(expected: 3, actual: $this->values->replaced, message: 'a cleared biography must be mirrored');
 		$this->assertSame(expected: [], actual: $this->values->findGroupedByField(userId: 'karin'));
 	}//end testMirroringUnchangedAccountFieldsWritesNothing()
+
+	/**
+	 * Stored definitions that are not a list, or that no longer validate, read as none.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableStoredDefinitionsReadAsNone(): void {
+		$this->settings[ProfileFieldService::SETTING_KEY] = 'not a list';
+		$this->assertSame(expected: [], actual: $this->service->getDefinitions());
+
+		$this->settings[ProfileFieldService::SETTING_KEY] = [['key' => 'a', 'label' => 'A', 'type' => 'number']];
+		$this->assertSame(expected: [], actual: $this->service->getDefinitions());
+	}//end testUnreadableStoredDefinitionsReadAsNone()
+
+	/**
+	 * A person without an account is logged and nothing is mirrored.
+	 *
+	 * @return void
+	 */
+	public function testMirroringWithoutAnAccountWritesNothing(): void {
+		$accounts = $this->createMock(IAccountManager::class);
+		$accounts->method('getAccount')->willThrowException(new \RuntimeException('no account row'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with('Profile mirror: no account for ghost: no account row');
+		$service = new ProfileFieldService(
+			settingMapper: $this->createMock(AdminSettingMapper::class),
+			valueMapper: $this->values,
+			sources: new ProfileSources(accountManager: $accounts, ldapProviderFactory: $this->ldapFactory),
+			tools: new ProfileFieldTools(adminTemplateService: $this->createMock(AdminTemplateService::class), logger: $logger)
+		);
+
+		$service->mirrorStandardFields(user: $this->user(uid: 'ghost'));
+
+		$this->assertSame(expected: 0, actual: $this->values->replaced);
+		$this->assertSame(expected: [], actual: $this->values->rows);
+	}//end testMirroringWithoutAnAccountWritesNothing()
+
+	/**
+	 * A property the account does not have mirrors as empty; the others are still mirrored.
+	 *
+	 * @return void
+	 */
+	public function testAMissingAccountPropertyMirrorsAsEmpty(): void {
+		$account = $this->createMock(IAccount::class);
+		$account->method('getProperty')->willReturnCallback(
+			function (string $property) {
+				if ($property !== IAccountManager::PROPERTY_ROLE) {
+					throw new PropertyDoesNotExistException($property);
+				}
+
+				$prop = $this->createMock(IAccountProperty::class);
+				$prop->method('getValue')->willReturn(' Beleidsadviseur ');
+				$prop->method('getScope')->willReturn(IAccountManager::SCOPE_LOCAL);
+				return $prop;
+			}
+		);
+		$this->accounts['karin'] = $account;
+
+		$this->service->mirrorStandardFields(user: $this->user(uid: 'karin'));
+
+		$stored = $this->values->findGroupedByField(userId: 'karin');
+		$this->assertSame(expected: ['nc:role'], actual: array_keys($stored));
+		$this->assertSame(expected: 'Beleidsadviseur', actual: $stored['nc:role'][0]->getValue());
+	}//end testAMissingAccountPropertyMirrorsAsEmpty()
 
 	private function mirrorBiography(string $uid, string $text, string $scope): void {
 		$account = $this->createMock(IAccount::class);

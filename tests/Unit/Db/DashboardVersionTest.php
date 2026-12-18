@@ -88,4 +88,18 @@ class DashboardVersionTest extends TestCase {
 		$payload = $entity->jsonSerialize();
 		$this->assertSame(0, $payload['sizeBytes']);
 	}//end testJsonSerializeReportsZeroSizeForEmptySnapshot()
+
+	/**
+	 * The list row says when the version went live, so a dashboard taken
+	 * offline is told apart from one never published (#3490).
+	 *
+	 * @return void
+	 */
+	public function testJsonSerializeSurfacesPublishedAt(): void {
+		$entity = new DashboardVersion();
+		$this->assertNull($entity->jsonSerialize()['publishedAt']);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$entity->setPublishedAt('2026-12-09 10:00:00');
+		$this->assertSame('2026-12-09 10:00:00', $entity->jsonSerialize()['publishedAt']);
+	}//end testJsonSerializeSurfacesPublishedAt()
 }//end class

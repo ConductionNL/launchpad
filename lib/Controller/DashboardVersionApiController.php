@@ -124,7 +124,8 @@ class DashboardVersionApiController extends Controller {
 	 * @param string $uuid The dashboard UUID.
 	 * @param integer $versionNumber The version number.
 	 *
-	 * @return JSONResponse The full snapshot body.
+	 * @return JSONResponse The full snapshot body, plus `restore`: the number the
+	 *                      current state would stay as and its placements.
 	 *
 	 * @spec openspec/specs/dashboard-versioning/spec.md
 	 */
@@ -160,6 +161,7 @@ class DashboardVersionApiController extends Controller {
 			data: [
 				'version' => $version->jsonSerialize(),
 				'snapshot' => $version->getSnapshotJson(),
+				'restore' => $this->sources->versionService->restorePreview(dashboard: $dashboard),
 			],
 			statusCode: Http::STATUS_OK
 		);

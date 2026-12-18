@@ -32,6 +32,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\LaunchPad\Controller\PublicWidgetController
  * @covers \OCA\LaunchPad\Service\PublicWidgetTokens
+ * @uses \OCA\LaunchPad\Exception\ShareNotFoundException
+ * @uses \OCA\LaunchPad\Exception\SharePasswordRequiredException
+ * @uses \OCA\LaunchPad\Exception\PlaylistNotFoundException
  */
 class PublicWidgetControllerTest extends TestCase {
 

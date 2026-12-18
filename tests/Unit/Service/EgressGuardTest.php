@@ -91,7 +91,8 @@ class EgressGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllowsPublicAddresses(): void {
-		$guard = $this->guard(dns: ['www.zuiddrecht.nl' => ['203.0.113.10', '2001:db8::10']]);
+		// Not 2001:db8::/32: PHP's reserved-range filter counts that documentation range as reserved.
+		$guard = $this->guard(dns: ['www.zuiddrecht.nl' => ['203.0.113.10', '2606:4700::10']]);
 		$this->assertNull(actual: $guard->refusal(url: 'https://8.8.8.8/'));
 		$this->assertNull(actual: $guard->refusal(url: 'https://[2606:4700::1111]/'));
 		$this->assertNull(actual: $guard->refusal(url: 'https://www.zuiddrecht.nl/nieuws?x=1'));

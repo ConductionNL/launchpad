@@ -134,6 +134,57 @@ class AcknowledgementPendingReadsTest extends TestCase {
 	}//end testThePendingListReadsEachKindOfRowOnce()
 
 	/**
+	 * A share of the holding dashboard that names no one adds no one to the
+	 * report's audience; the owner and the named user remain.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function testAShareWithoutARecipientAddsNoOneToTheReport(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard = new Dashboard();
+		$dashboard->setId(1);
+		$dashboard->setType(Dashboard::TYPE_USER);
+		$dashboard->setUserId('alice');
+		$blank = new DashboardShare();
+		$blank->setDashboardId(1);
+		$blank->setShareType(DashboardShare::SHARE_TYPE_GROUP);
+		$blank->setShareWith('');
+		$bob = new DashboardShare();
+		$bob->setDashboardId(1);
+		$bob->setShareType(DashboardShare::SHARE_TYPE_USER);
+		$bob->setShareWith('bob');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+
+		$acks = $this->createMock(originalClassName: AcknowledgementMapper::class);
+		$acks->method('findByAnnouncement')->willReturn([]);
+		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements->method('findByAnnouncementKey')->with('ak-a')->willReturn([self::placement(key: 'ak-a', dashboardId: 1)]);
+		$dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboardMapper->method('find')->with(1)->willReturn($dashboard);
+		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$shares->expects($this->once())->method('findByDashboardId')->with(1)->willReturn([$blank, $bob]);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->expects($this->never())->method('get');
+
+		$service = new AcknowledgementService(
+			acknowledgementMapper: $acks,
+			placementMapper: $placements,
+			dashboardMapper: $dashboardMapper,
+			groupManager: $groups,
+			activityPublisher: $this->createMock(originalClassName: ActivityPublisher::class),
+			shareMapper: $shares,
+			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
+		);
+
+		$report = $service->report(announcementKey: 'ak-a');
+
+		$this->assertSame(expected: ['alice', 'bob'], actual: $report['pending']);
+		$this->assertSame(expected: 2, actual: $report['pendingCount']);
+	}//end testAShareWithoutARecipientAddsNoOneToTheReport()
+
+	/**
 	 * A mandatory placement of an announcement on a dashboard.
 	 *
 	 * @param string $key         The announcement key.

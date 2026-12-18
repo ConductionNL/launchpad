@@ -54,9 +54,10 @@
 </template>
 
 <script>
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { translate as t } from '@nextcloud/l10n'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
 /**
  * Persisted-content field defaults (REQ-CLOCK-002). `timezone: ''` means
@@ -164,9 +165,10 @@ export default {
 		 * @spec openspec/specs/clock-weather-widgets/spec.md
 		 */
 		timezone() {
-			const configured = typeof this.content?.timezone === 'string'
-				? this.content.timezone
-				: DEFAULT_CONTENT.timezone
+			const configured =
+				typeof this.content?.timezone === 'string'
+					? this.content.timezone
+					: DEFAULT_CONTENT.timezone
 			if (configured !== '') {
 				return configured
 			}
@@ -208,7 +210,10 @@ export default {
 		 * @return {string}
 		 */
 		captionText() {
-			const caption = typeof this.content?.caption === 'string' ? this.content.caption.trim() : ''
+			const caption =
+				typeof this.content?.caption === 'string'
+					? this.content.caption.trim()
+					: ''
 			if (caption === '') {
 				return ''
 			}
@@ -224,7 +229,7 @@ export default {
 		 * @return {string}
 		 */
 		locale() {
-			return getCanonicalLocale()
+			return readerDateLocale()
 		},
 
 		/**

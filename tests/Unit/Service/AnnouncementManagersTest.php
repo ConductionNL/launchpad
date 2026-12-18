@@ -48,11 +48,12 @@ class AnnouncementManagersTest extends TestCase {
 	/**
 	 * The check, with the setting classes Nextcloud's delegation gave each group.
 	 *
-	 * @param array<string, list<string>> $given Setting classes by group id.
+	 * @param array<string, list<string>> $given   Setting classes by group id.
+	 * @param mixed                       $editors The stored former editor groups.
 	 *
 	 * @return AnnouncementManagers
 	 */
-	private function managers(array $given): AnnouncementManagers {
+	private function managers(array $given, mixed $editors=['redactie']): AnnouncementManagers {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturnCallback(function (string $uid): ?IUser {
 			if ($uid === 'ghost') {
@@ -75,7 +76,7 @@ class AnnouncementManagersTest extends TestCase {
 		);
 
 		$stored = $this->createMock(originalClassName: AdminSettingMapper::class);
-		$stored->method('getValue')->willReturn(['redactie']);
+		$stored->method('getValue')->willReturn($editors);
 		$groups = $this->createMock(originalClassName: AdminTemplateService::class);
 		$groups->method('getUserGroupIdsFor')->willReturnMap([
 			['karin', ['redactie']],
@@ -109,6 +110,17 @@ class AnnouncementManagersTest extends TestCase {
 		$this->assertFalse(condition: $managers->manages('sanne'));
 		$this->assertFalse(condition: $managers->manages('ghost'));
 	}//end testWhoManages()
+
+	/**
+	 * Without former editor groups stored, or with a corrupt value, membership grants nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoFormerEditorGroupsGrantNothing(): void {
+		$this->assertFalse(condition: $this->managers(given: [], editors: [])->manages('karin'));
+		$this->assertFalse(condition: $this->managers(given: [], editors: 'redactie')->manages('karin'));
+		$this->assertTrue(condition: $this->managers(given: [])->manages('karin'));
+	}//end testNoFormerEditorGroupsGrantNothing()
 
 	/**
 	 * The management endpoints.

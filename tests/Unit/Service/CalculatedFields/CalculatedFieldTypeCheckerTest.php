@@ -186,4 +186,45 @@ class CalculatedFieldTypeCheckerTest extends TestCase {
 		self::assertSame('if(…)', CalculatedFieldTypeChecker::describe(node: ['type' => 'if']));
 		self::assertSame('?', CalculatedFieldTypeChecker::describe(node: 'x'));
 	}//end testDescribesNodes()
+	/**
+	 * A reference to another calculated field takes its known type, else `any`.
+	 *
+	 * @return void
+	 */
+	public function testACalculatedReferenceTakesItsKnownType(): void {
+		$checker = new CalculatedFieldTypeChecker();
+
+		self::assertSame('date', $checker->inferType(ast: ['type' => 'calculatedRef', 'name' => 'due'], calculatedTypes: ['due' => 'date']));
+		self::assertSame('any', $checker->inferType(ast: ['type' => 'calculatedRef', 'name' => 'other'], calculatedTypes: ['due' => 'date']));
+	}//end testACalculatedReferenceTakesItsKnownType()
+
+	/**
+	 * An unknown function is refused with its name.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownFunctionIsRefused(): void {
+		try {
+			(new CalculatedFieldTypeChecker())->inferType(ast: ['type' => 'call', 'name' => 'explode', 'args' => []]);
+			self::fail('An unknown function was accepted.');
+		} catch (CalculatedFieldValidationError $error) {
+			self::assertSame(
+				['error' => 'unknownFunction', 'name' => 'explode', 'message' => "Unknown function 'explode'"],
+				$error->getDetail()
+			);
+		}
+	}//end testAnUnknownFunctionIsRefused()
+
+	/**
+	 * Calculated references, operators and calls are described by name and operator.
+	 *
+	 * @return void
+	 */
+	public function testDescribesReferencesAndOperators(): void {
+		self::assertSame('total', CalculatedFieldTypeChecker::describe(node: ['type' => 'calculatedRef', 'name' => 'total']));
+		self::assertSame('(… * …)', CalculatedFieldTypeChecker::describe(node: ['type' => 'binary', 'op' => '*']));
+		self::assertSame('not …', CalculatedFieldTypeChecker::describe(node: ['type' => 'unary', 'op' => 'not']));
+		self::assertSame('round(…)', CalculatedFieldTypeChecker::describe(node: ['type' => 'call', 'name' => 'round']));
+		self::assertSame('?', CalculatedFieldTypeChecker::describe(node: ['type' => 'mystery']));
+	}//end testDescribesReferencesAndOperators()
 }//end class

@@ -59,7 +59,7 @@ use OCA\LaunchPad\Mcp\McpExternalTools;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\KioskPlaylist
- * @uses   \OCA\LaunchPad\Mcp\McpExternalSources
+ * @covers \OCA\LaunchPad\Mcp\McpExternalSources
  * @uses   \OCA\LaunchPad\Service\KioskPlaylistDraft
  * @uses   \OCA\LaunchPad\Controller\AdminTemplateTools
  * @uses   \OCA\LaunchPad\Db\PublicShare
@@ -67,6 +67,7 @@ use OCA\LaunchPad\Mcp\McpExternalTools;
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
  * @uses   \OCA\LaunchPad\Exception\ResourceException
  * @uses   \OCA\LaunchPad\Service\ShareGrant
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
 class McpReachToolsTest extends TestCase {
 
@@ -271,4 +272,62 @@ class McpReachToolsTest extends TestCase {
 			actual: $build($admin)->resyncTemplate(args: ['templateId' => 3, 'strategy' => 'merge'])
 		);
 	}//end testInstanceToolsAreForAdministrators()
+
+	/**
+	 * Without a signed-in caller every kiosk and link tool refuses before any service call.
+	 *
+	 * @return void
+	 */
+	public function testExternalToolsRefuseWithoutACaller(): void {
+		$refusal = ['isError' => true, 'error' => 'unauthenticated', 'message' => 'Sign in first.'];
+		$gate    = $this->createMock(originalClassName: McpDashboardGate::class);
+		$gate->method('requireUser')->willReturn($refusal);
+		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk->expects($this->never())->method($this->anything());
+		$links = $this->createMock(originalClassName: PublicShareService::class);
+		$links->expects($this->never())->method($this->anything());
+		$tools = new McpExternalTools(
+			gate: $gate,
+			validator: new McpArgumentValidator(),
+			external: new McpExternalSources(kiosk: $kiosk, links: $links)
+		);
+		$draft = ['name' => 'Lobby', 'entries' => []];
+
+		$this->assertSame(expected: $refusal, actual: $tools->listKioskPlaylists(args: []));
+		$this->assertSame(expected: $refusal, actual: $tools->updateKioskPlaylist(args: ['playlistId' => 3] + $draft));
+		$this->assertSame(expected: $refusal, actual: $tools->deleteKioskPlaylist(args: ['playlistId' => 3]));
+		$this->assertSame(expected: $refusal, actual: $tools->createPublicShareLink(args: ['dashboardUuid' => self::UUID]));
+		$this->assertSame(expected: $refusal, actual: $tools->revokePublicShareLink(args: ['dashboardUuid' => self::UUID, 'shareId' => 8]));
+	}//end testExternalToolsRefuseWithoutACaller()
+
+	/**
+	 * A failing link service answers the failure envelope; a non-integer refresh is refused.
+	 *
+	 * @return void
+	 */
+	public function testExternalToolFailuresAreEnvelopes(): void {
+		$links = $this->createMock(originalClassName: PublicShareService::class);
+		$links->method('createPublicShare')->willThrowException(new \InvalidArgumentException('Expiry must lie in the future'));
+		$links->method('revokeShare')->willThrowException(new \RuntimeException('database gone'));
+		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk->expects($this->never())->method('createPlaylist');
+		$tools = new McpExternalTools(
+			gate: $this->gate,
+			validator: new McpArgumentValidator(),
+			external: new McpExternalSources(kiosk: $kiosk, links: $links)
+		);
+
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'invalid_arguments', 'message' => 'Expiry must lie in the future'],
+			actual: $tools->createPublicShareLink(args: ['dashboardUuid' => self::UUID])
+		);
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'failed', 'message' => 'The operation failed.'],
+			actual: $tools->revokePublicShareLink(args: ['dashboardUuid' => self::UUID, 'shareId' => 8])
+		);
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'invalid_arguments', 'message' => 'Argument refreshSeconds must be an integer.'],
+			actual: $tools->createKioskPlaylist(args: ['name' => 'Lobby', 'entries' => [], 'refreshSeconds' => '60'])
+		);
+	}//end testExternalToolFailuresAreEnvelopes()
 }//end class

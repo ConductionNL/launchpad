@@ -93,7 +93,7 @@ class DashboardServiceQuotaWiringTest extends TestCase {
 				footerService: $this->createMock(\OCA\LaunchPad\Service\FooterService::class)
 			),
 			platform: new DashboardPlatform(
-				groupManager: $this->createMock(IGroupManager::class),
+				groupManager: $this->createConfiguredMock(IGroupManager::class, ['isAdmin' => false]),
 				db: $this->createMock(IDBConnection::class),
 				config: $this->createMock(IConfig::class),
 				l10nFactory: $this->createMock(IFactory::class)

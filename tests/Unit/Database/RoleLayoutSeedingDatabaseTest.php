@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace Unit\Database;
 
 use OCA\LaunchPad\Service\AdminSettingsService;
+use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCP\IGroupManager;
@@ -123,11 +124,19 @@ class RoleLayoutSeedingDatabaseTest extends RealDatabaseTestCase {
 		$dashboards = $this->storedRows('launchpad_dashboards', 'user_id', $uid);
 		$this->assertCount(1, $dashboards, 'the user was not given their own dashboard');
 
-		$placements = $this->storedRows('launchpad_widget_placements', 'dashboard_id', (int)$dashboards[0]['id']);
+		$stored = $this->storedRows('launchpad_widget_placements', 'dashboard_id', (int)$dashboards[0]['id']);
+		// Every dashboard carries its compulsory title widget (dashboard-title-widget);
+		// the role layout must land next to it and nothing else.
+		$widgetIds = array_column($stored, 'widget_id');
+		$this->assertSame(1, count(array_keys($widgetIds, WidgetPlacement::TITLE_WIDGET_ID, true)), 'the dashboard lacks its one title widget: ' . json_encode($widgetIds));
+		$placements = array_values(array_filter(
+			$stored,
+			static fn (array $row): bool => $row['widget_id'] !== WidgetPlacement::TITLE_WIDGET_ID
+		));
 		$this->assertCount(
 			1,
 			$placements,
-			'the role layout did not land alone: ' . json_encode(array_column($placements, 'widget_id'))
+			'the role layout did not land alone: ' . json_encode($widgetIds)
 		);
 		$this->assertSame('activity', $placements[0]['widget_id']);
 		$this->assertSame(8, (int)$placements[0]['grid_width']);

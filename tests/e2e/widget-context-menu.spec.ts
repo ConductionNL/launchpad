@@ -22,9 +22,10 @@
  * starting the dev stack.
  *
  * Gate-19 @e2e traceability:
- *   @e2e widget-context-menu::popover-clamped-at-right-viewport-edge
- *   @e2e widget-context-menu::popover-clamped-at-bottom-viewport-edge
- *   @e2e widget-context-menu::remove-persists-across-reload
+ *   @e2e widgets::popover-stays-within-viewport-on-right-edge
+ *   @e2e widgets::popover-stays-within-viewport-on-bottom-edge
+ *   @e2e widgets::remove-click-deletes-the-placement
+ *   @e2e widgets::remove-is-readable-against-the-menu
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -33,8 +34,16 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
-import { enterEditMode, MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
+import { basicAuth } from './support/basicAuth.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
+import {
+	enterEditMode,
+	MORE_MENU,
+	saveEditDraft,
+} from './support/dashboardSwitcher.ts'
 
 // Each run brings its own active personal dashboard (with the default widget
 // bundle) instead of leaning on one an earlier spec left behind: on a fresh
@@ -49,7 +58,7 @@ let seeded: SeededDashboard | null = null
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E context menu ${Date.now()}`)
@@ -209,6 +218,52 @@ test.describe('widget-context-menu (REQ-WDG-015..017)', () => {
 		await page.locator('[data-testid="ctx-cancel"]').click()
 	})
 
+	// #3857: the kit's destructive item, red ink at WCAG 1.4.3 (4.5:1) against
+	// the menu, where Nextcloud 34's --color-error tint read at 1.18:1.
+	test('#3857: Remove is readable against the menu (4.5:1 or more)', async ({
+		page,
+	}) => {
+		const placement = page
+			.locator('.grid-stack-item')
+			.filter({ has: page.locator('.cn-widget-wrapper__content') })
+			.filter({ hasNot: page.locator('.lp-title-widget') })
+			.first()
+		await expect(placement).toBeVisible({ timeout: 8_000 })
+		await placement
+			.locator('.cn-widget-wrapper__content')
+			.first()
+			.click({ button: 'right' })
+		const remove = page
+			.locator('[data-testid="ctx-remove"]')
+			.getByRole('menuitem')
+		await expect(remove).toBeVisible({ timeout: 5_000 })
+		const ratio = await remove.evaluate((el) => {
+			const rgb = (value: string) =>
+				(value.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number)
+			const background = (node: Element | null): number[] => {
+				for (let at = node; at; at = at.parentElement) {
+					const c = rgb(getComputedStyle(at).backgroundColor)
+					if (c.length === 3 || (c.length === 4 && c[3] > 0.5)) {
+						return c.slice(0, 3)
+					}
+				}
+				return [255, 255, 255]
+			}
+			const lum = ([r, g, b]: number[]) => {
+				const ch = (v: number) => {
+					const s = v / 255
+					return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+				}
+				return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+			}
+			const ink = lum(rgb(getComputedStyle(el).color).slice(0, 3))
+			const ground = lum(background(el))
+			return (Math.max(ink, ground) + 0.05) / (Math.min(ink, ground) + 0.05)
+		})
+		expect(ratio).toBeGreaterThanOrEqual(4.5)
+		await page.keyboard.press('Escape')
+	})
+
 	test('REQ-WDG-015 + persistence: Remove via context menu persists after reload', async ({
 		page,
 	}) => {
@@ -239,7 +294,7 @@ test.describe('widget-context-menu (REQ-WDG-015..017)', () => {
 
 		// Click Remove — the popover closes and the widget disappears from the DOM.
 		await page.locator('[data-testid="ctx-remove"]').click()
-		await page.getByTestId('remove-widget-confirm').click()
+		await page.getByTestId('cn-remove-widget-confirm').click()
 		await expect(menu).not.toBeVisible()
 		// The removed widget's grid item must be gone from the DOM.
 		await expect(page.locator(`[gs-id="${gsId}"]`)).toHaveCount(0, {

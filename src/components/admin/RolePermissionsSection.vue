@@ -36,7 +36,9 @@
 						trackBy="id"
 						:clearable="false"
 						data-testid="admin-role-widgets-group"
-						@update:modelValue="selectGroup($event ? $event.id : null)" />
+						@update:modelValue="
+							selectGroup($event ? $event.id : null)
+						" />
 				</div>
 				<div class="launchpad-admin__role-widgets-field">
 					<NcTextField
@@ -63,7 +65,9 @@
 				</li>
 			</ul>
 
-			<p class="launchpad-admin__role-widgets-allowed" data-testid="admin-role-widgets-allowed">
+			<p
+				class="launchpad-admin__role-widgets-allowed"
+				data-testid="admin-role-widgets-allowed">
 				{{ allowedLine }}
 			</p>
 			<p
@@ -75,10 +79,16 @@
 		</div>
 
 		<div v-if="!store.loading" class="launchpad-admin__role-widgets-actions">
-			<NcButton v-if="selectedRow" variant="tertiary" @click="confirmDelete(selectedRow)">
+			<NcButton
+				v-if="selectedRow"
+				variant="tertiary"
+				@click="confirmDelete(selectedRow)">
 				{{ t('launchpad', 'Delete rule') }}
 			</NcButton>
-			<NcButton variant="secondary" data-testid="admin-add-role" @click="openCreate">
+			<NcButton
+				variant="secondary"
+				data-testid="admin-add-role"
+				@click="openCreate">
 				<template #icon>
 					<Plus :size="20" />
 				</template>
@@ -120,14 +130,25 @@
 </template>
 
 <script>
-import { CnConfirmDialog, NcButton, NcCheckboxRadioSwitch, NcEmptyContent, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcEmptyContent,
+	NcSelect,
+	NcTextField,
+} from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import RolePermissionEditorModal from '../../modals/RolePermissionEditorModal.vue'
 import { useRoleFeaturePermissionStore } from '../../stores/roleFeaturePermissions.js'
 import { logger } from '../../utils/logger.js'
-import { disambiguate, loadWidgetCatalogueNames, nameFromId } from '../../utils/widgetCatalogueNames.js'
+import {
+	disambiguate,
+	loadWidgetCatalogueNames,
+	nameFromId,
+} from '../../utils/widgetCatalogueNames.js'
 
 export default {
 	name: 'RolePermissionsSection',
@@ -144,6 +165,10 @@ export default {
 		CnConfirmDialog,
 	},
 
+	inject: {
+		launchpadTabCount: { default: null },
+	},
+
 	/** @spec openspec/specs/admin-roles/spec.md */
 	setup() {
 		const store = useRoleFeaturePermissionStore()
@@ -152,6 +177,7 @@ export default {
 
 	data() {
 		return {
+			permissionsLoaded: false,
 			showEditor: false,
 			showDeleteDialog: false,
 			deleteTarget: null,
@@ -168,6 +194,16 @@ export default {
 
 	computed: {
 		/**
+		 * This list's number for its tab pill, once loaded; null before (#3463).
+		 *
+		 * @return {number|null}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport() {
+			return this.permissionsLoaded ? this.store.permissions.length : null
+		},
+
+		/**
 		 * The group select's options: one per configured rule.
 		 *
 		 * @return {Array<{id: string, label: string}>} The options.
@@ -176,7 +212,10 @@ export default {
 		groupOptions() {
 			return this.store.permissions.map((row) => ({
 				id: row.groupId,
-				label: row.name && row.name !== row.groupId ? `${row.name} (${row.groupId})` : row.groupId,
+				label:
+					row.name && row.name !== row.groupId
+						? `${row.name} (${row.groupId})`
+						: row.groupId,
 			}))
 		},
 
@@ -188,7 +227,11 @@ export default {
 		 */
 		selectedRow() {
 			const rows = this.store.permissions
-			return rows.find((row) => row.groupId === this.selectedGroupId) ?? rows[0] ?? null
+			return (
+				rows.find((row) => row.groupId === this.selectedGroupId)
+				?? rows[0]
+				?? null
+			)
 		},
 
 		/**
@@ -199,7 +242,10 @@ export default {
 		 */
 		selectedOption() {
 			const row = this.selectedRow
-			return row ? this.groupOptions.find((option) => option.id === row.groupId) ?? null : null
+			return row
+				? (this.groupOptions.find((option) => option.id === row.groupId)
+						?? null)
+				: null
 		},
 
 		/**
@@ -216,7 +262,9 @@ export default {
 					byId.set(id, { id, name: nameFromId(id) })
 				}
 			}
-			return disambiguate([...byId.values()]).sort((x, y) => x.name.localeCompare(y.name))
+			return disambiguate([...byId.values()]).sort((x, y) =>
+				x.name.localeCompare(y.name),
+			)
 		},
 
 		/**
@@ -236,7 +284,9 @@ export default {
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-001-feature-presence-visibility-by-role
 		 */
 		allowedNames() {
-			return this.widgets.filter((widget) => this.isAllowed(widget.id)).map((widget) => widget.name)
+			return this.widgets
+				.filter((widget) => this.isAllowed(widget.id))
+				.map((widget) => widget.name)
 		},
 
 		/**
@@ -247,7 +297,9 @@ export default {
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-005-role-precedence-for-multi-group-users
 		 */
 		notAllowedNames() {
-			return this.widgets.filter((widget) => !this.isAllowed(widget.id)).map((widget) => widget.name)
+			return this.widgets
+				.filter((widget) => !this.isAllowed(widget.id))
+				.map((widget) => widget.name)
 		},
 
 		/**
@@ -263,7 +315,9 @@ export default {
 			if (this.allowedNames.length === 0) {
 				return t('launchpad', 'Allowed: no widget.')
 			}
-			return t('launchpad', 'Allowed: {widgets}.', { widgets: this.allowedNames.join(', ') })
+			return t('launchpad', 'Allowed: {widgets}.', {
+				widgets: this.allowedNames.join(', '),
+			})
 		},
 
 		/**
@@ -274,7 +328,9 @@ export default {
 		 */
 		notAllowedLine() {
 			return t('launchpad', 'Not allowed for {group}: {widgets}.', {
-				group: this.selectedRow ? (this.selectedRow.name || this.selectedRow.groupId) : '',
+				group: this.selectedRow
+					? this.selectedRow.name || this.selectedRow.groupId
+					: '',
 				widgets: this.notAllowedNames.join(', '),
 			})
 		},
@@ -287,7 +343,11 @@ export default {
 		 */
 		matches() {
 			const needle = this.search.trim().toLowerCase()
-			return this.widgets.filter((widget) => widget.name.toLowerCase().includes(needle) || widget.id.toLowerCase().includes(needle))
+			return this.widgets.filter(
+				(widget) =>
+					widget.name.toLowerCase().includes(needle)
+					|| widget.id.toLowerCase().includes(needle),
+			)
 		},
 
 		/**
@@ -301,8 +361,12 @@ export default {
 			if (!row) {
 				return false
 			}
-			const same = (x, y) => x.length === y.length && x.every((id) => y.includes(id))
-			return !same(this.draftAllowed, row.allowedWidgets ?? []) || !same(this.draftDenied, row.deniedWidgets ?? [])
+			const same = (x, y) =>
+				x.length === y.length && x.every((id) => y.includes(id))
+			return (
+				!same(this.draftAllowed, row.allowedWidgets ?? [])
+				|| !same(this.draftDenied, row.deniedWidgets ?? [])
+			)
 		},
 
 		/**
@@ -319,6 +383,18 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('roles-permissions', count)
+			}
+		},
+
 		/** @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-007-admin-crud-for-role-feature-permissions */
 		selectedRow() {
 			this.resetDraft()
@@ -330,12 +406,12 @@ export default {
 		this.loadCatalogue()
 		try {
 			await this.store.loadPermissions()
+			this.permissionsLoaded = true
 		} catch (e) {
 			logger.error('Failed to load role permissions', e)
 		}
 		this.resetDraft()
 	},
-
 
 	methods: {
 		/**
@@ -406,7 +482,9 @@ export default {
 				return
 			}
 			if (this.allowsAll) {
-				this.draftAllowed = this.widgets.map((widget) => widget.id).filter((x) => x !== id && !this.draftDenied.includes(x))
+				this.draftAllowed = this.widgets
+					.map((widget) => widget.id)
+					.filter((x) => x !== id && !this.draftDenied.includes(x))
 				return
 			}
 			this.draftAllowed = this.draftAllowed.filter((x) => x !== id)
@@ -547,7 +625,7 @@ export default {
 
 <style scoped>
 .launchpad-admin__chip--denied {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 	color: var(--color-primary-element-text);
 }
 

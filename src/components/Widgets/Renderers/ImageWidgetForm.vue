@@ -13,7 +13,9 @@
 				v-for="card in sourceCards"
 				:key="card.value"
 				class="image-widget-form__choice"
-				:class="{ 'image-widget-form__choice--selected': source === card.value }">
+				:class="{
+					'image-widget-form__choice--selected': source === card.value,
+				}">
 				<input
 					type="radio"
 					name="image-source"
@@ -21,24 +23,34 @@
 					:value="card.value"
 					:checked="source === card.value"
 					:data-testid="'image-source-' + card.value"
-					@change="onSourceChange(card.value)">
+					@change="onSourceChange(card.value)" />
 				<span class="image-widget-form__choice-title">{{ card.title }}</span>
 				<span class="image-widget-form__choice-text">{{ card.text }}</span>
 			</label>
 		</fieldset>
 
 		<template v-if="source === 'upload'">
-			<div v-if="chosen" class="image-widget-form__chosen" data-testid="image-chosen">
+			<div
+				v-if="chosen"
+				class="image-widget-form__chosen"
+				data-testid="image-chosen">
 				<img
 					v-if="previewSrc"
 					class="image-widget-form__thumb"
 					:src="previewSrc"
-					alt="">
+					alt="" />
 				<div class="image-widget-form__chosen-text">
-					<span class="image-widget-form__chosen-name">{{ chosen.name }}</span>
-					<span class="image-widget-form__chosen-meta">{{ chosenMeta }}</span>
+					<span class="image-widget-form__chosen-name">{{
+						chosen.name
+					}}</span>
+					<span class="image-widget-form__chosen-meta">{{
+						chosenMeta
+					}}</span>
 				</div>
-				<NcButton variant="tertiary" :disabled="uploading" @click="chooseAnother">
+				<NcButton
+					variant="tertiary"
+					:disabled="uploading"
+					@click="chooseAnother">
 					{{ t('launchpad', 'Choose another') }}
 				</NcButton>
 			</div>
@@ -46,16 +58,23 @@
 				<NcButton :disabled="uploading" @click="pickFromFiles">
 					{{ t('launchpad', 'Pick from Files') }}
 				</NcButton>
-				<label class="image-widget-form__upload-label">
-					<input
-						type="file"
-						accept="image/*"
-						class="image-widget-form__file-input"
-						data-testid="image-file-input"
-						:disabled="uploading"
-						@change="onFileInput">
-					<span class="image-widget-form__upload-button">{{ t('launchpad', 'Upload') }}</span>
-				</label>
+				<!-- Both choices are NcButtons (#3760); Upload opens the hidden file input. -->
+				<NcButton
+					data-testid="image-upload-button"
+					:disabled="uploading"
+					@click="openFileInput">
+					{{ t('launchpad', 'Upload') }}
+				</NcButton>
+				<input
+					ref="fileInput"
+					type="file"
+					accept="image/*"
+					class="image-widget-form__file-input"
+					data-testid="image-file-input"
+					tabindex="-1"
+					aria-hidden="true"
+					:disabled="uploading"
+					@change="onFileInput" />
 			</div>
 		</template>
 
@@ -71,7 +90,7 @@
 				class="image-widget-form__preview"
 				data-testid="image-url-preview"
 				:src="url"
-				:alt="t('launchpad', 'Preview')">
+				:alt="t('launchpad', 'Preview')" />
 		</template>
 
 		<p v-if="fileError" class="image-widget-form__error" role="alert">
@@ -83,7 +102,9 @@
 			:label="t('launchpad', 'Text for who does not see the image')"
 			:required="true"
 			:error="altMissing"
-			:helperText="altMissing ? t('launchpad', 'Alternative text is required') : ''"
+			:helperText="
+				altMissing ? t('launchpad', 'Alternative text is required') : ''
+			"
 			@update:modelValue="updateField('alt', $event)" />
 
 		<NcTextField
@@ -109,8 +130,15 @@ import axios from '@nextcloud/axios'
 import { FilePickerClosed, getFilePickerBuilder } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
-import { describeImageFile, isUploadableImage, MAX_IMAGE_BYTES } from '../../../utils/imageFile.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
+import {
+	describeImageFile,
+	isUploadableImage,
+	MAX_IMAGE_BYTES,
+} from '../../../utils/imageFile.js'
 
 const ALLOWED_FITS = Object.freeze(['cover', 'contain', 'fill', 'none'])
 
@@ -168,11 +196,23 @@ export default {
 			url,
 			alt: typeof initial.alt === 'string' ? initial.alt : '',
 			link: typeof initial.link === 'string' ? initial.link : '',
-			fit: ALLOWED_FITS.includes(initial.fit) ? initial.fit : DEFAULT_CONTENT.fit,
+			fit: ALLOWED_FITS.includes(initial.fit)
+				? initial.fit
+				: DEFAULT_CONTENT.fit,
+
 			source: sourceOf(url),
 			// The chosen file: {name, size, width, height}; a stored upload
 			// shows its file name only.
-			chosen: url !== '' && sourceOf(url) === 'upload' ? { name: url.split('/').pop().split('?')[0] || url, size: null, width: null, height: null } : null,
+			chosen:
+				url !== '' && sourceOf(url) === 'upload'
+					? {
+							name: url.split('/').pop().split('?')[0] || url,
+							size: null,
+							width: null,
+							height: null,
+						}
+					: null,
+
 			pendingFile: null,
 			pendingPreviewUrl: '',
 			fileError: '',
@@ -256,7 +296,10 @@ export default {
 		 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-005-addedit-form
 		 */
 		fitOption() {
-			return this.fitOptions.find((option) => option.id === this.fit) ?? this.fitOptions[0]
+			return (
+				this.fitOptions.find((option) => option.id === this.fit)
+				?? this.fitOptions[0]
+			)
 		},
 
 		/**
@@ -322,6 +365,15 @@ export default {
 		},
 
 		/**
+		 * Open the browser's file chooser behind the Upload button.
+		 *
+		 * @return {void}
+		 */
+		openFileInput() {
+			this.$refs.fileInput?.click()
+		},
+
+		/**
 		 * A file from the computer.
 		 *
 		 * @param {Event} event The input's change event.
@@ -348,8 +400,18 @@ export default {
 		async pickFromFiles() {
 			const picker = getFilePickerBuilder(t('launchpad', 'Pick from Files'))
 				.setMultiSelect(false)
-				.setMimeTypeFilter(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'])
-				.addButton({ label: t('launchpad', 'Choose'), type: 'primary', callback: () => {} })
+				.setMimeTypeFilter([
+					'image/png',
+					'image/jpeg',
+					'image/gif',
+					'image/webp',
+					'image/svg+xml',
+				])
+				.addButton({
+					label: t('launchpad', 'Choose'),
+					type: 'primary',
+					callback: () => {},
+				})
 				.build()
 			let node
 			try {
@@ -365,8 +427,12 @@ export default {
 				return
 			}
 			try {
-				const response = await axios.get(node.source, { responseType: 'blob' })
-				const file = new File([response.data], node.basename || 'image', { type: node.mime || response.data?.type || '' })
+				const response = await axios.get(node.source, {
+					responseType: 'blob',
+				})
+				const file = new File([response.data], node.basename || 'image', {
+					type: node.mime || response.data?.type || '',
+				})
 				await this.holdFile(file)
 			} catch {
 				this.fileError = t('launchpad', 'The file could not be read')
@@ -393,8 +459,16 @@ export default {
 			this.fileError = ''
 			this.revokePreview()
 			this.pendingFile = file
-			this.pendingPreviewUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : ''
-			this.chosen = { name: file.name, size: file.size, width: null, height: null }
+			this.pendingPreviewUrl =
+				typeof URL.createObjectURL === 'function'
+					? URL.createObjectURL(file)
+					: ''
+			this.chosen = {
+				name: file.name,
+				size: file.size,
+				width: null,
+				height: null,
+			}
 			this.measure(this.pendingPreviewUrl)
 		},
 
@@ -411,7 +485,11 @@ export default {
 			const image = new Image()
 			image.onload = () => {
 				if (this.chosen && this.pendingPreviewUrl === src) {
-					this.chosen = { ...this.chosen, width: image.naturalWidth, height: image.naturalHeight }
+					this.chosen = {
+						...this.chosen,
+						width: image.naturalWidth,
+						height: image.naturalHeight,
+					}
 				}
 			}
 			image.src = src
@@ -438,7 +516,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-widget-content-forms-board-sync/specs/image-widget/spec.md#requirement-the-image-content-form-req-img-020
 		 */
 		revokePreview() {
-			if (this.pendingPreviewUrl && typeof URL.revokeObjectURL === 'function') {
+			if (
+				this.pendingPreviewUrl
+				&& typeof URL.revokeObjectURL === 'function'
+			) {
 				URL.revokeObjectURL(this.pendingPreviewUrl)
 			}
 			this.pendingPreviewUrl = ''
@@ -465,7 +546,9 @@ export default {
 					url = await readAsDataUrl(this.pendingFile)
 				}
 				if (typeof url !== 'string' || url === '') {
-					throw new Error(t('launchpad', 'The image could not be uploaded'))
+					throw new Error(
+						t('launchpad', 'The image could not be uploaded'),
+					)
 				}
 				this.pendingFile = null
 				this.updateField('url', url)
@@ -487,7 +570,9 @@ export default {
 		validate() {
 			const errors = []
 			if (this.url.trim() === '' && this.pendingFile === null) {
-				errors.push(t('launchpad', 'Choose an image or enter its web address'))
+				errors.push(
+					t('launchpad', 'Choose an image or enter its web address'),
+				)
 			}
 			if (this.alt.trim() === '') {
 				errors.push(t('launchpad', 'Alternative text is required'))
@@ -614,27 +699,7 @@ function readAsDataUrl(file) {
 }
 
 .image-widget-form__file-input {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	opacity: 0;
-}
-
-.image-widget-form__upload-label {
-	position: relative;
-	cursor: pointer;
-}
-
-.image-widget-form__upload-button {
-	display: inline-block;
-	padding: 8px 16px;
-	border: 1px solid var(--color-border-dark);
-	border-radius: var(--border-radius-element, var(--border-radius-pill));
-}
-
-.image-widget-form__upload-label:focus-within .image-widget-form__upload-button {
-	outline: 2px solid var(--color-primary-element);
-	outline-offset: 2px;
+	display: none;
 }
 
 .image-widget-form__error {

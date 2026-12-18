@@ -39,7 +39,8 @@ OC.L10N.register(
     "_Remove with {count} tile_::_Remove with {count} tiles_" : ["Remove with {count} tile", "Remove with {count} tiles"],
     "_Send a reminder to %n person_::_Send a reminder to %n people_" : ["Send a reminder to %n person", "Send a reminder to %n people"],
     "_The container {name} holds {count} tile. It disappears with it._::_The container {name} holds {count} tiles. They disappear with it._" : ["The container {name} holds {count} tile. It disappears with it.", "The container {name} holds {count} tiles. They disappear with it."],
-    "_Your activity from {from} to {to}: {count} action_::_Your activity from {from} to {to}: {count} actions_" : ["Your activity from {from} to {to}: {count} action", "Your activity from {from} to {to}: {count} actions"]
+    "_Your activity from {from} to {to}: {count} action_::_Your activity from {from} to {to}: {count} actions_" : ["Your activity from {from} to {to}: {count} action", "Your activity from {from} to {to}: {count} actions"],
+    "_%n widget follows the filter_::_%n widgets follow the filter_" : ["%n widget follows the filter", "%n widgets follow the filter"]
 },
 "nplurals=2; plural=(n != 1);"
 );

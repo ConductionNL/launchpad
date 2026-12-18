@@ -228,4 +228,16 @@ class DefaultAppSettingTest extends TestCase {
 		$this->assertSame('', $this->system['defaultapp']);
 		$this->assertArrayNotHasKey('default_app_enabled', $this->settings);
 	}//end testSavingTheSameValueChangesNothing()
+
+	/**
+	 * A default app that is no string is still the administrator's value, kept.
+	 *
+	 * @return void
+	 */
+	public function testClaimKeepsANonStringValue(): void {
+		$this->system['defaultapp'] = ['files'];
+
+		$this->assertSame(expected: DefaultAppSetting::KEPT, actual: $this->service()->claim());
+		$this->assertSame(expected: ['files'], actual: $this->system['defaultapp']);
+	}//end testClaimKeepsANonStringValue()
 }//end class

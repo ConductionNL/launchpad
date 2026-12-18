@@ -526,4 +526,48 @@ class LiveTileServiceBranchesTest extends TestCase {
 		$this->assertSame(6, $result['value']);
 		$this->assertFalse($result['stale']);
 	}
+
+	public function testARememberedGuardRefusalIsServedWithoutFetching(): void {
+		$this->placementWith(['sourceMode' => 'url', 'url' => 'https://example.com/api', 'valueExpr' => '$.n']);
+		$this->clientService->expects($this->never())->method('newClient');
+		$this->cache->method('get')->willReturnCallback(
+			static fn (string $key): ?string => str_starts_with($key, 'failed_')
+				? json_encode(['failedAt' => time(), 'byGuard' => ['reason' => 'blocked-private', 'host' => 'example.com']])
+				: null
+		);
+
+		$result = $this->service()->resolveForPlacement(placementId: 7);
+
+		$this->assertNull($result['value']);
+		$this->assertTrue($result['stale']);
+		$this->assertSame(expected: 'blocked-private', actual: $result['reason']);
+		$this->assertSame(expected: 'example.com', actual: $result['host']);
+	}
+
+	public function testTheBareRootExpressionReturnsTheWholeDocument(): void {
+		$this->placementWith([
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$',
+			'display' => 'list',
+			'mapping' => [['label' => 'Name', 'path' => 'name', 'role' => 'title']],
+		]);
+		$this->httpAnswers(200, '[{"name":"First"},{"name":"Second"}]');
+
+		$result = $this->service()->resolveForPlacement(placementId: 7);
+
+		$this->assertSame('list', $result['display']);
+		$this->assertSame(
+			[
+				[['label' => 'Name', 'role' => 'title', 'value' => 'First']],
+				[['label' => 'Name', 'role' => 'title', 'value' => 'Second']],
+			],
+			$result['items']
+		);
+	}
+
+	public function testRefusalOfNamesTheListReasonOrNothing(): void {
+		$this->assertNull($this->service()->refusalOf(url: 'https://example.com/x'));
+		$this->assertSame(expected: 'blocked-list', actual: $this->service()->refusalOf(url: 'https://evil.test/x'));
+	}
 }//end class

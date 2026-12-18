@@ -204,4 +204,39 @@ class ExportObjectStoreTest extends TestCase {
 		$this->expectExceptionMessage('OpenRegister is not available');
 		$store->save(schema: 'scheduled_export', data: []);
 	}//end testWithoutOpenRegister()
+
+	/**
+	 * OpenRegister is available exactly when its ObjectService can be built as an object.
+	 *
+	 * @return void
+	 */
+	public function testIsAvailableNeedsAnObjectService(): void {
+		$this->assertTrue($this->store($this->objectService())->isAvailable());
+		$this->assertFalse($this->store(null)->isAvailable());
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn('not a service');
+		$store = new ExportObjectStore($container);
+		$this->assertFalse($store->isAvailable());
+		$this->assertSame([], $store->findAll(schema: 'scheduled_export'));
+	}//end testIsAvailableNeedsAnObjectService()
+
+	/**
+	 * A find that answers nothing usable is null; a findAll that answers no list is empty.
+	 *
+	 * @return void
+	 */
+	public function testUnusableAnswersReadAsNothing(): void {
+		$service        = $this->objectService();
+		$service->found = null;
+		$this->assertNull($this->store($service)->find(schema: 'scheduled_export', uuid: 'u9'));
+		$this->assertSame('u9', $service->calls[0][1]);
+
+		$odd = new class {
+			public function findAll(array $config, bool $_rbac = true): string {
+				return 'no rows';
+			}
+		};
+		$this->assertSame([], $this->store($odd)->findAll(schema: 'scheduled_export'));
+	}//end testUnusableAnswersReadAsNothing()
 }//end class

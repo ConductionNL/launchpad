@@ -104,6 +104,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setDefaultLinkTarget(?string $defaultLinkTarget)
  * @method string|null getHierarchies()
  * @method void setHierarchies(?string $hierarchies)
+ * @method string|null getCreateAction()
+ * @method void setCreateAction(?string $createAction)
  *
  * @SuppressWarnings(PHPMD.TooManyFields) Each field maps to a documented
  *                                        column on `oc_launchpad_dashboards`
@@ -602,6 +604,14 @@ class Dashboard extends Entity implements JsonSerializable {
 	protected ?string $hierarchies = null;
 
 	/**
+	 * What the start page lets its reader create, as JSON `{label, href}`
+	 * (REQ-DCA-001). NULL means none.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $createAction = null;
+
+	/**
 	 * Whether a shared dashboard shows its Talk conversation beside it
 	 * (REQ-LEAF-006): 0 hides it, NULL or 1 shows it. NULL is the state of
 	 * every dashboard from before the switch, so they keep showing it.
@@ -789,6 +799,46 @@ class Dashboard extends Entity implements JsonSerializable {
 	}//end setHierarchiesArray()
 
 	/**
+	 * The stored create action, or null without one (REQ-DCA-001).
+	 *
+	 * @return array{label: string|array<string, string>, href: string}|null The action.
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-001-a-dashboard-may-name-one-create-action
+	 */
+	public function getCreateActionArray(): ?array {
+		if ($this->createAction === null || $this->createAction === '') {
+			return null;
+		}
+
+		$decoded = json_decode(json: $this->createAction, associative: true);
+		if (is_array($decoded) === true && isset($decoded['label'], $decoded['href']) === true) {
+			return $decoded;
+		}
+
+		return null;
+	}//end getCreateActionArray()
+
+	/**
+	 * Store a validated create action; null clears it (REQ-DCA-001).
+	 *
+	 * @param array{label: string|array<string, string>, href: string}|null $action The validated action.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-001-a-dashboard-may-name-one-create-action
+	 */
+	public function setCreateActionArray(?array $action): void {
+		$encoded = null;
+		if ($action !== null) {
+			$encoded = json_encode($action, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		}
+
+		// Entity setters resolve via __call which uses $args[0].
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->setCreateAction($encoded);
+	}//end setCreateActionArray()
+
+	/**
 	 * Serialize to JSON (owner / admin view — full payload).
 	 *
 	 * @return array The serialized dashboard.
@@ -886,6 +936,8 @@ class Dashboard extends Entity implements JsonSerializable {
 			'defaultLinkTarget' => $this->defaultLinkTarget,
 			// REQ-CWF-011: every viewer's filter bus joins widgets on these.
 			'hierarchies' => $this->getHierarchiesArray(),
+			// REQ-DCA-001: what the start page lets its reader create.
+			'createAction' => $this->getCreateActionArray(),
 			'templateCategory' => $this->templateCategory,
 			'templateDescription' => $this->templateDescription,
 			'templatePreviewImage' => $this->templatePreviewImage,

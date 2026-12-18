@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
+use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -214,7 +215,65 @@ class DemoSeedDashboards {
 		}
 
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->applyHierarchies(dashboard: $dashboard, definition: $definition);
+		$this->applyCreateAction(dashboard: $dashboard, definition: $definition);
 	}//end applyFields()
+
+	/**
+	 * Write the seed's drill-down hierarchies onto a dashboard, as the importer
+	 * and the showcases do (REQ-CWF-011), so its filter bus names each level.
+	 * Only an explicit value is written.
+	 *
+	 * @param Dashboard            $dashboard  The dashboard.
+	 * @param array<string, mixed> $definition The seed dashboard.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the seed's hierarchies are not valid descriptors.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless validator.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	private function applyHierarchies(Dashboard $dashboard, array $definition): void {
+		if (array_key_exists(key: 'hierarchies', array: $definition) === false) {
+			return;
+		}
+
+		try {
+			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $definition['hierarchies']));
+		} catch (InvalidArgumentException $e) {
+			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
+		}
+	}//end applyHierarchies()
+
+	/**
+	 * Write the seed's create action onto a dashboard: what its start page
+	 * lets the reader create (REQ-DCA-002). Only an explicit value is
+	 * written; null clears it.
+	 *
+	 * @param Dashboard            $dashboard  The dashboard.
+	 * @param array<string, mixed> $definition The seed dashboard.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the seed's create action is not valid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardCreateAction is a stateless validator.
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
+	 */
+	private function applyCreateAction(Dashboard $dashboard, array $definition): void {
+		if (array_key_exists(key: 'createAction', array: $definition) === false) {
+			return;
+		}
+
+		try {
+			$dashboard->setCreateActionArray(DashboardCreateAction::validated(value: $definition['createAction']));
+		} catch (InvalidArgumentException $e) {
+			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
+		}
+	}//end applyCreateAction()
 
 	/**
 	 * Write who a dashboard belongs to and what its audience may do: a

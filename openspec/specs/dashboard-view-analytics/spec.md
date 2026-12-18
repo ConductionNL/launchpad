@@ -300,7 +300,7 @@ The system MUST expose an admin-only endpoint that returns a daily breakdown of 
 - WHEN an admin sends `GET /api/admin/analytics/dashboards/uuid-nonexistent?period=7d`
 - THEN the system MUST return HTTP 404
 
-#### Scenario: Non-admin receives 403
+#### Scenario: Non-admin receives 403 (per-Dashboard Analytics Query)
 
 - GIVEN a logged-in non-admin user
 - WHEN they send `GET /api/admin/analytics/dashboards/uuid-109?period=7d`
@@ -340,7 +340,7 @@ The system MUST expose an admin-only endpoint that returns aggregate statistics 
 - AND when they send `GET /api/admin/analytics/summary?period=30d`
 - THEN the response MUST include `totalViewCount: 2000, totalUniqueViewers: 600`
 
-#### Scenario: Non-admin receives 403
+#### Scenario: Non-admin receives 403 (instance Summary Endpoint)
 
 - GIVEN a logged-in non-admin user
 - WHEN they send `GET /api/admin/analytics/summary?period=7d`
@@ -414,7 +414,7 @@ The system MUST expose an admin-only endpoint that exports analytics data in CSV
 - THEN the CSV MUST include only rows where `viewBucket >= CURRENT_DATE - 7 days`
 - AND rows outside the period MUST be excluded
 
-#### Scenario: Non-admin receives 403
+#### Scenario: Non-admin receives 403 (cSV Export Endpoint)
 
 - GIVEN a logged-in non-admin user
 - WHEN they send `GET /api/admin/analytics/export?period=30d`
@@ -497,7 +497,7 @@ The system MUST track per-tile (per-widget-placement) click events in a dedicate
 - AND subsequent clicks on the same date MUST increment counters in that single row (no new rows created)
 - AND the system MUST NOT persist any per-event row
 
-#### Scenario: Schema supports multiple databases
+#### Scenario: Schema supports multiple databases (tile Clicks Table Schema)
 
 @e2e exclude needs the migration run on SQLite, MySQL and PostgreSQL, and one e2e run is one database. The PHPUnit job runs the migrations on all three (database-test-matrix in .github/workflows/code-quality.yml). On the database the e2e instance runs, tests/e2e/dashboard-view-analytics-history.spec.ts introspects the live table and asserts the composite unique index refuses a second row for the same day; no test asserts that refusal on the other two backends.
 
@@ -594,7 +594,7 @@ The system MUST expose admin-only endpoints that report tile usage: a top-tiles 
 - THEN the system MUST sum only rows where `clickBucket >= '2026-04-24'`
 - AND rows from 2026-04-01 and 2026-04-15 MUST NOT be included
 
-#### Scenario: Non-admin receives 403
+#### Scenario: Non-admin receives 403 (tile Analytics Query Endpoints)
 
 - GIVEN a logged-in non-admin user
 - WHEN they send `GET /api/admin/analytics/tiles/top?period=7d`

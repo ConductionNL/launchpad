@@ -51,7 +51,13 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { closeSidebar } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
-import { addAndSaveDraft, addWidgetFromMore, enterEditMode, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	addWidgetFromMore,
+	enterEditMode,
+	saveEditDraft,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -449,12 +455,20 @@ async function optionLabels(page: Page): Promise<string[]> {
 }
 
 /**
+ * Nextcloud 35's top bar search field. Nextcloud itself binds Ctrl+K to it on
+ * every page (core UnifiedSearch.vue, `useHotKey` with `prevent: true`), so a
+ * Ctrl+K that lands there was Nextcloud's, not Launchpad's.
+ */
+const CORE_SEARCH_FIELD = '#header .unified-search-input'
+
+/**
  * Record, for every `/` and Ctrl+K keydown that reaches `window`, whether it
- * was default-prevented, and count every `focusin` from now on. Registered
- * after the app's own window listener, so it observes the app's decision.
+ * was default-prevented, and count every `focusin` outside Nextcloud's top bar
+ * search from now on. Registered after the app's own window listener, so it
+ * observes the app's decision.
  */
 async function recordKeys(page: Page): Promise<void> {
-	await page.evaluate(() => {
+	await page.evaluate((selector) => {
 		const w = window as unknown as {
 			__qsKeys: Array<{ key: string; prevented: boolean }>
 			__qsFocusins: number
@@ -469,23 +483,59 @@ async function recordKeys(page: Page): Promise<void> {
 				w.__qsKeys.push({ key: e.key, prevented: e.defaultPrevented })
 			}
 		})
-		document.addEventListener('focusin', () => {
-			w.__qsFocusins += 1
+		document.addEventListener('focusin', (e) => {
+			const target = e.target as Element | null
+			if (!target?.closest?.(selector)) {
+				w.__qsFocusins += 1
+			}
 		})
-	})
+	}, CORE_SEARCH_FIELD)
 }
 
 async function recordedKeys(page: Page): Promise<{
 	keys: Array<{ key: string; prevented: boolean }>
 	focusins: number
+	coreTookCtrlK: boolean
 }> {
-	return page.evaluate(() => {
+	return page.evaluate((selector) => {
 		const w = window as unknown as {
 			__qsKeys: Array<{ key: string; prevented: boolean }>
 			__qsFocusins: number
 		}
-		return { keys: w.__qsKeys, focusins: w.__qsFocusins }
-	})
+		const coreTookCtrlK = Boolean(document.activeElement?.closest?.(selector))
+		return { keys: w.__qsKeys, focusins: w.__qsFocusins, coreTookCtrlK }
+	}, CORE_SEARCH_FIELD)
+}
+
+/**
+ * The keydowns Launchpad intercepted: every prevented one, except a Ctrl+K
+ * that Nextcloud's own top bar search took (focus ended in its field).
+ *
+ * @param keys the recorded keydowns.
+ * @param coreTookCtrlK whether focus ended in Nextcloud's top bar search.
+ * @return the keydowns Launchpad intercepted.
+ */
+function interceptedByLaunchpad(
+	keys: Array<{ key: string; prevented: boolean }>,
+	coreTookCtrlK: boolean,
+): Array<{ key: string; prevented: boolean }> {
+	return keys.filter(
+		(k) => k.prevented && !(coreTookCtrlK && k.key.toLowerCase() === 'k'),
+	)
+}
+
+/**
+ * Where focus is after the shortcuts: where it was, or (Ctrl+K on
+ * Nextcloud 35) in Nextcloud's top bar search, never inside Launchpad.
+ *
+ * @param page the page.
+ * @return the focused element's id, or `core-search` for Nextcloud's field.
+ */
+async function focusAfterShortcuts(page: Page): Promise<string> {
+	return page.evaluate((selector) => {
+		const active = document.activeElement
+		return active?.closest?.(selector) ? 'core-search' : (active?.id ?? '')
+	}, CORE_SEARCH_FIELD)
 }
 
 /** Press `/` then Ctrl+K from the grid and prove neither did anything. */
@@ -500,22 +550,23 @@ async function assertShortcutsInert(page: Page): Promise<void> {
 	await page.keyboard.press('/')
 	await page.keyboard.press('Control+k')
 
-	const { keys, focusins } = await recordedKeys(page)
+	const { keys, focusins, coreTookCtrlK } = await recordedKeys(page)
 	expect(
 		keys.map((k) => k.key.toLowerCase()),
 		'CONTROL: both keypresses must have reached the page, or "not prevented" below is vacuous',
 	).toEqual(['/', 'k'])
 	expect(
-		keys.filter((k) => k.prevented),
-		'with no search widget the shortcuts must not be intercepted (no preventDefault)',
+		interceptedByLaunchpad(keys, coreTookCtrlK),
+		'with no search widget Launchpad must not intercept the shortcuts (no preventDefault)',
 	).toHaveLength(0)
-	expect(focusins, 'no element may receive focus as a result of / or Ctrl+K').toBe(
-		0,
-	)
 	expect(
-		await page.evaluate(() => document.activeElement?.id ?? ''),
-		'focus must still be where it was',
-	).toBe(activeBefore)
+		focusins,
+		"no element outside Nextcloud's own top bar search may receive focus as a result of / or Ctrl+K",
+	).toBe(0)
+	expect(
+		[activeBefore, 'core-search'],
+		"focus must still be where it was, or in Nextcloud's own top bar search",
+	).toContain(await focusAfterShortcuts(page))
 }
 
 /** Open the edit dialog of one `search` placement through its cog. */
@@ -675,20 +726,25 @@ test.describe('tile quick-search — no search widget placed', () => {
 		await page.keyboard.press('/')
 		await page.keyboard.press('Control+k')
 
-		const { keys, focusins } = await recordedKeys(page)
+		const { keys, focusins, coreTookCtrlK } = await recordedKeys(page)
 		expect(
 			keys.map((k) => k.key.toLowerCase()),
 			'CONTROL: both keypresses must have reached the page, or "not prevented" below is vacuous',
 		).toEqual(['/', 'k'])
+		// Nextcloud 35 binds Ctrl+K to its own top bar search on every page; that
+		// one is Nextcloud's, so only what Launchpad intercepts counts here.
 		expect(
-			keys.filter((k) => k.prevented),
-			'THEN the shortcuts are not intercepted: neither keydown is default-prevented',
+			interceptedByLaunchpad(keys, coreTookCtrlK),
+			'THEN Launchpad does not intercept the shortcuts: no keydown is default-prevented by it',
 		).toHaveLength(0)
-		expect(focusins, 'THEN no element receives focus as a result of / or Ctrl+K').toBe(0)
 		expect(
-			await page.evaluate(() => document.activeElement?.id ?? ''),
-			'and focus is still where it was',
-		).toBe(activeBefore)
+			focusins,
+			"THEN no element outside Nextcloud's own top bar search receives focus as a result of / or Ctrl+K",
+		).toBe(0)
+		expect(
+			[activeBefore, 'core-search'],
+			"and focus is where it was, or in Nextcloud's own top bar search",
+		).toContain(await focusAfterShortcuts(page))
 	})
 })
 
@@ -962,7 +1018,9 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 			// the first personal row, which need not be this one).
 			await switchToDashboard(page, MAIN_NAME)
 			await addWidgetFromMore(page)
-			await chooseAndAdd(page.locator('[data-testid="widget-picker-type-search"]'))
+			await chooseAndAdd(
+				page.locator('[data-testid="widget-picker-type-search"]'),
+			)
 			const dialog = page.getByRole('dialog', { name: /set up widget/i })
 			await expect(dialog).toBeVisible({ timeout: 10_000 })
 
@@ -1021,7 +1079,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		const dialog = await openSearchWidgetEditor(page, searchId)
 		await dialog.getByLabel('Placeholder text').fill(custom)
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -1050,7 +1108,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 		await chooseFallbackMode(page, dialog, 3)
 		await dialog.getByLabel('Search URL').fill(WIDGET_TEMPLATE)
 
-		await dialog.locator('[data-testid="add-widget-save"]').click()
+		await dialog.locator('[data-testid="cn-widget-style-save"]').click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		// The edit lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBeLessThan(300)
@@ -1096,7 +1154,9 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 
 		await chooseFallbackMode(page, dialog, 3)
 		const field = dialog.getByLabel('Search URL')
-		const save = dialog.locator('[data-testid="add-widget-save"]')
+		// The kit's Widget settings window (#3902): Save stays enabled and
+		// validates the form when pressed, so a bad template keeps it open.
+		const save = dialog.locator('[data-testid="cn-widget-style-save"]')
 		const error = 'Enter an https URL containing {query}.'
 
 		for (const bad of [
@@ -1108,14 +1168,20 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 				dialog.getByText(error).first(),
 				`"${bad}" must show the validation error`,
 			).toBeVisible()
-			await expect(save, `"${bad}" must not be saveable`).toBeDisabled()
-			await save.click({ force: true }).catch(() => undefined)
-			await expect(dialog, 'the form stays open').toBeVisible()
+			await save.click()
+			await expect(
+				dialog,
+				`"${bad}" must not be saveable: the form stays open`,
+			).toBeVisible()
 		}
 
 		// CONTROL: a valid template clears the error and enables Save.
 		await field.fill(WIDGET_TEMPLATE)
-		await expect(dialog.getByText(error)).toHaveCount(0)
+		// The form's inline error clears; the window's error list only refreshes
+		// on the next Save.
+		await expect(
+			dialog.locator('.search-widget-form').getByText(error),
+		).toHaveCount(0)
 		await expect(save).toBeEnabled()
 
 		expect(writes, 'nothing may have been saved').toHaveLength(0)
@@ -1419,7 +1485,9 @@ test.describe('search shortcuts (REQ-SPX-001..003)', () => {
 		// REQ-ADM-032: the search shortcuts are a card of Algemeen; the old
 		// tab address opens that card.
 		await page.goto(`${ADMIN_PAGE}#search-shortcuts`)
-		await expect(page).toHaveURL(/\/settings\/admin\/launchpad#search-shortcuts$/)
+		await expect(page).toHaveURL(
+			/\/settings\/admin\/launchpad#search-shortcuts$/,
+		)
 		const tab = page.locator('[data-testid="search-shortcuts-tab"]')
 		await expect(tab).toBeVisible({ timeout: 15_000 })
 		await expect(tab.getByText('Loading…')).toHaveCount(0, { timeout: 15_000 })
@@ -1617,7 +1685,7 @@ test.describe('tile quick-search — removing the widget (REQ-QSEARCH-005)', () 
 				.locator('[data-testid="cn-widget-edit-cog-delete"]')
 				.first()
 				.click()
-			await page.getByTestId('remove-widget-confirm').click()
+			await page.getByTestId('cn-remove-widget-confirm').click()
 			// The removal lands in the edit-mode draft; Save stores it (REQ-EDIT-002).
 			expect(await saveEditDraft(page)).toBeLessThan(300)
 

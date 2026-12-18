@@ -315,4 +315,26 @@ class AnnouncementReadConfirmationsTest extends TestCase {
 		);
 		$this->assertSame(expected: [self::UUID, self::OTHER], actual: $this->service()->stateOfVisible(userId: 'anna')['receipts']);
 	}//end testStateOfVisible()
+
+	/**
+	 * A concurrent first write that already confirmed the row keeps that
+	 * confirmation and writes nothing more.
+	 *
+	 * @return void
+	 */
+	public function testARaceLostToAConfirmationKeepsTheWinner(): void {
+		$this->annaReads();
+		$exception = $this->createMock(originalClassName: DbException::class);
+		$exception->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+		$receipts = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
+		$receipts->method('findOne')->willReturnOnConsecutiveCalls(null, $this->receipt(via: 'check'));
+		$receipts->method('insert')->willThrowException($exception);
+		$receipts->expects($this->never())->method('update');
+		$this->receipts = $receipts;
+
+		$answer = $this->service()->confirm(userId: 'anna', uuid: self::UUID, via: 'x');
+
+		$this->assertSame(expected: 'check', actual: $answer['confirmedVia']);
+		$this->assertSame(expected: '2026-10-27T09:15:00+00:00', actual: $answer['confirmedAt']);
+	}//end testARaceLostToAConfirmationKeepsTheWinner()
 }//end class

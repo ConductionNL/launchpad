@@ -28,6 +28,7 @@ import {
 	openAddWidgetModal,
 } from './fixtures/widget-flow.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
@@ -74,7 +75,7 @@ test.beforeAll(async () => {
 	 */
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E LabelEdit ${Date.now()}`)
@@ -187,7 +188,8 @@ test.describe('label widget — content edit round-trip', () => {
 		//   1. a "Label text" field exists (style editor has no content fields), and
 		//   2. it is pre-filled with the saved content, and
 		//   3. the primary button reads "Save" (as in create mode, REQ-WDG-010).
-		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
+		// Edit opens the kit's Widget settings window since #3902.
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		const labelField = editDialog.getByLabel(/label text/i).first()
 		await expect(labelField).toBeVisible({ timeout: 5_000 })
@@ -226,7 +228,7 @@ test.describe('label widget — content edit round-trip', () => {
 		})
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		// The primary action reads "Save" (the same in create mode, REQ-WDG-010).
 		await expect(

@@ -43,14 +43,10 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - THEN neither MUST appear under `sources`
 - AND neither MUST appear under `invalid`
 
-@e2e exclude Pinned by AttentionSourceServiceTest::testAnAppWithoutTheFileDoesNotAppear.
-
 #### Scenario: An app that is disabled for this user does not appear
 - GIVEN decidiq is enabled only for the group "bestuur" and Pieter is not in it
 - WHEN Pieter's sources are collected
 - THEN decidiq MUST NOT appear
-
-@e2e exclude Pinned by AttentionSourceServiceTest::testOnlyAppsEnabledForTheUserAreRead.
 
 #### Scenario: A broken declaration is reported and the others still work
 - GIVEN dossiq ships a valid file and learniq ships a file whose filter nests an operator (`"deadline": {"lt": "@today"}`)
@@ -65,8 +61,6 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - GIVEN an app declares `action.path: "/../settings/admin"` or `"//evil.example/x"`
 - WHEN the sources are collected
 - THEN the app MUST be reported under `invalid`
-
-@e2e exclude Pinned by AttentionSourceServiceTest::testEveryRuleOfTheDeclarationIsChecked.
 
 ### Requirement: REQ-ATT-002 The sources endpoint
 
@@ -83,8 +77,6 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - WHEN a request without a session asks `GET /api/attention/sources`
 - THEN the answer MUST be HTTP 401
 
-@e2e exclude Pinned by AttentionControllerTest::testNobodySignedInGets401.
-
 ### Requirement: REQ-ATT-003 The count and the link come from one filter
 
 For each source the widget MUST ask OpenRegister, as the signed-in user, for `/apps/openregister/api/objects/{register}/{schema}` with the source's filter and `_limit=1`, and MUST read `total` as the count.
@@ -100,15 +92,12 @@ The link into the app MUST be the declared path with the SAME filter as its quer
 - AND the link MUST be `/apps/dossiq/cases?assignee=@me&isFinalStatus=false&deadline[lt]=@today%2B1d` (the `+` is written as `%2B`, or the app would read a space)
 - AND the link's parameter names MUST equal the count's parameter names without `_limit`
 
-@e2e exclude Pinned by attentionFeed.spec.js "the count and the link carry the same filter". Not run in a browser.
-
 #### Scenario: An unknown token fails the source
 - GIVEN a source whose filter holds `owner: "@manager"`
 - WHEN the widget prepares the count
 - THEN no request MUST be sent for that source
 - AND the source MUST be shown as failed
 
-@e2e exclude Pinned by attentionFeed.spec.js "an unknown token fails the source and sends nothing".
 
 ### Requirement: REQ-ATT-004 Merging and ranking
 
@@ -122,14 +111,10 @@ Each line MUST show the title, the reason with the count filled in, the app's na
 - THEN the lines MUST be pipelinq, dossiq, decidiq, in that order
 - AND the dossiq line MUST read "3 of your cases are past their deadline or end today." and link to dossiq
 
-@e2e exclude Needs three apps that ship the file. Pinned by attentionFeed.spec.js "ranks by severity, then count, then app" and AttentionWidget.spec.js "shows one line per item that needs attention".
-
 #### Scenario: A source that does not need attention is left out
 - GIVEN learniq's count is 0 and its item says `op: "gt"`, `value: 0`
 - WHEN the widget renders
 - THEN no learniq line MUST be shown
-
-@e2e exclude Pinned by AttentionWidget.spec.js "leaves out a source that does not need attention".
 
 ### Requirement: REQ-ATT-005 A failure is shown as a failure
 
@@ -147,29 +132,21 @@ One failing source MUST NOT stop the other sources from being shown.
 - THEN it MUST show "Could not check: dossiq"
 - AND it MUST NOT show "Nothing needs your attention right now."
 
-@e2e exclude Staging a failing OpenRegister answer needs request interception against an app that ships the file. Pinned by AttentionWidget.spec.js "a failed source is named and never reads as nothing to do".
-
 #### Scenario: One app fails and another needs attention
 - GIVEN dossiq's count fails and pipelinq's count is 5
 - WHEN the widget renders
 - THEN the pipelinq line MUST be shown
 - AND "Could not check: dossiq" MUST be shown under it
 
-@e2e exclude Pinned by AttentionWidget.spec.js "a failed source does not hide the others".
-
 #### Scenario: Everything checked, nothing to do
 - GIVEN two sources, both checked, both with count 0
 - WHEN the widget renders
 - THEN it MUST show "Nothing needs your attention right now."
 
-@e2e exclude Pinned by AttentionWidget.spec.js "says nothing needs attention only when every source was checked".
-
 #### Scenario: No app declares anything
 - GIVEN the sources endpoint answers with no sources and no invalid declarations
 - WHEN the widget renders
 - THEN it MUST show "None of your apps reports attention items yet."
-
-@e2e exclude Pinned by AttentionWidget.spec.js "says so when no app declares anything". This is also what the widget shows on an instance today, until an app ships the file; that was not looked at in a browser.
 
 ### Requirement: REQ-ATT-006 The widget type
 
@@ -179,8 +156,6 @@ LaunchPad MUST offer the widget as type `attention`, named "First today", in the
 - GIVEN an employee edits a dashboard
 - WHEN they open the add-widget picker
 - THEN "First today" MUST be offered
-
-@e2e exclude Not run in a browser. Pinned by widgetRegistry.completeness.spec.js, which holds the registry equal to lib/widget-types.json.
 
 ### Requirement: Vandaag eerst can draw one card per record (REQ-ATT-007)
 
@@ -312,7 +287,7 @@ source's `action.path` with `/apps/<appId>`. Without `content.sources` the widge
 - WHEN the widget loads
 - THEN that source's app is named as failed and the other sources still show
 
-#### Scenario: a widget without the option
+#### Scenario: a widget without the option (attention widget can carry its own sources)
 - GIVEN an attention widget without `content.sources`
 - WHEN it loads
 - THEN it counts the apps' declared sources only, as before
@@ -352,7 +327,7 @@ rows and no row filter. Without `layout: "rows"` the widget MUST draw as before.
 - THEN each row shows the mark, the title and reason, the app chip and the action button on one line
 - AND no filter field is drawn
 
-#### Scenario: a widget without the option
+#### Scenario: a widget without the option (attention widget can draw ruled rows with the app)
 - GIVEN an attention widget with `layout: "columns"`
 - WHEN it renders
 - THEN no severity mark span is drawn and the columns layout is unchanged

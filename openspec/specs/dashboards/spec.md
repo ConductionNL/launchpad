@@ -261,6 +261,11 @@ Users MUST be able to set one of their dashboards as the active dashboard, ensur
 - THEN exactly one dashboard (id 8) MUST have `isActive: 1`
 - AND all other 4 dashboards MUST have `isActive: 0`
 
+#### Scenario: Choosing a dashboard in More activates it
+- GIVEN user "alice" has two personal dashboards and "Work" is active
+- WHEN she opens More and chooses "Personal"
+- THEN the page MUST send POST /api/dashboard/{id}/activate for "Personal"
+
 ### Requirement: Dashboard Name Validation (REQ-DASH-007)
 
 Dashboard names MUST be validated for length and content.
@@ -706,7 +711,6 @@ order.
 - **WHEN** any user opens the workspace page
 - **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
   the empty state
-@e2e exclude needs a brand-new install with no dashboard of any type, which would empty the shared instance. Pinned by tests/Unit/Service/DashboardServiceActiveResolutionTest.php::testStep7EmptyStateReturnsNull and tests/Unit/Controller/PageControllerHelpersTest.php::testNoActiveDashboardDescribesAnEmptyGroupWorkspace
 
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
@@ -1111,6 +1115,35 @@ Deleting a dashboard with children MUST require an explicit `?cascade=true` quer
 - THEN the system MUST return HTTP 403 (ownership check fails)
 - AND alice's dashboards MUST NOT be deleted
 
+### Requirement: REQ-DASH-031 Publication-state schema
+
+The system MUST track dashboard publication state via three new database columns: `publication_status` (string enum), `publish_at` (nullable datetime), and `published_at` (nullable datetime). These columns enable the draft → published → scheduled workflow on top of the existing `oc_launchpad_dashboards` table without breaking pre-existing rows.
+
+#### Scenario: Schema addition and migration backfill
+
+- GIVEN a LaunchPad instance with existing dashboards before the publication-state migration
+- WHEN migration `Version001011Date20260502130000` is applied
+- THEN the schema MUST add three columns to `oc_launchpad_dashboards`:
+  - `publication_status VARCHAR(20) NOT NULL DEFAULT 'published'`
+  - `publish_at DATETIME NULL`
+  - `published_at DATETIME NULL`
+- AND all existing dashboard rows MUST acquire `publication_status = 'published'` automatically via the column default (no explicit UPDATE statement is needed — design D1)
+- AND a composite index `launchpad_dash_user_pub` on `(user_id, publication_status)` MUST be created
+- NOTE: New dashboards created after the migration default to `'draft'` via application logic in `DashboardFactory::create()`, NOT via the column default. The column default exists only to backfill pre-existing rows safely.
+
+#### Scenario: Timestamp formats
+
+- GIVEN a dashboard with `publishAt` or `publishedAt` set
+- WHEN the dashboard is serialized to JSON via `Dashboard::jsonSerialize()`
+- THEN both timestamps MUST be returned as `Y-m-d H:i:s` strings (the canonical storage format used elsewhere on the entity)
+- AND null timestamps MUST be present in the JSON envelope with the value `null`
+
+#### Scenario: Scheduled state requires publishAt
+
+- GIVEN a dashboard with `publicationStatus = 'scheduled'`
+- THEN `publishAt` MUST be a non-null timestamp strictly greater than `now()` at the moment of the schedule call
+- AND attempting to schedule a dashboard with a past or null `publishAt` MUST raise the canonical `InvalidArgumentException` mapped to HTTP 400
+
 ### Requirement: REQ-DASH-032 Publish action
 
 `POST /api/dashboards/{uuid}/publish` MUST make the dashboard's newest version its published version, stamping
@@ -1210,6 +1243,47 @@ correctness; `DashboardService::materialiseScheduledDashboards()` MAY flip the r
 - **THEN** each MUST get that version as its published version, stamped, and the method MUST return the count
 @e2e exclude every read materialises lazily, so no HTTP response shows whether the stored row flipped; pinned by PHPUnit on the service
 
+### Requirement: REQ-DASH-035 Migration backfill to published state
+
+The publication-state migration MUST preserve the visibility of every dashboard that existed before the change. Pre-existing rows MUST default to `published` so users continue to see what they saw immediately before the upgrade.
+
+#### Scenario: Existing dashboards default to published after migration
+
+- GIVEN a LaunchPad instance with N existing dashboards before the migration
+- WHEN `Version001011Date20260502130000::changeSchema()` runs
+- THEN the `publication_status` column MUST be added with `DEFAULT 'published'`
+- AND every existing row MUST acquire `'published'` via the column default — no explicit `UPDATE` statement is required (design D1)
+
+#### Scenario: New dashboards default to draft despite the column default
+
+- GIVEN the migration has run (column default is `'published'`)
+- WHEN any user creates a new dashboard via `POST /api/dashboard`
+- THEN the new dashboard MUST be persisted with `publicationStatus = 'draft'` because `DashboardFactory::create()` overrides the default before insertion
+- AND the dashboard MUST NOT appear in `GET /api/dashboards/visible` for any non-owner non-admin caller until explicitly published
+
+### Requirement: REQ-DASH-036 Draft visibility restrictions
+
+A dashboard in `draft` state MUST be visible only to its owner and to Nextcloud administrators. Draft dashboards MUST NOT appear in any visible-dashboard listing for any other user.
+
+#### Scenario: Draft dashboard hidden from other users
+
+- GIVEN user "alice" has a draft dashboard `D`
+- WHEN user "bob" calls `GET /api/dashboards/visible`
+- THEN `D` MUST NOT be present in the response
+
+#### Scenario: Draft dashboard visible to owner
+
+- GIVEN user "alice" has a draft dashboard `D`
+- WHEN alice calls `GET /api/dashboards/visible`
+- THEN `D` MUST be present in the response with `publicationStatus = 'draft'`
+
+#### Scenario: Admin can see draft dashboards of other users
+
+- GIVEN user "alice" has a draft dashboard `D`
+- AND "root" is a Nextcloud administrator
+- WHEN root calls `GET /api/dashboards/visible`
+- THEN `D` MUST be present in the response (admin-override visibility)
+
 ### Requirement: REQ-DASH-037 Frontend store mirrors publication state
 
 The Pinia dashboard store MUST track `publicationStatus`, `publishAt`, and `publishedAt` for every dashboard fetched from `/api/dashboards/visible` or `/api/dashboard`. Store actions MUST exist for publish / unpublish / schedule and MUST patch the local copy in place on success so the UI reflects the new state without a full reload.
@@ -1234,7 +1308,7 @@ The Pinia dashboard store MUST track `publicationStatus`, `publishAt`, and `publ
 - WHEN `dashboardStore.publishDashboard(D.uuid)` resolves successfully
 - THEN the local copy in `dashboards[]` (and `activeDashboard` when matching) MUST receive the updated `publicationStatus`, `publishAt`, and `publishedAt` without a separate `loadDashboards()` round-trip
 
-### Requirement: REQ-DASH-015 Admin group-management UI
+### Requirement: REQ-DASH-046 Admin group-management UI
 
 The admin settings MUST expose a **Group dashboards** tab under the
 existing Beheer tab strip that lists every Nextcloud group + the
@@ -1249,6 +1323,19 @@ endpoints).
 - THEN they MUST see one row per Nextcloud group + a `default` row at the top
 - AND each row MUST show the count of group-shared dashboards already configured for that group
 - AND each row MUST expose a quick-action menu (View / Create / Manage)
+
+#### Scenario: The create dialog asks for a name first
+
+- GIVEN the user is an administrator on the Group dashboards tab
+- WHEN they choose Create on the `default` row
+- THEN the create dialog MUST open with its submit disabled until the name has two or more characters
+- AND Cancel MUST close it without a request
+
+#### Scenario: Manage lists the group's dashboards
+
+- GIVEN the user is an administrator on the Group dashboards tab
+- WHEN they choose Manage on the `default` row
+- THEN the manage dialog MUST open with the group's dashboards, or its empty state when there are none
 
 #### Scenario: Admin creates a group-shared dashboard
 
@@ -1403,7 +1490,7 @@ verifiable form per ADR-005's auth-attribute contract.
 
 `createGroup` is the exception (Ruben, 21 Nov 2026): an Editor may create a group dashboard for a group they belong to, so it carries `#[NoAdminRequired]` and checks `GroupDashboardCreation::allows()` before it reads the body.
 
-#### Scenario: Non-admin cannot create a group-shared dashboard
+#### Scenario: Non-admin cannot create a group-shared dashboard (group-shared dashboard CRUD is admin-only and declared as such)
 
 - **GIVEN** an authenticated user "bob" who is not an administrator and has
   no LaunchPad Admin or Editor role
@@ -1703,6 +1790,12 @@ REQ-EDIT-002 and then go on. A reload or closing the tab with changes MUST trigg
 - **THEN** "Save changes?" MUST open with Don't save, Keep editing and Save
 - **AND** Don't save MUST open the other dashboard with the move not stored
 
+#### Scenario: A reload with changes warns
+
+- **GIVEN** the owner changed the column count in edit mode, so the pill reads "Draft · 1 change"
+- **WHEN** they reload the page
+- **THEN** the browser's leave warning MUST be shown
+
 ### Requirement: Cancel discards the draft (REQ-EDIT-004)
 
 Cancel MUST leave edit mode without storing anything. With changes in the draft it MUST first ask "Discard changes?"
@@ -1714,6 +1807,12 @@ was stored before edit mode began.
 - **GIVEN** the owner removed a widget in edit mode
 - **WHEN** they choose Cancel and then Discard
 - **THEN** edit mode MUST end, the widget MUST be back in its cell, and no request to remove it MUST have been sent
+
+#### Scenario: Cancel without changes leaves at once
+
+- **GIVEN** the owner in edit mode with no changes
+- **WHEN** they choose Cancel
+- **THEN** edit mode MUST end at once, with no question asked
 
 ### Requirement: Exactly one version of a dashboard is published (REQ-PUB-001)
 
@@ -1760,7 +1859,6 @@ dashboard to the draft flow, with the version of that moment published.
 - **WHEN** she saves edit mode
 - **THEN** the new version MUST be the published version and the page MUST show no draft bar
 
-@e2e exclude pinned by PHPUnit on DashboardPublicationService::afterSave without readers
 
 #### Scenario: The first share starts the draft flow
 
@@ -1768,7 +1866,6 @@ dashboard to the draft flow, with the version of that moment published.
 - **WHEN** Sanne shares it with Jan and then saves a change (version 4)
 - **THEN** Jan MUST see version 3, Sanne MUST see version 4 with the draft bar, and the bar MUST offer Publish now
 
-@e2e exclude pinned by PHPUnit on DashboardAudience::hasReaders and afterSave
 
 ### Requirement: REQ-PUB-002a The embed subjects are read once, not per page render
 
@@ -1783,15 +1880,11 @@ next render reads the tokens again. When the token store cannot be read nothing 
 - **WHEN** she opens the page again within five minutes
 - **THEN** the render MUST answer REQ-PUB-002 without reading the embed tokens through OpenRegister
 
-@e2e exclude pinned by PHPUnit DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce
-
 #### Scenario: A new embed token counts at once
 
 - **GIVEN** the same board and a kept list that does not name it
 - **WHEN** an administrator creates an embed token for "Mijn week" and Sanne then saves a change
 - **THEN** the board MUST have readers and the change MUST go to the draft flow
-
-@e2e exclude pinned by PHPUnit EmbedObjectStoreTest::testATokenWriteDropsTheKeptSubjects
 
 ### Requirement: Readers always get the published version (REQ-PUB-003)
 
@@ -1820,7 +1913,6 @@ MUST read the placement table directly.
 - **WHEN** a group member lists dashboards and opens its link
 - **THEN** it MUST not be listed and the link MUST answer 404, while Sanne and administrators open it with the draft bar
 
-@e2e exclude pinned by PHPUnit per reader route in PlacementReaderTest
 
 ### Requirement: Publishing can be scheduled on the draft (REQ-PUB-004)
 
@@ -1886,7 +1978,6 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
-@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
 
 #### Scenario: A dashboard that never had a version
 
@@ -1894,7 +1985,6 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
 
-@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)
 
@@ -1920,7 +2010,6 @@ has no readers (REQ-PUB-002).
 - **WHEN** she chooses Save and publish under the edit bar
 - **THEN** one request MUST save the draft and publish it, edit mode MUST end and no bar MUST remain
 
-@e2e exclude pinned by Vitest ViewsVersionView (Save and publish asks the save to publish) and PHPUnit on the save
 
 #### Scenario: Viewing the published version
 
@@ -2097,3 +2186,30 @@ Dashboard lists ordered by creation time MUST break a tie on the creation timest
 - WHEN Sanne opens the dashboard switcher and expands "HR" on PostgreSQL
 - THEN "Onboarding" is listed before "Vacation rules", on every load
 @e2e tests/e2e/dashboards-tree-ui.spec.ts
+
+### Requirement: Edit mode runs on the shared page editor (REQ-EDIT-010)
+
+In edit mode the dashboard's grid MUST be the shared page editor (`CnPageEditor` from `@conduction/nextcloud-vue`,
+hydra change `shared-page-editor-kit`), embedded: placing, moving, resizing, the widget menu and undo and redo are the
+editor's, while the draft, its Save, the edit lock and the draft bar stay the dashboard's (REQ-EDIT-001..004). Every
+change the editor makes MUST land in the draft only, and MUST NOT change a placement field the editor does not edit
+(tile content, visibility rules, compulsory flags, translations). Out of edit mode the dashboard MUST render as before.
+
+#### Scenario: A move through the editor is a draft change
+
+- **GIVEN** the owner in edit mode
+- **WHEN** they move a widget to another cell
+- **THEN** the pill MUST read "Draft · 1 change", no request to store the widget MUST have been sent, and the
+  placement's other fields MUST be unchanged
+
+#### Scenario: Undo takes a change back
+
+- **GIVEN** the owner in edit mode who moved one widget
+- **WHEN** they choose Undo (or press Ctrl+Z)
+- **THEN** the widget MUST be back in its cell and the pill MUST read "No changes"
+
+#### Scenario: Configure keeps launchpad's windows
+
+- **GIVEN** the owner in edit mode
+- **WHEN** they choose Configure on a link tile
+- **THEN** the tile form MUST open, and on a text widget the widget settings window MUST open

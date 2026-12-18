@@ -41,11 +41,16 @@ test.use({ viewport: SCREEN })
 test.beforeAll(async () => {
 	admin = await adminContext()
 	const name = `E2E Slepen ${STAMP}`
-	const created = await admin.post(`${API}/dashboard`, { data: { name, slug: `e2e-slepen-${STAMP}` } })
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name, slug: `e2e-slepen-${STAMP}` },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dash = body.dashboard ?? body.data?.dashboard ?? body
-	dashboard = { id: Number(dash.id), slug: String(dash.slug ?? `e2e-slepen-${STAMP}`) }
+	dashboard = {
+		id: Number(dash.id),
+		slug: String(dash.slug ?? `e2e-slepen-${STAMP}`),
+	}
 })
 
 test.afterAll(async () => {
@@ -76,11 +81,24 @@ async function storedCount(): Promise<number> {
 async function openPicker(page: Page): Promise<Locator> {
 	await page.goto(`${APP}/${dashboard!.slug}`)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	const card = page.getByTestId(CARD)
 	await expect(card).toBeVisible({ timeout: 15_000 })
 	await card.scrollIntoViewIfNeeded()
 	return card
+}
+
+/**
+ * The Add widget window collapsed into its tray while a card is dragged, found
+ * by its role and name (what a screen reader announces).
+ *
+ * @param page The page.
+ * @return The tray.
+ */
+function tray(page: Page): Locator {
+	return page.getByRole('region', {
+		name: /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/,
+	})
 }
 
 /**
@@ -90,60 +108,96 @@ async function openPicker(page: Page): Promise<Locator> {
  * @return The new widgets' cells.
  */
 async function draftCells(page: Page): Promise<number[][]> {
-	return page.evaluate(() => [...document.querySelectorAll('.grid-stack > .grid-stack-item')]
-		.filter((item) => String(item.querySelector('[data-placement-id]')?.getAttribute('data-placement-id') ?? '').startsWith('draft'))
-		.map((item) => ['gs-x', 'gs-y', 'gs-w', 'gs-h'].map((name) => Number(item.getAttribute(name) ?? 0))))
+	return page.evaluate(() =>
+		[...document.querySelectorAll('.grid-stack > .grid-stack-item')]
+			.filter((item) =>
+				String(
+					item
+						.querySelector('[data-placement-id]')
+						?.getAttribute('data-placement-id') ?? '',
+				).startsWith('draft'),
+			)
+			.map((item) =>
+				['gs-x', 'gs-y', 'gs-w', 'gs-h'].map((name) =>
+					Number(item.getAttribute(name) ?? 0),
+				),
+			),
+	)
 }
 
 // @e2e widgets::dragging-calendar-to-a-free-spot
 // @e2e widgets::the-drop-lands-in-the-draft
-test('dragging a card onto the grid shows the tray and the outline, and drops it into the draft there', async ({ page }) => {
+test('dragging a card onto the grid shows the tray and the outline, and drops it into the draft there', async ({
+	page,
+}) => {
 	const before = await storedCount()
 	const card = await openPicker(page)
-	const grid = (await page.locator('.cn-dashboard-grid .grid-stack').boundingBox())!
+	const grid = (await page
+		.locator('.cn-dashboard-grid .grid-stack')
+		.boundingBox())!
 	const from = (await card.boundingBox())!
 
 	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
 	await page.mouse.down()
-	await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 3 })
+	await page.mouse.move(
+		from.x + from.width / 2 + 10,
+		from.y + from.height / 2 + 10,
+		{ steps: 3 },
+	)
 	// Column 7, row 3: the middle of the seventh column, the middle of the third row.
-	await page.mouse.move(grid.x + grid.width * 6.5 / 12, grid.y + 60 * 2 + 30, { steps: 15 })
+	await page.mouse.move(grid.x + (grid.width * 6.5) / 12, grid.y + 60 * 2 + 30, {
+		steps: 15,
+	})
 
-	await expect(page.getByTestId('widget-picker-tray')).toBeVisible()
-	await expect(page.getByTestId('widget-picker-tray')).toHaveAttribute('aria-label', /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/)
-	await expect(page.getByTestId('widget-picker-tray-slot')).toContainText(/is on the dashboard|ligt op het dashboard/)
-	await expect(page.getByTestId('widget-picker-tray-slot')).toHaveCount(1)
-	const outline = page.getByTestId('drop-outline')
+	await expect(tray(page)).toBeVisible()
+	// The tray names the dragged card among the others.
+	await expect(
+		tray(page).locator('.cn-widget-picker-tray__card--dragged'),
+	).toHaveCount(1)
+	await expect(
+		tray(page).locator('.cn-widget-picker-tray__card--dragged'),
+	).toContainText(/activit/i)
+	const outline = page.getByTestId('cn-widget-drop-outline')
 	await expect(outline).toBeVisible()
-	await expect(page.getByTestId('drop-outline-line')).toContainText(/^(Column 7, row 3|Kolom 7, rij 3) · /)
+	await expect(page.getByTestId('cn-widget-drop-outline-line')).toContainText(
+		/^(Column 7, row 3|Kolom 7, rij 3) · /,
+	)
 
 	await page.mouse.up()
-	await expect(page.getByTestId('widget-picker-tray')).toHaveCount(0)
-	await expect(page.getByRole('dialog', { name: /add widget|widget toevoegen/i })).toBeVisible()
-	await expect.poll(() => draftCells(page)).toEqual([[6, 2, expect.any(Number), expect.any(Number)]])
+	await expect(tray(page)).toHaveCount(0)
+	await expect(
+		page.getByRole('dialog', { name: /add widget|widget toevoegen/i }),
+	).toBeVisible()
+	await expect
+		.poll(() => draftCells(page))
+		.toEqual([[6, 2, expect.any(Number), expect.any(Number)]])
 	expect(await storedCount(), 'nothing is stored before Save').toBe(before)
 })
 
 // @e2e widgets::escape-cancels-the-drag
-test('Escape in Choose column and row adds nothing and the window is back', async ({ page }) => {
+test('Escape in Choose column and row adds nothing and the window is back', async ({
+	page,
+}) => {
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	await page.getByTestId('widget-picker-add-at-choose').click()
-	await expect(page.getByTestId('drop-outline')).toBeVisible()
+	await page.getByTestId('cn-widget-picker-add-at-choose').click()
+	await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
 	await page.keyboard.press('Escape')
-	await expect(page.getByTestId('drop-outline')).toHaveCount(0)
-	await expect(page.getByTestId('widget-picker-tray')).toHaveCount(0)
+	await expect(page.getByTestId('cn-widget-drop-outline')).toHaveCount(0)
+	await expect(tray(page)).toHaveCount(0)
 	expect(await draftCells(page)).toEqual([])
 })
 
 // @e2e widgets::first-free-spot-by-keyboard
-test('Enter on a card opens Add at… with the first free spot in its label, and places it there', async ({ page }) => {
+test('Enter on a card opens Add at… with the first free spot in its label, and places it there', async ({
+	page,
+}) => {
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	const menu = page.getByTestId('widget-picker-add-at')
-	await expect(menu).toHaveAttribute('role', 'menu')
+	const menu = page.getByTestId('cn-widget-picker-add-at')
+	await expect(menu.getByRole('menu')).toBeVisible()
 	const first = menu.getByRole('menuitem').first()
 	await expect(first).toBeFocused()
 	const label = (await first.textContent()) ?? ''
@@ -152,19 +206,35 @@ test('Enter on a card opens Add at… with the first free spot in its label, and
 	await expect(menu.getByRole('menuitem')).toHaveCount(4)
 
 	await page.keyboard.press('Enter')
-	await expect.poll(() => draftCells(page)).toEqual([[Number(match![1]) - 1, Number(match![2]) - 1, expect.any(Number), expect.any(Number)]])
+	await expect
+		.poll(() => draftCells(page))
+		.toEqual([
+			[
+				Number(match![1]) - 1,
+				Number(match![2]) - 1,
+				expect.any(Number),
+				expect.any(Number),
+			],
+		])
 })
 
 // @e2e widgets::choosing-column-and-row
-test('Choose column and row moves the outline with the arrows and Enter places it', async ({ page }) => {
+test('Choose column and row moves the outline with the arrows and Enter places it', async ({
+	page,
+}) => {
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	const free = (await page.getByTestId('widget-picker-add-at-free').textContent()) ?? ''
+	const free =
+		(await page.getByTestId('cn-widget-picker-add-at-free').textContent()) ?? ''
 	const [, column, row] = free.match(/(\d+)\D+(\d+)/)!.map(Number)
-	await page.getByTestId('widget-picker-add-at-choose').click()
-	await expect(page.getByTestId('drop-outline')).toBeVisible()
-	await expect(page.getByText(/Arrow keys choose, Enter places, Esc goes back to the card\.|Pijltjes kiezen, Enter plaatst, Esc terug naar de kaart\./)).toBeVisible()
+	await page.getByTestId('cn-widget-picker-add-at-choose').click()
+	await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
+	await expect(
+		page.getByText(
+			/Arrow keys choose, Enter places, Esc goes back to the card\.|Pijltjes kiezen, Enter plaatst, Esc terug naar de kaart\./,
+		),
+	).toBeVisible()
 	await page.keyboard.press('ArrowRight')
 	await page.keyboard.press('ArrowRight')
 	await page.keyboard.press('Enter')

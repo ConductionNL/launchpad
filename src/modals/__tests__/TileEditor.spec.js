@@ -192,7 +192,9 @@ describe('TileEditor health-ping config — REQ-HPING-001', () => {
 		wrapper.vm.form.healthPingEnabled = true
 		wrapper.vm.form.healthUrl = 'https://blocked.example.com'
 		await wrapper.vm.checkHealthUrlAllowed()
-		expect(wrapper.vm.healthUrlError).toBe('blocked.example.com is not on the list of allowed websites for fetching. An administrator changes this under Security.')
+		expect(wrapper.vm.healthUrlError).toBe(
+			'blocked.example.com is not on the list of allowed websites for fetching. An administrator changes this under Security.',
+		)
 	})
 
 	it('checkHealthUrlAllowed clears the error for an allow-listed host', async () => {
@@ -210,5 +212,27 @@ describe('TileEditor health-ping config — REQ-HPING-001', () => {
 		wrapper.vm.form.healthUrl = 'https://example.com'
 		await wrapper.vm.checkHealthUrlAllowed()
 		expect(validateHealthPingConfig).not.toHaveBeenCalled()
+	})
+})
+
+describe('TileEditor buttons (#3497)', () => {
+	it('draws a tertiary Cancel and a primary Save, embedded', () => {
+		const wrapper = mount(TileEditor, {
+			propsData: {
+				open: true,
+				tile: { id: 1, title: 'Wiki', url: 'https://example.com' },
+				embedded: true,
+			},
+		})
+		const cancel = wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find((b) => b.attributes('data-testid') === 'tile-editor-cancel')
+		const save = wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find((b) => b.attributes('data-testid') === 'tile-editor-save')
+		// NcButton is a bare stub here: its props fall through as attributes.
+		expect(cancel.attributes('variant')).toBe('tertiary')
+		expect(save.attributes('variant')).toBe('primary')
+		expect(TileEditor.components.Check).toBeTruthy()
 	})
 })

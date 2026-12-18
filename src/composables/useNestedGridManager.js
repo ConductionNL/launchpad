@@ -15,8 +15,11 @@
  *   - disableOneColumnMode : true — nested grids do NOT respond to
  *     viewport breakpoints; they retain 4 columns regardless of viewport
  *     width (paired with grid-layout REQ-GRID-015 added by this change).
- *   - acceptWidgets : true — drag-from-picker into the inner grid works
- *     in edit mode without disturbing the outer grid (REQ-CONT-005).
+ *   - acceptWidgets : false — the inner grid takes no dragged widget. A
+ *     child enters a container only through its own "Add widget here"
+ *     (REQ-CONT-005), which stores it; a dashboard widget dragged over a
+ *     container stays on the dashboard grid (#3480: GridStack took it into
+ *     the inner grid, nothing stored it and the draft never noticed).
  *
  * `placeNewWidget(spec, placements, options)` mirrors the outer-grid
  * helper but is bounded to 4 columns. The persistence callback wires
@@ -74,7 +77,7 @@ export function getNestedGridOptions() {
 		column: NESTED_COLUMNS,
 		cellHeight: NESTED_CELL_HEIGHT,
 		margin: NESTED_MARGIN,
-		acceptWidgets: true,
+		acceptWidgets: false,
 		disableOneColumnMode: true,
 	}
 }

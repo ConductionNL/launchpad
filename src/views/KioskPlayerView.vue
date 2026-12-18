@@ -39,7 +39,10 @@
 				     REQ-TTL-007: with the title widget in the grid there is no
 				     header row: a screen has no More. -->
 				<DashboardPageHeader
-					v-if="!hasGroundHeaderOf(layer.entry) && !hasTitlePlacement(layer.entry.placements)"
+					v-if="
+						!hasGroundHeaderOf(layer.entry)
+						&& !hasTitlePlacement(layer.entry.placements)
+					"
 					:dashboard="layer.entry.dashboard || {}"
 					:source="headerSourceOf(layer.entry)" />
 				<PublicDashboardGrid
@@ -94,7 +97,12 @@ import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue
 import { REQUIRED_TEXT_PROP } from '../constants/propDefinitions.js'
 import { kioskWidgetReader } from '../services/publicWidgetClient.js'
 import { hideCursorWhenIdle } from '../utils/kioskMode.js'
-import { prefersReducedMotion, transitionPlan, TRANSITIONS } from '../utils/kioskTransition.js'
+import {
+	prefersReducedMotion,
+	transitionPlan,
+	TRANSITIONS,
+} from '../utils/kioskTransition.js'
+import { pageLanguageParams } from '../utils/readerLanguage.js'
 import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 /** A network failure is retried this soon, whatever the refresh interval. */
@@ -180,12 +188,22 @@ export default {
 		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-4
 		 */
 		layers() {
-			const layers = [{ key: this.currentKey, role: 'current', entry: this.current }]
+			const layers = [
+				{ key: this.currentKey, role: 'current', entry: this.current },
+			]
 			if (this.outgoing) {
-				layers.push({ key: this.outgoing.key, role: 'outgoing', entry: this.outgoing.entry })
+				layers.push({
+					key: this.outgoing.key,
+					role: 'outgoing',
+					entry: this.outgoing.entry,
+				})
 			}
 			if (this.preloaded) {
-				layers.push({ key: this.preloaded.key, role: 'preload', entry: this.preloaded.entry })
+				layers.push({
+					key: this.preloaded.key,
+					role: 'preload',
+					entry: this.preloaded.entry,
+				})
 			}
 			return layers
 		},
@@ -355,7 +373,9 @@ export default {
 			if (!el?.querySelectorAll) {
 				return []
 			}
-			const header = [...el.children].filter((child) => !child.classList.contains('kiosk-player__grid'))
+			const header = [...el.children].filter(
+				(child) => !child.classList.contains('kiosk-player__grid'),
+			)
 			return [...header, ...el.querySelectorAll('[data-placement-id]')]
 		},
 
@@ -447,7 +467,10 @@ export default {
 					generateUrl(
 						`/apps/launchpad/kiosk/${encodeURIComponent(this.token)}`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: { Accept: 'application/json' },
+						params: pageLanguageParams(),
+					},
 				)
 				this.apply(data)
 				this.offline = false
@@ -511,7 +534,8 @@ export default {
 			if (this.entries.length === 0) {
 				return
 			}
-			const dwellMs = Math.max(10, Number(this.current?.dwellSeconds) || 10) * 1000
+			const dwellMs =
+				Math.max(10, Number(this.current?.dwellSeconds) || 10) * 1000
 			const next = (this.index + 1) % this.entries.length
 			this.prefetchTimer = setTimeout(
 				() => this.prefetch(next),
@@ -541,7 +565,11 @@ export default {
 				return
 			}
 			prefetched.result.then((fresh) => {
-				if (fresh !== null && this.prefetched?.result === prefetched.result && this.entries[index]?.dashboard?.uuid === uuid) {
+				if (
+					fresh !== null
+					&& this.prefetched?.result === prefetched.result
+					&& this.entries[index]?.dashboard?.uuid === uuid
+				) {
 					this.preloaded = { key: nextLayerKey++, index, entry: fresh }
 				}
 			})
@@ -564,7 +592,10 @@ export default {
 					generateUrl(
 						`/apps/launchpad/kiosk/${encodeURIComponent(this.token)}/dashboards/${encodeURIComponent(uuid)}`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: { Accept: 'application/json' },
+						params: pageLanguageParams(),
+					},
 				)
 				.then(({ data }) => (data?.dashboard ? { ...entry, ...data } : null))
 				.catch(() => null)
@@ -603,9 +634,16 @@ export default {
 			for (let step = 1; step <= count; step++) {
 				const index = (this.index + step) % count
 				const entry = this.entries[index]
-				const ready = this.prefetched?.index === index && this.prefetched.uuid === entry?.dashboard?.uuid
-				const fresh = await this.withinEntryTimeout(ready ? this.prefetched.result : this.fetchEntry(entry))
-				if (fresh !== null && this.entries[index]?.dashboard?.uuid === fresh.dashboard?.uuid) {
+				const ready =
+					this.prefetched?.index === index
+					&& this.prefetched.uuid === entry?.dashboard?.uuid
+				const fresh = await this.withinEntryTimeout(
+					ready ? this.prefetched.result : this.fetchEntry(entry),
+				)
+				if (
+					fresh !== null
+					&& this.entries[index]?.dashboard?.uuid === fresh.dashboard?.uuid
+				) {
 					this.show(index, fresh, ready)
 					break
 				}
@@ -630,7 +668,10 @@ export default {
 		show(index, fresh, ready) {
 			const moved = index !== this.index
 			const leaving = { key: this.currentKey, entry: this.current }
-			const preloaded = ready && this.preloaded?.index === index && this.preloaded.entry?.dashboard?.uuid === fresh.dashboard?.uuid
+			const preloaded =
+				ready
+				&& this.preloaded?.index === index
+				&& this.preloaded.entry?.dashboard?.uuid === fresh.dashboard?.uuid
 			const preloadedKey = preloaded ? this.preloaded.key : null
 			this.entries.splice(index, 1, fresh)
 			this.index = index
@@ -652,7 +693,8 @@ export default {
 		 */
 		announce(entry) {
 			const name = entry?.dashboard?.name || entry?.dashboard?.title || ''
-			this.announcement = name === '' ? '' : t('launchpad', 'Now showing {name}', { name })
+			this.announcement =
+				name === '' ? '' : t('launchpad', 'Now showing {name}', { name })
 		},
 
 		/**
@@ -690,7 +732,10 @@ export default {
 	z-index: 10000;
 	overflow: hidden;
 	min-height: 100vh;
-	background: var(--nldesign-component-content-surface-background-color, var(--color-background-hover, var(--color-main-background)));
+	background: var(
+		--nldesign-component-content-surface-background-color,
+		var(--color-background-hover, var(--color-main-background))
+	);
 	color: var(--color-main-text);
 }
 
@@ -771,23 +816,39 @@ export default {
 }
 
 @keyframes kiosk-fade-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
 }
 
 @keyframes kiosk-fade-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
 }
 
 @keyframes kiosk-scroll-out {
-	from { transform: translateX(0); }
-	to { transform: translateX(-100%); }
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-100%);
+	}
 }
 
 @keyframes kiosk-scroll-in {
-	from { transform: translateX(100%); }
-	to { transform: translateX(0); }
+	from {
+		transform: translateX(100%);
+	}
+	to {
+		transform: translateX(0);
+	}
 }
 
 /* Whoever asks for reduced motion gets instant switches: the player plans no

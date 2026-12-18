@@ -172,6 +172,7 @@ class DashboardVersion extends Entity implements JsonSerializable {
 			'createdAt' => $this->createdAt,
 			'note' => $this->note,
 			'sizeBytes' => $size,
+			'publishedAt' => $this->publishedAt,
 		];
 	}//end jsonSerialize()
 }//end class

@@ -95,7 +95,7 @@ class TenantThemeServiceTest extends TestCase {
 			[
 				'status'      => 'error',
 				'error'       => 'insufficient_contrast',
-				'message'     => 'Primary colour #0099CC against surface #FFFFFF has contrast ratio 3.2:1. WCAG AA requires 4.5:1 for text.',
+				'message'     => 'Primary color #0099CC against surface #FFFFFF has contrast ratio 3.2:1. WCAG AA requires 4.5:1 for text.',
 				'fieldErrors' => ['cssVariables.--c-primary' => 'insufficient_contrast'],
 			],
 			$primary
@@ -122,7 +122,20 @@ class TenantThemeServiceTest extends TestCase {
 		}
 
 		$this->assertSame(['cssVariables.color' => 'invalid_cssVariables'], $this->service()->createTheme(input: ['cssVariables' => ['color' => 'red']] + self::ZEIST, userId: 'a')['fieldErrors']);
+		$this->assertSame(['cssVariables' => 'invalid_cssVariables'], $this->service()->createTheme(input: ['cssVariables' => 'red'] + self::ZEIST, userId: 'a')['fieldErrors']);
 	}//end testEveryBadFieldIsRefused()
+
+	/**
+	 * Without a surface colour there is nothing to measure contrast against, so any colours are kept.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASurfaceContrastIsNotChecked(): void {
+		$theme = $this->service()->createTheme(input: ['cssVariables' => ['--c-primary' => '#FFFFFF', '--c-text' => '#FEFEFE']] + self::ZEIST, userId: 'admin');
+
+		$this->assertSame('obj-1', $theme['id']);
+		$this->assertArrayNotHasKey('error', $theme);
+	}//end testWithoutASurfaceContrastIsNotChecked()
 
 	/**
 	 * An update keeps the id and creator; the list counts the tokens using a theme.

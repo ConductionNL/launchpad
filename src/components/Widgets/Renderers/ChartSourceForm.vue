@@ -5,42 +5,40 @@
 
 <template>
 	<div class="chart-source-form">
-		<fieldset class="chart-source-form__source">
-			<legend>{{ t('launchpad', 'Data source') }}</legend>
-			<NcCheckboxRadioSwitch
+		<template v-if="source === 'register'">
+			<!-- The source choice sits in the kit form's one Data source section (#3738);
+				the period is explained once, by the period field (#3735). -->
+			<CnChartWidgetForm
+				ref="registerForm"
+				:value="registerValue"
+				periodHint=""
+				@update:content="onRegisterContent">
+				<template #source>
+					<ChartSourceChoice
+						:modelValue="source"
+						:name="`${domId}-source`"
+						@update:modelValue="setSource" />
+				</template>
+			</CnChartWidgetForm>
+
+			<PeriodFieldSelect
+				:register="registerSource.register"
+				:schema="registerSource.schema"
+				:modelValue="periodField"
+				@update:modelValue="setPeriodField" />
+		</template>
+
+		<template v-else>
+			<h4 class="chart-source-form__section">
+				{{ t('launchpad', 'Data source') }}
+			</h4>
+			<ChartSourceChoice
 				:modelValue="source"
-				value="register"
 				:name="`${domId}-source`"
-				type="radio"
-				data-testid="chart-source-register"
-				@update:modelValue="setSource('register')">
-				{{ t('launchpad', 'A register query') }}
-			</NcCheckboxRadioSwitch>
-			<NcCheckboxRadioSwitch
-				:modelValue="source"
-				value="manual"
-				:name="`${domId}-source`"
-				type="radio"
-				data-testid="chart-source-manual"
-				@update:modelValue="setSource('manual')">
-				{{ t('launchpad', 'Values you enter') }}
-			</NcCheckboxRadioSwitch>
-		</fieldset>
+				@update:modelValue="setSource" />
+		</template>
 
-		<CnChartWidgetForm
-			v-if="source === 'register'"
-			ref="registerForm"
-			:value="registerValue"
-			@update:content="onRegisterContent" />
-
-		<PeriodFieldSelect
-			v-if="source === 'register'"
-			:register="registerSource.register"
-			:schema="registerSource.schema"
-			:modelValue="periodField"
-			@update:modelValue="setPeriodField" />
-
-		<template v-else-if="kind === 'pie'">
+		<template v-if="source === 'manual' && kind === 'pie'">
 			<div
 				v-for="(row, index) in slices"
 				:key="`slice-${index}`"
@@ -49,18 +47,27 @@
 				<NcTextField
 					:modelValue="row.label"
 					:label="t('launchpad', 'Label')"
-					@update:modelValue="setSlice(index, { label: String($event) })" />
+					@update:modelValue="
+						setSlice(index, { label: String($event) })
+					" />
 				<NcTextField
 					:modelValue="String(row.value)"
 					type="number"
 					:label="t('launchpad', 'Value')"
-					@update:modelValue="setSlice(index, { value: Number($event) })" />
+					@update:modelValue="
+						setSlice(index, { value: Number($event) })
+					" />
 				<NcTextField
 					:modelValue="row.colour"
-					:label="t('launchpad', 'Colour (optional)')"
+					:label="t('launchpad', 'Color (optional)')"
 					placeholder="#3669a5"
-					@update:modelValue="setSlice(index, { colour: String($event) })" />
-				<NcButton variant="tertiary" :aria-label="t('launchpad', 'Remove this value')" @click="removeSlice(index)">
+					@update:modelValue="
+						setSlice(index, { colour: String($event) })
+					" />
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('launchpad', 'Remove this value')"
+					@click="removeSlice(index)">
 					<template #icon>
 						<Delete :size="18" />
 					</template>
@@ -71,10 +78,15 @@
 			</NcButton>
 		</template>
 
-		<template v-else>
+		<template v-else-if="source === 'manual'">
 			<NcTextField
 				:modelValue="categoriesText"
-				:label="t('launchpad', 'Labels on the horizontal axis, separated by commas')"
+				:label="
+					t(
+						'launchpad',
+						'Labels on the horizontal axis, separated by commas',
+					)
+				"
 				placeholder="apr, mei, jun"
 				data-testid="chart-source-categories"
 				@update:modelValue="setCategories(String($event))" />
@@ -104,8 +116,13 @@
 					:modelValue="row.valuesText"
 					:label="t('launchpad', 'Values, separated by commas')"
 					placeholder="112, 98, 130"
-					@update:modelValue="setLine(index, { valuesText: String($event) })" />
-				<NcButton variant="tertiary" :aria-label="t('launchpad', 'Remove this series')" @click="removeLine(index)">
+					@update:modelValue="
+						setLine(index, { valuesText: String($event) })
+					" />
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('launchpad', 'Remove this series')"
+					@click="removeLine(index)">
 					<template #icon>
 						<Delete :size="18" />
 					</template>
@@ -121,10 +138,14 @@
 <script>
 import { CnChartWidgetForm } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
+import ChartSourceChoice from './ChartSourceChoice.vue'
 import PeriodFieldSelect from './PeriodFieldSelect.vue'
-import { NULLABLE_OBJECT_PROP, OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	OBJECT_PROP,
+} from '../../../constants/propDefinitions.js'
 
 let domIdCounter = 0
 
@@ -135,7 +156,11 @@ let domIdCounter = 0
  * @return {number[]}
  */
 function numbersOf(text) {
-	return String(text || '').split(',').map((part) => part.trim()).filter((part) => part !== '').map((part) => Number(part.replace(',', '.')) || 0)
+	return String(text || '')
+		.split(',')
+		.map((part) => part.trim())
+		.filter((part) => part !== '')
+		.map((part) => Number(part.replace(',', '.')) || 0)
 }
 
 /**
@@ -159,8 +184,15 @@ export function kindOf(content) {
 function slicesOf(content) {
 	const labels = Array.isArray(content.labels) ? content.labels : []
 	const values = Array.isArray(content.series) ? content.series : []
-	const colours = content.colorMap && typeof content.colorMap === 'object' ? content.colorMap : {}
-	return labels.map((label, index) => ({ label: String(label), value: Number(values[index]) || 0, colour: String(colours[label] || '') }))
+	const colours =
+		content.colorMap && typeof content.colorMap === 'object'
+			? content.colorMap
+			: {}
+	return labels.map((label, index) => ({
+		label: String(label),
+		value: Number(values[index]) || 0,
+		colour: String(colours[label] || ''),
+	}))
 }
 
 /**
@@ -195,7 +227,15 @@ function linesOf(content) {
 export default {
 	name: 'ChartSourceForm',
 
-	components: { CnChartWidgetForm, Delete, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField, PeriodFieldSelect },
+	components: {
+		ChartSourceChoice,
+		CnChartWidgetForm,
+		Delete,
+		NcButton,
+		NcSelect,
+		NcTextField,
+		PeriodFieldSelect,
+	},
 
 	props: {
 		/**
@@ -223,11 +263,21 @@ export default {
 			kind,
 			initial,
 			source: initial.source === 'manual' ? 'manual' : 'register',
-			registerContent: { chartKind: initial.chartKind, dataSource: initial.dataSource },
+			registerContent: {
+				chartKind: initial.chartKind,
+				dataSource: initial.dataSource,
+			},
+
 			slices: kind === 'pie' ? slicesOf(initial) : [],
-			categoriesText: Array.isArray(initial.categories) ? initial.categories.join(', ') : '',
+			categoriesText: Array.isArray(initial.categories)
+				? initial.categories.join(', ')
+				: '',
+
 			lines: kind === 'graph' ? linesOf(initial) : [],
-			periodField: typeof initial.dataSource?.periodField === 'string' ? initial.dataSource.periodField : '',
+			periodField:
+				typeof initial.dataSource?.periodField === 'string'
+					? initial.dataSource.periodField
+					: '',
 		}
 	},
 
@@ -238,7 +288,10 @@ export default {
 		 * @spec openspec/changes/chart-presets/specs/chart-presets/spec.md#requirement-a-chart-reads-a-register-query-or-entered-values-req-chartp-003
 		 */
 		registerValue() {
-			return { chartKind: this.initial.chartKind, dataSource: this.initial.dataSource }
+			return {
+				chartKind: this.initial.chartKind,
+				dataSource: this.initial.dataSource,
+			}
 		},
 
 		/**
@@ -249,7 +302,10 @@ export default {
 		 */
 		registerSource() {
 			const dataSource = this.registerContent?.dataSource || {}
-			return { register: String(dataSource.register || ''), schema: String(dataSource.schema || '') }
+			return {
+				register: String(dataSource.register || ''),
+				schema: String(dataSource.schema || ''),
+			}
 		},
 
 		/**
@@ -259,9 +315,15 @@ export default {
 		 * @spec openspec/changes/chart-presets/specs/chart-presets/spec.md#requirement-a-chart-reads-a-register-query-or-entered-values-req-chartp-003
 		 */
 		assembledContent() {
-			const { labels, series, colorMap, categories, dataSource, ...preset } = this.initial
+			const { labels, series, colorMap, categories, dataSource, ...preset } =
+				this.initial
 			if (this.source === 'register') {
-				return { ...preset, source: 'register', ...this.registerContent, dataSource: this.datedSource(this.registerContent.dataSource) }
+				return {
+					...preset,
+					source: 'register',
+					...this.registerContent,
+					dataSource: this.datedSource(this.registerContent.dataSource),
+				}
 			}
 			if (this.kind === 'pie') {
 				const shown = this.slices.filter((row) => row.label.trim() !== '')
@@ -270,14 +332,26 @@ export default {
 					source: 'manual',
 					labels: shown.map((row) => row.label.trim()),
 					series: shown.map((row) => row.value),
-					colorMap: Object.fromEntries(shown.filter((row) => row.colour.trim() !== '').map((row) => [row.label.trim(), row.colour.trim()])),
+					colorMap: Object.fromEntries(
+						shown
+							.filter((row) => row.colour.trim() !== '')
+							.map((row) => [row.label.trim(), row.colour.trim()]),
+					),
 				}
 			}
 			return {
 				...preset,
 				source: 'manual',
-				categories: this.categoriesText.split(',').map((part) => part.trim()).filter((part) => part !== ''),
-				series: this.lines.map((row) => ({ name: row.name.trim(), type: row.type, data: numbersOf(row.valuesText) })),
+				categories: this.categoriesText
+					.split(',')
+					.map((part) => part.trim())
+					.filter((part) => part !== ''),
+
+				series: this.lines.map((row) => ({
+					name: row.name.trim(),
+					type: row.type,
+					data: numbersOf(row.valuesText),
+				})),
 			}
 		},
 	},
@@ -309,11 +383,19 @@ export default {
 		 */
 		setSource(source) {
 			this.source = source
-			if (source === 'manual' && this.kind === 'pie' && this.slices.length === 0) {
+			if (
+				source === 'manual'
+				&& this.kind === 'pie'
+				&& this.slices.length === 0
+			) {
 				this.addSlice()
 				return
 			}
-			if (source === 'manual' && this.kind === 'graph' && this.lines.length === 0) {
+			if (
+				source === 'manual'
+				&& this.kind === 'graph'
+				&& this.lines.length === 0
+			) {
 				this.addLine()
 				return
 			}
@@ -332,7 +414,9 @@ export default {
 				return dataSource
 			}
 			const { periodField, ...rest } = dataSource
-			return this.periodField === '' ? rest : { ...rest, periodField: this.periodField }
+			return this.periodField === ''
+				? rest
+				: { ...rest, periodField: this.periodField }
 		},
 
 		/**
@@ -351,7 +435,10 @@ export default {
 		 * @spec openspec/changes/chart-presets/specs/chart-presets/spec.md#requirement-a-chart-reads-a-register-query-or-entered-values-req-chartp-003
 		 */
 		onRegisterContent(content) {
-			this.registerContent = { chartKind: content.chartKind, dataSource: content.dataSource }
+			this.registerContent = {
+				chartKind: content.chartKind,
+				dataSource: content.dataSource,
+			}
 			this.emitContent()
 		},
 
@@ -439,12 +526,21 @@ export default {
 			}
 			const content = this.assembledContent
 			if (this.kind === 'pie') {
-				return content.labels.length > 0 ? [] : [t('launchpad', 'Enter at least one value with a label')]
+				return content.labels.length > 0
+					? []
+					: [t('launchpad', 'Enter at least one value with a label')]
 			}
-			const named = content.series.filter((line) => line.name !== '' && line.data.length > 0)
+			const named = content.series.filter(
+				(line) => line.name !== '' && line.data.length > 0,
+			)
 			return content.categories.length > 0 && named.length > 0
 				? []
-				: [t('launchpad', 'Enter the axis labels and at least one named series with values')]
+				: [
+						t(
+							'launchpad',
+							'Enter the axis labels and at least one named series with values',
+						),
+					]
 		},
 	},
 }
@@ -457,10 +553,14 @@ export default {
 	gap: 12px;
 }
 
-.chart-source-form__source {
-	margin: 0;
-	padding: 0;
-	border: 0;
+.chart-source-form__section {
+	/* The kit form's section heading (CnChartWidgetForm), for the one Data
+	   source section of entered values. */
+	margin: 8px 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.8em;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
 }
 
 .chart-source-form__row {

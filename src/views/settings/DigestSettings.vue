@@ -14,7 +14,12 @@
 		:name="t('launchpad', 'Summary by email')">
 		<div data-testid="launchpad-summary-mail">
 			<p class="summary-mail-settings__hint">
-				{{ t('launchpad', 'A mail with new announcements and what changed on your dashboards') }}
+				{{
+					t(
+						'launchpad',
+						'A mail with new announcements and what changed on your dashboards',
+					)
+				}}
 			</p>
 			<fieldset class="summary-mail-settings__choices">
 				<legend>{{ t('launchpad', 'How often?') }}</legend>
@@ -29,11 +34,23 @@
 					:data-testid="`launchpad-summary-mail-${option.value}`"
 					@update:modelValue="onChoose">
 					{{ option.label }}
-					<span v-if="option.hint" class="summary-mail-settings__option-hint">{{ option.hint }}</span>
+					<span
+						v-if="option.hint"
+						class="summary-mail-settings__option-hint"
+						>{{ option.hint }}</span
+					>
 				</NcCheckboxRadioSwitch>
 			</fieldset>
-			<NcNoteCard v-if="loaded && !hasEmail" type="warning" data-testid="launchpad-summary-mail-no-email">
-				{{ t('launchpad', 'You have no email address, so no summary can be sent to you. Add one in your Nextcloud account.') }}
+			<NcNoteCard
+				v-if="loaded && !hasEmail"
+				type="warning"
+				data-testid="launchpad-summary-mail-no-email">
+				{{
+					t(
+						'launchpad',
+						'You have no email address, so no summary can be sent to you. Add one in your Nextcloud account.',
+					)
+				}}
 			</NcNoteCard>
 			<NcNoteCard v-if="saveError" type="error">
 				{{ t('launchpad', 'Your choice could not be saved.') }}
@@ -83,8 +100,16 @@ export default {
 		options() {
 			return [
 				{ value: 'off', label: t('launchpad', 'Off'), hint: '' },
-				{ value: 'daily', label: t('launchpad', 'Daily'), hint: t('launchpad', 'At 07:30, only when something changed') },
-				{ value: 'weekly', label: t('launchpad', 'Weekly'), hint: t('launchpad', 'On Monday at 07:30') },
+				{
+					value: 'daily',
+					label: t('launchpad', 'Daily'),
+					hint: t('launchpad', 'At 07:30, only when something changed'),
+				},
+				{
+					value: 'weekly',
+					label: t('launchpad', 'Weekly'),
+					hint: t('launchpad', 'On Monday at 07:30'),
+				},
 			]
 		},
 	},
@@ -119,7 +144,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-personal-settings-dialog/specs/personal-settings/spec.md
 		 */
 		apply(data) {
-			this.frequency = ['off', 'daily', 'weekly'].includes(data?.frequency) ? data.frequency : 'off'
+			this.frequency = ['off', 'daily', 'weekly'].includes(data?.frequency)
+				? data.frequency
+				: 'off'
 			this.hasEmail = data?.hasEmail !== false
 		},
 

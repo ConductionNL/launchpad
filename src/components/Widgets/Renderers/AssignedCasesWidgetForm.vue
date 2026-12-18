@@ -6,18 +6,19 @@
 <template>
 	<div class="assigned-cases-widget-form">
 		<p class="assigned-cases-widget-form__hint">
-			{{ t('launchpad', 'Shows the open cases assigned to the person viewing, from the register below. Each person sees what OpenRegister lets them see.') }}
+			{{
+				t(
+					'launchpad',
+					'Shows the open cases assigned to the person viewing, from the register below. Each person sees what OpenRegister lets them see.',
+				)
+			}}
 		</p>
-		<NcTextField
-			:modelValue="register"
-			:label="t('launchpad', 'Register')"
-			data-testid="assigned-cases-form-register"
-			@update:modelValue="update({ register: String($event) })" />
-		<NcTextField
-			:modelValue="schema"
-			:label="t('launchpad', 'Schema')"
-			data-testid="assigned-cases-form-schema"
-			@update:modelValue="update({ schema: String($event) })" />
+		<CnRegisterSchemaSelect
+			:register="register"
+			:schema="schema"
+			data-testid="assigned-cases-form-source"
+			@update:register="update({ register: String($event ?? '') })"
+			@update:schema="update({ schema: String($event ?? '') })" />
 		<NcTextField
 			:modelValue="String(limit)"
 			type="number"
@@ -30,9 +31,13 @@
 </template>
 
 <script>
+import { CnRegisterSchemaSelect } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { NcTextField } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 /**
  * AssignedCasesWidgetForm: the register and schema the `assigned-cases`
@@ -44,7 +49,7 @@ import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinit
 export default {
 	name: 'AssignedCasesWidgetForm',
 
-	components: { NcTextField },
+	components: { CnRegisterSchemaSelect, NcTextField },
 
 	props: {
 		/**
@@ -69,7 +74,10 @@ export default {
 		return {
 			register: String(initial.register || 'dossiq'),
 			schema: String(initial.schema || 'case'),
-			limit: Number.isInteger(initial.limit) && initial.limit > 0 ? initial.limit : 4,
+			limit:
+				Number.isInteger(initial.limit) && initial.limit > 0
+					? initial.limit
+					: 4,
 		}
 	},
 
@@ -87,7 +95,12 @@ export default {
 			Object.assign(this, change)
 			// Keys this form does not edit (showCounts, showAllLink) are kept.
 			const initial = this.editingWidget?.content || this.value || {}
-			this.$emit('update:content', { ...initial, register: this.register.trim(), schema: this.schema.trim(), limit: this.limit })
+			this.$emit('update:content', {
+				...initial,
+				register: this.register.trim(),
+				schema: this.schema.trim(),
+				limit: this.limit,
+			})
 		},
 
 		/**

@@ -107,6 +107,17 @@ class EmbedGateTest extends TestCase {
 		$this->assertSame('token-7', $refusal->tokenId);
 	}//end testAnExpiredTokenIsA401WithTheChallengeAndItsGenuineId()
 
+	public function testAPayloadThatIsNotAnObjectOrAJtiThatIsNotAStringYieldsNothing(): void {
+		$jose = new JoseEncoding();
+		$this->assertFalse($this->gate()->carriesEmbedToken(request: $this->bearerJwt(jwt: 'a.' . $jose->base64Url('"launchpad"') . '.c')));
+
+		$this->tokens->method('validateToken')->willThrowException(new TokenExpiredException('expired'));
+		$refusal = $this->refusalOf(fn () => $this->gate()->authenticate(request: $this->bearer(claims: ['iss' => 'launchpad', 'jti' => 7]), allowQuery: false));
+
+		$this->assertSame(['error' => 'token_expired', 'message' => 'The provided token has expired'], $refusal->body);
+		$this->assertSame('', $refusal->tokenId);
+	}//end testAPayloadThatIsNotAnObjectOrAJtiThatIsNotAStringYieldsNothing()
+
 	public function testARevokedTokenIsA401(): void {
 		$jwt = self::jwt(['iss' => 'launchpad', 'jti' => 'token-8']);
 		$this->tokens->method('validateToken')->willThrowException(new TokenRevokedException('revoked'));

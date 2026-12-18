@@ -41,8 +41,16 @@
  * @spec openspec/changes/openregister-leaf-integrations/specs/dashboard-talk-leaf/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
-import type { CreatedGroupDashboard, DashboardRow } from './support/dashboardsSpec.ts'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
+import type {
+	CreatedGroupDashboard,
+	DashboardRow,
+} from './support/dashboardsSpec.ts'
 import type { OwnDashboard } from './support/ownDashboard.ts'
 import type { Principal } from './support/principals.ts'
 
@@ -101,6 +109,52 @@ test.afterAll(async () => {
 })
 
 /**
+ * The page's HTML with Talk enabled in its `integrationApps` initial state
+ * (base64 JSON in a hidden input). A page without that state is left as it was.
+ *
+ * @param html the page as the server sent it.
+ * @return the page.
+ */
+function withTalkEnabled(html: string): string {
+	return html.replace(
+		/(id="initial-state-launchpad-integrationApps" value=")([^"]*)(")/,
+		(_whole, before: string, value: string, after: string) => {
+			const apps = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+			const enabled = { ...(apps ?? {}), spreed: true, openregister: true }
+			return (
+				before
+				+ Buffer.from(JSON.stringify(enabled), 'utf8').toString('base64')
+				+ after
+			)
+		},
+	)
+}
+
+/**
+ * Place the discussion widget on a dashboard: since
+ * dashboard-discussion-widget it is on no dashboard unless added (REQ-LEAF-002).
+ *
+ * @param api a context that may edit the dashboard.
+ * @param dashboardId the dashboard.
+ * @return nothing; throws when the placement is refused.
+ */
+async function placeDiscussion(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<void> {
+	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
+		data: {
+			widgetId: 'discussion',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 4,
+		},
+	})
+	expect(res.status(), await res.text()).toBeLessThan(300)
+}
+
+/**
  * Make the page see Talk as installed, and answer Talk's own routes.
  *
  * @param context the browser context, before the page navigates.
@@ -113,25 +167,52 @@ async function pretendTalkIsInstalled(context: BrowserContext): Promise<string[]
 			configurable: true,
 			get: () => roots,
 			set: (value: unknown) => {
-				roots = value !== null && typeof value === 'object'
-					? { ...(value as Record<string, string>), spreed: '/apps/spreed' }
-					: value
+				roots =
+					value !== null && typeof value === 'object'
+						? {
+								...(value as Record<string, string>),
+								spreed: '/apps/spreed',
+							}
+						: value
 			},
 		})
 	})
+	// The widget picker and the page keep a `discussion` placement only when
+	// the server says Talk is enabled for the viewer (`integrationApps`,
+	// REQ-LEAF-002), so the page's initial state says so too.
+	await context.route(
+		(url) => url.pathname.replace(/\/$/, '').endsWith('/apps/launchpad'),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			await route.fulfill({
+				response,
+				body: withTalkEnabled(await response.text()),
+			})
+		},
+	)
 	const stubbed: string[] = []
 	await context.route(/\/(ocs\/v[12]\.php\/)?apps\/spreed\//, async (route) => {
 		const url = route.request().url()
 		stubbed.push(url)
 		if (/\.(m?js)(\?|$)/.test(url)) {
-			await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
+			await route.fulfill({
+				status: 200,
+				contentType: 'application/javascript',
+				body: '',
+			})
 		} else if (/\.css(\?|$)/.test(url)) {
 			await route.fulfill({ status: 200, contentType: 'text/css', body: '' })
 		} else {
 			await route.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: JSON.stringify({ ocs: { meta: { status: 'ok', statuscode: 200 }, data: [] } }),
+				body: JSON.stringify({
+					ocs: { meta: { status: 'ok', statuscode: 200 }, data: [] },
+				}),
 			})
 		}
 	})
@@ -153,11 +234,19 @@ async function openWithTalk(
 	uuid: string,
 ): Promise<{ context: BrowserContext; page: Page; integrationStatuses: number[] }> {
 	await setStartDashboard(principal.api, uuid)
-	const { context, page } = await loginAs(browser, principal.username, principal.password)
+	const { context, page } = await loginAs(
+		browser,
+		principal.username,
+		principal.password,
+	)
 	await pretendTalkIsInstalled(context)
 	const integrationStatuses: number[] = []
 	page.on('response', (res) => {
-		if (res.url().includes(`/objects/launchpad/dashboard/${uuid}/integrations/talk`)) {
+		if (
+			res
+				.url()
+				.includes(`/objects/launchpad/dashboard/${uuid}/integrations/talk`)
+		) {
 			integrationStatuses.push(res.status())
 		}
 	})
@@ -166,10 +255,19 @@ async function openWithTalk(
 		timeout: 30_000,
 	})
 	const seen = await page.evaluate(() => {
-		const roots = (window as unknown as { OC?: { appswebroots?: Record<string, string> } }).OC?.appswebroots
-		return Boolean(roots && Object.hasOwn(roots, 'spreed') && Object.hasOwn(roots, 'openregister'))
+		const roots = (
+			window as unknown as { OC?: { appswebroots?: Record<string, string> } }
+		).OC?.appswebroots
+		return Boolean(
+			roots
+			&& Object.hasOwn(roots, 'spreed')
+			&& Object.hasOwn(roots, 'openregister'),
+		)
 	})
-	expect(seen, 'the page must see both openregister and spreed in OC.appswebroots').toBe(true)
+	expect(
+		seen,
+		'the page must see both openregister and spreed in OC.appswebroots',
+	).toBe(true)
 	return { context, page, integrationStatuses }
 }
 
@@ -181,11 +279,23 @@ async function openWithTalk(
  * @param integrationStatuses the talk integration responses so far.
  * @return nothing.
  */
-async function expectDiscussion(page: Page, integrationStatuses: number[]): Promise<void> {
+async function expectDiscussion(
+	page: Page,
+	integrationStatuses: number[],
+): Promise<void> {
 	await expect(page.locator(DISCUSSION)).toBeVisible({ timeout: 20_000 })
-	await expect(page.locator(DISCUSSION)).toContainText('Discussion')
-	await expect.poll(() => integrationStatuses.length, { timeout: 15_000 }).toBeGreaterThan(0)
-	expect(integrationStatuses.every((status) => status === 200), JSON.stringify(integrationStatuses)).toBe(true)
+	await expect(page.locator(DISCUSSION)).toHaveAttribute(
+		'aria-label',
+		'Discussion',
+	)
+	await expect(page.locator(DISCUSSION)).toHaveAttribute('data-state', 'shown')
+	await expect
+		.poll(() => integrationStatuses.length, { timeout: 15_000 })
+		.toBeGreaterThan(0)
+	expect(
+		integrationStatuses.every((status) => status === 200),
+		JSON.stringify(integrationStatuses),
+	).toBe(true)
 }
 
 /**
@@ -202,10 +312,14 @@ async function principal(prefix: string): Promise<Principal> {
 }
 
 test('Task 3: the imported Dashboard schema carries linkedTypes ["talk"]', async () => {
-	const registers = await admin.get('/index.php/apps/openregister/api/registers?_limit=200')
+	const registers = await admin.get(
+		'/index.php/apps/openregister/api/registers?_limit=200',
+	)
 	expect(registers.status(), await registers.text()).toBe(200)
 	const body = await registers.json()
-	const register = (body.results ?? body).find((r: { slug?: string }) => r.slug === 'launchpad')
+	const register = (body.results ?? body).find(
+		(r: { slug?: string }) => r.slug === 'launchpad',
+	)
 	expect(register, 'the launchpad register must be imported').toBeTruthy()
 
 	let dashboard: Record<string, any> | undefined
@@ -217,17 +331,31 @@ test('Task 3: the imported Dashboard schema carries linkedTypes ["talk"]', async
 			dashboard = schema
 		}
 	}
-	expect(dashboard, 'the launchpad register must hold a dashboard schema').toBeTruthy()
+	expect(
+		dashboard,
+		'the launchpad register must hold a dashboard schema',
+	).toBeTruthy()
 	expect(dashboard!.configuration?.linkedTypes).toEqual(['talk'])
 })
 
-test('Task 11: a member of a group dashboard\'s group sees its discussion', async ({ browser }) => {
+test("Task 11: a member of a group dashboard's group sees its discussion", async ({
+	browser,
+}) => {
 	const group = await createGroup(admin, `e2e-leaf-${RUN}`)
 	groups.push(group)
 	const member = await principal('e2e-leaf-member')
 	await addToGroup(admin, member.username, group)
-	const dashboard: DashboardRow = await createGroupDashboard(admin, group, `E2E Leaf Group ${RUN}`)
+	// Members read the published version, so the widget goes on before publishing.
+	const dashboard: DashboardRow = await createGroupDashboard(
+		admin,
+		group,
+		`E2E Leaf Group ${RUN}`,
+		false,
+	)
 	groupDashboards.push({ groupId: group, uuid: dashboard.uuid })
+	await placeDiscussion(admin, Number(dashboard.id))
+	const published = await admin.post(`${API}/dashboards/${dashboard.uuid}/publish`)
+	expect(published.status(), await published.text()).toBe(200)
 
 	const session = await openWithTalk(browser, member, dashboard.uuid)
 	try {
@@ -237,9 +365,15 @@ test('Task 11: a member of a group dashboard\'s group sees its discussion', asyn
 	}
 })
 
-test('Task 12: a shared personal dashboard shows the discussion to owner and recipient', async ({ browser }) => {
-	const shared = await setUpOwnDashboard(`e2e-leaf-owner-${RUN}`, `E2E Leaf Shared ${RUN}`)
+test('Task 12: a shared personal dashboard shows the discussion to owner and recipient', async ({
+	browser,
+}) => {
+	const shared = await setUpOwnDashboard(
+		`e2e-leaf-owner-${RUN}`,
+		`E2E Leaf Shared ${RUN}`,
+	)
 	ownDashboards.push(shared)
+	await placeDiscussion(shared.owner.api, shared.id)
 	const recipient = await principal('e2e-leaf-recipient')
 	await publishForRecipients(shared.owner.api, shared.id)
 	await share(shared.owner.api, shared.id, 'user', recipient.username, 'view_only')
@@ -257,23 +391,32 @@ test('Task 12: a shared personal dashboard shows the discussion to owner and rec
 	} finally {
 		await other.context.close()
 	}
-
 })
 
-test('Task 13: an unshared personal dashboard has no discussion affordance', async ({ browser }) => {
-	const unshared = await setUpOwnDashboard(`e2e-leaf-solo-${RUN}`, `E2E Leaf Solo ${RUN}`)
+test('Task 13: an unshared personal dashboard has no discussion affordance', async ({
+	browser,
+}) => {
+	const unshared = await setUpOwnDashboard(
+		`e2e-leaf-solo-${RUN}`,
+		`E2E Leaf Solo ${RUN}`,
+	)
 	ownDashboards.push(unshared)
 	const solo = await openWithTalk(browser, unshared.owner, unshared.uuid)
 	try {
 		// The shares read answers before the surface could appear.
-		await solo.page.waitForResponse(
-			(res) => res.url().includes(`/api/dashboard/${unshared.id}/shares`),
-			{ timeout: 15_000 },
-		).catch(() => null)
+		await solo.page
+			.waitForResponse(
+				(res) => res.url().includes(`/api/dashboard/${unshared.id}/shares`),
+				{ timeout: 15_000 },
+			)
+			.catch(() => null)
 		await solo.page.waitForTimeout(1_000)
 		await expect(solo.page.locator(DISCUSSION)).toHaveCount(0)
 		await expect(solo.page.locator('.dashboard-discussion')).toHaveCount(0)
-		expect(solo.integrationStatuses, 'no talk integration request for an unshared dashboard').toEqual([])
+		expect(
+			solo.integrationStatuses,
+			'no talk integration request for an unshared dashboard',
+		).toEqual([])
 	} finally {
 		await solo.context.close()
 	}
@@ -286,7 +429,10 @@ test.describe('Task 14: a non-viewer is refused the dashboard and its discussion
 	test.beforeAll(async () => {
 		// Three first logins; a hook does not inherit the file's test timeout.
 		test.setTimeout(180_000)
-		own = await setUpOwnDashboard(`e2e-leaf-guard-${RUN}`, `E2E Leaf Guarded ${RUN}`)
+		own = await setUpOwnDashboard(
+			`e2e-leaf-guard-${RUN}`,
+			`E2E Leaf Guarded ${RUN}`,
+		)
 		ownDashboards.push(own)
 		const recipient = await principal('e2e-leaf-guard-recipient')
 		await share(own.owner.api, own.id, 'user', recipient.username, 'view_only')
@@ -299,17 +445,30 @@ test.describe('Task 14: a non-viewer is refused the dashboard and its discussion
 		expect(ownerRead.status(), await ownerRead.text()).toBe(200)
 
 		const dashboard = await stranger.api.get(`${API}/dashboard/${own.id}`)
-		expect([403, 404], `dashboard: ${dashboard.status()} ${await dashboard.text()}`).toContain(dashboard.status())
+		expect(
+			[403, 404],
+			`dashboard: ${dashboard.status()} ${await dashboard.text()}`,
+		).toContain(dashboard.status())
 	})
 
-	test('the discussion\'s access path refuses the same way', async () => {
+	test("the discussion's access path refuses the same way", async () => {
 		const dashboard = await stranger.api.get(`${API}/dashboard/${own.id}`)
 		const object = await stranger.api.get(`${OR_OBJECTS}/${own.uuid}`)
-		const talk = await stranger.api.get(`${OR_OBJECTS}/${own.uuid}/integrations/talk`)
+		const talk = await stranger.api.get(
+			`${OR_OBJECTS}/${own.uuid}/integrations/talk`,
+		)
 		const denied = (status: number) => status === 403 || status === 404
 
-		expect(denied(dashboard.status()), `dashboard: ${dashboard.status()}`).toBe(true)
-		expect(denied(object.status()), `object: ${object.status()} ${await object.text()}`).toBe(true)
-		expect(denied(talk.status()), `talk integration: ${talk.status()} ${await talk.text()}`).toBe(true)
+		expect(denied(dashboard.status()), `dashboard: ${dashboard.status()}`).toBe(
+			true,
+		)
+		expect(
+			denied(object.status()),
+			`object: ${object.status()} ${await object.text()}`,
+		).toBe(true)
+		expect(
+			denied(talk.status()),
+			`talk integration: ${talk.status()} ${await talk.text()}`,
+		).toBe(true)
 	})
 })

@@ -61,4 +61,15 @@ interface SetupWizardServiceInterface {
 	 * @spec openspec/specs/setup-wizard/spec.md
 	 */
 	public function markWizardComplete(): array;
+
+	/**
+	 * Clear the finished flag so the wizard shows again (#3476). Only
+	 * `occ launchpad:setup:reset` calls it; the admin UI keeps finishing final.
+	 *
+	 * @return array{complete: bool, currentRecommendedStep: int, stepStatuses: array<int,string>}
+	 *                                                                                             The updated wizard state payload.
+	 *
+	 * @spec openspec/specs/setup-wizard/spec.md
+	 */
+	public function resetWizard(): array;
 }//end interface

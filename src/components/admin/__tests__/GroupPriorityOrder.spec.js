@@ -97,8 +97,12 @@ describe('GroupPriorityOrder', () => {
 		await flush()
 
 		const rows = wrapper.findAll('[data-test="group-priority-active"] li')
-		expect(rows[0].find('[data-test="group-priority-dashboard"]').text()).toBe('KCC-wachtrij')
-		expect(rows[1].find('[data-test="group-priority-dashboard"]').exists()).toBe(false)
+		expect(rows[0].find('[data-test="group-priority-dashboard"]').text()).toBe(
+			'KCC-wachtrij',
+		)
+		expect(rows[1].find('[data-test="group-priority-dashboard"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('REQ-ASET-013: stale active IDs render with "(removed)" affix', async () => {
@@ -181,16 +185,29 @@ describe('GroupPriorityOrder', () => {
 		await wrapper.vm.$nextTick()
 
 		const rows = wrapper.findAll('[data-test="group-priority-active"] li')
-		expect(rows.map((row) => row.find('.group-priority__position').text())).toEqual(['1 ·', '2 ·', '3 ·'])
+		expect(
+			rows.map((row) => row.find('.group-priority__position').text()),
+		).toEqual(['1 ·', '2 ·', '3 ·'])
 		expect(wrapper.find('.group-priority__divider').text()).toBe('Inactive')
-		expect(wrapper.findAll('[data-test="group-priority-inactive"] li').map((row) => row.attributes('data-test-id'))).toEqual(['d'])
+		expect(
+			wrapper
+				.findAll('[data-test="group-priority-inactive"] li')
+				.map((row) => row.attributes('data-test-id')),
+		).toEqual(['d'])
 	})
 
 	it('with saveButton the order is stored on Save only', async () => {
 		vi.useFakeTimers()
 		try {
 			api.getAdminGroups.mockResolvedValue({
-				data: { active: ['a', 'b'], inactive: [], allKnown: [{ id: 'a', displayName: 'A' }, { id: 'b', displayName: 'B' }] },
+				data: {
+					active: ['a', 'b'],
+					inactive: [],
+					allKnown: [
+						{ id: 'a', displayName: 'A' },
+						{ id: 'b', displayName: 'B' },
+					],
+				},
 			})
 			const wrapper = mount(GroupPriorityOrder, {
 				props: { saveButton: true },
@@ -204,7 +221,9 @@ describe('GroupPriorityOrder', () => {
 			expect(api.updateAdminGroupOrder).not.toHaveBeenCalled()
 			expect(wrapper.vm.dirty).toBe(true)
 
-			await wrapper.find('[data-testid="group-priority-save"]').trigger('click')
+			await wrapper
+				.find('[data-testid="group-priority-save"]')
+				.trigger('click')
 			await vi.runAllTimersAsync()
 			expect(api.updateAdminGroupOrder).toHaveBeenCalledWith(['b', 'a'])
 			expect(wrapper.vm.dirty).toBe(false)
@@ -238,5 +257,33 @@ describe('GroupPriorityOrder', () => {
 		await flush()
 		expect(wrapper.vm.isStale('stale')).toBe(true)
 		expect(wrapper.vm.displayName('stale')).toBe('stale')
+	})
+
+	it('#3458: no empty-list text while the groups load', async () => {
+		api.getAdminGroups.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(GroupPriorityOrder, {
+			stubs: { NcButton: ncButtonStub },
+		})
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.group-priority__empty').exists()).toBe(false)
+	})
+
+	it('#3458: a long inactive list can be filtered by name', async () => {
+		const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'sales']
+		const wrapper = mountWith({
+			active: [],
+			inactive: ids,
+			allKnown: ids.map((id) => ({
+				id,
+				displayName: id === 'sales' ? 'Sales team' : `Group ${id}`,
+			})),
+		})
+		await flush()
+		expect(wrapper.vm.shownInactive).toHaveLength(9)
+		wrapper.vm.filter = 'team'
+		expect(wrapper.vm.shownInactive).toEqual(['sales'])
+		wrapper.vm.filter = 'nothing'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.text()).toContain('No group matches this filter.')
 	})
 })

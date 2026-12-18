@@ -5,6 +5,10 @@
 		"Identifiers, links, filters and data values are never translated (DemoSeedTranslation::KEEP_KEYS). Person names, product names and the organisation name stay as written."
 	],
 	"strings": {
+		"{description}": "{description}",
+		"{objectTitle}": "{objectTitle}",
+		"{subjectLabel}": "{subjectLabel}",
+		"{identifier}": "{identifier}",
 		"Your mail.": "Uw mail.",
 		"Calendar": "Agenda",
 		"Your calendar and meetings.": "Uw agenda en vergaderingen.",

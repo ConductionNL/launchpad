@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Search\SearchLinks
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Search\DashboardSubline
  */
 class LaunchPadSearchProviderEdgeCaseTest extends TestCase {
 
@@ -190,7 +191,7 @@ class LaunchPadSearchProviderEdgeCaseTest extends TestCase {
 
 		$rows = $this->search(dashboards: [$this->dashboard(id: null, uuid: null, name: 'Draft board')], term: 'draft');
 
-		$this->assertSame([['Draft board', 'LaunchPad dashboard', self::BASE]], $rows);
+		$this->assertSame(expected: [['Draft board', 'Launchpad dashboard', self::BASE]], actual: $rows);
 	}//end testAnUnsavedDashboardIsMatchedByNameOnly()
 
 	/**

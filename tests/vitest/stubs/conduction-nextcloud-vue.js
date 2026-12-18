@@ -43,12 +43,18 @@
 import { h } from 'vue'
 
 // The real loader: a registry entry built with it behaves as in the app.
-export { lazyComponent, loadLazyComponent, resolveLazyComponent } from '@conduction/nextcloud-vue/src/utils/lazyComponent.js'
+export {
+	lazyComponent,
+	loadLazyComponent,
+	resolveLazyComponent,
+} from '@conduction/nextcloud-vue/src/utils/lazyComponent.js'
 
 const stub = (name) => ({ name, render: () => h('div') })
 
 export const NcModal = stub('NcModal')
 export const NcButton = stub('NcButton')
+export const NcActions = stub('NcActions')
+export const NcActionButton = stub('NcActionButton')
 export const NcTextField = stub('NcTextField')
 export const NcPasswordField = stub('NcPasswordField')
 export const NcNoteCard = stub('NcNoteCard')
@@ -62,7 +68,15 @@ export const NcCheckboxRadioSwitch = stub('NcCheckboxRadioSwitch')
 export const NcLoadingIcon = stub('NcLoadingIcon')
 export const CnWidgetWrapper = stub('CnWidgetWrapper')
 export const CnWidgetEditCog = stub('CnWidgetEditCog')
+export const CnWidgetPicker = stub('CnWidgetPicker')
+export const CnContextMenu = stub('CnContextMenu')
+// The kit's cursor variables (useContextMenu.js), real values.
+export const CTX_MENU_CSS_VAR_X = '--cn-ctx-menu-x'
+export const CTX_MENU_CSS_VAR_Y = '--cn-ctx-menu-y'
+export const CTX_MENU_DATA_ATTR = 'data-cn-ctx-menu'
 export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
+// The kit's widget settings window (hydra shared-page-editor-kit 2.3).
+export const CnWidgetSettingsModal = stub('CnWidgetSettingsModal')
 export const CnDashboardGrid = stub('CnDashboardGrid')
 export const CnIconPicker = stub('CnIconPicker')
 export const CnIconBrowser = stub('CnIconBrowser')
@@ -73,9 +87,22 @@ export const CnWalkthrough = stub('CnWalkthrough')
 // Renders its action and fact slots, so a page's own buttons in the card mount.
 export const CnVersionInfoCard = {
 	name: 'CnVersionInfoCard',
-	props: ['appName', 'appVersion', 'configuredVersion', 'isUpToDate', 'look', 'description', 'showAppName', 'inlineUpToDate', 'compact'],
+	props: [
+		'appName',
+		'appVersion',
+		'configuredVersion',
+		'isUpToDate',
+		'look',
+		'description',
+		'showAppName',
+		'inlineUpToDate',
+		'compact',
+	],
 	render() {
-		return h('div', [this.$slots.actions?.(), this.$slots['additional-items']?.()])
+		return h('div', [
+			this.$slots.actions?.(),
+			this.$slots['additional-items']?.(),
+		])
 	},
 }
 export const loadWalkthroughSeenVersion = async () => ''
@@ -295,7 +322,9 @@ export const CnAppTile = stub('CnAppTile')
 export const CnAppTileWidget = stub('CnAppTileWidget')
 export const CnAppTileWidgetForm = stub('CnAppTileWidgetForm')
 export const CnStatusList = stub('CnStatusList')
-export const appTileColourValue = (key, appId = '') => `var(--cn-app-tile-${key || appId})`
+export function appTileColourValue(key, appId = '') {
+	return `var(--cn-app-tile-${key || appId})`
+}
 export const CnGroupedMenu = stub('CnGroupedMenu')
 export const CnStatWidgetForm = stub('CnStatWidgetForm')
 export const CnDeltaWidget = stub('CnDeltaWidget')
@@ -310,7 +339,15 @@ export const CnChartWidgetForm = stub('CnChartWidgetForm')
 // without a data source, review item 30).
 export const CnStatsBlock = {
 	name: 'CnStatsBlock',
-	props: ['title', 'count', 'breakdown', 'countLabel', 'variant', 'showZeroCount', 'horizontal'],
+	props: [
+		'title',
+		'count',
+		'breakdown',
+		'countLabel',
+		'variant',
+		'showZeroCount',
+		'horizontal',
+	],
 	render: () => h('div'),
 }
 export const CnStatsBlockWidget = stub('CnStatsBlockWidget')
@@ -457,16 +494,62 @@ const _DASH = {
 	map: { renderer: CnMapWidget, form: CnMapWidgetForm, defaultContent: {} },
 	// Library widgets the real registry offers on the app dashboard (lib/widget-types.json);
 	// the data-reading ones carry the library's own `sampleContent` for the picker miniature.
-	'banner': { renderer: stub('banner-renderer'), form: stub('banner-form'), defaultContent: {} },
-	'flow-runs': { renderer: stub('flow-runs-renderer'), form: stub('flow-runs-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
-	'markdown': { renderer: stub('markdown-renderer'), form: stub('markdown-form'), defaultContent: {} },
-	'notepad': { renderer: stub('notepad-renderer'), form: stub('notepad-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
-	'object-table': { renderer: stub('object-table-renderer'), form: stub('object-table-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
-	'saved-view': { renderer: stub('saved-view-renderer'), form: stub('saved-view-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
-	'shared-with-me': { renderer: stub('shared-with-me-renderer'), form: stub('shared-with-me-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
-	'stacked-bar': { renderer: stub('stacked-bar-renderer'), form: stub('stacked-bar-form'), defaultContent: {} },
-	'tasks': { renderer: stub('tasks-renderer'), form: stub('tasks-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
-	'week-strip': { renderer: stub('week-strip-renderer'), form: stub('week-strip-form'), defaultContent: {} },
+	banner: {
+		renderer: stub('banner-renderer'),
+		form: stub('banner-form'),
+		defaultContent: {},
+	},
+	'flow-runs': {
+		renderer: stub('flow-runs-renderer'),
+		form: stub('flow-runs-form'),
+		defaultContent: {},
+		sampleContent: { limit: 3, sampleRows: [] },
+	},
+	markdown: {
+		renderer: stub('markdown-renderer'),
+		form: stub('markdown-form'),
+		defaultContent: {},
+	},
+	notepad: {
+		renderer: stub('notepad-renderer'),
+		form: stub('notepad-form'),
+		defaultContent: {},
+		sampleContent: { limit: 3, sampleRows: [] },
+	},
+	'object-table': {
+		renderer: stub('object-table-renderer'),
+		form: stub('object-table-form'),
+		defaultContent: {},
+		sampleContent: { limit: 3, sampleRows: [] },
+	},
+	'saved-view': {
+		renderer: stub('saved-view-renderer'),
+		form: stub('saved-view-form'),
+		defaultContent: {},
+		sampleContent: { limit: 3, sampleRows: [] },
+	},
+	'shared-with-me': {
+		renderer: stub('shared-with-me-renderer'),
+		form: stub('shared-with-me-form'),
+		defaultContent: {},
+		sampleContent: { limit: 3, sampleRows: [] },
+	},
+	'stacked-bar': {
+		renderer: stub('stacked-bar-renderer'),
+		form: stub('stacked-bar-form'),
+		defaultContent: {},
+	},
+	tasks: {
+		renderer: stub('tasks-renderer'),
+		form: stub('tasks-form'),
+		defaultContent: {},
+		sampleContent: { limit: 3, sampleRows: [] },
+	},
+	'week-strip': {
+		renderer: stub('week-strip-renderer'),
+		form: stub('week-strip-form'),
+		defaultContent: {},
+	},
 }
 export const dashboardWidgetRegistry = Object.fromEntries(
 	Object.entries(_DASH).map(([type, e]) => [
@@ -484,6 +567,7 @@ export const dashboardWidgetRegistry = Object.fromEntries(
 export function registerDashboardWidget(type, entry) {
 	dashboardWidgetRegistry[type] = entry
 }
+export function registerBuiltinDashboardWidgets() {}
 export function listWidgetTypes() {
 	return Object.keys(dashboardWidgetRegistry).filter(
 		(t) => dashboardWidgetRegistry[t].form,
@@ -496,6 +580,9 @@ export {
 	resolveWidgetPlaceholder,
 } from '@conduction/nextcloud-vue/src/utils/resolveWidgetPlaceholder.js'
 export { default as CnWidgetPlaceholder } from '@conduction/nextcloud-vue/src/components/CnWidgetPlaceholder/CnWidgetPlaceholder.vue'
+export { default as CnWidgetEmptyState } from '@conduction/nextcloud-vue/src/components/CnWidgetEmptyState/CnWidgetEmptyState.vue'
+// The real miniature, so launchpad's samples are drawn through the frame the picker shows.
+export { default as CnWidgetMiniature } from '@conduction/nextcloud-vue/src/components/CnWidgetMiniature/CnWidgetMiniature.vue'
 export const getWidgetTypeEntry = (type) => dashboardWidgetRegistry[type] || null
 export function getDefaultContent(type) {
 	return {
@@ -585,6 +672,7 @@ export default {
 	CnStatsBlockWidget,
 	CnStatsBlockWidgetForm,
 	dashboardWidgetRegistry,
+	registerBuiltinDashboardWidgets,
 	registerDashboardWidget,
 	listWidgetTypes,
 	getWidgetTypeEntry,
@@ -621,7 +709,10 @@ export const CnTranslatableTextField = {
 	render() {
 		return h('input', {
 			class: 'cn-translatable-text-field-stub',
-			value: typeof this.modelValue === 'string' ? this.modelValue : JSON.stringify(this.modelValue ?? ''),
+			value:
+				typeof this.modelValue === 'string'
+					? this.modelValue
+					: JSON.stringify(this.modelValue ?? ''),
 			'aria-label': this.label,
 			onInput: (event) => this.$emit('update:modelValue', event.target.value),
 		})

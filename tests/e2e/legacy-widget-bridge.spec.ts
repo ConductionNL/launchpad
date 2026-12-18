@@ -48,6 +48,7 @@ import type {
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import { catalogueFromApi } from './support/widgetCatalogue.ts'
 
 const ADMIN = {
@@ -84,6 +85,7 @@ function rewrittenBodyHeaders(response: APIResponse): Record<string, string> {
 let admin: APIRequestContext
 let dashboardId = 0
 let userDashboardsBefore: boolean | null = null
+let bridgeBefore: boolean | null = null
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
@@ -222,19 +224,20 @@ async function registerPaintingCallback(
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: {
-			username: ADMIN.user,
-			password: ADMIN.pass,
-			send: 'always',
-		},
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 
 	const settings = await admin.get(`${API}/admin/settings`)
 	expect(settings.status(), await settings.text()).toBe(200)
-	userDashboardsBefore = Boolean((await settings.json()).allowUserDashboards)
+	const before = await settings.json()
+	userDashboardsBefore = Boolean(before.allowUserDashboards)
+	// The bridge is off until an administrator switches it on (admin-settings
+	// spec: `legacyWidgetBridgeEnabled` defaults to false); off, a legacy
+	// placement shows "Widget not available" and mounts no container.
+	bridgeBefore = Boolean(before.legacyWidgetBridgeEnabled)
 	const enable = await admin.put(`${API}/admin/settings`, {
-		data: { allowUserDash: true },
+		data: { allowUserDash: true, legacyWidgetBridgeEnabled: true },
 	})
 	expect(enable.status(), await enable.text()).toBeLessThan(300)
 
@@ -281,6 +284,11 @@ test.afterAll(async () => {
 	if (userDashboardsBefore !== null) {
 		await admin.put(`${API}/admin/settings`, {
 			data: { allowUserDash: userDashboardsBefore },
+		})
+	}
+	if (bridgeBefore !== null) {
+		await admin.put(`${API}/admin/settings`, {
+			data: { legacyWidgetBridgeEnabled: bridgeBefore },
 		})
 	}
 	await admin.dispose()

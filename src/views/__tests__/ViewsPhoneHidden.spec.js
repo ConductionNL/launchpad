@@ -41,31 +41,48 @@ const placements = [
 ]
 
 function host(viewportWidth, isEditMode = false) {
-	return { widgetPlacements: placements, isEditMode, unavailableSources: {}, integrationApps: [], viewportWidth }
+	return {
+		widgetPlacements: placements,
+		isEditMode,
+		unavailableSources: {},
+		integrationApps: [],
+		viewportWidth,
+	}
 }
 
 describe('Views on a phone', () => {
 	it('hides the widgets not ready for a phone and names them', () => {
 		const vm = host(390)
 		expect(Views.computed.shownPlacements.call(vm).map((p) => p.id)).toEqual([3])
-		expect(Views.computed.phoneHiddenTitles.call(vm)).toEqual(['Snel beginnen (Word)', 'Assistent'])
+		expect(Views.computed.phoneHiddenTitles.call(vm)).toEqual([
+			'Snel beginnen (Word)',
+			'Assistent',
+		])
 	})
 
 	it('hides nothing on a larger screen', () => {
 		const vm = host(1280)
-		expect(Views.computed.shownPlacements.call(vm).map((p) => p.id)).toEqual([1, 2, 3])
+		expect(Views.computed.shownPlacements.call(vm).map((p) => p.id)).toEqual([
+			1, 2, 3,
+		])
 		expect(Views.computed.phoneHiddenTitles.call(vm)).toEqual([])
 	})
 
 	it('hides nothing in edit mode', () => {
 		const vm = host(390, true)
-		expect(Views.computed.shownPlacements.call(vm).map((p) => p.id)).toEqual([1, 2, 3])
+		expect(Views.computed.shownPlacements.call(vm).map((p) => p.id)).toEqual([
+			1, 2, 3,
+		])
 		expect(Views.computed.phoneHiddenTitles.call(vm)).toEqual([])
 	})
 
 	it('follows the viewport width', () => {
 		const vm = { viewportWidth: 1280 }
-		Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 })
+		Object.defineProperty(window, 'innerWidth', {
+			configurable: true,
+			writable: true,
+			value: 390,
+		})
 		Views.methods.onViewportResize.call(vm)
 		expect(vm.viewportWidth).toBe(390)
 	})

@@ -307,6 +307,60 @@ class ManifestControllerCoverageTest extends TestCase {
 		);
 	}
 
+	/**
+	 * #319: stored widgets become v2 widget entries, so the frontend keeps
+	 * the runtime manifest instead of falling back to the bundled stub.
+	 */
+	public function testStoredWidgetsBecomeV2WidgetEntries(): void {
+		$widgets = [
+			// A placement row.
+			['widgetId' => 'text', 'gridX' => 2, 'gridY' => 3, 'gridWidth' => 4, 'gridHeight' => 2, 'content' => ['text' => 'Hi']],
+			// Already a v2 entry, with props; its slot is the body.
+			['widgetKey' => 'clock', 'slot' => 'sidebar', 'gridX' => '0', 'gridY' => '1', 'gridWidth' => '3', 'gridHeight' => '2', 'props' => ['zone' => 'UTC']],
+			// Wider than the body: clamped to 12 columns from the left.
+			['widgetId' => 'banner', 'gridX' => 6, 'gridY' => 0, 'gridWidth' => 14, 'gridHeight' => 1],
+			// No key, no grid, not an entry: left out.
+			['gridX' => 0, 'gridY' => 0, 'gridWidth' => 1, 'gridHeight' => 1],
+			['widgetId' => 'news', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 0, 'gridHeight' => 1],
+			['widgetId' => 'news', 'gridY' => 0, 'gridWidth' => 2, 'gridHeight' => 1],
+			'not an entry',
+		];
+		$this->wire(
+			objectService: $this->objectService(
+				owned: static fn () => [['slug' => 'alpha', 'title' => 'Alpha', 'widgets' => $widgets]],
+				granted: static fn () => []
+			),
+			grantResolver: null
+		);
+
+		$this->assertSame(
+			[
+				['widgetKey' => 'text', 'slot' => 'body', 'gridX' => 2, 'gridY' => 3, 'gridWidth' => 4, 'gridHeight' => 2],
+				['widgetKey' => 'clock', 'slot' => 'body', 'gridX' => 0, 'gridY' => 1, 'gridWidth' => 3, 'gridHeight' => 2, 'props' => ['zone' => 'UTC']],
+				['widgetKey' => 'banner', 'slot' => 'body', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 1],
+			],
+			$this->makeController()->index()->getData()['pages'][0]['widgets']
+		);
+	}
+
+	/**
+	 * #319: stored `widgets` that are not a list give a page without widgets.
+	 */
+	public function testNonListStoredWidgetsGiveNoWidgetEntries(): void {
+		$this->wire(
+			objectService: $this->objectService(
+				owned: static fn () => [['slug' => 'alpha', 'title' => 'Alpha', 'widgets' => 'corrupt']],
+				granted: static fn () => []
+			),
+			grantResolver: null
+		);
+
+		$page = $this->makeController()->index()->getData()['pages'][0];
+
+		$this->assertSame('/alpha', $page['route']);
+		$this->assertSame([], $page['widgets']);
+	}
+
 	public function testNonArrayResultsFromBothSourcesYieldNoPages(): void {
 		$this->wire(
 			objectService: $this->objectService(owned: static fn () => null, granted: static fn () => 'oops'),

@@ -142,7 +142,7 @@ class McpWidgetTools {
 		$content  = $this->tileContent(args: $args, current: []);
 		$tileData = [
 			'title' => $content['title'], 'icon' => ($content['icon'] ?? 'icon-link'), 'iconType' => ($content['iconType'] ?? 'class'),
-			'bgColor' => ($content['backgroundColor'] ?? '#0082c9'), 'txtColor' => ($content['textColor'] ?? '#ffffff'),
+			'bgColor' => ($content['backgroundColor'] ?? ''), 'txtColor' => ($content['textColor'] ?? '#ffffff'),
 			'linkType' => $content['linkType'], 'linkVal' => $content['linkValue'], 'linkTarget' => null,
 			'gridX' => (int)($args['gridX'] ?? 0), 'gridY' => (int)($args['gridY'] ?? 0),
 		];
@@ -438,7 +438,7 @@ class McpWidgetTools {
 					if ($this->sources->calculatedFields->hasServerFields(fields: $fields) === true) {
 						return $this->validator->refuse(
 							code: 'invalid_arguments',
-							message: 'This widget has calculated fields stored in OpenRegister; change its content in LaunchPad.'
+							message: 'This widget has calculated fields stored in OpenRegister; change its content in Launchpad.'
 						);
 					}
 				}

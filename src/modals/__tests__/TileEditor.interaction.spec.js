@@ -24,13 +24,15 @@ const stubs = {
 		name: 'CnDialog',
 		props: ['open', 'name', 'kicker', 'size'],
 		emits: ['closing', 'update:open'],
-		template: '<div class="nc-modal-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
+		template:
+			'<div class="nc-modal-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue', 'blur'],
-		template: '<input class="text-field" :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')" />',
+		template:
+			'<input class="text-field" :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')" />',
 	},
 	NcColorPicker: {
 		name: 'NcColorPicker',
@@ -47,9 +49,13 @@ const stubs = {
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
-		template: '<button class="button" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="button" @click="$emit(\'click\')"><slot /></button>',
 	},
-	CnIconBrowser: { name: 'CnIconBrowser', template: '<div class="icon-browser" />' },
+	CnIconBrowser: {
+		name: 'CnIconBrowser',
+		template: '<div class="icon-browser" />',
+	},
 }
 
 function mountEditor(tile = null) {
@@ -57,6 +63,12 @@ function mountEditor(tile = null) {
 }
 
 function field(wrapper, label) {
+	// The name is a text per language (REQ-WTL-008): the shared field's stub.
+	if (label === 'Name') {
+		return wrapper.find(
+			'input.cn-translatable-text-field-stub[aria-label="Name"]',
+		)
+	}
 	return wrapper.find(`input.text-field[data-label="${label}"]`)
 }
 
@@ -66,8 +78,14 @@ function button(wrapper, text) {
 
 describe('TileEditor form bindings', () => {
 	it('titles the editor by whether a tile is being edited', () => {
-		expect(mountEditor().findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
-		expect(mountEditor({ id: 1, title: 'Files' }).findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
+		expect(mountEditor().findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Set up widget: App or link tile',
+		)
+		expect(
+			mountEditor({ id: 1, title: 'Files' })
+				.findComponent({ name: 'CnDialog' })
+				.props('name'),
+		).toBe('Set up widget: App or link tile')
 	})
 
 	it('writes the title and URL fields back and shows the title in the preview', async () => {
@@ -84,8 +102,12 @@ describe('TileEditor form bindings', () => {
 	it('writes the own colour and the text colour back into the form and the preview', async () => {
 		const wrapper = mountEditor()
 		await wrapper.find('[data-test="tile-editor-swatch-own"]').trigger('change')
-		await wrapper.find('[data-testid="tile-editor-tile-picker"]').setValue('#123456')
-		await wrapper.find('[data-testid="tile-editor-text-black"]').trigger('change')
+		await wrapper
+			.find('[data-testid="tile-editor-tile-picker"]')
+			.setValue('#123456')
+		await wrapper
+			.find('[data-testid="tile-editor-text-black"]')
+			.trigger('change')
 		await flushPromises()
 
 		expect(wrapper.vm.form.backgroundColor).toBe('#123456')
@@ -102,10 +124,15 @@ describe('TileEditor health-ping fields', () => {
 		expect(field(wrapper, 'Health check URL').exists()).toBe(false)
 
 		// The health switch, not one of the "Opens in" radios before it.
-		wrapper.find('.tile-editor__health-ping').findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.find('.tile-editor__health-ping')
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 		await flushPromises()
 
-		await field(wrapper, 'Health check URL').setValue('https://status.example.org')
+		await field(wrapper, 'Health check URL').setValue(
+			'https://status.example.org',
+		)
 		await field(wrapper, 'Expected HTTP status').setValue('204')
 		await field(wrapper, 'Check interval (seconds)').setValue('30')
 
@@ -116,12 +143,22 @@ describe('TileEditor health-ping fields', () => {
 	})
 
 	it('checks the URL on blur, shows a refusal, and clears it while typing', async () => {
-		validateHealthPingConfig.mockResolvedValue({ valid: false, errors: ['host_not_allowed'] })
-		const wrapper = mountEditor({ id: 1, title: 'T', healthPingEnabled: true, healthUrl: 'https://blocked.example' })
+		validateHealthPingConfig.mockResolvedValue({
+			valid: false,
+			errors: ['host_not_allowed'],
+		})
+		const wrapper = mountEditor({
+			id: 1,
+			title: 'T',
+			healthPingEnabled: true,
+			healthUrl: 'https://blocked.example',
+		})
 
 		await field(wrapper, 'Health check URL').trigger('blur')
 		await flushPromises()
-		expect(wrapper.find('.tile-editor__warning').text()).toBe('blocked.example is not on the list of allowed websites for fetching. An administrator changes this under Security.')
+		expect(wrapper.find('.tile-editor__warning').text()).toBe(
+			'blocked.example is not on the list of allowed websites for fetching. An administrator changes this under Security.',
+		)
 
 		await field(wrapper, 'Health check URL').setValue('https://other.example')
 		expect(wrapper.find('.tile-editor__warning').exists()).toBe(false)
@@ -141,12 +178,17 @@ describe('TileEditor actions', () => {
 	it('emits close from Cancel and save with the normalised form from Save', async () => {
 		const wrapper = mountEditor()
 		await field(wrapper, 'Name').setValue('Mail')
+		await field(wrapper, 'Web address').setValue('https://mail.example.com')
 
 		await button(wrapper, 'Cancel').trigger('click')
 		await button(wrapper, 'Save').trigger('click')
 
 		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ title: 'Mail', expectedStatus: 200, pingInterval: 60 })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			title: 'Mail',
+			expectedStatus: 200,
+			pingInterval: 60,
+		})
 	})
 
 	it('forwards the modal closing as close, and ignores it opening', async () => {
@@ -170,30 +212,54 @@ describe('TileEditor theme colours (REQ-ICT-004)', () => {
 		const swatches = wrapper.findAll('[data-test^="tile-editor-swatch--sc-"]')
 		expect(swatches).toHaveLength(8)
 		expect(swatches.map((s) => s.attributes('aria-label'))).toEqual([
-			'Primary', 'Primary, dark', 'Accent', 'Accent, dark', 'Ink', 'Text grey', 'Muted grey', 'Field grey',
+			'Primary',
+			'Primary, dark',
+			'Accent',
+			'Accent, dark',
+			'Ink',
+			'Text grey',
+			'Muted grey',
+			'Field grey',
 		])
-		expect(wrapper.find('[data-test="tile-editor-swatches"]').attributes('role')).toBe('radiogroup')
+		expect(
+			wrapper.find('[data-test="tile-editor-swatches"]').attributes('role'),
+		).toBe('radiogroup')
 
-		await wrapper.find('[data-test="tile-editor-swatch--sc-primary"]').trigger('change')
+		await wrapper
+			.find('[data-test="tile-editor-swatch--sc-primary"]')
+			.trigger('change')
 		expect(wrapper.vm.form.colourToken).toBe('--sc-primary')
-		expect(wrapper.find('.tile-preview').attributes('style')).toContain('var(--sc-primary')
+		expect(wrapper.find('.tile-preview').attributes('style')).toContain(
+			'var(--sc-primary',
+		)
 		// The own colour's picker and field make way for the token.
-		expect(wrapper.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="tile-editor-tile-picker"]').exists(),
+		).toBe(false)
 
 		await wrapper.find('[data-test="tile-editor-swatch-own"]').trigger('change')
 		expect(wrapper.vm.form.colourToken).toBe('')
 		// The picker sits on the radio's row, beside its hex field.
 		const own = wrapper.find('[data-testid="tile-editor-tile-own"]')
 		expect(own.find('[data-test="tile-editor-swatch-own"]').exists()).toBe(true)
-		expect(own.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(true)
-		expect(own.find('input.text-field[data-label="Own tile colour"]').exists()).toBe(true)
+		expect(own.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(
+			true,
+		)
+		expect(
+			own.find('input.text-field[data-label="Own tile color"]').exists(),
+		).toBe(true)
 	})
 
 	it('seeds a stored token and ignores one that is not a token', async () => {
 		const wrapper = mountEditor()
-		await wrapper.setProps({ tile: { id: 4, title: 'Z', colourToken: '--sc-accent' } })
+		await wrapper.setProps({
+			tile: { id: 4, title: 'Z', colourToken: '--sc-accent' },
+		})
 		expect(wrapper.vm.form.colourToken).toBe('--sc-accent')
-		expect(wrapper.find('[data-test="tile-editor-swatch--sc-accent"]').element.checked).toBe(true)
+		expect(
+			wrapper.find('[data-test="tile-editor-swatch--sc-accent"]').element
+				.checked,
+		).toBe(true)
 		await wrapper.setProps({ tile: { id: 5, title: 'Y', colourToken: 'red' } })
 		expect(wrapper.vm.form.colourToken).toBe('')
 	})

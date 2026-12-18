@@ -572,7 +572,7 @@ class LaunchPadSearchProvider implements IProvider {
 		}
 
 		if ($subline === '') {
-			$subline = $l10n->t('LaunchPad dashboard');
+			$subline = $l10n->t('Launchpad dashboard');
 		}
 
 		return new SearchResultEntry(

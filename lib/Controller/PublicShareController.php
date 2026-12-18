@@ -418,6 +418,8 @@ class PublicShareController extends Controller {
 			userId: (string)$this->userId,
 			canEdit: false
 		) ?? $placements);
+		// A Nextcloud widget the instance does not have is left out, as on the page (REQ-WDG-074).
+		$placements = ($this->rules?->ncWidgets?->without(placements: $placements) ?? $placements);
 		$payload = [
 			'share' => $shareData,
 			'dashboard' => $result['dashboard']->jsonSerialize(),

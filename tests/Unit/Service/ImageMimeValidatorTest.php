@@ -83,4 +83,30 @@ class ImageMimeValidatorTest extends TestCase {
 		$this->expectException(MimeMismatchException::class);
 		$this->validator->validate(declaredType: 'bmp', bytes: $this->tinyPng());
 	}
+
+	/**
+	 * Bytes too short to read raise a PHP warning that the validator swallows,
+	 * leaving the caller's own error handler in place and untouched.
+	 */
+	public function testTheReadWarningOfTruncatedBytesIsSwallowed(): void {
+		$seen = [];
+		$outer = static function (int $errno, string $errstr) use (&$seen): bool {
+			$seen[] = $errstr;
+			return true;
+		};
+		set_error_handler($outer);
+		try {
+			$this->validator->validate(declaredType: 'png', bytes: 'x');
+			$this->fail('Truncated bytes must be refused.');
+		} catch (CorruptImageException) {
+			// Expected.
+		} finally {
+			$current = set_error_handler(static fn (): bool => true);
+			restore_error_handler();
+			restore_error_handler();
+		}
+
+		$this->assertSame([], $seen);
+		$this->assertSame($outer, $current);
+	}
 }

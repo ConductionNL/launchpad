@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * What a visibility preview accepts as context, and how a failing preview answers.
  *
  * @covers \OCA\LaunchPad\Controller\VisibilityPreviewController
+ * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
 class VisibilityPreviewControllerContextTest extends TestCase {
 

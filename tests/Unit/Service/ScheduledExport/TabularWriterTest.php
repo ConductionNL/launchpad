@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace Unit\Service\ScheduledExport;
 
+use OCA\LaunchPad\Service\ScheduledExport\RenderException;
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -91,6 +93,32 @@ class TabularWriterTest extends TestCase {
 	}//end testXlsxWithoutSheetPerWidgetHasOneDataSheet()
 
 	/**
+	 * False is written as `false`, a list or object as its JSON.
+	 *
+	 * @return void
+	 */
+	public function testCsvWritesFalseAndStructuredCells(): void {
+		$table = ['title' => 'Mix', 'headers' => ['a', 'b', 'c'], 'rows' => [[false, ['x', 1], null]]];
+
+		$this->assertSame("a,b,c\nfalse,\"[\"\"x\"\",1]\",\n", (new TabularWriter())->csv(tables: [$table]));
+	}//end testCsvWritesFalseAndStructuredCells()
+
+	/**
+	 * A title made only of characters a sheet name cannot hold becomes `Sheet`.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableTitleBecomesSheet(): void {
+		$tables = [
+			['title' => '[*:?]', 'headers' => ['k'], 'rows' => [[1]]],
+			['title' => ' / ', 'headers' => ['k'], 'rows' => [[2]]],
+		];
+		$sheets = $this->sheets(bytes: (new TabularWriter())->xlsx(tables: $tables, cover: ['name' => 'x', 'runAt' => 't', 'sheetPerWidget' => true]));
+
+		$this->assertSame(['Cover', 'Sheet', 'Sheet 2'], array_keys($sheets));
+	}//end testAnUnusableTitleBecomesSheet()
+
+	/**
 	 * The sheets of a workbook by name.
 	 *
 	 * @param string $bytes The workbook.
@@ -114,4 +142,21 @@ class TabularWriterTest extends TestCase {
 		unlink($path);
 		return $sheets;
 	}//end sheets()
+
+	/**
+	 * A workbook whose temporary file cannot be allocated is refused with the reason.
+	 *
+	 * @return void
+	 */
+	public function testAWorkbookWithoutATemporaryFileIsRefused(): void {
+		FunctionShadow::override(name: 'tempnam', override: static fn (): bool => false);
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The workbook could not be written');
+
+		try {
+			(new TabularWriter())->xlsx(tables: [self::CHART], cover: ['name' => 'x', 'runAt' => 't', 'sheetPerWidget' => false]);
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAWorkbookWithoutATemporaryFileIsRefused()
 }//end class

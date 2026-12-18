@@ -230,7 +230,7 @@ The shared `IconRenderer` component MUST accept a single `name` prop (string or 
 
 ### Requirement: IconPicker dual-input UX (REQ-ICON-008)
 
-The dashboard icon picker is nextcloud-vue's `CnIconBrowser`, shown inline. It MUST offer BOTH affordances: an Icons tab with the registry names (per REQ-ICON-003) AND a Custom tab with an upload (`<input type="file" accept="image/*">`). Either MUST update the same value: a registry icon assigns its name, an upload POSTs to the resource-uploads endpoint and assigns the returned URL string. A preview of the current value MUST be rendered via `CnDashboardIcon` (Ruben, 21 Nov 2026, following the product).
+The dashboard settings show the icon as a compact row: seven common icons (calendar, chart, dashboard, people, news, web, document; each an SVG path value) and a "Custom image" button that opens nextcloud-vue's `CnIconBrowser` in a popover (board LpDashboardSettings, 7 Dec 2026; was shown inline since 21 Nov). A value that is none of the presets MUST show as an extra, selected square in the row. The browser MUST offer BOTH affordances: an Icons tab with the registry names (per REQ-ICON-003) AND a Custom tab with an upload (`<input type="file" accept="image/*">`). Either MUST update the same value: a registry icon assigns its name, an upload POSTs to the resource-uploads endpoint and assigns the returned URL string. A preview of the current value MUST be rendered via `CnDashboardIcon` (Ruben, 21 Nov 2026, following the product).
 
 #### Scenario: Switching from built-in to custom
 

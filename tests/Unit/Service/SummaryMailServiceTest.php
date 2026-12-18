@@ -70,6 +70,13 @@ class SummaryMailServiceTest extends TestCase {
 	private array $lines = ['announcements' => [], 'changes' => []];
 
 	/**
+	 * The `since` moments the content collector was asked for, as ATOM strings.
+	 *
+	 * @var list<string>
+	 */
+	private array $since = [];
+
+	/**
 	 * Whether the mailer throws.
 	 *
 	 * @var boolean
@@ -145,6 +152,22 @@ class SummaryMailServiceTest extends TestCase {
 		$this->assertFalse(condition: $this->service()->sendFor(userId: 'pieter', now: $now->modify('+1 hour')));
 		$this->assertCount(expectedCount: 1, haystack: $this->mails);
 	}//end testPietersDailySummaryNamesTheAnnouncementAndTheChange()
+
+	/**
+	 * A summary after an earlier one covers what happened since that one.
+	 *
+	 * @return void
+	 */
+	public function testTheNextSummaryStartsAtTheLastOne(): void {
+		$this->values['pieter|core|timezone'] = 'UTC';
+		$this->values['pieter|launchpad|summary_mail_last_sent'] = '2026-11-24T07:40:00+00:00';
+		$this->lines = ['announcements' => ['Kerstborrel'], 'changes' => []];
+
+		$this->assertTrue(condition: $this->service()->sendFor(userId: 'pieter', now: $this->utc(time: '07:35')));
+
+		$this->assertSame(expected: ['2026-11-24T07:40:00+00:00'], actual: $this->since);
+		$this->assertCount(expectedCount: 1, haystack: $this->mails);
+	}//end testTheNextSummaryStartsAtTheLastOne()
 
 	/**
 	 * The 07:30 is the person's own: 06:35 UTC is 01:35 in New York, 12:35 UTC is 07:35.
@@ -283,7 +306,10 @@ class SummaryMailServiceTest extends TestCase {
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $this->user(uid: $uid));
 
 		$content = $this->createMock(originalClassName: SummaryMailContent::class);
-		$content->method('collect')->willReturnCallback(fn (): array => $this->lines);
+		$content->method('collect')->willReturnCallback(function (string $userId, \DateTimeInterface $since): array {
+			$this->since[] = $since->format(DATE_ATOM);
+			return $this->lines;
+		});
 
 		return new SummaryMailService(
 			users: $users,

@@ -153,6 +153,24 @@ class ReportLibraryTest extends TestCase {
 		$this->library()->saveAsDashboard(id: 'nope', parameters: [], userId: 'anna');
 	}//end testAnUnavailableOrUnknownReportIsNotSaved()
 
+	public function testABooleanValueIsCountedUnderItsName(): void {
+		$this->objects->method('rows')->willReturn([['assignee' => true], ['assignee' => false], ['assignee' => true], ['assignee' => 7]]);
+
+		$run = $this->library()->run(id: 'open-cases-by-handler');
+
+		$this->assertSame(
+			['total' => 4, 'groups' => [['label' => 'true', 'count' => 2], ['label' => '7', 'count' => 1], ['label' => 'false', 'count' => 1]]],
+			$run['result']
+		);
+	}//end testABooleanValueIsCountedUnderItsName()
+
+	public function testAnEmptyDateParameterIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Parameter from must be a date.');
+
+		$this->library()->run(id: 'cases-per-area', parameters: ['from' => '  ']);
+	}//end testAnEmptyDateParameterIsRefused()
+
 	/**
 	 * The library over the shipped definitions.
 	 *

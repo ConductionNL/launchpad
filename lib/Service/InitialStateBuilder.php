@@ -578,6 +578,25 @@ class InitialStateBuilder {
 	}//end setOnOfficeNetwork()
 
 	/**
+	 * Set whether the legacy widget bridge is on (#3781).
+	 *
+	 * Optional key: a server that never calls it leaves the JS reader's
+	 * `true` default, so older-type widgets are tried as before. When it is
+	 * off the page carries no widget scripts, so an older-type widget shows
+	 * an "Unavailable" state at once and Add widget does not offer it.
+	 *
+	 * @param bool $enabled True when the administrator switched the bridge on.
+	 *
+	 * @return self Fluent.
+	 *
+	 * @spec openspec/specs/widgets/spec.md
+	 */
+	public function setLegacyWidgetBridge(bool $enabled): self {
+		$this->values['legacyWidgetBridge'] = $enabled;
+		return $this;
+	}//end setLegacyWidgetBridge()
+
+	/**
 	 * Set what image widgets may load from (workspace): the allowed websites
 	 * mode and the hosts with purpose Embed. Optional key: without it an image
 	 * widget keeps its own load-failure fallback (REQ-ASET-023).

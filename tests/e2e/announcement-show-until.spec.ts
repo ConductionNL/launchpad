@@ -87,7 +87,14 @@ test.beforeAll(async () => {
 	dashboard = await seedActiveDashboard(admin, `E2E Aankondigingen ${STAMP}`)
 	await clearSeededWidgets(admin, dashboard.id)
 	const widget = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-		data: { widgetId: 'announcements', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 6, content: {} },
+		data: {
+			widgetId: 'announcements',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 6,
+			content: {},
+		},
 	})
 	expect(widget.status(), await widget.text()).toBeLessThan(300)
 })
@@ -109,7 +116,10 @@ test('the form does not go on without "Show until", and the server refuses it wi
 	const editor = await openEditor(page)
 	const sent: string[] = []
 	page.on('request', (req) => {
-		if (req.url().includes('/api/announcements') && ['POST', 'PUT'].includes(req.method())) {
+		if (
+			req.url().includes('/api/announcements')
+			&& ['POST', 'PUT'].includes(req.method())
+		) {
 			sent.push(`${req.method()} ${req.url()}`)
 		}
 	})
@@ -121,13 +131,22 @@ test('the form does not go on without "Show until", and the server refuses it wi
 		'After this time the announcement disappears from every dashboard.',
 	)
 
-	// The form is one dialog with a live preview (REQ-ANN-006): Publish
-	// without an end time names what is missing and sends nothing.
-	expect(await showUntil.evaluate((el) => (el as HTMLInputElement).validity.valueMissing)).toBe(true)
-	await editor.locator('[data-test="editor-publish"]').click()
-	await expect(editor.locator('[data-test="editor-error"]')).toContainText(
+	// The form is one dialog with a live preview (REQ-ANN-006). Without an
+	// end time Publish stays disabled, and once the author leaves "Show until"
+	// the field itself names what is missing (#3464, #3837); nothing is sent.
+	expect(
+		await showUntil.evaluate(
+			(el) => (el as HTMLInputElement).validity.valueMissing,
+		),
+	).toBe(true)
+	await expect(editor.locator('[data-test="editor-publish"]')).toBeDisabled()
+	await showUntil.focus()
+	await titleInput(editor).focus()
+	await expect(editor.locator('[data-test="editor-expires-error"]')).toHaveText(
 		'Choose until when the announcement shows',
 	)
+	await expect(showUntil).toHaveAttribute('aria-invalid', 'true')
+	await expect(editor.locator('[data-test="editor-publish"]')).toBeDisabled()
 	await expect(editor).toBeVisible()
 	expect(sent).toEqual([])
 
@@ -150,10 +169,16 @@ test('a publish time ahead makes the confirm button "Schedule"; without one it r
 	await editor.locator('[data-test="editor-expires-at"]').fill(localAt(9, 17))
 
 	// The live preview shows the end time, and the button names what it does.
-	await expect(editor.locator('[data-test="editor-visible-until"]')).toContainText('Visible until')
-	await expect(editor.locator('[data-test="editor-publish"]')).toHaveText('Schedule')
+	await expect(editor.locator('[data-test="editor-visible-until"]')).toContainText(
+		'Visible until',
+	)
+	await expect(editor.locator('[data-test="editor-publish"]')).toHaveText(
+		'Schedule',
+	)
 
 	// Without a publish time it publishes at once.
 	await editor.locator('[data-test="editor-publish-at"]').fill('')
-	await expect(editor.locator('[data-test="editor-publish"]')).toHaveText('Publish')
+	await expect(editor.locator('[data-test="editor-publish"]')).toHaveText(
+		'Publish',
+	)
 })

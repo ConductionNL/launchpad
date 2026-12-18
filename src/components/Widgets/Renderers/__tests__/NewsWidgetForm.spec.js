@@ -116,7 +116,7 @@ describe('NewsWidgetForm', () => {
 			const wrapper = mountForm()
 			wrapper.vm.addFeedUrl()
 			expect(wrapper.vm.validate()).toEqual([
-				'Empty feed URL — remove it or fill it in',
+				'Empty feed URL: remove it or fill it in',
 			])
 		})
 

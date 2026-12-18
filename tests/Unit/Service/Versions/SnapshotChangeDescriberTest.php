@@ -279,4 +279,46 @@ class SnapshotChangeDescriberTest extends TestCase {
 			$describer->describe(previousJson: $this->snapshot(placements: []), currentJson: $current)
 		);
 	}//end testDescriptionsAreTranslated()
+
+	/**
+	 * Malformed sections are read as empty: a non-list `placements`, a
+	 * non-object placement and a non-object `dashboard`.
+	 *
+	 * @return void
+	 */
+	public function testMalformedSectionsReadAsEmpty(): void {
+		$previous = (string)json_encode(['dashboard' => 'Home', 'placements' => 'none']);
+		$current = (string)json_encode(
+			['dashboard' => ['name' => 'Work'], 'placements' => ['junk', $this->placement(id: 3, fields: ['customTitle' => 'Inbox'])]]
+		);
+
+		$this->assertSame(
+			'Widget Inbox added and 1 more change',
+			$this->describer->describe(previousJson: $previous, currentJson: $current)
+		);
+	}//end testMalformedSectionsReadAsEmpty()
+
+	/**
+	 * The counted line goes through IL10N::n with the first change as parameter.
+	 *
+	 * @return void
+	 */
+	public function testTheCountIsTranslatedAsAPlural(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters): string => vsprintf($text, $parameters));
+		$l10n->expects($this->once())
+			->method('n')
+			->with('%s and %n more change', '%s and %n more changes', 2, ['Widget a added'])
+			->willReturn('Widget a toegevoegd en nog 2');
+		$describer = new SnapshotChangeDescriber(l10n: $l10n);
+		$current = $this->snapshot(
+			placements: [$this->placement(id: 1, fields: ['customTitle' => 'a']), $this->placement(id: 2, fields: ['customTitle' => 'b'])],
+			dashboard: ['name' => 'Work']
+		);
+
+		$this->assertSame(
+			'Widget a toegevoegd en nog 2',
+			$describer->describe(previousJson: $this->snapshot(placements: []), currentJson: $current)
+		);
+	}//end testTheCountIsTranslatedAsAPlural()
 }//end class

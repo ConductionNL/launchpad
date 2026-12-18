@@ -34,7 +34,9 @@ vi.mock('../../../services/api.js', () => ({
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
-const t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`)
+function t(_app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`)
+}
 
 beforeEach(() => {
 	vi.clearAllMocks()
@@ -66,21 +68,27 @@ describe('AdminDemoData', () => {
 	it('lists the showcases on mount', async () => {
 		const wrapper = await mountDemo()
 		expect(wrapper.vm.showcases).toEqual(SHOWCASES)
-		expect(wrapper.findComponent({ name: 'AdminTable' }).props('columns')).toHaveLength(4)
+		expect(
+			wrapper.findComponent({ name: 'AdminTable' }).props('columns'),
+		).toHaveLength(4)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
 	it('shows a load error, and an empty list for no data', async () => {
 		api.listDemoShowcases.mockRejectedValueOnce(new Error('x'))
 		const failed = await mountDemo()
-		expect(failed.find('.launchpad-demo-showcases__error').text()).toBe('Could not load demo showcases. Please try again.')
+		expect(failed.find('.launchpad-demo-showcases__error').text()).toBe(
+			'Could not load demo showcases. Please try again.',
+		)
 
 		api.listDemoShowcases.mockResolvedValueOnce({ data: null })
 		expect((await mountDemo()).vm.showcases).toEqual([])
 	})
 
 	it('installs a showcase, keeps skipped widgets as a warning and reloads', async () => {
-		api.installDemoShowcase.mockResolvedValue({ data: { skippedWidgets: ['weather'] } })
+		api.installDemoShowcase.mockResolvedValue({
+			data: { skippedWidgets: ['weather'] },
+		})
 		const wrapper = await mountDemo()
 
 		const pending = wrapper.vm.install(SHOWCASES[0])
@@ -108,7 +116,9 @@ describe('AdminDemoData', () => {
 		await wrapper.vm.install(SHOWCASES[0])
 
 		expect(wrapper.vm.actionError).toBe(message)
-		expect(wrapper.find('[data-test="showcase-action-error"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="showcase-action-error"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.vm.busy.gov).toBe(false)
 	})
 
@@ -136,7 +146,9 @@ describe('AdminDemoData', () => {
 		api.uninstallDemoShowcase.mockRejectedValue(new Error('x'))
 		wrapper.vm.confirmUninstall(SHOWCASES[1])
 		await wrapper.vm.onUninstallConfirm()
-		expect(wrapper.vm.actionError).toBe('Could not uninstall showcase. Please try again.')
+		expect(wrapper.vm.actionError).toBe(
+			'Could not uninstall showcase. Please try again.',
+		)
 		expect(wrapper.vm.busy.edu).toBe(false)
 	})
 
@@ -144,14 +156,20 @@ describe('AdminDemoData', () => {
 		const wrapper = await mountDemo()
 		const assign = vi.fn()
 		vi.stubGlobal('location', { ...window.location, assign })
-		api.getDashboardPath.mockResolvedValueOnce({ data: { path: '/intranet/kcc' } })
+		api.getDashboardPath.mockResolvedValueOnce({
+			data: { path: '/intranet/kcc' },
+		})
 		await wrapper.vm.view({ installedDashboardUuid: 'u-1' })
 		expect(api.getDashboardPath).toHaveBeenCalledWith('u-1')
-		expect(assign).toHaveBeenLastCalledWith(expect.stringMatching(/\/apps\/launchpad\/intranet\/kcc$/))
+		expect(assign).toHaveBeenLastCalledWith(
+			expect.stringMatching(/\/apps\/launchpad\/intranet\/kcc$/),
+		)
 
 		api.getDashboardPath.mockRejectedValueOnce(new Error('gone'))
 		await wrapper.vm.view({ installedDashboardUuid: 'u-2' })
-		expect(assign).toHaveBeenLastCalledWith(expect.stringMatching(/\/apps\/launchpad\/$/))
+		expect(assign).toHaveBeenLastCalledWith(
+			expect.stringMatching(/\/apps\/launchpad\/$/),
+		)
 		vi.unstubAllGlobals()
 	})
 
@@ -171,20 +189,39 @@ describe('AdminDemoData', () => {
 		const rows = wrapper.findAll('tbody tr')
 		expect(rows).toHaveLength(2)
 		expect(rows[0].text()).toContain('Not installed')
-		expect(rows[0].find('[data-test="showcase-install-gov"]').exists()).toBe(true)
+		expect(rows[0].find('[data-test="showcase-install-gov"]').exists()).toBe(
+			true,
+		)
 		expect(rows[1].text()).toContain('Installed')
-		expect(rows[1].find('[data-test="showcase-uninstall-edu"]').exists()).toBe(true)
+		expect(rows[1].find('[data-test="showcase-uninstall-edu"]').exists()).toBe(
+			true,
+		)
 	})
 })
 
 describe('ConditionalVisibilityOverview', () => {
 	const stubs = {
-		CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
-		NcEmptyContent: { props: ['name'], template: '<div class="empty-stub">{{ name }}</div>' },
+		CnSettingsSection: {
+			name: 'CnSettingsSection',
+			props: ['name'],
+			template:
+				'<section :data-name="name" v-bind="$attrs"><slot /></section>',
+		},
+		NcEmptyContent: {
+			props: ['name'],
+			template: '<div class="empty-stub">{{ name }}</div>',
+		},
 		NcLoadingIcon: { template: '<span class="loading-stub" />' },
 		EyeOff: true,
 	}
-	const ROW = { placementId: 3, dashboardName: 'Ops', widgetType: 'news', ruleCount: 2, includeCount: 1, excludeCount: 1 }
+	const ROW = {
+		placementId: 3,
+		dashboardName: 'Ops',
+		widgetType: 'news',
+		ruleCount: 2,
+		includeCount: 1,
+		excludeCount: 1,
+	}
 
 	async function mountOverview() {
 		const wrapper = mount(ConditionalVisibilityOverview, { global: { stubs } })
@@ -199,7 +236,9 @@ describe('ConditionalVisibilityOverview', () => {
 		api.getAdminWidgetsWithRules.mockResolvedValue(response)
 		const wrapper = await mountOverview()
 
-		const cells = wrapper.findAll('[data-test="cv-overview-table"] tbody td').map((c) => c.text())
+		const cells = wrapper
+			.findAll('[data-test="cv-overview-table"] tbody td')
+			.map((c) => c.text())
 		expect(cells.slice(1)).toEqual(['news', '2', '1', '1'])
 	})
 
@@ -212,7 +251,10 @@ describe('ConditionalVisibilityOverview', () => {
 		const failed = await mountOverview()
 		expect(failed.vm.rows).toEqual([])
 		expect(failed.vm.loading).toBe(false)
-		expect(logger.error).toHaveBeenCalledWith('Failed to load conditional visibility overview:', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'Failed to load conditional visibility overview:',
+			expect.any(Error),
+		)
 	})
 })
 
@@ -229,16 +271,23 @@ describe('DashboardExportImport', () => {
 		window.URL.createObjectURL = vi.fn(() => 'blob:zip')
 		window.URL.revokeObjectURL = vi.fn()
 		const clicks = []
-		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() {
-			clicks.push({ href: this.getAttribute('href'), download: this.download })
-		})
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+			function () {
+				clicks.push({
+					href: this.getAttribute('href'),
+					download: this.download,
+				})
+			},
+		)
 		const wrapper = mountExportImport()
 
 		await wrapper.vm.exportSite()
 
 		expect(api.exportDashboards).toHaveBeenCalledWith({ scope: 'site' })
 		expect(window.URL.createObjectURL).toHaveBeenCalledWith(blob)
-		expect(clicks).toEqual([{ href: 'blob:zip', download: 'launchpad-export-20260311090807.zip' }])
+		expect(clicks).toEqual([
+			{ href: 'blob:zip', download: 'launchpad-export-20260311090807.zip' },
+		])
 		expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('blob:zip')
 		expect(wrapper.vm.exporting).toBe(false)
 	})
@@ -251,7 +300,10 @@ describe('DashboardExportImport', () => {
 
 		expect(wrapper.vm.exportError).toBe('Export failed. Please try again.')
 		expect(wrapper.vm.exporting).toBe(false)
-		expect(logger.error).toHaveBeenCalledWith('launchpad export failed', expect.any(Error))
+		expect(logger.error).toHaveBeenCalledWith(
+			'launchpad export failed',
+			expect.any(Error),
+		)
 	})
 
 	it('imports the picked archive with the preserve-UUIDs choice', async () => {
@@ -266,7 +318,9 @@ describe('DashboardExportImport', () => {
 		wrapper.vm.preserveUuids = true
 		await wrapper.vm.runImport()
 
-		expect(api.importDashboards).toHaveBeenCalledWith(file, { preserveUuids: true })
+		expect(api.importDashboards).toHaveBeenCalledWith(file, {
+			preserveUuids: true,
+		})
 		expect(wrapper.vm.importResult).toEqual({ imported: 2, errors: [] })
 		expect(wrapper.vm.importing).toBe(false)
 	})

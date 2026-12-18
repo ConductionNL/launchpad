@@ -319,4 +319,18 @@ class PreferencesControllerTest extends TestCase {
 
 	}//end testSetPreferenceSanitisesKeyBeforeWriting()
 
+	/**
+	 * A key that sanitises to nothing is refused on write too, and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testSetPreferenceRejectsKeyThatSanitisesToNothing(): void {
+		$this->config->expects($this->never())->method('setUserValue');
+		$this->config->expects($this->never())->method('deleteUserValue');
+
+		$response = $this->makeController('alice')->setPreference(key: '../../', value: 'x');
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Invalid key'], actual: $response->getData());
+	}//end testSetPreferenceRejectsKeyThatSanitisesToNothing()
 }//end class

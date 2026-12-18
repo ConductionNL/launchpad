@@ -337,7 +337,7 @@ test.describe('REQ-WDG-008 the grid saves a rearrangement in one batch', () => {
 		// replaced a moment later; press again until the menu is open.
 		const menu = page.locator('[data-testid="widget-context-menu"]')
 		await expect(async () => {
-			if (await menu.count() === 0) {
+			if ((await menu.count()) === 0) {
 				await item.focus()
 				await page.keyboard.press('Enter')
 			}
@@ -361,7 +361,7 @@ test.describe('REQ-WDG-008 the grid saves a rearrangement in one batch', () => {
 					`/apps/launchpad/api/dashboard/${dashboard!.id}`,
 				),
 		)
-		await page.locator('[data-testid="launchpad-edit-bar-save"]').click()
+		await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
 		const body = (await save).postDataJSON() as {
 			draft: boolean
 			placements: Array<Record<string, number>>

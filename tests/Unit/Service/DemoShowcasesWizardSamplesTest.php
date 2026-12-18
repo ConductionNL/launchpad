@@ -266,6 +266,28 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 	}
 
 	/**
+	 * A dashboard entry that is not a JSON object is not counted, and one
+	 * whose widgets are not a list counts as a dashboard without widgets.
+	 *
+	 * @return void
+	 */
+	public function testMalformedDashboardEntriesCountSafely(): void {
+		mkdir(directory: $this->fixtureDir . '/odd');
+		$path = $this->fixtureDir . '/odd/odd.zip';
+		$zip  = new ZipArchive();
+		$zip->open(filename: $path, flags: ZipArchive::CREATE);
+		$zip->addFromString(name: 'dashboards/broken.json', content: 'not json');
+		$zip->addFromString(name: 'dashboards/flat.json', content: '{"widgets":"none"}');
+		$zip->addFromString(name: 'dashboards/full.json', content: '{"widgets":[{},{}]}');
+		$zip->close();
+
+		$this->assertSame(
+			expected: ['dashboardCount' => 2, 'widgetCount' => 2],
+			actual: (new ShowcaseListing())->counts(zipPath: $path)
+		);
+	}
+
+	/**
 	 * The listing uses the reader's language it is given.
 	 *
 	 * @return void

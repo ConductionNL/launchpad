@@ -29,16 +29,19 @@ import { MORE_MENU } from './support/dashboardSwitcher.ts'
 const BUILDIQ_ROOT = '/apps-extra/buildiq'
 
 // @e2e runtime-shell::buildiq-is-enabled
-test('a launchpad dashboard shows no Buildiq edit button where Buildiq is enabled', async ({ page }) => {
+test('a launchpad dashboard shows no Buildiq edit button where Buildiq is enabled', async ({
+	page,
+}) => {
 	await page.addInitScript((root: string) => {
 		let roots: unknown
 		Object.defineProperty(window, '_oc_appswebroots', {
 			configurable: true,
 			get: () => roots,
 			set: (value: unknown) => {
-				roots = value !== null && typeof value === 'object'
-					? { ...(value as Record<string, string>), buildiq: root }
-					: value
+				roots =
+					value !== null && typeof value === 'object'
+						? { ...(value as Record<string, string>), buildiq: root }
+						: value
 			},
 		})
 	}, BUILDIQ_ROOT)
@@ -48,10 +51,18 @@ test('a launchpad dashboard shows no Buildiq edit button where Buildiq is enable
 
 	// GIVEN: the page sees Buildiq as an enabled app, alongside launchpad itself.
 	const seen = await page.evaluate(() => {
-		const roots = (window as unknown as { OC?: { appswebroots?: Record<string, string> } }).OC?.appswebroots
-		return { buildiq: roots?.buildiq ?? null, launchpad: Boolean(roots && Object.hasOwn(roots, 'launchpad')) }
+		const roots = (
+			window as unknown as { OC?: { appswebroots?: Record<string, string> } }
+		).OC?.appswebroots
+		return {
+			buildiq: roots?.buildiq ?? null,
+			launchpad: Boolean(roots && Object.hasOwn(roots, 'launchpad')),
+		}
 	})
-	expect(seen, 'the page must see buildiq and launchpad in OC.appswebroots').toEqual({
+	expect(
+		seen,
+		'the page must see buildiq and launchpad in OC.appswebroots',
+	).toEqual({
 		buildiq: BUILDIQ_ROOT,
 		launchpad: true,
 	})

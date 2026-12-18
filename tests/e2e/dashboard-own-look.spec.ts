@@ -80,7 +80,9 @@ function inputOf(scope: Locator, testId: string): Locator {
  */
 async function save(page: Page): Promise<void> {
 	const saved = page.waitForResponse(
-		(res) => res.request().method() === 'PUT' && res.url().endsWith(`/api/dashboard/${dashboard!.id}`),
+		(res) =>
+			res.request().method() === 'PUT'
+			&& res.url().endsWith(`/api/dashboard/${dashboard!.id}`),
 	)
 	await page.getByTestId('dashboard-save-button').click()
 	expect((await saved).status()).toBe(200)
@@ -99,7 +101,9 @@ test.afterAll(async () => {
 })
 
 // @e2e dashboards::the-accent-field
-test('each colour field and its picker stand on one row at 1440 px', async ({ page }) => {
+test('each colour field and its picker stand on one row at 1440 px', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	const panel = await openDetails(page)
 	const look = panel.locator('[data-test="config-look"]')
@@ -107,26 +111,37 @@ test('each colour field and its picker stand on one row at 1440 px', async ({ pa
 
 	for (const field of ['look-accent', 'look-background']) {
 		const input = inputOf(look, field)
-		const row = look.getByTestId(field).locator('xpath=ancestor::div[contains(@class, "dashboard-config__look-row")][1]')
+		const row = look
+			.getByTestId(field)
+			.locator(
+				'xpath=ancestor::div[contains(@class, "dashboard-config__look-row")][1]',
+			)
 		const picker = row.locator('input[type="color"]')
 		await expect(picker, `${field} has a picker`).toHaveCount(1)
 		const a = (await input.boundingBox())!
 		const b = (await picker.boundingBox())!
 		// One row, as board LpDashboardSettings draws it: the swatch sits
 		// left of the hex field and overlaps it vertically.
-		expect(b.x + b.width, `${field}: picker beside the input, on its left`).toBeLessThanOrEqual(a.x + 1)
+		expect(
+			b.x + b.width,
+			`${field}: picker beside the input, on its left`,
+		).toBeLessThanOrEqual(a.x + 1)
 		expect(b.y, `${field}: not wrapped below`).toBeLessThan(a.y + a.height)
 		expect(b.y + b.height, `${field}: not wrapped above`).toBeGreaterThan(a.y)
 	}
 })
 
 // @e2e dashboards::set-and-remove-a-background-image
-test('a background image uploads with the styled button, previews, saves and is removed again', async ({ page }) => {
+test('a background image uploads with the styled button, previews, saves and is removed again', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	let panel = await openDetails(page)
 	const image = panel.getByTestId('look-image')
 	await expect(image).toContainText('Background image')
-	await expect(image).toContainText('Shown behind this dashboard; leave empty to follow the theme.')
+	await expect(image).toContainText(
+		'Shown behind this dashboard; leave empty to follow the theme.',
+	)
 	// The browser's bare file input is not shown (clipped, out of the tab
 	// order and the accessibility tree); the styled button is.
 	const bare = image.getByTestId('look-image-input')
@@ -135,7 +150,11 @@ test('a background image uploads with the styled button, previews, saves and is 
 	const shown = await bare.evaluate((el) => {
 		const box = el.getBoundingClientRect()
 		const style = getComputedStyle(el)
-		return box.width * box.height > 1 && style.clipPath === 'none' && style.clip === 'auto'
+		return (
+			box.width * box.height > 1
+			&& style.clipPath === 'none'
+			&& style.clip === 'auto'
+		)
 	})
 	expect(shown, 'the bare file input takes no visible area').toBe(false)
 	const upload = image.getByTestId('look-image-upload')
@@ -143,8 +162,12 @@ test('a background image uploads with the styled button, previews, saves and is 
 
 	const chooser = page.waitForEvent('filechooser')
 	await upload.click()
-	await (await chooser).setFiles({ name: `look-${STAMP}.png`, mimeType: 'image/png', buffer: PNG })
-	await expect(image.getByTestId('look-image-preview')).toBeVisible({ timeout: 20_000 })
+	await (
+		await chooser
+	).setFiles({ name: `look-${STAMP}.png`, mimeType: 'image/png', buffer: PNG })
+	await expect(image.getByTestId('look-image-preview')).toBeVisible({
+		timeout: 20_000,
+	})
 	await expect(image.getByTestId('look-image-clear')).toHaveText('Remove')
 	await expect(upload).toHaveText(/Choose another image/)
 	await save(page)
@@ -152,7 +175,10 @@ test('a background image uploads with the styled button, previews, saves and is 
 	const stored = (await readDashboard(admin, dashboard!.id)).dashboard
 	expect(String(stored?.themeBackgroundResource ?? '')).not.toBe('')
 	const region = page.getByTestId('launchpad-dashboard-region')
-	await expect(region).toHaveCSS('background-image', /\/apps\/launchpad\/resource\//)
+	await expect(region).toHaveCSS(
+		'background-image',
+		/\/apps\/launchpad\/resource\//,
+	)
 
 	// Remove: the dashboard follows the theme again.
 	panel = await openDetails(page)
@@ -161,5 +187,8 @@ test('a background image uploads with the styled button, previews, saves and is 
 	await save(page)
 	const cleared = (await readDashboard(admin, dashboard!.id)).dashboard
 	expect(String(cleared?.themeBackgroundResource ?? '')).toBe('')
-	await expect(page.getByTestId('launchpad-dashboard-region')).toHaveCSS('background-image', 'none')
+	await expect(page.getByTestId('launchpad-dashboard-region')).toHaveCSS(
+		'background-image',
+		'none',
+	)
 })

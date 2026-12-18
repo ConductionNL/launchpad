@@ -121,16 +121,17 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	 *
 	 * @param array<int, Dashboard> $dashboards The dashboards.
 	 * @param bool                  $failRead   Whether reading the dashboards fails.
+	 * @param array<int, int>       $broken     Dashboard ids whose row cannot be read.
 	 *
 	 * @return MapPublicationOntoVersions The step.
 	 */
-	private function step(array $dashboards, bool $failRead=false): MapPublicationOntoVersions {
+	private function step(array $dashboards, bool $failRead=false, array $broken=[]): MapPublicationOntoVersions {
 		$byId = [];
 		foreach ($dashboards as $d) {
 			$byId[$d->getId()] = $d;
 		}
 
-		$rows = array_map(static fn (int $id): array => ['id' => (string)$id], array_keys($byId));
+		$rows = array_map(static fn (int $id): array => ['id' => (string)$id], array_merge(array_keys($byId), $broken));
 		$result = $this->createMock(originalClassName: IResult::class);
 		$result->method('fetchAll')->willReturn($rows);
 		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
@@ -147,7 +148,9 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$mapper->method('find')->willReturnCallback(static fn (int $id): Dashboard => $byId[$id]);
+		$mapper->method('find')->willReturnCallback(
+			static fn (int $id): Dashboard => $byId[$id] ?? throw new RuntimeException('row ' . $id . ' unreadable')
+		);
 
 		$mapper->method('update')->willReturnCallback(function (Dashboard $d) {
 			$this->updated[] = 'dashboard:' . $d->getUuid();
@@ -334,4 +337,49 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		$this->assertNull(actual: $scheduled->getPublishedVersionId());
 		$this->assertSame(expected: '1', actual: $this->config[MapPublicationOntoVersions::DONE_KEY]);
 	}//end testARerunLeavesMappedDashboardsAlone()
+
+	/**
+	 * A dashboard that cannot be mapped is a warning; the others are still
+	 * mapped and the marker is not set, so the step runs again.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDashboardWarnsAndLeavesTheMarkerUnset(): void {
+		$this->stored = ['ok' => []];
+		$ok = self::dashboard(uuid: 'ok', status: Dashboard::STATUS_DRAFT);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())
+			->method('warning')
+			->with('1 dashboard(s) could not be tied to a version; the step runs again on the next upgrade.');
+
+		$this->step(dashboards: [$ok], broken: [999999])->run(output: $output);
+
+		$this->assertSame(expected: [['ok', 'jan', 'Saved at upgrade', true]], actual: $this->captured);
+		$this->assertArrayNotHasKey(key: MapPublicationOntoVersions::DONE_KEY, array: $this->config);
+	}//end testAFailingDashboardWarnsAndLeavesTheMarkerUnset()
+
+	/**
+	 * Without a database the dashboards cannot be read: a warning, and no marker.
+	 *
+	 * @return void
+	 */
+	public function testWithoutADatabaseTheStepWarns(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Publication was not tied to versions: no database');
+		$step = new MapPublicationOntoVersions(
+			stores: new VersionStores(
+				versionMapper: $this->createMock(originalClassName: DashboardVersionMapper::class),
+				dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
+			),
+			versioning: $this->createMock(originalClassName: DashboardVersionService::class),
+			appConfig: $appConfig,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$step->run(output: $output);
+	}//end testWithoutADatabaseTheStepWarns()
 }//end class

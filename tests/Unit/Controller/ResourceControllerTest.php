@@ -505,4 +505,68 @@ class ResourceControllerTest extends TestCase {
 			$logged
 		);
 	}
-}//end class
+
+	/**
+	 * Without a `file` entry the real reader finds no upload.
+	 *
+	 * @return void
+	 */
+	public function testMultipartWithoutAFileEntryIsNoFile(): void {
+		$this->userSession->method('getUser')->willReturn($this->adminUser());
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->service->expects($this->never())->method('uploadRaw');
+		unset($_FILES['file']);
+
+		$response = $this->controller->uploadMultipart();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('no_file', $response->getData()['error']);
+	}
+
+	/**
+	 * An upload PHP did not complete (any error but the size ones) is no file.
+	 *
+	 * @return void
+	 */
+	public function testMultipartWithAnUploadErrorIsNoFile(): void {
+		$this->userSession->method('getUser')->willReturn($this->adminUser());
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->service->expects($this->never())->method('uploadRaw');
+
+		foreach ([['error' => UPLOAD_ERR_PARTIAL, 'tmp_name' => __FILE__], ['error' => UPLOAD_ERR_OK, 'tmp_name' => '']] as $entry) {
+			$_FILES['file'] = $entry + ['name' => 'a.png', 'size' => 10];
+			try {
+				$response = $this->controller->uploadMultipart();
+			} finally {
+				unset($_FILES['file']);
+			}
+
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame('no_file', $response->getData()['error']);
+		}
+	}
+
+	/**
+	 * The base64 endpoint hands the parser the raw request body, which is
+	 * empty outside a web request.
+	 *
+	 * @return void
+	 */
+	public function testUploadReadsTheRawRequestBody(): void {
+		$this->userSession->method('getUser')->willReturn($this->adminUser());
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->parser->expects($this->once())
+			->method('extractBase64')
+			->with($this->request, '')
+			->willReturn('data:image/png;base64,AAAA');
+		$this->service->expects($this->once())
+			->method('upload')
+			->with('data:image/png;base64,AAAA')
+			->willReturn(['url' => '/r/a.png', 'name' => 'a.png', 'size' => 3]);
+
+		$response = $this->controller->upload();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('/r/a.png', $response->getData()['url']);
+	}
+}

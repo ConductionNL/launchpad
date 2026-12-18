@@ -38,6 +38,14 @@ use PHPUnit\Framework\TestCase;
 use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
 
+/**
+ * @covers \OCA\LaunchPad\Controller\MetadataAdminController
+ * @uses   \OCA\LaunchPad\Controller\ResponseHelper
+ * @uses   \OCA\LaunchPad\Service\RequestGuard
+ * @uses   \OCA\LaunchPad\Db\MetadataField
+ * @uses   \OCA\LaunchPad\Exception\InvalidMetadataFieldException
+ * @uses   \OCA\LaunchPad\Exception\MetadataFieldHasValuesException
+ */
 class MetadataAdminControllerTest extends TestCase {
 	private MetadataAdminController $controller;
 	/** @var MetadataService&MockObject */
@@ -198,5 +206,35 @@ class MetadataAdminControllerTest extends TestCase {
 		$this->makeNonAdmin();
 		$response = $this->controller->deleteField(id: 5, cascade: true);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	public function testGetFieldNonAdminForbidden(): void {
+		$this->makeNonAdmin();
+		$this->metadataService->expects($this->never())->method('getField');
+		$response = $this->controller->getField(5);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	public function testGetFieldReturnsTheField(): void {
+		$this->makeAdmin();
+		$this->metadataService->expects($this->once())->method('getField')->with(5)->willReturn($this->makeField(5, 'department'));
+		$response = $this->controller->getField(5);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('department', $response->getData()['key']);
+	}
+
+	public function testUpdateFieldNonAdminForbidden(): void {
+		$this->makeNonAdmin();
+		$this->metadataService->expects($this->never())->method('updateFieldDefinition');
+		$response = $this->controller->updateField(id: 5, label: 'Afdeling');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	public function testDeleteFieldNotFound(): void {
+		$this->makeAdmin();
+		$this->metadataService->method('deleteFieldDefinition')
+			->willThrowException(new DoesNotExistException(''));
+		$response = $this->controller->deleteField(id: 99);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 }

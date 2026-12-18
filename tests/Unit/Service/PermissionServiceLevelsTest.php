@@ -316,4 +316,15 @@ class PermissionServiceLevelsTest extends TestCase {
 		$this->assertSame('Access denied', $loose->widgetRefusal(userId: self::OWNER, placementId: 10));
 		$this->assertSame('Access denied', $viewOnly->widgetRefusal(userId: 'bob', dashboardId: 5));
 	}//end testARefusedWidgetChangeSaysWhy()
+	/**
+	 * Without a dashboard id or entity there is nothing to resolve: no access.
+	 *
+	 * @return void
+	 */
+	public function testNoDashboardIdResolvesToNoAccess(): void {
+		[$service] = $this->serviceFor(level: Dashboard::PERMISSION_FULL);
+
+		$this->assertNull($service->resolveAccessLevel(userId: self::OWNER));
+		$this->assertSame(Dashboard::PERMISSION_FULL, $service->resolveAccessLevel(userId: self::OWNER, dashboardId: 5));
+	}//end testNoDashboardIdResolvesToNoAccess()
 }//end class

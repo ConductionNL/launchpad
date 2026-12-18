@@ -188,6 +188,19 @@ class CalculatedFieldServiceTest extends TestCase {
 	}//end testTypeChecksAgainstTheGivenSchema()
 
 	/**
+	 * A reference into another widget is typed from that widget's schema when one is given.
+	 *
+	 * @return void
+	 */
+	public function testTypeChecksACrossWidgetReferenceAgainstItsSchema(): void {
+		$widget = ['id' => 'w1', 'calculatedFields' => [self::calc('other', ['type' => 'fieldRef', 'source' => 'widget:w2', 'path' => 'owner'])]];
+
+		$result = self::service()->validateAndCompile(widget: $widget, options: ['widgetSchemas' => ['w2' => ['owner' => 'string']]]);
+
+		self::assertSame('string', $result['fields'][0]['returnType']);
+	}//end testTypeChecksACrossWidgetReferenceAgainstItsSchema()
+
+	/**
 	 * A malformed tree is refused with the field named.
 	 *
 	 * @return void

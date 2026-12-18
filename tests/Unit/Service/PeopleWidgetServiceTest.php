@@ -737,6 +737,46 @@ class PeopleWidgetServiceTest extends TestCase {
 	}//end testAPrivateBiographyNeitherMatchesNorShows()
 
 	/**
+	 * A backend that cannot count its users sizes the directory as zero.
+	 *
+	 * @return void
+	 */
+	public function testAnUncountableDirectoryHasATotalOfZero(): void {
+		$alice = $this->makeUser(uid: 'alice', display: 'Alice');
+		$this->userManager->method('searchDisplayName')->willReturn([$alice]);
+		$this->userManager->method('countUsersTotal')->willReturn(false);
+		$this->userManager->method('countDisabledUsers')->willReturn(0);
+		$this->groupManager->method('getUserGroupIds')->willReturn([]);
+		$this->accountManager->method('getAccount')->willReturn($this->emptyAccount());
+
+		$result = $this->listUsers(limit: 10, offset: 0);
+
+		$this->assertSame(expected: 0, actual: $result['total']);
+		$this->assertSame(expected: ['alice'], actual: array_column($result['users'], 'uid'));
+	}//end testAnUncountableDirectoryHasATotalOfZero()
+
+	/**
+	 * A person whose account cannot be read has no birthday to list.
+	 *
+	 * @return void
+	 */
+	public function testBirthdaySortLeavesOutAnUnreadableAccount(): void {
+		$sanne = $this->makeUser(uid: 'sanne', display: 'Sanne de Vries');
+		$kees  = $this->makeUser(uid: 'kees', display: 'Kees Mulder');
+		$this->userManager->method('search')->willReturn([$sanne, $kees]);
+		$this->accountManager->method('getAccount')->willReturnCallback(
+			fn (IUser $user): IAccount => match ($user->getUID()) {
+				'sanne' => throw new \RuntimeException('account store down'),
+				default => $this->makeAccount(properties: [IAccountManager::PROPERTY_BIRTHDATE => '1985-01-01']),
+			}
+		);
+
+		$result = $this->listUsers(sortBy: PeopleWidgetService::SORT_BIRTHDAY, viewerId: 'pieter');
+
+		$this->assertSame(expected: ['kees'], actual: array_column(array: $result['users'], column_key: 'uid'));
+	}//end testBirthdaySortLeavesOutAnUnreadableAccount()
+
+	/**
 	 * Wire the user-directory backend for a no-group-filter,
 	 * display-name-sorted listing: a bounded `searchDisplayName` that
 	 * honours the streamed `limit`/`offset` window plus the

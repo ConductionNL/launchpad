@@ -99,7 +99,7 @@ class Version001014Date20260502120000 extends SimpleMigrationStep {
 				['notnull' => true]
 			);
 
-			$table->setPrimaryKey(['id']);
+			$table->setPrimaryKey(['id'], 'launchpad_react_pk');
 
 			// Composite uniqueness — REQ-RXN-001 idempotency guarantee.
 			$table->addUniqueIndex(

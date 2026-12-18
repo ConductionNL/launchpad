@@ -140,4 +140,25 @@ class ProfileValueMapperTest extends TestCase {
 		$this->assertContains('qb1.delete("launchpad_profile_values", null)', $recorder->calls);
 		$this->assertContains('qb1.createNamedParameter("alice", 2, null)', $recorder->calls);
 	}//end testDeleteByUserReturnsTheCount()
+
+	/**
+	 * A date field is read between two dates, newest first.
+	 *
+	 * @return void
+	 */
+	public function testFindDatesBetweenReadsTheRangeNewestFirst(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 4, 'user_id' => 'bob', 'field_key' => 'start_date', 'value' => '2026-12-01']];
+
+		$rows = (new ProfileValueMapper($recorder->connection()))->findDatesBetween('start_date', ['from' => '2026-11-01', 'to' => '2026-12-08']);
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('bob', $rows[0]->getUserId());
+		$this->assertContains('qb1.expr.eq("field_key", ":p1", null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter("2026-11-01", 2, null)', $recorder->calls);
+		$this->assertContains('qb1.expr.gte("value", ":p2", null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter("2026-12-08", 2, null)', $recorder->calls);
+		$this->assertContains('qb1.expr.lte("value", ":p3", null)', $recorder->calls);
+		$this->assertContains('qb1.orderBy("value", "DESC")', $recorder->calls);
+	}//end testFindDatesBetweenReadsTheRangeNewestFirst()
 }//end class

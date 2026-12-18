@@ -24,11 +24,16 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { basicAuth } from './support/basicAuth.ts'
 import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
-import { addAndSaveDraft, enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
+import {
+	addAndSaveDraft,
+	enterEditMode,
+	MORE_MENU,
+} from './support/dashboardSwitcher.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -42,7 +47,7 @@ let seeded: SeededDashboard | null = null
 test.beforeAll(async () => {
 	api = await request.newContext({
 		baseURL: BASE_URL,
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+		...basicAuth(ADMIN.user, ADMIN.pass),
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E Section heading ${Date.now()}`)
@@ -63,7 +68,7 @@ test('a section heading heads a group', async ({ page }) => {
 
 	// WHEN they add a Section heading "Samenwerken" with the line
 	// "De tegels van het team".
-	await page.locator('[data-testid="launchpad-edit-bar-add-widget"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-add-widget"]').click()
 	await chooseAndAdd(
 		page.locator('[data-testid="widget-picker-type-section-heading"]'),
 	)
@@ -138,8 +143,12 @@ test('a section heading heads a group', async ({ page }) => {
 		.locator('xpath=ancestor::*[contains(@class, "grid-stack-item-content")][1]')
 		.boundingBox()
 	const shown = await title.boundingBox()
-	expect(shown!.y, 'the title starts inside its cell').toBeGreaterThanOrEqual(cell!.y - 0.5)
-	expect(shown!.x, 'the title starts inside its cell').toBeGreaterThanOrEqual(cell!.x - 0.5)
+	expect(shown!.y, 'the title starts inside its cell').toBeGreaterThanOrEqual(
+		cell!.y - 0.5,
+	)
+	expect(shown!.x, 'the title starts inside its cell').toBeGreaterThanOrEqual(
+		cell!.x - 0.5,
+	)
 	expect(
 		shown!.y + shown!.height,
 		'the title ends inside its cell',
@@ -147,7 +156,10 @@ test('a section heading heads a group', async ({ page }) => {
 	expect(
 		await title.evaluate((el) => {
 			const clip = el.closest('.cn-widget-wrapper') as HTMLElement
-			return el.getBoundingClientRect().top >= clip.getBoundingClientRect().top - 0.5
+			return (
+				el.getBoundingClientRect().top
+				>= clip.getBoundingClientRect().top - 0.5
+			)
 		}),
 		'the wrapper does not cut the top of the title',
 	).toBe(true)

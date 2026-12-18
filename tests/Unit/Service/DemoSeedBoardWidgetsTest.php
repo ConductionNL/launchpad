@@ -105,6 +105,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			'Team Vergunningen'    => ['Apps van het team'],
 			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
 			'Start'                => ['Mijn werk', 'Alle apps'],
+			// LpKiosk is the top of LpToday, down to its first group.
+			'LpKiosk'              => ['Vandaag aan het werk'],
 		];
 		// LpStart heads its groups with a title only, no line under it.
 		$titleOnly = ['Start'];
@@ -132,7 +134,9 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 				$this->assertNotSame(expected: '', actual: $widget['content']['description'], message: $widget['content']['title']);
 			}
 
-			$this->assertSame(expected: ($expected[$dashboard['name']] ?? []), actual: $titles, message: $dashboard['name']);
+			// The kiosk screen is named Today like LpToday, so it is keyed by its board.
+			$name = (($dashboard['board'] ?? '') === 'LpKiosk') ? 'LpKiosk' : $dashboard['name'];
+			$this->assertSame(expected: ($expected[$name] ?? []), actual: $titles, message: $dashboard['name']);
 		}
 	}//end testGroupsAreHeadedBySectionHeadings()
 
@@ -210,7 +214,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 		// the same widgets as Vandaag: the cards in the board's reading order.
 		$cards = [];
 		foreach ($boards['werkplek']['widgets'] as $widget) {
-			if (isset($widget['widgetId']) === true && $widget['widgetId'] !== 'section-heading') {
+			if (isset($widget['widgetId']) === true && in_array(needle: $widget['widgetId'], haystack: ['section-heading', 'title'], strict: true) === false) {
 				$cards[] = $widget['customTitle'];
 			}
 		}
@@ -220,6 +224,9 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			actual: $cards
 		);
 		$this->assertCount(expectedCount: 11, haystack: array_keys(array: array_map(callback: static fn (array $w): string => ($w['widgetId'] ?? 'tile'), array: $boards['werkplek']['widgets']), filter_value: 'tile'));
+		// LpWorkspace's title row: the kind chip and the last change, lifted to the board's place.
+		$this->assertSame(expected: 'title', actual: $boards['werkplek']['widgets'][0]['widgetId']);
+		$this->assertSame(expected: 'description', actual: $boards['werkplek']['widgets'][0]['content']['subline']);
 	}//end testTheStartPageHoldsTheWholeWorkingDay()
 
 	/**
@@ -252,7 +259,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testWorkPackageWidgetsNameTheirScope(): void {
 		$widgets = self::placementsOf(type: 'work-packages');
-		$this->assertCount(expectedCount: 5, haystack: $widgets);
+		// Five boards, and the kiosk screen repeats LpToday's.
+		$this->assertCount(expectedCount: 6, haystack: $widgets);
 		foreach ($widgets as $widget) {
 			$this->assertSame(expected: ['scope', 'project', 'limit'], actual: array_slice(array_keys($widget['content']), 0, 3));
 			$this->assertContains(needle: $widget['content']['scope'], haystack: ['mine', 'project']);
@@ -269,7 +277,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testCaseWidgetsReadTheDossiqRegister(): void {
 		$widgets = self::placementsOf(type: 'assigned-cases');
-		$this->assertCount(expectedCount: 4, haystack: $widgets);
+		// Four boards, and the kiosk screen repeats LpToday's.
+		$this->assertCount(expectedCount: 5, haystack: $widgets);
 		foreach ($widgets as $widget) {
 			$this->assertSame(expected: ['register' => 'dossiq', 'schema' => 'case', 'limit' => 4], actual: array_slice($widget['content'], 0, 3));
 			$this->assertArrayNotHasKey(key: 'fallback', array: $widget);
@@ -364,6 +373,21 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			}
 		}
 	}//end testContainerChildrenNameTheirType()
+
+	/**
+	 * The management board's 'Permits this month' counts follow the
+	 * dashboard period, so its header offers the period choice LpManagement
+	 * draws (REQ-DPD-002): every stat in a container names the case's date.
+	 *
+	 * @return void
+	 */
+	public function testContainerStatsFollowThePeriod(): void {
+		foreach (self::placementsOf(type: 'container') as $container) {
+			foreach ($container['content']['placements'] as $child) {
+				$this->assertSame(expected: 'startDate', actual: $child['content']['source']['periodField'] ?? null);
+			}
+		}
+	}//end testContainerStatsFollowThePeriod()
 
 	/**
 	 * The public start page and every kiosk entry are seeded dashboards, and

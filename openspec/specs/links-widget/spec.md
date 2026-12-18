@@ -389,13 +389,13 @@ The system MUST provide an interactive configuration UI allowing users to add/ed
 
 ### Requirement: REQ-LNKS-009 Empty widget state
 
-The system MUST display a user-friendly empty-state message when the widget has no links to display.
+The system MUST display the shared widget empty state (`CnWidgetEmptyState`, compact) when the widget has no links to display. Its text names no control that is not on the screen (no gear icon) and it uses no emoji. In edit mode it offers one action, "Add links", that opens the widget's settings; in view mode it offers no action (nextcloud-vue#2816).
 
 #### Scenario: Empty state appears with no sections
 
 - GIVEN a links widget with empty config `{sections: []}`
 - WHEN the widget renders
-- THEN a message MUST appear: "No links yet — click the gear icon to add some."
+- THEN the empty state MUST say "No links yet"
 - AND no links grid MUST be visible
 - AND no sections MUST appear
 
@@ -404,14 +404,18 @@ The system MUST display a user-friendly empty-state message when the widget has 
 - GIVEN a links widget with `{sections: [{title: 'Tools', links: []}]}`
 - WHEN the widget renders
 - THEN the section MUST be hidden (per REQ-LNKS-003)
-- AND the empty-state message MUST appear (since no visible sections remain)
+- AND the empty state MUST appear (since no visible sections remain)
 
-#### Scenario: Gear icon navigates to edit
+#### Scenario: Add links opens the widget settings in edit mode
 
-- GIVEN the empty-state message is displayed
-- WHEN the user clicks "gear icon" (or clickable edit affordance)
-- THEN the widget edit modal MUST open (if supported by the dashboard UI)
-- OR the dashboard MUST switch to edit mode (platform dependent)
+- GIVEN the empty state is displayed and the dashboard is in edit mode
+- WHEN the user clicks "Add links"
+- THEN the widget settings window MUST open
+
+#### Scenario: No action in view mode
+
+- GIVEN the empty state is displayed and the dashboard is not in edit mode
+- THEN the empty state MUST show no action
 
 ### Requirement: REQ-LNKS-010 Navigation handling and rel attributes
 

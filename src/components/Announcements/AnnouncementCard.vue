@@ -4,10 +4,18 @@
 -->
 
 <template>
-	<article class="announcement-card" data-test="announcement-card">
+	<article
+		class="announcement-card"
+		:class="{ 'announcement-card--preview': preview }"
+		data-test="announcement-card">
 		<header class="announcement-card__header">
-			<span v-if="announcement.category" class="announcement-card__category">{{ announcement.category }}</span>
-			<time v-if="announcement.publishAt" class="announcement-card__date" :datetime="announcement.publishAt">
+			<span v-if="announcement.category" class="announcement-card__category">{{
+				categoryName
+			}}</span>
+			<time
+				v-if="announcement.publishAt"
+				class="announcement-card__date"
+				:datetime="announcement.publishAt">
 				{{ formattedDate }}
 			</time>
 		</header>
@@ -20,26 +28,42 @@
 		<!-- REQ-ANN-007, REQ-ANN-010: the read row (check and x), the deadline,
 		     Open (the announcement's own view) and, for a manager, Manage. -->
 		<footer class="announcement-card__footer" data-test="announcement-read-row">
-			<p v-if="announcement.requiresConfirmation && confirmBeforeText" class="announcement-card__deadline" data-test="announcement-confirm-before">
+			<p
+				v-if="announcement.requiresConfirmation && confirmBeforeText"
+				class="announcement-card__deadline"
+				data-test="announcement-confirm-before">
 				{{ confirmBeforeText }}
 			</p>
 			<NcButton
 				variant="tertiary"
 				:pressed="confirmed"
 				:disabled="preview"
-				:aria-label="confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read')"
-				:title="confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read')"
+				:aria-label="
+					confirmed
+						? t('launchpad', 'Read')
+						: t('launchpad', 'Mark as read')
+				"
+				:title="
+					confirmed
+						? t('launchpad', 'Read')
+						: t('launchpad', 'Mark as read')
+				"
 				data-test="announcement-confirm-read"
 				@click="$emit('confirm', announcement.uuid, 'check')">
 				<template #icon>
-					<CheckCircle v-if="confirmed" :size="20" class="announcement-card__check--read" />
+					<CheckCircle
+						v-if="confirmed"
+						:size="20"
+						class="announcement-card__check--read" />
 					<CheckCircleOutline v-else :size="20" />
 				</template>
 			</NcButton>
 			<NcButton
 				variant="tertiary"
 				:disabled="preview"
-				:aria-label="t('launchpad', 'Close {title}', { title: announcement.title })"
+				:aria-label="
+					t('launchpad', 'Close {title}', { title: announcement.title })
+				"
 				:title="t('launchpad', 'Close')"
 				data-test="announcement-close"
 				@click="$emit('confirm', announcement.uuid, 'x')">
@@ -68,11 +92,13 @@
 </template>
 
 <script>
-import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
+import { categoryLabel } from '../../utils/announcementCategory.js'
+import { readerDateLocale } from '../../utils/readerDateLocale.js'
 
 /**
  * "Confirm before 30 October" in the reader's language, or '' without a
@@ -88,7 +114,9 @@ export function confirmBeforeLabel(confirmBefore, locale) {
 	if (date === null || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return t('launchpad', 'Confirm before {date}', { date: date.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) })
+	return t('launchpad', 'Confirm before {date}', {
+		date: date.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
+	})
 }
 
 /**
@@ -140,6 +168,14 @@ export default {
 
 	computed: {
 		/**
+		 * @return {string} The category's name in the reader's language.
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
+		 */
+		categoryName() {
+			return categoryLabel(this.announcement)
+		},
+
+		/**
 		 * @return {string} The publish date in the reader's locale.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
@@ -153,7 +189,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 		 */
 		confirmBeforeText() {
-			return confirmBeforeLabel(this.announcement.confirmBefore, getCanonicalLocale())
+			return confirmBeforeLabel(
+				this.announcement.confirmBefore,
+				readerDateLocale(),
+			)
 		},
 	},
 
@@ -215,5 +254,35 @@ export default {
 
 .announcement-card__spacer {
 	flex: 1;
+}
+
+/* The editor preview as LpEditAnnouncement draws it: 14/16 inset, 8 px rhythm, 16/700 title. */
+.announcement-card--preview {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px 16px;
+}
+
+.announcement-card--preview .announcement-card__header {
+	justify-content: flex-start;
+	font-size: 13px;
+}
+
+.announcement-card--preview .announcement-card__title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.announcement-card--preview .announcement-card__body {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.announcement-card--preview .announcement-card__footer {
+	margin-top: 0;
 }
 </style>

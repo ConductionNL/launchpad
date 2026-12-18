@@ -55,13 +55,41 @@ class ObjectRowsTest extends TestCase {
 
 	public function testWithoutOpenRegisterEveryReadIsNull(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->with(ObjectRows::OBJECT_SERVICE)->willReturn(false);
+		$container->method('has')->willReturn(false);
 		$container->expects($this->never())->method('get');
 		$reader = new ObjectRows($container, $this->createMock(LoggerInterface::class));
 
 		$this->assertNull($reader->rows(register: 'cases', schema: 'case'));
 		$this->assertFalse($reader->isInstalled());
 	}//end testWithoutOpenRegisterEveryReadIsNull()
+
+	public function testTheConcreteObjectServiceIsResolvedBecauseTheInterfaceHasNoBinding(): void {
+		// OpenRegister binds nothing to its published interface, so Nextcloud's container only has the class (#3731).
+		$this->assertSame('OCA\\OpenRegister\\Service\\ObjectService', ObjectRows::OBJECT_SERVICE);
+		$service   = new class {
+			public function searchObjects(array $query=[]): array {
+				return [['id' => 'a']];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ObjectRows::OBJECT_SERVICE);
+		$container->method('get')->with(ObjectRows::OBJECT_SERVICE)->willReturn($service);
+
+		$this->assertSame([['id' => 'a']], (new ObjectRows($container, $this->createMock(LoggerInterface::class)))->rows(register: 'cases', schema: 'case'));
+	}//end testTheConcreteObjectServiceIsResolvedBecauseTheInterfaceHasNoBinding()
+
+	public function testTheInterfaceIsTheFallbackWhenOnlyItIsBound(): void {
+		$service   = new class {
+			public function searchObjects(array $query=[]): array {
+				return [['id' => 'b']];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ObjectRows::OBJECT_SERVICE_CONTRACT);
+		$container->method('get')->with(ObjectRows::OBJECT_SERVICE_CONTRACT)->willReturn($service);
+
+		$this->assertSame([['id' => 'b']], (new ObjectRows($container, $this->createMock(LoggerInterface::class)))->rows(register: 'cases', schema: 'case'));
+	}//end testTheInterfaceIsTheFallbackWhenOnlyItIsBound()
 
 	public function testAMissingSchemaIsNullAndLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -121,4 +149,25 @@ class ObjectRowsTest extends TestCase {
 	public function record(array $query): void {
 		$this->queries[] = $query;
 	}//end record()
+
+	public function testAServiceThatCannotBeBuiltFallsBackToTheInterface(): void {
+		$service   = new class {
+			public function searchObjects(array $query=[]): array {
+				return [['id' => 'c']];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($service): object {
+				if ($id === ObjectRows::OBJECT_SERVICE) {
+					throw new RuntimeException('cannot build');
+				}
+
+				return $service;
+			}
+		);
+
+		$this->assertSame([['id' => 'c']], (new ObjectRows($container, $this->createMock(LoggerInterface::class)))->rows(register: 'cases', schema: 'case'));
+	}//end testAServiceThatCannotBeBuiltFallsBackToTheInterface()
 }//end class

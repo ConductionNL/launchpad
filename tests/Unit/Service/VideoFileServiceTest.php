@@ -181,4 +181,42 @@ class VideoFileServiceTest extends TestCase {
 			);
 		}
 	}
+	/**
+	 * A storage that throws on lookup counts as the file not being there,
+	 * for the viewer and for the owner alike.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupIsNotFound(): void {
+		$placement = new WidgetPlacement();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$placement->setWidgetId('video');
+		$placement->setContent(json_encode(self::NC_FILE));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$placements = $this->createMock(WidgetPlacementMapper::class);
+		$placements->method('find')->willReturn($placement);
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getFirstNodeById')->willThrowException(new \OCP\Files\NotFoundException('storage gone'));
+		$root = $this->createMock(IRootFolder::class);
+		$asked = [];
+		$root->method('getUserFolder')->willReturnCallback(
+			static function (string $uid) use ($folder, &$asked): Folder {
+				$asked[] = $uid;
+				return $folder;
+			}
+		);
+
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('admin');
+		$mount = $this->createMock(ICachedMountInfo::class);
+		$mount->method('getUser')->willReturn($owner);
+		$mounts = $this->createMock(IUserMountCache::class);
+		$mounts->method('getMountsForFileId')->with(42)->willReturn([$mount]);
+
+		$service = new VideoFileService(rootFolder: $root, placements: $placements, urls: $this->createMock(IURLGenerator::class), mounts: $mounts);
+
+		$this->assertSame(['status' => 'not_found'], $service->resolve(viewerId: 'bob', placementId: 9));
+		$this->assertSame(['bob', 'admin'], $asked);
+	}
 }//end class

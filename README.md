@@ -11,11 +11,13 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/launchpad/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/launchpad" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/launchpad/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/launchpad/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/launchpad/code-quality.yml?label=quality" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/launchpad/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/launchpad/ci.yml?label=quality" alt="CI"></a>
   <a href="https://launchpad.conduction.nl"><img src="https://img.shields.io/badge/docs-launchpad.conduction.nl-green" alt="Documentation"></a>
 </p>
 
 ---
+
+Mirror: https://codeberg.org/Conduction/launchpad (read-only; work and issues on GitHub)
 
 LaunchPad supercharges the Nextcloud dashboard. Create multiple personalized workspaces with drag-and-drop widgets, custom shortcut tiles, and smart visibility rules — then let admins roll out templates to entire teams. It works with every existing Nextcloud dashboard widget out of the box, supporting both the v1 and v2 Dashboard APIs. LaunchPad is available in the [Nextcloud App Store](https://apps.nextcloud.com/apps/launchpad).
 

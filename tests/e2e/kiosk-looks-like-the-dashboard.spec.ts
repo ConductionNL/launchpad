@@ -44,11 +44,54 @@ let admin: APIRequestContext
 let dashboard: { id: number; uuid: string; slug: string; name: string } | null = null
 let token = ''
 
-/** The placements: a label for everyone and a mail widget that needs a login. */
+/**
+ * The placements: a label for everyone, a widget that needs a login and that every server has (Recommended files),
+ * and Unread mail in a row of its own. Mail is not on every instance: where it is missing, the page and the screen
+ * both leave the card out and widen its row (REQ-WDG-074), so they still match.
+ */
 const PLACEMENTS = [
-	{ widgetId: 'label', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2, content: { label: 'Kantine vandaag' } },
-	{ widgetId: 'nc-widget', customTitle: 'Ongelezen mail', gridX: 0, gridY: 2, gridWidth: 3, gridHeight: 7, content: { widgetId: 'mail-unread' } },
-	{ widgetId: 'label', gridX: 3, gridY: 2, gridWidth: 3, gridHeight: 2, content: { label: 'Na de mail' } },
+	{
+		widgetId: 'label',
+		gridX: 0,
+		gridY: 0,
+		gridWidth: 6,
+		gridHeight: 2,
+		content: { label: 'Kantine vandaag' },
+	},
+	{
+		widgetId: 'nc-widget',
+		customTitle: 'Aanbevolen bestanden',
+		gridX: 0,
+		gridY: 2,
+		gridWidth: 3,
+		gridHeight: 7,
+		content: { widgetId: 'recommendations' },
+	},
+	{
+		widgetId: 'label',
+		gridX: 3,
+		gridY: 2,
+		gridWidth: 3,
+		gridHeight: 2,
+		content: { label: 'Na de bestanden' },
+	},
+	{
+		widgetId: 'nc-widget',
+		customTitle: 'Ongelezen mail',
+		gridX: 0,
+		gridY: 9,
+		gridWidth: 3,
+		gridHeight: 7,
+		content: { widgetId: 'mail-unread' },
+	},
+	{
+		widgetId: 'label',
+		gridX: 3,
+		gridY: 9,
+		gridWidth: 3,
+		gridHeight: 2,
+		content: { label: 'Na de mail' },
+	},
 ]
 
 test.describe.configure({ mode: 'serial' })
@@ -63,12 +106,20 @@ test.beforeAll(async () => {
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
 	const dash = body.dashboard ?? body.data?.dashboard ?? body
-	dashboard = { id: Number(dash.id), uuid: String(dash.uuid), slug: String(dash.slug), name }
+	dashboard = {
+		id: Number(dash.id),
+		uuid: String(dash.uuid),
+		slug: String(dash.slug),
+		name,
+	}
 	for (const placement of PLACEMENTS) {
-		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, { data: placement })
+		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
+			data: placement,
+		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		// The create call does not take a custom title; the update call does.
-		const { widgetId, gridX, gridY, gridWidth, gridHeight, content, ...rest } = placement as Record<string, unknown>
+		const { widgetId, gridX, gridY, gridWidth, gridHeight, content, ...rest } =
+			placement as Record<string, unknown>
 		if (Object.keys(rest).length > 0) {
 			const made = await res.json()
 			const id = made.id ?? made.data?.id ?? made.placement?.id
@@ -100,54 +151,92 @@ test.afterAll(async () => {
  * @param cell The selector of one widget's card, carrying `data-placement-id`.
  * @return The boxes.
  */
-async function boxes(page: Page, grid: string, cell: string): Promise<Array<{ id: string } & Box>> {
-	return page.evaluate(({ grid, cell }) => {
-		const root = document.querySelector(grid)!.getBoundingClientRect()
-		return [...document.querySelectorAll(cell)].map((el) => {
-			const box = el.getBoundingClientRect()
-			return {
-				id: (el as HTMLElement).dataset.placementId ?? '',
-				left: box.left - root.left,
-				top: box.top - root.top,
-				width: box.width,
-				height: box.height,
-			}
-		})
-	}, { grid, cell })
+async function boxes(
+	page: Page,
+	grid: string,
+	cell: string,
+): Promise<Array<{ id: string } & Box>> {
+	return page.evaluate(
+		({ grid, cell }) => {
+			const root = document.querySelector(grid)!.getBoundingClientRect()
+			return [...document.querySelectorAll(cell)].map((el) => {
+				const box = el.getBoundingClientRect()
+				return {
+					id: (el as HTMLElement).dataset.placementId ?? '',
+					left: box.left - root.left,
+					top: box.top - root.top,
+					width: box.width,
+					height: box.height,
+				}
+			})
+		},
+		{ grid, cell },
+	)
 }
 
 // @e2e dashboard-kiosk-mode::the-screen-link-renders-the-dashboard-page-without-the-top-bar
 // @e2e dashboard-kiosk-mode::the-layout-does-not-shift
-test('the screen link shows the dashboard page without a top bar, widgets at the same place', async ({ browser }) => {
+// @e2e widgets::the-canteen-screen-without-mail
+test('the screen link shows the dashboard page without a top bar, widgets at the same place', async ({
+	browser,
+}) => {
 	const own = await browser.newContext({ viewport: SCREEN })
-	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
+	const screen = await browser.newContext({
+		viewport: SCREEN,
+		storageState: LOGGED_OUT,
+	})
 	await installBundleOverride(own)
 	await installBundleOverride(screen)
 	try {
 		const page = await own.newPage()
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		// A new dashboard may also carry the starter widgets; every widget counts.
+		// A new dashboard may also carry the starter widgets; every widget counts. Unread mail is left out where Mail is missing.
 		const onPageCells = page.locator('.launchpad-grid-item[data-placement-id]')
-		await expect.poll(() => onPageCells.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(PLACEMENTS.length)
+		await expect
+			.poll(() => onPageCells.count(), { timeout: 30_000 })
+			.toBeGreaterThanOrEqual(PLACEMENTS.length - 1)
 		const pageCount = await onPageCells.count()
-		const onPage = await boxes(page, '.cn-dashboard-grid .grid-stack', '.grid-stack-item-content .launchpad-grid-item[data-placement-id]')
+		const onPage = await boxes(
+			page,
+			'.cn-dashboard-grid .grid-stack',
+			'.grid-stack-item-content .launchpad-grid-item[data-placement-id]',
+		)
 
 		const player = await screen.newPage()
 		await player.goto(`${APP}/kiosk/${token}`)
 		const kiosk = player.getByTestId('kiosk-dashboard')
-		await expect(kiosk.locator('.public-share-view__cell')).toHaveCount(pageCount, { timeout: 30_000 })
-		const onScreen = await boxes(player, '.public-share-view__grid', '.public-share-view__cell[data-placement-id]')
+		await expect(kiosk.locator('.public-share-view__cell')).toHaveCount(
+			pageCount,
+			{ timeout: 30_000 },
+		)
+		const onScreen = await boxes(
+			player,
+			'.public-share-view__grid',
+			'.public-share-view__cell[data-placement-id]',
+		)
 
 		await expect(player.locator('#header')).toHaveCount(0)
-		await expect(player.locator('.kiosk-player__band, [data-testid="kiosk-clock"], [data-testid="kiosk-position"]')).toHaveCount(0)
-		await expect(kiosk.getByRole('heading', { level: 1 })).toHaveText(dashboard!.name)
+		await expect(
+			player.locator(
+				'.kiosk-player__band, [data-testid="kiosk-clock"], [data-testid="kiosk-position"]',
+			),
+		).toHaveCount(0)
+		await expect(kiosk.getByRole('heading', { level: 1 })).toHaveText(
+			dashboard!.name,
+		)
 		await expect(player.getByTestId('kiosk-dots')).toHaveCount(0)
 
-		expect(onScreen.map((b) => b.id), 'the same widgets in the same order').toEqual(onPage.map((b) => b.id))
+		expect(
+			onScreen.map((b) => b.id),
+			'the same widgets in the same order',
+		).toEqual(onPage.map((b) => b.id))
 		onPage.forEach((expected, i) => {
 			const actual = onScreen[i]
 			for (const side of ['left', 'top', 'width', 'height'] as const) {
-				expect(Math.abs(actual[side] - expected[side]), `placement ${expected.id} ${side}`).toBeLessThanOrEqual(1)
+				expect(
+					Math.abs(actual[side] - expected[side]),
+					`placement ${expected.id} ${side}`,
+				).toBeLessThanOrEqual(1)
 			}
 		})
 	} finally {
@@ -158,22 +247,40 @@ test('the screen link shows the dashboard page without a top bar, widgets at the
 
 // @e2e dashboard-kiosk-mode::mail-and-my-cases-on-the-canteen-screen
 // @e2e dashboard-kiosk-mode::a-widget-for-everyone-keeps-its-content
-test('a widget that needs a login shows its sign-in state under its own heading', async ({ browser }) => {
-	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
+test('a widget that needs a login shows its sign-in state under its own heading', async ({
+	browser,
+}) => {
+	const screen = await browser.newContext({
+		viewport: SCREEN,
+		storageState: LOGGED_OUT,
+	})
 	await installBundleOverride(screen)
 	try {
 		const player = await screen.newPage()
 		await player.goto(`${APP}/kiosk/${token}`)
-		const mail = player.locator('.public-share-view__cell').filter({ hasText: 'Ongelezen mail' })
-		await expect(mail).toHaveCount(1, { timeout: 30_000 })
-		await expect(mail.getByRole('heading', { name: 'Ongelezen mail' })).toBeVisible()
-		const state = mail.getByTestId('kiosk-signin-state')
+		const own = player
+			.locator('.public-share-view__cell')
+			.filter({ hasText: 'Aanbevolen bestanden' })
+		await expect(own).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			own.getByRole('heading', { name: 'Aanbevolen bestanden' }),
+		).toBeVisible()
+		const state = own.getByTestId('kiosk-signin-state')
 		await expect(state).toBeVisible()
-		await expect(state).toContainText(/Meld je aan om dit te zien|Sign in to see this/)
-		await expect(mail.locator('button, form, input')).toHaveCount(0)
+		await expect(state).toContainText(
+			/Meld je aan om dit te zien|Sign in to see this/,
+		)
+		await expect(own.locator('button, form, input')).toHaveCount(0)
 
-		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Kantine vandaag')
-		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Na de mail')
+		await expect(player.getByTestId('kiosk-dashboard')).toContainText(
+			'Kantine vandaag',
+		)
+		await expect(player.getByTestId('kiosk-dashboard')).toContainText(
+			'Na de bestanden',
+		)
+		await expect(player.getByTestId('kiosk-dashboard')).toContainText(
+			'Na de mail',
+		)
 	} finally {
 		await screen.close()
 	}
@@ -189,17 +296,31 @@ test('a widget that needs a login shows its sign-in state under its own heading'
  */
 async function looks(page: Page, cell: string): Promise<Record<string, Box>> {
 	return page.evaluate((cell) => {
-		const root = document.querySelector('.launchpad-container')!.getBoundingClientRect()
-		const out: Record<string, { left: number; top: number; width: number; height: number }> = {}
+		const root = document
+			.querySelector('.launchpad-container')!
+			.getBoundingClientRect()
+		const out: Record<
+			string,
+			{ left: number; top: number; width: number; height: number }
+		> = {}
 		const put = (name: string, el: Element | null) => {
 			if (el === null) {
 				return
 			}
 			const box = el.getBoundingClientRect()
-			out[name] = { left: box.left - root.left, top: box.top - root.top, width: box.width, height: box.height }
+			out[name] = {
+				left: box.left - root.left,
+				top: box.top - root.top,
+				width: box.width,
+				height: box.height,
+			}
 		}
 		// The title widget draws the same h1 on both; the screen's cell carries no data-widget-id.
-		put('page title', document.querySelector('.lp-title-widget__title') ?? document.querySelector('.launchpad-page-header__title'))
+		put(
+			'page title',
+			document.querySelector('.lp-title-widget__title')
+				?? document.querySelector('.launchpad-page-header__title'),
+		)
 		for (const el of document.querySelectorAll(cell)) {
 			const tile = el.querySelector('.cn-dash-tile-widget')
 			if (tile === null) {
@@ -216,32 +337,63 @@ async function looks(page: Page, cell: string): Promise<Record<string, Box>> {
 
 for (const size of SCREENS) {
 	// @e2e dashboard-kiosk-mode::the-screen-link-renders-the-dashboard-page-without-the-top-bar
-	test(`at ${size.width} x ${size.height} the tiles, logos and title sit and size as on the dashboard page`, async ({ browser }) => {
+	test(`at ${size.width} x ${size.height} the tiles, logos and title sit and size as on the dashboard page`, async ({
+		browser,
+	}) => {
 		const own = await browser.newContext({ viewport: size })
-		const screen = await browser.newContext({ viewport: size, storageState: LOGGED_OUT })
+		const screen = await browser.newContext({
+			viewport: size,
+			storageState: LOGGED_OUT,
+		})
 		await installBundleOverride(own)
 		await installBundleOverride(screen)
 		try {
 			const page = await own.newPage()
 			await page.goto(`${APP}/${dashboard!.slug}`)
-			const tileOnPage = page.locator('.launchpad-grid-item[data-placement-id] .cn-dash-tile-widget img')
+			const tileOnPage = page.locator(
+				'.launchpad-grid-item[data-placement-id] .cn-dash-tile-widget img',
+			)
 			await expect(tileOnPage.first()).toBeVisible({ timeout: 30_000 })
-			const onPage = await looks(page, '.grid-stack-item-content .launchpad-grid-item[data-placement-id]')
+			const onPage = await looks(
+				page,
+				'.grid-stack-item-content .launchpad-grid-item[data-placement-id]',
+			)
 
 			const player = await screen.newPage()
 			await player.goto(`${APP}/kiosk/${token}`)
-			await expect(player.locator('.public-share-view__cell .cn-dash-tile-widget img').first()).toBeVisible({ timeout: 30_000 })
-			const onScreen = await looks(player, '.public-share-view__cell[data-placement-id]')
+			await expect(
+				player
+					.locator('.public-share-view__cell .cn-dash-tile-widget img')
+					.first(),
+			).toBeVisible({ timeout: 30_000 })
+			const onScreen = await looks(
+				player,
+				'.public-share-view__cell[data-placement-id]',
+			)
 
-			const logo = Object.entries(onPage).find(([name]) => name.endsWith(' logo'))
+			const logo = Object.entries(onPage).find(([name]) =>
+				name.endsWith(' logo'),
+			)
 			expect(logo, 'the dashboard shows a tile logo').toBeDefined()
-			expect(logo![1].height, 'a tile logo is 64 px tall on the page').toBeCloseTo(64, 0)
-			expect(Object.keys(onScreen).sort(), 'the same tiles, logos and title').toEqual(Object.keys(onPage).sort())
+			expect(
+				logo![1].height,
+				'a tile logo is 64 px tall on the page',
+			).toBeCloseTo(64, 0)
+			expect(
+				Object.keys(onScreen).sort(),
+				'the same tiles, logos and title',
+			).toEqual(Object.keys(onPage).sort())
 			for (const [name, expected] of Object.entries(onPage)) {
 				// The page's title shares its row with More, which the screen does not have.
-				const sides = name === 'page title' ? ['left', 'top', 'height'] as const : ['left', 'top', 'width', 'height'] as const
+				const sides =
+					name === 'page title'
+						? (['left', 'top', 'height'] as const)
+						: (['left', 'top', 'width', 'height'] as const)
 				for (const side of sides) {
-					expect(Math.abs(onScreen[name][side] - expected[side]), `${name} ${side}`).toBeLessThanOrEqual(1)
+					expect(
+						Math.abs(onScreen[name][side] - expected[side]),
+						`${name} ${side}`,
+					).toBeLessThanOrEqual(1)
 				}
 			}
 		} finally {

@@ -66,14 +66,31 @@
  * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Page, Route } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+	Route,
+} from '@playwright/test'
 import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, test } from '@playwright/test'
-import { computedColour, placeOneCellTile, rootToken, storedContent, tileOf } from './support/appTiles.ts'
+import {
+	computedColour,
+	placeOneCellTile,
+	rootToken,
+	storedContent,
+	tileOf,
+} from './support/appTiles.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { setLanguage } from './support/orWidget.ts'
-import { openOwnDashboard, placedWidgetCount, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
+import {
+	openOwnDashboard,
+	placedWidgetCount,
+	setUpOwnDashboard,
+	tearDownOwnDashboard,
+} from './support/ownDashboard.ts'
 import { adminContext, API } from './support/principals.ts'
 
 const STAMP = `${Date.now()}`
@@ -132,7 +149,10 @@ async function placeHeading(title: string): Promise<number> {
  * @param content Extra content keys.
  * @return The placement id.
  */
-async function extraTile(title: string, content: Record<string, unknown> = {}): Promise<number> {
+async function extraTile(
+	title: string,
+	content: Record<string, unknown> = {},
+): Promise<number> {
 	const row = nextRow
 	nextRow += 1
 	return placeOneCellTile(own.owner.api, own.id, {
@@ -168,9 +188,10 @@ async function readAppValue(key: string): Promise<string | null> {
  * @return nothing.
  */
 async function writeAppValue(key: string, value: string | null): Promise<void> {
-	const res = value === null
-		? await admin.delete(`${CONFIG}/${key}?format=json`)
-		: await admin.post(`${CONFIG}/${key}?format=json`, { form: { value } })
+	const res =
+		value === null
+			? await admin.delete(`${CONFIG}/${key}?format=json`)
+			: await admin.post(`${CONFIG}/${key}?format=json`, { form: { value } })
 	expect(res.ok(), `set ${key} -> ${res.status()}`).toBeTruthy()
 }
 
@@ -180,8 +201,14 @@ async function writeAppValue(key: string, value: string | null): Promise<void> {
  * @param browser The browser.
  * @return The context and page.
  */
-async function open(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-	return openOwnDashboard(browser, own, await placedWidgetCount(own.owner.api, own.id))
+async function open(
+	browser: Browser,
+): Promise<{ context: BrowserContext; page: Page }> {
+	return openOwnDashboard(
+		browser,
+		own,
+		await placedWidgetCount(own.owner.api, own.id),
+	)
 }
 
 test.beforeAll(async () => {
@@ -190,15 +217,17 @@ test.beforeAll(async () => {
 	await setLanguage(own.owner, 'nl')
 	headingId = await placeHeading('Mijn apps')
 	for (const [index, [title, icon]] of APPS.entries()) {
-		appIds.push(await placeOneCellTile(own.owner.api, own.id, {
-			title,
-			x: index,
-			y: 1,
-			icon,
-			iconType: 'mdi',
-			bgColor: '#1f6feb',
-			content: { iconOnly: true },
-		}))
+		appIds.push(
+			await placeOneCellTile(own.owner.api, own.id, {
+				title,
+				x: index,
+				y: 1,
+				icon,
+				iconType: 'mdi',
+				bgColor: '#1f6feb',
+				content: { iconOnly: true },
+			}),
+		)
 	}
 })
 
@@ -213,7 +242,9 @@ test('six icon-only tiles under "Mijn apps" fill their cells in colour with a wh
 }) => {
 	const { context, page } = await open(browser)
 	try {
-		await expect(page.locator(`.grid-stack-item[gs-id="${headingId}"]`)).toContainText('Mijn apps')
+		await expect(
+			page.locator(`.grid-stack-item[gs-id="${headingId}"]`),
+		).toContainText('Mijn apps')
 		for (const [index, id] of appIds.entries()) {
 			const title = APPS[index][0]
 			const tile = tileOf(page, id)
@@ -221,14 +252,26 @@ test('six icon-only tiles under "Mijn apps" fill their cells in colour with a wh
 
 			// It fills its grid cell, give or take a pixel of rounding.
 			const box = await tile.boundingBox()
-			const cell = await page.locator(`.grid-stack-item[gs-id="${id}"] .grid-stack-item-content`).boundingBox()
+			const cell = await page
+				.locator(`.grid-stack-item[gs-id="${id}"] .grid-stack-item-content`)
+				.boundingBox()
 			expect(box, `${title} has no box`).not.toBeNull()
-			expect(Math.abs(box!.width - cell!.width), `${title} is not as wide as its cell`).toBeLessThanOrEqual(2)
-			expect(Math.abs(box!.height - cell!.height), `${title} is not as tall as its cell`).toBeLessThanOrEqual(2)
+			expect(
+				Math.abs(box!.width - cell!.width),
+				`${title} is not as wide as its cell`,
+			).toBeLessThanOrEqual(2)
+			expect(
+				Math.abs(box!.height - cell!.height),
+				`${title} is not as tall as its cell`,
+			).toBeLessThanOrEqual(2)
 
 			// In a solid colour, not transparent.
-			const background = await tile.evaluate((el) => getComputedStyle(el).backgroundColor)
-			expect(background, `${title} has no tile colour`).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/)
+			const background = await tile.evaluate(
+				(el) => getComputedStyle(el).backgroundColor,
+			)
+			expect(background, `${title} has no tile colour`).not.toMatch(
+				/rgba\(0, 0, 0, 0\)|transparent/,
+			)
 
 			// A white icon, and no printed name anywhere in the tile.
 			const icon = tile.locator('.tile-widget__icon')
@@ -238,7 +281,9 @@ test('six icon-only tiles under "Mijn apps" fill their cells in colour with a wh
 				return getComputedStyle(glyph).color
 			})
 			expect(iconColour, `${title}'s icon is not white`).toBe(WHITE)
-			expect((await tile.innerText()).trim(), `${title} prints a name`).toBe('')
+			expect((await tile.innerText()).trim(), `${title} prints a name`).toBe(
+				'',
+			)
 		}
 
 		// Hovering Zaaksysteem shows the tooltip "Zaaksysteem", and a screen
@@ -248,7 +293,7 @@ test('six icon-only tiles under "Mijn apps" fill their cells in colour with a wh
 		await expect(link).toBeVisible()
 		await link.hover()
 		const tooltip = page.getByRole('tooltip', { name: 'Zaaksysteem' })
-		if (await tooltip.count() > 0) {
+		if ((await tooltip.count()) > 0) {
 			await expect(tooltip).toBeVisible()
 		} else {
 			// A native tooltip is the element's title.
@@ -267,11 +312,20 @@ test('at 390 px the six app tiles stand four to a row', async ({ browser }) => {
 		await page.reload()
 		await expect(tileOf(page, appIds[5])).toBeVisible({ timeout: 30_000 })
 		await expect
-			.poll(async () => {
-				const boxes = await Promise.all(appIds.map((id) => tileOf(page, id).boundingBox()))
-				const tops = boxes.map((b) => Math.round(b?.y ?? -1))
-				return { firstRow: new Set(tops.slice(0, 4)).size, fifthBelow: tops[4] > tops[0], sixthWithFifth: tops[5] === tops[4] }
-			}, { timeout: 10_000 })
+			.poll(
+				async () => {
+					const boxes = await Promise.all(
+						appIds.map((id) => tileOf(page, id).boundingBox()),
+					)
+					const tops = boxes.map((b) => Math.round(b?.y ?? -1))
+					return {
+						firstRow: new Set(tops.slice(0, 4)).size,
+						fifthBelow: tops[4] > tops[0],
+						sixthWithFifth: tops[5] === tops[4],
+					}
+				},
+				{ timeout: 10_000 },
+			)
 			.toEqual({ firstRow: 1, fifthBelow: true, sixthWithFifth: true })
 		const first = (await tileOf(page, appIds[0]).boundingBox())!
 		const fourth = (await tileOf(page, appIds[3]).boundingBox())!
@@ -305,24 +359,49 @@ test('a register count source shows the pill "14" for the 14 open cases assigned
 				return
 			}
 			asked.push(url)
-			const results = Array.from({ length: 14 }, (_, i) => ({ id: `case-${i}`, assignee: own.owner.username, isFinalStatus: false }))
+			const results = Array.from({ length: 14 }, (_, i) => ({
+				id: `case-${i}`,
+				assignee: own.owner.username,
+				isFinalStatus: false,
+			}))
 			await route.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: JSON.stringify({ results, total: 14, count: 14, page: 1, pages: 1, limit: 14 }),
+				body: JSON.stringify({
+					results,
+					total: 14,
+					count: 14,
+					page: 1,
+					pages: 1,
+					limit: 14,
+				}),
 			})
 		})
 		await page.reload()
 		const tile = tileOf(page, id)
 		await expect(tile).toBeVisible({ timeout: 30_000 })
-		await expect(tile.locator('[data-testid="tile-badge"]')).toHaveText('14', { timeout: 15_000 })
+		await expect(tile.locator('[data-testid="tile-badge"]')).toHaveText('14', {
+			timeout: 15_000,
+		})
 		await expect(tile.getByRole('link', { name: /, 14 open$/ })).toBeVisible()
 
 		// Asked as Pieter: `@me` is replaced by his account, the filter is kept.
-		expect(asked.length, 'the tile never asked OpenRegister for its count').toBeGreaterThan(0)
-		expect(asked.some((url) => url.includes(own.owner.username)), asked.join('\n')).toBe(true)
-		expect(asked.some((url) => url.includes('@me')), 'the viewer placeholder reached OpenRegister').toBe(false)
-		expect(asked.some((url) => /isFinalStatus\]?=false/.test(url)), asked.join('\n')).toBe(true)
+		expect(
+			asked.length,
+			'the tile never asked OpenRegister for its count',
+		).toBeGreaterThan(0)
+		expect(
+			asked.some((url) => url.includes(own.owner.username)),
+			asked.join('\n'),
+		).toBe(true)
+		expect(
+			asked.some((url) => url.includes('@me')),
+			'the viewer placeholder reached OpenRegister',
+		).toBe(false)
+		expect(
+			asked.some((url) => /isFinalStatus\]?=false/.test(url)),
+			asked.join('\n'),
+		).toBe(true)
 	} finally {
 		await context.close()
 	}
@@ -349,7 +428,9 @@ test('a count source whose register does not exist shows no pill and no error', 
 		await page.waitForTimeout(3_000)
 		await expect(tile.locator('[data-testid="tile-badge"]')).toHaveCount(0)
 		await expect(tile.locator('[data-testid="tile-outage"]')).toHaveCount(0)
-		await expect(tile.getByRole('link', { name: title, exact: true })).toBeVisible()
+		await expect(
+			tile.getByRole('link', { name: title, exact: true }),
+		).toBeVisible()
 		await expect(tile.getByRole('alert')).toHaveCount(0)
 		await expect(page.locator('.toast-error')).toHaveCount(0)
 		expect((await tile.innerText()).trim()).toBe('')
@@ -366,7 +447,10 @@ test.describe('outage', () => {
 		hostsBefore = await readAppValue('healthping_allowed_hosts')
 		offlineAfterBefore = await readAppValue('healthping_offline_after_failures')
 		const hosts = hostsBefore ? (JSON.parse(hostsBefore) as string[]) : []
-		await writeAppValue('healthping_allowed_hosts', JSON.stringify([...new Set([...hosts, DOWN_HOST])]))
+		await writeAppValue(
+			'healthping_allowed_hosts',
+			JSON.stringify([...new Set([...hosts, DOWN_HOST])]),
+		)
 		await writeAppValue('healthping_offline_after_failures', '1')
 	})
 
@@ -392,19 +476,31 @@ test.describe('outage', () => {
 			// The minutes the first failed check can carry, in the browser's clock.
 			const minutes = await page.evaluate(() => {
 				const now = Date.now()
-				return [-2, -1, 0, 1, 2].map((offset) => new Date(now + offset * 60_000)
-					.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }))
+				return [-2, -1, 0, 1, 2].map((offset) =>
+					new Date(now + offset * 60_000).toLocaleTimeString('nl-NL', {
+						hour: '2-digit',
+						minute: '2-digit',
+					}),
+				)
 			})
 			await page.reload()
 			const tile = tileOf(page, id)
 			await expect(tile).toBeVisible({ timeout: 30_000 })
-			await expect(tile.locator('[data-testid="tile-outage"]')).toBeVisible({ timeout: 20_000 })
+			await expect(tile.locator('[data-testid="tile-outage"]')).toBeVisible({
+				timeout: 20_000,
+			})
 			await expect(tile.locator('[data-testid="tile-badge"]')).toHaveCount(0)
-			const link = tile.getByRole('link', { name: /^Raadsinformatie, storing sinds \d{1,2}:\d{2}$/ })
+			const link = tile.getByRole('link', {
+				name: /^Raadsinformatie, storing sinds \d{1,2}:\d{2}$/,
+			})
 			await expect(link).toBeVisible()
-			const name = (await link.getAttribute('aria-label')) ?? (await link.innerText())
+			const name =
+				(await link.getAttribute('aria-label')) ?? (await link.innerText())
 			const since = name.replace(/^Raadsinformatie, storing sinds /, '')
-			expect(minutes, `"${name}" names no time of this run's first failed check`).toContain(since.padStart(5, '0'))
+			expect(
+				minutes,
+				`"${name}" names no time of this run's first failed check`,
+			).toContain(since.padStart(5, '0'))
 		} finally {
 			await context.close()
 		}
@@ -420,30 +516,51 @@ test('choosing the primary swatch in the tile form stores colourToken "--sc-prim
 	try {
 		await enterEditMode(page)
 		await tileOf(page, id).locator('.tile-widget__edit button').first().click()
-		await page.getByRole('menuitem', { name: /tegel bewerken|edit tile/i }).click()
-		const form = page.getByRole('dialog').filter({ has: page.getByRole('radiogroup') }).last()
+		await page
+			.getByRole('menuitem', { name: /tegel bewerken|edit tile/i })
+			.click()
+		const form = page
+			.getByRole('dialog')
+			.filter({ has: page.getByRole('radiogroup') })
+			.last()
 		await expect(form).toBeVisible()
 		// The tile colour, not the text colour group beside it (app-link-tile-widget
 		// REQ-APPTILE-005 added Text colour to the same form).
-		const swatches = form.getByRole('radiogroup', { name: /^(tegelkleur|tile colou?r)$/i })
+		const swatches = form.getByRole('radiogroup', {
+			name: /^(tegelkleur|tile colou?r)$/i,
+		})
 		// Eight theme swatches; the board's "Own colour" choice is a ninth
 		// radio in the same group that keeps the colour pickers.
-		const themeSwatches = swatches.getByRole('radio').and(page.locator('.tile-editor__swatch-input'))
+		const themeSwatches = swatches
+			.getByRole('radio')
+			.and(page.locator('.tile-editor__swatch-input'))
 		await expect(themeSwatches).toHaveCount(8)
-		await expect(swatches.getByRole('radio', { name: /eigen kleur|own colou?r/i })).toHaveCount(1)
+		await expect(
+			swatches.getByRole('radio', { name: /eigen kleur|own colou?r/i }),
+		).toHaveCount(1)
 		// Every swatch has a name for a screen reader.
 		for (const radio of await themeSwatches.all()) {
-			expect((await radio.getAttribute('aria-label')) ?? (await radio.evaluate((el) => (el as HTMLInputElement).labels?.[0]?.textContent ?? '')))
-				.not.toBe('')
+			expect(
+				(await radio.getAttribute('aria-label'))
+					?? (await radio.evaluate(
+						(el) =>
+							(el as HTMLInputElement).labels?.[0]?.textContent ?? '',
+					)),
+			).not.toBe('')
 		}
-		await swatches.getByRole('radio', { name: /primair|primary|hoofdkleur/i }).first().check()
+		await swatches
+			.getByRole('radio', { name: /primair|primary|hoofdkleur/i })
+			.first()
+			.check()
 		// The tile form writes to the edit-mode draft; the edit bar's Save
 		// stores it (edit-mode-draft-and-save REQ-EDIT-001/002).
 		await form.getByRole('button', { name: /^(opslaan|save)$/i }).click()
 		await expect(form).not.toBeVisible()
 		expect(await saveEditDraft(page)).toBeLessThan(300)
 
-		expect((await storedContent(own.owner.api, own.id, id)).colourToken).toBe('--sc-primary')
+		expect((await storedContent(own.owner.api, own.id, id)).colourToken).toBe(
+			'--sc-primary',
+		)
 
 		const tile = tileOf(page, id)
 		// The tile renders through var(--sc-primary, #3669a5): on a theme that
@@ -453,7 +570,9 @@ test('choosing the primary swatch in the tile form stores colourToken "--sc-prim
 		await expect
 			.poll(() => tile.evaluate((el) => getComputedStyle(el).backgroundColor))
 			.toBe(await computedColour(page, primary))
-		const iconColour = await tile.locator('.tile-widget__icon').evaluate((el) => getComputedStyle(el.querySelector('svg') ?? el).color)
+		const iconColour = await tile
+			.locator('.tile-widget__icon')
+			.evaluate((el) => getComputedStyle(el.querySelector('svg') ?? el).color)
 		expect(iconColour).toBe(WHITE)
 	} finally {
 		await context.close()
@@ -472,7 +591,9 @@ test('a tile with colourToken "--sc-accent" takes the new accent colour when the
 		await expect(tile).toBeVisible()
 		const theme = async (accent: string): Promise<void> => {
 			await page.evaluate((value) => {
-				let style = document.getElementById('e2e-theme') as HTMLStyleElement | null
+				let style = document.getElementById(
+					'e2e-theme',
+				) as HTMLStyleElement | null
 				if (style === null) {
 					style = document.createElement('style')
 					style.id = 'e2e-theme'
@@ -483,10 +604,14 @@ test('a tile with colourToken "--sc-accent" takes the new accent colour when the
 		}
 
 		await theme('#b45309')
-		await expect.poll(() => tile.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(180, 83, 9)')
+		await expect
+			.poll(() => tile.evaluate((el) => getComputedStyle(el).backgroundColor))
+			.toBe('rgb(180, 83, 9)')
 
 		await theme('#7c3aed')
-		await expect.poll(() => tile.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(124, 58, 237)')
+		await expect
+			.poll(() => tile.evaluate((el) => getComputedStyle(el).backgroundColor))
+			.toBe('rgb(124, 58, 237)')
 
 		// Nothing was edited: the placement still stores the token, not a colour.
 		expect(await storedContent(own.owner.api, own.id, id)).toEqual(before)

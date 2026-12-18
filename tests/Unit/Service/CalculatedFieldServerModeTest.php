@@ -544,4 +544,17 @@ class CalculatedFieldServerModeTest extends TestCase {
 		$this->assertSame('orders', (new CalculatedFieldServerFields())->schemaOf(sourceKey: 'reg/orders'));
 		$this->assertSame('', (new CalculatedFieldServerFields())->schemaOf(sourceKey: ''));
 	}//end testKeys()
+
+	/**
+	 * Without the materialiser the fields pass through unchanged and unwarned.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAMaterialiserTheFieldsPassThrough(): void {
+		$fields = [['name' => 'net', 'expression' => 'a - b', 'mode' => 'server']];
+		$server = new CalculatedFieldServerFields();
+
+		$this->assertSame(['fields' => $fields, 'warnings' => []], $server->plan(id: '7', fields: $fields));
+		$this->assertSame(['fields' => $fields, 'warnings' => [], 'changed' => false], $server->materialise(id: '7', fields: $fields, source: 'reg/orders'));
+	}//end testWithoutAMaterialiserTheFieldsPassThrough()
 }//end class

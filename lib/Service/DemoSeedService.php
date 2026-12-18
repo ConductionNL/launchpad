@@ -86,13 +86,14 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function definition(string $seedId, string $language = ''): array {
-		if (in_array(needle: $seedId, haystack: DemoSeedFolder::seedIds(), strict: true) === false) {
+		$known = self::knownSeedId(seedId: $seedId);
+		if ($known === null) {
 			throw new InvalidArgumentException(
 				message: 'Unknown demo seed ' . $seedId . '. Known: ' . implode(separator: ', ', array: DemoSeedFolder::seedIds())
 			);
 		}
 
-		$decoded = self::readJson(path: self::seedDirectory() . $seedId . '.json');
+		$decoded = self::readJson(path: self::seedDirectory() . $known . '.json');
 		if ($decoded === null) {
 			throw new InvalidArgumentException(message: 'Demo seed ' . $seedId . ' is missing or not valid JSON');
 		}
@@ -113,8 +114,13 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function translation(string $seedId, string $language): array {
+		$known = self::knownSeedId(seedId: $seedId);
+		if ($known === null) {
+			return ['language' => '', 'strings' => []];
+		}
+
 		foreach ((new DemoSeedTranslation())->candidates(language: $language) as $candidate) {
-			$decoded = self::readJson(path: self::seedDirectory() . $seedId . '.' . $candidate . '.json');
+			$decoded = self::readJson(path: self::seedDirectory() . $known . '.' . $candidate . '.json');
 			if ($decoded !== null && is_array($decoded['strings'] ?? null) === true) {
 				return [
 					'language' => $candidate,
@@ -125,6 +131,24 @@ class DemoSeedService {
 
 		return ['language' => '', 'strings' => []];
 	}//end translation()
+
+	/**
+	 * The shipped seed id equal to the given one, taken from the seed folder
+	 * itself so no caller's text reaches a file path; null when unknown.
+	 *
+	 * @param string $seedId The seed id asked for.
+	 *
+	 * @return string|null The shipped id, or null.
+	 */
+	private static function knownSeedId(string $seedId): ?string {
+		foreach (DemoSeedFolder::seedIds() as $known) {
+			if ($known === $seedId) {
+				return $known;
+			}
+		}
+
+		return null;
+	}//end knownSeedId()
 
 	/**
 	 * The directory that holds the seed files, with a trailing slash.
@@ -251,6 +275,7 @@ class DemoSeedService {
 		$report['dashboards'] = $this->seedDashboards(seed: $dashboards, languages: $languages, display: $display);
 
 		$this->publishing->mergeAdminSettings(values: (array)($seed['adminSettings'] ?? []));
+		$report['delegated'] = $this->publishing->delegateSettings(definition: (array)($seed['delegations'] ?? []));
 		$report['published'] = $this->publish(definition: (array)($seed['publishing'] ?? []));
 		$report['firstRun']      = $this->resetFirstRunUsers(users: (array)($seed['users'] ?? []));
 		$report['tourSeen']      = $this->parts->firstRun->markTourSeenForSeed(
@@ -443,6 +468,25 @@ class DemoSeedService {
 	}//end retireShowcases()
 
 	/**
+	 * A seed dashboard whose create action label is a language map of every
+	 * language this run writes (REQ-DCA-002); the rest stays as written.
+	 *
+	 * @param array<string, mixed> $definition The seed dashboard.
+	 * @param DemoSeedLanguages    $languages  The languages written.
+	 *
+	 * @return array<string, mixed> The seed dashboard.
+	 *
+	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
+	 */
+	private function createActionInLanguages(array $definition, DemoSeedLanguages $languages): array {
+		if (is_array($definition['createAction'] ?? null) === true && is_string($definition['createAction']['label'] ?? null) === true) {
+			$definition['createAction']['label'] = $languages->text(value: $definition['createAction']['label']);
+		}
+
+		return $definition;
+	}//end createActionInLanguages()
+
+	/**
 	 * Write every seeded dashboard with its texts in the languages this run
 	 * writes and one translation per language.
 	 *
@@ -467,6 +511,7 @@ class DemoSeedService {
 				callback: fn (array $payload): array => $languages->placement(payload: $payload, display: $display),
 				array: $expanded['placed']
 			);
+			$definition = $this->createActionInLanguages(definition: $definition, languages: $languages);
 			$written  = $this->parts->dashboards->write(definition: $definition, payloads: $payloads);
 			$this->parts->variants?->write(uuid: (string)$definition['uuid'], variants: $languages->variants(definition: $definition));
 			$result[] = [

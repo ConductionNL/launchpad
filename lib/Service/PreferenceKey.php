@@ -31,7 +31,7 @@ namespace OCA\LaunchPad\Service;
  */
 class PreferenceKey {
 	/**
-	 * Lower-case the key and keep only `[a-z0-9-]`, at most 64 characters,
+	 * Lower-case the key and keep only `[a-z0-9-]`, at most 59 characters (64 with `pref_`, Nextcloud's key limit),
 	 * so callers cannot reach user values outside the `pref_` namespace.
 	 *
 	 * @param string $key The raw key.
@@ -42,7 +42,7 @@ class PreferenceKey {
 	 */
 	public function safe(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
-		return substr((string)$safe, offset: 0, length: 64);
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end safe()
 
 	/**

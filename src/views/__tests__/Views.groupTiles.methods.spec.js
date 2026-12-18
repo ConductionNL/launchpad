@@ -21,8 +21,25 @@ vi.mock('../../utils/logger.js', () => ({
 
 let Views
 
-const bookmark = { type: 'link', gridX: 0, content: { label: 'Intranet', url: 'https://intranet.example.org', actionType: 'external' } }
-const caseSystem = { type: 'tile', gridX: 2, content: { title: 'Case system', linkType: 'url', linkValue: 'https://cases.example.org', healthPingEnabled: true } }
+const bookmark = {
+	type: 'link',
+	gridX: 0,
+	content: {
+		label: 'Intranet',
+		url: 'https://intranet.example.org',
+		actionType: 'external',
+	},
+}
+const caseSystem = {
+	type: 'tile',
+	gridX: 2,
+	content: {
+		title: 'Case system',
+		linkType: 'url',
+		linkValue: 'https://cases.example.org',
+		healthPingEnabled: true,
+	},
+}
 
 /**
  * A host carrying the real Views methods and the group computed values.
@@ -39,7 +56,15 @@ function makeHost(state = {}) {
 		editingGroupTile: null,
 		widgetPlacements: [
 			{ id: 9, widgetId: 'tile', tileType: 'custom' },
-			{ id: 41, widgetId: 'container', content: { title: 'Work apps', sortBy: 'manual', placements: [bookmark, caseSystem] } },
+			{
+				id: 41,
+				widgetId: 'container',
+				content: {
+					title: 'Work apps',
+					sortBy: 'manual',
+					placements: [bookmark, caseSystem],
+				},
+			},
 		],
 		updateWidgetPlacement: vi.fn().mockResolvedValue({}),
 		removeWidget: vi.fn(),
@@ -51,8 +76,15 @@ function makeHost(state = {}) {
 			host[name] = fn.bind(host)
 		}
 	}
-	for (const name of ['editingGroup', 'editingGroupTitle', 'editingGroupSort', 'tileEditorGroups']) {
-		Object.defineProperty(host, name, { get: () => Views.computed[name].call(host) })
+	for (const name of [
+		'editingGroup',
+		'editingGroupTitle',
+		'editingGroupSort',
+		'tileEditorGroups',
+	]) {
+		Object.defineProperty(host, name, {
+			get: () => Views.computed[name].call(host),
+		})
 	}
 	return Object.assign(host, state)
 }
@@ -81,7 +113,10 @@ describe('Views — a tile in a group', () => {
 
 	it('opens nothing for a child that is not a tile, or a group that is gone', async () => {
 		const host = makeHost()
-		host.widgetPlacements[1].content.placements.push({ type: 'label', content: {} })
+		host.widgetPlacements[1].content.placements.push({
+			type: 'label',
+			content: {},
+		})
 		await host.openGroupTileEditor({ containerId: 41, index: 2 })
 		await host.openGroupTileEditor({ containerId: 99, index: 0 })
 		expect(host.isTileEditorOpen).toBe(false)
@@ -92,7 +127,12 @@ describe('Views — a tile in a group', () => {
 	it('saves the tile into the group with the group sort order, in one update, keeping what the form does not edit', async () => {
 		const host = makeHost()
 		await host.openGroupTileEditor({ containerId: 41, index: 1 })
-		await host.saveTile({ ...host.editingTile, title: 'Cases', healthPingEnabled: false, groupSortBy: 'last-used' })
+		await host.saveTile({
+			...host.editingTile,
+			title: 'Cases',
+			healthPingEnabled: false,
+			groupSortBy: 'last-used',
+		})
 
 		expect(host.updateWidgetPlacement).toHaveBeenCalledTimes(1)
 		const [id, payload] = host.updateWidgetPlacement.mock.calls[0]
@@ -100,7 +140,10 @@ describe('Views — a tile in a group', () => {
 		expect(payload.content.sortBy).toBe('last-used')
 		expect(payload.content.title).toBe('Work apps')
 		expect(payload.content.placements[0]).toBe(bookmark)
-		expect(payload.content.placements[1].content).toMatchObject({ title: 'Cases', healthPingEnabled: true })
+		expect(payload.content.placements[1].content).toMatchObject({
+			title: 'Cases',
+			healthPingEnabled: true,
+		})
 		expect(host.isTileEditorOpen).toBe(false)
 		expect(host.editingGroupTile).toBeNull()
 	})
@@ -109,9 +152,14 @@ describe('Views — a tile in a group', () => {
 		const host = makeHost()
 		await host.openGroupTileEditor({ containerId: 41, index: 0 })
 		await host.saveTile({ ...host.editingTile })
-		const child = host.updateWidgetPlacement.mock.calls[0][1].content.placements[0]
+		const child =
+			host.updateWidgetPlacement.mock.calls[0][1].content.placements[0]
 		expect(child.type).toBe('tile')
-		expect(child.content).toMatchObject({ title: 'Intranet', linkType: 'url', linkValue: 'https://intranet.example.org' })
+		expect(child.content).toMatchObject({
+			title: 'Intranet',
+			linkType: 'url',
+			linkValue: 'https://intranet.example.org',
+		})
 		expect(child.content.url).toBeUndefined()
 	})
 
@@ -120,13 +168,20 @@ describe('Views — a tile in a group', () => {
 		await host.openGroupTileEditor({ containerId: 41, index: 0 })
 		await host.deleteTile()
 		expect(host.removeWidget).not.toHaveBeenCalled()
-		expect(host.updateWidgetPlacement.mock.calls[0][1].content.placements).toEqual([caseSystem])
+		expect(
+			host.updateWidgetPlacement.mock.calls[0][1].content.placements,
+		).toEqual([caseSystem])
 		expect(host.isTileEditorOpen).toBe(false)
 
 		await host.openGroupTileEditor({ containerId: 41, index: 1, remove: true })
-		expect(host.updateWidgetPlacement.mock.calls[1][1].content.placements).toEqual([bookmark])
+		expect(
+			host.updateWidgetPlacement.mock.calls[1][1].content.placements,
+		).toEqual([bookmark])
 		expect(host.isTileEditorOpen).toBe(false)
-		expect(host.askRemoval).toHaveBeenLastCalledWith({ kind: 'tile', name: 'Case system' })
+		expect(host.askRemoval).toHaveBeenLastCalledWith({
+			kind: 'tile',
+			name: 'Case system',
+		})
 	})
 
 	it('keeps a group tile when the removal question is answered Cancel', async () => {
@@ -151,21 +206,35 @@ describe('Views — a tile in a group', () => {
 	it('says the tile is gone when its group changed under the form', async () => {
 		const host = makeHost()
 		await host.openGroupTileEditor({ containerId: 41, index: 1 })
-		host.widgetPlacements[1].content = { title: 'Work apps', placements: [bookmark] }
+		host.widgetPlacements[1].content = {
+			title: 'Work apps',
+			placements: [bookmark],
+		}
 		await host.saveTile({ ...host.editingTile })
 		expect(host.updateWidgetPlacement).not.toHaveBeenCalled()
-		expect(showError).toHaveBeenCalledWith('This tile is no longer in its group. Reload the dashboard and try again.')
+		expect(showError).toHaveBeenCalledWith(
+			'This tile is no longer in its group. Reload the dashboard and try again.',
+		)
 	})
 
 	it('saves a tile on the dashboard itself as before', async () => {
 		const host = makeHost()
 		await host.openTileEditor({ id: 9, title: 'Mail' })
-		await host.saveTile({ title: 'Mail', linkType: 'url', linkValue: '/apps/mail' })
-		expect(host.updateWidgetPlacement).toHaveBeenCalledWith(9, expect.objectContaining({ tileTitle: 'Mail' }))
+		await host.saveTile({
+			title: 'Mail',
+			linkType: 'url',
+			linkValue: '/apps/mail',
+		})
+		expect(host.updateWidgetPlacement).toHaveBeenCalledWith(
+			9,
+			expect.objectContaining({ tileTitle: 'Mail' }),
+		)
 	})
 
 	it('offers the groups on the dashboard to the form', () => {
-		expect(makeHost().tileEditorGroups).toEqual([{ id: 41, title: 'Work apps', sortBy: 'manual' }])
+		expect(makeHost().tileEditorGroups).toEqual([
+			{ id: 41, title: 'Work apps', sortBy: 'manual' },
+		])
 	})
 
 	it('moves a dashboard tile into a group: the group gains it with its settings, then the tile leaves the dashboard', async () => {
@@ -205,9 +274,16 @@ describe('Views — a tile in a group', () => {
 	})
 
 	it('keeps the tile on the dashboard when the group cannot be saved', async () => {
-		const host = makeHost({ updateWidgetPlacement: vi.fn().mockRejectedValue(new Error('500')) })
+		const host = makeHost({
+			updateWidgetPlacement: vi.fn().mockRejectedValue(new Error('500')),
+		})
 		await host.openTileEditor({ id: 9, title: 'Mail' })
-		await host.saveTile({ title: 'Mail', linkType: 'url', linkValue: '/apps/mail', groupId: 41 })
+		await host.saveTile({
+			title: 'Mail',
+			linkType: 'url',
+			linkValue: '/apps/mail',
+			groupId: 41,
+		})
 		expect(host.removeWidgetFromDashboard).not.toHaveBeenCalled()
 		expect(showError).toHaveBeenCalledWith('The group could not be saved.')
 		expect(host.isTileEditorOpen).toBe(true)
@@ -216,24 +292,47 @@ describe('Views — a tile in a group', () => {
 	it('moves nothing into a group that is gone, or for a compulsory tile', async () => {
 		const host = makeHost()
 		await host.openTileEditor({ id: 9, title: 'Mail' })
-		await host.saveTile({ title: 'Mail', linkType: 'url', linkValue: '/apps/mail', groupId: 99 })
-		expect(showError).toHaveBeenCalledWith('This group is no longer on the dashboard. Reload the dashboard and try again.')
+		await host.saveTile({
+			title: 'Mail',
+			linkType: 'url',
+			linkValue: '/apps/mail',
+			groupId: 99,
+		})
+		expect(showError).toHaveBeenCalledWith(
+			'This group is no longer on the dashboard. Reload the dashboard and try again.',
+		)
 
 		const locked = makeHost({ permissionLevel: 'add_only' })
 		locked.widgetPlacements[0].isCompulsory = 1
 		await locked.openTileEditor({ id: 9, title: 'Mail' })
-		await locked.saveTile({ title: 'Mail', linkType: 'url', linkValue: '/apps/mail', groupId: 41 })
-		expect(showError).toHaveBeenCalledWith('This tile is part of the start page your administrator set for your group and cannot move into a group.')
+		await locked.saveTile({
+			title: 'Mail',
+			linkType: 'url',
+			linkValue: '/apps/mail',
+			groupId: 41,
+		})
+		expect(showError).toHaveBeenCalledWith(
+			'This tile is part of the start page your administrator set for your group and cannot move into a group.',
+		)
 		expect(host.updateWidgetPlacement).not.toHaveBeenCalled()
 		expect(locked.updateWidgetPlacement).not.toHaveBeenCalled()
 		expect(locked.removeWidgetFromDashboard).not.toHaveBeenCalled()
 	})
 
 	it('says so when the tile joined the group but stayed on the dashboard', async () => {
-		const host = makeHost({ removeWidgetFromDashboard: vi.fn().mockRejectedValue(new Error('500')) })
+		const host = makeHost({
+			removeWidgetFromDashboard: vi.fn().mockRejectedValue(new Error('500')),
+		})
 		await host.openTileEditor({ id: 9, title: 'Mail' })
-		await host.saveTile({ title: 'Mail', linkType: 'url', linkValue: '/apps/mail', groupId: 41 })
+		await host.saveTile({
+			title: 'Mail',
+			linkType: 'url',
+			linkValue: '/apps/mail',
+			groupId: 41,
+		})
 		expect(host.updateWidgetPlacement).toHaveBeenCalledTimes(1)
-		expect(showError).toHaveBeenCalledWith('The tile was added to the group but could not be taken off the dashboard. Remove it from the dashboard yourself.')
+		expect(showError).toHaveBeenCalledWith(
+			'The tile was added to the group but could not be taken off the dashboard. Remove it from the dashboard yourself.',
+		)
 	})
 })

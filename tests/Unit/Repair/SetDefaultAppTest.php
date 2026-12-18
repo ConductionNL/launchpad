@@ -43,7 +43,7 @@ class SetDefaultAppTest extends TestCase {
 	public function testName(): void {
 		$step = new SetDefaultApp($this->createMock(DefaultAppSetting::class), $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('Make LaunchPad the default app', $step->getName());
+		$this->assertSame(expected: 'Make Launchpad the default app', actual: $step->getName());
 	}//end testName()
 
 	/**
@@ -53,10 +53,10 @@ class SetDefaultAppTest extends TestCase {
 	 */
 	public static function outcomes(): array {
 		return [
-			'set'       => [DefaultAppSetting::SET, 'LaunchPad is now the default app.'],
+			'set'       => [DefaultAppSetting::SET, 'Launchpad is now the default app.'],
 			'kept'      => [DefaultAppSetting::KEPT, 'A default app is already set — keeping it.'],
-			'disabled'  => [DefaultAppSetting::DISABLED, 'Making LaunchPad the default app is switched off — skipping.'],
-			'unchanged' => [DefaultAppSetting::UNCHANGED, 'LaunchPad already is the default app — skipping.'],
+			'disabled'  => [DefaultAppSetting::DISABLED, 'Making Launchpad the default app is switched off — skipping.'],
+			'unchanged' => [DefaultAppSetting::UNCHANGED, 'Launchpad already is the default app — skipping.'],
 		];
 	}//end outcomes()
 

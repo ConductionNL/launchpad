@@ -32,6 +32,7 @@ use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
 use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -48,6 +49,7 @@ use OCP\AppFramework\Http\Response;
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(ScopeEnforcementService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedRefusalPage::class)]
 class EmbedTokenMiddlewareTest extends TestCase {
 
 	private EmbedTokenService&MockObject $tokens;
@@ -150,6 +152,31 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		$this->assertSame('Bearer error="invalid_token", error_description="The token has expired"', self::headersOf($response)['WWW-Authenticate']);
 	}//end testARefusalOnTheRenderRouteIsAnsweredAndWrittenAsAPageView()
 
+	public function testARefusalWithoutAViewportIsWrittenWithNone(): void {
+		$this->tokens->method('validateToken')->willThrowException(new TokenExpiredException('expired'));
+		$request    = $this->request(method: 'GET', path: '/embed/widget/42', headers: [], params: ['token' => self::jwt(), 'viewport' => '']);
+		$middleware = $this->middleware(request: $request);
+		$controller = $this->createMock(EmbedController::class);
+
+		try {
+			$middleware->beforeController($controller, 'render');
+			$this->fail('An expired token must be refused.');
+		} catch (EmbedRefusalException $refusal) {
+			$this->telemetry->expects($this->once())->method('record')->with(
+				'token-1',
+				'pageView',
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				null,
+				401,
+				$this->greaterThanOrEqual(0)
+			);
+
+			$this->assertSame(401, $middleware->afterException($controller, 'render', $refusal)->getStatus());
+		}
+	}//end testARefusalWithoutAViewportIsWrittenWithNone()
+
 	public function testARefusalWithoutAKnownTokenOrOffTheRenderRouteWritesNoEvent(): void {
 		$this->telemetry->expects($this->never())->method('record');
 		$middleware = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42'));
@@ -169,6 +196,41 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		$this->assertSame(403, $api->getStatus());
 		$this->assertSame(['error' => 'read_only_token'], $api->getData());
 	}//end testARefusalWithoutAKnownTokenOrOffTheRenderRouteWritesNoEvent()
+
+	public function testARefusedRenderLoadedAsAFrameIsAPageThatTellsTheSdkWhy(): void {
+		$middleware = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42', headers: ['Sec-Fetch-Dest' => 'iframe']));
+		$refusal    = new EmbedRefusalException(
+			status: 401,
+			body: ['error' => 'token_revoked', 'message' => 'The provided token has been revoked'],
+			headers: ['WWW-Authenticate' => 'Bearer error="invalid_token"']
+		);
+
+		$response = $middleware->afterException($this->createMock(EmbedController::class), 'render', $refusal);
+
+		$this->assertInstanceOf(TemplateResponse::class, $response);
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame('embed-refused', $response->getTemplateName());
+		$this->assertSame(['error' => 'token_revoked', 'message' => 'The provided token has been revoked'], $response->getParams());
+		$this->assertSame('Bearer error="invalid_token"', self::headersOf($response)['WWW-Authenticate']);
+		$this->assertStringContainsString("frame-ancestors 'self' *", $response->getContentSecurityPolicy()->buildPolicy());
+	}//end testARefusedRenderLoadedAsAFrameIsAPageThatTellsTheSdkWhy()
+
+	public function testARefusedRenderFetchedByAnApiClientOrOnTheDataRouteStaysJson(): void {
+		$refusal = new EmbedRefusalException(status: 401, body: ['error' => 'invalid_token']);
+		$api     = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42', headers: ['Accept' => '*/*']))
+			->afterException($this->createMock(EmbedController::class), 'render', $refusal);
+		$fetch   = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42', headers: ['Sec-Fetch-Dest' => 'empty', 'Accept' => 'text/html']))
+			->afterException($this->createMock(EmbedController::class), 'render', $refusal);
+		$data    = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42/data', headers: ['Sec-Fetch-Dest' => 'iframe']))
+			->afterException($this->createMock(EmbedController::class), 'data', $refusal);
+		$browser = $this->middleware(request: $this->request(method: 'GET', path: '/embed/widget/42', headers: ['Accept' => 'text/html,application/xhtml+xml']))
+			->afterException($this->createMock(EmbedController::class), 'render', $refusal);
+
+		$this->assertInstanceOf(JSONResponse::class, $api);
+		$this->assertInstanceOf(JSONResponse::class, $fetch);
+		$this->assertInstanceOf(JSONResponse::class, $data);
+		$this->assertInstanceOf(TemplateResponse::class, $browser);
+	}//end testARefusedRenderFetchedByAnApiClientOrOnTheDataRouteStaysJson()
 
 	public function testAnyOtherExceptionIsNotOurs(): void {
 		$failure = new RuntimeException('boom');

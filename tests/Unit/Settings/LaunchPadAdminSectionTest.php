@@ -43,7 +43,7 @@ class LaunchPadAdminSectionTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())
 			->method('t')
-			->with('LaunchPad')
+			->with('Launchpad')
 			->willReturn('Startpagina');
 
 		$section = new LaunchPadAdminSection(l: $l10n, urlGenerator: $this->createMock(IURLGenerator::class));

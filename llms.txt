@@ -14,8 +14,8 @@
 - [Features](docs/features/README.md): per-feature documentation
 - [OpenRegister-backed widgets](docs/widgets/or-data.md): pattern for widgets that read OpenRegister data
 - [Embedding](docs/embed/overview.md): embedding dashboards and widgets in other sites
-- [Architecture decisions](docs/adr/README.md): pointer to the company-wide ADRs
-- [App decision records](openspec/architecture/adr-001-information-architecture.md): app-level information architecture decision
+- [Architecture decisions](docs/adr/README.md): index of LaunchPad's own records and pointer to the company-wide ADRs
+- [App decision records](openspec/architecture/): LaunchPad's own numbered decision records, starting with the information architecture
 
 ## API
 

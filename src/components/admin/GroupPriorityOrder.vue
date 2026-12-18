@@ -8,7 +8,12 @@
 		<div v-if="!hideHeading" class="group-priority__header">
 			<h3>{{ t('launchpad', 'Order of groups') }}</h3>
 			<p class="group-priority__hint">
-				{{ t('launchpad', 'If someone is in several groups, they get the group dashboard of the top group. Drag to order.') }}
+				{{
+					t(
+						'launchpad',
+						'If someone is in several groups, they get the group dashboard of the top group. Drag to order.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -31,26 +36,42 @@
 				@dragover.prevent="onItemDragOver($event, index, 'active')"
 				@drop.prevent.stop="onItemDrop($event, index, 'active')">
 				<span class="group-priority__text">
-					<span class="group-priority__line"><span class="group-priority__position">{{ index + 1 }} ·&nbsp;</span><span class="group-priority__label">{{ displayName(id) }}<span
-							v-if="isStale(id)"
-							class="group-priority__stale-affix">
-							{{ t('launchpad', '(removed)') }}</span></span></span>
+					<span class="group-priority__line"
+						><span class="group-priority__position"
+							>{{ index + 1 }} ·&nbsp;</span
+						><span class="group-priority__label"
+							>{{ displayName(id)
+							}}<span
+								v-if="isStale(id)"
+								class="group-priority__stale-affix">
+								{{ t('launchpad', '(removed)') }}</span
+							></span
+						></span
+					>
 					<span
 						v-if="dashboards[id]"
 						class="group-priority__dashboard"
-						data-test="group-priority-dashboard">{{ dashboards[id] }}</span>
+						data-test="group-priority-dashboard"
+						>{{ dashboards[id] }}</span
+					>
 				</span>
 				<NcButton
 					variant="secondary"
 					:disabled="index === 0 || loading"
-					:aria-label="t('launchpad', 'Move {group} up', { group: displayName(id) })"
+					:aria-label="
+						t('launchpad', 'Move {group} up', { group: displayName(id) })
+					"
 					class="group-priority__up"
 					@click="moveUp(index)">
 					{{ t('launchpad', 'Up') }}
 				</NcButton>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('launchpad', 'Move to inactive')"
+					:aria-label="
+						t('launchpad', 'Move {group} to inactive', {
+							group: displayName(id),
+						})
+					"
 					class="group-priority__move"
 					@click="moveToInactive(id)">
 					<template #icon>
@@ -58,7 +79,7 @@
 					</template>
 				</NcButton>
 			</li>
-			<li v-if="active.length === 0" class="group-priority__empty">
+			<li v-if="!loading && active.length === 0" class="group-priority__empty">
 				{{ t('launchpad', 'No active groups yet.') }}
 			</li>
 		</ol>
@@ -67,13 +88,21 @@
 			<span>{{ t('launchpad', 'Inactive') }}</span>
 		</div>
 
+		<!-- #3458: a long inactive list gets a filter field. -->
+		<NcTextField
+			v-if="inactive.length > filterThreshold"
+			v-model="filter"
+			class="group-priority__filter"
+			:label="t('launchpad', 'Filter groups')"
+			data-test="group-priority-filter" />
+
 		<ul
 			class="group-priority__list group-priority__list--inactive"
 			data-test="group-priority-inactive"
 			@dragover.prevent="onDragOver($event, 'inactive')"
 			@drop.prevent="onDrop($event, 'inactive')">
 			<li
-				v-for="id in inactive"
+				v-for="id in shownInactive"
 				:key="`inactive-${id}`"
 				:draggable="!loading"
 				class="group-priority__item group-priority__item--inactive"
@@ -82,7 +111,11 @@
 				<span class="group-priority__label">{{ displayName(id) }}</span>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('launchpad', 'Move to active')"
+					:aria-label="
+						t('launchpad', 'Move {group} to active', {
+							group: displayName(id),
+						})
+					"
 					class="group-priority__move"
 					@click="moveToActive(id)">
 					<template #icon>
@@ -90,8 +123,15 @@
 					</template>
 				</NcButton>
 			</li>
-			<li v-if="inactive.length === 0" class="group-priority__empty">
+			<li
+				v-if="!loading && inactive.length === 0"
+				class="group-priority__empty">
 				{{ t('launchpad', 'No inactive groups.') }}
+			</li>
+			<li
+				v-else-if="!loading && shownInactive.length === 0"
+				class="group-priority__empty">
+				{{ t('launchpad', 'No group matches this filter.') }}
 			</li>
 		</ul>
 
@@ -113,7 +153,7 @@
 
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { NcButton } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
 import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
 import AdminCardSave from './AdminCardSave.vue'
@@ -136,6 +176,7 @@ export default {
 		ArrowDown,
 		ArrowUp,
 		NcButton,
+		NcTextField,
 	},
 
 	props: {
@@ -157,8 +198,13 @@ export default {
 		},
 	},
 
+	emits: ['saved'],
+
 	data() {
 		return {
+			// The inactive-list filter, shown past `filterThreshold` groups (#3458).
+			filter: '',
+			filterThreshold: 8,
 			active: [...this.initialActive],
 			inactive: [],
 			allKnown: [],
@@ -189,6 +235,24 @@ export default {
 		/** @spec openspec/specs/admin-roles/spec.md */
 		knownIdSet() {
 			return new Set(this.allKnown.map((row) => row.id))
+		},
+
+		/**
+		 * The inactive groups that match the filter, by name or id.
+		 *
+		 * @return {string[]}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		shownInactive() {
+			const needle = this.filter.trim().toLowerCase()
+			if (needle === '') {
+				return this.inactive
+			}
+			return this.inactive.filter(
+				(id) =>
+					this.displayName(id).toLowerCase().includes(needle)
+					|| id.toLowerCase().includes(needle),
+			)
 		},
 
 		/**
@@ -224,7 +288,10 @@ export default {
 				this.savedActive = [...this.active]
 				this.inactive = Array.isArray(data.inactive) ? data.inactive : []
 				this.allKnown = Array.isArray(data.allKnown) ? data.allKnown : []
-				this.dashboards = data.dashboards && typeof data.dashboards === 'object' ? data.dashboards : {}
+				this.dashboards =
+					data.dashboards && typeof data.dashboards === 'object'
+						? data.dashboards
+						: {}
 			} catch (error) {
 				logger.error('Failed to load admin groups:', error)
 				showError(this.t('launchpad', 'Failed to load group list.'))
@@ -454,6 +521,7 @@ export default {
 			try {
 				await api.updateAdminGroupOrder(this.active)
 				this.savedActive = [...this.active]
+				this.$emit('saved', [...this.active])
 				showSuccess(this.t('launchpad', 'Group order saved.'))
 			} catch (error) {
 				logger.error('Failed to save group order:', error)
@@ -571,6 +639,10 @@ export default {
 
 .group-priority__move {
 	min-width: 32px;
+}
+
+.group-priority__filter {
+	margin: 4px 0 8px;
 }
 
 .group-priority__empty {

@@ -151,6 +151,20 @@ class ProfileFieldsControllerGuardTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->getDefinitions()->getStatus());
 	}
 
+	public function testAnAllowedAdminReadsTheDefinitions(): void {
+		$admin = $this->signIn(admin: true);
+		$this->actionAuth->expects($this->once())
+			->method('requireAction')
+			->with($admin, 'profile-fields.get-definitions');
+		$definitions = [['key' => 'room', 'label' => 'Room']];
+		$this->service->expects($this->once())->method('getDefinitions')->willReturn($definitions);
+
+		$response = $this->controller()->getDefinitions();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['fields' => $definitions], $response->getData());
+	}
+
 	public function testRejectedDefinitionsAre400WithTheServiceMessage(): void {
 		$this->signIn(admin: true);
 		$this->service->expects($this->once())

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\Accounts\IAccountManager;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -247,6 +248,8 @@ class DemoSeedAccounts {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-demo-seed-user-profile/specs/demo-data-showcases/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
 	 */
 	private function applyProfileFields(IUser $user, array $fields, string $language): void {
 		if ($this->accountManager === null || $fields === []) {
@@ -255,8 +258,8 @@ class DemoSeedAccounts {
 
 		$values = [];
 		foreach (self::PROFILE_FIELDS as $key => $property) {
-			$value = self::textIn(value: $fields[$key] ?? null, language: $language);
-			if ($value !== null) {
+			$value = WidgetTexts::resolve(value: $fields[$key] ?? null, language: $language, primary: 'en');
+			if ($value !== '') {
 				$values[$property] = $value;
 			}
 		}
@@ -330,42 +333,18 @@ class DemoSeedAccounts {
 			}
 
 			$monthDay = gmdate(format: 'm-d', timestamp: $base + ((int)$days * 86400));
-			$born     = ($monthDay === '02-29' && checkdate(2, 29, $year) === false) ? 1984 : $year;
-			$date     = sprintf('%04d-%s', $born, $monthDay);
+			$born     = $year;
+			if ($monthDay === '02-29' && checkdate(2, 29, $year) === false) {
+				$born = 1984;
+			}
+
+			$date = sprintf('%04d-%s', $born, $monthDay);
 			$this->writeProperties(user: $user, values: [IAccountManager::PROPERTY_BIRTHDATE => $date]);
 			$written[(string)$userId] = $date;
 		}
 
 		return $written;
 	}//end seedBirthdays()
-
-	/**
-	 * One text of a profile value: the text itself, or from a map by
-	 * language the run's language, else English, else the first text.
-	 *
-	 * @param mixed  $value    A text or a map of texts by language.
-	 * @param string $language The language the run is in, '' for the seed's own.
-	 *
-	 * @return string|null The text, null when there is none.
-	 */
-	private static function textIn(mixed $value, string $language): ?string {
-		if (is_string(value: $value) === true) {
-			return $value;
-		}
-
-		if (is_array(value: $value) === false || $value === []) {
-			return null;
-		}
-
-		foreach ([$language, 'en'] as $wanted) {
-			if ($wanted !== '' && is_string(value: ($value[$wanted] ?? null)) === true) {
-				return $value[$wanted];
-			}
-		}
-
-		$first = reset(array: $value);
-		return is_string(value: $first) === true ? $first : null;
-	}//end textIn()
 
 	/**
 	 * Add the user to its seeded groups and remove it from the other seed

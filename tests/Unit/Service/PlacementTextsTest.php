@@ -17,15 +17,22 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\PlacementTexts;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PlacementTexts.
  *
  * @covers \OCA\LaunchPad\Service\PlacementTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class PlacementTextsTest extends TestCase {
 
@@ -114,4 +121,74 @@ class PlacementTextsTest extends TestCase {
 		$this->assertSame(['filled' => 1, 'total' => 2], $service->count(dashboardId: 1, language: 'en', primary: 'nl'));
 		$this->assertSame(['filled' => 2, 'total' => 2], $service->count(dashboardId: 1, language: 'nl', primary: 'nl'));
 	}//end testCount()
+
+	/**
+	 * Without an old primary language there is nothing to pin, and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testPinWithoutAnOldPrimaryChangesNothing(): void {
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
+		$mapper->expects($this->never())->method('findByDashboardId');
+
+		$this->assertSame(0, (new PlacementTexts(placementMapper: $mapper))->pinPlainTexts(dashboardId: 1, oldPrimary: '', newPrimary: 'en'));
+	}//end testPinWithoutAnOldPrimaryChangesNothing()
+
+	/**
+	 * Removing a language keeps a map of the others, and empties a text that had only that language.
+	 *
+	 * @return void
+	 */
+	public function testRemoveLanguageKeepsOtherLanguagesAndEmptiesALoneOne(): void {
+		$placement = self::header();
+		$placement->setContentArray(content: [
+			'title' => ['nl' => 'Welkom', 'en' => 'Welcome', 'de' => 'Willkommen'],
+			'subtitle' => ['en' => 'Only English'],
+		]);
+		[$service] = $this->service(placements: [$placement]);
+
+		$this->assertSame(1, $service->removeLanguage(dashboardId: 1, language: 'en', primary: 'nl'));
+		$this->assertSame(['nl' => 'Welkom', 'de' => 'Willkommen'], $placement->getContentArray()['title']);
+		$this->assertSame('', $placement->getContentArray()['subtitle']);
+	}//end testRemoveLanguageKeepsOtherLanguagesAndEmptiesALoneOne()
+
+	/**
+	 * The uuid variants resolve the dashboard id and act on its placements.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidVariantsActOnTheFoundDashboard(): void {
+		$placement = self::header();
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
+		$mapper->expects($this->exactly(3))->method('findByDashboardId')->with(42)->willReturn([$placement]);
+		$dashboard = new Dashboard();
+		$dashboard->setId(42);
+		$dashboards = $this->createMock(DashboardMapper::class);
+		$dashboards->expects($this->exactly(3))->method('findByUuid')->with('d-42')->willReturn($dashboard);
+		$service = new PlacementTexts(placementMapper: $mapper, dashboardMapper: $dashboards);
+
+		$this->assertSame(['filled' => 1, 'total' => 2], $service->countForDashboard(dashboardUuid: 'd-42', language: 'en', primary: 'nl'));
+		$service->pinForDashboard(dashboardUuid: 'd-42', oldPrimary: 'nl', newPrimary: 'en');
+		$this->assertSame(['nl' => 'Welkom'], $placement->getContentArray()['title']);
+		$service->removeForDashboard(dashboardUuid: 'd-42', language: 'nl', primary: 'en');
+		$this->assertSame('', $placement->getContentArray()['title']);
+	}//end testTheUuidVariantsActOnTheFoundDashboard()
+
+	/**
+	 * An unknown dashboard, or no dashboard mapper, means nothing is read and nothing counted.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidVariantsDoNothingWithoutADashboard(): void {
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
+		$mapper->expects($this->never())->method('findByDashboardId');
+		$dashboards = $this->createMock(DashboardMapper::class);
+		$dashboards->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
+
+		foreach ([new PlacementTexts(placementMapper: $mapper, dashboardMapper: $dashboards), new PlacementTexts(placementMapper: $mapper)] as $service) {
+			$service->pinForDashboard(dashboardUuid: 'nope', oldPrimary: 'nl', newPrimary: 'en');
+			$service->removeForDashboard(dashboardUuid: 'nope', language: 'en', primary: 'nl');
+			$this->assertSame(['filled' => 0, 'total' => 0], $service->countForDashboard(dashboardUuid: 'nope', language: 'en', primary: 'nl'));
+		}
+	}//end testTheUuidVariantsDoNothingWithoutADashboard()
 }//end class

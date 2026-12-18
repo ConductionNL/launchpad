@@ -182,4 +182,36 @@ class RenderPipelineTest extends TestCase {
 		$this->expectExceptionMessage('The export folder could not be opened in Files');
 		$this->pipeline->render(export: $this->export([['format' => 'csv']]), filterContext: []);
 	}//end testRenderWithoutFilesIsRefused()
+
+	/**
+	 * A file where the export folder should be fails the render with that reason.
+	 *
+	 * @return void
+	 */
+	public function testAFileInPlaceOfTheExportFolderIsRefused(): void {
+		$home = $this->createMock(Folder::class);
+		$home->method('get')->with('Apps')->willReturn($this->createMock(File::class));
+		$this->root->method('getUserFolder')->willReturn($home);
+
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The export folder is not a folder');
+		$this->pipeline->render(export: $this->export([['format' => 'csv']]), filterContext: []);
+	}//end testAFileInPlaceOfTheExportFolderIsRefused()
+
+	/**
+	 * A file that cannot be written fails the render, naming the format.
+	 *
+	 * @return void
+	 */
+	public function testAFileThatCannotBeStoredIsRefused(): void {
+		$folder = $this->createMock(Folder::class);
+		$folder->method('get')->willReturnSelf();
+		$folder->method('nodeExists')->willReturn(false);
+		$folder->method('newFile')->willThrowException(new \RuntimeException('quota'));
+		$this->root->method('getUserFolder')->willReturn($folder);
+
+		$this->expectException(RenderException::class);
+		$this->expectExceptionMessage('The CSV could not be stored in Files');
+		$this->pipeline->render(export: $this->export([['format' => 'csv']]), filterContext: []);
+	}//end testAFileThatCannotBeStoredIsRefused()
 }//end class

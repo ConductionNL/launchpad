@@ -137,13 +137,14 @@ class HealthPingServiceTest extends TestCase {
 
 	/**
 	 * Configures the mock app config: allow-list = `[$host]`, latency
-	 * threshold = `$thresholdMs` (default a very low value so a
-	 * `usleep()`-delayed mock response deterministically classifies
-	 * `degraded`).
+	 * threshold = `$thresholdMs`. The default is far above any real wait:
+	 * the timed call includes EgressGuard's real DNS lookup, which can take
+	 * about 2 s on a slow resolver, so a test that expects `online` must not
+	 * depend on the 2000 ms production default. The degraded test passes 1.
 	 */
 	private function allowHost(
 		string $host,
-		int $thresholdMs = HealthPingService::DEFAULT_LATENCY_THRESHOLD_MS,
+		int $thresholdMs = 600000,
 		int $offlineAfter = HealthPingService::DEFAULT_OFFLINE_AFTER_FAILURES,
 	): void {
 		$this->appConfig->method('getValueString')->willReturn(json_encode([$host]));
@@ -186,7 +187,7 @@ class HealthPingServiceTest extends TestCase {
 	// -------------------------------------------------------------
 
 	public function testOnlineWhenStatusMatchesWithinLatencyThreshold(): void {
-		$this->allowHost(host: 'example.com', thresholdMs: 2000);
+		$this->allowHost(host: 'example.com');
 		$placement = $this->placementWithConfig(id: 1, config: $this->baseConfig());
 		$this->placementMapper->method('find')->willReturn($placement);
 
@@ -597,7 +598,7 @@ class HealthPingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPingRequestOptions(): void {
-		$this->allowHost(host: 'example.com', thresholdMs: 2000);
+		$this->allowHost(host: 'example.com');
 		$placement = $this->placementWithConfig(id: 1, config: $this->baseConfig());
 		$this->placementMapper->method('find')->willReturn($placement);
 

@@ -210,6 +210,11 @@ a lazy factory in `Application::register()`.
 - WHEN GET /api/health is called
 - THEN the system MUST report `checks.database: "error"` and a non-ok overall status
 
+#### Scenario: The health and metrics routes answer
+- GIVEN LaunchPad installed with OpenRegister
+- WHEN an administrator calls `GET /api/health` and `GET /api/metrics`
+- THEN both MUST answer 200 and neither MUST answer 500
+
 ### Requirement: Metrics Collection Architecture (REQ-PROM-008)
 
 Metrics and health MUST be rendered by the OpenRegister AppHost observability

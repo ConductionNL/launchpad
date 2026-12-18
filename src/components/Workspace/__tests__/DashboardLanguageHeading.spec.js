@@ -65,14 +65,25 @@ describe('DashboardLanguageHeading', () => {
 			},
 		})
 		await flushPromises()
-		expect(wrapper.find('[data-testid="dashboard-language-heading"]').exists()).toBe(false)
-		expect(wrapper.emitted('resolved').at(-1)[0]).toMatchObject({ name: 'Intranet NL', description: 'Nieuws van vandaag' })
+		expect(
+			wrapper.find('[data-testid="dashboard-language-heading"]').exists(),
+		).toBe(false)
+		expect(wrapper.emitted('resolved').at(-1)[0]).toMatchObject({
+			name: 'Intranet NL',
+			description: 'Nieuws van vandaag',
+		})
 
-		api.getResolvedDashboard.mockResolvedValue(resolved('en', 'Intranet', 'News of the day', true))
-		await wrapper.setProps({ dashboard: { uuid: 'intra2', name: 'Intranet', hasVariants: true } })
+		api.getResolvedDashboard.mockResolvedValue(
+			resolved('en', 'Intranet', 'News of the day', true),
+		)
+		await wrapper.setProps({
+			dashboard: { uuid: 'intra2', name: 'Intranet', hasVariants: true },
+		})
 		await flushPromises()
 		expect(wrapper.find('h2').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="dashboard-language-fallback"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="dashboard-language-fallback"]').exists(),
+		).toBe(true)
 	})
 
 	it('REQ-LANGUI-002: a German reader sees the primary with a note', async () => {

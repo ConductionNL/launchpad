@@ -58,6 +58,13 @@ class HiddenWidgetsOverviewTest extends TestCase {
 	private array $askedFor = [];
 
 	/**
+	 * Envelopes the dashboard read answers instead of an entity, by dashboard id.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $envelopes = [];
+
+	/**
 	 * Two people's layers: Pieter on three dashboards, Sanne on one.
 	 *
 	 * @return void
@@ -128,6 +135,23 @@ class HiddenWidgetsOverviewTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->service()->listFor(userId: 'nobody'));
 		$this->assertSame(expected: [], actual: $this->service()->listFor(userId: ''));
 	}//end testNothingHiddenIsAnEmptyList()
+
+	/**
+	 * A dashboard read as an array gives its name; one without a dashboard
+	 * in the envelope gives an empty name.
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardNameComesFromAnArrayOrIsEmpty(): void {
+		$this->envelopes = [
+			10 => ['dashboard' => ['id' => 10, 'name' => 'Intranet (array)'], 'placements' => []],
+			20 => ['placements' => []],
+		];
+
+		$list = $this->service()->listFor(userId: 'pieter');
+
+		$this->assertSame(expected: ['Intranet (array)', 'Intranet (array)', ''], actual: array_column($list, 'dashboardName'));
+	}//end testTheDashboardNameComesFromAnArrayOrIsEmpty()
 
 	/**
 	 * Show again takes one widget off the caller's layer and keeps the rest.
@@ -224,6 +248,10 @@ class HiddenWidgetsOverviewTest extends TestCase {
 			function (int $dashboardId, string $userId) use ($visible): ?array {
 				if (in_array($dashboardId, $visible, true) === false) {
 					return null;
+				}
+
+				if (isset($this->envelopes[$dashboardId]) === true) {
+					return $this->envelopes[$dashboardId];
 				}
 
 				$dashboard = new Dashboard();

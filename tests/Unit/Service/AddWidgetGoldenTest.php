@@ -80,6 +80,8 @@ use OCA\LaunchPad\Controller\WidgetApiAccess;
  * @uses   \OCA\LaunchPad\Service\FreeSpotFinder
  * @uses   \OCA\LaunchPad\Service\TextTableValidator
  * @uses   \OCA\LaunchPad\Service\VideoContent
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class AddWidgetGoldenTest extends TestCase {
 

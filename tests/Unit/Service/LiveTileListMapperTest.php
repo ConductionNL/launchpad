@@ -79,6 +79,7 @@ class LiveTileListMapperTest extends TestCase {
 		$this->assertSame(['invalid_mapping'], $mapper->configErrors(config: ['display' => 'table', 'mapping' => array_fill(0, 7, $field)]));
 		$this->assertSame(['invalid_mapping'], $mapper->configErrors(config: ['display' => 'list', 'mapping' => [['label' => 'X', 'path' => 'a', 'role' => 'image']]]));
 		$this->assertSame(['invalid_mapping'], $mapper->configErrors(config: ['display' => 'list', 'mapping' => [['label' => 'X', 'path' => 'a b', 'role' => 'field']]]));
+		$this->assertSame(['invalid_mapping'], $mapper->configErrors(config: ['display' => 'list', 'mapping' => [['label' => 'X', 'path' => 7, 'role' => 'field']]]));
 		$this->assertSame(['invalid_limit'], $mapper->configErrors(config: ['display' => 'list', 'limit' => 51, 'mapping' => [$field]]));
 		$this->assertSame(['invalid_limit'], $mapper->configErrors(config: ['limit' => 0]));
 		$this->assertSame([], $mapper->configErrors(config: ['display' => 'list', 'limit' => '5', 'mapping' => array_fill(0, 6, $field)]));

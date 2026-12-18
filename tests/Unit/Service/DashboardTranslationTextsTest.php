@@ -34,6 +34,11 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\DashboardTranslationService
  * @covers \OCA\LaunchPad\Service\PlacementTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\DashboardTranslation
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class DashboardTranslationTextsTest extends TestCase {
 
@@ -118,4 +123,61 @@ class DashboardTranslationTextsTest extends TestCase {
 
 		$this->assertSame('Welkom', $this->header->getContentArray()['title']);
 	}//end testRemovingALanguageRemovesItsTexts()
+
+	/**
+	 * Without the placement texts every language reports 0 of 0.
+	 *
+	 * @return void
+	 */
+	public function testCompletenessWithoutPlacementTexts(): void {
+		$translations = $this->createMock(DashboardTranslationMapper::class);
+		$translations->method('findByDashboardUuid')->willReturn([self::row(language: 'nl', primary: true), self::row(language: 'en', primary: false)]);
+		$service = new DashboardTranslationService(translationMapper: $translations, db: $this->createMock(IDBConnection::class), config: $this->createMock(IConfig::class));
+
+		$rows = $service->listVariantsWithCompleteness(dashboardUuid: 'd-1');
+
+		$this->assertSame([[0, 0], [0, 0]], [[$rows[0]['textsFilled'], $rows[0]['textsTotal']], [$rows[1]['textsFilled'], $rows[1]['textsTotal']]]);
+		$this->assertSame('en', $rows[1]['languageCode']);
+	}//end testCompletenessWithoutPlacementTexts()
+
+	/**
+	 * A failed delete rolls the transaction back and rethrows, never commits.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDeleteRollsBack(): void {
+		$translations = $this->createMock(DashboardTranslationMapper::class);
+		$translations->method('findByDashboardUuidAndLanguage')->willReturn(self::row(language: 'en', primary: false));
+		$translations->method('countByDashboardUuid')->willReturn(2);
+		$translations->method('delete')->willThrowException(new \RuntimeException('db gone'));
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->once())->method('rollBack');
+		$db->expects($this->never())->method('commit');
+		$service = new DashboardTranslationService(translationMapper: $translations, db: $db, config: $this->createMock(IConfig::class));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('db gone');
+		$service->deleteVariant(dashboardUuid: 'd-1', languageCode: 'en');
+	}//end testAFailedDeleteRollsBack()
+
+	/**
+	 * A patch with a description and a widget tree sets both, and leaves the name alone.
+	 *
+	 * @return void
+	 */
+	public function testUpdateVariantSetsDescriptionAndWidgetTree(): void {
+		$row = self::row(language: 'en', primary: false);
+		$row->setName('Kept');
+		$translations = $this->createMock(DashboardTranslationMapper::class);
+		$translations->method('findByDashboardUuidAndLanguage')->willReturn($row);
+		$translations->expects($this->once())->method('update')->with($row)->willReturnArgument(0);
+		$service = new DashboardTranslationService(translationMapper: $translations, db: $this->createMock(IDBConnection::class), config: $this->createMock(IConfig::class));
+
+		$updated = $service->updateVariant(dashboardUuid: 'd-1', languageCode: 'en', patch: ['description' => 'Intro', 'widgetTreeJson' => '{"a":1}']);
+
+		$this->assertSame('Kept', $updated->getName());
+		$this->assertSame('Intro', $updated->getDescription());
+		$this->assertSame('{"a":1}', $updated->getWidgetTreeJson());
+	}//end testUpdateVariantSetsDescriptionAndWidgetTree()
 }//end class

@@ -180,38 +180,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	}//end isAllowedToAcknowledge()
 
 	/**
-	 * Determine whether the given placement is an outstanding
-	 * (unacknowledged) mandatory item for `$userId`. Backs the
-	 * forced-delivery gate (REQ-ACK-002) and the re-acknowledge-on-change
-	 * branch split (REQ-ACK-005).
-	 *
-	 * When `reacknowledgeOnChange = 1` the user must hold a receipt for the
-	 * exact current content version; when `0`, any prior receipt for the
-	 * announcement satisfies the requirement.
-	 *
-	 * @param WidgetPlacement $placement The placement.
-	 * @param string $userId The user ID.
-	 *
-	 * @return bool True when the item is outstanding for the user.
-	 *
-	 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
-	 */
-	public function isOutstanding(WidgetPlacement $placement, string $userId): bool {
-		if ($placement->getRequiresAcknowledgement() !== 1) {
-			return false;
-		}
-
-		$key = (string)$placement->getAnnouncementKey();
-		if ($key === '') {
-			return false;
-		}
-
-		$versions = $this->confirmedVersions(userId: $userId, keys: [$key]);
-
-		return self::outstandingGiven(placement: $placement, versions: ($versions[$key] ?? []));
-	}//end isOutstanding()
-
-	/**
 	 * Whether a mandatory placement is still outstanding, given the content
 	 * versions the user holds a receipt for on its announcement. With
 	 * `reacknowledgeOnChange = 1` only the current version satisfies; with
@@ -269,7 +237,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	public function getPending(string $userId): array {
 		$dashboards = array_merge(
 			$this->dashboardMapper->findByUserId(userId: $userId),
-			$this->dashboardsSharedWith(userId: $userId)
+			$this->dashboardsSharedWith(userId: $userId),
+			$this->groupDashboardsOf(userId: $userId)
 		);
 		$items = [];
 
@@ -831,6 +800,37 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	}//end dashboardsSharedWith()
 
 	/**
+	 * The group dashboards of the user's groups: the group_shared dashboards
+	 * the user opens as a member. The dashboard for every user (the
+	 * {@see Dashboard::DEFAULT_GROUP_ID} sentinel) is left out, as in
+	 * {@see self::audienceFromGroupDashboards()}.
+	 *
+	 * @param string $userId The member.
+	 *
+	 * @return Dashboard[] The group dashboards.
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-003-record-an-idempotent-acknowledgement-receipt
+	 */
+	private function groupDashboardsOf(string $userId): array {
+		$groupIds = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
+		if ($groupIds === []) {
+			return [];
+		}
+
+		$dashboards = [];
+		foreach ($this->dashboardMapper->findVisibleToUser(userId: $userId, userGroupIds: $groupIds) as $row) {
+			$dashboard = $row['dashboard'];
+			if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED
+				&& in_array(needle: (string)$dashboard->getGroupId(), haystack: $groupIds, strict: true) === true
+			) {
+				$dashboards[] = $dashboard;
+			}
+		}
+
+		return $dashboards;
+	}//end groupDashboardsOf()
+
+	/**
 	 * Resolve the current audience for an announcement, live, from the
 	 * source template's group routing. When the template routes to one or
 	 * more groups the audience is the union of those groups' current
@@ -868,6 +868,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		}
 
 		$audience += $this->audienceFromShares(placements: $placements, holders: $holders);
+		$audience += $this->audienceFromGroupDashboards(placements: $placements, holders: $holders);
 
 		// Numeric user ids come back from array_keys() as int keys.
 		$ids = array_map(callback: static fn (int|string $uid): string => (string)$uid, array: array_keys($audience));
@@ -967,6 +968,37 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return $audience + $this->audienceFromGroups(groups: array_values($groups));
 	}//end audienceFromShares()
+
+	/**
+	 * Build the audience map (userId => true) from the group dashboards
+	 * holding the announcement: every live member of the group a
+	 * group_shared dashboard belongs to, who opens it as a member. The
+	 * dashboard for every user (the {@see Dashboard::DEFAULT_GROUP_ID}
+	 * sentinel) adds no one.
+	 *
+	 * @param WidgetPlacement[] $placements The placements sharing the key.
+	 * @param array|null        $holders    Their dashboards read already, or null.
+	 *
+	 * @return array<string, bool> The audience membership map.
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-003-record-an-idempotent-acknowledgement-receipt
+	 */
+	private function audienceFromGroupDashboards(array $placements, ?array $holders=null): array {
+		$groups = [];
+		foreach ($placements as $placement) {
+			$dashboard = $this->resolveDashboard(placement: $placement, holders: $holders);
+			if ($dashboard === null || $dashboard->getType() !== Dashboard::TYPE_GROUP_SHARED) {
+				continue;
+			}
+
+			$group = (string)$dashboard->getGroupId();
+			if ($group !== '' && $group !== Dashboard::DEFAULT_GROUP_ID) {
+				$groups[$group] = $group;
+			}
+		}
+
+		return $this->audienceFromGroups(groups: array_values($groups));
+	}//end audienceFromGroupDashboards()
 
 	/**
 	 * Whether an ISO `Y-m-d` deadline lies strictly in the past. A null or

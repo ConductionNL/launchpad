@@ -61,7 +61,6 @@ function makeHost(state = {}) {
 		editingTile: null,
 		isCustomWidgetModalOpen: false,
 		customWidgetPreselectedType: 'x',
-		customWidgetEditing: 'x',
 		discoveredApps: ['stale'],
 		deleteTarget: null,
 		deleteChildCount: 3,
@@ -86,19 +85,30 @@ describe('Views config modal openers', () => {
 	it('opens the config modal for the active dashboard on its general tab', () => {
 		const host = makeHost()
 		host.openConfigModal()
-		expect(host).toMatchObject({ configModalMode: 'edit', configModalInitialTab: 'general', isConfigModalOpen: true })
+		expect(host).toMatchObject({
+			configModalMode: 'edit',
+			configModalInitialTab: 'general',
+			isConfigModalOpen: true,
+		})
 	})
 
 	it('opens the same modal on the sharing tab for the share action', () => {
 		const host = makeHost()
 		host.openShareDrawer()
-		expect(host).toMatchObject({ configModalMode: 'edit', configModalInitialTab: 'sharing', isConfigModalOpen: true })
+		expect(host).toMatchObject({
+			configModalMode: 'edit',
+			configModalInitialTab: 'sharing',
+			isConfigModalOpen: true,
+		})
 	})
 
 	it('opens it in create mode, also through handleCreateDashboard', () => {
 		const host = makeHost({ configModalInitialTab: 'sharing' })
 		host.handleCreateDashboard()
-		expect(host).toMatchObject({ configModalMode: 'create', isConfigModalOpen: true })
+		expect(host).toMatchObject({
+			configModalMode: 'create',
+			isConfigModalOpen: true,
+		})
 		expect(host.configModalInitialTab).toBe('sharing')
 	})
 })
@@ -111,7 +121,11 @@ describe('Views style editor', () => {
 	})
 
 	it('opens on a deep clone, so editing it leaves the live placement alone', () => {
-		const placement = { id: 4, customTitle: 'Nieuws', styleConfig: { color: 'red' } }
+		const placement = {
+			id: 4,
+			customTitle: 'Nieuws',
+			styleConfig: { color: 'red' },
+		}
 		const host = makeHost()
 
 		host.openStyleEditor(placement)
@@ -125,7 +139,12 @@ describe('Views style editor', () => {
 
 	it('persists only the chrome and style of the saved clone, then closes', async () => {
 		const updateWidgetPlacement = vi.fn().mockResolvedValue(undefined)
-		const host = makeHost({ updateWidgetPlacement, editingPlacement: { id: 4 }, isStyleEditorOpen: true, styleEditorWidget: {} })
+		const host = makeHost({
+			updateWidgetPlacement,
+			editingPlacement: { id: 4 },
+			isStyleEditorOpen: true,
+			styleEditorWidget: {},
+		})
 
 		await host.onStyleSaved({
 			id: 999,
@@ -142,7 +161,75 @@ describe('Views style editor', () => {
 			customIcon: 'mdi-calendar',
 			styleConfig: { backgroundColor: '#fff' },
 		})
-		expect(host).toMatchObject({ isStyleEditorOpen: false, editingPlacement: null, styleEditorWidget: null })
+		expect(host).toMatchObject({
+			isStyleEditorOpen: false,
+			editingPlacement: null,
+			styleEditorWidget: null,
+		})
+	})
+
+	it("writes a registry widget's content with its chrome", async () => {
+		const updateWidgetPlacement = vi.fn().mockResolvedValue(undefined)
+		const host = makeHost({
+			updateWidgetPlacement,
+			editingPlacement: { id: 5, type: 'text', content: { text: 'Old' } },
+			isStyleEditorOpen: true,
+		})
+
+		await host.onStyleSaved({
+			type: 'text',
+			content: { text: 'New' },
+			customTitle: 'Intro',
+			styleConfig: {},
+		})
+
+		expect(updateWidgetPlacement).toHaveBeenCalledWith(5, {
+			content: { text: 'New' },
+			customTitle: 'Intro',
+			styleConfig: {},
+		})
+		expect(host.isStyleEditorOpen).toBe(false)
+	})
+
+	it('writes a held widget back into its holder (REQ-WDG-050)', async () => {
+		const updateWidgetPlacement = vi.fn()
+		const changeChild = vi.fn().mockResolvedValue(undefined)
+		const host = makeHost({
+			updateWidgetPlacement,
+			changeChild,
+			editingPlacement: { type: 'text', childOf: { ownerId: 7, key: 'c1' } },
+			isStyleEditorOpen: true,
+		})
+
+		await host.onStyleSaved({
+			type: 'text',
+			content: { text: 'Inner' },
+			showTitle: true,
+		})
+
+		expect(updateWidgetPlacement).not.toHaveBeenCalled()
+		expect(changeChild).toHaveBeenCalledWith(7, 'c1', expect.any(Function))
+		const fold = changeChild.mock.calls[0][2]
+		expect(
+			fold(
+				{
+					placements: [
+						{ id: 'c1', type: 'text', content: { text: 'Old' } },
+					],
+				},
+				'c1',
+			),
+		).toEqual({
+			placements: [
+				{
+					id: 'c1',
+					type: 'text',
+					content: { text: 'Inner' },
+					showTitle: true,
+				},
+			],
+		})
+		expect(host.isStyleEditorOpen).toBe(false)
 	})
 
 	it('saves nothing and stays open without a placement being edited', async () => {
@@ -157,7 +244,11 @@ describe('Views style editor', () => {
 
 	it('deletes the edited placement and closes, and does nothing without one', async () => {
 		const removeWidget = vi.fn().mockResolvedValue(true)
-		const host = makeHost({ removeWidget, editingPlacement: { id: 8 }, isStyleEditorOpen: true })
+		const host = makeHost({
+			removeWidget,
+			editingPlacement: { id: 8 },
+			isStyleEditorOpen: true,
+		})
 
 		await host.deleteWidget()
 		expect(removeWidget).toHaveBeenCalledWith(8)
@@ -169,7 +260,11 @@ describe('Views style editor', () => {
 		expect(removeWidget).not.toHaveBeenCalled()
 		expect(idle.isStyleEditorOpen).toBe(true)
 
-		const declined = makeHost({ removeWidget: vi.fn().mockResolvedValue(false), editingPlacement: { id: 8 }, isStyleEditorOpen: true })
+		const declined = makeHost({
+			removeWidget: vi.fn().mockResolvedValue(false),
+			editingPlacement: { id: 8 },
+			isStyleEditorOpen: true,
+		})
 		await declined.deleteWidget()
 		expect(declined.isStyleEditorOpen).toBe(true)
 	})
@@ -187,7 +282,12 @@ describe('Views tile editor', () => {
 			tileTextColor: '#fff',
 			tileLinkType: 'url',
 			tileLinkValue: 'https://status.example.nl',
-			content: { healthPingEnabled: true, healthUrl: 'https://status.example.nl/health', expectedStatus: 204, pingInterval: 30 },
+			content: {
+				healthPingEnabled: true,
+				healthUrl: 'https://status.example.nl/health',
+				expectedStatus: 204,
+				pingInterval: 30,
+			},
 		})
 
 		expect(openTileEditor).toHaveBeenCalledWith({
@@ -218,15 +318,40 @@ describe('Views tile editor', () => {
 		const updateWidgetPlacement = vi.fn().mockResolvedValue(undefined)
 		const placement = {
 			id: 8,
-			content: { iconOnly: true, pinned: true, countSource: { register: 'r', schema: 's' }, healthPingEnabled: true, colourToken: '--sc-accent' },
+			content: {
+				iconOnly: true,
+				pinned: true,
+				countSource: { register: 'r', schema: 's' },
+				healthPingEnabled: true,
+				colourToken: '--sc-accent',
+			},
 		}
-		const host = makeHost({ updateWidgetPlacement, closeTileEditor: vi.fn(), editingTile: { id: 8 }, widgetPlacements: [placement] })
+		const host = makeHost({
+			updateWidgetPlacement,
+			closeTileEditor: vi.fn(),
+			editingTile: { id: 8 },
+			widgetPlacements: [placement],
+		})
 
 		// The form carries what is on the tile and the pin (REQ-APPTILE-004) from the content.
-		await host.saveTile({ title: 'Zaaksysteem', linkType: 'url', linkValue: 'https://z.test', colourToken: '--sc-primary', healthPingEnabled: false, iconOnly: true, pinned: true })
+		await host.saveTile({
+			title: 'Zaaksysteem',
+			linkType: 'url',
+			linkValue: 'https://z.test',
+			colourToken: '--sc-primary',
+			healthPingEnabled: false,
+			iconOnly: true,
+			pinned: true,
+		})
 
 		const { content } = updateWidgetPlacement.mock.calls[0][1]
-		expect(content).toMatchObject({ iconOnly: true, pinned: true, countSource: { register: 'r', schema: 's' }, colourToken: '--sc-primary', healthPingEnabled: false })
+		expect(content).toMatchObject({
+			iconOnly: true,
+			pinned: true,
+			countSource: { register: 'r', schema: 's' },
+			colourToken: '--sc-primary',
+			healthPingEnabled: false,
+		})
 	})
 
 	// @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-the-tile-colour-is-one-of-eight-theme-colours-req-ict-004
@@ -238,13 +363,39 @@ describe('Views tile editor', () => {
 			editingTile: { id: 9 },
 			widgetPlacements: [{ id: 9, content: { colourToken: '--sc-accent' } }],
 		})
-		await host.saveTile({ title: 'Mail', linkType: 'url', linkValue: 'https://m.test', colourToken: '' })
-		expect(updateWidgetPlacement.mock.calls[0][1].content).not.toHaveProperty('colourToken')
+		await host.saveTile({
+			title: 'Mail',
+			linkType: 'url',
+			linkValue: 'https://m.test',
+			colourToken: '',
+		})
+		expect(updateWidgetPlacement.mock.calls[0][1].content).not.toHaveProperty(
+			'colourToken',
+		)
 
 		const addWidgetToDashboard = vi.fn().mockResolvedValue({ id: 30 })
-		const fresh = makeHost({ updateWidgetPlacement: vi.fn(), addWidgetToDashboard, closeTileEditor: vi.fn(), editingTile: null })
-		await fresh.saveTile({ title: 'Wiki', linkType: 'url', linkValue: 'https://w.test', colourToken: '--sc-work-ink' })
-		expect(addWidgetToDashboard).toHaveBeenCalledWith({ type: 'tile', content: expect.objectContaining({ colourToken: '--sc-work-ink', title: 'Wiki' }) }, { w: 2, h: 2 })
+		const fresh = makeHost({
+			updateWidgetPlacement: vi.fn(),
+			addWidgetToDashboard,
+			closeTileEditor: vi.fn(),
+			editingTile: null,
+		})
+		await fresh.saveTile({
+			title: 'Wiki',
+			linkType: 'url',
+			linkValue: 'https://w.test',
+			colourToken: '--sc-work-ink',
+		})
+		expect(addWidgetToDashboard).toHaveBeenCalledWith(
+			{
+				type: 'tile',
+				content: expect.objectContaining({
+					colourToken: '--sc-work-ink',
+					title: 'Wiki',
+				}),
+			},
+			{ w: 2, h: 2 },
+		)
 	})
 
 	// @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
@@ -253,26 +404,41 @@ describe('Views tile editor', () => {
 		makeHost({ openTileEditor }).openTileEditorForEdit({
 			id: 14,
 			widgetId: 'tile',
-			content: { mode: 'link', title: 'Wiki', icon: 'Web', iconType: 'mdi', backgroundColor: '#111', textColor: '#eee', linkType: 'url', linkValue: 'https://w.test', pinned: true },
+			content: {
+				mode: 'link',
+				title: 'Wiki',
+				icon: 'Web',
+				iconType: 'mdi',
+				backgroundColor: '#111',
+				textColor: '#eee',
+				linkType: 'url',
+				linkValue: 'https://w.test',
+				pinned: true,
+			},
 		})
 
-		expect(openTileEditor).toHaveBeenCalledWith(expect.objectContaining({
-			id: 14,
-			title: 'Wiki',
-			icon: 'Web',
-			iconType: 'mdi',
-			backgroundColor: '#111',
-			textColor: '#eee',
-			linkType: 'url',
-			linkValue: 'https://w.test',
-			mode: 'link',
-			pinned: true,
-		}))
+		expect(openTileEditor).toHaveBeenCalledWith(
+			expect.objectContaining({
+				id: 14,
+				title: 'Wiki',
+				icon: 'Web',
+				iconType: 'mdi',
+				backgroundColor: '#111',
+				textColor: '#eee',
+				linkType: 'url',
+				linkValue: 'https://w.test',
+				mode: 'link',
+				pinned: true,
+			}),
+		)
 	})
 
 	it('defaults the health-ping fields for a tile without content', () => {
 		const openTileEditor = vi.fn()
-		makeHost({ openTileEditor }).openTileEditorForEdit({ id: 3, content: { healthPingEnabled: 'yes' } })
+		makeHost({ openTileEditor }).openTileEditorForEdit({
+			id: 3,
+			content: { healthPingEnabled: 'yes' },
+		})
 
 		expect(openTileEditor.mock.calls[0][0]).toMatchObject({
 			id: 3,
@@ -284,7 +450,11 @@ describe('Views tile editor', () => {
 
 		openTileEditor.mockClear()
 		makeHost({ openTileEditor }).openTileEditorForEdit({ id: 5 })
-		expect(openTileEditor.mock.calls[0][0]).toMatchObject({ id: 5, healthPingEnabled: false, pingInterval: 60 })
+		expect(openTileEditor.mock.calls[0][0]).toMatchObject({
+			id: 5,
+			healthPingEnabled: false,
+			pingInterval: 60,
+		})
 	})
 
 	it('closes and forgets the tile being edited', () => {
@@ -295,14 +465,22 @@ describe('Views tile editor', () => {
 
 	it('deletes the edited tile and closes, and does nothing for a new tile', async () => {
 		const removeWidget = vi.fn().mockResolvedValue(true)
-		const host = makeHost({ removeWidget, isTileEditorOpen: true, editingTile: { id: 21 } })
+		const host = makeHost({
+			removeWidget,
+			isTileEditorOpen: true,
+			editingTile: { id: 21 },
+		})
 
 		await host.deleteTile()
 		expect(removeWidget).toHaveBeenCalledWith(21)
 		expect(host.isTileEditorOpen).toBe(false)
 
 		removeWidget.mockClear()
-		const fresh = makeHost({ removeWidget, isTileEditorOpen: true, editingTile: null })
+		const fresh = makeHost({
+			removeWidget,
+			isTileEditorOpen: true,
+			editingTile: null,
+		})
 		await fresh.deleteTile()
 		expect(removeWidget).not.toHaveBeenCalled()
 		expect(fresh.isTileEditorOpen).toBe(true)
@@ -313,7 +491,10 @@ describe('Views custom widget modal', () => {
 	it('opens in create mode with the preselected type once edit mode is entered', async () => {
 		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
 		await host.openCustomWidgetModal('label')
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: true, customWidgetPreselectedType: 'label', customWidgetEditing: null })
+		expect(host).toMatchObject({
+			isCustomWidgetModalOpen: true,
+			customWidgetPreselectedType: 'label',
+		})
 
 		const picker = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
 		await picker.openCustomWidgetModal()
@@ -327,21 +508,26 @@ describe('Views custom widget modal', () => {
 		expect(host.customWidgetPreselectedType).toBe('x')
 	})
 
-	it('opens in edit mode on an existing placement, and closes clean', () => {
-		const placement = { id: 2, type: 'label' }
-		const host = makeHost()
+	it('edits an existing placement in the kit settings window, not the add modal', () => {
+		const placement = { id: 2, type: 'label', content: { text: 'Hi' } }
+		const host = makeHost({ isCustomWidgetModalOpen: false })
 
 		host.openCustomWidgetEdit(placement)
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: true, customWidgetEditing: placement, customWidgetPreselectedType: null })
-
-		host.closeCustomWidgetModal()
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: false, customWidgetEditing: null, customWidgetPreselectedType: null })
+		expect(host).toMatchObject({
+			isCustomWidgetModalOpen: false,
+			isStyleEditorOpen: true,
+			editingPlacement: placement,
+		})
+		expect(host.styleEditorWidget).toEqual(placement)
+		expect(host.styleEditorWidget).not.toBe(placement)
 	})
 })
 
 describe('Views server-app discovery', () => {
 	it('keeps the discovered apps the server answers', async () => {
-		const apps = [{ appId: 'files', name: 'Files', href: '/apps/files/', icon: '/f.svg' }]
+		const apps = [
+			{ appId: 'files', name: 'Files', href: '/apps/files/', icon: '/f.svg' },
+		]
 		api.discoverApps.mockResolvedValue({ data: { apps } })
 		const host = makeHost()
 
@@ -368,23 +554,51 @@ describe('Views server-app discovery', () => {
 		await host.loadDiscoveredApps()
 
 		expect(host.discoveredApps).toEqual([])
-		expect(logger.warn).toHaveBeenCalledWith('[Views] Could not discover the server apps:', error)
+		expect(logger.warn).toHaveBeenCalledWith(
+			'[Views] Could not discover the server apps:',
+			error,
+		)
 	})
 
 	it('places a discovered app as its own app tile, logging a failure instead of throwing', async () => {
 		const addWidgetToDashboard = vi.fn().mockResolvedValue({ id: 1 })
 		const host = makeHost({ addWidgetToDashboard })
 
-		await host.addDiscoveredApp({ appId: 'deck', name: 'Deck', href: 'https://elders.example.nl/', icon: '/deck.svg' })
-		expect(addWidgetToDashboard).toHaveBeenCalledWith({
-			type: 'tile',
-			content: { mode: 'app', appId: 'deck', colourToken: '', textColour: 'white', showCount: true, pinned: false },
-		}, null)
+		await host.addDiscoveredApp({
+			appId: 'deck',
+			name: 'Deck',
+			href: 'https://elders.example.nl/',
+			icon: '/deck.svg',
+		})
+		expect(addWidgetToDashboard).toHaveBeenCalledWith(
+			{
+				type: 'tile',
+				content: {
+					mode: 'app',
+					appId: 'deck',
+					colourToken: '',
+					textColour: 'white',
+					showCount: true,
+					pinned: false,
+				},
+			},
+			null,
+		)
 
 		const error = new Error('quota')
 		addWidgetToDashboard.mockRejectedValueOnce(error)
-		await expect(host.addDiscoveredApp({ appId: 'deck', name: 'Deck', href: '/x', icon: '' })).resolves.toBeUndefined()
-		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to place a discovered app:', error)
+		await expect(
+			host.addDiscoveredApp({
+				appId: 'deck',
+				name: 'Deck',
+				href: '/x',
+				icon: '',
+			}),
+		).resolves.toBeUndefined()
+		expect(logger.error).toHaveBeenCalledWith(
+			'[Views] Failed to place a discovered app:',
+			error,
+		)
 	})
 })
 
@@ -393,19 +607,27 @@ describe('Views upload and calendar transports', () => {
 		uploadDataUrl.mockResolvedValue('/resources/icon.png')
 		const file = new File(['x'], 'icon.png')
 
-		await expect(makeHost().iconUploadFn(file)).resolves.toBe('/resources/icon.png')
+		await expect(makeHost().iconUploadFn(file)).resolves.toBe(
+			'/resources/icon.png',
+		)
 		expect(uploadDataUrl).toHaveBeenCalledWith(file)
 	})
 
 	it('uploads an image file and answers only its url', async () => {
-		uploadFile.mockResolvedValue({ url: '/resources/foto.jpg', id: 9, size: 100 })
+		uploadFile.mockResolvedValue({
+			url: '/resources/foto.jpg',
+			id: 9,
+			size: 100,
+		})
 		const file = new File(['x'], 'foto.jpg')
 
-		await expect(makeHost().imageFileUpload(file)).resolves.toEqual({ url: '/resources/foto.jpg' })
+		await expect(makeHost().imageFileUpload(file)).resolves.toEqual({
+			url: '/resources/foto.jpg',
+		})
 		expect(uploadFile).toHaveBeenCalledWith(file)
 	})
 
-	it('answers the user\'s calendars, or none for an empty answer', async () => {
+	it("answers the user's calendars, or none for an empty answer", async () => {
 		const calendars = [{ key: 'personal', name: 'Persoonlijk', color: '#00f' }]
 		api.getCalendarWidgetCalendars.mockResolvedValueOnce({ data: { calendars } })
 		await expect(makeHost().fetchCalendars()).resolves.toEqual(calendars)
@@ -423,7 +645,11 @@ describe('Views row-cog actions', () => {
 		const order = []
 		const onSidebarSwitch = vi.fn(async () => order.push('switch'))
 		const toggleEditMode = vi.fn(() => order.push('toggle'))
-		const host = makeHost({ onSidebarSwitch, toggleEditMode, activeDashboard: { id: 1 } })
+		const host = makeHost({
+			onSidebarSwitch,
+			toggleEditMode,
+			activeDashboard: { id: 1 },
+		})
 
 		await host.onRowToggleEdit({ id: 2 }, 'group')
 
@@ -438,7 +664,10 @@ describe('Views row-cog actions', () => {
 		await host.onRowOpenConfig({ id: 2 }, 'user')
 
 		expect(onSidebarSwitch).not.toHaveBeenCalled()
-		expect(host).toMatchObject({ isConfigModalOpen: true, configModalInitialTab: 'general' })
+		expect(host).toMatchObject({
+			isConfigModalOpen: true,
+			configModalInitialTab: 'general',
+		})
 	})
 
 	it('switches without an active dashboard, then opens the widget picker', async () => {
@@ -462,11 +691,63 @@ describe('Views row-cog actions', () => {
 		expect(openCustomWidgetModal).toHaveBeenCalledWith(null, 'image')
 	})
 
+	it('goes back to the Add widget picker when the set-up form from it is cancelled (#3500)', async () => {
+		const host = makeHost({
+			enterEditMode: vi.fn().mockResolvedValue(true),
+			isWidgetModalOpen: true,
+		})
+
+		await host.onPickCustomWidget('image')
+		expect(host).toMatchObject({
+			isWidgetModalOpen: false,
+			isCustomWidgetModalOpen: true,
+		})
+
+		host.customWidgetCancelPressed = true
+		host.onCustomWidgetCancel()
+		expect(host).toMatchObject({
+			isWidgetModalOpen: true,
+			isCustomWidgetModalOpen: false,
+			customWidgetFromPicker: false,
+			customWidgetCancelPressed: false,
+		})
+	})
+
+	it('closes everything when the set-up form from the picker is closed with its close button or Escape (#3500)', async () => {
+		const host = makeHost({
+			enterEditMode: vi.fn().mockResolvedValue(true),
+			isWidgetModalOpen: true,
+		})
+
+		await host.onPickCustomWidget('image')
+		host.onCustomWidgetCancel()
+		expect(host).toMatchObject({
+			isWidgetModalOpen: false,
+			isCustomWidgetModalOpen: false,
+		})
+	})
+
+	it('goes back to the page when a widget being edited is cancelled', () => {
+		const host = makeHost({ isWidgetModalOpen: false })
+
+		host.openCustomWidgetEdit({ id: 3, type: 'text', content: {} })
+		host.closeStyleEditor()
+		expect(host).toMatchObject({
+			isWidgetModalOpen: false,
+			isCustomWidgetModalOpen: false,
+			isStyleEditorOpen: false,
+		})
+	})
+
 	it('opens the form on an initial type without preselecting it, and forgets it on close', async () => {
 		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
 
 		await host.openCustomWidgetModal(null, 'news')
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: true, customWidgetPreselectedType: null, customWidgetInitialType: 'news' })
+		expect(host).toMatchObject({
+			isCustomWidgetModalOpen: true,
+			customWidgetPreselectedType: null,
+			customWidgetInitialType: 'news',
+		})
 
 		host.closeCustomWidgetModal()
 		expect(host.customWidgetInitialType).toBeNull()
@@ -476,7 +757,10 @@ describe('Views row-cog actions', () => {
 describe('Views sidebar create and delete dialog', () => {
 	it('forks the active dashboard as a personal copy', async () => {
 		const forkDashboard = vi.fn().mockResolvedValue({ id: 9 })
-		await makeHost({ forkDashboard, activeDashboard: { uuid: 'u-1' } }).onSidebarCreateDashboard()
+		await makeHost({
+			forkDashboard,
+			activeDashboard: { uuid: 'u-1' },
+		}).onSidebarCreateDashboard()
 		expect(forkDashboard).toHaveBeenCalledWith('u-1', null)
 	})
 
@@ -485,7 +769,12 @@ describe('Views sidebar create and delete dialog', () => {
 		await makeHost({ forkDashboard }).onSidebarCreateDashboard()
 		expect(forkDashboard).not.toHaveBeenCalled()
 
-		await expect(makeHost({ forkDashboard, activeDashboard: { uuid: 'u-1' } }).onSidebarCreateDashboard()).resolves.toBeUndefined()
+		await expect(
+			makeHost({
+				forkDashboard,
+				activeDashboard: { uuid: 'u-1' },
+			}).onSidebarCreateDashboard(),
+		).resolves.toBeUndefined()
 		expect(forkDashboard).toHaveBeenCalledTimes(1)
 	})
 

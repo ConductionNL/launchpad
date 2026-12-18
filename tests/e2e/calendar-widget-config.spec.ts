@@ -43,7 +43,10 @@ import {
 	placeCalendar,
 	putEvent,
 } from './support/calendarFixture.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
 import { MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { adminContext } from './support/principals.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
@@ -89,10 +92,13 @@ test.afterAll(async () => {
 async function prepare(
 	page: Page,
 	label: string,
-): Promise<{ calendar: SeededCalendar, dashboard: SeededDashboard }> {
+): Promise<{ calendar: SeededCalendar; dashboard: SeededDashboard }> {
 	const calendar = await createCalendar(admin, ADMIN_USER, `E2E ${label} ${STAMP}`)
 	calendars.push(calendar)
-	const dashboard = await seedActiveDashboard(admin, `E2E Calendar ${label} ${STAMP}`)
+	const dashboard = await seedActiveDashboard(
+		admin,
+		`E2E Calendar ${label} ${STAMP}`,
+	)
 	dashboards.push(dashboard)
 	await page.clock.setFixedTime(NOW)
 	await gotoLaunchPad(page)
@@ -107,7 +113,10 @@ async function prepare(
  * @return the picker dialog.
  */
 async function openPicker(page: Page): Promise<Locator> {
-	await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	await page
+		.locator(MORE_MENU)
+		.locator('[data-testid="launchpad-more-menu-trigger"]')
+		.click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	const picker = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(picker).toBeVisible({ timeout: 10_000 })
@@ -150,7 +159,10 @@ async function openCalendarForm(page: Page): Promise<Locator> {
  * @return nothing.
  */
 async function pickCalendar(dialog: Locator, name: string): Promise<void> {
-	const row = dialog.locator(`${FORM} .checkbox-radio-switch`).filter({ hasText: name }).first()
+	const row = dialog
+		.locator(`${FORM} .checkbox-radio-switch`)
+		.filter({ hasText: name })
+		.first()
 	await expect(row).toBeVisible({ timeout: 15_000 })
 	await row.getByText(name).click()
 	await expect(row.locator('input')).toBeChecked()
@@ -177,8 +189,11 @@ async function pickPeriod(dialog: Locator, period: 'week' | 'month'): Promise<vo
  * @return nothing.
  */
 async function addIcs(dialog: Locator, address: string): Promise<void> {
-	await dialog.getByLabel('External calendar (ICS address)').fill(address)
-	await dialog.locator(FORM).getByRole('button', { name: 'Add', exact: true }).click()
+	await dialog.getByLabel('Address', { exact: true }).fill(address)
+	await dialog
+		.locator(FORM)
+		.getByRole('button', { name: 'Add', exact: true })
+		.click()
 }
 
 /**
@@ -203,12 +218,19 @@ async function save(dialog: Locator): Promise<void> {
  * @param dashboard the dashboard.
  * @return the placement.
  */
-async function onlyPlacement(dashboard: SeededDashboard): Promise<Record<string, any>> {
+async function onlyPlacement(
+	dashboard: SeededDashboard,
+): Promise<Record<string, any>> {
 	let placements: Array<Record<string, any>> = []
-	await expect.poll(async () => {
-		placements = await calendarPlacements(admin, dashboard.id)
-		return placements.length
-	}, { timeout: 10_000 }).toBe(1)
+	await expect
+		.poll(
+			async () => {
+				placements = await calendarPlacements(admin, dashboard.id)
+				return placements.length
+			},
+			{ timeout: 10_000 },
+		)
+		.toBe(1)
 	return placements[0]
 }
 
@@ -218,41 +240,65 @@ async function onlyPlacement(dashboard: SeededDashboard): Promise<Record<string,
 
 test.describe('REQ-CAL-001 widget registration', () => {
 	// @e2e calendar-widget::widget-appears-in-picker
-	test('"Calendar" is offered in the picker, can be placed, and shows an icon', async ({ page }) => {
+	test('"Calendar" is offered in the picker, can be placed, and shows an icon', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'Picker')
 		const picker = await openPicker(page)
 
 		const card = picker.locator('[data-testid="widget-picker-type-calendar"]')
 		await expect(card).toHaveCount(1)
-		await expect(card.locator('.widget-picker__widget-title')).toHaveText('Calendar')
+		await expect(card.locator('.cn-widget-picker__card-name')).toHaveText(
+			'Calendar',
+		)
 		// The picker shows the type with an icon (its miniature).
-		await expect(card.locator('svg, img, .material-design-icon, [data-testid^="widget-miniature-"]'))
-			.not.toHaveCount(0)
+		await expect(
+			card.locator(
+				'svg, img, .material-design-icon, [data-testid^="cn-widget-miniature-"]',
+			),
+		).not.toHaveCount(0)
 
 		// Selectable for placement: the window opens on the type, names it,
 		// and offers no type select (REQ-WDG-010).
 		await chooseAndAdd(card)
-		const dialog = page.getByRole('dialog', { name: /^Set up widget: Calendar$/ })
+		const dialog = page.getByRole('dialog', {
+			name: /^Set up widget: Calendar$/,
+		})
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 		await expect(dialog.locator(FORM)).toBeVisible()
 
 		await pickCalendar(dialog, calendar.name)
 		await save(dialog)
 		await onlyPlacement(dashboard)
-		await expect(page.locator('.cn-calendar-widget')).toHaveCount(1, { timeout: 15_000 })
+		await expect(page.locator('.cn-calendar-widget')).toHaveCount(1, {
+			timeout: 15_000,
+		})
 	})
 
 	// @e2e calendar-widget::multiple-instances-allowed
-	test('a second calendar widget coexists with the first, each with its own config', async ({ page }) => {
+	test('a second calendar widget coexists with the first, each with its own config', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'Twice')
-		const second = await createCalendar(admin, ADMIN_USER, `E2E Twice second ${STAMP}`)
+		const second = await createCalendar(
+			admin,
+			ADMIN_USER,
+			`E2E Twice second ${STAMP}`,
+		)
 		calendars.push(second)
 		const firstKey = await calendarKey(admin, calendar.name)
 		const secondKey = await calendarKey(admin, second.name)
-		const firstId = await placeCalendar(admin, dashboard.id, { internalCalendars: [firstKey], viewMode: 'agenda' })
+		const firstId = await placeCalendar(admin, dashboard.id, {
+			internalCalendars: [firstKey],
+			viewMode: 'agenda',
+		})
 		await gotoLaunchPad(page)
-		await expect(page.locator('.cn-calendar-widget')).toHaveCount(1, { timeout: 30_000 })
+		await expect(page.locator('.cn-calendar-widget')).toHaveCount(1, {
+			timeout: 30_000,
+		})
 
 		const dialog = await openCalendarForm(page)
 		await pickCalendar(dialog, second.name)
@@ -260,10 +306,15 @@ test.describe('REQ-CAL-001 widget registration', () => {
 		await save(dialog)
 
 		let placements: Array<Record<string, any>> = []
-		await expect.poll(async () => {
-			placements = await calendarPlacements(admin, dashboard.id)
-			return placements.length
-		}, { timeout: 10_000 }).toBe(2)
+		await expect
+			.poll(
+				async () => {
+					placements = await calendarPlacements(admin, dashboard.id)
+					return placements.length
+				},
+				{ timeout: 10_000 },
+			)
+			.toBe(2)
 		const first = placements.find((p) => Number(p.id) === firstId)!
 		const added = placements.find((p) => Number(p.id) !== firstId)!
 		expect(first.content.internalCalendars).toEqual([firstKey])
@@ -274,26 +325,40 @@ test.describe('REQ-CAL-001 widget registration', () => {
 		// Both render, each in its own mode.
 		const widgets = page.locator('.cn-calendar-widget')
 		await expect(widgets).toHaveCount(2, { timeout: 15_000 })
-		await expect(page.locator('.cn-calendar-widget:has(.cn-calendar-widget__month)')).toHaveCount(1)
-		await expect(widgets.filter({
-			has: page.locator('.cn-calendar-widget__mode-btn.is-active', { hasText: /^\s*Agenda\s*$/ }),
-		})).toHaveCount(1)
+		await expect(
+			page.locator('.cn-calendar-widget:has(.cn-calendar-widget__month)'),
+		).toHaveCount(1)
+		await expect(
+			widgets.filter({
+				has: page.locator('.cn-calendar-widget__mode-btn.is-active', {
+					hasText: /^\s*Agenda\s*$/,
+				}),
+			}),
+		).toHaveCount(1)
 	})
 
 	// @e2e calendar-widget::widget-registration-survives-app-reload
-	test('the Calendar type is still in the picker after the app reloads', async ({ page }) => {
+	test('the Calendar type is still in the picker after the app reloads', async ({
+		page,
+	}) => {
 		await prepare(page, 'Reload')
 		let picker = await openPicker(page)
-		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .widget-picker__widget-title'))
-			.toHaveText('Calendar')
+		await expect(
+			picker.locator(
+				'[data-testid="widget-picker-type-calendar"] .cn-widget-picker__card-name',
+			),
+		).toHaveText('Calendar')
 		await picker.getByRole('button', { name: /cancel/i }).click()
 		await expect(picker).not.toBeVisible()
 
 		await page.reload()
 		await page.waitForSelector(MORE_MENU, { timeout: 30_000 })
 		picker = await openPicker(page)
-		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .widget-picker__widget-title'))
-			.toHaveText('Calendar')
+		await expect(
+			picker.locator(
+				'[data-testid="widget-picker-type-calendar"] .cn-widget-picker__card-name',
+			),
+		).toHaveText('Calendar')
 	})
 })
 
@@ -303,7 +368,9 @@ test.describe('REQ-CAL-001 widget registration', () => {
 
 test.describe('REQ-CAL-002 placement configuration', () => {
 	// @e2e calendar-widget::config-for-internal-calendars
-	test('picking a calendar stores its key in internalCalendars, and it resolves', async ({ page }) => {
+	test('picking a calendar stores its key in internalCalendars, and it resolves', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'Internal')
 		await putEvent(admin, calendar, {
 			uid: `internal-${STAMP}`,
@@ -322,18 +389,24 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 		// The stored entry is one the calendar manager resolves.
 		const { status, body } = await getEvents(admin, Number(placement.id))
 		expect(status).toBe(200)
-		expect((body.events ?? []).map((e: Record<string, any>) => e.title)).toContain('Picked calendar event')
+		expect(
+			(body.events ?? []).map((e: Record<string, any>) => e.title),
+		).toContain('Picked calendar event')
 	})
 
 	// @e2e calendar-widget::config-for-external-ics-urls
-	test('feed URLs are stored as an array of URLs; a non-URL is refused', async ({ page }) => {
+	test('feed URLs are stored as an array of URLs; a non-URL is refused', async ({
+		page,
+	}) => {
 		const { dashboard } = await prepare(page, 'Feeds')
 		const dialog = await openCalendarForm(page)
 		const button = dialog.locator('[data-testid="add-widget-save"]')
 
 		// The board form takes one https address at a time (REQ-CAL-020).
 		await addIcs(dialog, 'not a url')
-		await expect(dialog.getByText('An ICS address starts with https://').first()).toBeVisible()
+		await expect(
+			dialog.getByText('An ICS address starts with https://').first(),
+		).toBeVisible()
 		await expect(button).toBeDisabled()
 
 		await addIcs(dialog, 'https://calendar.example.org/team.ics')
@@ -352,29 +425,42 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 	})
 
 	// @e2e calendar-widget::config-for-view-mode
-	test('the chosen view mode is stored; unset, the widget opens in agenda', async ({ page }) => {
+	test('the chosen view mode is stored; unset, the widget opens in agenda', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'ViewMode')
 		const dialog = await openCalendarForm(page)
 		// The form offers the period "7 days" or "Month" (REQ-CAL-020);
 		// "7 days" is chosen first and is stored as the agenda mode.
-		await expect(dialog.locator('[data-testid="calendar-period-week"]')).toBeChecked()
+		await expect(
+			dialog.locator('[data-testid="calendar-period-week"]'),
+		).toBeChecked()
 		await pickCalendar(dialog, calendar.name)
 		await pickPeriod(dialog, 'month')
 		await save(dialog)
 		expect((await onlyPlacement(dashboard)).content.viewMode).toBe('month')
 
 		// A placement whose content names no view mode opens in agenda.
-		const other = await seedActiveDashboard(admin, `E2E Calendar ViewMode default ${STAMP}`)
+		const other = await seedActiveDashboard(
+			admin,
+			`E2E Calendar ViewMode default ${STAMP}`,
+		)
 		dashboards.push(other)
-		await placeCalendar(admin, other.id, { internalCalendars: [await calendarKey(admin, calendar.name)] })
+		await placeCalendar(admin, other.id, {
+			internalCalendars: [await calendarKey(admin, calendar.name)],
+		})
 		await gotoLaunchPad(page)
 		const widget = page.locator('.cn-calendar-widget')
 		await expect(widget).toHaveCount(1, { timeout: 30_000 })
-		await expect(widget.locator('.cn-calendar-widget__mode-btn.is-active')).toHaveText('Agenda')
+		await expect(
+			widget.locator('.cn-calendar-widget__mode-btn.is-active'),
+		).toHaveText('Agenda')
 	})
 
 	// @e2e calendar-widget::config-for-days-ahead-threshold
-	test('days ahead is stored as a number, and only bounds agenda', async ({ page }) => {
+	test('days ahead is stored as a number, and only bounds agenda', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'DaysAhead')
 		// Friday 8 May: two days after the fixed "today".
 		await putEvent(admin, calendar, {
@@ -394,7 +480,10 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 
 		// The board form offers no free number, so a one-day threshold is
 		// stored through the API, the way an import or the store writes it.
-		const short = await seedActiveDashboard(admin, `E2E Calendar DaysAhead one ${STAMP}`)
+		const short = await seedActiveDashboard(
+			admin,
+			`E2E Calendar DaysAhead one ${STAMP}`,
+		)
 		dashboards.push(short)
 		await placeCalendar(admin, short.id, {
 			internalCalendars: [await calendarKey(admin, calendar.name)],
@@ -407,20 +496,34 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 		const widget = page.locator('.cn-calendar-widget')
 		await expect(widget).toHaveCount(1, { timeout: 15_000 })
 		// A one-day window reads 'today or tomorrow' (nextcloud-vue#2678), not 'the next 1 days'.
-		await expect(widget.getByText('No events today or tomorrow')).toBeVisible({ timeout: 20_000 })
+		await expect(widget.getByText('No events today or tomorrow')).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(widget.getByText('Two days out')).toHaveCount(0)
 
 		// Week and month ignore the threshold.
-		await widget.locator('.cn-calendar-widget__mode-btn', { hasText: 'Week' }).click()
-		await expect(widget.locator('.cn-calendar-widget__week-event').filter({ hasText: 'Two days out' }))
-			.toBeVisible({ timeout: 20_000 })
-		await widget.locator('.cn-calendar-widget__mode-btn', { hasText: 'Month' }).click()
-		await expect(widget.locator('.cn-calendar-widget__month-event').filter({ hasText: 'Two days out' }))
-			.toBeVisible({ timeout: 20_000 })
+		await widget
+			.locator('.cn-calendar-widget__mode-btn', { hasText: 'Week' })
+			.click()
+		await expect(
+			widget
+				.locator('.cn-calendar-widget__week-event')
+				.filter({ hasText: 'Two days out' }),
+		).toBeVisible({ timeout: 20_000 })
+		await widget
+			.locator('.cn-calendar-widget__mode-btn', { hasText: 'Month' })
+			.click()
+		await expect(
+			widget
+				.locator('.cn-calendar-widget__month-event')
+				.filter({ hasText: 'Two days out' }),
+		).toBeVisible({ timeout: 20_000 })
 	})
 
 	// @e2e calendar-widget::config-for-color-by-calendar-preference
-	test('color-by-calendar defaults to on and is stored as a boolean', async ({ page }) => {
+	test('color-by-calendar defaults to on and is stored as a boolean', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'Color')
 		// The board form has no switch for it (REQ-CAL-020); the form stores
 		// the default, and editing keeps a stored false.
@@ -430,7 +533,10 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 		const placement = await onlyPlacement(dashboard)
 		expect(placement.content.colorByCalendar).toBe(true)
 
-		const other = await seedActiveDashboard(admin, `E2E Calendar Color off ${STAMP}`)
+		const other = await seedActiveDashboard(
+			admin,
+			`E2E Calendar Color off ${STAMP}`,
+		)
 		dashboards.push(other)
 		await placeCalendar(admin, other.id, {
 			internalCalendars: [await calendarKey(admin, calendar.name)],
@@ -442,7 +548,9 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 	})
 
 	// @e2e calendar-widget::config-is-json-serializable
-	test('the stored content reads back as a clean object with trimmed strings', async ({ page }) => {
+	test('the stored content reads back as a clean object with trimmed strings', async ({
+		page,
+	}) => {
 		const { calendar, dashboard } = await prepare(page, 'Json')
 		const key = await calendarKey(admin, calendar.name)
 		const dialog = await openCalendarForm(page)
@@ -451,10 +559,14 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 		await addIcs(dialog, '\thttps://b.example.org/y.ics ')
 		await save(dialog)
 
-		const res = await admin.get(`/index.php/apps/launchpad/api/dashboard/${dashboard.id}`)
+		const res = await admin.get(
+			`/index.php/apps/launchpad/api/dashboard/${dashboard.id}`,
+		)
 		const raw = await res.text()
 		const body = JSON.parse(raw)
-		const placement = (body.placements ?? []).find((p: Record<string, any>) => p.widgetId === 'calendar')
+		const placement = (body.placements ?? []).find(
+			(p: Record<string, any>) => p.widgetId === 'calendar',
+		)
 		const content = placement.content
 		expect(typeof content).toBe('object')
 		expect(Array.isArray(content)).toBe(false)
@@ -464,11 +576,16 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 			'https://a.example.org/kalender-été.ics',
 			'https://b.example.org/y.ics',
 		])
-		for (const value of [...content.internalCalendars, ...content.externalIcsUrls]) {
+		for (const value of [
+			...content.internalCalendars,
+			...content.externalIcsUrls,
+		]) {
 			expect(typeof value).toBe('string')
 			expect(value).toBe(value.trim())
 			// No control characters and no U+FFFD replacement character (mojibake).
-			expect([...value].filter((c) => c.charCodeAt(0) < 0x20 || c === '\uFFFD')).toEqual([])
+			expect(
+				[...value].filter((c) => c.charCodeAt(0) < 0x20 || c === '\uFFFD'),
+			).toEqual([])
 		}
 	})
 })
@@ -478,7 +595,9 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // @e2e calendar-widget::view-mode-selection-is-persistent
-test('a widget configured for month view is still in month view after a reload', async ({ page }) => {
+test('a widget configured for month view is still in month view after a reload', async ({
+	page,
+}) => {
 	const { calendar, dashboard } = await prepare(page, 'Persist')
 	const dialog = await openCalendarForm(page)
 	await pickCalendar(dialog, calendar.name)
@@ -486,11 +605,17 @@ test('a widget configured for month view is still in month view after a reload',
 	await save(dialog)
 
 	const widget = page.locator('.cn-calendar-widget')
-	await expect(widget.locator('.cn-calendar-widget__month')).toBeVisible({ timeout: 15_000 })
+	await expect(widget.locator('.cn-calendar-widget__month')).toBeVisible({
+		timeout: 15_000,
+	})
 
 	await page.reload()
 	await page.waitForSelector(MORE_MENU, { timeout: 30_000 })
-	await expect(widget.locator('.cn-calendar-widget__month')).toBeVisible({ timeout: 30_000 })
-	await expect(widget.locator('.cn-calendar-widget__mode-btn.is-active')).toHaveText('Month')
+	await expect(widget.locator('.cn-calendar-widget__month')).toBeVisible({
+		timeout: 30_000,
+	})
+	await expect(
+		widget.locator('.cn-calendar-widget__mode-btn.is-active'),
+	).toHaveText('Month')
 	expect((await onlyPlacement(dashboard)).content.viewMode).toBe('month')
 })

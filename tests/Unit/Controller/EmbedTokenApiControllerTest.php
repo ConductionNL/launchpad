@@ -126,6 +126,20 @@ class EmbedTokenApiControllerTest extends TestCase {
 	}//end testTokenActionsPassThroughAndAnswer404()
 
 	/**
+	 * Reissuing or purging the cache of an unknown token is a 404.
+	 *
+	 * @return void
+	 */
+	public function testReissueAndPurgeOfAnUnknownTokenAre404(): void {
+		$controller = $this->controller();
+		$this->tokens->expects($this->once())->method('reissueToken')->with('nope', 'admin')->willReturn(null);
+		$this->tokens->expects($this->once())->method('purgeCache')->with('nope')->willReturn(null);
+
+		$this->assertSame(404, $controller->reissue(id: 'nope')->getStatus());
+		$this->assertSame(404, $controller->purgeCache(id: 'nope')->getStatus());
+	}//end testReissueAndPurgeOfAnUnknownTokenAre404()
+
+	/**
 	 * Usage reports a known token with its revocation time; the telemetry
 	 * switch is read and set as the admin.
 	 *

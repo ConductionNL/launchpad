@@ -16,7 +16,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import WidgetMovePanel from '../WidgetMovePanel.vue'
 
 const stubs = {
-	CnDialog: { template: '<div class="cn-dialog-stub"><slot /><slot name="actions" /></div>' },
+	CnDialog: {
+		template:
+			'<div class="cn-dialog-stub"><slot /><slot name="actions" /></div>',
+	},
 	NcButton: {
 		emits: ['click'],
 		template: '<button @click="$emit(\'click\')"><slot /></button>',
@@ -134,12 +137,25 @@ describe('WidgetMovePanel', () => {
 
 	it('a panel that mounts already open takes the keyboard focus', async () => {
 		const wrapper = mount(WidgetMovePanel, {
-			propsData: { open: true, placement: { id: 'p1', gridX: 3, gridY: 2, gridWidth: 4, gridHeight: 4 }, allPlacements: [], gridColumns: 12 },
+			propsData: {
+				open: true,
+				placement: {
+					id: 'p1',
+					gridX: 3,
+					gridY: 2,
+					gridWidth: 4,
+					gridHeight: 4,
+				},
+				allPlacements: [],
+				gridColumns: 12,
+			},
 			stubs,
 			attachTo: document.body,
 		})
 		await flushPromises()
-		expect(document.activeElement).toBe(wrapper.find('[data-test="widget-move-panel"]').element)
+		expect(document.activeElement).toBe(
+			wrapper.find('[data-test="widget-move-panel"]').element,
+		)
 		wrapper.unmount()
 	})
 })

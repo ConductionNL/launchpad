@@ -457,4 +457,36 @@ class TileAnalyticsServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'Wiki', actual: $rows[0]['tileTitle']);
 	}
+
+	/**
+	 * A placement id that is not a number names no tile, and is not looked up.
+	 */
+	public function testANonNumericPlacementIdHasNoTitle(): void {
+		$this->tileClickMapper->method('findByDashboardInRange')->willReturn(
+			[['placementUuid' => 'abc-uuid', 'clickCount' => 5, 'uniqueActorCount' => 2]]
+		);
+		$this->placementMapper->expects($this->never())->method('find');
+
+		$rows = $this->service->getDashboardBreakdown(dashboardUuid: 'team', period: '30d');
+
+		$this->assertNull($rows[0]['tileTitle']);
+		$this->assertSame(5, $rows[0]['clickCount']);
+	}
+
+	/**
+	 * A cell that starts like a spreadsheet formula is defused with a quote.
+	 */
+	public function testCsvExportDefusesFormulaCells(): void {
+		$row = new TileClick();
+		$row->setPlacementUuid('=HYPERLINK("x")');
+		$row->setDashboardUuid('@dsh');
+		$row->setClickBucket('2026-05-01');
+		$row->setClickCount(2);
+		$row->setUniqueActorCount(1);
+		$this->tileClickMapper->method('findAllInRange')->willReturn([$row]);
+
+		$lines = explode("\r\n", $this->service->generateCsvExport(period: '7d'));
+
+		$this->assertSame('"\'=HYPERLINK(""x"")","\'@dsh","2026-05-01","2","1"', $lines[1]);
+	}
 }

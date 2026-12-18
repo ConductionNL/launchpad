@@ -66,6 +66,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * @param LoggerInterface    $logger     Records what was imported.
 	 * @param ProfileFieldService $profileFields Defines the demo profile fields.
 	 * @param DemoAnnouncements|null $announcements Seeds the demo announcements (engagement-announcements task 11).
+	 * @param DemoDatasetChoices|null $choices The demo seeds and shipped templates as further choices.
 	 *
 	 * @return void
 	 */
@@ -75,6 +76,7 @@ class DemoDataService implements DemoDataServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ProfileFieldService $profileFields,
 		private readonly ?DemoAnnouncements $announcements = null,
+		private readonly ?DemoDatasetChoices $choices = null,
 	) {
 	}//end __construct()
 
@@ -136,6 +138,11 @@ class DemoDataService implements DemoDataServiceInterface {
 			];
 		}
 
+		// The demo seeds and shipped templates (example-set-wizard-step).
+		if ($this->choices !== null) {
+			$choices = array_merge($choices, $this->choices->listChoices());
+		}
+
 		return $choices;
 
 	}//end listChoices()
@@ -181,14 +188,26 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * outcome to an operator who just asked for this, so "nothing happened" must
 	 * not be presentable as success.
 	 *
-	 * @return array{objects: integer, registers: integer, schemas: integer} What was imported.
+	 * @param string $dataset The dataset id: `demo`, or a `seed:` / `template:` choice.
+	 *
+	 * @return array{objects: integer, registers: integer, schemas: integer, message?: string, passwords?: array<string, string>} What was imported.
 	 *
 	 * @throws RuntimeException When the descriptor is missing, unreadable, or OpenRegister is absent.
 	 *
-	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
+	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	#[\Override]
-	public function install(): array {
+	public function install(string $dataset = self::DEMO_DATASET): array {
+		if (str_starts_with($dataset, DemoDatasetChoices::SEED_PREFIX) === true
+			|| str_starts_with($dataset, DemoDatasetChoices::TEMPLATE_PREFIX) === true
+		) {
+			if ($this->choices === null) {
+				throw new RuntimeException('No dataset is called "' . $dataset . '".');
+			}
+
+			return $this->choices->install(dataset: $dataset);
+		}
+
 		$path = $this->descriptorPath();
 		if (is_file($path) === false) {
 			throw new RuntimeException('No demo dataset ships with this app (' . self::DESCRIPTOR . ' not found).');

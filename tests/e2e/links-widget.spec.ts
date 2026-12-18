@@ -36,7 +36,6 @@
  *   @e2e links-widget::description-visibility-toggle
  *   @e2e links-widget::empty-state-appears-with-no-sections
  *   @e2e links-widget::empty-state-appears-when-all-sections-are-empty
- *   @e2e links-widget::gear-icon-navigates-to-edit
  *
  * @spec openspec/specs/links-widget/spec.md
  */
@@ -67,7 +66,7 @@ import {
 } from './support/linksWidget.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
-const EMPTY_STATE = 'No links yet — click the gear icon to add some.'
+const EMPTY_STATE = 'No links yet'
 const TINY_PNG = path.join(__dirname, 'fixtures', 'tiny.png')
 
 const LABEL = 'widget'
@@ -119,7 +118,11 @@ function linkNamed(widget: Locator, label: string): Locator {
 	const exact = new RegExp('^\\s*' + escaped + '\\s*$')
 	return widget
 		.locator('a.cn-links-widget__link')
-		.filter({ has: widget.page().locator('.cn-links-widget__label', { hasText: exact }) })
+		.filter({
+			has: widget
+				.page()
+				.locator('.cn-links-widget__label', { hasText: exact }),
+		})
 		.or(widget.locator(`a.cn-links-widget__link[title="${label}"]`))
 }
 
@@ -135,7 +138,7 @@ test('the widget picker offers Links with a title and an icon, and it can be pla
 	// Listed, with its title.
 	const card = picker.locator('[data-testid="widget-picker-type-links"]')
 	await expect(card).toHaveCount(1)
-	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Links')
+	await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Links')
 
 	// The scenario also requires an icon for the entry. The widget picker is
 	// the place the entry is listed, so the icon has to be shown there.
@@ -219,7 +222,9 @@ test('Links is still offered in the picker after the app is reloaded', async ({
 }) => {
 	await gotoDashboard(page)
 	const picker = await openWidgetPicker(page, dashboard!.name)
-	await expect(picker.locator('[data-testid="widget-picker-type-links"]')).toHaveCount(1)
+	await expect(
+		picker.locator('[data-testid="widget-picker-type-links"]'),
+	).toHaveCount(1)
 	await picker.getByRole('button', { name: /cancel/i }).click()
 	await expect(picker).toBeHidden()
 
@@ -251,13 +256,23 @@ test('the widget list the picker fetches describes the links widget with id, tit
 })
 
 // @e2e links-widget::nextcloud-dashboard-items-come-from-own-links-widgets
-test('Nextcloud\'s dashboard serves the links of the user\'s links widgets as items', async () => {
+test("Nextcloud's dashboard serves the links of the user's links widgets as items", async () => {
 	const url = `https://example.com/nc-dashboard-${Date.now()}`
-	await seedLinksPlacement(api, dashboard!.id, oneSection([
-		{ label: 'On the Nextcloud dashboard', url, description: 'Seen outside LaunchPad' },
-	]))
+	await seedLinksPlacement(
+		api,
+		dashboard!.id,
+		oneSection([
+			{
+				label: 'On the Nextcloud dashboard',
+				url,
+				description: 'Seen outside LaunchPad',
+			},
+		]),
+	)
 
-	const res = await api.get('/ocs/v2.php/apps/dashboard/api/v2/widget-items?format=json&limit=30&widgets[]=launchpad_links')
+	const res = await api.get(
+		'/ocs/v2.php/apps/dashboard/api/v2/widget-items?format=json&limit=30&widgets[]=launchpad_links',
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const data = (await res.json()).ocs.data.launchpad_links
 	expect(data, 'launchpad_links is not among the widget items').toBeTruthy()
@@ -658,8 +673,8 @@ test('a widget whose only section is empty hides it and shows the empty-state me
 	await expect(widget.locator('.cn-links-widget__empty')).toHaveText(EMPTY_STATE)
 })
 
-// @e2e links-widget::gear-icon-navigates-to-edit
-test('from the empty state, the widget gear opens the widget edit modal', async ({
+// @e2e links-widget::add-links-opens-the-widget-settings-in-edit-mode
+test('from the empty state, the widget menu opens the widget edit modal', async ({
 	page,
 }) => {
 	const id = await seedLinksPlacement(api, dashboard!.id, { sections: [] })

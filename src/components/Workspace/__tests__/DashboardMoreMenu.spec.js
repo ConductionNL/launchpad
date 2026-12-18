@@ -25,7 +25,8 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 }))
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
-	generateUrl: (tpl, vars) => tpl.replace('{appId}', vars?.appId).replace('{uuid}', vars?.uuid),
+	generateUrl: (tpl, vars) =>
+		tpl.replace('{appId}', vars?.appId).replace('{uuid}', vars?.uuid),
 }))
 vi.mock('../LaunchpadMoreMenu.vue', () => ({
 	default: {
@@ -42,14 +43,39 @@ import { orderDestinations } from '../moreMenuItems.js'
 
 const ENTRIES = [
 	{ id: 'dashboards', label: 'Dashboards', route: 'Workspace' },
-	{ id: 'admin-templates', label: 'Templates', route: 'admin-templates-index', section: 'settings' },
-	{ id: 'admin-settings', label: 'Admin settings', route: 'admin-settings', section: 'settings' },
+	{
+		id: 'admin-templates',
+		label: 'Templates',
+		route: 'admin-templates-index',
+		section: 'settings',
+	},
+	{
+		id: 'admin-settings',
+		label: 'Admin settings',
+		route: 'admin-settings',
+		section: 'settings',
+	},
 	{ id: 'FlowsMenu', label: 'Flows', route: 'Flows', section: 'settings' },
-	{ id: 'Documentation', label: 'Documentation', href: 'https://launchpad.conduction.nl', section: 'footer' },
+	{
+		id: 'Documentation',
+		label: 'Documentation',
+		href: 'https://launchpad.conduction.nl',
+		section: 'footer',
+	},
 	{ id: 'StoreMenu', label: 'Marketplace', route: 'Store', section: 'footer' },
 	{ id: 'ReportsMenu', label: 'Reports', route: 'Reports', section: 'settings' },
-	{ id: 'FeaturesRoadmapMenu', label: 'Features & roadmap', route: 'FeaturesRoadmap', section: 'footer' },
-	{ id: 'IntegrationsMenu', label: 'Integrations', route: 'Integrations', section: 'settings' },
+	{
+		id: 'FeaturesRoadmapMenu',
+		label: 'Features & roadmap',
+		route: 'FeaturesRoadmap',
+		section: 'footer',
+	},
+	{
+		id: 'IntegrationsMenu',
+		label: 'Integrations',
+		route: 'Integrations',
+		section: 'settings',
+	},
 ]
 
 const TODAY = { id: 1, uuid: 'u-1', name: 'Vandaag', isOwner: true }
@@ -63,7 +89,10 @@ const INTRANET = { id: 3, uuid: 'u-3', name: 'Intranet Zuiddrecht' }
  * @param {object} chrome The chrome decision.
  * @return {object} The wrapper and what the menu was handed.
  */
-function mountMenu(props = {}, chrome = { railSuppressed: true, entries: ENTRIES, isAdmin: true }) {
+function mountMenu(
+	props = {},
+	chrome = { railSuppressed: true, entries: ENTRIES, isAdmin: true },
+) {
 	const openUserSettings = vi.fn()
 	const wrapper = mount(DashboardMoreMenu, {
 		props: {
@@ -78,7 +107,12 @@ function mountMenu(props = {}, chrome = { railSuppressed: true, entries: ENTRIES
 			canDuplicate: true,
 			...props,
 		},
-		global: { provide: { launchpadChrome: chrome, cnOpenUserSettings: openUserSettings } },
+		global: {
+			provide: {
+				launchpadChrome: chrome,
+				cnOpenUserSettings: openUserSettings,
+			},
+		},
 	})
 	const menu = wrapper.findComponent({ name: 'LaunchpadMoreMenu' })
 	const ids = (key) => menu.props(key).map((item) => item.id)
@@ -91,9 +125,13 @@ describe('DashboardMoreMenu', () => {
 		vi.clearAllMocks()
 	})
 
-	it('hands the one menu the board\'s three groups', () => {
+	it("hands the one menu the board's three groups", () => {
 		const { ids } = mountMenu()
-		expect(ids('dashboards')).toEqual(['dashboard-1', 'favourites-hint', 'all-dashboards'])
+		expect(ids('dashboards')).toEqual([
+			'dashboard-1',
+			'favourites-hint',
+			'all-dashboards',
+		])
 		expect(ids('settings')).toEqual([
 			'personal-settings',
 			'admin-settings-link',
@@ -105,14 +143,25 @@ describe('DashboardMoreMenu', () => {
 			'Documentation',
 			'FeaturesRoadmapMenu',
 		])
-		expect(ids('actions')).toEqual(['edit', 'add-widget', 'share', 'copy-link', 'duplicate', 'download', 'set-default', 'delete'])
+		expect(ids('actions')).toEqual([
+			'edit',
+			'add-widget',
+			'share',
+			'copy-link',
+			'duplicate',
+			'download',
+			'set-default',
+			'delete',
+		])
 	})
 
 	it('marks the open, the default, the shared and the group dashboards', async () => {
 		const { wrapper } = mountMenu()
 		wrapper.vm.toggleDashboardsExpanded()
 		await wrapper.vm.$nextTick()
-		const [today, team, intranet] = wrapper.findComponent({ name: 'LaunchpadMoreMenu' }).props('dashboards')
+		const [today, team, intranet] = wrapper
+			.findComponent({ name: 'LaunchpadMoreMenu' })
+			.props('dashboards')
 		expect(today).toMatchObject({ checked: true, pill: { label: 'Default' } })
 		expect(team).toMatchObject({ checked: false, meta: 'shared' })
 		expect(intranet).toMatchObject({ checked: false, meta: 'group' })
@@ -122,27 +171,49 @@ describe('DashboardMoreMenu', () => {
 		const { wrapper, menu } = mountMenu()
 		menu.props('dashboards').at(-1).onClick()
 		await wrapper.vm.$nextTick()
-		const unfolded = wrapper.findComponent({ name: 'LaunchpadMoreMenu' }).props('dashboards')
+		const unfolded = wrapper
+			.findComponent({ name: 'LaunchpadMoreMenu' })
+			.props('dashboards')
 		unfolded[1].onClick()
 		expect(wrapper.emitted('switch')).toEqual([[2, 'shared']])
 		expect(unfolded.at(-1).label).toBe('Less')
-		expect(unfolded.slice(0, -1).map((i) => i.favourite)).toEqual([false, false, false])
+		expect(unfolded.slice(0, -1).map((i) => i.favourite)).toEqual([
+			false,
+			false,
+			false,
+		])
 		expect(wrapper.emitted('openAll')).toBeUndefined()
 	})
 
-	it('lists the page\'s favourites folded without a request, and stars through the API', async () => {
+	it("lists the page's favourites folded without a request, and stars through the API", async () => {
 		setFavouriteDashboards(['u-3'])
-		axiosMock.post.mockResolvedValueOnce({ data: { favourites: ['u-3', 'u-1'] } })
+		axiosMock.post.mockResolvedValueOnce({
+			data: { favourites: ['u-3', 'u-1'] },
+		})
 		const { wrapper } = mountMenu()
 		const menu = () => wrapper.findComponent({ name: 'LaunchpadMoreMenu' })
-		expect(menu().props('dashboards').map((i) => i.id)).toEqual(['dashboard-3', 'all-dashboards'])
+		expect(
+			menu()
+				.props('dashboards')
+				.map((i) => i.id),
+		).toEqual(['dashboard-3', 'all-dashboards'])
 		menu().props('dashboards').at(-1).onClick()
 		await wrapper.vm.$nextTick()
 		expect(axiosMock.get).not.toHaveBeenCalled()
-		menu().props('dashboards').find((i) => i.id === 'dashboard-1').onToggleFavourite()
+		menu()
+			.props('dashboards')
+			.find((i) => i.id === 'dashboard-1')
+			.onToggleFavourite()
 		await flushPromises()
-		expect(axiosMock.post).toHaveBeenLastCalledWith('/apps/launchpad/api/dashboards/u-1/favourite')
-		expect(menu().props('dashboards').map((i) => i.id).slice(0, 2)).toEqual(['dashboard-3', 'dashboard-1'])
+		expect(axiosMock.post).toHaveBeenLastCalledWith(
+			'/apps/launchpad/api/dashboards/u-1/favourite',
+		)
+		expect(
+			menu()
+				.props('dashboards')
+				.map((i) => i.id)
+				.slice(0, 2),
+		).toEqual(['dashboard-3', 'dashboard-1'])
 		expect(menu().props('dashboards')[1].favourite).toBe(true)
 	})
 
@@ -150,7 +221,9 @@ describe('DashboardMoreMenu', () => {
 		setFavouriteDashboards(['u-3'])
 		const { wrapper } = mountMenu()
 		await wrapper.vm.toggleDashboardFavourite('u-3')
-		expect(axiosMock.delete).toHaveBeenCalledWith('/apps/launchpad/api/dashboards/u-3/favourite')
+		expect(axiosMock.delete).toHaveBeenCalledWith(
+			'/apps/launchpad/api/dashboards/u-3/favourite',
+		)
 		expect(wrapper.vm.favourites).toEqual([])
 	})
 
@@ -160,11 +233,15 @@ describe('DashboardMoreMenu', () => {
 		wrapper.vm.toggleDashboardsExpanded()
 		await wrapper.vm.toggleDashboardFavourite('u-2')
 		expect(wrapper.vm.favourites).toEqual([])
-		expect(showError).toHaveBeenCalledWith('Could not add the dashboard to your favourites')
+		expect(showError).toHaveBeenCalledWith(
+			'Could not add the dashboard to your favourites',
+		)
 	})
 
 	it('asks for the detail fields on the first unfold only (REQ-SHELL-019)', async () => {
-		const { wrapper, menu } = mountMenu({ detailFields: [{ key: 'team', label: 'Team' }] })
+		const { wrapper, menu } = mountMenu({
+			detailFields: [{ key: 'team', label: 'Team' }],
+		})
 		menu.props('dashboards').at(-1).onClick()
 		await wrapper.vm.$nextTick()
 		expect(wrapper.emitted('expandDashboards')).toHaveLength(1)
@@ -176,7 +253,9 @@ describe('DashboardMoreMenu', () => {
 		const { wrapper } = mountMenu({ canCreate: true })
 		wrapper.vm.toggleDashboardsExpanded()
 		await wrapper.vm.$nextTick()
-		const items = wrapper.findComponent({ name: 'LaunchpadMoreMenu' }).props('dashboards')
+		const items = wrapper
+			.findComponent({ name: 'LaunchpadMoreMenu' })
+			.props('dashboards')
 		items.find((i) => i.id === 'new-dashboard').onClick()
 		expect(wrapper.emitted('newDashboard')).toHaveLength(1)
 		const without = mountMenu()
@@ -197,12 +276,21 @@ describe('DashboardMoreMenu', () => {
 		for (const item of menu.props('actions')) {
 			item.onClick()
 		}
-		for (const event of ['toggleEdit', 'addWidget', 'share', 'copyLink', 'duplicate', 'download', 'setDefault', 'delete']) {
+		for (const event of [
+			'toggleEdit',
+			'addWidget',
+			'share',
+			'copyLink',
+			'duplicate',
+			'download',
+			'setDefault',
+			'delete',
+		]) {
 			expect(wrapper.emitted(event), event).toHaveLength(1)
 		}
 	})
 
-	it('keeps each action\'s permission rule on someone else\'s dashboard', () => {
+	it("keeps each action's permission rule on someone else's dashboard", () => {
 		const { ids } = mountMenu({
 			dashboard: { ...TEAM, isOwner: false },
 			source: 'group',
@@ -223,7 +311,9 @@ describe('DashboardMoreMenu', () => {
 			permissionLevel: 'view_only',
 			sharedDashboards: [],
 		})
-		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+		expect(menu.props('notice')).toBe(
+			"You don't have permission to change this dashboard. Only the group's managers can change it. Make a copy to create your own version.",
+		)
 		expect(ids('actions')).toEqual(['copy-link', 'duplicate', 'download'])
 	})
 
@@ -236,17 +326,36 @@ describe('DashboardMoreMenu', () => {
 			canEdit: false,
 			permissionLevel: 'view_only',
 		})
-		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. It was shared with you to view. Make a copy to create your own version.')
+		expect(menu.props('notice')).toBe(
+			"You don't have permission to change this dashboard. It was shared with you to view. Make a copy to create your own version.",
+		)
 	})
 
 	it('names the dashboard the administrator provides as pinned (REQ-SHELL-021)', () => {
-		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'default', sharedDashboards: [], canEdit: false, permissionLevel: 'view_only' })
-		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. Your administrator provides it for everyone. Make a copy to create your own version.')
+		const { menu } = mountMenu({
+			dashboard: { ...TEAM, isOwner: false },
+			source: 'default',
+			sharedDashboards: [],
+			canEdit: false,
+			permissionLevel: 'view_only',
+		})
+		expect(menu.props('notice')).toBe(
+			"You don't have permission to change this dashboard. Your administrator provides it for everyone. Make a copy to create your own version.",
+		)
 	})
 
 	it('leaves out the copy hint when duplicating is not offered (REVIEW-LAUNCHPAD 47)', () => {
-		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'group', sharedDashboards: [], canEdit: false, canDuplicate: false, permissionLevel: 'view_only' })
-		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. Only the group\'s managers can change it.')
+		const { menu } = mountMenu({
+			dashboard: { ...TEAM, isOwner: false },
+			source: 'group',
+			sharedDashboards: [],
+			canEdit: false,
+			canDuplicate: false,
+			permissionLevel: 'view_only',
+		})
+		expect(menu.props('notice')).toBe(
+			"You don't have permission to change this dashboard. Only the group's managers can change it.",
+		)
 	})
 
 	it('shows the owner no notice and the full list (REQ-SHELL-021)', () => {
@@ -257,7 +366,12 @@ describe('DashboardMoreMenu', () => {
 
 	it('opening the menu sends no request for the reason (REQ-SHELL-021)', async () => {
 		axiosMock.get.mockClear()
-		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'group', canEdit: false, permissionLevel: 'view_only' })
+		const { menu } = mountMenu({
+			dashboard: { ...TEAM, isOwner: false },
+			source: 'group',
+			canEdit: false,
+			permissionLevel: 'view_only',
+		})
 		menu.vm.$emit('open')
 		await flushPromises()
 		expect(axiosMock.get).not.toHaveBeenCalled()
@@ -265,7 +379,14 @@ describe('DashboardMoreMenu', () => {
 
 	it('never offers Versions, Settings, Schedule, Unpublish or Create embed token', () => {
 		const { ids } = mountMenu()
-		for (const gone of ['versions', 'config', 'schedule', 'unpublish', 'publish', 'embed']) {
+		for (const gone of [
+			'versions',
+			'config',
+			'schedule',
+			'unpublish',
+			'publish',
+			'embed',
+		]) {
 			expect(ids('actions')).not.toContain(gone)
 		}
 	})
@@ -282,14 +403,22 @@ describe('DashboardMoreMenu', () => {
 	})
 
 	it('leaves the admin settings out for a member, and opens the personal settings dialog', () => {
-		const { menu, ids, openUserSettings } = mountMenu({}, { railSuppressed: true, entries: ENTRIES, isAdmin: false })
+		const { menu, ids, openUserSettings } = mountMenu(
+			{},
+			{ railSuppressed: true, entries: ENTRIES, isAdmin: false },
+		)
 		expect(ids('settings')).not.toContain('admin-settings-link')
-		menu.props('settings').find((item) => item.id === 'personal-settings').onClick()
+		menu.props('settings')
+			.find((item) => item.id === 'personal-settings')
+			.onClick()
 		expect(openUserSettings).toHaveBeenCalled()
 	})
 
 	it('leaves Settings to the navigation panel while it shows', () => {
-		const { ids } = mountMenu({}, { railSuppressed: false, entries: ENTRIES, isAdmin: true })
+		const { ids } = mountMenu(
+			{},
+			{ railSuppressed: false, entries: ENTRIES, isAdmin: true },
+		)
 		expect(ids('settings')).toEqual([])
 	})
 
@@ -301,8 +430,14 @@ describe('DashboardMoreMenu', () => {
 })
 
 describe('orderDestinations', () => {
-	it('puts the app\'s destinations in the board\'s order, unknown ones after in their own order', () => {
-		const items = ['zeta', 'Documentation', 'alpha', 'StoreMenu', 'FlowsMenu'].map((id) => ({ id }))
+	it("puts the app's destinations in the board's order, unknown ones after in their own order", () => {
+		const items = [
+			'zeta',
+			'Documentation',
+			'alpha',
+			'StoreMenu',
+			'FlowsMenu',
+		].map((id) => ({ id }))
 		expect(orderDestinations(items).map((item) => item.id)).toEqual([
 			'StoreMenu',
 			'FlowsMenu',

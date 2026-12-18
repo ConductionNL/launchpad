@@ -9,6 +9,7 @@
 		data-test="roles-permissions-tab"
 		data-testid="admin-roles-section">
 		<ActionAuthMatrix />
+		<DashboardAdminsSection />
 		<RoleLayoutDefaultsSection data-testid="admin-layout-defaults-section" />
 		<RolePermissionsSection />
 		<AnnouncementManagersRow />
@@ -18,13 +19,15 @@
 <script>
 import ActionAuthMatrix from '../ActionAuthMatrix.vue'
 import AnnouncementManagersRow from '../AnnouncementManagersRow.vue'
+import DashboardAdminsSection from '../DashboardAdminsSection.vue'
 import RoleLayoutDefaultsSection from '../RoleLayoutDefaultsSection.vue'
 import RolePermissionsSection from '../RolePermissionsSection.vue'
 
 /**
  * RolesPermissionsTab — Beheer ▸ Roles & Permissions tab, laid out as board
  * LpAdminRoles: four cards in the drawn order. First "Who may do what" (the
- * ADR-023 action matrix), then "Starting layout per role" (the role-based
+ * ADR-023 action matrix), then "Dashboard admins" (who holds the
+ * Dashboard Admin role, with Remove; #3461), then "Starting layout per role" (the role-based
  * layout defaults), then "Allowed widgets per group" (the role-feature
  * permissions), and last the groups delegated the announcements setting
  * (announcements-managed-in-settings D1).
@@ -40,6 +43,7 @@ export default {
 		RoleLayoutDefaultsSection,
 		ActionAuthMatrix,
 		AnnouncementManagersRow,
+		DashboardAdminsSection,
 	},
 }
 </script>

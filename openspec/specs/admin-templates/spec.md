@@ -600,67 +600,6 @@ Administrators MUST be able to upload a preview image for a template, persisted 
 
 > NOTE (D1 — Storage divergence): LaunchPad stores templates as `type='admin_template'` rows in `oc_launchpad_dashboards`. This is a deliberate and permanent divergence from the reference implementation's `/{lang}/_templates/` filesystem-folder convention. Reasons: (1) the existing REQ-TMPL-001..011 capability is already shipped — switching storage models would be a breaking change; (2) `WHERE type='admin_template'` is a single indexed query; the filesystem approach requires a full page-tree walk with path-segment string-matching; (3) DB enum cleanly separates kind from location; (4) LaunchPad supports DB-backed dashboards that have no GroupFolder and therefore no `_templates/` folder — a cross-backend representation requires the DB type column; (5) ACL equivalence is already provided by the `dashboard-sharing` capability. Do not attempt to converge on the filesystem-folder approach.
 
-### Requirement: REQ-TMPL-012 Primary-group resolution for workspace routing
-
-The system MUST expose a pure function `resolvePrimaryGroup(string $userId): string` that returns the Nextcloud group ID whose `group_shared` dashboards the user should see, OR the literal string `'default'` when no match is found. The algorithm MUST be:
-
-1. Read the admin-configured ordered list of group IDs from `admin_settings.group_order` (JSON `string[]`, default `[]`).
-2. Read the user's Nextcloud group memberships via `IGroupManager::getUserGroupIds($userId)`.
-3. Walk `group_order` left-to-right and return the first group ID that also appears in the user's memberships.
-4. If no match, return the literal string `'default'`.
-
-The function MUST be deterministic and idempotent (no writes).
-
-#### Scenario: First match wins by admin-configured priority
-
-- GIVEN admin has set `group_order = ["engineering", "all-staff"]`
-- AND user "alice" belongs to groups: `["all-staff", "engineering", "marketing"]`
-- WHEN `resolvePrimaryGroup("alice")` is called
-- THEN it MUST return `"engineering"` (because engineering appears first in group_order, even though all-staff is alphabetically earlier in alice's groups)
-
-#### Scenario: User in no active group falls through to default sentinel
-
-- GIVEN admin has set `group_order = ["engineering", "executives"]`
-- AND user "carol" belongs only to groups: `["support"]`
-- WHEN `resolvePrimaryGroup("carol")` is called
-- THEN it MUST return `"default"`
-
-#### Scenario: Empty group_order always returns default
-
-- GIVEN admin has not configured any active groups (`group_order = []`)
-- WHEN `resolvePrimaryGroup` is called for any user
-- THEN it MUST return `"default"` regardless of the user's actual group memberships
-
-#### Scenario: Configured group that the user is NOT in is skipped
-
-- GIVEN `group_order = ["executives", "engineering"]`
-- AND user "bob" belongs to: `["engineering", "support"]`
-- WHEN `resolvePrimaryGroup("bob")` is called
-- THEN it MUST skip "executives" and return `"engineering"`
-
-#### Scenario: Configured group that no longer exists in Nextcloud is harmless
-
-- GIVEN `group_order = ["deleted-group", "engineering"]`
-- AND the Nextcloud group "deleted-group" has been removed
-- AND user "alice" belongs to: `["engineering"]`
-- WHEN `resolvePrimaryGroup("alice")` is called
-- THEN it MUST return `"engineering"`
-- AND MUST NOT raise an error
-- NOTE: Cleanup of stale group IDs in `group_order` is the admin UI's responsibility; the resolver MUST be tolerant.
-
-### Requirement: REQ-TMPL-013 Resolver is the single routing authority
-
-All workspace-rendering and dashboard-resolution code paths (REQ-DASH-013, REQ-DASH-018) MUST consult `resolvePrimaryGroup` for the user's primary group. There MUST NOT be parallel implementations of this lookup.
-
-#### Scenario: Single source of truth
-
-- GIVEN any future capability needs the user's primary workspace group
-- WHEN it computes a group ID
-- THEN it MUST go through `AdminTemplateService::resolvePrimaryGroup` (or its declared service interface)
-- AND duplicating the algorithm inline is forbidden by code review
-
-@e2e exclude A code-review rule about where code lives, with no runtime behaviour. Pinned by AdminTemplateServiceGrepGuardTest::testIGroupManagerCallIsConfinedToResolver.
-
 ### Requirement: REQ-RESYNC-001 Re-sync action pushes template updates to existing copies
 
 Administrators MUST be able to push an updated admin template to its already-provisioned user copies via `POST /api/admin/templates/{id}/resync`, choosing a `strategy` of `overwrite` or `merge`. The action MUST be restricted to Nextcloud admins and MUST target only copies whose `basedOnTemplate` references the given template. Re-sync is an explicit, opt-in override of template copy independence (REQ-TMPL-006); first-access distribution (REQ-TMPL-005) MUST be unaffected.
@@ -682,15 +621,11 @@ A re-sync MUST write the change to each copy as a draft (publication-is-a-versio
 - THEN Pieter's copy MUST hold a new version 5 with the template's change
 - AND version 4 MUST stay published, so Jan still sees version 4
 
-@e2e exclude pinned by PHPUnit TemplateResyncServiceTest::testAReSyncWritesADraftOnTheCopy
-
 #### Scenario: Publish all copies
 
 - GIVEN Pieter's copy of template 1 is shared with Jan and has version 4 published
 - WHEN the admin chooses "Publish all copies" and pushes the change
 - THEN version 5 MUST be published on Pieter's copy, so Jan sees the change
-
-@e2e exclude pinned by PHPUnit TemplateResyncServiceTest::testPublishAllCopiesPublishesEachCopy and Vitest TemplateResyncModal
 
 #### Scenario: Non-admin cannot re-sync
 
@@ -859,8 +794,6 @@ The first shipped template is `mijn-werkdag`, a start page for a municipal emplo
 - THEN no widget MUST show "This widget can only be shown on the Nextcloud dashboard itself." or a raw widget id as its heading
 - AND the "Termijn" column of both case lists MUST show each case's deadline
 
-@e2e exclude Needs dossiq with cases on the instance, which the e2e instance does not have. Pinned by ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled, and seen in a browser on a test instance on 5 October 2026.
-
 #### Scenario: Every widget in the shipped template is one LaunchPad can place
 - GIVEN the shipped definition `data/templates/mijn-werkdag.json`
 - WHEN its widgets are read
@@ -924,7 +857,6 @@ before this rule lands on their group default or Vandaag until they choose Set a
 - **GIVEN** no group dashboard exists and the template targets Sanne's group
 - **WHEN** Sanne opens launchpad for the first time
 - **THEN** she MUST see the template's dashboard and MUST NOT see "No dashboards available"
-@e2e exclude Needs an instance with no group dashboard at all, and the e2e instance is shared with other suites' fixtures. Pinned by DashboardServiceTemplateRungTest::testWithNoOtherDashboardThePageStillShowsTheTemplate.
 
 #### Scenario: The default template replaces the dashboard for everyone
 
@@ -1117,19 +1049,19 @@ there, the page SHALL answer nothing and the browser asks.
 
 ### Requirement: REQ-TMPL-023 A refused delete of a compulsory widget says why
 
-On a copy made from an admin template whose permission level is not `full`, the widget's own menu MUST NOT offer "Delete widget" for a compulsory widget, and the right-click menu MUST NOT offer "Remove" for it. Nothing is sent and the page does not change; the server would answer 403 (REQ-TMPL-006). When a delete of a compulsory widget is still asked for (the page's `removeWidget`), the page MUST say that the widget is part of the start page the administrator set for their group and cannot be removed, naming the widget by its title, and MUST NOT send the delete.
+On a copy made from an admin template whose permission level is not `full`, the widget's own menu MUST NOT offer "Remove widget" for a compulsory widget, and the right-click menu MUST NOT offer "Remove" for it. Nothing is sent and the page does not change; the server would answer 403 (REQ-TMPL-006). When a delete of a compulsory widget is still asked for (the page's `removeWidget`), the page MUST say that the widget is part of the start page the administrator set for their group and cannot be removed, naming the widget by its title, and MUST NOT send the delete.
 
 **Why.** The entry was offered and did nothing: no request, no message, the widget stayed after a reload (#780). The widget menu is LaunchPad's own now (WidgetEditMenu, #1794) and withholds the entry, as the right-click menu does.
 
-#### Scenario: Delete widget on a compulsory widget
+#### Scenario: Remove widget on a compulsory widget
 - GIVEN Pieter's copy of "Mijn werkdag" holds the compulsory list "Vandaag eerst"
 - WHEN he opens edit mode and opens the widget menu on it
-- THEN the menu MUST NOT offer "Delete widget"
+- THEN the menu MUST NOT offer "Remove widget"
 - AND no request MUST be sent and the widget MUST stay
 
 #### Scenario: A widget that is not compulsory is deleted as before
 - GIVEN Pieter's copy also holds "Mijn zaken", not compulsory
-- WHEN he chooses "Delete widget" on it
+- WHEN he chooses "Remove widget" on it
 - THEN it MUST be removed as before, with no message
 
 ### Requirement: REQ-RESYNC-006 Add-only strategy adds new template widgets and changes nothing else

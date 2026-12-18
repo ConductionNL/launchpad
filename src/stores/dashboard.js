@@ -700,6 +700,32 @@ export function startSwitchReads(target) {
 }
 
 /**
+ * The draft save request (REQ-EDIT-002): the draft's placements, columns and
+ * rules against what the store holds now.
+ *
+ * @param {object} draft The draft to store.
+ * @param {object} store The dashboard store.
+ * @return {object} The body for api.updateDashboard.
+ */
+function draftSaveBody(draft, store) {
+	const current = {
+		placements: store.widgetPlacements,
+		columns: store.activeDashboard?.gridColumns ?? draft.columns,
+	}
+	return withDraftRules(draftRequestBody(draft, current), draft)
+}
+
+/**
+ * The stored draft in a save answer, which may or may not be wrapped in `data`.
+ *
+ * @param {object} response The axios response of the draft save.
+ * @return {object} The answer: `placements` and `dashboard`.
+ */
+function savedDraftAnswer(response) {
+	return response.data?.data ?? response.data ?? {}
+}
+
+/**
  * A placement's size for the grid, 4 by 4 when it has none.
  *
  * @param {object} placement The placement.
@@ -1771,35 +1797,37 @@ export const useDashboardStore = defineStore('dashboard', {
 		async saveDraft({ publish = false } = {}) {
 			const draft = this.draft
 			if (draft === null) {
-				if (publish && this.activeDashboard?.hasDraft === true) {
-					await this.publishDashboard(this.activeDashboard.uuid)
-				}
+				await this.publishLeftDraft(publish)
 				return { saved: true, status: null, conflicts: [] }
 			}
-			const current = {
-				placements: this.widgetPlacements,
-				columns: this.activeDashboard?.gridColumns ?? draft.columns,
-			}
-			const body = withDraftRules(draftRequestBody(draft, current), draft)
+			const body = draftSaveBody(draft, this)
 			if (publish) {
 				body.publish = true
 			}
 			this.saving = true
 			try {
 				const response = await api.updateDashboard(draft.dashboardId, body)
-				this.takeSavedDraft(
-					draft,
-					response.data?.data ?? response.data ?? {},
-				)
+				this.takeSavedDraft(draft, savedDraftAnswer(response))
 			} catch (error) {
 				return draftSaveFailure(error)
 			} finally {
 				this.saving = false
 			}
+			await this.publishLeftDraft(publish)
+			return { saved: true, status: 200, conflicts: [] }
+		},
+
+		/**
+		 * REQ-PUB-007: with Save and publish, publish the active dashboard when
+		 * the server left its draft unpublished.
+		 *
+		 * @param {boolean} publish Whether the user asked to publish.
+		 * @return {Promise<void>}
+		 */
+		async publishLeftDraft(publish) {
 			if (publish && this.activeDashboard?.hasDraft === true) {
 				await this.publishDashboard(this.activeDashboard.uuid)
 			}
-			return { saved: true, status: 200, conflicts: [] }
 		},
 
 		/**

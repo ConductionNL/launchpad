@@ -164,20 +164,9 @@ export function brandDefaults(address) {
 	if (text === '') {
 		return null
 	}
-	let host = ''
-	try {
-		host = new URL(
-			/^[a-z][a-z0-9+.-]*:\/\//.test(text) ? text : 'https://' + text,
-		).hostname
-	} catch {
-		host = ''
-	}
+	const host = hostOfAddress(text)
 	const brand = BRANDS.find(
-		(entry) =>
-			entry.name.toLowerCase() === text
-			|| entry.hosts.some(
-				(domain) => host === domain || host.endsWith('.' + domain),
-			),
+		(entry) => entry.name.toLowerCase() === text || brandOwnsHost(entry, host),
 	)
 	if (!brand) {
 		return null
@@ -190,4 +179,33 @@ export function brandDefaults(address) {
 		colourToken: '',
 		textColour: 'white',
 	}
+}
+
+/**
+ * The host of a web address, '' when it does not parse.
+ *
+ * @param {string} text The address, lower case.
+ * @return {string} The host.
+ */
+function hostOfAddress(text) {
+	try {
+		return new URL(
+			/^[a-z][a-z0-9+.-]*:\/\//.test(text) ? text : 'https://' + text,
+		).hostname
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * Whether a brand owns the host or a subdomain of it.
+ *
+ * @param {{hosts: string[]}} entry The brand.
+ * @param {string} host The host.
+ * @return {boolean} True when the host is one of the brand's.
+ */
+function brandOwnsHost(entry, host) {
+	return entry.hosts.some(
+		(domain) => host === domain || host.endsWith('.' + domain),
+	)
 }

@@ -2061,7 +2061,10 @@ export const useDashboardStore = defineStore('dashboard', {
 				...(this.draft?.layouts ?? {}),
 				[from]: layoutSnapshot(placementsBefore),
 			}
-			const converted = this.layoutForColumns(placementsBefore, from, columns)
+			const converted = this.layoutForColumns(placementsBefore, {
+				from,
+				to: columns,
+			})
 			this.widgetPlacements = converted
 			this.applyGridColumns(active.id, columns)
 			// REQ-EDIT-001: in a draft the columns change the draft only.
@@ -2080,16 +2083,15 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * that count, or the current one converted.
 		 *
 		 * @param {Array<object>} placements The current placements.
-		 * @param {number} from The current column count.
-		 * @param {number} columns The new column count.
+		 * @param {{from: number, to: number}} counts The current and the new column count.
 		 * @return {Array<object>} The placements for the new count.
 		 * @spec openspec/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
 		 */
-		layoutForColumns(placements, from, columns) {
-			const snapshot = this.draft?.layouts?.[columns]
+		layoutForColumns(placements, { from, to }) {
+			const snapshot = this.draft?.layouts?.[to]
 			return snapshot
-				? restoreLayout(placements, snapshot, from, columns)
-				: convertPlacementsToColumns(placements, from, columns)
+				? restoreLayout(placements, snapshot, from, to)
+				: convertPlacementsToColumns(placements, from, to)
 		},
 
 		/**

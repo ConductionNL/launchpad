@@ -170,7 +170,8 @@ export function contentWithPeriod(content, period, now) {
 	if (!content || typeof content !== 'object' || !PERIODS.includes(period)) {
 		return content
 	}
-	const next = withDatedSources(content, period, now)
+	const when = { period, now }
+	const next = withDatedSources(content, when)
 	if (
 		!childPlacementsOf(content).some(
 			(child) => periodFieldOf(child.content) !== '',
@@ -180,9 +181,7 @@ export function contentWithPeriod(content, period, now) {
 	}
 	return {
 		...next,
-		placements: content.placements.map((child) =>
-			datedPlacement(child, period, now),
-		),
+		placements: content.placements.map((child) => datedPlacement(child, when)),
 	}
 }
 
@@ -191,13 +190,37 @@ export function contentWithPeriod(content, period, now) {
  * period field.
  *
  * @param {object|undefined} source The register source.
- * @param {string} period The chosen period.
- * @param {Date} now The current moment.
+ * @param {{period: string, now: Date}} when The chosen period and the current moment.
  * @return {object|null} The dated source, or null.
  */
-function datedSource(source, period, now) {
+function datedSource(source, when) {
 	const field = ownPeriodField(source)
-	return field === '' ? null : withPeriod(source, field, period, now)
+	return field === '' ? null : withPeriod(source, field, when.period, when.now)
+}
+
+/**
+ * The props with their data source dated, or null when it names no period field.
+ *
+ * @param {object|undefined} props The content's props.
+ * @param {{period: string, now: Date}} when The chosen period and the current moment.
+ * @return {object|null} The dated props, or null.
+ */
+function datedProps(props, when) {
+	const dataSource = datedSource(props?.dataSource, when)
+	return dataSource ? { ...props, dataSource } : null
+}
+
+/**
+ * The dated filter of a content that is itself a register source, or null.
+ *
+ * @param {object} content The placement content.
+ * @param {{period: string, now: Date}} when The chosen period and the current moment.
+ * @return {object|null} The filter, or null.
+ */
+function ownFilter(content, when) {
+	const own =
+		typeof content.register === 'string' ? datedSource(content, when) : null
+	return own ? own.filter : null
 }
 
 /**
@@ -206,32 +229,19 @@ function datedSource(source, period, now) {
  * filter.
  *
  * @param {object} content The placement content.
- * @param {string} period The chosen period.
- * @param {Date} now The current moment.
+ * @param {{period: string, now: Date}} when The chosen period and the current moment.
  * @return {object} The content, a copy when a source changed.
  */
-function withDatedSources(content, period, now) {
-	let next = content
-	const source = datedSource(content.source, period, now)
-	if (source) {
-		next = { ...next, source }
-	}
-	const dataSource = datedSource(content.dataSource, period, now)
-	if (dataSource) {
-		next = { ...next, dataSource }
-	}
-	const propsSource = datedSource(content.props?.dataSource, period, now)
-	if (propsSource) {
-		next = { ...next, props: { ...content.props, dataSource: propsSource } }
-	}
-	const own =
-		typeof content.register === 'string'
-			? datedSource(content, period, now)
-			: null
-	if (own) {
-		next = { ...next, filter: own.filter }
-	}
-	return next
+function withDatedSources(content, when) {
+	const changes = Object.entries({
+		source: datedSource(content.source, when),
+		dataSource: datedSource(content.dataSource, when),
+		props: datedProps(content.props, when),
+		filter: ownFilter(content, when),
+	}).filter(([, value]) => value !== null)
+	return changes.length === 0
+		? content
+		: { ...content, ...Object.fromEntries(changes) }
 }
 
 /**
@@ -239,14 +249,13 @@ function withDatedSources(content, period, now) {
  * same placement when nothing changed.
  *
  * @param {object} child The child placement.
- * @param {string} period The chosen period.
- * @param {Date} now The current moment.
+ * @param {{period: string, now: Date}} when The chosen period and the current moment.
  * @return {object} The placement, a copy when its content changed.
  */
-function datedPlacement(child, period, now) {
+function datedPlacement(child, when) {
 	const dated =
 		child && typeof child === 'object'
-			? contentWithPeriod(child.content, period, now)
+			? contentWithPeriod(child.content, when.period, when.now)
 			: child?.content
 	return dated === child?.content ? child : { ...child, content: dated }
 }

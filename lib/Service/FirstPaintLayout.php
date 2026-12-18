@@ -388,18 +388,9 @@ class FirstPaintLayout {
 			$groups[$cell['w'].'/'.($cell['min'] ?? 1)][] = $i;
 		}
 
-		$single = [];
-		$shared = [];
-		foreach ($groups as $group) {
-			if (count($group) === 1) {
-				$single[] = $group[0];
-				continue;
-			}
-
-			$shared[] = $group;
-		}
-
-		return [$single, $shared];
+		$single = array_filter($groups, static fn (array $group): bool => count($group) === 1);
+		$shared = array_filter($groups, static fn (array $group): bool => count($group) > 1);
+		return [array_map(static fn (array $group): int => $group[0], array_values($single)), array_values($shared)];
 	}//end sizeGroups()
 
 	/**

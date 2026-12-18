@@ -189,12 +189,7 @@ class ResyncDiffer {
 	 */
 	private function bucketCopies(array $copyPlacements, array $templateById): array {
 		$matchedTemplateIds = [];
-		$buckets = [
-			'toUpdate' => [],
-			'toRemove' => [],
-			'toPreserve' => [],
-		];
-
+		$buckets            = ['toUpdate' => [], 'toRemove' => [], 'toPreserve' => []];
 		foreach ($copyPlacements as $cp) {
 			$originId = $cp->getTemplatePlacementId();
 			if ($originId !== null && isset($templateById[$originId]) === true) {

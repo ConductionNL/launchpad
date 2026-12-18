@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Një përshëndetje me ditën tënde në një fjali dhe me atë që vjen e para.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Përshëndet lexuesin dhe rendit gjërat e para të sotme. Numrat dhe burimet vijnë me pultin.",
     "Title of the card" : "Titulli i kartës",
+    "Hex wave background" : "Sfond me valë gjashtëkëndëshash",
+    "Image in the hex wave" : "Imazh në valën e gjashtëkëndëshave",
     "Today first" : "Sot fillimisht",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Një kontejner mbledh pllakat bashkë. Pllakat vijnë nga menyja e aplikacioneve, nga një listë që e përbën vetë, ose nga të dyja.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Një listë dinamike: kontejneri ndjek menynë e aplikacioneve të shikuesit, kështu që çdo shikues sheh aplikacionet e veta.",

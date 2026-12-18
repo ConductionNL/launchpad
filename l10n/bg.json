@@ -3677,6 +3677,8 @@
         "A greeting with today in one sentence and what comes first.": "Поздрав с вашия ден в едно изречение и с това, което е първо.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Поздравява читателя и изброява какво е най-важно днес. Бройките и източниците идват заедно с таблото.",
         "Title of the card": "Заглавие на картата",
+        "Hex wave background": "Фон с вълна от шестоъгълници",
+        "Image in the hex wave": "Изображение във вълната от шестоъгълници",
         "Today first": "Днес на първо място",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Контейнерът събира плочки заедно. Плочките идват от менюто с приложения, от списък, който съставяте сами, или и от двете.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Динамичен списък: контейнерът следва менюто с приложения на зрителя, така че всеки зрител вижда своите приложения.",

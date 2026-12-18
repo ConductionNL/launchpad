@@ -3760,6 +3760,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Een begroeting met je dag in één zin en wat eerst moet.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Begroet de lezer en zet op een rij wat vandaag eerst moet. De tellingen en bronnen komen met het dashboard mee.",
     "Title of the card" : "Titel van de kaart",
+    "Hex wave background" : "Hexagolf-achtergrond",
+    "Image in the hex wave" : "Afbeelding in de hexagolf",
     "Today first" : "Vandaag eerst",
     "Add a dashboard translation" : "Een dashboardvertaling toevoegen",
     "Add a display rule" : "Een weergaveregel toevoegen",

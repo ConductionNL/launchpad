@@ -25,12 +25,25 @@
 			:inputLabel="t('launchpad', 'Lines to show')"
 			:clearable="false"
 			@update:modelValue="update({ limit: Number($event) })" />
+
+		<NcCheckboxRadioSwitch
+			:modelValue="hexWave"
+			type="switch"
+			@update:modelValue="update({ hexWave: $event === true })">
+			{{ t('launchpad', 'Hex wave background') }}
+		</NcCheckboxRadioSwitch>
+
+		<NcTextField
+			v-if="hexWave"
+			:modelValue="hexWaveEmblem"
+			:label="t('launchpad', 'Image in the hex wave')"
+			@update:modelValue="update({ hexWaveEmblem: $event })" />
 	</div>
 </template>
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	objectProp,
@@ -38,10 +51,11 @@ import {
 
 const DEFAULT_LIMIT = 3
 const LIMIT_OPTIONS = [1, 2, 3, 4, 5]
+const DEFAULT_EMBLEM = '/apps/launchpad/img/conduction-logo-white.svg'
 
 /**
  * TodayFirstWidgetForm: the settings of the `today-first` widget a reader can
- * change by hand, the card's title and how many lines it shows. The counts,
+ * change by hand, the card's title, how many lines it shows and the hex wave background. The counts,
  * actions and sources are configuration the dashboard brings along.
  *
  * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
@@ -49,7 +63,7 @@ const LIMIT_OPTIONS = [1, 2, 3, 4, 5]
 export default {
 	name: 'TodayFirstWidgetForm',
 
-	components: { NcSelect, NcTextField },
+	components: { NcCheckboxRadioSwitch, NcSelect, NcTextField },
 
 	props: {
 		/** The placement being edited, or `null` in create mode. */
@@ -71,6 +85,15 @@ export default {
 			limit: LIMIT_OPTIONS.includes(limit) ? limit : DEFAULT_LIMIT,
 			firstTitle:
 				typeof initial.firstTitle === 'string' ? initial.firstTitle : '',
+
+			hexWave: initial.hexWave === true,
+			hexWaveEmblem:
+				typeof initial.hexWaveEmblem === 'string'
+					? initial.hexWaveEmblem
+					: DEFAULT_EMBLEM,
+
+			// The hex wave keys travel only once the content has them or the reader changed them.
+			hexWaveTouched: 'hexWave' in initial || 'hexWaveEmblem' in initial,
 		}
 	},
 
@@ -80,7 +103,7 @@ export default {
 		/**
 		 * Keep a changed setting and tell the modal, with the rest of the content unchanged.
 		 *
-		 * @param {{limit?: number, firstTitle?: string}} change The changed setting.
+		 * @param {{limit?: number, firstTitle?: string, hexWave?: boolean, hexWaveEmblem?: string}} change The changed setting.
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
 		 */
 		update(change) {
@@ -92,10 +115,21 @@ export default {
 			if ('firstTitle' in change) {
 				this.firstTitle = String(change.firstTitle ?? '')
 			}
+			if ('hexWave' in change) {
+				this.hexWave = change.hexWave === true
+				this.hexWaveTouched = true
+			}
+			if ('hexWaveEmblem' in change) {
+				this.hexWaveEmblem = String(change.hexWaveEmblem ?? '')
+				this.hexWaveTouched = true
+			}
 			this.$emit('update:content', {
 				...this.base,
 				limit: this.limit,
 				firstTitle: this.firstTitle,
+				...(this.hexWaveTouched
+					? { hexWave: this.hexWave, hexWaveEmblem: this.hexWaveEmblem }
+					: {}),
 			})
 		},
 

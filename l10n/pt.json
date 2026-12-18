@@ -3677,6 +3677,8 @@
         "A greeting with today in one sentence and what comes first.": "Uma saudação com o seu dia numa frase e o que vem primeiro.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Cumprimenta o leitor e lista as primeiras coisas de hoje. As contagens e as fontes vêm com o painel.",
         "Title of the card": "Título do cartão",
+        "Hex wave background": "Fundo com onda de hexágonos",
+        "Image in the hex wave": "Imagem na onda de hexágonos",
         "Today first": "Hoje primeiro",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Um contentor agrupa mosaicos. Os mosaicos vêm do menu de apps, de uma lista que compõe você mesmo, ou de ambos.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Uma lista dinâmica: o contentor segue o menu de apps de quem o vê, por isso cada pessoa vê as suas próprias apps.",

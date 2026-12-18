@@ -201,6 +201,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     banner, brand tiles and weather at equal height; only what is
 			     still where a seed or repair step put it moves. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\ArrangeStartPageTop</step>
+			<!-- Boards seeded from conduction-boards before the seed set hexWave get the hex wave. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday</step>
 		</post-migration>
 		<install>
 			<!-- REQ-ASET-022: a new install starts the allowed websites on

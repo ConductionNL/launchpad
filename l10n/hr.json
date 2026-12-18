@@ -3680,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Pozdrav s vašim danom u jednoj rečenici i onim što je prvo na redu.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Pozdravlja čitatelja i navodi što je danas na prvom mjestu. Brojevi i izvori stižu s nadzornom pločom.",
         "Title of the card": "Naslov kartice",
+        "Hex wave background": "Pozadina s valom šesterokuta",
+        "Image in the hex wave": "Slika u valu šesterokuta",
         "Today first": "Danas prvo",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Spremnik okuplja pločice. Pločice dolaze iz izbornika aplikacija, s popisa koji sami sastavite ili iz oboje.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dinamičan popis: spremnik prati izbornik aplikacija gledatelja, pa svaki gledatelj vidi svoje aplikacije.",

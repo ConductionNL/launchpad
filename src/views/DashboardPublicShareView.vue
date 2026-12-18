@@ -179,59 +179,49 @@ export default defineComponent({
 			t('launchpad', 'This shared dashboard is not available.'),
 		)
 
-		const showShare = (data, password) => {
-			dashboard.value = data.dashboard
-			share.value = data.share
-			languages.value = data.languages ?? null
-			placements.value = Array.isArray(data.placements) ? data.placements : []
-			sharePassword.value = password
-			showPasswordModal.value = false
-		}
-
-		const askPassword = () => {
-			if (shareStore.isUnlocked(props.token)) {
-				shareStore.clearUnlocked(props.token)
-			}
-			showPasswordModal.value = true
-		}
-
-		const showLoadError = (status) => {
-			if (status === 404) {
-				error.value = 'not_found'
-				errorTitle.value = t('launchpad', 'Not found')
-				errorDescription.value = t(
-					'launchpad',
-					'This shared dashboard does not exist or has expired.',
-				)
-				return
-			}
-			error.value = 'server_error'
-			errorTitle.value = t('launchpad', 'Error')
-			errorDescription.value = t(
-				'launchpad',
-				'An error occurred loading the shared dashboard.',
-			)
-		}
-
 		const loadShare = async (password = null) => {
 			loading.value = true
 			error.value = null
 
 			try {
-				const headers = password ? { 'X-Share-Password': password } : {}
+				const headers = {}
+				if (password) headers['X-Share-Password'] = password
+
 				const { data } = await axios.get(
 					`${baseUrl}/s/${encodeURIComponent(props.token)}/data`,
 					{ headers, params: pageLanguageParams() },
 				)
-				showShare(data, password)
+				dashboard.value = data.dashboard
+				share.value = data.share
+				languages.value = data.languages ?? null
+				placements.value = Array.isArray(data.placements)
+					? data.placements
+					: []
+				sharePassword.value = password
+				showPasswordModal.value = false
 			} catch (err) {
 				if (
 					err.response?.status === 401
 					&& err.response?.data?.passwordRequired
 				) {
-					askPassword()
+					if (shareStore.isUnlocked(props.token)) {
+						shareStore.clearUnlocked(props.token)
+					}
+					showPasswordModal.value = true
+				} else if (err.response?.status === 404) {
+					error.value = 'not_found'
+					errorTitle.value = t('launchpad', 'Not found')
+					errorDescription.value = t(
+						'launchpad',
+						'This shared dashboard does not exist or has expired.',
+					)
 				} else {
-					showLoadError(err.response?.status)
+					error.value = 'server_error'
+					errorTitle.value = t('launchpad', 'Error')
+					errorDescription.value = t(
+						'launchpad',
+						'An error occurred loading the shared dashboard.',
+					)
 				}
 			} finally {
 				loading.value = false

@@ -17,6 +17,7 @@ export const DEFAULT_EMBLEM = '/apps/launchpad/img/conduction-logo-white.svg'
  *
  * @param {object} initial The content.
  * @return {object} limit, firstTitle, hexWave, hexWaveEmblem and whether the hex wave keys are in use.
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
  */
 export function readSettings(initial) {
 	const limit = Number(initial.limit)
@@ -33,30 +34,28 @@ export function readSettings(initial) {
 	}
 }
 
+// How each setting is cleaned; the hex wave keys also mark the content as using them.
+const NORMALISE = {
+	limit: (v) => (LIMIT_OPTIONS.includes(v) ? v : DEFAULT_LIMIT),
+	firstTitle: (v) => String(v ?? ''),
+	hexWave: (v) => v === true,
+	hexWaveEmblem: (v) => String(v ?? ''),
+}
+const HEX_WAVE_KEYS = ['hexWave', 'hexWaveEmblem']
+
 /**
  * Apply one change to the settings.
  *
  * @param {object} settings The current settings.
  * @param {object} change The changed setting(s).
  * @return {object} The new settings.
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
  */
 export function applyChange(settings, change) {
 	const next = { ...settings }
-	if ('limit' in change) {
-		next.limit = LIMIT_OPTIONS.includes(change.limit)
-			? change.limit
-			: DEFAULT_LIMIT
-	}
-	if ('firstTitle' in change) {
-		next.firstTitle = String(change.firstTitle ?? '')
-	}
-	if ('hexWave' in change) {
-		next.hexWave = change.hexWave === true
-		next.hexWaveTouched = true
-	}
-	if ('hexWaveEmblem' in change) {
-		next.hexWaveEmblem = String(change.hexWaveEmblem ?? '')
-		next.hexWaveTouched = true
+	for (const key of Object.keys(NORMALISE).filter((k) => k in change)) {
+		next[key] = NORMALISE[key](change[key])
+		next.hexWaveTouched ||= HEX_WAVE_KEYS.includes(key)
 	}
 	return next
 }
@@ -67,6 +66,7 @@ export function applyChange(settings, change) {
  * @param {object} base The content the form started from.
  * @param {object} settings The settings.
  * @return {object}
+ * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-005-the-widget-is-configuration
  */
 export function toContent(base, settings) {
 	return {

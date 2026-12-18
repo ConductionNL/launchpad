@@ -220,6 +220,8 @@ class UsageTelemetryService {
 	 * @param int $now The current time (Unix seconds).
 	 *
 	 * @return array<string, mixed> The empty tally.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	private static function emptyTally(int $now): array {
 		$byDate = [];
@@ -250,6 +252,8 @@ class UsageTelemetryService {
 	 * @param string|null          $revokedAt When the token was revoked, if it was.
 	 *
 	 * @return array<string, mixed> The counters with this event added.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	private static function tallyEvent(array $tally, array $event, string $timestamp, ?string $revokedAt): array {
 		$type  = (string)($event['eventType'] ?? '');
@@ -276,6 +280,8 @@ class UsageTelemetryService {
 	 * @param string|null          $revokedAt When the token was revoked, if it was.
 	 *
 	 * @return array<string, mixed> The counters with this event's time added.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	private static function tallyTime(array $tally, string $timestamp, ?string $revokedAt): array {
 		if ($tally['last'] === null || $timestamp > $tally['last']) {
@@ -297,6 +303,8 @@ class UsageTelemetryService {
 	 * @param string               $type   The event type.
 	 *
 	 * @return array<string, mixed> The counters with this status added.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	private static function tallyStatus(array $tally, int $status, string $type): array {
 		$tally['statuses'][(string)$status] = (($tally['statuses'][(string)$status] ?? 0) + 1);
@@ -315,6 +323,8 @@ class UsageTelemetryService {
 	 * @param string               $date  The event's day (Y-m-d).
 	 *
 	 * @return array<string, mixed> The counters with this page view added.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	private static function tallyPageView(array $tally, array $event, string $date): array {
 		$tally['pageViews']++;

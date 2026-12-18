@@ -346,23 +346,8 @@ class FirstPaintLayout {
 			return null;
 		}
 
-		$groups = [];
-		foreach ($row as $i => $cell) {
-			$groups[$cell['w'].'/'.($cell['min'] ?? 1)][] = $i;
-		}
-
 		$fraction = static fn (int $i): float => fmod((float) $row[$i]['w'] * $ratio, 1.0);
-		$single   = [];
-		$shared   = [];
-		foreach ($groups as $group) {
-			if (count($group) === 1) {
-				$single[] = $group[0];
-				continue;
-			}
-
-			$shared[] = $group;
-		}
-
+		[$single, $shared] = self::sizeGroups(row: $row);
 		usort($single, static fn (int $a, int $b): int => ($fraction($b) <=> $fraction($a)));
 		for ($k = 0; $rest > 0 && count($single) > 0; $k = (($k + 1) % count($single))) {
 			$widths[$single[$k]] += 1;
@@ -384,6 +369,50 @@ class FirstPaintLayout {
 			return null;
 		}
 
+		return self::cellsFrom(left: $left, widths: $widths);
+	}//end shareRow()
+
+	/**
+	 * The row's cells grouped by width and minimum: indexes of cells alone in
+	 * their group, and the groups of two or more, which grow together.
+	 *
+	 * @param list<array{x: int, w: int, min?: int}> $row The row.
+	 *
+	 * @return array{0: list<int>, 1: list<list<int>>} The single cells and the shared groups.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function sizeGroups(array $row): array {
+		$groups = [];
+		foreach ($row as $i => $cell) {
+			$groups[$cell['w'].'/'.($cell['min'] ?? 1)][] = $i;
+		}
+
+		$single = [];
+		$shared = [];
+		foreach ($groups as $group) {
+			if (count($group) === 1) {
+				$single[] = $group[0];
+				continue;
+			}
+
+			$shared[] = $group;
+		}
+
+		return [$single, $shared];
+	}//end sizeGroups()
+
+	/**
+	 * Cells side by side from a left edge.
+	 *
+	 * @param int       $left   The first cell's column.
+	 * @param list<int> $widths The cells' widths, left to right.
+	 *
+	 * @return list<array{x: int, w: int}>
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function cellsFrom(int $left, array $widths): array {
 		$x     = $left;
 		$cells = [];
 		foreach ($widths as $width) {
@@ -392,7 +421,7 @@ class FirstPaintLayout {
 		}
 
 		return $cells;
-	}//end shareRow()
+	}//end cellsFrom()
 
 	/**
 	 * The lowest row a widget may take: where it stood, and below every widget

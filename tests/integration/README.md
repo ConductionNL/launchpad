@@ -117,7 +117,7 @@ remove with a `newman-fixture-*` grep on dashboard names.
 
 ## CI wiring
 
-`.github/workflows/code-quality.yml` already passes
+`.github/workflow-sync.yml` already passes
 `enable-newman: true` to the reusable quality workflow. Any
 `tests/integration/*.postman_collection.json` is picked up and run
 automatically.

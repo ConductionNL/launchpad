@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 13,
+	"templateVersion": 14,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -31,6 +31,8 @@
 				"customIcon": null,
 				"content": {
 					"showDate": true,
+					"hexWave": true,
+					"hexWaveEmblem": "/apps/launchpad/img/conduction-logo-white.svg",
 					"dateLineWeek": true,
 					"summary": {
 						"text": "Je hebt {tasks} en {tickets}.",

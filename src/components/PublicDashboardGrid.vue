@@ -69,10 +69,7 @@
 					:target="embedContext ? '_blank' : undefined"
 					:rel="embedContext ? 'noopener noreferrer' : undefined"
 					:aria-label="item.title ? undefined : t('launchpad', 'Tile')"
-					:style="{
-						backgroundColor: item.tileBackgroundColor || undefined,
-						color: item.tileTextColor || undefined,
-					}"
+					:style="tileStyle(item)"
 					@click="drillDown(item, $event)">
 					<img
 						v-if="
@@ -483,6 +480,25 @@ export default {
 			return {
 				gridColumn: Math.min(item.gridX, 11) + 1 + ' / span ' + width,
 				gridRow: item.gridY + 1 + ' / span ' + item.gridHeight,
+			}
+		},
+
+		/**
+		 * A tile's own colours. A tile without its own background draws on the
+		 * theme's primary colour with the theme's text colour for it, so a
+		 * stored text colour cannot end up white on a light primary.
+		 *
+		 * @param {object} item The display item.
+		 * @return {object} Inline style.
+		 * @spec openspec/specs/tiles/spec.md#requirement-tile-styling-req-tile-009
+		 */
+		tileStyle(item) {
+			if (!item.tileBackgroundColor) {
+				return {}
+			}
+			return {
+				backgroundColor: item.tileBackgroundColor,
+				color: item.tileTextColor || undefined,
 			}
 		},
 

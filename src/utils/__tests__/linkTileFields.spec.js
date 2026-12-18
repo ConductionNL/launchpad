@@ -55,7 +55,7 @@ describe('linkTileFields', () => {
 			title: 'Wiki',
 			icon: 'icon-link',
 			iconType: 'class',
-			backgroundColor: '#0082c9',
+			backgroundColor: '',
 			textColor: '#ffffff',
 			linkType: 'url',
 			linkValue: 'https://w.test',

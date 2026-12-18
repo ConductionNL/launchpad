@@ -13,6 +13,7 @@
 /**
  * @param {object|null|undefined} announcement The announcement.
  * @return {string} The category's name for the reader, or ''.
+ * @spec openspec/specs/announcement-texts-per-language/spec.md
  */
 export function categoryLabel(announcement) {
 	return announcement?.categoryLabel || announcement?.category || ''

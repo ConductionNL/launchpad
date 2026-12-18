@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	embedWidgetName,
 	embedWidgetOptions,
+	ensureWidgetCatalog,
 	revokeReasonLabel,
 	widgetCatalog,
 } from '../embedSubject.js'
@@ -51,6 +52,12 @@ describe('embedSubject', () => {
 			{ id: '43.43-0', label: 'Werk › Mail' },
 		])
 		expect(embedWidgetName('43.43-0', placements, [])).toBe('Werk › Mail')
+	})
+
+	it('names a Launchpad widget by its type once the registry is in, where no dashboard loaded it (#3863)', async () => {
+		const placements = [{ id: 7, widgetId: 'recent-work' }]
+		await ensureWidgetCatalog()
+		expect(embedWidgetName(7, placements, [])).toBe('Recent work')
 	})
 
 	it('answers empty for a widget not among the placements', () => {

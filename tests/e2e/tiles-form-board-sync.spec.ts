@@ -128,7 +128,7 @@ const FIELD_ORDER = [
  * The fields of the Appearance column beside them (LpEditTile as built by
  * app-link-tile-widget: preview, Tile colour, Text colour, what is on the tile).
  */
-const APPEARANCE_FIELDS = [/^Tile colour$/, /^Text colour$/]
+const APPEARANCE_FIELDS = [/^Tile color$/, /^Text color$/]
 
 let own: OwnDashboard
 let admin: APIRequestContext

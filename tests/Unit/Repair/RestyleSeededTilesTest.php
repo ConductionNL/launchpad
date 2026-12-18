@@ -139,7 +139,7 @@ class RestyleSeededTilesTest extends TestCase {
 	 */
 	public function testTheStepIsNamed(): void {
 		$this->assertSame(
-			'Show the seeded brand tiles as a white logo on the brand colour',
+			'Show the seeded brand tiles as a white logo on the brand color',
 			$this->step(db: $this->createMock(originalClassName: IDBConnection::class))->getName()
 		);
 	}//end testTheStepIsNamed()

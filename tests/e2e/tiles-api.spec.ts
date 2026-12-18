@@ -341,7 +341,7 @@ test('hex background and text colours are accepted and stored', async () => {
 })
 
 // @e2e tiles::default-colors-when-not-specified
-test('without colours a tile gets #0082c9 on #ffffff', async () => {
+test('without colours a tile gets no background, drawn in the theme colour, and #ffffff text', async () => {
 	const { status, body } = await placeTile(own.owner.api, own.id, {
 		title: `E2E no colours ${STAMP}`,
 		linkType: 'url',
@@ -353,7 +353,7 @@ test('without colours a tile gets #0082c9 on #ffffff', async () => {
 	const stored = (await readPlacements(own.owner.api, own.id)).find(
 		(p) => Number(p.id) === Number(body.id),
 	)!
-	expect(stored.tileBackgroundColor).toBe('#0082c9')
+	expect(stored.tileBackgroundColor ?? '').toBe('')
 	expect(stored.tileTextColor).toBe('#ffffff')
 })
 

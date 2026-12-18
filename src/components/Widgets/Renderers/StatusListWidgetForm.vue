@@ -31,7 +31,7 @@
 					data-testid="status-list-form-value"
 					@update:modelValue="change(index, { value: $event })" />
 				<label class="status-list-widget-form__tone">
-					<span>{{ t('launchpad', 'Colour') }}</span>
+					<span>{{ t('launchpad', 'Color') }}</span>
 					<select
 						:value="row.tone"
 						data-testid="status-list-form-tone"

@@ -547,23 +547,32 @@ test('Esmée lands on the KCC Dashboard shared with kvk-kcc, not the registratie
 }) => {
 	const { context, page } = await openAs(browser, 'esmee.vos')
 	try {
-		// The cards of board kvk/Dashboard that launchpad draws by itself; Mijn
-		// werk and Vragen van het KCC list dossiq and pipelinq records and are
-		// left out where those registers are absent.
+		// The cards of board kvk/Dashboard that launchpad draws by itself.
 		for (const title of ['Agenda', 'Nieuws van KVK', 'Recente bestanden']) {
 			await expect(card(page, title)).toBeVisible()
 		}
 		// Exactly the cards of kvk/Dashboard that draw here (Mail needs the Mail
-		// app), none of another page's.
-		const titles = await page
-			.getByRole('group', { name: /^Widget: / })
-			.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
-		expect(titles.sort()).toEqual([
+		// app), none of another page's. Mijn werk (dossiq cases) and Vragen van
+		// het KCC (pipelinq tickets) draw only where their app is enabled: CI's
+		// browser jobs install dossiq (e2e-additional-apps), so Mijn werk draws
+		// there and is expected.
+		const expected = [
 			'Widget: Agenda',
 			'Widget: Nieuws van KVK',
 			'Widget: Recente bestanden',
 			'Widget: Titel',
-		])
+		]
+		const apps = await runOcc('app:list', '--enabled', '--output=json')
+		if (/"dossiq"/.test(apps.stdout)) {
+			expected.push('Widget: Mijn werk')
+		}
+		if (/"pipelinq"/.test(apps.stdout)) {
+			expected.push('Widget: Vragen van het KCC')
+		}
+		const titles = await page
+			.getByRole('group', { name: /^Widget: / })
+			.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
+		expect(titles.sort()).toEqual(expected.sort())
 		// Not the registratie group page (its own cards) and not Ruud's team page.
 		for (const title of [
 			'Werkinstructies',

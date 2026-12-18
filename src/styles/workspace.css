@@ -1093,11 +1093,29 @@
 
 /* The app tiles: the number card fills its cell. The wrapper's and the
    renderer's 16px padding left a 64px card for an 81px tile, which cut
-   the label and the caption off. */
+   the label and the caption off. Every KPI card pads itself, so the
+   Statistic card, Comparison / delta and Gauge get the same inset
+   (nextcloud-vue#3225). */
 .launchpad-container
-	.launchpad-widget:has(.cn-stat-widget)
+	.launchpad-widget:has(
+		:is(
+			.cn-stat-widget,
+			.cn-stats-block,
+			.cn-delta-widget,
+			.cn-gauge-widget--board
+		)
+	)
 	.cn-widget-wrapper__content,
-.launchpad-container .launchpad-widget:has(.cn-stat-widget) .widget-renderer {
+.launchpad-container
+	.launchpad-widget:has(
+		:is(
+			.cn-stat-widget,
+			.cn-stats-block,
+			.cn-delta-widget,
+			.cn-gauge-widget--board
+		)
+	)
+	.widget-renderer {
 	padding: 0;
 }
 
@@ -1342,10 +1360,17 @@
 	gap: 10px;
 }
 
-/* The counter pads itself; its card adds no inset. */
+/* The counter and the other KPI cards pad themselves; their card adds no inset. */
 .cn-look-board
 	.launchpad-container
-	.launchpad-widget:has(.cn-stat-widget)
+	.launchpad-widget:has(
+		:is(
+			.cn-stat-widget,
+			.cn-stats-block,
+			.cn-delta-widget,
+			.cn-gauge-widget--board
+		)
+	)
 	.cn-widget-wrapper__content {
 	padding: 0;
 }

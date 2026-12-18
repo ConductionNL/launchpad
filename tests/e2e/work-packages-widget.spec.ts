@@ -70,7 +70,7 @@ let dashboardId = 0
 // no-integration test covers an instance without it.
 let integrationState = ''
 const WITHOUT_INTEGRATION =
-	'integration_openproject is not on this instance; the no-integration test covers it'
+	'integration_openproject (an optional Nextcloud app) is not installed in this Nextcloud; the no-integration test covers it'
 
 /**
  * An API context as the administrator, or as the given account.

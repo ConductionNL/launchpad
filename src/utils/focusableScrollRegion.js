@@ -13,6 +13,8 @@
  * @param {string} selector The scrolling region's selector.
  * @param {string} label The accessible name for the region.
  * @return {void}
+ *
+ * @spec exclude generic keyboard-reachability helper (WCAG 2.1.1) with no capability of its own; its one caller, WidgetWrapper.vue, carries the widgets spec.
  */
 export function syncScrollRegions(root, selector, label) {
 	if (!root || typeof root.querySelectorAll !== 'function') {

@@ -246,7 +246,7 @@ describe('TileEditor theme colours (REQ-ICT-004)', () => {
 			true,
 		)
 		expect(
-			own.find('input.text-field[data-label="Own tile colour"]').exists(),
+			own.find('input.text-field[data-label="Own tile color"]').exists(),
 		).toBe(true)
 	})
 

@@ -107,7 +107,13 @@ function sampleRecords(register, schema) {
 				.get(url, { params: { _limit: SAMPLE } })
 				.then((response) => {
 					const results = response?.data?.results
-					return Array.isArray(results) ? results : []
+					// An empty sample is asked again next time: the schema may have
+					// items by then, and a form must not stay on plain text boxes (#3736).
+					if (!Array.isArray(results) || results.length === 0) {
+						cache.delete(key)
+						return []
+					}
+					return results
 				})
 				.catch(() => {
 					cache.delete(key)

@@ -4163,7 +4163,7 @@ class DashboardService {
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
 	 */
 	private function patchedColours(array $data, array $current): array {
-		$labels = ['themeAccent' => 'The accent', 'themeBackgroundColor' => 'The background colour'];
+		$labels = ['themeAccent' => 'The accent', 'themeBackgroundColor' => 'The background color'];
 		foreach (array_keys($current) as $key) {
 			if (array_key_exists($key, $data) === false) {
 				continue;

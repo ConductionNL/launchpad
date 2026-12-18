@@ -491,7 +491,11 @@ export default {
 			return [...all].sort()
 		},
 
-		/** @return {Array<object>} */
+		/**
+		 * @return {Array<object>}
+		 *
+		 * @spec openspec/specs/announcements/spec.md
+		 */
 		categoryOptions() {
 			return [
 				{ value: '', label: t('launchpad', 'All categories') },

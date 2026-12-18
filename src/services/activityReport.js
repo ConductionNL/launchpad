@@ -70,24 +70,44 @@ function plainObject(value) {
 }
 
 /**
+ * A value as text; '' when it is missing.
+ *
+ * @param {string|number|null|undefined} value The value.
+ * @return {string}
+ */
+function textOf(value) {
+	return String(value ?? '')
+}
+
+/**
+ * The report's purpose, or null when it has none.
+ *
+ * @param {string|null|undefined} purpose The purpose the API sent.
+ * @return {string|null}
+ */
+function purposeOf(purpose) {
+	return typeof purpose === 'string' && purpose !== '' ? purpose : null
+}
+
+/**
  * The report screen's fields from the API's answer.
  *
  * @param {object|undefined} data The answer body.
  * @return {object} The report.
  */
 function reportOf(data) {
-	const purpose = data?.purpose
+	const body = plainObject(data)
 	return {
 		refused: false,
-		subject: String(data?.subject ?? ''),
-		self: data?.self === true,
-		from: String(data?.from ?? ''),
-		to: String(data?.to ?? ''),
-		purpose: typeof purpose === 'string' && purpose !== '' ? purpose : null,
-		available: data?.available === true,
-		counts: plainObject(data?.counts),
-		days: plainObject(data?.days),
-		total: Number(data?.total) || 0,
+		subject: textOf(body.subject),
+		self: body.self === true,
+		from: textOf(body.from),
+		to: textOf(body.to),
+		purpose: purposeOf(body.purpose),
+		available: body.available === true,
+		counts: plainObject(body.counts),
+		days: plainObject(body.days),
+		total: Number(body.total) || 0,
 	}
 }
 

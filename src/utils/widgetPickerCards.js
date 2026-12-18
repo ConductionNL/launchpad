@@ -401,7 +401,11 @@ function appWidgetCards(input, t) {
 		.sort((a, b) => notPlacedFirst(placed(a), placed(b)) || byOrder(a, b))
 		.map((widget) =>
 			card(
-				appWidgetCard(widget, placed(widget), allowedWidgets, t),
+				appWidgetCard(widget, {
+					placed: placed(widget),
+					allowedWidgets,
+					t,
+				}),
 				columns,
 				t,
 			),
@@ -434,35 +438,42 @@ function byOrder(a, b) {
  * The card fields of one Nextcloud widget under "From other Nextcloud apps".
  *
  * @param {object} widget The Nextcloud widget.
- * @param {boolean} placed Whether it is on the dashboard already.
- * @param {Array<string>|null} allowedWidgets The role's allowed widget ids, or null for all.
- * @param {function(string, string, object=): string} t The translate function.
+ * @param {{placed: boolean, allowedWidgets: Array<string>|null, t: function(string, string, object=): string}} context
+ *   Whether it is on the dashboard, the role's allowed widget ids (null for
+ *   all) and the translate function.
  * @return {object} The card fields.
  * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
  */
-function appWidgetCard(widget, placed, allowedWidgets, t) {
-	const iconUrl = widget.iconUrl || ''
-	const iconClass = widget.iconClass || ''
+function appWidgetCard(widget, { placed, allowedWidgets, t }) {
 	return {
 		key: `widget:${widget.id}`,
 		kind: 'apps',
 		section: 'apps',
 		title: widget.title,
 		line: t('launchpad', 'A widget from another Nextcloud app.'),
-		icon: { kind: 'image', url: iconUrl, className: iconClass },
-		miniature: {
-			ncWidget: {
-				iconUrl,
-				iconClass,
-				title: widget.title || '',
-				placeholder: widget.placeholder ?? null,
-			},
-		},
+		...appWidgetLook(widget),
 		disabled: !roleAllows(widget.id, allowedWidgets),
 		legacy: isLegacyWidget(widget),
 		badge: placed ? t('launchpad', 'Already added') : '',
 		action: { event: 'add', arg: widget.id },
 		testid: `widget-picker-widget-${widget.id}`,
+	}
+}
+
+/**
+ * The icon and miniature of a Nextcloud widget's card.
+ *
+ * @param {object} widget The Nextcloud widget.
+ * @return {{icon: object, miniature: object}}
+ */
+function appWidgetLook(widget) {
+	const iconUrl = widget.iconUrl || ''
+	const iconClass = widget.iconClass || ''
+	const title = widget.title || ''
+	const placeholder = widget.placeholder ?? null
+	return {
+		icon: { kind: 'image', url: iconUrl, className: iconClass },
+		miniature: { ncWidget: { iconUrl, iconClass, title, placeholder } },
 	}
 }
 

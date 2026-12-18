@@ -144,16 +144,12 @@ function readerLocale() {
  * (null or ''), not a number or out of range.
  *
  * @param {number|string|null|undefined} value The stored value.
- * @param {number} min The lowest allowed number.
- * @param {number} max The highest allowed number.
+ * @param {Array<number>} range The lowest and highest allowed number.
  * @return {number|null}
  */
-function numberInRange(value, min, max) {
-	if (value === null || value === '') {
-		return null
-	}
-	const number = Number(value)
-	return Number.isFinite(number) && number >= min && number <= max ? number : null
+function numberInRange(value, [min, max]) {
+	const number = value === null || value === '' ? NaN : Number(value)
+	return number >= min && number <= max ? number : null
 }
 
 export default {
@@ -212,12 +208,12 @@ export default {
 		 */
 		insetStyle() {
 			const style = {}
-			const inset = numberInRange(this.content?.inlineInset, 0, 64)
+			const inset = numberInRange(this.content?.inlineInset, [0, 64])
 			if (inset !== null) {
 				style['--lp-title-inline-padding'] = `${inset}px`
 			}
 			// content.blockOffset: moves the centred text and figures up (negative) or down by padding the other end twice the offset.
-			const offset = numberInRange(this.content?.blockOffset, -32, 32)
+			const offset = numberInRange(this.content?.blockOffset, [-32, 32])
 			if (offset) {
 				const side = offset < 0 ? 'end' : 'start'
 				style[`--lp-title-block-${side}-padding`] =
@@ -226,7 +222,7 @@ export default {
 			// content.textGap: the space between the title and its line (REQ-TTL-018), px 0 to 48.
 			const textGap = this.content?.textGap
 			const gap =
-				typeof textGap === 'boolean' ? null : numberInRange(textGap, 0, 48)
+				typeof textGap === 'boolean' ? null : numberInRange(textGap, [0, 48])
 			if (gap !== null) {
 				style['--lp-title-text-gap'] = `${gap}px`
 			}

@@ -572,6 +572,7 @@
 						"showActions": false,
 						"pager": false,
 						"sizeToContent": true,
+						"listHead": true,
 						"headerLink": {
 							"label": "Alle taken",
 							"href": "/index.php/apps/tasks/",

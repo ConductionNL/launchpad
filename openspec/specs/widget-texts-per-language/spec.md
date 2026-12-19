@@ -41,6 +41,8 @@ a map on any other path MUST be refused with 400.
 - **WHEN** she saves a text widget with `content.text` as a plain string
 - **THEN** it MUST be stored and returned unchanged
 
+@e2e exclude covered by tests/Unit/Service/PlacementUpdaterTest.php::testAPlainContentTextStaysAPlainString (phpunit)
+
 #### Scenario: A map on a URL is refused
 
 - **WHEN** a client sends `content.url` as `{ nl: '...', en: '...' }` on a link button

@@ -89,6 +89,27 @@ class PlacementUpdaterTest extends TestCase {
 		$this->assertSame(expected: ['text' => 'hello'], actual: $placement->getContentArray());
 	}
 
+	/**
+	 * A text widget saved with `content.text` as a plain string passes the
+	 * map check, is stored as that string and is returned unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-texts-per-language/spec.md
+	 */
+	public function testAPlainContentTextStaysAPlainString(): void {
+		$placement = $this->placement();
+		$placement->setWidgetId('text');
+		$content = ['text' => 'Welkom bij de gemeente'];
+
+		PlacementUpdater::assertTextMapsOnTextPaths(widgetId: 'text', content: $content);
+		(new PlacementUpdater())->applyDisplayUpdates(placement: $placement, data: ['content' => $content]);
+
+		$this->assertSame(expected: 'Welkom bij de gemeente', actual: $placement->getContentArray()['text']);
+		$this->assertSame(expected: 'Welkom bij de gemeente', actual: $placement->jsonSerialize()['content']['text']);
+		$this->assertNull(actual: $placement->getTextTranslations());
+	}
+
 	public function testVideoContentUpdateKeepsAutoplayMutedAndFillsDefaults(): void {
 		$placement = $this->placement();
 		$placement->setWidgetId('video');

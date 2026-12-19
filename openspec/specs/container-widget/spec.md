@@ -238,6 +238,8 @@ four under "Apps from the app menu" (board LpConfigureWell, design-system#1214).
 - **WHEN** the viewer opens the dashboard and types "ag" in the well's search field
 - **THEN** the well first showed three apps, and now shows only the apps whose name contains "ag"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ContainerWidget.appList.spec.js 'shows the limit, and the filter narrows by name across every app' (vitest)
+
 ### Requirement: REQ-CONT-010 Add widget here
 
 In edit mode a Container SHALL offer **Add widget here**: as an empty state when it holds no widget, and as an action in its header when it does. The action SHALL open the shared Add widget picker (REQ-WDG-071) scoped to that Container, titled "Add to: <container title>" (or "Add to: Container" without a title). The chosen widget SHALL go through the same set-up flow as a widget added to the page, and SHALL be placed at the first free spot of the Container's inner grid (REQ-CONT-002) in the edit draft (REQ-EDIT-001). Nothing SHALL be stored until Save, and Cancel SHALL add nothing. Outside edit mode an empty Container SHALL show neither the empty state nor the action.

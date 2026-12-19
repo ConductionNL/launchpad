@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 13,
+	"seedVersion": 14,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -701,7 +701,7 @@
 					"widgetId": "people",
 					"gridX": 0,
 					"gridY": 18,
-					"gridWidth": 12,
+					"gridWidth": 4,
 					"gridHeight": 5,
 					"customTitle": "Team Dienstverlening",
 					"content": {
@@ -725,16 +725,21 @@
 						"showSearch": false,
 						"listAvatar": "initials",
 						"avatarShape": "hex",
-						"profileLinks": false
+						"profileLinks": false,
+						"headerLink": {
+							"label": "Werkbord",
+							"href": "/index.php/apps/deck/",
+							"placement": "header"
+						}
 					},
 					"showTitle": 1
 				},
 				{
 					"widgetId": "announcements",
-					"gridX": 0,
-					"gridY": 23,
-					"gridWidth": 12,
-					"gridHeight": 4,
+					"gridX": 4,
+					"gridY": 18,
+					"gridWidth": 8,
+					"gridHeight": 5,
 					"customTitle": "Van Conduction",
 					"content": {
 						"category": "",

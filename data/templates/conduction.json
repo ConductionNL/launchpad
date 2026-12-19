@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 15,
+	"templateVersion": 16,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -638,7 +638,7 @@
 				"widgetId": "people",
 				"gridX": 0,
 				"gridY": 18,
-				"gridWidth": 12,
+				"gridWidth": 4,
 				"gridHeight": 5,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -666,17 +666,22 @@
 					"showSearch": false,
 					"listAvatar": "initials",
 					"avatarShape": "hex",
-					"profileLinks": false
+					"profileLinks": false,
+					"headerLink": {
+						"label": "Werkbord",
+						"href": "/index.php/apps/deck/",
+						"placement": "header"
+					}
 				},
 				"showTitle": 1,
 				"sortOrder": 12
 			},
 			{
 				"widgetId": "announcements",
-				"gridX": 0,
-				"gridY": 23,
-				"gridWidth": 12,
-				"gridHeight": 4,
+				"gridX": 4,
+				"gridY": 18,
+				"gridWidth": 8,
+				"gridHeight": 5,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},

@@ -124,20 +124,28 @@ rows' `widgetTreeJson` in place until REQ-WTL-005 drops the column.
 - **WHEN** the fold runs
 - **THEN** the header's title MUST be `{ nl: 'Welkom', en: 'Welcome' }`
 
+@e2e exclude covered by LanguageFoldTest::testDifferingTextsFoldOnce (phpunit)
+
 #### Scenario: Identical texts add nothing
 
 - **GIVEN** a copy whose texts equal the live ones
 - **THEN** the live placements MUST be unchanged and the report MUST say 0 texts folded
+
+@e2e exclude covered by LanguageFoldTest::testIdenticalTextsAddNothing (phpunit)
 
 #### Scenario: A widget only in the English copy
 
 - **GIVEN** the English copy holds a text widget that the live tree does not
 - **THEN** it MUST be appended hidden with `content.text` as `{ en: '...' }` and the report MUST name it
 
+@e2e exclude covered by LanguageFoldTest::testUnmatchedWidgetIsAppendedHidden (phpunit)
+
 #### Scenario: Second run
 
 - **WHEN** the fold runs again
 - **THEN** nothing MUST change and the report MUST say so
+
+@e2e exclude covered by LanguageFoldTest::testDifferingTextsFoldOnce and LanguageFoldTest::testUnmatchedWidgetIsAppendedHidden (phpunit): the second foldAll() reports 0 folded and 0 appended and adds no placement
 
 ### Requirement: widgetTreeJson is retired with a compatibility window (REQ-WTL-005)
 
@@ -192,6 +200,8 @@ every reader sees in their language.
 - **GIVEN** a version in which a header had `{ nl: 'Welkom', en: 'Welcome' }` and English was later removed
 - **WHEN** Sanne restores that version
 - **THEN** the header MUST hold both values again and English MUST be listed again
+
+@e2e exclude covered by DashboardVersionTextsTest::testRestoreKeepsBothLanguages (the placement keeps both values) and DashboardSnapshotTranslationsTest::testRestoringPutsBackEveryLanguage (the variant is listed again) (phpunit)
 
 ### Requirement: Launchpad's own widgets declare their translatable fields (REQ-WTL-008)
 

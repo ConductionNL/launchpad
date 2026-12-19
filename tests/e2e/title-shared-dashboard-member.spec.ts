@@ -4,7 +4,7 @@
  *
  * What a member sees of the title widget on a dashboard somebody else shares
  * with her (openspec/specs/dashboard-title-widget/spec.md, REQ-TTL-003):
- * no "Widget options" cog and no "Hide for me" on the title, and a personal
+ * no reader menu ("Actions for {title}") and no "Hide for me" on the title, and a personal
  * layer that names the title placement cannot hide it.
  *
  * Olga owns and publishes the dashboard and shares it with Pieter at view
@@ -96,14 +96,17 @@ test.describe('title widget on a shared dashboard (REQ-TTL-003)', () => {
 			const title = page.getByTestId(`widget-placement-${titleId}`)
 			await expect(title).toBeVisible()
 			await expect(title.locator('h1')).toHaveText(`Titel ${T}`)
+			// The reader menu ('Actions for {title}' since #4500, was 'Widget options').
 			await expect(
-				title.getByRole('button', { name: 'Widget options' }),
+				title.locator('.launchpad-widget__cog--reader'),
 			).toHaveCount(0)
 			// The seeded text widget on the same page does carry the cog, so the
 			// absence above is the title's, not the page's.
 			const other = page.getByTestId(`widget-placement-${team!.placementId}`)
 			await expect(
-				other.getByRole('button', { name: 'Widget options' }),
+				other
+					.locator('.launchpad-widget__cog--reader')
+					.getByRole('button', { name: /^Actions for / }),
 			).toBeVisible()
 		} finally {
 			await context.close()

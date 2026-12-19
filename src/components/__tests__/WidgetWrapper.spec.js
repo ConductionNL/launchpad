@@ -171,7 +171,8 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		expect(wrapper.vm.headerLink).toEqual({
 			label: 'Pijplijn Uitbreidingen',
 			href: '/index.php/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten',
-			placement: 'header',
+			// 'header' is the library's 'actions' spot, right of the title.
+			placement: 'actions',
 		})
 	})
 
@@ -207,7 +208,12 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 	})
 
 	it('puts the link where content.headerLink.placement says', () => {
-		for (const placement of ['header', 'title', 'footer']) {
+		// The library's name for each spot: 'header' (right of the title) is its 'actions'.
+		for (const [placement, spot] of [
+			['header', 'actions'],
+			['title', 'title'],
+			['footer', 'footer'],
+		]) {
 			const wrapper = mountWrapper({
 				id: 6,
 				widgetId: 'calendar',
@@ -220,8 +226,24 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 					},
 				},
 			})
-			expect(wrapper.vm.headerLink.placement).toBe(placement)
+			expect(wrapper.vm.headerLink.placement).toBe(spot)
 		}
+	})
+
+	it('keeps a placement named like an object member in the footer', () => {
+		const wrapper = mountWrapper({
+			id: 8,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'Open agenda',
+					href: '/index.php/apps/calendar/',
+					placement: 'toString',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink.placement).toBe('footer')
 	})
 
 	it('keeps the link in the footer for an unknown placement', () => {

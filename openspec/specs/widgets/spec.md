@@ -1474,6 +1474,8 @@ event SHALL render as before.
 - **WHEN** the widget emits `header` with note "9 of 11 present"
 - **THEN** "9 of 11 present" shows in the card header right of the title
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'shows the note a widget reports in the header actions' (vitest)
+
 #### Scenario: The note clears
 
 - **GIVEN** a card showing a header note

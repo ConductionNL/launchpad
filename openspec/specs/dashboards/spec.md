@@ -372,6 +372,8 @@ The system MUST support a third dashboard type `group_shared` in addition to `us
 - WHEN she sends `POST /api/dashboards/group/marketing` with any body
 - THEN the system MUST return HTTP 403
 
+@e2e exclude covered by DashboardApiControllerGroupSharedTest::testCreateGroupReturns403WhenTheCallerMayNotCreateForTheGroup (phpunit)
+
 #### Scenario: Group-shared dashboard appears for every group member
 
 - GIVEN admin has created a group-shared dashboard `D1` with `groupId = 'marketing'`

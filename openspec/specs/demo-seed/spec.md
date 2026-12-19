@@ -95,6 +95,8 @@ the title and its line.
 - WHEN the Start dashboard's title widget content is read
 - THEN `blockOffset` is -16 and `textGap` is 6
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTitleOptionsAreSeeded (phpunit)
+
 ### Requirement: The zuiddrecht Start dashboard's cards keep the height of their content
 Every card of the zuiddrecht seed's Start dashboard below the title and the section headings MUST set
 `content.sizeToContent: true`.
@@ -104,6 +106,8 @@ Every card of the zuiddrecht seed's Start dashboard below the title and the sect
 - WHEN the Start dashboard's attention, stat, calendar, recent-work and announcements placements are read
 - THEN each content has `sizeToContent` true
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCardsAreSeededToKeepTheirOwnHeight (phpunit)
+
 ### Requirement: The zuiddrecht Start dashboard draws Calendar today as a ruled time list
 The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement with the `list` agenda layout and its
 "Open calendar" link in the header, and its own CSS MUST give the list a 92px time column for that dashboard only.
@@ -112,6 +116,8 @@ The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement wit
 - GIVEN the zuiddrecht-boards seed is loaded
 - WHEN the Start dashboard's calendar placement is read
 - THEN its `agendaLayout` is `list` and its `headerLink.placement` is `header`
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCalendarIsSeededAsAListWithAHeaderLink (phpunit)
 
 #### Scenario: The time column rule is scoped to the Start dashboard
 - GIVEN the same seed
@@ -126,6 +132,8 @@ The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the st
 - GIVEN the zuiddrecht-boards seed is loaded
 - WHEN the Start dashboard's stat placements are read
 - THEN their labels are "dossiq · Cases", "pipelinq · Customer contact", "decidiq · Decision-making" and "Tasks · From all apps"
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCardsAreSeededWithTheBoardLabels (phpunit)
 
 #### Scenario: The card padding is scoped to the dashboard
 - GIVEN the zuiddrecht-boards seed is loaded
@@ -142,10 +150,14 @@ OpenRegister and MUST hide when that source is not available.
 - WHEN the Start dashboard's placements are read
 - THEN it has four `stat` placements labelled dossiq, pipelinq, decidiq and Tasks
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheFourCardsAreSeeded (phpunit)
+
 #### Scenario: The dossiq card counts live
 - GIVEN the same dashboard
 - WHEN the dossiq card is read
 - THEN its source is register dossiq, schema case, metric count
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheDossiqCardCountsLive (phpunit)
 
 ### Requirement: The Start page's My work tiles stand as board LpStart
 The zuiddrecht demo seed's Start dashboard MUST draw the "My work" heading without a rule and its four count tiles with
@@ -203,6 +215,8 @@ with 9px above and below.
 - **WHEN** the teamleider page is read
 - **THEN** its "Team vandaag" placement has `content.listAvatar` "initials" and `--cn-people-list-row-padding` "9px 0"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTeamTodayDrawsInitialsRows (phpunit)
+
 ### Requirement: Team vandaag lists team registratie in the board's order
 
 The kvk-boards seed SHALL configure Team vandaag to show Sanne Verhoeven, Yusuf Demir, Iris Brouwer, Petra Kwakman,
@@ -212,3 +226,5 @@ Lotte de Graaf, Noor El Idrissi and Thomas Akkerman, in that order, each with th
 - **GIVEN** the kvk-boards seed
 - **THEN** Team vandaag's `order` names those seven uids in that order and its `limit` is seven
 - **AND** its `showFields` are organisation and status
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTeamTodayListsSevenInOrder (phpunit)

@@ -1105,24 +1105,28 @@ function viewerPlacementsOf(vm) {
 	if (vm.isEditMode) {
 		return all
 	}
-	const unavailable = vm.unavailableSources || {}
 	const offered = all.filter((p) =>
 		shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
-	// A widget whose source is unavailable is left out and its row closes up, so the
-	// widget beside it does not sit next to an empty cell.
-	const shown = withoutClosingUp(
-		offered,
-		new Set(
-			offered.filter(
-				(p) =>
-					hidesWhenUnavailable(p)
-					&& unavailable[sourceKey(p.content)] === true,
-			),
-		),
-	)
+	const shown = withoutUnavailableSources(offered, vm.unavailableSources || {})
 	// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
 	return withoutUnavailableNcWidgets(shown, vm.availableWidgets)
+}
+
+/**
+ * Leaves out the placements whose source is unavailable and closes up their
+ * rows, so the widget beside one does not sit next to an empty cell.
+ *
+ * @param {Array<object>} placements The placements offered to the viewer.
+ * @param {object} unavailable Source key to `true` for each unavailable source.
+ * @return {Array<object>} The placements left, rows closed up.
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022-a-list-on-a-register-that-is-not-here-is-hidden
+ */
+function withoutUnavailableSources(placements, unavailable) {
+	const hidden = placements.filter(
+		(p) => hidesWhenUnavailable(p) && unavailable[sourceKey(p.content)] === true,
+	)
+	return withoutClosingUp(placements, new Set(hidden))
 }
 
 /**

@@ -51,7 +51,7 @@ final class EmbedUsageEvent {
 	 *
 	 * @var integer
 	 */
-	private const MEDIUM_BELOW = 1200;
+	private const MEDIUM_BELOW = 1280;
 
 	/**
 	 * The stored event.

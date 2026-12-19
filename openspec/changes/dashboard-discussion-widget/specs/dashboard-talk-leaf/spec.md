@@ -24,11 +24,15 @@ it SHALL say so instead of rendering the conversation.
 - **WHEN** a member of `marketing` opens that dashboard
 - **THEN** the widget MUST render the dashboard's Talk conversation
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/DiscussionWidget.spec.js 'mounts the talk leaf on a group dashboard, keyed by the dashboard uuid' (vitest)
+
 #### Scenario: Shared personal dashboard shows the discussion widget
 
 - **GIVEN** a personal dashboard the owner has shared with user `alice`, with a discussion widget
 - **WHEN** the owner or `alice` opens the dashboard
 - **THEN** the widget MUST render the dashboard's Talk conversation
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/DiscussionWidget.spec.js "mounts on my dashboard once its shares are read, and asks nothing for someone else's" (vitest)
 
 #### Scenario: Unshared personal dashboard explains instead
 
@@ -36,6 +40,8 @@ it SHALL say so instead of rendering the conversation.
 - **WHEN** its owner opens it
 - **THEN** the widget MUST say that a discussion needs a shared dashboard
 - **AND** no Talk room MUST be created and the leaf MUST NOT be requested
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/DiscussionWidget.spec.js 'says a discussion needs a shared dashboard on my unshared dashboard, and mounts no leaf' (vitest)
 
 #### Scenario: No panel without the widget
 

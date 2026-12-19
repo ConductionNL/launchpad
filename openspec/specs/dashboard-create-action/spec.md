@@ -36,6 +36,8 @@ A demo seed dashboard MAY carry `createAction`. Loading the seed SHALL validate 
 - **WHEN** Femke Stam's start page "Financiën" is read
 - **THEN** its create action label is `{nl: "Nieuwe factuur", en: "New invoice"}`
 
+@e2e exclude covered by ZuidwaardBoardsTest::testTheStartPagesNameTheBoardsCreateButton (phpunit)
+
 ### Requirement: REQ-DCA-003 The start page declares its create action for the top bar
 
 The start page SHALL declare the open dashboard's create action as one hidden link carrying `data-page-create`, its text the label in the reader's language (falling back to the dashboard's primary language) and its `href` the path under this Nextcloud's root. The link SHALL draw nothing and SHALL not be in the accessibility tree; the house style's create button in the top bar reads it as the page's own create action. Without a usable create action the page SHALL declare nothing.
@@ -49,3 +51,5 @@ The start page SHALL declare the open dashboard's create action as one hidden li
 #### Scenario: The owner's page declares nothing
 - **GIVEN** Marloes Verbrugge's start page "Het bedrijf vandaag" without a create action
 - **THEN** the page holds no `[data-page-create]` link and the zuidwaard top bar draws no create button
+
+@e2e exclude covered by ZuidwaardBoardsTest::testTheStartPagesNameTheBoardsCreateButton (phpunit)

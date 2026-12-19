@@ -69,6 +69,8 @@ The system SHALL serialise the active filter state into a URL query parameter an
 - **WHEN** the page loads
 - **THEN** both clauses SHALL be restored with `source=urlBootstrap` and the visible widgets SHALL reflect the filtered numbers without any user action
 
+@e2e exclude covered by src/composables/__tests__/useFilterUrlSync.spec.js 'opens a bookmarked link with its clauses as urlBootstrap' (vitest)
+
 #### Scenario: Malformed URL parameter does not crash
 
 - **GIVEN** a URL whose `f` parameter is malformed
@@ -86,6 +88,8 @@ When a click publishes a clause for a dimension that is part of a `hierarchy_des
 - **GIVEN** the `nl-administrative` hierarchy is active on a dashboard, with current clauses `gemeenteCode=GM0355` and `wijkCode=WK0355001`
 - **WHEN** the user clicks "Provincie Utrecht" on a province-level widget (publishing `provincieCode=PV09`)
 - **THEN** the bus SHALL contain only `{provincieCode=PV09}` (gemeente and wijk are cleared because they are descendants) and the breadcrumb SHALL show "Provincie Utrecht"
+
+@e2e exclude covered by src/composables/__tests__/useFilterBus.spec.js 'drilling up to a provincie clears the gemeente and wijk below it' (vitest)
 
 #### Scenario: Drilling down infers ancestor filters
 

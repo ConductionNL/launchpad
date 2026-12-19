@@ -131,7 +131,7 @@
 			<!-- REQ-TMPL-022: a widget whose source is still being asked for keeps
 			     its placeholder, so it does not show before the answer; it is
 			     created and reads beside the question (REQ-TMPL-022b). -->
-			<LazyMount :eager="mountsAtOnce">
+			<LazyMount :eager="mountsAtOnce" :rootMargin="contentRootMargin">
 				<WidgetErrorBoundary @failed="contentLoaded = true">
 					<WidgetRenderer
 						ref="renderer"
@@ -277,7 +277,7 @@ import {
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { placementShowsTitle } from '../utils/calendarCardContent.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
-import { inFirstReach } from '../utils/firstViewport.js'
+import { inFirstViewport } from '../utils/firstViewport.js'
 import { syncScrollRegions } from '../utils/focusableScrollRegion.js'
 import { withQuery } from '../utils/objectListExtras.js'
 import { readerText } from '../utils/readerLanguage.js'
@@ -288,6 +288,12 @@ import {
 	menuTitle as placementMenuTitle,
 	resolveWidgetTitle,
 } from '../utils/widgetTitle.js'
+
+/**
+ * The observer margin of a widget's content: none, so content below the first
+ * screen mounts when its card comes into view.
+ */
+export const WIDGET_ROOT_MARGIN = '0px'
 
 /**
  * A text as written: the identity translate.
@@ -542,16 +548,31 @@ export default {
 		/**
 		 * Whether the content mounts at once instead of when it comes into
 		 * view: in edit mode, in the headless export render (`?export=1`),
-		 * which prints the whole dashboard, and within the observer's reach at
-		 * load (first screen and one viewport height below), where waiting
-		 * for the observer only starts the source read after the first render.
+		 * which prints the whole dashboard, and on the first screen. A widget
+		 * further down waits until its card is in view or the page has
+		 * settled, so its source read is not part of the page's load
+		 * (widgets-below-first-screen-wait-for-view).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
-		 * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+		 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 		 */
 		mountsAtOnce() {
-			return this.editMode || isExportRender() || inFirstReach(this.placement)
+			return (
+				this.editMode || isExportRender() || inFirstViewport(this.placement)
+			)
+		},
+
+		/**
+		 * How far ahead of the visible area a widget below the first screen
+		 * mounts: not ahead at all, so a card mounts when it comes into view
+		 * (or once the page has settled), not as soon as the observer first
+		 * reports a card one screen down.
+		 *
+		 * @return {string} The observer's rootMargin.
+		 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
+		 */
+		contentRootMargin() {
+			return WIDGET_ROOT_MARGIN
 		},
 
 		/**

@@ -176,6 +176,8 @@ class) MUST be restyled on upgrade; a tile its owner changed is kept.
 - **WHEN** the post-migration repair runs
 - **THEN** the first MUST show `nextcloud-white.svg` on `#0082C9` and the second MUST be unchanged
 
+@e2e exclude covered by RestyleSeededTilesTest::testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft (phpunit): each update sets the shipped white SVG on the brand colour and matches only a legacy seeded icon, so an icon the owner set stays
+
 #### Scenario: The Sendent tile shows the mark without the wordmark
 - **GIVEN** a start page seeded before this change, whose Sendent tile carries `sendent-logo-white.svg`
 - **WHEN** the app upgrades

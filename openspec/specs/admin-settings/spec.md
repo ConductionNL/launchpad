@@ -1102,6 +1102,8 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** an author configures a live tile on `http://169.254.169.254/latest/meta-data/`
 - **THEN** the request is refused before a connection opens and the tile shows the blocked-private message
 
+@e2e exclude covered by EgressGuardTest::testTheGuardedGetRefusesBeforeConnecting (phpunit), which asserts the metadata address is refused as blocked-private with the client never called
+
 #### Scenario: A public name that resolves privately
 
 - **GIVEN** the mode is Allow all and `inside.example.net` resolves to `203.0.113.10` and `10.0.0.5`

@@ -5435,7 +5435,7 @@
                 ],
                 "parameters": [
                     {
-                        "name": "groups",
+                        "name": "query",
                         "in": "query",
                         "required": false,
                         "schema": {
@@ -5443,7 +5443,7 @@
                         }
                     },
                     {
-                        "name": "query",
+                        "name": "groups",
                         "in": "query",
                         "required": false,
                         "schema": {

@@ -175,6 +175,8 @@ announcement.
 - **WHEN** Jan, in English, opens the dashboard
 - **THEN** the headlines MUST show in Dutch, as the feed has them
 
+@e2e exclude covered by tests/Unit/Service/NewsWidgetServiceTest.php::testFeedItemsAreNeverLanguageMaps (phpunit; the feed read takes no reader language, so a Dutch item is served as written to every reader)
+
 ### Requirement: The category reads in the reader's language (REQ-ATL-007)
 
 An announcement's `category` column MUST stay one value: the key a news widget filters on, a reader follows and an

@@ -61,6 +61,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** App ids the Activity app reports under another name than the reader knows. */
 const APP_LABELS = { dav: 'calendar', spreed: 'talk' }
 
+/** Activities asked for per request: enough for the default six rows in one read. */
+export const ACTIVITY_PAGE = 50
+
+/** The most activities read in all, the single read the widget made before paging. */
+export const ACTIVITY_MAX = 200
+
 /**
  * When something was done, as the boards word it in recent work: this
  * morning, afternoon or evening for today, the weekday within the last week,
@@ -193,6 +199,73 @@ export function recentWorkRows(activities, limit, now, locale, apps = []) {
 }
 
 /**
+ * Read the reader's own activity a page at a time, newest first, until the
+ * rows it gives fill the widget, the feed ends or ACTIVITY_MAX entries are
+ * read. One page of ACTIVITY_PAGE is enough for most readers, so the
+ * Workspace no longer waits on a 200-entry read on every load (ADR-124).
+ * A 304 or a failure on a later page ends the feed with what was read; on
+ * the first page it is thrown, so the widget can tell no activity from no app.
+ *
+ * @param {object} feed What to read and when to stop.
+ * @param {object} feed.http The axios instance.
+ * @param {string} feed.url The Activity API's own-activity URL.
+ * @param {(activities: Array<object>) => boolean} feed.enough Whether these activities fill the widget.
+ * @return {Promise<Array<object>>} The activities read, newest first.
+ * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
+ */
+export async function readOwnActivity(feed) {
+	const activities = []
+	let read = { last: null, ended: false }
+	while (!read.ended && activities.length < ACTIVITY_MAX) {
+		read = await readActivityPage(feed, read.last)
+		activities.push(...read.page)
+		read.ended = read.ended || feed.enough(activities)
+	}
+	return activities
+}
+
+/**
+ * One page of the reader's own activity after `since` (from the start when
+ * null). A failure on the first page is thrown; on a later page it ends the
+ * feed with an empty page.
+ *
+ * @param {{http: object, url: string}} feed The axios instance and the URL.
+ * @param {number|null} since The last activity id already read.
+ * @return {Promise<{page: Array<object>, last: number, ended: boolean}>}
+ * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
+ */
+async function readActivityPage(feed, since) {
+	const params = { format: 'json', limit: ACTIVITY_PAGE }
+	if (since !== null) {
+		params.since = since
+	}
+	const response = await feed.http.get(feed.url, { params }).catch((error) => {
+		if (since === null) {
+			throw error
+		}
+		return null
+	})
+	return activityPage(response)
+}
+
+/**
+ * The entries of one Activity API answer, the id to read on after and
+ * whether the feed ended there.
+ *
+ * @param {object|null} response The axios response, null after a failed later page.
+ * @return {{page: Array<object>, last: number, ended: boolean}}
+ * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
+ */
+function activityPage(response) {
+	const data = response?.data?.ocs?.data
+	const page = Array.isArray(data) ? data : []
+	const given = response?.headers?.['x-activity-last-given']
+	const last = Number(given ?? page[page.length - 1]?.activity_id)
+	const ended = page.length < ACTIVITY_PAGE || !Number.isFinite(last)
+	return { page, last, ended }
+}
+
+/**
  * RecentWorkWidget: "Verder waar u was" on LpToday. The reader's own
  * recent work from the Activity app (its `self` filter), so what colleagues
  * or other apps did does not show here.
@@ -231,16 +304,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
 		 */
 		rows() {
-			const limit =
-				Number(this.content?.limit) > 0 ? Number(this.content.limit) : 6
-			const apps = Array.isArray(this.content?.apps) ? this.content.apps : []
-			return recentWorkRows(
-				this.activities,
-				limit,
-				new Date(),
-				readerDateLocale(),
-				apps,
-			)
+			return this.rowsOf(this.activities)
 		},
 	},
 
@@ -266,13 +330,12 @@ export default {
 			import('@nextcloud/router'),
 		])
 		try {
-			const { data } = await axios.get(
-				generateOcsUrl('/apps/activity/api/v2/activity/self'),
-				{
-					params: { format: 'json', limit: 200 },
-				},
-			)
-			this.activities = Array.isArray(data?.ocs?.data) ? data.ocs.data : []
+			this.activities = await readOwnActivity({
+				http: axios,
+				url: generateOcsUrl('/apps/activity/api/v2/activity/self'),
+				enough: (activities) =>
+					this.rowsOf(activities).length >= this.rowLimit(),
+			})
 		} catch (error) {
 			// 304 means no activity yet; anything else means the app cannot answer.
 			this.unavailable = error?.response?.status !== 304
@@ -281,7 +344,38 @@ export default {
 		}
 	},
 
-	methods: { t },
+	methods: {
+		t,
+
+		/**
+		 * The most rows the widget shows: its content's limit, six by default.
+		 *
+		 * @return {number}
+		 * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
+		 */
+		rowLimit() {
+			return Number(this.content?.limit) > 0 ? Number(this.content.limit) : 6
+		},
+
+		/**
+		 * The rows these activities give under the widget's own limit and apps.
+		 *
+		 * @param {Array<object>} activities Own-activity entries, newest first.
+		 * @return {Array<{key: string, title: string, meta: string, link: string}>}
+		 * @spec openspec/changes/archive/2026-11-24-recent-work-and-web-search-widgets/specs/widgets/spec.md#requirement-recent-work-shows-where-the-reader-left-off-req-wdg-032
+		 */
+		rowsOf(activities) {
+			const limit = this.rowLimit()
+			const apps = Array.isArray(this.content?.apps) ? this.content.apps : []
+			return recentWorkRows(
+				activities,
+				limit,
+				new Date(),
+				readerDateLocale(),
+				apps,
+			)
+		},
+	},
 }
 </script>
 

@@ -385,7 +385,8 @@ test.describe
 			tileTitle: 'New Tile',
 			tileIcon: 'icon-link',
 			tileIconType: 'class',
-			tileBackgroundColor: '#0082c9',
+			// No colour: the tile draws on the theme's primary colour (#3487).
+			tileBackgroundColor: '',
 			tileTextColor: '#ffffff',
 			tileLinkType: 'app',
 			tileLinkValue: '',

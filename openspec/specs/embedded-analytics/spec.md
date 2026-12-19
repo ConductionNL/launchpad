@@ -169,6 +169,8 @@ THEN the response SHALL be 401 with body:
   AND the response latency SHALL be constant-time-comparable to a non-revoked rejection (to prevent timing oracle attacks)
   AND a `embed_usage_event` row SHALL be written with `responseStatusCode: 401`
 
+@e2e exclude covered by EmbedGateTest::testARevokedTokenIsA401, EmbedTokenMiddlewareTest::testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView (401 body and the event with 401) and EmbedTokenServiceTest::testRevocationIsDecidedOnlyAfterTheConstantTimeHashComparison (revocation is decided only after the hash_equals comparison every token passes) (phpunit)
+
 #### Scenario: 2.5 — Invalid JWT signature returns 401
 
 GIVEN a JWT with an invalid signature (e.g., tampered payload)
@@ -279,12 +281,16 @@ WHEN the render route processes the request
 THEN the route SHALL respond 403 with body `{error: "origin_mismatch"}`
   AND a `embed_usage_event` SHALL be written with `responseStatusCode: 403`
 
+@e2e exclude covered by EmbedTokenMiddlewareTest::testABearerRequestFramedFromAnotherOriginIsA403WrittenAsAPageView and EmbedGateTest::testAFramingPageOutsideTheHostOriginsIsRefused (phpunit)
+
 #### Scenario: 3.7 — No Referer header (privacy-preserving browser configuration)
 
 GIVEN a request with no `Referer` header
   AND the `Sec-Fetch-Site` header indicates `same-site`
 THEN the route SHALL allow the request (assume same-origin; Referer is not available in privacy-preserving configurations)
   AND a `embed_usage_event` SHALL be written with `responseStatusCode: 200`
+
+@e2e exclude covered by EmbedControllerTest::testABearerRequestWithoutAReferrerOnASameSiteRequestRendersAndIsWritten (phpunit)
 
 #### Scenario: 3.8 — Admin UI displays CSP header preview
 

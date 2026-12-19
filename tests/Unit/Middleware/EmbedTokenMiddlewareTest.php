@@ -187,6 +187,52 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		$this->assertSame(['error' => 'token_revoked', 'message' => 'The provided token has been revoked'], $response->getData());
 	}//end testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView()
 
+	/**
+	 * A Bearer token framed by a page off its host origins: the render route
+	 * answers 403 origin_mismatch and writes the refused page view with 403.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-36--referer-header-check-defence-in-depth
+	 */
+	public function testABearerRequestFramedFromAnotherOriginIsA403WrittenAsAPageView(): void {
+		$token = EmbedToken::fromObject([
+			'id' => 'token-1',
+			'subject' => ['type' => 'widget', 'id' => '42'],
+			'scope' => ['mode' => 'read'],
+			'hostOrigins' => ['https://intranet.example.com'],
+		]);
+		$this->tokens->method('validateToken')->willReturn($token);
+		$request    = $this->request(
+			method: 'GET',
+			path: '/embed/widget/42',
+			headers: ['Authorization' => 'Bearer ' . self::jwt(), 'Referer' => 'https://evil.example.com/page', 'User-Agent' => 'Firefox/125.0']
+		);
+		$middleware = $this->middleware(request: $request);
+		$controller = $this->createMock(EmbedController::class);
+		$middleware->beforeController($controller, 'render');
+		$this->assertSame('bearer', $this->context->form());
+
+		// What EmbedController::admitted() throws for this request.
+		$refusal = (new EmbedGate($this->tokens, new ScopeEnforcementService(), new JoseEncoding()))
+			->originRefusal(request: $request, token: $token, form: $this->context->form());
+		$this->assertNotNull($refusal);
+
+		$this->telemetry->expects($this->once())->method('record')->with(
+			'token-1',
+			'pageView',
+			'',
+			'https://evil.example.com/page',
+			'Firefox/125.0',
+			null,
+			403,
+			$this->greaterThanOrEqual(0)
+		);
+		$response = $middleware->afterException($controller, 'render', $refusal);
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame('origin_mismatch', $response->getData()['error']);
+	}//end testABearerRequestFramedFromAnotherOriginIsA403WrittenAsAPageView()
+
 	public function testARefusalWithoutAViewportIsWrittenWithNone(): void {
 		$this->tokens->method('validateToken')->willThrowException(new TokenExpiredException('expired'));
 		$request    = $this->request(method: 'GET', path: '/embed/widget/42', headers: [], params: ['token' => self::jwt(), 'viewport' => '']);

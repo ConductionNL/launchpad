@@ -113,7 +113,7 @@
 						<label
 							v-if="form.requiresConfirmation"
 							class="announcement-editor__label">
-							{{ t('launchpad', 'Confirm before') }}
+							{{ t('launchpad', 'Confirm before (optional)') }}
 							<input
 								v-model="form.confirmBefore"
 								type="date"
@@ -298,9 +298,23 @@
 					@click="requestClose">
 					{{ t('launchpad', 'Cancel') }}
 				</NcButton>
+				<!-- Ruben 19 Dec 2026: a disabled Publish says why, next to it. -->
+				<p
+					v-if="publishBlocker !== ''"
+					id="announcement-editor-publish-reason"
+					class="announcement-editor__publish-reason"
+					role="status"
+					data-test="editor-publish-reason">
+					{{ publishBlocker }}
+				</p>
 				<NcButton
 					variant="primary"
-					:disabled="busy || titleMissing || endTimeError !== ''"
+					:disabled="busy || publishBlocker !== ''"
+					:aria-describedby="
+						publishBlocker !== ''
+							? 'announcement-editor-publish-reason'
+							: null
+					"
 					data-test="editor-publish"
 					@click="submit">
 					{{ primaryLabel }}
@@ -363,7 +377,6 @@ import NoticeBanner from '../components/Announcements/NoticeBanner.vue'
 import DiscardChangesDialog from './DiscardChangesDialog.vue'
 import { LANGUAGE_CODES } from '../constants/languageCodes.js'
 import { announcementsApi } from '../services/announcementsApi.js'
-import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
 import { readerDateLocale } from '../utils/readerDateLocale.js'
 
@@ -453,6 +466,38 @@ export function formFromAnnouncement(item) {
 			? toLocalInput(item.confirmBefore).slice(0, 10)
 			: '',
 	}
+}
+
+/** Days a new announcement shows by default ("Show until"). */
+export const DEFAULT_SHOW_DAYS = 30
+
+/**
+ * The "Show until" a new announcement starts with: DEFAULT_SHOW_DAYS after
+ * now, so a form with only a title and text can be published (REQ-ANN-001).
+ *
+ * @param {Date} now The current moment.
+ * @return {string} The `datetime-local` value.
+ * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ */
+export function defaultExpiresAt(now) {
+	const end = new Date(now.getTime() + DEFAULT_SHOW_DAYS * 24 * 60 * 60 * 1000)
+	return toLocalInput(end.toISOString())
+}
+
+/**
+ * Why Publish is disabled, shown next to it: a missing title, then the end
+ * time's problem; '' when it can go on.
+ *
+ * @param {boolean} titleMissing Whether the primary title is empty.
+ * @param {string} endTimeError The end-time problem, or ''.
+ * @return {string}
+ * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ */
+export function publishBlockerText(titleMissing, endTimeError) {
+	if (titleMissing) {
+		return t('launchpad', 'Title is required')
+	}
+	return endTimeError
 }
 
 /**
@@ -674,7 +719,7 @@ export default {
 						dismissible: true,
 						allowComments: true,
 						publishAt: '',
-						expiresAt: '',
+						expiresAt: defaultExpiresAt(new Date()),
 						requiresConfirmation: false,
 						confirmBefore: '',
 					},
@@ -948,6 +993,16 @@ export default {
 		},
 
 		/**
+		 * Why Publish (or Schedule) is disabled, '' when it is not.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		publishBlocker() {
+			return publishBlockerText(this.titleMissing, this.endTimeError)
+		},
+
+		/**
 		 * Whether "Show until" shows its problem: once the author filled it in
 		 * or left it, never on a form nobody touched yet (#3464).
 		 *
@@ -978,6 +1033,7 @@ export default {
 		this.initialForm = JSON.stringify(this.form)
 		this.loadGroups()
 		this.loadReach()
+		this.searchPreviewAs('')
 	},
 
 	methods: {
@@ -1141,17 +1197,18 @@ export default {
 		async searchPreviewAs(query) {
 			const trimmed = String(query ?? '').trim()
 			const seq = ++this.previewAsSeq
-			if (trimmed === '') {
-				this.previewAsOptions = []
-				return
-			}
 			this.previewAsLoading = true
 			try {
-				const response = await api.searchSharees(trimmed)
+				// The people the announcement reaches, not the share picker's
+				// directory: sharing limits hid everyone on cloud (19 Dec 2026).
+				const users = await announcementsApi.people(
+					this.form.targetGroups,
+					trimmed,
+				)
 				if (seq !== this.previewAsSeq) {
 					return
 				}
-				this.previewAsOptions = (response?.data?.users ?? [])
+				this.previewAsOptions = (users ?? [])
 					.filter((user) => user?.id)
 					.map((user) => ({
 						id: String(user.id),
@@ -1384,6 +1441,12 @@ export default {
 	justify-content: flex-end;
 	gap: 8px;
 	width: 100%;
+}
+
+.announcement-editor__publish-reason {
+	align-self: center;
+	margin: 0;
+	color: var(--color-text-maxcontrast);
 }
 
 .announcement-editor__actions-start {

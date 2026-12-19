@@ -197,6 +197,8 @@ class ConductionBoardsTest extends TestCase {
 		$link    = $team['content']['headerLink'];
 		$this->assertSame(expected: ['Werkbord', '/index.php/apps/deck/'], actual: [$link['label'], $link['href']]);
 		$this->assertSame(expected: 'Board', actual: self::data(path: 'templates/conduction.en.json')['strings']['Werkbord']);
+		// The board rules off the task list under its title (content.listHead).
+		$this->assertTrue(condition: $byTitle['Mijn taken']['content']['listHead']);
 	}//end testTheTeamAndTheNewsShareOneRow()
 
 	/**

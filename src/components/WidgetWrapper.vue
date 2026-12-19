@@ -490,10 +490,18 @@ export default {
 		 * and the rows do not drop when the renderer arrives (live 28 Nov:
 		 * 9 px on Agenda vandaag, first-paint-skeleton REQ-FPS-003).
 		 *
+		 * A placement may say otherwise with `content.listHead` (a boolean):
+		 * board conduction/LpToday rules off its task list under the title and
+		 * draws its news card without that rule.
+		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		drawsListHead() {
+			const own = this.placement?.content?.listHead
+			if (typeof own === 'boolean') {
+				return own
+			}
 			return LIST_HEAD_TYPES.includes(this.placement?.widgetId)
 		},
 

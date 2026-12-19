@@ -112,25 +112,7 @@ class SetupSteps {
 			return 'skipped (not in config)';
 		}
 
-		$value    = $config['admin_role_group'];
-		$groupIds = [$value];
-		if (is_array(value: $value) === true) {
-			$groupIds = $value;
-		}
-
-		if ($groupIds === [] || array_is_list(array: $groupIds) === false) {
-			throw new InvalidArgumentException(
-				message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
-			);
-		}
-
-		foreach ($groupIds as $groupId) {
-			if (is_string(value: $groupId) === false || trim(string: $groupId) === '') {
-				throw new InvalidArgumentException(
-					message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
-				);
-			}
-		}
+		$groupIds = $this->adminRoleGroupIds(value: $config['admin_role_group']);
 
 		$assigned = false;
 		foreach ($groupIds as $groupId) {
@@ -153,6 +135,37 @@ class SetupSteps {
 
 		return 'already configured, skipping';
 	}//end applyAdminRole()
+
+	/**
+	 * Read `admin_role_group` as a list of group ids.
+	 *
+	 * @param mixed $value The parsed YAML value: a group id or a list of them.
+	 *
+	 * @return string[] The group ids.
+	 *
+	 * @throws InvalidArgumentException When the value is not a group id or a non-empty list of group ids.
+	 *
+	 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-010-cli-command-for-non-interactive-setup-iac-friendly
+	 */
+	private function adminRoleGroupIds(mixed $value): array {
+		$groupIds = [$value];
+		if (is_array(value: $value) === true) {
+			$groupIds = $value;
+		}
+
+		$valid = $groupIds !== [] && array_is_list(array: $groupIds) === true;
+		foreach ($groupIds as $groupId) {
+			$valid = $valid === true && is_string(value: $groupId) === true && trim(string: $groupId) !== '';
+		}
+
+		if ($valid === false) {
+			throw new InvalidArgumentException(
+				message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
+			);
+		}
+
+		return $groupIds;
+	}//end adminRoleGroupIds()
 
 	/**
 	 * Apply Step 5 — store the structured footer config (REQ-WIZ-007,

@@ -95,14 +95,15 @@ class SetupSteps {
 	}//end applyDemoData()
 
 	/**
-	 * Apply Step 4 — give one group the Dashboard Admin role (REQ-WIZ-006,
-	 * REQ-WIZ-010). A group that already holds it gets no second row.
+	 * Apply Step 4 — give one group, or each group of a list, the Dashboard
+	 * Admin role (REQ-WIZ-006, REQ-WIZ-010). A group that already holds it
+	 * gets no second row.
 	 *
 	 * @param array<string,mixed> $config Parsed YAML.
 	 *
 	 * @return string The outcome: done, already configured or skipped.
 	 *
-	 * @throws InvalidArgumentException When `admin_role_group` is not a non-empty string.
+	 * @throws InvalidArgumentException When `admin_role_group` is not a group id or a non-empty list of group ids.
 	 *
 	 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-010-cli-command-for-non-interactive-setup-iac-friendly
 	 */
@@ -111,24 +112,46 @@ class SetupSteps {
 			return 'skipped (not in config)';
 		}
 
-		$groupId = $config['admin_role_group'];
-		if (is_string($groupId) === false || trim(string: $groupId) === '') {
+		$value    = $config['admin_role_group'];
+		$groupIds = [$value];
+		if (is_array(value: $value) === true) {
+			$groupIds = $value;
+		}
+
+		if ($groupIds === [] || array_is_list(array: $groupIds) === false) {
 			throw new InvalidArgumentException(
-				message: "Invalid setup.yaml: 'admin_role_group' must be a group id"
+				message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
 			);
 		}
 
-		if ($this->roles->hasGroupRole(groupId: $groupId, role: RoleAssignment::ROLE_ADMIN) === true) {
-			return 'already configured, skipping';
+		foreach ($groupIds as $groupId) {
+			if (is_string(value: $groupId) === false || trim(string: $groupId) === '') {
+				throw new InvalidArgumentException(
+					message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
+				);
+			}
 		}
 
-		$this->roles->assignRole(
-			userId: null,
-			groupId: $groupId,
-			role: RoleAssignment::ROLE_ADMIN,
-			assignedBy: self::ASSIGNED_BY
-		);
-		return 'done';
+		$assigned = false;
+		foreach ($groupIds as $groupId) {
+			if ($this->roles->hasGroupRole(groupId: $groupId, role: RoleAssignment::ROLE_ADMIN) === true) {
+				continue;
+			}
+
+			$this->roles->assignRole(
+				userId: null,
+				groupId: $groupId,
+				role: RoleAssignment::ROLE_ADMIN,
+				assignedBy: self::ASSIGNED_BY
+			);
+			$assigned = true;
+		}
+
+		if ($assigned === true) {
+			return 'done';
+		}
+
+		return 'already configured, skipping';
 	}//end applyAdminRole()
 
 	/**

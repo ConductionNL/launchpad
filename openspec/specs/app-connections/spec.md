@@ -153,3 +153,5 @@ REQ-LP-CONN-003 reports it. A connection no placement uses SHALL NOT be listed. 
 - **WHEN** a dashboard with the connections widget renders
 - **THEN** the widget says "Connection states need the Integrations app"
 - **AND** the widget picker does not offer "Koppelingen van dit dashboard"
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ConnectionsWidget.spec.js 'says it needs the Integrations app without integriq, and reads nothing' and 'the connections type' (vitest)

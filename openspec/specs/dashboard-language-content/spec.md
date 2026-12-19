@@ -359,6 +359,8 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 - **AND** someone who may change it MUST get the stored "Today", so a save does not write the translation over it
 - **AND** once an administrator renames it, every reader MUST get the administrator's name
 
+@e2e exclude covered by DashboardPayloadsTest::testVisibleListNamesTheStartPageInTheReadersLanguage and DashboardPayloadsTest::testAReaderOfTheStartPageGetsItsTextsInTheirLanguage (phpunit)
+
 #### Scenario: The start page's seeded widget texts in the reader's language
 
 - **GIVEN** the start page as the app seeds it (REQ-DWB-008) on an English instance, with "First thing today", the
@@ -370,6 +372,8 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 - **AND** a start page seeded on a Dutch instance MUST read in English for an English reader
 - **AND** someone who may change it MUST get the stored texts, so a save does not write the translation over them
 - **AND** a title or description an administrator changed MUST show as written for every reader
+
+@e2e exclude covered by DashboardPayloadsTest::testAReaderOfTheStartPageGetsItsSeededWidgetTextsInTheirLanguage and DashboardPayloadsTest::testAStartPageSeededInTheInstanceLanguageReadsInEnglish (phpunit)
 
 ### Requirement: A dashboard owner manages language versions in the settings dialog (REQ-LANGUI-001)
 

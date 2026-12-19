@@ -937,6 +937,8 @@ The kvk example set's teamleider page SHALL show the figure notes, header note a
 - WHEN ruud.hofstede opens the team lead start page
 - THEN the figures read "+3 sinds vrijdag", "norm 5, vorige maand 3,9", "2 al over tijd", "klok staat stil" and "3 inschrijvingen" under their numbers
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkTeamLeadFiguresCarryTheBoardsNotes (phpunit)
+
 #### Scenario: Doorlooptijd notes
 - GIVEN the same page
 - THEN Doorlooptijd per zaaktype shows "werkdagen, afgesloten in november" beside its title and the board's footnote below
@@ -1024,6 +1026,8 @@ kvk-boards.en.json.
 - **GIVEN** the kvk-boards seed
 - **THEN** the band figures' notes are those five texts in that order
 - **AND** each note is a key of kvk-boards.en.json's strings
+
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkTeamLeadFiguresCarryTheBoardsNotes (phpunit)
 
 ### Requirement: The kvk Dashboard marks a case waiting on the company grey
 The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWhen` on `pauseWaitingOn` not empty.
@@ -1300,6 +1304,8 @@ The kvk-boards seed's registratie page (board kvk/LpStart) MUST set `content.row
 - WHEN she opens her start page
 - THEN its row in "Mijn werkvoorraad" starts with a bar in the error colour and the list shows no column header
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkRegistratieWorkQueueRowsCarryAMark (phpunit)
+
 ### Requirement: The kvk registratie work list draws the board's plain rows
 The kvk-boards seed's `registratie` page (board kvk/LpStart) MUST draw "Mijn werkvoorraad" with `rowTitle: "plain"`,
 one column whose secondary line is the row's meta line, at most four rows, no pager and no create button.
@@ -1487,6 +1493,8 @@ The kvk `kcc` page's Nieuws van KVK, Mail and Recente bestanden placements MUST 
 - GIVEN the kvk demo seed is installed
 - WHEN the kcc page's placements 5 to 7 are read
 - THEN their styleConfig.cssVars `--cn-widget-header-gap` are 9px, 11px and 11px
+
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard (phpunit)
 
 ### Requirement: A demo seed dashboard can set its background colour
 A demo seed dashboard MAY carry `themeBackgroundColor` as a `#rrggbb` (or `#rgb`) colour; loading the seed MUST store it

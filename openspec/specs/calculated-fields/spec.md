@@ -263,6 +263,8 @@ The system SHALL apply `formatOptions` only at render time on the client, and SH
 - THEN the displayed string SHALL be `€ 1.234,50`
 - AND the underlying value passed to alerting/export SHALL remain `1234.5` (not a string)
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/formatOptions.spec.js 'shows a Dutch euro amount as text while the value stays a number' (vitest)
+
 #### Scenario: Date formatting preserves ISO instant
 
 - GIVEN a calculated field with `returnType=date`, `formatOptions={pattern:'dd MMM yyyy', locale:'nl-NL'}`, evaluated value of `2026-05-22T14:30:00Z`

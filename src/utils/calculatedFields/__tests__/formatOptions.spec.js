@@ -111,6 +111,21 @@ describe('formatCalculatedValue', () => {
 		expect(value).toBe(145000)
 	})
 
+	// openspec/specs/calculated-fields/spec.md: currency formatting preserves numeric value
+	it('shows a Dutch euro amount as text while the value stays a number', () => {
+		const value = 1234.5
+		const field = {
+			returnType: 'number',
+			formatOptions: { style: 'currency', currency: 'EUR', locale: 'nl-NL' },
+		}
+
+		expect(formatCalculatedValue(value, field).replace(/\s/g, ' ')).toBe(
+			'€ 1.234,50',
+		)
+		expect(value).toBe(1234.5)
+		expect(typeof value).toBe('number')
+	})
+
 	it('formats a date and a duration', () => {
 		expect(
 			formatCalculatedValue('2026-04-21T00:00:00Z', {

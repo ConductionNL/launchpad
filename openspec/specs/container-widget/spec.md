@@ -232,6 +232,8 @@ four under "Apps from the app menu" (board LpConfigureWell, design-system#1214).
 - **WHEN** each opens the dashboard
 - **THEN** Pieter's well shows Zaaksysteem (pinned), Files and Talk, and Sanne's shows Zaaksysteem (pinned) and Deck
 
+@e2e exclude covered by src/utils/__tests__/wellAppList.spec.js 'lists each viewer their own apps around the pinned one, without the excluded' (vitest)
+
 #### Scenario: Limit and filter
 
 - **GIVEN** a well whose app list has `mostUsedLimit: 3` and `showFilter: true`, for a viewer with eight apps

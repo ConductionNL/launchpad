@@ -171,6 +171,8 @@ class) MUST be restyled on upgrade; a tile its owner changed is kept.
 - **WHEN** each brand tile is read
 - **THEN** its icon MUST be a `url` naming an SVG file that exists under `img/`, on the brand colour above, with `#ffffff` text
 
+@e2e exclude covered by DashboardServiceWidgetSeedsTest::testEverySeededTileIconIsAShippedWhiteSvg (phpunit)
+
 #### Scenario: An old seeded tile is restyled, an edited one is kept
 - **GIVEN** a placement seeded with `icon-nextcloud` and one whose owner set their own icon
 - **WHEN** the post-migration repair runs

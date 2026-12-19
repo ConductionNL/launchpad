@@ -714,6 +714,8 @@ order.
 - **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
   the empty state
 
+@e2e exclude needs a brand-new install with no dashboard of any type, which would empty the shared instance; pinned by tests/Unit/Service/DashboardServiceActiveResolutionTest.php::testStep7EmptyStateReturnsNull
+
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
 The system MUST expose `POST /api/dashboards/active` accepting `{uuid: string}`. On success it MUST persist the value to the user's `active_dashboard_uuid` preference (stored in `oc_preferences` via `IConfig::setUserValue`).

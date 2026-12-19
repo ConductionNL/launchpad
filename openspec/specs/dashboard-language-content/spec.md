@@ -418,6 +418,8 @@ publication, one draft and one published version cover every language.
 - **WHEN** Jan opens it before she publishes
 - **THEN** he sees the published Dutch name, and the new name after she publishes
 
+@e2e exclude a reader page in another language needs a second dashboard language set up through the language tabs; pinned by tests/Unit/Service/PlacementReaderTest.php::testAReaderGetsThePublishedLanguages
+
 
 ## Non-Functional Requirements
 

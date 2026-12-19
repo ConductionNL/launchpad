@@ -343,4 +343,35 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			]
 		);
 	}//end testTheTeamStripHoldsTheBoardSpacing()
+
+	/**
+	 * The kvk registratie top cards keep their content's height and the "Snel naar" heading clears them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-kvk-registratie-top-blocks-keep-the-height-of-their-content
+	 */
+	public function testTheKvkTopBlocksKeepTheirContentHeight(): void {
+		$widgets = self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag');
+		foreach (['Vandaag eerst', 'Mijn werkvoorraad', 'Agenda'] as $title) {
+			$cards = array_values(
+				array_filter(
+					$widgets,
+					static fn (array $widget): bool => ($widget['customTitle'] ?? null) === $title
+				)
+			);
+			$this->assertCount(expectedCount: 1, haystack: $cards, message: $title);
+			$this->assertTrue(condition: $cards[0]['content']['sizeToContent'], message: $title);
+		}
+
+		$headings = array_values(
+			array_filter(
+				$widgets,
+				static fn (array $widget): bool => $widget['widgetId'] === 'section-heading'
+					&& ($widget['content']['title'] ?? null) === 'Snel naar'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $headings);
+		$this->assertTrue(condition: $headings[0]['content']['clear']);
+	}//end testTheKvkTopBlocksKeepTheirContentHeight()
 }//end class

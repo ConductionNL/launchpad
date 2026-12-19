@@ -36,6 +36,8 @@ and Agenda cards, and `content.clear: true` on its "Snel naar" heading.
 - **THEN** the three top cards of the registratie page keep their content's height
 - **AND** the "Snel naar" heading starts below the tallest of them
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTopBlocksKeepTheirContentHeight (phpunit)
+
 ### Requirement: The La Frankendesk start page follows board LpToday
 The `today` dashboard of seed `frankendesk-boards` MUST open with a full-width `title` band with figures,
 followed by the rows of board LpToday: Vandaag eerst, Agenda and Element; Mijn zaken, Klantvragen and

@@ -77,6 +77,8 @@ receive one Nextcloud notification.
 - **WHEN** Karin's scheduled announcement "Nieuwe privacyverklaring" in "Privacy" reaches its publish time
 - **THEN** Pieter gets one notification "New announcement in Privacy: Nieuwe privacyverklaring"
 
+@e2e exclude covered by AnnouncementFollowNotifierTest::testOnlyTargetedFollowersAreToldOnce and NotifierTest (announcement_published subject case) (phpunit)
+
 ### Requirement: Authors preview before publishing (REQ-ANN-004)
 
 The editor MUST offer a preview that renders the announcement with the same component readers see, as a card for news and as a banner for a notice, together with the number of people the targeting reaches. Publishing MUST be a separate action after the preview.
@@ -179,6 +181,8 @@ title and text. The preview at the right SHALL show the active language. Only th
 - **GIVEN** the dialog is open with unsaved changes
 - **WHEN** Femke presses Escape or chooses Cancel
 - **THEN** the dialog asks whether to discard the changes, and on yes closes onto the unchanged list
+
+@e2e exclude covered by src/dialogs/__tests__/AnnouncementDialog.edit.spec.js 'asks to discard unsaved changes on Cancel or Escape, and keeps the form on Keep editing' (vitest)
 
 #### Scenario: Add a Dutch translation
 

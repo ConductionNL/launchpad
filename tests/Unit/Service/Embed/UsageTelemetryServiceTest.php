@@ -108,6 +108,36 @@ class UsageTelemetryServiceTest extends TestCase {
 	}//end testARecordedEventHoldsNoPersonalData()
 
 	/**
+	 * The page view of the spec: a Chrome 124 visitor on a 1920 by 1080 window of www.zeist.nl is stored as the host
+	 * origin, "Chrome 124", the hash of the full user agent and the large bucket.
+	 *
+	 * @return void
+	 */
+	public function testAPageViewFromAWideChromeIsStoredWithItsBuckets(): void {
+		$chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+		$event  = $this->service()->record(
+			tokenId: 'token-id',
+			eventType: 'pageView',
+			origin: 'https://www.zeist.nl',
+			referer: 'https://www.zeist.nl/woo/requests-2026-05/?sort=date&limit=50',
+			userAgent: $chrome,
+			viewport: '1920x1080',
+			status: 200,
+			latencyMs: 87
+		);
+
+		$this->assertSame('pageView', $event['eventType']);
+		$this->assertSame('https://www.zeist.nl', $event['hostOrigin']);
+		$this->assertSame('Chrome 124', $event['userAgent']);
+		$this->assertSame(hash('sha256', $chrome), $event['userAgentHash']);
+		$this->assertSame('large', $event['viewportSize']);
+		$this->assertSame(200, $event['responseStatusCode']);
+		$this->assertSame(87, $event['responseLatencyMs']);
+		$this->assertSame('2026-05-22T14:30:00Z', $event['timestamp']);
+		$this->assertStringNotContainsString('requests-2026-05', (string)json_encode($this->objects->objects));
+	}//end testAPageViewFromAWideChromeIsStoredWithItsBuckets()
+
+	/**
 	 * Browser families, origins and viewport buckets are read conservatively.
 	 *
 	 * @return void

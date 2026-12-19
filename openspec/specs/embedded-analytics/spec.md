@@ -1058,6 +1058,8 @@ THEN an `embed_usage_event` row SHALL be written with:
   }
   ```
 
+@e2e exclude covered by UsageTelemetryServiceTest::testAPageViewFromAWideChromeIsStoredWithItsBuckets (phpunit)
+
 #### Scenario: 8.2 — Viewport size bucketing
 
 GIVEN viewport widths:
@@ -1134,6 +1136,8 @@ NOT:
   - The full URL (path+query stripped)
   - The Referer header (may be empty or stripped by proxies)
   - Derived from IP geolocation
+
+@e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData and testAPageViewFromAWideChromeIsStoredWithItsBuckets (phpunit)
 
 #### Scenario: 8.7 — Interaction events also captured
 

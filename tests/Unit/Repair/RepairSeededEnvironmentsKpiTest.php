@@ -24,7 +24,6 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -189,9 +188,8 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new RepairSeededEnvironmentsKpi(
-			placements: $placements,
 			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			placements: $placements
 		);
 		$step->run($output);
 		$this->assertNotSame(expected: '', actual: $step->getName());
@@ -226,11 +224,7 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 
-		return new RepairSeededEnvironmentsKpi(
-			placements: $placements,
-			dashboards: $dashboards,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		);
+		return new RepairSeededEnvironmentsKpi(dashboards: $dashboards, placements: $placements);
 	}//end step()
 
 	/**

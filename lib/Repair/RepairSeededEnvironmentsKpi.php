@@ -33,7 +33,6 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -122,16 +121,14 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 	public const ISSUES_LINK = '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false';
 
 	/**
-	 * Constructor.
+	 * Constructor. The step reports through the migration output only.
 	 *
-	 * @param WidgetPlacementMapper $placements The widget placements.
-	 * @param DashboardMapper       $dashboards The dashboards.
-	 * @param LoggerInterface       $logger     PSR-3 logger.
+	 * @param DashboardMapper       $dashboards The dashboards, for the seed's slug.
+	 * @param WidgetPlacementMapper $placements The widget placements it repairs.
 	 */
 	public function __construct(
-		private readonly WidgetPlacementMapper $placements,
 		private readonly DashboardMapper $dashboards,
-		private readonly LoggerInterface $logger,
+		private readonly WidgetPlacementMapper $placements,
 	) {
 	}//end __construct()
 
@@ -158,22 +155,35 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		$changed = 0;
 		try {
-			foreach ($this->seededDashboardIds() as $dashboardId) {
-				foreach ($this->placements->findByDashboardId(dashboardId: $dashboardId) as $placement) {
-					$changed += $this->repair(placement: $placement);
-				}
-			}
+			$changed = $this->repairAll();
 		} catch (Throwable $e) {
-			$this->logger->warning(message: '[RepairSeededEnvironmentsKpi] could not repair: ' . $e->getMessage());
 			$output->warning(message: 'The seeded Omgevingen card was not repaired: ' . $e->getMessage());
 			return;
 		}
 
-		$this->logger->info(message: '[RepairSeededEnvironmentsKpi] repaired ' . $changed . ' placement(s)');
 		$output->info(message: sprintf('%d seeded Today placement(s) repaired.', $changed));
 	}//end run()
+
+	/**
+	 * Repair every placement on the seeded boards.
+	 *
+	 * @return int How many placements changed.
+	 */
+	private function repairAll(): int {
+		$changed = 0;
+		foreach ($this->seededDashboardIds() as $dashboardId) {
+			foreach ($this->placements->findByDashboardId(dashboardId: $dashboardId) as $placement) {
+				$changed += match ($placement->getWidgetId()) {
+					'object-list' => $this->dropStoringTable(placement: $placement),
+					'stat' => $this->repairCard(placement: $placement),
+					default => 0,
+				};
+			}
+		}
+
+		return $changed;
+	}//end repairAll()
 
 	/**
 	 * The dashboards seeded from conduction-boards: those whose today-first
@@ -199,30 +209,32 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 	}//end seededDashboardIds()
 
 	/**
-	 * Repair one placement; 1 when it changed, else 0.
+	 * Delete the "Omgevingen met storing" table seeds 6 to 9 shipped; 1 when it did, else 0.
 	 *
-	 * @param WidgetPlacement $placement A placement on a seeded board.
+	 * @param WidgetPlacement $placement An object-list on a seeded board.
 	 *
 	 * @return int
 	 */
-	private function repair(WidgetPlacement $placement): int {
+	private function dropStoringTable(WidgetPlacement $placement): int {
 		$content = $placement->getContentArray();
-		if ($placement->getWidgetId() === 'object-list') {
-			if (($content['register'] ?? null) === 'stackiq'
-				&& ($content['schema'] ?? null) === 'environmentCheck'
-				&& self::same(left: ($content['filter'] ?? null), right: self::OLD_TABLE_FILTER) === true
-			) {
-				$this->placements->delete(entity: $placement);
-				return 1;
-			}
-
+		$shipped = ($content['register'] ?? null) === 'stackiq' && ($content['schema'] ?? null) === 'environmentCheck';
+		if ($shipped === false || self::same(left: ($content['filter'] ?? null), right: self::OLD_TABLE_FILTER) === false) {
 			return 0;
 		}
 
-		if ($placement->getWidgetId() !== 'stat') {
-			return 0;
-		}
+		$this->placements->delete(entity: $placement);
+		return 1;
+	}//end dropStoringTable()
 
+	/**
+	 * Repair one stat card; 1 when it changed, else 0.
+	 *
+	 * @param WidgetPlacement $placement A stat on a seeded board.
+	 *
+	 * @return int
+	 */
+	private function repairCard(WidgetPlacement $placement): int {
+		$content  = $placement->getContentArray();
 		$repaired = self::repairStat(content: $content);
 		if ($repaired === $content) {
 			return 0;
@@ -233,7 +245,7 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 		$this->placements->update(entity: $placement);
 
 		return 1;
-	}//end repair()
+	}//end repairCard()
 
 	/**
 	 * The stat content with a stale shipped source replaced.
@@ -245,36 +257,58 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 	 * @spec openspec/changes/conduction-dashboard-seed/specs/demo-seed/spec.md#requirement-the-omgevingen-card-counts-stackiq-environments-and-their-outages
 	 */
 	public static function repairStat(array $content): array {
-		$source = ($content['source'] ?? null);
-		if (is_array($source) === false || ($source['register'] ?? null) !== 'stackiq') {
+		if (($content['source']['register'] ?? null) !== 'stackiq') {
 			return $content;
 		}
 
-		// Stackiq has no schema `environment`: its environments are `clientEnvironment`.
-		if (($source['schema'] ?? null) === 'environment') {
-			$content['source']['schema'] = 'clientEnvironment';
-			if (self::same(left: ($content['captionSource'] ?? null), right: self::OLD_CAPTION_SOURCE) === true) {
-				$content['captionSource'] = self::CAPTION_SOURCE;
-			}
-
-			return $content;
-		}
-
-		// Seed 9's Issues card counted environment checks; it counts open issues since seed 10.
-		if (($source['schema'] ?? null) === 'environmentCheck'
-			&& self::text(value: ($content['label'] ?? null)) === 'Issues'
-			&& self::text(value: ($content['caption'] ?? null)) === self::OLD_ISSUES_CAPTION
-		) {
-			$content['source']  = self::ISSUES_SOURCE;
-			$content['link']    = self::ISSUES_LINK;
-			$content['caption'] = self::withText(value: $content['caption'], text: 'open issues');
-		}
-
-		return $content;
+		return match ($content['source']['schema'] ?? null) {
+			'environment' => self::environmentsCard(content: $content),
+			'environmentCheck' => self::issuesCard(content: $content),
+			default => $content,
+		};
 	}//end repairStat()
 
 	/**
-	 * Whether a value is the given array, key order aside.
+	 * Stackiq has no schema `environment`: its environments are `clientEnvironment`,
+	 * and the shipped fault count becomes the failed workplace checks.
+	 *
+	 * @param array<string, mixed> $content A card on stackiq/environment.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function environmentsCard(array $content): array {
+		$content['source']['schema'] = 'clientEnvironment';
+		if (self::same(left: ($content['captionSource'] ?? null), right: self::OLD_CAPTION_SOURCE) === true) {
+			$content['captionSource'] = self::CAPTION_SOURCE;
+		}
+
+		return $content;
+	}//end environmentsCard()
+
+	/**
+	 * Seed 9's Issues card counted environment checks; it counts open issues since seed 10.
+	 *
+	 * @param array<string, mixed> $content A card on stackiq/environmentCheck.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function issuesCard(array $content): array {
+		$stale = self::text(value: ($content['label'] ?? null)) === 'Issues'
+			&& self::text(value: ($content['caption'] ?? null)) === self::OLD_ISSUES_CAPTION;
+		if ($stale === false) {
+			return $content;
+		}
+
+		$content['source']  = self::ISSUES_SOURCE;
+		$content['link']    = self::ISSUES_LINK;
+		$content['caption'] = self::withText(value: $content['caption'], text: 'open issues');
+
+		return $content;
+	}//end issuesCard()
+
+	/**
+	 * Whether a stored value is the shipped array: the same keys, key order aside, each
+	 * with the identical value. Every map nested in a shipped value has one key, so one level is enough.
 	 *
 	 * @param mixed                $left  The stored value.
 	 * @param array<string, mixed> $right The shipped value.
@@ -282,26 +316,10 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 	 * @return bool
 	 */
 	private static function same(mixed $left, array $right): bool {
-		return is_array($left) === true && self::sorted(value: $left) === self::sorted(value: $right);
+		// The function array_replace keeps the shipped key order, so a stored value with the same keys
+		// and identical values replaces it into exactly the shipped array.
+		return is_array($left) === true && count($left) === count($right) && array_replace($right, $left) === $right;
 	}//end same()
-
-	/**
-	 * An array with its string keys sorted, at every level.
-	 *
-	 * @param array<mixed> $value The array.
-	 *
-	 * @return array<mixed>
-	 */
-	private static function sorted(array $value): array {
-		foreach ($value as $key => $item) {
-			if (is_array($item) === true) {
-				$value[$key] = self::sorted(value: $item);
-			}
-		}
-
-		ksort($value);
-		return $value;
-	}//end sorted()
 
 	/**
 	 * The Dutch text of a text value: the string, or the `nl` entry of a language map.

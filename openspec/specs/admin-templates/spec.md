@@ -1011,6 +1011,8 @@ and SHALL NOT ask a second time.
 - **WHEN** the page loads
 - **THEN** the question for dossiq/case leaves with the app's boot, the list still shows only after the answer, and no second question is sent
 
+@e2e exclude covered by src/services/__tests__/sourceAvailability.spec.js (asks once per hideable source of the carried dashboard, shares its answer with the view, which asks no second time) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (keeps a hideable list in its placeholder until OpenRegister answered) (vitest)
+
 ### Requirement: REQ-TMPL-022b A hideable widget reads beside the source question
 
 A widget that hides when its source is not here (REQ-TMPL-022) SHALL be
@@ -1050,6 +1052,8 @@ there, the page SHALL answer nothing and the browser asks.
 - **THEN** the page carries "not here" for decidiq/decision and the list on it is not shown
 - **AND** no request for decidiq/decision is sent
 - **AND** the question for dossiq/case is asked at boot as before
+
+@e2e exclude covered by HideableSourceAnswersTest::testAnAbsentRegisterIsAnsweredAndAPresentOneIsLeftToTheBrowser (phpunit), src/services/__tests__/sourceAvailability.spec.js (asks nothing for a source the page answered as not here, asks once per hideable source of the carried dashboard) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (leaves out the list OpenRegister answered 404 for) (vitest)
 
 ### Requirement: REQ-TMPL-023 A refused delete of a compulsory widget says why
 

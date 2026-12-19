@@ -153,10 +153,14 @@ non-empty text.
   `language` `en`
 - **AND** pieter, in English, MUST see the English banner, and in Dutch the Dutch one
 
+@e2e exclude covered by DemoSeedServiceTest::testAnnouncementTextsAreWrittenPerLanguage (phpunit)
+
 #### Scenario: frankendesk-boards with --lang=nl
 
 - **WHEN** an administrator runs `occ launchpad:demo:load --seed frankendesk-boards --lang=nl`
 - **THEN** every announcement MUST be stored with plain Dutch texts and `language` `nl`
+
+@e2e exclude covered by DemoSeedServiceTest::testAnnouncementTextsAreWrittenPerLanguage (phpunit)
 
 ### Requirement: Feed items stay in their own language (REQ-ATL-006)
 

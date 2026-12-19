@@ -1334,6 +1334,7 @@ THEN an `embed_usage_event` SHALL be written with:
 AND the admin can query the usage report:
   "Token 'Gemeente Zeist WOO' was used 23 times AFTER revocation (2026-05-22 14:35–14:45)"
 AND this helps forensic review of potential security incidents
+@e2e exclude covered by EmbedTokenMiddlewareTest::testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView (phpunit): the 401 is refused in beforeController and the pageView event is recorded with status 401 for the token id; the report aggregation is UsageTelemetryServiceTest::testTheReportAggregatesOnly
 
 #### Scenario: 9.5 — Cache propagation guarantees
 

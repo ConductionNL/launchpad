@@ -23,6 +23,7 @@ use OCA\LaunchPad\Controller\EmbedController;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
+use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Middleware\EmbedTokenMiddleware;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
@@ -151,6 +152,40 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		$this->assertSame(['error' => 'token_expired', 'message' => 'The provided token has expired'], $response->getData());
 		$this->assertSame('Bearer error="invalid_token", error_description="The token has expired"', self::headersOf($response)['WWW-Authenticate']);
 	}//end testARefusalOnTheRenderRouteIsAnsweredAndWrittenAsAPageView()
+
+	public function testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView(): void {
+		$this->tokens->method('validateToken')->willThrowException(new TokenRevokedException('revoked'));
+		$request    = $this->request(
+			method: 'GET',
+			path: '/embed/widget/42',
+			headers: ['Origin' => 'https://www.zeist.nl', 'User-Agent' => 'Firefox/125.0'],
+			params: ['token' => self::jwt(), 'viewport' => '1280x800']
+		);
+		$middleware = $this->middleware(request: $request);
+		$controller = $this->createMock(EmbedController::class);
+
+		try {
+			$middleware->beforeController($controller, 'render');
+			$this->fail('A revoked token must be refused.');
+		} catch (EmbedRefusalException $refusal) {
+			$this->telemetry->expects($this->once())->method('record')->with(
+				'token-1',
+				'pageView',
+				'https://www.zeist.nl',
+				'',
+				'Firefox/125.0',
+				'1280x800',
+				401,
+				$this->greaterThanOrEqual(0)
+			);
+
+			$response = $middleware->afterException($controller, 'render', $refusal);
+		}
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'token_revoked', 'message' => 'The provided token has been revoked'], $response->getData());
+	}//end testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView()
 
 	public function testARefusalWithoutAViewportIsWrittenWithNone(): void {
 		$this->tokens->method('validateToken')->willThrowException(new TokenExpiredException('expired'));

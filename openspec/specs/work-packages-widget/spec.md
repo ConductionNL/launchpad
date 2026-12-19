@@ -91,6 +91,8 @@ A `work-packages` placement MAY set `content.badgePosition` (`end` or `below`) a
 - WHEN the work packages are listed
 - THEN each row keeps its pill at the end and its due date as "Due <date>"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'keeps the list defaults without the options or with an unknown value' (vitest)
+
 ### Requirement: A placement colours a status by name (REQ-WP-005)
 A `work-packages` placement MAY set `content.statusVariants`, a map of status name to badge variant. The widget MUST
 draw a status in the variant the map names for it when that is one of the badge's variants (`default`, `primary`,
@@ -101,15 +103,21 @@ draw a status in the variant the map names for it when that is one of the badge'
 - WHEN a work package with status "New" is listed
 - THEN its status badge is drawn in the `default` variant
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'colours a status by name from content.statusVariants, info otherwise' (vitest)
+
 #### Scenario: Any other status keeps info
 - GIVEN the same placement
 - WHEN a work package with status "In progress" is listed
 - THEN its status badge is drawn in the `info` variant
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'colours a status by name from content.statusVariants, info otherwise' (vitest)
+
 #### Scenario: An unknown variant or no map changes nothing
 - GIVEN a placement whose `statusVariants` is absent, not a map, or names a variant the badge does not know
 - WHEN its work packages are listed
 - THEN every status badge is drawn in the `info` variant
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'keeps every status info when statusVariants is absent or not a map' and 'colours a status by name ...' (vitest)
 
 ### Requirement: A placement links the card to the list in OpenProject (REQ-WP-008)
 The work packages API MUST answer `listUrl`, the OpenProject page of the list it read, when the integration's instance
@@ -121,6 +129,8 @@ without a `listUrl`, or after a failed read it MUST report no link.
 - GIVEN a placement with `listLink` "Everything in OpenProject" and an integration at https://op.example
 - WHEN the person's work packages are listed
 - THEN the card ends in the link "Everything in OpenProject" to https://op.example/work_packages
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports a foot link to the list in OpenProject with listLink, beside the note (REQ-WP-008)', src/components/__tests__/WidgetWrapper.headNote.spec.js 'makes the link a widget reports the card foot link' and WorkPackagesServiceTest::testListsThePersonsOpenWorkPackagesDueDateFirst (listUrl) (vitest, phpunit)
 
 #### Scenario: No link without the option
 - GIVEN a placement without `listLink`

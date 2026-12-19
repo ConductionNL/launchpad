@@ -22,6 +22,7 @@ use OCA\LaunchPad\Controller\DashboardTranslationApiController;
 use OCA\LaunchPad\Controller\FilesWidgetController;
 use OCA\LaunchPad\Controller\PersonalLayerApiController;
 use OCA\LaunchPad\Controller\PreferencesController;
+use OCA\LaunchPad\Controller\WeatherController;
 use OCA\LaunchPad\Controller\WorkspaceApiReads;
 use OCA\LaunchPad\Db\Dashboard;
 use OCP\AppFramework\Http;
@@ -60,6 +61,9 @@ class WorkspaceApiReadsTest extends TestCase {
 	/** @var AttentionController&MockObject */
 	private AttentionController $attention;
 
+	/** @var WeatherController&MockObject */
+	private WeatherController $weather;
+
 	/** @var list<string> The controllers the container was asked for. */
 	private array $built = [];
 
@@ -85,6 +89,10 @@ class WorkspaceApiReadsTest extends TestCase {
 		$this->translations->method('resolved')->willReturn(new JSONResponse(['currentLanguage' => 'nl', 'isFallback' => false]));
 		$this->attention = $this->createMock(originalClassName: AttentionController::class);
 		$this->attention->method('sources')->willReturn(new JSONResponse(['userId' => 'pieter', 'sources' => [], 'invalid' => []]));
+		$this->weather = $this->createMock(originalClassName: WeatherController::class);
+		$this->weather->method('show')->willReturnCallback(
+			static fn (int $placementId): JSONResponse => new JSONResponse(['configured' => false, 'placement' => $placementId])
+		);
 		$this->files->method('contents')->willReturnCallback(
 			static fn (int $placementId): JSONResponse => new JSONResponse(['items' => [], 'placement' => $placementId])
 		);
@@ -105,6 +113,7 @@ class WorkspaceApiReadsTest extends TestCase {
 			AnnouncementReadController::class => $this->readState,
 			DashboardTranslationApiController::class => $this->translations,
 			AttentionController::class => $this->attention,
+			WeatherController::class => $this->weather,
 		];
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -330,6 +339,41 @@ class WorkspaceApiReadsTest extends TestCase {
 		$this->assertNotContains(needle: '/api/attention/sources', haystack: self::paths(reads: $hidden));
 		$this->assertNotContains(needle: AttentionController::class, haystack: $this->built);
 	}//end testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget()
+
+	/**
+	 * Each visible weather widget's reading is carried under the path the
+	 * browser asks (no query), at most two; a hidden one is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	public function testTheWeatherReadingsOfVisibleWeatherWidgetsAreCarried(): void {
+		$layout = [
+			['id' => 4, 'widgetId' => 'weather', 'isVisible' => 1],
+			['id' => 5, 'widgetId' => 'weather', 'isVisible' => 0],
+			['id' => 6, 'widgetId' => 'weather', 'isVisible' => 1],
+			['id' => 7, 'widgetId' => 'weather', 'isVisible' => 1],
+		];
+		$reads = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => $layout]
+		);
+
+		$weather = array_values(array_filter($reads, static fn (array $read): bool => str_starts_with($read['path'], '/api/weather/')));
+		$this->assertSame(expected: ['/api/weather/4', '/api/weather/6'], actual: array_column($weather, 'path'));
+		$this->assertSame(expected: [], actual: $weather[0]['params']);
+		$this->assertSame(expected: ['configured' => false, 'placement' => 4], actual: $weather[0]['data']);
+
+		$this->built = [];
+		$none = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 5, 'widgetId' => 'weather', 'isVisible' => 0]]]
+		);
+		$this->assertNotContains(needle: WeatherController::class, haystack: $this->built);
+		$weatherPaths = array_filter(self::paths(reads: $none), static fn (string $path): bool => str_starts_with($path, '/api/weather/'));
+		$this->assertSame(expected: [], actual: $weatherPaths);
+	}//end testTheWeatherReadingsOfVisibleWeatherWidgetsAreCarried()
 
 	/**
 	 * Every workspace carries the announcements' read state.

@@ -336,6 +336,6 @@ class RepairSeededEnvironmentsKpi implements IRepairStep {
 			return $text;
 		}
 
-		return array_map(static fn (mixed $old): string => $text, $value);
+		return array_fill_keys(keys: array_keys($value), value: $text);
 	}//end withText()
 }//end class

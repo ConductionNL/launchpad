@@ -251,6 +251,29 @@ class WidgetApiControllerCalculatedFieldsTest extends TestCase {
 	}//end testACycleWithANeighbourAnswers400()
 
 	/**
+	 * A field that reads itself through its own widget answers 400 as a cycle
+	 * and nothing is saved (calculated-fields 'Self-reference rejected').
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/calculated-fields/spec.md
+	 */
+	public function testASelfReferenceAnswers400AndIsNotSaved(): void {
+		$this->params = [
+			'calculatedFields' => [
+				['name' => 'x', 'compiledExpression' => ['type' => 'fieldRef', 'source' => 'widget:9', 'path' => 'x']],
+			],
+		];
+		$this->widgetService->expects($this->never())->method('updatePlacement');
+
+		$response = $this->controller()->updatePlacement(placementId: 9);
+
+		self::assertSame(400, $response->getStatus());
+		self::assertSame('cycleDetected', $response->getData()['error']);
+		self::assertSame(['9'], array_map('strval', $response->getData()['widgets']));
+	}//end testASelfReferenceAnswers400AndIsNotSaved()
+
+	/**
 	 * Valid fields are stored with their return type, other placement data untouched.
 	 *
 	 * @return void

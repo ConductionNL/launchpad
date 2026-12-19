@@ -29,6 +29,8 @@ The system SHALL parse a calculated-field expression into a canonical AST at sav
 - WHEN both are parsed
 - THEN their `compiledExpression` ASTs SHALL be deep-equal
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'gives the same AST for spellings that differ only in whitespace' (vitest; the editor compiles the expression the server stores)
+
 ### Requirement: REQ-CALC-002 Type checking at save time
 
 The system SHALL infer the type of every sub-expression at parse time and SHALL reject expressions whose operator/function arguments do not match the declared signature.
@@ -170,6 +172,8 @@ The system SHALL allow a calculated field to reference fields on other widgets o
 - WHEN the widget is saved
 - THEN the API SHALL respond 400 with a `cycleDetected` error
 - AND SHALL NOT persist
+
+@e2e exclude covered by tests/Unit/Controller/WidgetApiControllerCalculatedFieldsTest.php::testASelfReferenceAnswers400AndIsNotSaved (phpunit)
 
 ### Requirement: REQ-CALC-007 Cross-widget downgrade on source mismatch
 

@@ -1350,10 +1350,12 @@ background colours (`--color-error`, `--color-warning`), so the date meets WCAG 
 - GIVEN an attention list in the list layout with an error row whose "when" reads "vandaag"
 - WHEN it renders on Nextcloud 34 with the default theme
 - THEN "vandaag" is drawn in #8A0000, not in #FFE7E7
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.colours.spec.js 'draws a warning or error "when" in the severity text colour' (vitest; the rule is --color-error-text, which Nextcloud 34 sets to #8A0000)
 
 #### Scenario: soon row
 - GIVEN a warning row whose "when" reads "5 dec"
 - THEN "5 dec" is drawn in the warning text colour (#664700 in the default theme)
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.colours.spec.js 'draws a warning or error "when" in the severity text colour' (vitest; the rule is --color-warning-text)
 
 ### Requirement: REQ-ATT-PLAIN-001 An attention list can draw its rows as text
 An attention widget with `content.layout: "list"` and `content.plainRows: true` SHALL draw each row's title in the main
@@ -1364,6 +1366,7 @@ Without `plainRows: true` the rows SHALL look as before.
 - GIVEN an attention placement with `layout: "list"` and `plainRows: true`
 - WHEN it renders under a theme that colours and underlines every link
 - THEN the titles are dark, the reasons grey, and nothing is underlined
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.colours.spec.js 'draws plain rows with dark titles, grey reasons and no underline' (vitest; the rules beat a theme's !important link colours)
 
 #### Scenario: option left out
 - GIVEN an attention placement without `plainRows`

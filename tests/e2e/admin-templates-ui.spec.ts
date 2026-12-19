@@ -466,7 +466,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 		try {
 			const { page } = session
 			await expect(
-				page.getByText(marker, { exact: true }).first(),
+				page
+					.getByText(marker, { exact: true })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 45_000 })
 			const list = page.locator('.launchpad-widget', {
 				has: page.getByText(title, { exact: true }),
@@ -504,7 +507,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 		try {
 			const { page } = session
 			await expect(
-				page.getByText(marker, { exact: true }).first(),
+				page
+					.getByText(marker, { exact: true })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 45_000 })
 			await page.waitForTimeout(3_000)
 			await expect(page.getByText(title, { exact: true })).toHaveCount(0)

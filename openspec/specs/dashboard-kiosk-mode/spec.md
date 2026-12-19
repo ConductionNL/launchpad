@@ -598,3 +598,5 @@ as `instant`. During a transition nothing MUST be clickable twice and no widget 
 - **GIVEN** a playlist with `transition: "fade"`
 - **WHEN** an entry's dwell ends
 - **THEN** the page cross-fades to the preloaded next dashboard over about 400 ms and no element is shown twice
+
+@e2e exclude covered by src/views/__tests__/KioskPlayerView.transitions.spec.js 'mounts the next dashboard hidden and inert 5 s before its turn, and that layer comes in' and 'fade keeps the leaving dashboard on top for 400 ms, then it goes' (vitest)

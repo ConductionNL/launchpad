@@ -1439,9 +1439,13 @@ the widget's header note right after the title. Without it the card MUST stay st
 - WHEN the people widget reports "11 collega's, 9 aanwezig"
 - THEN the card is single-row and the note sits after the title, not among the actions
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'passes singleRow on and puts the note after the title, not among the actions' (vitest)
+
 #### Scenario: Default (placement can lay its card out as one row)
 - GIVEN a placement without `singleRow`
 - THEN the card is stacked and the note sits among the header actions, as before
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'keeps the stacked card and the note among the actions by default' (vitest)
 
 ### Requirement: REQ-WDG-070 A section heading can carry a link and leave out its rule
 

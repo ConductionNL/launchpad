@@ -291,6 +291,8 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **WHEN** the first paint happens
 - **THEN** its frame shows rows
 
+@e2e exclude covered by FirstPaintShellTest::testKindOf (phpunit)
+
 #### Scenario: A registry type uses the library's declaration
 
 - **GIVEN** a placement of type `chart`, which nextcloud-vue's registry declares as `block`

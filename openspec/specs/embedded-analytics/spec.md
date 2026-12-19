@@ -328,6 +328,8 @@ THEN the API SHALL respond 403 with body:
   ```
   AND NO state mutation occurs
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite, EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough and EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (phpunit): the refusal is thrown in beforeController, so the controller never runs
+
 #### Scenario: 4.3 — Read-mode token permits GET and HEAD
 
 GIVEN the same read-only token
@@ -335,6 +337,8 @@ WHEN the frontend invokes `GET /api/dashboards/D` (read operation)
 THEN the API SHALL respond 200 with the dashboard data
   AND read permission is determined by the subject-match (the token is scoped to dashboard D)
   AND no scope-mode check blocks the read
+
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (GET and HEAD pass), EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough and EmbedTokenMiddlewareTest::testAReadTokenMayStillRead (phpunit)
 
 #### Scenario: 4.4 — Read-with-interactions token permits scoped actions
 
@@ -358,6 +362,8 @@ THEN the API SHALL respond 403 with body:
   ```
   AND NO export is generated
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions and EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough (phpunit); the refusal comes from the middleware before the controller, so nothing is exported
+
 #### Scenario: 4.6 — All write operations checked, regardless of subject type
 
 GIVEN a read-only token for a widget W
@@ -367,6 +373,8 @@ WHEN any of the following write operations are attempted on the widget:
   - `PATCH /api/widgets/W` (partial update)
 THEN ALL SHALL respond 403 with the read-only error
   AND the API does NOT discriminate by operation type; ALL non-GET/HEAD are blocked
+
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (POST, PUT, PATCH and DELETE, independent of the path) and EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (phpunit)
 
 #### Scenario: 4.7 — Scope enforcement independent of frontend state
 
@@ -556,6 +564,8 @@ THEN the API SHALL compute the colour contrast ratio using the WCAG luminance fo
   ```
   AND the theme SHALL NOT be created
   (Admin can choose a darker primary or lighter surface and retry)
+
+@e2e exclude covered by TenantThemeServiceTest::testInsufficientContrastIsRefused (phpunit): the refusal body, the field error and nothing stored. The WCAG formula gives #0099CC on #FFFFFF 3.2:1, so the test expects 3.2 where this scenario's example says 3.8
 
 #### Scenario: 10.3 — Build-time axe-core checks
 
@@ -894,6 +904,8 @@ THEN the org-level default policy SHALL apply:
   ```
   AND the token operates under these defaults (high-throughput default for typical embeds)
 
+@e2e exclude covered by RateLimitServiceTest::testTheOrgDefaultApplies (phpunit)
+
 #### Scenario: 7.3 — 429 response format
 
 GIVEN a request that exceeds the rate limit
@@ -1074,6 +1086,8 @@ THEN the event row SHALL NOT include:
   - Any IP-based geolocation
 AND the only "location" data is the `hostOrigin` (domain, not geolocation)
 
+@e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData (phpunit): the stored event is exactly the listed fields, and record() takes no IP or forwarding header
+
 #### Scenario: 8.4 — User-agent family + major version only
 
 GIVEN user-agents:
@@ -1103,6 +1117,8 @@ THEN the event row SHALL NOT include:
   - Email address of the host-page's logged-in user
   - Account name or subscription tier
 AND the only identifier is the `tokenId` (which widget/dashboard was embedded, not who viewed it)
+
+@e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData (phpunit): the stored event is exactly the listed fields, tokenId the only identifier
 
 #### Scenario: 8.6 — Host origin stored (not referrer, not full URL)
 

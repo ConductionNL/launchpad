@@ -1523,6 +1523,8 @@ a reported one.
 - WHEN the card renders
 - THEN the link sits at the card foot under a rule
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'makes the link a widget reports the card foot link' (vitest; the rule above the foot is the library card's footer)
+
 #### Scenario: The placement link wins
 - GIVEN a placement with its own `headerLink`
 - WHEN its widget reports a different link

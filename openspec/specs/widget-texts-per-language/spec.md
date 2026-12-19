@@ -61,6 +61,8 @@ so no text changes language.
 - **THEN** the header's title MUST be `{ nl: 'Welkom' }`, an English reader MUST still see "Welkom" (fallback) and a
   Dutch reader "Welkom"
 
+@e2e exclude covered by tests/Unit/Service/PlacementTextsTest.php::testAfterPromotionEveryReaderStillReadsThePinnedText (phpunit)
+
 ### Requirement: Every render path shows the reader's language with the primary as fallback (REQ-WTL-003)
 
 Every path that renders a dashboard MUST resolve each translatable text to the reader's language, else the primary,

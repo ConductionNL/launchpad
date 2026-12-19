@@ -21,7 +21,9 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\DashboardLanguages;
 use OCA\LaunchPad\Service\PlacementTexts;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
@@ -79,6 +81,28 @@ class PlacementTextsTest extends TestCase {
 		$this->assertSame('Heading', $placement->getCustomTitle());
 		$this->assertSame(['nl' => 'Kop', 'en' => 'Heading'], $placement->columnText(field: 'customTitle'));
 	}//end testPinPlainTexts()
+
+	/**
+	 * After English is made primary, the header titled by the plain string
+	 * "Welkom" holds `{nl: 'Welkom'}`, and both an English reader (fallback)
+	 * and a Dutch reader read "Welkom".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-texts-per-language/spec.md
+	 */
+	public function testAfterPromotionEveryReaderStillReadsThePinnedText(): void {
+		$placement = self::header();
+		[$service] = $this->service(placements: [$placement]);
+		$service->pinPlainTexts(dashboardId: 1, oldPrimary: 'nl', newPrimary: 'en');
+
+		$readers = new ReaderTexts(languages: $this->createMock(DashboardLanguages::class));
+		$serialised = $placement->jsonSerialize();
+
+		$this->assertSame(['nl' => 'Welkom'], $serialised['content']['title']);
+		$this->assertSame('Welkom', $readers->placement(placement: $serialised, language: 'en', primary: 'en')['content']['title']);
+		$this->assertSame('Welkom', $readers->placement(placement: $serialised, language: 'nl', primary: 'en')['content']['title']);
+	}//end testAfterPromotionEveryReaderStillReadsThePinnedText()
 
 	/**
 	 * A second pin changes nothing.

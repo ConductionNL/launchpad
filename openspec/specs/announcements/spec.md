@@ -488,6 +488,8 @@ requirement and a deadline n whole days after loading. Without them the announce
 - AND no blocking acknowledgement prompt and no "item to acknowledge" pill
 - AND the News list does not repeat the announcement
 
+@e2e exclude Unit: phpunit tests/Unit/Service/DemoSeedIntegrityTest.php::testZuiddrechtTodayShowsTheAnnouncementCard
+
 ### Requirement: A news card can name its category in the meta line
 
 With `content.cardCategory: "meta"` the announcements widget SHALL draw no category chip on a card and SHALL start the

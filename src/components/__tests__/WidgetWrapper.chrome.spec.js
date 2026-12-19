@@ -384,3 +384,39 @@ describe('WidgetWrapper — a widget on the page ground', () => {
 		expect(wrapper.classes()).not.toContain('launchpad-widget--ground')
 	})
 })
+
+describe('WidgetWrapper — the action menu names the card the reader sees', () => {
+	it('names a headerless stat card after its label, not its type', () => {
+		const stat = mountWrapper({
+			id: 1,
+			widgetId: 'stat',
+			showTitle: 0,
+			content: { label: 'Leads' },
+		})
+		expect(stat.vm.showHeader).toBe(false)
+		expect(stat.vm.menuName).toBe('Leads')
+		expect(stat.vm.actionsMenuLabel).toBe('Actions for Leads')
+	})
+
+	it('names a section heading after its text', () => {
+		const heading = mountWrapper({
+			id: 1,
+			widgetId: 'section-heading',
+			showTitle: 0,
+			content: { title: 'Voor jou' },
+		})
+		expect(heading.vm.actionsMenuLabel).toBe('Actions for Voor jou')
+	})
+
+	it('leaves the label to the card wrapper when the header shows a title', () => {
+		const titled = mountWrapper({
+			id: 1,
+			widgetId: 'data',
+			customTitle: 'Mijn taken',
+			showTitle: true,
+		})
+		expect(titled.vm.showHeader).toBe(true)
+		expect(titled.vm.actionsMenuLabel).toBe('')
+		expect(titled.vm.menuName).toBe('Mijn taken')
+	})
+})

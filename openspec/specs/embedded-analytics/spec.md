@@ -203,6 +203,8 @@ THEN the response SHALL be 200 with HTML body (same as Scenario 2.1)
   AND the response latency/rate-limit treatment SHALL be identical to query-parameter tokens
   AND the response CSP/cache headers SHALL be identical
 
+@e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (same render call and CSP, one shared bucket with the same limit headers) and EmbedGateTest::testTheBearerHeaderWinsAndTheQueryCountsOnlyWhereAllowed (phpunit)
+
 #### Scenario: 2.8 — Query-parameter tokens enforce stricter rate limits
 
 GIVEN a token with `rateLimitPolicy: {requestsPerMinute: 600, burstSize: 60}`

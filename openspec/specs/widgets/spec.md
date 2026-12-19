@@ -1340,6 +1340,7 @@ outside edit mode, also in the board look, while keeping its title. In edit mode
 - **GIVEN** the board look and an announcements placement with `surface` `ground`
 - **WHEN** the page renders outside edit mode
 - **THEN** no hairline box stands around the title and the cards
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.chrome.spec.js 'drops the frame and body padding but keeps the title for styleConfig.surface "ground"' (vitest; an announcements placement on the ground is borderless and flush, with the title kept)
 
 ### Requirement: REQ-ATT-WHEN-001 An attention row's "when" is readable text
 An attention widget SHALL draw the "when" column of an error row in the theme's error TEXT colour

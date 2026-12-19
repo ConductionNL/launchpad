@@ -33,6 +33,8 @@ its confirm button MUST read "Schedule" ("Inplannen") when the publish time lies
 - **WHEN** he sends `POST /api/announcements`
 - **THEN** the response is 403
 
+@e2e exclude covered by AnnouncementControllerTest::testAReaderCannotAuthor (phpunit)
+
 #### Scenario: An end time is required
 
 - **GIVEN** Karin writes an announcement without a "Show until"
@@ -256,6 +258,8 @@ render. Only managers SHALL read this (403 otherwise).
 - **WHEN** Pieter requests the receipts of an announcement
 - **THEN** the response is 403
 
+@e2e exclude covered by AnnouncementReadControllerTest::testReceiptsAreTheAuthorsReport (phpunit)
+
 ### Requirement: The Announcements widget only shows (REQ-ANN-010)
 
 The Announcements widget SHALL show the announcements that target the reader, each with its title, date, a short text,
@@ -409,6 +413,8 @@ current time.
 - **GIVEN** a seed announcement with `publishedDaysAgo: 1`, `publishedAtTime: "17:20"`, `timezone: "Europe/Amsterdam"`
 - **WHEN** the seed runs
 - **THEN** the announcement is published yesterday at 17:20 Europe/Amsterdam
+
+@e2e exclude covered by DemoSeedAnnouncementEndTest::testAPastDayTakesItsPublishedTime (phpunit)
 
 ### Requirement: A news placement can leave out categories
 

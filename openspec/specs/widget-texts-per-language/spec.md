@@ -33,6 +33,8 @@ a map on any other path MUST be refused with 400.
   `{"customTitle":{"nl":"Wachttijd KCC","en":"KCC waiting time"}}`
 - **AND** reading the placement MUST return the map as sent
 
+@e2e exclude covered by WidgetPlacementTextTranslationsTest::testTitleInTwoLanguagesRoundTrips (phpunit)
+
 #### Scenario: A plain string stays a plain string
 
 - **GIVEN** the same dashboard

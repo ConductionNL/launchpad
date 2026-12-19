@@ -28,6 +28,8 @@ announcement MUST stay Launchpad's own translated strings. Comments MUST NOT be 
 - **WHEN** a client sends `category: { en: 'Information', nl: 'Informatie' }`
 - **THEN** the server MUST answer 400 naming `category`
 
+@e2e exclude covered by AnnouncementTextsTest::testAStrayMapAndAMissingPrimaryTitleAreRefused (refused, the message starts with `category`) and AnnouncementControllerTest::testPublishingANoticeWithoutEndIsRefused (an InvalidArgumentException answers 400 with its message) (phpunit)
+
 ### Requirement: The column keeps the primary value and the map sits beside it (REQ-ATL-002)
 
 The `title` and `body` columns of `oc_launchpad_announcements` MUST keep the primary language's value. A new nullable
@@ -47,15 +49,21 @@ mail, receipts) MUST keep working on the primary value without change, until it 
   `{"title":{"en":"Case system maintenance","nl":"Onderhoud zaaksysteem"}}`
 - **AND** `GET /api/announcements/manage` MUST return the map as sent
 
+@e2e exclude covered by AnnouncementTextsTest::testAMapIsStoredBesideThePrimaryColumn (phpunit)
+
 #### Scenario: A plain string stays plain
 
 - **WHEN** she saves `body` as a plain string
 - **THEN** it MUST be stored in the column and returned unchanged, and `text_translations` MUST hold no `body`
 
+@e2e exclude covered by AnnouncementTextsTest::testAPlainTextAndAPrimaryOnlyMapStayPlain (phpunit)
+
 #### Scenario: The primary title is required
 
 - **WHEN** she sends `title: { nl: 'Onderhoud' }` for an announcement whose primary language is `en`
 - **THEN** the server MUST answer 400: the primary title is missing
+
+@e2e exclude covered by AnnouncementTextsTest::testAStrayMapAndAMissingPrimaryTitleAreRefused and AnnouncementControllerTest::testPublishingANoticeWithoutEndIsRefused (the refusal answers 400) (phpunit)
 
 ### Requirement: The primary language is a field of the announcement (REQ-ATL-003)
 
@@ -78,6 +86,8 @@ languages that hold a value.
 - **GIVEN** an announcement stored before this change, migrated with `language` `nl`
 - **WHEN** an administrator sets the instance default to English
 - **THEN** its plain-string title MUST still be served as the Dutch value
+
+@e2e exclude covered by AnnouncementTextsTest::testAPlainTextKeepsItsLanguage (phpunit): the plain title is served as the stored language's value, whatever the reader or default
 
 #### Scenario: Make English primary
 
@@ -183,3 +193,5 @@ of every language it ships, and an announcement saved through the editor MUST ke
 - **GIVEN** that announcement, whose author changes its category to "Registratie"
 - **WHEN** a reader in English opens it
 - **THEN** the card MUST show "Registratie", not the stale English name
+
+@e2e exclude covered by AnnouncementTextsTest::testTheCategoryReadsInTheReadersLanguage (phpunit): after the change to Registratie an English reader gets Registratie

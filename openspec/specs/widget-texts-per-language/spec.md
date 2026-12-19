@@ -161,10 +161,14 @@ are edited per language in the widget window. `copyFrom` MUST copy name and desc
 - **WHEN** a client sends `PUT /api/dashboards/{uuid}/translations/nl` with `widgetTreeJson`
 - **THEN** the server MUST answer 410 and change nothing
 
+@e2e exclude covered by DashboardTranslationApiControllerGuardsTest::testAWidgetTreeIsRetired (phpunit)
+
 #### Scenario: A read has no tree
 
 - **WHEN** `GET /api/dashboards/{uuid}/translations` is called
 - **THEN** no variant MUST carry `widgetTreeJson`
+
+@e2e exclude covered by DashboardTranslationTest::testJsonSerialize (phpunit; DashboardTranslationService::listVariantsWithCompleteness answers each variant's jsonSerialize)
 
 ### Requirement: The Languages tab shows how complete each language is (REQ-WTL-006)
 

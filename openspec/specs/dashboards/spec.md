@@ -1882,11 +1882,15 @@ next render reads the tokens again. When the token store cannot be read nothing 
 - **WHEN** she opens the page again within five minutes
 - **THEN** the render MUST answer REQ-PUB-002 without reading the embed tokens through OpenRegister
 
+@e2e exclude covered by DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce (phpunit)
+
 #### Scenario: A new embed token counts at once
 
 - **GIVEN** the same board and a kept list that does not name it
 - **WHEN** an administrator creates an embed token for "Mijn week" and Sanne then saves a change
 - **THEN** the board MUST have readers and the change MUST go to the draft flow
+
+@e2e exclude covered by EmbedObjectStoreTest::testATokenWriteDropsTheKeptSubjects, DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
 
 ### Requirement: Readers always get the published version (REQ-PUB-003)
 

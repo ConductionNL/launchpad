@@ -461,7 +461,9 @@
 						"dir": "asc"
 					},
 					"limit": 5,
-					"allowCreate": false,
+					"allowCreate": true,
+					"addPlacement": "menu",
+					"addLabel": "Nieuwe taak",
 					"columns": [
 						{
 							"key": "title",

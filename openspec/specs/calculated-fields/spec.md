@@ -40,6 +40,8 @@ The system SHALL infer the type of every sub-expression at parse time and SHALL 
 - THEN the API SHALL respond 400 with a type error naming both operands
 - AND SHALL NOT persist the widget
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAMistypedFieldAnswers400AndSavesNothing (phpunit)
+
 #### Scenario: Function signature validation
 
 - GIVEN an expression `round(revenue, "two")` where `round` expects (number, integer)
@@ -91,6 +93,8 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - THEN a `computed-fields` entry SHALL be created on the source schema with the same expression
 - AND `serverComputedFieldId` SHALL be populated with the OpenRegister entry's ID
 
+@e2e exclude covered by WidgetApiControllerServerFieldsTest::testAnUpdateMaterialisesTheServerField (phpunit)
+
 #### Scenario: Update server-mode entry on expression change
 
 - GIVEN an existing server-mode calculated field with `serverComputedFieldId="cf-123"`
@@ -104,6 +108,8 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - WHEN the widget is deleted
 - THEN the linked `computed-fields` entry SHALL be removed from the schema
 - AND no orphaned OpenRegister entries shall remain
+
+@e2e exclude covered by WidgetApiControllerServerFieldsTest::testARemovalCleansUpTheSchema (phpunit)
 
 ### Requirement: REQ-CALC-005 Identical results between evaluators
 
@@ -145,6 +151,8 @@ The system SHALL allow a calculated field to reference fields on other widgets o
 - THEN the API SHALL respond 400 with a `cycleDetected` error naming both widgets
 - AND SHALL NOT persist
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testACycleWithANeighbourAnswers400 (phpunit)
+
 #### Scenario: Acyclic cross-widget reference accepted
 
 - GIVEN widget A's calculated field references `widget:B.x` where B has no calculated fields pointing back to A
@@ -169,6 +177,8 @@ When a `server` or `both` mode calculated field references a widget whose data d
 - WHEN the widget is saved
 - THEN the field's `evaluationMode` SHALL be persisted as `client`
 - AND the API response SHALL include a warning: `{warning: 'downgraded_evaluation_mode', field: 'name', reason: 'Cross-register reference'}`
+
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testADowngradedFieldIsReportedInTheResponse and CalculatedFieldServiceTest::testDowngradesServerFieldsThatReadAnotherSource (phpunit)
 
 #### Scenario: Preserve server mode on same register
 
@@ -214,6 +224,8 @@ The parser SHALL accept only functions on the documented allowlist and SHALL rej
 - WHEN the widget is saved
 - THEN the API SHALL respond 400 with `{error: 'unknownFunction', name: 'eval'}`
 - AND SHALL NOT persist
+
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAnUnknownFunctionAnswers400 (phpunit)
 
 #### Scenario: Variadic function accepted with correct args
 

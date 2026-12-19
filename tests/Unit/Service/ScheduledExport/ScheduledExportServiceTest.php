@@ -175,6 +175,27 @@ class ScheduledExportServiceTest extends TestCase {
 	}//end testAnotherUsersExportIsNotFound()
 
 	/**
+	 * An SFTP channel read back carries its password and key material as the
+	 * redacted placeholder; only forDispatch reveals them.
+	 *
+	 * @return void
+	 * @spec openspec/specs/scheduled-exports/spec.md#requirement-req-sch-010-header-signing-and-credential-vaulting
+	 */
+	public function testSftpCredentialsAreRedactedOnRead(): void {
+		$sftp = ['host' => 'files.example.org', 'username' => 'drop', 'password' => 'enc:' . base64_encode('pw'), 'privateKey' => 'enc:' . base64_encode('key')];
+		$this->store->method('find')->willReturn(
+			['id' => 'e1', 'owner' => 'alice', 'createdBy' => 'alice', 'recipients' => [['channel' => 'sftp', 'channelConfig' => $sftp]]] + $this->export()
+		);
+
+		$read = $this->service->findOne(id: 'e1', userId: 'alice')['recipients'][0]['channelConfig'];
+
+		$this->assertSame('********', $read['password']);
+		$this->assertSame('********', $read['privateKey']);
+		$this->assertSame('files.example.org', $read['host']);
+		$this->assertSame('pw', $this->service->forDispatch(id: 'e1')['recipients'][0]['channelConfig']['password']);
+	}//end testSftpCredentialsAreRedactedOnRead()
+
+	/**
 	 * A missing export is not found either.
 	 *
 	 * @return void

@@ -77,6 +77,8 @@ Every user-facing string in LaunchPad MUST go through the Nextcloud l10n domain 
 - **WHEN** every `t(` and `n(` call is listed
 - **THEN** each one names the domain `launchpad`
 
+@e2e exclude a source scan, not a browser behaviour: scripts/lint-translation-domain.js fails npm run lint (run in CI) on any t()/n() call in src/ whose domain is not 'launchpad'; it passes on this tree
+
 ### Requirement: Group dashboards follow the groups set at sign-in (REQ-PLB-005)
 
 LaunchPad MUST read a user's groups from Nextcloud (`IGroupManager`) at the moment it resolves a dashboard or a visibility rule, and MUST NOT keep its own copy of group membership. Groups an identity provider sends at sign-in (through user_oidc or user_saml group provisioning) therefore decide the group dashboards and group rules from that request on. Routing to a group dashboard follows the resolver in `admin-templates` (REQ-TMPL-013).

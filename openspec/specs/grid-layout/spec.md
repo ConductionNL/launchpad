@@ -479,6 +479,8 @@ The grid MUST be initialised with `cellHeight: 68` (px) and `margin: 8` (px), so
 - WHEN the screen renders
 - THEN the widget's cell MUST be 120 px tall (two 52 px rows and one 16 px gap)
 
+@e2e exclude CSS geometry of PublicDashboardGrid; pinned by src/components/__tests__/PublicDashboardGrid.pitch.spec.js
+
 ### Requirement: GridStack version pin (REQ-GRID-013)
 
 The system MUST pin `gridstack` to a major version that supports `columnOpts.breakpoints` and the `moveScale` layout (currently v10 or later, target v12+). Bumping the major version MUST be a deliberate change with a regression-test pass on this capability.

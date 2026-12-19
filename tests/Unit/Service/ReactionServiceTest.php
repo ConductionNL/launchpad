@@ -170,6 +170,7 @@ class ReactionServiceTest extends TestCase {
 		$dash = $this->makeDashboard(perDashFlag: 1);
 		$this->dashboardMapper->method('findByUuid')->willReturn($dash);
 		$this->permissionService->method('canViewDashboard')->willReturn(false);
+		$this->reactionMapper->expects($this->never())->method('addReaction');
 
 		$this->expectException(PermissionDeniedException::class);
 		$this->service->addReaction(

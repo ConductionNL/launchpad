@@ -39,6 +39,11 @@ use OCP\IUserManager;
 class AnnouncementAudience {
 
 	/**
+	 * At most this many people for "Preview as".
+	 */
+	private const SEARCH_LIMIT = 10;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IGroupManager $groupManager The members of a target group.
@@ -84,53 +89,75 @@ class AnnouncementAudience {
 	}//end members()
 
 	/**
-	 * "Preview as": up to $limit people the target groups reach whose name or
-	 * user id matches the query; everyone on the instance when there are no
-	 * target groups. Not the share picker's directory: an announcement
-	 * editor previews for the audience, whatever the sharing limits say.
+	 * "Preview as": up to SEARCH_LIMIT people the target groups reach whose
+	 * name or user id matches the query, sorted by name; everyone on the
+	 * instance when there are no target groups. Not the share picker's
+	 * directory: an announcement editor previews for the audience, whatever
+	 * the sharing limits say.
 	 *
 	 * @param list<string> $groups The target groups; none means everyone.
 	 * @param string       $query  The typed text; '' lists the first people.
-	 * @param int          $limit  At most this many people.
 	 *
 	 * @return list<array{id: string, displayName: string}>
 	 *
 	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
-	public function search(array $groups, string $query, int $limit=10): array {
-		$limit = max(1, min(50, $limit));
-		$found = [];
-		if ($groups === []) {
-			foreach ($this->userManager->search(pattern: $query, limit: $limit) as $user) {
-				$found[$user->getUID()] = $user->getDisplayName();
-			}
-		}
-
-		foreach ($groups as $groupId) {
-			$group = $this->groupManager->get($groupId);
-			if ($group === null) {
-				continue;
-			}
-
-			foreach ($group->searchUsers(search: $query, limit: $limit) as $user) {
-				$found[$user->getUID()] = $user->getDisplayName();
-			}
-		}
-
+	public function search(array $groups, string $query): array {
 		$people = [];
-		foreach ($found as $uid => $name) {
-			if ($name === '') {
-				$name = (string) $uid;
-			}
-
-			$people[] = [
-				'id'          => (string) $uid,
-				'displayName' => $name,
-			];
+		foreach ($this->matches(groups: $groups, query: $query) as $uid => $name) {
+			$people[] = ['id' => (string) $uid, 'displayName' => $name];
 		}
 
 		usort($people, fn (array $a, array $b): int => strcasecmp($a['displayName'], $b['displayName']));
 
-		return array_slice($people, 0, $limit);
+		return array_slice($people, 0, self::SEARCH_LIMIT);
 	}//end search()
+
+	/**
+	 * The matching people by user id: the instance without target groups,
+	 * else the members of each group that still exists.
+	 *
+	 * @param list<string> $groups The target groups; none means everyone.
+	 * @param string       $query  The typed text.
+	 *
+	 * @return array<string, string> Display names by user id.
+	 *
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	private function matches(array $groups, string $query): array {
+		if ($groups === []) {
+			return $this->named(users: $this->userManager->search(pattern: $query, limit: self::SEARCH_LIMIT));
+		}
+
+		$found = [];
+		foreach ($groups as $groupId) {
+			$users = $this->groupManager->get($groupId)?->searchUsers(search: $query, limit: self::SEARCH_LIMIT) ?? [];
+			$found = $found + $this->named(users: $users);
+		}
+
+		return $found;
+	}//end matches()
+
+	/**
+	 * Display names by user id; a user without a display name shows the id.
+	 *
+	 * @param iterable<IUser> $users The users.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	private function named(iterable $users): array {
+		$names = [];
+		foreach ($users as $user) {
+			$name = $user->getDisplayName();
+			if ($name === '') {
+				$name = $user->getUID();
+			}
+
+			$names[$user->getUID()] = $name;
+		}
+
+		return $names;
+	}//end named()
 }//end class

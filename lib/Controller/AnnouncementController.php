@@ -269,12 +269,7 @@ class AnnouncementController extends Controller {
 				throw new ForbiddenException(message: 'Only announcement editors may preview the reach');
 			}
 
-			$groups = $this->request->getParam(key: 'groups', default: []);
-			if (is_array($groups) === false) {
-				$groups = [];
-			}
-
-			$groups = array_values(array_filter($groups, 'is_string'));
+			$groups = $this->targetGroups();
 			$answer = ['reach' => $this->announcements->reach(groups: $groups)];
 			// "Preview as" (D4): whether the targeting reaches one chosen person.
 			$previewAs = trim((string) $this->request->getParam(key: 'user', default: ''));
@@ -303,17 +298,28 @@ class AnnouncementController extends Controller {
 				throw new ForbiddenException(message: 'Only announcement editors may preview the audience');
 			}
 
-			$groups = $this->request->getParam(key: 'groups', default: []);
-			if (is_array($groups) === false) {
-				$groups = [];
-			}
-
-			$groups = array_values(array_filter($groups, 'is_string'));
+			$groups = $this->targetGroups();
 			$query  = trim((string) $this->request->getParam(key: 'query', default: ''));
 
 			return new JSONResponse(['users' => $this->audience?->search(groups: $groups, query: $query) ?? []]);
 		});
 	}//end people()
+
+	/**
+	 * The `groups` parameter as a list of group ids; anything but a list counts as none.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	private function targetGroups(): array {
+		$groups = $this->request->getParam(key: 'groups', default: []);
+		if (is_array($groups) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($groups, 'is_string'));
+	}//end targetGroups()
 
 	/**
 	 * `POST /api/announcements/follows`: follow a category.

@@ -154,6 +154,5 @@ class AnnouncementAudienceTest extends TestCase {
 			actual: array_column($audience->search(groups: ['Medewerkers', 'Burgerzaken', 'Bestaat-niet'], query: ''), 'id')
 		);
 		$this->assertSame(expected: [], actual: $audience->search(groups: ['Medewerkers'], query: 'sanne'));
-		$this->assertCount(expectedCount: 1, haystack: $audience->search(groups: [], query: '', limit: 1));
 	}//end testSearchFollowsTheTargeting()
 }//end class

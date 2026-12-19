@@ -1155,6 +1155,8 @@ rows.
 - **WHEN** each type is rendered as a miniature
 - **THEN** each renders without a request, and a type without sample content fails the check
 
+@e2e exclude covered by src/components/__tests__/widgetMiniatures.registry.spec.js 'has sample content for every type' and 'draws %s from its sample with preview and sends no request' (vitest)
+
 ### Requirement: Add widget is the only way to add to a dashboard (REQ-WDG-049)
 
 Tiles SHALL be added through Add widget, kind Tiles and links (Ruben's review of 27 Nov 2026, item 9). The edit bar,
@@ -1318,11 +1320,15 @@ carried dashboard requests nothing at start.
 - **WHEN** launchpad-main starts
 - **THEN** the renderer chunks of the widgets on the first screen are requested before the dashboard view mounts
 
+@e2e exclude covered by src/utils/__tests__/firstViewport.spec.js 'starts the first-screen renderers of the dashboard the page carries' (vitest; src/main.js calls preloadFirstLoadRenderers before app.mount)
+
 #### Scenario: A page without a carried dashboard
 
 - **GIVEN** a page of launchpad-main that does not carry a dashboard (Marketplace, Reports)
 - **WHEN** launchpad-main starts
 - **THEN** no renderer chunk is requested at start
+
+@e2e exclude covered by src/utils/__tests__/firstViewport.spec.js 'starts nothing without a carried dashboard' (vitest)
 
 ### Requirement: REQ-WDG-055 A widget can lie on the page ground
 

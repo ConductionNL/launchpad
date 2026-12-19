@@ -571,7 +571,9 @@
 						"rowCheck": {
 							"field": "status",
 							"doneValue": "completed",
-							"undo": true
+							"undoneValue": "needs-action",
+							"undo": true,
+							"endpoint": "/apps/openregister/api/tasks/{id}"
 						},
 						"rowTitle": "plain",
 						"hideHeader": true,

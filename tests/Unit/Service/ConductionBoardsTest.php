@@ -202,6 +202,21 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheTeamAndTheNewsShareOneRow()
 
 	/**
+	 * Mijn taken ticks a task off on OpenRegister's own task write (PATCH /api/tasks/{uid}): the nc-task
+	 * projection is read-only, so the object PATCH would be refused. The undo and an uncheck reopen it.
+	 *
+	 * @return void
+	 */
+	public function testMijnTakenSavesItsTickOnTheUserTaskEndpoint(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+		$this->assertSame(
+			expected: ['field' => 'status', 'doneValue' => 'completed', 'undoneValue' => 'needs-action', 'undo' => true, 'endpoint' => '/apps/openregister/api/tasks/{id}'],
+			actual: $byTitle['Mijn taken']['content']['rowCheck']
+		);
+	}//end testMijnTakenSavesItsTickOnTheUserTaskEndpoint()
+
+	/**
 	 * Every KPI card opens its own dashboard, and the main dashboard does not repeat that dashboard's
 	 * widgets: no leads list (the Commercial dashboard) and no environments list (the Omgevingen dashboard),
 	 * in the template and in the seed alike.

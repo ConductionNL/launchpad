@@ -26,6 +26,8 @@ dashboard region, beside the region's `background-color`. A dashboard without a 
 - WHEN it opens
 - THEN its region carries no `--launchpad-look-background`
 
+@e2e exclude covered by src/utils/__tests__/dashboardLook.spec.js 'draws a look as scoped variables, and nothing for a dashboard that follows the theme' (vitest; Views.vue binds the region's style to lookStyle)
+
 ### Requirement: The kvk KCC page draws no discussion box
 The kvk-boards seed MUST switch the KCC page's conversation off, so no discussion card sits above its greeting.
 

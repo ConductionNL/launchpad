@@ -7,7 +7,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { withoutUnavailableNcWidgets } from '../unavailableNcWidgets.js'
+import {
+	withoutClosingUp,
+	withoutUnavailableNcWidgets,
+} from '../unavailableNcWidgets.js'
 
 function place(id, widgetId, gridX, gridWidth, extra = {}) {
 	return {
@@ -109,5 +112,24 @@ describe('withoutUnavailableNcWidgets', () => {
 		withoutUnavailableNcWidgets(startPage, [{ id: 'recommendations' }])
 		expect(calendar.gridX).toBe(4)
 		expect(calendar.gridWidth).toBe(4)
+	})
+})
+
+describe('withoutClosingUp', () => {
+	it('leaves out the given placements and widens the rest of their row', () => {
+		const a = place(2, 'stat', 0, 4)
+		const b = place(3, 'stat', 4, 4)
+		const c = place(4, 'stat', 8, 4)
+		const shown = withoutClosingUp([heading, a, b, c], new Set([b]))
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([
+			[1, 0, 12],
+			[2, 0, 6],
+			[4, 6, 6],
+		])
+	})
+
+	it('returns the placements themselves when none is left out', () => {
+		const list = [heading]
+		expect(withoutClosingUp(list, new Set())).toBe(list)
 	})
 })

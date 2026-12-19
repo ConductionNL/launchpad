@@ -729,6 +729,8 @@ translation of seed `<id>`, not as a seed. `occ launchpad:demo:load` without `--
 - **THEN** that seed is loaded
 - **AND** `kvk-boards.en.json` is offered as its English translation, not as a seed
 
+@e2e exclude covered by DemoSeedServiceTest::testSeedsAreTheFilesOfTheDataFolder (phpunit): kvk-boards is listed as a seed and kvk-boards.en is not
+
 ### Requirement: REQ-DEMO-015 A seed may use accounts another installer made
 
 A seed with `"accounts": "existing"` SHALL NOT create, change or reset any user or group. It SHALL check that every user
@@ -772,6 +774,8 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **GIVEN** learniq's `vo` set did not run
 - **WHEN** `occ launchpad:demo:load --seed zuiddrecht-college-boards` runs
 - **THEN** it stops and names the missing accounts, and writes nothing
+
+@e2e exclude covered by DemoSeedServiceTest::testASeedOnExistingAccountsRefusesAMissingOne (phpunit): a seed on existing accounts stops, names the missing account and writes no dashboard (shown with kvk-boards, which goes through the same check)
 
 ### Requirement: REQ-DEMO-041 The school's Mijn werk is a row of live count tiles
 

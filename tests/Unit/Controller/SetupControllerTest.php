@@ -357,6 +357,7 @@ class SetupControllerTest extends TestCase {
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertStringContainsString('atlantis', $response->getData()['message']);
+		$this->assertFalse($response->getData()['success']);
 	}
 
 	public function testAFailedCardLoadStoresNothing(): void {

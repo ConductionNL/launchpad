@@ -26,12 +26,16 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND nothing is loaded or stored
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
+@e2e exclude covered by SetupControllerTest::testAnUnknownPostedDatasetIsRefusedAndNothingLoads (phpunit)
+
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+
+@e2e exclude covered by SetupControllerTest::testLoadReportsHowMuchLanded (phpunit)
 
 #### Scenario: A failed load leaves the step open
 
@@ -52,6 +56,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+
+@e2e exclude covered by SetupControllerTest::testStatusReportsEveryManifestStepId (phpunit)
 
 ### Requirement: The dataset step offers the demo seeds and shipped templates
 The first-time setup wizard's dataset step SHALL offer, besides "None" and the generated example data, one card per

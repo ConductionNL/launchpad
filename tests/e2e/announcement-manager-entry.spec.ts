@@ -202,10 +202,12 @@ test('a delegated manager sees Announcements and no Admin settings under Setting
 
 	const pieter = await createPrincipal(admin, 'e2e-ann-pieter')
 	try {
-		expect(await settingsEntries(femke!), 'Femke manages announcements').toEqual({
-			announcements: 1,
-			adminSettings: 0,
-		})
+		expect(await settingsEntries(femke!), 'Femke manages announcements').toEqual(
+			{
+				announcements: 1,
+				adminSettings: 0,
+			},
+		)
 		expect(await settingsEntries(pieter), 'Pieter does not').toEqual({
 			announcements: 0,
 			adminSettings: 0,

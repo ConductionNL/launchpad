@@ -126,7 +126,9 @@ test('a list waits in the shape its content asks for, in the shell and in the mo
 	await page.goto('/index.php/apps/launchpad/')
 	for (const entry of CASES) {
 		const card = page.locator(`[data-testid="widget-placement-${entry.id}"]`)
-		await expect(card, `${entry.name} mounted`).toHaveCount(1, { timeout: 30_000 })
+		await expect(card, `${entry.name} mounted`).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(
 			card.locator('.cn-widget-placeholder'),
 			`${entry.name} in the mounted card`,

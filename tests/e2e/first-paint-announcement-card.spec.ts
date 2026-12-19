@@ -115,9 +115,12 @@ test("today's announcement card is drawn by the server with its chip, title and 
 test('an announcement the reader closed leaves the frame on its placeholder rows', async ({
 	page,
 }) => {
-	const closed = await admin.post(`${API}/announcements/${announcements[0]}/confirm`, {
-		data: { via: 'x' },
-	})
+	const closed = await admin.post(
+		`${API}/announcements/${announcements[0]}/confirm`,
+		{
+			data: { via: 'x' },
+		},
+	)
 	expect(closed.status(), await closed.text()).toBeLessThan(300)
 
 	await page

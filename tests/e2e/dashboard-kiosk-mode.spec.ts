@@ -1205,7 +1205,9 @@ test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => 
 		expect(created.transition).toBe('fade')
 
 		// The stored row, not only the create response.
-		const stored = (await listPlaylists(alice!.api)).find((p) => p.id === created.id)
+		const stored = (await listPlaylists(alice!.api)).find(
+			(p) => p.id === created.id,
+		)
 		expect(stored?.transition).toBe('fade')
 	})
 

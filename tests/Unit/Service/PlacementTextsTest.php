@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  * @uses \OCA\LaunchPad\Db\Dashboard
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\ReaderTexts
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class PlacementTextsTest extends TestCase {

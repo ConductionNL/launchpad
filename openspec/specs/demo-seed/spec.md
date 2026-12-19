@@ -69,6 +69,8 @@ The zuiddrecht seed's Today Wiki placement SHALL set `layout: 'compact'`, `recen
 - GIVEN the zuiddrecht-boards seed is loaded
 - THEN the Today dashboard's `wiki-pages` placement carries `layout` `compact` and `recentTitle` `Recently viewed`
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTodayWikiIsCompact (phpunit)
+
 ### Requirement: The zuiddrecht Today Wiki shows the board's pages without a wiki
 The zuiddrecht seed's Today dashboard Wiki placement MUST set `pagesWhenNotConnected` with three favourites and three
 recently viewed pages (board LpToday), each translated in the nl strings.
@@ -77,6 +79,8 @@ recently viewed pages (board LpToday), each translated in the nl strings.
 - GIVEN the zuiddrecht-boards seed is loaded
 - WHEN the Today dashboard's wiki-pages placement is read
 - THEN its content has three favourites and three recent pages
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTodayWikiCarriesTheBoardsPages (phpunit)
 
 ### Requirement: Today's unread mail shows initials tiles
 
@@ -195,6 +199,8 @@ The kvk-boards seed SHALL configure the Dashboard's Recente bestanden widget to 
 #### Scenario: Three recent files
 - **GIVEN** the kvk-boards seed
 - **THEN** the Recente bestanden widget's content has `limit` 3 and `showAll` false
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testRecentFilesListsThree (phpunit)
 
 ### Requirement: The kvk registratie team strip starts its initials after the presence line
 The kvk-boards seed SHALL configure "Team registratie Utrecht" with `--cn-widget-single-row-title-grow` 0,

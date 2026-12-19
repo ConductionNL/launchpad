@@ -203,4 +203,66 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'initials', actual: $placement['content']['listAvatar']);
 		$this->assertSame(expected: '9px 0', actual: $placement['styleConfig']['cssVars']['--cn-people-list-row-padding']);
 	}//end testTeamTodayDrawsInitialsRows()
+	/**
+	 * The one placement of a widget type on a seed's dashboard.
+	 *
+	 * @param string $seed The seed file name without `.json`.
+	 * @param string $name The dashboard name.
+	 * @param string $type The widget type.
+	 *
+	 * @return array<string, mixed> The placement's content.
+	 */
+	private static function contentOf(string $seed, string $name, string $type): array {
+		$found = array_values(
+			array_filter(self::widgetsOf(seed: $seed, name: $name), static fn (array $widget): bool => ($widget['widgetId'] ?? null) === $type)
+		);
+		self::assertCount(expectedCount: 1, haystack: $found, message: $type . ' on ' . $name);
+
+		return $found[0]['content'];
+	}//end contentOf()
+
+	/**
+	 * The zuiddrecht Today Wiki is compact, with the board's "Recently viewed" heading.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-todays-wiki-is-compact
+	 */
+	public function testTheTodayWikiIsCompact(): void {
+		$wiki = self::contentOf(seed: 'zuiddrecht-boards', name: 'Today', type: 'wiki-pages');
+		$this->assertSame(expected: 'compact', actual: $wiki['layout']);
+		$this->assertSame(expected: 'Recently viewed', actual: $wiki['recentTitle']);
+	}//end testTheTodayWikiIsCompact()
+
+	/**
+	 * Without a wiki, the zuiddrecht Today Wiki shows the board's three favourites and three recent pages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-today-wiki-shows-the-boards-pages-without-a-wiki
+	 */
+	public function testTheTodayWikiCarriesTheBoardsPages(): void {
+		$pages = self::contentOf(seed: 'zuiddrecht-boards', name: 'Today', type: 'wiki-pages')['pagesWhenNotConnected'];
+		$this->assertCount(expectedCount: 3, haystack: $pages['favourites']);
+		$this->assertCount(expectedCount: 3, haystack: $pages['recent']);
+	}//end testTheTodayWikiCarriesTheBoardsPages()
+
+	/**
+	 * The kvk Dashboard's Recente bestanden lists three files and no "Show all".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-recente-bestanden-shows-the-boards-three-files
+	 */
+	public function testRecentFilesListsThree(): void {
+		$files = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: 'Dashboard'),
+				static fn (array $widget): bool => ($widget['customTitle'] ?? null) === 'Recente bestanden'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $files);
+		$this->assertSame(expected: 3, actual: $files[0]['content']['limit']);
+		$this->assertFalse(condition: $files[0]['content']['showAll']);
+	}//end testRecentFilesListsThree()
 }//end class

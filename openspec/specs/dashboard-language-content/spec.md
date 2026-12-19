@@ -150,6 +150,8 @@ texts are filled (REQ-WTL-006).
 - WHEN user "alice" sends `POST /api/dashboards/{uuid}/translations` with `widgetTreeJson` in the body
 - THEN the system MUST return HTTP 410 and create nothing
 
+@e2e exclude covered by DashboardTranslationApiControllerGuardsTest::testAWidgetTreeIsRetired (phpunit)
+
 #### Scenario: Duplicate language returns conflict error
 
 - GIVEN a dashboard has an 'en' variant

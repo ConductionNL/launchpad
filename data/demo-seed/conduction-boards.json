@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 16,
+	"seedVersion": 17,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -691,6 +691,34 @@
 										"value": "Wacht op klant"
 									}
 								]
+							}
+						],
+						"rowActions": [
+							{
+								"label": "Oppakken",
+								"inline": true,
+								"variant": "primary",
+								"visibleWhen": {
+									"field": "status",
+									"op": "eq",
+									"value": "new"
+								},
+								"type": "patch",
+								"set": {
+									"status": "in_progress",
+									"assignee": "@user"
+								}
+							},
+							{
+								"label": "Beantwoorden",
+								"inline": true,
+								"visibleWhen": {
+									"field": "status",
+									"op": "eq",
+									"value": "in_progress"
+								},
+								"type": "navigate",
+								"target": "/index.php/apps/pipelinq/tickets/{id}"
 							}
 						],
 						"rowTitle": "plain",

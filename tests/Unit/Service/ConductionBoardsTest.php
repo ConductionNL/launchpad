@@ -217,6 +217,44 @@ class ConductionBoardsTest extends TestCase {
 	}//end testMijnTakenSavesItsTickOnTheUserTaskEndpoint()
 
 	/**
+	 * Klanttickets acts on a ticket from its row (board conduction/WidgetChrome): a new ticket gets the
+	 * filled "Oppakken" pill, which assigns it to the signed-in user and puts it in progress; a ticket in
+	 * progress gets "Beantwoorden", which opens it in Pipelinq. Template and seed alike.
+	 *
+	 * @return void
+	 */
+	public function testKlantticketsPicksUpAndAnswersFromTheRow(): void {
+		$expected = [
+			[
+				'label'       => 'Oppakken',
+				'inline'      => true,
+				'variant'     => 'primary',
+				'visibleWhen' => ['field' => 'status', 'op' => 'eq', 'value' => 'new'],
+				'type'        => 'patch',
+				'set'         => ['status' => 'in_progress', 'assignee' => '@user'],
+			],
+			[
+				'label'       => 'Beantwoorden',
+				'inline'      => true,
+				'visibleWhen' => ['field' => 'status', 'op' => 'eq', 'value' => 'in_progress'],
+				'type'        => 'navigate',
+				'target'      => '/index.php/apps/pipelinq/tickets/{id}',
+			],
+		];
+		$byTitle = array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: null, index_key: 'customTitle');
+		$this->assertSame(expected: $expected, actual: $byTitle['Klanttickets']['content']['rowActions']);
+		$seeded = [];
+		foreach (self::data(path: 'demo-seed/conduction-boards.json')['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Klanttickets') {
+					$seeded[] = $widget['content']['rowActions'] ?? null;
+				}
+			}
+		}
+		$this->assertSame(expected: [$expected], actual: $seeded);
+	}//end testKlantticketsPicksUpAndAnswersFromTheRow()
+
+	/**
 	 * Vandaag draws "Deelnemen" for an event whose location is a call link (Nextcloud Talk writes the
 	 * link there), and none once the call has ended (board conduction/WidgetChrome, content.joinAction).
 	 *
@@ -250,8 +288,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 18, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 16, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 19, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 17, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**

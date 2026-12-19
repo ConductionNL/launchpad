@@ -158,10 +158,8 @@ class CalendarBootWindows {
 	 * @return array The content.
 	 */
 	private static function widgetContent(mixed $placement): array {
-		$content = [];
-		if (is_array($placement) === true) {
-			$content = ($placement['widgetContent'] ?? $placement['content'] ?? []);
-		}
+		$fields  = (array)$placement;
+		$content = ($fields['widgetContent'] ?? $fields['content'] ?? []);
 
 		if (is_string($content) === true) {
 			$content = json_decode($content, true);

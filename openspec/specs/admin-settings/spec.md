@@ -1108,6 +1108,8 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** a health ping on `https://inside.example.net/health` runs
 - **THEN** it is refused, because one of the resolved addresses is private
 
+@e2e exclude covered by EgressGuardTest::testRefusesANameWithOnePrivateAddress (phpunit), with this scenario's host and addresses
+
 #### Scenario: A redirect to a private address
 
 - **GIVEN** the mode is Allow all and `https://feeds.example.net/ics` answers 302 to `http://127.0.0.1:8080/`
@@ -1126,6 +1128,8 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** a live tile on `https://kcc-api.intern/wachttijd` runs without `allowed_sites_reach_private`
 - **THEN** it is refused with blocked-private
 - **AND** with `allowed_sites_reach_private` set to `yes` the same tile fetches its value
+
+@e2e exclude covered by EgressGuardTest::testTheEscapeHatch and EgressGuardTest::testRefusesPrivateAddresses (phpunit): 10.20.4.8 passes only with reachPrivate, and allowed_sites_reach_private=yes counts only under Only this list
 
 ### Requirement: A widget pointing at a blocked site says why (REQ-ASET-023)
 

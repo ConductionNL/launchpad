@@ -68,10 +68,14 @@ widget MUST report "<n> open" (the number it lists) as the card's header note, p
 - WHEN one work package is listed
 - THEN the card's header note reads "1 open"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports the count alone without a headerNote' (vitest)
+
 #### Scenario: No option or no read, no note
 - GIVEN a placement without `noteOpenCount`, or a read that failed
 - WHEN the widget has loaded
 - THEN the widget reports no header note
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports nothing without noteOpenCount, or when the read did not succeed' (vitest)
 
 ### Requirement: A placement chooses the row layout and due date wording (REQ-WP-007)
 A `work-packages` placement MAY set `content.badgePosition` (`end` or `below`) and `content.dueFormat` (`label` or

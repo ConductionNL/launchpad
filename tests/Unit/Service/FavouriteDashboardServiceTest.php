@@ -200,9 +200,16 @@ class FavouriteDashboardServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvisibleDashboardCannotBeStarred(): void {
-		$this->visible(uuids: ['a']);
-		$this->expectException(exception: DoesNotExistException::class);
-		$this->service->star(userId: 'alice', uuid: 'secret');
+		$this->visible(uuids: ['a', 'b']);
+		$this->service->star(userId: 'alice', uuid: 'a');
+		try {
+			$this->service->star(userId: 'alice', uuid: 'secret');
+			$this->fail(message: 'Starring a dashboard the person cannot open must be refused.');
+		} catch (DoesNotExistException) {
+			// Refused as asked; the stored favourites are checked below.
+		}
+
+		$this->assertSame(expected: ['a'], actual: $this->stored());
 	}//end testAnInvisibleDashboardCannotBeStarred()
 
 	/**

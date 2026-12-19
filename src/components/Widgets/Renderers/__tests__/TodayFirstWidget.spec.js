@@ -507,6 +507,13 @@ describe('TodayFirstWidget motion styles', () => {
 		)
 	})
 
+	it('draws the light card label as an 11px mono eyebrow, over a theme heading face', () => {
+		// A theme sets every h1-h6 face with !important (board conduction/LpToday).
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card-title \{[^}]*font-family: var\(--today-first-mono, ui-monospace, monospace\) !important;[^}]*font-size: 11px;[^}]*line-height: 1\.2;/,
+		)
+	})
+
 	it('lifts only the number on hover', () => {
 		expect(css).toMatch(
 			/\.today-first__row:hover \.today-first__mark \{[^}]*translateY/,

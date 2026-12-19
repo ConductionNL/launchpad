@@ -149,20 +149,7 @@ export function clockTime(date) {
  * @spec openspec/changes/archive/2026-11-24-embed-outage-state/specs/iframe-embed-widget/spec.md#requirement-the-outage-state-of-an-embedded-report-req-iframe-005
  */
 export function outageCauseLine({ content, reason, failedAt, now }, t) {
-	let cause
-	let at
-	const connectionError = content?.connection?.error
-	if (typeof connectionError === 'string' && connectionError.trim() !== '') {
-		cause = connectionError.trim()
-		const stamp = new Date(content.connection.errorAt ?? '')
-		at = Number.isNaN(stamp.getTime()) ? null : stamp
-	} else {
-		cause = ownCause(reason, t)
-		at =
-			failedAt instanceof Date && !Number.isNaN(failedAt.getTime())
-				? failedAt
-				: null
-	}
+	const { cause, at } = causeAndMoment(content, reason, failedAt, t)
 	if (cause === '') {
 		return ''
 	}
@@ -180,4 +167,27 @@ export function outageCauseLine({ content, reason, failedAt, now }, t) {
 		time: clockTime(at),
 		cause,
 	})
+}
+
+/**
+ * The cause of the outage and when it happened: the connection's own error
+ * when it has one, else the widget's own cause.
+ *
+ * @param {object|null} content The widget content.
+ * @param {string} reason The widget's failure reason.
+ * @param {Date|null} failedAt When the widget saw the failure.
+ * @param {function(string, string, object=): string} t The translate function.
+ * @return {{cause: string, at: Date|null}} The cause and the moment.
+ */
+function causeAndMoment(content, reason, failedAt, t) {
+	const connectionError = content?.connection?.error
+	if (typeof connectionError === 'string' && connectionError.trim() !== '') {
+		const stamp = new Date(content.connection.errorAt ?? '')
+		return {
+			cause: connectionError.trim(),
+			at: Number.isNaN(stamp.getTime()) ? null : stamp,
+		}
+	}
+	const valid = failedAt instanceof Date && !Number.isNaN(failedAt.getTime())
+	return { cause: ownCause(reason, t), at: valid ? failedAt : null }
 }

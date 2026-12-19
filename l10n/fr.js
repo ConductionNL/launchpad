@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Un message d’accueil avec votre journée en une phrase et ce qui passe en premier.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Salue le lecteur et liste les premières choses du jour. Les compteurs et les sources arrivent avec le tableau de bord.",
     "Title of the card" : "Titre de la carte",
+    "Hex wave background" : "Arrière-plan en vague d'hexagones",
+    "Image in the hex wave" : "Image dans la vague d'hexagones",
     "Today first" : "Aujourd’hui d’abord",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Un conteneur regroupe des tuiles. Les tuiles viennent du menu des applications, d’une liste que vous composez vous-même, ou des deux.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Une liste dynamique : le conteneur suit le menu des applications de la personne qui le consulte, chacun voit donc ses propres applications.",

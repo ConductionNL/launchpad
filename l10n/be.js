@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Прывітанне з вашым днём у адным сказе і тым, што ісці першым.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Вітае чытача і пералічвае, што ў першую чаргу трэба зрабіць сёння. Лічбы і крыніцы падаюцца разам з панэллю.",
     "Title of the card" : "Загаловак карткі",
+    "Hex wave background" : "Фон з хваляй шасцікутнікаў",
+    "Image in the hex wave" : "Малюнак у хвалі шасцікутнікаў",
     "Today first" : "Сёння ў першую чаргу",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Кантэйнер збірае пліткі разам. Пліткі бяруцца з меню праграм, са спіса, які вы складаеце самі, або з абодвух.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Дынамічны спіс: кантэйнер ідзе за меню праграм гледача, таму кожны гледач бачыць свае праграмы.",

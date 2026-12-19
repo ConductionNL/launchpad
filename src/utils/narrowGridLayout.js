@@ -247,38 +247,8 @@ export function shareRow(row, column, fromColumns) {
 	const widths = row.map((cell) =>
 		Math.max(Math.floor(cell.w * ratio), cell.min ?? 1, 1),
 	)
-	let rest = budget - widths.reduce((sum, w) => sum + w, 0)
-	if (rest < 0) {
-		return null
-	}
-	const groups = new Map()
-	row.forEach((cell, i) => {
-		const key = `${cell.w}/${cell.min ?? 1}`
-		groups.set(key, [...(groups.get(key) || []), i])
-	})
-	const byFraction = (indexes) =>
-		[...indexes].sort(
-			(a, b) => ((row[b].w * ratio) % 1) - ((row[a].w * ratio) % 1),
-		)
-	const single = byFraction(
-		[...groups.values()].filter((group) => group.length === 1).flat(),
-	)
-	for (let i = 0; rest > 0 && single.length > 0; i = (i + 1) % single.length) {
-		widths[single[i]] += 1
-		rest -= 1
-	}
-	const shared = [...groups.values()]
-		.filter((group) => group.length > 1)
-		.sort((a, b) => ((row[b[0]].w * ratio) % 1) - ((row[a[0]].w * ratio) % 1))
-	for (const group of shared) {
-		if (group.length <= rest) {
-			group.forEach((i) => {
-				widths[i] += 1
-			})
-			rest -= group.length
-		}
-	}
-	if (rest !== 0) {
+	const rest = budget - widths.reduce((sum, w) => sum + w, 0)
+	if (rest < 0 || handOutRest(row, widths, ratio, rest) !== 0) {
 		return null
 	}
 	let x = left
@@ -287,6 +257,47 @@ export function shareRow(row, column, fromColumns) {
 		x += w
 		return cell
 	})
+}
+
+/**
+ * Hands the columns left over to the cells with the largest cut-off
+ * fractions: one at a time to a cell no other cell matches, a whole group at
+ * a time to cells of one size.
+ *
+ * @param {Array<{w: number, min?: number}>} row The row.
+ * @param {number[]} widths The widths so far; extended in place.
+ * @param {number} ratio The new column count over the old.
+ * @param {number} rest The columns left over.
+ * @return {number} The columns still left over.
+ */
+function handOutRest(row, widths, ratio, rest) {
+	const fraction = (i) => (row[i].w * ratio) % 1
+	const groups = new Map()
+	row.forEach((cell, i) => {
+		const key = `${cell.w}/${cell.min ?? 1}`
+		groups.set(key, [...(groups.get(key) || []), i])
+	})
+	const single = [...groups.values()]
+		.filter((group) => group.length === 1)
+		.flat()
+		.sort((a, b) => fraction(b) - fraction(a))
+	let left = rest
+	for (let i = 0; left > 0 && single.length > 0; i = (i + 1) % single.length) {
+		widths[single[i]] += 1
+		left -= 1
+	}
+	const shared = [...groups.values()]
+		.filter((group) => group.length > 1)
+		.sort((a, b) => fraction(b[0]) - fraction(a[0]))
+	for (const group of shared) {
+		if (group.length <= left) {
+			group.forEach((i) => {
+				widths[i] += 1
+			})
+			left -= group.length
+		}
+	}
+	return left
 }
 
 /**

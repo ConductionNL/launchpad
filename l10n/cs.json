@@ -3680,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Pozdrav s vaším dnem v jedné větě a tím, co je na řadě první.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Pozdraví čtenáře a vypíše, co je dnes na řadě první. Počty a zdroje přicházejí spolu s nástěnkou.",
         "Title of the card": "Název karty",
+        "Hex wave background": "Pozadí s vlnou šestiúhelníků",
+        "Image in the hex wave": "Obrázek ve vlně šestiúhelníků",
         "Today first": "Dnes především",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Kontejner seskupuje dlaždice. Dlaždice pocházejí z nabídky aplikací, ze seznamu, který si sestavíte sami, nebo z obojího.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dynamický seznam: kontejner sleduje nabídku aplikací diváka, takže každý divák vidí své vlastní aplikace.",

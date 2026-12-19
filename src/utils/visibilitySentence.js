@@ -204,6 +204,93 @@ export function joinList(items, orList = false) {
 }
 
 /**
+ * The reason of a group rule.
+ *
+ * @param {boolean} matched Whether the rule matched.
+ * @param {object} vars The placeholders.
+ * @return {string} The reason.
+ */
+function groupReason(matched, vars) {
+	return matched
+		? t('launchpad', '{name} is in {groups}', vars, undefined, {
+				escape: false,
+			})
+		: t('launchpad', '{name} is not in {groups}', vars, undefined, {
+				escape: false,
+			})
+}
+
+/**
+ * The reason of a time rule.
+ *
+ * @param {boolean} matched Whether the rule matched.
+ * @param {object} vars The placeholders.
+ * @return {string} The reason.
+ */
+function timeReason(matched, vars) {
+	return matched
+		? t('launchpad', '{moment} is within the times', vars, undefined, {
+				escape: false,
+			})
+		: t('launchpad', '{moment} is outside the times', vars, undefined, {
+				escape: false,
+			})
+}
+
+/**
+ * The reason of a date rule.
+ *
+ * @param {boolean} matched Whether the rule matched.
+ * @param {object} vars The placeholders.
+ * @return {string} The reason.
+ */
+function dateReason(matched, vars) {
+	return matched
+		? t('launchpad', '{moment} is within the period', vars, undefined, {
+				escape: false,
+			})
+		: t('launchpad', '{moment} is outside the period', vars, undefined, {
+				escape: false,
+			})
+}
+
+/**
+ * The reason of a profile-field rule.
+ *
+ * @param {boolean} matched Whether the rule matched.
+ * @param {object} vars The placeholders.
+ * @return {string} The reason.
+ */
+function attributeReason(matched, vars) {
+	return matched
+		? t(
+				'launchpad',
+				'the profile field {field} of {name} matches',
+				vars,
+				undefined,
+				{
+					escape: false,
+				},
+			)
+		: t(
+				'launchpad',
+				'the profile field {field} of {name} does not match',
+				vars,
+				undefined,
+				{
+					escape: false,
+				},
+			)
+}
+
+const REASONS = {
+	group: groupReason,
+	time: timeReason,
+	date: dateReason,
+	attribute: attributeReason,
+}
+
+/**
  * Why one rule matches or does not, in the person's terms: "Sanne de Vries
  * is in KCC", "Tuesday 13 October 10:00 is within the times".
  *
@@ -219,45 +306,8 @@ export function ruleReason({ rule, matched }, who) {
 		groups: joinList(ruleGroupNames(rule, who.groupNames), true),
 		field: rule?.ruleConfig?.attribute || '',
 	}
-	const texts = {
-		group: matched
-			? t('launchpad', '{name} is in {groups}', vars, undefined, {
-					escape: false,
-				})
-			: t('launchpad', '{name} is not in {groups}', vars, undefined, {
-					escape: false,
-				}),
-		time: matched
-			? t('launchpad', '{moment} is within the times', vars, undefined, {
-					escape: false,
-				})
-			: t('launchpad', '{moment} is outside the times', vars, undefined, {
-					escape: false,
-				}),
-		date: matched
-			? t('launchpad', '{moment} is within the period', vars, undefined, {
-					escape: false,
-				})
-			: t('launchpad', '{moment} is outside the period', vars, undefined, {
-					escape: false,
-				}),
-		attribute: matched
-			? t(
-					'launchpad',
-					'the profile field {field} of {name} matches',
-					vars,
-					undefined,
-					{ escape: false },
-				)
-			: t(
-					'launchpad',
-					'the profile field {field} of {name} does not match',
-					vars,
-					undefined,
-					{ escape: false },
-				),
-	}
-	return texts[rule?.ruleType] || ''
+	const reasonOf = REASONS[rule?.ruleType]
+	return reasonOf ? reasonOf(matched, vars) : ''
 }
 
 /**
@@ -317,15 +367,7 @@ export function visibilitySentence({
 		),
 	)
 	if (reasons === '') {
-		return result.visible
-			? t(
-					'launchpad',
-					'{name} sees this widget: no rule limits who sees it.',
-					{ name },
-					undefined,
-					{ escape: false },
-				)
-			: ''
+		return noRuleSentence(name, result.visible)
 	}
 	return result.visible
 		? t(
@@ -342,4 +384,23 @@ export function visibilitySentence({
 				undefined,
 				{ escape: false },
 			)
+}
+
+/**
+ * The sentence for a widget no rule limits.
+ *
+ * @param {string} name The person's display name.
+ * @param {boolean} visible Whether the person sees the widget.
+ * @return {string} The sentence, empty for a hidden widget.
+ */
+function noRuleSentence(name, visible) {
+	return visible
+		? t(
+				'launchpad',
+				'{name} sees this widget: no rule limits who sees it.',
+				{ name },
+				undefined,
+				{ escape: false },
+			)
+		: ''
 }

@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Merħba b'ġurnata tiegħek f'sentenza waħda u b'dak li jiġi l-ewwel.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Jilqa' lill-qarrej u jelenka l-ewwel affarijiet ta' llum. L-għadd u s-sorsi jiġu mad-Dashboard.",
     "Title of the card" : "Titlu tal-karta",
+    "Hex wave background" : "Sfond bil-mewġa tal-eżagoni",
+    "Image in the hex wave" : "Immaġni fil-mewġa tal-eżagoni",
     "Today first" : "Illum l-ewwel",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Kontenitur jiġbor il-madum flimkien. Il-madum ġej mill-menu tal-apps, minn lista li tagħmel int stess, jew it-tnejn.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Lista dinamika: il-kontenitur isegwi l-menu tal-apps ta' min qed jara, għalhekk kulħadd jara l-apps tiegħu.",

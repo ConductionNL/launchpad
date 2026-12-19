@@ -221,68 +221,78 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		detail() {
-			const day = this.publishedDay
-			switch (this.situation) {
-				case 'scheduled':
-					return day
-						? t(
-								'launchpad',
-								'Until then colleagues see the version of {when}.',
-								{ when: day },
-							)
-						: t(
-								'launchpad',
-								'Until then colleagues do not see this dashboard.',
-							)
-				case 'edit':
-					return (
-						(day
-							? t(
-									'launchpad',
-									'Colleagues still see the version of {when}.',
-									{ when: day },
-								)
-							: t(
-									'launchpad',
-									'Colleagues do not see this dashboard until it is published.',
-								))
-						+ ' '
-						+ t(
-							'launchpad',
-							'Save keeps your changes in the draft; publish afterwards, or both at once.',
-						)
-					)
-				case 'editor':
-					return (
-						(day
-							? t(
-									'launchpad',
-									'Colleagues still see the version of {when}.',
-									{ when: day },
-								)
-							: t(
-									'launchpad',
-									'Colleagues do not see this dashboard until it is published.',
-								))
-						+ ' '
-						+ t(
-							'launchpad',
-							'Only {name} or an administrator can publish.',
-							{ name: this.ownerName },
-						)
-					)
-				default:
-					return day
-						? t(
-								'launchpad',
-								'Colleagues still see the version of {when} until you publish.',
-								{ when: day },
-							)
-						: t(
-								'launchpad',
-								'Colleagues do not see this dashboard until you publish.',
-							)
+			if (this.situation === 'scheduled') {
+				return this.scheduledDetail
 			}
+			if (this.situation === 'edit') {
+				const save = t(
+					'launchpad',
+					'Save keeps your changes in the draft; publish afterwards, or both at once.',
+				)
+				return `${this.colleaguesStillSee} ${save}`
+			}
+			if (this.situation === 'editor') {
+				const who = t(
+					'launchpad',
+					'Only {name} or an administrator can publish.',
+					{
+						name: this.ownerName,
+					},
+				)
+				return `${this.colleaguesStillSee} ${who}`
+			}
+			return this.untilYouPublish
+		},
+
+		/**
+		 * @return {string} What colleagues see until a scheduled publication.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		scheduledDetail() {
+			const day = this.publishedDay
+			return day
+				? t(
+						'launchpad',
+						'Until then colleagues see the version of {when}.',
+						{
+							when: day,
+						},
+					)
+				: t('launchpad', 'Until then colleagues do not see this dashboard.')
+		},
+
+		/**
+		 * @return {string} What colleagues see while the draft is open.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		colleaguesStillSee() {
+			const day = this.publishedDay
+			return day
+				? t('launchpad', 'Colleagues still see the version of {when}.', {
+						when: day,
+					})
+				: t(
+						'launchpad',
+						'Colleagues do not see this dashboard until it is published.',
+					)
+		},
+
+		/**
+		 * @return {string} What colleagues see until the owner publishes.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		untilYouPublish() {
+			const day = this.publishedDay
+			return day
+				? t(
+						'launchpad',
+						'Colleagues still see the version of {when} until you publish.',
+						{ when: day },
+					)
+				: t(
+						'launchpad',
+						'Colleagues do not see this dashboard until you publish.',
+					)
 		},
 
 		/**

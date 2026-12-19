@@ -264,7 +264,8 @@ export default {
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		safeLogo() {
-			return /^https:\/\//.test(this.form.logoUrl) ? this.form.logoUrl : ''
+			const url = this.form.logoUrl
+			return typeof url === 'string' && url.startsWith('https://') ? url : ''
 		},
 	},
 

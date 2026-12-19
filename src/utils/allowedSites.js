@@ -153,6 +153,56 @@ function hostOf(url) {
 }
 
 /**
+ * The sentence of a refusal because the organisation allows no websites.
+ *
+ * @return {string} The sentence.
+ */
+function noneSentence() {
+	return t('launchpad', 'Your organisation allows no websites in widgets')
+}
+
+/**
+ * The sentence of a refusal because the host is not on the list.
+ *
+ * @param {string} host The refused host.
+ * @param {'embed'|'fetch'} purpose What the widget does with it.
+ * @return {string} The sentence.
+ */
+function listSentence(host, purpose) {
+	return purpose === 'fetch'
+		? t(
+				'launchpad',
+				'{host} is not on the list of allowed websites for fetching',
+				{ host },
+			)
+		: t(
+				'launchpad',
+				'{host} is not on the list of allowed websites for embedding',
+				{ host },
+			)
+}
+
+/**
+ * The sentence of a refusal because the address is private or local.
+ *
+ * @param {string} host The refused host.
+ * @return {string} The sentence.
+ */
+function privateSentence(host) {
+	return t(
+		'launchpad',
+		'{host} is a private or local address, which Launchpad never fetches',
+		{ host },
+	)
+}
+
+const BLOCKED_SENTENCES = {
+	'blocked-none': noneSentence,
+	'blocked-list': listSentence,
+	'blocked-private': privateSentence,
+}
+
+/**
  * The sentence a widget shows in place of its content when its website is
  * refused, and the line that says where an administrator changes it. Every
  * widget that embeds or fetches shows these same texts (REQ-ASET-023).
@@ -164,41 +214,12 @@ function hostOf(url) {
  * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function blockedMessage(reason, url, purpose = 'embed') {
-	const host = hostOf(url)
-	let sentence
-	switch (reason) {
-		case 'blocked-none':
-			sentence = t(
-				'launchpad',
-				'Your organisation allows no websites in widgets',
-			)
-			break
-		case 'blocked-list':
-			sentence =
-				purpose === 'fetch'
-					? t(
-							'launchpad',
-							'{host} is not on the list of allowed websites for fetching',
-							{ host },
-						)
-					: t(
-							'launchpad',
-							'{host} is not on the list of allowed websites for embedding',
-							{ host },
-						)
-			break
-		case 'blocked-private':
-			sentence = t(
-				'launchpad',
-				'{host} is a private or local address, which Launchpad never fetches',
-				{ host },
-			)
-			break
-		default:
-			return null
+	const sentenceOf = BLOCKED_SENTENCES[reason]
+	if (!sentenceOf) {
+		return null
 	}
 	return {
-		sentence,
+		sentence: sentenceOf(hostOf(url), purpose),
 		line: t('launchpad', 'An administrator changes this under Security'),
 	}
 }
@@ -218,15 +239,35 @@ export function imageBlockedReason(url, sites, origin = window.location.origin) 
 	if (!sites || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
 		return ''
 	}
-	let parsed
+	const parsed = parseUrl(url.trim())
+	if (parsed === null || parsed.origin === origin) {
+		return ''
+	}
+	return blockedByMode(parsed, sites)
+}
+
+/**
+ * Parses a URL.
+ *
+ * @param {string} url The URL.
+ * @return {URL|null} The parsed URL, null when it does not parse.
+ */
+function parseUrl(url) {
 	try {
-		parsed = new URL(url.trim())
+		return new URL(url)
 	} catch {
-		return ''
+		return null
 	}
-	if (parsed.origin === origin) {
-		return ''
-	}
+}
+
+/**
+ * Why the mode refuses an external image, if it does.
+ *
+ * @param {URL} parsed The image URL.
+ * @param {{mode: string, hosts: string[]}} sites What image widgets may load from.
+ * @return {''|'blocked-none'|'blocked-list'} The reason.
+ */
+function blockedByMode(parsed, sites) {
 	if (sites.mode === 'none') {
 		return 'blocked-none'
 	}

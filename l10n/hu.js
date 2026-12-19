@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Üdvözlés a mai napoddal egy mondatban, és azzal, hogy mi van előtérben.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Köszönti az olvasót, és felsorolja a mai nap első teendőit. A számok és a források az irányítópulttal együtt érkeznek.",
     "Title of the card" : "A kártya címe",
+    "Hex wave background" : "Hatszöghullám háttér",
+    "Image in the hex wave" : "Kép a hatszöghullámban",
     "Today first" : "Ma először",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "A tároló csempéket fog össze. A csempék az alkalmazásmenüből, egy saját összeállítású listából vagy mindkettőből származnak.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Dinamikus lista: a tároló a néző alkalmazásmenüjét követi, így mindenki a saját alkalmazásait látja.",

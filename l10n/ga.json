@@ -3686,6 +3686,8 @@
         "A greeting with today in one sentence and what comes first.": "Beannú le do lá in aon abairt amháin agus an rud atá ar dtús.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Beannaíonn sé don léitheoir agus liostaíonn sé na chéad rudaí inniu. Tagann na comhaireamh agus na foinsí leis an deais.",
         "Title of the card": "Teideal an chárta",
+        "Hex wave background": "Cúlra tonn heicseagán",
+        "Image in the hex wave": "Íomhá sa tonn heicseagán",
         "Today first": "Inniu ar dtús",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Cuireann coimeádán tíleanna le chéile. Tagann na tíleanna ó roghchlár na n-aipeanna, ó liosta a chuireann tú féin le chéile, nó ón dá cheann.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Liosta dinimiciúil: leanann an coimeádán roghchlár aipeanna an lucht féachana, mar sin feiceann gach duine a n-aipeanna féin.",

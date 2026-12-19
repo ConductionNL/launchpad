@@ -3546,6 +3546,8 @@
         "A greeting with today in one sentence and what comes first.": "A greeting with today in one sentence and what comes first.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.",
         "Title of the card": "Title of the card",
+        "Hex wave background": "Hex wave background",
+        "Image in the hex wave": "Image in the hex wave",
         "Today first": "Today first",
         "Add a dashboard translation": "Add a dashboard translation",
         "Add a display rule": "Add a display rule",

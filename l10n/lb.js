@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "E Gréiss mat denger Dag an engem Saz an dem, wat als Éischt kënnt.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Gréisst de Lieser a lëscht op, wat haut als Éischt kënnt. D'Zuelen an d'Quelle kommen mam Dashboard.",
     "Title of the card" : "Titel vun der Kaart",
+    "Hex wave background" : "Hannergrond mat Hexagon-Well",
+    "Image in the hex wave" : "Bild an der Hexagon-Well",
     "Today first" : "Haut als Éischt",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "E Container fasst Kachelen zesummen. D'Kachele kommen aus dem App-Menü, aus enger Lëscht, déi Dir selwer zesummestellt, oder aus béidem.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Eng dynamesch Lëscht: de Container follegt dem App-Menü vun der Persoun, déi kuckt, sou datt jidderee seng eege Apps gesäit.",

@@ -3669,6 +3669,8 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "En hilsen med dagen din i én setning og det som kommer først.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Hilser på leseren og lister opp det som kommer først i dag. Tallene og kildene følger med dashbordet.",
     "Title of the card" : "Tittel på kortet",
+    "Hex wave background" : "Bakgrunn med sekskantbølge",
+    "Image in the hex wave" : "Bilde i sekskantbølgen",
     "Today first" : "I dag først",
     "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "En beholder samler fliser. Flisene kommer fra appmenyen, fra en liste du setter sammen selv, eller fra begge.",
     "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "En dynamisk liste: beholderen følger seerens appmeny, slik at hver seer ser sine egne apper.",

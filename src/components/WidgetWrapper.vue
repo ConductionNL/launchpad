@@ -168,7 +168,9 @@
 			v-if="showHideForMe"
 			class="launchpad-widget__cog launchpad-widget__cog--reader">
 			<NcActions
-				:aria-label="t('launchpad', 'Widget options')"
+				:aria-label="
+					t('launchpad', 'Actions for {name}', { name: widgetTitle })
+				"
 				:forceMenu="true">
 				<NcActionButton
 					v-if="showHideForMe"
@@ -1343,27 +1345,9 @@ export default {
 	z-index: 10;
 }
 
-/* REQ-WDG-050: in view mode the reader's menu (Hide for me) shows while the
-   pointer is on the widget or focus is inside it, so a dashboard at rest
-   carries no menus (the boards draw none). A touch screen keeps it shown. */
-@media (hover: hover) {
-	.launchpad-widget__cog--reader {
-		opacity: 0;
-		transition: opacity 120ms ease;
-	}
-
-	.launchpad-widget:hover > .launchpad-widget__cog--reader,
-	.launchpad-widget:focus-within > .launchpad-widget__cog--reader,
-	.launchpad-widget__cog--reader:has([aria-expanded='true']) {
-		opacity: 1;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.launchpad-widget__cog--reader {
-		transition: none;
-	}
-}
+/* REQ-WDG-050: in view mode the reader's menu (Hide for me) is drawn at rest,
+   like the board conduction/WidgetChrome draws every widget's menu trigger
+   (design-system#1571 section 1); it used to appear only on hover. */
 
 /* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board
    conduction/LpToday "Team"): the initials sit in a pointy-top hexagon, the

@@ -677,7 +677,9 @@ export default {
 	position: relative;
 	overflow: hidden;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
+	/* Board conduction/TodayFirst (.cn-tf): the intro 1.3 parts, the card 1
+	   part and at least 360px wide. */
+	grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
 	gap: 32px;
 	align-items: center;
 	height: 100%;
@@ -1008,12 +1010,16 @@ export default {
 	background: var(--color-primary-element);
 }
 
-/* The light card (REQ-TFW-007): main background and text, a hairline, the
-   number in a pointy-top hex in its severity colour, the per-record line in
-   a monospace face. The hero's ground and intro stay as they are. */
+/* The light card (REQ-TFW-007): main background and text, no frame (board
+   conduction/LpToday "Vandaag eerst": border 0, radius 10, 16px 20px in, the
+   rows flush with the label), rows parted by a hairline, the number in a
+   pointy-top hex in its severity colour, the per-record line in a monospace
+   face. The hero's ground and intro stay as they are. */
 .today-first--card-light .today-first__card {
+	padding: 16px 20px 6px;
+	border: 0;
+	border-radius: var(--today-first-card-radius, 10px);
 	background: var(--color-main-background);
-	border: 1px solid var(--color-border);
 }
 
 .today-first--card-light .today-first__card-title,
@@ -1032,11 +1038,20 @@ export default {
 	font-size: 11px;
 	font-weight: 500;
 	line-height: 1.2;
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--today-first-label, var(--color-text-maxcontrast)) !important;
+	margin-bottom: 10px;
+}
+
+/* The label's hex is 12px wide with an 8px gap, so the label starts 40px in
+   (board: 20px padding + hex + gap). */
+.today-first--card-light .today-first__card-title::before {
+	width: 12px;
+	height: 14px;
 }
 
 .today-first--card-light .today-first__row {
 	grid-template-columns: 28px minmax(0, 1fr) auto;
+	padding-inline: 0;
 	background: transparent;
 	border-bottom: 1px solid var(--color-border);
 	border-radius: 0;

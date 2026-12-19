@@ -514,6 +514,26 @@ describe('TodayFirstWidget motion styles', () => {
 		)
 	})
 
+	it('draws the light card without a frame, its rows flush with the label', () => {
+		// Board conduction/LpToday "Vandaag eerst": border 0, radius 10,
+		// 16px 20px in, the label 40px in after a 12px hex.
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card \{[^}]*padding: 16px 20px 6px;[^}]*border: 0;[^}]*border-radius: var\(--today-first-card-radius, 10px\);/,
+		)
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card-title \{[^}]*color: var\(--today-first-label, var\(--color-text-maxcontrast\)\) !important;/,
+		)
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card-title::before \{\s*width: 12px;\s*height: 14px;/,
+		)
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__row \{[^}]*padding-inline: 0;/,
+		)
+		expect(css).toMatch(
+			/\.today-first \{[^}]*grid-template-columns: minmax\(0, 1\.3fr\) minmax\(360px, 1fr\);/,
+		)
+	})
+
 	it('lifts only the number on hover', () => {
 		expect(css).toMatch(
 			/\.today-first__row:hover \.today-first__mark \{[^}]*translateY/,

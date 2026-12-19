@@ -535,7 +535,9 @@
 							"dir": "asc"
 						},
 						"limit": 5,
-						"allowCreate": false,
+						"allowCreate": true,
+						"addPlacement": "menu",
+						"addLabel": "Nieuwe taak",
 						"columns": [
 							{
 								"key": "title",
@@ -566,6 +568,11 @@
 								}
 							}
 						],
+						"rowCheck": {
+							"field": "status",
+							"doneValue": "completed",
+							"undo": true
+						},
 						"rowTitle": "plain",
 						"hideHeader": true,
 						"hideWhenUnavailable": true,
@@ -575,8 +582,7 @@
 						"listHead": true,
 						"headerLink": {
 							"label": "Alle taken",
-							"href": "/index.php/apps/tasks/",
-							"placement": "header"
+							"href": "/index.php/apps/tasks/"
 						}
 					},
 					"showTitle": 1
@@ -603,8 +609,7 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Agenda",
-							"href": "/index.php/apps/calendar/",
-							"placement": "header"
+							"href": "/index.php/apps/calendar/"
 						}
 					},
 					"showTitle": 1
@@ -688,8 +693,7 @@
 						"sizeToContent": true,
 						"headerLink": {
 							"label": "Alle tickets",
-							"href": "/index.php/apps/pipelinq/tickets",
-							"placement": "header"
+							"href": "/index.php/apps/pipelinq/tickets"
 						}
 					},
 					"showTitle": 1
@@ -749,8 +753,7 @@
 						"cardCategory": "meta",
 						"headerLink": {
 							"label": "Alle berichten",
-							"href": "/index.php/apps/launchpad/",
-							"placement": "header"
+							"href": "/index.php/apps/launchpad/"
 						}
 					},
 					"showTitle": 1

@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Muuten",
     "A person" : "Henkilö",
     "Search for a person" : "Etsi henkilöä",
+    "Pick or type a category" : "Valitse tai kirjoita luokka",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Ilman valintaa koontinäyttö siirtyy jollekulle, jolla on siihen täydet oikeudet, tai se poistetaan. Jaot säilyvät.",
     "Start date of new colleagues" : "Uusien kollegoiden aloituspäivä",
     "A website or a page on this Nextcloud." : "Verkkosivusto tai sivu tässä Nextcloudissa.",

@@ -1896,6 +1896,7 @@
         "Otherwise": "Különben",
         "A person": "Egy személy",
         "Search for a person": "Személy keresése",
+        "Pick or type a category": "Válasszon vagy írjon be egy kategóriát",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Választás nélkül az irányítópult valakihez kerül, akinek teljes jogai vannak rá, vagy törlődik. A megosztások maradnak.",
         "Start date of new colleagues": "Az új kollégák kezdési dátuma",
         "A website or a page on this Nextcloud.": "Egy webhely vagy egy oldal ezen a Nextcloudon.",

@@ -100,9 +100,15 @@
 							data-test="editor-level" />
 					</template>
 					<template v-else>
-						<NcTextField
-							v-model="form.category"
-							:label="t('launchpad', 'Category')"
+						<!-- REQ-ANN-020: several categories, picked from the existing ones or typed new. -->
+						<NcSelect
+							v-model="form.categories"
+							:options="categoryOptions"
+							:multiple="true"
+							:taggable="true"
+							:pushTags="true"
+							:inputLabel="t('launchpad', 'Categories')"
+							:placeholder="t('launchpad', 'Pick or type a category')"
 							data-test="editor-category" />
 						<!-- REQ-ANN-007: ask the audience to confirm they have read it, before a date. -->
 						<NcCheckboxRadioSwitch
@@ -365,18 +371,14 @@ import {
 	widgetTextIn,
 } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { getLanguage, n, t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import { computed } from 'vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
 import NoticeBanner from '../components/Announcements/NoticeBanner.vue'
 import DiscardChangesDialog from './DiscardChangesDialog.vue'
 import { LANGUAGE_CODES } from '../constants/languageCodes.js'
 import { announcementsApi } from '../services/announcementsApi.js'
+import { announcementCategories } from '../utils/announcementCategory.js'
 import { logger } from '../utils/logger.js'
 import { readerDateLocale } from '../utils/readerDateLocale.js'
 
@@ -453,7 +455,7 @@ export function formFromAnnouncement(item) {
 		language: baseLanguage(item.language) || authorLanguage(),
 		title: item.title ?? '',
 		body: item.body ?? '',
-		category: item.category ?? '',
+		categories: announcementCategories(item),
 		targetGroups: Array.isArray(item.targetGroups) ? [...item.targetGroups] : [],
 		level: item.level || 'info',
 		dismissible: true,
@@ -658,7 +660,6 @@ export default {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcSelect,
-		NcTextField,
 		NoticeBanner,
 	},
 
@@ -687,6 +688,7 @@ export default {
 		return {
 			busy: false,
 			groups: [],
+			knownCategories: [],
 			error: '',
 			expiresTouched: false,
 			uuid: stored?.uuid ?? '',
@@ -713,7 +715,7 @@ export default {
 						language: authorLanguage(),
 						title: '',
 						body: '',
-						category: '',
+						categories: [],
 						targetGroups: [],
 						level: 'info',
 						dismissible: true,
@@ -781,6 +783,18 @@ export default {
 		 * @return {Array<object>} The target group picker's options.
 		 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
+		/**
+		 * The categories to pick from: the ones announcements already use and the chosen ones.
+		 *
+		 * @return {string[]}
+		 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+		 */
+		categoryOptions() {
+			return [
+				...new Set([...this.knownCategories, ...this.form.categories]),
+			].sort()
+		},
+
 		groupOptions() {
 			return groupChoices(this.groups, this.form.targetGroups)
 		},
@@ -816,7 +830,14 @@ export default {
 				title: trimWidgetText(this.form.title),
 				body: this.form.body,
 				language: this.form.language,
-				category: this.form.category.trim() || null,
+				categories: [
+					...new Set(
+						this.form.categories
+							.map((name) => String(name ?? '').trim())
+							.filter((name) => name !== ''),
+					),
+				],
+
 				targetGroups: this.form.targetGroups,
 				level: isNotice ? this.form.level : null,
 				dismissible: isNotice ? this.form.dismissible : false,
@@ -1032,6 +1053,7 @@ export default {
 	mounted() {
 		this.initialForm = JSON.stringify(this.form)
 		this.loadGroups()
+		this.loadCategories()
 		this.loadReach()
 		this.searchPreviewAs('')
 	},
@@ -1170,6 +1192,34 @@ export default {
 					(await announcementsApi.reach(this.form.targetGroups)) ?? 0
 			} catch (error) {
 				logger.error('Announcement reach failed:', error)
+			}
+		},
+
+		/**
+		 * Load the categories announcements already use, for the category picker.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+		 */
+		async loadCategories() {
+			try {
+				const data = await announcementsApi.list()
+				const all = new Set(
+					Array.isArray(data?.followedCategories)
+						? data.followedCategories
+						: [],
+				)
+				;(Array.isArray(data?.announcements)
+					? data.announcements
+					: []
+				).forEach((item) =>
+					announcementCategories(item).forEach((name) => all.add(name)),
+				)
+				this.knownCategories = [...all].filter(
+					(name) => typeof name === 'string' && name !== '',
+				)
+			} catch (error) {
+				logger.error('Announcement categories failed:', error)
 			}
 		},
 

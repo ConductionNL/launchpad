@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Muidu",
     "A person" : "Isik",
     "Search for a person" : "Otsi isikut",
+    "Pick or type a category" : "Vali või sisesta kategooria",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Valikuta läheb töölaud kellelegi, kellel on sellele täielikud õigused, või see kustutatakse. Jagamised jäävad.",
     "Start date of new colleagues" : "Uute kolleegide alguskuupäev",
     "A website or a page on this Nextcloud." : "Veebisait või leht selles Nextcloudis.",

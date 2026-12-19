@@ -1022,9 +1022,16 @@ export default {
 	color: var(--color-main-text) !important;
 }
 
+/* The light card's label is an 11px mono eyebrow (board conduction/LpToday,
+   "Vandaag eerst"). A theme's heading rule sets the heading face with
+   `!important` on every h1-h6 (thematiq: --nldesign-component-heading-font-
+   family), which drew this label in the body face; `!important` on the face
+   is the only lever that outranks it from a scoped class. */
 .today-first--card-light .today-first__card-title {
-	font-family: var(--today-first-mono, ui-monospace, monospace);
+	font-family: var(--today-first-mono, ui-monospace, monospace) !important;
+	font-size: 11px;
 	font-weight: 500;
+	line-height: 1.2;
 	color: var(--color-text-maxcontrast) !important;
 }
 

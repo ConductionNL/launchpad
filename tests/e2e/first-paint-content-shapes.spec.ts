@@ -16,7 +16,7 @@
  * @e2e first-paint-shell::mijn-werkvoorraad-waits-in-marked-rows
  * @e2e first-paint-shell::agenda-waits-in-timed-rows
  *
- * @spec openspec/specs/first-paint-shell/spec.md#requirement-req-fps-010
+ * @spec openspec/specs/first-paint-shell/spec.md#requirement-a-list-waits-in-the-rows-it-loads-into-req-fps-010
  */
 
 import type { APIRequestContext } from '@playwright/test'

@@ -1060,6 +1060,8 @@ THEN the event's `viewportSize` field SHALL be bucketed:
   ]
   ```
 
+@e2e exclude covered by UsageTelemetryServiceTest::testTheEventFieldsAreBucketed (phpunit), including the 1279/1280 medium/large boundary
+
 #### Scenario: 8.3 — NO IP address capture
 
 GIVEN a request arriving with headers:

@@ -334,6 +334,8 @@ The grid MUST also adapt to the container width while maintaining the active col
 - AND "News and colleagues" MUST come below them, with both its cards under it (`w` 4 each)
 - AND the first-paint shell (`FirstPaintLayout`) MUST place them the same way (shared fixture `tests/fixtures/first-paint-layouts.json`)
 
+@e2e exclude covered by src/utils/__tests__/narrowGridLayout.spec.js 'keeps every start page widget under its own heading on 8 columns (#3436)', src/utils/__tests__/narrowGridLayout.fixture.spec.js and FirstPaintLayoutTest::testTheFixtureLayouts (vitest, phpunit)
+
 #### Scenario: App tiles four to a row on a phone
 
 - GIVEN viewport width is 390 px
@@ -671,6 +673,8 @@ A placement whose `content.clear` is true SHALL, in view mode, start below the l
 - GIVEN the same dashboard
 - WHEN it is in edit mode
 - THEN the grid receives the placements unchanged, without `clear`
+
+@e2e exclude covered by src/views/__tests__/ViewsFillHeight.spec.js 'hands the placements over unchanged while editing' and 'marks a card that clears the rows above it, outside edit mode only' (vitest)
 
 #### Scenario: other dashboards are unchanged
 - GIVEN a dashboard with no placement that sets `content.clear`

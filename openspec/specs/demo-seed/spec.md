@@ -134,6 +134,8 @@ The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement wit
 - WHEN the Start dashboard's custom CSS is read
 - THEN it holds the rule giving the calendar list rows (`.cn-calendar-widget__list-row`) a 92px time column, scoped to that dashboard's region
 
+@e2e exclude covered by DemoSeedServiceTest::testSeededCustomCssIsScopedToTheDashboard (phpunit)
+
 ### Requirement: The zuiddrecht Start dashboard's "My work" cards follow the board's card layout
 The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the start, the horizontal layout and a
 "<app> · <what>" label, and the dashboard's customCss MUST pad those cards 20px.
@@ -149,6 +151,8 @@ The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the st
 - GIVEN the zuiddrecht-boards seed is loaded
 - WHEN the Start dashboard's customCss is read
 - THEN it holds a 20px padding rule for wrapper content that contains a `.cn-kpi-card`, scoped to that dashboard
+
+@e2e exclude covered by DemoSeedServiceTest::testSeededCustomCssIsScopedToTheDashboard (phpunit)
 
 ### Requirement: The zuiddrecht Start dashboard shows one count card per app under "My work"
 The zuiddrecht seed's Start dashboard MUST place, under its "My work" heading, one `stat` card each for dossiq,

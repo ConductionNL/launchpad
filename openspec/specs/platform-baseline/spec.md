@@ -89,12 +89,14 @@ LaunchPad MUST read a user's groups from Nextcloud (`IGroupManager`) at the mome
 - **AND** a group dashboard is shared with "KCC"
 - **WHEN** Pieter opens LaunchPad after that sign-in
 - **THEN** the "KCC" dashboard is available to him without an administrator action in LaunchPad
+@e2e exclude covered by DashboardServiceLifecycleTest::testGroupAccessFollowsAMembershipThatChanges and RuleEvaluatorServiceTest::testAGroupRuleFollowsTheMembershipAtEveryEvaluation (phpunit): the groups are read at every call, so a group added at sign-in opens the group dashboard and its rules at once
 
 #### Scenario: Group removed
 
 - **GIVEN** the identity provider no longer sends "KCC" for Pieter
 - **WHEN** he signs in again and opens LaunchPad
 - **THEN** the "KCC" dashboard and widgets with a "KCC" visibility rule are no longer shown to him
+@e2e exclude covered by DashboardServiceLifecycleTest::testGroupAccessFollowsAMembershipThatChanges and RuleEvaluatorServiceTest::testAGroupRuleFollowsTheMembershipAtEveryEvaluation (phpunit): a group the identity provider stops sending no longer opens the dashboard or matches a rule
 
 ### Requirement: Pages install on a phone through Nextcloud's web app manifest (REQ-PLB-006)
 

@@ -428,6 +428,24 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testGroupAccessIsAdminOrMembership()
 
 	/**
+	 * Group access follows the membership as it is now: a group the sign-in adds opens the group dashboard without an
+	 * administrator step, and one the identity provider stops sending closes it again.
+	 *
+	 * @return void
+	 */
+	public function testGroupAccessFollowsAMembershipThatChanges(): void {
+		$this->admins = ['admin'];
+		$this->adminTemplateService->method('getUserGroupIdsFor')->with('pieter')
+			->willReturnOnConsecutiveCalls([], ['KCC'], []);
+
+		$service = $this->service();
+
+		$this->assertFalse(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
+		$this->assertTrue(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
+		$this->assertFalse(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
+	}//end testGroupAccessFollowsAMembershipThatChanges()
+
+	/**
 	 * An empty UUID clears the default-dashboard preference instead of
 	 * storing an empty one.
 	 *

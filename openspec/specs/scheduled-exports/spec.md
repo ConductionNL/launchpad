@@ -158,6 +158,8 @@ The system MUST retry failed deliveries with exponential backoff up to `retryPol
 - WHEN the third attempt returns 200
 - THEN `attemptCount` SHALL be 3, `status` SHALL be `success`, and the run-row SHALL roll up to `success` (not `partial`) if all other deliveries also succeeded
 
+@e2e exclude covered by DeliveryDispatcherTest::testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess and AuditLogTest::testRecordRollsUpTheDeliveries (phpunit)
+
 ### Requirement: REQ-SCH-007 Retention policy enforced by janitor
 
 The system MUST delete render artefacts after `retention.keepArtefactsForDays` days and MUST delete run-rows after `retention.keepAuditForDays` days, except where the export is explicitly configured to keep artefacts forever.

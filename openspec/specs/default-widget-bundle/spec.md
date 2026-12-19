@@ -229,11 +229,15 @@ titled well is left alone.
 - **WHEN** the post-migration repair step runs
 - **THEN** the start page MUST be created as the default, and the old dashboard MUST remain with `isDefault = 0`
 
+@e2e exclude covered by tests/Unit/Service/DashboardServiceCreateDefaultsTest.php::testAnUntouchedPreviousSeedHandsTheDefaultToTheStartPage (phpunit; the repair step SeedDefaultDashboard runs DashboardService::ensureDefaultDashboard)
+
 #### Scenario: A changed previous seed is kept as the start
 
 - **GIVEN** the previous seed with one widget added, or renamed
 - **WHEN** the post-migration repair step runs
 - **THEN** nothing MUST change
+
+@e2e exclude covered by tests/Unit/Service/DashboardServiceCreateDefaultsTest.php::testAChangedPreviousSeedIsLeftAlone (phpunit; the repair step SeedDefaultDashboard runs DashboardService::ensureDefaultDashboard)
 
 #### Scenario: The brand tiles are two columns wide and no apps bar closes the page
 

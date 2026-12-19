@@ -70,11 +70,15 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **WHEN** an administrator opens the report gallery and runs "Open cases by team"
 - **THEN** the report renders without anything being composed first
 
+@e2e exclude covered by tests/Unit/Service/Reporting/ReportLibraryTest.php::testAReportRunsOnAFreshInstanceWithItsFiltersAndCountsByHandler (phpunit)
+
 #### Scenario: A report whose schema is missing says so
 
 - **GIVEN** a report declaring a schema the instance has not installed
 - **WHEN** the gallery is opened
 - **THEN** the report is listed as unavailable and names the missing schema
+
+@e2e exclude covered by tests/Unit/Service/Reporting/ReportLibraryTest.php::testTheGalleryListsAReportWhoseSchemaIsMissingAsUnavailableNamingIt (phpunit)
 
 ### Requirement: REQ-DWMS-004 A dated status report with a health rating
 

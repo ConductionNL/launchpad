@@ -590,3 +590,5 @@ matches were dropped.
 - **WHEN** the widget reads its events
 - **THEN** none of OpenRegister's calendars is searched
 - **AND** the widget lists the same events from `personal` as before
+
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testAPersonalOnlyWidgetSearchesNoRegisterCalendar (phpunit)

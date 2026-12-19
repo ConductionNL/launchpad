@@ -265,4 +265,82 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 3, actual: $files[0]['content']['limit']);
 		$this->assertFalse(condition: $files[0]['content']['showAll']);
 	}//end testRecentFilesListsThree()
+	/**
+	 * Every placement of a seed whose title is the given one.
+	 *
+	 * @param string $seed  The seed file name without `.json`.
+	 * @param string $title The placement's custom title.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function titled(string $seed, string $title): array {
+		$data  = json_decode(json: (string)file_get_contents(self::SEEDS . $seed . '.json'), associative: true);
+		$found = [];
+		foreach ($data['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if (($widget['customTitle'] ?? null) === $title) {
+					$found[] = $widget;
+				}
+			}
+		}
+
+		return $found;
+	}//end titled()
+
+	/**
+	 * The zuiddrecht Today's unread mail draws initials tiles.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-todays-unread-mail-shows-initials-tiles
+	 */
+	public function testTodaysUnreadMailShowsInitials(): void {
+		// The unread mail is Nextcloud's dashboard widget `mail-unread`, placed through nc-widget.
+		$mail = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'zuiddrecht-boards', name: 'Today'),
+				static fn (array $widget): bool => ($widget['content']['widgetId'] ?? null) === 'mail-unread'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $mail);
+		$this->assertSame(expected: 'initials', actual: $mail[0]['content']['itemIcon']);
+	}//end testTodaysUnreadMailShowsInitials()
+
+	/**
+	 * Every zuiddrecht "New colleagues" list draws picture placeholders.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-new-colleagues-show-picture-placeholders
+	 */
+	public function testNewColleaguesShowPictures(): void {
+		$lists = self::titled(seed: 'zuiddrecht-boards', title: 'New colleagues');
+		$this->assertCount(expectedCount: 2, haystack: $lists);
+		foreach ($lists as $list) {
+			$this->assertSame(expected: 'people', actual: $list['widgetId']);
+			$this->assertSame(expected: 'picture', actual: $list['content']['listAvatar']);
+		}
+	}//end testNewColleaguesShowPictures()
+
+	/**
+	 * The kvk team strip holds the board's four spacing values.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-kvk-registratie-team-strip-starts-its-initials-after-the-presence-line
+	 */
+	public function testTheTeamStripHoldsTheBoardSpacing(): void {
+		$strips = self::titled(seed: 'kvk-boards', title: 'Team registratie Utrecht');
+		$this->assertCount(expectedCount: 1, haystack: $strips);
+		$vars = $strips[0]['styleConfig']['cssVars'];
+		$this->assertSame(
+			expected: ['0', '-6px', '18px 22px', '14px'],
+			actual: [
+				$vars['--cn-widget-single-row-title-grow'],
+				$vars['--cn-widget-single-row-body-offset'],
+				$vars['--cn-widget-single-row-padding'],
+				$vars['--cn-widget-head-note-font-size'],
+			]
+		);
+	}//end testTheTeamStripHoldsTheBoardSpacing()
 }//end class

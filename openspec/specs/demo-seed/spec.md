@@ -61,6 +61,8 @@ The zuiddrecht seed SHALL configure every "New colleagues" people placement with
 - **GIVEN** the zuiddrecht-boards seed is loaded
 - **THEN** each `people` placement titled "New colleagues" carries `listAvatar` `picture`
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testNewColleaguesShowPictures (phpunit)
+
 ### Requirement: Today's wiki is compact
 The zuiddrecht seed's Today Wiki placement SHALL set `layout: 'compact'`, `recentTitle: 'Recently viewed'` and
 `headerNote: 'XWiki · Zuiddrecht knowledge base'`.
@@ -89,6 +91,8 @@ The zuiddrecht seed's Today dashboard SHALL configure its Unread mail placement 
 #### Scenario: Seeded Today (today's unread mail shows initials tiles)
 - **GIVEN** the zuiddrecht-boards seed is loaded
 - **THEN** the Today dashboard's `mail-unread` placement carries `itemIcon` `initials`
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTodaysUnreadMailShowsInitials (phpunit)
 
 ### Requirement: The zuiddrecht Start dashboard's title sits at the board's height
 The zuiddrecht seed's Start dashboard title widget MUST move its text 16px up in its cell and MUST put 6px between
@@ -210,6 +214,8 @@ The kvk-boards seed SHALL configure "Team registratie Utrecht" with `--cn-widget
 #### Scenario: Board spacing
 - **GIVEN** the kvk-boards seed
 - **THEN** the team strip's style variables hold those four values
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTeamStripHoldsTheBoardSpacing (phpunit)
 
 ### Requirement: The kvk team lead's Team vandaag list draws initials rows
 The kvk example set's teamleider page SHALL configure "Team vandaag" with `listAvatar: "initials"` and the board's

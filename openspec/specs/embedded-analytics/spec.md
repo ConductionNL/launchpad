@@ -153,6 +153,8 @@ THEN the response SHALL be 401 with body:
     `WWW-Authenticate: Bearer error="invalid_token", error_description="The token has expired"`
   AND a `embed_usage_event` row SHALL be written with `responseStatusCode: 401`
 
+@e2e exclude covered by EmbedTokenMiddlewareTest::testARefusalOnTheRenderRouteIsAnsweredAndWrittenAsAPageView and EmbedGateTest::testAnExpiredTokenIsA401WithTheChallengeAndItsGenuineId (phpunit)
+
 #### Scenario: 2.4 — Revoked token returns 401 with constant-time comparison
 
 GIVEN a JWT whose `embed_token` row has `revokedAt` set (token was revoked 5 minutes ago)

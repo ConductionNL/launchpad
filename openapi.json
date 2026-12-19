@@ -5424,6 +5424,56 @@
                 }
             }
         },
+        "/announcements/people": {
+            "get": {
+                "operationId": "announcement-people",
+                "x-launchpad-stability": "internal",
+                "summary": "`GET /api/announcements/people`: the people the target groups reach whose name matches `query`, for \"Preview as\" (everyone when there are no target groups)",
+                "description": "`GET /api/announcements/people`: the people the target groups reach whose name matches `query`, for \"Preview as\" (everyone when there are no target groups). Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "announcement"
+                ],
+                "parameters": [
+                    {
+                        "name": "groups",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/announcements/reach": {
             "get": {
                 "operationId": "announcement-reach",

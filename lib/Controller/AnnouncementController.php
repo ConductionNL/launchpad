@@ -34,6 +34,7 @@ use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\AnnouncementCommentServiceInterface;
 use OCA\LaunchPad\Kernel\Contracts\AnnouncementFollowServiceInterface;
 use OCA\LaunchPad\Kernel\Contracts\AnnouncementServiceInterface;
+use OCA\LaunchPad\Service\AnnouncementAudience;
 use OCA\LaunchPad\Service\RequestGuard;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin;
@@ -84,6 +85,7 @@ class AnnouncementController extends Controller {
 	 * @param AnnouncementCommentServiceInterface|null $reactions Likes and comments through Nextcloud's comments service.
 	 * @param IFactory|null       $l10nFactory   The reader's language (REQ-ATL-004).
 	 * @param IUserManager|null   $users         The author's display name for the reader.
+	 * @param AnnouncementAudience|null $audience "Preview as": the people the targeting reaches.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -93,6 +95,7 @@ class AnnouncementController extends Controller {
 		private readonly ?AnnouncementCommentServiceInterface $reactions = null,
 		private readonly ?IFactory $l10nFactory = null,
 		private readonly ?IUserManager $users = null,
+		private readonly ?AnnouncementAudience $audience = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -282,6 +285,35 @@ class AnnouncementController extends Controller {
 			return new JSONResponse($answer);
 		});
 	}//end reach()
+
+	/**
+	 * `GET /api/announcements/people`: the people the target groups reach
+	 * whose name matches `query`, for "Preview as" (everyone when there are
+	 * no target groups).
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	#[AuthorizedAdminSetting(settings: LaunchPadAnnouncementsAdmin::class)]
+	#[AuthorizedAdminSetting(settings: LaunchPadAdmin::class)]
+	public function people(): JSONResponse {
+		return $this->guard->actionRefusal(action: 'announcement.manage') ?? $this->asUser(run: function (string $userId): JSONResponse {
+			if ($this->announcements->isAuthor(userId: $userId) === false) {
+				throw new ForbiddenException(message: 'Only announcement editors may preview the audience');
+			}
+
+			$groups = $this->request->getParam(key: 'groups', default: []);
+			if (is_array($groups) === false) {
+				$groups = [];
+			}
+
+			$groups = array_values(array_filter($groups, 'is_string'));
+			$query  = trim((string) $this->request->getParam(key: 'query', default: ''));
+
+			return new JSONResponse(['users' => $this->audience?->search(groups: $groups, query: $query) ?? []]);
+		});
+	}//end people()
 
 	/**
 	 * `POST /api/announcements/follows`: follow a category.

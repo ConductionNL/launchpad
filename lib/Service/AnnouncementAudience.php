@@ -82,4 +82,55 @@ class AnnouncementAudience {
 
 		return $audience;
 	}//end members()
+
+	/**
+	 * "Preview as": up to $limit people the target groups reach whose name or
+	 * user id matches the query; everyone on the instance when there are no
+	 * target groups. Not the share picker's directory: an announcement
+	 * editor previews for the audience, whatever the sharing limits say.
+	 *
+	 * @param list<string> $groups The target groups; none means everyone.
+	 * @param string       $query  The typed text; '' lists the first people.
+	 * @param int          $limit  At most this many people.
+	 *
+	 * @return list<array{id: string, displayName: string}>
+	 *
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	public function search(array $groups, string $query, int $limit=10): array {
+		$limit = max(1, min(50, $limit));
+		$found = [];
+		if ($groups === []) {
+			foreach ($this->userManager->search(pattern: $query, limit: $limit) as $user) {
+				$found[$user->getUID()] = $user->getDisplayName();
+			}
+		}
+
+		foreach ($groups as $groupId) {
+			$group = $this->groupManager->get($groupId);
+			if ($group === null) {
+				continue;
+			}
+
+			foreach ($group->searchUsers(search: $query, limit: $limit) as $user) {
+				$found[$user->getUID()] = $user->getDisplayName();
+			}
+		}
+
+		$people = [];
+		foreach ($found as $uid => $name) {
+			if ($name === '') {
+				$name = (string) $uid;
+			}
+
+			$people[] = [
+				'id'          => (string) $uid,
+				'displayName' => $name,
+			];
+		}
+
+		usort($people, fn (array $a, array $b): int => strcasecmp($a['displayName'], $b['displayName']));
+
+		return array_slice($people, 0, $limit);
+	}//end search()
 }//end class

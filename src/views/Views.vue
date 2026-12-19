@@ -911,7 +911,10 @@ import {
 	translatedDashboard,
 	withTitlePlacement,
 } from '../utils/titleWidget.js'
-import { withoutUnavailableNcWidgets } from '../utils/unavailableNcWidgets.js'
+import {
+	withoutClosingUp,
+	withoutUnavailableNcWidgets,
+} from '../utils/unavailableNcWidgets.js'
 import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -1103,10 +1106,20 @@ function viewerPlacementsOf(vm) {
 		return all
 	}
 	const unavailable = vm.unavailableSources || {}
-	const shown = all.filter(
-		(p) =>
-			(!hidesWhenUnavailable(p) || unavailable[sourceKey(p.content)] !== true)
-			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
+	const offered = all.filter((p) =>
+		shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
+	)
+	// A widget whose source is unavailable is left out and its row closes up, so the
+	// widget beside it does not sit next to an empty cell.
+	const shown = withoutClosingUp(
+		offered,
+		new Set(
+			offered.filter(
+				(p) =>
+					hidesWhenUnavailable(p)
+					&& unavailable[sourceKey(p.content)] === true,
+			),
+		),
 	)
 	// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
 	return withoutUnavailableNcWidgets(shown, vm.availableWidgets)

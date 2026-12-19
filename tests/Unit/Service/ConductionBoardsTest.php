@@ -217,6 +217,17 @@ class ConductionBoardsTest extends TestCase {
 	}//end testMijnTakenSavesItsTickOnTheUserTaskEndpoint()
 
 	/**
+	 * Vandaag draws "Deelnemen" for an event whose location is a call link (Nextcloud Talk writes the
+	 * link there), and none once the call has ended (board conduction/WidgetChrome, content.joinAction).
+	 *
+	 * @return void
+	 */
+	public function testVandaagJoinsACallFromTheEventLocation(): void {
+		$byTitle = array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: null, index_key: 'customTitle');
+		$this->assertSame(expected: ['field' => 'location', 'label' => 'Deelnemen'], actual: $byTitle['Vandaag']['content']['joinAction']);
+	}//end testVandaagJoinsACallFromTheEventLocation()
+
+	/**
 	 * Every KPI card opens its own dashboard, and the main dashboard does not repeat that dashboard's
 	 * widgets: no leads list (the Commercial dashboard) and no environments list (the Omgevingen dashboard),
 	 * in the template and in the seed alike.

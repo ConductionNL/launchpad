@@ -601,6 +601,10 @@
 						"viewMode": "agenda",
 						"daysAhead": 0,
 						"agendaLayout": "start",
+						"joinAction": {
+							"field": "location",
+							"label": "Deelnemen"
+						},
 						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"

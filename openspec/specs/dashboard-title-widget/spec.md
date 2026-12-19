@@ -562,3 +562,5 @@ When a header placement with `content.ground` true becomes the title placement, 
 - **GIVEN** a ground header with `blockOffset: "x"`
 - **WHEN** it becomes the title widget
 - **THEN** the title's content has no `blockOffset`
+
+@e2e exclude covered by TitlePlacementServiceTest::testAGroundGreetingKeepsItsTitleLayout (phpunit)

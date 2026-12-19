@@ -560,6 +560,8 @@ placement without `agendaLayout: list` SHALL render the agenda as before.
 - **WHEN** the agenda renders
 - **THEN** no day header shows, the rows read "09:30 Weekstart / kamer 3.08" and "11:00 Afspraak / Work"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CalendarWidget.spec.js 'draws the list layout as ruled rows: time, title, location else calendar' (vitest)
+
 #### Scenario: Several days keep their headers
 
 - **GIVEN** a placement with `agendaLayout` `list` and events on two days

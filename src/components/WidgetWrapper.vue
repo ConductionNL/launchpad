@@ -334,10 +334,16 @@ export function isExportRender(
 const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
 
 /**
- * Where a widget's `content.headerLink` may sit: the card footer (the
- * default), the header right of the title, or under the title.
+ * Where a widget's `content.headerLink` may sit, and the name nextcloud-vue's
+ * CnWidgetWrapper gives that spot: the card footer (the default), the header
+ * right of the title (the library's `actions`, before the menu; it reads any
+ * other value as the footer), or under the title (REQ-WDG-054).
  */
-const HEADER_LINK_PLACEMENTS = ['footer', 'header', 'title']
+const HEADER_LINK_PLACEMENTS = {
+	footer: 'footer',
+	header: 'actions',
+	title: 'title',
+}
 
 export default {
 	name: 'WidgetWrapper',
@@ -936,8 +942,8 @@ export default {
 			) {
 				return null
 			}
-			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
-				? link.placement
+			const placement = Object.hasOwn(HEADER_LINK_PLACEMENTS, link.placement)
+				? HEADER_LINK_PLACEMENTS[link.placement]
 				: 'footer'
 			// headerLink.query: parameters appended to the href (REQ-WDG-078).
 			const href = withQuery(link.href, link.query)

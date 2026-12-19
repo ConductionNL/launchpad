@@ -104,6 +104,8 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - THEN the linked `computed-fields` entry SHALL be updated with the new expression in the same transaction
 - AND the update SHALL be atomic (no partial state visible to other readers)
 
+@e2e exclude covered by CalculatedFieldServerModeTest::testAChangedExpressionUpdatesTheProperty (phpunit)
+
 #### Scenario: Delete computed-field entry when widget is deleted
 
 - GIVEN a server-mode calculated field with `serverComputedFieldId="cf-123"`
@@ -188,6 +190,8 @@ When a `server` or `both` mode calculated field references a widget whose data d
 - WHEN the widget is saved
 - THEN `evaluationMode` SHALL remain `server`
 - AND a `computed-fields` entry SHALL be created
+
+@e2e exclude covered by CalculatedFieldServerModeTest::testAServerFieldIsCreatedOnTheSourceSchema (phpunit)
 
 ### Requirement: REQ-CALC-008 Inline error display preserves dashboard usability
 

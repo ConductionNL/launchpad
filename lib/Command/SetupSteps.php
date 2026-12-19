@@ -113,23 +113,7 @@ class SetupSteps {
 		}
 
 		$groupIds = $this->adminRoleGroupIds(value: $config['admin_role_group']);
-
-		$assigned = false;
-		foreach ($groupIds as $groupId) {
-			if ($this->roles->hasGroupRole(groupId: $groupId, role: RoleAssignment::ROLE_ADMIN) === true) {
-				continue;
-			}
-
-			$this->roles->assignRole(
-				userId: null,
-				groupId: $groupId,
-				role: RoleAssignment::ROLE_ADMIN,
-				assignedBy: self::ASSIGNED_BY
-			);
-			$assigned = true;
-		}
-
-		if ($assigned === true) {
+		if ($this->assignMissingAdminRoles(groupIds: $groupIds) === true) {
 			return 'done';
 		}
 
@@ -148,17 +132,9 @@ class SetupSteps {
 	 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-010-cli-command-for-non-interactive-setup-iac-friendly
 	 */
 	private function adminRoleGroupIds(mixed $value): array {
-		$groupIds = [$value];
-		if (is_array(value: $value) === true) {
-			$groupIds = $value;
-		}
-
-		$valid = $groupIds !== [] && array_is_list(array: $groupIds) === true;
-		foreach ($groupIds as $groupId) {
-			$valid = $valid === true && is_string(value: $groupId) === true && trim(string: $groupId) !== '';
-		}
-
-		if ($valid === false) {
+		$groupIds = (array) $value;
+		$named    = array_filter(array: $groupIds, callback: $this->isGroupId(...));
+		if ($groupIds === [] || array_is_list(array: $groupIds) === false || count(value: $named) !== count(value: $groupIds)) {
 			throw new InvalidArgumentException(
 				message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
 			);
@@ -166,6 +142,41 @@ class SetupSteps {
 
 		return $groupIds;
 	}//end adminRoleGroupIds()
+
+	/**
+	 * Whether a parsed YAML value is a non-empty group id.
+	 *
+	 * @param mixed $groupId The value.
+	 *
+	 * @return bool True for a non-empty string.
+	 */
+	private function isGroupId(mixed $groupId): bool {
+		return is_string(value: $groupId) === true && trim(string: $groupId) !== '';
+	}//end isGroupId()
+
+	/**
+	 * Give each group the Dashboard Admin role unless it already holds it.
+	 *
+	 * @param string[] $groupIds The group ids.
+	 *
+	 * @return bool True when at least one role row was written.
+	 */
+	private function assignMissingAdminRoles(array $groupIds): bool {
+		$assigned = false;
+		foreach ($groupIds as $groupId) {
+			if ($this->roles->hasGroupRole(groupId: $groupId, role: RoleAssignment::ROLE_ADMIN) === false) {
+				$this->roles->assignRole(
+					userId: null,
+					groupId: $groupId,
+					role: RoleAssignment::ROLE_ADMIN,
+					assignedBy: self::ASSIGNED_BY
+				);
+				$assigned = true;
+			}
+		}
+
+		return $assigned;
+	}//end assignMissingAdminRoles()
 
 	/**
 	 * Apply Step 5 — store the structured footer config (REQ-WIZ-007,

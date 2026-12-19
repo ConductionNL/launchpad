@@ -43,10 +43,14 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - THEN neither MUST appear under `sources`
 - AND neither MUST appear under `invalid`
 
+@e2e exclude covered by AttentionSourceServiceTest::testAnAppWithoutTheFileDoesNotAppear (phpunit)
+
 #### Scenario: An app that is disabled for this user does not appear
 - GIVEN decidiq is enabled only for the group "bestuur" and Pieter is not in it
 - WHEN Pieter's sources are collected
 - THEN decidiq MUST NOT appear
+
+@e2e exclude covered by AttentionSourceServiceTest::testOnlyAppsEnabledForTheUserAreRead (phpunit): only IAppManager::getEnabledAppsForUser is read
 
 #### Scenario: A broken declaration is reported and the others still work
 - GIVEN dossiq ships a valid file and learniq ships a file whose filter nests an operator (`"deadline": {"lt": "@today"}`)
@@ -61,6 +65,8 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - GIVEN an app declares `action.path: "/../settings/admin"` or `"//evil.example/x"`
 - WHEN the sources are collected
 - THEN the app MUST be reported under `invalid`
+
+@e2e exclude covered by AttentionSourceServiceTest::testEveryRuleOfTheDeclarationIsChecked (phpunit), the cases 'a path that climbs out' and 'a path to another host'
 
 ### Requirement: REQ-ATT-002 The sources endpoint
 
@@ -77,6 +83,8 @@ A file that is not valid MUST NOT take the feed down. The app MUST be reported u
 - WHEN a request without a session asks `GET /api/attention/sources`
 - THEN the answer MUST be HTTP 401
 
+@e2e exclude covered by AttentionControllerTest::testNobodySignedInGets401 (phpunit)
+
 ### Requirement: REQ-ATT-003 The count and the link come from one filter
 
 For each source the widget MUST ask OpenRegister, as the signed-in user, for `/apps/openregister/api/objects/{register}/{schema}` with the source's filter and `_limit=1`, and MUST read `total` as the count.
@@ -92,11 +100,15 @@ The link into the app MUST be the declared path with the SAME filter as its quer
 - AND the link MUST be `/apps/dossiq/cases?assignee=@me&isFinalStatus=false&deadline[lt]=@today%2B1d` (the `+` is written as `%2B`, or the app would read a space)
 - AND the link's parameter names MUST equal the count's parameter names without `_limit`
 
+@e2e exclude covered by src/services/__tests__/attentionFeed.spec.js 'the count and the link carry the same filter' (vitest), on the dossiq declaration, whose filter adds statusHiddenInLists and isDraft to this scenario's three terms
+
 #### Scenario: An unknown token fails the source
 - GIVEN a source whose filter holds `owner: "@manager"`
 - WHEN the widget prepares the count
 - THEN no request MUST be sent for that source
 - AND the source MUST be shown as failed
+
+@e2e exclude covered by src/services/__tests__/attentionFeed.spec.js 'an unknown token fails the source and sends nothing' (vitest)
 
 
 ### Requirement: REQ-ATT-004 Merging and ranking

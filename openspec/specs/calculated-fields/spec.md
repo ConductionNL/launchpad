@@ -115,6 +115,8 @@ Both evaluators SHALL produce identical results for every expression in the shar
 - WHEN evaluated by the TypeScript and PHP evaluators on identical input
 - THEN the two results SHALL be deep-equal OR equal to within 1e-9 of each other (accounting for IEEE 754 rounding)
 
+@e2e exclude covered by CalculatedFieldEvaluatorTest::testTheSharedCase (phpunit) and src/utils/calculatedFields/__tests__/evaluator.spec.js 'the shared evaluator suite (REQ-CALC-005)' (vitest): both run tests/fixtures/calculated-fields/shared-evaluator-test-suite.json and compare numbers to within 1e-9
+
 #### Scenario: Null propagation
 
 - GIVEN an expression `a + null` where `a` is any non-null value
@@ -122,11 +124,15 @@ Both evaluators SHALL produce identical results for every expression in the shar
 - THEN the result SHALL be `null`
 - AND SHALL NOT throw an exception
 
+@e2e exclude covered by the shared evaluator suite case 'null propagation add', run by CalculatedFieldEvaluatorTest::testTheSharedCase (phpunit) and src/utils/calculatedFields/__tests__/evaluator.spec.js (vitest); a case without an `error` must evaluate without throwing
+
 #### Scenario: Cross-evaluator test matrix
 
 - GIVEN the shared test suite contains 50+ test cases covering: literals, field refs, binary ops, unary ops, function calls, conditionals, null handling, type coercion at boundaries
 - WHEN the test suite runs against both evaluators
 - THEN 100% of tests SHALL pass on both
+
+@e2e exclude covered by CalculatedFieldEvaluatorTest::testTheSharedSuiteHoldsFiftyCasesWithErrors and CalculatedFieldEvaluatorTest::testTheSharedCase (phpunit) and src/utils/calculatedFields/__tests__/evaluator.spec.js (vitest), over the same 98-case fixture
 
 ### Requirement: REQ-CALC-006 Cross-widget references with cycle detection
 

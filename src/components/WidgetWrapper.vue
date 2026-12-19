@@ -60,6 +60,7 @@
 			:documentationUrl="widgetDocsUrl"
 			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="showActionsMenu"
+			:actionsMenuLabel="actionsMenuLabel"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
 			titleIconPosition="left"
@@ -169,7 +170,7 @@
 			class="launchpad-widget__cog launchpad-widget__cog--reader">
 			<NcActions
 				:aria-label="
-					t('launchpad', 'Actions for {name}', { name: widgetTitle })
+					t('launchpad', 'Actions for {name}', { name: menuName })
 				"
 				:forceMenu="true">
 				<NcActionButton
@@ -259,6 +260,7 @@ import {
 	NcActionButton,
 	NcActions,
 } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
@@ -287,6 +289,7 @@ import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import {
 	menuTitle as placementMenuTitle,
 	resolveWidgetTitle,
+	visibleCardName,
 } from '../utils/widgetTitle.js'
 
 /**
@@ -836,6 +839,37 @@ export default {
 		 */
 		widgetTitle() {
 			return resolveWidgetTitle(this.placement, this.availableWidgets)
+		},
+
+		/**
+		 * The name the card's action menu carries: the header title when the
+		 * card draws one, else the name its body shows (a stat card's label,
+		 * a heading's text), so the menu reads "Actions for Leads" and not
+		 * the widget type the reader never sees.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		menuName() {
+			if (this.showHeader) {
+				return this.widgetTitle
+			}
+			return visibleCardName(this.placement) || this.widgetTitle
+		},
+
+		/**
+		 * The menu trigger's label for CnWidgetWrapper: empty while the header
+		 * shows a title (the wrapper names the menu after it), else
+		 * "Actions for <name in the body>".
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		actionsMenuLabel() {
+			if (this.showHeader) {
+				return ''
+			}
+			return t('launchpad', 'Actions for {name}', { name: this.menuName })
 		},
 
 		/**

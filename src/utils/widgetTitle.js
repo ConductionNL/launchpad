@@ -116,6 +116,31 @@ export function menuTitle(placement) {
 }
 
 /**
+ * The name a card without a header row shows in its body: a stat card's
+ * label (`content.label`), a section heading's or menu's text
+ * (`content.title`), the Today-first card's title (`content.firstTitle`).
+ * The card's action menu is named after it ("Actions for Leads"), not after
+ * the widget type ("Actions for Statistic / KPI"), which the reader never sees.
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The visible name, or '' when the body names none.
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+ */
+export function visibleCardName(placement) {
+	const content = placement?.content
+	if (!content || typeof content !== 'object') {
+		return ''
+	}
+	for (const key of ['label', 'title', 'firstTitle']) {
+		const text = String(readerText(content[key]) || '').trim()
+		if (text !== '') {
+			return text
+		}
+	}
+	return ''
+}
+
+/**
  * A launcher tile's own title, or the generic word "Tile"; null for a
  * placement that is no launcher tile.
  *

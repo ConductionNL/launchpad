@@ -203,6 +203,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<step>OCA\LaunchPad\Repair\ArrangeStartPageTop</step>
 			<!-- Boards seeded from conduction-boards before the seed set hexWave get the hex wave. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday</step>
+			<!-- Seeded Conduction boards: the Omgevingen card reads stackiq clientEnvironment and counts failed workplace checks,
+			     the old storing table goes, a stale Issues card counts open issues. Only shipped shapes change. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi</step>
 		</post-migration>
 		<install>
 			<!-- REQ-ASET-022: a new install starts the allowed websites on

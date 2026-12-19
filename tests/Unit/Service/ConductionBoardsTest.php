@@ -246,12 +246,12 @@ class ConductionBoardsTest extends TestCase {
 				}
 
 				$source = ($widget['content']['register'] ?? '').'/'.($widget['content']['schema'] ?? '');
-				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'stackiq/environment', 'stackiq/environmentCheck'], message: $where);
+				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'stackiq/clientEnvironment', 'stackiq/environmentCheck'], message: $where);
 			}
 		}
 
-		$this->assertSame(expected: 17, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 15, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 18, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 16, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
@@ -332,7 +332,7 @@ class ConductionBoardsTest extends TestCase {
 				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
 				['dossiq', 'case', ['caseTypeIdentifier' => 'conduction-issue', 'isFinalStatus' => false, 'isDraft' => false]],
 				['tasks', 'nc-task', ['status' => ['needs-action', 'in-process']]],
-				['stackiq', 'environment', ['status' => ['active']]],
+				['stackiq', 'clientEnvironment', ['status' => ['active']]],
 				['pipelinq', 'lead', ['status' => ['open']]],
 			],
 			actual: $sources
@@ -341,15 +341,17 @@ class ConductionBoardsTest extends TestCase {
 		// opens dossiq's case list with the same filter (its index page reads filters from the query).
 		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[1]['content']['caption'], $tiles[1]['content']['link']]);
 
-		// Omgevingen: the active environments as a green number, then the environments with a
-		// fault (latest check warning or failed) as a red figure after the count; none, no figure.
+		// Omgevingen: the active environments (stackiq's schema clientEnvironment) as a green number,
+		// then the environments whose workplace check has failed as a red figure after the count;
+		// none, no figure. Stackiq keeps one current check per environment and service, so counting
+		// the failed workplace checks counts environments, not checks.
 		$omgevingen = $tiles[3]['content'];
 		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
 		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
 		// The fault count stands as a smaller red figure after the green one (nextcloud-vue captionFigure).
 		$this->assertTrue(condition: $omgevingen['captionFigure']);
 		$this->assertSame(
-			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['state' => ['failed', 'warning']]],
+			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['service' => ['workplace'], 'state' => ['failed']]],
 			actual: $omgevingen['captionSource']
 		);
 		$this->assertSame(expected: [['op' => 'gt', 'value' => 0, 'variant' => 'error']], actual: $omgevingen['captionVariantWhen']);

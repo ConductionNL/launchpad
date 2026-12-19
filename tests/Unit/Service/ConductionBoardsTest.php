@@ -197,6 +197,8 @@ class ConductionBoardsTest extends TestCase {
 		$link    = $team['content']['headerLink'];
 		$this->assertSame(expected: ['Werkbord', '/index.php/apps/deck/'], actual: [$link['label'], $link['href']]);
 		$this->assertSame(expected: 'Board', actual: self::data(path: 'templates/conduction.en.json')['strings']['Werkbord']);
+		// The board rules off the task list under its title (content.listHead).
+		$this->assertTrue(condition: $byTitle['Mijn taken']['content']['listHead']);
 	}//end testTheTeamAndTheNewsShareOneRow()
 
 	/**
@@ -222,8 +224,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 16, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 14, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 17, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 15, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**

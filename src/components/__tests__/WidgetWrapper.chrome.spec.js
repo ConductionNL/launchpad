@@ -148,6 +148,27 @@ describe('WidgetWrapper — chrome and frame', () => {
 		)
 	})
 
+	it('lets a placement turn the list head on or off with content.listHead', () => {
+		const on = mountWrapper({
+			id: 1,
+			widgetId: 'object-list',
+			content: { listHead: true },
+		})
+		expect(on.classes()).toContain('launchpad-widget--list-head')
+		const off = mountWrapper({
+			id: 2,
+			widgetId: 'announcements',
+			content: { listHead: false },
+		})
+		expect(off.classes()).not.toContain('launchpad-widget--list-head')
+		const typed = mountWrapper({
+			id: 3,
+			widgetId: 'announcements',
+			content: { listHead: 'yes' },
+		})
+		expect(typed.classes()).toContain('launchpad-widget--list-head')
+	})
+
 	it('gives cards the dashboard chrome and chromeless surfaces the default frame', () => {
 		const card = mountWrapper({ id: 1, widgetId: 'data' }).vm
 		expect([

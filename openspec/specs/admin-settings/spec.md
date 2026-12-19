@@ -689,11 +689,15 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** Only this list is selected, the table lists both hosts with their purposes, and a live tile on
   `https://status.example.net/` is refused as before
 
+@e2e exclude the install-only Allow all step is not run on an upgrade, so no browser can reach this state; covered by AllowedSitesModeTest::testAnUpgradedInstallKeepsItsList (phpunit)
+
 #### Scenario: An upgraded install with an empty list admits nothing
 
 - **GIVEN** before the upgrade the allowed websites were empty
 - **WHEN** the app is upgraded
 - **THEN** Only this list is selected with an empty table, and an embedded page on any host is refused
+
+@e2e exclude the install-only Allow all step is not run on an upgrade, so no browser can reach this state; covered by AllowedSitesModeTest::testAnUpgradedInstallWithAnEmptyListAdmitsNothing (phpunit)
 
 #### Scenario: Allow none closes everything
 

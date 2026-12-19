@@ -1255,6 +1255,7 @@ The publication-state migration MUST preserve the visibility of every dashboard 
 - WHEN `Version001011Date20260502130000::changeSchema()` runs
 - THEN the `publication_status` column MUST be added with `DEFAULT 'published'`
 - AND every existing row MUST acquire `'published'` via the column default — no explicit `UPDATE` statement is required (design D1)
+@e2e exclude covered by PublicationColumnsMigrationTest::testExistingDashboardsDefaultToPublishedThroughTheColumnDefault (phpunit): a schema migration is not reachable from a browser; the test runs changeSchema on a table double and asserts the NOT NULL column with default 'published' and the user/status index, and goes red when the default changes
 
 #### Scenario: New dashboards default to draft despite the column default
 

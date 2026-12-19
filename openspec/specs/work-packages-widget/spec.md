@@ -126,3 +126,5 @@ without a `listUrl`, or after a failed read it MUST report no link.
 - GIVEN a placement without `listLink`
 - WHEN the work packages are listed
 - THEN the card shows no link, as before
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports no link without listLink, without an OpenProject address, or after a failed read' (vitest)

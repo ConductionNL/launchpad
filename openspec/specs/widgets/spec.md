@@ -1369,6 +1369,8 @@ Without `plainRows: true` the rows SHALL look as before.
 - GIVEN an attention placement without `plainRows`
 - THEN the widget has no `attention-widget--plain-rows` class and renders as before
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.spec.js 'draws plain rows only with plainRows true (REQ-ATT-PLAIN-001)' (vitest)
+
 ### Requirement: REQ-WDG-057 A placement can set its own header note
 A placement's `content.headerNote` SHALL show right of the card title, where a widget's reported note (REQ-WDG-056)
 shows. A note the widget reports SHALL take its place.
@@ -1380,6 +1382,8 @@ shows. A note the widget reports SHALL take its place.
 #### Scenario: reported note wins
 - GIVEN the same placement whose widget reports the note "3 open"
 - THEN the card head shows "3 open"
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'lets a reported note take its place' (vitest)
 
 ### Requirement: A card can keep the height of its content
 
@@ -1476,6 +1480,8 @@ event SHALL render as before.
 - **WHEN** the widget emits `header` with no note
 - **THEN** no note shows
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'clears the note on an empty or malformed payload' (vitest)
+
 ### Requirement: REQ-WDG-055 A placement can carry its own title icon
 
 A placement whose `content.titleIcon` is a non-empty string SHALL show that icon (registry key, URL or SVG path) left of
@@ -1519,6 +1525,8 @@ a reported one.
 - GIVEN a placement with its own `headerLink`
 - WHEN its widget reports a different link
 - THEN the card keeps the placement's link
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'keeps the placement link over a reported one, and clears a reported one on a payload without it' (vitest)
 
 ### Requirement: Add widget is the shared widget picker (REQ-WDG-071)
 

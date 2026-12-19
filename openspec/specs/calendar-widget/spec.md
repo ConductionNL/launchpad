@@ -546,6 +546,8 @@ The calendar widget SHALL show the events of a subscribed calendar (a webcal sub
 - **WHEN** a calendar widget names only `personal`
 - **THEN** no lesson from `Lesrooster` is listed
 
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testASubscribedCalendarIsSearchedToo (phpunit)
+
 ### Requirement: REQ-CAL-022 The agenda can draw ruled two-line rows
 
 A calendar placement whose `content.agendaLayout` is `list` SHALL draw each agenda event as a row with the start time in

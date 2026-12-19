@@ -50,3 +50,11 @@ the page's load.
 - **WHEN** she opens the board
 - **THEN** the calendar's renderer is requested with the first screen, but the widget does not ask its source yet
 - **AND** when she scrolls it into view, or the page has settled, it asks its source and shows the events
+
+#### Scenario: A calendar on the first screen does not wait for its own round trip
+@e2e exclude a timing property (one request fewer during the page load); pinned by tests/Unit/Controller/WorkspaceApiReadsTest.php ('testTheEventsOfFirstScreenCalendarWidgetsAreCarried', 'testTheCalendarWindowIsWrittenAsTheBrowserWritesIt'); measured by the Workspace budget in the PR's CI dispatch
+
+- **GIVEN** Pieter's start page has an agenda calendar widget in its top rows, and his stored time zone is the browser's
+- **WHEN** he opens the start page
+- **THEN** the page carries that widget's events for the window the widget asks (today 00:00 to the end of today plus its days ahead, written as UTC ISO strings), so the widget shows them without asking the server
+- **AND** a hidden calendar, a month or week view, or one below the first screen is not carried and asks as before

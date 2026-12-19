@@ -182,6 +182,24 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionCasesAreThePipelinqTickets()
 
 	/**
+	 * Board conduction/LpToday's last row: the team card takes one of three columns with its Werkbord link,
+	 * and the "Van Conduction" card spans the other two beside it (grid-column: span 2 on the board).
+	 *
+	 * @return void
+	 */
+	public function testTheTeamAndTheNewsShareOneRow(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+		$team    = $byTitle['Team Dienstverlening'];
+		$news    = $byTitle['Van Conduction'];
+		$this->assertSame(expected: [0, 18, 4, 5], actual: [$team['gridX'], $team['gridY'], $team['gridWidth'], $team['gridHeight']]);
+		$this->assertSame(expected: [4, 18, 8, 5], actual: [$news['gridX'], $news['gridY'], $news['gridWidth'], $news['gridHeight']]);
+		$link    = $team['content']['headerLink'];
+		$this->assertSame(expected: ['Werkbord', '/index.php/apps/deck/'], actual: [$link['label'], $link['href']]);
+		$this->assertSame(expected: 'Board', actual: self::data(path: 'templates/conduction.en.json')['strings']['Werkbord']);
+	}//end testTheTeamAndTheNewsShareOneRow()
+
+	/**
 	 * Every KPI card opens its own dashboard, and the main dashboard does not repeat that dashboard's
 	 * widgets: no leads list (the Commercial dashboard) and no environments list (the Omgevingen dashboard),
 	 * in the template and in the seed alike.
@@ -204,8 +222,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 15, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 13, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 16, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 14, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**

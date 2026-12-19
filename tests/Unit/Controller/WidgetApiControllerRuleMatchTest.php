@@ -58,6 +58,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
  * @uses \OCA\LaunchPad\Service\CalculatedFieldService
  * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields
+ * @uses \OCA\LaunchPad\Service\PlacementUpdater
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class WidgetApiControllerRuleMatchTest extends TestCase {

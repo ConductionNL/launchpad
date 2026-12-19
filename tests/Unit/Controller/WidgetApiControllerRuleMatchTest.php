@@ -30,6 +30,7 @@ use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\CalendarWidgetService;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Service\PlacementUpdater;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCA\LaunchPad\Service\WidgetService;
@@ -178,4 +179,30 @@ class WidgetApiControllerRuleMatchTest extends TestCase {
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $controller->updatePlacement(placementId: 10)->getStatus());
 	}//end testAnUpdateWithoutAModeIsNotChecked()
+	/**
+	 * A language map on a link button's URL is refused with 400 naming the
+	 * field, and nothing is saved (widget-texts-per-language REQ-WTL-001).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-texts-per-language/spec.md
+	 */
+	public function testAMapOnAUrlIsRefusedNamingTheField(): void {
+		$content = ['label' => 'Aanvragen', 'url' => ['nl' => 'https://gemeente.nl/aanvragen', 'en' => 'https://gemeente.nl/apply']];
+		$controller = $this->controller(params: ['content' => $content]);
+		$placement = new WidgetPlacement();
+		$placement->setWidgetId('link');
+		$this->widgetService->expects(self::once())->method('updatePlacement')->willReturnCallback(
+			static function (int $placementId, array $data) use ($placement): WidgetPlacement {
+				(new PlacementUpdater())->applyDisplayUpdates(placement: $placement, data: $data);
+				return $placement;
+			}
+		);
+
+		$response = $controller->updatePlacement(placementId: 10);
+
+		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		self::assertStringContainsString(needle: 'content.url', haystack: (string)$response->getData()['error']);
+		self::assertSame(expected: [], actual: $placement->getContentArray());
+	}//end testAMapOnAUrlIsRefusedNamingTheField()
 }//end class

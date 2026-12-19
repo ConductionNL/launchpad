@@ -303,6 +303,8 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **WHEN** the catalogue is built
 - **THEN** its descriptor carries no placeholder and its frame shows rows
 
+@e2e exclude a server-side validation of a widget class's return value; pinned by tests/Unit/Service/WidgetFormatterTest.php::testInvalidPlaceholderIsDropped (a widget returning `spinner` gets no placeholder in its descriptor and draws rows)
+
 #### Scenario: The mounted card keeps the shell's shape
 
 - **GIVEN** a dashboard with widgets that wait as rows, lines, a block and squares

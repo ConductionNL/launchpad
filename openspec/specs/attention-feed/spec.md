@@ -165,6 +165,7 @@ One failing source MUST NOT stop the other sources from being shown.
 LaunchPad MUST offer the widget as type `attention`, named "First today", in the add-widget picker. Its only setting is `limit`. It MUST be on LaunchPad's widget type list (`lib/widget-types.json`), so templates, showcases and imports can place it. The line colour MUST come from Nextcloud's theme variables, and severity MUST also be said in text for assistive technology, not by colour alone.
 
 #### Scenario: The widget can be added
+@e2e exclude covered by src/constants/__tests__/widgetRegistry.completeness.spec.js::listWidgetTypes() MUST surface every EXPECTED_TYPES entry with non-null form + renderer (vitest)
 - GIVEN an employee edits a dashboard
 - WHEN they open the add-widget picker
 - THEN "First today" MUST be offered

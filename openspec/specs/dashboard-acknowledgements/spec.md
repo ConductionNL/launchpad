@@ -339,6 +339,7 @@ draw no box of its own. A placement without the key MUST look as before.
 - AND there is no second box around the announcement and no acknowledgement prompt
 
 #### Scenario: A placement without the key
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.announcement.spec.js::keeps the old look without the key (vitest)
 - GIVEN an announcements placement without `frame`
 - WHEN a reader opens the dashboard
 - THEN the placement has no announcement frame and its cards keep their own box

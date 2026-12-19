@@ -73,6 +73,7 @@ Access to a dashboard's discussion MUST be gated by the same authorization the d
 When the Talk app is not installed or is disabled, the leaf MUST degrade silently: no discussion affordance renders, no error is logged per page view, and every other dashboard function remains unaffected. LaunchPad MUST NOT hard-depend on Talk.
 
 #### Scenario: Talk absent
+@e2e exclude covered by src/views/__tests__/ViewsTalkDisabled.spec.js::renders the dashboard and its widgets, with no discussion and no error (vitest)
 
 - **GIVEN** an instance where Talk is not installed
 - **WHEN** a user opens a `group_shared` dashboard

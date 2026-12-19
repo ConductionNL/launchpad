@@ -232,6 +232,7 @@ mounted heading paints the same box as the shell's heading and the page's first 
 paint (REQ-FPS-007).
 
 #### Scenario: A board whose largest text is its title
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.firstContent.style.spec.js::both title rules name the same font-weight (vitest)
 
 - **GIVEN** Hanneke's start board "Management information", whose title is the largest text on the first screen
 - **WHEN** the page loads and the title widget mounts over the shell
@@ -364,6 +365,7 @@ without a content surface white) repaints the shell the same way.
 - **THEN** its cards MUST keep 12px corners and the 1px frame, on `--color-background-hover`
 
 #### Scenario: A house style that repaints the content region
+@e2e exclude covered by src/utils/__tests__/firstPaintShellGround.spec.js::draws the ground the mounted app root draws (pageGround) (vitest) and src/utils/__tests__/firstPaintShellGround.spec.js::carries the content region class, so a house style that repaints the loaded content region repaints the shell (vitest)
 
 - **GIVEN** a house style whose design system paints the app's content region (`.app-content`) itself, and that names no content surface (rijkshuisstijl: white)
 - **WHEN** a start page loads and the shell shows

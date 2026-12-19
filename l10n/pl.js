@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "W przeciwnym razie",
     "A person" : "Osoba",
     "Search for a person" : "Szukaj osoby",
+    "Pick or type a category" : "Wybierz lub wpisz kategorię",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Bez wyboru pulpit trafia do kogoś z pełnymi uprawnieniami do niego albo zostaje usunięty. Udostępnienia pozostają.",
     "Start date of new colleagues" : "Data rozpoczęcia pracy nowych współpracowników",
     "A website or a page on this Nextcloud." : "Witryna internetowa lub strona w tym Nextcloud.",

@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Инаку",
     "A person" : "Лице",
     "Search for a person" : "Барај лице",
+    "Pick or type a category" : "Изберете или внесете категорија",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Без избор, контролната табла оди кај некој со целосни права на неа или се брише. Споделувањата остануваат.",
     "Start date of new colleagues" : "Датум на почеток на новите колеги",
     "A website or a page on this Nextcloud." : "Веб-локација или страница на овој Nextcloud.",

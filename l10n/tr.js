@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Aksi halde",
     "A person" : "Bir kişi",
     "Search for a person" : "Kişi ara",
+    "Pick or type a category" : "Bir kategori seçin veya yazın",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Seçim yapılmazsa pano, üzerinde tam yetkisi olan birine gider ya da silinir. Paylaşımlar kalır.",
     "Start date of new colleagues" : "Yeni iş arkadaşlarının başlangıç tarihi",
     "A website or a page on this Nextcloud." : "Bir web sitesi veya bu Nextcloud'daki bir sayfa.",

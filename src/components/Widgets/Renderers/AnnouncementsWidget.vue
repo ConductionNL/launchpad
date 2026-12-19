@@ -178,7 +178,10 @@ import AnnouncementCard from '../../Announcements/AnnouncementCard.vue'
 import AnnouncementFeatureCard from '../../Announcements/AnnouncementFeatureCard.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { adminPageUrl } from '../../../utils/adminPage.js'
-import { categoryLabel } from '../../../utils/announcementCategory.js'
+import {
+	announcementCategories,
+	categoryLabel,
+} from '../../../utils/announcementCategory.js'
 import { logger } from '../../../utils/logger.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
 
@@ -441,13 +444,25 @@ export default {
 			if (named !== '') {
 				return open.filter((item) => item.uuid === named).slice(0, 1)
 			}
-			return open
-				.filter(
-					(item) =>
-						this.category === '' || item.category === this.category,
-				)
-				.filter((item) => !this.excludedCategories.includes(item.category))
-				.slice(0, this.single ? 1 : limit)
+			return (
+				open
+					.filter(
+						(item) =>
+							this.category === ''
+							|| announcementCategories(item).includes(this.category),
+					)
+					// REQ-ANN-020: hidden only when every category it has is excluded.
+					.filter((item) => {
+						const names = announcementCategories(item)
+						return (
+							names.length === 0
+							|| names.some(
+								(name) => !this.excludedCategories.includes(name),
+							)
+						)
+					})
+					.slice(0, this.single ? 1 : limit)
+			)
 		},
 
 		/**
@@ -485,8 +500,8 @@ export default {
 			) {
 				all.add(this.content.category)
 			}
-			this.announcements.forEach(
-				(item) => item.category && all.add(item.category),
+			this.announcements.forEach((item) =>
+				announcementCategories(item).forEach((name) => all.add(name)),
 			)
 			return [...all].sort()
 		},
@@ -501,11 +516,9 @@ export default {
 				{ value: '', label: t('launchpad', 'All categories') },
 				...this.categories.map((name) => ({
 					value: name,
-					label: categoryLabel(
-						this.announcements.find(
-							(item) => item.category === name,
-						) ?? { category: name },
-					),
+					label:
+						this.announcements.find((item) => item.category === name)
+							?.categoryLabel || name,
 				})),
 			]
 		},

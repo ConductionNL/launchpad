@@ -29,6 +29,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Support\AnnouncementCategoryList;
 use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCA\LaunchPad\Support\WidgetTexts;
 
@@ -36,7 +37,7 @@ use OCA\LaunchPad\Support\WidgetTexts;
  * The fields an author may set, checked.
  *
  * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
- * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementCategoryList, AnnouncementTexts and WidgetTexts are stateless helpers of pure functions.
  */
 class AnnouncementInput {
 
@@ -44,6 +45,11 @@ class AnnouncementInput {
 	 * The longest category name.
 	 */
 	public const MAX_CATEGORY = 64;
+
+	/**
+	 * The most categories one announcement takes.
+	 */
+	public const MAX_CATEGORIES = AnnouncementCategoryList::MAX;
 
 	/**
 	 * Copy the accepted fields of the input onto the announcement.
@@ -149,25 +155,48 @@ class AnnouncementInput {
 	}//end applyTextFields()
 
 	/**
-	 * The category: empty clears it.
+	 * The categories: `categories` (a list) wins over the older single `category`;
+	 * an empty value clears them.
 	 *
 	 * @param Announcement         $announcement The announcement.
 	 * @param array<string, mixed> $input        The fields.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the category is too long.
+	 * @throws InvalidArgumentException When a category is too long, or there are too many.
+	 *
+	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 	 */
 	private function applyCategory(Announcement $announcement, array $input): void {
+		if (array_key_exists('categories', $input) === true) {
+			$announcement->setCategoryList($this->categories(value: $input['categories']));
+			return;
+		}
+
 		if (array_key_exists('category', $input) === true) {
-			$category = null;
+			$list = [];
 			if ($input['category'] !== null && trim((string) $input['category']) !== '') {
-				$category = $this->category(value: (string) $input['category']);
+				$list = [$this->category(value: (string) $input['category'])];
 			}
 
-			$announcement->setCategory($category);
+			$announcement->setCategoryList($list);
 		}
 	}//end applyCategory()
+
+	/**
+	 * A list of category names, trimmed, without blanks or doubles.
+	 *
+	 * @param mixed $value The list, or null for none.
+	 *
+	 * @return list<string>
+	 *
+	 * @throws InvalidArgumentException When it is not a list of names, a name is too long, or there are too many.
+	 *
+	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 */
+	public function categories(mixed $value): array {
+		return AnnouncementCategoryList::parse(value: $value);
+	}//end categories()
 
 	/**
 	 * The notice-only fields: level and dismissible.
@@ -293,11 +322,6 @@ class AnnouncementInput {
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
 	public function category(string $value): string {
-		$category = trim($value);
-		if ($category === '' || mb_strlen($category) > self::MAX_CATEGORY) {
-			throw new InvalidArgumentException('A category of 1 to ' . self::MAX_CATEGORY . ' characters is required');
-		}
-
-		return $category;
+		return AnnouncementCategoryList::name(value: $value);
 	}//end category()
 }//end class

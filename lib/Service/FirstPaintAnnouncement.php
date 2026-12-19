@@ -107,11 +107,17 @@ class FirstPaintAnnouncement {
 	private static function shows(array $item, array $content, array $closed): bool {
 		$category = (string) ($content['category'] ?? '');
 		$excluded = array_filter((array) ($content['excludeCategories'] ?? []), 'is_string');
-		$itemOf   = (string) ($item['category'] ?? '');
+		$itemOf   = array_values(
+			array_filter(
+				(array) ($item['categories'] ?? [($item['category'] ?? '')]),
+				static fn (mixed $name): bool => is_string($name) && $name !== ''
+			)
+		);
 
+		// Excluded only when every category it has is excluded (REQ-ANN-020).
 		return ($item['kind'] ?? '') !== 'notice'
 			&& in_array((string) ($item['uuid'] ?? ''), $closed, true) === false
-			&& ($category === '' || $itemOf === $category)
-			&& in_array($itemOf, $excluded, true) === false;
+			&& ($category === '' || in_array($category, $itemOf, true) === true)
+			&& ($itemOf === [] || array_diff($itemOf, $excluded) !== []);
 	}//end shows()
 }//end class

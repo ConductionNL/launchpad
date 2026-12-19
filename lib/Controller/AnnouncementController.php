@@ -65,6 +65,7 @@ class AnnouncementController extends Controller {
 		'body',
 		'language',
 		'category',
+		'categories',
 		'level',
 		'dismissible',
 		'targetGroups',

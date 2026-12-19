@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Inkella",
     "A person" : "Persuna",
     "Search for a person" : "Fittex persuna",
+    "Pick or type a category" : "Agħżel jew ikteb kategorija",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Mingħajr għażla, dashboard imur għand xi ħadd b'drittijiet sħaħ fuqu, jew jitħassar. Il-qsim jibqa'.",
     "Start date of new colleagues" : "Data tal-bidu tal-kollegi l-ġodda",
     "A website or a page on this Nextcloud." : "Sit web jew paġna fuq dan in-Nextcloud.",

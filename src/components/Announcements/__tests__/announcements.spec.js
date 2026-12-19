@@ -1440,7 +1440,7 @@ describe('AnnouncementDialog', () => {
 				dismissible: false,
 				allowComments: false,
 				targetGroups: ['Burgerzaken'],
-				category: null,
+				categories: [],
 				publishAt: toIso('2099-11-13T08:00'),
 			}),
 		)

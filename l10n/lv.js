@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Citādi",
     "A person" : "Persona",
     "Search for a person" : "Meklēt personu",
+    "Pick or type a category" : "Izvēlieties vai ierakstiet kategoriju",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Bez izvēles panelis tiek nodots kādam ar pilnām tiesībām uz to vai tiek dzēsts. Kopīgojumi paliek.",
     "Start date of new colleagues" : "Jauno kolēģu sākuma datums",
     "A website or a page on this Nextcloud." : "Tīmekļa vietne vai lapa šajā Nextcloud.",

@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 18,
+	"templateVersion": 19,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -627,6 +627,34 @@
 									"value": "Wacht op klant"
 								}
 							]
+						}
+					],
+					"rowActions": [
+						{
+							"label": "Oppakken",
+							"inline": true,
+							"variant": "primary",
+							"visibleWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "new"
+							},
+							"type": "patch",
+							"set": {
+								"status": "in_progress",
+								"assignee": "@user"
+							}
+						},
+						{
+							"label": "Beantwoorden",
+							"inline": true,
+							"visibleWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "in_progress"
+							},
+							"type": "navigate",
+							"target": "/index.php/apps/pipelinq/tickets/{id}"
 						}
 					],
 					"rowTitle": "plain",

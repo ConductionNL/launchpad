@@ -201,6 +201,15 @@ final class AnnouncementTexts {
 		}
 
 		$out['categoryLabel'] = AnnouncementCategoryTexts::categoryLabel(announcement: $announcement, language: $reader);
+		$out['categoryLabels'] = [];
+		foreach ($announcement->getCategoryList() as $name) {
+			$label = $name;
+			if ($name === $announcement->getCategory()) {
+				$label = $out['categoryLabel'];
+			}
+
+			$out['categoryLabels'][] = $label;
+		}
 		$out['language']      = $shown['title'] ?? self::primary(announcement: $announcement);
 		$out['isFallback'] = array_filter($shown, static fn (string $code): bool => $code !== $reader) !== [];
 		unset($out['languages']);

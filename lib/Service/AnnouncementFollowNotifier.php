@@ -120,7 +120,7 @@ class AnnouncementFollowNotifier implements AnnouncementFollowNotifierInterface 
 	}//end notify()
 
 	/**
-	 * The followers of the announcement's category it targets, without its author.
+	 * The followers of any of the announcement's categories it targets, without its author.
 	 *
 	 * @param Announcement $announcement The announcement.
 	 *
@@ -129,14 +129,14 @@ class AnnouncementFollowNotifier implements AnnouncementFollowNotifierInterface 
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
 	private function recipients(Announcement $announcement): array {
-		$category = (string) $announcement->getCategory();
-		if ($category === '') {
-			return [];
-		}
-
 		$targets = $announcement->getTargetGroupList();
 		$recipients = [];
-		foreach ($this->follows->findByCategory(category: $category) as $follow) {
+		$follows = [];
+		foreach ($announcement->getCategoryList() as $category) {
+			array_push($follows, ...$this->follows->findByCategory(category: $category));
+		}
+
+		foreach ($follows as $follow) {
 			$userId = '';
 			if ($follow instanceof AnnouncementFollow) {
 				$userId = (string) $follow->getUserId();

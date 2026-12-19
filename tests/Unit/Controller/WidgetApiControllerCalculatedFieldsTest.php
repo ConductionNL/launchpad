@@ -332,4 +332,52 @@ class WidgetApiControllerCalculatedFieldsTest extends TestCase {
 
 		self::assertSame(200, $this->controller()->updatePlacement(placementId: 9)->getStatus());
 	}//end testAnUpdateWithoutCalculatedFieldsSkipsTheCheck()
+	/**
+	 * Save one calculated field and answer the response and what was stored.
+	 *
+	 * @param array<string, mixed> $ast The compiled expression.
+	 *
+	 * @return array{0: \OCP\AppFramework\Http\JSONResponse, 1: array<string, mixed>|null}
+	 */
+	private function saveOne(array $ast): array {
+		$this->params = ['calculatedFields' => [['name' => 'f', 'compiledExpression' => $ast]]];
+		$saved = null;
+		$this->widgetService->method('updatePlacement')->willReturnCallback(
+			function (int $placementId, array $data) use (&$saved): WidgetPlacement {
+				$saved = $data;
+				return $this->placement(id: $placementId, fields: $data['calculatedFields']);
+			}
+		);
+
+		return [$this->controller()->updatePlacement(placementId: 9), $saved];
+	}//end saveOne()
+
+	/**
+	 * round(revenue, "two") answers 400 with a function-signature error and stores nothing (REQ-CALC-002).
+	 *
+	 * @return void
+	 */
+	public function testAWrongArgumentTypeAnswers400(): void {
+		$field = ['type' => 'fieldRef', 'source' => 'self', 'path' => 'revenue'];
+		[$response, $saved] = $this->saveOne(
+			ast: ['type' => 'call', 'name' => 'round', 'args' => [$field, ['type' => 'literal', 'valueType' => 'string', 'value' => 'two']]]
+		);
+
+		self::assertSame(expected: 400, actual: $response->getStatus());
+		self::assertSame(expected: ['functionSignature', 'f'], actual: [$response->getData()['error'], $response->getData()['field']]);
+		self::assertNull(actual: $saved);
+	}//end testAWrongArgumentTypeAnswers400()
+
+	/**
+	 * sum(revenue, cost, profit) is a valid variadic call and is stored (REQ-CALC-009).
+	 *
+	 * @return void
+	 */
+	public function testAVariadicCallIsStored(): void {
+		$args = array_map(static fn (string $path): array => ['type' => 'fieldRef', 'source' => 'self', 'path' => $path], ['revenue', 'cost', 'profit']);
+		[$response, $saved] = $this->saveOne(ast: ['type' => 'call', 'name' => 'sum', 'args' => $args]);
+
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: 'number', actual: $saved['calculatedFields'][0]['returnType']);
+	}//end testAVariadicCallIsStored()
 }//end class

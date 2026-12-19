@@ -21,6 +21,8 @@ A dashboard SHALL store at most one create action `{label, href}`. The label SHA
 - **WHEN** Joost Hermans opens it
 - **THEN** the dashboard payload carries that `createAction`
 
+@e2e exclude covered by DashboardSerializeGoldenTest::testTheViewerViewCarriesTheCreateAction (phpunit)
+
 #### Scenario: Another host is refused
 - **WHEN** a create action names `https://example.com/new` or `//example.com/new`
 - **THEN** it is refused and nothing is stored

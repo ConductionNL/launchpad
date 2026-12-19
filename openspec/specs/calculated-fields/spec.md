@@ -49,6 +49,8 @@ The system SHALL infer the type of every sub-expression at parse time and SHALL 
 - THEN the API SHALL respond 400 with a function-signature error
 - AND SHALL NOT persist the widget
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAWrongArgumentTypeAnswers400 (phpunit)
+
 #### Scenario: Type inference through coalesce
 
 - GIVEN an expression `coalesce(null, revenue, 0)` where `revenue:number`
@@ -233,6 +235,8 @@ The parser SHALL accept only functions on the documented allowlist and SHALL rej
 - WHEN the widget is saved
 - THEN the parser SHALL validate that `sum` is on the allowlist and accepts variadic args
 - AND the widget SHALL persist successfully
+
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAVariadicCallIsStored and CalculatedFieldAstCheckerTest::testAcceptsAVariadicCall (phpunit)
 
 #### Scenario: Allowlist is per-instance configurable
 

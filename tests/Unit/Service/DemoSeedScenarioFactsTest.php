@@ -1,0 +1,206 @@
+<?php
+
+/**
+ * DemoSeedScenarioFactsTest
+ *
+ * The demo-seed scenarios that state a fact of a seed file: the Zuiddrecht
+ * Start dashboard's title options, its cards that keep their own height and
+ * its four count cards, and the kvk team lead's Team vandaag list.
+ *
+ * @category  Test
+ * @package   OCA\LaunchPad\Tests\Unit\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/demo-seed/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Reads the seed files the demo-seed scenarios name.
+ */
+class DemoSeedScenarioFactsTest extends TestCase {
+
+	/**
+	 * The folder of the seed files.
+	 *
+	 * @var string
+	 */
+	private const SEEDS = __DIR__ . '/../../../data/demo-seed/';
+
+	/**
+	 * The widgets of one dashboard of a seed, by the dashboard's name.
+	 *
+	 * @param string $seed The seed file name without `.json`.
+	 * @param string $name The dashboard name.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function widgetsOf(string $seed, string $name): array {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . $seed . '.json'), associative: true);
+		foreach ($data['dashboards'] as $dashboard) {
+			if ($dashboard['name'] === $name) {
+				return $dashboard['widgets'];
+			}
+		}
+
+		self::fail(message: 'No dashboard ' . $name . ' in ' . $seed);
+	}//end widgetsOf()
+
+	/**
+	 * The widgets of one type on the zuiddrecht Start dashboard.
+	 *
+	 * @param string $type The widget type.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function startWidgets(string $type): array {
+		return array_values(
+			array_filter(
+				self::widgetsOf(seed: 'zuiddrecht-boards', name: 'Start'),
+				static fn (array $widget): bool => $widget['widgetId'] === $type
+			)
+		);
+	}//end startWidgets()
+
+	/**
+	 * The kvk team lead's "Team vandaag" placement.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function teamToday(): array {
+		foreach (self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team') as $widget) {
+			if (($widget['customTitle'] ?? null) === 'Team vandaag') {
+				return $widget;
+			}
+		}
+
+		self::fail(message: 'No Team vandaag placement on Mijn team');
+	}//end teamToday()
+
+	/**
+	 * The Start dashboard's title carries the board's offset and gap.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-start-dashboards-title-sits-at-the-boards-height
+	 */
+	public function testTheTitleOptionsAreSeeded(): void {
+		$content = self::startWidgets(type: 'header')[0]['content'];
+
+		$this->assertSame(expected: -16, actual: $content['blockOffset']);
+		$this->assertSame(expected: 6, actual: $content['textGap']);
+	}//end testTheTitleOptionsAreSeeded()
+
+	/**
+	 * The attention, stat, calendar, recent-work and announcements cards keep
+	 * the height of their content.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-start-dashboards-cards-keep-the-height-of-their-content
+	 */
+	public function testTheCardsAreSeededToKeepTheirOwnHeight(): void {
+		foreach (['attention', 'stat', 'calendar', 'recent-work', 'announcements'] as $type) {
+			$widgets = self::startWidgets(type: $type);
+			$this->assertNotSame(expected: [], actual: $widgets, message: $type);
+			foreach ($widgets as $widget) {
+				$this->assertTrue(condition: $widget['content']['sizeToContent'], message: $type);
+			}
+		}
+	}//end testTheCardsAreSeededToKeepTheirOwnHeight()
+
+	/**
+	 * The Start dashboard holds four count cards: dossiq, pipelinq, decidiq and Tasks.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-start-dashboard-shows-one-count-card-per-app-under-my-work
+	 */
+	public function testTheFourCardsAreSeeded(): void {
+		$labels = array_map(
+			static fn (array $widget): string => explode(separator: ' · ', string: $widget['content']['label'])[0],
+			self::startWidgets(type: 'stat')
+		);
+
+		$this->assertSame(expected: ['dossiq', 'pipelinq', 'decidiq', 'Tasks'], actual: $labels);
+	}//end testTheFourCardsAreSeeded()
+
+	/**
+	 * The count cards carry the board's labels.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-start-dashboards-my-work-cards-follow-the-boards-card-layout
+	 */
+	public function testTheCardsAreSeededWithTheBoardLabels(): void {
+		$this->assertSame(
+			expected: ['dossiq · Cases', 'pipelinq · Customer contact', 'decidiq · Decision-making', 'Tasks · From all apps'],
+			actual: array_map(static fn (array $widget): string => $widget['content']['label'], self::startWidgets(type: 'stat'))
+		);
+	}//end testTheCardsAreSeededWithTheBoardLabels()
+
+	/**
+	 * The dossiq card counts the open cases of register dossiq, schema case.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-start-dashboard-shows-one-count-card-per-app-under-my-work
+	 */
+	public function testTheDossiqCardCountsLive(): void {
+		$source = self::startWidgets(type: 'stat')[0]['content']['source'];
+
+		$this->assertSame(
+			expected: ['register' => 'dossiq', 'schema' => 'case', 'metric' => 'count'],
+			actual: array_intersect_key($source, array_flip(['register', 'schema', 'metric']))
+		);
+	}//end testTheDossiqCardCountsLive()
+
+	/**
+	 * Calendar today is a list with its link in the header.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-zuiddrecht-start-dashboard-draws-calendar-today-as-a-ruled-time-list
+	 */
+	public function testTheCalendarIsSeededAsAListWithAHeaderLink(): void {
+		$content = self::startWidgets(type: 'calendar')[0]['content'];
+
+		$this->assertSame(expected: 'list', actual: $content['agendaLayout']);
+		$this->assertSame(expected: 'header', actual: $content['headerLink']['placement']);
+	}//end testTheCalendarIsSeededAsAListWithAHeaderLink()
+
+	/**
+	 * Team vandaag names its seven people in the board's order and shows
+	 * organisation and status.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-team-vandaag-lists-team-registratie-in-the-boards-order
+	 */
+	public function testTeamTodayListsSevenInOrder(): void {
+		$content = self::teamToday()['content'];
+
+		$this->assertSame(
+			expected: ['sanne.verhoeven', 'yusuf.demir', 'iris.brouwer', 'petra.kwakman', 'lotte.degraaf', 'noor.elidrissi', 'thomas.akkerman'],
+			actual: $content['order']
+		);
+		$this->assertSame(expected: 7, actual: $content['limit']);
+		$this->assertSame(expected: ['organisation' => true, 'status' => true], actual: $content['showFields']);
+	}//end testTeamTodayListsSevenInOrder()
+
+	/**
+	 * Team vandaag draws initials rows with the board's row padding.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-kvk-team-leads-team-vandaag-list-draws-initials-rows
+	 */
+	public function testTeamTodayDrawsInitialsRows(): void {
+		$placement = self::teamToday();
+
+		$this->assertSame(expected: 'initials', actual: $placement['content']['listAvatar']);
+		$this->assertSame(expected: '9px 0', actual: $placement['styleConfig']['cssVars']['--cn-people-list-row-padding']);
+	}//end testTeamTodayDrawsInitialsRows()
+}//end class

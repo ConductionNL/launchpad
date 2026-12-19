@@ -271,6 +271,7 @@ The system SHALL apply `formatOptions` only at render time on the client, and SH
 - WHEN the widget renders
 - THEN the displayed string SHALL be `22 mei 2026`
 - AND the underlying value passed to filters/queries SHALL remain `2026-05-22T14:30:00Z` (ISO 8601)
+@e2e exclude covered by src/utils/calculatedFields/__tests__/formatOptions.spec.js 'shows a Dutch date as text while the value stays the ISO instant' (vitest; the options carry dateStyle, the pattern spelling of this example is not what the code reads)
 
 #### Scenario: Format options ignored at server-side evaluation
 
@@ -278,3 +279,4 @@ The system SHALL apply `formatOptions` only at render time on the client, and SH
 - WHEN the field is evaluated on the server
 - THEN the materialised value SHALL be the raw number/date (no formatting)
 - AND the format options SHALL be applied only by the widget renderer, not by OpenRegister
+@e2e exclude covered by CalculatedFieldMaterialiserTest::testFormatOptionsDoNotReachTheMaterialisedProperty (phpunit)

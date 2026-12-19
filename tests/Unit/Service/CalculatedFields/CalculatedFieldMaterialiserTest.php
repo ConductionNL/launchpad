@@ -90,6 +90,44 @@ class CalculatedFieldMaterialiserTest extends TestCase {
 	}//end testANumberFieldHasNoFormat()
 
 	/**
+	 * The format options belong to the widget renderer: the materialised property is the raw number or date, with
+	 * no pattern, locale or currency on it.
+	 *
+	 * @return void
+	 */
+	public function testFormatOptionsDoNotReachTheMaterialisedProperty(): void {
+		$materialiser = new CalculatedFieldMaterialiser(translator: new CalculatedFieldCalculationTranslator());
+
+		$plan = $materialiser->plan(
+			widgetId: 'w1',
+			fields: [
+				[
+					'name'               => 'due',
+					'compiledExpression' => ['type' => 'fieldRef', 'source' => 'self', 'path' => 'deadline'],
+					'returnType'         => 'date',
+					'evaluationMode'     => 'server',
+					'formatOptions'      => ['pattern' => 'dd MMM yyyy', 'locale' => 'nl-NL'],
+				],
+				[
+					'name'               => 'total',
+					'compiledExpression' => ['type' => 'literal', 'value' => 1],
+					'returnType'         => 'number',
+					'evaluationMode'     => 'server',
+					'formatOptions'      => ['style' => 'currency', 'currency' => 'EUR', 'locale' => 'nl-NL'],
+				],
+			]
+		);
+
+		$date   = $plan['properties'][CalculatedFieldMaterialiser::fieldKey(widgetId: 'w1', name: 'due')];
+		$number = $plan['properties'][CalculatedFieldMaterialiser::fieldKey(widgetId: 'w1', name: 'total')];
+		$this->assertSame('date-time', $date['format']);
+		$this->assertSame('number', $number['type']);
+		$this->assertArrayNotHasKey('format', $number);
+		$this->assertStringNotContainsString('nl-NL', (string) json_encode($plan['properties']));
+		$this->assertStringNotContainsString('currency', (string) json_encode($plan['properties']));
+	}//end testFormatOptionsDoNotReachTheMaterialisedProperty()
+
+	/**
 	 * Only materialised fields are downgraded; a client field passes through without a warning.
 	 *
 	 * @return void

@@ -141,6 +141,18 @@ describe('formatCalculatedValue', () => {
 		).toBe('2 dagen')
 	})
 
+	// openspec/specs/calculated-fields/spec.md: date formatting preserves ISO instant
+	it('shows a Dutch date as text while the value stays the ISO instant', () => {
+		const value = '2026-05-22T14:30:00Z'
+		const field = {
+			returnType: 'date',
+			formatOptions: { dateStyle: 'medium', locale: 'nl-NL' },
+		}
+
+		expect(formatCalculatedValue(value, field)).toBe('22 mei 2026')
+		expect(value).toBe('2026-05-22T14:30:00Z')
+	})
+
 	it('shows null as empty and other values as text', () => {
 		expect(formatCalculatedValue(null, { returnType: 'number' })).toBe('')
 		expect(formatCalculatedValue(true, { returnType: 'boolean' })).toBe('true')

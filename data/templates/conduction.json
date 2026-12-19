@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 17,
+	"templateVersion": 18,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -365,9 +365,11 @@
 						"schema": "environmentCheck",
 						"metric": "count",
 						"filter": {
+							"service": [
+								"workplace"
+							],
 							"state": [
-								"failed",
-								"warning"
+								"failed"
 							]
 						}
 					},
@@ -385,7 +387,7 @@
 					},
 					"source": {
 						"register": "stackiq",
-						"schema": "environment",
+						"schema": "clientEnvironment",
 						"metric": "count",
 						"filter": {
 							"status": [

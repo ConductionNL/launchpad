@@ -1987,12 +1987,16 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
+@e2e exclude runs once in the upgrade; pinned by tests/Unit/Repair/MapPublicationOntoVersionsTest.php::testAPublishedDashboardPointsAtItsWorkingCopy
+
 
 #### Scenario: A dashboard that never had a version
 
 - **GIVEN** a `draft` dashboard with no version rows
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
+
+@e2e exclude runs once in the upgrade; pinned by tests/Unit/Repair/MapPublicationOntoVersionsTest.php::testDraftsGetAVersionOnlyWhenTheyHaveNone
 
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)

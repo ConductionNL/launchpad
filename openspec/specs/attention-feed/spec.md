@@ -341,6 +341,8 @@ as zero.
 - **WHEN** the events endpoint fails
 - **THEN** the source is failed and named, not shown as nothing to do
 
+@e2e exclude covered by src/services/__tests__/attentionFeed.spec.js 'fails the source, never a zero, when the calendar cannot be read or the placement is unknown' (vitest)
+
 ### Requirement: The attention widget can draw ruled rows with the app and the action at the end
 The attention widget MUST, with `content.layout` set to `rows`, draw each item as one row holding a severity mark as
 tall as the row's text, the title over the reason, the app chip and the action, in that order, with a rule between

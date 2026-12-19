@@ -16,17 +16,23 @@ The system MUST compute `nextRunAt` from `recurrence` and `runTimezone` determin
 - WHEN `nextRunAt` is computed on a Friday at 12:00 local time
 - THEN `nextRunAt` SHALL be the upcoming Monday at 09:00 Europe/Amsterdam
 
+@e2e exclude covered by RecurrenceResolverTest::testNextRun (phpunit)
+
 #### Scenario: Monthly recurrence on day 31 clamps to last day
 
 - GIVEN a `monthly` recurrence with `dayOfMonth=31`, `timeOfDay=08:00`
 - WHEN the current month is February
 - THEN `nextRunAt` SHALL fall on the last day of February at 08:00 (clamped, not skipped)
 
+@e2e exclude covered by RecurrenceResolverTest::testNextRun (phpunit)
+
 #### Scenario: Cron expression across spring DST transition
 
 - GIVEN a `cron` recurrence `0 9 * * 1` evaluated across the spring DST transition
 - WHEN the Monday-at-09:00 fire would land in the missing hour
 - THEN the fire SHALL occur at 09:00 local time (post-transition wall-clock), not 08:00 or 10:00 UTC-offset-equivalent
+
+@e2e exclude covered by RecurrenceResolverTest::testNextRun (phpunit)
 
 ### Requirement: REQ-SCH-002 Background runner fires schedules without an active browser session
 
@@ -122,6 +128,8 @@ The system MUST deliver render artefacts through the configured channel, using t
 - WHEN delivery runs
 - THEN the CSV SHALL be written to `/Reports/Weekly/{filenamePattern}` in the recipient user's Files area, overwriting any existing file with the same name only if `overwrite=true` is set in `channelConfig`
 
+@e2e exclude covered by DeliveryDispatcherTest::testFilesWritesIntoTheCreatorsFolder (phpunit)
+
 #### Scenario: SFTP delivery with host-key verification
 
 - GIVEN a recipient with `channel=sftp` and a valid `channelConfig` (host, port, username, key-or-password, remote path)
@@ -191,6 +199,8 @@ The system MUST persist a `scheduled_export_run` row for every fire (manual or s
 - GIVEN a fire where one of two recipients fails permanently
 - WHEN the run completes
 - THEN the run-row SHALL have `status=partial` and the failed delivery entry SHALL include `attemptCount`, the final `error` body, and `status=failed-permanent`
+
+@e2e exclude covered by ExportFireTest::testInvalidFilterContextFailsOnlyItsRecipients (phpunit)
 
 ### Requirement: REQ-SCH-009 Manual "Run now" and "Preview" actions
 

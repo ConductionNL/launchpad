@@ -1121,6 +1121,8 @@ THEN the `userAgent` field SHALL be truncated to family + major:
   ```
 AND the full user-agent string is hashed and stored separately in `userAgentHash` for analytics without fingerprinting
 
+@e2e exclude covered by UsageTelemetryServiceTest::testTheScenarioAgentsKeepFamilyAndMajorOnly (phpunit; the three agents of this scenario, the iPhone one without Version/ included, and the stored event's userAgent and userAgentHash)
+
 #### Scenario: 8.5 — NO end-user identifier in events
 
 GIVEN a host page that is embedded in a SaaS portal, where the logged-in user is "customer-123"

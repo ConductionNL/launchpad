@@ -58,7 +58,29 @@
 				"customIcon": null,
 				"content": {
 					"label": "Issues",
-					"caption": "open issues",
+					"caption": "{count} over de deadline",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false,
+							"deadline": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open issues"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",

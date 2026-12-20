@@ -22,6 +22,7 @@
 		"Werkbord": "Board",
 		"open op jouw naam": "open in your name",
 		"{count} met een storing": "{count} with a fault",
-		"{reference} · {client.name}": "{reference} · {client.name}"
+		"{reference} · {client.name}": "{reference} · {client.name}",
+		"{count} over de SLA": "{count} past the SLA"
 	}
 }

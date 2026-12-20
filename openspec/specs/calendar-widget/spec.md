@@ -595,3 +595,23 @@ matches were dropped.
 - **AND** the widget lists the same events from `personal` as before
 
 @e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testAPersonalOnlyWidgetSearchesNoRegisterCalendar (phpunit)
+
+### Requirement: REQ-CAL-030 The calendar can say an event starts soon
+
+With `content.attentionWithinMinutes` set to a positive number, the calendar widget SHALL emit `header` with
+`{ attention: true }` while one of its timed events starts after now and within that many minutes, and
+`{ attention: false }` otherwise; the card then draws its attention mark only while a meeting is about to start
+(widget-polish-1220). All-day events never count. The check follows the clock every minute. Without the option the
+widget SHALL emit no attention.
+
+#### Scenario: A meeting in twenty minutes
+
+- **GIVEN** a calendar placement with `attentionWithinMinutes: 30`
+- **WHEN** a timed event starts twenty minutes from now
+- **THEN** the widget emits `header` with `{ attention: true }`
+
+#### Scenario: Nothing soon
+
+- **GIVEN** the same placement
+- **WHEN** the next timed event starts in two hours, or has already started
+- **THEN** the widget emits `header` with `{ attention: false }`

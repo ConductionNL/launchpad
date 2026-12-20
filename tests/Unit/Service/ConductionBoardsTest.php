@@ -344,6 +344,69 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
+	 * Klanttickets, Leads and Issues carry a past-due sub-count ("12 / 3") read by the schema's own
+	 * deadline field, on the same filter as the figure, and fall back to the plain caption at zero,
+	 * in the templates and the seed alike.
+	 *
+	 * @return void
+	 */
+	public function testTheKpiCardsCountWhatIsPastDue(): void {
+		$expected = [
+			'Klanttickets' => ['slaDeadline', '@now'],
+			'Leads'        => ['expectedCloseDate', '@today'],
+			'Issues'       => ['deadline', '@today'],
+		];
+		$cards = [];
+		foreach (['conduction', 'conduction-service', 'conduction-sales', 'conduction-development'] as $id) {
+			$cards = array_merge($cards, self::templateWidgets(templateId: $id));
+		}
+
+		foreach (self::data(path: 'demo-seed/conduction-boards.json')['dashboards'] as $dashboard) {
+			$cards = array_merge($cards, $dashboard['widgets']);
+		}
+
+		$seen = 0;
+		foreach ($cards as $card) {
+			$label = $card['content']['label'] ?? '';
+			if ($card['widgetId'] !== 'stat' || isset($expected[$label]) === false) {
+				continue;
+			}
+
+			$seen++;
+			[$field, $token] = $expected[$label];
+			$content = $card['content'];
+			$this->assertTrue(condition: $content['captionFigure'], message: $label);
+			$this->assertStringStartsWith(prefix: '{count} ', string: $content['caption'], message: $label);
+			$this->assertSame(expected: ['lt' => $token], actual: $content['captionSource']['filter'][$field], message: $label);
+			$this->assertSame(
+				expected: $content['source']['filter'],
+				actual: array_diff_key($content['captionSource']['filter'], [$field => true]),
+				message: $label
+			);
+			$this->assertNotSame(expected: '', actual: $content['captionSource']['zeroText'], message: $label);
+		}//end foreach
+
+		$this->assertSame(expected: 12, actual: $seen);
+	}//end testTheKpiCardsCountWhatIsPastDue()
+
+	/**
+	 * Vandaag marks itself while a meeting starts within half an hour, Mail while there is unread
+	 * mail, in the template and the seed alike.
+	 *
+	 * @return void
+	 */
+	public function testAgendaAndMailSayWhenTheyNeedAction(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+			$this->assertSame(expected: 30, actual: $byTitle['Vandaag']['content']['attentionWithinMinutes'], message: $where);
+			$this->assertTrue(condition: $byTitle['Mail']['content']['attentionWhen'], message: $where);
+		}
+	}//end testAgendaAndMailSayWhenTheyNeedAction()
+
+	/**
 	 * Board conduction/LpTodayAnimated: the Conduction hero draws the heartbeat hex grid,
 	 * with the white emblem in its origin cell, in the template and the seed alike.
 	 *
@@ -427,7 +490,8 @@ class ConductionBoardsTest extends TestCase {
 		);
 		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue"; the card
 		// opens dossiq's case list with the same filter (its index page reads filters from the query).
-		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
+		// With none past due the caption reads "open issues" (the sub-count's zeroText).
+		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['captionSource']['zeroText'], $tiles[3]['content']['link']]);
 
 		// Omgevingen: the active environments (stackiq's schema clientEnvironment) as a green number,
 		// then the environments whose workplace check has failed as a red figure after the count;

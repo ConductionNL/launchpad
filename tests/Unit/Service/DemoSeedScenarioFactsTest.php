@@ -692,4 +692,26 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 7, actual: $content['barMax']);
 		$this->assertSame(expected: ['value' => 5, 'mark' => false], actual: $content['barNorm']);
 	}//end testTheKvkTeamLeadLeadTimesReadFastToSlow()
+	/**
+	 * The zuiddrecht Permits team page opens with a two-row title in description mode whose chip
+	 * names it a department dashboard shared by Marieke Jansen, without the greeting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-title-widget/spec.md#requirement-req-ttl-017-a-title-can-carry-its-own-kind-chip-text
+	 */
+	public function testThePermitsTeamTitleNamesItsKind(): void {
+		$titles = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'zuiddrecht-boards', name: 'Permits team'),
+				static fn (array $widget): bool => ($widget['widgetId'] ?? null) === 'title'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $titles);
+		$this->assertGreaterThanOrEqual(expected: 2, actual: $titles[0]['gridHeight']);
+		$content = $titles[0]['content'];
+		$this->assertSame(expected: 'description', actual: $content['subline']);
+		$this->assertFalse(condition: $content['greeting']);
+		$this->assertSame(expected: 'Department dashboard · shared by Marieke Jansen', actual: $content['kindText']);
+	}//end testThePermitsTeamTitleNamesItsKind()
 }//end class

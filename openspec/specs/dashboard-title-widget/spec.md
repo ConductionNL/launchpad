@@ -532,6 +532,8 @@ non-blank `kindText` SHALL be drawn as the kind chip instead of the computed kin
 - WHEN the Permits team dashboard opens
 - THEN its title row shows the name and the chip "Department dashboard · shared by Marieke Jansen", not the greeting
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testThePermitsTeamTitleNamesItsKind (phpunit, the seeded title) and src/components/Widgets/Renderers/__tests__/TitleWidget.spec.js 'draws a configured kind text as the chip instead of the computed kind (REQ-TTL-017)' (vitest)
+
 ### Requirement: REQ-TTL-018 The space between the title and its line is configurable
 The title widget's content MAY carry `textGap`, a number of pixels from 0 to 48. The widget SHALL draw that space
 between the title and its line. An absent, non-numeric or out-of-range `textGap` SHALL keep the stylesheet's gap

@@ -24,8 +24,12 @@ excluded categories MUST hide an announcement only when every category it has is
 - **WHEN** an announcement for everyone with categories "Privacy" and "ICT" is published
 - **THEN** Pieter and Sanne each get one notification
 
+@e2e exclude covered by AnnouncementFollowNotifierTest::testFollowersOfEveryCategoryAreTold (phpunit)
+
 #### Scenario: An older announcement keeps its category
 
 - **GIVEN** an announcement stored with only `category` "HR"
 - **WHEN** the migration has run and a manager opens it
 - **THEN** its categories read ["HR"]
+
+@e2e exclude covered by AnnouncementInputTest::testAnOlderRowReadsItsCategoryAsAList (phpunit)

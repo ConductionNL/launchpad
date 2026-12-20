@@ -29,6 +29,8 @@ the button with `aria-describedby`. "Confirm before" MUST be labelled optional.
 - **WHEN** he sends `POST /api/announcements`
 - **THEN** the response is 403
 
+@e2e exclude covered by AnnouncementControllerTest::testAReaderCannotAuthor (phpunit)
+
 #### Scenario: An end time is required
 
 - **GIVEN** Karin writes an announcement without a "Show until"

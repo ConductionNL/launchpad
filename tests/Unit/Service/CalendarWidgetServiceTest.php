@@ -595,7 +595,7 @@ class CalendarWidgetServiceTest extends TestCase {
 		$timetable->method('getKey')->willReturn('4');
 		$timetable->method('getUri')->willReturn('Lesrooster');
 		$timetable->method('getDisplayName')->willReturn('Lesrooster');
-		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands')]]]);
+		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands') + ['LOCATION' => ['Lokaal 2.14', []]]]]]);
 
 		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([$personal]);
@@ -620,6 +620,16 @@ class CalendarWidgetServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['Mentoruur voorbereiden', 'Nederlands'], actual: $titles(['personal', 'Lesrooster']));
 		$this->assertSame(expected: ['Mentoruur voorbereiden'], actual: $titles(['personal']));
+
+		// The lesson keeps its room.
+		$lessons = array_values(
+			array_filter(
+				$service->fetchInternalEvents(principals: ['personal', 'Lesrooster'], from: '2026-12-02', to: '2026-12-03')['events'],
+				static fn (array $item): bool => $item['title'] === 'Nederlands'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $lessons);
+		$this->assertSame(expected: 'Lokaal 2.14', actual: $lessons[0]['location']);
 	}//end testASubscribedCalendarIsSearchedToo()
 
 	/**
@@ -659,6 +669,53 @@ class CalendarWidgetServiceTest extends TestCase {
 		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
 		$this->assertSame(expected: [], actual: $search->search(calendars: $calendars, timerange: [], principals: ['personal', 'Lesrooster']));
 	}//end testACalendarOutsideTheScopeIsNotSearched()
+
+	/**
+	 * A widget that names only `personal`, on an instance where OpenRegister
+	 * offers register calendars to the viewer: no register calendar is
+	 * searched, and the widget lists the same personal events.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
+	 */
+	public function testAPersonalOnlyWidgetSearchesNoRegisterCalendar(): void {
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-02T09:30:00+01:00'), []],
+		];
+		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$personal->method('getKey')->willReturn('8');
+		$personal->method('getUri')->willReturn('personal');
+		$personal->method('getDisplayName')->willReturn('Personal');
+		$register = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$register->method('getKey')->willReturn('openregister-cases');
+		$register->method('getUri')->willReturn('cases');
+		$register->method('getDisplayName')->willReturn('Cases');
+		$register->expects($this->never())->method('search');
+
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$personal]);
+		$calendars->method('search')->willReturn([['calendar-key' => '8', 'objects' => [$event('Weekstart')]]]);
+		$calendars->method('getCalendarsForPrincipal')->with('principals/users/ines')->willReturn([$personal, $register]);
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn('ines');
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $this->logger,
+			calendarMgr: $calendars,
+			subscriptions: new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session)
+		);
+		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-02', to: '2026-12-03');
+
+		$this->assertSame(expected: ['Weekstart'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertSame(expected: [], actual: $result['failures'] ?? []);
+	}//end testAPersonalOnlyWidgetSearchesNoRegisterCalendar()
 
 	/**
 	 * Without a scope every subscribed calendar is searched and tagged; without a user nothing is.

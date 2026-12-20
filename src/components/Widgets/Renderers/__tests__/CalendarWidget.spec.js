@@ -283,6 +283,15 @@ describe('CalendarWidget: views', () => {
 		await flushPromises()
 
 		expect(wrapper.findAll('.calendar-widget__agenda-header')).toHaveLength(2)
+		// Each day's rows sit under that day's header, in the list's own order.
+		const items = wrapper
+			.findAll('.calendar-widget__agenda > li')
+			.map((item) =>
+				item.classes('calendar-widget__agenda-header')
+					? `day ${item.text().slice(0, 3)}`
+					: item.find('.calendar-widget__agenda-title').text(),
+			)
+		expect(items).toEqual(['day Wed', 'Standup', 'Holiday', 'day Thu', 'Review'])
 	})
 
 	it('accents events by calendar colour unless turned off', async () => {

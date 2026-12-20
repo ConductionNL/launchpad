@@ -28,3 +28,5 @@ it as before.
 - **GIVEN** a dashboard with one language and no attention widget
 - **WHEN** the workspace page loads
 - **THEN** only the read state is carried; no resolved version and no attention sources are read on the server
+
+@e2e exclude covered by WorkspaceApiReadsTest::testTheReadStateIsCarried, WorkspaceApiReadsTest::testTheResolvedVersionIsCarriedOnlyForADashboardWithVersions and WorkspaceApiReadsTest::testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget (phpunit): of the three reads only the read state is carried, and neither the translation nor the attention controller is built

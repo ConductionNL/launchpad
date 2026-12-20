@@ -229,7 +229,8 @@ describe('TodayFirstWidget', () => {
 					task('overdue', '2026-12-10'),
 				],
 			},
-			{ ...CONTENT, order: 'first', limit: 3 },
+			// Room for five: the task due next week stays out by the rule, not the limit.
+			{ ...CONTENT, order: 'first', limit: 5 },
 		)
 		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
 		expect(

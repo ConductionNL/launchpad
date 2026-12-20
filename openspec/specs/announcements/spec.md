@@ -33,6 +33,8 @@ its confirm button MUST read "Schedule" ("Inplannen") when the publish time lies
 - **WHEN** he sends `POST /api/announcements`
 - **THEN** the response is 403
 
+@e2e exclude covered by AnnouncementControllerTest::testAReaderCannotAuthor (phpunit)
+
 #### Scenario: An end time is required
 
 - **GIVEN** Karin writes an announcement without a "Show until"
@@ -74,6 +76,8 @@ receive one Nextcloud notification.
 - **GIVEN** Pieter follows "Privacy" from the view of a Privacy announcement
 - **WHEN** Karin's scheduled announcement "Nieuwe privacyverklaring" in "Privacy" reaches its publish time
 - **THEN** Pieter gets one notification "New announcement in Privacy: Nieuwe privacyverklaring"
+
+@e2e exclude covered by AnnouncementFollowNotifierTest::testOnlyTargetedFollowersAreToldOnce and NotifierTest (announcement_published subject case) (phpunit)
 
 ### Requirement: Authors preview before publishing (REQ-ANN-004)
 
@@ -178,6 +182,8 @@ title and text. The preview at the right SHALL show the active language. Only th
 - **WHEN** Femke presses Escape or chooses Cancel
 - **THEN** the dialog asks whether to discard the changes, and on yes closes onto the unchanged list
 
+@e2e exclude covered by src/dialogs/__tests__/AnnouncementDialog.edit.spec.js 'asks to discard unsaved changes on Cancel or Escape, and keeps the form on Keep editing' (vitest)
+
 #### Scenario: Add a Dutch translation
 
 - **GIVEN** Femke, in English, edits "Case system maintenance on Saturday, 08:00 to 12:00"
@@ -255,6 +261,8 @@ render. Only managers SHALL read this (403 otherwise).
 
 - **WHEN** Pieter requests the receipts of an announcement
 - **THEN** the response is 403
+
+@e2e exclude covered by AnnouncementReadControllerTest::testReceiptsAreTheAuthorsReport (phpunit)
 
 ### Requirement: The Announcements widget only shows (REQ-ANN-010)
 
@@ -410,6 +418,8 @@ current time.
 - **WHEN** the seed runs
 - **THEN** the announcement is published yesterday at 17:20 Europe/Amsterdam
 
+@e2e exclude covered by DemoSeedAnnouncementEndTest::testAPastDayTakesItsPublishedTime (phpunit)
+
 ### Requirement: A news placement can leave out categories
 
 The announcements widget SHALL leave out every news item whose category is listed in `content.excludeCategories`,
@@ -481,6 +491,8 @@ requirement and a deadline n whole days after loading. Without them the announce
 - THEN the top right shows the Woo announcement as a card with Read, the x, its deadline and Open
 - AND no blocking acknowledgement prompt and no "item to acknowledge" pill
 - AND the News list does not repeat the announcement
+
+@e2e exclude Unit: phpunit tests/Unit/Service/DemoSeedIntegrityTest.php::testZuiddrechtTodayShowsTheAnnouncementCard
 
 ### Requirement: A news card can name its category in the meta line
 
@@ -565,3 +577,5 @@ grid rows high. Without the key the card SHALL stay as REQ-ANN-014 draws it.
 - **WHEN** Pieter opens Today at 1920px
 - **THEN** the card shows the Announcement chip, the author and time, the title, the text and Read, the x, the deadline
   and Open, all inside the card
+
+@e2e exclude Unit: vitest src/components/Widgets/Renderers/__tests__/AnnouncementsWidget.single.spec.js; compdiff LpToday

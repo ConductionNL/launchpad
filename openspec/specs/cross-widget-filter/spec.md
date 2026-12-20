@@ -69,6 +69,8 @@ The system SHALL serialise the active filter state into a URL query parameter an
 - **WHEN** the page loads
 - **THEN** both clauses SHALL be restored with `source=urlBootstrap` and the visible widgets SHALL reflect the filtered numbers without any user action
 
+@e2e exclude covered by src/composables/__tests__/useFilterUrlSync.spec.js 'opens a bookmarked link with its clauses as urlBootstrap' (vitest)
+
 #### Scenario: Malformed URL parameter does not crash
 
 - **GIVEN** a URL whose `f` parameter is malformed
@@ -87,6 +89,8 @@ When a click publishes a clause for a dimension that is part of a `hierarchy_des
 - **WHEN** the user clicks "Provincie Utrecht" on a province-level widget (publishing `provincieCode=PV09`)
 - **THEN** the bus SHALL contain only `{provincieCode=PV09}` (gemeente and wijk are cleared because they are descendants) and the breadcrumb SHALL show "Provincie Utrecht"
 
+@e2e exclude covered by src/composables/__tests__/useFilterBus.spec.js 'drilling up to a provincie clears the gemeente and wijk below it' (vitest)
+
 #### Scenario: Drilling down infers ancestor filters
 
 - **GIVEN** the same dashboard with no active filters
@@ -104,6 +108,8 @@ When a click publishes a clause for a dimension that is part of a `hierarchy_des
 - **GIVEN** a click on a hierarchy level the user has no permission for (e.g. a gemeenteCode their role doesn't expose)
 - **WHEN** the click is processed
 - **THEN** the publication SHALL be rejected, the widget SHALL show a tooltip explaining "no access to this scope", and the bus SHALL NOT be mutated
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/chartAndStatsHosts.spec.js 'a pick the reader may not filter on is refused with a warning, and the bus is left as it was' (vitest; the explanation is a warning toast naming the level)
 
 ---
 
@@ -173,6 +179,8 @@ The dashboard SHALL render a compact "Active filters" panel listing every active
 - **THEN** it SHALL read "Filter", show the chip, and say "Chosen in Lopende zaken per zaaktype · 2 widgets follow the filter"
 - **AND** it SHALL clear with "Clear all" and show the page address with the filter in it, marked as shareable
 - **AND** a part it cannot know SHALL be left out: no "follow the filter" count when no widget consumes the dimension, no "Chosen in" for a clause that no widget click made
+
+@e2e exclude covered by src/components/Workspace/__tests__/ActiveFiltersPanel.spec.js 'REQ-CWF-007: reads Filter, names where it was chosen and how many widgets follow, clears with Clear all, shows the address' and 'REQ-CWF-007: never claims a following widget or a source it does not know', src/components/Widgets/Renderers/__tests__/ActiveFiltersWidget.spec.js 'REQ-CWF-007: content.display management draws the Management look with the followers and the address', src/utils/__tests__/widgetBusConsumption.spec.js 'REQ-CWF-007: counts each widget that consumes a dimension once, in wells and tabs too' (vitest)
 
 ---
 

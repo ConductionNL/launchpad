@@ -536,6 +536,8 @@ Set as default (This dashboard) MUST stay a separate action; starring MUST NOT c
 - **WHEN** Pieter sends `POST /api/dashboards/{uuid}/favourite` for a group dashboard he is not a member of
 - **THEN** the response MUST be 404 and his favourites MUST be unchanged
 
+@e2e exclude covered by FavouriteDashboardApiControllerTest::testADashboardThePersonCannotOpenIs404 (404) and FavouriteDashboardServiceTest::testAnInvisibleDashboardCannotBeStarred (favourites unchanged) (phpunit)
+
 ### Requirement: The More menu ends in the Powered by footer (REQ-SHELL-017)
 
 Under both columns of More MUST run a footer, behind a rule, with "Powered by" and the logos of sendent and Conduction
@@ -681,6 +683,8 @@ stays in the entry.
 - GIVEN a page on which no toast has been shown yet
 - WHEN launchpad shows a toast
 - THEN the toast library loads and the toast shows, in the order the calls were made
+
+@e2e exclude covered by src/utils/__tests__/lazyToasts.spec.js 'loads the package only at the first toast, then shows the toasts in the order they were called' (vitest)
 
 ### Requirement: The navigation on LaunchPad's app pages (REQ-SHELL-020)
 

@@ -130,12 +130,16 @@ announcement.
 - **THEN** the system MUST NOT insert a second row
 - **AND** MUST return success with the original `acknowledgedAt` unchanged
 
+@e2e exclude Row-level idempotency (no second row, original timestamp) is asserted in AcknowledgementServiceTest::testRepeatedAcknowledgeIsIdempotent + the race test — not observable through the UI.
+
 #### Scenario: A user cannot acknowledge on behalf of another user
 
 - **GIVEN** authenticated user "alice"
 - **WHEN** she `POST`s an acknowledgement whose body names `userId = "bob"`
 - **THEN** the system MUST return `403`
 - **AND** MUST NOT write any receipt for bob
+
+@e2e exclude Cross-user 403 (no IDOR) is asserted in AcknowledgementControllerTest::testAcknowledgeRejectsCrossUser — a server-side auth contract, not a UI flow.
 
 #### Scenario: Only the announcement's audience can acknowledge it
 
@@ -186,12 +190,16 @@ user id and timestamp. Any other caller, a template owner without the setting in
 - **THEN** the audience MUST include `dave`
 - **AND** `dave` MUST appear in the pending list until he acknowledges
 
+@e2e exclude Live-audience resolution via IGroupManager is asserted in AcknowledgementServiceTest::testReportSeparatesAcknowledgedFromPending — mutating group membership mid-session is out of scope for a single UI run.
+
 #### Scenario: Non-author cannot read the report
 
 - **GIVEN** user "bob", a recipient of `ak-1` who does not hold the announcements setting, and the template owner "erik"
   who does not hold it either
 - **WHEN** each requests the read-receipt report for `ak-1`
 - **THEN** the system MUST return `403` to both
+
+@e2e exclude Non-author 403 on the report is asserted in AcknowledgementControllerTest::testReportRejectsNonOwner / testReportCsvRejectsNonManager — a server-side auth contract, not a UI flow.
 
 ### Requirement: REQ-ACK-005 Re-acknowledgement on content change
 
@@ -326,6 +334,8 @@ right, and a 17px title. It SHALL keep this frame after the reader confirmed and
 - **WHEN** he opens Vandaag
 - **THEN** the card has a bar in the primary colour on its left edge and a 17px title
 
+@e2e exclude A frame of the board look; pinned by src/components/__tests__/WidgetWrapper.announcement.spec.js and measured with compdiff on LpVandaag / LpIntranet.
+
 ### Requirement: REQ-ACK-012 A placement can wear the announcement frame without a read gate
 A placement whose content sets `frame: "announcement"` MUST wear the announcement frame of REQ-ACK-011 (the bar in the
 primary colour, the 24px/20px inset) without asking for a read confirmation, and the announcement card inside it MUST
@@ -338,7 +348,10 @@ draw no box of its own. A placement without the key MUST look as before.
 - AND the category is a chip in the primary tint with the date beside it, the title 17px
 - AND there is no second box around the announcement and no acknowledgement prompt
 
+@e2e exclude Unit: vitest src/components/__tests__/WidgetWrapper.announcement.spec.js
+
 #### Scenario: A placement without the key
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.announcement.spec.js::keeps the old look without the key (vitest)
 - GIVEN an announcements placement without `frame`
 - WHEN a reader opens the dashboard
 - THEN the placement has no announcement frame and its cards keep their own box

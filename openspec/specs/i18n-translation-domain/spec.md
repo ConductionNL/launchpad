@@ -41,3 +41,5 @@ under via `OC.L10N.register(app, …)`. A mismatched domain string causes
 - **WHEN** `npm run lint` runs
 - **THEN** the translation-domain lint guard MUST fail with the
   offending file:line, before the change can be merged
+
+@e2e exclude a CLI check, not a browser behaviour: scripts/lint-translation-domain.js runs in npm run lint; with t('mydash', 'New string') added to a src/ file it exits 1 and names the file:line (checked 19 Dec 2026)

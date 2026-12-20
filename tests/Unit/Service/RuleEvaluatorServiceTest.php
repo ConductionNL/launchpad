@@ -114,6 +114,22 @@ class RuleEvaluatorServiceTest extends TestCase {
 	}//end testGroupRuleDoesNotMatchADisjointUser()
 
 	/**
+	 * The groups are read at every evaluation: a group the sign-in adds counts at once, and one the identity provider
+	 * stops sending no longer does.
+	 *
+	 * @return void
+	 */
+	public function testAGroupRuleFollowsTheMembershipAtEveryEvaluation(): void {
+		$this->adminTemplateService->method('getUserGroupIdsFor')->with('pieter')
+			->willReturnOnConsecutiveCalls(['staff'], ['staff', 'KCC'], ['staff']);
+		$rule = $this->rule(type: ConditionalRule::TYPE_GROUP, config: ['groups' => ['KCC']]);
+
+		$this->assertFalse(condition: $this->service->evaluateRule(rule: $rule, userId: 'pieter'));
+		$this->assertTrue(condition: $this->service->evaluateRule(rule: $rule, userId: 'pieter'));
+		$this->assertFalse(condition: $this->service->evaluateRule(rule: $rule, userId: 'pieter'));
+	}//end testAGroupRuleFollowsTheMembershipAtEveryEvaluation()
+
+	/**
 	 * Group rule without target groups never matches.
 	 *
 	 * @return void

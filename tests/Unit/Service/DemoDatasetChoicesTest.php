@@ -38,6 +38,10 @@ class DemoDatasetChoicesTest extends TestCase {
 	}
 
 	public function testEveryShippedSeedAndTemplateIsAChoice(): void {
+		// Listing the cards loads nothing.
+		$this->seeds->expects($this->never())->method('load');
+		$this->templates->expects($this->never())->method('install');
+
 		$ids = array_column($this->choices()->listChoices(), 'id');
 
 		foreach (DemoSeedFolder::seedIds() as $seedId) {

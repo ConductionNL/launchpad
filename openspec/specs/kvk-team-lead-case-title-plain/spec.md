@@ -13,3 +13,5 @@ The kvk teamleider "Termijnen in gevaar" list MUST set `content.rowTitle: "plain
 - GIVEN an open case at risk titled "Deponering jaarrekening 2025"
 - WHEN ruud.hofstede opens the start page
 - THEN its Zaak cell shows the title bold without an underline, its case number muted under it, and the row opens the case
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadCaseTitleIsPlain (phpunit, the seeded list)

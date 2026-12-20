@@ -7,6 +7,8 @@
  * off, REQ-TMPL-019) must let its audience read its widgets' data: the live
  * start page answered 403 on every calendar-events, reactions and
  * view-event read because a template belongs to nobody and is never shared.
+ * Read access follows the template the user is served (the same picker the
+ * dashboard read uses), and never grants editing.
  *
  * @category  Test
  * @package   OCA\LaunchPad\Tests\Unit\Service
@@ -50,16 +52,26 @@ class PermissionServiceAdminTemplateViewTest extends TestCase {
 			1 => $this->template(id: 1, isDefault: 1, targets: []),
 			// A template for group "sales" only.
 			2 => $this->template(id: 2, isDefault: 0, targets: ['sales']),
+			// A second "sales" template: the lower id (2) wins, so this one
+			// is served to nobody (REQ-TMPL-021).
+			3 => $this->template(id: 3, isDefault: 0, targets: ['sales']),
+			// An add-only template for group "desk"; full is never handed out.
+			4 => $this->template(id: 4, isDefault: 0, targets: ['desk'], level: Dashboard::PERMISSION_ADD_ONLY),
+			5 => $this->template(id: 5, isDefault: 0, targets: ['ops'], level: Dashboard::PERMISSION_FULL),
 		];
 		$placements = [
 			10 => $this->placement(id: 10, dashboardId: 1),
 			20 => $this->placement(id: 20, dashboardId: 2),
+			30 => $this->placement(id: 30, dashboardId: 3),
 		];
 
 		$dashboardMapper = $this->createMock(DashboardMapper::class);
 		$dashboardMapper->method('find')->willReturnCallback(
 			static fn (int $id): Dashboard => $dashboards[$id] ?? throw new DoesNotExistException(msg: 'no dashboard ' . $id)
 		);
+
+		$dashboardMapper->method('findAdminTemplates')->willReturn(array_values($dashboards));
+		$dashboardMapper->method('findDefaultTemplate')->willReturn($dashboards[1]);
 
 		$placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$placementMapper->method('find')->willReturnCallback(
@@ -71,7 +83,7 @@ class PermissionServiceAdminTemplateViewTest extends TestCase {
 
 		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnCallback(
-			static fn (string $u): array => ($u === 'seller' ? ['sales'] : ['staff'])
+			static fn (string $u): array => (['seller' => ['sales'], 'clerk' => ['staff'], 'deskworker' => ['desk'], 'operator' => ['ops']][$u] ?? [])
 		);
 
 		$shares = $this->createMock(DashboardShareService::class);
@@ -88,28 +100,56 @@ class PermissionServiceAdminTemplateViewTest extends TestCase {
 		);
 	}//end setUp()
 
-	public function testEveryoneReadsTheDefaultTemplateAndItsWidgets(): void {
+	public function testAUserWithoutATargetedTemplateReadsTheDefaultOne(): void {
 		$this->assertTrue($this->service->canViewDashboard(userId: 'clerk', dashboardId: 1));
 		$this->assertTrue($this->service->canViewPlacement(userId: 'clerk', placementId: 10));
-	}//end testEveryoneReadsTheDefaultTemplateAndItsWidgets()
+		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $this->service->resolveAccessLevel(userId: 'clerk', dashboardId: 1));
+	}//end testAUserWithoutATargetedTemplateReadsTheDefaultOne()
 
 	public function testATargetedTemplateIsReadByItsGroupOnly(): void {
 		$this->assertTrue($this->service->canViewDashboard(userId: 'seller', dashboardId: 2));
 		$this->assertTrue($this->service->canViewPlacement(userId: 'seller', placementId: 20));
 		$this->assertFalse($this->service->canViewDashboard(userId: 'clerk', dashboardId: 2));
 		$this->assertFalse($this->service->canViewPlacement(userId: 'clerk', placementId: 20));
+		$this->assertNull($this->service->resolveAccessLevel(userId: 'clerk', dashboardId: 2));
 	}//end testATargetedTemplateIsReadByItsGroupOnly()
+
+	public function testOnlyTheServedTemplateIsReadable(): void {
+		// The seller is served template 2, so neither the losing "sales"
+		// template nor the default one is theirs to read.
+		$this->assertFalse($this->service->canViewDashboard(userId: 'seller', dashboardId: 3));
+		$this->assertFalse($this->service->canViewPlacement(userId: 'seller', placementId: 30));
+		$this->assertFalse($this->service->canViewDashboard(userId: 'seller', dashboardId: 1));
+		$this->assertFalse($this->service->canViewPlacement(userId: 'seller', placementId: 10));
+	}//end testOnlyTheServedTemplateIsReadable()
+
+	public function testTheServedLevelIsTheTemplatesOwnButNeverFull(): void {
+		$this->assertSame(Dashboard::PERMISSION_ADD_ONLY, $this->service->resolveAccessLevel(userId: 'deskworker', dashboardId: 4));
+		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $this->service->resolveAccessLevel(userId: 'operator', dashboardId: 5));
+	}//end testTheServedLevelIsTheTemplatesOwnButNeverFull()
 
 	public function testANextcloudAdminReadsEveryTemplate(): void {
 		$this->assertTrue($this->service->canViewDashboard(userId: 'ncadmin', dashboardId: 2));
 		$this->assertTrue($this->service->canViewPlacement(userId: 'ncadmin', placementId: 20));
+		$this->assertTrue($this->service->canViewDashboard(userId: 'ncadmin', dashboardId: 3));
 	}//end testANextcloudAdminReadsEveryTemplate()
 
 	public function testReadingATemplateGrantsNoEdit(): void {
-		$this->assertFalse($this->service->canEditDashboard(userId: 'clerk', dashboardId: 1));
-		$this->assertFalse($this->service->canStyleWidget(userId: 'clerk', placementId: 10));
-		$this->assertNull($this->service->resolveAccessLevel(userId: 'clerk', dashboardId: 1));
+		foreach (['clerk' => [1, 10], 'deskworker' => [4, null], 'operator' => [5, null]] as $user => [$dashboardId, $placementId]) {
+			$this->assertFalse($this->service->canEditDashboard(userId: $user, dashboardId: $dashboardId), $user);
+			$this->assertFalse($this->service->canAddWidget(userId: $user, dashboardId: $dashboardId), $user);
+			$this->assertFalse($this->service->canEditDashboardMetadata(userId: $user, dashboardId: $dashboardId), $user);
+			if ($placementId !== null) {
+				$this->assertFalse($this->service->canStyleWidget(userId: $user, placementId: $placementId), $user);
+				$this->assertFalse($this->service->canRemoveWidget(userId: $user, placementId: $placementId), $user);
+			}
+		}
 	}//end testReadingATemplateGrantsNoEdit()
+
+	public function testOnlyANextcloudAdminEditsATemplate(): void {
+		$this->assertTrue($this->service->canEditDashboard(userId: 'ncadmin', dashboardId: 2));
+		$this->assertTrue($this->service->canAddWidget(userId: 'ncadmin', dashboardId: 2));
+	}//end testOnlyANextcloudAdminEditsATemplate()
 
 	public function testAnUnknownDashboardStaysRefused(): void {
 		$this->assertFalse($this->service->canViewDashboard(userId: 'ncadmin', dashboardId: 99));
@@ -121,16 +161,17 @@ class PermissionServiceAdminTemplateViewTest extends TestCase {
 	 * @param int          $id        The id.
 	 * @param int          $isDefault 1 for the default template.
 	 * @param list<string> $targets   Its target groups.
+	 * @param string       $level     Its permission level.
 	 *
 	 * @return Dashboard
 	 */
-	private function template(int $id, int $isDefault, array $targets): Dashboard {
+	private function template(int $id, int $isDefault, array $targets, string $level=Dashboard::PERMISSION_VIEW_ONLY): Dashboard {
 		$dashboard = new Dashboard();
 		$dashboard->setId($id);
 		$dashboard->setType(Dashboard::TYPE_ADMIN_TEMPLATE);
 		$dashboard->setIsDefault($isDefault);
 		$dashboard->setTargetGroups(json_encode($targets));
-		$dashboard->setPermissionLevel(Dashboard::PERMISSION_VIEW_ONLY);
+		$dashboard->setPermissionLevel($level);
 		return $dashboard;
 	}//end template()
 

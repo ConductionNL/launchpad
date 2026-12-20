@@ -1367,6 +1367,8 @@ THEN:
   - Worker B then rejects the token starting at T=61 seconds
 AND the 60-second window bounds the maximum delay across all workers
 
+@e2e exclude covered by RevocationCacheTest::testTheSixtySecondWindowBoundsEveryWorker (phpunit; worker A refuses right after the revocation, worker B keeps its cached answer until T=59 and refuses at T=61, TTL 60)
+
 #### Scenario: 9.6 — Purge cache action for critical incidents
 
 GIVEN a critical incident (token compromised, attacker active)

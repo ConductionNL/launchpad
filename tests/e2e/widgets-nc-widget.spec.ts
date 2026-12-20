@@ -692,12 +692,14 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		await enterEditMode(page)
 		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 20_000 })
 
+		// nextcloud-vue tells a widget whose app is not installed
+		// (`nc-widget-not-registered`) from one it cannot draw.
 		const cell = gridItem(page, placement.id).locator(CELL)
-		await expect(
-			cell.locator('[data-testid="nc-widget-unsupported"]'),
-		).toBeVisible({
-			timeout: 10_000,
-		})
+		const notRegistered = cell.locator(
+			'[data-testid="nc-widget-not-registered"]',
+		)
+		await expect(notRegistered).toBeVisible({ timeout: 10_000 })
+		await expect(notRegistered).toContainText('This widget is not available')
 		// Past the late-callback polling window, still nothing was asked.
 		await page.waitForTimeout(3_500)
 		expect(asked).toEqual([])

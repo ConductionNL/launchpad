@@ -39,5 +39,11 @@
         run reports nothing to migrate. A group member's list badges the dashboard `/apps/launchpad` opens.
   - [x] 8b. Portal-only user: `GET /api/dashboard` 404, no Launchpad navigation entry, and (fixed here)
         `GET /api/dashboards/visible` lists nothing, so the switcher no longer offers the organisation default.
-  - [ ] 8c. A portal-only user who opens `/apps/launchpad` by URL still gets the empty state with "Create my first
-        dashboard" and the tour. Decide: refuse dashboard creation for them and show a plain "not available" page.
+  - [x] 8c. A portal-only user who opens `/apps/launchpad` by URL gets a plain "Launchpad is not available for your
+        account." page (`templates/not-available.php`, no workspace, no create button, no tour), and
+        `PermissionService::canCreateDashboard` refuses them, so `POST /api/dashboard` answers 403 and MCP refuses too.
+        Unit: `PortalOnlyNoWorkspaceTest`. String in all 36 locales.
+- [x] 9. Admin can set a group dashboard's icon (coordinator, 20 Dec 14:39Z): `PUT /api/dashboards/group/{gid}/{uuid}`
+      takes `icon` and the look fields the owner route takes (`themeAccent`, `themeBackgroundColor`,
+      `themeBackgroundResource`, `customCss`), validated by the same `applyDashboardUpdates`. Unit:
+      `testUpdateGroupPassesTheIconAndTheLook`.

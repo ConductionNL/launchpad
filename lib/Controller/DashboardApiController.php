@@ -1666,10 +1666,12 @@ class DashboardApiController extends Controller {
 	 * @param string|null $description The new description.
 	 * @param int|null $gridColumns The new grid column count.
 	 * @param array|null $placements Updated placements.
+	 * @param string|null $icon The new icon (registry key or URL; '' clears it).
 	 *
 	 * @return JSONResponse The updated dashboard.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-9
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function updateGroup(
@@ -1679,8 +1681,16 @@ class DashboardApiController extends Controller {
 		?string $description = null,
 		?int $gridColumns = null,
 		?array $placements = null,
+		?string $icon = null,
 	): JSONResponse {
-		$patch = $this->buildGroupUpdateData(name: $name, description: $description, gridColumns: $gridColumns, placements: $placements);
+		// The icon and the look, as the owner route takes them, so the
+		// Groepsdashboards screen can set them on a group dashboard; the
+		// service validates them the same way (REQ-THM-001/002).
+		$patch = $this->buildGroupUpdateData(name: $name, description: $description, gridColumns: $gridColumns, placements: $placements)
+			+ array_filter(
+				['icon' => $icon] + $this->lookParams(),
+				static fn ($value): bool => $value !== null
+			);
 
 		return $this->updateGroupDashboard(target: new GroupDashboardTarget(groupId: $groupId, uuid: $uuid), patch: $patch);
 	}//end updateGroup()

@@ -7957,6 +7957,13 @@
                                             "null"
                                         ],
                                         "description": "Updated placements."
+                                    },
+                                    "icon": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "The new icon (registry key or URL; '' clears it)."
                                     }
                                 }
                             }

@@ -193,6 +193,7 @@ page carries no `dashboardFirstLoad`), the server SHALL render no header, frames
 mount as before (its empty state, REQ-SHELL-005). The shell SHALL never draw widgets the page will not show.
 
 #### Scenario: A new user without a dashboard
+@e2e exclude covered by FirstPaintTemplateTest::testANewUserWithoutADashboardGetsNoFramesAndNoStatusLine (phpunit): the page HTML for a reader without a dashboard holds no frame and no status line; and src/views/__tests__/Views.loadingState.spec.js::renders the empty-state CTA once loading=false and activeDashboard is still null (vitest) for the empty state once the page has mounted
 
 - **GIVEN** Noor has no dashboard and no template applies to her
 - **WHEN** she opens the workspace
@@ -357,12 +358,14 @@ content region (for example thematiq's design systems, which paint it `--color-m
 without a content surface white) repaints the shell the same way.
 
 #### Scenario: A house style with square cards and a top line
+@e2e exclude covered by src/utils/__tests__/firstPaintShellHouseStyle.spec.js::draws square cards with the 4px line along the top on the style's content surface (vitest): the shell's inline card and ground rules resolved with and without the house-style custom properties
 
 - **GIVEN** a house style that sets `--lp-first-paint-card-radius: 0px` and `--lp-first-paint-card-accent: 4px solid <highlight>`
 - **WHEN** a start page loads and the shell shows "Widgets worden geladen"
 - **THEN** the shell's cards MUST be square with the 4px line along the top, on the style's content surface
 
 #### Scenario: A house style that sets nothing
+@e2e exclude covered by src/utils/__tests__/firstPaintShellHouseStyle.spec.js::keeps 12px corners and the 1px frame on --color-background-hover when the house style sets nothing (vitest): the shell's inline card and ground rules resolved with and without the house-style custom properties
 
 - **GIVEN** a house style that names neither option nor a content surface
 - **WHEN** the shell shows

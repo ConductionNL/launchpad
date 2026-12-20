@@ -12,6 +12,7 @@ The kvk-boards seed SHALL give the registratie page's "Snel naar" tiles Werkvoor
 the Material Design `text`, `calendar-blank-outline` and `currency-usd` paths.
 
 #### Scenario: Board glyphs on the quick tiles
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkQuickTilesDrawTheBoardGlyphs (phpunit): the seeded Snel naar paths are Material Design text, calendar-blank-outline and currency-usd
 - **GIVEN** the kvk-boards seed
 - **THEN** Werkvoorraad shows three lines, the last one short
 - **AND** Afspraken balie shows a plain calendar

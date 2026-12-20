@@ -347,6 +347,50 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheTeamStripHoldsTheBoardSpacing()
 
 	/**
+	 * The kvk registratie "Snel naar" tiles draw the board's glyphs: Werkvoorraad three lines with the last one
+	 * short (Material Design `text`), Afspraken balie a plain calendar (`calendar-blank-outline`, no check or
+	 * dot) and Tarieven 2026 a currency sign with a vertical stroke (`currency-usd`).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#requirement-the-kvk-registratie-quick-tiles-draw-the-boards-glyphs
+	 */
+	public function testTheKvkQuickTilesDrawTheBoardGlyphs(): void {
+		$icons = [];
+		foreach (self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag') as $widget) {
+			if ($widget['widgetId'] !== 'links') {
+				continue;
+			}
+
+			foreach ($widget['content']['sections'] ?? [] as $section) {
+				foreach ($section['links'] ?? [] as $link) {
+					$icons[$link['label']] = $link['icon'] ?? '';
+				}
+			}
+		}
+
+		// Material Design `text`: a full line at 6-8, a full line at 11-13 and a line to x=12 at 16-18.
+		$this->assertSame(
+			expected: 'M21,6V8H3V6H21M3,18H12V16H3V18M3,13H21V11H3V13Z',
+			actual: $icons['Werkvoorraad'] ?? null
+		);
+		// Material Design `calendar-blank-outline`: the frame, its rings and the header band only.
+		$this->assertSame(
+			expected: 'M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.'
+				.'9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z',
+			actual: $icons['Afspraken balie'] ?? null
+		);
+		// Material Design `currency-usd`: the S with its stroke above (V3) and below (V21).
+		$this->assertSame(
+			expected: 'M7,15H9C9,16.08 10.37,17 12,17C13.63,17 15,16.08 15,15C15,13.9 13.96,13.5 11.76,12.97C9.64,12.44 7,1'
+				.'1.78 7,9C7,7.21 8.47,5.69 10.5,5.18V3H13.5V5.18C15.53,5.69 17,7.21 17,9H15C15,7.92 13.63,7 12,7C10.3'
+				.'7,7 9,7.92 9,9C9,10.1 10.04,10.5 12.24,11.03C14.36,11.56 17,12.22 17,15C17,16.79 15.53,18.31 13.5,18'
+				.'.82V21H10.5V18.82C8.47,18.31 7,16.79 7,15Z',
+			actual: $icons['Tarieven 2026'] ?? null
+		);
+	}//end testTheKvkQuickTilesDrawTheBoardGlyphs()
+
+	/**
 	 * The kvk registratie top cards keep their content's height and the "Snel naar" heading clears them.
 	 *
 	 * @return void

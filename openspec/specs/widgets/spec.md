@@ -875,6 +875,7 @@ When a Nextcloud dashboard widget declares a reload interval above zero, LaunchP
 When a person places a widget that another Nextcloud app registers, such as the Mail app's mailbox widget or Deck's upcoming cards, LaunchPad MUST ask that app for the items it holds for the viewer and list them with their title, subtitle and icon. Each item MUST link to the item in its own app. When the app returns no items, the widget MUST show the app's own empty message.
 
 #### Scenario: A mailbox preview
+@e2e exclude covered by src/components/__tests__/WidgetRenderer.ncItems.spec.js::lists the latest messages with sender and subject, each opening in Mail (vitest): WidgetRenderer mounted on the app's item answer, the library's NcDashboardWidget stood in; the items list and empty slot are the library's
 
 - **GIVEN** the Mail app is enabled and Pieter placed its mailbox widget on "Mijn werkplek"
 - **WHEN** he opens the Workspace page
@@ -882,6 +883,7 @@ When a person places a widget that another Nextcloud app registers, such as the 
 - **AND** clicking a message opens it in Mail
 
 #### Scenario: Open tasks from a planning app
+@e2e exclude covered by src/components/__tests__/WidgetRenderer.ncItems.spec.js::lists the Deck cards assigned to the reader with their due dates, each opening in Deck (vitest): WidgetRenderer mounted on the app's item answer, the library's NcDashboardWidget stood in; the items list and empty slot are the library's
 
 - **GIVEN** Deck is enabled and Sanne placed its upcoming cards widget on her dashboard
 - **WHEN** she opens the Workspace page
@@ -889,6 +891,7 @@ When a person places a widget that another Nextcloud app registers, such as the 
 - **AND** clicking a card opens it in Deck
 
 #### Scenario: Nothing to show
+@e2e exclude covered by src/components/__tests__/WidgetRenderer.ncItems.spec.js::shows the empty message the app supplies when it returns no items (vitest): WidgetRenderer mounted on the app's item answer, the library's NcDashboardWidget stood in; the items list and empty slot are the library's
 
 - **GIVEN** Pieter's mailbox has no messages the Mail widget returns
 - **WHEN** he opens the Workspace page

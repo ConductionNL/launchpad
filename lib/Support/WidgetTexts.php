@@ -607,7 +607,7 @@ final class WidgetTexts {
 			return self::strayPath(prefix: $prefix, allowed: $allowed);
 		}
 
-		foreach (self::childPaths(node: $node, prefix: $prefix) as $key => $childPath) {
+		foreach (TextPaths::ofChildren(node: $node, prefix: $prefix) as $key => $childPath) {
 			$found = self::findStray(node: $node[$key], prefix: $childPath, allowed: $allowed);
 			if ($found !== null) {
 				return $found;
@@ -646,28 +646,6 @@ final class WidgetTexts {
 
 		return $prefix;
 	}//end strayPath()
-
-	/**
-	 * Each child's path: a list's items share the list's path, a map's
-	 * children add their key.
-	 *
-	 * @param array<mixed> $node   The node.
-	 * @param string       $prefix The node's path.
-	 *
-	 * @return array<array-key, string> The path per child key.
-	 */
-	private static function childPaths(array $node, string $prefix): array {
-		if (array_is_list($node) === true) {
-			return array_fill_keys(array_keys($node), $prefix);
-		}
-
-		$paths = [];
-		foreach (array_keys($node) as $key) {
-			$paths[$key] = ltrim($prefix.'.'.$key, '.');
-		}
-
-		return $paths;
-	}//end childPaths()
 
 	/**
 	 * Split a path into segments.

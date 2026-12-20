@@ -1124,6 +1124,8 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** the calendar widget fetches the feed
 - **THEN** the redirect is not followed and the widget shows the blocked-private message
 
+@e2e exclude covered by CalendarWidgetServiceTest::testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate (phpunit), which asserts the 302 to 127.0.0.1:8080 is requested once, never cached, and answered to the widget as blocked-private
+
 #### Scenario: Services to discover reach the server itself
 
 - **GIVEN** the mode is Allow all and Services to discover lists Grafana at `http://localhost:3000`

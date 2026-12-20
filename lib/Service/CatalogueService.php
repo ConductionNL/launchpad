@@ -451,27 +451,10 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 */
 	private function apply(CatalogueApp $app, array $input): void {
-		$name = trim(string: (string)($input['name'] ?? ''));
-		if ($name === '' || mb_strlen(string: $name) > 255) {
-			throw new InvalidArgumentException(message: 'Give the app a name, at most 255 characters.');
-		}
-
-		$linkType  = (string)($input['linkType'] ?? 'url');
-		$linkValue = trim(string: (string)($input['linkValue'] ?? ''));
-		if ($linkType !== 'app' && $linkType !== 'url') {
-			throw new InvalidArgumentException(message: 'The address is a Nextcloud app or a web address.');
-		}
-
-		if ($linkType === 'url' && preg_match(pattern: '#^https?://[^\s/$.?\#].[^\s]*$#i', subject: $linkValue) !== 1) {
-			throw new InvalidArgumentException(message: 'Give a web address that starts with http:// or https://.');
-		}
-
-		if ($linkType === 'app' && preg_match(pattern: '/^[a-z0-9_-]+$/i', subject: $linkValue) !== 1) {
-			throw new InvalidArgumentException(message: 'Give the id of a Nextcloud app.');
-		}
-
+		$name = $this->validName(input: $input);
+		[$linkType, $linkValue] = $this->validLink(input: $input);
 		$iconType = (string)($input['iconType'] ?? 'class');
-		if ($iconType !== 'class' && $iconType !== 'url') {
+		if (in_array(needle: $iconType, haystack: ['class', 'url'], strict: true) === false) {
 			$iconType = 'class';
 		}
 
@@ -486,6 +469,72 @@ class CatalogueService {
 		$app->setSortOrder((int)($input['sortOrder'] ?? 0));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end apply()
+
+	/**
+	 * The entry's name, trimmed.
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When it is empty or over 255 characters.
+	 */
+	private function validName(array $input): string {
+		$name = trim(string: (string)($input['name'] ?? ''));
+		if ($name === '' || mb_strlen(string: $name) > 255) {
+			throw new InvalidArgumentException(message: 'Give the app a name, at most 255 characters.');
+		}
+
+		return $name;
+	}//end validName()
+
+	/**
+	 * The entry's link type and value.
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return array{0: string, 1: string} The type (`app` or `url`) and the value.
+	 *
+	 * @throws InvalidArgumentException When the type or the value is invalid.
+	 */
+	private function validLink(array $input): array {
+		$linkType  = (string)($input['linkType'] ?? 'url');
+		$linkValue = trim(string: (string)($input['linkValue'] ?? ''));
+		$refusal   = $this->linkRefusal(linkType: $linkType, linkValue: $linkValue);
+		if ($refusal !== null) {
+			throw new InvalidArgumentException(message: $refusal);
+		}
+
+		return [$linkType, $linkValue];
+	}//end validLink()
+
+	/**
+	 * Why a link is refused, or null when it is valid.
+	 *
+	 * @param string $linkType  `app` or `url`.
+	 * @param string $linkValue The app id or the web address.
+	 *
+	 * @return string|null
+	 */
+	private function linkRefusal(string $linkType, string $linkValue): ?string {
+		$patterns = [
+			'url' => '#^https?://[^\s/$.?\#].[^\s]*$#i',
+			'app' => '/^[a-z0-9_-]+$/i',
+		];
+		$messages = [
+			'url' => 'Give a web address that starts with http:// or https://.',
+			'app' => 'Give the id of a Nextcloud app.',
+		];
+		if (isset($patterns[$linkType]) === false) {
+			return 'The address is a Nextcloud app or a web address.';
+		}
+
+		if (preg_match(pattern: $patterns[$linkType], subject: $linkValue) !== 1) {
+			return $messages[$linkType];
+		}
+
+		return null;
+	}//end linkRefusal()
 
 	/**
 	 * A list of distinct, non-empty group ids.

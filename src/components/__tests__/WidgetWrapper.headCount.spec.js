@@ -25,6 +25,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		name: 'NcActionButton',
 		template: '<button><slot /></button>',
 	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="action-items" /></div>',
+	},
 }))
 
 const RendererStub = {
@@ -99,5 +106,19 @@ describe('WidgetWrapper header count (REQ-WDG-059)', () => {
 		expect(wrapper.find('[data-testid="widget-head-count"]').exists()).toBe(
 			false,
 		)
+	})
+})
+
+describe('WidgetWrapper attention mark (Ruben, 20 Dec 2026)', () => {
+	it('marks the card only while the widget reports a row needing action', async () => {
+		const wrapper = mountWidget()
+		const renderer = wrapper.findComponent(RendererStub)
+		expect(wrapper.classes()).not.toContain('launchpad-widget--needs-action')
+		renderer.vm.$emit('header', { attention: true })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.classes()).toContain('launchpad-widget--needs-action')
+		renderer.vm.$emit('header', { attention: false })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.classes()).not.toContain('launchpad-widget--needs-action')
 	})
 })

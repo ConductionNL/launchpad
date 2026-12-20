@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Who receives which admin template, and what their copy is afterwards
- * (admin-templates REQ-TMPL-003, -004, -005, -006, -007, -010, -019, -021).
+ * (admin-templates REQ-TMPL-003, -004, -006, -007). The first-visit hand-out
+ * (REQ-TMPL-005, -010, -019, -021) is REMOVED by organisation-default-is-a-normal-dashboard:
+ * opening Launchpad makes no copy (template-reaches-member.spec.ts).
  *
  * Every account and group here is a throwaway this file makes and removes.
  * A first access is the member's own `GET /api/dashboard` (the call the page
@@ -24,39 +26,22 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e admin-templates::update-template-target-groups
- *   @e2e admin-templates::update-template-permission-level
  *   @e2e admin-templates::delete-a-template-with-existing-user-copies
- *   @e2e admin-templates::first-time-user-receives-default-template
- *   @e2e admin-templates::first-time-user-receives-group-targeted-template
- *   @e2e admin-templates::template-already-distributed-to-user
- *   @e2e admin-templates::multiple-templates-match-the-user
  *   @e2e admin-templates::user-modifies-their-template-copy
  *   @e2e admin-templates::admin-deletes-template-after-distribution
  *   @e2e admin-templates::template-placements-include-tile-data
- *   @e2e admin-templates::user-added-to-a-target-group-after-template-creation
- *   @e2e admin-templates::user-removed-from-a-target-group-after-receiving-template
- *   @e2e admin-templates::template-targets-non-existent-group
- *   @e2e admin-templates::personal-dashboards-off
- *   @e2e admin-templates::the-default-template-replaces-the-dashboard-for-everyone
- *   @e2e admin-templates::people-already-using-launchpad-are-left-alone
- *   @e2e admin-templates::the-oldest-hand-made-template-wins
- *   @e2e admin-templates::after-a-forced-install-the-recorded-copy-wins
- *   @e2e admin-templates::a-shipped-template-goes-before-a-hand-made-one
  *
  * @spec openspec/specs/admin-templates/spec.md
  */
 
-import type { APIRequestContext, Browser } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 import type { SeedWidget, TemplateRow } from './support/adminTemplates.ts'
 import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import {
-	activeDashboard,
 	addTitledTextWidget,
-	copiesOf,
-	createTemplate,
 	deleteTemplates,
 	getTemplate,
 	importTemplate,
@@ -68,7 +53,7 @@ import {
 	setAllowUserDashboards,
 	sortedLayout,
 	textWidget,
-	visibleDashboards,
+	useTemplate,
 	withoutTitle,
 	writeAppConfig,
 } from './support/adminTemplates.ts'
@@ -159,49 +144,6 @@ async function seedTemplate(
 	return row
 }
 
-/** Create a widget-less template this file owns. */
-async function createOwned(data: Record<string, unknown>): Promise<TemplateRow> {
-	const row = await createTemplate(admin, data)
-	templates.push(row.id)
-	return row
-}
-
-/** A force install of mijn-werkdag this file owns. */
-async function forceInstallShipped(targetGroups: string[]): Promise<number> {
-	const res = await admin.post(
-		`${API}/admin/templates/shipped/mijn-werkdag/install`,
-		{
-			data: { force: true },
-		},
-	)
-	expect(res.status(), `install answered ${res.status()}`).toBe(201)
-	const id = (await res.json()).id as number
-	templates.push(id)
-	const put = await admin.put(`${API}/admin/templates/${id}`, {
-		data: { targetGroups },
-	})
-	expect(put.status()).toBe(200)
-	return id
-}
-
-/** Log in, open LaunchPad, and wait for the text to show. */
-async function openAndSee(
-	browser: Browser,
-	who: Principal,
-	text: string,
-): Promise<void> {
-	const { context, page } = await loginAs(browser, who.username, who.password)
-	try {
-		await page.goto('/index.php/apps/launchpad/')
-		await expect(page.getByText(text, { exact: true }).first()).toBeVisible({
-			timeout: 45_000,
-		})
-		await expect(page.getByText('You have no dashboard yet')).toHaveCount(0)
-	} finally {
-		await context.close()
-	}
-}
-
 function FIVE_WIDGETS(tag: string): SeedWidget[] {
 	return [
 		textWidget(`${tag} c1`, { x: 0, y: 0 }, { isCompulsory: 1 }),
@@ -212,115 +154,16 @@ function FIVE_WIDGETS(tag: string): SeedWidget[] {
 	]
 }
 
-test.describe('first access (REQ-TMPL-005)', () => {
-	// @e2e admin-templates::first-time-user-receives-default-template
-	test('a new account receives a copy of the default template with every placement', async () => {
-		const company = await seedTemplate('Company', {
-			widgets: FIVE_WIDGETS(`${STAMP} company`),
-			permissionLevel: 'add_only',
-		})
-		expect(
-			(
-				await admin.put(`${API}/admin/templates/${company.id}`, {
-					data: { isDefault: true },
-				})
-			).status(),
-		).toBe(200)
-		try {
-			const alice = await member('default')
-			const first = await activeDashboard(alice.api)
-			expect(first.status).toBe(200)
-			expect(first.dashboard.type).toBe('user')
-			expect(first.dashboard.userId).toBe(alice.username)
-			expect(first.dashboard.basedOnTemplate).toBe(company.id)
-			expect(first.dashboard.permissionLevel).toBe('add_only')
-			expect(first.permissionLevel).toBe('add_only')
-
-			const template = await getTemplate(admin, company.id)
-			expect(withoutTitle(first.placements)).toHaveLength(5)
-			expect(sortedLayout(first.placements)).toEqual(
-				sortedLayout(template.placements),
-			)
-			expect(
-				withoutTitle(first.placements).filter((p) => p.isCompulsory === 1),
-			).toHaveLength(3)
-
-			// Set as the active dashboard: the next resolution lands on it.
-			const again = await activeDashboard(alice.api)
-			expect(again.dashboard.id).toBe(first.dashboard.id)
-		} finally {
-			await admin.put(`${API}/admin/templates/${company.id}`, {
-				data: { isDefault: false },
-			})
-		}
-	})
-
-	// @e2e admin-templates::first-time-user-receives-group-targeted-template
-	test('a member of the targeted group receives a copy of that template', async () => {
-		const marketing = await group('marketing')
-		const tpl = await seedTemplate('Marketing', {
-			widgets: [textWidget(`${STAMP} mkt`, { x: 0, y: 0 })],
-			targetGroups: [marketing],
-		})
-		const bob = await member('bob', [marketing])
-		const first = await activeDashboard(bob.api)
-		expect(first.status).toBe(200)
-		expect(first.dashboard.basedOnTemplate).toBe(tpl.id)
-		expect(first.dashboard.userId).toBe(bob.username)
-		expect(withoutTitle(first.placements).map((p) => p.customTitle)).toEqual([
-			`${STAMP} mkt`,
-		])
-	})
-
-	// @e2e admin-templates::template-already-distributed-to-user
-	test('a second access finds the existing copy and makes no duplicate', async () => {
-		const g = await group('again')
-		const tpl = await seedTemplate('Again', {
-			widgets: [textWidget(`${STAMP} again`, { x: 0, y: 0 })],
-			targetGroups: [g],
-		})
-		const alice = await member('again', [g])
-		const first = await activeDashboard(alice.api)
-		expect(first.dashboard.basedOnTemplate).toBe(tpl.id)
-		const second = await activeDashboard(alice.api)
-		expect(second.status).toBe(200)
-		expect(second.dashboard.id).toBe(first.dashboard.id)
-		expect(await copiesOf(alice.api, tpl.id)).toHaveLength(1)
-	})
-
-	// @e2e admin-templates::multiple-templates-match-the-user
-	test('a group-targeted template goes before the default template', async () => {
-		const marketing = await group('multi')
-		const company = await seedTemplate('Multi Company', {
-			widgets: [textWidget(`${STAMP} multi company`, { x: 0, y: 0 })],
-		})
-		await admin.put(`${API}/admin/templates/${company.id}`, {
-			data: { isDefault: true },
-		})
-		try {
-			const tpl = await seedTemplate('Multi Marketing', {
-				widgets: [textWidget(`${STAMP} multi mkt`, { x: 0, y: 0 })],
-				targetGroups: [marketing],
-			})
-			const alice = await member('multi', [marketing])
-			const first = await activeDashboard(alice.api)
-			expect(first.status, JSON.stringify(first)).toBe(200)
-			expect(first.dashboard?.basedOnTemplate, JSON.stringify(first)).toBe(
-				tpl.id,
-			)
-			expect(await copiesOf(alice.api, company.id)).toHaveLength(0)
-			expect(await copiesOf(alice.api, tpl.id)).toHaveLength(1)
-		} finally {
-			await admin.put(`${API}/admin/templates/${company.id}`, {
-				data: { isDefault: false },
-			})
-		}
-	})
-})
-
-test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -006)', () => {
+// Since organisation-default-is-a-normal-dashboard a member gets a template
+// only by choosing it: "Use this template" forks it into a normal personal
+// dashboard (REQ-TMPL-025). Such a dashboard is the member's own: no link to
+// the template, so it never follows a later change of the template's
+// permission level. That rule (REQ-TMPL-004) still holds for copies handed out
+// before the change, which no API can make any more; it is covered by the
+// unit golden PermissionServiceAccessGoldenTest (copies linked by basedOnTemplate).
+test.describe('updating and deleting after members used a template (REQ-TMPL-003, -006)', () => {
 	// @e2e admin-templates::update-template-target-groups
-	test('a newly targeted group receives the template and existing copies are untouched', async () => {
+	test('a newly targeted group is offered the template and existing dashboards are untouched', async () => {
 		const marketing = await group('upd-mkt')
 		const sales = await group('upd-sales')
 		const tpl = await seedTemplate('Retarget', {
@@ -328,9 +171,12 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 			targetGroups: [marketing],
 		})
 		const m = await member('upd-m', [marketing])
-		const mCopy = await activeDashboard(m.api)
-		expect(mCopy.dashboard.basedOnTemplate).toBe(tpl.id)
+		const mCopy = await useTemplate(m.api, tpl)
+		expect(mCopy.status).toBe(200)
 		const mBefore = await placementsOf(m.api, mCopy.dashboard.id)
+
+		const s = await member('upd-s', [sales])
+		await expect(useTemplate(s.api, tpl)).rejects.toThrow(/404/)
 
 		const res = await admin.put(`${API}/admin/templates/${tpl.id}`, {
 			data: { targetGroups: [marketing, sales] },
@@ -341,43 +187,16 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 			sales,
 		])
 
-		const s = await member('upd-s', [sales])
-		const sCopy = await activeDashboard(s.api)
-		expect(sCopy.dashboard.basedOnTemplate).toBe(tpl.id)
+		const sCopy = await useTemplate(s.api, tpl)
+		expect(sCopy.status).toBe(200)
+		expect(withoutTitle(sCopy.placements)).toHaveLength(1)
 
-		const mAfter = await activeDashboard(m.api)
-		expect(mAfter.dashboard.id).toBe(mCopy.dashboard.id)
 		expect(await placementsOf(m.api, mCopy.dashboard.id)).toEqual(mBefore)
-		expect(await copiesOf(m.api, tpl.id)).toHaveLength(1)
-	})
-
-	// @e2e admin-templates::update-template-permission-level
-	test("a copy follows the template's new permission level at once", async () => {
-		const g = await group('level')
-		const tpl = await seedTemplate('Level', {
-			widgets: [textWidget(`${STAMP} level`, { x: 0, y: 0 })],
-			targetGroups: [g],
-			permissionLevel: 'add_only',
-		})
-		const alice = await member('level', [g])
-		expect((await activeDashboard(alice.api)).permissionLevel).toBe('add_only')
-
-		const res = await admin.put(`${API}/admin/templates/${tpl.id}`, {
-			data: { permissionLevel: 'full' },
-		})
-		expect(res.status()).toBe(200)
-		expect((await getTemplate(admin, tpl.id)).template.permissionLevel).toBe(
-			'full',
-		)
-
-		const after = await activeDashboard(alice.api)
-		expect(after.dashboard.basedOnTemplate).toBe(tpl.id)
-		expect(after.permissionLevel).toBe('full')
 	})
 
 	// @e2e admin-templates::delete-a-template-with-existing-user-copies
 	// @e2e admin-templates::admin-deletes-template-after-distribution
-	test('deleting a template leaves the copies working with their own level', async () => {
+	test('deleting a template leaves the dashboards made from it working', async () => {
 		const g = await group('del')
 		const tpl = await seedTemplate('Deleted later', {
 			widgets: FIVE_WIDGETS(`${STAMP} del`),
@@ -386,18 +205,9 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 		})
 		const alice = await member('del-a', [g])
 		const bob = await member('del-b', [g])
-		const aCopy = await activeDashboard(alice.api)
-		const bCopy = await activeDashboard(bob.api)
-		expect(aCopy.dashboard.basedOnTemplate).toBe(tpl.id)
-		expect(bCopy.dashboard.basedOnTemplate).toBe(tpl.id)
+		const aCopy = await useTemplate(alice.api, tpl)
+		const bCopy = await useTemplate(bob.api, tpl)
 		const aBefore = sortedLayout(aCopy.placements)
-
-		// The template's level now differs from the copies' own (add_only),
-		// so the fallback after the delete is observable.
-		await admin.put(`${API}/admin/templates/${tpl.id}`, {
-			data: { permissionLevel: 'full' },
-		})
-		expect((await activeDashboard(alice.api)).permissionLevel).toBe('full')
 
 		const res = await admin.delete(`${API}/admin/templates/${tpl.id}`)
 		expect(res.status()).toBe(200)
@@ -406,19 +216,19 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 			[alice, aCopy],
 			[bob, bCopy],
 		] as const) {
-			const after = await activeDashboard(who.api)
-			expect(after.status).toBe(200)
-			expect(after.dashboard.id).toBe(copy.dashboard.id)
-			expect(withoutTitle(after.placements)).toHaveLength(5)
-			expect(after.permissionLevel).toBe('add_only')
+			const after = await who.api.get(`${API}/dashboard/${copy.dashboard.id}`)
+			expect(after.status()).toBe(200)
+			const body = await after.json()
+			expect(withoutTitle(body.placements)).toHaveLength(5)
+			expect(body.permissionLevel).toBe(copy.permissionLevel)
 		}
-		expect(sortedLayout((await activeDashboard(alice.api)).placements)).toEqual(
-			aBefore,
-		)
+		expect(
+			sortedLayout(await placementsOf(alice.api, aCopy.dashboard.id)),
+		).toEqual(aBefore)
 	})
 
 	// @e2e admin-templates::user-modifies-their-template-copy
-	test("a member's change to their copy touches neither the template nor another copy", async () => {
+	test("a member's change to their dashboard touches neither the template nor another member's", async () => {
 		const g = await group('modify')
 		const tpl = await seedTemplate('Modify', {
 			widgets: [textWidget(`${STAMP} modify`, { x: 0, y: 0 })],
@@ -427,8 +237,8 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 		})
 		const alice = await member('mod-a', [g])
 		const bob = await member('mod-b', [g])
-		const aCopy = await activeDashboard(alice.api)
-		const bCopy = await activeDashboard(bob.api)
+		const aCopy = await useTemplate(alice.api, tpl)
+		const bCopy = await useTemplate(bob.api, tpl)
 		const templateBefore = sortedLayout(
 			(await getTemplate(admin, tpl.id)).placements,
 		)
@@ -484,8 +294,8 @@ test.describe('template widgets (REQ-TMPL-007)', () => {
 		expect(source.tileTitle).toBe(tileTitle)
 
 		const alice = await member('tile', [g])
-		const copy = await activeDashboard(alice.api)
-		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
+		const copy = await useTemplate(alice.api, tpl)
+		expect(copy.status).toBe(200)
 		expect(withoutTitle(copy.placements)).toHaveLength(1)
 		const cloned = withoutTitle(copy.placements)[0]
 		for (const field of [
@@ -507,7 +317,11 @@ test.describe('template widgets (REQ-TMPL-007)', () => {
 			alice.password,
 		)
 		try {
-			await page.goto('/index.php/apps/launchpad/')
+			// The dashboard made from the template is the member's own; it is
+			// not what opens first, so open it by its address.
+			const slug =
+				(copy.dashboard as { slug?: string }).slug ?? copy.dashboard.uuid
+			await page.goto(`/index.php/apps/launchpad/${slug}`)
 			const rendered = page.locator(`[data-placement-id="${cloned.id}"]`)
 			await expect(rendered).toBeVisible({ timeout: 45_000 })
 			await expect(rendered.getByText(tileTitle)).toBeVisible()
@@ -517,242 +331,5 @@ test.describe('template widgets (REQ-TMPL-007)', () => {
 		} finally {
 			await context.close()
 		}
-	})
-})
-
-test.describe('group membership at access time (REQ-TMPL-010)', () => {
-	// @e2e admin-templates::user-added-to-a-target-group-after-template-creation
-	test('a user who joins the group after the template was made receives it', async () => {
-		const g = await group('joined')
-		const tpl = await seedTemplate('Joined', {
-			widgets: [textWidget(`${STAMP} joined`, { x: 0, y: 0 })],
-			targetGroups: [g],
-		})
-		const alice = await member('joined')
-		await addToGroup(admin, alice.username, g)
-
-		const first = await activeDashboard(alice.api)
-		expect(first.dashboard.basedOnTemplate).toBe(tpl.id)
-	})
-
-	// @e2e admin-templates::user-removed-from-a-target-group-after-receiving-template
-	test('leaving the group does not revoke the copy', async () => {
-		const g = await group('left')
-		const tpl = await seedTemplate('Left', {
-			widgets: [textWidget(`${STAMP} left`, { x: 0, y: 0 })],
-			targetGroups: [g],
-		})
-		const alice = await member('left', [g])
-		const copy = await activeDashboard(alice.api)
-		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
-
-		const removed = await admin.delete(
-			`/ocs/v1.php/cloud/users/${encodeURIComponent(alice.username)}/groups`,
-			{ form: { groupid: g } },
-		)
-		expect(removed.ok()).toBe(true)
-
-		const after = await activeDashboard(alice.api)
-		expect(after.status).toBe(200)
-		expect(after.dashboard.id).toBe(copy.dashboard.id)
-		expect(withoutTitle(after.placements).map((p) => p.customTitle)).toEqual([
-			`${STAMP} left`,
-		])
-		expect(await copiesOf(alice.api, tpl.id)).toHaveLength(1)
-	})
-
-	// @e2e admin-templates::template-targets-non-existent-group
-	test('a template for a group that does not exist reaches nobody and breaks nothing', async () => {
-		const tpl = await seedTemplate('Nowhere', {
-			widgets: [textWidget(`${STAMP} nowhere`, { x: 0, y: 0 })],
-			targetGroups: [`e2e-no-such-group-${RUN}`],
-		})
-		const someone = await member('nowhere', [await group('nowhere-own')])
-		const first = await activeDashboard(someone.api)
-		expect(first.status).toBe(200)
-		expect(first.dashboard.basedOnTemplate ?? null).not.toBe(tpl.id)
-		expect(await copiesOf(someone.api, tpl.id)).toHaveLength(0)
-	})
-})
-
-test.describe('what the page shows on a first visit (REQ-TMPL-019)', () => {
-	// @e2e admin-templates::personal-dashboards-off
-	test('with personal dashboards off the member sees the template itself, view only', async ({
-		browser,
-	}) => {
-		const g = await group('off')
-		const text = `${STAMP} view only`
-		const tpl = await seedTemplate('Off', {
-			widgets: [textWidget(text, { x: 0, y: 0 })],
-			targetGroups: [g],
-		})
-		const sanne = await member('off', [g])
-		await setAllowUserDashboards(admin, false)
-		try {
-			await openAndSee(browser, sanne, text)
-
-			const shown = await activeDashboard(sanne.api)
-			expect(shown.status).toBe(200)
-			expect(shown.dashboard.id).toBe(tpl.id)
-			expect(shown.dashboard.type).toBe('admin_template')
-			expect(shown.permissionLevel).toBe('view_only')
-
-			const own = await (await sanne.api.get(`${API}/dashboards`)).json()
-			expect((own.items ?? own) as unknown[]).toEqual([])
-			expect(await copiesOf(sanne.api, tpl.id)).toHaveLength(0)
-		} finally {
-			await setAllowUserDashboards(admin, true)
-		}
-	})
-
-	// @e2e admin-templates::the-default-template-replaces-the-dashboard-for-everyone
-	test('the default template wins over the seeded dashboard for everyone', async ({
-		browser,
-	}) => {
-		const everyone = (await visibleDashboards(admin)).find(
-			(d) => d.type === 'group_shared' && d.groupId === 'default',
-		)
-		expect(
-			everyone,
-			'the instance must have the dashboard for everyone',
-		).toBeDefined()
-
-		const text = `${STAMP} default tpl`
-		const tpl = await seedTemplate('Default', {
-			widgets: [textWidget(text, { x: 0, y: 0 })],
-		})
-		await admin.put(`${API}/admin/templates/${tpl.id}`, {
-			data: { isDefault: true },
-		})
-		try {
-			const mark = await member('mark')
-			await openAndSee(browser, mark, text)
-			const shown = await activeDashboard(mark.api)
-			expect(shown.dashboard.basedOnTemplate).toBe(tpl.id)
-			expect(shown.dashboard.id).not.toBe(everyone!.id)
-		} finally {
-			await admin.put(`${API}/admin/templates/${tpl.id}`, {
-				data: { isDefault: false },
-			})
-		}
-	})
-
-	// @e2e admin-templates::people-already-using-launchpad-are-left-alone
-	test('an owner of a dashboard and a user with a saved choice are not moved', async ({
-		browser,
-	}) => {
-		const g = await group('alone')
-		const everyone = (await visibleDashboards(admin)).find(
-			(d) => d.type === 'group_shared' && d.groupId === 'default',
-		)
-		expect(
-			everyone,
-			'the instance must have the dashboard for everyone',
-		).toBeDefined()
-
-		const pieter = await member('pieter', [g])
-		const own = await pieter.api.post(`${API}/dashboard`, {
-			data: { name: `${STAMP} Pieter own` },
-		})
-		expect(own.status()).toBeLessThan(300)
-		const pieterOwn = Number((await own.json()).dashboard.id)
-
-		const lotte = await member('lotte', [g])
-		const pinned = await lotte.api.post(`${API}/dashboards/default`, {
-			data: { uuid: everyone!.uuid },
-		})
-		expect(pinned.status()).toBe(200)
-
-		const text = `${STAMP} not for them`
-		const tpl = await seedTemplate('Alone', {
-			widgets: [textWidget(text, { x: 0, y: 0 })],
-			targetGroups: [g],
-		})
-
-		// Neither is moved to the template (REQ-TMPL-019). Which non-template
-		// page each opens is REQ-DASH-018's chain: Lotte's chosen start
-		// dashboard; for Pieter, who owns a dashboard but chose no start
-		// dashboard, the group start page the shell draws ahead of his own
-		// (step 3 before step 6, #2522). His own dashboard stays his.
-		for (const [who, expected] of [
-			[pieter, everyone!.id],
-			[lotte, everyone!.id],
-		] as const) {
-			const { context, page } = await loginAs(
-				browser,
-				who.username,
-				who.password,
-			)
-			try {
-				await page.goto('/index.php/apps/launchpad/')
-				await page.waitForSelector(
-					'.workspace-shell, .launchpad-floating-controls',
-					{ timeout: 45_000 },
-				)
-				await expect(page.getByText(text, { exact: true })).toHaveCount(0)
-			} finally {
-				await context.close()
-			}
-			const shown = await activeDashboard(who.api)
-			expect(shown.dashboard.id).toBe(expected)
-			expect(shown.dashboard.id).not.toBe(tpl.id)
-			expect(await copiesOf(who.api, tpl.id)).toHaveLength(0)
-		}
-		const kept = await pieter.api.get(`${API}/dashboard/${pieterOwn}`)
-		expect(kept.status(), 'Pieter keeps his own dashboard').toBe(200)
-	})
-})
-
-test.describe('one rule when several templates target a group (REQ-TMPL-021)', () => {
-	// @e2e admin-templates::the-oldest-hand-made-template-wins
-	test('of two hand-made templates the lowest id wins', async () => {
-		const g = await group('oldest')
-		const zaken = await createOwned({
-			name: `${STAMP} Zaken`,
-			targetGroups: [g],
-		})
-		const aanvragen = await createOwned({
-			name: `${STAMP} Aanvragen`,
-			targetGroups: [g],
-		})
-		expect(zaken.id).toBeLessThan(aanvragen.id)
-
-		const pieter = await member('oldest', [g])
-		expect((await activeDashboard(pieter.api)).dashboard.basedOnTemplate).toBe(
-			zaken.id,
-		)
-	})
-
-	// @e2e admin-templates::after-a-forced-install-the-recorded-copy-wins
-	test('after a forced install the recorded copy is handed out, not the earlier one', async () => {
-		const g = await group('forced')
-		const earlier = await forceInstallShipped([g])
-		const recorded = await forceInstallShipped([g])
-		expect(earlier).toBeLessThan(recorded)
-		const recordedUuid = (await getTemplate(admin, recorded)).template.uuid
-		expect(await readAppConfig(admin, 'shipped_template_mijn-werkdag')).toBe(
-			recordedUuid,
-		)
-
-		const newcomer = await member('forced', [g])
-		expect((await activeDashboard(newcomer.api)).dashboard.basedOnTemplate).toBe(
-			recorded,
-		)
-	})
-
-	// @e2e admin-templates::a-shipped-template-goes-before-a-hand-made-one
-	test('the installed shipped template goes before an older hand-made one', async () => {
-		const g = await group('shipped-first')
-		const afdeling = await createOwned({
-			name: `${STAMP} Afdeling`,
-			targetGroups: [g],
-		})
-		const shipped = await forceInstallShipped([g])
-		expect(afdeling.id).toBeLessThan(shipped)
-
-		const pieter = await member('shipped-first', [g])
-		const first = await activeDashboard(pieter.api)
-		expect(first.dashboard.basedOnTemplate).toBe(shipped)
-		expect(first.dashboard.name).toBe('Mijn werkdag')
 	})
 })

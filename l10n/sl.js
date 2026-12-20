@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Povezava do te vsebine je potekla.",
     "The link to this content has been withdrawn." : "Povezava do te vsebine je bila umaknjena.",
     "This content cannot be shown on this website." : "Te vsebine ni mogoče prikazati na tem spletnem mestu.",
+    "Launchpad is not available for your account." : "Launchpad ni na voljo za vaš račun.",
     "The content could not be loaded." : "Vsebine ni bilo mogoče naložiti.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n zahteva je prispela po preklicu žetona.", "%n zahtevi sta prispeli po preklicu žetona.", "%n zahteve so prispele po preklicu žetona.", "%n zahtev je prispelo po preklicu žetona."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n žeton za vdelavo uporablja to temo in se vrne na privzeto temo.", "%n žetona za vdelavo uporabljata to temo in se vrneta na privzeto temo.", "%n žetoni za vdelavo uporabljajo to temo in se vrnejo na privzeto temo.", "%n žetonov za vdelavo uporablja to temo in se vrne na privzeto temo."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Kako dolgo se hranijo izdelane datoteke in zapisi zagonov.",
     "When the export runs next." : "Kdaj se izvoz naslednjič zažene.",
     "When the export last ran." : "Kdaj se je izvoz nazadnje zagnal.",
-    "How the last run went." : "Kako je potekal zadnji zagon."
+    "How the last run went." : "Kako je potekal zadnji zagon.",
+    "New from a template" : "Novo iz predloge",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Izberite izhodišče. Dobite lastno nadzorno ploščo z njenimi gradniki in lahko spremenite vse.",
+    "The templates could not be loaded." : "Predlog ni bilo mogoče naložiti.",
+    "There are no templates for you yet." : "Za vas še ni predlog.",
+    "Use the template {name}" : "Uporabi predlogo {name}",
+    "Use this template" : "Uporabi to predlogo",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Skupinska nadzorna plošča je običajna nadzorna plošča, deljena s skupino. Eno nastavite kot privzeto in se bo tej skupini odprla prva. Privzeta plošča celotne organizacije se odpre vsem, katerih skupine je nimajo.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Predloge so izhodišča. Kdor izbere predlogo pod Novo iz predloge, dobi lastno nadzorno ploščo. Kaj se odpre prvo, nastavite na zavihku Skupinske nadzorne plošče.",
+    "Whole organisation" : "Celotna organizacija",
+    "Give the tile a name." : "Ploščici dajte ime.",
+    "Enter the web address the tile opens." : "Vnesite spletni naslov, ki ga ploščica odpre."
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

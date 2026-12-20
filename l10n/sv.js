@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Länken till det här innehållet har gått ut.",
     "The link to this content has been withdrawn." : "Länken till det här innehållet har dragits tillbaka.",
     "This content cannot be shown on this website." : "Det här innehållet kan inte visas på den här webbplatsen.",
+    "Launchpad is not available for your account." : "Launchpad är inte tillgängligt för ditt konto.",
     "The content could not be loaded." : "Innehållet kunde inte läsas in.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n begäran kom efter att token återkallades.", "%n begäranden kom efter att token återkallades."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n inbäddningstoken använder det här temat och faller tillbaka på standardtemat.", "%n inbäddningstokens använder det här temat och faller tillbaka på standardtemat."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Hur länge skapade filer och körningsposter sparas.",
     "When the export runs next." : "När exporten körs nästa gång.",
     "When the export last ran." : "När exporten senast kördes.",
-    "How the last run went." : "Hur den senaste körningen gick."
+    "How the last run went." : "Hur den senaste körningen gick.",
+    "New from a template" : "Ny från en mall",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Välj en utgångspunkt. Du får en egen instrumentpanel med dess widgetar och kan ändra allt.",
+    "The templates could not be loaded." : "Mallarna kunde inte läsas in.",
+    "There are no templates for you yet." : "Det finns inga mallar för dig än.",
+    "Use the template {name}" : "Använd mallen {name}",
+    "Use this template" : "Använd den här mallen",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "En gruppinstrumentpanel är en vanlig instrumentpanel som delas med en grupp. Gör en till standard så öppnas den först för den gruppen. Standarden för hela organisationen öppnas för alla vars grupper saknar en.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallar är utgångspunkter. Den som väljer en under Ny från en mall får en egen instrumentpanel. Vad som öppnas först ställer du in på fliken Gruppinstrumentpaneler.",
+    "Whole organisation" : "Hela organisationen",
+    "Give the tile a name." : "Ge rutan ett namn.",
+    "Enter the web address the tile opens." : "Ange webbadressen som rutan öppnar."
 },
 "nplurals=2; plural=(n != 1);"
 );

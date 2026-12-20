@@ -224,13 +224,14 @@ class DashboardApiControllerDefaultPreferenceTest extends TestCase {
 			->method('getDefaultPreference')
 			->with(userId: 'alice')
 			->willReturn('uuid-a');
+		$this->dashboardService->method('getStartUuid')->with(userId: 'alice')->willReturn('uuid-a');
 
 		$controller = $this->makeController('alice');
 		$response = $controller->getDefaultDashboard();
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(
-			expected: ['uuid' => 'uuid-a'],
+			expected: ['uuid' => 'uuid-a', 'startUuid' => 'uuid-a'],
 			actual: $response->getData()
 		);
 
@@ -244,12 +245,14 @@ class DashboardApiControllerDefaultPreferenceTest extends TestCase {
 	 */
 	public function testGetDefaultDashboardReturnsEmptyStringWhenUnpinned(): void {
 		$this->dashboardService->method('getDefaultPreference')->willReturn('');
+		// REQ-DASH-040: unpinned, the badge goes on what /apps/launchpad opens.
+		$this->dashboardService->method('getStartUuid')->willReturn('uuid-group-default');
 
 		$controller = $this->makeController('alice');
 		$response = $controller->getDefaultDashboard();
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['uuid' => ''], actual: $response->getData());
+		$this->assertSame(expected: ['uuid' => '', 'startUuid' => 'uuid-group-default'], actual: $response->getData());
 
 	}//end testGetDefaultDashboardReturnsEmptyStringWhenUnpinned()
 

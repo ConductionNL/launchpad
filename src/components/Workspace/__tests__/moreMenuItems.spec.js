@@ -271,6 +271,32 @@ describe('dashboardItems', () => {
 		).toBe(false)
 	})
 
+	it('offers New from a template beside New dashboard, under the same rule (organisation-default task 4)', () => {
+		const onNewDashboard = vi.fn()
+		const onNewFromTemplate = vi.fn()
+		const items = dashboardItems({
+			...base,
+			expanded: true,
+			onNewDashboard,
+			onNewFromTemplate,
+		})
+		expect(items.slice(-3).map((i) => i.id)).toEqual([
+			'new-dashboard',
+			'new-from-template',
+			'all-dashboards',
+		])
+		expect(items.at(-2).label).toBe('New from a template')
+		items.at(-2).onClick()
+		expect(onNewFromTemplate).toHaveBeenCalled()
+		expect(onNewDashboard).not.toHaveBeenCalled()
+		// Without the right to create, neither is offered.
+		expect(
+			dashboardItems({ ...base, expanded: true, onNewFromTemplate }).some(
+				(i) => i.id === 'new-from-template',
+			),
+		).toBe(false)
+	})
+
 	it('offers no More when nothing is hidden and unfolding offers nothing else (#3442)', () => {
 		const only = {
 			userDashboards: [{ id: 1, uuid: 'only', name: 'Today' }],

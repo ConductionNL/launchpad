@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Тэрмін дзеяння спасылкі на гэта змесціва скончыўся.",
     "The link to this content has been withdrawn." : "Спасылка на гэта змесціва адклікана.",
     "This content cannot be shown on this website." : "Гэта змесціва немагчыма паказаць на гэтым вэб-сайце.",
+    "Launchpad is not available for your account." : "Launchpad недаступны для вашага ўліковага запісу.",
     "The content could not be loaded." : "Не ўдалося загрузіць змесціва.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n запыт паступіў пасля адклікання токена.", "%n запыты паступілі пасля адклікання токена.", "%n запытаў паступіла пасля адклікання токена."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n токен убудоўвання выкарыстоўвае гэту тэму і пераходзіць на прадвызначаную тэму.", "%n токены ўбудоўвання выкарыстоўваюць гэту тэму і пераходзяць на прадвызначаную тэму.", "%n токенаў убудоўвання выкарыстоўваюць гэту тэму і пераходзяць на прадвызначаную тэму."],
@@ -3736,6 +3737,17 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Як доўга захоўваюцца створаныя файлы і запісы запускаў.",
     "When the export runs next." : "Калі экспарт выканаецца наступным разам.",
     "When the export last ran." : "Калі экспарт выконваўся апошні раз.",
-    "How the last run went." : "Як прайшоў апошні запуск."
+    "How the last run went." : "Як прайшоў апошні запуск.",
+    "New from a template" : "Новы з шаблона",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Выберыце адпраўную кропку. Вы атрымаеце ўласную панэль з яе віджэтамі і зможаце змяніць усё.",
+    "The templates could not be loaded." : "Не ўдалося загрузіць шаблоны.",
+    "There are no templates for you yet." : "Для вас пакуль няма шаблонаў.",
+    "Use the template {name}" : "Выкарыстаць шаблон {name}",
+    "Use this template" : "Выкарыстаць гэты шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Групавая панэль — гэта звычайная панэль, агульная для групы. Зрабіце адну прадвызначанай, і яна будзе адкрывацца першай для гэтай групы. Прадвызначаная панэль усёй арганізацыі адкрываецца ўсім, чые групы сваёй не маюць.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблоны — гэта адпраўныя пункты. Хто выбірае шаблон у меню Новы з шаблона, атрымлівае ўласную панэль. Што адкрываецца першым, задаецца на ўкладцы Групавыя панэлі.",
+    "Whole organisation" : "Уся арганізацыя",
+    "Give the tile a name." : "Дайце плітцы назву.",
+    "Enter the web address the tile opens." : "Увядзіце вэб-адрас, які адкрывае плітка."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

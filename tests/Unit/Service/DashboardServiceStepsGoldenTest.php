@@ -288,7 +288,7 @@ class DashboardServiceStepsGoldenTest extends TestCase {
 			'primary first next'       => [[$defaultFirst, $primaryFirst], 'sales', 'p-first'],
 			'default first last'       => [[$personal, $wrongSource, $otherGroup, $defaultFirst], 'sales', 'd-first'],
 			'nothing'                  => [[$personal, $wrongSource, $otherGroup], 'sales', null],
-			'default group only'       => [[$primaryDefault, $defaultFirst], 'default', 'd-first'],
+			'no group order: any group default' => [[$primaryDefault, $defaultFirst], 'default', 'p-def'],
 		];
 	}
 

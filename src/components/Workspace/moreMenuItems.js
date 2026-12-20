@@ -33,6 +33,7 @@ import Star from 'vue-material-design-icons/Star.vue'
 import StarCheck from 'vue-material-design-icons/StarCheck.vue'
 import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
+import ViewGridPlusOutline from 'vue-material-design-icons/ViewGridPlusOutline.vue'
 import { adminPageUrl } from '../../utils/adminPage.js'
 
 /**
@@ -433,6 +434,7 @@ const DASHBOARD_ITEM_DEFAULTS = {
 	onToggleExpanded: () => {},
 	onToggleFavourite: () => {},
 	onNewDashboard: null,
+	onNewFromTemplate: null,
 	openTrees: [],
 	onToggleTree: () => {},
 }
@@ -461,6 +463,8 @@ const DASHBOARD_ITEM_DEFAULTS = {
  * @param {(uuid: string) => void} options.onToggleFavourite Mark or unmark a favourite.
  * @param {(() => void)|null} options.onNewDashboard Create and open a personal dashboard; null when
  *   personal dashboards are off or the quota is reached, which leaves New dashboard out.
+ * @param {(() => void)|null} [options.onNewFromTemplate] Open the template gallery; null leaves
+ *   New from a template out (shown beside New dashboard, under the same rule).
  * @return {object[]} The items.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
  */
@@ -484,7 +488,7 @@ export function dashboardItems(options) {
 	return [
 		...rows.map((row) => dashboardRowItem(row, context)),
 		...hintItems(showHint),
-		...columnFoot(hidden, o.expanded, o.onToggleExpanded, o.onNewDashboard),
+		...columnFoot(hidden, o),
 	]
 }
 
@@ -683,34 +687,37 @@ function dashboardRowItem(
  * nothing, and New dashboard folded then.
  *
  * @param {number} hidden How many dashboards the folded column leaves out.
- * @param {boolean} expanded Whether the column lists every dashboard.
- * @param {() => void} onToggleExpanded Unfold or fold the column.
- * @param {(() => void)|null} onNewDashboard Create a dashboard, or null.
+ * @param {object} o The {@link dashboardItems} options: `expanded`, `onToggleExpanded`,
+ *   `onNewDashboard`, `onNewFromTemplate`.
  * @return {object[]} The items.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-16
  */
-function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
+function columnFoot(hidden, o) {
 	// #3442: with nothing hidden, unfolding would only add New dashboard, so it stands here at once.
-	const nothingHidden = !expanded && hidden <= 0
-	const foot = expanded || nothingHidden ? newDashboardItems(onNewDashboard) : []
+	const nothingHidden = !o.expanded && hidden <= 0
+	const foot =
+		o.expanded || nothingHidden
+			? newDashboardItems(o.onNewDashboard, o.onNewFromTemplate)
+			: []
 	return nothingHidden
 		? foot
-		: [...foot, moreToggle(hidden, expanded, onToggleExpanded)]
+		: [...foot, moreToggle(hidden, o.expanded, o.onToggleExpanded)]
 }
 
 /**
- * New dashboard, when creating is allowed.
+ * New dashboard and New from a template, when creating is allowed.
  *
  * @param {(() => void)|null} onNewDashboard Create a dashboard, or null.
- * @return {object[]} The item, or none.
+ * @param {(() => void)|null} [onNewFromTemplate] Open the template gallery, or null.
+ * @return {object[]} The items, or none.
  * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
  */
-function newDashboardItems(onNewDashboard) {
+function newDashboardItems(onNewDashboard, onNewFromTemplate = null) {
 	if (typeof onNewDashboard !== 'function') {
 		return []
 	}
-	return [
+	const items = [
 		{
 			id: 'new-dashboard',
 			label: t('launchpad', 'New dashboard'),
@@ -718,6 +725,16 @@ function newDashboardItems(onNewDashboard) {
 			onClick: () => onNewDashboard(),
 		},
 	]
+	// organisation-default-is-a-normal-dashboard task 4: a template is a starting point.
+	if (typeof onNewFromTemplate === 'function') {
+		items.push({
+			id: 'new-from-template',
+			label: t('launchpad', 'New from a template'),
+			icon: markRaw(ViewGridPlusOutline),
+			onClick: () => onNewFromTemplate(),
+		})
+	}
+	return items
 }
 
 /**

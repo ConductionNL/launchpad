@@ -16,6 +16,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CalendarWidget from '../CalendarWidget.vue'
+import { resetCalendarEvents } from '../../../../services/calendarEventsRequest.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
@@ -54,6 +55,7 @@ function windowOf(n = 0) {
 }
 
 beforeEach(() => {
+	resetCalendarEvents()
 	vi.useFakeTimers({ toFake: ['Date'] })
 	vi.setSystemTime(TODAY)
 	globalThis.t = (_app, key) => key
@@ -393,5 +395,54 @@ describe('CalendarWidget — REQ-ASET-023 a refused feed says why', () => {
 			'An administrator changes this under Security',
 		)
 		expect(wrapper.vm.otherFailureCount).toBe(1)
+	})
+})
+
+describe('CalendarWidget: attention (REQ-CAL-030)', () => {
+	/**
+	 * The last `header` payload the widget emitted.
+	 *
+	 * @param {object} wrapper The mounted widget.
+	 * @return {object|undefined} the payload.
+	 */
+	function lastHeader(wrapper) {
+		const all = wrapper.emitted('header') || []
+		return all.length ? all[all.length - 1][0] : undefined
+	}
+
+	it('needs action while a timed event starts within the minutes', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				events: [{ title: 'Klant', start: '2026-03-11T10:20:00' }],
+				failures: [],
+			},
+		})
+		const wrapper = mountWidget({ attentionWithinMinutes: 30 })
+		await flushPromises()
+		expect(lastHeader(wrapper)).toEqual({ attention: true })
+		wrapper.unmount()
+	})
+
+	it('needs no action for a later, a started or an all-day event', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				events: [
+					{ title: 'Later', start: '2026-03-11T12:00:00' },
+					{ title: 'Started', start: '2026-03-11T09:50:00' },
+					{ title: 'Holiday', start: '2026-03-11T10:10:00', allDay: true },
+				],
+				failures: [],
+			},
+		})
+		const wrapper = mountWidget({ attentionWithinMinutes: 30 })
+		await flushPromises()
+		expect(lastHeader(wrapper)).toEqual({ attention: false })
+		wrapper.unmount()
+	})
+
+	it('says nothing without attentionWithinMinutes', async () => {
+		const wrapper = mountWidget()
+		await flushPromises()
+		expect(wrapper.emitted('header')).toBeUndefined()
 	})
 })

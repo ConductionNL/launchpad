@@ -346,6 +346,37 @@ class BulkOperationServiceTest extends TestCase {
 		self::assertTrue($caught, 'expected PermissionDeniedException');
 	}//end testBulkDeletePermissionDeniedIsAllOrNothing()
 
+	public function testReadingAnAdminTemplateDoesNotLetABulkOperationTouchIt(): void {
+		$template = $this->makeDashboard(uuid: 'tpl-1', id: 7);
+		$template->setType(Dashboard::TYPE_ADMIN_TEMPLATE);
+		$this->dashboardMapper->method('findByUuid')->willReturn($template);
+
+		// The template is served to the actor (a read level), but its
+		// management is the edit check's (REQ-PERM-011), and that says no.
+		$perm = $this->createMock(PermissionService::class);
+		$perm->method('resolveAccessLevel')->willReturn(Dashboard::PERMISSION_VIEW_ONLY);
+		$perm->method('canEditDashboard')->willReturn(false);
+
+		$service = new BulkOperationService(
+			stores: new BulkDashboardStores(
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $this->placementMapper,
+				treeService: $this->treeService
+			),
+			access: new BulkOperationAccess(
+				permissionService: $perm,
+				groupManager: $this->groupManager,
+				appConfig: $this->appConfig
+			),
+			activityPublisher: $this->activityPublisher,
+			logger: $this->logger
+		);
+
+		$this->dashboardMapper->expects(self::never())->method('delete');
+		$this->expectException(PermissionDeniedException::class);
+		$service->bulkDelete(dashboardUuids: ['tpl-1'], userId: 'admin');
+	}//end testReadingAnAdminTemplateDoesNotLetABulkOperationTouchIt()
+
 	public function testBulkDeleteNonAdminRejected(): void {
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);

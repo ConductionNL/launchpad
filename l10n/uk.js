@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Термін дії посилання на цей вміст минув.",
     "The link to this content has been withdrawn." : "Посилання на цей вміст відкликано.",
     "This content cannot be shown on this website." : "Цей вміст неможливо показати на цьому вебсайті.",
+    "Launchpad is not available for your account." : "Launchpad недоступний для вашого облікового запису.",
     "The content could not be loaded." : "Не вдалося завантажити вміст.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n запит надійшов після відкликання токена.", "%n запити надійшли після відкликання токена.", "%n запитів надійшло після відкликання токена."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n токен вбудовування використовує цю тему й повертається до типової теми.", "%n токени вбудовування використовують цю тему й повертаються до типової теми.", "%n токенів вбудовування використовують цю тему й повертаються до типової теми."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Як довго зберігаються створені файли та записи запусків.",
     "When the export runs next." : "Коли експорт виконається наступного разу.",
     "When the export last ran." : "Коли експорт виконувався востаннє.",
-    "How the last run went." : "Як пройшов останній запуск."
+    "How the last run went." : "Як пройшов останній запуск.",
+    "New from a template" : "Новий із шаблону",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Виберіть відправну точку. Ви отримаєте власну панель із її віджетами й зможете змінити все.",
+    "The templates could not be loaded." : "Не вдалося завантажити шаблони.",
+    "There are no templates for you yet." : "Для вас ще немає шаблонів.",
+    "Use the template {name}" : "Використати шаблон {name}",
+    "Use this template" : "Використати цей шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Груповий дашборд — це звичайний дашборд, спільний для групи. Зробіть один усталеним, і він відкриватиметься першим для цієї групи. Усталений дашборд усієї організації відкривається всім, чиї групи свого не мають.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблони — це відправні точки. Хто вибирає шаблон у меню Новий із шаблону, отримує власний дашборд. Що відкривається першим, налаштовується на вкладці Групові дашборди.",
+    "Whole organisation" : "Уся організація",
+    "Give the tile a name." : "Дайте плитці назву.",
+    "Enter the web address the tile opens." : "Введіть вебадресу, яку відкриває плитка."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

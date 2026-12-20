@@ -27,6 +27,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		emits: ['click'],
 		template: '<button @click="$emit(\'click\')"><slot /></button>',
 	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="action-items" /></div>',
+	},
 }))
 
 const stubs = { WidgetRenderer: true, AcknowledgementPrompt: true, EyeOff: true }
@@ -52,11 +59,19 @@ describe('WidgetWrapper hide for me', () => {
 		expect(wrapper.emitted('hideForMe')[0][0].id).toBe(5)
 	})
 
-	it('keeps Hide for me inside the Widget options menu when it is the only item', () => {
+	it('draws the reader menu as an icon-only trigger', () => {
 		const actions = mountWidget({ canHideForMe: true }).findComponent({
-			name: 'NcActions',
+			name: 'CnActionsMenu',
 		})
-		expect(actions.props('forceMenu')).toBe(true)
+		expect(actions.props('iconOnly')).toBe(true)
+	})
+
+	it('gives every reader the menu, also where Hide for me is not offered (Ruben, 20 Dec 2026)', () => {
+		const wrapper = mountWidget({ canHideForMe: false })
+		expect(wrapper.find('.launchpad-widget__cog--reader').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="widget-hide-for-me"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('marks the view-mode menu as the reader menu', () => {

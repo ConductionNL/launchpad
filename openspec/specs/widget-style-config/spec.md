@@ -19,7 +19,11 @@ colours. When a placement sets neither, the row SHALL keep the library's warning
 - **WHEN** a case type averages 6,5 working days against a norm of 5
 - **THEN** its bar is KVK orange and its value 6,5 is in dark text
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.kvkLeadTimeChart.spec.js 'the seed colours its over-norm bars with the kvk warning token and the value in the main text colour' and 'an over-norm row in the warning tone reads exactly those two variables' (vitest; the token's orange is the kvk set's, in thematiq)
+
 #### Scenario: A placement without the variables
 - **GIVEN** a bar-list placement with a norm and no over-norm variables
 - **WHEN** a row passes the norm
 - **THEN** it keeps the library's warning fill and value colours
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.overNormColours.style.spec.js "falls back to exactly the library's own warning fill and value colours" and 'applies only to over-norm rows in the warning tone' (vitest)

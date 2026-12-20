@@ -20,6 +20,8 @@ Rows: `build-edit-lock` (launchpad matrix).
 - **THEN** Sanne can edit it
 - **AND** Sanne sees that Marieke edits it too, since 10:42
 
+@e2e exclude covered by DashboardPresenceServiceTest::testASecondEditorSeesTheFirstAndSinceWhen (phpunit; joining is never refused and answers Marieke with her start), DashboardCoEditingTest::testChangesToDifferentWidgetsBothSurvive (phpunit; the second editor's save lands while the first edits) and src/components/Workspace/__tests__/CoEditorsBanner.spec.js 'names the colleague editing longest and since when, and lists every colleague by initials' (vitest; 'Marieke Jansen is also editing this dashboard, since 10:42')
+
 #### Scenario: Changes to different widgets both survive
 - **GIVEN** Marieke and Sanne edit the same dashboard
 - **WHEN** Marieke resizes the calendar widget and Sanne moves the news widget

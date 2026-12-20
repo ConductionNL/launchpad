@@ -261,6 +261,8 @@ When the workspace switches to another dashboard, the store SHOULD start `GET /a
 - **THEN** the reactions of "Team" and his personal layer on it are requested once, while the dashboard is read
 - **AND** the reactions bar and the "Hidden (n)" control show them without another request
 
+@e2e exclude covered by src/stores/__tests__/dashboard.switchReads.spec.js 'starts the reactions and the personal layer of a dashboard somebody else owns' and 'starts the follow-up reads before the dashboard read answers' (vitest; both start once, before the dashboard read answers) and src/utils/__tests__/carriedApiReads.early.spec.js 'answers the first matching GET from the early read, once' (vitest; the bar's own GET is answered from that read and not sent)
+
 #### Scenario: An early read nobody asks for expires
 
 - **GIVEN** Pieter switched to "Team" in edit mode, so the reactions bar is not shown

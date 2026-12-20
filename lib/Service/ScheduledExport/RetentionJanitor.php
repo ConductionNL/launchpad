@@ -68,41 +68,110 @@ class RetentionJanitor {
 	 * @spec openspec/changes/scheduled-exports/tasks.md#task-9
 	 */
 	public function sweep(): array {
-		$now     = $this->time->now()->getTimestamp();
-		$exports = [];
-		$purged  = 0;
-		$deleted = 0;
+		$tally = ['now' => $this->time->now()->getTimestamp(), 'exports' => [], 'purged' => 0, 'deleted' => 0];
 		foreach ($this->log->allRuns() as $run) {
-			$started = strtotime((string)($run['startedAt'] ?? ''));
-			if ($started === false || ($run['status'] ?? null) === 'running') {
-				continue;
-			}
+			$this->sweepRun(tally: $tally, run: $run);
+		}
 
-			$exportId             = (string)($run['exportId'] ?? '');
-			$exports[$exportId] ??= $this->store->find(schema: ExportObjectStore::SCHEMA_EXPORT, uuid: $exportId) ?? [];
-			$retention            = (array)($exports[$exportId]['retention'] ?? []);
-			$ageDays              = ($now - $started) / 86400;
-
-			$auditDays = $this->days(retention: $retention, key: 'keepAuditForDays', default: self::DEFAULT_AUDIT_DAYS);
-			if ($auditDays !== null && $ageDays > $auditDays) {
-				$this->deleteFiles(run: $run);
-				$deleted += (int)$this->log->delete(runId: (string)($run['id'] ?? ''));
-				continue;
-			}
-
-			$artefactDays = $this->days(retention: $retention, key: 'keepArtefactsForDays', default: self::DEFAULT_ARTEFACT_DAYS);
-			if ($artefactDays !== null && $ageDays > $artefactDays && $this->deleteFiles(run: $run) > 0) {
-				foreach (array_keys((array)$run['renderArtefacts']) as $i) {
-					$run['renderArtefacts'][$i]['storagePath'] = null;
-				}
-
-				$this->log->update(run: $run);
-				$purged++;
-			}
-		}//end foreach
-
-		return ['artefactsPurged' => $purged, 'runsDeleted' => $deleted];
+		return ['artefactsPurged' => $tally['purged'], 'runsDeleted' => $tally['deleted']];
 	}//end sweep()
+
+	/**
+	 * One finished run-row: deleted with its files past the audit period,
+	 * else its files purged past the artefact period.
+	 *
+	 * @param array<string, mixed> $tally The sweep so far: now, exports read, counts.
+	 * @param array<string, mixed> $run   The run-row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-exports/tasks.md#task-9
+	 */
+	private function sweepRun(array &$tally, array $run): void {
+		if (self::isSweepable(run: $run) === false) {
+			return;
+		}
+
+		$retention = $this->retentionOf(tally: $tally, run: $run);
+		$ageDays   = ($tally['now'] - (int) strtotime((string) $run['startedAt'])) / 86400;
+		if ($this->isPast(retention: $retention, age: ['days' => $ageDays, 'key' => 'keepAuditForDays', 'default' => self::DEFAULT_AUDIT_DAYS]) === true) {
+			$this->deleteRun(tally: $tally, run: $run);
+			return;
+		}
+
+		$artefactAge = ['days' => $ageDays, 'key' => 'keepArtefactsForDays', 'default' => self::DEFAULT_ARTEFACT_DAYS];
+		if ($this->isPast(retention: $retention, age: $artefactAge) === true && $this->deleteFiles(run: $run) > 0) {
+			$this->clearArtefacts(tally: $tally, run: $run);
+		}
+	}//end sweepRun()
+
+	/**
+	 * Whether a run-row has a readable start and is not running.
+	 *
+	 * @param array<string, mixed> $run The run-row.
+	 *
+	 * @return bool
+	 */
+	private static function isSweepable(array $run): bool {
+		return strtotime((string)($run['startedAt'] ?? '')) !== false && ($run['status'] ?? null) !== 'running';
+	}//end isSweepable()
+
+	/**
+	 * The retention of a run's export, read once per export.
+	 *
+	 * @param array<string, mixed> $tally The sweep so far.
+	 * @param array<string, mixed> $run   The run-row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function retentionOf(array &$tally, array $run): array {
+		$exportId                      = (string)($run['exportId'] ?? '');
+		$tally['exports'][$exportId] ??= $this->store->find(schema: ExportObjectStore::SCHEMA_EXPORT, uuid: $exportId) ?? [];
+		return (array)($tally['exports'][$exportId]['retention'] ?? []);
+	}//end retentionOf()
+
+	/**
+	 * Whether a run is older than a retention period; a period kept forever never passes.
+	 *
+	 * @param array<string, mixed>                          $retention The export's retention.
+	 * @param array{days: float|int, key: string, default: int} $age       The run's age in days, the setting and its default.
+	 *
+	 * @return bool
+	 */
+	private function isPast(array $retention, array $age): bool {
+		$days = $this->days(retention: $retention, key: $age['key'], default: $age['default']);
+		return $days !== null && $age['days'] > $days;
+	}//end isPast()
+
+	/**
+	 * Delete a run-row and its files.
+	 *
+	 * @param array<string, mixed> $tally The sweep so far.
+	 * @param array<string, mixed> $run   The run-row.
+	 *
+	 * @return void
+	 */
+	private function deleteRun(array &$tally, array $run): void {
+		$this->deleteFiles(run: $run);
+		$tally['deleted'] += (int)$this->log->delete(runId: (string)($run['id'] ?? ''));
+	}//end deleteRun()
+
+	/**
+	 * Clear the storage paths of a run whose files were purged.
+	 *
+	 * @param array<string, mixed> $tally The sweep so far.
+	 * @param array<string, mixed> $run   The run-row.
+	 *
+	 * @return void
+	 */
+	private function clearArtefacts(array &$tally, array $run): void {
+		foreach (array_keys((array)$run['renderArtefacts']) as $i) {
+			$run['renderArtefacts'][$i]['storagePath'] = null;
+		}
+
+		$this->log->update(run: $run);
+		$tally['purged']++;
+	}//end clearArtefacts()
 
 	/**
 	 * A retention period: the value when it is a positive integer, null when explicitly null (forever), else the default.

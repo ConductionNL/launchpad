@@ -321,8 +321,7 @@ class ShippedTemplateUpdateService implements ShippedTemplateUpdateServiceInterf
 	 */
 	private function resyncCopies(ShippedTemplateUpdateRun $run, string $userId): array {
 		$resync = $this->resyncService->resync(
-			templateId: $run->installed->dashboardId(),
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: $run->installed->dashboardId(), strategy: TemplateResyncService::STRATEGY_MERGE),
 			dryRun: false,
 			actingAdminId: $userId
 		);

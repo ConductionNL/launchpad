@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service\Embed;
 
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedUsageEvent;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -122,42 +124,23 @@ class UsageTelemetryService {
 	 * Write one usage event; nothing when telemetry is off. A write failure
 	 * is logged and never reaches the caller (the embed still renders).
 	 *
-	 * @param string      $tokenId   The token.
-	 * @param string      $eventType One of EmbedUsageEvent::TYPES.
-	 * @param string|null $origin    The Origin header.
-	 * @param string|null $referer   The Referer header.
-	 * @param string|null $userAgent The User-Agent header.
-	 * @param string|null $viewport  The viewport the SDK reported.
-	 * @param int         $status    The response status.
-	 * @param int         $latencyMs The response latency.
+	 * @param string      $tokenId The token.
+	 * @param EmbedAnswer $answer  What the request was answered.
+	 * @param EmbedVisit  $visit   What the embedding page sent.
 	 *
 	 * @return array<string, mixed>|null The stored event, null when none was written.
 	 *
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
 	 */
-	public function record(
-		string $tokenId,
-		string $eventType,
-		?string $origin,
-		?string $referer,
-		?string $userAgent,
-		?string $viewport,
-		int $status,
-		int $latencyMs,
-	): ?array {
+	public function record(string $tokenId, EmbedAnswer $answer, EmbedVisit $visit): ?array {
 		if ($this->isEnabled() === false) {
 			return null;
 		}
 
 		$event = EmbedUsageEvent::build(
 			tokenId: $tokenId,
-			eventType: $eventType,
-			origin: $origin,
-			referer: $referer,
-			userAgent: $userAgent,
-			viewport: $viewport,
-			status: $status,
-			latencyMs: $latencyMs,
+			answer: $answer,
+			visit: $visit,
 			timestamp: gmdate('Y-m-d\TH:i:s\Z', $this->time->getTime())
 		);
 

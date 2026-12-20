@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 18,
+	"seedVersion": 19,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -137,7 +137,7 @@
 			"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121202a1",
 			"name": "Vandaag",
 			"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je cijfers, je taken, je agenda en je mail.",
-			"icon": "Home",
+			"icon": "M7,10H12V15H7M19,19H5V8H19M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z",
 			"type": "group_shared",
 			"group": "conduction-dienstverlening",
 			"gridColumns": 12,
@@ -319,7 +319,32 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Klanttickets",
-						"caption": "open op jouw naam",
+						"caption": "{count} over de SLA",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"metric": "count",
+							"filter": {
+								"assignee": "@me",
+								"status": [
+									"new",
+									"in_progress",
+									"awaiting_customer"
+								],
+								"slaDeadline": {
+									"lt": "@now"
+								}
+							},
+							"zeroText": "open op jouw naam"
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
@@ -352,7 +377,29 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Leads",
-						"caption": "open in de pijplijn",
+						"caption": "{count} over de sluitdatum",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "pipelinq",
+							"schema": "lead",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"open"
+								],
+								"expectedCloseDate": {
+									"lt": "@today"
+								}
+							},
+							"zeroText": "open in de pijplijn"
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
@@ -433,7 +480,29 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Issues",
-						"caption": "open issues",
+						"caption": "{count} over de deadline",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"caseTypeIdentifier": "conduction-issue",
+								"isFinalStatus": false,
+								"isDraft": false,
+								"deadline": {
+									"lt": "@today"
+								}
+							},
+							"zeroText": "open issues"
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
@@ -475,6 +544,12 @@
 							"field": "dueDate",
 							"dir": "asc"
 						},
+						"attentionWhen": [
+							{
+								"field": "dueDate",
+								"before": "now"
+							}
+						],
 						"limit": 5,
 						"allowCreate": true,
 						"addPlacement": "menu",
@@ -557,7 +632,8 @@
 						"headerLink": {
 							"label": "Agenda",
 							"href": "/index.php/apps/calendar/"
-						}
+						},
+						"attentionWithinMinutes": 30
 					},
 					"showTitle": 1
 				},
@@ -579,7 +655,8 @@
 						"headerLink": {
 							"label": "Alle mail",
 							"href": "/index.php/apps/mail/"
-						}
+						},
+						"attentionWhen": true
 					},
 					"showTitle": 1
 				}
@@ -591,7 +668,7 @@
 			"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026122002b1",
 			"name": "Sales",
 			"description": "Je leads en de pijplijn van Conduction in één scherm.",
-			"icon": "ChartLine",
+			"icon": "M21.71 8.71C22.96 7.46 22.39 6 21.71 5.29L18.71 2.29C17.45 1.04 16 1.61 15.29 2.29L13.59 4H11C9.1 4 8 5 7.44 6.15L3 10.59V14.59L2.29 15.29C1.04 16.55 1.61 18 2.29 18.71L5.29 21.71C5.83 22.25 6.41 22.45 6.96 22.45C7.67 22.45 8.32 22.1 8.71 21.71L11.41 19H15C16.7 19 17.56 17.94 17.87 16.9C19 16.6 19.62 15.74 19.87 14.9C21.42 14.5 22 13.03 22 12V9H21.41L21.71 8.71M20 12C20 12.45 19.81 13 19 13L18 13L18 14C18 14.45 17.81 15 17 15L16 15L16 16C16 16.45 15.81 17 15 17H10.59L7.31 20.28C7 20.57 6.82 20.4 6.71 20.29L3.72 17.31C3.43 17 3.6 16.82 3.71 16.71L5 15.41V11.41L7 9.41V11C7 12.21 7.8 14 10 14S13 12.21 13 11H20V12M20.29 7.29L18.59 9H11V11C11 11.45 10.81 12 10 12S9 11.45 9 11V8C9 7.54 9.17 6 11 6H14.41L16.69 3.72C17 3.43 17.18 3.6 17.29 3.71L20.28 6.69C20.57 7 20.4 7.18 20.29 7.29Z",
 			"type": "group_shared",
 			"group": "conduction-dienstverlening",
 			"gridColumns": 12,
@@ -628,7 +705,29 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Leads",
-						"caption": "open in de pijplijn",
+						"caption": "{count} over de sluitdatum",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "pipelinq",
+							"schema": "lead",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"open"
+								],
+								"expectedCloseDate": {
+									"lt": "@today"
+								}
+							},
+							"zeroText": "open in de pijplijn"
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
@@ -812,7 +911,7 @@
 			"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026122002b2",
 			"name": "Service",
 			"description": "Je klanttickets, de omgevingen en je team in één scherm.",
-			"icon": "Lifebuoy",
+			"icon": "M19.79,15.41C20.74,13.24 20.74,10.75 19.79,8.59L17.05,9.83C17.65,11.21 17.65,12.78 17.06,14.17L19.79,15.41M15.42,4.21C13.25,3.26 10.76,3.26 8.59,4.21L9.83,6.94C11.22,6.35 12.79,6.35 14.18,6.95L15.42,4.21M4.21,8.58C3.26,10.76 3.26,13.24 4.21,15.42L6.95,14.17C6.35,12.79 6.35,11.21 6.95,9.82L4.21,8.58M8.59,19.79C10.76,20.74 13.25,20.74 15.42,19.78L14.18,17.05C12.8,17.65 11.22,17.65 9.84,17.06L8.59,19.79M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8Z",
 			"type": "group_shared",
 			"group": "conduction-dienstverlening",
 			"gridColumns": 12,
@@ -849,7 +948,32 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Klanttickets",
-						"caption": "open op jouw naam",
+						"caption": "{count} over de SLA",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"metric": "count",
+							"filter": {
+								"assignee": "@me",
+								"status": [
+									"new",
+									"in_progress",
+									"awaiting_customer"
+								],
+								"slaDeadline": {
+									"lt": "@now"
+								}
+							},
+							"zeroText": "open op jouw naam"
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",
@@ -947,6 +1071,16 @@
 							"field": "slaDeadline",
 							"dir": "asc"
 						},
+						"attentionWhen": [
+							{
+								"field": "status",
+								"equals": "new"
+							},
+							{
+								"field": "slaDeadline",
+								"before": "now"
+							}
+						],
 						"limit": 4,
 						"allowCreate": false,
 						"extend": [
@@ -1082,7 +1216,7 @@
 			"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026122002b3",
 			"name": "Development",
 			"description": "De open issues van Conduction in één scherm.",
-			"icon": "CodeBraces",
+			"icon": "M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z",
 			"type": "group_shared",
 			"group": "conduction-dienstverlening",
 			"gridColumns": 12,
@@ -1119,7 +1253,29 @@
 					"gridHeight": 2,
 					"content": {
 						"label": "Issues",
-						"caption": "open issues",
+						"caption": "{count} over de deadline",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"caseTypeIdentifier": "conduction-issue",
+								"isFinalStatus": false,
+								"isDraft": false,
+								"deadline": {
+									"lt": "@today"
+								}
+							},
+							"zeroText": "open issues"
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
 						"layout": "stacked",
 						"format": {
 							"style": "decimal",

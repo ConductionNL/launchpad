@@ -262,7 +262,10 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public function revoked(string $revokedAt, string $reason, ?string $notes, string $revokedBy): self {
-		return $this->with(revokedAt: $revokedAt, revocationReason: $reason, revocationNotes: $notes, revokedBy: $revokedBy, updatedAt: $revokedAt);
+		return $this->with(
+			revocation: ['revokedAt' => $revokedAt, 'revocationReason' => $reason, 'revocationNotes' => $notes, 'revokedBy' => $revokedBy],
+			updatedAt: $revokedAt
+		);
 	}//end revoked()
 
 	/**
@@ -275,21 +278,19 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public function unrevoked(string $restoredAt): self {
-		return $this->with(revokedAt: null, revocationReason: null, revocationNotes: null, revokedBy: null, updatedAt: $restoredAt);
+		return $this->with(revocation: [], updatedAt: $restoredAt);
 	}//end unrevoked()
 
 	/**
 	 * A copy with other revocation fields.
 	 *
-	 * @param string|null $revokedAt        ISO 8601.
-	 * @param string|null $revocationReason The reason.
-	 * @param string|null $revocationNotes  The notes.
-	 * @param string|null $revokedBy        The admin.
-	 * @param string      $updatedAt        ISO 8601.
+	 * @param array<string, string|null> $revocation The revocation fields (revokedAt, revocationReason, revocationNotes,
+	 *                                               revokedBy); a missing one is null (not revoked).
+	 * @param string                     $updatedAt  ISO 8601.
 	 *
 	 * @return self
 	 */
-	private function with(?string $revokedAt, ?string $revocationReason, ?string $revocationNotes, ?string $revokedBy, string $updatedAt): self {
+	private function with(array $revocation, string $updatedAt): self {
 		return new self(
 			id: $this->id,
 			name: $this->name,
@@ -304,10 +305,10 @@ final class EmbedToken {
 			keyId: $this->keyId,
 			createdBy: $this->createdBy,
 			createdAt: $this->createdAt,
-			revokedAt: $revokedAt,
-			revocationReason: $revocationReason,
-			revocationNotes: $revocationNotes,
-			revokedBy: $revokedBy,
+			revokedAt: ($revocation['revokedAt'] ?? null),
+			revocationReason: ($revocation['revocationReason'] ?? null),
+			revocationNotes: ($revocation['revocationNotes'] ?? null),
+			revokedBy: ($revocation['revokedBy'] ?? null),
 			updatedAt: $updatedAt,
 		);
 	}//end with()

@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Unit\Service\Embed;
 
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedUsageEvent;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
 use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -29,6 +31,8 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
 
 #[CoversClass(UsageTelemetryService::class)]
 #[CoversClass(EmbedUsageEvent::class)]
+#[CoversClass(EmbedAnswer::class)]
+#[CoversClass(EmbedVisit::class)]
 #[UsesClass(EmbedObjectStore::class)]
 class UsageTelemetryServiceTest extends TestCase {
 
@@ -78,13 +82,8 @@ class UsageTelemetryServiceTest extends TestCase {
 	public function testARecordedEventHoldsNoPersonalData(): void {
 		$event = $this->service()->record(
 			tokenId: 't-1',
-			eventType: 'pageView',
-			origin: null,
-			referer: 'https://intranet.zeist.nl/afdeling/woo?medewerker=jan',
-			userAgent: self::FIREFOX,
-			viewport: '1024x768',
-			status: 200,
-			latencyMs: 87
+			answer: new EmbedAnswer(eventType: 'pageView', status: 200, latencyMs: 87),
+			visit: new EmbedVisit(origin: null, referer: 'https://intranet.zeist.nl/afdeling/woo?medewerker=jan', userAgent: self::FIREFOX, viewport: '1024x768')
 		);
 
 		$this->assertSame(
@@ -117,13 +116,8 @@ class UsageTelemetryServiceTest extends TestCase {
 		$chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 		$event  = $this->service()->record(
 			tokenId: 'token-id',
-			eventType: 'pageView',
-			origin: 'https://www.zeist.nl',
-			referer: 'https://www.zeist.nl/woo/requests-2026-05/?sort=date&limit=50',
-			userAgent: $chrome,
-			viewport: '1920x1080',
-			status: 200,
-			latencyMs: 87
+			answer: new EmbedAnswer(eventType: 'pageView', status: 200, latencyMs: 87),
+			visit: new EmbedVisit(origin: 'https://www.zeist.nl', referer: 'https://www.zeist.nl/woo/requests-2026-05/?sort=date&limit=50', userAgent: $chrome, viewport: '1920x1080')
 		);
 
 		$this->assertSame('pageView', $event['eventType']);
@@ -160,8 +154,8 @@ class UsageTelemetryServiceTest extends TestCase {
 			static fn (?string $v): string => EmbedUsageEvent::viewportBucket(viewport: $v),
 			['375', '768x1024', '1279', '1280', 'LARGE', 'huge', null]
 		));
-		$this->assertSame('pageView', EmbedUsageEvent::build('t', 'surprise', null, null, null, null, 200, -3, 'now')['eventType']);
-		$this->assertSame(0, EmbedUsageEvent::build('t', 'export', null, null, null, null, 200, -3, 'now')['responseLatencyMs']);
+		$this->assertSame('pageView', EmbedUsageEvent::build('t', new EmbedAnswer('surprise', 200, -3), new EmbedVisit(), 'now')['eventType']);
+		$this->assertSame(0, EmbedUsageEvent::build('t', new EmbedAnswer('export', 200, -3), new EmbedVisit(), 'now')['responseLatencyMs']);
 	}//end testTheEventFieldsAreBucketed()
 
 	/**
@@ -173,7 +167,7 @@ class UsageTelemetryServiceTest extends TestCase {
 	public function testTheKillSwitchStopsWritesAndIsAudited(): void {
 		$service = $this->service();
 		$service->setEnabled(enabled: false, userId: 'admin');
-		$this->assertNull($service->record('t-1', 'pageView', null, null, null, null, 200, 5));
+		$this->assertNull($service->record('t-1', new EmbedAnswer('pageView', 200, 5), new EmbedVisit()));
 		$this->assertSame([], $this->objects->objects);
 
 		$service->setEnabled(enabled: false, userId: 'admin');
@@ -182,7 +176,7 @@ class UsageTelemetryServiceTest extends TestCase {
 		$this->assertInstanceOf(CriticalActionPerformedEvent::class, $this->dispatched[0]);
 		$this->assertSame(['off', 'admin'], $this->dispatched[0]->getParameters());
 		$this->assertSame(['on', 'admin'], $this->dispatched[1]->getParameters());
-		$this->assertNotNull($service->record('t-1', 'pageView', null, null, null, null, 200, 5));
+		$this->assertNotNull($service->record('t-1', new EmbedAnswer('pageView', 200, 5), new EmbedVisit()));
 	}//end testTheKillSwitchStopsWritesAndIsAudited()
 
 	/**
@@ -193,7 +187,7 @@ class UsageTelemetryServiceTest extends TestCase {
 	public function testAFailedWriteIsAbsorbed(): void {
 		$service = $this->service();
 		$this->objects->failSaves = true;
-		$this->assertNull($service->record('t-1', 'pageView', null, null, null, null, 200, 5));
+		$this->assertNull($service->record('t-1', new EmbedAnswer('pageView', 200, 5), new EmbedVisit()));
 	}//end testAFailedWriteIsAbsorbed()
 
 	/**

@@ -59,7 +59,7 @@ describe('WidgetWrapper — header visibility', () => {
 		expect(menu.vm.showHeader).toBe(true)
 		expect(menu.vm.rendersOwnHeader).toBe(false)
 		expect(menu.vm.widgetTitle).toBe('Organisatiemenu')
-		expect(menu.vm.showActionsMenu).toBe(true)
+		expect(menu.vm.showReaderMenu).toBe(true)
 		expect(menu.classes()).toContain('launchpad-widget--menu-titled')
 		expect(menu.classes()).not.toContain('launchpad-widget--menu-title-unseen')
 
@@ -205,8 +205,8 @@ describe('WidgetWrapper — chrome and frame', () => {
 		expect(bare.widgetButtons).toEqual([])
 	})
 
-	it('hides the actions menu when the content opts out, and in edit mode, where the three-dot menu takes its place', () => {
-		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showActionsMenu).toBe(
+	it('shows the reader menu on every card in view mode, also when the content opts out, and gives way to the three-dot menu in edit mode', () => {
+		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showReaderMenu).toBe(
 			true,
 		)
 		expect(
@@ -214,11 +214,11 @@ describe('WidgetWrapper — chrome and frame', () => {
 				id: 1,
 				widgetId: 'data',
 				content: { showActions: false },
-			}).vm.showActionsMenu,
-		).toBe(false)
+			}).vm.showReaderMenu,
+		).toBe(true)
 		expect(
 			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm
-				.showActionsMenu,
+				.showReaderMenu,
 		).toBe(false)
 	})
 

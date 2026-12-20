@@ -20,6 +20,7 @@
 		"Volgende stap": "Next step",
 		"Waarde": "Value",
 		"gewogen {value}": "weighted {value}",
-		"open in de pijplijn": "open in the pipeline"
+		"open in de pijplijn": "open in the pipeline",
+		"{count} over de sluitdatum": "{count} past the close date"
 	}
 }

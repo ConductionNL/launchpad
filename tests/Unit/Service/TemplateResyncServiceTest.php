@@ -43,6 +43,7 @@ use OCA\LaunchPad\Db\DashboardVersion;
 use OCA\LaunchPad\Service\DashboardPublicationService;
 use OCA\LaunchPad\Service\PersonalLayerService;
 use OCA\LaunchPad\Service\ResyncFollowUps;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\IJobList;
@@ -192,8 +193,7 @@ class TemplateResyncServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->resync(
-			templateId: 1,
-			strategy: 'replace-all',
+			request: new TemplateResyncRequest(templateId: 1, strategy: 'replace-all'),
 			dryRun: true,
 			actingAdminId: 'admin1'
 		);
@@ -205,8 +205,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Not an admin template');
 		$this->service->resync(
-			templateId: 5,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 5, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			dryRun: true,
 			actingAdminId: 'admin1'
 		);
@@ -218,8 +217,7 @@ class TemplateResyncServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->resync(
-			templateId: 999,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 999, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			dryRun: true,
 			actingAdminId: 'admin1'
 		);
@@ -270,8 +268,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->notificationManager->expects($this->never())->method('notify');
 
 		$result = $this->service->resync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE),
 			dryRun: true,
 			actingAdminId: 'admin1'
 		);
@@ -311,8 +308,7 @@ class TemplateResyncServiceTest extends TestCase {
 			]);
 
 		$result = $this->service->resync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			dryRun: true,
 			actingAdminId: 'admin1'
 		);
@@ -369,8 +365,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->placementMapper->expects($this->never())->method('delete');
 
 		$result = $this->service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE),
 			actingAdminId: 'admin1'
 		);
 
@@ -417,8 +412,7 @@ class TemplateResyncServiceTest extends TestCase {
 			->with(101, [300, 301]);
 
 		$result = $this->service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			actingAdminId: 'admin1'
 		);
 
@@ -462,8 +456,7 @@ class TemplateResyncServiceTest extends TestCase {
 			}));
 
 		$result = $this->service->applyResync(
-			templateId: 1,
-			strategy: $strategy,
+			request: new TemplateResyncRequest(templateId: 1, strategy: $strategy),
 			actingAdminId: 'admin1'
 		);
 
@@ -509,8 +502,7 @@ class TemplateResyncServiceTest extends TestCase {
 			->with($this->callback(fn (WidgetPlacement $p) => $p->getId() === 400 && $p->getGridX() === 8));
 
 		$this->service->applyResync(
-			templateId: 1,
-			strategy: $strategy,
+			request: new TemplateResyncRequest(templateId: 1, strategy: $strategy),
 			actingAdminId: 'admin1'
 		);
 	}
@@ -539,7 +531,7 @@ class TemplateResyncServiceTest extends TestCase {
 
 		$this->personalLayers->expects($this->never())->method('pruneDashboard');
 
-		$result = $this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE, actingAdminId: 'admin1');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE), actingAdminId: 'admin1');
 
 		$this->assertSame(1, $result['affectedCount']);
 	}
@@ -559,7 +551,7 @@ class TemplateResyncServiceTest extends TestCase {
 			->method('warning')
 			->with('launchpad.template_resync.layer_prune_failed', $this->callback(static fn (array $context): bool => $context['dashboardId'] === 101));
 
-		$result = $this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE, actingAdminId: 'admin1');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE), actingAdminId: 'admin1');
 
 		$this->assertSame(1, $result['affectedCount']);
 	}
@@ -642,8 +634,7 @@ class TemplateResyncServiceTest extends TestCase {
 	 */
 	private function mergeTemplateOne(TemplateResyncService $service): array {
 		return $service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE),
 			actingAdminId: 'admin1'
 		);
 	}
@@ -706,10 +697,32 @@ class TemplateResyncServiceTest extends TestCase {
 		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
 
 		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
-			actingAdminId: 'admin1',
-			publishCopies: true
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, publishCopies: true),
+			actingAdminId: 'admin1'
+		);
+
+		$this->assertTrue($result['publishCopies']);
+	}
+
+	/**
+	 * A re-sync applied at once (not queued) keeps "Publish all copies".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 */
+	public function testAnInlineResyncKeepsPublishAllCopies(): void {
+		$copy        = $this->oneChangedCopy();
+		$version     = new DashboardVersion();
+		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions->method('captureSnapshot')->willReturn($version);
+		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
+
+		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->resync(
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, publishCopies: true),
+			dryRun: false,
+			actingAdminId: 'admin1'
 		);
 
 		$this->assertTrue($result['publishCopies']);
@@ -730,11 +743,9 @@ class TemplateResyncServiceTest extends TestCase {
 		$publication->expects($this->never())->method('afterSave');
 
 		$this->serviceWithVersions(versions: $versions, publication: $publication)->resync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, publishCopies: true),
 			dryRun: true,
-			actingAdminId: 'admin1',
-			publishCopies: true
+			actingAdminId: 'admin1'
 		);
 	}
 
@@ -871,8 +882,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->notificationManager->expects($this->never())->method('notify');
 
 		$result = $this->service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			actingAdminId: 'admin1'
 		);
 
@@ -880,8 +890,7 @@ class TemplateResyncServiceTest extends TestCase {
 
 		// Running it again is still a no-op — no exception, same result.
 		$result2 = $this->service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			actingAdminId: 'admin1'
 		);
 		$this->assertSame(0, $result2['affectedCount']);
@@ -926,8 +935,7 @@ class TemplateResyncServiceTest extends TestCase {
 			});
 
 		$result = $this->service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE),
 			actingAdminId: 'admin1'
 		);
 
@@ -951,8 +959,7 @@ class TemplateResyncServiceTest extends TestCase {
 		);
 
 		$result = $this->service->applyResync(
-			templateId: 3,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 3, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			actingAdminId: 'admin1'
 		);
 
@@ -987,8 +994,7 @@ class TemplateResyncServiceTest extends TestCase {
 			->with($notification);
 
 		$this->service->applyResync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE),
 			actingAdminId: 'admin1'
 		);
 	}
@@ -1033,8 +1039,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->placementMapper->expects($this->never())->method('delete');
 
 		$result = $this->service->resync(
-			templateId: 1,
-			strategy: TemplateResyncService::STRATEGY_OVERWRITE,
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_OVERWRITE),
 			dryRun: false,
 			actingAdminId: 'admin1'
 		);
@@ -1093,7 +1098,7 @@ class TemplateResyncServiceTest extends TestCase {
 			return $notification;
 		});
 
-		$result = $this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, actingAdminId: 'admin1');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE), actingAdminId: 'admin1');
 
 		$this->assertSame(['templateId', 'strategy', 'dryRun', 'async', 'totalCopies', 'affectedCount', 'publishCopies', 'copies'], array_keys($result));
 		$this->assertSame([1, TemplateResyncService::STRATEGY_MERGE, false, false, 3, 1], array_slice(array_values($result), 0, 6));
@@ -1125,12 +1130,12 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->dashboardMapper->method('findByBasedOnTemplate')->willReturn($copies);
 		$this->placementMapper->method('findByDashboardId')->willReturnMap($map);
 
-		$dry = $this->service->resync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, dryRun: true, actingAdminId: 'admin1');
+		$dry = $this->service->resync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE), dryRun: true, actingAdminId: 'admin1');
 		$this->assertTrue($dry['dryRun']);
 		$this->assertFalse($dry['async']);
 		$this->assertSame(25, $dry['affectedCount']);
 
-		$async = $this->service->resync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, dryRun: false, actingAdminId: 'admin1');
+		$async = $this->service->resync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE), dryRun: false, actingAdminId: 'admin1');
 		$this->assertSame(
 			['templateId' => 1, 'strategy' => 'merge', 'dryRun' => false, 'async' => true, 'accepted' => true, 'totalCopies' => 51, 'affectedCount' => 25],
 			$async
@@ -1162,7 +1167,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->placementMapper->expects($this->once())->method('insert')->willReturnArgument(0);
 		$this->notificationManager->expects($this->never())->method('createNotification');
 
-		$this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, actingAdminId: 'admin1');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE), actingAdminId: 'admin1');
 	}
 
 	public function testAFailedNotificationIsLoggedAndTheReSyncCompletes(): void {
@@ -1181,7 +1186,7 @@ class TemplateResyncServiceTest extends TestCase {
 			['dashboardId' => 100, 'userId' => 'erin', 'exception' => $failure]
 		);
 
-		$result = $this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, actingAdminId: 'admin1');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE), actingAdminId: 'admin1');
 
 		$this->assertSame(1, $result['affectedCount']);
 	}
@@ -1207,7 +1212,7 @@ class TemplateResyncServiceTest extends TestCase {
 		);
 		$this->notificationManager->method('createNotification')->willThrowException(new \RuntimeException('skip'));
 
-		$this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_ADD_ONLY, actingAdminId: 'admin1');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_ADD_ONLY), actingAdminId: 'admin1');
 
 		// The new widget lands next to the copy's own (4 wide at x 0) on row 0,
 		// which only fits when the copy is read as 12 columns wide.

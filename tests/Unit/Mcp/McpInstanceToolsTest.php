@@ -34,6 +34,7 @@ use OCA\LaunchPad\Mcp\McpInstanceTools;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -284,7 +285,7 @@ class McpInstanceToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testResyncTemplateChecksItsArguments(): void {
-		$this->resync->expects($this->once())->method('resync')->with(3, 'overwrite', false, 'root')->willReturn(['changed' => 2]);
+		$this->resync->expects($this->once())->method('resync')->with($this->equalTo(new TemplateResyncRequest(templateId: 3, strategy: 'overwrite')), false, 'root')->willReturn(['changed' => 2]);
 
 		$unknownStrategy = $this->tools->resyncTemplate(args: ['templateId' => 3, 'strategy' => 'replace']);
 		$textDryRun      = $this->tools->resyncTemplate(args: ['templateId' => 3, 'strategy' => 'merge', 'dryRun' => 'no']);

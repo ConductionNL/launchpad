@@ -198,6 +198,10 @@ class MoveSeededViewAllLinksToFooter implements IRepairStep {
 			$value = ($value['nl'] ?? $value['en'] ?? null);
 		}
 
-		return is_string($value) === true ? $value : null;
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		return $value;
 	}//end text()
 }//end class

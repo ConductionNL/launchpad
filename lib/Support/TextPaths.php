@@ -38,7 +38,7 @@ final class TextPaths {
 	 *
 	 * @spec openspec/specs/widget-texts-per-language/spec.md
 	 */
-	public static function ofChildren(array $node, string $prefix): array {
+	public function ofChildren(array $node, string $prefix): array {
 		if (array_is_list($node) === true) {
 			return array_fill_keys(array_keys($node), $prefix);
 		}

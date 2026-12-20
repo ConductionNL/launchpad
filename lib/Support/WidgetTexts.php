@@ -607,7 +607,7 @@ final class WidgetTexts {
 			return self::strayPath(prefix: $prefix, allowed: $allowed);
 		}
 
-		foreach (TextPaths::ofChildren(node: $node, prefix: $prefix) as $key => $childPath) {
+		foreach ((new TextPaths())->ofChildren(node: $node, prefix: $prefix) as $key => $childPath) {
 			$found = self::findStray(node: $node[$key], prefix: $childPath, allowed: $allowed);
 			if ($found !== null) {
 				return $found;

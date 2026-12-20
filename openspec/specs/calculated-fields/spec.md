@@ -20,7 +20,7 @@ The system SHALL parse a calculated-field expression into a canonical AST at sav
 
 - GIVEN an expression with mismatched parentheses `(revenue - refunds`
 - WHEN the widget is saved
-- THEN the API SHALL respond 400 with a parse error that includes the column position (column 21)
+- THEN the API SHALL respond 400 with a parse error that includes the column position (column 19)
 - AND SHALL NOT persist the widget
 
 #### Scenario: Whitespace normalization in AST
@@ -221,6 +221,8 @@ The parser SHALL accept only functions on the documented allowlist and SHALL rej
 - GIVEN a LaunchPad instance with `allowedFunctions: ['abs', 'round', 'sum']` (restricted)
 - WHEN a user tries to save an expression using `now()` (not in allowlist)
 - THEN the API SHALL respond 400 with `{error: 'functionNotAllowed', name: 'now'}`
+
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAFunctionOutsideTheInstanceAllowlistAnswers400 (phpunit, the save endpoint with the instance allowlist in app config `calculated_fields_allowed_functions`)
 
 ### Requirement: REQ-CALC-010 Format options applied at render time
 

@@ -13,8 +13,8 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useCalculatedFieldsStore } from '../calculatedFields.js'
 import { parse } from '../../utils/calculatedFields/parser.js'
+import { useCalculatedFieldsStore } from '../calculatedFields.js'
 
 const EXPRESSION = 'widget:w1.revenue / widget:w2.cost'
 

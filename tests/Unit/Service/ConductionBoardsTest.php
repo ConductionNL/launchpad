@@ -340,7 +340,7 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 22, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 19, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 20, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
@@ -458,7 +458,7 @@ class ConductionBoardsTest extends TestCase {
 		// only: the week tokens and limitStyle "remaining" are generic stat options of nextcloud-vue.
 		$hours = array_shift($tiles)['content'];
 		$this->assertSame(
-			expected: ['register' => 'humaniq', 'schema' => 'TimeEntry', 'metric' => 'sum', 'field' => 'hours', 'filter' => ['userId' => '@me', 'date' => ['gte' => '@weekStart', 'lt' => '@nextWeekStart']]],
+			expected: ['register' => 'humaniq', 'schema' => 'TimeEntry', 'metric' => 'sum', 'field' => 'hours', 'filter' => ['userId' => '@me', 'date[gte]' => '@weekStart', 'date[lt]' => '@nextWeekStart']],
 			actual: $hours['source']
 		);
 		$this->assertSame(expected: ['humaniq', 'EmploymentContract', 'hoursPerWeek', '@me'], actual: [$hours['limitSource']['register'], $hours['limitSource']['schema'], $hours['limitSource']['field'], $hours['limitSource']['filter']['userId']]);

@@ -557,7 +557,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
 		// REQ-TMPL-024, REQ-TMPL-025: the Conduction start and the Common Ground workspace.
 		self::assertSame(['conduction', 'Vandaag'], [$listing[2]['id'], $listing[2]['name']]);
-		self::assertSame(['pipelinq', 'stackiq', 'dossiq', 'tasks'], $listing[2]['registers']);
+		self::assertSame(['humaniq', 'pipelinq', 'stackiq', 'dossiq', 'tasks'], $listing[2]['registers']);
 		// Vandaag's Mail card is the Mail app's widget; this instance has no Mail, so the listing names it.
 		self::assertSame(['mail-unread'], $listing[2]['missingWidgets']);
 		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
@@ -711,7 +711,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(24, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the four figures and the tasks list of Vandaag; the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads); Leads and Mijn leads of Sales; Klanttickets, Omgevingen and the tickets list of Service; Issues and the open issues of Development');
+		self::assertSame(25, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the five figures (humaniq hours first) and the tasks list of Vandaag; the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads); Leads and Mijn leads of Sales; Klanttickets, Omgevingen and the tickets list of Service; Issues and the open issues of Development');
 	}
 
 	/**

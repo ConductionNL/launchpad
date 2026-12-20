@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 19,
+	"seedVersion": 20,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -315,7 +315,51 @@
 					"widgetId": "stat",
 					"gridX": 0,
 					"gridY": 6,
-					"gridWidth": 3,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"content": {
+						"label": "Uren deze week",
+						"caption": "geboekt / nog te boeken",
+						"layout": "stacked",
+						"format": {
+							"style": "decimal",
+							"decimals": 1
+						},
+						"variant": "primary",
+						"source": {
+							"register": "humaniq",
+							"schema": "TimeEntry",
+							"metric": "sum",
+							"field": "hours",
+							"filter": {
+								"userId": "@me",
+								"date[gte]": "@weekStart",
+								"date[lt]": "@nextWeekStart"
+							}
+						},
+						"limitSource": {
+							"register": "humaniq",
+							"schema": "EmploymentContract",
+							"metric": "max",
+							"field": "hoursPerWeek",
+							"filter": {
+								"userId": "@me",
+								"startDate[lte]": "@today"
+							}
+						},
+						"limit": 40,
+						"limitStyle": "remaining",
+						"link": "/index.php/apps/humaniq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 4,
+					"gridY": 6,
+					"gridWidth": 2,
 					"gridHeight": 2,
 					"content": {
 						"label": "Klanttickets",
@@ -371,9 +415,9 @@
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 3,
+					"gridX": 6,
 					"gridY": 6,
-					"gridWidth": 3,
+					"gridWidth": 2,
 					"gridHeight": 2,
 					"content": {
 						"label": "Leads",
@@ -423,9 +467,9 @@
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 6,
+					"gridX": 8,
 					"gridY": 6,
-					"gridWidth": 3,
+					"gridWidth": 2,
 					"gridHeight": 2,
 					"content": {
 						"label": "Omgevingen",
@@ -474,9 +518,9 @@
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 9,
+					"gridX": 10,
 					"gridY": 6,
-					"gridWidth": 3,
+					"gridWidth": 2,
 					"gridHeight": 2,
 					"content": {
 						"label": "Issues",

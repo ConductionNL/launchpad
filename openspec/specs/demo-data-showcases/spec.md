@@ -686,6 +686,8 @@ The seed `kvk-boards` SHALL open the registratie start page (board kvk/LpStart) 
 - **WHEN** an English reader opens the page
 - **THEN** the figure captions read in English
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testEveryKvkFigureCaptionHasAnEnglishString (phpunit, the English seed strings)
+
 ### Requirement: REQ-DEMO-025 The kvk workload chart names people, not accounts
 
 The workload chart of the kvk demo seed MUST group the cases by `assignee` with `groupBy.users: true`, so each bar
@@ -695,6 +697,8 @@ reads the colleague's display name, and MUST count assigned cases only, so unass
 - **GIVEN** the kvk demo seed is installed
 - **WHEN** Ruud Hofstede opens the team lead's start page
 - **THEN** the bars read "Yusuf Demir", "Sanne Verhoeven" and "Iris Brouwer", not "yusuf.demir" or "iris.brouwer"
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkWorkloadChartNamesPeopleAndCountsAssignedCasesOnly (phpunit, the seeded chart)
 
 ### Requirement: REQ-DEMO-026 The kvk KCC page lists have no pager
 
@@ -864,6 +868,8 @@ The kvk teamleider "Termijnen in gevaar" Behandelaar column MUST set `widgetProp
 - GIVEN an open case at risk assigned to iris.brouwer
 - WHEN ruud.hofstede opens the start page
 - THEN its Behandelaar cell reads "Iris Brouwer" without an initials badge
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadBehandelaarShowsAPlainName (phpunit, the seeded column)
 
 ### Requirement: REQ-DEMO-034 The kvk team lead team card marks presence with a coloured dot
 The kvk teamleider "Team vandaag" placement MUST set `statusMarker: "dot"`, `statusIcons: false` and `statusTones` with
@@ -1429,6 +1435,8 @@ The seed `kvk-boards` SHALL open the team lead start page (board kvk/LpTeamLead)
 - **GIVEN** the same install loaded without `--lang`
 - **WHEN** an English reader opens the page
 - **THEN** the figure captions read in English
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testEveryKvkFigureCaptionHasAnEnglishString (phpunit, the English seed strings)
 
 ### Requirement: The kvk lead time per case type counts the cases closed in the past month
 The kvk team lead's "Doorlooptijd per zaaktype" widget MUST read dossiq's metrics with `breakdownClosedWithin=1m`.

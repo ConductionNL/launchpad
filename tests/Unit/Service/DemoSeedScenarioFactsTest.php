@@ -1400,4 +1400,27 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			$this->assertGreaterThanOrEqual(expected: $band['gridHeight'], actual: $other['gridY'], message: (string)($other['widgetId'] ?? ''));
 		}
 	}//end testTheFrankendeskTodayOpensOnAGreetingBandWithFigures()
+
+	/**
+	 * Every figure caption of the two kvk bands has an English string in the English seed file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-018-the-kvk-registratie-start-page-opens-with-a-greeting-band
+	 */
+	public function testEveryKvkFigureCaptionHasAnEnglishString(): void {
+		$english = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.en.json'), associative: true)['strings'];
+		$captions = [];
+		foreach (['Vandaag', 'Mijn team'] as $name) {
+			$band = self::widgetsOf(seed: 'kvk-boards', name: $name)[0]['content'];
+			$captions = array_merge($captions, array_column(array: $band['figures'], column_key: 'caption'));
+		}
+
+		$this->assertCount(expectedCount: 9, haystack: $captions);
+		foreach ($captions as $caption) {
+			$this->assertArrayHasKey(key: $caption, array: $english);
+			$this->assertNotSame(expected: $caption, actual: $english[$caption]);
+			$this->assertNotSame(expected: '', actual: $english[$caption]);
+		}
+	}//end testEveryKvkFigureCaptionHasAnEnglishString()
 }//end class

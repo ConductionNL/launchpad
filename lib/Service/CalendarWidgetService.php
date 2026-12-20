@@ -38,6 +38,7 @@ namespace OCA\LaunchPad\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Exception\BlockedSiteException;
 use OCA\LaunchPad\Kernel\Contracts\CalendarWidgetServiceInterface;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCP\Calendar\IManager;
@@ -537,6 +538,10 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 			try {
 				$body = $this->fetchIcsBody(url: $url);
+			} catch (BlockedSiteException $exception) {
+				$failures[] = 'external: redirect refused ' . $url;
+				$blocked[]  = ['host' => $exception->host, 'reason' => $exception->reason];
+				continue;
 			} catch (Throwable $exception) {
 				$failures[] = 'external: fetch failed ' . $url;
 				$this->logger->warning(
@@ -667,6 +672,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return string The raw ICS body.
 	 *
 	 * @throws \RuntimeException When the response is too large or non-2xx.
+	 * @throws BlockedSiteException When it answers a redirect to a refused address.
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
@@ -692,6 +698,18 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		}
 
 		$response = $this->requestIcs(url: $url);
+		(new RedirectAnswer())->refuse(
+			response: $response,
+			url: $url,
+			reasonFor: function (string $target): ?array {
+				if ($this->externalUrlRefusal(url: $target) === null) {
+					return null;
+				}
+
+				$reasons = new BlockedSiteReason(appConfig: $this->appConfig);
+				return $reasons->reasonFor(url: $target, listPasses: $this->checkAllowList(url: $target));
+			}
+		);
 
 		$body = (string)$response->getBody();
 		if (strlen(string: $body) > self::MAX_RESPONSE_SIZE_BYTES) {

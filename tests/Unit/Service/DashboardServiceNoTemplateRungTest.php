@@ -34,20 +34,18 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * REQ-TMPL-019: a member who owns no dashboard gets the admin template meant
- * for them, from BOTH chains: the page shell (`resolveActiveDashboard`, what
- * decides whether the page shows a dashboard at all) and `GET /api/dashboard`
- * (`getEffectiveDashboard`, what the grid then loads).
+ * REQ-DASH-040: an admin template is never served as a live dashboard, from
+ * EITHER chain: the page shell (`resolveActiveDashboard`) and
+ * `GET /api/dashboard` (`getEffectiveDashboard`). An organisation or group
+ * default is a normal group-shared dashboard, so what the page opens is what
+ * the dashboard list shows. Every case asks both chains and holds the answers
+ * against each other.
  *
- * Why both, in one file: the feature shipped working in the second chain only.
- * Its tests were green and no member ever saw a template, because the page
- * asks the first chain and that one did not know templates exist. Every case
- * here asks both and holds the answers against each other.
+ * The resolver is the real DashboardResolver.
  *
- * The resolver is the real DashboardResolver, so a wrong order between "has a
- * personal dashboard" and "gets a template" shows up here.
+ * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-040-one-resolution-order-for-the-page-and-the-api
  */
-class DashboardServiceTemplateRungTest extends TestCase {
+class DashboardServiceNoTemplateRungTest extends TestCase {
 	private const USER = 'sanne';
 
 	/** @var array<int, Dashboard> Personal dashboards the user owns. */
@@ -227,173 +225,79 @@ class DashboardServiceTemplateRungTest extends TestCase {
 	}
 
 	/**
-	 * The coordinator's live failure 1: the seeded dashboard for everyone won.
+	 * A template that targets the user's group is not served: the group
+	 * dashboard everyone shares opens, on the page and in the API alike.
 	 */
-	public function testAGroupTemplateBeatsTheSeededDashboardForEveryone(): void {
+	public function testAGroupTemplateIsNotServedTheSharedDashboardIs(): void {
 		$this->seedEveryoneDashboard();
 		$this->template = $this->template(['behandelaars']);
 
 		$first = $this->openLaunchpad();
 
-		self::assertSame('copy-1', $first['page'], 'the page shell must hand out the copy, not the seeded dashboard');
-		self::assertSame(Dashboard::SOURCE_USER, $first['pageSource']);
-		self::assertSame('copy-1', $first['api'], 'the grid must load the dashboard the page chose');
-		self::assertSame(Dashboard::PERMISSION_ADD_ONLY, $first['apiPermission']);
-		self::assertSame(1, $this->copiesMade);
-		self::assertSame(
-			expected: 'copy-1',
-			actual: $this->prefs[DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY],
-			message: 'the copy is stored as the start dashboard'
-		);
-		self::assertArrayNotHasKey(key: DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY, array: $this->prefs);
-	}
-
-	/**
-	 * Live failure 2: with no group dashboard at all the page said
-	 * "No dashboards available", because the page chain answered null.
-	 */
-	public function testWithNoOtherDashboardThePageStillShowsTheTemplate(): void {
-		$this->template = $this->template(['behandelaars']);
-
-		$first = $this->openLaunchpad();
-
-		self::assertSame('copy-1', $first['page']);
-		self::assertSame('copy-1', $first['api']);
-	}
-
-	public function testASecondVisitMakesNoSecondCopy(): void {
-		$this->seedEveryoneDashboard();
-		$this->template = $this->template(['behandelaars']);
-		$this->openLaunchpad();
-
-		$second = $this->openLaunchpad();
-
-		self::assertSame(1, $this->copiesMade);
-		self::assertSame('copy-1', $second['page']);
-		self::assertSame('copy-1', $second['api']);
-	}
-
-	/**
-	 * Personal dashboards off (the factory default): no copy may be made,
-	 * the template itself is shown, view only, by both chains.
-	 */
-	public function testWithPersonalDashboardsOffTheTemplateItselfIsShownViewOnly(): void {
-		$this->allowPersonal = false;
-		$this->seedEveryoneDashboard();
-		$this->template = $this->template(['behandelaars']);
-
-		$first = $this->openLaunchpad();
-
-		self::assertSame('template-uuid', $first['page']);
-		self::assertSame(Dashboard::SOURCE_GROUP, $first['pageSource']);
-		self::assertSame('template-uuid', $first['api']);
-		self::assertSame(Dashboard::PERMISSION_VIEW_ONLY, $first['apiPermission']);
-		self::assertSame(0, $this->copiesMade);
-		self::assertArrayNotHasKey(DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY, $this->prefs);
+		self::assertSame('seeded-everyone', $first['page']);
+		self::assertSame('seeded-everyone', $first['api'], 'the grid must load the dashboard the page chose');
+		self::assertSame(0, $this->copiesMade, 'a read never copies a template');
 		self::assertArrayNotHasKey(key: DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY, array: $this->prefs);
 	}
 
-	public function testTheDefaultTemplateReplacesTheSeededDashboard(): void {
-		$this->seedEveryoneDashboard();
-		$this->template = $this->template([]);
-
-		$first = $this->openLaunchpad();
-
-		self::assertSame('copy-1', $first['page']);
-		self::assertSame('copy-1', $first['api']);
-	}
-
 	/**
-	 * The default template is for everyone; a default dashboard of the
-	 * user's own group is more specific and keeps its place.
+	 * The default template is not served either; the organisation default is.
 	 */
-	public function testTheDefaultTemplateStepsAsideForTheUsersOwnGroupDefault(): void {
+	public function testTheDefaultTemplateIsNotServed(): void {
 		$this->seedEveryoneDashboard();
-		$this->groupDashboards[] = $this->groupDashboard('team-default', 'behandelaars', 1);
 		$this->template = $this->template([]);
 
 		$first = $this->openLaunchpad();
 
-		self::assertSame('team-default', $first['page']);
+		self::assertSame('seeded-everyone', $first['page']);
+		self::assertSame('seeded-everyone', $first['api']);
 		self::assertSame(0, $this->copiesMade);
 	}
 
-	public function testAGroupTemplateBeatsEvenTheUsersOwnGroupDefault(): void {
-		$this->groupDashboards[] = $this->groupDashboard('team-default', 'behandelaars', 1);
-		$this->template = $this->template(['behandelaars']);
+	/**
+	 * The group default beats the organisation default, on both chains.
+	 */
+	public function testTheGroupDefaultBeatsTheOrganisationDefault(): void {
+		$this->seedEveryoneDashboard();
+		$this->groupDashboards[] = $this->groupDashboard('vandaag', 'behandelaars', 1);
+		$this->template = $this->template([]);
 
-		self::assertSame('copy-1', $this->openLaunchpad()['page']);
+		$first = $this->openLaunchpad();
+
+		self::assertSame('vandaag', $first['page']);
+		self::assertSame('vandaag', $first['api']);
 	}
 
 	/**
-	 * What does NOT change for people already using LaunchPad.
+	 * With personal dashboards off the template is not shown view only either.
 	 */
-	public function testAUserWhoOwnsADashboardGetsNoTemplate(): void {
+	public function testWithPersonalDashboardsOffNoTemplateIsShown(): void {
+		$this->allowPersonal = false;
+		$this->template = $this->template(['behandelaars']);
+
+		$first = $this->openLaunchpad();
+
+		self::assertNull($first['page']);
+		self::assertNull($first['api']);
+	}
+
+	/**
+	 * A user's own dashboard still opens when there is no shared one.
+	 */
+	public function testAnOwnedDashboardOpensWithoutASharedOne(): void {
 		$own = new Dashboard();
-		$own->setId(7);
-		$own->setUuid('my-own');
+		$own->setId(9);
+		$own->setUuid('own');
 		$own->setType(Dashboard::TYPE_USER);
 		$own->setUserId(self::USER);
 		$own->setIsActive(1);
 		$this->owned[] = $own;
-		$this->seedEveryoneDashboard();
 		$this->template = $this->template(['behandelaars']);
 
-		$visit = $this->openLaunchpad();
+		$first = $this->openLaunchpad();
 
-		self::assertSame(0, $this->copiesMade);
-		self::assertSame('seeded-everyone', $visit['page'], 'unchanged: the page shell ranks group dashboards first');
-		self::assertSame(expected: 'seeded-everyone', actual: $visit['api'], message: 'the API opens what the page shell drew (REQ-DASH-018)');
-	}
-
-	/**
-	 * A chosen start dashboard (Set as default) counts as "already using
-	 * launchpad": no template, no copy.
-	 *
-	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
-	 *
-	 * @return void
-	 */
-	public function testAChosenStartDashboardIsKept(): void {
-		$this->seedEveryoneDashboard();
-		$this->prefs[DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY] = 'seeded-everyone';
-		$this->template = $this->template(['behandelaars']);
-
-		$visit = $this->openLaunchpad();
-
-		self::assertSame('seeded-everyone', $visit['page']);
-		self::assertSame('seeded-everyone', $visit['api']);
-		self::assertSame(0, $this->copiesMade);
-	}
-
-	/**
-	 * The dashboard looked at last does not count: a member who only
-	 * visited another dashboard still gets the template on the next visit
-	 * to `/apps/launchpad/`.
-	 *
-	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
-	 *
-	 * @return void
-	 */
-	public function testTheLastUsedDashboardDoesNotCount(): void {
-		$this->seedEveryoneDashboard();
-		$this->prefs[DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY] = 'seeded-everyone';
-		$this->template = $this->template(targetGroups: ['behandelaars']);
-
-		$visit = $this->openLaunchpad();
-
-		self::assertSame(expected: 'copy-1', actual: $visit['page']);
-		self::assertSame(expected: 'copy-1', actual: $visit['api']);
-		self::assertSame(expected: 1, actual: $this->copiesMade);
-	}
-
-	public function testWithoutAnApplicableTemplateNothingChanges(): void {
-		$this->seedEveryoneDashboard();
-
-		$visit = $this->openLaunchpad();
-
-		self::assertSame('seeded-everyone', $visit['page']);
-		self::assertSame('seeded-everyone', $visit['api']);
+		self::assertSame('own', $first['page']);
+		self::assertSame('own', $first['api']);
 		self::assertSame(0, $this->copiesMade);
 	}
 }

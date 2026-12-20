@@ -228,13 +228,14 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 		return (new ReflectionMethod(DashboardService::class, $method))->invoke($service, $userId);
 	}
 
-	public function testProvisionWithATemplateHandsItToTheResolver(): void {
+	/** REQ-DASH-040: an applicable template is never served or copied on a read. */
+	public function testProvisionWithATemplateServesNothing(): void {
 		$template = new Dashboard();
 		$this->settingMapper->method('getValue')->willReturn(false);
 		$this->templateService->method('getApplicableTemplate')->willReturn($template);
-		$this->resolver->expects($this->once())->method('handleTemplateResult')->with($template, false, 'alice')->willReturn(['from' => 'template']);
+		$this->resolver->expects($this->never())->method('handleTemplateResult');
 
-		$this->assertSame(['from' => 'template'], $this->call($this->service(), 'tryCreateFromTemplate', 'alice'));
+		$this->assertNull($this->call($this->service(), 'tryCreateFromTemplate', 'alice'));
 	}
 
 	public function testNoTemplateAndNoPersonalDashboardsProvisionsNothing(): void {

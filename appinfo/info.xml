@@ -193,6 +193,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<step>OCA\LaunchPad\Repair\MapPublicationOntoVersions</step>
 			<!-- REQ-MENU-013: the organisation menu becomes a Menu widget, once; idempotent. -->
 			<step>OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget</step>
+			<!-- REQ-TMPL-024: live admin templates become group or organisation
+			     default dashboards; idempotent. -->
+			<step>OCA\LaunchPad\Repair\MigrateAdminTemplatesToSharedDashboards</step>
 			<!-- REQ-TTL-008: every dashboard and template gets its title widget;
 			     a greeting on the page ground becomes it, anything else gets it
 			     on top with the rest two rows lower. Idempotent, no version. -->
@@ -269,6 +272,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 		<command>OCA\LaunchPad\Command\SetupResetCommand</command>
 		<!-- REQ-MENU-013: the organisation menu becomes a Menu widget. -->
 		<command>OCA\LaunchPad\Command\MigrateOrgMenuCommand</command>
+		<command>OCA\LaunchPad\Command\MigrateAdminTemplatesCommand</command>
 	</commands>
 
 	<settings>

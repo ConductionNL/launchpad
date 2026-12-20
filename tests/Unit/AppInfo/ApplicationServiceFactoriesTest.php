@@ -179,6 +179,7 @@ class ApplicationServiceFactoriesTest extends TestCase {
 		$this->assertSame(expected: 'launchpad', actual: $response->getData()['app']);
 		$this->assertNull(self::property(object: $metrics, name: 'engine'));
 	}//end testHealthWithoutOpenRegisterIsUnavailable()
+
 	/**
 	 * The MCP tool provider is announced on OpenRegister's event by name only: registering it loads
 	 * no OpenRegister class, so the app boots where OpenRegister is not installed (mcp-tools REQ-MCP-001).

@@ -300,4 +300,34 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 		self::assertSame('own', $first['api']);
 		self::assertSame(0, $this->copiesMade);
 	}
+
+	/**
+	 * Without a configured group order the user's primary group is the
+	 * sentinel; their group's default still beats the organisation default.
+	 */
+	public function testWithoutAGroupOrderTheGroupDefaultStillBeatsTheOrganisationDefault(): void {
+		$this->primaryGroup = Dashboard::DEFAULT_GROUP_ID;
+		$this->seedEveryoneDashboard();
+		$this->groupDashboards[] = $this->groupDashboard('vandaag', 'behandelaars', 1);
+
+		$first = $this->openLaunchpad();
+
+		self::assertSame('vandaag', $first['page']);
+		self::assertSame('vandaag', $first['api']);
+	}
+
+	/**
+	 * A group dashboard that is not its group's default does not beat the
+	 * organisation default.
+	 */
+	public function testANonDefaultGroupDashboardDoesNotBeatTheOrganisationDefault(): void {
+		$this->primaryGroup = Dashboard::DEFAULT_GROUP_ID;
+		$this->seedEveryoneDashboard();
+		$this->groupDashboards[] = $this->groupDashboard('extra', 'behandelaars', 0);
+
+		$first = $this->openLaunchpad();
+
+		self::assertSame('seeded-everyone', $first['page']);
+		self::assertSame('seeded-everyone', $first['api']);
+	}
 }

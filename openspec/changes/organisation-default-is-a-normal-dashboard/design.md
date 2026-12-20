@@ -15,11 +15,15 @@ For every `admin_template` row:
 
 | Template | Becomes |
 | --- | --- |
-| targets groups g1..gn | in place: `group_shared` for g1 (same id, uuid, placements, versions, publication, permission level); a group-shared clone with copied placements for each of g2..gn |
-| targeted and `is_default` | as above, and the default of each of those groups (other defaults of that group are cleared: the template is what members saw, because the template rung ran first) |
+| targets groups g1..gn | in place: `group_shared` for g1 (same id, uuid, placements, versions, publication, permission level); a group-shared clone with copied placements for each of g2..gn; each the default of its group |
 | untargeted and `is_default` | in place: `group_shared` for `default` with `is_default = 1`: the organisation default |
 | untargeted, not default | untouched: a gallery template |
 
+- A targeted template was what its groups' members were shown, ahead of every group dashboard (the template rung ran
+  first), whatever its own `is_default` said (that flag only meant "the template for users no other one targets"). So
+  it becomes the default of each group it targets, and that group's other defaults are cleared. When several target
+  one group, the oldest (lowest id) keeps the default, the rest become ordinary group dashboards of it. (Found live:
+  without this, a member of a targeted group fell through to the organisation default after the migration.)
 - The reserved `default` group in a template's target list is treated as "untargeted".
 - Clones get a slug suffixed with the group id, so siblings never share a slug.
 - Idempotent by construction: a converted row is no longer `admin_template`, so a second run finds nothing to do.

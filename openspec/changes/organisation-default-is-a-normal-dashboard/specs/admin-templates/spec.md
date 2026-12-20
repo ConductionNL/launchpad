@@ -12,12 +12,20 @@ command SHALL support `--dry-run`, which reports the plan and writes nothing, an
 - WHEN the migration runs
 - THEN "Sales" is a group-shared dashboard for `sales` with the same uuid and placements
 - AND a group-shared copy with the same placements exists for `support`
+- AND each is the default of its group
 
-#### Scenario: A targeted default template becomes the default of its groups
-- GIVEN an admin template "Vandaag" with `isDefault` targeting `conduction-medewerkers`
+#### Scenario: A targeted template becomes the default of its groups
+- GIVEN an admin template "Vandaag" targeting `conduction-medewerkers`
 - AND `conduction-medewerkers` already has another default group dashboard
 - WHEN the migration runs
 - THEN "Vandaag" is the only default group dashboard of `conduction-medewerkers`
+- AND a member of `conduction-medewerkers` still opens "Vandaag", now listed in their switcher
+
+#### Scenario: Two templates target one group
+- GIVEN admin templates "A" (older) and "B" (newer) both targeting `staff`
+- WHEN the migration runs
+- THEN both are group dashboards of `staff`
+- AND only "A" is the default of `staff`
 
 #### Scenario: An untargeted default template becomes the organisation default
 - GIVEN an untargeted admin template with `isDefault`

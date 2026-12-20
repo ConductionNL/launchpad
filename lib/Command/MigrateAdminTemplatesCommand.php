@@ -55,10 +55,10 @@ class MigrateAdminTemplatesCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:migrate-admin-templates')
-			->setDescription(description: 'Turn live admin templates into group or organisation default dashboards.')
+			->setDescription(description: 'Turn admin templates into group or organisation defaults.')
 			->addOption(name: 'dry-run', mode: InputOption::VALUE_NONE, description: 'Report what would change; write nothing.')
 			->setHelp(
-				help: 'A template that targets groups becomes their group dashboard (their default when it was the default); '
+				help: 'A template that targets groups becomes their group dashboard and default (the oldest wins a shared group); '
 				.'an untargeted default becomes the organisation default; an untargeted non-default stays a gallery template. '
 				.'A second run changes nothing.'
 			);
@@ -99,7 +99,7 @@ class MigrateAdminTemplatesCommand extends Command {
 	 *
 	 * @param bool $dryRun Whether this is a dry run.
 	 *
-	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, default: bool}>
+	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>}>
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the --dry-run option itself.
 	 */
@@ -114,7 +114,7 @@ class MigrateAdminTemplatesCommand extends Command {
 	/**
 	 * One report line in words.
 	 *
-	 * @param array{uuid: string, name: string, action: string, groups: list<string>, default: bool} $line The line.
+	 * @param array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>} $line The line.
 	 *
 	 * @return string
 	 */
@@ -128,10 +128,11 @@ class MigrateAdminTemplatesCommand extends Command {
 			return $what.': becomes the organisation default.';
 		}
 
-		$role = 'group dashboard';
-		if ($line['default'] === true) {
-			$role = 'default dashboard';
+		$text = sprintf('%s: becomes a group dashboard of %s', $what, implode(', ', $line['groups']));
+		if ($line['defaultFor'] !== []) {
+			$text .= sprintf(', and the default of %s', implode(', ', $line['defaultFor']));
 		}
-		return sprintf('%s: becomes the %s of %s.', $what, $role, implode(', ', $line['groups']));
+
+		return $text.'.';
 	}//end describe()
 }//end class

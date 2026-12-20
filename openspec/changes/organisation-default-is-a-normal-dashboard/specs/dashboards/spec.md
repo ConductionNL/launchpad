@@ -5,7 +5,16 @@
 ### Requirement: REQ-DASH-040 One resolution order for the page and the API
 The page shell and `GET /api/dashboard` SHALL resolve the dashboard a user opens in one order: the user's explicit
 default, their primary group's default, the organisation default (`default` group), their own dashboards, the first
-visible dashboard. No admin template SHALL be served as a live dashboard.
+visible dashboard. "Their primary group" is the first group of the configured group order they are in; when the
+order names none of their groups, the default of any group they are in (first in list order) SHALL still come before
+the organisation default. No admin template SHALL be served as a live dashboard.
+
+#### Scenario: Without a group order the group default still wins
+- GIVEN no group order is configured
+- AND a user is in `sales`, which has a default group dashboard "Sales"
+- AND the organisation default is "Start"
+- WHEN they open `/apps/launchpad`
+- THEN "Sales" opens, on the page and from `GET /api/dashboard`
 
 #### Scenario: The list shows what you get
 - GIVEN a user whose group has a default group dashboard "Vandaag"

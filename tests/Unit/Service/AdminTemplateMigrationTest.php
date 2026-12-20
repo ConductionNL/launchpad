@@ -152,23 +152,43 @@ class AdminTemplateMigrationTest extends TestCase {
 		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $copy->getPermissionLevel());
 		$this->assertSame('template-7-support', $copy->getSlug());
 		$this->assertNotSame('uuid-7', $copy->getUuid());
-		$this->assertSame([], $this->defaults);
+		$this->assertSame(0, $copy->getIsDefault());
+		$this->assertSame(['sales', 'support'], $report[0]['defaultFor']);
+		$this->assertSame([['support', $copy->getUuid()], ['sales', 'uuid-7']], $this->defaults);
 	}//end testTargetedTemplateBecomesGroupDashboardOfEachGroup()
 
 	/**
-	 * A targeted default template becomes the only default of its groups.
+	 * A targeted template becomes the only default of its group, whatever
+	 * its own default flag said: it was what the members were shown.
 	 *
 	 * @return void
 	 */
-	public function testTargetedDefaultTemplateBecomesTheGroupDefault(): void {
-		$template = $this->template(id: 3, groups: ['conduction-medewerkers'], isDefault: true);
+	public function testTargetedTemplateBecomesTheGroupDefault(): void {
+		$template = $this->template(id: 3, groups: ['conduction-medewerkers'], isDefault: false);
 
 		$this->migration(templates: [$template])->run();
 
 		$this->assertSame([['conduction-medewerkers', 'uuid-3']], $this->cleared);
 		$this->assertSame([['conduction-medewerkers', 'uuid-3']], $this->defaults);
 		$this->assertSame([], $this->inserted);
-	}//end testTargetedDefaultTemplateBecomesTheGroupDefault()
+	}//end testTargetedTemplateBecomesTheGroupDefault()
+
+	/**
+	 * When two templates target one group the oldest keeps the default.
+	 *
+	 * @return void
+	 */
+	public function testTheOldestTemplateOfAGroupKeepsTheDefault(): void {
+		$newer = $this->template(id: 9, groups: ['staff'], isDefault: false);
+		$older = $this->template(id: 2, groups: ['staff', 'sales'], isDefault: false);
+
+		$report = $this->migration(templates: [$newer, $older])->dryRun();
+
+		$this->assertSame('uuid-2', $report[0]['uuid']);
+		$this->assertSame(['staff', 'sales'], $report[0]['defaultFor']);
+		$this->assertSame(['staff'], $report[1]['groups']);
+		$this->assertSame([], $report[1]['defaultFor']);
+	}//end testTheOldestTemplateOfAGroupKeepsTheDefault()
 
 	/**
 	 * An untargeted default template becomes the organisation default.
@@ -214,7 +234,7 @@ class AdminTemplateMigrationTest extends TestCase {
 		$report = $this->migration(templates: [$template])->dryRun();
 
 		$this->assertSame(['a', 'b'], $report[0]['groups']);
-		$this->assertTrue($report[0]['default']);
+		$this->assertSame(['a', 'b'], $report[0]['defaultFor']);
 		$this->assertSame(Dashboard::TYPE_ADMIN_TEMPLATE, $template->getType());
 		$this->assertSame([], $this->inserted);
 		$this->assertSame([], $this->defaults);

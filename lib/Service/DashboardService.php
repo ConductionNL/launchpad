@@ -85,6 +85,14 @@ class DashboardService {
 	];
 
 	/**
+	 * Group-rung wildcard: a group-shared dashboard of any group the viewer
+	 * is in (REQ-DASH-040). Not a valid Nextcloud group id.
+	 *
+	 * @var string
+	 */
+	private const ANY_GROUP = '*';
+
+	/**
 	 * Seed set: the default widget bundle.
 	 *
 	 * @var string
@@ -2325,7 +2333,12 @@ class DashboardService {
 	 */
 	private static function groupSharedRungs(string $groupId): array {
 		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
+			// REQ-DASH-040: no configured group order names one of the
+			// viewer's groups, so "their group's default" is the default of
+			// any group they are in (first in list order), still ahead of the
+			// organisation default.
 			return [
+				[self::ANY_GROUP, Dashboard::SOURCE_GROUP, true],
 				[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, true],
 				[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, false],
 			];
@@ -3355,13 +3368,13 @@ class DashboardService {
 	 * Whether a dashboard is a group-shared dashboard of the given group.
 	 *
 	 * @param Dashboard $dashboard The dashboard.
-	 * @param string    $groupId   The group ID.
+	 * @param string    $groupId   The group ID, or {@see self::ANY_GROUP}.
 	 *
 	 * @return bool True when it is.
 	 */
 	private static function isGroupSharedIn(Dashboard $dashboard, string $groupId): bool {
 		return $dashboard->getType() === Dashboard::TYPE_GROUP_SHARED
-			&& $dashboard->getGroupId() === $groupId;
+			&& ($groupId === self::ANY_GROUP || $dashboard->getGroupId() === $groupId);
 	}//end isGroupSharedIn()
 
 	/**

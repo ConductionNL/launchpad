@@ -34,8 +34,9 @@ use ReflectionClass;
  *
  * Rules (design.md of the change):
  * - targets g1..gn: the row itself becomes group-shared for g1, a copy with
- *   the same widgets is made for each further group;
- * - targeted and default: also the default of each of those groups;
+ *   the same widgets is made for each further group, and each becomes the
+ *   default of its group (the template was what those members were shown);
+ *   when several target one group, the oldest keeps the default;
  * - untargeted and default: the organisation default (`default` group);
  * - untargeted, not default: left alone, a gallery template only.
  *
@@ -68,56 +69,77 @@ class AdminTemplateMigration {
 	/**
 	 * What the migration would do, without writing anything (`--dry-run`).
 	 *
-	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, default: bool}>
+	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>}>
 	 *         One line per admin template; `action` is `group`, `organisation` or `gallery`.
 	 *
 	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-2
 	 */
 	public function dryRun(): array {
-		$report = [];
-		foreach ($this->dashboards->findAdminTemplates() as $template) {
-			$report[] = $this->plan(template: $template);
-		}
-
-		return $report;
+		return array_column($this->plans(), 'line');
 	}//end dryRun()
 
 	/**
 	 * Carry out the migration.
 	 *
-	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, default: bool}>
+	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>}>
 	 *         One line per admin template, as {@see self::dryRun()} reports it.
 	 *
 	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-2
 	 */
 	public function run(): array {
 		$report = [];
-		foreach ($this->dashboards->findAdminTemplates() as $template) {
-			$line = $this->plan(template: $template);
-			if ($line['action'] !== 'gallery') {
-				$this->apply(template: $template, groups: $line['groups'], isDefault: $line['default']);
+		foreach ($this->plans() as $plan) {
+			if ($plan['line']['action'] !== 'gallery') {
+				$this->apply(template: $plan['template'], groups: $plan['line']['groups'], defaultFor: $plan['line']['defaultFor']);
 			}
 
-			$report[] = $line;
+			$report[] = $plan['line'];
 		}
 
 		return $report;
 	}//end run()
 
 	/**
+	 * The plan for every admin template, oldest first.
+	 *
+	 * A template that targets a group was what that group's members were
+	 * shown, ahead of every group dashboard, so it becomes the group's
+	 * default. When several target one group the oldest one (lowest id)
+	 * keeps the default; the others become ordinary group dashboards.
+	 *
+	 * @return list<array{template: Dashboard, line: array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>}}>
+	 */
+	private function plans(): array {
+		$templates = $this->dashboards->findAdminTemplates();
+		usort($templates, static fn (Dashboard $a, Dashboard $b): int => (int)$a->getId() <=> (int)$b->getId());
+
+		$claimed = [];
+		$plans   = [];
+		foreach ($templates as $template) {
+			$line = $this->plan(template: $template);
+			$line['defaultFor'] = array_values(array_diff($line['defaultFor'], $claimed));
+			$claimed = array_merge($claimed, $line['defaultFor']);
+			$plans[] = ['template' => $template, 'line' => $line];
+		}
+
+		return $plans;
+	}//end plans()
+
+	/**
 	 * What one template becomes.
 	 *
 	 * @param Dashboard $template The admin template.
 	 *
-	 * @return array{uuid: string, name: string, action: string, groups: list<string>, default: bool}
+	 * @return array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>}
 	 */
 	private function plan(Dashboard $template): array {
-		$groups    = $this->targetGroups(template: $template);
-		$isDefault = (int)$template->getIsDefault() === 1;
-		$action    = 'group';
-		if ($groups === [] && $isDefault === true) {
-			$action = 'organisation';
-			$groups = [Dashboard::DEFAULT_GROUP_ID];
+		$groups     = $this->targetGroups(template: $template);
+		$action     = 'group';
+		$defaultFor = $groups;
+		if ($groups === [] && (int)$template->getIsDefault() === 1) {
+			$action     = 'organisation';
+			$groups     = [Dashboard::DEFAULT_GROUP_ID];
+			$defaultFor = $groups;
 		}
 
 		if ($groups === []) {
@@ -125,11 +147,11 @@ class AdminTemplateMigration {
 		}
 
 		return [
-			'uuid'    => (string)$template->getUuid(),
-			'name'    => (string)$template->getName(),
-			'action'  => $action,
-			'groups'  => $groups,
-			'default' => $isDefault,
+			'uuid'       => (string)$template->getUuid(),
+			'name'       => (string)$template->getName(),
+			'action'     => $action,
+			'groups'     => $groups,
+			'defaultFor' => $defaultFor,
 		];
 	}//end plan()
 
@@ -155,25 +177,26 @@ class AdminTemplateMigration {
 	/**
 	 * Convert the template in place for the first group and copy it for the rest.
 	 *
-	 * @param Dashboard    $template  The admin template.
-	 * @param list<string> $groups    The groups it becomes the dashboard of.
-	 * @param bool         $isDefault Whether it becomes their default.
+	 * @param Dashboard    $template   The admin template.
+	 * @param list<string> $groups     The groups it becomes the dashboard of.
+	 * @param list<string> $defaultFor The groups it becomes the default of.
 	 *
 	 * @return void
 	 */
-	private function apply(Dashboard $template, array $groups, bool $isDefault): void {
-		$first = array_shift($groups);
+	private function apply(Dashboard $template, array $groups, array $defaultFor): void {
+		$first = (string)array_shift($groups);
 		foreach ($groups as $group) {
-			$this->copyFor(source: $template, groupId: $group, isDefault: $isDefault);
+			$this->copyFor(source: $template, groupId: $group, isDefault: in_array($group, $defaultFor, true));
 		}
 
 		$template->setType(Dashboard::TYPE_GROUP_SHARED);
 		$template->setGroupId($first);
 		$template->setTargetGroups(null);
+		$template->setIsDefault(0);
 		$template->setUpdatedAt($this->now());
 		$this->dashboards->update(entity: $template);
-		if ($isDefault === true) {
-			$this->makeDefault(groupId: (string)$first, uuid: (string)$template->getUuid());
+		if (in_array($first, $defaultFor, true) === true) {
+			$this->makeDefault(groupId: $first, uuid: (string)$template->getUuid());
 		}
 	}//end apply()
 
@@ -202,6 +225,7 @@ class AdminTemplateMigration {
 		$copy->setType(Dashboard::TYPE_GROUP_SHARED);
 		$copy->setGroupId($groupId);
 		$copy->setTargetGroups(null);
+		$copy->setIsDefault(0);
 		$slug = (string)$source->getSlug();
 		if ($slug !== '') {
 			$copy->setSlug($slug.'-'.$groupId);

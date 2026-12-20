@@ -34,14 +34,14 @@ class MigrateAdminTemplatesCommandTest extends TestCase {
 	/**
 	 * A report with one line of every kind.
 	 *
-	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, default: bool}>
+	 * @return list<array{uuid: string, name: string, action: string, groups: list<string>, defaultFor: list<string>}>
 	 */
 	private function report(): array {
 		return [
-			['uuid' => 'u1', 'name' => 'Vandaag', 'action' => 'group', 'groups' => ['staff'], 'default' => true],
-			['uuid' => 'u2', 'name' => 'Sales', 'action' => 'group', 'groups' => ['sales', 'support'], 'default' => false],
-			['uuid' => 'u3', 'name' => 'Start', 'action' => 'organisation', 'groups' => ['default'], 'default' => true],
-			['uuid' => 'u4', 'name' => 'Idee', 'action' => 'gallery', 'groups' => [], 'default' => false],
+			['uuid' => 'u1', 'name' => 'Vandaag', 'action' => 'group', 'groups' => ['staff'], 'defaultFor' => ['staff']],
+			['uuid' => 'u2', 'name' => 'Sales', 'action' => 'group', 'groups' => ['sales', 'support'], 'defaultFor' => ['sales']],
+			['uuid' => 'u3', 'name' => 'Start', 'action' => 'organisation', 'groups' => ['default'], 'defaultFor' => ['default']],
+			['uuid' => 'u4', 'name' => 'Idee', 'action' => 'gallery', 'groups' => [], 'defaultFor' => []],
 		];
 	}//end report()
 
@@ -58,8 +58,8 @@ class MigrateAdminTemplatesCommandTest extends TestCase {
 
 		$this->assertSame(0, $tester->execute([]));
 		$out = $tester->getDisplay();
-		$this->assertStringContainsString('"Vandaag" (u1): becomes the default dashboard of staff.', $out);
-		$this->assertStringContainsString('"Sales" (u2): becomes the group dashboard of sales, support.', $out);
+		$this->assertStringContainsString('"Vandaag" (u1): becomes a group dashboard of staff, and the default of staff.', $out);
+		$this->assertStringContainsString('"Sales" (u2): becomes a group dashboard of sales, support, and the default of sales.', $out);
 		$this->assertStringContainsString('"Start" (u3): becomes the organisation default.', $out);
 		$this->assertStringContainsString('"Idee" (u4): stays a gallery template.', $out);
 		$this->assertStringNotContainsString('[dry run]', $out);

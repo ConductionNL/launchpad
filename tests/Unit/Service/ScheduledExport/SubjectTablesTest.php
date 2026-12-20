@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\LaunchPad\Service\ScheduledExport\SubjectTables
+ * @covers \OCA\LaunchPad\Service\ScheduledExport\ChartTable
  * @uses \OCA\LaunchPad\Db\Dashboard
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
  * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleDetector

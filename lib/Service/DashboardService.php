@@ -3785,10 +3785,9 @@ class DashboardService {
 	 *   row 0..2 : Conduction (0..3) | Sendent (4..7) | Nextcloud (8..11)
 	 *   row 3..7 : Files (0..11)
 	 *
-	 * Admin-created template dashboards skip this seed — templates run
-	 * through the resolver path
-	 * ({@see self::dashResolver::handleTemplateResult()}) and ship the
-	 * widget set their author intended.
+	 * A dashboard made from a template skips this seed: "Use this template"
+	 * forks the template ({@see self::forkAsPersonal()}) and ships the
+	 * widget set its author intended.
 	 *
 	 * The tile content is persisted via the legacy flat
 	 * `tile{Title,Icon,IconType,BackgroundColor,TextColor,LinkType,LinkValue}`

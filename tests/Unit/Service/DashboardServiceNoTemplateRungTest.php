@@ -160,7 +160,6 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 				dashResolver: new DashboardResolver(
 					dashboardMapper: $dashboardMapper,
 					placementMapper: $placementMapper,
-					templateService: $templateService,
 				),
 				adminTemplateService: $adminTemplateService
 			),

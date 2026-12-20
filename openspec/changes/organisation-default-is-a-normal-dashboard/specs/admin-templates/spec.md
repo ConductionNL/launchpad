@@ -88,3 +88,19 @@ never be served as a live dashboard.
 ### Requirement: REQ-TMPL-019 A member is shown their template on the first visit
 
 Reason: an admin template is no longer served as a live dashboard; the organisation or group default is.
+
+### Requirement: Template Distribution on First Access (REQ-TMPL-005)
+
+Reason: opening Launchpad never makes a copy of a template any more (REQ-TMPL-025, "Opening Launchpad makes no copy").
+A member starts from a template through New from a template; what opens first is the organisation or group default.
+Copies made before this change stay the members' own dashboards.
+
+### Requirement: Template Group Resolution (REQ-TMPL-010)
+
+Reason: it governed which template a first visit handed out, and nothing is handed out on a visit now. Who is offered a
+template in the gallery is REQ-TMPL-018's audience rule, which reads the user's groups at request time.
+
+### Requirement: REQ-TMPL-021 One rule picks the template when several target the same group
+
+Reason: no template is picked for a visit any more. Several templates for one group are all offered in the gallery;
+when the migration (REQ-TMPL-024) meets several live templates for one group, the oldest becomes its default.

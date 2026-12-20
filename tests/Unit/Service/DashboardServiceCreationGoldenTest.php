@@ -232,7 +232,6 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 	public function testProvisionWithATemplateServesNothing(): void {
 		$template = new Dashboard();
 		$this->settingMapper->method('getValue')->willReturn(false);
-		$this->resolver->expects($this->never())->method('handleTemplateResult');
 
 		$this->assertNull($this->call($this->service(), 'tryCreateFromTemplate', 'alice'));
 	}

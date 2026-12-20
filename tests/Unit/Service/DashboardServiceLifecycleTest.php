@@ -589,7 +589,6 @@ class DashboardServiceLifecycleTest extends TestCase {
 	public function testATemplateIsNeverCopiedOnARead(): void {
 		$template = $this->dashboard(id: 20, uuid: 'u-20', owner: null);
 		$this->templateService->expects($this->never())->method('createDashboardFromTemplate');
-		$this->dashResolver->expects($this->never())->method('handleTemplateResult');
 		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
 		$this->dashboardMapper->method('findByUserId')->willReturn([]);

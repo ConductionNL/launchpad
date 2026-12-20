@@ -32,7 +32,10 @@ class InfoXmlAlignmentTest extends TestCase {
 	 * @return SimpleXMLElement The parsed document
 	 */
 	private function info(): SimpleXMLElement {
-		$xml = simplexml_load_file(filename: dirname(__DIR__, 3).'/appinfo/info.xml');
+		// File_get_contents() + simplexml_load_string(), not simplexml_load_file():
+		// under the Nextcloud bootstrap lib/base.php disables the external entity
+		// loader, so loading by file name returns false.
+		$xml = simplexml_load_string(data: (string) file_get_contents(filename: dirname(__DIR__, 3).'/appinfo/info.xml'));
 		$this->assertInstanceOf(expected: SimpleXMLElement::class, actual: $xml);
 		return $xml;
 	}//end info()

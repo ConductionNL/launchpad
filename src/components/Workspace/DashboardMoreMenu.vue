@@ -105,6 +105,15 @@ export default {
 			default: '',
 		},
 
+		/**
+		 * The dashboard `/apps/launchpad` opens when nothing is pinned: the
+		 * list's default badge sits here then (REQ-DASH-040).
+		 */
+		startUuid: {
+			type: String,
+			default: '',
+		},
+
 		/** Whether the person may edit the active dashboard. */
 		canEdit: {
 			type: Boolean,
@@ -180,6 +189,7 @@ export default {
 		'setDefault',
 		'delete',
 		'newDashboard',
+		'newFromTemplate',
 		'detailFilter',
 		'expandDashboards',
 	],
@@ -199,7 +209,7 @@ export default {
 				groupDashboards: this.groupDashboards,
 				sharedDashboards: this.sharedDashboards,
 				activeId: this.dashboard?.id ?? null,
-				defaultUuid: this.defaultUuid,
+				defaultUuid: this.defaultUuid || this.startUuid,
 				favourites: this.favourites,
 				expanded: this.dashboardsExpanded,
 				onSwitch: (id, source) => this.$emit('switch', id, source),
@@ -209,6 +219,9 @@ export default {
 				onToggleTree: (uuid) => this.toggleTree(uuid),
 				onNewDashboard: this.canCreate
 					? () => this.$emit('newDashboard')
+					: null,
+				onNewFromTemplate: this.canCreate
+					? () => this.$emit('newFromTemplate')
 					: null,
 			})
 		},

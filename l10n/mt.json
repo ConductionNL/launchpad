@@ -2966,6 +2966,7 @@
         "The link to this content has expired.": "Il-link għal dan il-kontenut skada.",
         "The link to this content has been withdrawn.": "Il-link għal dan il-kontenut ġie rtirat.",
         "This content cannot be shown on this website.": "Dan il-kontenut ma jistax jintwera fuq dan is-sit web.",
+        "Launchpad is not available for your account.": "Launchpad mhux disponibbli għall-kont tiegħek.",
         "The content could not be loaded.": "Il-kontenut ma setax jitgħabba.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n talba waslet wara li t-token ġie rrevokat.", "%n talbiet waslu wara li t-token ġie rrevokat.", "%n-il talba waslu wara li t-token ġie rrevokat.", "%n talba waslu wara li t-token ġie rrevokat."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token tal-inkorporazzjoni juża din it-tema u jaqa' lura għat-tema default.", "%n tokens tal-inkorporazzjoni jużaw din it-tema u jaqgħu lura għat-tema default.", "%n-il token tal-inkorporazzjoni jużaw din it-tema u jaqgħu lura għat-tema default.", "%n token tal-inkorporazzjoni jużaw din it-tema u jaqgħu lura għat-tema default."],
@@ -3750,6 +3751,17 @@
         "How long rendered files and run records are kept.": "Kemm jinżammu l-fajls maħluqa u r-rekords tal-ġirjiet.",
         "When the export runs next.": "Meta ssir l-esportazzjoni li jmiss.",
         "When the export last ran.": "Meta saret l-aħħar esportazzjoni.",
-        "How the last run went.": "Kif marret l-aħħar ġirja."
+        "How the last run went.": "Kif marret l-aħħar ġirja.",
+        "New from a template": "Ġdid minn mudell",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Agħżel punt tat-tluq. Ikollok dashboard tiegħek bil-widgets tiegħu, u tista' tbiddel kollox.",
+        "The templates could not be loaded.": "Il-mudelli ma setgħux jitgħabbew.",
+        "There are no templates for you yet.": "Għad m'hemmx mudelli għalik.",
+        "Use the template {name}": "Uża l-mudell {name}",
+        "Use this template": "Uża dan il-mudell",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Dashboard tal-grupp huwa dashboard normali maqsum ma' grupp. Agħmel wieħed prestabbilit u jinfetaħ l-ewwel għal dak il-grupp. Il-prestabbilit tal-organizzazzjoni kollha jinfetaħ għal kull min il-gruppi tiegħu m'għandhomx wieħed.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Il-mudelli huma punti tat-tluq. Min jagħżel wieħed taħt Ġdid minn mudell jieħu dashboard tiegħu. X'jinfetaħ l-ewwel tissettjah fit-tab Dashboards tal-grupp.",
+        "Whole organisation": "L-organizzazzjoni kollha",
+        "Give the tile a name.": "Agħti isem lit-tile.",
+        "Enter the web address the tile opens.": "Daħħal l-indirizz tal-web li jiftaħ it-tile."
     }
 }

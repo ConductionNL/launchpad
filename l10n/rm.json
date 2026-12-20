@@ -2960,6 +2960,7 @@
         "The link to this content has expired.": "La colliaziun a quest cuntegn è scadida.",
         "The link to this content has been withdrawn.": "La colliaziun a quest cuntegn è vegnida retratga.",
         "This content cannot be shown on this website.": "Quest cuntegn na po betg vegnir mussà sin questa website.",
+        "Launchpad is not available for your account.": "Launchpad n’è betg disponibel per Voss conto.",
         "The content could not be loaded.": "Il cuntegn n'ha betg pudì vegnir chargià.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n dumondas èn arrivadas suenter che il token è vegnì revocà.", "%n dumondas èn arrivadas suenter che il token è vegnì revocà."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n tokens d'integraziun duvran quest tema e returnan al tema predefinì.", "%n tokens d'integraziun duvran quest tema e returnan al tema predefinì."],
@@ -3744,6 +3745,17 @@
         "How long rendered files and run records are kept.": "Quant ditg che datotecas generadas e protocols dals decurs vegnan conservads.",
         "When the export runs next.": "Cura che l'export vegn exequì la proxima giada.",
         "When the export last ran.": "Cura che l'export è vegnì exequì l'ultima giada.",
-        "How the last run went.": "Co ch'il davos decurs è ì."
+        "How the last run went.": "Co ch'il davos decurs è ì.",
+        "New from a template": "Nov d'in model",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Tscherna in punct da partenza. Ti survegns tes agen dashboard cun ses widgets e pos midar tut.",
+        "The templates could not be loaded.": "Ils models n'han betg pudì vegnir chargiads.",
+        "There are no templates for you yet.": "I na dat anc nagins models per tai.",
+        "Use the template {name}": "Utilisar il model {name}",
+        "Use this template": "Utilisar quest model",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "In tabla da gruppa è ina tabla normala che vegn partida cun ina gruppa. Fa ina da standard e quella s'avra l'emprima per questa gruppa. Il standard da l'entira organisaziun s'avra per tuttas e tuts, da las gruppas da las qualas nagina n'ha in.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Models èn puncts da partenza. Tgi che tscherna in sut Nov d'in model, survegn atgna tabla. Tge che s'avra l'emprim, fixeschas ti en il tab Tabladis da gruppa.",
+        "Whole organisation": "Entira organisaziun",
+        "Give the tile a name.": "Dà in num a la plattatscha.",
+        "Enter the web address the tile opens.": "Endatescha l'adressa web che la plattatscha avra."
     }
 }

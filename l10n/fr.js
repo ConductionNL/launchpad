@@ -2947,6 +2947,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Le lien vers ce contenu a expiré.",
     "The link to this content has been withdrawn." : "Le lien vers ce contenu a été retiré.",
     "This content cannot be shown on this website." : "Ce contenu ne peut pas être affiché sur ce site web.",
+    "Launchpad is not available for your account." : "Launchpad n’est pas disponible pour votre compte.",
     "The content could not be loaded." : "Le contenu n’a pas pu être chargé.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n requête est arrivée après la révocation du jeton.", "%n requêtes sont arrivées après la révocation du jeton."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n jeton d’intégration utilise ce thème et revient au thème par défaut.", "%n jetons d’intégration utilisent ce thème et reviennent au thème par défaut."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Durée de conservation des fichiers générés et des historiques d'exécution.",
     "When the export runs next." : "Quand l'export s'exécutera la prochaine fois.",
     "When the export last ran." : "Quand l'export s'est exécuté pour la dernière fois.",
-    "How the last run went." : "Comment s'est déroulée la dernière exécution."
+    "How the last run went." : "Comment s'est déroulée la dernière exécution.",
+    "New from a template" : "Nouveau à partir d'un modèle",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Choisissez un point de départ. Vous obtenez votre propre tableau de bord avec ses widgets et vous pouvez tout modifier.",
+    "The templates could not be loaded." : "Les modèles n'ont pas pu être chargés.",
+    "There are no templates for you yet." : "Il n'y a pas encore de modèles pour vous.",
+    "Use the template {name}" : "Utiliser le modèle {name}",
+    "Use this template" : "Utiliser ce modèle",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Un tableau de bord de groupe est un tableau de bord normal partagé avec un groupe. Définissez-en un par défaut et il s'ouvre en premier pour ce groupe. Le tableau par défaut de toute l'organisation s'ouvre pour toute personne dont les groupes n'en ont pas.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Les modèles sont des points de départ. Une personne en choisit un via Nouveau à partir d'un modèle et obtient son propre tableau de bord. Ce qui s'ouvre en premier se règle dans l'onglet Tableaux de bord de groupe.",
+    "Whole organisation" : "Toute l'organisation",
+    "Give the tile a name." : "Donnez un nom à la tuile.",
+    "Enter the web address the tile opens." : "Saisissez l'adresse web que la tuile ouvre."
 },
 "nplurals=2; plural=(n > 1);"
 );

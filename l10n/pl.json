@@ -2963,6 +2963,7 @@
         "The link to this content has expired.": "Link do tej zawartości wygasł.",
         "The link to this content has been withdrawn.": "Link do tej zawartości został wycofany.",
         "This content cannot be shown on this website.": "Tej zawartości nie można pokazać na tej stronie.",
+        "Launchpad is not available for your account.": "Launchpad nie jest dostępny dla Twojego konta.",
         "The content could not be loaded.": "Nie udało się wczytać zawartości.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n żądanie dotarło po cofnięciu tokenu.", "%n żądania dotarły po cofnięciu tokenu.", "%n żądań dotarło po cofnięciu tokenu."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token osadzania używa tego motywu i wraca do motywu domyślnego.", "%n tokeny osadzania używają tego motywu i wracają do motywu domyślnego.", "%n tokenów osadzania używa tego motywu i wraca do motywu domyślnego."],
@@ -3747,6 +3748,17 @@
         "How long rendered files and run records are kept.": "Jak długo przechowywane są utworzone pliki i zapisy uruchomień.",
         "When the export runs next.": "Kiedy eksport zostanie uruchomiony następnym razem.",
         "When the export last ran.": "Kiedy eksport był ostatnio uruchomiony.",
-        "How the last run went.": "Jak przebiegło ostatnie uruchomienie."
+        "How the last run went.": "Jak przebiegło ostatnie uruchomienie.",
+        "New from a template": "Nowy z szablonu",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Wybierz punkt wyjścia. Otrzymasz własny pulpit z jego widżetami i możesz wszystko zmienić.",
+        "The templates could not be loaded.": "Nie udało się wczytać szablonów.",
+        "There are no templates for you yet.": "Nie ma jeszcze dla Ciebie szablonów.",
+        "Use the template {name}": "Użyj szablonu {name}",
+        "Use this template": "Użyj tego szablonu",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Grupowy pulpit nawigacyjny to zwykły pulpit udostępniony grupie. Ustaw jeden jako domyślny, a otworzy się jako pierwszy dla tej grupy. Domyślny pulpit całej organizacji otwiera się każdemu, którego grupy go nie mają.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Szablony to punkty wyjścia. Kto wybierze szablon w Nowy z szablonu, dostaje własny pulpit. To, co otwiera się jako pierwsze, ustawisz na karcie Grupowe pulpity nawigacyjne.",
+        "Whole organisation": "Cała organizacja",
+        "Give the tile a name.": "Nadaj kafelkowi nazwę.",
+        "Enter the web address the tile opens.": "Wpisz adres internetowy, który otwiera kafelek."
     }
 }

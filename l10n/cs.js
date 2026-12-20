@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Platnost odkazu na tento obsah vypršela.",
     "The link to this content has been withdrawn." : "Odkaz na tento obsah byl stažen.",
     "This content cannot be shown on this website." : "Tento obsah nelze na tomto webu zobrazit.",
+    "Launchpad is not available for your account." : "Launchpad není pro váš účet dostupný.",
     "The content could not be loaded." : "Obsah se nepodařilo načíst.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["Po odvolání tokenu přišel %n požadavek.", "Po odvolání tokenu přišly %n požadavky.", "Po odvolání tokenu přišlo %n požadavků."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n token pro vložení používá tento motiv a přejde na výchozí motiv.", "%n tokeny pro vložení používají tento motiv a přejdou na výchozí motiv.", "%n tokenů pro vložení používá tento motiv a přejde na výchozí motiv."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Jak dlouho se uchovávají vytvořené soubory a záznamy běhů.",
     "When the export runs next." : "Kdy export poběží příště.",
     "When the export last ran." : "Kdy export běžel naposledy.",
-    "How the last run went." : "Jak proběhl poslední běh."
+    "How the last run went." : "Jak proběhl poslední běh.",
+    "New from a template" : "Nový ze šablony",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Vyberte výchozí bod. Dostanete vlastní nástěnku s jejími widgety a můžete změnit cokoli.",
+    "The templates could not be loaded." : "Šablony se nepodařilo načíst.",
+    "There are no templates for you yet." : "Zatím pro vás nejsou žádné šablony.",
+    "Use the template {name}" : "Použít šablonu {name}",
+    "Use this template" : "Použít tuto šablonu",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Skupinová nástěnka je běžná nástěnka sdílená se skupinou. Nastavte jednu jako výchozí a pro tuto skupinu se otevře jako první. Výchozí nástěnka celé organizace se otevře každému, jehož skupiny žádnou nemají.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Šablony jsou výchozí body. Kdo si vybere šablonu v nabídce Nový ze šablony, dostane vlastní nástěnku. Co se otevře jako první, nastavíte na kartě Skupinové nástěnky.",
+    "Whole organisation" : "Celá organizace",
+    "Give the tile a name." : "Pojmenujte dlaždici.",
+    "Enter the web address the tile opens." : "Zadejte webovou adresu, kterou dlaždice otevře."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

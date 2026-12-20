@@ -31,6 +31,7 @@ use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
+use OCA\LaunchPad\Service\PortalUserPolicy;
 use OCA\LaunchPad\Support\FleetAppId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -61,12 +62,15 @@ class PageController extends Controller {
 	 * @param PageSources         $sources The initial state, widget, dashboard and admin template services.
 	 * @param IUserSession        $userSession Active user session.
 	 * @param PageSettingsSources $settings The role feature, tree and admin settings services and the logger.
+	 * @param PortalUserPolicy|null $portalUsers Whether the reader signs in to a portal only, who gets
+	 *                                          the not-available page (REQ-DASH-041).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PageSources $sources,
 		private readonly IUserSession $userSession,
 		private readonly PageSettingsSources $settings,
+		private readonly ?PortalUserPolicy $portalUsers=null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -122,16 +126,28 @@ class PageController extends Controller {
 	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(string $deepLink = ''): TemplateResponse {
+		// REQ-DASH-041: a portal-only user who opens the app by its address gets
+		// one plain line, not the empty workspace with its create button and tour.
+		$userId = $this->resolveUserId();
+		if ($userId !== '' && $this->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return new TemplateResponse(
+				appName: Application::APP_ID,
+				templateName: 'not-available',
+				params: [],
+				renderAs: TemplateResponse::RENDER_AS_USER
+			);
+		}
+
 		$this->addAssets(script: 'launchpad-main');
 
 		// Settings are read once and reused below; getSettings() resolves every
 		// safe default, so neither read throws on an unset key.
 		$settings = $this->settings->adminSettingsService->getSettings();
-		$userId = $this->resolveUserId();
 		$allowedWidgets = $this->allowedWidgets(userId: $userId);
 		$widgets = AllowedWidgetFilter::permitted(
 			widgets: $this->resolveWidgetCatalogue(settings: $settings),

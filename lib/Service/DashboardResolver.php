@@ -32,7 +32,6 @@ class DashboardResolver {
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
-	 * @param TemplateService $templateService Template service.
 	 * @param DashboardShareService|null $shareService Share service used to
 	 *                                                 resolve dashboards
 	 *                                                 shared WITH the user
@@ -47,7 +46,6 @@ class DashboardResolver {
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly TemplateService $templateService,
 		private readonly ?DashboardShareService $shareService = null,
 	) {
 	}//end __construct()
@@ -192,38 +190,6 @@ class DashboardResolver {
 
 		return $dashboard;
 	}//end sharedDashboard()
-
-	/**
-	 * Handle a template-based dashboard result.
-	 *
-	 * @param Dashboard $template The template.
-	 * @param bool $allowUserDashboards Whether user dashboards allowed.
-	 * @param string $userId The user ID.
-	 *
-	 * @return array The dashboard result.
-	 *
-	 * @spec openspec/specs/dashboards/spec.md
-	 */
-	public function handleTemplateResult(
-		Dashboard $template,
-		bool $allowUserDashboards,
-		string $userId,
-	): array {
-		if ($allowUserDashboards === true) {
-			$dashboard = $this->templateService->createDashboardFromTemplate(
-				userId: $userId,
-				template: $template
-			);
-
-			return $this->resultWithPlacements(dashboard: $dashboard);
-		}
-
-		return [
-			'dashboard' => $template,
-			'placements' => $this->placementsOf(dashboard: $template),
-			'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
-		];
-	}//end handleTemplateResult()
 
 	/**
 	 * Build a standard dashboard result array.

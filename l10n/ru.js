@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Срок действия ссылки на это содержимое истёк.",
     "The link to this content has been withdrawn." : "Ссылка на это содержимое отозвана.",
     "This content cannot be shown on this website." : "Это содержимое нельзя показать на этом сайте.",
+    "Launchpad is not available for your account." : "Launchpad недоступен для вашей учётной записи.",
     "The content could not be loaded." : "Не удалось загрузить содержимое.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n запрос поступил после отзыва токена.", "%n запроса поступили после отзыва токена.", "%n запросов поступили после отзыва токена."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n токен встраивания использует эту тему и вернётся к теме по умолчанию.", "%n токена встраивания используют эту тему и вернутся к теме по умолчанию.", "%n токенов встраивания используют эту тему и вернутся к теме по умолчанию."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Как долго хранятся созданные файлы и записи запусков.",
     "When the export runs next." : "Когда экспорт выполнится в следующий раз.",
     "When the export last ran." : "Когда экспорт выполнялся в последний раз.",
-    "How the last run went." : "Как прошёл последний запуск."
+    "How the last run went." : "Как прошёл последний запуск.",
+    "New from a template" : "Новый из шаблона",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Выберите отправную точку. Вы получите собственную панель с её виджетами и сможете изменить всё.",
+    "The templates could not be loaded." : "Не удалось загрузить шаблоны.",
+    "There are no templates for you yet." : "Для вас пока нет шаблонов.",
+    "Use the template {name}" : "Использовать шаблон {name}",
+    "Use this template" : "Использовать этот шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Дашборд группы — это обычный дашборд, общий для группы. Сделайте один дашбордом по умолчанию, и он будет открываться первым для этой группы. Дашборд по умолчанию всей организации открывается у всех, чьи группы своего не имеют.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблоны — это отправные точки. Тот, кто выбирает шаблон в меню Новый из шаблона, получает собственный дашборд. Что открывается первым, задаётся на вкладке Дашборды группы.",
+    "Whole organisation" : "Вся организация",
+    "Give the tile a name." : "Дайте плитке название.",
+    "Enter the web address the tile opens." : "Введите веб-адрес, который открывает плитка."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

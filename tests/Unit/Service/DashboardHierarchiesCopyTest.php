@@ -21,12 +21,10 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\TemplateService;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -101,8 +99,6 @@ class DashboardHierarchiesCopyTest extends TestCase {
 		$service = new TemplateService(
 			dashboardMapper: $mapper,
 			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 		);
 
 		$copy = $service->createDashboardFromTemplate(userId: 'alice', template: self::withHierarchy(dashboardId: 4, uuid: 'tpl'));

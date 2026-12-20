@@ -75,21 +75,12 @@ class ExportFire {
 	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-002-background-runner-fires-schedules-without-an-active-browser-session
 	 */
 	public function fire(array $export, FireTrigger $trigger): array {
-		$now = $this->support->time->now();
-		if ($this->inProgress(exportId: (string)($export['id'] ?? '')) === true) {
-			$run = $this->log->skipped(export: $export, trigger: $trigger, skip: ['status' => 'partial', 'reason' => self::REASON_OVERLAP]);
-			$this->finish(export: $export, run: $run, trigger: $trigger);
-			return $run;
+		$skipped = $this->skipIfBlocked(export: $export, trigger: $trigger);
+		if ($skipped !== null) {
+			return $skipped;
 		}
 
-		$creator = $this->support->users->get((string)($export['createdBy'] ?? ''));
-		if ($creator === null || $creator->isEnabled() === false) {
-			$run = $this->log->skipped(export: $export, trigger: $trigger, skip: ['status' => 'failed', 'reason' => self::REASON_CREATOR_DISABLED]);
-			$this->support->notifier->failed(export: $export + ['creatorEnabled' => false], reason: self::REASON_CREATOR_DISABLED);
-			$this->finish(export: $export, run: $run, trigger: $trigger);
-			return $run;
-		}
-
+		$now    = $this->support->time->now();
 		$run    = $this->log->start(export: $export, trigger: $trigger);
 		$secret = $this->exports->forDispatch(id: (string)($export['id'] ?? '')) ?? $export;
 
@@ -125,6 +116,35 @@ class ExportFire {
 
 		return $run;
 	}//end fire()
+
+	/**
+	 * Log, settle and return a skipped run when this export may not fire now:
+	 * a run of it is still in progress, or its creator is gone or disabled.
+	 *
+	 * @param array<string, mixed> $export  The export.
+	 * @param FireTrigger          $trigger What fired it.
+	 *
+	 * @return array<string, mixed>|null The skipped run, or null when it may fire.
+	 *
+	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-002-background-runner-fires-schedules-without-an-active-browser-session
+	 */
+	private function skipIfBlocked(array $export, FireTrigger $trigger): ?array {
+		if ($this->inProgress(exportId: (string)($export['id'] ?? '')) === true) {
+			$run = $this->log->skipped(export: $export, trigger: $trigger, skip: ['status' => 'partial', 'reason' => self::REASON_OVERLAP]);
+			$this->finish(export: $export, run: $run, trigger: $trigger);
+			return $run;
+		}
+
+		$creator = $this->support->users->get((string)($export['createdBy'] ?? ''));
+		if ($creator === null || $creator->isEnabled() === false) {
+			$run = $this->log->skipped(export: $export, trigger: $trigger, skip: ['status' => 'failed', 'reason' => self::REASON_CREATOR_DISABLED]);
+			$this->support->notifier->failed(export: $export + ['creatorEnabled' => false], reason: self::REASON_CREATOR_DISABLED);
+			$this->finish(export: $export, run: $run, trigger: $trigger);
+			return $run;
+		}
+
+		return null;
+	}//end skipIfBlocked()
 
 	/**
 	 * Attempt every delivery whose retry is due, and close the rows that settle.

@@ -502,6 +502,28 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testPublishingWithATakeDownTimeNormalisesItAndAnnounces()
 
 	/**
+	 * Republishing when the published version stays the same announces
+	 * nothing: only a newly live version is announced (#713).
+	 *
+	 * @return void
+	 */
+	public function testRepublishingTheSameVersionAnnouncesNothing(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5');
+		$dashboard->setPublishedVersionId(42);
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+
+		$publication = $this->createMock(DashboardPublicationService::class);
+		$publication->expects($this->once())->method('publish')->willReturn($dashboard);
+		$activity = $this->createMock(DashboardActivityEmitter::class);
+		$activity->expects($this->never())->method('published');
+
+		$result = $this->service(publication: $publication, activity: $activity)
+			->publishDashboard(uuid: 'u-5', userId: 'alice');
+
+		$this->assertSame(expected: $dashboard, actual: $result);
+	}//end testRepublishingTheSameVersionAnnouncesNothing()
+
+	/**
 	 * A blank or unparseable take-down time is refused before publishing.
 	 *
 	 * @return void
@@ -580,59 +602,28 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testAShareWithoutALevelOnTheStartPageOpensEditableForAnAdmin()
 
 	/**
-	 * A member with role layout defaults who owns nothing gets the template
-	 * answer from the role rung, even when the template rung stepped aside.
+	 * REQ-DASH-040: an applicable template is never copied or served on a
+	 * read, also not for a member whose primary group is the default group
+	 * and who owns nothing.
 	 *
 	 * @return void
 	 */
-	public function testTheRoleRungAnswersWithTheTemplateResult(): void {
-		$this->prefs[DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY] = 'u-gone';
+	public function testATemplateIsNeverCopiedOnARead(): void {
 		$template = $this->dashboard(id: 20, uuid: 'u-20', owner: null);
-		$this->templateService->method('getApplicableTemplate')->willReturn($template);
+		$this->templateService->expects($this->never())->method('createDashboardFromTemplate');
+		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
+		$this->dashboardMapper->method('findByUserId')->willReturn([]);
 		$this->dashboardMapper->method('findDueScheduled')->willReturn([]);
 		$this->dashboardMapper->method('findVisibleToUser')->willReturn([]);
-		$this->dashboardMapper->method('findByUserId')->willReturn([]);
 		$this->dashResolver->method('findSharedDashboards')->willReturn([]);
-		$copy = $this->dashboard(id: 21, uuid: 'u-21');
-		$this->dashResolver->expects($this->once())->method('handleTemplateResult')
-			->with(template: $template, allowUserDashboards: false, userId: 'alice')
-			->willReturn(['dashboard' => $copy, 'placements' => [], 'permissionLevel' => Dashboard::PERMISSION_FULL]);
-		$roles = $this->createMock(RoleFeaturePermissionService::class);
-		$roles->method('hasRoleLayoutDefaultsFor')->willReturn(true);
-
-		$result = $this->service(limits: new DashboardLimits(roleFeaturePerm: $roles))->getEffectiveDashboard(userId: 'alice');
-
-		$this->assertSame(expected: $copy, actual: $result['dashboard']);
-	}//end testTheRoleRungAnswersWithTheTemplateResult()
-
-	/**
-	 * With personal dashboards on, a template for everyone is copied for a
-	 * member whose primary group is the default group, and the copy is
-	 * remembered as their start dashboard.
-	 *
-	 * @return void
-	 */
-	public function testATemplateIsCopiedWhenThePrimaryGroupIsTheDefault(): void {
-		$template = $this->dashboard(id: 20, uuid: 'u-20', owner: null);
-		$copy     = $this->dashboard(id: 21, uuid: 'u-21');
-		$this->templateService->method('getApplicableTemplate')->willReturn($template);
-		$this->templateService->expects($this->once())->method('createDashboardFromTemplate')
-			->with(userId: 'alice', template: $template)->willReturn($copy);
-		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
-		$this->dashboardMapper->method('findByUserId')->willReturn([]);
 		$this->settingMapper->method('getValue')->willReturn(true);
-		$this->config->expects($this->once())->method('setUserValue')
-			->with(userId: 'alice', appName: 'launchpad', key: DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY, value: 'u-21');
-		$this->placementMapper->method('findByDashboardId')->with(dashboardId: 21)->willReturn([]);
-		$this->dashResolver->expects($this->once())->method('buildResult')->with(dashboard: $copy, placements: [])
-			->willReturn(['dashboard' => $copy, 'placements' => [], 'permissionLevel' => Dashboard::PERMISSION_FULL]);
+		$this->config->expects($this->never())->method('setUserValue');
 
 		$result = $this->service()->getEffectiveDashboard(userId: 'alice');
 
-		$this->assertSame(expected: $copy, actual: $result['dashboard']);
-		$this->assertSame(expected: Dashboard::PERMISSION_FULL, actual: $result['permissionLevel']);
-	}//end testATemplateIsCopiedWhenThePrimaryGroupIsTheDefault()
+		$this->assertTrue($result === null || $result['dashboard'] !== $template);
+	}//end testATemplateIsNeverCopiedOnARead()
 
 	/**
 	 * Wire the role-defaults provisioning path: no template, personal
@@ -643,7 +634,6 @@ class DashboardServiceLifecycleTest extends TestCase {
 	 * @return RoleFeaturePermissionService&MockObject
 	 */
 	private function provisioningRoles(int $seeded): RoleFeaturePermissionService {
-		$this->templateService->method('getApplicableTemplate')->willReturn(null);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
 		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
 		$this->dashboardMapper->method('findDueScheduled')->willReturn([]);

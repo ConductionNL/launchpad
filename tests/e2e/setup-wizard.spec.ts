@@ -170,6 +170,7 @@ type Showcase = {
 }
 type RoleRow = {
 	id: number
+	userId?: string | null
 	groupId?: string | null
 	role: string
 	assignedBy?: string
@@ -497,8 +498,80 @@ async function removeNewRoles(before: RoleRow[]): Promise<void> {
 	}
 }
 
+/**
+ * Run `action` on an instance where nobody holds the admin role, then give
+ * the role back to the users and groups that held it before.
+ *
+ * Step 4 reports `skipped` only on a finished wizard without an admin role
+ * (SetupWizardService::computeStepStatuses()), so that is the GIVEN of the
+ * Skip tests; other spec files may have left an admin role behind.
+ *
+ * @param action what to do without an admin role.
+ * @return nothing.
+ */
+async function withoutAdminRoles(action: () => Promise<void>): Promise<void> {
+	const held = (await readJson<RoleRow[]>(ROLES_API)).filter(
+		(r) => r.role === 'admin',
+	)
+	for (const row of held) {
+		await admin.delete(`${ROLES_API}/${row.id}`)
+	}
+	try {
+		await action()
+	} finally {
+		for (const row of held) {
+			const data = row.groupId
+				? { groupId: row.groupId, role: row.role }
+				: { userId: row.userId, role: row.role }
+			await admin.post(ROLES_API, { data })
+		}
+	}
+}
+
+/**
+ * Open the Step 4 group picker, wait until its groups are loaded, and remove
+ * every group the step preselected (#3460: the groups that already hold the
+ * role, otherwise the Nextcloud `admin` group), so nothing is selected.
+ *
+ * @param page the page.
+ * @param root the wizard dialog, on Step 4.
+ * @return nothing.
+ */
+async function clearRoleSelection(page: Page, root: Locator): Promise<void> {
+	const body = root.locator('.cn-wizard-dialog__step-body')
+	await body.getByRole('combobox').click()
+	// The options and the preselection are set in the same tick.
+	await expect(page.getByRole('option').first()).toBeVisible()
+	await page.keyboard.press('Escape')
+	const deselect = body.locator('.vs__deselect')
+	for (let left = await deselect.count(); left > 0; left -= 1) {
+		await deselect.first().click()
+	}
+	await expect(deselect).toHaveCount(0)
+}
+
+let rolesAtStart: RoleRow[] = []
+
 test.beforeAll(async () => {
 	admin = await adminContext()
+})
+
+// Next on Step 4 gives the preselected groups the admin role (#3460), so any
+// test that walks past Step 4 adds a role row; take it away again so it does
+// not change the GIVEN of the tests after it.
+test.beforeEach(async () => {
+	rolesAtStart = await readJson<RoleRow[]>(ROLES_API)
+})
+
+test.afterEach(async () => {
+	// By holder, not by id: withoutAdminRoles() gives a role back as a new row.
+	const holder = (r: RoleRow) => `${r.role}|${r.userId ?? ''}|${r.groupId ?? ''}`
+	const held = new Set(rolesAtStart.map(holder))
+	for (const row of await readJson<RoleRow[]>(ROLES_API)) {
+		if (!held.has(holder(row))) {
+			await admin.delete(`${ROLES_API}/${row.id}`)
+		}
+	}
 })
 
 test.afterAll(async () => {
@@ -1308,6 +1381,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		try {
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 4)
+			await clearRoleSelection(page, root)
 			await root
 				.locator('.cn-wizard-dialog__step-body')
 				.getByRole('combobox')
@@ -1337,6 +1411,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		try {
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 4)
+			await clearRoleSelection(page, root)
 			await root
 				.locator('.cn-wizard-dialog__step-body')
 				.getByRole('combobox')
@@ -1359,17 +1434,19 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// @e2e setup-wizard::skip-button-jumps-to-next-step-without-commitment
 		// @e2e setup-wizard::step-4-is-skippable
 		// @e2e setup-wizard::endpoint-includes-skipped-step-status
-		const rolesBefore = await readJson<RoleRow[]>(ROLES_API)
-		const root = await openWizard(page, 'rerun')
-		await goToStep(root, 4)
+		await withoutAdminRoles(async () => {
+			const rolesBefore = await readJson<RoleRow[]>(ROLES_API)
+			const root = await openWizard(page, 'rerun')
+			await goToStep(root, 4)
 
-		const writes = await writesDuring(page, async () => {
-			await root.locator('[data-testid="cn-wizard-skip"]').click()
-			await expectStep(root, 5)
+			const writes = await writesDuring(page, async () => {
+				await root.locator('[data-testid="cn-wizard-skip"]').click()
+				await expectStep(root, 5)
+			})
+			expect(writes).toEqual([])
+			expect(await readJson<RoleRow[]>(ROLES_API)).toEqual(rolesBefore)
+			expect((await readState()).stepStatuses['4']).toBe('skipped')
 		})
-		expect(writes).toEqual([])
-		expect(await readJson<RoleRow[]>(ROLES_API)).toEqual(rolesBefore)
-		expect((await readState()).stepStatuses['4']).toBe('skipped')
 	})
 
 	test('Next on Step 4 with no group selected is the same as Skip', async ({
@@ -1379,6 +1456,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		const rolesBefore = await readJson<RoleRow[]>(ROLES_API)
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, 4)
+		await clearRoleSelection(page, root)
 
 		const writes = await writesDuring(page, async () => {
 			await root.locator('[data-testid="cn-wizard-next"]').click()
@@ -1392,33 +1470,35 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		page,
 	}) => {
 		// @e2e setup-wizard::re-running-preserves-skipped-steps
-		const rolesBefore = await readJson<RoleRow[]>(ROLES_API)
+		await withoutAdminRoles(async () => {
+			const rolesBefore = await readJson<RoleRow[]>(ROLES_API)
 
-		// First run: skip Step 4, then Finish.
-		let root = await openWizard(page, 'rerun')
-		await goToStep(root, 4)
-		await root.locator('[data-testid="cn-wizard-skip"]').click()
-		await expectStep(root, 5)
-		await goToStep(root, TOTAL)
-		const finished = completeCall(page)
-		await root.locator('[data-testid="cn-wizard-next"]').click()
-		expect((await finished).status()).toBe(200)
-		await expect(wizard(page)).toBeHidden()
-		const firstRun = await readState()
-		expect(firstRun.stepStatuses['4']).toBe('skipped')
+			// First run: skip Step 4, then Finish.
+			let root = await openWizard(page, 'rerun')
+			await goToStep(root, 4)
+			await root.locator('[data-testid="cn-wizard-skip"]').click()
+			await expectStep(root, 5)
+			await goToStep(root, TOTAL)
+			const finished = completeCall(page)
+			await root.locator('[data-testid="cn-wizard-next"]').click()
+			expect((await finished).status()).toBe(200)
+			await expect(wizard(page)).toBeHidden()
+			const firstRun = await readState()
+			expect(firstRun.stepStatuses['4']).toBe('skipped')
 
-		// Re-run: Step 4 still offers Skip, and Skip behaves the same.
-		root = await openWizard(page, 'rerun')
-		await goToStep(root, 4)
-		const skip = root.locator('[data-testid="cn-wizard-skip"]')
-		await expect(skip).toBeVisible()
-		await expect(skip).toHaveText('Skip step')
-		await skip.click()
-		await expectStep(root, 5)
-		expect((await readState()).stepStatuses['4']).toBe(
-			firstRun.stepStatuses['4'],
-		)
-		expect(await readJson<RoleRow[]>(ROLES_API)).toEqual(rolesBefore)
+			// Re-run: Step 4 still offers Skip, and Skip behaves the same.
+			root = await openWizard(page, 'rerun')
+			await goToStep(root, 4)
+			const skip = root.locator('[data-testid="cn-wizard-skip"]')
+			await expect(skip).toBeVisible()
+			await expect(skip).toHaveText('Skip step')
+			await skip.click()
+			await expectStep(root, 5)
+			expect((await readState()).stepStatuses['4']).toBe(
+				firstRun.stepStatuses['4'],
+			)
+			expect(await readJson<RoleRow[]>(ROLES_API)).toEqual(rolesBefore)
+		})
 	})
 
 	test('the wizard walks five steps without a footer step and finishes', async ({

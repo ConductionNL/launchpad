@@ -74,14 +74,15 @@ class MapContentValidatorTest extends TestCase {
 	 */
 	public static function invalidMaps(): array {
 		$source = ['register' => 'dossiq', 'schema' => 'case'];
+		$geo    = ['geoProperty' => 'location'];
 		return [
 			'register without schema'   => [['markers' => ['dataSource' => ['register' => 'dossiq']]]],
 			'filter without a register' => [['markers' => ['dataSource' => ['url' => '/x', 'spatialFilter' => ['bbox' => [5, 52, 6, 53]]]]]],
-			'three-number bbox'         => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['bbox' => [5, 52, 6]]]]]],
-			'bbox west of east swapped' => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['bbox' => [6, 52, 5, 53]]]]]],
-			'radius of zero'            => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['near' => [5, 52], 'radius' => 0]]]]],
-			'point as polygon'          => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['within' => self::POINT]]]]],
-			'two kinds at once'         => [['markers' => ['dataSource' => $source + ['spatialFilter' => self::TWO_KINDS]]]],
+			'three-number bbox'         => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['bbox' => [5, 52, 6]]]]]],
+			'bbox west of east swapped' => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['bbox' => [6, 52, 5, 53]]]]]],
+			'radius of zero'            => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['near' => [5, 52], 'radius' => 0]]]]],
+			'point as polygon'          => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['within' => self::POINT]]]]],
+			'two kinds at once'         => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => self::TWO_KINDS]]]],
 			'javascript link'           => [['markers' => ['detailLink' => 'javascript:alert(1)']]],
 			'protocol-relative link'    => [['markers' => ['detailLink' => '//evil.example/x']]],
 			'empty geo property'        => [['markers' => ['geoProperty' => '']]],

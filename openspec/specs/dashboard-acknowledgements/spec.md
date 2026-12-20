@@ -165,6 +165,8 @@ announcement.
 - **AND** pieter MUST be allowed to acknowledge it and MUST appear in the read-receipt report
 - **AND** a user who is not a member of "medewerkers", and holds no copy or share, MUST still be rejected with `403`
 
+@e2e exclude covered by AcknowledgementServiceTest::testPendingListsAnAnnouncementOnAGroupDashboardOfTheUser, ::testMembersOfAGroupDashboardAreInTheAudience and ::testTheReportOfAGroupDashboardAnnouncementListsItsMembers (phpunit; pending for pieter, pieter may acknowledge, pieter and anna in the read-receipt report, mallory outside), AcknowledgementControllerTest::testAcknowledgeRefusesAUserOutsideTheAudience (phpunit; 403) and src/stores/__tests__/dashboard.acknowledgements.spec.js 'isPlacementOutstanding is true only for a required + pending placement' with src/components/__tests__/WidgetWrapper.announcement.spec.js 'marks a placement that asks for a read confirmation' (vitest; the sign-off row under the widget)
+
 ### Requirement: REQ-ACK-004 Admin read-receipt report scoped to the audience
 
 A person who holds Launchpad's announcements setting (administrators always do; admin-settings REQ-ADM-034) MUST be able

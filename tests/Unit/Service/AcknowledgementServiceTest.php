@@ -1040,7 +1040,7 @@ class AcknowledgementServiceTest extends TestCase {
 	/**
 	 * REQ-ACK-003: the read-receipt report of an announcement on a group
 	 * dashboard lists the members of its group, the one who confirmed as
-	 * acknowledged and the other as pending, and nobody outside the group.
+	 * acknowledged and the other as pending, by name, and nobody outside the group.
 	 *
 	 * @return void
 	 */
@@ -1055,7 +1055,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->assertSame(expected: ['pieter'], actual: array_column($report['acknowledged'], 'userId'));
 		$this->assertSame(expected: ['anna'], actual: $report['pending']);
 		$this->assertSame(
-			expected: [['pieter', 'acknowledged'], ['anna', 'pending']],
+			expected: [['anna', 'pending'], ['pieter', 'acknowledged']],
 			actual: array_map(static fn (array $row): array => [$row['userId'], $row['status']], $report['rows'])
 		);
 	}

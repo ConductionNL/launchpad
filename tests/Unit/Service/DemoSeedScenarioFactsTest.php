@@ -569,4 +569,120 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertFalse(condition: $content['pager']);
 		$this->assertFalse(condition: $content['allowCreate']);
 	}//end testTheKvkWorkListDrawsPlainRows()
+	/**
+	 * The teamleider and registratie Agendas draw the board's start rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-agenda-start-rows/spec.md#requirement-the-kvk-start-pages-draw-the-agenda-rows-of-their-boards
+	 */
+	public function testTheKvkStartAgendasDrawTheBoardsRows(): void {
+		foreach (['Mijn team', 'Vandaag'] as $page) {
+			$card = self::kvkCard(page: $page, title: 'Agenda');
+			$this->assertSame(expected: 'start', actual: $card['content']['agendaLayout'], message: $page);
+			$vars = $card['styleConfig']['cssVars'];
+			$this->assertSame(
+				expected: [
+					'--cn-calendar-start-row-padding' => '12px 0',
+					'--cn-calendar-start-row-gap'     => '4px',
+					'--cn-calendar-start-time-width'  => '46px',
+					'--cn-calendar-start-time-size'   => '13px',
+					'--cn-calendar-start-time-weight' => '500',
+					'--cn-calendar-start-title-weight' => '500',
+					'--cn-calendar-start-text-gap'    => '2px',
+				],
+				actual: array_diff_key(
+					array_intersect_key($vars, array_flip(array_filter(array_keys($vars), static fn (string $name): bool => str_starts_with($name, '--cn-calendar-start-')))),
+					['--cn-calendar-start-time-color' => true]
+				),
+				message: $page
+			);
+			$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-accent-1-color-default', string: $vars['--cn-calendar-start-time-color'], message: $page);
+		}
+	}//end testTheKvkStartAgendasDrawTheBoardsRows()
+
+	/**
+	 * The KCC Agenda draws as a marked list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-kcc-agenda-marked/spec.md#requirement-the-kvk-kcc-agenda-draws-as-a-marked-list
+	 */
+	public function testTheKvkKccAgendaIsMarked(): void {
+		$this->assertSame(expected: 'marked', actual: self::kvkCard(page: 'Dashboard', title: 'Agenda')['content']['agendaLayout']);
+	}//end testTheKvkKccAgendaIsMarked()
+
+	/**
+	 * The teamleider page is KVK grey, like the registratie and kcc pages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-grey-ground/spec.md#requirement-the-team-leads-page-is-kvk-grey-below-the-band
+	 */
+	public function testTheKvkTeamLeadPageIsGrey(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.json'), associative: true);
+		$grounds = array_column(array: $data['dashboards'], column_key: 'themeBackgroundColor', index_key: 'key');
+		$this->assertSame(expected: ['registratie' => '#efefef', 'teamleider' => '#efefef', 'kcc' => '#efefef'], actual: $grounds);
+	}//end testTheKvkTeamLeadPageIsGrey()
+
+	/**
+	 * Team vandaag lists at most seven people, without profile links.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-team-plain/spec.md#requirement-the-kvk-team-leads-team-card-lists-seven-people-as-plain-text
+	 */
+	public function testTheKvkTeamLeadTeamIsSevenPlainRows(): void {
+		$content = self::teamToday()['content'];
+		$this->assertSame(expected: 7, actual: $content['limit']);
+		$this->assertCount(expectedCount: 7, haystack: $content['order']);
+		$this->assertFalse(condition: $content['profileLinks']);
+	}//end testTheKvkTeamLeadTeamIsSevenPlainRows()
+
+	/**
+	 * Both team lead bar lists draw 12px square tracks and a 56px value column at 500, rows 20px apart;
+	 * no chart on another page sets those variables.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-bar-rows/spec.md#requirement-the-team-leads-bar-lists-keep-the-boards-row-rhythm
+	 */
+	public function testTheKvkTeamLeadBarListsKeepTheBoardsRhythm(): void {
+		foreach (['Werkvoorraad per medewerker', 'Doorlooptijd per zaaktype'] as $title) {
+			$vars = self::teamLeadCard(title: $title)['styleConfig']['cssVars'];
+			$this->assertSame(expected: '20px', actual: $vars['--cn-chart-bar-list-gap'], message: $title);
+			$this->assertSame(expected: '12px', actual: $vars['--cn-chart-bar-track-height'], message: $title);
+			$this->assertSame(expected: '0', actual: $vars['--cn-chart-bar-track-radius'], message: $title);
+			$this->assertSame(expected: '500', actual: $vars['--cn-chart-bar-value-weight'], message: $title);
+			$this->assertStringEndsWith(suffix: ' 56px', string: $vars['--cn-chart-bar-line-columns'], message: $title);
+		}
+
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.json'), associative: true);
+		foreach ($data['dashboards'] as $dashboard) {
+			if ($dashboard['key'] === 'teamleider') {
+				continue;
+			}
+
+			foreach ($dashboard['widgets'] as $widget) {
+				$names = array_keys($widget['styleConfig']['cssVars'] ?? []);
+				$this->assertSame(expected: [], actual: array_values(array_filter($names, static fn (string $name): bool => str_starts_with($name, '--cn-chart-bar-'))));
+			}
+		}
+	}//end testTheKvkTeamLeadBarListsKeepTheBoardsRhythm()
+
+	/**
+	 * Doorlooptijd per zaaktype lists fast to slow with the board's short labels, a 7-day track,
+	 * a norm of 5 without a mark.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-lead-time-rows/spec.md#requirement-the-kvk-team-leads-lead-time-list-reads-fast-to-slow-with-short-labels
+	 */
+	public function testTheKvkTeamLeadLeadTimesReadFastToSlow(): void {
+		$content = self::teamLeadCard(title: 'Doorlooptijd per zaaktype')['content'];
+		$this->assertSame(expected: 'asc', actual: $content['endpointSource']['sort']);
+		$this->assertSame(expected: 'Buitenlandse rechtspersoon', actual: $content['endpointSource']['labels']['Inschrijving buitenlandse rechtspersoon']);
+		$this->assertSame(expected: 7, actual: $content['barMax']);
+		$this->assertSame(expected: ['value' => 5, 'mark' => false], actual: $content['barNorm']);
+	}//end testTheKvkTeamLeadLeadTimesReadFastToSlow()
 }//end class

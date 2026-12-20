@@ -14,3 +14,5 @@ The kvk teamleider "Team vandaag" SHALL list at most seven people, as plain text
 - **GIVEN** the kvk-boards seed is loaded and launchpad's lock carries nextcloud-vue 6b7cc25
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** "Team vandaag" shows seven rows with dark names and grey roles, none underlined
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadTeamIsSevenPlainRows (phpunit, the seeded placement)

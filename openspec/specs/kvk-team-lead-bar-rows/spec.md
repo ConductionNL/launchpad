@@ -19,3 +19,5 @@ rows 48px apart and both bar lists draw 12px straight tracks with a 56px value c
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** the avatars in "Werkvoorraad per medewerker" are 48px apart and the tracks are 12px high and square
 - **AND** bar lists on other pages keep their default rows
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadBarListsKeepTheBoardsRhythm (phpunit, the seeded placement)

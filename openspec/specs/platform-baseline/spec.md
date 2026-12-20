@@ -61,6 +61,8 @@ LaunchPad styles MUST take colours, fonts and corner radii from Nextcloud's them
 - **WHEN** the dashboard renders
 - **THEN** the organisation theme still sets every value the dashboard look leaves open
 
+@e2e exclude covered by src/utils/__tests__/dashboardLook.spec.js 'leaves every value a look does not set to the organisation theme' and 'draws a look as scoped variables, and nothing for a dashboard that follows the theme' (vitest) and src/views/__tests__/Views.look.spec.js "draws the active dashboard's look, and nothing for one that follows the theme" (vitest; the look is scoped to the dashboard element)
+
 ### Requirement: Every string is translatable and follows the user's language (REQ-PLB-004)
 
 Every user-facing string in LaunchPad MUST go through the Nextcloud l10n domain `launchpad` (`t('launchpad', ...)` in the frontend, `IL10N` for the app id in PHP). LaunchPad MUST ship Dutch and English translations, and pages MUST show the language chosen in the user's Nextcloud personal settings.

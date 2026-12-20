@@ -43,8 +43,6 @@ another link or label, stays where it is.
 #### Scenario: A board seeded before the widget chrome is upgraded
 - GIVEN a board seeded from `conduction-boards` whose Mijn taken card stores `headerLink` "Alle taken" with `placement: header`
 - WHEN Launchpad is upgraded
-- THEN the card's headerLink equals the template's, without `placement`, and "Alle taken" draws in the footer
+- THEN the card's headerLink keeps its label and link without `placement`, so "Alle taken" draws in the footer
 - AND a header link with another label or link keeps `placement: header`
 - AND running the upgrade again changes nothing
-
-@e2e exclude Data and a repair step; pinned by MoveSeededViewAllLinksToFooterTest.

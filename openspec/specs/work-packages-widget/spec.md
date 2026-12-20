@@ -63,6 +63,8 @@ widget MUST report "<n> open" (the number it lists) as the card's header note, p
 - WHEN four work packages are listed
 - THEN the card's header note reads "OpenProject · 4 open"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports the number listed as the header note after headerNote with noteOpenCount (REQ-WP-006)' (vitest)
+
 #### Scenario: The count alone without a headerNote
 - GIVEN a placement with `noteOpenCount` true and no `headerNote`
 - WHEN one work package is listed

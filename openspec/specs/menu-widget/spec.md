@@ -567,6 +567,8 @@ the flat link list.
 - WHEN the dashboard renders
 - THEN the placement is not marked `launchpad-widget--menu-link-rows`
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.menuLinkRows.spec.js 'keeps the flat list without the option, or with any other value' (vitest)
+
 ### Requirement: REQ-MENU-015 A menu placement can draw its groups as headings over indented links
 A menu placement with `content.groupRows: true` MUST draw each group as a heading row of at least 34px with a chevron
 at its start that opens and closes the group, and the group's links under it, indented along a straight rule, on the
@@ -582,3 +584,5 @@ card's 18px inset. A placement without the option, or with any other value, MUST
 - GIVEN a menu placement without `groupRows`
 - WHEN the dashboard renders
 - THEN the placement is not marked `launchpad-widget--menu-group-rows`
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.menuGroupRows.spec.js 'keeps the flat list without the option, or with any other value' (vitest)

@@ -18,6 +18,8 @@ A chart placement's `endpointSource`, `valueFormat`, `barMax` and `barNorm` MUST
 - GIVEN a placement with `chartKind: "bar-list"`, an `endpointSource` and `barNorm: { value: 5 }`
 - THEN the chart widget receives the endpoint source and the norm
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ChartPresets.spec.js 'draws a bar list from an endpoint against a norm (REQ-TLS-001)' (vitest)
+
 ### Requirement: launchpad ships a start page for a team lead (REQ-TLS-004)
 
 Launchpad MUST ship a template `teamleider` named "Mijn team" that an administrator can install like any shipped template. It MUST hold a header, team figures, the work per colleague, the lead time per case type against a norm, the deadlines at risk with a next action per row, the team's presence, the agenda and the news, all as placement configuration.

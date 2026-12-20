@@ -94,7 +94,7 @@ class EmbedController extends Controller {
 	#[AnonRateLimit(limit: 300, period: 60)]
 	public function render(string $subjectType, string $subjectId): Response {
 		$token    = $this->admitted(subjectType: $subjectType, subjectId: $subjectId);
-		$verdict  = $this->spend(token: $token);
+		$verdict  = $this->spend(token: $token, eventType: 'pageView');
 		$response = $this->renderer->page(subjectType: $subjectType, subjectId: $subjectId, token: $token);
 		$this->limitHeaders(response: $response, verdict: $verdict);
 		$this->record(token: $token, eventType: 'pageView', status: Http::STATUS_OK);
@@ -121,7 +121,7 @@ class EmbedController extends Controller {
 	#[AnonRateLimit(limit: 600, period: 60)]
 	public function data(string $subjectType, string $subjectId): Response {
 		$token   = $this->admitted(subjectType: $subjectType, subjectId: $subjectId);
-		$verdict = $this->spend(token: $token);
+		$verdict = $this->spend(token: $token, eventType: 'widgetRendered');
 		$filters = $this->request->getParam('filters', []);
 		if (is_array($filters) === false) {
 			$filters = [];
@@ -168,9 +168,11 @@ class EmbedController extends Controller {
 	}//end admitted()
 
 	/**
-	 * Take one request from the token's bucket, or refuse with 429.
+	 * Take one request from the token's bucket, or refuse with 429. A refused
+	 * request is still written as a usage event with status 429.
 	 *
-	 * @param EmbedToken $token The token.
+	 * @param EmbedToken $token     The token.
+	 * @param string     $eventType The event the request would have been.
 	 *
 	 * @return array{allowed: bool, limit: int, remaining: int, retryAfter: int, resetAt: int}
 	 *
@@ -178,12 +180,13 @@ class EmbedController extends Controller {
 	 *
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-007--rate-limiting-and-request-budgeting-per-token
 	 */
-	private function spend(EmbedToken $token): array {
+	private function spend(EmbedToken $token, string $eventType): array {
 		$verdict = $this->limits->checkRateLimit(tokenId: $token->id, policy: $token->rateLimitPolicy, now: (float)$this->time->getTime());
 		if ($verdict['allowed'] === true) {
 			return $verdict;
 		}
 
+		$this->record(token: $token, eventType: $eventType, status: Http::STATUS_TOO_MANY_REQUESTS);
 		throw new EmbedRefusalException(
 			status: Http::STATUS_TOO_MANY_REQUESTS,
 			body: $this->limits->refusalBody(verdict: $verdict),

@@ -18,16 +18,17 @@ under via `OC.L10N.register(app, …)`. A mismatched domain string causes
 - **GIVEN** a Nextcloud session with locale `nl`
 - **WHEN** the admin opens the LaunchPad Health panel
   (`HealthPanel.vue`)
-- **THEN** the "Health" / "Checking…" / "Healthy" / "Degraded" strings
-  MUST render in Dutch, matching the translations present in
-  `l10n/nl.json`
+- **THEN** the "Health" / "Checking…" / "Check again" strings MUST
+  render in Dutch, matching the translations present in `l10n/nl.js`
+- **AND** the health badge (`HealthPingBadge.vue`) MUST render its
+  "Online" / "Degraded" / "Offline" state in Dutch
 
 #### Scenario: Widget context menu renders in the active locale
 
 - **GIVEN** a Nextcloud session with locale `nl`
 - **WHEN** a user opens the widget right-click context menu
-  (`WidgetContextMenu.vue`)
-- **THEN** the "Visibility rules…" entry MUST render in Dutch
+  (`WidgetContextMenu.vue`, labels from `src/utils/widgetMenuActions.js`)
+- **THEN** the "Who sees this widget?" entry MUST render in Dutch
 
 #### Scenario: Lint guard catches a mismatched domain literal
 

@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Annars",
     "A person" : "Manneskja",
     "Search for a person" : "Leita að manneskju",
+    "Pick or type a category" : "Veldu eða sláðu inn flokk",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Án vals fer stjórnborð til einhvers með full réttindi á því, eða því er eytt. Deilingar haldast.",
     "Start date of new colleagues" : "Upphafsdagur nýrra samstarfsmanna",
     "A website or a page on this Nextcloud." : "Vefsvæði eða síða á þessu Nextcloud.",

@@ -95,14 +95,15 @@ class SetupSteps {
 	}//end applyDemoData()
 
 	/**
-	 * Apply Step 4 — give one group the Dashboard Admin role (REQ-WIZ-006,
-	 * REQ-WIZ-010). A group that already holds it gets no second row.
+	 * Apply Step 4 — give one group, or each group of a list, the Dashboard
+	 * Admin role (REQ-WIZ-006, REQ-WIZ-010). A group that already holds it
+	 * gets no second row.
 	 *
 	 * @param array<string,mixed> $config Parsed YAML.
 	 *
 	 * @return string The outcome: done, already configured or skipped.
 	 *
-	 * @throws InvalidArgumentException When `admin_role_group` is not a non-empty string.
+	 * @throws InvalidArgumentException When `admin_role_group` is not a group id or a non-empty list of group ids.
 	 *
 	 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-010-cli-command-for-non-interactive-setup-iac-friendly
 	 */
@@ -111,25 +112,71 @@ class SetupSteps {
 			return 'skipped (not in config)';
 		}
 
-		$groupId = $config['admin_role_group'];
-		if (is_string($groupId) === false || trim(string: $groupId) === '') {
+		$groupIds = $this->adminRoleGroupIds(value: $config['admin_role_group']);
+		if ($this->assignMissingAdminRoles(groupIds: $groupIds) === true) {
+			return 'done';
+		}
+
+		return 'already configured, skipping';
+	}//end applyAdminRole()
+
+	/**
+	 * Read `admin_role_group` as a list of group ids.
+	 *
+	 * @param mixed $value The parsed YAML value: a group id or a list of them.
+	 *
+	 * @return string[] The group ids.
+	 *
+	 * @throws InvalidArgumentException When the value is not a group id or a non-empty list of group ids.
+	 *
+	 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-010-cli-command-for-non-interactive-setup-iac-friendly
+	 */
+	private function adminRoleGroupIds(mixed $value): array {
+		$groupIds = (array) $value;
+		$named    = array_filter(array: $groupIds, callback: $this->isGroupId(...));
+		if ($groupIds === [] || array_is_list(array: $groupIds) === false || count(value: $named) !== count(value: $groupIds)) {
 			throw new InvalidArgumentException(
-				message: "Invalid setup.yaml: 'admin_role_group' must be a group id"
+				message: "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids"
 			);
 		}
 
-		if ($this->roles->hasGroupRole(groupId: $groupId, role: RoleAssignment::ROLE_ADMIN) === true) {
-			return 'already configured, skipping';
+		return $groupIds;
+	}//end adminRoleGroupIds()
+
+	/**
+	 * Whether a parsed YAML value is a non-empty group id.
+	 *
+	 * @param mixed $groupId The value.
+	 *
+	 * @return bool True for a non-empty string.
+	 */
+	private function isGroupId(mixed $groupId): bool {
+		return is_string(value: $groupId) === true && trim(string: $groupId) !== '';
+	}//end isGroupId()
+
+	/**
+	 * Give each group the Dashboard Admin role unless it already holds it.
+	 *
+	 * @param string[] $groupIds The group ids.
+	 *
+	 * @return bool True when at least one role row was written.
+	 */
+	private function assignMissingAdminRoles(array $groupIds): bool {
+		$assigned = false;
+		foreach ($groupIds as $groupId) {
+			if ($this->roles->hasGroupRole(groupId: $groupId, role: RoleAssignment::ROLE_ADMIN) === false) {
+				$this->roles->assignRole(
+					userId: null,
+					groupId: $groupId,
+					role: RoleAssignment::ROLE_ADMIN,
+					assignedBy: self::ASSIGNED_BY
+				);
+				$assigned = true;
+			}
 		}
 
-		$this->roles->assignRole(
-			userId: null,
-			groupId: $groupId,
-			role: RoleAssignment::ROLE_ADMIN,
-			assignedBy: self::ASSIGNED_BY
-		);
-		return 'done';
-	}//end applyAdminRole()
+		return $assigned;
+	}//end assignMissingAdminRoles()
 
 	/**
 	 * Apply Step 5 — store the structured footer config (REQ-WIZ-007,

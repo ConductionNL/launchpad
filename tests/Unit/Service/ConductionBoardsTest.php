@@ -182,6 +182,90 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionCasesAreThePipelinqTickets()
 
 	/**
+	 * Board conduction/LpToday's last row: the team card takes one of three columns with its Werkbord link,
+	 * and the "Van Conduction" card spans the other two beside it (grid-column: span 2 on the board).
+	 *
+	 * @return void
+	 */
+	public function testTheTeamAndTheNewsShareOneRow(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+		$team    = $byTitle['Team Dienstverlening'];
+		$news    = $byTitle['Van Conduction'];
+		$this->assertSame(expected: [0, 18, 4, 5], actual: [$team['gridX'], $team['gridY'], $team['gridWidth'], $team['gridHeight']]);
+		$this->assertSame(expected: [4, 18, 8, 5], actual: [$news['gridX'], $news['gridY'], $news['gridWidth'], $news['gridHeight']]);
+		$link    = $team['content']['headerLink'];
+		$this->assertSame(expected: ['Werkbord', '/index.php/apps/deck/'], actual: [$link['label'], $link['href']]);
+		$this->assertSame(expected: 'Board', actual: self::data(path: 'templates/conduction.en.json')['strings']['Werkbord']);
+		// The board rules off the task list under its title (content.listHead).
+		$this->assertTrue(condition: $byTitle['Mijn taken']['content']['listHead']);
+	}//end testTheTeamAndTheNewsShareOneRow()
+
+	/**
+	 * Mijn taken ticks a task off on OpenRegister's own task write (PATCH /api/tasks/{uid}): the nc-task
+	 * projection is read-only, so the object PATCH would be refused. The undo and an uncheck reopen it.
+	 *
+	 * @return void
+	 */
+	public function testMijnTakenSavesItsTickOnTheUserTaskEndpoint(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+		$this->assertSame(
+			expected: ['field' => 'status', 'doneValue' => 'completed', 'undoneValue' => 'needs-action', 'undo' => true, 'endpoint' => '/apps/openregister/api/tasks/{id}'],
+			actual: $byTitle['Mijn taken']['content']['rowCheck']
+		);
+	}//end testMijnTakenSavesItsTickOnTheUserTaskEndpoint()
+
+	/**
+	 * Klanttickets acts on a ticket from its row (board conduction/WidgetChrome): a new ticket gets the
+	 * filled "Oppakken" pill, which assigns it to the signed-in user and puts it in progress; a ticket in
+	 * progress gets "Beantwoorden", which opens it in Pipelinq. Template and seed alike.
+	 *
+	 * @return void
+	 */
+	public function testKlantticketsPicksUpAndAnswersFromTheRow(): void {
+		$expected = [
+			[
+				'label'       => 'Oppakken',
+				'inline'      => true,
+				'variant'     => 'primary',
+				'visibleWhen' => ['field' => 'status', 'op' => 'eq', 'value' => 'new'],
+				'type'        => 'patch',
+				'set'         => ['status' => 'in_progress', 'assignee' => '@user'],
+			],
+			[
+				'label'       => 'Beantwoorden',
+				'inline'      => true,
+				'visibleWhen' => ['field' => 'status', 'op' => 'eq', 'value' => 'in_progress'],
+				'type'        => 'navigate',
+				'target'      => '/index.php/apps/pipelinq/tickets/{id}',
+			],
+		];
+		$byTitle = array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: null, index_key: 'customTitle');
+		$this->assertSame(expected: $expected, actual: $byTitle['Klanttickets']['content']['rowActions']);
+		$seeded = [];
+		foreach (self::data(path: 'demo-seed/conduction-boards.json')['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Klanttickets') {
+					$seeded[] = $widget['content']['rowActions'] ?? null;
+				}
+			}
+		}
+		$this->assertSame(expected: [$expected], actual: $seeded);
+	}//end testKlantticketsPicksUpAndAnswersFromTheRow()
+
+	/**
+	 * Vandaag draws "Deelnemen" for an event whose location is a call link (Nextcloud Talk writes the
+	 * link there), and none once the call has ended (board conduction/WidgetChrome, content.joinAction).
+	 *
+	 * @return void
+	 */
+	public function testVandaagJoinsACallFromTheEventLocation(): void {
+		$byTitle = array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: null, index_key: 'customTitle');
+		$this->assertSame(expected: ['field' => 'location', 'label' => 'Deelnemen'], actual: $byTitle['Vandaag']['content']['joinAction']);
+	}//end testVandaagJoinsACallFromTheEventLocation()
+
+	/**
 	 * Every KPI card opens its own dashboard, and the main dashboard does not repeat that dashboard's
 	 * widgets: no leads list (the Commercial dashboard) and no environments list (the Omgevingen dashboard),
 	 * in the template and in the seed alike.
@@ -200,12 +284,12 @@ class ConductionBoardsTest extends TestCase {
 				}
 
 				$source = ($widget['content']['register'] ?? '').'/'.($widget['content']['schema'] ?? '');
-				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'stackiq/environment', 'stackiq/environmentCheck'], message: $where);
+				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'stackiq/clientEnvironment', 'stackiq/environmentCheck'], message: $where);
 			}
 		}
 
-		$this->assertSame(expected: 15, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 13, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 19, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 17, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
@@ -286,7 +370,7 @@ class ConductionBoardsTest extends TestCase {
 				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
 				['dossiq', 'case', ['caseTypeIdentifier' => 'conduction-issue', 'isFinalStatus' => false, 'isDraft' => false]],
 				['tasks', 'nc-task', ['status' => ['needs-action', 'in-process']]],
-				['stackiq', 'environment', ['status' => ['active']]],
+				['stackiq', 'clientEnvironment', ['status' => ['active']]],
 				['pipelinq', 'lead', ['status' => ['open']]],
 			],
 			actual: $sources
@@ -295,15 +379,17 @@ class ConductionBoardsTest extends TestCase {
 		// opens dossiq's case list with the same filter (its index page reads filters from the query).
 		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[1]['content']['caption'], $tiles[1]['content']['link']]);
 
-		// Omgevingen: the active environments as a green number, then the environments with a
-		// fault (latest check warning or failed) as a red figure after the count; none, no figure.
+		// Omgevingen: the active environments (stackiq's schema clientEnvironment) as a green number,
+		// then the environments whose workplace check has failed as a red figure after the count;
+		// none, no figure. Stackiq keeps one current check per environment and service, so counting
+		// the failed workplace checks counts environments, not checks.
 		$omgevingen = $tiles[3]['content'];
 		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
 		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
 		// The fault count stands as a smaller red figure after the green one (nextcloud-vue captionFigure).
 		$this->assertTrue(condition: $omgevingen['captionFigure']);
 		$this->assertSame(
-			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['state' => ['failed', 'warning']]],
+			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['service' => ['workplace'], 'state' => ['failed']]],
 			actual: $omgevingen['captionSource']
 		);
 		$this->assertSame(expected: [['op' => 'gt', 'value' => 0, 'variant' => 'error']], actual: $omgevingen['captionVariantWhen']);

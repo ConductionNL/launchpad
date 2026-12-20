@@ -166,12 +166,14 @@ test('a Dutch author writes an announcement in Dutch and English, with one categ
 
 	await titleField(editor).fill(TITLE.nl)
 	await bodyField(editor).fill(BODY.nl)
-	await editor
+	// REQ-ANN-020: the category picker takes a typed new category on Enter.
+	const categoryInput = editor
 		.locator(
 			'input[data-test="editor-category"], [data-test="editor-category"] input',
 		)
 		.first()
-		.fill(CATEGORY)
+	await categoryInput.fill(CATEGORY)
+	await categoryInput.press('Enter')
 
 	// Add English, and write the title and text again.
 	await editor

@@ -47,6 +47,7 @@
 		"In behandeling": "In progress",
 		"Wacht op klant": "Waiting for customer",
 		"Alle tickets": "All tickets",
+		"Werkbord": "Board",
 		"Team Dienstverlening": "Services team",
 		"Van Conduction": "From Conduction",
 		"Alle berichten": "All messages",
@@ -58,6 +59,7 @@
 		"Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets en je team.": "Your working day at Conduction on one screen: what comes first, your tasks, your calendar, customer tickets and your team.",
 		"Voor jou": "For you",
 		"Voor Conduction": "For Conduction",
-		"Mijn werkplek": "My workplace"
+		"Mijn werkplek": "My workplace",
+		"Nieuwe taak": "New task"
 	}
 }

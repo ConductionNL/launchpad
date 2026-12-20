@@ -1,11 +1,11 @@
 {
 	"_comment": [
-		"Property names of stackiq's `environment` schema (lib/Settings/stackiq_register.json plus register.d fragments),",
-		"copied from ConductionNL/stackiq at e9d4dad on 2026-12-14. ShippedTemplateServiceTest holds every",
-		"field a shipped template's list names on register `stackiq`, schema `environment`, against this list. It is a COPY: refresh it when the template changes."
+		"Property names of stackiq's `clientEnvironment` schema (lib/Settings/register.d/client-environment-installation.json plus the other register.d fragments),",
+		"copied from ConductionNL/stackiq at ab3713c on 2026-12-19. ShippedTemplateServiceTest holds every",
+		"field a shipped template's list names on register `stackiq`, schema `clientEnvironment`, against this list. It is a COPY: refresh it when the template changes."
 	],
 	"register": "stackiq",
-	"schema": "environment",
+	"schema": "clientEnvironment",
 	"enums": {
 		"status": [
 			"planned",
@@ -37,6 +37,7 @@
 		"organization",
 		"otherHosts",
 		"packageName",
+		"probe",
 		"reportSource",
 		"restoreTargetHours",
 		"secondFactorForAdmins",

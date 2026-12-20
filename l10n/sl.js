@@ -2000,6 +2000,7 @@ OC.L10N.register(
     "Otherwise" : "Sicer",
     "A person" : "Oseba",
     "Search for a person" : "Poišči osebo",
+    "Pick or type a category" : "Izberite ali vpišite kategorijo",
     "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay." : "Brez izbire gre nadzorna plošča nekomu s polnimi pravicami do nje ali pa se izbriše. Deljenja ostanejo.",
     "Start date of new colleagues" : "Datum začetka novih sodelavcev",
     "A website or a page on this Nextcloud." : "Spletno mesto ali stran v tem Nextcloudu.",

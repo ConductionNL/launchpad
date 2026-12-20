@@ -48,6 +48,8 @@ a map on any other path MUST be refused with 400.
 - **WHEN** a client sends `content.url` as `{ nl: '...', en: '...' }` on a link button
 - **THEN** the server MUST answer 400 naming the field
 
+@e2e exclude covered by tests/Unit/Controller/WidgetApiControllerRuleMatchTest.php::testAMapOnAUrlIsRefusedNamingTheField (phpunit)
+
 ### Requirement: The primary language is the primary variant (REQ-WTL-002)
 
 The dashboard's primary language MUST be the `languageCode` of its primary translation row (REQ-DASH-038), and every

@@ -148,6 +148,27 @@ describe('WidgetWrapper — chrome and frame', () => {
 		)
 	})
 
+	it('lets a placement turn the list head on or off with content.listHead', () => {
+		const on = mountWrapper({
+			id: 1,
+			widgetId: 'object-list',
+			content: { listHead: true },
+		})
+		expect(on.classes()).toContain('launchpad-widget--list-head')
+		const off = mountWrapper({
+			id: 2,
+			widgetId: 'announcements',
+			content: { listHead: false },
+		})
+		expect(off.classes()).not.toContain('launchpad-widget--list-head')
+		const typed = mountWrapper({
+			id: 3,
+			widgetId: 'announcements',
+			content: { listHead: 'yes' },
+		})
+		expect(typed.classes()).toContain('launchpad-widget--list-head')
+	})
+
 	it('gives cards the dashboard chrome and chromeless surfaces the default frame', () => {
 		const card = mountWrapper({ id: 1, widgetId: 'data' }).vm
 		expect([
@@ -361,5 +382,41 @@ describe('WidgetWrapper — a widget on the page ground', () => {
 		})
 		expect(wrapper.vm.onGround).toBe(false)
 		expect(wrapper.classes()).not.toContain('launchpad-widget--ground')
+	})
+})
+
+describe('WidgetWrapper — the action menu names the card the reader sees', () => {
+	it('names a headerless stat card after its label, not its type', () => {
+		const stat = mountWrapper({
+			id: 1,
+			widgetId: 'stat',
+			showTitle: 0,
+			content: { label: 'Leads' },
+		})
+		expect(stat.vm.showHeader).toBe(false)
+		expect(stat.vm.menuName).toBe('Leads')
+		expect(stat.vm.actionsMenuLabel).toBe('Actions for Leads')
+	})
+
+	it('names a section heading after its text', () => {
+		const heading = mountWrapper({
+			id: 1,
+			widgetId: 'section-heading',
+			showTitle: 0,
+			content: { title: 'Voor jou' },
+		})
+		expect(heading.vm.actionsMenuLabel).toBe('Actions for Voor jou')
+	})
+
+	it('leaves the label to the card wrapper when the header shows a title', () => {
+		const titled = mountWrapper({
+			id: 1,
+			widgetId: 'data',
+			customTitle: 'Mijn taken',
+			showTitle: true,
+		})
+		expect(titled.vm.showHeader).toBe(true)
+		expect(titled.vm.actionsMenuLabel).toBe('')
+		expect(titled.vm.menuName).toBe('Mijn taken')
 	})
 })

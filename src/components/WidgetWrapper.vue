@@ -60,6 +60,7 @@
 			:documentationUrl="widgetDocsUrl"
 			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="showActionsMenu"
+			:actionsMenuLabel="actionsMenuLabel"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
 			titleIconPosition="left"
@@ -168,7 +169,9 @@
 			v-if="showHideForMe"
 			class="launchpad-widget__cog launchpad-widget__cog--reader">
 			<NcActions
-				:aria-label="t('launchpad', 'Widget options')"
+				:aria-label="
+					t('launchpad', 'Actions for {name}', { name: menuName })
+				"
 				:forceMenu="true">
 				<NcActionButton
 					v-if="showHideForMe"
@@ -257,6 +260,7 @@ import {
 	NcActionButton,
 	NcActions,
 } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
@@ -285,6 +289,7 @@ import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import {
 	menuTitle as placementMenuTitle,
 	resolveWidgetTitle,
+	visibleCardName,
 } from '../utils/widgetTitle.js'
 
 /**
@@ -332,10 +337,16 @@ export function isExportRender(
 const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
 
 /**
- * Where a widget's `content.headerLink` may sit: the card footer (the
- * default), the header right of the title, or under the title.
+ * Where a widget's `content.headerLink` may sit, and the name nextcloud-vue's
+ * CnWidgetWrapper gives that spot: the card footer (the default), the header
+ * right of the title (the library's `actions`, before the menu; it reads any
+ * other value as the footer), or under the title (REQ-WDG-054).
  */
-const HEADER_LINK_PLACEMENTS = ['footer', 'header', 'title']
+const HEADER_LINK_PLACEMENTS = {
+	footer: 'footer',
+	header: 'actions',
+	title: 'title',
+}
 
 export default {
 	name: 'WidgetWrapper',
@@ -490,10 +501,18 @@ export default {
 		 * and the rows do not drop when the renderer arrives (live 28 Nov:
 		 * 9 px on Agenda vandaag, first-paint-skeleton REQ-FPS-003).
 		 *
+		 * A placement may say otherwise with `content.listHead` (a boolean):
+		 * board conduction/LpToday rules off its task list under the title and
+		 * draws its news card without that rule.
+		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		drawsListHead() {
+			const own = this.placement?.content?.listHead
+			if (typeof own === 'boolean') {
+				return own
+			}
 			return LIST_HEAD_TYPES.includes(this.placement?.widgetId)
 		},
 
@@ -823,6 +842,37 @@ export default {
 		},
 
 		/**
+		 * The name the card's action menu carries: the header title when the
+		 * card draws one, else the name its body shows (a stat card's label,
+		 * a heading's text), so the menu reads "Actions for Leads" and not
+		 * the widget type the reader never sees.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		menuName() {
+			if (this.showHeader) {
+				return this.widgetTitle
+			}
+			return visibleCardName(this.placement) || this.widgetTitle
+		},
+
+		/**
+		 * The menu trigger's label for CnWidgetWrapper: empty while the header
+		 * shows a title (the wrapper names the menu after it), else
+		 * "Actions for <name in the body>".
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		actionsMenuLabel() {
+			if (this.showHeader) {
+				return ''
+			}
+			return t('launchpad', 'Actions for {name}', { name: this.menuName })
+		},
+
+		/**
 		 * The placement's own title icon (`content.titleIcon`), following the
 		 * dashboard icon convention: a registry key, a URL or an SVG path.
 		 * Null when the placement names none.
@@ -926,8 +976,8 @@ export default {
 			) {
 				return null
 			}
-			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
-				? link.placement
+			const placement = Object.hasOwn(HEADER_LINK_PLACEMENTS, link.placement)
+				? HEADER_LINK_PLACEMENTS[link.placement]
 				: 'footer'
 			// headerLink.query: parameters appended to the href (REQ-WDG-078).
 			const href = withQuery(link.href, link.query)
@@ -1335,27 +1385,9 @@ export default {
 	z-index: 10;
 }
 
-/* REQ-WDG-050: in view mode the reader's menu (Hide for me) shows while the
-   pointer is on the widget or focus is inside it, so a dashboard at rest
-   carries no menus (the boards draw none). A touch screen keeps it shown. */
-@media (hover: hover) {
-	.launchpad-widget__cog--reader {
-		opacity: 0;
-		transition: opacity 120ms ease;
-	}
-
-	.launchpad-widget:hover > .launchpad-widget__cog--reader,
-	.launchpad-widget:focus-within > .launchpad-widget__cog--reader,
-	.launchpad-widget__cog--reader:has([aria-expanded='true']) {
-		opacity: 1;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.launchpad-widget__cog--reader {
-		transition: none;
-	}
-}
+/* REQ-WDG-050: in view mode the reader's menu (Hide for me) is drawn at rest,
+   like the board conduction/WidgetChrome draws every widget's menu trigger
+   (design-system#1571 section 1); it used to appear only on hover. */
 
 /* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board
    conduction/LpToday "Team"): the initials sit in a pointy-top hexagon, the

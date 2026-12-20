@@ -21,6 +21,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Controller\AnnouncementController;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Exception\ForbiddenException;
+use OCA\LaunchPad\Service\AnnouncementAudience;
 use OCA\LaunchPad\Service\AnnouncementCommentService;
 use OCA\LaunchPad\Service\AnnouncementFollowService;
 use OCA\LaunchPad\Service\AnnouncementService;
@@ -75,7 +76,13 @@ class AnnouncementControllerTest extends TestCase {
 	 *
 	 * @return AnnouncementController
 	 */
-	private function controller(array $params = [], array $refused = [], ?AnnouncementCommentService $reactions = null, ?IUserManager $users = null): AnnouncementController {
+	private function controller(
+		array $params = [],
+		array $refused = [],
+		?AnnouncementCommentService $reactions = null,
+		?IUserManager $users = null,
+		?AnnouncementAudience $audience = null
+	): AnnouncementController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
@@ -90,7 +97,7 @@ class AnnouncementControllerTest extends TestCase {
 		});
 		$guard->method('sessionUser')->willReturn($user);
 
-		return new AnnouncementController($request, $this->service, $guard, $this->follows, $reactions, null, $users);
+		return new AnnouncementController($request, $this->service, $guard, $this->follows, $reactions, null, $users, $audience);
 	}//end controller()
 
 	/**
@@ -263,6 +270,29 @@ class AnnouncementControllerTest extends TestCase {
 		// "Preview as" (D4): the answer says whether the chosen person is reached.
 		$this->assertSame(['reach' => 42, 'reachesUser' => false], $this->controller(['groups' => ['Burgerzaken'], 'user' => ' sanne '])->reach()->getData());
 	}//end testReach()
+
+	/**
+	 * "Preview as" searches the people the targeting reaches, for authors
+	 * only; groups that are no list count as none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	public function testPeopleSearchesTheAudience(): void {
+		$sanne = ['id' => 'sanne', 'displayName' => 'Sanne de Vries'];
+		$this->service->method('isAuthor')->willReturnOnConsecutiveCalls(false, true, true, true);
+		$audience = $this->createMock(AnnouncementAudience::class);
+		$audience->method('search')->willReturnCallback(
+			static fn (array $groups, string $query): array => ($groups === ['Burgerzaken'] && $query === 'san') ? [$sanne] : []
+		);
+
+		$this->assertSame(403, $this->controller(params: ['groups' => ['Burgerzaken'], 'query' => 'san'], audience: $audience)->people()->getStatus());
+		$this->assertSame(['users' => [$sanne]], $this->controller(params: ['groups' => ['Burgerzaken', 7], 'query' => ' san '], audience: $audience)->people()->getData());
+		$this->assertSame(['users' => []], $this->controller(params: ['groups' => 'Burgerzaken', 'query' => 'san'], audience: $audience)->people()->getData());
+		// Without the audience service the answer is nobody, not an error.
+		$this->assertSame(['users' => []], $this->controller()->people()->getData());
+	}//end testPeopleSearchesTheAudience()
 
 	/**
 	 * The manage list is every announcement the author may manage, as stored (REQ-ANN-008).

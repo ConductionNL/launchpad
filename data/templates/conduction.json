@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 15,
+	"templateVersion": 19,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -365,9 +365,11 @@
 						"schema": "environmentCheck",
 						"metric": "count",
 						"filter": {
+							"service": [
+								"workplace"
+							],
 							"state": [
-								"failed",
-								"warning"
+								"failed"
 							]
 						}
 					},
@@ -385,7 +387,7 @@
 					},
 					"source": {
 						"register": "stackiq",
-						"schema": "environment",
+						"schema": "clientEnvironment",
 						"metric": "count",
 						"filter": {
 							"status": [
@@ -461,7 +463,9 @@
 						"dir": "asc"
 					},
 					"limit": 5,
-					"allowCreate": false,
+					"allowCreate": true,
+					"addPlacement": "menu",
+					"addLabel": "Nieuwe taak",
 					"columns": [
 						{
 							"key": "title",
@@ -492,16 +496,23 @@
 							}
 						}
 					],
+					"rowCheck": {
+						"field": "status",
+						"doneValue": "completed",
+						"undoneValue": "needs-action",
+						"undo": true,
+						"endpoint": "/apps/openregister/api/tasks/{id}"
+					},
 					"rowTitle": "plain",
 					"hideHeader": true,
 					"hideWhenUnavailable": true,
 					"showActions": false,
 					"pager": false,
 					"sizeToContent": true,
+					"listHead": true,
 					"headerLink": {
 						"label": "Alle taken",
-						"href": "/index.php/apps/tasks/",
-						"placement": "header"
+						"href": "/index.php/apps/tasks/"
 					}
 				},
 				"showTitle": 1,
@@ -523,6 +534,10 @@
 					"viewMode": "agenda",
 					"daysAhead": 0,
 					"agendaLayout": "start",
+					"joinAction": {
+						"field": "location",
+						"label": "Deelnemen"
+					},
 					"colorByCalendar": false,
 					"internalCalendars": [
 						"personal"
@@ -533,8 +548,7 @@
 					"showViewModes": false,
 					"headerLink": {
 						"label": "Agenda",
-						"href": "/index.php/apps/calendar/",
-						"placement": "header"
+						"href": "/index.php/apps/calendar/"
 					}
 				},
 				"showTitle": 1,
@@ -615,6 +629,34 @@
 							]
 						}
 					],
+					"rowActions": [
+						{
+							"label": "Oppakken",
+							"inline": true,
+							"variant": "primary",
+							"visibleWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "new"
+							},
+							"type": "patch",
+							"set": {
+								"status": "in_progress",
+								"assignee": "@user"
+							}
+						},
+						{
+							"label": "Beantwoorden",
+							"inline": true,
+							"visibleWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "in_progress"
+							},
+							"type": "navigate",
+							"target": "/index.php/apps/pipelinq/tickets/{id}"
+						}
+					],
 					"rowTitle": "plain",
 					"hideHeader": true,
 					"hideWhenUnavailable": true,
@@ -623,8 +665,7 @@
 					"sizeToContent": true,
 					"headerLink": {
 						"label": "Alle tickets",
-						"href": "/index.php/apps/pipelinq/tickets",
-						"placement": "header"
+						"href": "/index.php/apps/pipelinq/tickets"
 					}
 				},
 				"showTitle": 1,
@@ -634,7 +675,7 @@
 				"widgetId": "people",
 				"gridX": 0,
 				"gridY": 18,
-				"gridWidth": 12,
+				"gridWidth": 4,
 				"gridHeight": 5,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -662,17 +703,22 @@
 					"showSearch": false,
 					"listAvatar": "initials",
 					"avatarShape": "hex",
-					"profileLinks": false
+					"profileLinks": false,
+					"headerLink": {
+						"label": "Werkbord",
+						"href": "/index.php/apps/deck/",
+						"placement": "header"
+					}
 				},
 				"showTitle": 1,
 				"sortOrder": 12
 			},
 			{
 				"widgetId": "announcements",
-				"gridX": 0,
-				"gridY": 23,
-				"gridWidth": 12,
-				"gridHeight": 4,
+				"gridX": 4,
+				"gridY": 18,
+				"gridWidth": 8,
+				"gridHeight": 5,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -689,8 +735,7 @@
 					"cardCategory": "meta",
 					"headerLink": {
 						"label": "Alle berichten",
-						"href": "/index.php/apps/launchpad/",
-						"placement": "header"
+						"href": "/index.php/apps/launchpad/"
 					}
 				},
 				"showTitle": 1,

@@ -156,9 +156,9 @@ class UsageTelemetryServiceTest extends TestCase {
 
 		$this->assertSame('https://portal.example.com:8443', EmbedUsageEvent::hostOrigin(origin: 'HTTPS://Portal.Example.com:8443', referer: null));
 		$this->assertNull(EmbedUsageEvent::hostOrigin(origin: 'null', referer: 'file:///etc/passwd'));
-		$this->assertSame(['small', 'medium', 'large', 'large', 'unknown', 'unknown'], array_map(
+		$this->assertSame(['small', 'medium', 'medium', 'large', 'large', 'unknown', 'unknown'], array_map(
 			static fn (?string $v): string => EmbedUsageEvent::viewportBucket(viewport: $v),
-			['375', '768x1024', '1200', 'LARGE', 'huge', null]
+			['375', '768x1024', '1279', '1280', 'LARGE', 'huge', null]
 		));
 		$this->assertSame('pageView', EmbedUsageEvent::build('t', 'surprise', null, null, null, null, 200, -3, 'now')['eventType']);
 		$this->assertSame(0, EmbedUsageEvent::build('t', 'export', null, null, null, null, 200, -3, 'now')['responseLatencyMs']);

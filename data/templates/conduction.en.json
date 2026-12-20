@@ -44,6 +44,7 @@
 		"Vandaag": "Today",
 		"Agenda": "Calendar",
 		"Alle tickets": "All tickets",
+		"Werkbord": "Board",
 		"Ticket": "Ticket",
 		"{reference} · {client.name}": "{reference} · {client.name}",
 		"Nieuw": "New",
@@ -56,6 +57,7 @@
 		"Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets en je team.": "Your working day at Conduction on one screen: what comes first, your tasks, your calendar, customer tickets and your team.",
 		"Voor jou": "For you",
 		"Voor Conduction": "For Conduction",
-		"Mijn werkplek": "My workplace"
+		"Mijn werkplek": "My workplace",
+		"Nieuwe taak": "New task"
 	}
 }

@@ -801,11 +801,15 @@ caption. The title band keeps only the figures no tile shows.
   and Mentorgesprekken (gepland), each with its note in the reader's language
 - **AND** the title band shows no figures
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeMentorWorkIsARowOfFourCountTiles (phpunit, the seeded tiles and English notes)
+
 #### Scenario: A teacher opens launchpad (school's Mijn werk is a row of live count)
 
 - **GIVEN** the same install
 - **WHEN** `vo-docent-03` opens `/apps/launchpad/`
 - **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (vandaag)
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeTeachersWorkIsARowOfThreeCountTiles (phpunit, the seeded tiles)
 
 ### Requirement: REQ-DEMO-042 The school's Vandaag eerst lists one row per topic
 
@@ -824,6 +828,8 @@ A source's title, reason and action label, and the widget's header note, are rea
 
 - **GIVEN** the same install and `vo-docent-03` reads in English
 - **THEN** the rows read "Mark work" and "handed-in pieces wait to be marked"
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeMarkingRowReadsInEnglish (phpunit, the English seed strings)
 
 ### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
 The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its
@@ -1400,6 +1406,8 @@ template and every other seed unchanged.
 - **THEN** "Termijnen in gevaar" spans the full width with the column "Onderneming" and the link "Open in Dossiq"
 - **AND** "Team vandaag", "Agenda" and "Nieuws van KVK" share the last row, a third each
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadPageFollowsTheBoardsLayout (phpunit, the seeded layout)
+
 #### Scenario: Other stories keep their pages
 
 - **GIVEN** the seed `zuiddrecht-boards`
@@ -1513,6 +1521,8 @@ Card links on that dashboard SHALL sit in the card header.
 - **WHEN** ruud.hofstede opens "Mijn team" in the morning
 - **THEN** the page opens with "Goedemorgen, Ruud" as its heading and a sentence starting "Het team heeft"
 - **AND** "Werkvoorraad per medewerker" shows "Herverdelen in Dossiq" in its header
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadPageOpensOnTheGreetingBand (phpunit, the seeded band and header link)
 
 ### Requirement: The kvk registratie Werkinstructies are compact cards with dark titles
 The kvk-boards seed's registratie "Werkinstructies" placement MUST set the text-card line height to `normal` and the

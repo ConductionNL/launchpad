@@ -1494,4 +1494,131 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: '240px', actual: self::deadlinesColumn(key: 'title')['width']);
 		$this->assertSame(expected: '320px', actual: self::deadlinesColumn(key: 'initiatorDisplayName')['width']);
 	}//end testTheKvkTeamLeadDeadlineColumnsHaveTheBoardsWidths()
+
+	/**
+	 * The team lead start page follows board LpTeamLead: the deadlines span the
+	 * full width and the last row holds team, agenda and news at a third each.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-016-the-kvk-team-lead-start-page-follows-board-lpteamlead
+	 */
+	public function testTheKvkTeamLeadPageFollowsTheBoardsLayout(): void {
+		$deadlines = self::kvkCard(page: 'Mijn team', title: 'Termijnen in gevaar');
+		$this->assertSame(expected: 0, actual: $deadlines['gridX']);
+		$this->assertSame(expected: 12, actual: $deadlines['gridWidth']);
+		$this->assertContains(needle: 'Onderneming', haystack: array_column(array: $deadlines['content']['columns'], column_key: 'label'));
+		$this->assertSame(expected: 'Open in Dossiq', actual: $deadlines['content']['headerLink']['label']);
+
+		$lastRow = max(array_column(array: self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team'), column_key: 'gridY'));
+		foreach (['Team vandaag' => 0, 'Agenda' => 4, 'Nieuws van KVK' => 8] as $title => $gridX) {
+			$card = self::kvkCard(page: 'Mijn team', title: $title);
+			$this->assertSame(expected: $lastRow, actual: $card['gridY'], message: $title);
+			$this->assertSame(expected: $gridX, actual: $card['gridX'], message: $title);
+			$this->assertSame(expected: 4, actual: $card['gridWidth'], message: $title);
+		}
+	}//end testTheKvkTeamLeadPageFollowsTheBoardsLayout()
+
+	/**
+	 * The team lead page opens with the greeting band and the workload card
+	 * offers redistribution in Dossiq in its header.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-page-opens-with-the-greeting-band-of-its-board
+	 */
+	public function testTheKvkTeamLeadPageOpensOnTheGreetingBand(): void {
+		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0];
+		$this->assertSame(expected: 'title', actual: $band['widgetId']);
+		$this->assertSame(expected: 'greeting', actual: $band['content']['heading']);
+		$this->assertTrue(condition: $band['content']['greeting']);
+		$this->assertStringStartsWith(prefix: 'Het team heeft ', string: $band['content']['summary']['text']);
+
+		$workload = self::kvkCard(page: 'Mijn team', title: 'Werkvoorraad per medewerker')['content']['headerLink'];
+		$this->assertSame(expected: 'Herverdelen in Dossiq', actual: $workload['label']);
+		$this->assertSame(expected: 'header', actual: $workload['placement']);
+	}//end testTheKvkTeamLeadPageOpensOnTheGreetingBand()
+
+	/**
+	 * One zuiddrecht-college dashboard by its key, and the seed's English strings.
+	 *
+	 * @param string $key The dashboard key.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, string>} The dashboard and the English strings.
+	 */
+	private static function collegeDashboard(string $key): array {
+		$seed    = json_decode(json: (string)file_get_contents(self::SEEDS . 'zuiddrecht-college-boards.json'), associative: true);
+		$english = json_decode(json: (string)file_get_contents(self::SEEDS . 'zuiddrecht-college-boards.en.json'), associative: true);
+		foreach ($seed['dashboards'] as $dashboard) {
+			if ($dashboard['key'] === $key) {
+				return [$dashboard, $english['strings']];
+			}
+		}
+
+		self::fail(message: 'No dashboard ' . $key . ' in zuiddrecht-college-boards');
+	}//end collegeDashboard()
+
+	/**
+	 * The mentor's Mijn werk is a row of four live count tiles, each with its
+	 * note in Dutch and English, under a title band without figures.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-041-the-schools-mijn-werk-is-a-row-of-live-count-tiles
+	 */
+	public function testTheCollegeMentorWorkIsARowOfFourCountTiles(): void {
+		[$mentor, $english] = self::collegeDashboard(key: 'mentor');
+		$this->assertSame(expected: ['vo-docent-01'], actual: $mentor['defaultFor']);
+		$this->assertArrayNotHasKey(key: 'figures', array: $mentor['widgets'][0]['content']);
+
+		$tiles = array_values(array_filter($mentor['widgets'], static fn (array $widget): bool => $widget['widgetId'] === 'stat'));
+		$expected = [
+			'Lessen'                => ['vandaag', 'today'],
+			'Nakijken'              => ['te beoordelen', 'to mark'],
+			'Mentorklas 3HV-B'      => ['met een signaal', 'with a signal'],
+			'Mentorgesprekken'      => ['gepland', 'booked'],
+		];
+		$this->assertCount(expectedCount: 4, haystack: $tiles);
+		foreach (array_keys($expected) as $index => $label) {
+			$tile = $tiles[$index]['content'];
+			$this->assertSame(expected: $label . ' · learniq', actual: $tile['label']);
+			$this->assertSame(expected: $expected[$label][0], actual: $tile['caption'], message: $label);
+			$this->assertSame(expected: $expected[$label][1], actual: $english[$tile['caption']], message: $label);
+			$this->assertSame(expected: 10, actual: $tiles[$index]['gridY'], message: $label);
+		}
+	}//end testTheCollegeMentorWorkIsARowOfFourCountTiles()
+
+	/**
+	 * The teachers' Vandaag eerst marking row reads in English for an English reader.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-042-the-schools-vandaag-eerst-lists-one-row-per-topic
+	 */
+	public function testTheCollegeMarkingRowReadsInEnglish(): void {
+		[$teachers, $english] = self::collegeDashboard(key: 'docent');
+		$attention = array_values(array_filter($teachers['widgets'], static fn (array $widget): bool => $widget['widgetId'] === 'attention'))[0];
+		$sources   = array_column(array: $attention['content']['sources'], column_key: null, index_key: 'id');
+		$marking   = $sources['submissions-to-mark'];
+		$this->assertSame(expected: 'Mark work', actual: $english[$marking['title']]);
+		$this->assertSame(expected: '{value} handed-in pieces wait to be marked', actual: $english[$marking['reason']]);
+	}//end testTheCollegeMarkingRowReadsInEnglish()
+
+	/**
+	 * The teachers' Mijn werk is a row of three count tiles: lessons, marking and absence today.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-041-the-schools-mijn-werk-is-a-row-of-live-count-tiles
+	 */
+	public function testTheCollegeTeachersWorkIsARowOfThreeCountTiles(): void {
+		[$teachers] = self::collegeDashboard(key: 'docent');
+		$tiles      = array_values(array_filter($teachers['widgets'], static fn (array $widget): bool => $widget['widgetId'] === 'stat'));
+		$this->assertSame(
+			expected: ['Lessen · learniq', 'Nakijken · learniq', 'Afwezig · learniq'],
+			actual: array_map(static fn (array $tile): string => $tile['content']['label'], $tiles)
+		);
+		$this->assertSame(expected: 'vandaag', actual: $tiles[2]['content']['caption']);
+		$this->assertSame(expected: [10, 10, 10], actual: array_column(array: $tiles, column_key: 'gridY'));
+	}//end testTheCollegeTeachersWorkIsARowOfThreeCountTiles()
 }//end class

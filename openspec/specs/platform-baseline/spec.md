@@ -15,6 +15,8 @@ LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, pas
 - **WHEN** he opens `/apps/launchpad/`
 - **THEN** his start page loads without a LaunchPad sign-in step
 
+@e2e exclude covered by SignedInOnceTest::testTheWorkspaceNeedsOnlyTheNextcloudSession and ::testTheAppRootIsTheWorkspaceAction (phpunit; the root is page#index, which needs only the Nextcloud session: no admin, password confirmation or strict cookie of its own) and PageControllerIndexTest::testASignedInUserGetsTheirWorkspace (phpunit)
+
 #### Scenario: Signed-out visitor goes to the Nextcloud login
 
 - **GIVEN** a browser without a Nextcloud session

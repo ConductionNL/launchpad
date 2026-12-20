@@ -605,6 +605,7 @@ that type is registered, and SHALL otherwise be skipped and reported. A seed til
 enabled and the `app-tile` type is registered, and a launcher tile in the tile's colour otherwise.
 
 #### Scenario: The wiki widget is not built yet
+@e2e exclude covered by tests/Unit/Service/DemoSeedWidgetsTest.php::testUnregisteredTypeUsesItsFallbackOrIsSkipped (phpunit): without a `wiki` type the entry is not placed and is reported as `wiki (Wiki)`; with the type registered the same entries place it
 
 - **GIVEN** no `wiki` widget type is registered
 - **WHEN** the seed runs
@@ -1682,6 +1683,7 @@ The demo seed's `files` entry MAY carry `modified`, a map from file name to a ti
 - THEN the first file changed on 5 October at 10:12 and the last on 25 September at 09:20
 
 #### Scenario: no entry
+@e2e exclude covered by tests/Unit/Service/DemoSeedFilesTest.php::testModifiedEntriesDateTheFiles (phpunit): Agenda.md, without a `modified` entry, is never touched while Plan.md and Notulen.md are dated
 - GIVEN a file without a `modified` entry
 - THEN its change time is not touched
 
@@ -1732,6 +1734,7 @@ MUST keep their profile unchanged.
 - THEN the profile role is "Adviseur vergunningen"
 
 #### Scenario: A re-run writes nothing new
+@e2e exclude covered by tests/Unit/Service/DemoSeedAccountsTest.php::testAUsersProfileFieldsAreWrittenToTheAccount (phpunit): the second ensureUsers() with the same seed and language leaves updateAccount at one call
 - GIVEN the profile already holds the seeded values
 - WHEN the seed loads again
 - THEN the account is not updated

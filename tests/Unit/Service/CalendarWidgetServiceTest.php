@@ -595,7 +595,7 @@ class CalendarWidgetServiceTest extends TestCase {
 		$timetable->method('getKey')->willReturn('4');
 		$timetable->method('getUri')->willReturn('Lesrooster');
 		$timetable->method('getDisplayName')->willReturn('Lesrooster');
-		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands')]]]);
+		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands') + ['LOCATION' => ['Lokaal 2.14', []]]]]]);
 
 		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([$personal]);
@@ -620,6 +620,16 @@ class CalendarWidgetServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['Mentoruur voorbereiden', 'Nederlands'], actual: $titles(['personal', 'Lesrooster']));
 		$this->assertSame(expected: ['Mentoruur voorbereiden'], actual: $titles(['personal']));
+
+		// The lesson keeps its room.
+		$lessons = array_values(
+			array_filter(
+				$service->fetchInternalEvents(principals: ['personal', 'Lesrooster'], from: '2026-12-02', to: '2026-12-03')['events'],
+				static fn (array $item): bool => $item['title'] === 'Nederlands'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $lessons);
+		$this->assertSame(expected: 'Lokaal 2.14', actual: $lessons[0]['location']);
 	}//end testASubscribedCalendarIsSearchedToo()
 
 	/**

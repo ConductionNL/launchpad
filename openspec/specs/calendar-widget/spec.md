@@ -534,6 +534,7 @@ tab. An event without a `url` SHALL show no button.
 The calendar widget SHALL show the events of a subscribed calendar (a webcal subscription of the signed-in user) that the placement names by key, uri or name, the same as an own calendar. A calendar SHALL be searched once.
 
 #### Scenario: A pupil's timetable subscription on her start page
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testASubscribedCalendarIsSearchedToo (phpunit): vo-leerling-121's subscribed `Lesrooster`, named next to `personal`, lists the day's lesson with its room (location)
 
 - **GIVEN** `vo-leerling-121`'s Nextcloud Calendar subscribes to her learniq timetable feed as `Lesrooster`
 - **AND** her start page's calendar widget names `personal` and `Lesrooster`

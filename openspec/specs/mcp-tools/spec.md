@@ -24,6 +24,8 @@ LaunchPad MUST implement `OCA\OpenRegister\Mcp\IMcpToolProvider` in a new class 
 - **WHEN** launchpad boots
 - **THEN** app registration MUST complete without error — the alias fails only if something asks for it
 
+@e2e exclude covered by ApplicationServiceFactoriesTest::testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister (phpunit; run where OpenRegister is not installed: the event is named, never loaded)
+
 ### Requirement: REQ-MCP-002 Read tool catalogue (full read coverage)
 
 The provider MUST expose the following read tools, each with `readOnlyHint: true` and scope `read`, reach `self` (each returns only what the caller may already see through the corresponding endpoint's guards):

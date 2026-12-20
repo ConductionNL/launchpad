@@ -482,40 +482,77 @@ class EmbedTokenService {
 			$listed = array_values($origins);
 		}
 
-		$index   = $this->firstBadOriginIndex(listed: $listed);
-		$message = (string)($verdict['message'] ?? 'Invalid host origins.');
-		if ($listed !== []) {
-			$problem = 'not an origin';
-			if (is_string($listed[$index] ?? null) === true && str_contains((string)$listed[$index], '://') === false) {
-				$problem = 'missing URI scheme';
-			}
-
-			$message = 'Invalid origin format at index ' . $index . ': ' . $problem . '. Expected format: https://domain.com';
-			if (($verdict['details']['hostOrigins'] ?? '') === 'wildcard_not_permitted') {
-				$message = (string)$verdict['message'];
-			}
-		}
-
+		$index   = $this->firstBadIndex(listed: $listed);
+		$message = self::originMessage(verdict: $verdict, bad: ['listed' => $listed, 'index' => $index]);
 		return self::refusal(error: 'invalid_hostOrigins', message: $message, field: 'hostOrigins[' . $index . ']');
 	}//end originRefusal()
 
 	/**
-	 * The index of the first listed origin that is not a plain origin; the
-	 * last index when every one is, 0 for an empty list.
+	 * The index of the first origin that is not a plain origin; the last
+	 * index when none is, 0 for an empty list.
 	 *
-	 * @param list<mixed> $listed The host origins as a list.
+	 * @param list<mixed> $listed The host origins.
 	 *
 	 * @return int
 	 */
-	private function firstBadOriginIndex(array $listed): int {
+	private function firstBadIndex(array $listed): int {
 		foreach ($listed as $index => $origin) {
-			if (is_string($origin) === false || str_contains($origin, '*') === true || $this->csp->validateOriginFormat(origin: $origin) === false) {
+			if ($this->isBadOrigin(origin: $origin) === true) {
 				return $index;
 			}
 		}
 
-		return max(0, count($listed) - 1);
-	}//end firstBadOriginIndex()
+		return max(0, (count($listed) - 1));
+	}//end firstBadIndex()
+
+	/**
+	 * Whether one host origin is not a string, holds a wildcard or is not in
+	 * origin format.
+	 *
+	 * @param mixed $origin The host origin.
+	 *
+	 * @return bool
+	 */
+	private function isBadOrigin(mixed $origin): bool {
+		return is_string($origin) === false || str_contains($origin, '*') === true || $this->csp->validateOriginFormat(origin: $origin) === false;
+	}//end isBadOrigin()
+
+	/**
+	 * The refusal's message: the validator's for no list or a wildcard, else
+	 * the bad index and what is wrong with it.
+	 *
+	 * @param array<string, mixed>                    $verdict The validator's verdict.
+	 * @param array{listed: list<mixed>, index: int} $bad     The origins and the bad index.
+	 *
+	 * @return string
+	 */
+	private static function originMessage(array $verdict, array $bad): string {
+		if ($bad['listed'] === []) {
+			return (string)($verdict['message'] ?? 'Invalid host origins.');
+		}
+
+		if (($verdict['details']['hostOrigins'] ?? '') === 'wildcard_not_permitted') {
+			return (string)$verdict['message'];
+		}
+
+		$problem = self::originProblem(origin: $bad['listed'][$bad['index']] ?? null);
+		return 'Invalid origin format at index ' . $bad['index'] . ': ' . $problem . '. Expected format: https://domain.com';
+	}//end originMessage()
+
+	/**
+	 * What is wrong with a bad origin: a missing scheme, or not an origin.
+	 *
+	 * @param mixed $origin The bad origin.
+	 *
+	 * @return string
+	 */
+	private static function originProblem(mixed $origin): string {
+		if (is_string($origin) === true && str_contains($origin, '://') === false) {
+			return 'missing URI scheme';
+		}
+
+		return 'not an origin';
+	}//end originProblem()
 
 	/**
 	 * Why a rate-limit policy is refused, or null (null policy = the default).

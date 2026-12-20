@@ -166,7 +166,7 @@ class PublicStartPage implements PublicStartPageInterface {
 	 *
 	 * @return string|null `not-found`, `revoked`, `password` or `expired`.
 	 */
-	private function refusal(?PublicShare $share): ?string {
+	private function refusal(PublicShare|null $share): string|null {
 		if ($share === null) {
 			return 'not-found';
 		}
@@ -175,11 +175,11 @@ class PublicStartPage implements PublicStartPageInterface {
 			return 'revoked';
 		}
 
-		if ($share->getPasswordHash() !== null && $share->getPasswordHash() !== '') {
+		if (self::hasPassword(share: $share) === true) {
 			return 'password';
 		}
 
-		if ($this->hasExpired(expiresAt: $share->getExpiresAt()) === true) {
+		if ($this->hasExpired(share: $share) === true) {
 			return 'expired';
 		}
 
@@ -187,20 +187,32 @@ class PublicStartPage implements PublicStartPageInterface {
 	}//end refusal()
 
 	/**
-	 * Whether a link's expiry lies in the past; an expiry that cannot be read
-	 * counts as passed, no expiry never does.
+	 * Whether a link asks a password.
 	 *
-	 * @param string|null $expiresAt The stored expiry (`Y-m-d H:i:s`), null or '' for none.
+	 * @param PublicShare $share The link.
 	 *
 	 * @return bool
 	 */
-	private function hasExpired(?string $expiresAt): bool {
+	private static function hasPassword(PublicShare $share): bool {
+		$hash = $share->getPasswordHash();
+		return $hash !== null && $hash !== '';
+	}//end hasPassword()
+
+	/**
+	 * Whether a link with an expiry has reached it; an unreadable expiry
+	 * counts as reached.
+	 *
+	 * @param PublicShare $share The link.
+	 *
+	 * @return bool
+	 */
+	private function hasExpired(PublicShare $share): bool {
+		$expiresAt = $share->getExpiresAt();
 		if ($expiresAt === null || $expiresAt === '') {
 			return false;
 		}
 
 		$expiry = DateTime::createFromFormat('Y-m-d H:i:s', $expiresAt);
-
 		return $expiry === false || $expiry <= $this->time->getDateTime();
 	}//end hasExpired()
 

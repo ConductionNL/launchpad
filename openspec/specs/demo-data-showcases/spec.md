@@ -828,6 +828,8 @@ styleConfig.cssVars, so its case-type tags draw at 500 as on board kvk/Dashboard
 - WHEN the "Mijn werk" placement is read
 - THEN its styleConfig.cssVars `--cn-board-tag-font-weight` is 500
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkMijnWerkTitleFitsAndItsTagsWeigh500 (phpunit, the seeded placement)
+
 ### Requirement: REQ-DEMO-030 Recente bestanden shows the board's three files
 
 The kvk-boards seed SHALL configure the Dashboard's Recente bestanden widget to show at most three items and no
@@ -983,6 +985,8 @@ The kvk-boards seed SHALL give the KCC Dashboard's Mail placement `itemTitle` `[
 - **GIVEN** the kvk-boards seed
 - **THEN** the Mail placement's title template reads "{title}: {subtitle}" and its meta template the sent time
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkMailIsOneLine (phpunit, the seeded placement)
+
 ### Requirement: The kvk registratie Werkinstructies descriptions use a normal line height
 The kvk-boards seed SHALL set the registratie "Werkinstructies" placement's
 `--cn-links-widget-text-card-description-line-height` to `normal`.
@@ -1015,6 +1019,8 @@ The kvk-boards seed SHALL give the KCC Dashboard's Mijn werk placement `fitWidth
 #### Scenario: Title beside the pill
 - **GIVEN** the kvk-boards seed
 - **THEN** the Mijn werk placement's content has `fitWidth` true, so its title column grows and the pill keeps one line
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkMijnWerkTitleFitsAndItsTagsWeigh500 (phpunit, the seeded placement)
 
 ### Requirement: The kvk team lead's band figures carry the board's second lines
 
@@ -1192,6 +1198,8 @@ header holds only its title, icon and header link, as the board draws it.
 - WHEN esmee.vos opens her start page
 - THEN no card shows the overflow (three dots) menu outside edit mode
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccCardsCarryNoOverflowMenu (phpunit, the seeded placement)
+
 ### Requirement: REQ-DEMO-021 The kvk registratie page keeps its board's column proportions
 
 The `registratie` dashboard of the seed `kvk-boards` SHALL lay out its first row in the proportions 6:5:5 and its news
@@ -1315,6 +1323,8 @@ one column whose secondary line is the row's meta line, at most four rows, no pa
 - WHEN she opens her start page
 - THEN "Mijn werkvoorraad" shows at most four rows, each with a dark title and under it "<identifier> · termijn <date>"
 - AND the list shows no due column, no pager and no "Toevoegen" button
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkWorkListDrawsPlainRows (phpunit, the seeded placement)
 
 ### Requirement: The team lead's agenda is a ruled list
 
@@ -1451,6 +1461,8 @@ The kvk-boards seed SHALL set `allowCreate: false` on the teamleider "Termijnen 
 - **THEN** "Termijnen in gevaar" shows its rows and the "Open in Dossiq" link
 - **AND** no "Toevoegen" button is drawn under the table
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadDeadlinesAreReadOnly (phpunit, the seeded placement)
+
 ### Requirement: The team lead's cards carry no overflow menu
 
 The kvk-boards seed SHALL set `showActions: false` on every card of the teamleider dashboard, so no card draws the
@@ -1484,6 +1496,8 @@ label colour to the main text colour.
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN all four Werkinstructies cards show in full, with dark titles
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkWerkinstructiesAreCompactWithDarkTitles (phpunit, the seeded placement)
 
 ### Requirement: kvk KCC second-row cards open their body at the board's distance
 The kvk `kcc` page's Nieuws van KVK, Mail and Recente bestanden placements MUST set `--cn-widget-header-gap` to 9px,

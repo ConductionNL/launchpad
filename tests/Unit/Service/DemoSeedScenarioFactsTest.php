@@ -458,4 +458,115 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'initiatorDisplayName', actual: $columns['Onderneming']['key']);
 		$this->assertSame(expected: '/index.php/apps/dossiq/#/cases/{id}', actual: $columns['Actie']['widgetProps']['href']);
 	}//end testTheKvkTeamLeadZaakCellNamesTheCaseType()
+	/**
+	 * The kvk placement with this title on one page.
+	 *
+	 * @param string $page  The dashboard name.
+	 * @param string $title The placement's custom title.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function kvkCard(string $page, string $title): array {
+		$cards = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: $page),
+				static fn (array $widget): bool => ($widget['customTitle'] ?? null) === $title
+			)
+		);
+		self::assertCount(expectedCount: 1, haystack: $cards, message: $page . ' / ' . $title);
+
+		return $cards[0];
+	}//end kvkCard()
+
+	/**
+	 * No card on the kvk KCC page draws the overflow menu.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-page-cards-carry-no-overflow-menu
+	 */
+	public function testTheKvkKccCardsCarryNoOverflowMenu(): void {
+		$cards = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: 'Dashboard'),
+				static fn (array $widget): bool => $widget['widgetId'] !== 'title'
+			)
+		);
+		$this->assertCount(expectedCount: 6, haystack: $cards);
+		foreach ($cards as $card) {
+			$this->assertFalse(condition: $card['content']['showActions'], message: (string)$card['customTitle']);
+		}
+	}//end testTheKvkKccCardsCarryNoOverflowMenu()
+
+	/**
+	 * The KCC page writes a mail as one line, "{title}: {subtitle}", with the sent time as its meta.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-dashboard-writes-mail-and-file-rows-as-the-board
+	 */
+	public function testTheKvkMailIsOneLine(): void {
+		$content = self::kvkCard(page: 'Dashboard', title: 'Mail')['content'];
+		$this->assertSame(expected: ['{title}: {subtitle}', '{title}'], actual: $content['itemTitle']);
+		$this->assertSame(expected: '{since|relative:time-today}', actual: $content['itemMeta']);
+		$this->assertSame(expected: '{since|ago}', actual: self::kvkCard(page: 'Dashboard', title: 'Recente bestanden')['content']['itemMeta']);
+	}//end testTheKvkMailIsOneLine()
+
+	/**
+	 * The KCC Mijn werk title takes the spare width, and its tags draw at the board's weight.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-dashboards-mijn-werk-title-takes-the-spare-width
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-029-kvk-mijn-werk-tags-draw-at-the-boards-weight
+	 */
+	public function testTheKvkMijnWerkTitleFitsAndItsTagsWeigh500(): void {
+		$card = self::kvkCard(page: 'Dashboard', title: 'Mijn werk');
+		$this->assertTrue(condition: $card['content']['fitWidth']);
+		$this->assertSame(expected: '500', actual: $card['styleConfig']['cssVars']['--cn-board-tag-font-weight']);
+	}//end testTheKvkMijnWerkTitleFitsAndItsTagsWeigh500()
+
+	/**
+	 * The team lead's Termijnen in gevaar is read-only and links to Dossiq.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-deadlines-list-is-read-only
+	 */
+	public function testTheKvkTeamLeadDeadlinesAreReadOnly(): void {
+		$content = self::kvkCard(page: 'Mijn team', title: 'Termijnen in gevaar')['content'];
+		$this->assertFalse(condition: $content['allowCreate']);
+		$this->assertSame(expected: 'Open in Dossiq', actual: $content['headerLink']['label']);
+	}//end testTheKvkTeamLeadDeadlinesAreReadOnly()
+
+	/**
+	 * The registratie Werkinstructies draw compact text cards with dark titles.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-werkinstructies-are-compact-cards-with-dark-titles
+	 */
+	public function testTheKvkWerkinstructiesAreCompactWithDarkTitles(): void {
+		$vars = self::kvkCard(page: 'Vandaag', title: 'Werkinstructies')['styleConfig']['cssVars'];
+		$this->assertSame(expected: 'normal', actual: $vars['--cn-links-widget-text-card-line-height']);
+		$this->assertSame(expected: 'var(--color-main-text)', actual: $vars['--cn-links-widget-text-card-label-color']);
+	}//end testTheKvkWerkinstructiesAreCompactWithDarkTitles()
+
+	/**
+	 * The registratie work list: plain rows, one column with the meta line under the title,
+	 * at most four rows, no pager and no create button.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-work-list-draws-the-boards-plain-rows
+	 */
+	public function testTheKvkWorkListDrawsPlainRows(): void {
+		$content = self::kvkCard(page: 'Vandaag', title: 'Mijn werkvoorraad')['content'];
+		$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+		$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+		$this->assertSame(expected: '{identifier} · termijn {deadline|longdate}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 4, actual: $content['limit']);
+		$this->assertFalse(condition: $content['pager']);
+		$this->assertFalse(condition: $content['allowCreate']);
+	}//end testTheKvkWorkListDrawsPlainRows()
 }//end class

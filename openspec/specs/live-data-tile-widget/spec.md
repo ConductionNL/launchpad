@@ -210,3 +210,5 @@ persist `caption` only when it is on, so a tile saved without it is stored as it
 - **GIVEN** the same tile whose source failed after an earlier reading
 - **WHEN** the widget renders the stale reading
 - **THEN** the "live" mark is gone and the tile says it shows the last known value
+
+@e2e exclude covered by LiveTileWidget.caption.spec.js 'drops the live mark on a last known value' (vitest)

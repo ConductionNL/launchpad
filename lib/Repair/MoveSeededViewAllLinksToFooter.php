@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Repair;
 
-use DateTime;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\Migration\IOutput;
@@ -99,13 +98,10 @@ class MoveSeededViewAllLinksToFooter implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$changed = $this->repairAll();
+			$output->info(message: sprintf('%d seeded view-all link(s) moved into the footer.', $this->repairAll()));
 		} catch (Throwable $e) {
 			$output->warning(message: 'The seeded view-all links were not moved: ' . $e->getMessage());
-			return;
 		}
-
-		$output->info(message: sprintf('%d seeded view-all link(s) moved into the footer.', $changed));
 	}//end run()
 
 	/**
@@ -117,7 +113,12 @@ class MoveSeededViewAllLinksToFooter implements IRepairStep {
 		$changed = 0;
 		foreach (array_keys(self::SHIPPED_LINKS) as $widgetId) {
 			foreach ($this->placements->findByWidgetId(widgetId: $widgetId) as $placement) {
-				$changed += $this->repairPlacement(placement: $placement);
+				$stored   = $placement->getContentArray();
+				$repaired = self::repairContent(widgetId: $widgetId, content: $stored);
+				if ($repaired !== $stored) {
+					$this->save(placement: $placement, content: $repaired);
+					$changed++;
+				}
 			}
 		}
 
@@ -125,25 +126,18 @@ class MoveSeededViewAllLinksToFooter implements IRepairStep {
 	}//end repairAll()
 
 	/**
-	 * Repair one placement; 1 when it changed, else 0.
+	 * Store a placement's repaired content.
 	 *
-	 * @param WidgetPlacement $placement A placement of a widget type that shipped a header link.
+	 * @param WidgetPlacement      $placement The placement.
+	 * @param array<string, mixed> $content   Its repaired content.
 	 *
-	 * @return int
+	 * @return void
 	 */
-	private function repairPlacement(WidgetPlacement $placement): int {
-		$content  = $placement->getContentArray();
-		$repaired = self::repairContent(widgetId: (string) $placement->getWidgetId(), content: $content);
-		if ($repaired === $content) {
-			return 0;
-		}
-
-		$placement->setContentArray(content: $repaired);
-		$placement->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+	private function save(WidgetPlacement $placement, array $content): void {
+		$placement->setContentArray(content: $content);
+		$placement->setUpdatedAt(date(format: 'Y-m-d H:i:s'));
 		$this->placements->update(entity: $placement);
-
-		return 1;
-	}//end repairPlacement()
+	}//end save()
 
 	/**
 	 * The content with a shipped view-all header link moved to the footer
@@ -200,20 +194,10 @@ class MoveSeededViewAllLinksToFooter implements IRepairStep {
 	 * @return string|null
 	 */
 	private static function text(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
+		if (is_array($value) === true) {
+			$value = ($value['nl'] ?? $value['en'] ?? null);
 		}
 
-		if (is_array($value) === false) {
-			return null;
-		}
-
-		foreach (['nl', 'en'] as $language) {
-			if (is_string($value[$language] ?? null) === true) {
-				return $value[$language];
-			}
-		}
-
-		return null;
+		return is_string($value) === true ? $value : null;
 	}//end text()
 }//end class

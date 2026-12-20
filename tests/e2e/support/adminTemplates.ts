@@ -21,6 +21,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { randomUUID } from 'crypto'
+import { instancePhp } from './instanceDb.ts'
 import { API } from './principals.ts'
 import { buildZip, manifest } from './zipArchive.ts'
 
@@ -344,6 +345,42 @@ export async function useTemplate(
 	}
 	const fork = (await res.json()).dashboard as TemplateRow
 	const read = await api.get(`${API}/dashboard/${fork.id}`)
+	const body = await read.json().catch(() => ({}))
+	return { status: read.status(), ...body }
+}
+
+/**
+ * A copy of a template as instances carry them from before
+ * organisation-default-is-a-normal-dashboard: a personal dashboard with
+ * `basedOnTemplate` pointing at the template, the template's permission level,
+ * and every placement stamped with the template placement it came from.
+ * Nothing makes such a copy on a request any more (the first-visit hand-out
+ * went with the template rung, and a gallery fork is an unlinked normal
+ * dashboard), but the features that act on copies (re-sync, compulsory
+ * widgets, the template's level) keep serving the ones that exist. So the copy
+ * is made on the instance by the same `TemplateService::createDashboardFromTemplate`
+ * the hand-out called, which gives it exactly the shape those rows have.
+ *
+ * @param api the member's context, to read the copy back as its owner.
+ * @param userId the member's user id.
+ * @param templateId the template the copy is made from.
+ * @return the copy as its owner reads it.
+ */
+export async function legacyCopy(
+	api: APIRequestContext,
+	userId: string,
+	templateId: number,
+): Promise<ActiveDashboard> {
+	const id = await instancePhp<number>(
+		`
+$mapper = \\OCP\\Server::get(\\OCA\\LaunchPad\\Db\\DashboardMapper::class);
+$templates = \\OCP\\Server::get(\\OCA\\LaunchPad\\Service\\TemplateService::class);
+$copy = $templates->createDashboardFromTemplate((string)$in['userId'], $mapper->find((int)$in['templateId']));
+$out = (int)$copy->getId();
+`,
+		{ userId, templateId },
+	)
+	const read = await api.get(`${API}/dashboard/${id}`)
 	const body = await read.json().catch(() => ({}))
 	return { status: read.status(), ...body }
 }

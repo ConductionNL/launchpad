@@ -54,6 +54,15 @@ The e2e suites that set up their fixtures through first-visit distribution move 
 `admin-templates-resync*.spec.ts`, `role-feature-permissions.spec.ts` and `support/adminTemplates.ts`. Until then this
 change stays a draft.
 
+## Copies stay; nothing makes new ones (task 4c)
+A gallery fork is a normal personal dashboard: no `basedOnTemplate`, full permission, no re-sync. Linking it to its
+template would put the template's permission level and compulsory widgets back on what REQ-TMPL-025 calls a normal
+dashboard, so the fork stays unlinked. Re-sync (REQ-RESYNC-*), compulsory widgets on a copy and a template's level on
+its copies keep serving the copies instances already carry. Their e2e suites (`admin-templates-resync*.spec.ts`,
+`permissions.spec.ts`) make such a copy on the instance with the code the hand-out called,
+`TemplateService::createDashboardFromTemplate` (`support/adminTemplates.ts` `legacyCopy`), so it carries the template
+link, the template's level and each placement's `templatePlacementId` and synced layout.
+
 ## Copies for a second target group
 A template that targets several groups is converted in place for the first and copied for the rest. The copy takes
 the working copy's widgets (`WidgetPlacementMapper::cloneToDashboard`) and the template's publication status, without

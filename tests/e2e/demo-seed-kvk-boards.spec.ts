@@ -696,18 +696,28 @@ test("Recente bestanden on the KCC page lists three of Esmée's files as marked 
 })
 
 // @e2e widgets::recommended-files-on-a-board
-test("the KCC page asks the Recommendations widget's items once, on the v1 items API and never on v2", async ({
+// Since 824bd88 (#4485) nc-vue's Nextcloud widget cards read their items
+// through Launchpad's own route, so the Dashboard app's items API is never
+// asked, not on v2 and not on v1.
+test("the KCC page asks the Recommendations widget's items once, through Launchpad's own items route and never on the Dashboard API", async ({
 	browser,
 }) => {
 	const session = await loginAs(browser, 'esmee.vos', PASSWORD)
 	const { context, page } = session
 	try {
+		// loginAs lands on the workspace, whose widgets are still asking.
+		// Leave it first, so only the load below is counted.
+		await page.goto('about:blank')
 		const asked: string[] = []
+		const askedDashboard: string[] = []
 		page.on('request', (req) => {
 			const url = req.url()
+			if (/\/apps\/dashboard\/api\/v\d+\/widget-items/.test(url)) {
+				askedDashboard.push(url)
+			}
 			if (
-				/\/apps\/dashboard\/api\/v\d+\/widget-items/.test(url)
-				&& /widgets(%5B%5D|\[\])=recommendations/.test(url)
+				/\/apps\/launchpad\/api\/widgets\/items\?/.test(url)
+				&& /widgets(%5B%5D|\[\])=recommendations(&|$)/.test(url)
 			) {
 				asked.push(url)
 			}
@@ -720,9 +730,8 @@ test("the KCC page asks the Recommendations widget's items once, on the v1 items
 		// Every other request of the first load gets a window to go out.
 		await holdsFor(page, () => {
 			expect(asked, asked.join('\n')).toHaveLength(1)
+			expect(askedDashboard, askedDashboard.join('\n')).toEqual([])
 		})
-		expect(asked[0]).toContain('/apps/dashboard/api/v1/widget-items')
-		expect(asked.filter((url) => url.includes('/api/v2/'))).toEqual([])
 	} finally {
 		await context.close()
 	}

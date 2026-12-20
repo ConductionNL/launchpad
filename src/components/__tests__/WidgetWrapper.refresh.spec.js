@@ -23,6 +23,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		emits: ['refresh'],
 		template: '<div><slot /></div>',
 	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="action-items" /></div>',
+	},
 }))
 
 const refresh = vi.fn()

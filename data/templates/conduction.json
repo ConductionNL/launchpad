@@ -1,12 +1,12 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 20,
+	"templateVersion": 21,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
 		"name": "Vandaag",
 		"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je cijfers, je taken, je agenda en je mail.",
-		"icon": null,
+		"icon": "M7,10H12V15H7M19,19H5V8H19M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z",
 		"type": "admin_template",
 		"userId": null,
 		"gridColumns": 12,
@@ -383,6 +383,12 @@
 						"field": "dueDate",
 						"dir": "asc"
 					},
+					"attentionWhen": [
+						{
+							"field": "dueDate",
+							"before": "now"
+						}
+					],
 					"limit": 5,
 					"allowCreate": true,
 					"addPlacement": "menu",

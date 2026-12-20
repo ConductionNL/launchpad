@@ -477,18 +477,12 @@ class EmbedTokenService {
 			return null;
 		}
 
-		$index = 0;
 		$listed = [];
 		if (is_array($origins) === true) {
 			$listed = array_values($origins);
 		}
 
-		foreach ($listed as $index => $origin) {
-			if (is_string($origin) === false || str_contains($origin, '*') === true || $this->csp->validateOriginFormat(origin: $origin) === false) {
-				break;
-			}
-		}
-
+		$index   = $this->firstBadOriginIndex(listed: $listed);
 		$message = (string)($verdict['message'] ?? 'Invalid host origins.');
 		if ($listed !== []) {
 			$problem = 'not an origin';
@@ -504,6 +498,24 @@ class EmbedTokenService {
 
 		return self::refusal(error: 'invalid_hostOrigins', message: $message, field: 'hostOrigins[' . $index . ']');
 	}//end originRefusal()
+
+	/**
+	 * The index of the first listed origin that is not a plain origin; the
+	 * last index when every one is, 0 for an empty list.
+	 *
+	 * @param list<mixed> $listed The host origins as a list.
+	 *
+	 * @return int
+	 */
+	private function firstBadOriginIndex(array $listed): int {
+		foreach ($listed as $index => $origin) {
+			if (is_string($origin) === false || str_contains($origin, '*') === true || $this->csp->validateOriginFormat(origin: $origin) === false) {
+				return $index;
+			}
+		}
+
+		return max(0, count($listed) - 1);
+	}//end firstBadOriginIndex()
 
 	/**
 	 * Why a rate-limit policy is refused, or null (null policy = the default).

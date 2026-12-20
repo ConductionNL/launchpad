@@ -179,16 +179,30 @@ class PublicStartPage implements PublicStartPageInterface {
 			return 'password';
 		}
 
-		$expiresAt = $share->getExpiresAt();
-		if ($expiresAt !== null && $expiresAt !== '') {
-			$expiry = DateTime::createFromFormat('Y-m-d H:i:s', $expiresAt);
-			if ($expiry === false || $expiry <= $this->time->getDateTime()) {
-				return 'expired';
-			}
+		if ($this->hasExpired(expiresAt: $share->getExpiresAt()) === true) {
+			return 'expired';
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether a link's expiry lies in the past; an expiry that cannot be read
+	 * counts as passed, no expiry never does.
+	 *
+	 * @param string|null $expiresAt The stored expiry (`Y-m-d H:i:s`), null or '' for none.
+	 *
+	 * @return bool
+	 */
+	private function hasExpired(?string $expiresAt): bool {
+		if ($expiresAt === null || $expiresAt === '') {
+			return false;
+		}
+
+		$expiry = DateTime::createFromFormat('Y-m-d H:i:s', $expiresAt);
+
+		return $expiry === false || $expiry <= $this->time->getDateTime();
+	}//end hasExpired()
 
 	/**
 	 * A dashboard's name, or '' when it has none or is gone.

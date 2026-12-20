@@ -714,4 +714,29 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertFalse(condition: $content['greeting']);
 		$this->assertSame(expected: 'Department dashboard · shared by Marieke Jansen', actual: $content['kindText']);
 	}//end testThePermitsTeamTitleNamesItsKind()
+	/**
+	 * Werkvoorraad per medewerker ends with the board's two-clause footnote.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-board/spec.md#requirement-the-kvk-team-lead-workload-footnote-follows-the-board
+	 */
+	public function testTheKvkTeamLeadWorkloadFootnoteFollowsTheBoard(): void {
+		$this->assertSame(
+			expected: 'Balk: open zaken. Het eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen.',
+			actual: self::teamLeadCard(title: 'Werkvoorraad per medewerker')['content']['footnote']
+		);
+	}//end testTheKvkTeamLeadWorkloadFootnoteFollowsTheBoard()
+
+	/**
+	 * Termijnen in gevaar draws its warning deadlines, and their dots, in the KVK warning colour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-board/spec.md#requirement-upcoming-deadlines-on-the-kvk-team-lead-page-are-kvk-orange
+	 */
+	public function testTheKvkTeamLeadWarningDeadlinesAreKvkOrange(): void {
+		$vars = self::teamLeadCard(title: 'Termijnen in gevaar')['styleConfig']['cssVars'];
+		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-warning-color-default', string: $vars['--cn-cell-date-warning-color']);
+	}//end testTheKvkTeamLeadWarningDeadlinesAreKvkOrange()
 }//end class

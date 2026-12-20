@@ -182,26 +182,51 @@ class LanguageFold {
 	 * @return WidgetPlacement|null
 	 */
 	private function match(array $copy, array $live, string $language): ?WidgetPlacement {
-		$id   = $copy['id'] ?? null;
-		$uuid = $copy['uuid'] ?? null;
+		$key = ['id' => ($copy['id'] ?? null), 'uuid' => ($copy['uuid'] ?? null), 'language' => $language];
 		foreach ($live as $placement) {
-			if ($id !== null && (string)$placement->getId() === (string)$id) {
-				return $placement;
-			}
-
-			$content = $placement->getContentArray();
-			if ($uuid !== null && (string)($content['uuid'] ?? '') === (string)$uuid) {
-				return $placement;
-			}
-
-			$marker = $content[self::FOLDED_FROM] ?? null;
-			if (is_array($marker) === true && ($marker['language'] ?? null) === $language && (string)($marker['id'] ?? '') === (string)$id) {
+			if (self::belongsTo(placement: $placement, key: $key) === true) {
 				return $placement;
 			}
 		}
 
 		return null;
 	}//end match()
+
+	/**
+	 * Whether a live placement is the copied one: same id, same uuid, or
+	 * appended by an earlier fold of it into this language.
+	 *
+	 * @param WidgetPlacement                                    $placement The live placement.
+	 * @param array{id: mixed, uuid: mixed, language: string} $key       The copy's id, uuid and language.
+	 *
+	 * @return bool
+	 */
+	private static function belongsTo(WidgetPlacement $placement, array $key): bool {
+		if ($key['id'] !== null && (string)$placement->getId() === (string)$key['id']) {
+			return true;
+		}
+
+		$content = $placement->getContentArray();
+		if ($key['uuid'] !== null && (string)($content['uuid'] ?? '') === (string)$key['uuid']) {
+			return true;
+		}
+
+		return self::isFoldedFrom(content: $content, key: $key);
+	}//end belongsTo()
+
+	/**
+	 * Whether a placement's content carries the marker of an earlier fold of
+	 * the copy into this language.
+	 *
+	 * @param array<string, mixed>                               $content The live placement's content.
+	 * @param array{id: mixed, uuid: mixed, language: string} $key     The copy's id, uuid and language.
+	 *
+	 * @return bool
+	 */
+	private static function isFoldedFrom(array $content, array $key): bool {
+		$marker = $content[self::FOLDED_FROM] ?? null;
+		return is_array($marker) === true && ($marker['language'] ?? null) === $key['language'] && (string)($marker['id'] ?? '') === (string)$key['id'];
+	}//end isFoldedFrom()
 
 	/**
 	 * Set every copied text that differs from the live primary value as the

@@ -170,6 +170,25 @@ class LanguageFoldTest extends TestCase {
 	}//end testUnmatchedWidgetIsAppendedHidden()
 
 	/**
+	 * A widget appended by a fold into another language is not this copy's:
+	 * the English copy is appended beside it.
+	 *
+	 * @return void
+	 */
+	public function testAWidgetFoldedFromAnotherLanguageIsNotMatched(): void {
+		$german = new WidgetPlacement();
+		$german->setId(2);
+		$german->setDashboardId(7);
+		$german->setWidgetId('text');
+		$german->setContentArray(content: ['text' => ['de' => 'Nur auf Deutsch'], LanguageFold::FOLDED_FROM => ['language' => 'de', 'id' => '55']]);
+		$this->live = [self::header(id: 1, title: 'Welkom'), $german];
+		$fold       = $this->fold(copy: (string)json_encode([['id' => 55, 'widgetId' => 'text', 'customTitle' => 'Notice', 'content' => ['text' => 'Only in English']]]));
+
+		$this->assertSame(1, $fold->foldAll()[0]['appended']);
+		$this->assertCount(3, $this->live);
+	}//end testAWidgetFoldedFromAnotherLanguageIsNotMatched()
+
+	/**
 	 * A dry run writes nothing.
 	 *
 	 * @return void

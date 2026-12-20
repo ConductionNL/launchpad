@@ -33,7 +33,7 @@
         row "Whole organisation" and says a group dashboard is a normal dashboard whose default opens first.
         Targeting stays: it decides who is offered the template in the gallery (REQ-TMPL-018). Strings in all 36
         locales (plus the two tile-editor strings main carried in en.json only).
-- [ ] 8. Verify live on Nextcloud 35: migration result, list and `/apps/launchpad` agree, portal-only user.
+- [x] 8. Verify live on Nextcloud 35: migration result, list and `/apps/launchpad` agree, portal-only user.
   - [x] 8a. NC 35.0.4 sqlite, three shipped templates (targeted, untargeted default, untargeted plain): the dry run and
         the run agree (group dashboard + default of its group; organisation default; gallery template stays), a second
         run reports nothing to migrate. A group member's list badges the dashboard `/apps/launchpad` opens.
@@ -43,6 +43,9 @@
         account." page (`templates/not-available.php`, no workspace, no create button, no tour), and
         `PermissionService::canCreateDashboard` refuses them, so `POST /api/dashboard` answers 403 and MCP refuses too.
         Unit: `PortalOnlyNoWorkspaceTest`. String in all 36 locales.
+        Live on NC 35.0.4 sqlite (`portal_groups` = `["portal-residents"]`, personal dashboards allowed): the resident's
+        `/apps/launchpad` is the not-available page and their create answers 403; a staff colleague's create answers 201.
+        Task 9 live: an admin's group-route PUT with `icon` + `themeAccent` answers 200 and stores both.
 - [x] 9. Admin can set a group dashboard's icon (coordinator, 20 Dec 14:39Z): `PUT /api/dashboards/group/{gid}/{uuid}`
       takes `icon` and the look fields the owner route takes (`themeAccent`, `themeBackgroundColor`,
       `themeBackgroundResource`, `customCss`), validated by the same `applyDashboardUpdates`. Unit:

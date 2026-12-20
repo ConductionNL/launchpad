@@ -186,15 +186,29 @@ test('a member uses the template from the gallery and gets a dashboard of their 
 		await expectOpenDashboard(page, 'Mijn werkdag', 30_000)
 
 		// What the server holds: one personal dashboard of the member's own,
-		// open, carrying the template's widgets.
-		const mine = await context.request.get(`${API}/dashboard`, {
+		// carrying the template's widgets. It is found in the member's list,
+		// not through `GET /api/dashboard`: that answers what opens first, and
+		// an organisation or group default goes before a person's own
+		// dashboards unless they made this one their default.
+		const visible = await context.request.get(`${API}/dashboards/visible`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(visible.ok()).toBe(true)
+		const forks = (
+			(await visible.json()).items as Array<{
+				id: number
+				name: string
+				type: string
+				userId: string | null
+			}>
+		).filter((d) => d.name === 'Mijn werkdag' && d.type === 'user')
+		expect(forks).toHaveLength(1)
+		expect(forks[0].userId).toBe(member!.username)
+		const mine = await context.request.get(`${API}/dashboard/${forks[0].id}`, {
 			headers: { 'OCS-APIRequest': 'true' },
 		})
 		expect(mine.ok()).toBe(true)
 		const body = await mine.json()
-		expect(body.dashboard.type).toBe('user')
-		expect(body.dashboard.userId).toBe(member!.username)
-		expect(body.dashboard.name).toBe('Mijn werkdag')
 		expect(body.permissionLevel).toBe('full')
 		expect(body.placements.length).toBeGreaterThanOrEqual(2)
 

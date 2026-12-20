@@ -168,6 +168,23 @@ class NewColleaguesTest extends TestCase {
 	}//end testEachNewColleagueCarriesPhotoRoleAndTeam()
 
 	/**
+	 * An empty role or a team that is no text is left out, not shown empty.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRoleOrANonTextTeamIsLeftOut(): void {
+		$people = $this->createMock(originalClassName: PeopleWidgetService::class);
+		$people->method('buildUserProfile')->willReturn(['avatarUrl' => '/avatar/x/128', 'role' => '', 'organisation' => 5]);
+		$withPeople = $this->colleagues(definitions: [['key' => 'joined', 'startDate' => true]], people: $people);
+
+		$first = $withPeople->listNew(viewerId: 'pieter', window: ['today' => '2026-10-05'])['users'][0];
+
+		$this->assertSame('/avatar/x/128', $first['avatarUrl']);
+		$this->assertArrayNotHasKey('role', $first);
+		$this->assertArrayNotHasKey('organisation', $first);
+	}//end testAnEmptyRoleOrANonTextTeamIsLeftOut()
+
+	/**
 	 * The windows are clamped to 1..90 days back and 0..30 ahead.
 	 *
 	 * @return void

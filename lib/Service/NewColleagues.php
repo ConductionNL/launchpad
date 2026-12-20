@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\Db\ProfileValueMapper;
+use OCP\IUser;
 use OCP\IUserManager;
 
 /**
@@ -138,7 +139,7 @@ class NewColleagues {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
 	 */
-	private function entryFor(?string $viewerId, string $ownerId, array $definition): ?array {
+	private function entryFor(string|null $viewerId, string $ownerId, array $definition): array|null {
 		if ($this->fields->canSee(viewerId: $viewerId, ownerId: $ownerId, definition: $definition) === false) {
 			return null;
 		}
@@ -148,20 +149,44 @@ class NewColleagues {
 			return null;
 		}
 
-		$entry = ['id' => $ownerId, 'displayName' => $user->getDisplayName()];
+		return ['id' => $ownerId, 'displayName' => $user->getDisplayName()] + $this->profileFields(user: $user, viewerId: $viewerId);
+	}//end entryFor()
+
+	/**
+	 * The photo, role and team the list shows (REQ-PPL-014), read as the
+	 * people widget reads them; none without the people service.
+	 *
+	 * @param IUser       $user     The person.
+	 * @param string|null $viewerId The viewer.
+	 *
+	 * @return array{avatarUrl?: string, role?: string, organisation?: string}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
+	 */
+	private function profileFields(IUser $user, string|null $viewerId): array {
 		if ($this->people === null) {
-			return $entry;
+			return [];
 		}
 
-		// The list shows photo, role and team (REQ-PPL-014), read as the people widget reads them.
-		$profile = $this->people->buildUserProfile(user: $user, showBirthdays: false, viewerId: $viewerId);
+		return self::nonEmptyStrings(profile: $this->people->buildUserProfile(user: $user, showBirthdays: false, viewerId: $viewerId));
+	}//end profileFields()
+
+	/**
+	 * The avatar, role and organisation of a profile that are non-empty strings.
+	 *
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return array{avatarUrl?: string, role?: string, organisation?: string}
+	 */
+	private static function nonEmptyStrings(array $profile): array {
+		$fields = [];
 		foreach (['avatarUrl', 'role', 'organisation'] as $key) {
 			if (is_string(value: ($profile[$key] ?? null)) === true && $profile[$key] !== '') {
-				$entry[$key] = $profile[$key];
+				$fields[$key] = $profile[$key];
 			}
 		}
 
-		return $entry;
-	}//end entryFor()
+		return $fields;
+	}//end nonEmptyStrings()
 
 }//end class

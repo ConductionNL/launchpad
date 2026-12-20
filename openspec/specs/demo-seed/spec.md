@@ -27,6 +27,8 @@ The kvk-boards seed SHALL set `--cn-row-mark-overdue` and `--cn-row-mark-soon` o
 - **THEN** its row mark is rgb(188, 63, 56)
 - **AND** a case due within a week has a mark of rgb(245, 102, 0)
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkRegistratieWorkQueueRowsCarryAMark (phpunit, the seeded placement)
+
 ### Requirement: The kvk registratie top blocks keep the height of their content
 The kvk-boards seed SHALL set `content.sizeToContent: true` on the registratie page's Vandaag eerst, Mijn werkvoorraad
 and Agenda cards, and `content.clear: true` on its "Snel naar" heading.

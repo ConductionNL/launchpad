@@ -54,6 +54,8 @@ The provider MUST expose the following read tools, each with `readOnlyHint: true
 - **THEN** each MUST carry `readOnlyHint: true` and scope `read`
 - **AND** none of them MUST mutate any state when invoked
 
+@e2e exclude covered by LaunchPadToolProviderTest::testEveryToolCarriesItsGrantAnnotations and testTheReadCatalogueIsTheFourteenReadTools (phpunit, the tool descriptors)
+
 #### Scenario: Reads return only the caller's visible set
 
 - **GIVEN** a caller who can see dashboards A and B but not C

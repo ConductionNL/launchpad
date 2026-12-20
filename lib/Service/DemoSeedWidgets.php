@@ -241,48 +241,132 @@ class DemoSeedWidgets {
 	 * @return array<string, mixed>|null The placement fields, null when the tile cannot work here.
 	 */
 	private function tileFields(array $tile): ?array {
-		$brand = $tile['brand'] ?? null;
-		if (is_string($brand) === true && isset(SeedTileBrands::BRANDS[$brand]) === true) {
+		$brand = self::brandOf(tile: $tile);
+		if ($brand !== '') {
 			return $this->brandTileFields(tile: $tile, brand: $brand);
 		}
 
-		$colour   = (string)($tile['colour'] ?? 'primary');
-		$appId    = (string)($tile['appId'] ?? '');
-		$enabled  = $appId !== '' && isset($this->enabledApps[$appId]) === true;
-		$missing  = $appId !== '' && $enabled === false && str_contains((string)($tile['url'] ?? ''), '/apps/' . $appId . '/') === true;
-		$appTiles = isset($this->knownTypes[self::APP_TILE_TYPE]);
-		if ($missing === true) {
+		$appId = (string)($tile['appId'] ?? '');
+		if ($this->opensAMissingApp(tile: $tile, appId: $appId) === true) {
 			return null;
 		}
 
-		if ($enabled === true && $appTiles === true) {
-			// REQ-APPTILE-001: an App or link tile in app mode.
-			$content = [
-				'mode'        => 'app',
-				'appId'       => $appId,
-				'colour'      => $colour,
-				'colourToken' => '--sc-' . $colour,
-				'textColour'  => 'white',
-				'showCount'   => true,
-			];
-			// The board's glyph and the app's own counter (LpToday).
-			if (is_string($tile['icon'] ?? null) === true) {
-				$content['icon'] = $tile['icon'];
-			}
-
-			if (is_array($tile['countSource'] ?? null) === true) {
-				$content['countSource'] = $tile['countSource'];
-			}
-
-			return [
-				'widgetId'    => TileModeNode::TILE,
-				'customTitle' => (string)$tile['name'],
-				'content'     => $content,
-			];
+		if ($this->usesAppTile(appId: $appId) === true) {
+			return self::appTileFields(tile: $tile, appId: $appId);
 		}
 
-		return $this->launcherTileFields(tile: $tile, colour: $colour);
+		return $this->launcherTileFields(tile: $tile, colour: (string)($tile['colour'] ?? 'primary'));
 	}//end tileFields()
+
+	/**
+	 * The tile's brand when it names one of SeedTileBrands::BRANDS, else ''.
+	 *
+	 * @param array<string, mixed> $tile The catalogue tile.
+	 *
+	 * @return string
+	 */
+	private static function brandOf(array $tile): string {
+		$brand = $tile['brand'] ?? null;
+		if (is_string($brand) === true && isset(SeedTileBrands::BRANDS[$brand]) === true) {
+			return $brand;
+		}
+
+		return '';
+	}//end brandOf()
+
+	/**
+	 * Whether an app is enabled here.
+	 *
+	 * @param string $appId The app id, '' for none.
+	 *
+	 * @return bool
+	 */
+	private function isEnabledApp(string $appId): bool {
+		return $appId !== '' && isset($this->enabledApps[$appId]) === true;
+	}//end isEnabledApp()
+
+	/**
+	 * Whether a tile opens an app that is not enabled here.
+	 *
+	 * @param array<string, mixed> $tile  The catalogue tile.
+	 * @param string               $appId The tile's app id, '' for none.
+	 *
+	 * @return bool
+	 */
+	private function opensAMissingApp(array $tile, string $appId): bool {
+		return $appId !== '' && $this->isEnabledApp(appId: $appId) === false
+			&& str_contains((string)($tile['url'] ?? ''), '/apps/' . $appId . '/') === true;
+	}//end opensAMissingApp()
+
+	/**
+	 * Whether a tile becomes an app tile: its app is enabled and the App or
+	 * link tile type exists.
+	 *
+	 * @param string $appId The tile's app id, '' for none.
+	 *
+	 * @return bool
+	 */
+	private function usesAppTile(string $appId): bool {
+		return $this->isEnabledApp(appId: $appId) === true && isset($this->knownTypes[self::APP_TILE_TYPE]) === true;
+	}//end usesAppTile()
+
+	/**
+	 * The fields of an App or link tile in app mode (REQ-APPTILE-001).
+	 *
+	 * @param array<string, mixed> $tile  The catalogue tile.
+	 * @param string               $appId The enabled app.
+	 *
+	 * @return array<string, mixed> The placement fields.
+	 */
+	private static function appTileFields(array $tile, string $appId): array {
+		$content = self::appTileContent(appId: $appId, colour: (string)($tile['colour'] ?? 'primary'));
+		return [
+			'widgetId'    => TileModeNode::TILE,
+			'customTitle' => (string)$tile['name'],
+			'content'     => self::withTileExtras(content: $content, tile: $tile),
+		];
+	}//end appTileFields()
+
+	/**
+	 * An app tile's content: the app on its colour token, white text, with
+	 * its count.
+	 *
+	 * @param string $appId  The enabled app.
+	 * @param string $colour The colour name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function appTileContent(string $appId, string $colour): array {
+		return [
+			'mode'        => 'app',
+			'appId'       => $appId,
+			'colour'      => $colour,
+			'colourToken' => '--sc-' . $colour,
+			'textColour'  => 'white',
+			'showCount'   => true,
+		];
+	}//end appTileContent()
+
+	/**
+	 * The board's glyph and the app's own counter (LpToday), when the tile
+	 * names them.
+	 *
+	 * @param array<string, mixed> $content The tile content so far.
+	 * @param array<string, mixed> $tile    The catalogue tile.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withTileExtras(array $content, array $tile): array {
+		if (is_string($tile['icon'] ?? null) === true) {
+			$content['icon'] = $tile['icon'];
+		}
+
+		if (is_array($tile['countSource'] ?? null) === true) {
+			$content['countSource'] = $tile['countSource'];
+		}
+
+		return $content;
+	}//end withTileExtras()
 
 	/**
 	 * The fields of a brand tile: the brand's white logo on the brand's own

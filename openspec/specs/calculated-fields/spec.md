@@ -62,6 +62,8 @@ The system SHALL infer the type of every sub-expression at parse time and SHALL 
 - THEN the inferred `returnType` SHALL be `number`
 - AND the widget SHALL persist successfully
 
+@e2e exclude covered by CalculatedFieldTypeCheckerTest::testCoalesceTakesTheTypeOfItsKnownArguments and typeChecker.spec.js (phpunit, vitest)
+
 ### Requirement: REQ-CALC-003 Client-side evaluator reactive to filter changes
 
 The client-side evaluator SHALL recompute every `client` and `both` mode calculated field whenever any source field, source widget, or filter changes, and SHALL never round-trip to the server for an evaluation.
@@ -167,6 +169,8 @@ The system SHALL allow a calculated field to reference fields on other widgets o
 - WHEN A is saved
 - THEN the save SHALL succeed
 - AND A's calculated field SHALL re-evaluate whenever B refreshes (REQ-CALC-003)
+
+@e2e exclude covered by CalculatedFieldCycleDetectorTest::testOrdersAnAcyclicGraphDependenciesFirst (phpunit, the acyclic graph is ordered, not refused)
 
 #### Scenario: Self-reference rejected
 

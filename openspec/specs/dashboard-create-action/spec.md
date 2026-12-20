@@ -27,6 +27,8 @@ A dashboard SHALL store at most one create action `{label, href}`. The label SHA
 - **WHEN** a create action names `https://example.com/new` or `//example.com/new`
 - **THEN** it is refused and nothing is stored
 
+@e2e exclude covered by DashboardCreateActionTest::testAMalformedActionIsRefused (phpunit, the `another host` and `a protocol-relative href` cases)
+
 ### Requirement: REQ-DCA-002 A demo seed names each start page's create action
 
 A demo seed dashboard MAY carry `createAction`. Loading the seed SHALL validate it (REQ-DCA-001) and refuse the dashboard when it is not valid; a text label SHALL be written as a language map of every language the seed ships, as the dashboard's other texts are. A seed dashboard without the key SHALL keep the stored value. The zuidwaard seed SHALL name Nieuwe lead (pipelinq) on `zuidwaard/LpSales`, Nieuwe klus (planninq) on `zuidwaard/LpPlanner` and Nieuwe factuur (shillinq) on `zuidwaard/LpFinance`, and none on `zuidwaard/LpOwner` and `zuidwaard/LpTechnician`, as the boards draw them.

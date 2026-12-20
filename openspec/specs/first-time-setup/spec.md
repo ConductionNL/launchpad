@@ -70,6 +70,8 @@ preselected or loaded without an administrator picking it.
 - THEN the dataset step shows a card for each demo seed and each shipped template
 - AND nothing has been loaded yet
 
+@e2e exclude covered by DemoDatasetChoicesTest::testEveryShippedSeedAndTemplateIsAChoice (phpunit)
+
 #### Scenario: An unknown dataset is refused
 - WHEN the wizard posts a dataset id no card answers to
 - THEN the response is a 400 and nothing loads
@@ -85,6 +87,8 @@ serialised; a second load while one runs is refused.
 - WHEN the administrator clicks Load on a seed card
 - THEN the accounts the seed created are listed with their password in the response
 - AND the password is not written to app config
+
+@e2e exclude covered by DemoDatasetChoicesTest::testASeedLoadsWithAGeneratedPasswordShownForTheAccountsItCreated (phpunit; DemoDatasetChoices holds no config service, so the password can only leave in the answer)
 
 #### Scenario: Two loads at once
 - WHEN a load starts while another is running

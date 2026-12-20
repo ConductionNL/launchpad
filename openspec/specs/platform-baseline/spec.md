@@ -71,6 +71,8 @@ Every user-facing string in LaunchPad MUST go through the Nextcloud l10n domain 
 - **WHEN** he opens LaunchPad
 - **THEN** the menus, buttons and empty states are in Dutch
 
+@e2e exclude covered by src/__tests__/translationDomainDutch.spec.js (vitest; the shipped l10n/nl.js registered as the page registers it: the widget menu entry 'Wie ziet deze widget?', the button 'Opnieuw controleren' and the empty tabs widget 'Nog geen tabbladen. ...' render in Dutch) and tests/l10n/check-l10n-parity.js (npm run check:l10n-parity; nl carries every key of en)
+
 #### Scenario: No string in another app's domain
 
 - **GIVEN** the frontend sources

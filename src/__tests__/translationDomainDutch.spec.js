@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as vm from 'vm'
 import HealthPanel from '../components/admin/HealthPanel.vue'
 import HealthPingBadge from '../components/HealthPingBadge.vue'
+import TabsWidget from '../components/Widgets/Renderers/TabsWidget.vue'
 import WidgetContextMenu from '../components/Widgets/WidgetContextMenu.vue'
 
 vi.mock('../services/api.js', () => ({
@@ -119,5 +120,16 @@ describe('i18n-translation-domain in the active locale (nl)', () => {
 		const item = wrapper.find('[data-testid="ctx-visibility-rules"]')
 		expect(item.exists()).toBe(true)
 		expect(item.text()).toBe('Wie ziet deze widget?')
+	})
+
+	// platform-baseline 'Dutch user': an empty state reads Dutch too.
+	it('shows the empty tabs widget in Dutch', () => {
+		const wrapper = mount(TabsWidget, {
+			props: { content: { tabs: [] }, placement: { id: 9 } },
+			global: { stubs: { ContainerWidget: true } },
+		})
+		expect(wrapper.text()).toContain(
+			'Nog geen tabbladen. Voeg er een toe in de instellingen van de widget.',
+		)
 	})
 })

@@ -164,6 +164,8 @@ page. It SHALL be reachable by keyboard and screen reader like any notice.
 - **THEN** the browser's install prompt opens
 - **AND** after installing, opening LaunchPad from the home screen shows no banner
 
+@e2e exclude covered by src/components/Workspace/__tests__/InstallBanner.spec.js 'Install opens the browser prompt and hides once accepted' and 'does not show when opened as an installed app' (vitest)
+
 #### Scenario: Not now
 
 - **GIVEN** the banner shows on Pieter's phone

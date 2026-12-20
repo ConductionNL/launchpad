@@ -277,12 +277,8 @@ class SubjectTables {
 	 * @return array{headers: list<string>, rows: list<list<mixed>>}
 	 */
 	private static function objectTable(array $props): array {
-		$data = $props['rows'] ?? $props['data'] ?? [];
-		if (is_array($data) === false) {
-			$data = [];
-		}
-
-		$data = array_values(array_filter($data, 'is_array'));
+		// A scalar casts to a one-element list, which the is_array filter drops.
+		$data = array_values(array_filter((array)($props['rows'] ?? $props['data'] ?? []), 'is_array'));
 
 		$headers = [];
 		foreach ($data as $row) {

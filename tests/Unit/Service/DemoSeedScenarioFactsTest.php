@@ -1423,4 +1423,32 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			$this->assertNotSame(expected: '', actual: $english[$caption]);
 		}
 	}//end testEveryKvkFigureCaptionHasAnEnglishString()
+
+	/**
+	 * The team lead's "Termijnen in gevaar" list draws the case title as plain text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-case-title-plain/spec.md#requirement-the-team-leads-case-title-is-plain-bold-text
+	 */
+	public function testTheKvkTeamLeadCaseTitleIsPlain(): void {
+		$card = self::teamLeadCard(title: 'Termijnen in gevaar');
+		$this->assertSame(expected: 'plain', actual: $card['content']['rowTitle']);
+	}//end testTheKvkTeamLeadCaseTitleIsPlain()
+
+	/**
+	 * The workload bar of a person with overdue cases is drawn in the kvk negative token.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-overdue-bar/spec.md#requirement-the-kvk-team-leads-workload-bars-draw-overdue-in-kvk-red
+	 */
+	public function testTheKvkTeamLeadWorkloadBarFlagsOverdueInKvkRed(): void {
+		$card = self::teamLeadCard(title: 'Werkvoorraad per medewerker');
+		$this->assertStringStartsWith(
+			prefix: 'var(--kvk-basis-color-negative-bg-default',
+			string: $card['styleConfig']['cssVars']['--cn-chart-bar-flag-color']
+		);
+		$this->assertSame(expected: ['lt' => '@today'], actual: $card['content']['dataSource']['groupBy']['flag']['filter']['deadline']);
+	}//end testTheKvkTeamLeadWorkloadBarFlagsOverdueInKvkRed()
 }//end class

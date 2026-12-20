@@ -50,7 +50,7 @@ final class CspService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
 	 */
 	public function validateOrigins(mixed $origins): ?array {
-		if (is_array($origins) === false || $origins === []) {
+		if (self::isEmptyList(origins: $origins) === true) {
 			return $this->refusal(
 				message: 'Specify at least one origin that may embed this content, e.g., ["https://www.example.com"]',
 				reason: 'origin_required'
@@ -58,23 +58,52 @@ final class CspService {
 		}
 
 		foreach ($origins as $origin) {
-			if (is_string($origin) === true && str_contains($origin, '*') === true) {
-				return $this->refusal(
-					message: 'Wildcard origin \'*\' is not permitted. Specify explicit origins, e.g., ["https://www.example.com"]',
-					reason: 'wildcard_not_permitted'
-				);
-			}
-
-			if (is_string($origin) === false || $this->validateOriginFormat(origin: $origin) === false) {
-				return $this->refusal(
-					message: 'An origin is a scheme and a host, e.g., https://www.example.com, without a path.',
-					reason: 'invalid_origin'
-				);
+			$refusal = $this->oneOriginRefusal(origin: $origin);
+			if ($refusal !== []) {
+				return $refusal;
 			}
 		}
 
 		return null;
 	}//end validateOrigins()
+
+	/**
+	 * Whether the host origins are not a list or an empty one.
+	 *
+	 * @param mixed $origins The submitted host origins.
+	 *
+	 * @return bool
+	 */
+	private static function isEmptyList(mixed $origins): bool {
+		return is_array($origins) === false || $origins === [];
+	}//end isEmptyList()
+
+	/**
+	 * Why one host origin is refused: a wildcard, or not an origin; [] when it is accepted.
+	 *
+	 * @param mixed $origin One submitted host origin.
+	 *
+	 * @return array{error: string, message: string, details: array<string, string>}|array{}
+	 *
+	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
+	 */
+	private function oneOriginRefusal(mixed $origin): array {
+		if (is_string($origin) === true && str_contains($origin, '*') === true) {
+			return $this->refusal(
+				message: 'Wildcard origin \'*\' is not permitted. Specify explicit origins, e.g., ["https://www.example.com"]',
+				reason: 'wildcard_not_permitted'
+			);
+		}
+
+		if (is_string($origin) === false || $this->validateOriginFormat(origin: $origin) === false) {
+			return $this->refusal(
+				message: 'An origin is a scheme and a host, e.g., https://www.example.com, without a path.',
+				reason: 'invalid_origin'
+			);
+		}
+
+		return [];
+	}//end oneOriginRefusal()
 
 	/**
 	 * Whether one origin is `http(s)://host[:port]` (RFC 6454) with nothing else.

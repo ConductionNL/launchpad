@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+ * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\LaunchPad\Service;
 /**
  * Reads the primary and available languages from a dashboard's translation rows.
  *
- * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+ * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
  */
 final class VariantLanguages {
 	/**
@@ -38,7 +38,7 @@ final class VariantLanguages {
 	 *
 	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
 	 *
-	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
 	 */
 	public static function fromRows(array $variants): array {
 		$primary   = '';

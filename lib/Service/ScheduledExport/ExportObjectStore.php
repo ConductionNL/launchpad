@@ -187,11 +187,21 @@ class ExportObjectStore {
 	 */
 	public function saveAsSystem(string $schema, array $data): array {
 		$save = fn (): array => $this->save(schema: $schema, data: $data);
-		if (class_exists(self::SYSTEM_CONTEXT) === false) {
+		// OpenRegister's system scope is a service since openregister#16497 (its
+		// static API is gone): take the instance from the container. Calling
+		// run() on the instance also works on an older OpenRegister whose run()
+		// is still static.
+		try {
+			$context = $this->container->get(self::SYSTEM_CONTEXT);
+		} catch (Throwable) {
 			return $save();
 		}
 
-		return call_user_func([self::SYSTEM_CONTEXT, 'run'], $save);
+		if (is_object($context) === false || method_exists($context, 'run') === false) {
+			return $save();
+		}
+
+		return $context->run($save);
 	}//end saveAsSystem()
 
 	/**

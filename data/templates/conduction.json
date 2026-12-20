@@ -204,7 +204,32 @@
 				"customIcon": null,
 				"content": {
 					"label": "Klanttickets",
-					"caption": "open op jouw naam",
+					"caption": "{count} over de SLA",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"metric": "count",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							],
+							"slaDeadline": {
+								"lt": "@now"
+							}
+						},
+						"zeroText": "open op jouw naam"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
@@ -243,7 +268,29 @@
 				"customIcon": null,
 				"content": {
 					"label": "Leads",
-					"caption": "open in de pijplijn",
+					"caption": "{count} over de sluitdatum",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"open"
+							],
+							"expectedCloseDate": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open in de pijplijn"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
@@ -336,7 +383,29 @@
 				"customIcon": null,
 				"content": {
 					"label": "Issues",
-					"caption": "open issues",
+					"caption": "{count} over de deadline",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false,
+							"deadline": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open issues"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
@@ -476,7 +545,8 @@
 					"headerLink": {
 						"label": "Agenda",
 						"href": "/index.php/apps/calendar/"
-					}
+					},
+					"attentionWithinMinutes": 30
 				},
 				"showTitle": 1,
 				"sortOrder": 7
@@ -503,7 +573,8 @@
 					"headerLink": {
 						"label": "Alle mail",
 						"href": "/index.php/apps/mail/"
-					}
+					},
+					"attentionWhen": true
 				},
 				"showTitle": 1,
 				"sortOrder": 8

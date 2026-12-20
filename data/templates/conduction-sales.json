@@ -58,7 +58,29 @@
 				"customIcon": null,
 				"content": {
 					"label": "Leads",
-					"caption": "open in de pijplijn",
+					"caption": "{count} over de sluitdatum",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"open"
+							],
+							"expectedCloseDate": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open in de pijplijn"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",

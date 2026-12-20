@@ -95,8 +95,53 @@ class PermissionService {
 	 * @spec openspec/specs/permissions/spec.md
 	 */
 	public function canViewDashboard(string $userId, int $dashboardId): bool {
-		return $this->resolveAccessLevel(userId: $userId, dashboardId: $dashboardId) !== null;
+		$dashboard = $this->findDashboard(dashboardId: $dashboardId);
+		if ($dashboard === null) {
+			return false;
+		}
+
+		if ($dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
+			&& $this->reachesAdminTemplate(userId: $userId, template: $dashboard) === true
+		) {
+			return true;
+		}
+
+		return $this->resolveAccessLevel(userId: $userId, dashboard: $dashboard) !== null;
 	}//end canViewDashboard()
+
+	/**
+	 * Whether a user may read an admin template: the dashboard read shows a
+	 * template itself, view only, to the users it applies to when personal
+	 * dashboards are off (REQ-TMPL-019, REQ-ASET-003), so its widgets' data
+	 * reads (calendar events, reactions, the view event) must pass for the
+	 * same people. Those are the template's audience: everyone for the
+	 * default template, members of a target group otherwise, and Nextcloud
+	 * admins, who manage every template (REQ-PERM-011).
+	 *
+	 * An admin template belongs to nobody (its userId is null) and is never
+	 * shared, so the owner-or-share path answered NULL for every reader and
+	 * the live start page got a 403 for each of these reads (20 Dec 2026).
+	 *
+	 * @param string    $userId   The user ID.
+	 * @param Dashboard $template The admin template.
+	 *
+	 * @return bool TRUE when the user may read it.
+	 *
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
+	 */
+	private function reachesAdminTemplate(string $userId, Dashboard $template): bool {
+		if ($this->groupManager->isAdmin(userId: $userId) === true) {
+			return true;
+		}
+
+		if ((int)$template->getIsDefault() === 1) {
+			return true;
+		}
+
+		$userGroups = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
+
+		return array_intersect($userGroups, $template->getTargetGroupsArray()) !== [];
+	}//end reachesAdminTemplate()
 
 	/**
 	 * Check if user can edit a dashboard (widgets, tiles, layout).

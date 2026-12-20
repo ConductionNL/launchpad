@@ -19,6 +19,7 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { readCalendarEvents } from './calendarEventsRequest.js'
 
 /** Most urgent first. */
 export const SEVERITIES = ['error', 'warning', 'info']
@@ -1034,12 +1035,7 @@ async function calendarEvents(source, ctx) {
 	}
 	const from = windowBound(source.from, ctx)
 	const to = windowBound(source.to, ctx)
-	const { data } = await axios.get(
-		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
-			placementId: ctx.placementId,
-		}),
-		{ params: { from, to } },
-	)
+	const data = await readCalendarEvents(ctx.placementId, { from, to })
 	const events = data?.events
 	if (!Array.isArray(events)) {
 		throw new Error('the answer has no events')

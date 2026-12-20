@@ -193,7 +193,10 @@ async function openAndSee(
 	const { context, page } = await loginAs(browser, who.username, who.password)
 	try {
 		await page.goto('/index.php/apps/launchpad/')
-		await expect(page.getByText(text, { exact: true }).first()).toBeVisible({
+		// A text card's title h3 is hidden; its body carries the same text.
+		await expect(
+			page.getByText(text, { exact: true }).filter({ visible: true }).first(),
+		).toBeVisible({
 			timeout: 45_000,
 		})
 		await expect(page.getByText('You have no dashboard yet')).toHaveCount(0)

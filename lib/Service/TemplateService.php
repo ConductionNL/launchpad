@@ -19,12 +19,10 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
-use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 
 /**
@@ -75,82 +73,12 @@ class TemplateService {
 	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
 	 */
 	public function getApplicableTemplate(string $userId): ?Dashboard {
-		$templates = $this->dashboardMapper->findAdminTemplates();
-
-		// Group memberships are read through the routing resolver so the
-		// single-source-of-truth invariant (REQ-TMPL-013) holds. An empty
-		// result means either an unknown user OR a known user with no
-		// group memberships — in both cases no template can match and the
-		// default template lookup at the end decides.
-		$userGroups = $this->adminTemplateService->getUserGroupIdsFor(
-			userId: $userId
-		);
-
-		$shippedVersions = $this->shippedVersionsByUuid();
-		$best = null;
-		$bestVersion = 0;
-		foreach ($templates as $template) {
-			// A template without target groups is not group-targeted; only
-			// the default flag can hand it out.
-			if (empty(array_intersect($userGroups, $template->getTargetGroupsArray())) === true) {
-				continue;
-			}
-
-			$version = ($shippedVersions[(string)$template->getUuid()] ?? 0);
-			if ($best === null
-				|| $version > $bestVersion
-				|| ($version === $bestVersion && $template->getId() < $best->getId())
-			) {
-				$best = $template;
-				$bestVersion = $version;
-			}
-		}
-
-		if ($best !== null) {
-			return $best;
-		}
-
-		// Return default template if exists.
-		try {
-			return $this->dashboardMapper->findDefaultTemplate();
-		} catch (DoesNotExistException) {
-			return null;
-		}
+		return (new ApplicableTemplatePicker(
+			dashboardMapper: $this->dashboardMapper,
+			adminTemplateService: $this->adminTemplateService,
+			appConfig: $this->appConfig
+		))->pick(userId: $userId);
 	}//end getApplicableTemplate()
-
-	/**
-	 * The shipped version each installed shipped template carries, by the
-	 * template's UUID. A template an administrator made by hand, and an
-	 * earlier copy a forced install left behind, are not in the list.
-	 *
-	 * @return array<string, int> Template UUID to shipped version.
-	 */
-	private function shippedVersionsByUuid(): array {
-		$versions = [];
-		foreach (ShippedTemplateService::SHIPPED_IDS as $id) {
-			$uuid = $this->appConfig->getValueString(
-				Application::APP_ID,
-				ShippedTemplateService::CONFIG_PREFIX . $id,
-				''
-			);
-			if ($uuid === '') {
-				continue;
-			}
-
-			// At least 1: a recorded install without a recorded version is
-			// still the shipped one.
-			$versions[$uuid] = max(
-				1,
-				$this->appConfig->getValueInt(
-					Application::APP_ID,
-					ShippedTemplateService::CONFIG_VERSION_PREFIX . $id,
-					0
-				)
-			);
-		}
-
-		return $versions;
-	}//end shippedVersionsByUuid()
 
 	/**
 	 * Create a user dashboard based on an admin template.

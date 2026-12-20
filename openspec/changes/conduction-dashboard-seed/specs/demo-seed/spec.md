@@ -31,3 +31,20 @@ seeded earlier in line: it fixes the card's source, removes the shipped storing 
 - AND a storing table or fault count a user changed is left alone
 
 @e2e exclude Data and a repair step; pinned by ConductionBoardsTest and RepairSeededEnvironmentsKpiTest.
+
+### Requirement: A seeded card's view-all link sits in its footer
+The `conduction` template and the `conduction-boards` seed SHALL ship the view-all links of Mijn taken ("Alle taken"),
+the calendar ("Agenda"), Klanttickets ("Alle tickets") and Van Conduction ("Alle berichten") without a `placement`, so
+each draws centred in the card's footer and nothing but the actions menu sits in the header's right corner. A repair
+step brings boards seeded earlier in line: a stored header link with `placement: header` whose widget type, link and
+label (Dutch or English) are what an earlier seed shipped loses its placement; a header link a user set on purpose, with
+another link or label, stays where it is.
+
+#### Scenario: A board seeded before the widget chrome is upgraded
+- GIVEN a board seeded from `conduction-boards` whose Mijn taken card stores `headerLink` "Alle taken" with `placement: header`
+- WHEN Launchpad is upgraded
+- THEN the card's headerLink equals the template's, without `placement`, and "Alle taken" draws in the footer
+- AND a header link with another label or link keeps `placement: header`
+- AND running the upgrade again changes nothing
+
+@e2e exclude Data and a repair step; pinned by MoveSeededViewAllLinksToFooterTest.

@@ -78,6 +78,8 @@ The system MUST render the configured `subjectId` once per `render_target` and M
 - WHEN the runner fires
 - THEN the CSV SHALL contain the chart's underlying tabular data (headers + rows), not a rasterised representation
 
+@e2e exclude covered by SubjectTablesTest::testACsvOfAChartWidgetHoldsItsTabularData (phpunit)
+
 #### Scenario: XLSX with per-widget sheets
 
 - GIVEN an `xlsx` render target on a dashboard with five widgets and `sheetPerWidget=true`

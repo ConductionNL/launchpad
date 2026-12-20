@@ -535,8 +535,12 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 			textWidget(COMPULSORY, { x: 0, y: 0 }, { isCompulsory: 1 }),
 			textWidget(FREE, { x: 4, y: 0 }),
 		])
+		// The text card's title h3 is hidden; its body carries the same text.
 		await expect(
-			session.page.getByText(COMPULSORY, { exact: true }).first(),
+			session.page
+				.getByText(COMPULSORY, { exact: true })
+				.filter({ visible: true })
+				.first(),
 		).toBeVisible({ timeout: 45_000 })
 		await enterEditMode(session.page)
 	})
@@ -584,7 +588,10 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 		await page.waitForTimeout(1_000)
 		expect(deletes).toEqual([])
 		await expect(
-			page.getByText(COMPULSORY, { exact: true }).first(),
+			page
+				.getByText(COMPULSORY, { exact: true })
+				.filter({ visible: true })
+				.first(),
 		).toBeVisible()
 		expect(
 			(await placementsOf(who.api, copyId)).map((p) => p.customTitle),

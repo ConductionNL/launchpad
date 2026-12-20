@@ -49,6 +49,8 @@ it SHALL say so instead of rendering the conversation.
 - **WHEN** a reader opens it
 - **THEN** no discussion MUST render above or in the grid
 
+@e2e exclude covered by src/views/__tests__/ViewsTalkDisabled.spec.js 'shows no fixed discussion panel with Talk installed: the discussion is a widget' (vitest; a group dashboard without a discussion widget, OpenRegister and Talk installed)
+
 #### Scenario: The picker offers the widget only with both apps
 
 - **GIVEN** a viewer for whom Talk or OpenRegister is not enabled

@@ -64,11 +64,15 @@ Access to a dashboard's discussion MUST be gated by the same authorization the d
 - **THEN** the dashboard's OpenRegister object MUST carry `audienceUsers: ["alice", "bob"]` and `audienceGroups: ["finance"]`
 - **AND** the Dashboard schema's read rule MUST admit a reader only through those fields
 
+@e2e exclude covered by DashboardDiscussionMirrorTest::testASharedDashboardGetsAnObjectWithItsAudience and ImportLaunchpadRegisterTest::testTheShippedDashboardSchemaReadsFollowTheAudience (phpunit)
+
 #### Scenario: Revoking a share ends discussion access
 
 - **GIVEN** `alice` had a share on a dashboard and participated in its discussion
 - **WHEN** the owner revokes `alice`'s share
 - **THEN** `alice` MUST no longer be able to access the dashboard's discussion surface through launchpad
+
+@e2e exclude covered by DashboardDiscussionMirrorTest::testARevokedShareNarrowsTheObjectToTheOwner and ImportLaunchpadRegisterTest::testTheShippedDashboardSchemaReadsFollowTheAudience (phpunit; the object's audience loses the share, and the read rule admits only through the audience)
 
 ### Requirement: REQ-LEAF-004 Graceful degradation without Talk
 

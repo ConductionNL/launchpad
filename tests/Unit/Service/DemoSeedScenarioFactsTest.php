@@ -762,4 +762,34 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-warning-color-default', string: $vars['--cn-chart-bar-over-norm-fill']);
 		$this->assertSame(expected: 'var(--color-main-text)', actual: $vars['--cn-chart-bar-over-norm-value-color']);
 	}//end testTheKvkTeamLeadOverNormBarsUseTheWarningToken()
+
+	/**
+	 * The workload chart groups by assignee as users and counts assigned cases only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-025-the-kvk-workload-chart-names-people-not-accounts
+	 */
+	public function testTheKvkWorkloadChartNamesPeopleAndCountsAssignedCasesOnly(): void {
+		$source = self::teamLeadCard(title: 'Werkvoorraad per medewerker')['content']['dataSource'];
+
+		$this->assertSame(expected: 'assignee', actual: $source['groupBy']['field']);
+		$this->assertTrue(condition: $source['groupBy']['users']);
+		$this->assertSame(expected: ['isnull' => false], actual: $source['filter']['assignee']);
+	}//end testTheKvkWorkloadChartNamesPeopleAndCountsAssignedCasesOnly()
+
+	/**
+	 * Both object lists of the kvk start page set the pager off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-026-the-kvk-kcc-page-lists-have-no-pager
+	 */
+	public function testTheKvkStartPageListsHaveNoPager(): void {
+		foreach (['Mijn werk', 'Vragen van het KCC'] as $title) {
+			$card = self::kvkCard(page: 'Dashboard', title: $title);
+			$this->assertSame(expected: 'object-list', actual: $card['widgetId'], message: $title);
+			$this->assertFalse(condition: $card['content']['pager'], message: $title);
+		}
+	}//end testTheKvkStartPageListsHaveNoPager()
 }//end class

@@ -36,13 +36,22 @@ use RuntimeException;
  */
 final class RedirectAnswer {
 	/**
+	 * Constructor.
+	 *
+	 * @param Closure $reasonFor Maps a target URL to its blocked entry
+	 *                           (`{host, reason}`), or null when the target
+	 *                           itself is not refused.
+	 */
+	public function __construct(
+		private readonly Closure $reasonFor,
+	) {
+	}//end __construct()
+
+	/**
 	 * Refuse the answer when it is a redirect; a 2xx/4xx/5xx passes.
 	 *
-	 * @param IResponse $response  The answer.
-	 * @param string    $url       The URL that was asked.
-	 * @param Closure   $reasonFor Maps a target URL to its blocked entry
-	 *                             (`{host, reason}`), or null when the target
-	 *                             itself is not refused.
+	 * @param IResponse $response The answer.
+	 * @param string    $url      The URL that was asked.
 	 *
 	 * @return void
 	 *
@@ -51,7 +60,7 @@ final class RedirectAnswer {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-redirect-to-a-private-address
 	 */
-	public function refuse(IResponse $response, string $url, Closure $reasonFor): void {
+	public function refuse(IResponse $response, string $url): void {
 		$status = (int) $response->getStatusCode();
 		if ($status < 300 || $status >= 400) {
 			return;
@@ -60,7 +69,7 @@ final class RedirectAnswer {
 		$target = $this->target(location: $response->getHeader('Location'), url: $url);
 		$entry  = null;
 		if ($target !== '') {
-			$entry = $reasonFor($target);
+			$entry = ($this->reasonFor)($target);
 		}
 
 		if (is_array(value: $entry) === true) {

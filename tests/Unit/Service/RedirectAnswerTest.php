@@ -38,13 +38,12 @@ class RedirectAnswerTest extends TestCase {
 	 */
 	public function testANonRedirectPasses(): void {
 		foreach ([200, 404] as $status) {
-			(new RedirectAnswer())->refuse(
-				response: $this->answer(status: $status, location: 'http://127.0.0.1/'),
-				url: 'https://feeds.example.net/ics',
+			$answer = new RedirectAnswer(
 				reasonFor: function (): never {
 					$this->fail(message: 'asked a reason for a non-redirect');
 				}
 			);
+			$answer->refuse(response: $this->answer(status: $status, location: 'http://127.0.0.1/'), url: 'https://feeds.example.net/ics');
 		}
 
 		$this->addToAssertionCount(count: 1);
@@ -58,14 +57,13 @@ class RedirectAnswerTest extends TestCase {
 	public function testARedirectIsRefused(): void {
 		$asked = [];
 		try {
-			(new RedirectAnswer())->refuse(
-				response: $this->answer(status: 302, location: 'http://127.0.0.1:8080/'),
-				url: 'https://feeds.example.net/ics',
+			$answer = new RedirectAnswer(
 				reasonFor: static function (string $target) use (&$asked): array {
 					$asked[] = $target;
 					return ['host' => '127.0.0.1', 'reason' => 'blocked-private'];
 				}
 			);
+			$answer->refuse(response: $this->answer(status: 302, location: 'http://127.0.0.1:8080/'), url: 'https://feeds.example.net/ics');
 			$this->fail(message: 'The redirect was not refused');
 		} catch (BlockedSiteException $exception) {
 			$this->assertSame(expected: ['blocked-private', '127.0.0.1'], actual: [$exception->reason, $exception->host]);
@@ -74,10 +72,9 @@ class RedirectAnswerTest extends TestCase {
 		$this->assertSame(expected: ['http://127.0.0.1:8080/'], actual: $asked);
 
 		$this->expectException(exception: RuntimeException::class);
-		(new RedirectAnswer())->refuse(
+		(new RedirectAnswer(reasonFor: static fn (string $target): ?array => null))->refuse(
 			response: $this->answer(status: 307, location: 'https://cdn.example.net/ics'),
-			url: 'https://feeds.example.net/ics',
-			reasonFor: static fn (string $target): ?array => null
+			url: 'https://feeds.example.net/ics'
 		);
 	}//end testARedirectIsRefused()
 
@@ -87,7 +84,7 @@ class RedirectAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTargetOfARelativeLocation(): void {
-		$answer = new RedirectAnswer();
+		$answer = new RedirectAnswer(reasonFor: static fn (): ?array => null);
 
 		$this->assertSame(expected: 'https://feeds.example.net:8443/elsewhere.ics', actual: $answer->target(location: '/elsewhere.ics', url: 'https://feeds.example.net:8443/ics'));
 		$this->assertSame(expected: 'http://10.0.0.5/', actual: $answer->target(location: ' http://10.0.0.5/ ', url: 'https://feeds.example.net/ics'));

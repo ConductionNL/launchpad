@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Hvor længe dannede filer og kørselsposter gemmes.",
     "When the export runs next." : "Hvornår eksporten kører næste gang.",
     "When the export last ran." : "Hvornår eksporten sidst kørte.",
-    "How the last run went." : "Hvordan den seneste kørsel gik."
+    "How the last run went." : "Hvordan den seneste kørsel gik.",
+    "New from a template" : "Ny fra en skabelon",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Vælg et udgangspunkt. Du får dit eget dashboard med dets widgets, og du kan ændre alt.",
+    "The templates could not be loaded." : "Skabelonerne kunne ikke indlæses.",
+    "There are no templates for you yet." : "Der er endnu ingen skabeloner til dig.",
+    "Use the template {name}" : "Brug skabelonen {name}",
+    "Use this template" : "Brug denne skabelon"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Quant de temps es conserven els fitxers generats i els registres d'execució.",
     "When the export runs next." : "Quan s'executarà l'exportació la propera vegada.",
     "When the export last ran." : "Quan es va executar l'exportació per darrera vegada.",
-    "How the last run went." : "Com va anar la darrera execució."
+    "How the last run went." : "Com va anar la darrera execució.",
+    "New from a template" : "Nou a partir d'una plantilla",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Tria un punt de partida. Obtens el teu propi tauler amb els seus ginys i ho pots canviar tot.",
+    "The templates could not be loaded." : "No s'han pogut carregar les plantilles.",
+    "There are no templates for you yet." : "Encara no hi ha plantilles per a tu.",
+    "Use the template {name}" : "Utilitza la plantilla {name}",
+    "Use this template" : "Utilitza aquesta plantilla"
 },
 "nplurals=2; plural=(n != 1);"
 );

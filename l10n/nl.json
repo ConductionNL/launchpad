@@ -3929,6 +3929,12 @@
         "How long rendered files and run records are kept.": "Hoe lang gemaakte bestanden en runrecords worden bewaard.",
         "When the export runs next.": "Wanneer de export de volgende keer draait.",
         "When the export last ran.": "Wanneer de export voor het laatst draaide.",
-        "How the last run went.": "Hoe de laatste run verliep."
+        "How the last run went.": "Hoe de laatste run verliep.",
+        "New from a template": "Nieuw vanuit een sjabloon",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Kies een startpunt. Je krijgt een eigen dashboard met de widgets ervan, en je kunt alles aanpassen.",
+        "The templates could not be loaded.": "De sjablonen konden niet worden geladen.",
+        "There are no templates for you yet.": "Er zijn nog geen sjablonen voor je.",
+        "Use the template {name}": "Gebruik het sjabloon {name}",
+        "Use this template": "Gebruik dit sjabloon"
     }
 }

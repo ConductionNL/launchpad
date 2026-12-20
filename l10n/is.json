@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Hversu lengi skrár sem urðu til og keyrsluskrár eru geymdar.",
         "When the export runs next.": "Hvenær útflutningurinn keyrir næst.",
         "When the export last ran.": "Hvenær útflutningurinn keyrði síðast.",
-        "How the last run went.": "Hvernig síðasta keyrsla gekk."
+        "How the last run went.": "Hvernig síðasta keyrsla gekk.",
+        "New from a template": "Nýtt úr sniðmáti",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Veldu upphafspunkt. Þú færð þitt eigið stjórnborð með græjum þess og getur breytt öllu.",
+        "The templates could not be loaded.": "Ekki tókst að hlaða inn sniðmátunum.",
+        "There are no templates for you yet.": "Það eru engin sniðmát fyrir þig enn.",
+        "Use the template {name}": "Nota sniðmátið {name}",
+        "Use this template": "Nota þetta sniðmát"
     }
 }

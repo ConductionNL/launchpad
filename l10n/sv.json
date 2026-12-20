@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Hur länge skapade filer och körningsposter sparas.",
         "When the export runs next.": "När exporten körs nästa gång.",
         "When the export last ran.": "När exporten senast kördes.",
-        "How the last run went.": "Hur den senaste körningen gick."
+        "How the last run went.": "Hur den senaste körningen gick.",
+        "New from a template": "Ny från en mall",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Välj en utgångspunkt. Du får en egen instrumentpanel med dess widgetar och kan ändra allt.",
+        "The templates could not be loaded.": "Mallarna kunde inte läsas in.",
+        "There are no templates for you yet.": "Det finns inga mallar för dig än.",
+        "Use the template {name}": "Använd mallen {name}",
+        "Use this template": "Använd den här mallen"
     }
 }

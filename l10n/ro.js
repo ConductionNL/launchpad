@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Cât timp sunt păstrate fișierele generate și înregistrările rulărilor.",
     "When the export runs next." : "Când rulează exportul data viitoare.",
     "When the export last ran." : "Când a rulat exportul ultima dată.",
-    "How the last run went." : "Cum a decurs ultima rulare."
+    "How the last run went." : "Cum a decurs ultima rulare.",
+    "New from a template" : "Nou dintr-un șablon",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Alege un punct de plecare. Primești propriul tablou de bord cu widgeturile lui și poți schimba totul.",
+    "The templates could not be loaded." : "Șabloanele nu au putut fi încărcate.",
+    "There are no templates for you yet." : "Încă nu există șabloane pentru tine.",
+    "Use the template {name}" : "Folosește șablonul {name}",
+    "Use this template" : "Folosește acest șablon"
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

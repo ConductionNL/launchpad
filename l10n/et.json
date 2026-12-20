@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Kui kaua loodud faile ja käivituskirjeid säilitatakse.",
         "When the export runs next.": "Millal eksport järgmisena käivitub.",
         "When the export last ran.": "Millal eksport viimati käivitus.",
-        "How the last run went.": "Kuidas viimane käivitus läks."
+        "How the last run went.": "Kuidas viimane käivitus läks.",
+        "New from a template": "Uus mallist",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Vali lähtepunkt. Saad oma töölaua koos selle vidinatega ja saad kõike muuta.",
+        "The templates could not be loaded.": "Malle ei õnnestunud laadida.",
+        "There are no templates for you yet.": "Sinu jaoks pole veel malle.",
+        "Use the template {name}": "Kasuta malli {name}",
+        "Use this template": "Kasuta seda malli"
     }
 }

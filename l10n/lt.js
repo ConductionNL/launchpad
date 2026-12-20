@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Kiek laiko saugomi sukurti failai ir vykdymo įrašai.",
     "When the export runs next." : "Kada eksportas bus vykdomas kitą kartą.",
     "When the export last ran." : "Kada eksportas buvo vykdytas paskutinį kartą.",
-    "How the last run went." : "Kaip vyko paskutinis vykdymas."
+    "How the last run went." : "Kaip vyko paskutinis vykdymas.",
+    "New from a template" : "Naujas iš šablono",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Pasirinkite pradžios tašką. Gausite savo skydelį su jo valdikliais ir galėsite viską pakeisti.",
+    "The templates could not be loaded." : "Nepavyko įkelti šablonų.",
+    "There are no templates for you yet." : "Jums dar nėra šablonų.",
+    "Use the template {name}" : "Naudoti šabloną {name}",
+    "Use this template" : "Naudoti šį šabloną"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

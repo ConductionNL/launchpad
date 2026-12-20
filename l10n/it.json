@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Per quanto tempo vengono conservati i file generati e i registri di esecuzione.",
         "When the export runs next.": "Quando verrà eseguita la prossima esportazione.",
         "When the export last ran.": "Quando è stata eseguita l'ultima esportazione.",
-        "How the last run went.": "Com'è andata l'ultima esecuzione."
+        "How the last run went.": "Com'è andata l'ultima esecuzione.",
+        "New from a template": "Nuovo da un modello",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Scegli un punto di partenza. Ottieni una tua dashboard con i suoi widget e puoi modificare tutto.",
+        "The templates could not be loaded.": "Impossibile caricare i modelli.",
+        "There are no templates for you yet.": "Non ci sono ancora modelli per te.",
+        "Use the template {name}": "Usa il modello {name}",
+        "Use this template": "Usa questo modello"
     }
 }

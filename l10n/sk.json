@@ -3747,6 +3747,12 @@
         "How long rendered files and run records are kept.": "Ako dlho sa uchovávajú vytvorené súbory a záznamy behov.",
         "When the export runs next.": "Kedy export pobeží nabudúce.",
         "When the export last ran.": "Kedy export bežal naposledy.",
-        "How the last run went.": "Ako prebehol posledný beh."
+        "How the last run went.": "Ako prebehol posledný beh.",
+        "New from a template": "Nový zo šablóny",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Vyberte východiskový bod. Dostanete vlastnú nástenku s jej widgetmi a môžete zmeniť čokoľvek.",
+        "The templates could not be loaded.": "Šablóny sa nepodarilo načítať.",
+        "There are no templates for you yet.": "Zatiaľ pre vás nie sú žiadne šablóny.",
+        "Use the template {name}": "Použiť šablónu {name}",
+        "Use this template": "Použiť túto šablónu"
     }
 }

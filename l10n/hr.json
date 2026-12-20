@@ -3747,6 +3747,12 @@
         "How long rendered files and run records are kept.": "Koliko se dugo čuvaju izrađene datoteke i zapisi izvođenja.",
         "When the export runs next.": "Kada se izvoz sljedeći put pokreće.",
         "When the export last ran.": "Kada je izvoz zadnji put pokrenut.",
-        "How the last run went.": "Kako je prošlo zadnje izvođenje."
+        "How the last run went.": "Kako je prošlo zadnje izvođenje.",
+        "New from a template": "Novo iz predloška",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Odaberite polazište. Dobivate vlastitu nadzornu ploču s njezinim widgetima i možete sve promijeniti.",
+        "The templates could not be loaded.": "Predlošci se nisu mogli učitati.",
+        "There are no templates for you yet.": "Za vas još nema predložaka.",
+        "Use the template {name}": "Upotrijebi predložak {name}",
+        "Use this template": "Upotrijebi ovaj predložak"
     }
 }

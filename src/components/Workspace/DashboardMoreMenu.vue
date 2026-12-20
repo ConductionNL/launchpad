@@ -189,6 +189,7 @@ export default {
 		'setDefault',
 		'delete',
 		'newDashboard',
+		'newFromTemplate',
 		'detailFilter',
 		'expandDashboards',
 	],
@@ -218,6 +219,9 @@ export default {
 				onToggleTree: (uuid) => this.toggleTree(uuid),
 				onNewDashboard: this.canCreate
 					? () => this.$emit('newDashboard')
+					: null,
+				onNewFromTemplate: this.canCreate
+					? () => this.$emit('newFromTemplate')
 					: null,
 			})
 		},

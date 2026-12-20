@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Meddig őrzi meg a rendszer a létrehozott fájlokat és a futási rekordokat.",
         "When the export runs next.": "Mikor fut legközelebb az exportálás.",
         "When the export last ran.": "Mikor futott utoljára az exportálás.",
-        "How the last run went.": "Hogyan zajlott az utolsó futás."
+        "How the last run went.": "Hogyan zajlott az utolsó futás.",
+        "New from a template": "Új sablonból",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Válassz kiindulópontot. Saját irányítópultot kapsz a widgetjeivel, és mindent módosíthatsz.",
+        "The templates could not be loaded.": "A sablonokat nem sikerült betölteni.",
+        "There are no templates for you yet.": "Még nincsenek sablonok számodra.",
+        "Use the template {name}": "A(z) {name} sablon használata",
+        "Use this template": "Sablon használata"
     }
 }

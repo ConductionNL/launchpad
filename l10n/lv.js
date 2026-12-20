@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Cik ilgi tiek glabāti izveidotie faili un izpildes ieraksti.",
     "When the export runs next." : "Kad eksports tiks izpildīts nākamreiz.",
     "When the export last ran." : "Kad eksports pēdējo reizi tika izpildīts.",
-    "How the last run went." : "Kā noritēja pēdējā izpilde."
+    "How the last run went." : "Kā noritēja pēdējā izpilde.",
+    "New from a template" : "Jauns no veidnes",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Izvēlieties sākumpunktu. Jūs saņemat savu informācijas paneli ar tā logrīkiem un varat mainīt visu.",
+    "The templates could not be loaded." : "Veidnes neizdevās ielādēt.",
+    "There are no templates for you yet." : "Jums vēl nav veidņu.",
+    "Use the template {name}" : "Izmantot veidni {name}",
+    "Use this template" : "Izmantot šo veidni"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

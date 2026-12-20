@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Cé chomh fada a choinnítear comhaid a cruthaíodh agus taifid rite.",
     "When the export runs next." : "Cathain a ritheann an t-easpórtáil an chéad uair eile.",
     "When the export last ran." : "Cathain a rith an t-easpórtáil go deireanach.",
-    "How the last run went." : "Conas a d'éirigh leis an rith deireanach."
+    "How the last run went." : "Conas a d'éirigh leis an rith deireanach.",
+    "New from a template" : "Nua ó theimpléad",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Roghnaigh pointe tosaigh. Faigheann tú do dheais féin lena ghiuirléidí, agus is féidir leat gach rud a athrú.",
+    "The templates could not be loaded." : "Níorbh fhéidir na teimpléid a lódáil.",
+    "There are no templates for you yet." : "Níl aon teimpléid duit fós.",
+    "Use the template {name}" : "Úsáid an teimpléad {name}",
+    "Use this template" : "Úsáid an teimpléad seo"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Hvor lenge lagde filer og kjøringsposter beholdes.",
         "When the export runs next.": "Når eksporten kjører neste gang.",
         "When the export last ran.": "Når eksporten sist kjørte.",
-        "How the last run went.": "Hvordan den siste kjøringen gikk."
+        "How the last run went.": "Hvordan den siste kjøringen gikk.",
+        "New from a template": "Ny fra en mal",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Velg et utgangspunkt. Du får ditt eget dashbord med modulene, og du kan endre alt.",
+        "The templates could not be loaded.": "Malene kunne ikke lastes inn.",
+        "There are no templates for you yet.": "Det finnes ingen maler for deg ennå.",
+        "Use the template {name}": "Bruk malen {name}",
+        "Use this template": "Bruk denne malen"
     }
 }

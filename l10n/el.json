@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Πόσο καιρό διατηρούνται τα αρχεία που δημιουργήθηκαν και οι εγγραφές εκτέλεσης.",
         "When the export runs next.": "Πότε θα εκτελεστεί ξανά η εξαγωγή.",
         "When the export last ran.": "Πότε εκτελέστηκε τελευταία φορά η εξαγωγή.",
-        "How the last run went.": "Πώς πήγε η τελευταία εκτέλεση."
+        "How the last run went.": "Πώς πήγε η τελευταία εκτέλεση.",
+        "New from a template": "Νέο από πρότυπο",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Επιλέξτε ένα σημείο εκκίνησης. Παίρνετε τον δικό σας πίνακα ελέγχου με τα γραφικά στοιχεία του και μπορείτε να αλλάξετε τα πάντα.",
+        "The templates could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των προτύπων.",
+        "There are no templates for you yet.": "Δεν υπάρχουν ακόμη πρότυπα για εσάς.",
+        "Use the template {name}": "Χρήση του προτύπου {name}",
+        "Use this template": "Χρήση αυτού του προτύπου"
     }
 }

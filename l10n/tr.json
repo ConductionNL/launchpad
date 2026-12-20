@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Oluşturulan dosyaların ve çalıştırma kayıtlarının ne kadar saklandığı.",
         "When the export runs next.": "Dışa aktarımın bir sonraki çalışma zamanı.",
         "When the export last ran.": "Dışa aktarımın en son çalıştığı zaman.",
-        "How the last run went.": "Son çalıştırmanın nasıl geçtiği."
+        "How the last run went.": "Son çalıştırmanın nasıl geçtiği.",
+        "New from a template": "Şablondan yeni",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Bir başlangıç noktası seçin. Widget'larıyla birlikte kendi panonuzu alırsınız ve her şeyi değiştirebilirsiniz.",
+        "The templates could not be loaded.": "Şablonlar yüklenemedi.",
+        "There are no templates for you yet.": "Henüz sizin için şablon yok.",
+        "Use the template {name}": "{name} şablonunu kullan",
+        "Use this template": "Bu şablonu kullan"
     }
 }

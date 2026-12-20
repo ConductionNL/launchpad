@@ -3736,6 +3736,12 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Колико дуго се чувају направљене датотеке и записи извршавања.",
     "When the export runs next." : "Када се извоз следећи пут покреће.",
     "When the export last ran." : "Када је извоз последњи пут покренут.",
-    "How the last run went." : "Како је прошло последње извршавање."
+    "How the last run went." : "Како је прошло последње извршавање.",
+    "New from a template" : "Ново из шаблона",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Изаберите полазну тачку. Добијате сопствену контролну таблу са њеним виџетима и можете све да промените.",
+    "The templates could not be loaded." : "Шаблони нису могли да се учитају.",
+    "There are no templates for you yet." : "За вас још нема шаблона.",
+    "Use the template {name}" : "Користи шаблон {name}",
+    "Use this template" : "Користи овај шаблон"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

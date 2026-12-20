@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Jak długo przechowywane są utworzone pliki i zapisy uruchomień.",
     "When the export runs next." : "Kiedy eksport zostanie uruchomiony następnym razem.",
     "When the export last ran." : "Kiedy eksport był ostatnio uruchomiony.",
-    "How the last run went." : "Jak przebiegło ostatnie uruchomienie."
+    "How the last run went." : "Jak przebiegło ostatnie uruchomienie.",
+    "New from a template" : "Nowy z szablonu",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Wybierz punkt wyjścia. Otrzymasz własny pulpit z jego widżetami i możesz wszystko zmienić.",
+    "The templates could not be loaded." : "Nie udało się wczytać szablonów.",
+    "There are no templates for you yet." : "Nie ma jeszcze dla Ciebie szablonów.",
+    "Use the template {name}" : "Użyj szablonu {name}",
+    "Use this template" : "Użyj tego szablonu"
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

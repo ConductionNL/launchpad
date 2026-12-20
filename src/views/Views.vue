@@ -104,6 +104,7 @@
 					@duplicate="onSidebarCreateDashboard"
 					@delete="onSidebarDeleteDashboard(activeDashboard.id)"
 					@newDashboard="createWorkspaceDashboard"
+					@newFromTemplate="templateGalleryOpen = true"
 					@expandDashboards="loadDetailFieldsOnce"
 					@detailFilter="onDetailFilter" />
 				<!-- dashboards-personal-hide-ui REQ-PERSUI-002: what this
@@ -593,6 +594,13 @@
 			:initialFile="bookmarkInitialFile"
 			@close="closeBookmarkImport" />
 
+		<!-- organisation-default-is-a-normal-dashboard task 4: a template is a starting point. -->
+		<TemplateGalleryModal
+			v-if="templateGalleryOpen"
+			:open="templateGalleryOpen"
+			@close="templateGalleryOpen = false"
+			@use="useTemplate" />
+
 		<!-- app-link-tile-widget REQ-APPTILE-004: the App or link tile form;
 		     its "Choose the app" list replaced the Add tiles dialog. -->
 		<TileEditor
@@ -766,6 +774,9 @@ const ReadConfirmationDialog = defineAsyncComponent(
 )
 const BookmarkImportModal = defineAsyncComponent(
 	() => import('../modals/BookmarkImportModal.vue'),
+)
+const TemplateGalleryModal = defineAsyncComponent(
+	() => import('../modals/TemplateGalleryModal.vue'),
 )
 
 /** The content keys the tile form writes; every other key survives a save. */
@@ -1217,6 +1228,7 @@ export default {
 		CnWidgetSettingsModal,
 		TitleConfigureWindow,
 		BookmarkImportModal,
+		TemplateGalleryModal,
 		TileEditor,
 		DashboardConfigModal,
 		CnAddWidgetModal,
@@ -1482,6 +1494,8 @@ export default {
 			publishingDraft: false,
 			/** #3482: New dashboard is being made; a second click waits for it. */
 			creatingDashboard: false,
+			/** Task 4 (organisation-default-is-a-normal-dashboard): the template gallery is open. */
+			templateGalleryOpen: false,
 			// REQ-VERSUI-006: the version shown read-only, `{version, placements, newest}`.
 			viewedVersion: null,
 			restorePrompt: false,
@@ -6735,6 +6749,25 @@ export default {
 			} finally {
 				busy?.hideToast?.()
 				this.creatingDashboard = false
+			}
+		},
+
+		/**
+		 * "Use this template" in the gallery: make a normal personal dashboard
+		 * from the template, named after it, and open it. The store shows the
+		 * toast when the server refuses (REQ-ASET-003, quota).
+		 *
+		 * @param {{uuid: string, name: string}} template The chosen template.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-4
+		 */
+		async useTemplate(template) {
+			try {
+				await this.forkDashboard(template.uuid, template.name)
+			} catch {
+				// The store reported it.
+			} finally {
+				this.templateGalleryOpen = false
 			}
 		},
 

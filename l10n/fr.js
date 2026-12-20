@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Durée de conservation des fichiers générés et des historiques d'exécution.",
     "When the export runs next." : "Quand l'export s'exécutera la prochaine fois.",
     "When the export last ran." : "Quand l'export s'est exécuté pour la dernière fois.",
-    "How the last run went." : "Comment s'est déroulée la dernière exécution."
+    "How the last run went." : "Comment s'est déroulée la dernière exécution.",
+    "New from a template" : "Nouveau à partir d'un modèle",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Choisissez un point de départ. Vous obtenez votre propre tableau de bord avec ses widgets et vous pouvez tout modifier.",
+    "The templates could not be loaded." : "Les modèles n'ont pas pu être chargés.",
+    "There are no templates for you yet." : "Il n'y a pas encore de modèles pour vous.",
+    "Use the template {name}" : "Utiliser le modèle {name}",
+    "Use this template" : "Utiliser ce modèle"
 },
 "nplurals=2; plural=(n > 1);"
 );

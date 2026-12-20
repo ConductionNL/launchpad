@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Kuinka kauan luotuja tiedostoja ja ajotietoja säilytetään.",
         "When the export runs next.": "Milloin vienti ajetaan seuraavaksi.",
         "When the export last ran.": "Milloin vienti ajettiin viimeksi.",
-        "How the last run went.": "Miten viimeisin ajo onnistui."
+        "How the last run went.": "Miten viimeisin ajo onnistui.",
+        "New from a template": "Uusi mallipohjasta",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Valitse lähtökohta. Saat oman kojelaudan sen widgeteineen, ja voit muuttaa kaiken.",
+        "The templates could not be loaded.": "Mallipohjia ei voitu ladata.",
+        "There are no templates for you yet.": "Sinulle ei ole vielä mallipohjia.",
+        "Use the template {name}": "Käytä mallipohjaa {name}",
+        "Use this template": "Käytä tätä mallipohjaa"
     }
 }

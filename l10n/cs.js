@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Jak dlouho se uchovávají vytvořené soubory a záznamy běhů.",
     "When the export runs next." : "Kdy export poběží příště.",
     "When the export last ran." : "Kdy export běžel naposledy.",
-    "How the last run went." : "Jak proběhl poslední běh."
+    "How the last run went." : "Jak proběhl poslední běh.",
+    "New from a template" : "Nový ze šablony",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Vyberte výchozí bod. Dostanete vlastní nástěnku s jejími widgety a můžete změnit cokoli.",
+    "The templates could not be loaded." : "Šablony se nepodařilo načíst.",
+    "There are no templates for you yet." : "Zatím pro vás nejsou žádné šablony.",
+    "Use the template {name}" : "Použít šablonu {name}",
+    "Use this template" : "Použít tuto šablonu"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

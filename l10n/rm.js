@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Quant ditg che datotecas generadas e protocols dals decurs vegnan conservads.",
     "When the export runs next." : "Cura che l'export vegn exequì la proxima giada.",
     "When the export last ran." : "Cura che l'export è vegnì exequì l'ultima giada.",
-    "How the last run went." : "Co ch'il davos decurs è ì."
+    "How the last run went." : "Co ch'il davos decurs è ì.",
+    "New from a template" : "Nov d'in model",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Tscherna in punct da partenza. Ti survegns tes agen dashboard cun ses widgets e pos midar tut.",
+    "The templates could not be loaded." : "Ils models n'han betg pudì vegnir chargiads.",
+    "There are no templates for you yet." : "I na dat anc nagins models per tai.",
+    "Use the template {name}" : "Utilisar il model {name}",
+    "Use this template" : "Utilisar quest model"
 },
 "nplurals=2; plural=(n != 1);"
 );

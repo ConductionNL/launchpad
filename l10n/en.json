@@ -3715,6 +3715,12 @@
         "How long rendered files and run records are kept.": "How long rendered files and run records are kept.",
         "When the export runs next.": "When the export runs next.",
         "When the export last ran.": "When the export last ran.",
-        "How the last run went.": "How the last run went."
+        "How the last run went.": "How the last run went.",
+        "New from a template": "New from a template",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.",
+        "The templates could not be loaded.": "The templates could not be loaded.",
+        "There are no templates for you yet.": "There are no templates for you yet.",
+        "Use the template {name}": "Use the template {name}",
+        "Use this template": "Use this template"
     }
 }

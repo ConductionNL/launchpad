@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Wéi laang erstallte Fichieren a Lafprotokoller gehale ginn.",
     "When the export runs next." : "Wéini den Export déi nächst Kéier leeft.",
     "When the export last ran." : "Wéini den Export fir d'lescht gelaf ass.",
-    "How the last run went." : "Wéi de leschte Laf gelaf ass."
+    "How the last run went." : "Wéi de leschte Laf gelaf ass.",
+    "New from a template" : "Nei aus enger Virlag",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Wiel e Startpunkt. Du kriss däin eegent Dashboard mat senge Widgets a kanns alles änneren.",
+    "The templates could not be loaded." : "D'Virlagen konnten net geluede ginn.",
+    "There are no templates for you yet." : "Et gëtt nach keng Virlage fir dech.",
+    "Use the template {name}" : "D'Virlag {name} benotzen",
+    "Use this template" : "Dës Virlag benotzen"
 },
 "nplurals=2; plural=(n != 1);"
 );

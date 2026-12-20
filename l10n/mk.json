@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Колку долго се чуваат создадените датотеки и записите за извршувања.",
         "When the export runs next.": "Кога извозот ќе се изврши следниот пат.",
         "When the export last ran.": "Кога извозот последен пат се изврши.",
-        "How the last run went.": "Како помина последното извршување."
+        "How the last run went.": "Како помина последното извршување.",
+        "New from a template": "Ново од шаблон",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Изберете почетна точка. Добивате своја контролна табла со нејзините виџети и можете сè да промените.",
+        "The templates could not be loaded.": "Шаблоните не можеа да се вчитаат.",
+        "There are no templates for you yet.": "Сè уште нема шаблони за вас.",
+        "Use the template {name}": "Користи го шаблонот {name}",
+        "Use this template": "Користи го овој шаблон"
     }
 }

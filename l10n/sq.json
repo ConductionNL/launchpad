@@ -3744,6 +3744,12 @@
         "How long rendered files and run records are kept.": "Sa kohë mbahen skedarët e krijuar dhe regjistrimet e ekzekutimeve.",
         "When the export runs next.": "Kur ekzekutohet eksporti herën tjetër.",
         "When the export last ran.": "Kur u ekzekutua eksporti herën e fundit.",
-        "How the last run went.": "Si shkoi ekzekutimi i fundit."
+        "How the last run went.": "Si shkoi ekzekutimi i fundit.",
+        "New from a template": "E re nga një shabllon",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Zgjidh një pikënisje. Merr panelin tënd me widget-et e tij dhe mund të ndryshosh gjithçka.",
+        "The templates could not be loaded.": "Shabllonet nuk mund të ngarkoheshin.",
+        "There are no templates for you yet.": "Ende nuk ka shabllone për ty.",
+        "Use the template {name}": "Përdor shabllonin {name}",
+        "Use this template": "Përdor këtë shabllon"
     }
 }

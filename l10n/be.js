@@ -3736,6 +3736,12 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Як доўга захоўваюцца створаныя файлы і запісы запускаў.",
     "When the export runs next." : "Калі экспарт выканаецца наступным разам.",
     "When the export last ran." : "Калі экспарт выконваўся апошні раз.",
-    "How the last run went." : "Як прайшоў апошні запуск."
+    "How the last run went." : "Як прайшоў апошні запуск.",
+    "New from a template" : "Новы з шаблона",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Выберыце адпраўную кропку. Вы атрымаеце ўласную панэль з яе віджэтамі і зможаце змяніць усё.",
+    "The templates could not be loaded." : "Не ўдалося загрузіць шаблоны.",
+    "There are no templates for you yet." : "Для вас пакуль няма шаблонаў.",
+    "Use the template {name}" : "Выкарыстаць шаблон {name}",
+    "Use this template" : "Выкарыстаць гэты шаблон"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

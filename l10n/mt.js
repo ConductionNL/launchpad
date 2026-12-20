@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Kemm jinżammu l-fajls maħluqa u r-rekords tal-ġirjiet.",
     "When the export runs next." : "Meta ssir l-esportazzjoni li jmiss.",
     "When the export last ran." : "Meta saret l-aħħar esportazzjoni.",
-    "How the last run went." : "Kif marret l-aħħar ġirja."
+    "How the last run went." : "Kif marret l-aħħar ġirja.",
+    "New from a template" : "Ġdid minn mudell",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Agħżel punt tat-tluq. Ikollok dashboard tiegħek bil-widgets tiegħu, u tista' tbiddel kollox.",
+    "The templates could not be loaded." : "Il-mudelli ma setgħux jitgħabbew.",
+    "There are no templates for you yet." : "Għad m'hemmx mudelli għalik.",
+    "Use the template {name}" : "Uża l-mudell {name}",
+    "Use this template" : "Uża dan il-mudell"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

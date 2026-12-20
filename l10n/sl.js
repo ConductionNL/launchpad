@@ -3736,7 +3736,13 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Kako dolgo se hranijo izdelane datoteke in zapisi zagonov.",
     "When the export runs next." : "Kdaj se izvoz naslednjič zažene.",
     "When the export last ran." : "Kdaj se je izvoz nazadnje zagnal.",
-    "How the last run went." : "Kako je potekal zadnji zagon."
+    "How the last run went." : "Kako je potekal zadnji zagon.",
+    "New from a template" : "Novo iz predloge",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Izberite izhodišče. Dobite lastno nadzorno ploščo z njenimi gradniki in lahko spremenite vse.",
+    "The templates could not be loaded." : "Predlog ni bilo mogoče naložiti.",
+    "There are no templates for you yet." : "Za vas še ni predlog.",
+    "Use the template {name}" : "Uporabi predlogo {name}",
+    "Use this template" : "Uporabi to predlogo"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

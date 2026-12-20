@@ -38,8 +38,9 @@ dashboards, first visible. `ApplicableTemplatePicker` goes too: the gallery and 
 
 ## Portal-only users (task 5)
 App config `launchpad.portal_groups` (JSON list of group ids, empty by default). A user whose every group is in that
-list (and who is not an admin) is a portal-only user: `GET /api/dashboard` answers 204 with no dashboard, the page
-shell renders no default, and the navigation entry is hidden through `INavigationManager` / the app's `IAppManager`
+list (and who is not an admin) is a portal-only user: `GET /api/dashboard` answers 404 "No dashboard available", as
+for anyone with none, `GET /api/dashboards/visible` lists nothing (so the switcher offers no organisation default), the
+page shell renders no default, and the navigation entry is hidden through `INavigationManager` / the app's `IAppManager`
 enable check. Configuration, never a hard-coded group name. portaliq's resident accounts sit in its configured
 portal group, which an admin adds to this list.
 

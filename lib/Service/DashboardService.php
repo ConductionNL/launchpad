@@ -1833,8 +1833,14 @@ class DashboardService {
 	 *                                                                 List of {dashboard, source} pairs.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-041-portal-only-users-get-no-launchpad-dashboard
 	 */
 	public function getVisibleToUser(string $userId): array {
+		// REQ-DASH-041: a portal-only user is offered no dashboard, the organisation default included.
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return [];
+		}
+
 		$this->materialiseScheduledDashboards();
 
 		$userGroupIds = $this->builders->adminTemplateService->getUserGroupIdsFor(

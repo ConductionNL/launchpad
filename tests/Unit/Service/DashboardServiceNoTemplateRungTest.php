@@ -352,6 +352,19 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 	}
 
 	/**
+	 * REQ-DASH-041: the dashboard list offers a portal-only user nothing
+	 * either, so the organisation default cannot be opened from the switcher.
+	 */
+	public function testAPortalOnlyUserIsOfferedNoDashboardInTheList(): void {
+		$this->seedEveryoneDashboard();
+		self::assertNotSame([], $this->service->getVisibleToUser(userId: self::USER));
+
+		$this->portalOnly = true;
+
+		self::assertSame([], $this->service->getVisibleToUser(userId: self::USER));
+	}
+
+	/**
 	 * The default badge goes on what /apps/launchpad opens: the group
 	 * default here, and nothing for a portal-only user.
 	 */

@@ -34,3 +34,10 @@
         Targeting stays: it decides who is offered the template in the gallery (REQ-TMPL-018). Strings in all 36
         locales (plus the two tile-editor strings main carried in en.json only).
 - [ ] 8. Verify live on Nextcloud 35: migration result, list and `/apps/launchpad` agree, portal-only user.
+  - [x] 8a. NC 35.0.4 sqlite, three shipped templates (targeted, untargeted default, untargeted plain): the dry run and
+        the run agree (group dashboard + default of its group; organisation default; gallery template stays), a second
+        run reports nothing to migrate. A group member's list badges the dashboard `/apps/launchpad` opens.
+  - [x] 8b. Portal-only user: `GET /api/dashboard` 404, no Launchpad navigation entry, and (fixed here)
+        `GET /api/dashboards/visible` lists nothing, so the switcher no longer offers the organisation default.
+  - [ ] 8c. A portal-only user who opens `/apps/launchpad` by URL still gets the empty state with "Create my first
+        dashboard" and the tour. Decide: refuse dashboard creation for them and show a plain "not available" page.

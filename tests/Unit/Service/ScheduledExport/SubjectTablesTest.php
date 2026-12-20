@@ -204,6 +204,25 @@ class SubjectTablesTest extends TestCase {
 	}//end testAChartWidgetGivesItsSeriesAsATable()
 
 	/**
+	 * Content that carries its own rows keeps the rows table even with a
+	 * series beside it, and a category given as a `{text}` cell reads by its
+	 * text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#scenario-csv-of-a-chart-widget-contains-tabular-data
+	 */
+	public function testRowsWinOverASeriesAndCategoryCellsReadByText(): void {
+		$withRows = self::placement(id: 43, title: 'Rijen', content: ['series' => [['name' => 'Open', 'data' => [1]]], 'rows' => [['naam' => 'a']]]);
+		$cells    = self::placement(id: 44, title: 'Cellen', content: ['series' => [['name' => 'Open', 'data' => [2]]], 'categories' => [['text' => ' jan ']]]);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->willReturnMap([[43, $withRows], [44, $cells]]);
+
+		$this->assertSame([['title' => 'Rijen', 'headers' => ['naam'], 'rows' => [['a']]]], $this->tables(type: 'widget', id: '43'));
+		$this->assertSame([['title' => 'Cellen', 'headers' => ['Category', 'Open'], 'rows' => [['jan', 2]]]], $this->tables(type: 'widget', id: '44'));
+	}//end testRowsWinOverASeriesAndCategoryCellsReadByText()
+
+	/**
 	 * A donut's series is a flat list of numbers, one per label, read from
 	 * the apexcharts overrides in `props`.
 	 *

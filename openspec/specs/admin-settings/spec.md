@@ -682,6 +682,8 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** Allow all is selected and no table or add form is shown
 - **AND** an author who places an embedded page from `https://app.powerbi.com/...` sees it render
 
+@e2e exclude covered by StartAllowedSitesOnAllowAllTest::testNewInstallStartsOnAllowAll (phpunit; the install step stores Allow all), src/components/admin/__tests__/AllowedSitesSettings.spec.js 'shows the list only in list mode and saves the mode with the kept list' (vitest; Allow all checked, no table and no add form) and AllowedSitesModeTest::testEmbeddedPageFollowsTheMode (phpunit; under Allow all any public https host is allowed and validates as an embedded page)
+
 #### Scenario: An upgraded install keeps its list
 
 - **GIVEN** before the upgrade the allowed websites held `kcc-api.zuiddrecht.nl` with Fetch and `app.powerbi.com` with Embed

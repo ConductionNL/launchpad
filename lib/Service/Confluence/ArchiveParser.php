@@ -97,6 +97,27 @@ class ArchiveParser {
 	 * @spec openspec/specs/confluence-html-import/spec.md
 	 */
 	public function parse(string $zipPath): ParsedArchive {
+		$zip = $this->openZip(zipPath: $zipPath);
+
+		try {
+			return $this->archiveOf(entries: $this->collectEntries(zip: $zip));
+		} finally {
+			$zip->close();
+		}
+	}//end parse()
+
+	/**
+	 * Open the export read-only.
+	 *
+	 * @param string $zipPath Absolute path to the export ZIP.
+	 *
+	 * @return ZipArchive The opened archive; the caller closes it.
+	 *
+	 * @throws InvalidArgumentException When the file is missing or not a ZIP.
+	 *
+	 * @spec openspec/specs/confluence-html-import/spec.md
+	 */
+	private function openZip(string $zipPath): ZipArchive {
 		if (file_exists(filename: $zipPath) === false) {
 			throw new InvalidArgumentException(
 				message: 'Confluence export not found: ' . $zipPath
@@ -110,45 +131,55 @@ class ArchiveParser {
 			);
 		}
 
-		try {
-			$entries = $this->collectEntries(zip: $zip);
+		return $zip;
+	}//end openZip()
 
-			if ($entries['indexHtml'] === null) {
-				throw new InvalidArgumentException(
-					message: 'index.html not found in archive'
-				);
-			}
-
-			$orderMap = $this->extractPageOrderFromIndex(html: $entries['indexHtml']);
-			$pages = [];
-			$warnings = [];
-
-			foreach ($entries['htmlFiles'] as $relPath => $html) {
-				$page = $this->parsePage(
-					relPath: $relPath,
-					html: $html,
-					orderMap: $orderMap
-				);
-				if ($page === null) {
-					$warnings[] = 'Failed to parse ' . $relPath;
-					continue;
-				}
-
-				$pages[] = $page;
-			}
-
-			$this->applyDirectoryHierarchy(pages: $pages);
-
-			return new ParsedArchive(
-				pages: $pages,
-				attachments: $entries['attachments'],
-				images: $entries['images'],
-				warnings: $warnings
+	/**
+	 * Parse the collected entries into pages in the export's order and
+	 * folder hierarchy, with a warning for each page that does not parse.
+	 *
+	 * @param array{indexHtml: string|null, htmlFiles: array<string, string>, attachments: string[], images: string[]} $entries The entries read.
+	 *
+	 * @return ParsedArchive The parsed archive.
+	 *
+	 * @throws InvalidArgumentException When the export has no index.html.
+	 *
+	 * @spec openspec/specs/confluence-html-import/spec.md
+	 */
+	private function archiveOf(array $entries): ParsedArchive {
+		if ($entries['indexHtml'] === null) {
+			throw new InvalidArgumentException(
+				message: 'index.html not found in archive'
 			);
-		} finally {
-			$zip->close();
-		}//end try
-	}//end parse()
+		}
+
+		$orderMap = $this->extractPageOrderFromIndex(html: $entries['indexHtml']);
+		$pages    = [];
+		$warnings = [];
+
+		foreach ($entries['htmlFiles'] as $relPath => $html) {
+			$page = $this->parsePage(
+				relPath: $relPath,
+				html: $html,
+				orderMap: $orderMap
+			);
+			if ($page === null) {
+				$warnings[] = 'Failed to parse ' . $relPath;
+				continue;
+			}
+
+			$pages[] = $page;
+		}
+
+		$this->applyDirectoryHierarchy(pages: $pages);
+
+		return new ParsedArchive(
+			pages: $pages,
+			attachments: $entries['attachments'],
+			images: $entries['images'],
+			warnings: $warnings
+		);
+	}//end archiveOf()
 
 	/**
 	 * Read every relevant entry out of the ZIP into memory.

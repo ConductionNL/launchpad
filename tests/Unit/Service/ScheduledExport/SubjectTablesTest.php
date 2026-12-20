@@ -181,6 +181,47 @@ class SubjectTablesTest extends TestCase {
 	}//end testATextTableWithoutHeaderRowGetsNumberedColumns()
 
 	/**
+	 * A chart widget's CSV carries its figures, not a picture: one row per
+	 * category, a column per series, an `{x, y}` point read by its y.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#scenario-csv-of-a-chart-widget-contains-tabular-data
+	 */
+	public function testAChartWidgetGivesItsSeriesAsATable(): void {
+		$placement = self::placement(id: 41, title: 'Zaken per maand', content: ['chartKind' => 'bar', 'source' => 'manual', 'series' => [
+			['name' => 'Open', 'data' => [3, 5]],
+			['name' => 'Gesloten', 'data' => [['x' => 'jan', 'y' => 1], ['x' => 'feb', 'y' => 4]]],
+		], 'categories' => ['jan', 'feb']]);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(41)->willReturn($placement);
+
+		$this->assertSame(
+			[['title' => 'Zaken per maand', 'headers' => ['Category', 'Open', 'Gesloten'], 'rows' => [['jan', 3, 1], ['feb', 5, 4]]]],
+			$this->tables(type: 'widget', id: '41')
+		);
+	}//end testAChartWidgetGivesItsSeriesAsATable()
+
+	/**
+	 * A donut's series is a flat list of numbers, one per label, read from
+	 * the apexcharts overrides in `props`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#scenario-csv-of-a-chart-widget-contains-tabular-data
+	 */
+	public function testADonutGivesOneValuePerLabel(): void {
+		$placement = self::placement(id: 42, title: 'Status', content: ['chartKind' => 'donut', 'props' => ['series' => [7, 2], 'labels' => ['Open', 'Dicht']]]);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(42)->willReturn($placement);
+
+		$this->assertSame(
+			[['title' => 'Status', 'headers' => ['Category', 'Value'], 'rows' => [['Open', 7], ['Dicht', 2]]]],
+			$this->tables(type: 'widget', id: '42')
+		);
+	}//end testADonutGivesOneValuePerLabel()
+
+	/**
 	 * An empty text table has no headers, and widget data that is not a
 	 * list gives an empty table.
 	 *

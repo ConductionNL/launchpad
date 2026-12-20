@@ -266,6 +266,11 @@ class SubjectTables {
 			return ['title' => $title] + self::textTable(tableData: (array)$props['tableData']);
 		}
 
+		$chart = (new ChartTable())->fromContent(content: $props);
+		if ($chart !== null) {
+			return ['title' => $title] + $chart;
+		}
+
 		$data = $props['rows'] ?? $props['data'] ?? [];
 		if (is_array($data) === false) {
 			$data = [];

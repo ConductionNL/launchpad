@@ -229,13 +229,13 @@ describe('TodayFirstWidget', () => {
 					task('overdue', '2026-12-10'),
 				],
 			},
-			// Room for five: the task due next week stays out by the rule, not the limit.
+			// Room for five: the task due next week comes after the declared sources.
 			{ ...CONTENT, order: 'first', limit: 5 },
 		)
 		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
 		expect(
 			items.map((entry) => entry.get('.today-first__title').text()),
-		).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket'])
+		).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket', 'Soon: later'])
 		expect(items[0].classes()).toContain('today-first__item--error')
 	})
 

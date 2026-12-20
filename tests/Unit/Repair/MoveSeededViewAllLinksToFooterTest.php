@@ -42,21 +42,27 @@ class MoveSeededViewAllLinksToFooterTest extends TestCase {
 	private array $updated = [];
 
 	/**
-	 * Every widget of the shipped conduction template whose header link draws in the footer.
+	 * Every widget of the shipped conduction templates whose header link draws in the footer, once per
+	 * link. Since seed 18 (20 Dec 2026) Vandaag's tickets and news cards live on the Service, Sales and
+	 * Development dashboards; Mail (nc-widget) arrived with seed 18 and was never seeded in the header.
 	 *
 	 * @return list<array{widgetId: string, content: array<string, mixed>}>
 	 */
 	private static function shippedFooterLinkWidgets(): array {
-		$raw     = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/conduction.json');
 		$widgets = [];
-		foreach (json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR)['dashboard']['widgets'] as $widget) {
-			$link = ($widget['content']['headerLink'] ?? null);
-			if (is_array($link) === true && isset($link['placement']) === false) {
-				$widgets[] = ['widgetId' => $widget['widgetId'], 'content' => $widget['content']];
+		foreach (['conduction', 'conduction-sales', 'conduction-service', 'conduction-development'] as $id) {
+			$raw = (string) file_get_contents(filename: dirname(__DIR__, 3).'/data/templates/'.$id.'.json');
+			foreach (json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR)['dashboard']['widgets'] as $widget) {
+				$link = ($widget['content']['headerLink'] ?? null);
+				if ($widget['widgetId'] === 'nc-widget' || is_array($link) === false || isset($link['placement']) === true) {
+					continue;
+				}
+
+				$widgets[$widget['widgetId'].' '.$link['href']] = ['widgetId' => $widget['widgetId'], 'content' => $widget['content']];
 			}
 		}
 
-		return $widgets;
+		return array_values($widgets);
 	}//end shippedFooterLinkWidgets()
 
 	/**

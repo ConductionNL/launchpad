@@ -340,7 +340,7 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 21, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 18, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 19, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**

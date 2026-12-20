@@ -167,6 +167,16 @@
 						"field": "slaDeadline",
 						"dir": "asc"
 					},
+					"attentionWhen": [
+						{
+							"field": "status",
+							"equals": "new"
+						},
+						{
+							"field": "slaDeadline",
+							"before": "now"
+						}
+					],
 					"limit": 4,
 					"allowCreate": false,
 					"extend": [

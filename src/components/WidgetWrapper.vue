@@ -34,6 +34,7 @@
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
 			'launchpad-widget--people-hex': drawsPeopleHex,
+			'launchpad-widget--needs-action': needsAction,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -60,6 +61,7 @@
 			:documentationUrl="widgetDocsUrl"
 			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="false"
+			:needsAction="needsAction"
 			:actionsMenuLabel="actionsMenuLabel"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
@@ -474,6 +476,9 @@ export default {
 			headNote: '',
 			headLink: null,
 			headCount: null,
+			// Whether the widget says it holds something needing action
+			// (`header` event `attention`, a list's `content.attentionWhen`).
+			headAttention: false,
 			// Whether the content has settled: the renderer's `loaded`, or its
 			// first render when it does not emit one, or a failure to show.
 			// Until then the card waits in its placeholder (REQ-FPS-004,
@@ -766,6 +771,18 @@ export default {
 		 */
 		menuTitle() {
 			return placementMenuTitle(this.placement || {})
+		},
+
+		/**
+		 * Whether the card carries its attention mark (the Conduction look's
+		 * orange hex before the title): only while the widget reports a row
+		 * that needs the reader's action, never in edit mode.
+		 *
+		 * @spec openspec/specs/widgets/spec.md
+		 * @return {boolean}
+		 */
+		needsAction() {
+			return !this.editMode && this.headAttention
 		},
 
 		/**
@@ -1136,6 +1153,7 @@ export default {
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''
 			this.headCount = Number.isFinite(header?.count) ? header.count : null
+			this.headAttention = header?.attention === true
 			this.headLink =
 				header?.link && typeof header.link === 'object' ? header.link : null
 		},

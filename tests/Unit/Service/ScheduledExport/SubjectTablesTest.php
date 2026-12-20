@@ -33,6 +33,7 @@ use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\ScheduledExport\InvalidFilterContextException;
 use OCA\LaunchPad\Service\ScheduledExport\RenderException;
 use OCA\LaunchPad\Service\ScheduledExport\SubjectTables;
+use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -316,4 +317,23 @@ class SubjectTablesTest extends TestCase {
 
 		$this->assertSame(expected: ['title' => 'Bezwaren: calculated fields', 'headers' => ['Cases shown'], 'rows' => [[1]]], actual: $tables[1]);
 	}//end testCalculatedFieldsFollowTheirWidgetEvaluatedOverTheFilteredRows()
+	/**
+	 * A chart widget exported as CSV gives the chart's own data as a table,
+	 * its series keys as headers and one row per point, never a picture.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md
+	 */
+	public function testACsvOfAChartWidgetHoldsItsTabularData(): void {
+		$placement = self::placement(id: 41, title: 'Bezwaren per maand', content: ['chartType' => 'bar', 'data' => [['maand' => 'jan', 'aantal' => 12], ['maand' => 'feb', 'aantal' => 9]]]);
+		$placement->setWidgetId('chart');
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(41)->willReturn($placement);
+
+		$tables = $this->tables(type: 'widget', id: '41');
+
+		$this->assertSame(expected: [['title' => 'Bezwaren per maand', 'headers' => ['maand', 'aantal'], 'rows' => [['jan', 12], ['feb', 9]]]], actual: $tables);
+		$this->assertSame(expected: "maand,aantal\njan,12\nfeb,9\n", actual: (new TabularWriter())->csv(tables: $tables));
+	}//end testACsvOfAChartWidgetHoldsItsTabularData()
 }//end class

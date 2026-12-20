@@ -16,4 +16,4 @@ before today, so a person with overdue cases has a red bar and the overdue count
 - GIVEN Iris Brouwer has 6 open cases of which 1 has a deadline before today
 - WHEN Ruud opens his start page
 - THEN Iris Brouwer's bar is red and reads "1 6"
-- AND the footnote reads "Balk: open zaken. Het eerste getal is het aantal over tijd."
+- AND the footnote reads "Balk: open zaken. Het eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen."

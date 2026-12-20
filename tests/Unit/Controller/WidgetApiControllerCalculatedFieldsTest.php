@@ -47,6 +47,7 @@ use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCA\LaunchPad\Service\WidgetService;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -146,9 +147,11 @@ class WidgetApiControllerCalculatedFieldsTest extends TestCase {
 	/**
 	 * The controller, allowed to style the placement.
 	 *
+	 * @param IAppConfig|null $appConfig The instance's app config, for the function allowlist.
+	 *
 	 * @return WidgetApiController
 	 */
-	private function controller(): WidgetApiController {
+	private function controller(?IAppConfig $appConfig=null): WidgetApiController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default=null) => $this->params[$key] ?? $default);
 		$session = $this->createMock(IUserSession::class);
@@ -162,7 +165,9 @@ class WidgetApiControllerCalculatedFieldsTest extends TestCase {
 				$this->widgetService,
 				$this->createMock(NewsWidgetService::class),
 				$this->createMock(CalendarWidgetService::class),
-				$this->createMock(WidgetPlacementService::class)
+				$this->createMock(WidgetPlacementService::class),
+				null,
+				$appConfig
 			),
 			access: new WidgetApiAccess(permissionService: $permissions, policy: new WidgetApiPolicy(
 				$this->createMock(originalClassName: RoleFeaturePermissionService::class),
@@ -229,6 +234,49 @@ class WidgetApiControllerCalculatedFieldsTest extends TestCase {
 		self::assertSame(400, $response->getStatus());
 		self::assertSame(['unknownFunction', 'eval', 'x'], [$response->getData()['error'], $response->getData()['name'], $response->getData()['field']]);
 	}//end testAnUnknownFunctionAnswers400()
+
+	/**
+	 * An instance that allows only abs, round and sum refuses now() by name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/calculated-fields/spec.md#requirement-req-calc-009-allowlisted-function-set-with-named-signatures
+	 */
+	public function testAFunctionOutsideTheInstanceAllowlistAnswers400(): void {
+		$this->params = [
+			'calculatedFields' => [['name' => 'x', 'compiledExpression' => ['type' => 'call', 'name' => 'now', 'args' => []]]],
+		];
+		$this->widgetService->expects($this->never())->method('updatePlacement');
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')
+			->with('launchpad', WidgetApiSources::ALLOWED_FUNCTIONS_KEY)
+			->willReturn('["abs","round","sum"]');
+
+		$response = $this->controller(appConfig: $appConfig)->updatePlacement(placementId: 9);
+
+		self::assertSame(400, $response->getStatus());
+		self::assertSame(['functionNotAllowed', 'now'], [$response->getData()['error'], $response->getData()['name']]);
+	}//end testAFunctionOutsideTheInstanceAllowlistAnswers400()
+
+	/**
+	 * Without an instance allowlist every built-in stays allowed.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyInstanceAllowlistAllowsEveryBuiltIn(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$sources = new WidgetApiSources(
+			$this->widgetService,
+			$this->createMock(NewsWidgetService::class),
+			$this->createMock(CalendarWidgetService::class),
+			$this->createMock(WidgetPlacementService::class),
+			null,
+			$appConfig
+		);
+
+		self::assertNull($sources->allowedFunctions());
+	}//end testAnEmptyInstanceAllowlistAllowsEveryBuiltIn()
 
 	/**
 	 * A field that reads a neighbour which reads it back answers 400 as a cycle.

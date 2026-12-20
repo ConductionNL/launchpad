@@ -54,13 +54,14 @@ class MapContentValidatorTest extends TestCase {
 	 */
 	public static function validMaps(): array {
 		$source = ['register' => 'dossiq', 'schema' => 'case'];
+		$geo    = ['geoProperty' => 'location'];
 		return [
 			'layers only'     => [['layers' => [['type' => 'tile', 'url' => 'https://x/{z}/{x}/{y}.png']]]],
 			'url markers'     => [['markers' => ['dataSource' => ['url' => '/apps/x/geo.json']]]],
 			'register source' => [['markers' => ['geoProperty' => 'location', 'dataSource' => $source]]],
-			'bbox'            => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['bbox' => [5.1, 52.05, 5.15, 52.1]]]]]],
-			'radius'          => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['near' => [5.12, 52.09], 'radius' => 500]]]]],
-			'polygon'         => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['within' => self::POLYGON]]]]],
+			'bbox'            => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['bbox' => [5.1, 52.05, 5.15, 52.1]]]]]],
+			'radius'          => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['near' => [5.12, 52.09], 'radius' => 500]]]]],
+			'polygon'         => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['within' => self::POLYGON]]]]],
 			'app path link'   => [['markers' => ['detailLink' => '/apps/dossiq/#/cases/{id}']]],
 			'https link'      => [['markers' => ['detailLink' => 'https://example.nl/case/{id}']]],
 		];
@@ -73,17 +74,19 @@ class MapContentValidatorTest extends TestCase {
 	 */
 	public static function invalidMaps(): array {
 		$source = ['register' => 'dossiq', 'schema' => 'case'];
+		$geo    = ['geoProperty' => 'location'];
 		return [
 			'register without schema'   => [['markers' => ['dataSource' => ['register' => 'dossiq']]]],
 			'filter without a register' => [['markers' => ['dataSource' => ['url' => '/x', 'spatialFilter' => ['bbox' => [5, 52, 6, 53]]]]]],
-			'three-number bbox'         => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['bbox' => [5, 52, 6]]]]]],
-			'bbox west of east swapped' => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['bbox' => [6, 52, 5, 53]]]]]],
-			'radius of zero'            => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['near' => [5, 52], 'radius' => 0]]]]],
-			'point as polygon'          => [['markers' => ['dataSource' => $source + ['spatialFilter' => ['within' => self::POINT]]]]],
-			'two kinds at once'         => [['markers' => ['dataSource' => $source + ['spatialFilter' => self::TWO_KINDS]]]],
+			'three-number bbox'         => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['bbox' => [5, 52, 6]]]]]],
+			'bbox west of east swapped' => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['bbox' => [6, 52, 5, 53]]]]]],
+			'radius of zero'            => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['near' => [5, 52], 'radius' => 0]]]]],
+			'point as polygon'          => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => ['within' => self::POINT]]]]],
+			'two kinds at once'         => [['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => self::TWO_KINDS]]]],
 			'javascript link'           => [['markers' => ['detailLink' => 'javascript:alert(1)']]],
 			'protocol-relative link'    => [['markers' => ['detailLink' => '//evil.example/x']]],
 			'empty geo property'        => [['markers' => ['geoProperty' => '']]],
+			'register without geo'      => [['markers' => ['dataSource' => $source]]],
 		];
 	}//end invalidMaps()
 
@@ -114,12 +117,29 @@ class MapContentValidatorTest extends TestCase {
 	}//end testAWrongMapIsRefused()
 
 	/**
+	 * A register map without a geo property is refused with a message naming the field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/map-widget/spec.md#requirement-req-map-002-a-map-widget-configuration-is-validated-on-save
+	 */
+	public function testARegisterMapWithoutAGeoPropertyIsRefusedByName(): void {
+		try {
+			(new MapContentValidator())->validate(content: ['markers' => ['dataSource' => ['register' => 'dossiq', 'schema' => 'case']]]);
+			$this->fail(message: 'A register map without a geo property was accepted');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString(needle: 'geoProperty', haystack: $e->getMessage());
+		}
+	}//end testARegisterMapWithoutAGeoPropertyIsRefusedByName()
+
+	/**
 	 * A spatial filter that is no object, or a radius around no point, is refused by name.
 	 *
 	 * @return void
 	 */
 	public function testAnUnreadableFilterIsRefusedByName(): void {
 		$source = ['register' => 'dossiq', 'schema' => 'case'];
+		$geo    = ['geoProperty' => 'location'];
 		$cases  = [
 			'A spatial filter must be an object' => 'nope',
 			'The spatial filter near does not read' => ['near' => [5.12], 'radius' => 500],
@@ -127,7 +147,7 @@ class MapContentValidatorTest extends TestCase {
 
 		foreach ($cases as $message => $filter) {
 			try {
-				(new MapContentValidator())->validate(content: ['markers' => ['dataSource' => $source + ['spatialFilter' => $filter]]]);
+				(new MapContentValidator())->validate(content: ['markers' => $geo + ['dataSource' => $source + ['spatialFilter' => $filter]]]);
 				$this->fail(message: 'expected: '.$message);
 			} catch (InvalidArgumentException $e) {
 				$this->assertSame(expected: $message, actual: $e->getMessage());

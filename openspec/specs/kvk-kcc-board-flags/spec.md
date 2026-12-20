@@ -35,3 +35,5 @@ The kvk-boards seed MUST switch the KCC page's conversation off, so no discussio
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens the KCC page
 - THEN no "Gesprek" card is drawn and the greeting is the first thing under the header bar
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccPageHasNoDiscussionBoxAndOpensOnItsGreeting (phpunit, the seeded page)

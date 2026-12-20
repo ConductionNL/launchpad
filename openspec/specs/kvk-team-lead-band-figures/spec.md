@@ -26,3 +26,5 @@ The title widget SHALL draw its summary sentence at `var(--cn-title-summary-line
 - **WHEN** ruud.hofstede opens his start page
 - **THEN** the summary is drawn at line-height 1.2, the figure numbers in the KVK heading font at line-height 1.2, and
   the "termijnen deze week" number in KVK orange
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight (phpunit, the seeded band)

@@ -1451,4 +1451,47 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		);
 		$this->assertSame(expected: ['lt' => '@today'], actual: $card['content']['dataSource']['groupBy']['flag']['filter']['deadline']);
 	}//end testTheKvkTeamLeadWorkloadBarFlagsOverdueInKvkRed()
+
+	/**
+	 * The KCC page switches its conversation off and opens on its greeting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-kcc-board-flags/spec.md#requirement-the-kvk-kcc-page-draws-no-discussion-box
+	 */
+	public function testTheKvkKccPageHasNoDiscussionBoxAndOpensOnItsGreeting(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.json'), associative: true);
+		$kcc  = array_values(array: array_filter(array: $data['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$this->assertFalse(condition: $kcc['conversationEnabled']);
+		$this->assertSame(expected: 'title', actual: $kcc['widgets'][0]['widgetId']);
+		$this->assertSame(expected: 0, actual: $kcc['widgets'][0]['gridY']);
+	}//end testTheKvkKccPageHasNoDiscussionBoxAndOpensOnItsGreeting()
+
+	/**
+	 * The team lead band sets the summary at 1.2 and the figure numbers in the heading font at 1.2.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-band-figures/spec.md
+	 */
+	public function testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight(): void {
+		$vars = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['styleConfig']['cssVars'];
+		$this->assertSame(expected: '1.2', actual: $vars['--cn-title-summary-line-height']);
+		$this->assertSame(expected: '1.2', actual: $vars['--cn-header-figure-value-line-height']);
+		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-heading-font-family', string: $vars['--cn-header-figure-value-font-family']);
+		$figures = array_column(array: self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['content']['figures'], column_key: null, index_key: 'caption');
+		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-warning-color-default', string: $figures['termijnen deze week']['valueColor']);
+	}//end testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight()
+
+	/**
+	 * The team lead's deadline table gives Zaak 240px and Onderneming 320px.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-termijnen-columns/spec.md
+	 */
+	public function testTheKvkTeamLeadDeadlineColumnsHaveTheBoardsWidths(): void {
+		$this->assertSame(expected: '240px', actual: self::deadlinesColumn(key: 'title')['width']);
+		$this->assertSame(expected: '320px', actual: self::deadlinesColumn(key: 'initiatorDisplayName')['width']);
+	}//end testTheKvkTeamLeadDeadlineColumnsHaveTheBoardsWidths()
 }//end class

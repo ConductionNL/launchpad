@@ -1272,4 +1272,111 @@ class DemoSeedScenarioFactsTest extends TestCase {
 
 		self::fail(message: 'No column ' . $key);
 	}//end deadlinesColumn()
+
+	/**
+	 * The team lead cards carry the board's top line, corners and title size.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-lead-cards-carry-the-boards-per-card-line-corners-and-title-size
+	 */
+	public function testTheKvkTeamLeadCardsCarryTheBoardsLineCornersAndTitleSize(): void {
+		$deadlines = self::kvkCard(page: 'Mijn team', title: 'Termijnen in gevaar')['styleConfig']['cssVars'];
+		$this->assertStringContainsString(needle: '--kvk-basis-color-negative-border-default', haystack: $deadlines['--cn-widget-accent-color']);
+		foreach (['Team vandaag', 'Agenda'] as $title) {
+			$vars = self::kvkCard(page: 'Mijn team', title: $title)['styleConfig']['cssVars'];
+			$this->assertSame(expected: '1px', actual: $vars['--cn-widget-accent-width'], message: $title);
+			$this->assertSame(expected: 'var(--color-border)', actual: $vars['--cn-widget-accent-color'], message: $title);
+			$this->assertSame(expected: '8px', actual: $vars['--cn-widget-radius'], message: $title);
+			$this->assertSame(expected: '18px', actual: $vars['--cn-widget-title-size'], message: $title);
+		}
+
+		$news = self::kvkCard(page: 'Mijn team', title: 'Nieuws van KVK')['styleConfig']['cssVars'];
+		$this->assertSame(expected: '18px', actual: $news['--cn-widget-title-size']);
+	}//end testTheKvkTeamLeadCardsCarryTheBoardsLineCornersAndTitleSize()
+
+	/**
+	 * The team lead cards open their body at the board's distance under the title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-cards-open-their-body-at-the-boards-distance-under-the-title
+	 */
+	public function testTheKvkTeamLeadCardsOpenAtTheBoardsDistance(): void {
+		$expected = [
+			'Werkvoorraad per medewerker' => '19px',
+			'Doorlooptijd per zaaktype' => '19px',
+			'Termijnen in gevaar' => '12px',
+			'Team vandaag' => '9px',
+		];
+		foreach ($expected as $title => $gap) {
+			$vars = self::kvkCard(page: 'Mijn team', title: $title)['styleConfig']['cssVars'];
+			$this->assertSame(expected: $gap, actual: $vars['--cn-widget-header-gap'], message: $title);
+		}
+	}//end testTheKvkTeamLeadCardsOpenAtTheBoardsDistance()
+
+	/**
+	 * The team lead's news stands on the page ground as two stacked article cards.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-news-stands-on-the-page-ground-as-article-cards
+	 */
+	public function testTheKvkTeamLeadNewsStandsOnTheGroundAsStackedCards(): void {
+		$news = self::kvkCard(page: 'Mijn team', title: 'Nieuws van KVK');
+		$this->assertSame(expected: 'announcements', actual: $news['widgetId']);
+		$this->assertSame(expected: 'ground', actual: $news['styleConfig']['surface']);
+		$this->assertSame(expected: 'cards', actual: $news['content']['display']);
+		$this->assertSame(expected: 2, actual: $news['content']['limit']);
+		$this->assertSame(expected: 1, actual: $news['content']['columns']);
+		$this->assertSame(expected: 'Alle berichten', actual: $news['content']['headerLink']['label']);
+	}//end testTheKvkTeamLeadNewsStandsOnTheGroundAsStackedCards()
+
+	/**
+	 * The registratie dashboard switches its conversation off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-a-demo-seed-dashboard-can-switch-its-conversation-off
+	 */
+	public function testTheKvkRegistratieDashboardSwitchesItsConversationOff(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.json'), associative: true);
+		$switches = array_column(array: $data['dashboards'], column_key: 'conversationEnabled', index_key: 'key');
+		$this->assertFalse(condition: $switches['registratie']);
+	}//end testTheKvkRegistratieDashboardSwitchesItsConversationOff()
+
+	/**
+	 * Each zuiddrecht role dashboard is the start dashboard of the user its board is drawn for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-023-the-zuiddrecht-role-users-start-on-their-role-pages
+	 */
+	public function testTheZuiddrechtRoleUsersStartOnTheirRolePages(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'zuiddrecht-boards.json'), associative: true);
+		$starts = array_column(array: $data['dashboards'], column_key: 'defaultFor', index_key: 'key');
+		$this->assertSame(expected: ['marieke'], actual: $starts['team-vergunningen']);
+		$this->assertSame(expected: ['hanneke'], actual: $starts['management']);
+		$this->assertSame(expected: ['communicatie'], actual: $starts['intranet']);
+	}//end testTheZuiddrechtRoleUsersStartOnTheirRolePages()
+
+	/**
+	 * The zuiddrecht maintenance notice targets the communicatie group only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-zuiddrecht-seeds-maintenance-notice-is-for-the-intranets-readers
+	 */
+	public function testTheZuiddrechtMaintenanceNoticeIsForCommunicatieOnly(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'zuiddrecht-boards.json'), associative: true);
+		$notices = array_values(
+			array_filter(
+				$data['announcements'],
+				static fn (array $announcement): bool => $announcement['kind'] === 'notice'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $notices);
+		$this->assertStringContainsString(needle: 'maintenance on Saturday', haystack: $notices[0]['title']);
+		$this->assertSame(expected: ['communicatie'], actual: $notices[0]['targetGroups']);
+	}//end testTheZuiddrechtMaintenanceNoticeIsForCommunicatieOnly()
 }//end class

@@ -374,4 +374,88 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $headings);
 		$this->assertTrue(condition: $headings[0]['content']['clear']);
 	}//end testTheKvkTopBlocksKeepTheirContentHeight()
+	/**
+	 * The kvk team lead's placement with this title on "Mijn team".
+	 *
+	 * @param string $title The placement's custom title.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function teamLeadCard(string $title): array {
+		$cards = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team'),
+				static fn (array $widget): bool => ($widget['customTitle'] ?? null) === $title
+			)
+		);
+		self::assertCount(expectedCount: 1, haystack: $cards, message: $title);
+
+		return $cards[0];
+	}//end teamLeadCard()
+
+	/**
+	 * Every card below the kvk team lead's title band keeps the height of its content,
+	 * so Doorlooptijd ends under its footnote and Termijnen in gevaar shows all six rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-cards-own-height/spec.md#requirement-the-team-leads-cards-keep-the-height-of-their-content
+	 */
+	public function testTheKvkTeamLeadCardsKeepTheirContentHeight(): void {
+		$cards = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team'),
+				static fn (array $widget): bool => $widget['widgetId'] !== 'title'
+			)
+		);
+		$this->assertCount(expectedCount: 6, haystack: $cards);
+		foreach ($cards as $card) {
+			$this->assertTrue(condition: $card['content']['sizeToContent'] ?? false, message: (string)($card['customTitle'] ?? $card['widgetId']));
+		}
+
+		$this->assertSame(expected: 6, actual: self::teamLeadCard(title: 'Termijnen in gevaar')['content']['limit']);
+	}//end testTheKvkTeamLeadCardsKeepTheirContentHeight()
+
+	/**
+	 * Termijnen in gevaar counts its rows after the title and draws each next action as an outlined button.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-termijnen-count/spec.md#requirement-the-team-leads-deadline-card-shows-its-total-and-outlined-actions
+	 */
+	public function testTheKvkTeamLeadDeadlinesCountAndOutlineTheirActions(): void {
+		$content = self::teamLeadCard(title: 'Termijnen in gevaar')['content'];
+		$this->assertTrue(condition: $content['headerCount']);
+
+		$actions = array_values(
+			array_filter(
+				$content['columns'],
+				static fn (array $column): bool => $column['label'] === 'Actie'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $actions);
+		$this->assertSame(expected: 'nextAction', actual: $actions[0]['widget']);
+		$this->assertTrue(condition: $actions[0]['widgetProps']['bordered']);
+	}//end testTheKvkTeamLeadDeadlinesCountAndOutlineTheirActions()
+
+	/**
+	 * The Zaak cell: the case type's title, else the case title, as plain bold text with the
+	 * case number muted under it; the company stays in its own column; the row opens the case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-case-type-title/spec.md#requirement-the-team-leads-zaak-cell-names-the-case-type
+	 * @spec openspec/specs/kvk-team-lead-case-title-plain/spec.md#requirement-the-team-leads-case-title-is-plain-bold-text
+	 */
+	public function testTheKvkTeamLeadZaakCellNamesTheCaseType(): void {
+		$content = self::teamLeadCard(title: 'Termijnen in gevaar')['content'];
+		$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+		$this->assertContains(needle: 'caseType', haystack: $content['extend']);
+
+		$columns = array_column(array: $content['columns'], column_key: null, index_key: 'label');
+		$this->assertSame(expected: ['caseType.title', 'title'], actual: $columns['Zaak']['firstOf']);
+		$this->assertSame(expected: '{identifier}', actual: $columns['Zaak']['secondary']);
+		$this->assertSame(expected: 'initiatorDisplayName', actual: $columns['Onderneming']['key']);
+		$this->assertSame(expected: '/index.php/apps/dossiq/#/cases/{id}', actual: $columns['Actie']['widgetProps']['href']);
+	}//end testTheKvkTeamLeadZaakCellNamesTheCaseType()
 }//end class

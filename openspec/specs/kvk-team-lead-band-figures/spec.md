@@ -19,6 +19,8 @@ The title widget SHALL draw its summary sentence at `var(--cn-title-summary-line
 - **GIVEN** a title widget placement that does not set `--cn-title-summary-line-height`
 - **THEN** the summary is drawn at line-height 1.4, as before
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.summaryLineHeight.style.spec.js 'draws the summary at 1.4 unless a placement sets --cn-title-summary-line-height' (vitest, stylesheet grounding)
+
 #### Scenario: The kvk team lead start page
 - **GIVEN** the kvk example set's teamleider dashboard
 - **WHEN** ruud.hofstede opens his start page

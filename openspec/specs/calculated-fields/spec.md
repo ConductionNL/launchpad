@@ -16,6 +16,8 @@ The system SHALL parse a calculated-field expression into a canonical AST at sav
 - THEN the parser SHALL produce a `Binary` AST with operator `*` and SHALL store it in `compiledExpression`
 - AND the AST SHALL be deep-equal to any other parse of the same expression
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'parses the spec's ratio into a binary * at the root' and 'gives the same AST for spellings that differ only in whitespace' (vitest; the editor compiles the expression the server stores)
+
 #### Scenario: Parse error on mismatched parentheses
 
 - GIVEN an expression with mismatched parentheses `(revenue - refunds`

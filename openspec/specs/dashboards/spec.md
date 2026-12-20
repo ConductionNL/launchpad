@@ -1135,6 +1135,8 @@ The system MUST track dashboard publication state via three new database columns
 - AND a composite index `launchpad_dash_user_pub` on `(user_id, publication_status)` MUST be created
 - NOTE: New dashboards created after the migration default to `'draft'` via application logic in `DashboardFactory::create()`, NOT via the column default. The column default exists only to backfill pre-existing rows safely.
 
+@e2e exclude covered by PublicationColumnsMigrationTest::testExistingDashboardsDefaultToPublishedThroughTheColumnDefault and ::testThePublicationTimestampsAreNullable (phpunit)
+
 #### Scenario: Timestamp formats
 
 - GIVEN a dashboard with `publishAt` or `publishedAt` set
@@ -1265,6 +1267,8 @@ The publication-state migration MUST preserve the visibility of every dashboard 
 - WHEN any user creates a new dashboard via `POST /api/dashboard`
 - THEN the new dashboard MUST be persisted with `publicationStatus = 'draft'` because `DashboardFactory::create()` overrides the default before insertion
 - AND the dashboard MUST NOT appear in `GET /api/dashboards/visible` for any non-owner non-admin caller until explicitly published
+
+@e2e exclude covered by DashboardFactoryTest::testCreateSetsPublicationStatusToDraft and DashboardServiceSharedResolutionTest::testUnsharedDraftStaysHiddenFromNonOwners (phpunit)
 
 ### Requirement: REQ-DASH-036 Draft visibility restrictions
 

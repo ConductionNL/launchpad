@@ -30,6 +30,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\HideableSourceAnswers;
 use OCA\LaunchPad\Service\StartPageReaderTexts;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
+use OCA\LaunchPad\Service\VariantLanguages;
 
 /**
  * Builds the visible-dashboards list and the active-dashboard envelope.
@@ -195,22 +196,12 @@ class DashboardPayloads {
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
 	public function active(string $userId, ?array $opening=null, array $visible=[]): ?array {
-		$result = $opening;
-		if ($result === null || ($result['dashboard'] ?? null) instanceof Dashboard === false || isset($result['placements']) === false) {
-			$result = $this->services->dashboardService->getEffectiveDashboard(userId: $userId, visible: $visible);
-		}
-
+		$result = self::completeOpening(opening: $opening) ?? $this->services->dashboardService->getEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result === null) {
 			return null;
 		}
 
-		// A linked opening skips getEffectiveDashboard(); the start page's editors get Edit either way (#3445).
-		if (($result['permissionLevel'] ?? null) === Dashboard::PERMISSION_VIEW_ONLY
-			&& StartPageWidgetSeeds::isStartPage(dashboard: $result['dashboard']) === true
-			&& $this->services->dashboardService->mayEditStartPage(userId: $userId) === true
-		) {
-			$result['permissionLevel'] = Dashboard::PERMISSION_FULL;
-		}
+		$result['permissionLevel'] = $this->startPageLevel(result: $result, userId: $userId);
 
 		// The effective dashboard can be a group/default dashboard the user
 		// does not own, so ownership is tagged rather than assumed.
@@ -223,34 +214,25 @@ class DashboardPayloads {
 
 		// REQ-PUB-003: a reader gets the published version, an editor the working copy.
 		$mayChange = $this->mayChange(dashboard: $dashboard, permissionLevel: (string)$result['permissionLevel'], userId: $userId);
-		$placements = $result['placements'];
-		$fields     = [];
-		$rows       = $this->variantsOf(uuid: (string)$dashboard->getUuid());
-		$languages  = self::languagesOf(variants: $rows);
-		$variants   = count($rows) > 1;
+		$rows      = $this->variantsOf(uuid: (string)$dashboard->getUuid());
+		$view      = [
+			'placements' => $result['placements'],
+			'fields'     => [],
+			'languages'  => VariantLanguages::fromRows(variants: $rows),
+			'variants'   => count($rows) > 1,
+		];
 		// A reader gets the start page's own texts in their language; an editor keeps the stored ones.
 		$readerTexts = $this->startPage()->forReader(dashboard: $dashboard, mayChange: $mayChange);
 		if ($this->services->reader !== null && $mayChange === false) {
-			// The published version, with the reader's own layer over it (REQ-PERSUI-001).
-			$placements = $this->services->dashboardService->withReaderLayer(
-				placements: $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
-				dashboard: $dashboard,
-				userId: $userId
-			);
-			$fields     = $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false);
-			$published  = $this->services->reader->languagesForViewer(dashboard: $dashboard, mayChange: false);
-			if ($published !== null) {
-				$languages = ['primaryLanguage' => $published['primary'], 'availableLanguages' => $published['available']];
-				$variants  = count($published['available']) > 1;
-			}
+			$view = $this->readerView(dashboard: $dashboard, userId: $userId) + $view;
 		}
 
 		return [
-			'dashboard' => $readerTexts + $fields + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
+			'dashboard' => $readerTexts + $view['fields'] + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
 			'placements' => $this->startPage()->placementsForReader(
 				dashboard: $dashboard,
 				placements: $this->renderedPlacements(
-					placements: $placements,
+					placements: $view['placements'],
 					permissionLevel: (string)$result['permissionLevel'],
 					userId: $userId
 				),
@@ -259,10 +241,80 @@ class DashboardPayloads {
 			'permissionLevel' => $result['permissionLevel'],
 			'isOwner' => $isOwner,
 			'sharedBy' => $sharedBy,
-			'hasVariants' => $variants,
-			'languages' => $languages,
+			'hasVariants' => $view['variants'],
+			'languages' => $view['languages'],
 		];
 	}//end active()
+
+	/**
+	 * The dashboard the address names when it is complete (a Dashboard and
+	 * its placements), else null, so the caller's effective one is read.
+	 *
+	 * @param array|null $opening The dashboard the address names, or null.
+	 *
+	 * @return array|null The opening, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 */
+	private static function completeOpening(?array $opening): ?array {
+		if (($opening['dashboard'] ?? null) instanceof Dashboard && isset($opening['placements']) === true) {
+			return $opening;
+		}
+
+		return null;
+	}//end completeOpening()
+
+	/**
+	 * The permission level to open with: the start page's editors get Edit on
+	 * a view-only start page, also when a linked opening skipped
+	 * getEffectiveDashboard() (#3445).
+	 *
+	 * @param array  $result The dashboard, its placements and the permission level.
+	 * @param string $userId The caller's uid.
+	 *
+	 * @return mixed The permission level.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	private function startPageLevel(array $result, string $userId): mixed {
+		$level = $result['permissionLevel'] ?? null;
+		if ($level === Dashboard::PERMISSION_VIEW_ONLY
+			&& StartPageWidgetSeeds::isStartPage(dashboard: $result['dashboard']) === true
+			&& $this->services->dashboardService->mayEditStartPage(userId: $userId) === true
+		) {
+			return Dashboard::PERMISSION_FULL;
+		}
+
+		return $level;
+	}//end startPageLevel()
+
+	/**
+	 * What a reader sees of a dashboard: the published version with their
+	 * own layer over it, its published fields and, when it has them, its
+	 * published languages (REQ-PUB-003, REQ-PERSUI-001).
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The reader's uid.
+	 *
+	 * @return array{placements: array, fields: array, languages?: array, variants?: bool}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 */
+	private function readerView(Dashboard $dashboard, string $userId): array {
+		$reader    = $this->services->reader;
+		$published = $reader->forViewer(dashboard: $dashboard, mayChange: false);
+		$view      = [
+			'placements' => $this->services->dashboardService->withReaderLayer(placements: $published, dashboard: $dashboard, userId: $userId),
+			'fields'     => $reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
+		];
+		$languages = $reader->languagesForViewer(dashboard: $dashboard, mayChange: false);
+		if ($languages !== null) {
+			$view['languages'] = ['primaryLanguage' => $languages['primary'], 'availableLanguages' => $languages['available']];
+			$view['variants']  = count($languages['available']) > 1;
+		}
+
+		return $view;
+	}//end readerView()
 
 	/**
 	 * The placements a dashboard renders for the caller, with the widget
@@ -424,36 +476,6 @@ class DashboardPayloads {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
 	 */
 	public function languages(string $uuid): array {
-		return self::languagesOf(variants: $this->variantsOf(uuid: $uuid));
+		return VariantLanguages::fromRows(variants: $this->variantsOf(uuid: $uuid));
 	}//end languages()
-
-	/**
-	 * The primary and every language of these language versions, the primary first.
-	 *
-	 * @param array $variants The DashboardTranslation rows.
-	 *
-	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
-	 *
-	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
-	 */
-	private static function languagesOf(array $variants): array {
-		$primary   = '';
-		$available = [];
-		foreach ($variants as $variant) {
-			$code = strtolower((string)$variant->getLanguageCode());
-			if ($code === '' || in_array($code, $available, true) === true) {
-				continue;
-			}
-
-			if ((int)$variant->getIsPrimary() === 1) {
-				$primary = $code;
-				array_unshift($available, $code);
-				continue;
-			}
-
-			$available[] = $code;
-		}
-
-		return ['primaryLanguage' => $primary, 'availableLanguages' => $available];
-	}//end languagesOf()
 }//end class

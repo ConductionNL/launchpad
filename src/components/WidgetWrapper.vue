@@ -59,7 +59,7 @@
 			:showRequestFeature="false"
 			:documentationUrl="widgetDocsUrl"
 			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
-			:showActions="showActionsMenu"
+			:showActions="false"
 			:actionsMenuLabel="actionsMenuLabel"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
@@ -165,25 +165,40 @@
 		     offered for a compulsory widget (the server refuses it anyway). -->
 		<!-- REQ-WDG-050: in view mode the menu only holds actions for the
 		     reader; Create embed token lives in the edit menu below. -->
+		<!-- REQ-WDG-050: in view mode every reader gets the card's menu, at
+		     rest, whatever the dashboard (an admin template, a published group
+		     dashboard, their own). Documentation and Report a bug are always
+		     there; Hide for me only where the reader may hide the widget, and
+		     Refresh only on a people card (REQ-PPL-012). -->
 		<div
-			v-if="showHideForMe"
+			v-if="showReaderMenu"
 			class="launchpad-widget__cog launchpad-widget__cog--reader">
-			<NcActions
-				:aria-label="
+			<CnActionsMenu
+				:iconOnly="true"
+				:actionsMenuLabel="
 					t('launchpad', 'Actions for {name}', { name: menuName })
 				"
-				:forceMenu="true">
-				<NcActionButton
-					v-if="showHideForMe"
-					:closeAfterClick="true"
-					data-testid="widget-hide-for-me"
-					@click="$emit('hideForMe', placement)">
-					<template #icon>
-						<EyeOff :size="20" />
-					</template>
-					{{ t('launchpad', 'Hide for me') }}
-				</NcActionButton>
-			</NcActions>
+				:title="menuName"
+				:widgetId="placement && placement.widgetId ? placement.widgetId : ''"
+				:surface="`widget:${placement && placement.widgetId ? placement.widgetId : ''}`"
+				:documentationUrl="widgetDocsUrl"
+				:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
+				:showRefresh="refreshesFromMenu"
+				:showRequestFeature="false"
+				testidBase="widget-reader"
+				@refresh="onMenuRefresh">
+				<template v-if="showHideForMe" #action-items>
+					<NcActionButton
+						:closeAfterClick="true"
+						data-testid="widget-hide-for-me"
+						@click="$emit('hideForMe', placement)">
+						<template #icon>
+							<EyeOff :size="20" />
+						</template>
+						{{ t('launchpad', 'Hide for me') }}
+					</NcActionButton>
+				</template>
+			</CnActionsMenu>
 		</div>
 		<!-- LpEdit: in edit mode every widget shows a drag grip at its top
 		     left and the three-dot menu at its top right. -->
@@ -255,10 +270,10 @@
 
 <script>
 import {
+	CnActionsMenu,
 	CnDashboardIcon,
 	CnWidgetWrapper,
 	NcActionButton,
-	NcActions,
 } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
@@ -358,13 +373,13 @@ export default {
 	name: 'WidgetWrapper',
 
 	components: {
+		CnActionsMenu,
 		CnDashboardIcon,
 		CnWidgetWrapper,
 		DragVertical,
 		EyeOff,
 		LockOutline,
 		NcActionButton,
-		NcActions,
 		WidgetRenderer,
 		WidgetEditMenu,
 		AcknowledgementPrompt,
@@ -754,16 +769,23 @@ export default {
 		},
 
 		/**
-		 * Whether the card's overflow menu shows. On by default outside edit
-		 * mode; a placement whose content says `showActions: false` hides it.
-		 * In edit mode the widget's own three-dot menu takes its place
-		 * (LpEdit).
+		 * Whether the reader's menu shows: on every card in view mode, for
+		 * every reader, on any dashboard. A placement's `showActions: false`
+		 * no longer hides it (Ruben, 20 Dec 2026: "widgets are missing their
+		 * ⋯" for staff). In edit mode the widget's own three-dot menu takes
+		 * its place (LpEdit); a tile, the title and the export render have none.
 		 *
-		 * @spec openspec/specs/widgets/spec.md
-		 * @return {boolean} false only for an opted-out placement in view mode.
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 * @return {boolean}
 		 */
-		showActionsMenu() {
-			return !this.editMode && this.placement?.content?.showActions !== false
+		showReaderMenu() {
+			return (
+				!this.editMode
+				&& !this.isTileWidget
+				// REQ-TTL-003: the title widget is the dashboard's heading, not a card.
+				&& !this.isCompulsoryType
+				&& !isExportRender()
+			)
 		},
 
 		/**
@@ -1409,6 +1431,13 @@ export default {
 /* REQ-WDG-050: in view mode the reader's menu (Hide for me) is drawn at rest,
    like the board conduction/WidgetChrome draws every widget's menu trigger
    (design-system#1571 section 1); it used to appear only on hover. */
+
+/* The reader's menu sits over the header's right end, so the header keeps
+   that end free for it (a head note or header link would slide under it). */
+.launchpad-widget:has(> .launchpad-widget__cog--reader)
+	:deep(.cn-widget-wrapper__header) {
+	padding-inline-end: 44px;
+}
 
 /* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board
    conduction/LpToday "Team"): the initials sit in a pointy-top hexagon, the

@@ -81,11 +81,13 @@ describe('WidgetWrapper — showHeader (showTitle round-trip)', () => {
 })
 
 describe('WidgetWrapper — edit cog', () => {
-	it('renders the shared cog only in edit mode', () => {
+	it('renders the shared edit cog only in edit mode, the reader menu otherwise', () => {
 		const placement = { id: 3, widgetId: 'data', styleConfig: {} }
-		expect(
-			mountWrapper(placement, false).find('.launchpad-widget__cog').exists(),
-		).toBe(false)
+		const reading = mountWrapper(placement, false)
+		expect(reading.find('.launchpad-widget__cog').exists()).toBe(true)
+		expect(reading.find('.launchpad-widget__cog').classes()).toContain(
+			'launchpad-widget__cog--reader',
+		)
 		expect(
 			mountWrapper(placement, true).find('.launchpad-widget__cog').exists(),
 		).toBe(true)

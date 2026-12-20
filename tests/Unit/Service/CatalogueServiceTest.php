@@ -322,6 +322,7 @@ class CatalogueServiceTest extends TestCase {
 			['name' => 'A', 'linkType' => 'url', 'linkValue' => 'javascript:alert(1)'],
 			['name' => 'A', 'linkType' => 'app', 'linkValue' => '../files'],
 			['name' => 'A', 'linkType' => 'ftp', 'linkValue' => 'ftp://a.nl'],
+			['name' => str_repeat('é', 256), 'linkType' => 'url', 'linkValue' => 'https://a.nl'],
 		];
 		foreach ($bad as $input) {
 			try {
@@ -333,6 +334,8 @@ class CatalogueServiceTest extends TestCase {
 		}
 
 		$this->assertSame('files', $service->create(input: ['name' => 'Bestanden', 'linkType' => 'app', 'linkValue' => 'files'])->getLinkValue());
+		// 255 characters is the longest name, counted as characters, not bytes.
+		$this->assertSame(str_repeat('é', 255), $service->create(input: ['name' => str_repeat('é', 255), 'linkValue' => 'https://a.nl'])->getName());
 	}//end testInvalidEntriesAreRefused()
 
 	/**

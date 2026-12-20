@@ -451,17 +451,70 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 */
 	private function apply(CatalogueApp $app, array $input): void {
+		$name      = self::validName(input: $input);
+		$linkType  = self::validLinkType(input: $input);
+		$linkValue = trim(string: (string)($input['linkValue'] ?? ''));
+		self::checkLinkValue(linkType: $linkType, linkValue: $linkValue);
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$app->setName($name);
+		$app->setDescription(trim(string: (string)($input['description'] ?? '')));
+		$app->setIcon(trim(string: (string)($input['icon'] ?? '')));
+		$app->setIconType(self::iconTypeOf(input: $input));
+		$app->setLinkType($linkType);
+		$app->setLinkValue($linkValue);
+		$app->setTargetGroups(json_encode(value: self::groupList(raw: ($input['targetGroups'] ?? []))));
+		$app->setSortOrder((int)($input['sortOrder'] ?? 0));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+	}//end apply()
+
+	/**
+	 * The entry's name: trimmed, 1 to 255 characters.
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the name is missing or too long.
+	 */
+	private static function validName(array $input): string {
 		$name = trim(string: (string)($input['name'] ?? ''));
 		if ($name === '' || mb_strlen(string: $name) > 255) {
 			throw new InvalidArgumentException(message: 'Give the app a name, at most 255 characters.');
 		}
 
-		$linkType  = (string)($input['linkType'] ?? 'url');
-		$linkValue = trim(string: (string)($input['linkValue'] ?? ''));
+		return $name;
+	}//end validName()
+
+	/**
+	 * The link type: a Nextcloud app or a web address (default).
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return string `app` or `url`.
+	 *
+	 * @throws InvalidArgumentException For any other type.
+	 */
+	private static function validLinkType(array $input): string {
+		$linkType = (string)($input['linkType'] ?? 'url');
 		if ($linkType !== 'app' && $linkType !== 'url') {
 			throw new InvalidArgumentException(message: 'The address is a Nextcloud app or a web address.');
 		}
 
+		return $linkType;
+	}//end validLinkType()
+
+	/**
+	 * Refuse a link value that does not fit its type.
+	 *
+	 * @param string $linkType  `app` or `url`.
+	 * @param string $linkValue The trimmed link value.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the value does not fit.
+	 */
+	private static function checkLinkValue(string $linkType, string $linkValue): void {
 		if ($linkType === 'url' && preg_match(pattern: '#^https?://[^\s/$.?\#].[^\s]*$#i', subject: $linkValue) !== 1) {
 			throw new InvalidArgumentException(message: 'Give a web address that starts with http:// or https://.');
 		}
@@ -469,23 +522,23 @@ class CatalogueService {
 		if ($linkType === 'app' && preg_match(pattern: '/^[a-z0-9_-]+$/i', subject: $linkValue) !== 1) {
 			throw new InvalidArgumentException(message: 'Give the id of a Nextcloud app.');
 		}
+	}//end checkLinkValue()
 
+	/**
+	 * The icon type: `class` or `url`, `class` for anything else.
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return string
+	 */
+	private static function iconTypeOf(array $input): string {
 		$iconType = (string)($input['iconType'] ?? 'class');
 		if ($iconType !== 'class' && $iconType !== 'url') {
-			$iconType = 'class';
+			return 'class';
 		}
 
-		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$app->setName($name);
-		$app->setDescription(trim(string: (string)($input['description'] ?? '')));
-		$app->setIcon(trim(string: (string)($input['icon'] ?? '')));
-		$app->setIconType($iconType);
-		$app->setLinkType($linkType);
-		$app->setLinkValue($linkValue);
-		$app->setTargetGroups(json_encode(value: self::groupList(raw: ($input['targetGroups'] ?? []))));
-		$app->setSortOrder((int)($input['sortOrder'] ?? 0));
-		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-	}//end apply()
+		return $iconType;
+	}//end iconTypeOf()
 
 	/**
 	 * A list of distinct, non-empty group ids.

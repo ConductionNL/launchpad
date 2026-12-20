@@ -405,6 +405,33 @@ class FirstPaintLayout {
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
 	private static function sharedRows(array $from, array $owners, int $column, int $fromColumns): array {
+		$shares = [];
+		foreach (self::rowsByHeight(from: $from, owners: $owners) as $indexes) {
+			usort($indexes, static fn (int $a, int $b): int => ((int) $from[$a]['x'] <=> (int) $from[$b]['x']));
+			$row = self::touchingRow(from: $from, indexes: $indexes);
+			if ($row === null) {
+				continue;
+			}
+
+			foreach ((array) self::shareRow(row: $row, column: $column, fromColumns: $fromColumns) as $k => $cell) {
+				$shares[$indexes[$k]] = $cell;
+			}
+		}
+
+		return $shares;
+	}//end sharedRows()
+
+	/**
+	 * The indexes of the widgets that stood at each height, app tiles left out.
+	 *
+	 * @param list<array<string, int|string>> $from   The wide-layout nodes, in reading order.
+	 * @param array<int, int|null>            $owners The heading each node flows under, or null.
+	 *
+	 * @return array<int, list<int>> Node indexes by their old row.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function rowsByHeight(array $from, array $owners): array {
 		$rows = [];
 		foreach ($from as $i => $was) {
 			if ($owners[$i] === null) {
@@ -412,37 +439,51 @@ class FirstPaintLayout {
 			}
 		}
 
-		$shares = [];
-		foreach ($rows as $indexes) {
-			usort($indexes, static fn (int $a, int $b): int => ((int) $from[$a]['x'] <=> (int) $from[$b]['x']));
-			$touching = true;
-			for ($k = 1; $k < count($indexes); $k++) {
-				$before = $from[$indexes[($k - 1)]];
-				if (((int) $before['x'] + (int) $before['w']) !== (int) $from[$indexes[$k]]['x']) {
-					$touching = false;
-				}
-			}
+		return $rows;
+	}//end rowsByHeight()
 
-			if (count($indexes) < 2 || $touching === false) {
-				continue;
-			}
+	/**
+	 * A row of two or more widgets that touch left to right, as shareRow()
+	 * reads it, or null.
+	 *
+	 * @param list<array<string, int|string>> $from    The wide-layout nodes.
+	 * @param list<int>                       $indexes The row's node indexes, left to right.
+	 *
+	 * @return list<array{x: int, w: int, min: int}>|null
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function touchingRow(array $from, array $indexes): ?array {
+		if (count($indexes) < 2 || self::touches(from: $from, indexes: $indexes) === false) {
+			return null;
+		}
 
-			$row    = array_map(
-				static fn (int $i): array => ['x' => (int) $from[$i]['x'], 'w' => (int) $from[$i]['w'], 'min' => (int) ($from[$i]['minW'] ?? 1)],
-				$indexes
-			);
-			$shared = self::shareRow(row: $row, column: $column, fromColumns: $fromColumns);
-			if ($shared === null) {
-				continue;
-			}
+		return array_map(
+			static fn (int $i): array => ['x' => (int) $from[$i]['x'], 'w' => (int) $from[$i]['w'], 'min' => (int) ($from[$i]['minW'] ?? 1)],
+			$indexes
+		);
+	}//end touchingRow()
 
-			foreach ($indexes as $k => $i) {
-				$shares[$i] = $shared[$k];
+	/**
+	 * Whether each widget of a row starts where the one before it ends.
+	 *
+	 * @param list<array<string, int|string>> $from    The wide-layout nodes.
+	 * @param list<int>                       $indexes The row's node indexes, left to right.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function touches(array $from, array $indexes): bool {
+		for ($k = 1; $k < count($indexes); $k++) {
+			$before = $from[$indexes[($k - 1)]];
+			if (((int) $before['x'] + (int) $before['w']) !== (int) $from[$indexes[$k]]['x']) {
+				return false;
 			}
-		}//end foreach
+		}
 
-		return $shares;
-	}//end sharedRows()
+		return true;
+	}//end touches()
 
 	/**
 	 * Widths for a row of widgets side by side on a medium grid, so widgets of
@@ -466,59 +507,115 @@ class FirstPaintLayout {
 		$left   = min(self::round(value: ((float) $row[0]['x'] * $ratio)), ($column - 1));
 		$last   = $row[(count($row) - 1)];
 		$budget = (min(self::round(value: ((float) ($last['x'] + $last['w']) * $ratio)), $column) - $left);
-		$widths = array_map(static fn (array $cell): int => max((int) floor((float) $cell['w'] * $ratio), (int) ($cell['min'] ?? 1), 1), $row);
-		$rest   = ($budget - array_sum($widths));
-		if ($rest < 0) {
+		$plan   = [
+			'widths'    => array_map(static fn (array $cell): int => max((int) floor((float) $cell['w'] * $ratio), (int) ($cell['min'] ?? 1), 1), $row),
+			'fractions' => array_map(static fn (array $cell): float => fmod((float) $cell['w'] * $ratio, 1.0), $row),
+		];
+		$plan['rest'] = ($budget - array_sum($plan['widths']));
+		if ($plan['rest'] < 0) {
 			return null;
 		}
 
+		[$single, $shared] = self::widthGroups(row: $row);
+		self::giveToSingles(plan: $plan, single: $single);
+		self::giveToShared(plan: $plan, shared: $shared);
+
+		return self::cellsFrom(left: $left, plan: $plan);
+	}//end shareRow()
+
+	/**
+	 * The row's widgets whose width and minimum no other shares, and the
+	 * groups of widgets that share one.
+	 *
+	 * @param list<array{x: int, w: int, min?: int}> $row The row, left to right.
+	 *
+	 * @return array{0: list<int>, 1: list<list<int>>} The single indexes and the shared groups.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function widthGroups(array $row): array {
 		$groups = [];
 		foreach ($row as $i => $cell) {
 			$groups[$cell['w'].'/'.($cell['min'] ?? 1)][] = $i;
 		}
 
-		$fraction = static fn (int $i): float => fmod((float) $row[$i]['w'] * $ratio, 1.0);
-		$single   = [];
-		$shared   = [];
-		foreach ($groups as $group) {
-			if (count($group) === 1) {
-				$single[] = $group[0];
+		$single = array_filter($groups, static fn (array $group): bool => count($group) === 1);
+		$shared = array_filter($groups, static fn (array $group): bool => count($group) > 1);
+
+		return [array_values(array_map(static fn (array $group): int => $group[0], $single)), array_values($shared)];
+	}//end widthGroups()
+
+	/**
+	 * Give the columns left one by one to the single widgets, largest
+	 * fraction first, round and round.
+	 *
+	 * @param array{widths: list<int>, fractions: list<float>, rest: int} $plan   The widths and the columns left.
+	 * @param list<int>                                                   $single The single widgets' indexes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function giveToSingles(array &$plan, array $single): void {
+		$fractions = $plan['fractions'];
+		usort($single, static fn (int $a, int $b): int => ($fractions[$b] <=> $fractions[$a]));
+		for ($k = 0; $plan['rest'] > 0 && count($single) > 0; $k = (($k + 1) % count($single))) {
+			$plan['widths'][$single[$k]] += 1;
+			$plan['rest']--;
+		}
+	}//end giveToSingles()
+
+	/**
+	 * Give one more column to every widget of a shared width while the whole
+	 * group fits, largest fraction first.
+	 *
+	 * @param array{widths: list<int>, fractions: list<float>, rest: int} $plan   The widths and the columns left.
+	 * @param list<list<int>>                                             $shared The groups of one shared width.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function giveToShared(array &$plan, array $shared): void {
+		$fractions = $plan['fractions'];
+		usort($shared, static fn (array $a, array $b): int => ($fractions[$b[0]] <=> $fractions[$a[0]]));
+		foreach ($shared as $group) {
+			if (count($group) > $plan['rest']) {
 				continue;
 			}
 
-			$shared[] = $group;
-		}
-
-		usort($single, static fn (int $a, int $b): int => ($fraction($b) <=> $fraction($a)));
-		for ($k = 0; $rest > 0 && count($single) > 0; $k = (($k + 1) % count($single))) {
-			$widths[$single[$k]] += 1;
-			$rest--;
-		}
-
-		usort($shared, static fn (array $a, array $b): int => ($fraction($b[0]) <=> $fraction($a[0])));
-		foreach ($shared as $group) {
-			if (count($group) <= $rest) {
-				foreach ($group as $i) {
-					$widths[$i] += 1;
-				}
-
-				$rest -= count($group);
+			foreach ($group as $i) {
+				$plan['widths'][$i] += 1;
 			}
-		}
 
-		if ($rest !== 0) {
+			$plan['rest'] -= count($group);
+		}
+	}//end giveToShared()
+
+	/**
+	 * The cells side by side from $left, or null while columns are left over.
+	 *
+	 * @param int                                       $left The row's left edge.
+	 * @param array{widths: list<int>, rest: int}       $plan The widths and the columns left.
+	 *
+	 * @return list<array{x: int, w: int}>|null
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function cellsFrom(int $left, array $plan): ?array {
+		if ($plan['rest'] !== 0) {
 			return null;
 		}
 
 		$x     = $left;
 		$cells = [];
-		foreach ($widths as $width) {
+		foreach ($plan['widths'] as $width) {
 			$cells[] = ['x' => $x, 'w' => $width];
 			$x      += $width;
 		}
 
 		return $cells;
-	}//end shareRow()
+	}//end cellsFrom()
 
 	/**
 	 * The lowest row a widget may take: where it stood, and below every widget

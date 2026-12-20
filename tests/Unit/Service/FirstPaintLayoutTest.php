@@ -196,4 +196,22 @@ class FirstPaintLayoutTest extends TestCase {
 		);
 	}//end testATileOnALaterRowStartsANewLineUnderItsHeading()
 
+	/**
+	 * Two pairs of equal widths on the medium grid: the pair with the larger
+	 * fraction takes the two columns left, exactly as many as it needs, so
+	 * both pairs keep equal widths and the row stays filled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	public function testAPairThatFitsTheColumnsLeftExactlyTakesThem(): void {
+		$row = [['x' => 0, 'w' => 4], ['x' => 4, 'w' => 4], ['x' => 8, 'w' => 2], ['x' => 10, 'w' => 2]];
+
+		$this->assertSame(
+			expected: [['x' => 0, 'w' => 3], ['x' => 3, 'w' => 3], ['x' => 6, 'w' => 1], ['x' => 7, 'w' => 1]],
+			actual: FirstPaintLayout::shareRow(row: $row, column: 8, fromColumns: 12)
+		);
+	}//end testAPairThatFitsTheColumnsLeftExactlyTakesThem()
+
 }//end class

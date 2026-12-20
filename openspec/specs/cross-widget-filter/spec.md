@@ -178,6 +178,8 @@ The dashboard SHALL render a compact "Active filters" panel listing every active
 - **AND** it SHALL clear with "Clear all" and show the page address with the filter in it, marked as shareable
 - **AND** a part it cannot know SHALL be left out: no "follow the filter" count when no widget consumes the dimension, no "Chosen in" for a clause that no widget click made
 
+@e2e exclude covered by src/components/Workspace/__tests__/ActiveFiltersPanel.spec.js 'REQ-CWF-007: reads Filter, names where it was chosen and how many widgets follow, clears with Clear all, shows the address' and 'REQ-CWF-007: never claims a following widget or a source it does not know', src/components/Widgets/Renderers/__tests__/ActiveFiltersWidget.spec.js 'REQ-CWF-007: content.display management draws the Management look with the followers and the address', src/utils/__tests__/widgetBusConsumption.spec.js 'REQ-CWF-007: counts each widget that consumes a dimension once, in wells and tabs too' (vitest)
+
 ---
 
 ### Requirement: REQ-CWF-008 Widget manifest declares publishes/consumes; dashboard validates compatibility

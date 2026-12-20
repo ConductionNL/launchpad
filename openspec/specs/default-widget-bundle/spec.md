@@ -185,6 +185,8 @@ class) MUST be restyled on upgrade; a tile its owner changed is kept.
 - **WHEN** the app upgrades
 - **THEN** the tile MUST carry `sendent-mark-white.svg`, so the Conduction, Sendent and Nextcloud tiles all show a mark only
 
+@e2e exclude covered by RestyleSeededTilesTest::testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft and ::testTheLegacyPatternsMatchWhatOlderVersionsSeeded (phpunit)
+
 ### Requirement: REQ-DWB-008 The start page is the Vandaag layout
 
 The dashboard everyone starts on (the `default` group's default dashboard, provisioned on install and upgrade) MUST be

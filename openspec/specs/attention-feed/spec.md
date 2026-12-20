@@ -335,6 +335,8 @@ as zero.
 - **WHEN** the list loads at 08:30
 - **THEN** it shows one calendar row "Werkinstructie UBO-opgave 2.3 lezen" with "15:30" in its when column, linking to the Calendar app
 
+@e2e exclude covered by src/services/__tests__/attentionFeed.spec.js 'lists the events still to come whose title matches, read through the placement' (vitest)
+
 #### Scenario: The calendar cannot be read
 
 - **GIVEN** a calendar source

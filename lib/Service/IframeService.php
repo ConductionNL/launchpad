@@ -122,44 +122,19 @@ class IframeService {
 	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function checkFramable(string $url): array {
-		$listRefusal = $this->refusalOf(url: $url);
-		if ($listRefusal !== null) {
-			return ['framable' => false, 'reason' => $listRefusal];
-		}
-
-		// The probe is a server-side request: under Allow all an unlisted
-		// host must be public (REQ-ASET-023).
-		$refusal = (new HostAllowList(
-			appConfig: $this->appConfig,
-			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
-			purpose: AllowedSitesService::PURPOSE_EMBED,
-			guard: $this->guard
-		))->refusal(url: $url);
+		$refusal = $this->probeRefusal(url: $url);
 		if ($refusal !== null) {
 			return ['framable' => false, 'reason' => $refusal];
 		}
 
-		// The probe is a server-side request: it passes the egress guard in
-		// every mode and follows no redirect (REQ-ASET-022).
-		$reachPrivate = EgressGuard::mayReachPrivate(appConfig: $this->appConfig);
-		$blocked      = (new EgressGuard())->refusal(url: $url, reachPrivate: $reachPrivate);
-		if ($blocked !== null) {
-			$this->logger->info(
-				message: 'IframeService: framable check refused: '.(string) parse_url(url: $url, component: PHP_URL_HOST).': '.$blocked,
-				context: ['app' => Application::APP_ID]
-			);
-			return ['framable' => false, 'reason' => $blocked];
-		}
-
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
+			$response = $this->clientService->newClient()->get(
 				uri: $url,
 				options: [
 					'timeout' => 8,
 					'connect_timeout' => 5,
 					'allow_redirects' => false,
-					'nextcloud' => ['allow_local_address' => $reachPrivate],
+					'nextcloud' => ['allow_local_address' => EgressGuard::mayReachPrivate(appConfig: $this->appConfig)],
 					// Never surface upstream bodies; we only need the headers.
 					'headers' => ['Accept' => 'text/html'],
 				]
@@ -184,6 +159,43 @@ class IframeService {
 
 		return ['framable' => true, 'reason' => 'ok'];
 	}//end checkFramable()
+
+	/**
+	 * Why the framable probe may not request a URL, or null when it may: the
+	 * embed allow-list, the Allow all public-host rule (REQ-ASET-023) and the
+	 * egress guard (REQ-ASET-022).
+	 *
+	 * @param string $url The candidate embed URL.
+	 *
+	 * @return string|null The refusal reason, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 */
+	private function probeRefusal(string $url): ?string {
+		// The probe is a server-side request: under Allow all an unlisted
+		// host must be public (REQ-ASET-023).
+		$refusal = $this->refusalOf(url: $url) ?? (new HostAllowList(
+			appConfig: $this->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_EMBED,
+			guard: $this->guard
+		))->refusal(url: $url);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// The probe is a server-side request: it passes the egress guard in
+		// every mode and follows no redirect (REQ-ASET-022).
+		$blocked = (new EgressGuard())->refusal(url: $url, reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->appConfig));
+		if ($blocked !== null) {
+			$this->logger->info(
+				message: 'IframeService: framable check refused: '.(string) parse_url(url: $url, component: PHP_URL_HOST).': '.$blocked,
+				context: ['app' => Application::APP_ID]
+			);
+		}
+
+		return $blocked;
+	}//end probeRefusal()
 
 	/**
 	 * Whether an `X-Frame-Options` header value refuses our frame.

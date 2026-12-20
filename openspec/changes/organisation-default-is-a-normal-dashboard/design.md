@@ -7,28 +7,14 @@ The model already has what is needed:
 - `is_default = 1` on a group-shared row is that group's default (`clearGroupDefaults` keeps one per group).
 
 So "organisation default" = group-shared, `group_id = 'default'`, `is_default = 1`. "Group default" = group-shared,
-`group_id = <gid>`, `is_default = 1`. `admin_template` rows that remain after the migration are gallery templates
-only (untargeted, not default): the picker never served those live, so they need no conversion.
+`group_id = <gid>`, `is_default = 1`. `admin_template` rows are gallery templates only: starting points,
+never served live.
 
-## Migration rules (`AdminTemplateMigration`)
-For every `admin_template` row:
-
-| Template | Becomes |
-| --- | --- |
-| targets groups g1..gn | in place: `group_shared` for g1 (same id, uuid, placements, versions, publication, permission level); a group-shared clone with copied placements for each of g2..gn; each the default of its group |
-| untargeted and `is_default` | in place: `group_shared` for `default` with `is_default = 1`: the organisation default |
-| untargeted, not default | untouched: a gallery template |
-
-- A targeted template was what its groups' members were shown, ahead of every group dashboard (the template rung ran
-  first), whatever its own `is_default` said (that flag only meant "the template for users no other one targets"). So
-  it becomes the default of each group it targets, and that group's other defaults are cleared. When several target
-  one group, the oldest (lowest id) keeps the default, the rest become ordinary group dashboards of it. (Found live:
-  without this, a member of a targeted group fell through to the organisation default after the migration.)
-- The reserved `default` group in a template's target list is treated as "untargeted".
-- Clones get a slug suffixed with the group id, so siblings never share a slug.
-- Idempotent by construction: a converted row is no longer `admin_template`, so a second run finds nothing to do.
-- `--dry-run` reports the same plan and writes nothing.
-- User copies made from a template (`based_on_template`) are left as they are: they are the users' own dashboards.
+## No migration
+Launchpad has not been released with live admin templates, so no instance carries rows that need converting (Ruben,
+20 Dec 2026). The migration first built for this change (`AdminTemplateMigration`, `occ
+launchpad:migrate-admin-templates` and its repair step) was removed again. An existing `admin_template` row stays
+readable to Nextcloud admins and is offered in the gallery as a starting point; it is never served live.
 
 ## Resolution (task 3)
 `resolveRoleLayoutOrDefaultGroupDashboard` loses `resolveTemplateRung`; `resolveTemplateOrGroupShared` on the page

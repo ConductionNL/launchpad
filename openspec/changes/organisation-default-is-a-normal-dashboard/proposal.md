@@ -19,8 +19,8 @@ log into the portal so should not have a dashboard in nc".
   group's default, the organisation default, their own dashboards.
 - **Templates are starting points only.** Shipped templates and "save as template" create a normal dashboard when
   used; they are never served live.
-- **Migration** `occ launchpad:migrate-admin-templates [--dry-run]`, also run once on upgrade: every live admin
-  template becomes a group-shared dashboard, keeping placements, publication state and permission level. Idempotent.
+- **No migration**: Launchpad has not been released with live admin templates, so nothing needs converting. An
+  existing `admin_template` row is a gallery template only.
 - **The list shows what you get**: every dashboard a user can open is in the switcher, and the default badge sits on
   the dashboard `/apps/launchpad` opens.
 - **Portal clients get no Launchpad dashboard**: a user whose groups are all configured portal groups gets no

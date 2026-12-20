@@ -1,9 +1,8 @@
 # Tasks: organisation-default-is-a-normal-dashboard
 
 - [x] 1. OpenSpec change: proposal, design, spec deltas.
-- [x] 2. Migration: `AdminTemplateMigration` + `occ launchpad:migrate-admin-templates [--dry-run]`, unit tests for
-      every row of the design table, idempotency and dry run.
-- [x] 2b. Run the migration once on upgrade (repair step after the code paths of task 3 are gone).
+- [x] 2. ~~Migration~~ removed again (20 Dec 2026): Launchpad was never released with live admin templates, so the
+      migration, its occ command and its repair step were dropped (Ruben). No instance needs converting.
 - [x] 3. Resolution: drop the template rung from `resolveRoleLayoutOrDefaultGroupDashboard` and the page shell's
       `resolveTemplateOrGroupShared`; one order for both. Tests: the list and `/apps/launchpad` agree.
 - [x] 4. Gallery: `admin_template` rows are offered as starting points only; "use template" creates a normal dashboard.
@@ -33,10 +32,9 @@
         row "Whole organisation" and says a group dashboard is a normal dashboard whose default opens first.
         Targeting stays: it decides who is offered the template in the gallery (REQ-TMPL-018). Strings in all 36
         locales (plus the two tile-editor strings main carried in en.json only).
-- [x] 8. Verify live on Nextcloud 35: migration result, list and `/apps/launchpad` agree, portal-only user.
-  - [x] 8a. NC 35.0.4 sqlite, three shipped templates (targeted, untargeted default, untargeted plain): the dry run and
-        the run agree (group dashboard + default of its group; organisation default; gallery template stays), a second
-        run reports nothing to migrate. A group member's list badges the dashboard `/apps/launchpad` opens.
+- [x] 8. Verify live on Nextcloud 35: list and `/apps/launchpad` agree, portal-only user.
+  - [x] 8a. NC 35.0.4 sqlite: a group member's list badges the dashboard `/apps/launchpad` opens. (The migration
+        checks that were here went with the migration.)
   - [x] 8b. Portal-only user: `GET /api/dashboard` 404, no Launchpad navigation entry, and (fixed here)
         `GET /api/dashboards/visible` lists nothing, so the switcher no longer offers the organisation default.
   - [x] 8c. A portal-only user who opens `/apps/launchpad` by URL gets a plain "Launchpad is not available for your

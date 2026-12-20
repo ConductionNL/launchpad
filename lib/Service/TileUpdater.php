@@ -20,6 +20,7 @@ namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 
 /**
  * Service for applying tile-specific updates to widget placements.
@@ -64,7 +65,7 @@ class TileUpdater {
 			$tileData['iconType'] ?? 'class'
 		);
 		$placement->setTileBackgroundColor(
-			$tileData['bgColor'] ?? '#0082c9'
+			$tileData['bgColor'] ?? ''
 		);
 		$placement->setTileTextColor(
 			$tileData['txtColor'] ?? '#ffffff'
@@ -90,6 +91,7 @@ class TileUpdater {
 			);
 		}
 
+		$this->requireWebAddress(placement: $placement);
 		$this->checkLaunchLink(placement: $placement);
 	}//end applyTileConfig()
 
@@ -140,20 +142,55 @@ class TileUpdater {
 			);
 		}
 
-		if (isset($data['tileLinkType']) === true) {
-			$placement->setTileLinkType(
-				$data['tileLinkType']
-			);
-		}
-
-		if (isset($data['tileLinkValue']) === true) {
-			$placement->setTileLinkValue(
-				$data['tileLinkValue']
-			);
-		}
-
+		$this->applyLinkUpdates(placement: $placement, data: $data);
 		$this->checkLaunchLink(placement: $placement);
 	}//end applyTileUpdates()
+
+	/**
+	 * Apply the link fields of an update. Only an update that sets the link is
+	 * checked for a web address, so an older tile without one stays editable.
+	 *
+	 * @param WidgetPlacement      $placement The placement to update.
+	 * @param array<string, mixed> $data      The update data.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidWidgetContentException When the update leaves a link tile without a web address (HTTP 400).
+	 *
+	 * @spec openspec/specs/tiles/spec.md
+	 */
+	private function applyLinkUpdates(WidgetPlacement $placement, array $data): void {
+		$linkType = ($data['tileLinkType'] ?? null);
+		$linkValue = ($data['tileLinkValue'] ?? null);
+		if ($linkType === null && $linkValue === null) {
+			return;
+		}
+
+		if ($linkType !== null) {
+			$placement->setTileLinkType($linkType);
+		}
+
+		if ($linkValue !== null) {
+			$placement->setTileLinkValue($linkValue);
+		}
+
+		$this->requireWebAddress(placement: $placement);
+	}//end applyLinkUpdates()
+
+	/**
+	 * Refuse a link tile without a web address (#3486).
+	 *
+	 * @param WidgetPlacement $placement The placement, with this save's changes applied.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidWidgetContentException When the link type is `url` and the address is empty (HTTP 400).
+	 */
+	private function requireWebAddress(WidgetPlacement $placement): void {
+		if ($placement->getTileLinkType() === 'url' && trim((string)($placement->getTileLinkValue() ?? '')) === '') {
+			throw new InvalidWidgetContentException(message: 'A link tile needs a web address.');
+		}
+	}//end requireWebAddress()
 
 	/**
 	 * Check the content of a new `tile` widget (a link tile that keeps its

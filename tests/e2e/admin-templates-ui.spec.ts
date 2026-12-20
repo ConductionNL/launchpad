@@ -396,7 +396,11 @@ function withoutSourceAnswers(html: string): string {
 				return whole
 			}
 			delete load.sourceAnswers
-			return before + Buffer.from(JSON.stringify(load), 'utf8').toString('base64') + after
+			return (
+				before
+				+ Buffer.from(JSON.stringify(load), 'utf8').toString('base64')
+				+ after
+			)
 		},
 	)
 }
@@ -442,7 +446,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 							return
 						}
 						const response = await route.fetch()
-						await route.fulfill({ response, body: withoutSourceAnswers(await response.text()) })
+						await route.fulfill({
+							response,
+							body: withoutSourceAnswers(await response.text()),
+						})
 					},
 				)
 				await context.route(
@@ -459,7 +466,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 		try {
 			const { page } = session
 			await expect(
-				page.getByText(marker, { exact: true }).first(),
+				page
+					.getByText(marker, { exact: true })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 45_000 })
 			const list = page.locator('.launchpad-widget', {
 				has: page.getByText(title, { exact: true }),
@@ -468,9 +478,9 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 			// The list's own error line: for a 5xx the object list says
 			// "Temporarily unavailable" (nextcloud-vue loadErrorLabel, ADR-062);
 			// "Could not load these records" is its line for other failures.
-			await expect(list.getByText('Temporarily unavailable', { exact: true })).toBeVisible(
-				{ timeout: 20_000 },
-			)
+			await expect(
+				list.getByText('Temporarily unavailable', { exact: true }),
+			).toBeVisible({ timeout: 20_000 })
 		} finally {
 			await session.context.close()
 		}
@@ -497,7 +507,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 		try {
 			const { page } = session
 			await expect(
-				page.getByText(marker, { exact: true }).first(),
+				page
+					.getByText(marker, { exact: true })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 45_000 })
 			await page.waitForTimeout(3_000)
 			await expect(page.getByText(title, { exact: true })).toHaveCount(0)
@@ -561,8 +574,12 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 
 		await openWidgetMenu(COMPULSORY)
 		// CONTROL: the menu is open.
-		await expect(page.getByRole('menuitem', { name: 'Edit widget' })).toBeVisible()
-		await expect(page.getByRole('menuitem', { name: 'Remove widget' })).toHaveCount(0)
+		await expect(
+			page.getByRole('menuitem', { name: 'Edit widget' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('menuitem', { name: 'Remove widget' }),
+		).toHaveCount(0)
 		await page.keyboard.press('Escape')
 		await page.waitForTimeout(1_000)
 		expect(deletes).toEqual([])

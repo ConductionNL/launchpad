@@ -86,7 +86,11 @@ class AnnouncementFollowNotifierTest extends TestCase {
 		$this->announcements = $this->createMock(AnnouncementMapper::class);
 		$this->follows = $this->createMock(AnnouncementFollowMapper::class);
 		$this->follows->method('findByCategory')->willReturnCallback(
-			fn (string $category): array => ($category === 'Privacy') ? [$this->follow('pieter'), $this->follow('kees'), $this->follow('karin'), $this->follow('pieter')] : []
+			fn (string $category): array => match ($category) {
+				'Privacy' => [$this->follow('pieter'), $this->follow('kees'), $this->follow('karin'), $this->follow('pieter')],
+				'ICT' => [$this->follow('sanne')],
+				default => [],
+			}
 		);
 		$this->notifications = $this->createMock(INotificationManager::class);
 		$this->notifications->method('createNotification')->willReturnCallback(fn (): INotification => $this->recording());
@@ -206,6 +210,20 @@ class AnnouncementFollowNotifierTest extends TestCase {
 		$this->assertSame(2, $this->notifier()->notify(announcement: $announcement));
 		$this->assertSame(['pieter', 'kees'], array_map(static fn (string $line): string => explode('|', $line)[0], $this->sent));
 	}//end testAnAnnouncementForEveryoneReachesEveryFollower()
+
+	/**
+	 * Followers of any of its categories are told once (REQ-ANN-020).
+	 *
+	 * @return void
+	 */
+	public function testFollowersOfEveryCategoryAreTold(): void {
+		$announcement = $this->announcement();
+		$announcement->setTargetGroupList([]);
+		$announcement->setCategoryList(['Privacy', 'ICT']);
+
+		$this->assertSame(3, $this->notifier()->notify(announcement: $announcement));
+		$this->assertSame(['pieter', 'kees', 'sanne'], array_map(static fn (string $line): string => explode('|', $line)[0], $this->sent));
+	}//end testFollowersOfEveryCategoryAreTold()
 
 	/**
 	 * A scheduled announcement, a draft and one without a category are not notified, and only the scheduled one stays unstamped.

@@ -53,13 +53,17 @@ beforeAll(async () => {
 
 describe('Views deep link under the front controller', () => {
 	it('builds the address under the prefix the page was opened on', () => {
-		expect(makeHost().buildDeepLinkUrl('team/hr')).toBe('/index.php/apps/launchpad/team/hr')
+		expect(makeHost().buildDeepLinkUrl('team/hr')).toBe(
+			'/index.php/apps/launchpad/team/hr',
+		)
 	})
 
 	it('leaves the boot address alone when it already is the deep link', () => {
 		const replace = vi.spyOn(window.history, 'replaceState')
-		makeHost({ injectedDeepLinkPath: 'team/hr', activeDashboard: { uuid: 'u-hr' } })
-			.replaceUrlFromInitialState()
+		makeHost({
+			injectedDeepLinkPath: 'team/hr',
+			activeDashboard: { uuid: 'u-hr' },
+		}).replaceUrlFromInitialState()
 		expect(replace).not.toHaveBeenCalled()
 		expect(window.location.pathname).toBe('/index.php/apps/launchpad/team/hr')
 	})
@@ -70,7 +74,10 @@ describe('Views unified search link', () => {
 		const switchDashboard = vi.fn()
 		const host = makeHost({
 			activeDashboard: { uuid: 'u-other' },
-			dashboards: [{ id: 1, uuid: 'u-other' }, { id: 2, uuid: 'u-target' }],
+			dashboards: [
+				{ id: 1, uuid: 'u-other' },
+				{ id: 2, uuid: 'u-target' },
+			],
 			switchDashboard,
 		})
 		await host.openHashLinkedDashboard('#dashboard/u-target;widget=7')

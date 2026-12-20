@@ -399,11 +399,16 @@ test.describe('demo showcase — case-handler', () => {
 		 * catalogue lacks (Tasks or Mail not installed) is left out by design
 		 * (widgets REQ-WDG-074); an empty catalogue leaves nothing out.
 		 */
-		const registry = await api.get('/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json')
+		const registry = await api.get(
+			'/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json',
+		)
 		expect(registry.status(), await registry.text()).toBe(200)
 		const catalogue = Object.keys((await registry.json()).ocs.data ?? {})
 		const shown = EXPECTED_WIDGETS.filter(
-			(w) => w.proxies === null || catalogue.length === 0 || catalogue.includes(w.proxies),
+			(w) =>
+				w.proxies === null
+				|| catalogue.length === 0
+				|| catalogue.includes(w.proxies),
 		)
 		const items = page.locator('.grid-stack-item')
 		await expect(

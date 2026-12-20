@@ -9,9 +9,14 @@
 	<!-- #4204: in edit mode a child is framed like a dashboard widget: a bar
 	     with the drag grip on the left and the menu on the right, above its
 	     content, so the menu never covers the content. -->
-	<div v-if="childRenderer && showsMenu" class="container-child container-child--menu">
+	<div
+		v-if="childRenderer && showsMenu"
+		class="container-child container-child--menu">
 		<div class="container-child__bar">
-			<span class="container-child__grip" aria-hidden="true" data-testid="container-child-grip">
+			<span
+				class="container-child__grip"
+				aria-hidden="true"
+				data-testid="container-child-grip">
 				<DragVertical :size="16" />
 			</span>
 		</div>
@@ -23,7 +28,11 @@
 				:editMode="editMode"
 				v-bind="extraProps" />
 		</div>
-		<div class="container-child__edit" :data-testid="showsTileEdit ? 'container-child-tile-menu' : 'container-child-menu'">
+		<div
+			class="container-child__edit"
+			:data-testid="
+				showsTileEdit ? 'container-child-tile-menu' : 'container-child-menu'
+			">
 			<WidgetEditMenu
 				:menuLabel="showsTileEdit ? tileMenuLabel : widgetMenuLabel"
 				:editLabel="showsTileEdit ? editTileLabel : ''"
@@ -113,7 +122,10 @@ export default {
 	 * @return {object} the injected data-source adapters.
 	 */
 	provide() {
-		return buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content)
+		return buildWidgetDataProvide(
+			() => this.placement?.id,
+			() => this.placement?.content,
+		)
 	},
 
 	props: {
@@ -173,7 +185,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		showsTileEdit() {
-			return this.editMode && this.canEditTile && isGroupTileChild(this.placement)
+			return (
+				this.editMode && this.canEditTile && isGroupTileChild(this.placement)
+			)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041 */
@@ -199,7 +213,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		showsMenu() {
-			return this.showsTileEdit || (this.editMode && this.launchpadChildActions !== null && this.owner !== null)
+			return (
+				this.showsTileEdit
+				|| (this.editMode
+					&& this.launchpadChildActions !== null
+					&& this.owner !== null)
+			)
 		},
 
 		/**
@@ -221,7 +240,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		embedHref() {
-			return this.launchpadChildActions?.embedHref(this.owner, this.placement) ?? ''
+			return (
+				this.launchpadChildActions?.embedHref(this.owner, this.placement)
+				?? ''
+			)
 		},
 
 		/**
@@ -242,7 +264,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		canConfigure() {
-			return childUseKey(this.placement) !== '' && this.launchpadChildActions?.canConfigure?.(this.placement) === true
+			return (
+				childUseKey(this.placement) !== ''
+				&& this.launchpadChildActions?.canConfigure?.(this.placement)
+					=== true
+			)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050 */
@@ -270,7 +296,10 @@ export default {
 				this.$emit('editTile')
 				return
 			}
-			this.launchpadChildActions?.configure(this.owner.id, childUseKey(this.placement))
+			this.launchpadChildActions?.configure(
+				this.owner.id,
+				childUseKey(this.placement),
+			)
 		},
 
 		/**

@@ -20,18 +20,64 @@ beforeEach(() => {
 
 describe('loadActivityReport', () => {
 	it('leaves the user out when it is yourself, and passes the period', async () => {
-		get.mockResolvedValue({ data: { subject: 'me', self: true, from: '2026-09-01', to: '2026-09-30', purpose: null, available: true, counts: { a: 2 }, days: { '2026-09-03': 2 }, total: 2 } })
+		get.mockResolvedValue({
+			data: {
+				subject: 'me',
+				self: true,
+				from: '2026-09-01',
+				to: '2026-09-30',
+				purpose: null,
+				available: true,
+				counts: { a: 2 },
+				days: { '2026-09-03': 2 },
+				total: 2,
+			},
+		})
 
-		const report = await loadActivityReport({ user: '  ', from: '2026-09-01', to: '2026-09-30' })
+		const report = await loadActivityReport({
+			user: '  ',
+			from: '2026-09-01',
+			to: '2026-09-30',
+		})
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/activity-report', { params: { from: '2026-09-01', to: '2026-09-30' } })
-		expect(report).toEqual({ refused: false, subject: 'me', self: true, from: '2026-09-01', to: '2026-09-30', purpose: null, available: true, counts: { a: 2 }, days: { '2026-09-03': 2 }, total: 2 })
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/launchpad/api/activity-report',
+			{ params: { from: '2026-09-01', to: '2026-09-30' } },
+		)
+		expect(report).toEqual({
+			refused: false,
+			subject: 'me',
+			self: true,
+			from: '2026-09-01',
+			to: '2026-09-30',
+			purpose: null,
+			available: true,
+			counts: { a: 2 },
+			days: { '2026-09-03': 2 },
+			total: 2,
+		})
 	})
 
 	it('sends the trimmed user and keeps the purpose', async () => {
-		get.mockResolvedValue({ data: { subject: 'alice', self: false, from: '2026-09-01', to: '2026-09-30', purpose: 'workload balancing', available: true, counts: [], days: null, total: '0' } })
+		get.mockResolvedValue({
+			data: {
+				subject: 'alice',
+				self: false,
+				from: '2026-09-01',
+				to: '2026-09-30',
+				purpose: 'workload balancing',
+				available: true,
+				counts: [],
+				days: null,
+				total: '0',
+			},
+		})
 
-		const report = await loadActivityReport({ user: ' alice ', from: '2026-09-01', to: '2026-09-30' })
+		const report = await loadActivityReport({
+			user: ' alice ',
+			from: '2026-09-01',
+			to: '2026-09-30',
+		})
 
 		expect(get.mock.calls[0][1].params.user).toBe('alice')
 		expect(report.purpose).toBe('workload balancing')
@@ -41,27 +87,54 @@ describe('loadActivityReport', () => {
 	})
 
 	it('answers a refusal with its status and whether reporting is on', async () => {
-		get.mockRejectedValue({ response: { status: 403, data: { error: 'off', activityReportingEnabled: false } } })
+		get.mockRejectedValue({
+			response: {
+				status: 403,
+				data: { error: 'off', activityReportingEnabled: false },
+			},
+		})
 
-		await expect(loadActivityReport({ user: 'alice', from: '2026-09-01', to: '2026-09-30' }))
-			.resolves.toEqual({ refused: true, status: 403, message: 'off', enabled: false })
+		await expect(
+			loadActivityReport({
+				user: 'alice',
+				from: '2026-09-01',
+				to: '2026-09-30',
+			}),
+		).resolves.toEqual({
+			refused: true,
+			status: 403,
+			message: 'off',
+			enabled: false,
+		})
 	})
 
 	it('throws anything else', async () => {
 		get.mockRejectedValue({ response: { status: 500, data: {} } })
 
-		await expect(loadActivityReport({ user: '', from: '2026-09-01', to: '2026-09-30' })).rejects.toEqual({ response: { status: 500, data: {} } })
+		await expect(
+			loadActivityReport({ user: '', from: '2026-09-01', to: '2026-09-30' }),
+		).rejects.toEqual({ response: { status: 500, data: {} } })
 	})
 })
 
 describe('activityReportCsvUrl', () => {
 	it('asks the export for the same person and period', () => {
-		expect(activityReportCsvUrl({ user: 'alice', from: '2026-09-01', to: '2026-09-30' }))
-			.toBe('/index.php/apps/launchpad/api/activity-report/export?user=alice&from=2026-09-01&to=2026-09-30')
+		expect(
+			activityReportCsvUrl({
+				user: 'alice',
+				from: '2026-09-01',
+				to: '2026-09-30',
+			}),
+		).toBe(
+			'/index.php/apps/launchpad/api/activity-report/export?user=alice&from=2026-09-01&to=2026-09-30',
+		)
 	})
 
 	it('leaves the user out for yourself', () => {
-		expect(activityReportCsvUrl({ user: '', from: '2026-09-01', to: '2026-09-02' }))
-			.toBe('/index.php/apps/launchpad/api/activity-report/export?from=2026-09-01&to=2026-09-02')
+		expect(
+			activityReportCsvUrl({ user: '', from: '2026-09-01', to: '2026-09-02' }),
+		).toBe(
+			'/index.php/apps/launchpad/api/activity-report/export?from=2026-09-01&to=2026-09-02',
+		)
 	})
 })

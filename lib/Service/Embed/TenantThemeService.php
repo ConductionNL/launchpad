@@ -350,7 +350,7 @@ class TenantThemeService {
 
 			return self::refusal(
 				error: 'insufficient_contrast',
-				message: sprintf('%s colour %s against surface %s has contrast ratio %s:1. WCAG AA requires 4.5:1 for text.', $label, $colour, $surface, $shown),
+				message: sprintf('%s color %s against surface %s has contrast ratio %s:1. WCAG AA requires 4.5:1 for text.', $label, $colour, $surface, $shown),
 				field: 'cssVariables.' . $name,
 				code: 'insufficient_contrast'
 			);

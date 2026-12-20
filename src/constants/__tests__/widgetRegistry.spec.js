@@ -40,6 +40,16 @@ describe('widgetRegistry — consumes the communal catalog', () => {
 		}
 	})
 
+	it('gives Chart the form of Graph and Pie chart, with its period field (#3735)', async () => {
+		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		expect(getWidgetTypeEntry('chart').form).toBe(
+			getWidgetTypeEntry('graph').form,
+		)
+		expect(getWidgetTypeEntry('pie-chart').form).toBe(
+			getWidgetTypeEntry('graph').form,
+		)
+	})
+
 	it('listWidgetTypes() surfaces the addable communal types', async () => {
 		const { listWidgetTypes } = await import('../widgetRegistry.js')
 		const types = listWidgetTypes()
@@ -180,22 +190,36 @@ describe('widgetRegistry — news is LaunchPad-owned', () => {
 
 describe('offeredForViewer (wiki-widget REQ-WIKI-004)', () => {
 	it('offers a type without an app always, and a type with one only when it is enabled for the viewer', async () => {
-		const { offeredForViewer, getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		const { offeredForViewer, getWidgetTypeEntry } =
+			await import('../widgetRegistry.js')
 		expect(offeredForViewer({ displayName: 'Clock' }, {})).toBe(true)
 		expect(offeredForViewer(getWidgetTypeEntry('wiki-pages'), {})).toBe(false)
-		expect(offeredForViewer(getWidgetTypeEntry('wiki-pages'), { openregister: false })).toBe(false)
-		expect(offeredForViewer(getWidgetTypeEntry('wiki-pages'), { openregister: true })).toBe(true)
+		expect(
+			offeredForViewer(getWidgetTypeEntry('wiki-pages'), {
+				openregister: false,
+			}),
+		).toBe(false)
+		expect(
+			offeredForViewer(getWidgetTypeEntry('wiki-pages'), {
+				openregister: true,
+			}),
+		).toBe(true)
 	})
 })
 
 describe('section-heading (REQ-WDG-031)', () => {
 	it('is offered to everyone as "Section heading" with the format-header-1 icon', async () => {
-		const { getWidgetTypeEntry, listWidgetTypes, offeredForViewer } = await import('../widgetRegistry.js')
+		const { getWidgetTypeEntry, listWidgetTypes, offeredForViewer } =
+			await import('../widgetRegistry.js')
 		expect(listWidgetTypes()).toContain('section-heading')
 		const entry = getWidgetTypeEntry('section-heading')
 		expect(entry.icon).toBe('FormatHeader1')
-		expect((await loadLazyComponent(entry.renderer)).name).toBe('SectionHeadingWidget')
-		expect((await loadLazyComponent(entry.form)).name).toBe('SectionHeadingWidgetForm')
+		expect((await loadLazyComponent(entry.renderer)).name).toBe(
+			'SectionHeadingWidget',
+		)
+		expect((await loadLazyComponent(entry.form)).name).toBe(
+			'SectionHeadingWidgetForm',
+		)
 		expect(offeredForViewer(entry, {})).toBe(true)
 	})
 
@@ -217,15 +241,21 @@ describe('phone readiness (REQ-MRA-007)', () => {
 // app-link-tile-widget REQ-APPTILE-001, -006.
 describe('the App or link tile', () => {
 	it('offers the tile as "App or link tile" and no longer the app tile', async () => {
-		const { getWidgetTypeEntry, listWidgetTypes, getDefaultContent } = await import('../widgetRegistry.js')
+		const { getWidgetTypeEntry, listWidgetTypes, getDefaultContent } =
+			await import('../widgetRegistry.js')
 		expect(listWidgetTypes()).toContain('tile')
 		expect(listWidgetTypes()).not.toContain('app-tile')
 		expect(getWidgetTypeEntry('tile').displayName).toBe('App or link tile')
-		expect(getDefaultContent('tile')).toMatchObject({ mode: 'link', textColour: 'white' })
+		expect(getDefaultContent('tile')).toMatchObject({
+			mode: 'link',
+			textColour: 'white',
+		})
 	})
 
 	it('still renders a retired app tile through the tile host', async () => {
 		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
-		expect(getWidgetTypeEntry('app-tile').renderer).toBe(getWidgetTypeEntry('tile').renderer)
+		expect(getWidgetTypeEntry('app-tile').renderer).toBe(
+			getWidgetTypeEntry('tile').renderer,
+		)
 	})
 })

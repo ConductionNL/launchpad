@@ -10,16 +10,25 @@ import { isColourToken, TILE_COLOUR_TOKENS, tileBackground } from '../tileColour
 
 describe('tileBackground', () => {
 	it('renders through a known token with its fallback', () => {
-		expect(tileBackground({ backgroundColor: '#123456' }, { colourToken: '--sc-primary' })).toBe('var(--sc-primary, #3669a5)')
+		expect(
+			tileBackground(
+				{ backgroundColor: '#123456' },
+				{ colourToken: '--sc-primary' },
+			),
+		).toBe('var(--sc-primary, #3669a5)')
 	})
 
 	it('falls back to the primary colour for a token the palette does not know', () => {
-		expect(tileBackground(null, { colourToken: '--sc-brand-new' })).toBe('var(--sc-brand-new, var(--sc-primary, #3669a5))')
+		expect(tileBackground(null, { colourToken: '--sc-brand-new' })).toBe(
+			'var(--sc-brand-new, var(--sc-primary, #3669a5))',
+		)
 	})
 
 	it('keeps a hex colour, and uses the primary colour without one', () => {
 		expect(tileBackground({ backgroundColor: '#123456' }, {})).toBe('#123456')
-		expect(tileBackground({ backgroundColor: '#123456' }, { colourToken: 'red' })).toBe('#123456')
+		expect(
+			tileBackground({ backgroundColor: '#123456' }, { colourToken: 'red' }),
+		).toBe('#123456')
 		expect(tileBackground(null, null)).toBe('var(--sc-primary, #3669a5)')
 	})
 

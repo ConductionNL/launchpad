@@ -29,7 +29,12 @@ let resetSourceAvailability
  * @return {object} host with the real Views methods and computed.
  */
 function makeHost(placements, isEditMode = false) {
-	const host = { widgetPlacements: placements, isEditMode, unavailableSources: {}, answeredSources: {} }
+	const host = {
+		widgetPlacements: placements,
+		isEditMode,
+		unavailableSources: {},
+		answeredSources: {},
+	}
 	for (const [name, fn] of Object.entries(Views.methods)) {
 		host[name] = fn.bind(host)
 	}
@@ -76,6 +81,36 @@ beforeEach(async () => {
 })
 
 describe('Views hides a list whose register is not here', () => {
+	it('closes up the row: the KPI beside a hidden one takes its cell (widget-chrome measure, Leads)', async () => {
+		const omgevingen = {
+			id: 6,
+			widgetId: 'stat',
+			gridX: 0,
+			gridY: 10,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: {
+				source: { register: 'pipelinq', schema: 'ticket' },
+				hideWhenUnavailable: true,
+			},
+		}
+		const leads = {
+			id: 7,
+			widgetId: 'stat',
+			gridX: 6,
+			gridY: 10,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: { register: 'pipelinq', schema: 'lead' },
+		}
+		const host = makeHost([omgevingen, leads])
+		await host.probeHideableSources()
+		const shown = host.shownPlacements
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([[7, 0, 12]])
+		// The stored placement is not changed.
+		expect(leads.gridX).toBe(6)
+	})
+
 	it('leaves out the list OpenRegister answered 404 for, and keeps the others', async () => {
 		const host = makeHost([header, cases, tickets, plainList])
 		expect(host.shownPlacements.map((p) => p.id)).toEqual([1, 2, 3, 4])
@@ -137,7 +172,15 @@ describe('Views holds a hideable widget until its source is answered', () => {
 	})
 
 	it('lets a list read when its source could not be asked', async () => {
-		const broken = { id: 5, widgetId: 'object-list', content: { register: 'learniq', schema: 'pupil', hideWhenUnavailable: true } }
+		const broken = {
+			id: 5,
+			widgetId: 'object-list',
+			content: {
+				register: 'learniq',
+				schema: 'pupil',
+				hideWhenUnavailable: true,
+			},
+		}
 		const host = makeHost([broken])
 		await host.probeHideableSources()
 		expect(host.awaitsSourceAnswer(broken)).toBe(false)
@@ -186,9 +229,18 @@ describe('Views hides an app tile whose register is not here', () => {
 
 describe('Views never shows a placement with isVisible 0', () => {
 	it('leaves it out in view mode and in edit mode, and keeps the rest', () => {
-		const hidden = { id: 7, widgetId: 'files-favorites', isVisible: 0, content: {} }
+		const hidden = {
+			id: 7,
+			widgetId: 'files-favorites',
+			isVisible: 0,
+			content: {},
+		}
 		const shown = { ...header, isVisible: 1 }
-		expect(makeHost([shown, hidden]).shownPlacements.map((p) => p.id)).toEqual([1])
-		expect(makeHost([shown, hidden], true).shownPlacements.map((p) => p.id)).toEqual([1])
+		expect(makeHost([shown, hidden]).shownPlacements.map((p) => p.id)).toEqual([
+			1,
+		])
+		expect(
+			makeHost([shown, hidden], true).shownPlacements.map((p) => p.id),
+		).toEqual([1])
 	})
 })

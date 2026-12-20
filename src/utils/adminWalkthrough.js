@@ -14,7 +14,11 @@
  * else ever sees it.
  */
 
-import { loadWalkthroughSeenVersion, persistWalkthroughSeenVersion, useWalkthrough } from '@conduction/nextcloud-vue'
+import {
+	loadWalkthroughSeenVersion,
+	persistWalkthroughSeenVersion,
+	useWalkthrough,
+} from '@conduction/nextcloud-vue'
 
 /**
  * The admin tour's id in `manifest.walkthrough.tours`.
@@ -75,7 +79,9 @@ export const ADMIN_TOUR_STOP_TABS = {
 export function adminTourManifest(manifest) {
 	const walkthrough = manifest?.walkthrough
 	const tours = Array.isArray(walkthrough?.tours) ? walkthrough.tours : []
-	const tour = tours.find((candidate) => candidate && candidate.id === ADMIN_TOUR_ID)
+	const tour = tours.find(
+		(candidate) => candidate && candidate.id === ADMIN_TOUR_ID,
+	)
 	if (!tour || walkthrough.enabled === false) {
 		return null
 	}
@@ -85,7 +91,9 @@ export function adminTourManifest(manifest) {
 			enabled: true,
 			version: walkthrough.version,
 			completionConfigKey: ADMIN_TOUR_COMPLETION_KEY,
-			tours: [{ ...tour, trigger: 'first-visit', steps: openTabSteps(tour.steps) }],
+			tours: [
+				{ ...tour, trigger: 'first-visit', steps: openTabSteps(tour.steps) },
+			],
 		},
 	}
 }
@@ -98,7 +106,8 @@ export function adminTourManifest(manifest) {
  */
 export const ADMIN_TOUR_OPEN_TAB_TARGET = Object.freeze({
 	kind: 'selector',
-	selector: '[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]',
+	selector:
+		'[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]',
 })
 
 /**
@@ -121,7 +130,9 @@ function openTabSteps(steps) {
  * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
  */
 function narrowToOpenTab(step) {
-	return step?.target?.ref === 'cn-admin-settings-tabs' ? { ...step, target: { ...ADMIN_TOUR_OPEN_TAB_TARGET } } : step
+	return step?.target?.ref === 'cn-admin-settings-tabs'
+		? { ...step, target: { ...ADMIN_TOUR_OPEN_TAB_TARGET } }
+		: step
 }
 
 /**

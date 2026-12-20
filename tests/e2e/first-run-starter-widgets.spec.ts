@@ -26,7 +26,11 @@ import type { APIRequestContext } from '@playwright/test'
 import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
-import { readSettings, restoreSettings, writeSettings } from './support/adminSettings.ts'
+import {
+	readSettings,
+	restoreSettings,
+	writeSettings,
+} from './support/adminSettings.ts'
 import { readPlacements } from './support/ownDashboard.ts'
 import {
 	adminContext,
@@ -36,8 +40,13 @@ import {
 	removePrincipal,
 } from './support/principals.ts'
 
-const STARTERS_AFTER_APPS = ['calendar', 'nc-widget', 'files', 'weather', 'announcements']
-
+const STARTERS_AFTER_APPS = [
+	'calendar',
+	'nc-widget',
+	'files',
+	'weather',
+	'announcements',
+]
 
 /**
  * The placements a test put on a dashboard: every one but the title.
@@ -92,19 +101,25 @@ test.describe('REQ-SHELL-005: the first dashboard starts with the starter widget
 		const stored = withoutTitle(await readPlacements(owner!.api, starters))
 		// An app tile is the App or link tile in app mode since app-link-tile-widget
 		// (REQ-APPTILE-001): `tile` with `content.mode: 'app'`, no longer `app-tile`.
-		const isAppTile = (p: { widgetId?: unknown; content?: { mode?: unknown } }) =>
-			p.widgetId === 'tile' && p.content?.mode === 'app'
+		const isAppTile = (p: {
+			widgetId?: unknown
+			content?: { mode?: unknown }
+		}) => p.widgetId === 'tile' && p.content?.mode === 'app'
 		const tiles = stored.filter(isAppTile)
 		expect(tiles.length).toBeGreaterThan(0)
 		expect(tiles.length).toBeLessThanOrEqual(4)
 		expect(stored.slice(0, tiles.length).every(isAppTile)).toBe(true)
-		expect(stored.slice(tiles.length).map((p) => p.widgetId)).toEqual(STARTERS_AFTER_APPS)
+		expect(stored.slice(tiles.length).map((p) => p.widgetId)).toEqual(
+			STARTERS_AFTER_APPS,
+		)
 		// Files is in every account's app menu and is the most-used app.
 		expect(tiles[0].content?.appId).toBe('files')
 
 		// CONTROL: the same request without a choice is still the default bundle.
 		const plain = await create({ name: 'Second' })
-		const bundle = withoutTitle(await readPlacements(owner!.api, plain)).map((p) => p.widgetId)
+		const bundle = withoutTitle(await readPlacements(owner!.api, plain)).map(
+			(p) => p.widgetId,
+		)
 		expect(bundle).toEqual(['tile', 'tile', 'tile', 'files'])
 	})
 
@@ -112,6 +127,8 @@ test.describe('REQ-SHELL-005: the first dashboard starts with the starter widget
 	test('start empty stores a dashboard without widgets', async () => {
 		const empty = await create({ name: 'My workspace', widgets: 'none' })
 		// Only the title, which every dashboard has (REQ-TTL-002).
-		expect((await readPlacements(owner!.api, empty)).map((p) => p.widgetId)).toEqual(['title'])
+		expect(
+			(await readPlacements(owner!.api, empty)).map((p) => p.widgetId),
+		).toEqual(['title'])
 	})
 })

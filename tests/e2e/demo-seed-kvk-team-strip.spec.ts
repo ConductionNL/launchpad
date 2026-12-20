@@ -47,7 +47,10 @@ const GROUPS: Record<string, string> = {
 
 // uid: [display name, groups], as the example set makes them.
 const USERS: Record<string, [string, string[]]> = {
-	'ruud.hofstede': ['Ruud Hofstede', ['kvk-registratie', 'kvk-kcc', 'kvk-medewerkers']],
+	'ruud.hofstede': [
+		'Ruud Hofstede',
+		['kvk-registratie', 'kvk-kcc', 'kvk-medewerkers'],
+	],
 	'sanne.verhoeven': ['Sanne Verhoeven', ['kvk-registratie', 'kvk-medewerkers']],
 	'yusuf.demir': ['Yusuf Demir', ['kvk-registratie', 'kvk-medewerkers']],
 	'esmee.vos': ['Esmée Vos', ['kvk-kcc', 'kvk-medewerkers']],
@@ -62,14 +65,26 @@ const USERS: Record<string, [string, string[]]> = {
 
 // Board kvk/LpStart: the team strip's nine badges, in order.
 const STRIP = [
-	'Sanne Verhoeven', 'Yusuf Demir', 'Iris Brouwer', 'Marco Hendriks', 'Petra Kwakman',
-	'Thomas Akkerman', 'Noor El Idrissi', 'Lotte de Graaf', 'Ruud Hofstede',
+	'Sanne Verhoeven',
+	'Yusuf Demir',
+	'Iris Brouwer',
+	'Marco Hendriks',
+	'Petra Kwakman',
+	'Thomas Akkerman',
+	'Noor El Idrissi',
+	'Lotte de Graaf',
+	'Ruud Hofstede',
 ]
 
 // Board kvk/LpTeamLead: Team vandaag, in order.
 const TEAM_TODAY = [
-	'Sanne Verhoeven', 'Yusuf Demir', 'Iris Brouwer', 'Petra Kwakman',
-	'Lotte de Graaf', 'Noor El Idrissi', 'Thomas Akkerman',
+	'Sanne Verhoeven',
+	'Yusuf Demir',
+	'Iris Brouwer',
+	'Petra Kwakman',
+	'Lotte de Graaf',
+	'Noor El Idrissi',
+	'Thomas Akkerman',
 ]
 
 test.describe.configure({ mode: 'serial' })
@@ -93,7 +108,13 @@ async function makeAccounts(): Promise<void> {
 	}
 	for (const [uid, [displayName, groups]] of Object.entries(USERS)) {
 		if ((await runOcc('user:info', uid)).code !== 0) {
-			const run = await runOcc('user:add', '--password-from-env', '--display-name', displayName, uid)
+			const run = await runOcc(
+				'user:add',
+				'--password-from-env',
+				'--display-name',
+				displayName,
+				uid,
+			)
 			expect(run.code, run.stderr).toBe(0)
 		}
 		await occ('user:resetpassword', '--password-from-env', uid)
@@ -112,11 +133,16 @@ async function makeAccounts(): Promise<void> {
  * @param uid The colleague.
  * @return The context and page; the caller closes the context.
  */
-async function openAs(browser: Parameters<typeof loginAs>[0], uid: string): Promise<Awaited<ReturnType<typeof loginAs>>> {
+async function openAs(
+	browser: Parameters<typeof loginAs>[0],
+	uid: string,
+): Promise<Awaited<ReturnType<typeof loginAs>>> {
 	const session = await loginAs(browser, uid, PASSWORD)
 	await session.page.setViewportSize({ width: 1440, height: 1000 })
 	await session.page.goto(APP)
-	await expect(session.page.locator('.grid-stack').first()).toBeVisible({ timeout: 30_000 })
+	await expect(session.page.locator('.grid-stack').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	return session
 }
 
@@ -139,7 +165,12 @@ function card(page: Page, title: string): Locator {
  * @return Its computed value.
  */
 async function styleOf(target: Locator, property: string): Promise<string> {
-	return target.first().evaluate((node, prop) => getComputedStyle(node).getPropertyValue(prop).trim(), property)
+	return target
+		.first()
+		.evaluate(
+			(node, prop) => getComputedStyle(node).getPropertyValue(prop).trim(),
+			property,
+		)
 }
 
 test.beforeAll(async () => {
@@ -148,22 +179,39 @@ test.beforeAll(async () => {
 	test.setTimeout(240_000)
 	process.env.OC_PASS = PASSWORD
 	await makeAccounts()
-	const run = await runOcc('launchpad:demo:load', '--seed', 'kvk-boards', '--lang', 'nl')
+	const run = await runOcc(
+		'launchpad:demo:load',
+		'--seed',
+		'kvk-boards',
+		'--lang',
+		'nl',
+	)
 	expect(run.code, `${run.stdout}\n${run.stderr}`).toBe(0)
 })
 
-test('Sanne\'s team strip draws nine 38px badges in the board\'s order, the tenth member left out', async ({ browser }) => {
+test("Sanne's team strip draws nine 38px badges in the board's order, the tenth member left out", async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
 		const strip = card(page, 'Team registratie Utrecht')
 		const badges = strip.getByTestId('cn-people-avatars').getByRole('listitem')
 		await expect(badges).toHaveCount(9, { timeout: 15_000 })
-		expect(await badges.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))).toEqual(STRIP)
-		await expect(strip.getByRole('listitem', { name: 'Esmée Vos' }), 'a member outside the order falls past the limit').toHaveCount(0)
-		for (const box of await badges.evaluateAll((nodes) => nodes.map((n) => {
-			const r = n.getBoundingClientRect()
-			return [Math.round(r.width), Math.round(r.height)]
-		}))) {
+		expect(
+			await badges.evaluateAll((nodes) =>
+				nodes.map((n) => n.getAttribute('aria-label')),
+			),
+		).toEqual(STRIP)
+		await expect(
+			strip.getByRole('listitem', { name: 'Esmée Vos' }),
+			'a member outside the order falls past the limit',
+		).toHaveCount(0)
+		for (const box of await badges.evaluateAll((nodes) =>
+			nodes.map((n) => {
+				const r = n.getBoundingClientRect()
+				return [Math.round(r.width), Math.round(r.height)]
+			}),
+		)) {
 			expect(box, 'each badge is 38px square').toEqual([38, 38])
 		}
 	} finally {
@@ -171,19 +219,48 @@ test('Sanne\'s team strip draws nine 38px badges in the board\'s order, the tent
 	}
 })
 
-test('the team strip starts its badges 6px back after the presence line, the title not growing, the note at 14px', async ({ browser }) => {
+test('the team strip starts its badges 6px back after the presence line, the title not growing, the note at 14px', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
 		const strip = card(page, 'Team registratie Utrecht')
-		await expect(strip.getByTestId('cn-people-avatars')).toBeVisible({ timeout: 15_000 })
+		await expect(strip.getByTestId('cn-people-avatars')).toBeVisible({
+			timeout: 15_000,
+		})
 		const wrapper = strip.locator('.cn-widget-wrapper--single-row')
-		expect(await styleOf(wrapper, 'padding'), 'the strip padding').toBe('18px 22px')
-		expect(await styleOf(strip.locator('.cn-widget-wrapper--single-row > .cn-widget-wrapper__content'), 'margin-inline-start'), 'the body offset').toBe('-6px')
-		expect(await styleOf(strip.locator('.cn-widget-wrapper__header-left'), 'flex-grow'), 'the title group takes no spare width').toBe('0')
+		expect(await styleOf(wrapper, 'padding'), 'the strip padding').toBe(
+			'18px 22px',
+		)
+		expect(
+			await styleOf(
+				strip.locator(
+					'.cn-widget-wrapper--single-row > .cn-widget-wrapper__content',
+				),
+				'margin-inline-start',
+			),
+			'the body offset',
+		).toBe('-6px')
+		expect(
+			await styleOf(
+				strip.locator('.cn-widget-wrapper__header-left'),
+				'flex-grow',
+			),
+			'the title group takes no spare width',
+		).toBe('0')
 		// The title group keeps its own width, so the badges follow it rather than sitting by the actions.
-		const title = await strip.locator('.cn-widget-wrapper__header-left').first().boundingBox()
-		const titleText = await strip.locator('.cn-widget-wrapper__title').first().boundingBox()
-		expect(title!.width, 'the title group is no wider than its contents').toBeLessThan(titleText!.width + 200)
+		const title = await strip
+			.locator('.cn-widget-wrapper__header-left')
+			.first()
+			.boundingBox()
+		const titleText = await strip
+			.locator('.cn-widget-wrapper__title')
+			.first()
+			.boundingBox()
+		expect(
+			title!.width,
+			'the title group is no wider than its contents',
+		).toBeLessThan(titleText!.width + 200)
 		const note = strip.locator('.launchpad-widget__head-note')
 		await expect(note).toHaveCount(1)
 		expect(await styleOf(note, 'font-size'), 'the presence note').toBe('14px')
@@ -192,19 +269,25 @@ test('the team strip starts its badges 6px back after the presence line, the tit
 	}
 })
 
-test('Ruud\'s Team vandaag lists the seven of team registratie in the board\'s order', async ({ browser }) => {
+test("Ruud's Team vandaag lists the seven of team registratie in the board's order", async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
 		const team = card(page, 'Team vandaag')
 		const names = team.locator('.cn-people-widget__item .cn-people-widget__name')
 		await expect(names).toHaveCount(7, { timeout: 15_000 })
-		expect((await names.allTextContents()).map((t) => t.trim())).toEqual(TEAM_TODAY)
+		expect((await names.allTextContents()).map((t) => t.trim())).toEqual(
+			TEAM_TODAY,
+		)
 	} finally {
 		await context.close()
 	}
 })
 
-test('each Team vandaag row is a 32px initials badge with 9px above and below', async ({ browser }) => {
+test('each Team vandaag row is a 32px initials badge with 9px above and below', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
 		const team = card(page, 'Team vandaag')
@@ -212,26 +295,43 @@ test('each Team vandaag row is a 32px initials badge with 9px above and below', 
 		await expect(rows).toHaveCount(7, { timeout: 15_000 })
 		const initials = team.getByTestId('cn-people-list-initials')
 		await expect(initials).toHaveCount(7)
-		await expect(team.locator('img.cn-people-widget__avatar'), 'no picture avatars').toHaveCount(0)
+		await expect(
+			team.locator('img.cn-people-widget__avatar'),
+			'no picture avatars',
+		).toHaveCount(0)
 		expect((await initials.allTextContents()).map((t) => t.trim())[0]).toBe('SV')
-		for (const size of await initials.evaluateAll((nodes) => nodes.map((n) => {
-			const r = n.getBoundingClientRect()
-			return [Math.round(r.width), Math.round(r.height)]
-		}))) {
+		for (const size of await initials.evaluateAll((nodes) =>
+			nodes.map((n) => {
+				const r = n.getBoundingClientRect()
+				return [Math.round(r.width), Math.round(r.height)]
+			}),
+		)) {
 			expect(size, 'each badge is 32px square').toEqual([32, 32])
 		}
-		for (const [top, bottom] of await rows.evaluateAll((nodes) => nodes.map((n) => [getComputedStyle(n).paddingTop, getComputedStyle(n).paddingBottom]))) {
-			expect([top, bottom], 'each row has 9px above and below').toEqual(['9px', '9px'])
+		for (const [top, bottom] of await rows.evaluateAll((nodes) =>
+			nodes.map((n) => [
+				getComputedStyle(n).paddingTop,
+				getComputedStyle(n).paddingBottom,
+			]),
+		)) {
+			expect([top, bottom], 'each row has 9px above and below').toEqual([
+				'9px',
+				'9px',
+			])
 		}
 	} finally {
 		await context.close()
 	}
 })
 
-test('the Snel naar heading takes the kvk petrol token first, the primary colour without it', async ({ browser }) => {
+test('the Snel naar heading takes the kvk petrol token first, the primary colour without it', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
-		const heading = page.locator('.lp-section-heading__title').filter({ hasText: 'Snel naar' })
+		const heading = page
+			.locator('.lp-section-heading__title')
+			.filter({ hasText: 'Snel naar' })
 		await expect(heading).toBeVisible({ timeout: 15_000 })
 		const primary = await page.evaluate(() => {
 			const probe = document.createElement('span')
@@ -241,21 +341,37 @@ test('the Snel naar heading takes the kvk petrol token first, the primary colour
 			probe.remove()
 			return colour
 		})
-		expect(await styleOf(heading, 'color'), 'no kvk token on this instance: the primary colour').toBe(primary)
+		expect(
+			await styleOf(heading, 'color'),
+			'no kvk token on this instance: the primary colour',
+		).toBe(primary)
 
-		await page.addStyleTag({ content: ':root { --kvk-basis-color-accent-1-color-default: rgb(1, 2, 3); }' })
-		await expect.poll(() => styleOf(heading, 'color'), { message: 'with the kvk token: petrol' }).toBe('rgb(1, 2, 3)')
+		await page.addStyleTag({
+			content:
+				':root { --kvk-basis-color-accent-1-color-default: rgb(1, 2, 3); }',
+		})
+		await expect
+			.poll(() => styleOf(heading, 'color'), {
+				message: 'with the kvk token: petrol',
+			})
+			.toBe('rgb(1, 2, 3)')
 	} finally {
 		await context.close()
 	}
 })
 
-test('the Werkinstructies descriptions draw at a normal line height', async ({ browser }) => {
+test('the Werkinstructies descriptions draw at a normal line height', async ({
+	browser,
+}) => {
 	const { context, page } = await openAs(browser, 'sanne.verhoeven')
 	try {
-		const descriptions = card(page, 'Werkinstructies').locator('.cn-links-widget__description')
+		const descriptions = card(page, 'Werkinstructies').locator(
+			'.cn-links-widget__description',
+		)
 		await expect(descriptions).toHaveCount(4, { timeout: 15_000 })
-		for (const value of await descriptions.evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).lineHeight))) {
+		for (const value of await descriptions.evaluateAll((nodes) =>
+			nodes.map((n) => getComputedStyle(n).lineHeight),
+		)) {
 			expect(value).toBe('normal')
 		}
 	} finally {
@@ -271,7 +387,12 @@ test('the Werkinstructies descriptions draw at a normal line height', async ({ b
  * @param message The custom message.
  * @param icon The message's emoji.
  */
-async function setStatus(uid: string, status: string, message: string, icon: string): Promise<void> {
+async function setStatus(
+	uid: string,
+	status: string,
+	message: string,
+	icon: string,
+): Promise<void> {
 	const api = await request.newContext({
 		baseURL: BASE_URL,
 		storageState: undefined,
@@ -282,7 +403,9 @@ async function setStatus(uid: string, status: string, message: string, icon: str
 		const base = '/ocs/v2.php/apps/user_status/api/v1/user_status'
 		const a = await api.put(`${base}/status`, { data: { statusType: status } })
 		expect(a.status(), await a.text()).toBe(200)
-		const b = await api.put(`${base}/message/custom`, { data: { message, statusIcon: icon } })
+		const b = await api.put(`${base}/message/custom`, {
+			data: { message, statusIcon: icon },
+		})
 		expect(b.status(), await b.text()).toBe(200)
 	} finally {
 		await api.dispose()
@@ -307,7 +430,9 @@ async function colourOf(page: Page, expression: string): Promise<string> {
 	}, expression)
 }
 
-test('Team vandaag marks Aanwezig with a green dot, Thuis with a petrol dot and no emoji, Verlof with a grey dot', async ({ browser }) => {
+test('Team vandaag marks Aanwezig with a green dot, Thuis with a petrol dot and no emoji, Verlof with a grey dot', async ({
+	browser,
+}) => {
 	await setStatus('sanne.verhoeven', 'online', 'Aanwezig', '🏢')
 	await setStatus('petra.kwakman', 'online', 'Thuis', '🏠')
 	await setStatus('thomas.akkerman', 'away', 'Verlof', '🌴')
@@ -315,26 +440,54 @@ test('Team vandaag marks Aanwezig with a green dot, Thuis with a petrol dot and 
 	const { context, page } = await openAs(browser, 'ruud.hofstede')
 	try {
 		const team = card(page, 'Team vandaag')
-		const statusOf = (name: string): Locator => team.locator('.cn-people-widget__item').filter({ hasText: name }).getByTestId('cn-people-status')
-		await expect(statusOf('Sanne Verhoeven')).toHaveText('Aanwezig', { timeout: 15_000 })
-		await expect(statusOf('Petra Kwakman'), 'the message without its emoji').toHaveText('Thuis')
+		const statusOf = (name: string): Locator =>
+			team
+				.locator('.cn-people-widget__item')
+				.filter({ hasText: name })
+				.getByTestId('cn-people-status')
+		await expect(statusOf('Sanne Verhoeven')).toHaveText('Aanwezig', {
+			timeout: 15_000,
+		})
+		await expect(
+			statusOf('Petra Kwakman'),
+			'the message without its emoji',
+		).toHaveText('Thuis')
 		await expect(statusOf('Thomas Akkerman')).toHaveText('Verlof')
 
-		const dotOf = async (name: string): Promise<string> => statusOf(name).evaluate((n) => getComputedStyle(n, '::before').backgroundColor)
+		const dotOf = async (name: string): Promise<string> =>
+			statusOf(name).evaluate(
+				(n) => getComputedStyle(n, '::before').backgroundColor,
+			)
 		for (const name of ['Sanne Verhoeven', 'Petra Kwakman', 'Thomas Akkerman']) {
-			const size = await statusOf(name).evaluate((n) => [getComputedStyle(n, '::before').width, getComputedStyle(n, '::before').borderRadius])
+			const size = await statusOf(name).evaluate((n) => [
+				getComputedStyle(n, '::before').width,
+				getComputedStyle(n, '::before').borderRadius,
+			])
 			expect(size, `${name}: a round dot`).toEqual(['8px', '50%'])
 		}
 		const green = await colourOf(page, 'var(--color-success-text)')
 		const primary = await colourOf(page, 'var(--color-primary-element)')
 		const grey = await colourOf(page, 'var(--color-text-maxcontrast)')
-		expect(new Set([green, primary, grey]).size, 'three distinct tones on this instance').toBe(3)
+		expect(
+			new Set([green, primary, grey]).size,
+			'three distinct tones on this instance',
+		).toBe(3)
 		expect(await dotOf('Sanne Verhoeven'), 'Aanwezig: green').toBe(green)
-		expect(await dotOf('Petra Kwakman'), 'Thuis: petrol (the primary colour without the kvk token)').toBe(primary)
+		expect(
+			await dotOf('Petra Kwakman'),
+			'Thuis: petrol (the primary colour without the kvk token)',
+		).toBe(primary)
 		expect(await dotOf('Thomas Akkerman'), 'Verlof (away): grey').toBe(grey)
 
-		await page.addStyleTag({ content: ':root { --kvk-basis-color-accent-1-color-default: rgb(1, 2, 3); }' })
-		await expect.poll(() => dotOf('Petra Kwakman'), { message: 'Thuis takes the kvk petrol token' }).toBe('rgb(1, 2, 3)')
+		await page.addStyleTag({
+			content:
+				':root { --kvk-basis-color-accent-1-color-default: rgb(1, 2, 3); }',
+		})
+		await expect
+			.poll(() => dotOf('Petra Kwakman'), {
+				message: 'Thuis takes the kvk petrol token',
+			})
+			.toBe('rgb(1, 2, 3)')
 	} finally {
 		await context.close()
 	}

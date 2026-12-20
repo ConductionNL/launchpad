@@ -45,7 +45,9 @@ export function allChildren(content, trail = []) {
 	if (!isContent(content)) {
 		return []
 	}
-	return childLists(content).flatMap(({ list, title }) => listChildren(list, title ? [...trail, title] : trail))
+	return childLists(content).flatMap(({ list, title }) =>
+		listChildren(list, title ? [...trail, title] : trail),
+	)
 }
 
 /**
@@ -73,7 +75,13 @@ function listChildren(list, trail) {
  */
 export function childLabel(child) {
 	// REQ-WTL-003: a title may arrive as a language map; name it in the reader's language.
-	const candidates = [child?.customTitle, child?.content?.title, child?.content?.label, child?.tileTitle, child?.title].map(textOf)
+	const candidates = [
+		child?.customTitle,
+		child?.content?.title,
+		child?.content?.label,
+		child?.tileTitle,
+		child?.title,
+	].map(textOf)
 	const title = candidates.find((value) => value.trim() !== '')
 	return title ? title.trim() : String(child?.type ?? '')
 }
@@ -89,16 +97,27 @@ export function childLabel(child) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 export function duplicateChildIn(content, key) {
-	return changeChildIn(content, { key, change: (list, at) => {
-		const copy = JSON.parse(JSON.stringify(list[at]))
-		delete copy.id
-		delete copy.uuid
-		const bottom = list.reduce((max, child) => Math.max(max, (Number(child?.gridY) || 0) + (Number(child?.gridHeight) || 0)), 0)
-		if (copy.gridY !== undefined || copy.gridHeight !== undefined) {
-			copy.gridY = bottom
-		}
-		return [...list.slice(0, at + 1), copy, ...list.slice(at + 1)]
-	} })
+	return changeChildIn(content, {
+		key,
+		change: (list, at) => {
+			const copy = JSON.parse(JSON.stringify(list[at]))
+			delete copy.id
+			delete copy.uuid
+			const bottom = list.reduce(
+				(max, child) =>
+					Math.max(
+						max,
+						(Number(child?.gridY) || 0)
+							+ (Number(child?.gridHeight) || 0),
+					),
+				0,
+			)
+			if (copy.gridY !== undefined || copy.gridHeight !== undefined) {
+				copy.gridY = bottom
+			}
+			return [...list.slice(0, at + 1), copy, ...list.slice(at + 1)]
+		},
+	})
 }
 
 /**
@@ -110,7 +129,10 @@ export function duplicateChildIn(content, key) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 export function removeChildIn(content, key) {
-	return changeChildIn(content, { key, change: (list, at) => [...list.slice(0, at), ...list.slice(at + 1)] })
+	return changeChildIn(content, {
+		key,
+		change: (list, at) => [...list.slice(0, at), ...list.slice(at + 1)],
+	})
 }
 
 /**
@@ -122,7 +144,11 @@ export function removeChildIn(content, key) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 export function findChildIn(content, key) {
-	return allChildren(content).find(({ child }) => key !== '' && childUseKey(child) === key)?.child ?? null
+	return (
+		allChildren(content).find(
+			({ child }) => key !== '' && childUseKey(child) === key,
+		)?.child ?? null
+	)
 }
 
 /**
@@ -137,7 +163,8 @@ export function findChildIn(content, key) {
 export function patchChildIn(content, edit) {
 	return changeChildIn(content, {
 		key: edit.key,
-		change: (list, at) => list.map((child, i) => (i === at ? { ...child, ...edit.patch } : child)),
+		change: (list, at) =>
+			list.map((child, i) => (i === at ? { ...child, ...edit.patch } : child)),
 	})
 }
 
@@ -155,7 +182,11 @@ function childLists(content) {
 	if (Array.isArray(content?.tabs)) {
 		content.tabs.forEach((tab, index) => {
 			if (tab && Array.isArray(tab.placements)) {
-				lists.push({ list: tab.placements, title: String(tab.title ?? ''), tab: index })
+				lists.push({
+					list: tab.placements,
+					title: String(tab.title ?? ''),
+					tab: index,
+				})
 			}
 		})
 	}
@@ -198,7 +229,9 @@ function changeList(list, edit) {
 	for (let index = 0; index < list.length; index++) {
 		const inner = changeChildIn(list[index]?.content, edit)
 		if (inner !== null) {
-			return list.map((child, i) => (i === index ? { ...child, content: inner } : child))
+			return list.map((child, i) =>
+				i === index ? { ...child, content: inner } : child,
+			)
 		}
 	}
 	return null
@@ -215,7 +248,12 @@ function withList(content, entry) {
 	if (entry.tab === null) {
 		return { ...content, placements: entry.list }
 	}
-	return { ...content, tabs: content.tabs.map((t, i) => (i === entry.tab ? { ...t, placements: entry.list } : t)) }
+	return {
+		...content,
+		tabs: content.tabs.map((t, i) =>
+			i === entry.tab ? { ...t, placements: entry.list } : t,
+		),
+	}
 }
 
 /**
@@ -245,19 +283,36 @@ export function addChildIn(content, add) {
 	let tab = null
 	let list = Array.isArray(holder.placements) ? holder.placements : []
 	if (tabKey !== null) {
-		tab = Array.isArray(holder.tabs) ? holder.tabs.findIndex((entry) => entry && String(entry.id) === String(tabKey)) : -1
+		tab = Array.isArray(holder.tabs)
+			? holder.tabs.findIndex(
+					(entry) => entry && String(entry.id) === String(tabKey),
+				)
+			: -1
 		if (tab === -1) {
 			return null
 		}
-		list = Array.isArray(holder.tabs[tab].placements) ? holder.tabs[tab].placements : []
+		list = Array.isArray(holder.tabs[tab].placements)
+			? holder.tabs[tab].placements
+			: []
 	}
 	const spot = placeNewWidget(add.size ?? {}, list)
-	const child = { ...add.child, gridX: spot.x, gridY: spot.y, gridWidth: spot.w, gridHeight: spot.h }
+	const child = {
+		...add.child,
+		gridX: spot.x,
+		gridY: spot.y,
+		gridWidth: spot.w,
+		gridHeight: spot.h,
+	}
 	const next = [...list, child]
 	if (tab === null) {
 		return { ...holder, placements: next }
 	}
-	return { ...holder, tabs: holder.tabs.map((entry, i) => (i === tab ? { ...entry, placements: next } : entry)) }
+	return {
+		...holder,
+		tabs: holder.tabs.map((entry, i) =>
+			i === tab ? { ...entry, placements: next } : entry,
+		),
+	}
 }
 
 /** The grid fields a child carries inside a well's or tab's own grid. */
@@ -282,7 +337,15 @@ export function withChildGeometry(stored, reported) {
 		let changed = false
 		const list = children.map((child, index) => {
 			const report = next[index]
-			if (!child || !report || GEOMETRY.every((field) => report[field] === undefined || report[field] === child[field])) {
+			if (
+				!child
+				|| !report
+				|| GEOMETRY.every(
+					(field) =>
+						report[field] === undefined
+						|| report[field] === child[field],
+				)
+			) {
 				return child
 			}
 			changed = true

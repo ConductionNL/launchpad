@@ -27,20 +27,33 @@
 		@close="$emit('close')">
 		<template #step-welcome>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', 'This setup sets the groups, the example dashboards and the roles, in five steps. Existing dashboards stay as they are.') }}
+				{{
+					t(
+						'launchpad',
+						'This setup sets the groups, the example dashboards and the roles, in five steps. Existing dashboards stay as they are.',
+					)
+				}}
 			</p>
 		</template>
 
 		<!-- REQ-WIZ-004: the group priority order, the existing admin UI. -->
 		<template #step-groups>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', 'Pick the order Nextcloud groups appear when Launchpad routes users to a workspace.') }}
+				{{
+					t(
+						'launchpad',
+						'Pick the order Nextcloud groups appear when Launchpad routes users to a workspace.',
+					)
+				}}
 			</p>
 			<!-- #3458: the step title is the heading; changes save at once. -->
 			<p class="setup-wizard__hint" data-test="setup-wizard-groups-hint">
 				{{ t('launchpad', 'Each change is saved straight away.') }}
 			</p>
-			<GroupPriorityOrder :initialActive="[]" hideHeading @saved="groupsSaved = true" />
+			<GroupPriorityOrder
+				:initialActive="[]"
+				hideHeading
+				@saved="groupsSaved = true" />
 		</template>
 
 		<!-- REQ-WIZ-005: each card installs its sample on Load; Next installs nothing. -->
@@ -50,15 +63,21 @@
 			</div>
 		</template>
 
-		<!-- REQ-WIZ-006: one group gets the admin role on Next. -->
+		<!-- REQ-WIZ-006: the chosen groups get the admin role on Next. -->
 		<template #step-roles>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', "Assign 'Dashboard Admin' role to a group to delegate Launchpad administration to group members.") }}
+				{{
+					t(
+						'launchpad',
+						"Assign 'Dashboard Admin' role to a group to delegate Launchpad administration to group members.",
+					)
+				}}
 			</p>
 			<NcSelect
-				v-model="roleGroup"
+				v-model="roleSelection"
 				:options="roleGroups"
-				:inputLabel="t('launchpad', 'Group')"
+				multiple
+				:inputLabel="t('launchpad', 'Groups')"
 				:placeholder="t('launchpad', 'No group')"
 				:loading="roleGroupsLoading"
 				data-test="setup-wizard-role-group" />
@@ -73,7 +92,12 @@
 				</li>
 			</ul>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', 'Your setup is complete. Click Finish to save changes and dismiss the setup banner.') }}
+				{{
+					t(
+						'launchpad',
+						'Your setup is complete. Click Finish to save changes and dismiss the setup banner.',
+					)
+				}}
 			</p>
 		</template>
 	</CnWizardDialog>
@@ -98,7 +122,7 @@ const STEP_IDS = Object.freeze(['welcome', 'groups', 'samples', 'roles', 'done']
  * cards. The storage step was retired (decision 131) and the footer step
  * too: the footer is set on its own admin tab. Step 3's cards install a
  * sample on Load and Next installs nothing (REQ-WIZ-005); Step 4 gives the
- * one selected group the admin role on Next.
+ * the selected groups the admin role on Next.
  *
  * @spec openspec/changes/archive/2026-11-24-setup-five-steps-and-admin-tour/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
  */
@@ -120,16 +144,16 @@ export default {
 			// The index of the step shown, as the wizard shell reports it.
 			stepIndex: 0,
 			completed: false,
-			// Step 4: the group ids, and the one chosen for the admin role.
+			// Step 4: the group ids, and the ones chosen for the admin role.
 			roleGroups: [],
 			roleGroupsLoading: false,
-			roleGroup: null,
-			// #3460: the group that already had the admin role when the step opened.
-			existingRoleGroup: null,
+			roleSelection: [],
+			// #3460: the groups that already had the admin role when the step opened.
+			existingRoleGroups: [],
 			// #3460: what the steps did, for the summary on the last step.
 			groupsSaved: false,
 			samplesLoaded: [],
-			roleAssigned: null,
+			roleAssigned: [],
 		}
 	},
 
@@ -171,9 +195,13 @@ export default {
 				this.groupsSaved
 					? this.t('launchpad', 'Group order: changed.')
 					: this.t('launchpad', 'Group order: not changed.'),
-				this.t('launchpad', 'Samples loaded: {count}', { count: this.samplesLoaded.length }),
-				this.roleAssigned
-					? this.t('launchpad', 'Dashboard Admin role: {group}', { group: this.roleAssigned })
+				this.t('launchpad', 'Samples loaded: {count}', {
+					count: this.samplesLoaded.length,
+				}),
+				this.roleAssigned.length > 0
+					? this.t('launchpad', 'Dashboard Admin role: {group}', {
+							group: this.roleAssigned.join(', '),
+						})
 					: this.t('launchpad', 'Dashboard Admin role: no group given.'),
 			]
 		},
@@ -183,7 +211,11 @@ export default {
 		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
 		 */
 		steps() {
-			return STEP_IDS.map((id, index) => ({ id, label: this.stepLabels[index], skippable: index < STEP_IDS.length - 1 }))
+			return STEP_IDS.map((id, index) => ({
+				id,
+				label: this.stepLabels[index],
+				skippable: index < STEP_IDS.length - 1,
+			}))
 		},
 	},
 
@@ -197,7 +229,10 @@ export default {
 			try {
 				const { data } = await api.getSetupWizardState()
 				if (data?.currentRecommendedStep && !data.complete) {
-					const step = Math.max(1, Math.min(data.currentRecommendedStep, STEP_IDS.length))
+					const step = Math.max(
+						1,
+						Math.min(data.currentRecommendedStep, STEP_IDS.length),
+					)
 					if (step > 1) {
 						this.$refs.wizard?.jumpTo(STEP_IDS[step - 1])
 					}
@@ -224,23 +259,26 @@ export default {
 		},
 
 		/**
-		 * Next on the roles step gives the chosen group the admin role first.
+		 * Next on the roles step gives the chosen groups the admin role first.
 		 *
 		 * @param {string} stepId The step Next was pressed on.
 		 * @return {Promise<boolean|string>} True to move on, or the error to show.
 		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
 		 */
 		async validateStep(stepId) {
-			if (stepId !== 'roles' || !this.roleGroup) {
+			if (stepId !== 'roles' || this.roleSelection.length === 0) {
 				return true
 			}
 			try {
-				await this.assignRoleGroup()
-				this.roleAssigned = this.roleGroup
+				await this.assignRoleGroups()
+				this.roleAssigned = [...this.roleSelection]
 				return true
 			} catch (error) {
 				logger.error('Wizard step failed', error)
-				return this.t('launchpad', 'The admin role could not be given to this group. Try again.')
+				return this.t(
+					'launchpad',
+					'The admin role could not be given to this group. Try again.',
+				)
 			}
 		},
 
@@ -258,7 +296,12 @@ export default {
 				this.$emit('close')
 			} catch (error) {
 				logger.error('Wizard step failed', error)
-				this.$refs.wizard?.setError(this.t('launchpad', 'The setup could not be finished. Try again.'))
+				this.$refs.wizard?.setError(
+					this.t(
+						'launchpad',
+						'The setup could not be finished. Try again.',
+					),
+				)
 			}
 		},
 
@@ -274,21 +317,32 @@ export default {
 			}
 			this.roleGroupsLoading = true
 			try {
+				let rolesRead = true
 				const [groups, roles] = await Promise.all([
 					api.getAdminGroups(),
 					api.listAdminRoles().catch((error) => {
 						logger.warn('Failed to load role assignments', error)
+						rolesRead = false
 						return { data: [] }
 					}),
 				])
 				const data = groups?.data
-				this.roleGroups = [...(data?.active || []), ...(data?.inactive || [])]
-				// #3460: show the group that already has the admin role.
+				this.roleGroups = [
+					...(data?.active || []),
+					...(data?.inactive || []),
+				]
+				// #3460: show the groups that already have the admin role; with
+				// none, default to the Nextcloud `admin` group (when the read worked).
 				const existing = (Array.isArray(roles?.data) ? roles.data : [])
-					.find((row) => row?.role === 'admin' && row?.groupId)
-				if (existing && this.roleGroup === null) {
-					this.existingRoleGroup = existing.groupId
-					this.roleGroup = existing.groupId
+					.filter((row) => row?.role === 'admin' && row?.groupId)
+					.map((row) => row.groupId)
+				this.existingRoleGroups = [...new Set(existing)]
+				if (this.roleSelection.length === 0) {
+					if (this.existingRoleGroups.length > 0) {
+						this.roleSelection = [...this.existingRoleGroups]
+					} else if (rolesRead && this.roleGroups.includes('admin')) {
+						this.roleSelection = ['admin']
+					}
 				}
 			} catch (error) {
 				logger.warn('Failed to load groups', error)
@@ -311,18 +365,23 @@ export default {
 		},
 
 		/**
-		 * Give the selected group the admin role. A group that already has
+		 * Give each selected group the admin role. A group that already has
 		 * it is left as it is.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
 		 */
-		async assignRoleGroup() {
-			try {
-				await api.assignAdminRoleToGroup(this.roleGroup)
-			} catch (error) {
-				if (error?.response?.status !== 409) {
-					throw error
+		async assignRoleGroups() {
+			for (const groupId of this.roleSelection) {
+				if (this.existingRoleGroups.includes(groupId)) {
+					continue
+				}
+				try {
+					await api.assignAdminRoleToGroup(groupId)
+				} catch (error) {
+					if (error?.response?.status !== 409) {
+						throw error
+					}
 				}
 			}
 		},

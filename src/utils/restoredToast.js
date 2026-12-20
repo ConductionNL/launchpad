@@ -21,11 +21,21 @@ import { t } from '@nextcloud/l10n'
  */
 export function showRestored(number, keptAs, undo) {
 	if (!Number.isFinite(Number(keptAs)) || Number(keptAs) <= 0) {
-		showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number }))
+		showSuccess(
+			t(
+				'launchpad',
+				'Version {number} restored as a draft. Publish the draft to show it to colleagues.',
+				{ number },
+			),
+		)
 		return
 	}
 	showUndo(
-		t('launchpad', 'Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.', { number, previous: keptAs }),
+		t(
+			'launchpad',
+			'Version {number} restored as a draft. The previous layout is version {previous}; publish the draft to show it to colleagues.',
+			{ number, previous: keptAs },
+		),
 		() => undo(Number(keptAs)),
 	)
 }

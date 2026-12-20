@@ -23,7 +23,13 @@
  *
  * @type {string[]}
  */
-export const OUTAGE_REASONS = ['blocked', 'unreachable', 'timeout', 'error', 'unknown']
+export const OUTAGE_REASONS = [
+	'blocked',
+	'unreachable',
+	'timeout',
+	'error',
+	'unknown',
+]
 
 /**
  * Whether the content describes an embedded report rather than a page.
@@ -82,7 +88,9 @@ export function embedSourceLine(content, t) {
 		return ''
 	}
 	const parts = [
-		isReport(content) ? t('launchpad', 'Embedded report') : t('launchpad', 'Embedded page'),
+		isReport(content)
+			? t('launchpad', 'Embedded report')
+			: t('launchpad', 'Embedded page'),
 		host,
 	]
 	const account = connectionAccount(content)
@@ -102,16 +110,16 @@ export function embedSourceLine(content, t) {
  */
 export function ownCause(reason, t) {
 	switch (reason) {
-	case 'blocked':
-		return t('launchpad', 'the site refuses to be embedded')
-	case 'unreachable':
-		return t('launchpad', 'the site could not be reached')
-	case 'timeout':
-		return t('launchpad', 'the page did not finish loading')
-	case 'error':
-		return t('launchpad', 'a network error')
-	default:
-		return ''
+		case 'blocked':
+			return t('launchpad', 'the site refuses to be embedded')
+		case 'unreachable':
+			return t('launchpad', 'the site could not be reached')
+		case 'timeout':
+			return t('launchpad', 'the page did not finish loading')
+		case 'error':
+			return t('launchpad', 'a network error')
+		default:
+			return ''
 	}
 }
 
@@ -141,17 +149,7 @@ export function clockTime(date) {
  * @spec openspec/changes/archive/2026-11-24-embed-outage-state/specs/iframe-embed-widget/spec.md#requirement-the-outage-state-of-an-embedded-report-req-iframe-005
  */
 export function outageCauseLine({ content, reason, failedAt, now }, t) {
-	let cause
-	let at
-	const connectionError = content?.connection?.error
-	if (typeof connectionError === 'string' && connectionError.trim() !== '') {
-		cause = connectionError.trim()
-		const stamp = new Date(content.connection.errorAt ?? '')
-		at = Number.isNaN(stamp.getTime()) ? null : stamp
-	} else {
-		cause = ownCause(reason, t)
-		at = failedAt instanceof Date && !Number.isNaN(failedAt.getTime()) ? failedAt : null
-	}
+	const { cause, at } = causeAndMoment(content, reason, failedAt, t)
 	if (cause === '') {
 		return ''
 	}
@@ -159,11 +157,37 @@ export function outageCauseLine({ content, reason, failedAt, now }, t) {
 		return t('launchpad', 'Gave an error: {cause}', { cause })
 	}
 	if (at.toDateString() === now.toDateString()) {
-		return t('launchpad', 'Gave an error today at {time}: {cause}', { time: clockTime(at), cause })
+		return t('launchpad', 'Gave an error today at {time}: {cause}', {
+			time: clockTime(at),
+			cause,
+		})
 	}
 	return t('launchpad', 'Gave an error on {date} at {time}: {cause}', {
 		date: at.toLocaleDateString(),
 		time: clockTime(at),
 		cause,
 	})
+}
+
+/**
+ * The cause of the outage and when it happened: the connection's own error
+ * when it has one, else the widget's own cause.
+ *
+ * @param {object|null} content The widget content.
+ * @param {string} reason The widget's failure reason.
+ * @param {Date|null} failedAt When the widget saw the failure.
+ * @param {function(string, string, object=): string} t The translate function.
+ * @return {{cause: string, at: Date|null}} The cause and the moment.
+ */
+function causeAndMoment(content, reason, failedAt, t) {
+	const connectionError = content?.connection?.error
+	if (typeof connectionError === 'string' && connectionError.trim() !== '') {
+		const stamp = new Date(content.connection.errorAt ?? '')
+		return {
+			cause: connectionError.trim(),
+			at: Number.isNaN(stamp.getTime()) ? null : stamp,
+		}
+	}
+	const valid = failedAt instanceof Date && !Number.isNaN(failedAt.getTime())
+	return { cause: ownCause(reason, t), at: valid ? failedAt : null }
 }

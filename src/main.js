@@ -55,12 +55,17 @@ import { widgetBridge } from './services/widgetBridge.js'
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { applyCustomCss, GLOBAL_STYLE_ID } from './utils/customCss.js'
-import { handOverOffTheWorkspace, holdMountWhileShellShows, workspacePageIds } from './utils/firstPaintHandover.js'
+import {
+	handOverOffTheWorkspace,
+	holdMountWhileShellShows,
+	workspacePageIds,
+} from './utils/firstPaintHandover.js'
 import { preloadFirstLoadRenderers } from './utils/firstViewport.js'
 import { loadInitialState } from './utils/loadInitialState.js'
 import { logger } from './utils/logger.js'
 import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
 import { mergeManifestFragments } from './utils/mergeManifestFragments.js'
+import { configureNcWidgetSource } from './utils/ncWidgetSource.js'
 import { currentPermissions } from './utils/permissions.js'
 import { runtimeManifestRequest } from './utils/runtimeManifestRequest.js'
 
@@ -78,6 +83,10 @@ import './styles/motion.css'
 import './styles/kiosk.css'
 import './styles/print.css'
 registerBuiltinDashboardWidgets()
+
+// Widget lists and items come from Launchpad's own routes, so the Nextcloud
+// widget cards fill with the Dashboard app disabled.
+configureNcWidgetSource()
 
 // The library's own strings ("Good afternoon, {name}" in the greeting header,
 // its dialogs and empty states) live in the `nextcloud-vue` translation
@@ -153,7 +162,9 @@ const initialState = loadInitialState('workspace')
 // The widget catalogue goes on OCA.Dashboard before any card mounts, so a
 // card asks only the items API its widget serves (none for a widget the
 // server does not have, when no role allow-list narrows the catalogue).
-widgetBridge.setWidgetMetadata(initialState.widgets, { complete: initialState.allowedWidgets === null })
+widgetBridge.setWidgetMetadata(initialState.widgets, {
+	complete: initialState.allowedWidgets === null,
+})
 
 // platform-dashboard-theme-and-css REQ-THM-003 / D4: the administrator CSS for
 // all of LaunchPad, already cleaned and scoped by the server, inserted as text.

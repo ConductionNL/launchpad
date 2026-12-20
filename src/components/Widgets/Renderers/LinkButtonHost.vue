@@ -330,5 +330,4 @@ export default {
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
 }
-
 </style>

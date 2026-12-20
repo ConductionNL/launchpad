@@ -6,7 +6,10 @@
 <template>
 	<div
 		class="lp-section-heading"
-		:class="{ 'lp-section-heading--no-rule': !showRule }"
+		:class="{
+			'lp-section-heading--no-rule': !showRule,
+			'lp-section-heading--eyebrow': isEyebrow,
+		}"
 		data-testid="section-heading-widget">
 		<div class="lp-section-heading__row">
 			<h2 class="lp-section-heading__title">
@@ -16,7 +19,9 @@
 				v-if="link"
 				class="lp-section-heading__link"
 				:href="link.href"
-				data-testid="section-heading-link">{{ link.label }}</a>
+				data-testid="section-heading-link"
+				>{{ link.label }}</a
+			>
 		</div>
 		<p v-if="description" class="lp-section-heading__description">
 			{{ description }}
@@ -43,9 +48,10 @@ export default {
 
 	props: {
 		/**
-		 * Persisted content: `{title, description, link?: {label, href}, showRule?}`.
+		 * Persisted content: `{title, description, link?: {label, href}, showRule?, style?}`.
+		 * `style: 'eyebrow'` draws the title as a small uppercase label with a hex bullet.
 		 *
-		 * @type {{title?: string, description?: string, link?: {label: string, href: string}, showRule?: boolean}}
+		 * @type {{title?: string, description?: string, link?: {label: string, href: string}, showRule?: boolean, style?: string}}
 		 */
 		content: OBJECT_PROP,
 	},
@@ -58,9 +64,15 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		title() {
-			const value = typeof this.content?.title === 'string' ? this.content.title.trim() : ''
+			const value =
+				typeof this.content?.title === 'string'
+					? this.content.title.trim()
+					: ''
 			// The seeded start page's "At work today" reads in the reader's language.
-			return catalogueText(value, this.content) || t('launchpad', 'Section heading')
+			return (
+				catalogueText(value, this.content)
+				|| t('launchpad', 'Section heading')
+			)
 		},
 
 		/**
@@ -70,7 +82,10 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		description() {
-			const value = typeof this.content?.description === 'string' ? this.content.description.trim() : ''
+			const value =
+				typeof this.content?.description === 'string'
+					? this.content.description.trim()
+					: ''
 			return catalogueText(value, this.content)
 		},
 
@@ -82,8 +97,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-section-heading-link-rule/specs/widgets/spec.md
 		 */
 		link() {
-			const label = typeof this.content?.link?.label === 'string' ? this.content.link.label.trim() : ''
-			const href = typeof this.content?.link?.href === 'string' ? this.content.link.href.trim() : ''
+			const label =
+				typeof this.content?.link?.label === 'string'
+					? this.content.link.label.trim()
+					: ''
+			const href =
+				typeof this.content?.link?.href === 'string'
+					? this.content.link.href.trim()
+					: ''
 			return label !== '' && href !== '' ? { label, href } : null
 		},
 
@@ -96,6 +117,18 @@ export default {
 		 */
 		showRule() {
 			return this.content?.showRule !== false
+		},
+
+		/**
+		 * Whether the heading is an eyebrow (`content.style: 'eyebrow'`): the
+		 * small uppercase row label with a hex bullet that board conduction/LpToday
+		 * draws over each row of figures ("Voor jou", "Voor Conduction").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
+		 */
+		isEyebrow() {
+			return this.content?.style === 'eyebrow'
 		},
 	},
 }
@@ -160,5 +193,34 @@ export default {
 	flex: none;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* Board conduction/LpToday's row label: 12px uppercase, spaced, muted, after
+   a pointy-top hex in the primary colour. */
+.lp-section-heading--eyebrow .lp-section-heading__title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(
+		--cn-widget-section-heading-eyebrow-color,
+		var(--color-text-maxcontrast)
+	);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	line-height: 16px;
+	text-transform: uppercase;
+}
+
+.lp-section-heading--eyebrow .lp-section-heading__title::before {
+	content: '';
+	flex: none;
+	width: 10px;
+	height: 11px;
+	background: var(
+		--cn-widget-section-heading-bullet-color,
+		var(--color-primary-element)
+	);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 </style>

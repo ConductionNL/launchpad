@@ -13,7 +13,11 @@
 		@update:open="$emit('update:open', $event)">
 		<template #default>
 			<p data-testid="delete-dashboard-message">
-				{{ t('launchpad', '{name} disappears for everyone who sees it.', { name }) }}
+				{{
+					t('launchpad', '{name} disappears for everyone who sees it.', {
+						name,
+					})
+				}}
 			</p>
 			<p v-if="childCount > 0" data-testid="delete-dashboard-children">
 				{{
@@ -25,7 +29,12 @@
 				}}
 			</p>
 			<p class="delete-dashboard__note">
-				{{ t('launchpad', 'This cannot be undone. Versions, share links, embed tokens and scheduled exports of the dashboard go too.') }}
+				{{
+					t(
+						'launchpad',
+						'This cannot be undone. Versions, share links, embed tokens and scheduled exports of the dashboard go too.',
+					)
+				}}
 			</p>
 		</template>
 		<template #actions>
@@ -43,7 +52,17 @@
 				<template #icon>
 					<Delete :size="20" />
 				</template>
-				{{ childCount > 0 ? n('launchpad', 'Delete with {count} dashboard', 'Delete with {count} dashboards', childCount, { count: childCount }) : t('launchpad', 'Delete') }}
+				{{
+					childCount > 0
+						? n(
+								'launchpad',
+								'Delete with {count} dashboard',
+								'Delete with {count} dashboards',
+								childCount,
+								{ count: childCount },
+							)
+						: t('launchpad', 'Delete')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>

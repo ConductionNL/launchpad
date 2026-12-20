@@ -90,7 +90,18 @@ class FirstPaintPage {
 		'recent-work'        => 'activity',
 		'activity-report'    => 'activity',
 		'communities'        => 'spreed',
+		'discussion'         => 'spreed',
 		'ai-assistant'       => 'hermiq',
+	];
+
+	/**
+	 * More apps a type of REQUIRES_APP reads through, each of which must be
+	 * enabled too: `requiresAlso` in src/constants/widgetRegistry.js. The
+	 * discussion's leaf lives in OpenRegister and its room in Talk.
+	 * FirstPaintPageTest keeps the two lists equal.
+	 */
+	public const REQUIRES_ALSO = [
+		'discussion' => ['openregister'],
 	];
 
 	/**
@@ -328,7 +339,7 @@ class FirstPaintPage {
 	 */
 	private static function displayName(mixed $user): string {
 		if ($user instanceof IUser) {
-			return $user->getDisplayName();
+			return (string) $user->getDisplayName();
 		}
 
 		return '';
@@ -347,6 +358,7 @@ class FirstPaintPage {
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 * @spec openspec/specs/widgets/spec.md
 	 * @spec openspec/specs/communities-widget/spec.md
+	 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 	 */
 	public static function offered(string $widgetId, array $apps): bool {
 		$app = self::REQUIRES_APP[$widgetId] ?? null;
@@ -354,8 +366,13 @@ class FirstPaintPage {
 			return true;
 		}
 
-		$enabled = $apps[$app] ?? false;
+		foreach ([$app, ...(self::REQUIRES_ALSO[$widgetId] ?? [])] as $required) {
+			$enabled = $apps[$required] ?? false;
+			if ($enabled !== true && (is_string($enabled) === false || $enabled === '')) {
+				return false;
+			}
+		}
 
-		return $enabled === true || (is_string($enabled) === true && $enabled !== '');
+		return true;
 	}//end offered()
 }//end class

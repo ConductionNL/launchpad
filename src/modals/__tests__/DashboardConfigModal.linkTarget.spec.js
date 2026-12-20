@@ -34,13 +34,17 @@ vi.mock('../../stores/publicShares.js', () => ({
 
 vi.mock('@nextcloud/vue', async () => {
 	const { defineComponent: define, h: render } = await import('vue')
-	const named = (name, tag) => define({
-		name,
-		inheritAttrs: true,
-		render() {
-			return render(tag, { class: `${name}-stub` }, [this.$slots.default?.(), this.$slots.icon?.()])
-		},
-	})
+	const named = (name, tag) =>
+		define({
+			name,
+			inheritAttrs: true,
+			render() {
+				return render(tag, { class: `${name}-stub` }, [
+					this.$slots.default?.(),
+					this.$slots.icon?.(),
+				])
+			},
+		})
 	return {
 		NcModal: named('NcModal', 'div'),
 		NcButton: named('NcButton', 'button'),
@@ -107,10 +111,25 @@ describe('DashboardConfigModal tile link default', () => {
 
 	it('offers the link-type rule and the three targets, seeded from the dashboard', async () => {
 		const wrapper = await mountModal({
-			dashboard: { id: 3, uuid: 'uuid-3', name: 'M', description: '', slug: 'm', parentUuid: '', isOwner: true, permissionLevel: 'full', defaultLinkTarget: 'side-panel' },
+			dashboard: {
+				id: 3,
+				uuid: 'uuid-3',
+				name: 'M',
+				description: '',
+				slug: 'm',
+				parentUuid: '',
+				isOwner: true,
+				permissionLevel: 'full',
+				defaultLinkTarget: 'side-panel',
+			},
 		})
 
-		expect(wrapper.vm.linkTargetChoices.map((c) => c.id)).toEqual(['', 'same-tab', 'new-tab', 'side-panel'])
+		expect(wrapper.vm.linkTargetChoices.map((c) => c.id)).toEqual([
+			'',
+			'same-tab',
+			'new-tab',
+			'side-panel',
+		])
 		expect(wrapper.vm.form.defaultLinkTarget.id).toBe('side-panel')
 		expect((await mountModal()).vm.form.defaultLinkTarget.id).toBe('')
 	})
@@ -118,15 +137,29 @@ describe('DashboardConfigModal tile link default', () => {
 	it('sends the default only when it changed, an empty one clearing it', async () => {
 		const unchanged = await mountModal()
 		await unchanged.vm.onSave()
-		expect(unchanged.emitted('save')[0][0]).not.toHaveProperty('defaultLinkTarget')
+		expect(unchanged.emitted('save')[0][0]).not.toHaveProperty(
+			'defaultLinkTarget',
+		)
 
 		const changed = await mountModal()
-		changed.vm.form.defaultLinkTarget = changed.vm.linkTargetChoices.find((c) => c.id === 'new-tab')
+		changed.vm.form.defaultLinkTarget = changed.vm.linkTargetChoices.find(
+			(c) => c.id === 'new-tab',
+		)
 		await changed.vm.onSave()
 		expect(changed.emitted('save')[0][0].defaultLinkTarget).toBe('new-tab')
 
 		const cleared = await mountModal({
-			dashboard: { id: 3, uuid: 'uuid-3', name: 'M', description: '', slug: 'm', parentUuid: '', isOwner: true, permissionLevel: 'full', defaultLinkTarget: 'new-tab' },
+			dashboard: {
+				id: 3,
+				uuid: 'uuid-3',
+				name: 'M',
+				description: '',
+				slug: 'm',
+				parentUuid: '',
+				isOwner: true,
+				permissionLevel: 'full',
+				defaultLinkTarget: 'new-tab',
+			},
 		})
 		cleared.vm.form.defaultLinkTarget = cleared.vm.linkTargetChoices[0]
 		await cleared.vm.onSave()

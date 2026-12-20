@@ -6,48 +6,61 @@
 <template>
 	<section
 		class="today-first"
-		:class="{ 'today-first--card-light': lightCard }"
+		:class="{
+			'today-first--card-light': lightCard,
+			'today-first--hexwave': hexWave,
+		}"
 		:style="accentStyle"
 		:aria-labelledby="headingId"
 		data-testid="today-first-widget">
+		<!-- The heartbeat hex grid behind the whole banner (board
+		     conduction/LpTodayAnimated), behind the `hexWave` setting. -->
+		<CnHexWaveBackground
+			v-if="hexWave"
+			:cell="34"
+			:originX="hexWaveOrigin.x"
+			:originY="hexWaveOrigin.y"
+			:emblem="hexWaveEmblem"
+			data-testid="today-first-hexwave" />
 		<svg
-			v-if="content?.mesh === true"
+			v-else-if="content?.mesh === true"
 			class="today-first__mesh"
 			aria-hidden="true"
 			focusable="false"
 			viewBox="0 0 720 300"
 			preserveAspectRatio="xMaxYMin slice"
 			data-testid="today-first-mesh">
-			<defs>
-				<pattern
-					:id="meshId"
-					x="20"
-					y="6"
-					width="55.43"
-					height="96"
-					patternUnits="userSpaceOnUse">
-					<g class="today-first__mesh-line">
-						<polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16" />
-						<polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16" />
-						<polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32" />
-						<polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80" />
-						<polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80" />
-					</g>
-				</pattern>
-			</defs>
-			<rect width="720" height="300" :fill="`url(#${meshId})`" />
-			<polygon class="today-first__mesh-solid" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" />
-			<polygon class="today-first__mesh-solid today-first__mesh-solid--second" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" />
-			<polygon class="today-first__mesh-solid today-first__mesh-solid--third" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" />
+			<path
+				class="today-first__mesh-line"
+				:d="meshPath"
+				data-testid="today-first-mesh-grid" />
+			<polygon
+				class="today-first__mesh-solid"
+				points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" />
+			<polygon
+				class="today-first__mesh-solid today-first__mesh-solid--second"
+				points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" />
+			<polygon
+				class="today-first__mesh-solid today-first__mesh-solid--third"
+				points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" />
 		</svg>
 		<div class="today-first__intro">
-			<p v-if="dateLine !== ''" class="today-first__date" data-testid="today-first-date">
+			<p
+				v-if="dateLine !== ''"
+				class="today-first__date"
+				data-testid="today-first-date">
 				{{ dateLine }}
 			</p>
-			<h2 :id="headingId" class="today-first__greeting" data-testid="today-first-greeting">
+			<h2
+				:id="headingId"
+				class="today-first__greeting"
+				data-testid="today-first-greeting">
 				{{ greeting }}
 			</h2>
-			<p v-if="summary !== ''" class="today-first__summary" data-testid="today-first-summary">
+			<p
+				v-if="summary !== ''"
+				class="today-first__summary"
+				data-testid="today-first-summary">
 				{{ summary }}
 			</p>
 			<div v-if="actions.length > 0" class="today-first__actions">
@@ -67,18 +80,31 @@
 			<h3 class="today-first__card-title">
 				{{ firstTitle }}
 			</h3>
-			<div v-if="state === 'loading'" class="today-first__state" data-testid="today-first-loading">
+			<div
+				v-if="state === 'loading'"
+				class="today-first__state"
+				data-testid="today-first-loading">
 				<CnWidgetPlaceholder shape="rows" :count="limit" />
-				<span class="today-first__sr">{{ t('launchpad', 'Checking your apps…') }}</span>
+				<span class="today-first__sr">{{
+					t('launchpad', 'Checking your apps…')
+				}}</span>
 			</div>
 			<p
 				v-else-if="state === 'error'"
 				class="today-first__state"
 				role="alert"
 				data-testid="today-first-error">
-				{{ t('launchpad', 'This list could not be loaded. Reload the page to try again.') }}
+				{{
+					t(
+						'launchpad',
+						'This list could not be loaded. Reload the page to try again.',
+					)
+				}}
 			</p>
-			<p v-else-if="state === 'clear'" class="today-first__state" data-testid="today-first-clear">
+			<p
+				v-else-if="state === 'clear'"
+				class="today-first__state"
+				data-testid="today-first-clear">
 				{{ t('launchpad', 'Nothing needs you first today.') }}
 			</p>
 			<ol v-else class="today-first__list" data-testid="today-first-list">
@@ -90,30 +116,58 @@
 					:style="{ '--today-first-index': index }"
 					:data-testid="`today-first-item-${index}`">
 					<a class="today-first__row" :href="item.href">
-						<span class="today-first__mark" aria-hidden="true">{{ index + 1 }}</span>
+						<span class="today-first__mark" aria-hidden="true">{{
+							index + 1
+						}}</span>
 						<span class="today-first__title">
-							<span class="today-first__sr">{{ severityLabel(item) }}</span>
+							<span class="today-first__sr">{{
+								severityLabel(item)
+							}}</span>
 							{{ item.title }}
 						</span>
-						<span v-if="metaOf(item) !== ''" class="today-first__meta" data-testid="today-first-meta">{{ metaOf(item) }}</span>
+						<span
+							v-if="metaOf(item) !== ''"
+							class="today-first__meta"
+							data-testid="today-first-meta"
+							>{{ metaOf(item) }}</span
+						>
 					</a>
 				</li>
 			</ol>
 		</div>
+		<!-- The page's More menu docks here (headerActionsDock.js), at the
+		     hero's top right on its ground, as board conduction/LpToday draws;
+		     floating, it hung over the hero's edge and the card's corner. -->
+		<div
+			:class="dockClass"
+			class="today-first__controls"
+			data-testid="today-first-controls" />
 	</section>
 </template>
 
 <script>
-import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { CnHexWaveBackground, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { generateUrl, imagePath } from '@nextcloud/router'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
+import {
+	expandToRecords,
+	loadAttentionFeed,
+	orderByWhen,
+	orderFirst,
+	whenDate,
+} from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
+import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { logger } from '../../../utils/logger.js'
+import { meshHexPath } from '../../../utils/meshHexes.js'
 import { readerDateLocale } from '../../../utils/readerDateLocale.js'
-import { countSource, summaryCounts, summaryText } from '../../../utils/titleSummary.js'
+import {
+	countSource,
+	summaryCounts,
+	summaryText,
+} from '../../../utils/titleSummary.js'
 import { greetingHeading } from '../../../utils/titleWidget.js'
 
 const DEFAULT_LIMIT = 3
@@ -129,7 +183,10 @@ const SEVERITIES = ['error', 'warning', 'info']
 function reader() {
 	try {
 		const user = getCurrentUser()
-		return { displayName: String(user?.displayName ?? ''), uid: String(user?.uid ?? '') }
+		return {
+			displayName: String(user?.displayName ?? ''),
+			uid: String(user?.uid ?? ''),
+		}
 	} catch {
 		return { displayName: '', uid: '' }
 	}
@@ -159,14 +216,24 @@ function readerLocale() {
 export function heroActions(raw) {
 	const seen = new Set()
 	return (Array.isArray(raw) ? raw : [])
-		.filter((action) => action && typeof action === 'object'
-			&& typeof action.label === 'string' && action.label.trim() !== ''
-			&& typeof action.href === 'string' && /^\/(?!\/)/.test(action.href))
+		.filter(
+			(action) =>
+				action
+				&& typeof action === 'object'
+				&& typeof action.label === 'string'
+				&& action.label.trim() !== ''
+				&& typeof action.href === 'string'
+				&& /^\/(?!\/)/.test(action.href),
+		)
 		.map((action) => ({
 			label: action.label.trim(),
 			href: action.href,
-			url: action.href.startsWith('/index.php/') ? action.href : generateUrl(action.href),
-			variant: VARIANTS.includes(action.variant) ? action.variant : 'secondary',
+			url: action.href.startsWith('/index.php/')
+				? action.href
+				: generateUrl(action.href),
+			variant: VARIANTS.includes(action.variant)
+				? action.variant
+				: 'secondary',
 		}))
 		.filter((action) => {
 			if (seen.has(action.variant)) {
@@ -197,7 +264,7 @@ export function heroActions(raw) {
 export default {
 	name: 'TodayFirstWidget',
 
-	components: { CnWidgetPlaceholder },
+	components: { CnHexWaveBackground, CnWidgetPlaceholder },
 
 	props: {
 		/** The widget is a miniature in Add widget: it draws its sample content and sends no request. */
@@ -206,7 +273,8 @@ export default {
 		placement: { type: Object, default: null },
 		/**
 		 * Persisted content: `{showDate, dateLineWeek, summary, actions, firstTitle,
-		 * limit, sources, appSources, order, whenField, internalCalendars, mesh, card}`.
+		 * limit, sources, appSources, order, whenField, internalCalendars, mesh, card,
+		 * hexWave, hexWaveEmblem}`. `hexWave: true` draws the animated hex grid instead of the mesh.
 		 */
 		content: OBJECT_PROP,
 		/** The moment the greeting and the date are written for; now when left out. */
@@ -219,6 +287,8 @@ export default {
 			loadFailed: false,
 			items: [],
 			summaryValues: null,
+			dockClass: HERO_DOCK_CLASS,
+			narrow: false,
 		}
 	},
 
@@ -227,19 +297,21 @@ export default {
 		 * The id that ties the section to its greeting.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		headingId() {
 			return `today-first-${this.placement?.id ?? 'preview'}`
 		},
 
 		/**
-		 * The id of the mesh's pattern, one per placement.
+		 * The mesh grid as one path: full hexagons only, thinning out towards the
+		 * start edge by leaving hexagons out (seeded, so it never changes).
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-006-the-hero-moves-a-little-and-never-under-reduced-motion
 		 */
-		meshId() {
-			return `${this.headingId}-mesh`
+		meshPath() {
+			return meshHexPath({ width: 720, height: 300 })
 		},
 
 		/**
@@ -254,17 +326,65 @@ export default {
 		 * opposite, such as orange on cobalt. The label turns white on it.
 		 *
 		 * @return {object} Custom properties for the hero, or none.
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		accentStyle() {
 			const accent = this.content?.accent
 			if (typeof accent !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(accent)) {
 				return {}
 			}
-			return { '--today-first-action': accent, '--today-first-action-text': '#ffffff', '--today-first-ghost-text': '#ffffff' }
+			return {
+				'--today-first-action': accent,
+				'--today-first-action-text': '#ffffff',
+				// The ground's own text colour: white on a dark ground, dark on the
+				// light primary of the dark theme, where white fails contrast.
+				'--today-first-ghost-text': 'var(--today-first-text)',
+			}
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		lightCard() {
 			return this.content?.card === 'light'
+		},
+
+		/**
+		 * Whether the banner draws the heartbeat hex grid (setting `hexWave`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md
+		 */
+		hexWave() {
+			return this.content?.hexWave === true
+		},
+
+		/**
+		 * The grid's origin cell, leading the greeting as the board draws it:
+		 * at the left, mid-height; above the greeting on a narrow screen.
+		 *
+		 * @return {{x: string, y: string}}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 */
+		hexWaveOrigin() {
+			return this.narrow ? { x: '50px', y: '54px' } : { x: '62px', y: '50%' }
+		},
+
+		/**
+		 * The image in the origin cell: an app image (`/apps/<app>/img/<file>`, resolved to the app's
+		 * web root), another root-relative path or an https address, else none.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 */
+		hexWaveEmblem() {
+			const emblem = String(this.content?.hexWaveEmblem ?? '').trim()
+			// An app image resolves through the app's real web root (custom_apps, apps-extra).
+			const appImage = emblem.match(/^\/apps\/([a-z0-9_]+)\/img\/([\w./-]+)$/)
+			if (appImage && !appImage[2].includes('..')) {
+				return imagePath(appImage[1], appImage[2])
+			}
+			return /^(\/(?!\/)|https:\/\/)/.test(emblem) ? emblem : ''
 		},
 
 		/**
@@ -274,14 +394,27 @@ export default {
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-001-the-hero-greets-the-reader-by-first-name
 		 */
 		greetingParts() {
-			const content = { showDate: this.content?.showDate !== false, dateLineWeek: this.content?.dateLineWeek === true }
-			return greetingHeading(content, { displayName: reader().displayName, now: this.now ?? new Date(), locale: readerLocale() })
+			const content = {
+				showDate: this.content?.showDate !== false,
+				dateLineWeek: this.content?.dateLineWeek === true,
+			}
+			return greetingHeading(content, {
+				displayName: reader().displayName,
+				now: this.now ?? new Date(),
+				locale: readerLocale(),
+			})
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		greeting() {
 			return this.greetingParts.heading
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		dateLine() {
 			return this.greetingParts.dateLine
 		},
@@ -296,28 +429,46 @@ export default {
 			if (this.preview) {
 				return String(this.content?.sampleSummary ?? '')
 			}
-			return summaryText(this.content?.summary, this.summaryValues, readerLocale())
+			return summaryText(
+				this.content?.summary,
+				this.summaryValues,
+				readerLocale(),
+			)
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		actions() {
 			return heroActions(this.content?.actions)
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		firstTitle() {
 			const title = this.content?.firstTitle
-			return typeof title === 'string' && title.trim() !== '' ? title : t('launchpad', 'First today')
+			return typeof title === 'string' && title.trim() !== ''
+				? title
+				: t('launchpad', 'First today')
 		},
 
 		/**
 		 * How many rows the card shows: the content's limit, 1 to 5, 3 by default.
 		 *
 		 * @return {number}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		limit() {
 			const asked = Number(this.content?.limit)
-			return Number.isInteger(asked) && asked >= 1 ? Math.min(asked, MAX_LIMIT) : DEFAULT_LIMIT
+			return Number.isInteger(asked) && asked >= 1
+				? Math.min(asked, MAX_LIMIT)
+				: DEFAULT_LIMIT
 		},
 
+		/**
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
+		 */
 		visibleItems() {
 			return this.items.slice(0, this.limit)
 		},
@@ -340,17 +491,48 @@ export default {
 	},
 
 	watch: {
-		'content.summary': function() {
+		'content.summary': function () {
 			this.loadSummary()
 		},
 	},
 
+	/**
+	 * Load the summary counts and the first things, or the sample in a preview.
+	 *
+	 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
+	 */
 	async created() {
 		if (this.preview) {
-			Object.assign(this.$data, { loading: false, items: this.content?.sampleData?.items ?? [] })
+			Object.assign(this.$data, {
+				loading: false,
+				items: this.content?.sampleData?.items ?? [],
+			})
 			return
 		}
 		await Promise.all([this.loadSummary(), this.loadItems()])
+	},
+
+	/**
+	 * Follow the narrow layout, where the origin cell moves above the greeting.
+	 *
+	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 */
+	mounted() {
+		if (
+			typeof window !== 'undefined'
+			&& typeof window.matchMedia === 'function'
+		) {
+			this.narrowQuery = window.matchMedia('(max-width: 720px)')
+			this.narrow = this.narrowQuery.matches
+			this.onNarrow = (event) => {
+				this.narrow = event.matches
+			}
+			this.narrowQuery.addEventListener?.('change', this.onNarrow)
+		}
+	},
+
+	beforeUnmount() {
+		this.narrowQuery?.removeEventListener?.('change', this.onNarrow)
 	},
 
 	methods: {
@@ -370,11 +552,15 @@ export default {
 				return
 			}
 			const { uid } = reader()
-			const values = await Promise.all(counts.map((count) => resolveTileCount(countSource(count), uid)))
+			const values = await Promise.all(
+				counts.map((count) => resolveTileCount(countSource(count), uid)),
+			)
 			if (this.content?.summary !== asked) {
 				return
 			}
-			this.summaryValues = Object.fromEntries(counts.map((count, i) => [count.name, values[i]]))
+			this.summaryValues = Object.fromEntries(
+				counts.map((count, i) => [count.name, values[i]]),
+			)
 		},
 
 		/**
@@ -394,8 +580,17 @@ export default {
 					placementId: this.placement?.id,
 					appSources: this.content?.appSources === true,
 				})
-				const items = expandToRecords(feed.items, () => t('launchpad', 'Open'))
-				this.items = this.content?.order === 'when' ? orderByWhen(items, this.content?.whenField) : items
+				const items = expandToRecords(feed.items, () =>
+					t('launchpad', 'Open'),
+				)
+				if (this.content?.order === 'first') {
+					this.items = orderFirst(items, this.now ?? new Date())
+				} else {
+					this.items =
+						this.content?.order === 'when'
+							? orderByWhen(items, this.content?.whenField)
+							: items
+				}
 			} catch (error) {
 				logger.error('Failed to load the first things of today:', error)
 				this.loadFailed = true
@@ -409,6 +604,7 @@ export default {
 		 *
 		 * @param {object} item The row.
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		severityOf(item) {
 			return SEVERITIES.includes(item?.severity) ? item.severity : 'info'
@@ -419,6 +615,7 @@ export default {
 		 *
 		 * @param {object} item The row.
 		 * @return {string}
+		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
 		 */
 		severityLabel(item) {
 			const labels = {
@@ -442,8 +639,15 @@ export default {
 			const now = this.now ?? new Date()
 			const field = item?.whenField || this.content?.whenField
 			const raw = String(item?.record?.[field] ?? '')
-			if (date && date.toDateString() === now.toDateString() && raw.includes('T')) {
-				return date.toLocaleTimeString(readerLocale(), { hour: '2-digit', minute: '2-digit' })
+			if (
+				date
+				&& date.toDateString() === now.toDateString()
+				&& raw.includes('T')
+			) {
+				return date.toLocaleTimeString(readerLocale(), {
+					hour: '2-digit',
+					minute: '2-digit',
+				})
 			}
 			return item?.record ? String(item.reason ?? '') : ''
 		},
@@ -465,10 +669,17 @@ export default {
 	--today-first-action-text: var(--color-primary-element);
 	--today-first-mesh-line: var(--today-first-card);
 	--today-first-mesh-solid: var(--today-first-card);
+	/* Digits on the red and orange severity hexes. Nextcloud's
+	   --color-error-text and --color-warning-text are text colours for the
+	   page ground (dark red, dark brown), not for text on those colours, so
+	   they painted the digit dark on its hex. The board draws white. */
+	--today-first-severity-text: #ffffff;
 	position: relative;
 	overflow: hidden;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
+	/* Board conduction/TodayFirst (.cn-tf): the intro 1.3 parts, the card 1
+	   part and at least 360px wide. */
+	grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
 	gap: 32px;
 	align-items: center;
 	height: 100%;
@@ -477,6 +688,34 @@ export default {
 	border-radius: var(--border-radius-container-large, 12px);
 	background: var(--today-first-ground);
 	color: var(--today-first-text);
+}
+
+/* With the hex grid the greeting makes room for the origin cell that leads
+   it (board conduction/LpTodayAnimated): 84px at the left, 76px above it on a
+   narrow screen. The grid lies under the content in the banner's own stacking
+   context; the card stays a white surface on top. */
+.today-first--hexwave {
+	isolation: isolate;
+	/* The heartbeat fades out with the distance from the emblem (design-system
+	   #1559/#1562): unitless px, inherited by CnHexWaveBackground's grid; a
+	   nextcloud-vue without the fade ignores it. */
+	--cn-hex-wave-fade-radius: 900;
+}
+
+.today-first--hexwave .today-first__intro {
+	position: relative;
+	padding-inline-start: 84px;
+}
+
+@media (max-width: 720px) {
+	.today-first--hexwave {
+		--cn-hex-wave-fade-radius: 480;
+	}
+
+	.today-first--hexwave .today-first__intro {
+		padding-inline-start: 0;
+		padding-top: 76px;
+	}
 }
 
 /* The mesh: hex outlines that stay still and three solid hexes that drift
@@ -492,7 +731,8 @@ export default {
 
 .today-first__mesh-line {
 	fill: none;
-	animation: today-first-parallax calc(var(--lp-motion-ambient, 9s) * 2) ease-in-out infinite alternate;
+	animation: today-first-parallax calc(var(--lp-motion-ambient, 9s) * 2)
+		ease-in-out infinite alternate;
 	stroke: var(--today-first-mesh-line);
 	stroke-width: 1.5;
 }
@@ -607,19 +847,40 @@ export default {
 }
 
 .today-first__action--primary {
-	background: var(--today-first-action);
+	background: var(--today-first-action) !important;
 	border-color: var(--today-first-action);
 	color: var(--today-first-action-text) !important;
+	/* Cloud round 1: a theme's link rule (an id selector with !important)
+	   still won `color`, painting the label in the link colour on the
+	   accent: dark orange on orange. The fill colour is what the glyphs are
+	   painted with and no theme rule sets it, so it pins the label. */
+	-webkit-text-fill-color: var(--today-first-action-text);
 }
 
 /* The secondary action is a white ghost button on the hero's ground: a
    transparent fill, a white edge and its label in white. The label colour
    is set here, past the shared rule above, so a theme's link colour cannot
    leave the button empty-looking (pixel round 2). */
+/* The fill is the hero's ground, not transparent: over the hex mesh a
+   transparent button gave the contrast check no single background to measure
+   the label against (axe color-contrast, light and dark). */
 .today-first__action--secondary {
-	background: transparent;
+	background: var(--today-first-ground) !important;
 	border-color: var(--today-first-ghost-text, var(--today-first-text));
 	color: var(--today-first-ghost-text, var(--today-first-text)) !important;
+	/* Not currentcolor: when a theme's rule wins `color`, currentcolor
+	   follows it and the label took the ground's colour (cloud round 1). */
+	-webkit-text-fill-color: var(--today-first-ghost-text, var(--today-first-text));
+}
+
+/* Pixel round 3: the label was there, but a theme's button or link rule
+   painted the box white under a white label, so it read as an empty white
+   box. The fill is held transparent past any id selector, as the colour is.
+   On hover the board darkens the ground (TodayFirst: #1b3a75 on cobalt),
+   the hero's card colour. */
+.today-first__action--secondary:hover,
+.today-first__action--secondary:focus-visible {
+	background: var(--today-first-card) !important;
 }
 
 .today-first__action:focus-visible {
@@ -666,8 +927,11 @@ export default {
 
 /* The rows enter once, one after the other; on hover only the number lifts. */
 .today-first__item {
-	animation: today-first-enter var(--lp-motion-enter, 320ms) var(--lp-motion-ease, cubic-bezier(0.2, 0, 0, 1)) backwards;
-	animation-delay: calc(var(--today-first-index, 0) * var(--lp-motion-stagger-row, 70ms));
+	animation: today-first-enter var(--lp-motion-enter, 320ms)
+		var(--lp-motion-ease, cubic-bezier(0.2, 0, 0, 1)) backwards;
+	animation-delay: calc(
+		var(--today-first-index, 0) * var(--lp-motion-stagger-row, 70ms)
+	);
 }
 
 @keyframes today-first-enter {
@@ -693,7 +957,8 @@ export default {
 	font-weight: 700;
 	background: var(--color-main-background);
 	color: var(--color-main-text);
-	transition: transform var(--lp-motion-fast, 160ms) var(--lp-motion-ease, cubic-bezier(0.2, 0, 0, 1));
+	transition: transform var(--lp-motion-fast, 160ms)
+		var(--lp-motion-ease, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .today-first__row:hover .today-first__mark {
@@ -702,12 +967,12 @@ export default {
 
 .today-first__item--error .today-first__mark {
 	background: var(--color-error);
-	color: var(--color-error-text, var(--color-primary-element-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first__item--warning .today-first__mark {
 	background: var(--color-warning);
-	color: var(--color-warning-text, var(--color-main-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first__title {
@@ -745,12 +1010,16 @@ export default {
 	background: var(--color-primary-element);
 }
 
-/* The light card (REQ-TFW-007): main background and text, a hairline, the
-   number in a pointy-top hex in its severity colour, the per-record line in
-   a monospace face. The hero's ground and intro stay as they are. */
+/* The light card (REQ-TFW-007): main background and text, no frame (board
+   conduction/LpToday "Vandaag eerst": border 0, radius 10, 16px 20px in, the
+   rows flush with the label), rows parted by a hairline, the number in a
+   pointy-top hex in its severity colour, the per-record line in a monospace
+   face. The hero's ground and intro stay as they are. */
 .today-first--card-light .today-first__card {
+	padding: 16px 20px 6px;
+	border: 0;
+	border-radius: var(--today-first-card-radius, 10px);
 	background: var(--color-main-background);
-	border: 1px solid var(--color-border);
 }
 
 .today-first--card-light .today-first__card-title,
@@ -759,14 +1028,30 @@ export default {
 	color: var(--color-main-text) !important;
 }
 
+/* The light card's label is an 11px mono eyebrow (board conduction/LpToday,
+   "Vandaag eerst"). A theme's heading rule sets the heading face with
+   `!important` on every h1-h6 (thematiq: --nldesign-component-heading-font-
+   family), which drew this label in the body face; `!important` on the face
+   is the only lever that outranks it from a scoped class. */
 .today-first--card-light .today-first__card-title {
-	font-family: var(--today-first-mono, ui-monospace, monospace);
+	font-family: var(--today-first-mono, ui-monospace, monospace) !important;
+	font-size: 11px;
 	font-weight: 500;
-	color: var(--color-text-maxcontrast) !important;
+	line-height: 1.2;
+	color: var(--today-first-label, var(--color-text-maxcontrast)) !important;
+	margin-bottom: 10px;
+}
+
+/* The label's hex is 12px wide with an 8px gap, so the label starts 40px in
+   (board: 20px padding + hex + gap). */
+.today-first--card-light .today-first__card-title::before {
+	width: 12px;
+	height: 14px;
 }
 
 .today-first--card-light .today-first__row {
 	grid-template-columns: 28px minmax(0, 1fr) auto;
+	padding-inline: 0;
 	background: transparent;
 	border-bottom: 1px solid var(--color-border);
 	border-radius: 0;
@@ -791,12 +1076,12 @@ export default {
 
 .today-first--card-light .today-first__item--error .today-first__mark {
 	background: var(--color-error);
-	color: var(--color-error-text, var(--color-primary-element-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first--card-light .today-first__item--warning .today-first__mark {
 	background: var(--color-warning);
-	color: var(--color-warning-text, var(--color-main-text));
+	color: var(--today-first-severity-text);
 }
 
 .today-first--card-light .today-first__meta {
@@ -818,11 +1103,49 @@ export default {
 	.today-first {
 		grid-template-columns: minmax(0, 1fr);
 		padding: 24px 16px;
+		/* Stacked, the hero is as tall as its content (the grid cell follows). */
+		height: auto;
+		min-height: 100%;
 	}
 
 	.today-first__mesh {
 		height: 120px;
 	}
+}
+
+/* The page's More menu, docked at the hero's top right (board
+   conduction/LpToday): on the hero's ground in its own text colour, above the
+   mesh and clear of the card. The hero gains top room only while it holds it. */
+.today-first__controls {
+	position: absolute;
+	top: 8px;
+	inset-inline-end: 12px;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--today-first-text);
+}
+
+.today-first__controls:empty {
+	display: none;
+}
+
+.today-first:has(.today-first__controls:not(:empty)) {
+	padding-top: 56px;
+}
+
+.today-first__controls :deep(.button-vue),
+.today-first__controls :deep(.launchpad-status-slot) {
+	color: var(--today-first-text) !important;
+}
+
+.today-first__controls :deep(.button-vue:not(:hover):not(:focus-visible)) {
+	background-color: transparent !important;
+}
+
+.today-first__controls :deep(.button-vue:hover) {
+	background-color: var(--today-first-card) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

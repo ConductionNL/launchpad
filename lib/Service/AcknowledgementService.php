@@ -180,38 +180,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	}//end isAllowedToAcknowledge()
 
 	/**
-	 * Determine whether the given placement is an outstanding
-	 * (unacknowledged) mandatory item for `$userId`. Backs the
-	 * forced-delivery gate (REQ-ACK-002) and the re-acknowledge-on-change
-	 * branch split (REQ-ACK-005).
-	 *
-	 * When `reacknowledgeOnChange = 1` the user must hold a receipt for the
-	 * exact current content version; when `0`, any prior receipt for the
-	 * announcement satisfies the requirement.
-	 *
-	 * @param WidgetPlacement $placement The placement.
-	 * @param string $userId The user ID.
-	 *
-	 * @return bool True when the item is outstanding for the user.
-	 *
-	 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
-	 */
-	public function isOutstanding(WidgetPlacement $placement, string $userId): bool {
-		if ($placement->getRequiresAcknowledgement() !== 1) {
-			return false;
-		}
-
-		$key = (string)$placement->getAnnouncementKey();
-		if ($key === '') {
-			return false;
-		}
-
-		$versions = $this->confirmedVersions(userId: $userId, keys: [$key]);
-
-		return self::outstandingGiven(placement: $placement, versions: ($versions[$key] ?? []));
-	}//end isOutstanding()
-
-	/**
 	 * Whether a mandatory placement is still outstanding, given the content
 	 * versions the user holds a receipt for on its announcement. With
 	 * `reacknowledgeOnChange = 1` only the current version satisfies; with

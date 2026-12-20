@@ -18,20 +18,37 @@ test.describe('The Marketplace page header', () => {
 	/*
 	 * @e2e runtime-shell::more-is-the-last-button-of-the-store-page-header
 	 */
-	test('Publish is the header\'s last button and no More is rendered', async ({ page }) => {
+	test("Publish is the header's last button and no More is rendered", async ({
+		page,
+	}) => {
 		await page.goto(STORE_URL, { waitUntil: 'domcontentloaded' })
 		const publish = page.locator('[data-testid="store-publish"]').first()
 		await expect(publish).toBeVisible({ timeout: 60_000 })
 
 		const row = page.locator('.cn-page-header > .cn-store-page__header-actions')
 		const last = await row.evaluate((el) => {
-			const buttons = Array.from(el.querySelectorAll('button, a[role="button"]'))
-				.filter((b) => (b as HTMLElement).offsetParent !== null)
-			return buttons.length > 0 ? buttons[buttons.length - 1].closest('[data-testid]')?.getAttribute('data-testid') ?? null : null
+			const buttons = Array.from(
+				el.querySelectorAll('button, a[role="button"]'),
+			).filter((b) => (b as HTMLElement).offsetParent !== null)
+			return buttons.length > 0
+				? (buttons[buttons.length - 1]
+						.closest('[data-testid]')
+						?.getAttribute('data-testid') ?? null)
+				: null
 		})
 		expect(last).toBe('store-publish')
-		await expect(page.locator('[data-testid="launchpad-page-menu"]')).toHaveCount(0)
-		await expect(page.locator('#app-content-vue [data-testid="launchpad-more-menu-trigger"]')).toHaveCount(0)
-		await expect(page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-entry-StoreMenu"]')).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.locator('[data-testid="launchpad-page-menu"]'),
+		).toHaveCount(0)
+		await expect(
+			page.locator(
+				'#app-content-vue [data-testid="launchpad-more-menu-trigger"]',
+			),
+		).toHaveCount(0)
+		await expect(
+			page.locator(
+				'[data-testid="cn-nav"] [data-testid="cn-nav-entry-StoreMenu"]',
+			),
+		).toBeVisible({ timeout: 30_000 })
 	})
 })

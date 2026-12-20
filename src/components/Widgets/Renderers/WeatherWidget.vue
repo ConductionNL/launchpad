@@ -8,9 +8,14 @@
 		<!-- While loading, the reading waits as a counter (a number and its
 		     label in grey), the shape it loads into; no spinner. The words stay
 		     for assistive technology. -->
-		<div v-if="loading" class="weather-widget__state weather-widget__state--loading" data-testid="weather-widget-loading">
+		<div
+			v-if="loading"
+			class="weather-widget__state weather-widget__state--loading"
+			data-testid="weather-widget-loading">
 			<CnWidgetPlaceholder shape="counter" :count="1" />
-			<span class="hidden-visually">{{ t('launchpad', 'Loading weather…') }}</span>
+			<span class="hidden-visually">{{
+				t('launchpad', 'Loading weather…')
+			}}</span>
 		</div>
 
 		<div
@@ -51,13 +56,22 @@
 				:title="reading.conditionText"
 				class="weather-widget__icon" />
 			<div class="weather-widget__details">
-				<span v-if="reading.stale" class="weather-widget__badge" role="status">
+				<span
+					v-if="reading.stale"
+					class="weather-widget__badge"
+					role="status">
 					{{ t('launchpad', 'Showing last known reading') }}
 				</span>
 				<span class="weather-widget__location">{{ reading.location }}</span>
 				<span class="weather-widget__line">
-					<strong class="weather-widget__temp" :aria-label="temperatureAriaLabel">{{ temperatureText }}</strong>
-					<span class="weather-widget__condition-text">{{ reading.conditionText }}</span>
+					<strong
+						class="weather-widget__temp"
+						:aria-label="temperatureAriaLabel"
+						>{{ temperatureText }}</strong
+					>
+					<span class="weather-widget__condition-text">{{
+						reading.conditionText
+					}}</span>
 				</span>
 			</div>
 		</div>
@@ -247,9 +261,15 @@ export default {
 		 */
 		notConfiguredHint() {
 			if ((this.content?.location || '').trim() !== '') {
-				return t('launchpad', 'An administrator sets the weather provider in Launchpad\'s admin settings, on the Controls tab.')
+				return t(
+					'launchpad',
+					"An administrator sets the weather provider in Launchpad's admin settings, on the Controls tab.",
+				)
 			}
-			return t('launchpad', 'Set your location in the weather status, or give this widget a location.')
+			return t(
+				'launchpad',
+				'Set your location in the weather status, or give this widget a location.',
+			)
 		},
 
 		/**
@@ -262,10 +282,16 @@ export default {
 		 * @return {string|null}
 		 */
 		providerSettingsUrl() {
-			if ((this.content?.location || '').trim() === '' || getCurrentUser()?.isAdmin !== true) {
+			if (
+				(this.content?.location || '').trim() === ''
+				|| getCurrentUser()?.isAdmin !== true
+			) {
 				return null
 			}
-			return generateUrl('/settings/admin/launchpad') + '#controls/section-weather-provider'
+			return (
+				generateUrl('/settings/admin/launchpad')
+				+ '#controls/section-weather-provider'
+			)
 		},
 
 		/**

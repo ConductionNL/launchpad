@@ -114,13 +114,35 @@ describe('WidgetBridge OCA.Dashboard exposure (CnNcWidgetWidget contract)', () =
 
 	it('setWidgetMetadata passes on the items API versions a widget serves', () => {
 		widgetBridge.setWidgetMetadata([
-			{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] },
+			{
+				id: 'recommendations',
+				title: 'Recommended files',
+				itemApiVersions: [1],
+			},
 			{ id: 'tasks', title: 'Tasks', itemApiVersions: [] },
 			{ id: 'notes', title: 'Notes' },
 		])
-		expect(window.OCA.Dashboard.getWidget('recommendations').itemApiVersions).toEqual([1])
+		expect(
+			window.OCA.Dashboard.getWidget('recommendations').itemApiVersions,
+		).toEqual([1])
 		expect(window.OCA.Dashboard.getWidget('tasks').itemApiVersions).toEqual([])
-		expect('itemApiVersions' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
+		expect('itemApiVersions' in window.OCA.Dashboard.getWidget('notes')).toBe(
+			false,
+		)
+	})
+
+	it('setWidgetMetadata passes on a widget\'s buttons, such as its "more" link', () => {
+		const more = {
+			type: 'more',
+			text: 'More favorites',
+			link: '/apps/files/favorites',
+		}
+		widgetBridge.setWidgetMetadata([
+			{ id: 'favorites', title: 'Favorite files', buttons: [more] },
+			{ id: 'notes', title: 'Notes' },
+		])
+		expect(window.OCA.Dashboard.getWidget('favorites').buttons).toEqual([more])
+		expect('buttons' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
 	})
 
 	it('setWidgetMetadata tolerates non-array input', () => {
@@ -133,7 +155,9 @@ describe('WidgetBridge mounting clears the container without HTML injection', ()
 		const container = document.createElement('div')
 		container.appendChild(document.createElement('span'))
 		const seen = []
-		widgetBridge.widgetCallbacks.set('notes', (el) => seen.push(el.childNodes.length))
+		widgetBridge.widgetCallbacks.set('notes', (el) =>
+			seen.push(el.childNodes.length),
+		)
 
 		widgetBridge.mountWidget('notes', container, {})
 
@@ -144,7 +168,9 @@ describe('WidgetBridge mounting clears the container without HTML injection', ()
 		const container = document.createElement('div')
 		container.appendChild(document.createElement('span'))
 		const seen = []
-		widgetBridge.statusCallbacks.set('weather', (el) => seen.push(el.childNodes.length))
+		widgetBridge.statusCallbacks.set('weather', (el) =>
+			seen.push(el.childNodes.length),
+		)
 
 		widgetBridge.mountStatusWidget('weather', container)
 
@@ -161,13 +187,31 @@ describe('WidgetBridge absent widgets (absent-widget-asks-no-items)', () => {
 	})
 
 	it('answers an id outside a complete catalogue as serving no items API', () => {
-		widgetBridge.setWidgetMetadata([{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] }], { complete: true })
-		expect(window.OCA.Dashboard.getWidget('mail-unread')).toEqual({ id: 'mail-unread', itemApiVersions: [] })
-		expect(window.OCA.Dashboard.getWidget('recommendations')).toMatchObject({ id: 'recommendations', itemApiVersions: [1] })
+		widgetBridge.setWidgetMetadata(
+			[
+				{
+					id: 'recommendations',
+					title: 'Recommended files',
+					itemApiVersions: [1],
+				},
+			],
+			{ complete: true },
+		)
+		expect(window.OCA.Dashboard.getWidget('mail-unread')).toEqual({
+			id: 'mail-unread',
+			itemApiVersions: [],
+			registered: false,
+		})
+		expect(window.OCA.Dashboard.getWidget('recommendations')).toMatchObject({
+			id: 'recommendations',
+			itemApiVersions: [1],
+		})
 	})
 
 	it('answers null for an unknown id when a role allow-list narrows the catalogue', () => {
-		widgetBridge.setWidgetMetadata([{ id: 'recommendations' }], { complete: false })
+		widgetBridge.setWidgetMetadata([{ id: 'recommendations' }], {
+			complete: false,
+		})
 		expect(window.OCA.Dashboard.getWidget('mail-unread')).toBeNull()
 	})
 
@@ -177,9 +221,14 @@ describe('WidgetBridge absent widgets (absent-widget-asks-no-items)', () => {
 	})
 
 	it('keeps a widget registered by callback over the absent answer', () => {
-		widgetBridge.setWidgetMetadata([{ id: 'recommendations' }], { complete: true })
+		widgetBridge.setWidgetMetadata([{ id: 'recommendations' }], {
+			complete: true,
+		})
 		const callback = () => {}
 		window.OCA.Dashboard.register('notes', callback)
-		expect(window.OCA.Dashboard.getWidget('notes')).toMatchObject({ id: 'notes', callback })
+		expect(window.OCA.Dashboard.getWidget('notes')).toMatchObject({
+			id: 'notes',
+			callback,
+		})
 	})
 })

@@ -22,7 +22,8 @@ const RENDERERS = path.resolve(__dirname, '..')
  * @return {string[]} The declaration blocks.
  */
 function blocksFor(file, needle) {
-	const style = fs.readFileSync(path.join(RENDERERS, file), 'utf8').split('<style')[1] || ''
+	const style =
+		fs.readFileSync(path.join(RENDERERS, file), 'utf8').split('<style')[1] || ''
 	const out = []
 	for (const match of style.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 		if (match[1].includes(needle)) {
@@ -34,13 +35,19 @@ function blocksFor(file, needle) {
 
 describe('status colours as text', () => {
 	it('the attention list paints an error row\'s "when" in the error text colour', () => {
-		const blocks = blocksFor('AttentionWidget.vue', '.attention-widget__item--error .attention-widget__when')
+		const blocks = blocksFor(
+			'AttentionWidget.vue',
+			'.attention-widget__item--error .attention-widget__when',
+		)
 		expect(blocks).toHaveLength(1)
 		expect(blocks[0]).toMatch(/color:\s*var\(--color-error-text\)/)
 	})
 
 	it('the attention list paints a warning row\'s "when" in the warning text colour', () => {
-		const blocks = blocksFor('AttentionWidget.vue', '.attention-widget__item--warning .attention-widget__when')
+		const blocks = blocksFor(
+			'AttentionWidget.vue',
+			'.attention-widget__item--warning .attention-widget__when',
+		)
 		expect(blocks).toHaveLength(1)
 		expect(blocks[0]).toMatch(/color:\s*var\(--color-warning-text\)/)
 	})

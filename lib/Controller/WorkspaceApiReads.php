@@ -57,6 +57,12 @@ class WorkspaceApiReads {
 	public const MAX_FILES_WIDGETS = 4;
 
 	/**
+	 * At most this many weather widgets get their reading carried; the rest
+	 * ask, so a crowded dashboard cannot make the page itself slow.
+	 */
+	public const MAX_WEATHER_WIDGETS = 2;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The app container; a controller is
@@ -118,7 +124,7 @@ class WorkspaceApiReads {
 				),
 				...$this->resolvedReads(dashboard: $dashboard, opening: $opening),
 				...$this->filesReads(layout: $layout),
-				...$this->attentionReads(layout: $layout),
+				...$this->widgetReads(layout: $layout),
 			];
 		}
 
@@ -295,6 +301,77 @@ class WorkspaceApiReads {
 
 		return [];
 	}//end attentionReads()
+
+	/**
+	 * The reads the dashboard's widgets ask while they mount: the attention
+	 * sources and the weather readings.
+	 *
+	 * @param array $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The reads, null where one was left out.
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	private function widgetReads(array $layout): array {
+		return [...$this->attentionReads(layout: $layout), ...$this->weatherReads(layout: $layout)];
+	}//end widgetReads()
+
+	/**
+	 * GET /api/weather/{placementId} of each visible weather widget on the
+	 * layout, at most {@see self::MAX_WEATHER_WIDGETS}: the request has no
+	 * query, so the page answers it exactly as the browser would ask it, and
+	 * the Workspace no longer waits on one more round trip while it loads.
+	 *
+	 * @param array $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The reads, null where one was left out.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private function weatherReads(array $layout): array {
+		$reads = [];
+		foreach ($this->weatherPlacementIds(layout: $layout) as $placementId) {
+			$reads[] = $this->read(
+				request: ['path' => '/api/weather/'.$placementId],
+				read: fn (): mixed => $this->container->get(WeatherController::class)->show(placementId: $placementId)
+			);
+		}
+
+		return $reads;
+	}//end weatherReads()
+
+	/**
+	 * The ids of the visible weather widgets on the layout, at most
+	 * {@see self::MAX_WEATHER_WIDGETS}, in layout order.
+	 *
+	 * @param array $layout The serialised placements.
+	 *
+	 * @return list<int> The placement ids.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private function weatherPlacementIds(array $layout): array {
+		$visible = array_filter($layout, static fn (mixed $placement): bool => self::isVisibleWidget(placement: $placement, widgetId: 'weather'));
+
+		return array_slice(array_map(static fn (array $placement): int => (int)$placement['id'], array_values($visible)), 0, self::MAX_WEATHER_WIDGETS);
+	}//end weatherPlacementIds()
+
+	/**
+	 * Whether a serialised placement is a visible, stored widget of one type.
+	 *
+	 * @param mixed  $placement The placement.
+	 * @param string $widgetId  The widget type.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private static function isVisibleWidget(mixed $placement, string $widgetId): bool {
+		return is_array($placement) === true
+			&& ($placement['widgetId'] ?? '') === $widgetId
+			&& (int)($placement['isVisible'] ?? 1) === 1
+			&& (int)($placement['id'] ?? 0) > 0;
+	}//end isVisibleWidget()
 
 	/**
 	 * Make one read; keep it only when it answered 200 (see CarriedApiRead).

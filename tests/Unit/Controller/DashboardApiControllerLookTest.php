@@ -190,7 +190,7 @@ class DashboardApiControllerLookTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(
-			['status' => 'error', 'error' => 'contrast_too_low', 'ratio' => 1.1, 'message' => 'Buttons in this colour are hard to see (contrast 1.1 to 1, needs 3 to 1)'],
+			['status' => 'error', 'error' => 'contrast_too_low', 'ratio' => 1.1, 'message' => 'Buttons in this color are hard to see (contrast 1.1 to 1, needs 3 to 1)'],
 			$response->getData()
 		);
 	}

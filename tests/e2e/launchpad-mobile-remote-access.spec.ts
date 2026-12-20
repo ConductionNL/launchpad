@@ -129,7 +129,11 @@ test.afterAll(async () => {
 test('REQ-MRA-006: on a 375 px phone the role-scoped quicklinks widget renders the curated app list', async ({
 	browser,
 }) => {
-	const { context, page } = await loginAs(browser, viewer!.username, viewer!.password)
+	const { context, page } = await loginAs(
+		browser,
+		viewer!.username,
+		viewer!.password,
+	)
 	try {
 		await page.setViewportSize({ width: 375, height: 812 })
 		await page.goto('/index.php/apps/launchpad')
@@ -155,7 +159,9 @@ test('REQ-MRA-006: on a 375 px phone the role-scoped quicklinks widget renders t
 		// The role rule is what scopes it: the list for another role is absent.
 		await expect(page.getByText(OTHER_ROLE_LINK)).toHaveCount(0)
 		await expect(
-			page.locator(`[data-placement-id="${otherRoleId}"] .cn-quicklinks-widget`),
+			page.locator(
+				`[data-placement-id="${otherRoleId}"] .cn-quicklinks-widget`,
+			),
 		).toHaveCount(0)
 	} finally {
 		await context.close()

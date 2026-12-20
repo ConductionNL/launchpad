@@ -224,7 +224,9 @@ test('REQ-SAW-001: the widget picker offers Spend analytics and its window mount
 	// The picker lists Spend analytics as a Launchpad type; picking it opens
 	// the "Set up widget" window on that type, without a type select (REQ-WDG-010).
 	await openAddWidgetModal(page, 'spend-analytics')
-	const dialog = page.getByRole('dialog', { name: /^Set up widget: Spend analytics$/ })
+	const dialog = page.getByRole('dialog', {
+		name: /^Set up widget: Spend analytics$/,
+	})
 	await expect(dialog, 'the window names the picked type').toBeVisible()
 	await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 
@@ -408,7 +410,7 @@ test('REQ-SAW-005: with financeq not installed the widget shows its empty state 
 		expect(status, 'the GraphQL call returns 404').toBe(404)
 		const widget = spendWidget(page, id)
 		await expect(
-			widget.getByText('No spend data — financeq is not installed'),
+			widget.getByText('No spend data: financeq is not installed'),
 		).toBeVisible({ timeout: 15_000 })
 		// Not an error panel: no cards, no thrown red state.
 		await expect(widget.locator('.cn-spend-analytics-widget__card')).toHaveCount(
@@ -423,9 +425,13 @@ test('REQ-SAW-005: with financeq not installed the widget shows its empty state 
 				.getByText(NEIGHBOUR_TEXT),
 		).toBeVisible()
 		await openSidebar(page)
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeVisible()
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-panel"]'),
+		).toBeVisible()
 		await closeSidebar(page)
-		await expect(page.locator('[data-testid="launchpad-more-menu-panel"]')).toBeHidden()
+		await expect(
+			page.locator('[data-testid="launchpad-more-menu-panel"]'),
+		).toBeHidden()
 	} finally {
 		await unplace(id)
 	}
@@ -497,7 +503,7 @@ test('REQ-SAW-005: financeq data with procest absent keeps the cards and empties
 		})
 		await expect(
 			panel.locator('.cn-spend-analytics-widget__inline-empty'),
-		).toHaveText(/No vendor data — procest is not installed/)
+		).toHaveText(/No vendor data: procest is not installed/)
 		await expect(panel.locator('.cn-spend-analytics-widget__row')).toHaveCount(0)
 
 		// The rest of the widget is not disabled: the period still re-queries.

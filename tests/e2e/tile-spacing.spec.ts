@@ -18,16 +18,24 @@
 
 import { expect, test } from '@playwright/test'
 
-test('the start page link tiles fill their cells: the grid gutter is the only space between them, corners 8px', async ({ page }) => {
+test('the start page link tiles fill their cells: the grid gutter is the only space between them, corners 8px', async ({
+	page,
+}) => {
 	test.setTimeout(120_000)
 	await page.goto('/index.php/apps/launchpad/start')
 
 	const tiles = page.locator('.launchpad-grid-item:has(.cn-dash-tile-widget)')
 	await expect(tiles.first()).toBeAttached({ timeout: 30_000 })
 	const count = await tiles.count()
-	expect(count, 'the Working together row holds several link tiles').toBeGreaterThanOrEqual(2)
+	expect(
+		count,
+		'the Working together row holds several link tiles',
+	).toBeGreaterThanOrEqual(2)
 
-	const boxes: Array<{ cell: { x: number, y: number, width: number, height: number }, box: { x: number, y: number, width: number, height: number } }> = []
+	const boxes: Array<{
+		cell: { x: number; y: number; width: number; height: number }
+		box: { x: number; y: number; width: number; height: number }
+	}> = []
 	for (let i = 0; i < count; i++) {
 		const item = tiles.nth(i)
 		await item.scrollIntoViewIfNeeded()
@@ -37,21 +45,40 @@ test('the start page link tiles fill their cells: the grid gutter is the only sp
 		const cell = (await item.boundingBox())!
 		const box = (await tile.boundingBox())!
 		// Each link tile is as large as its cell: no inset of its own.
-		expect(Math.abs(box.x - cell.x), 'the tile starts at its cell').toBeLessThanOrEqual(1)
-		expect(Math.abs(box.y - cell.y), 'the tile starts at its cell').toBeLessThanOrEqual(1)
-		expect(Math.abs(box.width - cell.width), 'the tile is as wide as its cell').toBeLessThanOrEqual(1)
-		expect(Math.abs(box.height - cell.height), 'the tile is as tall as its cell').toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(box.x - cell.x),
+			'the tile starts at its cell',
+		).toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(box.y - cell.y),
+			'the tile starts at its cell',
+		).toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(box.width - cell.width),
+			'the tile is as wide as its cell',
+		).toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(box.height - cell.height),
+			'the tile is as tall as its cell',
+		).toBeLessThanOrEqual(1)
 		boxes.push({ cell, box })
 	}
 
 	// Two tiles on one row stand one gutter apart: the gutter between their
 	// cells, nothing more.
-	const row = boxes.filter((b) => Math.abs(b.box.y - boxes[0].box.y) <= 1).sort((a, b) => a.box.x - b.box.x)
-	expect(row.length, 'at least two link tiles share a row').toBeGreaterThanOrEqual(2)
+	const row = boxes
+		.filter((b) => Math.abs(b.box.y - boxes[0].box.y) <= 1)
+		.sort((a, b) => a.box.x - b.box.x)
+	expect(row.length, 'at least two link tiles share a row').toBeGreaterThanOrEqual(
+		2,
+	)
 	for (let i = 1; i < row.length; i++) {
 		const tileGap = row[i].box.x - (row[i - 1].box.x + row[i - 1].box.width)
 		const cellGap = row[i].cell.x - (row[i - 1].cell.x + row[i - 1].cell.width)
-		expect(Math.abs(tileGap - cellGap), 'the gutter is the only space between two tiles').toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(tileGap - cellGap),
+			'the gutter is the only space between two tiles',
+		).toBeLessThanOrEqual(1)
 		expect(tileGap, 'two tiles stand one gutter apart').toBeLessThanOrEqual(17)
 	}
 })

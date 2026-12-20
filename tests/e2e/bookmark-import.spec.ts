@@ -16,8 +16,15 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
-import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
-import { openTileAppChooser, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import {
+	removeSeededDashboard,
+	seedActiveDashboard,
+} from './support/dashboardFixture.ts'
+import {
+	openTileAppChooser,
+	saveEditDraft,
+	switchToDashboard,
+} from './support/dashboardSwitcher.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -69,17 +76,20 @@ let dashboard: SeededDashboard | null = null
 test.beforeAll(async () => {
 	api = await adminApi()
 	dashboard = await seedActiveDashboard(api, `E2E bookmark import ${STAMP}`)
-	const tile = await api.post(`/index.php/apps/launchpad/api/dashboard/${dashboard.id}/tile`, {
-		data: {
-			title: `Bestaand ${STAMP}`,
-			linkType: 'url',
-			linkValue: 'https://example.invalid/bestaand',
-			gridX: 0,
-			gridY: 0,
-			gridWidth: 3,
-			gridHeight: 3,
+	const tile = await api.post(
+		`/index.php/apps/launchpad/api/dashboard/${dashboard.id}/tile`,
+		{
+			data: {
+				title: `Bestaand ${STAMP}`,
+				linkType: 'url',
+				linkValue: 'https://example.invalid/bestaand',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 3,
+				gridHeight: 3,
+			},
 		},
-	})
+	)
 	expect(tile.status(), await tile.text()).toBeLessThan(300)
 })
 
@@ -90,7 +100,9 @@ test.afterAll(async () => {
 
 // @e2e tiles::import-one-folder
 // @e2e tiles::a-script-bookmark-is-skipped
-test('one ticked folder becomes a container at the bottom, the other is left out', async ({ page }) => {
+test('one ticked folder becomes a container at the bottom, the other is left out', async ({
+	page,
+}) => {
 	await page.goto('/index.php/apps/launchpad/')
 	// The dashboards sidebar and its row menu are gone (more-menu-favourites):
 	// the import is reached through edit mode → Add widget → App or link tile
@@ -116,7 +128,9 @@ test('one ticked folder becomes a container at the bottom, the other is left out
 	const container = page.locator('.container-widget').filter({ hasText: WORK })
 	await expect(container).toBeVisible({ timeout: 15_000 })
 	await expect(container.locator('.container-widget__child')).toHaveCount(3)
-	await expect(page.locator('.container-widget').filter({ hasText: PRIVATE })).toHaveCount(0)
+	await expect(
+		page.locator('.container-widget').filter({ hasText: PRIVATE }),
+	).toHaveCount(0)
 	// The script bookmark was skipped, so the dialog stays open to say so
 	// (REQ-BMI-001); close it to reach the edit bar.
 	await expect(dialog).toContainText('1 skipped')
@@ -126,14 +140,19 @@ test('one ticked folder becomes a container at the bottom, the other is left out
 	// REQ-EDIT-002): the server holds it only after Save.
 	expect(await saveEditDraft(page)).toBe(200)
 
-	const listed = await api.get(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`)
+	const listed = await api.get(
+		`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`,
+	)
 	expect(listed.status(), await listed.text()).toBe(200)
 	const body = await listed.json()
-	const placements: Array<Record<string, any>> = body.placements ?? body.dashboard?.placements ?? []
+	const placements: Array<Record<string, any>> =
+		body.placements ?? body.dashboard?.placements ?? []
 	const imported = placements.find((p) => p.widgetId === 'container')
 	const existing = placements.find((p) => p.widgetId !== 'container')
 	expect(imported, JSON.stringify(placements)).toBeTruthy()
 	expect(existing, JSON.stringify(placements)).toBeTruthy()
-	expect(Number(imported!.gridY)).toBeGreaterThanOrEqual(Number(existing!.gridY) + Number(existing!.gridHeight))
+	expect(Number(imported!.gridY)).toBeGreaterThanOrEqual(
+		Number(existing!.gridY) + Number(existing!.gridHeight),
+	)
 	expect(placements.filter((p) => p.widgetId === 'container')).toHaveLength(1)
 })

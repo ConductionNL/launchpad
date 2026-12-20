@@ -19,13 +19,21 @@
  */
 export function filterRows(rows, term, fields) {
 	const list = Array.isArray(rows) ? rows : []
-	const needle = String(term || '').trim().toLowerCase()
+	const needle = String(term || '')
+		.trim()
+		.toLowerCase()
 	if (needle === '') {
 		return list.slice()
 	}
 
-	return list.filter((row) => fields.some((field) => {
-		const value = row ? row[field] : undefined
-		return value !== undefined && value !== null && String(value).toLowerCase().includes(needle)
-	}))
+	return list.filter((row) =>
+		fields.some((field) => {
+			const value = row ? row[field] : undefined
+			return (
+				value !== undefined
+				&& value !== null
+				&& String(value).toLowerCase().includes(needle)
+			)
+		}),
+	)
 }

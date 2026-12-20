@@ -102,7 +102,12 @@ export function adoptStatusLine(slot, doc = document) {
  */
 export function statusText(waiting) {
 	if (waiting > 0) {
-		return n('launchpad', 'Still loading %n widget', 'Still loading %n widgets', waiting)
+		return n(
+			'launchpad',
+			'Still loading %n widget',
+			'Still loading %n widgets',
+			waiting,
+		)
 	}
 	return t('launchpad', 'All widgets loaded')
 }
@@ -137,12 +142,15 @@ function releaseHeldWidth(node) {
  * @return {{update: (waiting: number) => void, stop: () => void, done: () => boolean}} The driver.
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
-export function createStatusLine(node, {
-	interval = STATUS_INTERVAL,
-	now = () => Date.now(),
-	setTimer = (fn, ms) => setTimeout(fn, ms),
-	clearTimer = (id) => clearTimeout(id),
-} = {}) {
+export function createStatusLine(
+	node,
+	{
+		interval = STATUS_INTERVAL,
+		now = () => Date.now(),
+		setTimer = (fn, ms) => setTimeout(fn, ms),
+		clearTimer = (id) => clearTimeout(id),
+	} = {},
+) {
 	// The shell's "Loading widgets" counts as the first text.
 	let lastChange = now()
 	let pending = null
@@ -211,8 +219,9 @@ export function createStatusLine(node, {
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 export function firstScreenItems(root, viewportHeight) {
-	return [...root.querySelectorAll('.grid-stack-item')]
-		.filter((item) => item.getBoundingClientRect().top < viewportHeight)
+	return [...root.querySelectorAll('.grid-stack-item')].filter(
+		(item) => item.getBoundingClientRect().top < viewportHeight,
+	)
 }
 
 /**
@@ -237,7 +246,10 @@ export function countWaitingWidgets({
 }) {
 	const line = createStatusLine(node, clock)
 	const items = firstScreenItems(root, viewportHeight)
-	const waiting = () => items.filter((item) => item.isConnected && item.querySelector('[aria-busy="true"]')).length
+	const waiting = () =>
+		items.filter(
+			(item) => item.isConnected && item.querySelector('[aria-busy="true"]'),
+		).length
 	let observer = null
 	const stop = () => {
 		observer?.disconnect()
@@ -253,7 +265,12 @@ export function countWaitingWidgets({
 	}
 	if (typeof Observer === 'function') {
 		observer = new Observer(recount)
-		observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-busy'] })
+		observer.observe(root, {
+			subtree: true,
+			childList: true,
+			attributes: true,
+			attributeFilter: ['aria-busy'],
+		})
 	}
 	recount()
 	return stop

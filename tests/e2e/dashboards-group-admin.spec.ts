@@ -140,7 +140,9 @@ test.describe('dashboards — group dashboards for administrators (REQ-DASH-046,
 		const defaultCount = (await listGroup('default')).length
 
 		await openTab(page)
-		const rows = page.locator('[data-test="group-dashboards-list"] tbody > tr[data-test^="group-dashboards-row-"]')
+		const rows = page.locator(
+			'[data-test="group-dashboards-list"] tbody > tr[data-test^="group-dashboards-row-"]',
+		)
 		await expect(rows.first()).toHaveAttribute(
 			'data-test',
 			'group-dashboards-row-default',

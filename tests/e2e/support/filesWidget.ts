@@ -70,7 +70,10 @@ export async function apiAs(who?: Account): Promise<APIRequestContext> {
  * @return the URL path.
  */
 export function davUrl(user: string, path: string): string {
-	const segments = path.split('/').filter((s) => s !== '').map(encodeURIComponent)
+	const segments = path
+		.split('/')
+		.filter((s) => s !== '')
+		.map(encodeURIComponent)
 	return `/remote.php/dav/files/${encodeURIComponent(user)}/${segments.join('/')}`
 }
 
@@ -82,12 +85,20 @@ export function davUrl(user: string, path: string): string {
  * @param path the folder path.
  * @return nothing.
  */
-export async function mkdirs(api: APIRequestContext, user: string, path: string): Promise<void> {
+export async function mkdirs(
+	api: APIRequestContext,
+	user: string,
+	path: string,
+): Promise<void> {
 	const parts = path.split('/').filter((s) => s !== '')
 	for (let i = 1; i <= parts.length; i++) {
-		const res = await api.fetch(davUrl(user, parts.slice(0, i).join('/')), { method: 'MKCOL' })
+		const res = await api.fetch(davUrl(user, parts.slice(0, i).join('/')), {
+			method: 'MKCOL',
+		})
 		// 405 = already exists, which is fine for a parent.
-		expect([201, 405], `MKCOL ${parts.slice(0, i).join('/')}`).toContain(res.status())
+		expect([201, 405], `MKCOL ${parts.slice(0, i).join('/')}`).toContain(
+			res.status(),
+		)
 	}
 }
 
@@ -108,7 +119,9 @@ export async function putFile(
 	body: string | Buffer = 'e2e',
 	mtime?: number,
 ): Promise<void> {
-	const headers: Record<string, string> = { 'Content-Type': 'application/octet-stream' }
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/octet-stream',
+	}
 	if (mtime !== undefined) {
 		headers['X-OC-Mtime'] = String(mtime)
 	}
@@ -124,8 +137,15 @@ export async function putFile(
  * @param path the path.
  * @return true when PROPFIND finds it.
  */
-export async function davExists(api: APIRequestContext, user: string, path: string): Promise<boolean> {
-	const res = await api.fetch(davUrl(user, path), { method: 'PROPFIND', headers: { Depth: '0' } })
+export async function davExists(
+	api: APIRequestContext,
+	user: string,
+	path: string,
+): Promise<boolean> {
+	const res = await api.fetch(davUrl(user, path), {
+		method: 'PROPFIND',
+		headers: { Depth: '0' },
+	})
 	return res.status() === 207
 }
 
@@ -137,11 +157,16 @@ export async function davExists(api: APIRequestContext, user: string, path: stri
  * @param path the path.
  * @return the file id.
  */
-export async function fileIdOf(api: APIRequestContext, user: string, path: string): Promise<number> {
+export async function fileIdOf(
+	api: APIRequestContext,
+	user: string,
+	path: string,
+): Promise<number> {
 	const res = await api.fetch(davUrl(user, path), {
 		method: 'PROPFIND',
 		headers: { Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+		data:
+			'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
 			+ '<d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	expect(res.status(), `PROPFIND ${path}`).toBe(207)
@@ -158,7 +183,11 @@ export async function fileIdOf(api: APIRequestContext, user: string, path: strin
  * @param path the path.
  * @return the content.
  */
-export async function readFile(api: APIRequestContext, user: string, path: string): Promise<Buffer> {
+export async function readFile(
+	api: APIRequestContext,
+	user: string,
+	path: string,
+): Promise<Buffer> {
 	const res = await api.get(davUrl(user, path))
 	expect(res.status(), `GET ${path}`).toBe(200)
 	return res.body()
@@ -172,16 +201,26 @@ export async function readFile(api: APIRequestContext, user: string, path: strin
  * @param path the path.
  * @return nothing.
  */
-export async function davRemove(api: APIRequestContext, user: string, path: string): Promise<void> {
+export async function davRemove(
+	api: APIRequestContext,
+	user: string,
+	path: string,
+): Promise<void> {
 	// A viewer's page that just listed the folder may still hold a shared
 	// lock on it (its thumbnails load after the list), and Nextcloud then
 	// answers 423 Locked. That lock lasts one request, so wait it out rather
 	// than leave the folder in place and test against a folder still there.
-	await expect.poll(async () => (await api.fetch(davUrl(user, path), { method: 'DELETE' })).status(), {
-		message: `DELETE ${path} stays locked`,
-		timeout: 15_000,
-		intervals: [250, 500, 1_000],
-	}).not.toBe(423)
+	await expect
+		.poll(
+			async () =>
+				(await api.fetch(davUrl(user, path), { method: 'DELETE' })).status(),
+			{
+				message: `DELETE ${path} stays locked`,
+				timeout: 15_000,
+				intervals: [250, 500, 1_000],
+			},
+		)
+		.not.toBe(423)
 }
 
 /**
@@ -192,19 +231,29 @@ export async function davRemove(api: APIRequestContext, user: string, path: stri
  * @param name the original file name.
  * @return the WebDAV hrefs of the matching trash entries.
  */
-export async function trashEntries(api: APIRequestContext, user: string, name: string): Promise<string[]> {
-	const res = await api.fetch(`/remote.php/dav/trashbin/${encodeURIComponent(user)}/trash`, {
-		method: 'PROPFIND',
-		headers: { Depth: '1', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">'
-			+ '<d:prop><nc:trashbin-filename/></d:prop></d:propfind>',
-	})
+export async function trashEntries(
+	api: APIRequestContext,
+	user: string,
+	name: string,
+): Promise<string[]> {
+	const res = await api.fetch(
+		`/remote.php/dav/trashbin/${encodeURIComponent(user)}/trash`,
+		{
+			method: 'PROPFIND',
+			headers: { Depth: '1', 'Content-Type': 'application/xml' },
+			data:
+				'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">'
+				+ '<d:prop><nc:trashbin-filename/></d:prop></d:propfind>',
+		},
+	)
 	expect(res.status(), 'PROPFIND trashbin').toBe(207)
 	const xml = await res.text()
 	const hrefs: string[] = []
 	for (const block of xml.split(/<d:response>/).slice(1)) {
 		const href = block.match(/<d:href>([^<]+)<\/d:href>/)?.[1]
-		const original = block.match(/<nc:trashbin-filename>([^<]*)<\/nc:trashbin-filename>/)?.[1]
+		const original = block.match(
+			/<nc:trashbin-filename>([^<]*)<\/nc:trashbin-filename>/,
+		)?.[1]
 		if (href && original === name) {
 			hrefs.push(href)
 		}
@@ -228,7 +277,14 @@ export async function seedFilesPlacement(
 	gridY = 12,
 ): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
-		data: { widgetId: 'files', gridX: 0, gridY, gridWidth: 12, gridHeight: 8, content },
+		data: {
+			widgetId: 'files',
+			gridX: 0,
+			gridY,
+			gridWidth: 12,
+			gridHeight: 8,
+			content,
+		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
@@ -244,7 +300,10 @@ export async function seedFilesPlacement(
  * @param ids the placement ids.
  * @return nothing.
  */
-export async function removePlacements(api: APIRequestContext, ids: number[]): Promise<void> {
+export async function removePlacements(
+	api: APIRequestContext,
+	ids: number[],
+): Promise<void> {
 	for (const id of ids.splice(0)) {
 		await api.delete(`${API}/widgets/${id}`)
 	}
@@ -278,10 +337,15 @@ export async function placementsOf(
  * @param dashboard.uuid the dashboard uuid.
  * @return nothing.
  */
-export async function activate(api: APIRequestContext, dashboard: { id: number, uuid: string }): Promise<void> {
+export async function activate(
+	api: APIRequestContext,
+	dashboard: { id: number; uuid: string },
+): Promise<void> {
 	const legacy = await api.post(`${API}/dashboard/${dashboard.id}/activate`)
 	expect(legacy.status(), await legacy.text()).toBeLessThan(300)
-	const active = await api.post(`${API}/dashboards/default`, { data: { uuid: dashboard.uuid } })
+	const active = await api.post(`${API}/dashboards/default`, {
+		data: { uuid: dashboard.uuid },
+	})
 	expect(active.status(), await active.text()).toBeLessThan(300)
 }
 
@@ -295,7 +359,7 @@ export async function activate(api: APIRequestContext, dashboard: { id: number, 
 export async function seedOwnActiveDashboard(
 	api: APIRequestContext,
 	name: string,
-): Promise<{ id: number, uuid: string }> {
+): Promise<{ id: number; uuid: string }> {
 	const created = await api.post(`${API}/dashboard`, { data: { name } })
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const body = await created.json()
@@ -353,7 +417,10 @@ export async function setSharePermissions(
  * @param shareId the share.
  * @return nothing.
  */
-export async function unshare(api: APIRequestContext, shareId: number): Promise<void> {
+export async function unshare(
+	api: APIRequestContext,
+	shareId: number,
+): Promise<void> {
 	await api.delete(`${SHARES}/${shareId}?format=json`)
 }
 
@@ -375,7 +442,9 @@ export function filesWidget(page: Page, placementId: number): Locator {
  * @return the names.
  */
 export async function rowNames(widget: Locator): Promise<string[]> {
-	return (await widget.locator('.cn-files-widget__row-label').allTextContents()).map((s) => s.trim())
+	return (
+		await widget.locator('.cn-files-widget__row-label').allTextContents()
+	).map((s) => s.trim())
 }
 
 /**
@@ -385,7 +454,9 @@ export async function rowNames(widget: Locator): Promise<string[]> {
  * @return the crumb labels, root first.
  */
 export async function crumbs(widget: Locator): Promise<string[]> {
-	return (await widget.locator('.cn-files-widget__crumb').allTextContents()).map((s) => s.trim())
+	return (await widget.locator('.cn-files-widget__crumb').allTextContents()).map(
+		(s) => s.trim(),
+	)
 }
 
 /**
@@ -397,7 +468,8 @@ export async function crumbs(widget: Locator): Promise<string[]> {
  */
 export function nextContents(page: Page, placementId: number): Promise<Response> {
 	return page.waitForResponse(
-		(r) => r.url().includes(`/api/widgets/files/${placementId}/contents`)
+		(r) =>
+			r.url().includes(`/api/widgets/files/${placementId}/contents`)
 			&& r.request().method() === 'GET',
 		{ timeout: 30_000 },
 	)
@@ -425,19 +497,39 @@ export function requestedPath(response: Response): string | null {
  * @return the carried answer as a response, or null.
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/specs/initial-state-contract/spec.md
  */
-export async function carriedContents(page: Page, placementId: number): Promise<Response | null> {
+export async function carriedContents(
+	page: Page,
+	placementId: number,
+): Promise<Response | null> {
 	const path = `/api/widgets/files/${placementId}/contents`
-	const encoded = await page.locator('#initial-state-launchpad-workspaceApiReads').getAttribute('value', { timeout: 5_000 }).catch(() => null)
+	const encoded = await page
+		.locator('#initial-state-launchpad-workspaceApiReads')
+		.getAttribute('value', { timeout: 5_000 })
+		.catch(() => null)
 	if (!encoded) {
 		return null
 	}
-	const reads: Array<{ path: string, params?: Record<string, unknown>, data: unknown }> = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'))
-	const read = Array.isArray(reads) ? reads.find((entry) => entry?.path === path) : undefined
+	const reads: Array<{
+		path: string
+		params?: Record<string, unknown>
+		data: unknown
+	}> = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'))
+	const read = Array.isArray(reads)
+		? reads.find((entry) => entry?.path === path)
+		: undefined
 	if (!read) {
 		return null
 	}
-	const query = new URLSearchParams(Object.entries(read.params ?? {}).map(([name, value]) => [name, String(value)]))
-	const url = new URL(`/index.php/apps/launchpad${path}?${query}`, page.url()).toString()
+	const query = new URLSearchParams(
+		Object.entries(read.params ?? {}).map(([name, value]) => [
+			name,
+			String(value),
+		]),
+	)
+	const url = new URL(
+		`/index.php/apps/launchpad${path}?${query}`,
+		page.url(),
+	).toString()
 	const body = JSON.stringify(read.data)
 	return {
 		url: () => url,
@@ -460,7 +552,11 @@ export async function carriedContents(page: Page, placementId: number): Promise<
  * @return the first contents answer.
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/specs/initial-state-contract/spec.md
  */
-export async function firstContents(page: Page, placementId: number, pending: Promise<Response>): Promise<Response> {
+export async function firstContents(
+	page: Page,
+	placementId: number,
+	pending: Promise<Response>,
+): Promise<Response> {
 	// The page may answer it itself; then no request comes.
 	pending.catch(() => null)
 	return (await carriedContents(page, placementId)) ?? (await pending)
@@ -475,14 +571,19 @@ export async function firstContents(page: Page, placementId: number, pending: Pr
  * @param placementId the placement to wait for.
  * @return the first contents response.
  */
-export async function openOnWidget(page: Page, placementId: number): Promise<Response> {
+export async function openOnWidget(
+	page: Page,
+	placementId: number,
+): Promise<Response> {
 	const first = nextContents(page, placementId)
 	// The page may answer it itself (below); then no request comes.
 	first.catch(() => null)
 	await page.goto('/index.php/apps/launchpad')
 	const response = (await carriedContents(page, placementId)) ?? (await first)
 	await expect(filesWidget(page, placementId)).toBeVisible({ timeout: 30_000 })
-	await expect(filesWidget(page, placementId).getByText('Loading folder…')).toHaveCount(0)
+	await expect(
+		filesWidget(page, placementId).getByText('Loading folder…'),
+	).toHaveCount(0)
 	return response
 }
 
@@ -502,7 +603,9 @@ export async function openOnWidget(page: Page, placementId: number): Promise<Res
 export async function showWidget(page: Page, placementId: number): Promise<void> {
 	await page.goto('/index.php/apps/launchpad')
 	await expect(filesWidget(page, placementId)).toBeVisible({ timeout: 30_000 })
-	await expect(filesWidget(page, placementId).getByText('Loading folder…')).toHaveCount(0, { timeout: 30_000 })
+	await expect(
+		filesWidget(page, placementId).getByText('Loading folder…'),
+	).toHaveCount(0, { timeout: 30_000 })
 }
 
 /**
@@ -545,7 +648,10 @@ export async function openWidgetPicker(page: Page): Promise<Locator> {
  * @param type the registry key picked in the picker.
  * @return the dialog.
  */
-export async function openAddWidgetDialog(page: Page, type = 'files'): Promise<Locator> {
+export async function openAddWidgetDialog(
+	page: Page,
+	type = 'files',
+): Promise<Locator> {
 	const picker = await openWidgetPicker(page)
 	await chooseAndAdd(picker.locator(`[data-testid="widget-picker-type-${type}"]`))
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
@@ -589,17 +695,29 @@ export async function addAndReadBack(
 	api: APIRequestContext,
 	dashboardId: number,
 ): Promise<Record<string, any>> {
-	const before = new Set((await placementsOf(api, dashboardId)).map((p) => Number(p.id)))
+	const before = new Set(
+		(await placementsOf(api, dashboardId)).map((p) => Number(p.id)),
+	)
 	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add).toBeEnabled({ timeout: 10_000 })
 	await add.click()
 	await expect(dialog).toBeHidden({ timeout: 15_000 })
-	expect(await saveEditDraft(page), 'the edit-mode Save stores the new widget').toBeLessThan(300)
+	expect(
+		await saveEditDraft(page),
+		'the edit-mode Save stores the new widget',
+	).toBeLessThan(300)
 	let created: Record<string, any> | undefined
-	await expect.poll(async () => {
-		created = (await placementsOf(api, dashboardId)).find((p) => !before.has(Number(p.id)) && p.widgetId === 'files')
-		return created !== undefined
-	}, { timeout: 15_000 }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				created = (await placementsOf(api, dashboardId)).find(
+					(p) => !before.has(Number(p.id)) && p.widgetId === 'files',
+				)
+				return created !== undefined
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(true)
 	return created!
 }
 
@@ -611,9 +729,17 @@ export async function addAndReadBack(
  * @param path the path.
  * @return nothing.
  */
-export async function purge(api: APIRequestContext, user: string, path: string): Promise<void> {
+export async function purge(
+	api: APIRequestContext,
+	user: string,
+	path: string,
+): Promise<void> {
 	await davRemove(api, user, path)
-	const name = path.split('/').filter((s) => s !== '').pop() ?? ''
+	const name =
+		path
+			.split('/')
+			.filter((s) => s !== '')
+			.pop() ?? ''
 	for (const href of await trashEntries(api, user, name)) {
 		await api.fetch(new URL(href, BASE_URL).pathname, { method: 'DELETE' })
 	}

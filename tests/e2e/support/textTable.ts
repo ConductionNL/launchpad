@@ -101,7 +101,9 @@ export async function renderTable(
 	const id = await seedTable(ctx, tableData)
 	await gotoLaunchPad(page)
 	const widget = textWidget(page, id)
-	await expect(widget.locator('table.cn-text-widget__table')).toBeAttached({ timeout: 15_000 })
+	await expect(widget.locator('table.cn-text-widget__table')).toBeAttached({
+		timeout: 15_000,
+	})
 	return widget
 }
 
@@ -111,7 +113,9 @@ export async function renderTable(
  * @param page the page.
  * @return the dialog and the table editor.
  */
-export async function freshTable(page: Page): Promise<{ dialog: Locator; editor: Locator }> {
+export async function freshTable(
+	page: Page,
+): Promise<{ dialog: Locator; editor: Locator }> {
 	await gotoLaunchPad(page)
 	const { dialog, form } = await openAddTextForm(page)
 	const editor = await switchToTable(form)
@@ -153,7 +157,10 @@ export async function editorTexts(editor: Locator): Promise<string[][]> {
  * @param id the placement.
  * @return its tableData.
  */
-export async function storedTable(ctx: TableContext, id: number): Promise<TableData> {
+export async function storedTable(
+	ctx: TableContext,
+	id: number,
+): Promise<TableData> {
 	return (await storedContent(ctx.api, ctx.dashboardId, id)).tableData as TableData
 }
 
@@ -201,7 +208,10 @@ export async function expectSaveRefused(
 		},
 	})
 	const body = await res.text()
-	expect(res.status(), `an invalid grid must be refused with 400, got: ${body}`).toBe(400)
+	expect(
+		res.status(),
+		`an invalid grid must be refused with 400, got: ${body}`,
+	).toBe(400)
 	if (message) {
 		expect(body).toContain(message)
 	}

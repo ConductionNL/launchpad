@@ -34,11 +34,13 @@ describe('error colour as text', () => {
 	it('no text colour is the error background colour', () => {
 		const offenders = []
 		for (const file of sources(SRC)) {
-			fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-				if (/^\s*color:\s*var\(--color-error\s*[,)]/.test(line)) {
-					offenders.push(`${path.relative(SRC, file)}:${i + 1}`)
-				}
-			})
+			fs.readFileSync(file, 'utf8')
+				.split('\n')
+				.forEach((line, i) => {
+					if (/^\s*color:\s*var\(--color-error\s*[,)]/.test(line)) {
+						offenders.push(`${path.relative(SRC, file)}:${i + 1}`)
+					}
+				})
 		}
 		expect(offenders).toEqual([])
 	})

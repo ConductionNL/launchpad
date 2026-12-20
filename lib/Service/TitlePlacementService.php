@@ -42,6 +42,13 @@ class TitlePlacementService {
 	public const WIDGET_ID = WidgetPlacement::TITLE_WIDGET_ID;
 
 	/**
+	 * The widget type of the today-first hero, which is a page's title row itself.
+	 *
+	 * @var string
+	 */
+	public const HERO_WIDGET_ID = 'today-first';
+
+	/**
 	 * The rows a new title takes, and the rows every other widget moves down.
 	 *
 	 * @var int
@@ -133,6 +140,27 @@ class TitlePlacementService {
 	}//end holdsTitle()
 
 	/**
+	 * Whether the dashboard opens with the today-first hero (board LpToday):
+	 * the hero greets the reader with the date, so it is the page's title row
+	 * and no title widget goes above it.
+	 *
+	 * @param iterable<WidgetPlacement> $placements The dashboard's placements.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/today-first-no-title-row/specs/today-first-widget/spec.md
+	 */
+	public static function opensWithHero(iterable $placements): bool {
+		foreach ($placements as $placement) {
+			if ($placement->getWidgetId() === self::HERO_WIDGET_ID) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end opensWithHero()
+
+	/**
 	 * Give a dashboard its title widget when it has none: at the top, the
 	 * dashboard's column count wide and two rows high, with every other
 	 * widget moved down by two rows so none overlaps it. Callers run it after
@@ -147,7 +175,7 @@ class TitlePlacementService {
 	 */
 	public function ensure(int $dashboardId, string $subline=self::SUBLINE_GREETING): ?WidgetPlacement {
 		$placements = $this->placementMapper->findByDashboardId(dashboardId: $dashboardId);
-		if (self::holdsTitle(placements: $placements) === true) {
+		if (self::holdsTitle(placements: $placements) === true || self::opensWithHero(placements: $placements) === true) {
 			return null;
 		}
 

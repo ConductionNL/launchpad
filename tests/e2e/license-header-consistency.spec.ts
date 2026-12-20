@@ -61,7 +61,11 @@ const OTHER_LICENCE = /\b(A?GPL|LGPL|MIT|Apache|BSD|MPL|ISC)(-[\w.+]+)?\b/
  * @param needle the fixed string.
  * @return the hits.
  */
-async function grepOnInstance(appPath: string, dir: string, needle: string): Promise<Hit[]> {
+async function grepOnInstance(
+	appPath: string,
+	dir: string,
+	needle: string,
+): Promise<Hit[]> {
 	const result = await onInstance('grep', '-rIHF', needle, `${appPath}/${dir}`)
 	// grep exits 1 for "no match"; anything above that is a failed run.
 	expect(result.code, describeRun(result)).toBeLessThan(2)
@@ -70,7 +74,10 @@ async function grepOnInstance(appPath: string, dir: string, needle: string): Pro
 		.filter((raw) => raw.trim() !== '')
 		.map((raw) => {
 			const at = raw.indexOf(':')
-			return { file: raw.slice(appPath.length + 1, at), line: raw.slice(at + 1) }
+			return {
+				file: raw.slice(appPath.length + 1, at),
+				line: raw.slice(at + 1),
+			}
 		})
 }
 
@@ -90,14 +97,18 @@ function identifier(line: string): string {
 // @e2e license-header-consistency::every-php-file-under-lib-declares-eupl-12
 test('every SPDX-License-Identifier under the deployed lib/ reads EUPL-1.2, none AGPL-3.0-or-later', async () => {
 	const appPath = await appPathOnInstance()
-	const hits = (await grepOnInstance(appPath, 'lib', 'SPDX-License-Identifier:'))
-		.filter((hit) => hit.file.endsWith('.php'))
+	const hits = (
+		await grepOnInstance(appPath, 'lib', 'SPDX-License-Identifier:')
+	).filter((hit) => hit.file.endsWith('.php'))
 
 	// Guard against a vacuous pass: the deployed lib/ carries hundreds of them.
 	expect(hits.length, 'the deployed lib/ carries SPDX lines').toBeGreaterThan(100)
 
 	const notEupl = hits.filter((hit) => identifier(hit.line) !== 'EUPL-1.2')
-	expect(notEupl, 'every SPDX-License-Identifier under lib/ reads EUPL-1.2').toEqual([])
+	expect(
+		notEupl,
+		'every SPDX-License-Identifier under lib/ reads EUPL-1.2',
+	).toEqual([])
 	expect(
 		hits.filter((hit) => hit.line.includes('AGPL-3.0')),
 		'no SPDX-License-Identifier under lib/ reads AGPL-3.0-or-later',
@@ -112,9 +123,12 @@ test('every SPDX-License-Identifier in a deployed src/ Vue/JS/TS/CSS file reads 
 		'the deployed app is a release build without src/; the CI instance deploys the checkout',
 	)
 
-	const hits = (await grepOnInstance(appPath, 'src', 'SPDX-License-Identifier:'))
-		.filter((hit) => /\.(vue|js|ts|css|scss)$/.test(hit.file))
-	expect(hits.length, 'the deployed src/ carries SPDX headers').toBeGreaterThan(100)
+	const hits = (
+		await grepOnInstance(appPath, 'src', 'SPDX-License-Identifier:')
+	).filter((hit) => /\.(vue|js|ts|css|scss)$/.test(hit.file))
+	expect(hits.length, 'the deployed src/ carries SPDX headers').toBeGreaterThan(
+		100,
+	)
 
 	const notEupl = hits.filter((hit) => identifier(hit.line) !== 'EUPL-1.2')
 	expect(notEupl, 'every src/ SPDX-License-Identifier reads EUPL-1.2').toEqual([])
@@ -123,7 +137,9 @@ test('every SPDX-License-Identifier in a deployed src/ Vue/JS/TS/CSS file reads 
 // @e2e license-header-consistency::phpdoc-license-and-spdx-line-agree
 test('PermissionService.php: PHPDoc @license EUPL-1.2, SPDX EUPL-1.2, no other licence named', async () => {
 	const appPath = await appPathOnInstance()
-	const source = await readOnInstance(`${appPath}/lib/Service/PermissionService.php`)
+	const source = await readOnInstance(
+		`${appPath}/lib/Service/PermissionService.php`,
+	)
 
 	// GIVEN the PHPDoc @license tag the scenario names.
 	expect(source, 'the PHPDoc @license tag reads EUPL-1.2').toMatch(
@@ -131,17 +147,25 @@ test('PermissionService.php: PHPDoc @license EUPL-1.2, SPDX EUPL-1.2, no other l
 	)
 
 	// THEN its SPDX-License-Identifier reads EUPL-1.2 (not AGPL-3.0-or-later).
-	const spdx = [...source.matchAll(/SPDX-License-Identifier:\s*([^\s*]+)/g)].map((match) => match[1])
-	expect(spdx, 'one SPDX-License-Identifier, reading EUPL-1.2').toEqual(['EUPL-1.2'])
+	const spdx = [...source.matchAll(/SPDX-License-Identifier:\s*([^\s*]+)/g)].map(
+		(match) => match[1],
+	)
+	expect(spdx, 'one SPDX-License-Identifier, reading EUPL-1.2').toEqual([
+		'EUPL-1.2',
+	])
 
 	// AND the file contains no other licence identifier: not in a @license tag,
 	// not in an SPDX line, not in a licence URL.
 	const licenceLines = source
 		.split('\n')
 		.filter((line) => /@license|SPDX-License-Identifier|licen[cs]e/i.test(line))
-	expect(licenceLines.length, 'the header lines are found').toBeGreaterThanOrEqual(2)
+	expect(licenceLines.length, 'the header lines are found').toBeGreaterThanOrEqual(
+		2,
+	)
 	for (const line of licenceLines) {
-		expect(line, 'no other licence identifier in the file').not.toMatch(OTHER_LICENCE)
+		expect(line, 'no other licence identifier in the file').not.toMatch(
+			OTHER_LICENCE,
+		)
 	}
 	expect(source, 'no AGPL anywhere in the file').not.toMatch(/AGPL/)
 })
@@ -153,20 +177,37 @@ test('a deployed PHP file whose PHPDoc names Conduction b.v. has an SPDX copyrig
 	// GIVEN the PHP files whose PHPDoc @copyright names Conduction.
 	const withPhpdoc = new Set(
 		(await grepOnInstance(appPath, 'lib', '@copyright'))
-			.filter((hit) => hit.file.endsWith('.php') && /Conduction b\.v\./i.test(hit.line))
+			.filter(
+				(hit) =>
+					hit.file.endsWith('.php') && /Conduction b\.v\./i.test(hit.line),
+			)
 			.map((hit) => hit.file),
 	)
-	expect(withPhpdoc.size, 'the deployed lib/ has PHPDoc @copyright tags').toBeGreaterThan(100)
-	expect(withPhpdoc, 'the scenario\'s example file is among them').toContain('lib/Service/PermissionService.php')
+	expect(
+		withPhpdoc.size,
+		'the deployed lib/ has PHPDoc @copyright tags',
+	).toBeGreaterThan(100)
+	expect(withPhpdoc, "the scenario's example file is among them").toContain(
+		'lib/Service/PermissionService.php',
+	)
 
 	// WHEN their SPDX-FileCopyrightText lines are read.
-	const copyright = (await grepOnInstance(appPath, 'lib', 'SPDX-FileCopyrightText:'))
-		.filter((hit) => withPhpdoc.has(hit.file))
-	expect(copyright.length, 'those files carry SPDX-FileCopyrightText lines').toBeGreaterThan(100)
+	const copyright = (
+		await grepOnInstance(appPath, 'lib', 'SPDX-FileCopyrightText:')
+	).filter((hit) => withPhpdoc.has(hit.file))
+	expect(
+		copyright.length,
+		'those files carry SPDX-FileCopyrightText lines',
+	).toBeGreaterThan(100)
 
 	// THEN each names Conduction B.V., AND none names LaunchPad Contributors.
 	expect(
-		copyright.filter((hit) => !/SPDX-FileCopyrightText:\s*(\d{4}(-\d{4})?\s+)?Conduction B\.V\./.test(hit.line)),
+		copyright.filter(
+			(hit) =>
+				!/SPDX-FileCopyrightText:\s*(\d{4}(-\d{4})?\s+)?Conduction B\.V\./.test(
+					hit.line,
+				),
+		),
 		'every SPDX-FileCopyrightText names Conduction B.V.',
 	).toEqual([])
 	expect(
@@ -186,17 +227,28 @@ test('the deployed README: §License prose and the header badge both say EUPL-1.
 	const readme = await readOnInstance(readmePath)
 
 	// GIVEN the §License prose.
-	const section = readme.split(/\n(?=## )/).find((part) => part.startsWith('## License'))
+	const section = readme
+		.split(/\n(?=## )/)
+		.find((part) => part.startsWith('## License'))
 	expect(section, 'the README has a §License').toBeTruthy()
-	expect(section!, 'the §License prose reads "licensed under the [EUPL-1.2]"').toMatch(/licensed under the \[EUPL-1\.2\]/)
+	expect(
+		section!,
+		'the §License prose reads "licensed under the [EUPL-1.2]"',
+	).toMatch(/licensed under the \[EUPL-1\.2\]/)
 
 	// WHEN the header licence badge is read: the shields.io image whose alt is License.
 	const head = readme.slice(0, readme.indexOf('\n## '))
-	const badges = [...head.matchAll(/<img[^>]*src="([^"]*shields\.io\/badge\/license-[^"]*)"[^>]*>/gi)].map((match) => match[1])
+	const badges = [
+		...head.matchAll(
+			/<img[^>]*src="([^"]*shields\.io\/badge\/license-[^"]*)"[^>]*>/gi,
+		),
+	].map((match) => match[1])
 	expect(badges.length, 'the README header carries one licence badge').toBe(1)
 
 	// THEN it displays EUPL-1.2 (shields.io escapes "-" as "--") AND not AGPL-3.0.
-	const label = decodeURIComponent(badges[0].replace(/^.*\/badge\/license-/, '').replace(/-[a-z]+$/i, '')).replace(/--/g, '-')
+	const label = decodeURIComponent(
+		badges[0].replace(/^.*\/badge\/license-/, '').replace(/-[a-z]+$/i, ''),
+	).replace(/--/g, '-')
 	expect(label, 'the badge displays EUPL-1.2').toBe('EUPL-1.2')
 	expect(badges[0], 'the badge does not display AGPL-3.0').not.toMatch(/AGPL/i)
 })
@@ -222,8 +274,12 @@ test('the licence check fails on an AGPL-3.0 header added under lib/, names the 
 	const scratch = mk.stdout.trim()
 	try {
 		const setup = await onInstance(
-			'sh', '-c', 'mkdir -p "$1/scripts" "$1/lib/Service" && cp "$2" "$1/scripts/"',
-			'sh', scratch, script,
+			'sh',
+			'-c',
+			'mkdir -p "$1/scripts" "$1/lib/Service" && cp "$2" "$1/scripts/"',
+			'sh',
+			scratch,
+			script,
 		)
 		expect(setup.code, describeRun(setup)).toBe(0)
 		await writeOnInstance(
@@ -232,21 +288,33 @@ test('the licence check fails on an AGPL-3.0 header added under lib/, names the 
 		)
 
 		// A tree holding only EUPL files passes, so what fails next is the AGPL line.
-		const before = await onInstance('bash', `${scratch}/scripts/check-license-headers.sh`)
+		const before = await onInstance(
+			'bash',
+			`${scratch}/scripts/check-license-headers.sh`,
+		)
 		expect(before.code, describeRun(before)).toBe(0)
 
 		await writeOnInstance(
 			`${scratch}/lib/Service/IntroducedService.php`,
 			'<?php\n/**\n * SPDX-FileCopyrightText: 2026 Conduction B.V.\n * SPDX-License-Identifier: AGPL-3.0-or-later\n */\n',
 		)
-		const after = await onInstance('bash', `${scratch}/scripts/check-license-headers.sh`)
+		const after = await onInstance(
+			'bash',
+			`${scratch}/scripts/check-license-headers.sh`,
+		)
 
 		// THEN the check fails the build.
 		expect(after.code, describeRun(after)).not.toBe(0)
 		// AND the failure names the offending file and the expected identifier.
-		expect(after.stderr, 'the failure names the offending file').toContain('lib/Service/IntroducedService.php')
-		expect(after.stderr, 'the failure names the EUPL-1.2 replacement').toContain('SPDX-License-Identifier: EUPL-1.2')
-		expect(after.stderr, 'the good file is not named').not.toContain('GoodService.php')
+		expect(after.stderr, 'the failure names the offending file').toContain(
+			'lib/Service/IntroducedService.php',
+		)
+		expect(after.stderr, 'the failure names the EUPL-1.2 replacement').toContain(
+			'SPDX-License-Identifier: EUPL-1.2',
+		)
+		expect(after.stderr, 'the good file is not named').not.toContain(
+			'GoodService.php',
+		)
 	} finally {
 		await onInstance('rm', '-rf', scratch)
 	}

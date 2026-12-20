@@ -118,12 +118,14 @@ test('Details shows the instance theme read-only, with no theme choice and no la
 	await expect(page.locator('[data-test="config-tab-look"]')).toHaveCount(0)
 
 	const display = panel.locator('[data-test="config-display"]')
-	await expect(display.getByRole('heading', { name: 'Display', exact: true })).toBeVisible()
+	await expect(
+		display.getByRole('heading', { name: 'Display', exact: true }),
+	).toBeVisible()
 	const theme = inputOf(display, 'display-theme')
 	await expect(theme).toHaveValue(themeName)
 	await expect(theme).not.toBeEditable()
 	await expect(display.getByTestId('display-theme-hint')).toHaveText(
-		'The theme is the same for every dashboard. Set this dashboard\'s own colours under Own look.',
+		"The theme is the same for every dashboard. Set this dashboard's own colors under Own look.",
 	)
 
 	// Typing into it changes nothing.
@@ -145,7 +147,9 @@ test('an accent set under Own look on Details saves, and Theme still reads the i
 }) => {
 	const panel = await openDetails(page)
 	const look = panel.locator('[data-test="config-look"]')
-	await expect(look.getByRole('heading', { name: 'Own look', exact: true })).toBeVisible()
+	await expect(
+		look.getByRole('heading', { name: 'Own look', exact: true }),
+	).toBeVisible()
 
 	await inputOf(look, 'look-accent').fill(GREEN)
 	await expect(page.getByTestId('look-format-error')).toHaveCount(0)
@@ -165,14 +169,20 @@ test('an accent set under Own look on Details saves, and Theme still reads the i
 	const region = page.getByTestId('launchpad-dashboard-region')
 	await expect
 		.poll(async () =>
-			(await region.evaluate((el) =>
-				(el as HTMLElement).style.getPropertyValue('--color-primary-element').trim(),
-			)).toLowerCase(),
+			(
+				await region.evaluate((el) =>
+					(el as HTMLElement).style
+						.getPropertyValue('--color-primary-element')
+						.trim(),
+				)
+			).toLowerCase(),
 		)
 		.toBe(GREEN)
 
 	// …and the theme is still the instance's, unchanged.
 	const reopened = await openDetails(page)
 	await expect(inputOf(reopened, 'look-accent')).toHaveValue(GREEN)
-	await expect(inputOf(reopened.locator('[data-test="config-display"]'), 'display-theme')).toHaveValue(themeName)
+	await expect(
+		inputOf(reopened.locator('[data-test="config-display"]'), 'display-theme'),
+	).toHaveValue(themeName)
 })

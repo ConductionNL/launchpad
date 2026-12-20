@@ -63,23 +63,6 @@ class UsageTelemetryService {
 	private const TOP_BROWSERS = 10;
 
 	/**
-	 * The counts a report starts from, beside its window and days.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const EMPTY_COUNTS = [
-		'origins'      => [],
-		'viewports'    => ['small' => 0, 'medium' => 0, 'large' => 0, 'unknown' => 0],
-		'browsers'     => [],
-		'interactions' => ['filterApplied' => 0, 'drillDown' => 0, 'export' => 0],
-		'statuses'     => [],
-		'pageViews'    => 0,
-		'rateLimited'  => 0,
-		'afterRevoke'  => 0,
-		'last'         => null,
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param EmbedObjectStore $store      The register objects.
@@ -197,9 +180,15 @@ class UsageTelemetryService {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	public function report(string $tokenId, ?string $revokedAt=null): array {
-		$tally = self::emptyTally(now: $this->time->getTime(), revokedAt: $revokedAt);
+		$now   = $this->time->getTime();
+		$since = gmdate('Y-m-d', $now - ((self::REPORT_DAYS - 1) * 86400));
+		$tally = self::emptyTally(now: $now, revokedAt: $revokedAt);
+
 		foreach ($this->store->findBy(schema: EmbedObjectStore::USAGE, filters: ['tokenId' => $tokenId]) as $event) {
-			self::tallyEvent(tally: $tally, event: $event);
+			$timestamp = (string)($event['timestamp'] ?? '');
+			if (substr($timestamp, 0, 10) >= $since) {
+				$tally = self::tallyEvent(tally: $tally, event: $event);
+			}
 		}
 
 		arsort($tally['origins']);
@@ -210,7 +199,11 @@ class UsageTelemetryService {
 			'tokenId'          => $tokenId,
 			'days'             => self::REPORT_DAYS,
 			'telemetryEnabled' => $this->isEnabled(),
-			'summary'          => ['pageViews' => $tally['pageViews'], 'lastActivity' => $tally['last'], 'usedAfterRevocation' => $tally['afterRevoke']],
+			'summary'          => [
+				'pageViews'           => $tally['pageViews'],
+				'lastActivity'        => $tally['last'],
+				'usedAfterRevocation' => $tally['afterRevoke'],
+			],
 			'byDate'           => self::series(counts: $tally['byDate']),
 			'byHostOrigin'     => self::series(counts: $tally['origins']),
 			'byViewport'       => $tally['viewports'],
@@ -222,128 +215,158 @@ class UsageTelemetryService {
 	}//end report()
 
 	/**
-	 * The empty counts of a report: one zero per day of the window.
+	 * The counters of a report before any event is read.
 	 *
-	 * @param int         $now       The current time.
-	 * @param string|null $revokedAt When the token was revoked, to count use after it.
+	 * @param int         $now       The current time (Unix seconds).
+	 * @param string|null $revokedAt When the token was revoked, if it was.
 	 *
-	 * @return array<string, mixed> The tally.
+	 * @return array<string, mixed> The empty tally.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	private static function emptyTally(int $now, ?string $revokedAt): array {
+		return [
+			'byDate'       => self::emptyDays(now: $now),
+			'origins'      => [],
+			'viewports'    => ['small' => 0, 'medium' => 0, 'large' => 0, 'unknown' => 0],
+			'browsers'     => [],
+			'interactions' => ['filterApplied' => 0, 'drillDown' => 0, 'export' => 0],
+			'statuses'     => [],
+			'pageViews'    => 0,
+			'rateLimited'  => 0,
+			'afterRevoke'  => 0,
+			'last'         => null,
+			'revokedAt'    => $revokedAt,
+		];
+	}//end emptyTally()
+
+	/**
+	 * One zero per day of the report window, oldest first.
+	 *
+	 * @param int $now The current time (Unix seconds).
+	 *
+	 * @return array<string, int> The days (Y-m-d) with a zero count.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
+	 */
+	private static function emptyDays(int $now): array {
 		$byDate = [];
 		for ($day = (self::REPORT_DAYS - 1); $day >= 0; $day--) {
 			$byDate[gmdate('Y-m-d', $now - ($day * 86400))] = 0;
 		}
 
-		$window = ['since' => gmdate('Y-m-d', $now - ((self::REPORT_DAYS - 1) * 86400)), 'revokedAt' => $revokedAt, 'byDate' => $byDate];
-		return $window + self::EMPTY_COUNTS;
-	}//end emptyTally()
+		return $byDate;
+	}//end emptyDays()
 
 	/**
-	 * Count one usage event inside the window: its moment and status always,
-	 * then an interaction or a page view.
+	 * Count one usage event inside the report window.
 	 *
-	 * @param array<string, mixed> $tally The counts so far.
-	 * @param array<string, mixed> $event The usage event.
+	 * @param array<string, mixed> $tally The counters so far.
+	 * @param array<string, mixed> $event The stored usage event.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The counters with this event added.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
-	private static function tallyEvent(array &$tally, array $event): void {
-		$timestamp = (string)($event['timestamp'] ?? '');
-		if (substr($timestamp, 0, 10) < $tally['since']) {
-			return;
-		}
-
-		self::tallyMoment(tally: $tally, timestamp: $timestamp);
-		self::tallyStatus(tally: $tally, event: $event);
-		$type = (string)($event['eventType'] ?? '');
+	private static function tallyEvent(array $tally, array $event): array {
+		$type  = (string)($event['eventType'] ?? '');
+		$tally = self::tallyTime(tally: $tally, timestamp: (string)($event['timestamp'] ?? ''));
+		$tally = self::tallyStatus(tally: $tally, event: $event);
 		if (isset($tally['interactions'][$type]) === true) {
 			$tally['interactions'][$type]++;
-		} else if ($type === 'pageView') {
-			self::tallyPageView(tally: $tally, event: $event);
+			return $tally;
 		}
+
+		if ($type !== 'pageView') {
+			return $tally;
+		}
+
+		return self::tallyPageView(tally: $tally, event: $event);
 	}//end tallyEvent()
 
 	/**
-	 * The last activity, and a use after the revocation.
+	 * Track the latest event time and the uses after revocation.
 	 *
-	 * @param array<string, mixed> $tally     The counts so far.
+	 * @param array<string, mixed> $tally     The counters so far.
 	 * @param string               $timestamp The event's timestamp.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The counters with this event's time added.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
-	private static function tallyMoment(array &$tally, string $timestamp): void {
-		if ($tally['last'] === null || $timestamp > $tally['last']) {
-			$tally['last'] = $timestamp;
-		}
-
+	private static function tallyTime(array $tally, string $timestamp): array {
+		$tally['last'] = max((string)($tally['last'] ?? ''), $timestamp);
 		if ($tally['revokedAt'] !== null && $timestamp > $tally['revokedAt']) {
 			$tally['afterRevoke']++;
 		}
-	}//end tallyMoment()
+
+		return $tally;
+	}//end tallyTime()
 
 	/**
-	 * The event's response status, and whether it was rate limited.
+	 * Count the event's response status, and whether it was rate limited.
 	 *
-	 * @param array<string, mixed> $tally The counts so far.
-	 * @param array<string, mixed> $event The usage event.
+	 * @param array<string, mixed> $tally The counters so far.
+	 * @param array<string, mixed> $event The stored usage event.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The counters with this status added.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
-	private static function tallyStatus(array &$tally, array $event): void {
-		$status = (int)($event['responseStatusCode'] ?? 0);
-		self::bump(counts: $tally['statuses'], key: (string)$status);
-		if ($status === 429 || (string)($event['eventType'] ?? '') === 'rateLimited') {
+	private static function tallyStatus(array $tally, array $event): array {
+		$status = (string)(int)($event['responseStatusCode'] ?? 0);
+		$tally['statuses'][$status] = (($tally['statuses'][$status] ?? 0) + 1);
+		if ($status === '429' || ($event['eventType'] ?? '') === 'rateLimited') {
 			$tally['rateLimited']++;
 		}
+
+		return $tally;
 	}//end tallyStatus()
 
 	/**
-	 * A page view: its day, host origin, viewport and browser.
+	 * Count one page view: its day, host origin, viewport and browser.
 	 *
-	 * @param array<string, mixed> $tally The counts so far.
-	 * @param array<string, mixed> $event The page-view event.
+	 * @param array<string, mixed> $tally The counters so far.
+	 * @param array<string, mixed> $event The stored pageView event.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The counters with this page view added.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
-	private static function tallyPageView(array &$tally, array $event): void {
+	private static function tallyPageView(array $tally, array $event): array {
+		$date     = substr((string)($event['timestamp'] ?? ''), 0, 10);
+		$origin   = (string)($event['hostOrigin'] ?? 'unknown');
+		$browser  = (string)($event['userAgent'] ?? 'Other');
+		$viewport = self::viewportOf(tally: $tally, event: $event);
 		$tally['pageViews']++;
-		$date = substr((string)($event['timestamp'] ?? ''), 0, 10);
 		if (isset($tally['byDate'][$date]) === true) {
 			$tally['byDate'][$date]++;
 		}
 
-		$viewport = (string)($event['viewportSize'] ?? 'unknown');
-		if (isset($tally['viewports'][$viewport]) === false) {
-			$viewport = 'unknown';
-		}
-
+		$tally['origins'][$origin]   = (($tally['origins'][$origin] ?? 0) + 1);
+		$tally['browsers'][$browser] = (($tally['browsers'][$browser] ?? 0) + 1);
 		$tally['viewports'][$viewport]++;
-		self::bump(counts: $tally['origins'], key: (string)($event['hostOrigin'] ?? 'unknown'));
-		self::bump(counts: $tally['browsers'], key: (string)($event['userAgent'] ?? 'Other'));
+		return $tally;
 	}//end tallyPageView()
 
 	/**
-	 * Add one to a count by key.
+	 * The page view's viewport size, 'unknown' when it is not one the report counts.
 	 *
-	 * @param array<string, int> $counts The counts.
-	 * @param string             $key    The key to count.
+	 * @param array<string, mixed> $tally The counters so far.
+	 * @param array<string, mixed> $event The stored pageView event.
 	 *
-	 * @return void
+	 * @return string The viewport key.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
-	private static function bump(array &$counts, string $key): void {
-		$counts[$key] = (($counts[$key] ?? 0) + 1);
-	}//end bump()
+	private static function viewportOf(array $tally, array $event): string {
+		$viewport = (string)($event['viewportSize'] ?? 'unknown');
+		if (isset($tally['viewports'][$viewport]) === false) {
+			return 'unknown';
+		}
+
+		return $viewport;
+	}//end viewportOf()
 
 	/**
 	 * Counts as a chart series: [{label, count}].

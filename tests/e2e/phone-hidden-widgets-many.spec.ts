@@ -76,7 +76,10 @@ async function seedBoard(
 				gridX: (i % 3) * 4,
 				gridY: Math.floor(i / 3) * 3,
 				customTitle: `Ready ${i + 1} ${STAMP}`,
-				content: { text: `Ready ${i + 1} ${STAMP}`, contentMode: 'markdown' },
+				content: {
+					text: `Ready ${i + 1} ${STAMP}`,
+					contentMode: 'markdown',
+				},
 			}),
 		)
 	}
@@ -157,7 +160,9 @@ test('at 375 px only the four phone-ready widgets render and the notice counts t
 		await expect(gridItem(page, placement.id)).toHaveCount(0)
 	}
 	// The four and the dashboard's title, which every dashboard has (REQ-TTL-002).
-	await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(mixedReady.length + 1)
+	await expect(
+		page.locator('.launchpad-grid-item[data-placement-id]'),
+	).toHaveCount(mixedReady.length + 1)
 
 	const sentence = page.getByTestId('phone-hidden-sentence')
 	await expect(sentence).toBeVisible()
@@ -174,7 +179,9 @@ test('at 1280 px the same dashboard renders all six widgets and no phone notice'
 		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 30_000 })
 	}
 	// The six and the dashboard's title (REQ-TTL-002).
-	await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(6 + 1)
+	await expect(
+		page.locator('.launchpad-grid-item[data-placement-id]'),
+	).toHaveCount(6 + 1)
 	await expect(page.getByTestId('phone-hidden-notice')).toHaveCount(0)
 })
 
@@ -190,7 +197,9 @@ test('at 390 px with five widgets hidden the notice names three and says "and 2 
 
 	const sentence = page.getByTestId('phone-hidden-sentence')
 	await expect(sentence).toBeVisible()
-	await expect(sentence).toContainText('5 widgets do not work on a phone and are hidden:')
+	await expect(sentence).toContainText(
+		'5 widgets do not work on a phone and are hidden:',
+	)
 	await expect(sentence).toContainText('and 2 more')
 
 	// Exactly three of the five titles are named; the other two are only

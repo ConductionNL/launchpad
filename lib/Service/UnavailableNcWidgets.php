@@ -164,14 +164,14 @@ class UnavailableNcWidgets {
 		$span  = 0;
 		$edge  = null;
 		$start = 0;
-		foreach ($band as [$x, $width]) {
+		foreach ($band as [$column, $width]) {
 			if ($edge === null) {
-				$start = $x;
-			} else if ($x !== $edge) {
+				$start = $column;
+			} else if ($column !== $edge) {
 				return [];
 			}
 
-			$edge  = ($x + $width);
+			$edge  = ($column + $width);
 			$span += $width;
 		}
 
@@ -182,10 +182,10 @@ class UnavailableNcWidgets {
 
 		$widths = self::shareOut(widths: array_map(static fn (array $cell): int => $cell[1], $rest), span: $span);
 		$moved  = [];
-		$x      = $start;
+		$column = $start;
 		foreach (array_keys($rest) as $index) {
-			$moved[$index] = ['gridX' => $x, 'gridWidth' => $widths[$index]];
-			$x += $widths[$index];
+			$moved[$index] = ['gridX' => $column, 'gridWidth' => $widths[$index]];
+			$column += $widths[$index];
 		}
 
 		return $moved;

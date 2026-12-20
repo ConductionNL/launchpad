@@ -40,19 +40,32 @@ test.afterAll(async () => {
  * @return Their class names.
  */
 async function pageScrollers(page: Page): Promise<string[]> {
-	return page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#content *')]
-		.filter((el) => {
-			if (el.closest('.grid-stack-item') !== null || el.offsetParent === null) {
-				return false
-			}
-			const overflow = getComputedStyle(el).overflowY
-			return (overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight + 1
-		})
-		.map((el) => String(el.className)))
+	return page.evaluate(() =>
+		[...document.querySelectorAll<HTMLElement>('#content *')]
+			.filter((el) => {
+				if (
+					el.closest('.grid-stack-item') !== null
+					|| el.offsetParent === null
+				) {
+					return false
+				}
+				const overflow = getComputedStyle(el).overflowY
+				return (
+					(overflow === 'auto' || overflow === 'scroll')
+					&& el.scrollHeight > el.clientHeight + 1
+				)
+			})
+			.map((el) => String(el.className)),
+	)
 }
 
 test('a dashboard that fits the window does not scroll', async ({ browser }) => {
-	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 2 }, `Kort ${STAMP}`)
+	await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 0, w: 4, h: 2 },
+		`Kort ${STAMP}`,
+	)
 	const { context, page } = await openOwnDashboard(browser, own, 1)
 	try {
 		await expect.poll(() => pageScrollers(page)).toEqual([])
@@ -61,11 +74,20 @@ test('a dashboard that fits the window does not scroll', async ({ browser }) => 
 	}
 })
 
-test('a dashboard taller than the window scrolls once, in the workspace grid', async ({ browser }) => {
-	await seedTextWidget(own.owner.api, own.id, { x: 4, y: 0, w: 4, h: 24 }, `Lang ${STAMP}`)
+test('a dashboard taller than the window scrolls once, in the workspace grid', async ({
+	browser,
+}) => {
+	await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 4, y: 0, w: 4, h: 24 },
+		`Lang ${STAMP}`,
+	)
 	const { context, page } = await openOwnDashboard(browser, own, 2)
 	try {
-		await expect.poll(() => pageScrollers(page)).toEqual(['workspace-shell__grid'])
+		await expect
+			.poll(() => pageScrollers(page))
+			.toEqual(['workspace-shell__grid'])
 	} finally {
 		await context.close()
 	}

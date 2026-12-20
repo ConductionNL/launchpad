@@ -219,7 +219,10 @@ class MapperCountAndStampGoldenTest extends TestCase {
 				return array_shift($rows) ?? false;
 			};
 			$result->method('fetch')->willReturnCallback($next);
-			$result->method('fetchAssociative')->willReturnCallback($next);
+			// IResult::fetchAssociative() only exists from Nextcloud 33 on.
+			if (method_exists(IResult::class, 'fetchAssociative') === true) {
+				$result->method('fetchAssociative')->willReturnCallback($next);
+			}
 			$result->method('closeCursor')->willReturnCallback(static function () use (&$log): bool {
 				$log['closed']++;
 				return true;

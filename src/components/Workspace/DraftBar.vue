@@ -54,7 +54,11 @@
 							:disabled="busy"
 							data-testid="draft-bar-schedule"
 							@click="$emit('schedule')">
-							{{ situation === 'scheduled' ? t('launchpad', 'Change schedule') : t('launchpad', 'Schedule') }}
+							{{
+								situation === 'scheduled'
+									? t('launchpad', 'Change schedule')
+									: t('launchpad', 'Schedule')
+							}}
 						</NcButton>
 						<NcButton
 							variant="primary"
@@ -80,7 +84,11 @@ import Check from 'vue-material-design-icons/Check.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../../constants/propDefinitions.js'
-import { publicationState, versionDay, versionMoment } from '../../utils/publication.js'
+import {
+	publicationState,
+	versionDay,
+	versionMoment,
+} from '../../utils/publication.js'
 
 /**
  * DraftBar: tells a person who may change the dashboard that they work in a
@@ -166,7 +174,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		canViewPublished() {
-			return this.canView && this.published !== null && this.situation !== 'scheduled'
+			return (
+				this.canView
+				&& this.published !== null
+				&& this.situation !== 'scheduled'
+			)
 		},
 
 		/**
@@ -174,7 +186,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		hasActions() {
-			return this.canPublish || (this.situation !== 'edit' && this.canViewPublished)
+			return (
+				this.canPublish
+				|| (this.situation !== 'edit' && this.canViewPublished)
+			)
 		},
 
 		/**
@@ -191,7 +206,9 @@ export default {
 		 */
 		lead() {
 			if (this.situation === 'scheduled') {
-				return t('launchpad', 'This draft goes live on {when}.', { when: versionMoment(this.state.scheduled.publishAt) })
+				return t('launchpad', 'This draft goes live on {when}.', {
+					when: versionMoment(this.state.scheduled.publishAt),
+				})
 			}
 			if (this.situation === 'edit') {
 				return t('launchpad', 'You are editing a draft.')
@@ -204,27 +221,78 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		detail() {
-			const day = this.publishedDay
-			switch (this.situation) {
-			case 'scheduled':
-				return day
-					? t('launchpad', 'Until then colleagues see the version of {when}.', { when: day })
-					: t('launchpad', 'Until then colleagues do not see this dashboard.')
-			case 'edit':
-				return (day
-					? t('launchpad', 'Colleagues still see the version of {when}.', { when: day })
-					: t('launchpad', 'Colleagues do not see this dashboard until it is published.'))
-					+ ' ' + t('launchpad', 'Save keeps your changes in the draft; publish afterwards, or both at once.')
-			case 'editor':
-				return (day
-					? t('launchpad', 'Colleagues still see the version of {when}.', { when: day })
-					: t('launchpad', 'Colleagues do not see this dashboard until it is published.'))
-					+ ' ' + t('launchpad', 'Only {name} or an administrator can publish.', { name: this.ownerName })
-			default:
-				return day
-					? t('launchpad', 'Colleagues still see the version of {when} until you publish.', { when: day })
-					: t('launchpad', 'Colleagues do not see this dashboard until you publish.')
+			if (this.situation === 'scheduled') {
+				return this.scheduledDetail
 			}
+			if (this.situation === 'edit') {
+				const save = t(
+					'launchpad',
+					'Save keeps your changes in the draft; publish afterwards, or both at once.',
+				)
+				return `${this.colleaguesStillSee} ${save}`
+			}
+			if (this.situation === 'editor') {
+				const who = t(
+					'launchpad',
+					'Only {name} or an administrator can publish.',
+					{
+						name: this.ownerName,
+					},
+				)
+				return `${this.colleaguesStillSee} ${who}`
+			}
+			return this.untilYouPublish
+		},
+
+		/**
+		 * @return {string} What colleagues see until a scheduled publication.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		scheduledDetail() {
+			const day = this.publishedDay
+			return day
+				? t(
+						'launchpad',
+						'Until then colleagues see the version of {when}.',
+						{
+							when: day,
+						},
+					)
+				: t('launchpad', 'Until then colleagues do not see this dashboard.')
+		},
+
+		/**
+		 * @return {string} What colleagues see while the draft is open.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		colleaguesStillSee() {
+			const day = this.publishedDay
+			return day
+				? t('launchpad', 'Colleagues still see the version of {when}.', {
+						when: day,
+					})
+				: t(
+						'launchpad',
+						'Colleagues do not see this dashboard until it is published.',
+					)
+		},
+
+		/**
+		 * @return {string} What colleagues see until the owner publishes.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		untilYouPublish() {
+			const day = this.publishedDay
+			return day
+				? t(
+						'launchpad',
+						'Colleagues still see the version of {when} until you publish.',
+						{ when: day },
+					)
+				: t(
+						'launchpad',
+						'Colleagues do not see this dashboard until you publish.',
+					)
 		},
 
 		/**

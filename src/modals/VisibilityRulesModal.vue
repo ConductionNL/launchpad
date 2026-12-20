@@ -110,7 +110,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		subtitle() {
-			return [this.widgetTitle, this.dashboardName].filter((part) => part).join(' · ')
+			return [this.widgetTitle, this.dashboardName]
+				.filter((part) => part)
+				.join(' · ')
 		},
 
 		/**
@@ -119,7 +121,9 @@ export default {
 		 * @spec openspec/specs/conditional-visibility-editor/spec.md#requirement-req-cvui-002-per-rule-row-editor-for-all-four-rule-types
 		 */
 		offeredGroups() {
-			return this.availableGroups.length > 0 ? this.availableGroups : this.loadedGroups
+			return this.availableGroups.length > 0
+				? this.availableGroups
+				: this.loadedGroups
 		},
 	},
 

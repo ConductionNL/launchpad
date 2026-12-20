@@ -19,12 +19,20 @@ import { MESSAGES } from '../embed-sdk/src/postMessage.js'
  * @param {object} [data] The element's data attributes.
  * @return {{win: object, parent: {postMessage: Function}, send: Function}}
  */
-function page(data = { error: 'token_revoked', message: 'The provided token has been revoked' }) {
+function page(
+	data = {
+		error: 'token_revoked',
+		message: 'The provided token has been revoked',
+	},
+) {
 	const listeners = []
 	const parent = { postMessage: vi.fn() }
 	const win = {
 		parent,
-		document: { getElementById: (id) => (id === 'launchpad-embed-refused' ? { dataset: data } : null) },
+		document: {
+			getElementById: (id) =>
+				id === 'launchpad-embed-refused' ? { dataset: data } : null,
+		},
 		addEventListener: (type, handler) => listeners.push(handler),
 		removeEventListener: vi.fn(),
 	}
@@ -36,9 +44,18 @@ describe('embed-refused', () => {
 	it('answers the init with the refusal, its nonce, to the origin that asked', () => {
 		const { win, parent, send } = page()
 		answerRefusal(win)
-		send({ source: parent, origin: 'https://www.zeist.nl', data: { type: MESSAGES.init, nonce: 'n1', token: 'x' } })
+		send({
+			source: parent,
+			origin: 'https://www.zeist.nl',
+			data: { type: MESSAGES.init, nonce: 'n1', token: 'x' },
+		})
 		expect(parent.postMessage).toHaveBeenCalledWith(
-			{ type: MESSAGES.error, nonce: 'n1', error: 'token_revoked', message: 'The provided token has been revoked' },
+			{
+				type: MESSAGES.error,
+				nonce: 'n1',
+				error: 'token_revoked',
+				message: 'The provided token has been revoked',
+			},
 			'https://www.zeist.nl',
 		)
 	})
@@ -46,16 +63,35 @@ describe('embed-refused', () => {
 	it('ignores other windows, other messages and an opaque origin', () => {
 		const { win, parent, send } = page()
 		answerRefusal(win)
-		send({ source: {}, origin: 'https://evil.example', data: { type: MESSAGES.init, nonce: 'n1' } })
-		send({ source: parent, origin: 'https://www.zeist.nl', data: { type: MESSAGES.resize, nonce: 'n2' } })
-		send({ source: parent, origin: 'null', data: { type: MESSAGES.init, nonce: 'n3' } })
+		send({
+			source: {},
+			origin: 'https://evil.example',
+			data: { type: MESSAGES.init, nonce: 'n1' },
+		})
+		send({
+			source: parent,
+			origin: 'https://www.zeist.nl',
+			data: { type: MESSAGES.resize, nonce: 'n2' },
+		})
+		send({
+			source: parent,
+			origin: 'null',
+			data: { type: MESSAGES.init, nonce: 'n3' },
+		})
 		expect(parent.postMessage).not.toHaveBeenCalled()
 	})
 
 	it('falls back to a generic refusal without data attributes', () => {
 		const { win, parent, send } = page({})
 		answerRefusal(win)
-		send({ source: parent, origin: 'https://www.zeist.nl', data: { type: MESSAGES.init, nonce: 'n4' } })
-		expect(parent.postMessage.mock.calls[0][0]).toMatchObject({ error: 'refused', nonce: 'n4' })
+		send({
+			source: parent,
+			origin: 'https://www.zeist.nl',
+			data: { type: MESSAGES.init, nonce: 'n4' },
+		})
+		expect(parent.postMessage.mock.calls[0][0]).toMatchObject({
+			error: 'refused',
+			nonce: 'n4',
+		})
 	})
 })

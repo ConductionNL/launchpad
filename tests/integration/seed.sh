@@ -17,6 +17,29 @@
 
 set -euo pipefail
 
+# The embed SDK bundles. `launchpad-api-page-routes` and `launchpad-api-reach-read`
+# fetch GET /apps/launchpad/embed-sdk/embed-sdk.{esm,umd}.js(.map) and assert a
+# 200 with a real body. EmbedSdkController serves them from js/embed-sdk/, which
+# is build output: the release tarball ships it, but CI's Newman job checks the
+# app out from source and runs no frontend build, so the route answered 404 and
+# twelve assertions failed (main run 49788943395). Build just the SDK here: it has
+# no dependencies of its own, so webpack and webpack-cli at the versions the lock
+# file pins are all it needs, a few seconds instead of a full `npm ci` + build.
+# Skipped when the bundles are already there (a built checkout, a re-run).
+APP_DIR="${LAUNCHPAD_APP_DIR:-apps/launchpad}"
+if [ -z "${SKIP_EMBED_SDK_BUILD:-}" ] && [ ! -f "${APP_DIR}/js/embed-sdk/embed-sdk.umd.js" ]; then
+	WEBPACK_VERSION="$(node -p "require('./${APP_DIR}/package-lock.json').packages['node_modules/webpack'].version")"
+	WEBPACK_CLI_VERSION="$(node -p "require('./${APP_DIR}/package-lock.json').packages['node_modules/webpack-cli'].version")"
+	(
+		cd "${APP_DIR}"
+		npx --yes -p "webpack@${WEBPACK_VERSION}" -p "webpack-cli@${WEBPACK_CLI_VERSION}" \
+			webpack --config src/embed-sdk/webpack.config.cjs
+	)
+	test -s "${APP_DIR}/js/embed-sdk/embed-sdk.umd.js"
+	test -s "${APP_DIR}/js/embed-sdk/embed-sdk.esm.js"
+	echo 'built the embed SDK bundles'
+fi
+
 # The collection's `POST /api/role-feature-permissions non-admin → 403` request
 # authenticates as {{regularUser}}. Without this account the variable stays
 # unresolved, the request arrives with junk credentials, and the endpoint answers

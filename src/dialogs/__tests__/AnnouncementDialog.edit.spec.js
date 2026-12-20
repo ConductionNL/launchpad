@@ -14,11 +14,24 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('../../services/announcementsApi.js', () => ({
-	announcementsApi: { groups: vi.fn(async () => []), reach: vi.fn(async () => 0), reachFor: vi.fn(), publish: vi.fn(), create: vi.fn(), update: vi.fn() },
+	announcementsApi: {
+		groups: vi.fn(async () => []),
+		reach: vi.fn(async () => 0),
+		reachFor: vi.fn(),
+		publish: vi.fn(),
+		create: vi.fn(),
+		update: vi.fn(),
+	},
 }))
-vi.mock('../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
+vi.mock('../../utils/logger.js', () => ({
+	logger: { error: vi.fn(), warn: vi.fn() },
+}))
 
-import AnnouncementDialog, { formFromAnnouncement, storedLanguages, toLocalInput } from '../AnnouncementDialog.vue'
+import AnnouncementDialog, {
+	formFromAnnouncement,
+	storedLanguages,
+	toLocalInput,
+} from '../AnnouncementDialog.vue'
 
 describe('AnnouncementDialog editing', () => {
 	it('turns a stored time into a datetime-local value and back', () => {
@@ -27,6 +40,14 @@ describe('AnnouncementDialog editing', () => {
 		expect(new Date(local).toISOString()).toBe('2026-12-01T08:30:00.000Z')
 		expect(toLocalInput(null)).toBe('')
 		expect(toLocalInput('nonsense')).toBe('')
+	})
+
+	it('fills the categories from the list, else the single category (REQ-ANN-020)', () => {
+		expect(
+			formFromAnnouncement({ category: 'HR', categories: ['HR', 'IT'] })
+				.categories,
+		).toEqual(['HR', 'IT'])
+		expect(formFromAnnouncement({ category: 'HR' }).categories).toEqual(['HR'])
 	})
 
 	it('fills the form from a stored announcement', () => {
@@ -44,7 +65,7 @@ describe('AnnouncementDialog editing', () => {
 		})
 		expect(form.kind).toBe('notice')
 		expect(form.title).toBe('Onderhoud')
-		expect(form.category).toBe('')
+		expect(form.categories).toEqual([])
 		expect(form.targetGroups).toEqual(['Burgerzaken'])
 		expect(form.requiresConfirmation).toBe(true)
 		expect(form.confirmBefore).toMatch(/^2026-1[12]-\d\d$/)
@@ -58,11 +79,19 @@ describe('AnnouncementDialog editing', () => {
 		expect(data.uuid).toBe('abc')
 		expect(data.form.title).toBe('X')
 		expect(AnnouncementDialog.data.call({ announcement: null }).uuid).toBe('')
-		expect(AnnouncementDialog.computed.heading.call({ announcement: stored, t })).toBe('Edit announcement')
+		expect(
+			AnnouncementDialog.computed.heading.call({ announcement: stored, t }),
+		).toBe('Edit announcement')
 	})
 
 	it('keeps the language maps and the primary language in the form (REQ-ATL-002)', () => {
-		const stored = { uuid: 'abc', language: 'en', languages: ['en', 'nl'], title: { en: 'Maintenance', nl: 'Onderhoud' }, body: 'Saturday.' }
+		const stored = {
+			uuid: 'abc',
+			language: 'en',
+			languages: ['en', 'nl'],
+			title: { en: 'Maintenance', nl: 'Onderhoud' },
+			body: 'Saturday.',
+		}
 		const form = formFromAnnouncement(stored)
 		expect(form.language).toBe('en')
 		expect(form.title).toEqual({ en: 'Maintenance', nl: 'Onderhoud' })
@@ -95,14 +124,26 @@ describe('AnnouncementDialog editing', () => {
 
 	it('names each language with how complete it is, and previews the active language', () => {
 		const vm = {
-			form: { language: 'nl', title: { nl: 'Onderhoud', en: 'Maintenance' }, body: 'Zaterdag.' },
+			form: {
+				language: 'nl',
+				title: { nl: 'Onderhoud', en: 'Maintenance' },
+				body: 'Zaterdag.',
+			},
 			languages: ['nl', 'en'],
 			activeLanguage: 'en',
 			languageName: (code) => code.toUpperCase(),
 		}
 		vm.languageState = AnnouncementDialog.computed.languageState.call(vm)
-		expect(vm.languageState).toEqual({ active: 'en', primary: 'nl', available: ['nl', 'en'] })
-		expect(AnnouncementDialog.computed.languageOptions.call(vm).map((option) => option.meta)).toEqual(['Primary language', '1 of 2'])
+		expect(vm.languageState).toEqual({
+			active: 'en',
+			primary: 'nl',
+			available: ['nl', 'en'],
+		})
+		expect(
+			AnnouncementDialog.computed.languageOptions
+				.call(vm)
+				.map((option) => option.meta),
+		).toEqual(['Primary language', '1 of 2'])
 		expect(AnnouncementDialog.computed.titleMissing.call(vm)).toBe(false)
 		vm.payload = { title: vm.form.title, body: vm.form.body }
 		const preview = AnnouncementDialog.computed.previewItem.call(vm)
@@ -111,7 +152,11 @@ describe('AnnouncementDialog editing', () => {
 	})
 
 	it('reads Save for a stored announcement, Publish or Schedule for a new one', () => {
-		const label = (announcement, scheduled) => AnnouncementDialog.computed.primaryLabel.call({ announcement, scheduled })
+		const label = (announcement, scheduled) =>
+			AnnouncementDialog.computed.primaryLabel.call({
+				announcement,
+				scheduled,
+			})
 		expect(label({ uuid: 'abc' }, true)).toBe('Save')
 		expect(label(null, false)).toBe('Publish')
 		expect(label(null, true)).toBe('Schedule')
@@ -129,26 +174,55 @@ describe('AnnouncementDialog in the dialog shell (board LpEditAnnouncement)', ()
 	})
 
 	const stubs = {
-		CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div><slot /><slot name="footer" /></div>' },
-		NcButton: { props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+		CnDialog: {
+			name: 'CnDialog',
+			props: ['name', 'kicker'],
+			emits: ['closing'],
+			template: '<div><slot /><slot name="footer" /></div>',
+		},
+		NcButton: {
+			props: ['disabled'],
+			emits: ['click'],
+			template:
+				'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		},
 		NcSelect: true,
 		NcTextField: true,
 		NcTextArea: true,
 		NcCheckboxRadioSwitch: true,
 		AnnouncementCard: true,
 		NoticeBanner: true,
-		DiscardChangesDialog: { name: 'DiscardChangesDialog', emits: ['discard', 'keep'], template: '<div data-testid="discard-changes-dialog" />' },
+		DiscardChangesDialog: {
+			name: 'DiscardChangesDialog',
+			emits: ['discard', 'keep'],
+			template: '<div data-testid="discard-changes-dialog" />',
+		},
 	}
-	const mountDialog = (announcement) => mount(AnnouncementDialog, {
-		props: { announcement },
-		global: { stubs, mocks: { t: (_app, text) => text, n: (_app, one, many, count) => (count === 1 ? one : many) } },
-	})
+	const mountDialog = (announcement) =>
+		mount(AnnouncementDialog, {
+			props: { announcement },
+			global: {
+				stubs,
+				mocks: {
+					t: (_app, text) => text,
+					n: (_app, one, many, count) => (count === 1 ? one : many),
+				},
+			},
+		})
 
-	it('puts End now and Delete in the footer of a stored announcement, and closes on the shell\'s close', async () => {
+	it("puts End now and Delete in the footer of a stored announcement, and closes on the shell's close", async () => {
 		vi.useFakeTimers({ now: new Date('2026-11-29T12:00:00Z') })
-		const stored = { uuid: 'abc', title: 'X', status: 'published', publishAt: '2026-11-01T00:00:00Z', expiresAt: '2026-12-31T00:00:00Z' }
+		const stored = {
+			uuid: 'abc',
+			title: 'X',
+			status: 'published',
+			publishAt: '2026-11-01T00:00:00Z',
+			expiresAt: '2026-12-31T00:00:00Z',
+		}
 		const wrapper = mountDialog(stored)
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit announcement')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Edit announcement',
+		)
 		expect(wrapper.find('[data-test="editor-end"]').exists()).toBe(true)
 		await wrapper.find('[data-test="editor-delete"]').trigger('click')
 		expect(wrapper.emitted('delete')).toHaveLength(1)
@@ -159,7 +233,9 @@ describe('AnnouncementDialog in the dialog shell (board LpEditAnnouncement)', ()
 
 	it('has no End now or Delete for a new announcement', () => {
 		const wrapper = mountDialog(null)
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('New announcement')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'New announcement',
+		)
 		expect(wrapper.find('[data-test="editor-delete"]').exists()).toBe(false)
 		expect(wrapper.find('[data-test="editor-end"]').exists()).toBe(false)
 	})
@@ -168,11 +244,18 @@ describe('AnnouncementDialog in the dialog shell (board LpEditAnnouncement)', ()
 		const wrapper = mountDialog(null)
 		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(wrapper.find('[data-testid="discard-changes-dialog"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="discard-changes-dialog"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('asks to discard unsaved changes on Cancel or Escape, and keeps the form on Keep editing', async () => {
-		const wrapper = mountDialog({ uuid: 'abc', title: 'X', status: 'draft', expiresAt: null })
+		const wrapper = mountDialog({
+			uuid: 'abc',
+			title: 'X',
+			status: 'draft',
+			expiresAt: null,
+		})
 		wrapper.vm.form.title = 'X changed'
 		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
 		const ask = wrapper.findComponent({ name: 'DiscardChangesDialog' })
@@ -181,7 +264,9 @@ describe('AnnouncementDialog in the dialog shell (board LpEditAnnouncement)', ()
 
 		ask.vm.$emit('keep')
 		await wrapper.vm.$nextTick()
-		expect(wrapper.findComponent({ name: 'DiscardChangesDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'DiscardChangesDialog' }).exists(),
+		).toBe(false)
 		expect(wrapper.vm.form.title).toBe('X changed')
 
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')

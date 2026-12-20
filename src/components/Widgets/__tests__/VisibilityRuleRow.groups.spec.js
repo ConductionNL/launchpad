@@ -45,7 +45,11 @@ describe('group pickers', () => {
 	it('the rule row offers the groups, with tag fetching off, and keeps a chosen group', () => {
 		const wrapper = mount(VisibilityRuleRow, {
 			props: {
-				rule: { ruleType: 'group', ruleConfig: { groups: ['gone'] }, isInclude: true },
+				rule: {
+					ruleType: 'group',
+					ruleConfig: { groups: ['gone'] },
+					isInclude: true,
+				},
 				availableGroups: [{ id: 'mkt', displayName: 'Marketing' }, 'sales'],
 			},
 			global: { stubs },
@@ -59,17 +63,31 @@ describe('group pickers', () => {
 		])
 	})
 
-	it('a group rule\'s card shows its groups as chips, by display name', async () => {
+	it("a group rule's card shows its groups as chips, by display name", async () => {
 		const { api } = await import('../../../services/api.js')
 		api.getWidgetRules.mockResolvedValueOnce({
-			data: { rules: [{ id: 1, ruleType: 'group', ruleConfig: { groups: ['kcc', 'gone'] }, isInclude: true }] },
+			data: {
+				rules: [
+					{
+						id: 1,
+						ruleType: 'group',
+						ruleConfig: { groups: ['kcc', 'gone'] },
+						isInclude: true,
+					},
+				],
+			},
 		})
 		const wrapper = mount(ConditionalVisibilityEditor, {
-			props: { placementId: 10, availableGroups: [{ id: 'kcc', displayName: 'KCC' }] },
+			props: {
+				placementId: 10,
+				availableGroups: [{ id: 'kcc', displayName: 'KCC' }],
+			},
 			global: { stubs },
 		})
 		await flushPromises()
-		const chips = wrapper.findAll('[data-test="rule-card-value"] .conditional-visibility-editor__chip')
+		const chips = wrapper.findAll(
+			'[data-test="rule-card-value"] .conditional-visibility-editor__chip',
+		)
 		expect(chips.map((chip) => chip.text())).toEqual(['KCC', 'gone'])
 		expect(wrapper.find('[data-test="rule-card-kind"]').text()).toBe('Groups')
 	})

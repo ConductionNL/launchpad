@@ -26,11 +26,20 @@
  * The popup still opens at the real address; only the response is local.
  */
 
-import type { APIRequestContext, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 
 import { expect } from '@playwright/test'
 import { gotoLaunchPad } from '../fixtures/widget-flow.ts'
-import { addWidgetFromMore, enterEditMode, switchToDashboard } from './dashboardSwitcher.ts'
+import {
+	addWidgetFromMore,
+	enterEditMode,
+	switchToDashboard,
+} from './dashboardSwitcher.ts'
 import { contextFor } from './principals.ts'
 import { chooseAndAdd } from './widgetPicker.ts'
 
@@ -77,7 +86,12 @@ export async function seedLink(
 	api: APIRequestContext,
 	dashboardId: number,
 	content: LinkContent,
-	box: { gridX?: number; gridY?: number; gridWidth?: number; gridHeight?: number } = {},
+	box: {
+		gridX?: number
+		gridY?: number
+		gridWidth?: number
+		gridHeight?: number
+	} = {},
 ): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: {
@@ -103,7 +117,10 @@ export async function seedLink(
  * @param ids the placement ids; the array is emptied.
  * @return nothing.
  */
-export async function removePlacements(api: APIRequestContext, ids: number[]): Promise<void> {
+export async function removePlacements(
+	api: APIRequestContext,
+	ids: number[],
+): Promise<void> {
 	while (ids.length > 0) {
 		const id = ids.pop()
 		await api.delete(`${API}/widgets/${id}`)
@@ -126,10 +143,13 @@ export async function readPlacement(
 	const res = await api.get(`${API}/dashboard/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const placements: Array<{ id: number; widgetId: string; content: LinkContent }>
-		= body.placements ?? body.data?.placements ?? []
+	const placements: Array<{ id: number; widgetId: string; content: LinkContent }> =
+		body.placements ?? body.data?.placements ?? []
 	const found = placements.find((p) => Number(p.id) === placementId)
-	expect(found, `placement ${placementId} is not on dashboard ${dashboardId}`).toBeTruthy()
+	expect(
+		found,
+		`placement ${placementId} is not on dashboard ${dashboardId}`,
+	).toBeTruthy()
 	return found!
 }
 
@@ -151,7 +171,10 @@ export function cell(page: Page, placementId: number): Locator {
  * @param placementId the placement to wait for.
  * @return the widget root inside that cell.
  */
-export async function openWithWidget(page: Page, placementId: number): Promise<Locator> {
+export async function openWithWidget(
+	page: Page,
+	placementId: number,
+): Promise<Locator> {
 	await gotoLaunchPad(page)
 	const widget = cell(page, placementId).locator(WIDGET)
 	await expect(widget).toBeVisible({ timeout: 20_000 })
@@ -167,12 +190,17 @@ export async function openWithWidget(page: Page, placementId: number): Promise<L
  * @param origin e.g. `https://example.com`.
  * @return nothing.
  */
-export async function stubHost(context: BrowserContext, origin: string): Promise<void> {
-	await context.route(`${origin}/**`, (route) => route.fulfill({
-		status: 200,
-		contentType: 'text/html',
-		body: '<!doctype html><title>stub</title><p>stub</p>',
-	}))
+export async function stubHost(
+	context: BrowserContext,
+	origin: string,
+): Promise<void> {
+	await context.route(`${origin}/**`, (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'text/html',
+			body: '<!doctype html><title>stub</title><p>stub</p>',
+		}),
+	)
 }
 
 /**
@@ -195,13 +223,18 @@ export function collectPopups(context: BrowserContext): Page[] {
  * @param dashboardName the dashboard row to use.
  * @return the dialog.
  */
-export async function openAddLinkForm(page: Page, dashboardName: string): Promise<Locator> {
+export async function openAddLinkForm(
+	page: Page,
+	dashboardName: string,
+): Promise<Locator> {
 	await switchToDashboard(page, dashboardName)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-link"]'))
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
-	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({ timeout: 10_000 })
+	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({
+		timeout: 10_000,
+	})
 	return dialog
 }
 
@@ -218,16 +251,23 @@ export async function openAddLinkForm(page: Page, dashboardName: string): Promis
  * @param placementId the placement.
  * @return the "Set up widget" dialog.
  */
-export async function openEditForm(page: Page, placementId: number): Promise<Locator> {
+export async function openEditForm(
+	page: Page,
+	placementId: number,
+): Promise<Locator> {
 	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
 		await enterEditMode(page)
 	}
 	await cell(page, placementId).dispatchEvent('contextmenu')
-	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
+	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({
+		timeout: 5_000,
+	})
 	await page.locator('[data-testid="ctx-edit"]').click()
 	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
-	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({ timeout: 10_000 })
+	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({
+		timeout: 10_000,
+	})
 	return dialog
 }
 
@@ -267,7 +307,9 @@ export function selectedOf(scope: Locator, inputLabel: string): Locator {
 	return scope
 		.getByLabel(inputLabel, { exact: true })
 		.first()
-		.locator('xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " v-select ")][1]')
+		.locator(
+			'xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " v-select ")][1]',
+		)
 		.locator('.vs__selected')
 }
 
@@ -280,11 +322,18 @@ export function selectedOf(scope: Locator, inputLabel: string): Locator {
  * @param text the option label expected.
  * @return nothing.
  */
-export async function expectSelected(scope: Locator, inputLabel: string, text: string): Promise<void> {
+export async function expectSelected(
+	scope: Locator,
+	inputLabel: string,
+	text: string,
+): Promise<void> {
 	const squash = (value: string) => value.replace(/\s+/g, '')
 	await expect
 		.poll(
-			async () => squash((await selectedOf(scope, inputLabel).allTextContents()).join('')),
+			async () =>
+				squash(
+					(await selectedOf(scope, inputLabel).allTextContents()).join(''),
+				),
 			{ message: `the "${inputLabel}" select should show "${text}"` },
 		)
 		.toBe(squash(text))
@@ -302,7 +351,9 @@ export const ACTION = { external: 0, internal: 1, createFile: 2 }
  * @param target the element.
  * @return its computed transform and box-shadow.
  */
-export async function liftOf(target: Locator): Promise<{ transform: string; shadow: string }> {
+export async function liftOf(
+	target: Locator,
+): Promise<{ transform: string; shadow: string }> {
 	return target.evaluate((el) => {
 		const style = getComputedStyle(el)
 		return { transform: style.transform, shadow: style.boxShadow }
@@ -317,7 +368,11 @@ export async function liftOf(target: Locator): Promise<{ transform: string; shad
  * @param body its content.
  * @return nothing.
  */
-export async function davPut(api: APIRequestContext, name: string, body: string): Promise<void> {
+export async function davPut(
+	api: APIRequestContext,
+	name: string,
+	body: string,
+): Promise<void> {
 	const res = await api.put(`${DAV}/${encodeURIComponent(name)}`, { data: body })
 	expect(res.status(), await res.text()).toBeLessThan(300)
 }
@@ -334,7 +389,10 @@ export async function davGet(
 	name: string,
 ): Promise<{ status: number; body: string }> {
 	const res = await api.get(`${DAV}/${encodeURIComponent(name)}`)
-	return { status: res.status(), body: res.status() === 200 ? await res.text() : '' }
+	return {
+		status: res.status(),
+		body: res.status() === 200 ? await res.text() : '',
+	}
 }
 
 /**
@@ -344,13 +402,20 @@ export async function davGet(
  * @param path the path below the admin's Files root.
  * @return the file id, or null.
  */
-export async function davFileId(api: APIRequestContext, path: string): Promise<number | null> {
-	const res = await api.fetch(`${DAV}/${path.split('/').map(encodeURIComponent).join('/')}`, {
-		method: 'PROPFIND',
-		headers: { Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
-			+ '<d:prop><oc:fileid/></d:prop></d:propfind>',
-	})
+export async function davFileId(
+	api: APIRequestContext,
+	path: string,
+): Promise<number | null> {
+	const res = await api.fetch(
+		`${DAV}/${path.split('/').map(encodeURIComponent).join('/')}`,
+		{
+			method: 'PROPFIND',
+			headers: { Depth: '0', 'Content-Type': 'application/xml' },
+			data:
+				'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+				+ '<d:prop><oc:fileid/></d:prop></d:propfind>',
+		},
+	)
 	if (res.status() === 404) {
 		return null
 	}
@@ -366,6 +431,9 @@ export async function davFileId(api: APIRequestContext, path: string): Promise<n
  * @param name the file name.
  * @return nothing.
  */
-export async function davDelete(api: APIRequestContext, name: string): Promise<void> {
+export async function davDelete(
+	api: APIRequestContext,
+	name: string,
+): Promise<void> {
 	await api.delete(`${DAV}/${encodeURIComponent(name)}`)
 }

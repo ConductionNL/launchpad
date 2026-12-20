@@ -27,14 +27,27 @@ const L10N = path.resolve(__dirname, '../../l10n')
  */
 function loadBrowserCatalogue(file: string): Record<string, string | string[]> {
 	let captured: Record<string, string | string[]> = {}
-	const sandbox = { OC: { L10N: { register: (_app: string, translations: Record<string, string | string[]>) => { captured = translations } } } }
+	const sandbox = {
+		OC: {
+			L10N: {
+				register: (
+					_app: string,
+					translations: Record<string, string | string[]>,
+				) => {
+					captured = translations
+				},
+			},
+		},
+	}
 	vm.createContext(sandbox)
 	vm.runInContext(fs.readFileSync(path.join(L10N, file), 'utf8'), sandbox)
 	return captured
 }
 
 const enJs = loadBrowserCatalogue('en.js')
-const enJson = JSON.parse(fs.readFileSync(path.join(L10N, 'en.json'), 'utf8')).translations
+const enJson = JSON.parse(
+	fs.readFileSync(path.join(L10N, 'en.json'), 'utf8'),
+).translations
 const nlJs = loadBrowserCatalogue('nl.js')
 
 describe('l10n/en.js', () => {
@@ -49,19 +62,29 @@ describe('l10n/en.js', () => {
 
 	it('still answers the renamed message ids in English', () => {
 		expect(enJs.share_not_found).toBe('Share not found')
-		expect(enJs['_%n member_::_%n members_']).toEqual(['%n member', '%n members'])
+		expect(enJs['_%n member_::_%n members_']).toEqual([
+			'%n member',
+			'%n members',
+		])
 	})
 })
 
 describe('l10n/en.json', () => {
 	it('holds the English strings en.js used to carry alone', () => {
-		for (const key of ['Look', 'Accent color', 'Custom CSS', 'Enter colors like #1f5c3a.']) {
+		for (const key of [
+			'Look',
+			'Accent color',
+			'Custom CSS',
+			'Enter colors like #1f5c3a.',
+		]) {
 			expect(enJson[key]).toBe(key)
 		}
 	})
 
 	it('keeps the Dutch translation of those strings for the server side', () => {
-		const nlJson = JSON.parse(fs.readFileSync(path.join(L10N, 'nl.json'), 'utf8')).translations
+		const nlJson = JSON.parse(
+			fs.readFileSync(path.join(L10N, 'nl.json'), 'utf8'),
+		).translations
 		expect(nlJson['Accent color']).toBe(nlJs['Accent color'])
 		expect(nlJson['Accent color']).not.toBe('Accent color')
 	})

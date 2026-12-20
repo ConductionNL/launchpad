@@ -517,8 +517,59 @@ class CalendarWidgetServiceTest extends TestCase {
 		$this->assertSame(expected: ['Week planning'], actual: $titles(['personal']));
 		$this->assertSame(expected: ['Stand-up'], actual: $titles(['Team']));
 		$this->assertSame(expected: ['Week planning', 'Stand-up'], actual: $titles(['7311', 'team']));
-		$this->assertSame(expected: [], actual: $titles(['contact_birthdays']));
+		// None of the named calendars exists for this account: its default (first) calendar, not every calendar.
+		$this->assertSame(expected: ['Week planning'], actual: $titles(['contact_birthdays']));
 	}//end testInternalCalendarsMatchByUriAndName()
+
+	/**
+	 * A template names `personal`; an account whose default calendar has
+	 * another URI gets that calendar's events instead of an empty widget, and
+	 * only that calendar's, not the shared one's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/conduction-cloud-r1-calendar/specs/calendar-widget/spec.md
+	 */
+	public function testAMissingNamedCalendarFallsBackToTheDefaultCalendar(): void {
+		$own = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$own->method('getKey')->willReturn('12');
+		$own->method('getUri')->willReturn('agenda');
+		$own->method('getDisplayName')->willReturn('Agenda');
+		$shared = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$shared->method('getKey')->willReturn('13');
+		$shared->method('getUri')->willReturn('team_shared_by_x');
+		$shared->method('getDisplayName')->willReturn('Team');
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-14T09:30:00+01:00'), []],
+		];
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$own, $shared]);
+		$calendars->method('search')->willReturn([
+			['calendar-key' => '12', 'objects' => [$event('Klantgesprek')]],
+			['calendar-key' => '13', 'objects' => [$event('Teamoverleg')]],
+		]);
+		$warnings = [];
+		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $logger,
+			calendarMgr: $calendars
+		);
+
+		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-14', to: '2026-12-15');
+
+		$this->assertSame(expected: [], actual: $result['failures']);
+		$this->assertSame(expected: ['Klantgesprek'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertSame(expected: [], actual: $warnings);
+	}//end testAMissingNamedCalendarFallsBackToTheDefaultCalendar()
 
 	/**
 	 * A subscribed calendar of the signed-in user, which IManager::search()

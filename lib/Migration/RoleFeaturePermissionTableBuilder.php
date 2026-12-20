@@ -133,7 +133,7 @@ class RoleFeaturePermissionTableBuilder {
 	 * @return void
 	 */
 	private static function addIndexes($table): void {
-		$table->setPrimaryKey(columnNames: ['id']);
+		$table->setPrimaryKey(columnNames: ['id'], indexName: 'launchpad_rfp_pk');
 		$table->addUniqueIndex(
 			columnNames: ['group_id'],
 			indexName: 'launchpad_rfp_group'

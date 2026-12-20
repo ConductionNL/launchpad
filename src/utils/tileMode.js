@@ -105,9 +105,27 @@ export function asAppOrLinkTile(item) {
  * without payoff, with white text (REQ-DWB-007; lib/Support/SeedTileBrands.php).
  */
 const BRANDS = Object.freeze([
-	{ name: 'Conduction', hosts: ['conduction.nl'], icon: 'conduction-logo-white.svg', backgroundColor: '#21468B', asProvided: true },
-	{ name: 'Sendent', hosts: ['sendent.com', 'sendent.nl'], icon: 'sendent-mark-white.svg', backgroundColor: '#141B62', asProvided: true, earlierIcons: ['sendent-logo-white.svg'] },
-	{ name: 'Nextcloud', hosts: ['nextcloud.com'], icon: 'nextcloud-white.svg', backgroundColor: '#0082C9' },
+	{
+		name: 'Conduction',
+		hosts: ['conduction.nl'],
+		icon: 'conduction-logo-white.svg',
+		backgroundColor: '#21468B',
+		asProvided: true,
+	},
+	{
+		name: 'Sendent',
+		hosts: ['sendent.com', 'sendent.nl'],
+		icon: 'sendent-mark-white.svg',
+		backgroundColor: '#141B62',
+		asProvided: true,
+		earlierIcons: ['sendent-logo-white.svg'],
+	},
+	{
+		name: 'Nextcloud',
+		hosts: ['nextcloud.com'],
+		icon: 'nextcloud-white.svg',
+		backgroundColor: '#0082C9',
+	},
 ])
 
 /**
@@ -120,8 +138,15 @@ const BRANDS = Object.freeze([
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-007-a-default-tile-is-the-brands-white-logo-on-the-brands-colour
  */
 export function isBrandLogo(icon) {
-	const file = String(icon || '').split(/[?#]/)[0].split('/').pop()
-	return BRANDS.some((brand) => brand.asProvided === true && (brand.icon === file || (brand.earlierIcons || []).includes(file)))
+	const file = String(icon || '')
+		.split(/[?#]/)[0]
+		.split('/')
+		.pop()
+	return BRANDS.some(
+		(brand) =>
+			brand.asProvided === true
+			&& (brand.icon === file || (brand.earlierIcons || []).includes(file)),
+	)
 }
 
 /**
@@ -133,18 +158,16 @@ export function isBrandLogo(icon) {
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
  */
 export function brandDefaults(address) {
-	const text = String(address || '').trim().toLowerCase()
+	const text = String(address || '')
+		.trim()
+		.toLowerCase()
 	if (text === '') {
 		return null
 	}
-	let host = ''
-	try {
-		host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(text) ? text : 'https://' + text).hostname
-	} catch {
-		host = ''
-	}
-	const brand = BRANDS.find((entry) => entry.name.toLowerCase() === text
-		|| entry.hosts.some((domain) => host === domain || host.endsWith('.' + domain)))
+	const host = hostOfAddress(text)
+	const brand = BRANDS.find(
+		(entry) => entry.name.toLowerCase() === text || brandOwnsHost(entry, host),
+	)
 	if (!brand) {
 		return null
 	}
@@ -156,4 +179,33 @@ export function brandDefaults(address) {
 		colourToken: '',
 		textColour: 'white',
 	}
+}
+
+/**
+ * The host of a web address, '' when it does not parse.
+ *
+ * @param {string} text The address, lower case.
+ * @return {string} The host.
+ */
+function hostOfAddress(text) {
+	try {
+		return new URL(
+			/^[a-z][a-z0-9+.-]*:\/\//.test(text) ? text : 'https://' + text,
+		).hostname
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * Whether a brand owns the host or a subdomain of it.
+ *
+ * @param {{hosts: string[]}} entry The brand.
+ * @param {string} host The host.
+ * @return {boolean} True when the host is one of the brand's.
+ */
+function brandOwnsHost(entry, host) {
+	return entry.hosts.some(
+		(domain) => host === domain || host.endsWith('.' + domain),
+	)
 }

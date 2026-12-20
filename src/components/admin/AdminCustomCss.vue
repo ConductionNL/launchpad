@@ -38,7 +38,11 @@
 			class="custom-css__removed"
 			role="status"
 			data-testid="admin-custom-css-removed">
-			{{ t('launchpad', 'Removed: {constructs}', { constructs: removed.join(', ') }) }}
+			{{
+				t('launchpad', 'Removed: {constructs}', {
+					constructs: removed.join(', '),
+				})
+			}}
 		</p>
 		<p
 			v-else-if="saved"

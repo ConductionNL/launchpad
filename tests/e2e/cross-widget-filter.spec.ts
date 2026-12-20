@@ -104,7 +104,9 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 	}) => {
 		const { context, page } = await openFiltered(browser, user!, FIVE)
 		try {
-			const chips = page.locator('[data-testid="active-filters"] [data-dimension]')
+			const chips = page.locator(
+				'[data-testid="active-filters"] [data-dimension]',
+			)
 			await expect(chips).toHaveCount(5)
 
 			await page.getByRole('button', { name: 'Reset filters' }).click()
@@ -112,17 +114,26 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 			await expect(chips).toHaveCount(1)
 			await expect(chip(page, 'provincieCode')).toContainText('PV26')
 			await expect(
-				chip(page, 'provincieCode').locator('[data-testid="active-filter-lock"]'),
+				chip(page, 'provincieCode').locator(
+					'[data-testid="active-filter-lock"]',
+				),
 			).toBeVisible()
 			// The URL sync rewrites `f` after its 500 ms debounce: only the pinned clause is left.
 			await expect
-				.poll(() => {
-					const value = currentFilterParam(page)
-					return value === null ? null : decodeFilterParam(value).map((c) => c.d)
-				}, { timeout: 5_000 })
+				.poll(
+					() => {
+						const value = currentFilterParam(page)
+						return value === null
+							? null
+							: decodeFilterParam(value).map((c) => c.d)
+					},
+					{ timeout: 5_000 },
+				)
 				.toEqual(['provincieCode'])
 			// Nothing left to clear: the button is gone.
-			await expect(page.getByRole('button', { name: 'Reset filters' })).toHaveCount(0)
+			await expect(
+				page.getByRole('button', { name: 'Reset filters' }),
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}
@@ -134,8 +145,12 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 	}) => {
 		const { context, page } = await openFiltered(browser, user!)
 		try {
-			await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(0)
-			await expect(page.getByRole('button', { name: 'Reset filters' })).toHaveCount(0)
+			await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(
+				0,
+			)
+			await expect(
+				page.getByRole('button', { name: 'Reset filters' }),
+			).toHaveCount(0)
 			await page.waitForTimeout(1_000)
 			expect(currentFilterParam(page)).toBeNull()
 		} finally {
@@ -160,24 +175,45 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 		]
 		const { context, page } = await openFiltered(browser, user!, clauses)
 		try {
-			await expect(page.locator('[data-testid="active-filters"]')).toContainText(
-				'Active filters',
-			)
+			await expect(
+				page.locator('[data-testid="active-filters"]'),
+			).toContainText('Active filters')
 			// A restored clause carries no source note; the pinned one a lock and no remove button.
-			await expect(chip(page, 'status').locator('[data-testid="active-filter-source"]')).toHaveCount(0)
-			await expect(chip(page, 'status').locator('[data-testid="active-filter-remove"]')).toHaveCount(1)
-			await expect(chip(page, 'provincieCode').locator('[data-testid="active-filter-lock"]')).toBeVisible()
-			await expect(chip(page, 'provincieCode').locator('[data-testid="active-filter-remove"]')).toHaveCount(0)
+			await expect(
+				chip(page, 'status').locator('[data-testid="active-filter-source"]'),
+			).toHaveCount(0)
+			await expect(
+				chip(page, 'status').locator('[data-testid="active-filter-remove"]'),
+			).toHaveCount(1)
+			await expect(
+				chip(page, 'provincieCode').locator(
+					'[data-testid="active-filter-lock"]',
+				),
+			).toBeVisible()
+			await expect(
+				chip(page, 'provincieCode').locator(
+					'[data-testid="active-filter-remove"]',
+				),
+			).toHaveCount(0)
 
-			await chip(page, 'status').locator('[data-testid="active-filter-remove"]').click()
+			await chip(page, 'status')
+				.locator('[data-testid="active-filter-remove"]')
+				.click()
 
 			await expect(chip(page, 'status')).toHaveCount(0)
 			await expect(chip(page, 'provincieCode')).toHaveCount(1)
 			await expect
-				.poll(() => {
-					const value = currentFilterParam(page)
-					return value === null ? [] : decodeFilterParam(value).map((c) => c.d).sort()
-				}, { timeout: 5_000 })
+				.poll(
+					() => {
+						const value = currentFilterParam(page)
+						return value === null
+							? []
+							: decodeFilterParam(value)
+									.map((c) => c.d)
+									.sort()
+					},
+					{ timeout: 5_000 },
+				)
 				.not.toContain('status')
 		} finally {
 			await context.close()
@@ -192,14 +228,22 @@ test.describe('cross-widget filter (REQ-CWF-003, REQ-CWF-006, REQ-CWF-007)', () 
 		try {
 			const warnings: string[] = []
 			page.on('console', (message) => {
-				if (message.text().includes('the filter in the URL could not be read')) {
+				if (
+					message
+						.text()
+						.includes('the filter in the URL could not be read')
+				) {
 					warnings.push(message.text())
 				}
 			})
 			await page.goto('/index.php/apps/launchpad?f=not-json%25%25')
-			await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu"]'),
+			).toBeVisible({ timeout: 30_000 })
 			await expect.poll(() => warnings.length, { timeout: 10_000 }).toBe(1)
-			await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(0)
+			await expect(page.locator('[data-testid="active-filters"]')).toHaveCount(
+				0,
+			)
 			await expect(page.locator('.toastify')).toHaveCount(0)
 			await page.waitForTimeout(1_000)
 			expect(warnings).toHaveLength(1)

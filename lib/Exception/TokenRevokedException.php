@@ -24,7 +24,7 @@ namespace OCA\LaunchPad\Exception;
 /**
  * The token was revoked.
  *
- * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-002--jwt-validation-on-every-embed-request
+ * @spec openspec/specs/embedded-analytics/spec.md#requirement-req-emb-002-public-render-route-validates-jwt-and-enforces-scope
  */
 class TokenRevokedException extends EmbedTokenException {
 }//end class

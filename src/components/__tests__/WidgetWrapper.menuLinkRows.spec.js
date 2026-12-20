@@ -6,7 +6,7 @@
  * a chevron (REQ-MENU-014, board LpDepartment): the wrapper marks it
  * launchpad-widget--menu-link-rows. Without the option nothing changes.
  *
- * @spec openspec/changes/archive/2026-12-05-menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-014-a-menu-placement-can-draw-its-links-as-rows
  */
 
 import { mount } from '@vue/test-utils'
@@ -17,10 +17,18 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	CnWidgetWrapper: { name: 'CnWidgetWrapper', template: '<div><slot /></div>' },
 	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
-	NcActionButton: { name: 'NcActionButton', template: '<button><slot /></button>' },
+	NcActionButton: {
+		name: 'NcActionButton',
+		template: '<button><slot /></button>',
+	},
 }))
 
-const stubs = { WidgetRenderer: true, AcknowledgementPrompt: true, WidgetEditMenu: true, LockOutline: true }
+const stubs = {
+	WidgetRenderer: true,
+	AcknowledgementPrompt: true,
+	WidgetEditMenu: true,
+	LockOutline: true,
+}
 const ROWS = 'launchpad-widget--menu-link-rows'
 
 /**
@@ -38,15 +46,39 @@ function mountPlacement(placement) {
 
 describe('a menu placement that draws its links as rows (REQ-MENU-014)', () => {
 	it('marks a menu placement with linkRows true', () => {
-		expect(mountPlacement({ id: 1, widgetId: 'menu', content: { style: 'tree', linkRows: true } }).classes()).toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 1,
+				widgetId: 'menu',
+				content: { style: 'tree', linkRows: true },
+			}).classes(),
+		).toContain(ROWS)
 	})
 
 	it('keeps the flat list without the option, or with any other value', () => {
-		expect(mountPlacement({ id: 2, widgetId: 'menu', content: { style: 'tree' } }).classes()).not.toContain(ROWS)
-		expect(mountPlacement({ id: 3, widgetId: 'menu', content: { linkRows: 'yes' } }).classes()).not.toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 2,
+				widgetId: 'menu',
+				content: { style: 'tree' },
+			}).classes(),
+		).not.toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 3,
+				widgetId: 'menu',
+				content: { linkRows: 'yes' },
+			}).classes(),
+		).not.toContain(ROWS)
 	})
 
 	it('leaves other widgets alone', () => {
-		expect(mountPlacement({ id: 4, widgetId: 'text', content: { linkRows: true } }).classes()).not.toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 4,
+				widgetId: 'text',
+				content: { linkRows: true },
+			}).classes(),
+		).not.toContain(ROWS)
 	})
 })

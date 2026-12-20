@@ -5,12 +5,30 @@
 
 <template>
 	<div class="work-packages-widget" data-testid="work-packages-widget">
-		<p v-if="state === 'not-installed'" class="work-packages-widget__state" data-testid="work-packages-not-installed">
-			{{ t('launchpad', 'Work packages need the OpenProject integration. Ask your administrator to enable it.') }}
+		<p
+			v-if="state === 'not-installed'"
+			class="work-packages-widget__state"
+			data-testid="work-packages-not-installed">
+			{{
+				t(
+					'launchpad',
+					'Work packages need the OpenProject integration. Ask your administrator to enable it.',
+				)
+			}}
 		</p>
-		<p v-else-if="state === 'not-connected'" class="work-packages-widget__state" data-testid="work-packages-not-connected">
-			{{ t('launchpad', 'Connect your OpenProject account to see your work packages.') }}
-			<a :href="connectUrl" class="work-packages-widget__connect">{{ t('launchpad', 'Connect OpenProject') }}</a>
+		<p
+			v-else-if="state === 'not-connected'"
+			class="work-packages-widget__state"
+			data-testid="work-packages-not-connected">
+			{{
+				t(
+					'launchpad',
+					'Connect your OpenProject account to see your work packages.',
+				)
+			}}
+			<a :href="connectUrl" class="work-packages-widget__connect">{{
+				t('launchpad', 'Connect OpenProject')
+			}}</a>
 		</p>
 		<CnStatusList
 			v-else
@@ -18,8 +36,19 @@
 			:badgePosition="badgePosition"
 			:dueFormat="dueFormat"
 			:loading="state === 'loading'"
-			:error="state === 'error' ? t('launchpad', 'The work packages could not be loaded. Try again later.') : ''"
-			:emptyLabel="scope === 'project' ? t('launchpad', 'This project has no open work packages') : t('launchpad', 'You have no open work packages')" />
+			:error="
+				state === 'error'
+					? t(
+							'launchpad',
+							'The work packages could not be loaded. Try again later.',
+						)
+					: ''
+			"
+			:emptyLabel="
+				scope === 'project'
+					? t('launchpad', 'This project has no open work packages')
+					: t('launchpad', 'You have no open work packages')
+			" />
 	</div>
 </template>
 
@@ -30,7 +59,16 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { loadWorkPackages } from '../../../services/workPackages.js'
 
 /** The badge variants a placement may give a status (CnStatusBadge's set). */
-const STATUS_VARIANTS = ['default', 'primary', 'success', 'warning', 'error', 'info', 'purple', 'teal']
+const STATUS_VARIANTS = [
+	'default',
+	'primary',
+	'success',
+	'warning',
+	'error',
+	'info',
+	'purple',
+	'teal',
+]
 
 /**
  * WorkPackagesWidget: the `work-packages` widget (board LpWorkspace "Mijn
@@ -122,11 +160,17 @@ export default {
 				title: workPackage.subject || `#${workPackage.id}`,
 				href: workPackage.url,
 				external: true,
-				meta: this.scope === 'project' && workPackage.assignee
-					? workPackage.assignee
-					: workPackage.project,
+				meta:
+					this.scope === 'project' && workPackage.assignee
+						? workPackage.assignee
+						: workPackage.project,
 				due: workPackage.dueDate,
-				status: workPackage.status ? { label: workPackage.status, variant: this.statusVariant(workPackage.status) } : null,
+				status: workPackage.status
+					? {
+							label: workPackage.status,
+							variant: this.statusVariant(workPackage.status),
+						}
+					: null,
 			}))
 		},
 	},
@@ -176,11 +220,20 @@ export default {
 			if (this.content?.noteOpenCount === true) {
 				const count = this.workPackages.length
 				const open = n('launchpad', '%n open', '%n open', count)
-				const lead = typeof this.content?.headerNote === 'string' ? this.content.headerNote.trim() : ''
+				const lead =
+					typeof this.content?.headerNote === 'string'
+						? this.content.headerNote.trim()
+						: ''
 				header.note = lead === '' ? open : `${lead} · ${open}`
 			}
 			const label = this.content?.listLink
-			if (this.listUrl !== '' && label && (typeof label === 'string' ? label.trim() !== '' : typeof label === 'object')) {
+			if (
+				this.listUrl !== ''
+				&& label
+				&& (typeof label === 'string'
+					? label.trim() !== ''
+					: typeof label === 'object')
+			) {
 				header.link = { label, href: this.listUrl }
 			}
 			if (Object.keys(header).length > 0) {
@@ -198,7 +251,13 @@ export default {
 		 */
 		statusVariant(status) {
 			const map = this.content?.statusVariants
-			const variant = map && typeof map === 'object' && !Array.isArray(map) && Object.hasOwn(map, status) ? map[status] : null
+			const variant =
+				map
+				&& typeof map === 'object'
+				&& !Array.isArray(map)
+				&& Object.hasOwn(map, status)
+					? map[status]
+					: null
 			return STATUS_VARIANTS.includes(variant) ? variant : 'info'
 		},
 	},

@@ -86,13 +86,14 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function definition(string $seedId, string $language = ''): array {
-		if (in_array(needle: $seedId, haystack: DemoSeedFolder::seedIds(), strict: true) === false) {
+		$known = self::knownSeedId(seedId: $seedId);
+		if ($known === null) {
 			throw new InvalidArgumentException(
 				message: 'Unknown demo seed ' . $seedId . '. Known: ' . implode(separator: ', ', array: DemoSeedFolder::seedIds())
 			);
 		}
 
-		$decoded = self::readJson(path: self::seedDirectory() . $seedId . '.json');
+		$decoded = self::readJson(path: self::seedDirectory() . $known . '.json');
 		if ($decoded === null) {
 			throw new InvalidArgumentException(message: 'Demo seed ' . $seedId . ' is missing or not valid JSON');
 		}
@@ -113,8 +114,13 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function translation(string $seedId, string $language): array {
+		$known = self::knownSeedId(seedId: $seedId);
+		if ($known === null) {
+			return ['language' => '', 'strings' => []];
+		}
+
 		foreach ((new DemoSeedTranslation())->candidates(language: $language) as $candidate) {
-			$decoded = self::readJson(path: self::seedDirectory() . $seedId . '.' . $candidate . '.json');
+			$decoded = self::readJson(path: self::seedDirectory() . $known . '.' . $candidate . '.json');
 			if ($decoded !== null && is_array($decoded['strings'] ?? null) === true) {
 				return [
 					'language' => $candidate,
@@ -125,6 +131,24 @@ class DemoSeedService {
 
 		return ['language' => '', 'strings' => []];
 	}//end translation()
+
+	/**
+	 * The shipped seed id equal to the given one, taken from the seed folder
+	 * itself so no caller's text reaches a file path; null when unknown.
+	 *
+	 * @param string $seedId The seed id asked for.
+	 *
+	 * @return string|null The shipped id, or null.
+	 */
+	private static function knownSeedId(string $seedId): ?string {
+		foreach (DemoSeedFolder::seedIds() as $known) {
+			if ($known === $seedId) {
+				return $known;
+			}
+		}
+
+		return null;
+	}//end knownSeedId()
 
 	/**
 	 * The directory that holds the seed files, with a trailing slash.

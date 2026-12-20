@@ -12,14 +12,23 @@
 		@update:open="$emit('update:open', $event)">
 		<template #default>
 			<p data-testid="restore-version-message">
-				{{ message }}<template v-if="unsavedChanges > 0">
-					{{ t('launchpad', 'The changes you have not saved yet will be lost.') }}
+				{{ message
+				}}<template v-if="unsavedChanges > 0">
+					{{
+						t(
+							'launchpad',
+							'The changes you have not saved yet will be lost.',
+						)
+					}}
 				</template>
 			</p>
 			<!-- Board LpRestoreVersion: what the restore changes on the page. -->
-			<ul v-if="changeLines.length > 0" class="restore-version__changes" data-testid="restore-version-changes">
+			<ul
+				v-if="changeLines.length > 0"
+				class="restore-version__changes"
+				data-testid="restore-version-changes">
 				<li
-v-for="(line, index) in changeLines"
+					v-for="(line, index) in changeLines"
 					:key="index"
 					:class="'restore-version__change--' + line.kind"
 					data-testid="restore-version-change">
@@ -75,7 +84,11 @@ import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import Restore from 'vue-material-design-icons/Restore.vue'
-import { NULLABLE_OBJECT_PROP, REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	REQUIRED_FLAG_PROP,
+	TEXT_PROP,
+} from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
 import { useWidgetStore } from '../stores/widgets.js'
 import { logger } from '../utils/logger.js'
@@ -122,11 +135,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
 		 */
 		message() {
-			return t('launchpad', 'The dashboard goes back to how it was on {date} (version {number}, {name}).', {
-				date: versionMoment(this.version?.createdAt),
-				number: this.version?.versionNumber ?? '',
-				name: this.version?.createdByName || this.version?.createdBy || '',
-			})
+			return t(
+				'launchpad',
+				'The dashboard goes back to how it was on {date} (version {number}, {name}).',
+				{
+					date: versionMoment(this.version?.createdAt),
+					number: this.version?.versionNumber ?? '',
+					name:
+						this.version?.createdByName || this.version?.createdBy || '',
+				},
+			)
 		},
 
 		/**
@@ -136,12 +154,28 @@ export default {
 		changeLines() {
 			return this.changes.map((change) => {
 				if (change.kind === 'back') {
-					return { kind: change.kind, text: t('launchpad', 'Widget {name} comes back', { name: change.name }) }
+					return {
+						kind: change.kind,
+						text: t('launchpad', 'Widget {name} comes back', {
+							name: change.name,
+						}),
+					}
 				}
 				if (change.kind === 'gone') {
-					return { kind: change.kind, text: t('launchpad', 'Widget {name} disappears', { name: change.name }) }
+					return {
+						kind: change.kind,
+						text: t('launchpad', 'Widget {name} disappears', {
+							name: change.name,
+						}),
+					}
 				}
-				return { kind: change.kind, text: t('launchpad', '{name} is {width} wide again', { name: change.name, width: change.width }) }
+				return {
+					kind: change.kind,
+					text: t('launchpad', '{name} is {width} wide again', {
+						name: change.name,
+						width: change.width,
+					}),
+				}
 			})
 		},
 
@@ -151,12 +185,22 @@ export default {
 		 */
 		note() {
 			if (this.unsavedChanges > 0) {
-				return t('launchpad', 'Save first if you want to keep them. You can still restore afterwards.')
+				return t(
+					'launchpad',
+					'Save first if you want to keep them. You can still restore afterwards.',
+				)
 			}
 			if (this.keptAs !== null) {
-				return t('launchpad', 'The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.', { number: this.keptAs })
+				return t(
+					'launchpad',
+					'The current state stays as version {number}, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.',
+					{ number: this.keptAs },
+				)
 			}
-			return t('launchpad', 'The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.')
+			return t(
+				'launchpad',
+				'The current state stays in the list, so you can always go back. The restored version becomes a draft: colleagues see the published version until you publish.',
+			)
 		},
 	},
 
@@ -182,11 +226,18 @@ export default {
 			}
 			try {
 				const { data } = await api.fetchVersion(this.dashboardUuid, number)
-				const snapshot = typeof data?.snapshot === 'string' ? JSON.parse(data.snapshot) : data?.snapshot
+				const snapshot =
+					typeof data?.snapshot === 'string'
+						? JSON.parse(data.snapshot)
+						: data?.snapshot
 				const keptAs = Number(data?.restore?.keptAs)
 				this.keptAs = Number.isFinite(keptAs) && keptAs > 0 ? keptAs : null
 				if (Array.isArray(data?.restore?.placements)) {
-					this.changes = restoreChanges(snapshot?.placements, data.restore.placements, useWidgetStore().availableWidgets)
+					this.changes = restoreChanges(
+						snapshot?.placements,
+						data.restore.placements,
+						useWidgetStore().availableWidgets,
+					)
 				}
 			} catch (error) {
 				logger.warn('The version to restore could not be read:', error)

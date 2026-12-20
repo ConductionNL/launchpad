@@ -41,23 +41,47 @@ function refusal(expression, options = {}) {
  * @param {number} n - The argument count.
  * @return {string}
  */
-const callOf = (name, n) => `${name}(${Array.from({ length: n }, (_, i) => `f${i}`).join(', ')})`
+function callOf(name, n) {
+	return `${name}(${Array.from({ length: n }, (_, i) => `f${i}`).join(', ')})`
+}
 
-const BINARY = ['+', '-', '*', '/', '%', '<', '<=', '>', '>=', '==', '!=', 'and', 'or']
+const BINARY = [
+	'+',
+	'-',
+	'*',
+	'/',
+	'%',
+	'<',
+	'<=',
+	'>',
+	'>=',
+	'==',
+	'!=',
+	'and',
+	'or',
+]
 
 describe('binary operators', () => {
 	it.each(BINARY)('parses a %s b', (op) => {
-		expect(parse(`a ${op} b`)).toEqual({ type: 'binary', op, left: field('a'), right: field('b') })
-	})
-
-	it.each(['+', '-', '*', '/', '%', 'and', 'or'])('associates a %s b %s c to the left', (op) => {
-		expect(parse(`a ${op} b ${op} c`)).toEqual({
+		expect(parse(`a ${op} b`)).toEqual({
 			type: 'binary',
 			op,
-			left: { type: 'binary', op, left: field('a'), right: field('b') },
-			right: field('c'),
+			left: field('a'),
+			right: field('b'),
 		})
 	})
+
+	it.each(['+', '-', '*', '/', '%', 'and', 'or'])(
+		'associates a %s b %s c to the left',
+		(op) => {
+			expect(parse(`a ${op} b ${op} c`)).toEqual({
+				type: 'binary',
+				op,
+				left: { type: 'binary', op, left: field('a'), right: field('b') },
+				right: field('c'),
+			})
+		},
+	)
 })
 
 describe('unary operators', () => {
@@ -66,15 +90,28 @@ describe('unary operators', () => {
 	})
 
 	it('parses not', () => {
-		expect(parse('not a')).toEqual({ type: 'unary', op: 'not', operand: field('a') })
+		expect(parse('not a')).toEqual({
+			type: 'unary',
+			op: 'not',
+			operand: field('a'),
+		})
 	})
 
 	it('parses a double negation', () => {
-		expect(parse('--a')).toEqual({ type: 'unary', op: '-', operand: { type: 'unary', op: '-', operand: field('a') } })
+		expect(parse('--a')).toEqual({
+			type: 'unary',
+			op: '-',
+			operand: { type: 'unary', op: '-', operand: field('a') },
+		})
 	})
 
 	it('binds negation tighter than multiplication', () => {
-		expect(parse('-a * b')).toEqual({ type: 'binary', op: '*', left: { type: 'unary', op: '-', operand: field('a') }, right: field('b') })
+		expect(parse('-a * b')).toEqual({
+			type: 'binary',
+			op: '*',
+			left: { type: 'unary', op: '-', operand: field('a') },
+			right: field('b'),
+		})
 	})
 })
 
@@ -121,35 +158,71 @@ describe('references', () => {
 	})
 
 	it('reads a declared name as a calculated field', () => {
-		expect(parse('margin * 2', { calculatedNames: ['margin'] }).left).toEqual({ type: 'calculatedRef', name: 'margin' })
+		expect(parse('margin * 2', { calculatedNames: ['margin'] }).left).toEqual({
+			type: 'calculatedRef',
+			name: 'margin',
+		})
 	})
 })
 
 describe('built-in functions', () => {
-	it.each(Object.keys(FUNCTIONS))('parses %s at its minimum arity into a well-formed call', (name) => {
-		const n = name === 'if' ? 3 : FUNCTIONS[name].min
-		const ast = parse(callOf(name, n))
-		expect(isAstNode(ast)).toBe(true)
-		if (name !== 'if') {
-			expect(ast).toEqual({ type: 'call', name, args: Array.from({ length: n }, (_, i) => field(`f${i}`)) })
-		}
+	it.each(Object.keys(FUNCTIONS))(
+		'parses %s at its minimum arity into a well-formed call',
+		(name) => {
+			const n = name === 'if' ? 3 : FUNCTIONS[name].min
+			const ast = parse(callOf(name, n))
+			expect(isAstNode(ast)).toBe(true)
+			if (name !== 'if') {
+				expect(ast).toEqual({
+					type: 'call',
+					name,
+					args: Array.from({ length: n }, (_, i) => field(`f${i}`)),
+				})
+			}
+		},
+	)
+
+	it.each(
+		Object.keys(FUNCTIONS).filter((name) =>
+			Number.isFinite(FUNCTIONS[name].max),
+		),
+	)('refuses %s above its maximum arity', (name) => {
+		expect(refusal(callOf(name, FUNCTIONS[name].max + 1))).toMatchObject({
+			error: 'arityMismatch',
+			name,
+		})
 	})
 
-	it.each(Object.keys(FUNCTIONS).filter((name) => Number.isFinite(FUNCTIONS[name].max)))('refuses %s above its maximum arity', (name) => {
-		expect(refusal(callOf(name, FUNCTIONS[name].max + 1))).toMatchObject({ error: 'arityMismatch', name })
-	})
+	it.each(Object.keys(FUNCTIONS).filter((name) => FUNCTIONS[name].min > 0))(
+		'refuses %s below its minimum arity',
+		(name) => {
+			expect(refusal(callOf(name, FUNCTIONS[name].min - 1))).toMatchObject({
+				error: 'arityMismatch',
+				name,
+			})
+		},
+	)
 
-	it.each(Object.keys(FUNCTIONS).filter((name) => FUNCTIONS[name].min > 0))('refuses %s below its minimum arity', (name) => {
-		expect(refusal(callOf(name, FUNCTIONS[name].min - 1))).toMatchObject({ error: 'arityMismatch', name })
-	})
+	it.each(['eval', 'exec', 'system', 'require', 'fetch', 'Math', 'constructor'])(
+		'refuses the unknown function %s',
+		(name) => {
+			expect(refusal(`${name}(a)`)).toMatchObject({
+				error: 'unknownFunction',
+				name,
+			})
+		},
+	)
 
-	it.each(['eval', 'exec', 'system', 'require', 'fetch', 'Math', 'constructor'])('refuses the unknown function %s', (name) => {
-		expect(refusal(`${name}(a)`)).toMatchObject({ error: 'unknownFunction', name })
-	})
-
-	it.each(['sum', 'now', 'concat'])('refuses %s when the allowlist leaves it out', (name) => {
-		expect(refusal(callOf(name, FUNCTIONS[name].min), { allowedFunctions: ['abs'] })).toMatchObject({ error: 'functionNotAllowed', name })
-	})
+	it.each(['sum', 'now', 'concat'])(
+		'refuses %s when the allowlist leaves it out',
+		(name) => {
+			expect(
+				refusal(callOf(name, FUNCTIONS[name].min), {
+					allowedFunctions: ['abs'],
+				}),
+			).toMatchObject({ error: 'functionNotAllowed', name })
+		},
+	)
 })
 
 describe('malformed input', () => {

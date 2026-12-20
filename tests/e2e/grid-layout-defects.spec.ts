@@ -140,7 +140,9 @@ test('a four-row widget on the 12-column grid is 4 x 68 = 272 px tall, its conte
 	try {
 		const box = await item(page, tall).boundingBox()
 		expect(box!.height).toBeCloseTo(4 * CELL_HEIGHT, 0)
-		const content = await item(page, tall).locator('.grid-stack-item-content').boundingBox()
+		const content = await item(page, tall)
+			.locator('.grid-stack-item-content')
+			.boundingBox()
 		expect(content!.height).toBeCloseTo(4 * CELL_HEIGHT - 2 * 8, 0)
 	} finally {
 		await context.close()
@@ -175,7 +177,9 @@ test('a failed Save is reported, and edit mode keeps the draft to save again', a
 		)
 		await dragBy(page, a, 4, 0)
 		expect(attempts).toBe(0)
-		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText(
+			'Draft · 1 change',
+		)
 		await page.getByTestId('cn-page-edit-bar-save').click()
 		// @nextcloud/dialogs 8 renders an error toast as role="alert", with
 		// hashed CSS-module classes and no `.toastify` any more.
@@ -184,7 +188,9 @@ test('a failed Save is reported, and edit mode keeps the draft to save again', a
 		})
 		expect(attempts).toBe(1)
 		await expect(page.locator('.launchpad-edit-mode')).toBeVisible()
-		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText(
+			'Draft · 1 change',
+		)
 		await expect(page.getByTestId('cn-page-edit-bar-save')).toBeEnabled()
 	} finally {
 		await context.close()

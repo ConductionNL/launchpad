@@ -4,10 +4,18 @@
 -->
 
 <template>
-	<article class="announcement-card" :class="{ 'announcement-card--preview': preview }" data-test="announcement-card">
+	<article
+		class="announcement-card"
+		:class="{ 'announcement-card--preview': preview }"
+		data-test="announcement-card">
 		<header class="announcement-card__header">
-			<span v-if="announcement.category" class="announcement-card__category">{{ categoryName }}</span>
-			<time v-if="announcement.publishAt" class="announcement-card__date" :datetime="announcement.publishAt">
+			<span v-if="announcement.category" class="announcement-card__category">{{
+				categoryName
+			}}</span>
+			<time
+				v-if="announcement.publishAt"
+				class="announcement-card__date"
+				:datetime="announcement.publishAt">
 				{{ formattedDate }}
 			</time>
 		</header>
@@ -20,26 +28,42 @@
 		<!-- REQ-ANN-007, REQ-ANN-010: the read row (check and x), the deadline,
 		     Open (the announcement's own view) and, for a manager, Manage. -->
 		<footer class="announcement-card__footer" data-test="announcement-read-row">
-			<p v-if="announcement.requiresConfirmation && confirmBeforeText" class="announcement-card__deadline" data-test="announcement-confirm-before">
+			<p
+				v-if="announcement.requiresConfirmation && confirmBeforeText"
+				class="announcement-card__deadline"
+				data-test="announcement-confirm-before">
 				{{ confirmBeforeText }}
 			</p>
 			<NcButton
 				variant="tertiary"
 				:pressed="confirmed"
 				:disabled="preview"
-				:aria-label="confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read')"
-				:title="confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read')"
+				:aria-label="
+					confirmed
+						? t('launchpad', 'Read')
+						: t('launchpad', 'Mark as read')
+				"
+				:title="
+					confirmed
+						? t('launchpad', 'Read')
+						: t('launchpad', 'Mark as read')
+				"
 				data-test="announcement-confirm-read"
 				@click="$emit('confirm', announcement.uuid, 'check')">
 				<template #icon>
-					<CheckCircle v-if="confirmed" :size="20" class="announcement-card__check--read" />
+					<CheckCircle
+						v-if="confirmed"
+						:size="20"
+						class="announcement-card__check--read" />
 					<CheckCircleOutline v-else :size="20" />
 				</template>
 			</NcButton>
 			<NcButton
 				variant="tertiary"
 				:disabled="preview"
-				:aria-label="t('launchpad', 'Close {title}', { title: announcement.title })"
+				:aria-label="
+					t('launchpad', 'Close {title}', { title: announcement.title })
+				"
 				:title="t('launchpad', 'Close')"
 				data-test="announcement-close"
 				@click="$emit('confirm', announcement.uuid, 'x')">
@@ -90,7 +114,9 @@ export function confirmBeforeLabel(confirmBefore, locale) {
 	if (date === null || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return t('launchpad', 'Confirm before {date}', { date: date.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) })
+	return t('launchpad', 'Confirm before {date}', {
+		date: date.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
+	})
 }
 
 /**
@@ -163,7 +189,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 		 */
 		confirmBeforeText() {
-			return confirmBeforeLabel(this.announcement.confirmBefore, readerDateLocale())
+			return confirmBeforeLabel(
+				this.announcement.confirmBefore,
+				readerDateLocale(),
+			)
 		},
 	},
 

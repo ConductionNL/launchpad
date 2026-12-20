@@ -36,7 +36,12 @@
 			"barListTotal",
 			"headerLink.label",
 			"endpointSource.refusedLabel",
-			"endpointSource.series[].name"
+			"endpointSource.series[].name",
+			"dataSource.bucket.name",
+			"dataSource.bucket.sources[].name",
+			"barListWeighted.label",
+			"referenceLines[].label",
+			"emptyAction.label"
 		],
 		"clock": [],
 		"colleague-activity": [],
@@ -52,12 +57,14 @@
 		"delta": [
 			"label"
 		],
+		"discussion": [],
 		"divider": [
 			"headingText"
 		],
 		"files": [],
 		"gauge": [
-			"label"
+			"label",
+			"segments[].label"
 		],
 		"graph": [
 			"categories[]",
@@ -147,7 +154,8 @@
 		"stat": [
 			"label",
 			"caption",
-			"note"
+			"note",
+			"emptyText"
 		],
 		"stats-block": [],
 		"status-report": [],
@@ -206,7 +214,11 @@
 		"notepad": [
 			"title"
 		],
-		"object-table": [],
+		"object-table": [
+			"columns[].label",
+			"emptyText",
+			"emptyAction.label"
+		],
 		"saved-view": [],
 		"shared-with-me": [
 			"emptyText"

@@ -26,7 +26,10 @@
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import { ACTIVE_FILTERS_LOOKS } from '../../Workspace/ActiveFiltersPanel.vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 /**
  * ActiveFiltersWidgetForm: the `active-filters` widget's one setting, its
@@ -53,12 +56,18 @@ export default {
 	data() {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
-			display: ACTIVE_FILTERS_LOOKS.includes(initial.display) ? initial.display : 'drilldown',
+			display: ACTIVE_FILTERS_LOOKS.includes(initial.display)
+				? initial.display
+				: 'drilldown',
 		}
 	},
 
 	computed: {
-		/** @return {Array<{value: string, label: string}>} The look choices. */
+		/**
+		 * @return {Array<{value: string, label: string}>} The look choices.
+		 *
+		 * @spec openspec/specs/cross-widget-filter/spec.md
+		 */
 		displayOptions() {
 			return [
 				{ value: 'drilldown', label: t('launchpad', 'Drilldown') },
@@ -87,6 +96,8 @@ export default {
 		 * Every look is valid, so the widget can always be added.
 		 *
 		 * @return {Array<string>} No errors.
+		 *
+		 * @spec openspec/specs/cross-widget-filter/spec.md
 		 */
 		validate() {
 			return []
@@ -101,7 +112,12 @@ export default {
 		emitUpdate() {
 			const base = { ...(this.editingWidget?.content || {}) }
 			delete base.display
-			this.$emit('update:content', this.display === 'drilldown' ? base : { ...base, display: this.display })
+			this.$emit(
+				'update:content',
+				this.display === 'drilldown'
+					? base
+					: { ...base, display: this.display },
+			)
 		},
 	},
 }

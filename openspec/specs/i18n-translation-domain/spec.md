@@ -15,6 +15,8 @@ under via `OC.L10N.register(app, …)`. A mismatched domain string causes
 
 #### Scenario: Health panel renders in the active locale
 
+@e2e exclude covered by src/__tests__/translationDomainDutch.spec.js 'renders the Health panel in Dutch' and 'names the health badge states in Dutch' (vitest): renders the component with the shipped l10n/nl.js registered as the page registers it; a locale switch in a browser adds nothing to that
+
 - **GIVEN** a Nextcloud session with locale `nl`
 - **WHEN** the admin opens the LaunchPad Health panel
   (`HealthPanel.vue`)
@@ -24,6 +26,8 @@ under via `OC.L10N.register(app, …)`. A mismatched domain string causes
   "Online" / "Degraded" / "Offline" state in Dutch
 
 #### Scenario: Widget context menu renders in the active locale
+
+@e2e exclude covered by src/__tests__/translationDomainDutch.spec.js 'renders the widget context menu entry "Who sees this widget?" in Dutch' (vitest): renders the component with the shipped l10n/nl.js registered as the page registers it; a locale switch in a browser adds nothing to that
 
 - **GIVEN** a Nextcloud session with locale `nl`
 - **WHEN** a user opens the widget right-click context menu

@@ -570,6 +570,8 @@ placement without `agendaLayout: list` SHALL render the agenda as before.
 - **WHEN** the agenda renders
 - **THEN** each day's rows sit under that day's header
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CalendarWidget.spec.js 'keeps day headers in the list layout when events span days' (vitest)
+
 #### Scenario: Default stays compact
 
 - **GIVEN** a placement without `agendaLayout`

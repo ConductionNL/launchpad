@@ -95,28 +95,52 @@ class ApplicableTemplatePicker {
 	 * @return Dashboard|null The winner, or NULL when none targets the user.
 	 */
 	private function bestTargeted(array $templates, array $userGroups): ?Dashboard {
-		$shippedVersions = $this->shippedVersionsByUuid();
-		$best = null;
-		$bestVersion = 0;
-		foreach ($templates as $template) {
-			// A template without target groups is not group-targeted; only
-			// the default flag can hand it out.
-			if (array_intersect($userGroups, $template->getTargetGroupsArray()) === []) {
-				continue;
-			}
-
-			$version = ($shippedVersions[(string)$template->getUuid()] ?? 0);
-			if ($best === null
-				|| $version > $bestVersion
-				|| ($version === $bestVersion && $template->getId() < $best->getId())
-			) {
-				$best = $template;
-				$bestVersion = $version;
-			}
+		$targeted = self::targeting(templates: $templates, userGroups: $userGroups);
+		if ($targeted === []) {
+			return null;
 		}
 
-		return $best;
+		$versions = $this->shippedVersionsByUuid();
+		usort(
+			$targeted,
+			static fn (Dashboard $left, Dashboard $right): int => self::rank(template: $left, versions: $versions)
+				<=> self::rank(template: $right, versions: $versions)
+		);
+
+		return $targeted[0];
 	}//end bestTargeted()
+
+	/**
+	 * The templates that target one of the user's groups. A template without
+	 * target groups is not group-targeted; only the default flag can hand it out.
+	 *
+	 * @param array<Dashboard> $templates  Every admin template.
+	 * @param array<string>    $userGroups The user's group ids.
+	 *
+	 * @return list<Dashboard> The targeting templates.
+	 */
+	private static function targeting(array $templates, array $userGroups): array {
+		return array_values(
+			array_filter(
+				$templates,
+				static fn (Dashboard $template): bool => array_intersect($userGroups, $template->getTargetGroupsArray()) !== []
+			)
+		);
+	}//end targeting()
+
+	/**
+	 * The sort key that puts the winning template first: the newer shipped
+	 * version first (a hand-made template counts as version 0), then the
+	 * lower id.
+	 *
+	 * @param Dashboard          $template The template.
+	 * @param array<string, int> $versions Shipped version by template UUID.
+	 *
+	 * @return array{0: int, 1: int} The key, compared element by element.
+	 */
+	private static function rank(Dashboard $template, array $versions): array {
+		return [-($versions[(string)$template->getUuid()] ?? 0), (int)$template->getId()];
+	}//end rank()
 
 	/**
 	 * The shipped version each installed shipped template carries, by the
@@ -132,27 +156,25 @@ class ApplicableTemplatePicker {
 
 		$versions = [];
 		foreach (ShippedTemplateService::SHIPPED_IDS as $id) {
-			$uuid = $this->appConfig->getValueString(
-				Application::APP_ID,
-				ShippedTemplateService::CONFIG_PREFIX . $id,
-				''
-			);
-			if ($uuid === '') {
-				continue;
+			$uuid = $this->appConfig->getValueString(Application::APP_ID, ShippedTemplateService::CONFIG_PREFIX . $id, '');
+			if ($uuid !== '') {
+				$versions[$uuid] = $this->shippedVersion(config: $this->appConfig, shippedId: $id);
 			}
-
-			// At least 1: a recorded install without a recorded version is
-			// still the shipped one.
-			$versions[$uuid] = max(
-				1,
-				$this->appConfig->getValueInt(
-					Application::APP_ID,
-					ShippedTemplateService::CONFIG_VERSION_PREFIX . $id,
-					0
-				)
-			);
 		}
 
 		return $versions;
 	}//end shippedVersionsByUuid()
+
+	/**
+	 * The recorded version of one installed shipped template; at least 1, as a
+	 * recorded install without a recorded version is still the shipped one.
+	 *
+	 * @param IAppConfig $config    The app config.
+	 * @param string     $shippedId The shipped template id.
+	 *
+	 * @return int The version.
+	 */
+	private function shippedVersion(IAppConfig $config, string $shippedId): int {
+		return max(1, $config->getValueInt(Application::APP_ID, ShippedTemplateService::CONFIG_VERSION_PREFIX . $shippedId, 0));
+	}//end shippedVersion()
 }//end class

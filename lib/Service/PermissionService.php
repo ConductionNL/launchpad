@@ -674,18 +674,14 @@ class PermissionService {
 		}
 
 		// Group-shared dashboards bypass the ownership-vs-share path:
-		// visibility is by group membership, not by per-row sharing.
-		// REQ-DASH-014.
-		if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED) {
-			return $this->groupSharedAccessLevel(userId: $userId, dashboard: $dashboard);
-		}
-
-		// An admin template is read by the users it is served to.
-		if ($dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE) {
-			return $this->adminTemplateAccessLevel(userId: $userId, template: $dashboard);
-		}
-
-		return $this->ownedOrSharedAccessLevel(userId: $userId, dashboard: $dashboard);
+		// visibility is by group membership, not by per-row sharing
+		// (REQ-DASH-014). An admin template is read by the users it is
+		// served to.
+		return match ($dashboard->getType()) {
+			Dashboard::TYPE_GROUP_SHARED => $this->groupSharedAccessLevel(userId: $userId, dashboard: $dashboard),
+			Dashboard::TYPE_ADMIN_TEMPLATE => $this->adminTemplateAccessLevel(userId: $userId, template: $dashboard),
+			default => $this->ownedOrSharedAccessLevel(userId: $userId, dashboard: $dashboard),
+		};
 	}//end resolveAccessLevel()
 
 	/**
